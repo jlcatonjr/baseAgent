@@ -1,0 +1,24 @@
+# Throwaway MEDIATED consumer (05 §4 target 2). NOT a baseAgent crate; @0.0.x = "sketch".
+# Built OPERATOR-OOB with cargo-component. Imports ONLY the attenuated facet (world consumer-mediated).
+[package]
+name = "consumer-mediated"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen-rt = "0.x"
+
+[package.metadata.component]
+package = "baseagent-sketch:capability-manager"
+
+[package.metadata.component.target]
+path = "../wit"
+world = "consumer-mediated"
+
+[profile.release]
+opt-level = "s"
+strip = true

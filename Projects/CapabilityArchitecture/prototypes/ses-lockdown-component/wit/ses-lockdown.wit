@@ -1,0 +1,26 @@
+// ses-lockdown.wit
+//
+// ILLUSTRATIVE WIT world for the SES-lockdown-in-a-component prototype (05 §4 target 1).
+// The world exports exactly ONE trivial function so a wasm host can invoke the component and
+// observe a single boolean verdict. The interesting behavior (does lockdown()/harden() run inside
+// a componentize-js/StarlingMonkey component?) happens INSIDE `run`; the WIT surface is minimal
+// on purpose.
+//
+// HARD STOP (guardrail): design artifact "on paper." This world is NOT a committed baseAgent
+// contract; @0.0.1 signals "sketch." The prototype is OPERATOR-OOB — nothing here is compiled,
+// componentized, or run inside the confined agent session.
+//
+// Grounding (05 §F2/§F3; keys in Projects/CapabilityArchitecture/references/bibliography.bib):
+//   - componentize() takes a JS source + a WIT world, emits a component with that interface .. ComponentizeJS
+//   - StarlingMonkey is the SpiderMonkey-based JS runtime embedded by componentize-js ......... StarlingMonkey
+//   - SES lockdown()/harden(); the __syncModuleFunctor__ no-eval precompiled path .............. Ses
+
+package baseagent-sketch:ses-lockdown@0.0.1;
+
+/// The prototype world. `run` performs lockdown() + harden() + a Compartment probe inside the
+/// component and returns the aggregate PASS/FAIL verdict (details go to stdout/stderr).
+world ses-lockdown {
+    /// true  => lockdown() succeeded AND core intrinsics are frozen (SES viable in-component).
+    /// false => lockdown() threw, or intrinsics were not frozen (SES NOT viable on this engine).
+    export run: func() -> bool;
+}

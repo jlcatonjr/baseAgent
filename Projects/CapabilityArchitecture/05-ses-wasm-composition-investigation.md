@@ -130,6 +130,8 @@ strong JS anchor), and the **WIT resource + Capability-Manager caretaker** is wh
 - **[DESIGN-GAP] The policy-EXPRESSION metalanguage is still open.** F5 supplies an enforcement
   *site*, not a way to *express* attenuation/revocation policy portably; the policy remains
   imperative code in the exporter's language. The third axis (04 §3.5) is sharpened, not solved.
+  → `06-policy-expression-layer-design.md` proposes a direction (policy as portable caveat DATA,
+  macaroon/Biscuit lineage, evaluated at the F5 site) — a design, not yet built.
 - **[COMPOSITION] Complete mediation is not automatic (verify-before-trust).** The Capability-Manager
   enforces uniformly only if the composition denies every consumer a direct import of the underlying
   capability and rests on shared-nothing + unforgeable handles. A mis-wire = "looks confined,

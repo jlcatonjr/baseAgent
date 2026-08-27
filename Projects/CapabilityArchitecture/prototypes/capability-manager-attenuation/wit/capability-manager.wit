@@ -1,0 +1,95 @@
+// capability-manager.wit
+//
+// ILLUSTRATIVE WIT for the cross-language attenuated-resource prototype (05 §4 target 2).
+// It demonstrates the 05 §F5 enforcement SITE: a "Capability-Manager" component that EXPORTS an
+// attenuated `model` resource (call budget + call-time `revoke`), consumed by a SEPARATE, NON-JS
+// (Rust) component, showing attenuation/revocation enforced at the WIT boundary ACROSS languages.
+//
+// It ALSO scaffolds the negative control (05 §3 COMPOSITION residual): a `raw-model` interface
+// exposing the UNDERLYING capability directly. A consumer wired to `raw-model` bypasses the manager
+// entirely — proving "complete mediation depends on composition (verify-before-trust)."
+//
+// Adapts the semantics of ../../wit/ask-the-model.wit. HARD STOP (guardrail): design artifact "on
+// paper." NOT a committed baseAgent contract (@0.0.1 = "sketch"); NOT compiled/bound in-session.
+// Per 05 §3 SCOPE: revocation = call-time DENIAL of FUTURE calls, not mid-hold reclamation.
+//
+// Grounding (keys in Projects/CapabilityArchitecture/references/bibliography.bib):
+//   - "the component that EXPORTS the resource implements its methods"; opaque own/borrow handles . WasmComponentModelWIT
+//   - shared-nothing; values copied across the Canonical ABI ........................................ WasmComponentModelWhy
+//   - caretaker / revocable-forwarder & budget (macaroon) lineage ................................... Miller2006, Birgisson2014
+
+package baseagent-sketch:capability-manager@0.0.1;
+
+/// The UNDERLYING, UNATTENUATED capability. Whoever imports THIS holds full, unbounded authority
+/// to ask the model. In the mediated wiring, ONLY the manager imports this. In the MIS-WIRED
+/// negative control, the consumer imports this directly — and enforcement is lost.
+interface raw-model {
+    variant ask-error {
+        refused(string),
+        backend-unavailable,
+    }
+
+    /// The raw, unbudgeted, non-revocable model handle. `ask` is the only authority — but it is
+    /// UNLIMITED here: no budget, no revoke. This is exactly the authority the manager attenuates.
+    resource model {
+        ask: func(prompt: string) -> result<string, ask-error>;
+    }
+
+    /// Obtain the raw handle. (Illustrative: a real backend might mint per-session handles.)
+    get: func() -> model;
+}
+
+/// The ATTENUATED capability the Capability-Manager EXPORTS. Same `ask` shape as `raw-model`, but
+/// the manager interposes a call BUDGET and a call-time REVOKE. All weakening is HOST-ENFORCED in
+/// the exporter's own code (05 §F5) — WIT has no subtyping and expresses no attenuation itself.
+interface attenuated-model {
+    use raw-model.{ask-error};
+
+    /// A caretaker-wrapped, budget-limited, revocable facet of the underlying model.
+    resource model {
+        /// Bounded ask: succeeds while budget remains AND not revoked; else returns `refused`.
+        ask: func(prompt: string) -> result<string, ask-error>;
+
+        /// Remaining call budget — an attenuation the raw handle does not express.
+        remaining-budget: func() -> u32;
+
+        /// Revoke this facet. After revocation, FUTURE `ask` calls return `refused` (call-time
+        /// denial; NOT mid-hold reclamation — 05 §3 SCOPE).
+        revoke: func();
+    }
+
+    /// Mint an attenuated facet with an initial call budget. The manager holds the sole raw import.
+    mint: func(budget: u32) -> model;
+}
+
+// ---------------------------------------------------------------------------------------------
+// WORLDS — each component targets exactly one. The COMPOSITION (run.sh) wires imports to exports.
+// ---------------------------------------------------------------------------------------------
+
+/// The raw backend component: provides the underlying capability. (Rust.)
+world raw-backend {
+    export raw-model;
+}
+
+/// The Capability-Manager component (05 §F5 enforcement SITE): imports the raw capability, exports
+/// the ATTENUATED facet. Budget + revoke policy lives here, as imperative code in the exporter's
+/// language (JS) — language-neutral to the importing consumer. (JS via componentize-js.)
+world manager {
+    import raw-model;
+    export attenuated-model;
+}
+
+/// MEDIATED consumer: holds ONLY the attenuated facet. Cannot reach the raw model. (Rust.)
+/// Composed as: consumer-mediated -> manager -> raw-backend.
+world consumer-mediated {
+    import attenuated-model;
+    export run: func() -> bool;
+}
+
+/// MIS-WIRED consumer (NEGATIVE CONTROL, 05 §3 COMPOSITION): holds a DIRECT import of the raw,
+/// underlying capability — the manager is absent from the wiring. Budget/revoke never apply.
+/// Composed as: consumer-miswired -> raw-backend  (manager BYPASSED). (Rust.)
+world consumer-miswired {
+    import raw-model;
+    export run: func() -> bool;
+}
