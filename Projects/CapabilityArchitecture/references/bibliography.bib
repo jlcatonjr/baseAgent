@@ -123,6 +123,46 @@
                   is softened to this WIT-based phrasing (PARTIAL on the fetched page).}
 }
 
+@misc{ComponentizeJS,
+  author       = {{Bytecode Alliance}},
+  title        = {ComponentizeJS: JavaScript to WebAssembly Component},
+  howpublished = {GitHub},
+  url          = {https://github.com/bytecodealliance/ComponentizeJS},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "Componentization of
+                  JavaScript ... involves embedding the JS runtime engine into the component itself"
+                  (~8MB) using StarlingMonkey; componentize() "takes as input a JavaScript source
+                  file and a WebAssembly Component WIT World, and outputs a WebAssembly Component
+                  binary with the same interface." disableFeatures: [stdio, random, clocks, http,
+                  fetch-event]. Runtime eval stance UNDOCUMENTED on the page (UNVERIFIED). Grounds F1.}
+}
+
+@misc{StarlingMonkey,
+  author       = {{Bytecode Alliance}},
+  title        = {StarlingMonkey: a SpiderMonkey-based JS runtime for WebAssembly Components},
+  howpublished = {GitHub},
+  url          = {https://github.com/bytecodealliance/StarlingMonkey},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "StarlingMonkey is a
+                  SpiderMonkey based JS runtime optimized for use in WebAssembly Components"; "core
+                  builtins target WASI 0.2.0 to support a Component Model based event loop"; used in
+                  production by Fastly JS Compute and Fermyon Spin JS SDK. No mention of SES/hardened
+                  JS. Grounds F1/F2 (SpiderMonkey lineage).}
+}
+
+@misc{Ses,
+  author       = {{Agoric / endojs}},
+  title        = {SES (Secure ECMAScript) — package README},
+  howpublished = {endojs/endo, packages/ses},
+  url          = {https://github.com/endojs/endo/blob/master/packages/ses/README.md},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "SES runs atop an ES6-compliant
+                  platform"; requires "an implementation of JavaScript conforming to ECMAScript 262 as
+                  of 2021, providing no unspecified embedding host behavior"; "ses occludes the stack
+                  on V8 and SpiderMonkey" (SpiderMonkey supported). NO-EVAL PATH: __syncModuleFunctor__
+                  "is an optional function that if present is used instead of the evaluation of the
+                  __syncModuleProgram__ string ... intended to be used in environments where eval is
+                  not available." Notes XS "has a distinct Hardened JavaScript implementation."
+                  Grounds F2/F3/F4. Distinct from EndoSESGuide (lockdown/harden guide).}
+}
+
 @phdthesis{Miller2006,
   author = {Miller, Mark Samuel},
   title  = {Robust Composition: Towards a Unified Approach to Access Control and Concurrency Control},

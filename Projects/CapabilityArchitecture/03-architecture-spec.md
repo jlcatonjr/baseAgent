@@ -218,6 +218,12 @@ guest, nor the Goose process's OS-level reach — those are Layers B and C. Laye
 in-process analogue of what Layers B/C give at the substrate/OS level; it is the *first*, not
 the *only*, boundary.
 
+**Repositioned (2026-08-27, §4.B.1).** Layer A's rich attenuation/revocation (membranes,
+caretakers, `harden()`) is the **best single-language exemplar** of the policy axis — but it is
+JavaScript-only. The *language-neutral* attenuation/revocation home is the **Capability-Manager**
+at the WIT boundary (§4.B.1); Layer A becomes optional inner reinforcement for the JS anchor,
+runnable inside a JS component via SES's no-eval precompiled path (doc 05 §F2–F3).
+
 ---
 
 ### 4.B Layer B — Untrusted-code confinement (WASM / WASI substrate)
@@ -252,6 +258,58 @@ boundary. For large ABMs the *hot loop* may run native (Layer C-confined) while 
 authored code* runs in WASM (Layer B). Where that line is drawn is a **partitioning question**
 (Track B report §7) — it does not change the confinement claim, but the split must be chosen so
 that no untrusted code escapes into the native side unconfined.
+
+#### 4.B.1 The Capability-Manager — attenuation/revocation ENFORCEMENT SITE at the WIT boundary (language-neutral)
+
+*(Added 2026-08-27 from `05-ses-wasm-composition-investigation.md`; see also
+`04-wasm-metalanguage-investigation.md` §3.5.)*
+
+Layers A/B/C confine **authority reach** (no ambient authority; unforgeable handles; OS boundary).
+They do **not**, on their own, express **attenuation/revocation policy** — a capability *strictly
+weaker* than the one held, and one that can be *revoked*. That policy is the layer baseAgent exists
+to provide, and it has no home in WIT (no subtyping) or in core WASM (no built-in caretaker). Doc 04
+§3.5 named this the "third axis."
+
+**Its enforcement SITE is the WIT-resource EXPORTER — a site, not (yet) a metalanguage.** In the
+Component Model, "the component that EXPORTS the resource implements its methods," and the handle is
+opaque — all access is through those methods (`WasmComponentModelWIT`, VERIFIED — one spec sentence).
+So a dedicated **Capability-Manager component** that *exports* a capability `resource` (e.g. `model`)
+implements every method and is the **language-neutral place to APPLY attenuation (bounded/weaker
+authority), budgeting, and revocation** — uniformly for any importing component (C, Rust, JS),
+enforced at the Layer-B interface rather than inside any one anchor's runtime. This is the Redell
+caretaker (`Miller2006`) and macaroon-caveat (`Birgisson2014`) pattern realized at the component
+boundary. It is a **design inference from a verified premise**, not a verified fact, and it holds
+only under two conditions:
+
+- **Complete mediation depends on composition (verify-before-trust).** "The exporter implements the
+  methods" says *who* implements, not that methods are the *only* path. Uniform enforcement requires
+  shared-nothing isolation + unforgeable handles **and** a wiring where no consumer holds a direct
+  import of the underlying capability. A mis-wire yields "looks confined, enforces nothing" — the
+  same false-assurance class as the T5 / §6.4 residuals. Each composition must be checked.
+- **Revocation is call-time denial**, not mid-hold reclamation — the exporter refuses *future* calls
+  (a revoked-flag check inside the method); it does not yank a handle borrowed for a call in flight.
+
+**What this does NOT resolve.** The third axis (04 §3.5) was a policy-*expression metalanguage* —
+*how* attenuation/revocation is written portably. The Capability-Manager gives a neutral *place to
+enforce* policy; the policy itself remains **imperative code in the exporter's own language**. So it
+**relocates** the "library-level, not language-level" gap (§4.A / 04 §2.5.1) to a single neutral
+site — real progress — but does **not** close it. Naming the enforcement site ≠ supplying the
+policy metalanguage.
+
+**Consequence — SES/Endo (Layer A) is repositioned.** SES is no longer the *sole* home of
+attenuation/revocation; it is the **richest single-language exemplar** and an **optional inner
+reinforcement** for the JS anchor (defense-in-depth *within* a JS component), feasible via SES's
+**no-eval precompiled path** (`Ses` — `__syncModuleFunctor__`, for engines without runtime eval;
+doc 05 §F3 — **the mechanism is verified, but SES-on-StarlingMonkey is UNVERIFIED, a prototype
+target**). A C or Rust sibling component does **not** inherit SES's membranes — it relies on the
+Capability-Manager's boundary enforcement. So T2 (confused deputy) and attenuation extend
+**across anchors** — **when the composition mediates completely** (the verify-before-trust condition
+above) — not only in JavaScript.
+
+**Residuals (do not over-claim — doc 05 §3).** The Capability-Manager and the wasm host still run
+with OS authority (Layer C remains required). Whether SES lockdown tames StarlingMonkey's added
+builtins, ComponentizeJS's runtime-`eval` stance, and XS-in-wasm are **UNVERIFIED** and are
+operator-OOB prototype targets (`prototypes/`), not asserted here.
 
 ---
 

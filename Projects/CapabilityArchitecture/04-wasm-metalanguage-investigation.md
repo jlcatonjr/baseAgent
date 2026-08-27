@@ -273,6 +273,22 @@ behavioral slice (deferred). It is a distinct, still-unbuilt piece, and it is pr
 baseAgent exists to provide. Any future "build the metalanguage" decision should treat the **policy
 axis** as a first-class deliverable, not a corollary of the interface or behavior work.
 
+> **UPDATE (2026-08-27, `05-ses-wasm-composition-investigation.md`) — a SITE, not (yet) a
+> metalanguage.** The third axis gains a language-neutral **enforcement SITE**: the **WIT-resource
+> EXPORTER** (a "Capability-Manager" component). Because "the component that EXPORTS the resource
+> implements its methods" (`WasmComponentModelWIT`, verified — one spec sentence), that exporter is
+> the place attenuation/revocation *policy is applied*, and it applies uniformly to any importing
+> component (C, Rust, JS) **only if** the composition is wired for complete mediation (shared-nothing
+> + unforgeable handles, and no consumer holds a direct import of the underlying capability — a
+> mis-wire yields "looks confined, enforces nothing"; verify per composition). **What is NOT
+> resolved:** the policy is still *imperative code in the exporter's own language* — the third axis
+> was a policy-*expression metalanguage*, and that remains open (this relocates the "library-level,
+> not language-level" gap of §2.5.1, it does not close it). Scope note: revocation here is
+> **call-time denial** (future calls refused), not reclaiming a handle held mid-call. SES/Endo is
+> repositioned to the richest *single-language exemplar* + optional inner reinforcement for the JS
+> anchor (feasible via SES's no-eval precompiled path — **UNVERIFIED on StarlingMonkey; prototype
+> target**). See doc 05 §2 and `03-architecture-spec.md` §4.B.1.
+
 ---
 
 ## 4. C and Endo.js/SES as pseudo-templates, mapped onto the WASM story
