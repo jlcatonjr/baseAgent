@@ -1,0 +1,2 @@
+timestamp,requesting_agent,action_reviewed,verdict,conditions,conditions_verified,signature
+2026-08-27T21:51:34Z,security,os-enforced-confinement P1: macOS Seatbelt write-confinement activated; escape test PASS (denies HOME + 4 control-plane paths; in-root allowed),PASS,escape-test-evidence-2026-08-27; repair-verified; checksums b63e/93d0/790b,yes,49f643e945122a969e1c3745030e22eae246b3c9545c2e4d5da544e68d983c43
