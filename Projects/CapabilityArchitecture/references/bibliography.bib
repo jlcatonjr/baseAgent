@@ -1,0 +1,325 @@
+% Bibliography — Modeled-Agent Confinement Architecture (baseAgent Capability Architecture, Track B)
+% Companion to 03-architecture-spec.md (DRAFT; the Phase 1 security/POLA literature review has now
+% landed for the citation grounding — see below — but the document as a whole remains DRAFT: it
+% still owes the proof-of-denial prototypes, the @security/@adversarial threat-model review, the
+% source-corpus grounding, and the remaining literature-review domains).
+%
+% Verification legend (see the note on each entry):
+%   PRIMARY = paper/thesis/spec/standard | DOCS = official project docs | BLOG = expert opinion
+%   INTERNAL = baseAgent/agentteams doc  | VERIFIED-LOCAL = confirmed against the local repo
+%   VERIFIED = record confirmed 2026-08-27 against an authoritative resolver (DOI/IEEE/USENIX/NDSS/OWASP)
+%   READ-VERBATIM = source body opened and read in the Phase 1 session (not only metadata)
+%   "fetch-blocked" = URL valid, corroborated via search, NOT read verbatim — confirm before quoting.
+%
+% Per the researchteam fail-closed / anti-fabrication ceiling: a citation is navigation for a
+% human to confirm, NOT proof. The four placeholders this file once flagged NOT-YET-GROUNDED
+% (Saltzer & Schroeder 1975, Miller 2006, OWASP LLM Top 10, macaroon attenuation) are NOW GROUNDED
+% by the completed Phase 1 review — copied verbatim from Projects/SecurityPOLA/references/bibliography.bib
+% (source of record: Projects/SecurityPOLA/01-literature-review.md, verified 2026-08-27). Keys adopt
+% the SecurityPOLA keys (the prior *_FLAGGED keys are retired); each still resolves to navigation for a
+% human to confirm, not proof.
+%
+% The external ocap/ABI/OS-mechanism entries below are carried (same keys/URLs) from the Track B
+% bibliography at Projects/LanguageAnchorSelection/references/bibliography.bib, which remains the
+% source of record for them.
+
+% ---------------------------------------------------------------------------
+% Object-capability / POLA anchor (Layer A) and confinement substrate (Layer B)
+% ---------------------------------------------------------------------------
+
+@misc{EndoSESGuide,
+  author       = {{Agoric / endojs}},
+  title        = {SES Guide: lockdown, harden, Compartment (Hardened JavaScript)},
+  howpublished = {endojs/endo},
+  url          = {https://github.com/endojs/endo/blob/master/packages/ses/docs/guide.md},
+  note         = {DOCS. Verbatim POLA: "By default, Compartments receive no ambient authority.
+                  They are created without host-provided APIs (for example no fetch)." Grounds Layer A.}
+}
+
+@misc{EndoRepo,
+  author       = {{endojs}},
+  title        = {Endo: a distributed secure JavaScript sandbox based on SES},
+  howpublished = {GitHub},
+  url          = {https://github.com/endojs/endo},
+  note         = {DOCS. Object-capability model, POLA, eventual-send, OCapN; Agoric/MetaMask production use.}
+}
+
+@misc{TC39Compartments,
+  author       = {{TC39}},
+  title        = {proposal-compartments (Stage 1)},
+  howpublished = {GitHub},
+  url          = {https://github.com/tc39/proposal-compartments/blob/master/4-compartment.md},
+  note         = {PRIMARY. Standards-track Compartment specification (Layer A is standards-track).}
+}
+
+@misc{WASIDesignPrinciples,
+  author       = {{WebAssembly WASI}},
+  title        = {WASI Design Principles and Capabilities},
+  howpublished = {GitHub},
+  url          = {https://github.com/WebAssembly/WASI/blob/main/docs/DesignPrinciples.md},
+  note         = {PRIMARY/DOCS. "A Wasm module or component starts with no ambient authority and can
+                  only do what the host explicitly grants"; unforgeable handles; preopened directories.
+                  Grounds Layer B. See also https://wasi.dev/security}
+}
+
+@misc{WasmCanonicalABI,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: Canonical ABI},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/advanced/canonical-abi.html},
+  note         = {PRIMARY/DOCS. Language toolchains lower to a shared Canonical ABI — makes Layer B
+                  language-agnostic (the C ABI / Canonical ABI is the shared meeting point).}
+}
+
+@misc{WasmComponentModelWIT,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: WIT (world, interface, resource, own/borrow)},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/design/wit.html},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). Discharges [CM-SPEC] for the
+                  interface layer: resource = "a handle to some entity that exists outside of the
+                  component ... Components can pass resources to each other via a handle"; own/borrow
+                  ("when a resource type name is wrapped with borrow<...>, it stands for a 'borrowed'
+                  resource ... the owner of an owned resource drops that resource, the resource is
+                  destroyed"); world = "a set of imports and exports"; interface = "a named set of
+                  types and functions". Grounds S2 (unforgeable handles) + S3 (pass a handle, not the
+                  object) in 04-wasm-metalanguage-investigation.md.}
+}
+
+@misc{WasmComponentModelWhy,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: Why the Component Model (shared-nothing)},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/design/why-component-model.html},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). Shared-nothing between
+                  instances: "a component may not export a memory and thus it cannot indirectly
+                  communicate to others by writing to its memory and having others read from that
+                  memory." Canonical ABI specifies "the bit-level representations of types". Grounds
+                  S4 (confine untrusted code) + the copied-across-boundary property. NOTE: the
+                  "stronger than a shared heap" comparison in doc 04 is that document's own analysis,
+                  not a spec claim.}
+}
+
+@misc{WasmComponentLanguageSupport,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: Language Support (multi-language bindings)},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/language-support.html},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). Documents building/consuming
+                  components from a shared WIT world across C/C++, C\#, Go, JavaScript (jco), Python
+                  (componentize-py), Rust, MoonBit, WAT, via wit-bindgen and language tools. Grounds
+                  the "WIT = language-neutral interface metalanguage that generates idiomatic bindings
+                  for many languages" claim (04 sec 3.2) — the surviving interface-metalanguage foothold.}
+}
+
+@misc{WasmComponentIntro,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: Introduction (WASI 0.2 as WIT definitions)},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/introduction.html},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "WASI 0.2.0 is a stable set of
+                  WIT definitions that components can target." Grounds the precise claim (WASI 0.2 =
+                  WIT-defined, component-targeting); doc 04's stronger "built on the Component Model"
+                  is softened to this WIT-based phrasing (PARTIAL on the fetched page).}
+}
+
+@phdthesis{Miller2006,
+  author = {Miller, Mark Samuel},
+  title  = {Robust Composition: Towards a Unified Approach to Access Control and Concurrency Control},
+  school = {Johns Hopkins University},
+  year   = {2006},
+  address = {Baltimore, MD},
+  url    = {https://jscholarship.library.jhu.edu/handle/1774.2/873},
+  note   = {PRIMARY, VERIFIED + READ-VERBATIM (2026-08-27). GROUNDS FLAGGED PLACEHOLDER #2 —
+             now read in the source, not merely corroborated (grounded by the Phase 1 review,
+             Projects/SecurityPOLA/01-literature-review.md). Full text: http://erights.org/talks/thesis/markm-thesis.pdf
+             (erights + JHU handle bot-block the automated fetcher; the identical PDF was fetched
+             and read this session via mirror https://worrydream.com/refs/Miller_2006_-_Robust_Composition.pdf).
+             Sections read: Ch.9 "The Object-Capability Paradigm" — Sec.9.3 "Selective Revocation:
+             Redell's Caretaker Pattern" (p.68, makeCaretaker returns [caretaker, gate]; the gate's
+             disable() revokes; "such access may dangerously exceed least authority. In order to
+             practice POLA, Alice might need to somehow restrict the rights she grants"); Sec.9.4
+             "Analysis and Blind Spots" (p.70; permission-vs-authority — "To render a permission-only
+             analysis useless, a threat model need not include either malice or accident; it need only
+             include subjects following security best practices"); the MEMBRANE pattern (Fig 9.3, p.71
+             — a caretaker that wraps every non-data reference crossing in either direction, "all
+             these caretakers revoke together"); Sec.9.5 "Access Abstraction" (p.72; "POLA simply
+             adds that authority should be handed out only on a need to do basis"). Also relevant:
+             Ch.2.2 "Attenuating Authority", Ch.8 "Bounding Access Rights", Ch.11 "Confinement",
+             Ch.21 "The Fractal Nature of Authority" (nested POLA multiplicatively reduces attack
+             surface). Grounds Layer-A attenuated-facet exposure, revocation, and the P2 attenuation
+             mapping in 03-architecture-spec.md.}
+}
+
+% ---------------------------------------------------------------------------
+% OS capability mechanisms (Layer C — the C / bare-metal anchor's outside-in POLA)
+% ---------------------------------------------------------------------------
+
+@inproceedings{Watson2010Capsicum,
+  author    = {Watson, Robert N. M. and Anderson, Jonathan and Laurie, Ben and Kennaway, Kris},
+  title     = {Capsicum: Practical Capabilities for {UNIX}},
+  booktitle = {19th USENIX Security Symposium},
+  year      = {2010},
+  url       = {https://www.usenix.org/conference/usenixsecurity10/capsicum-practical-capabilities-unix},
+  note      = {PRIMARY. cap\_enter() drops global-namespace access; cap\_rights\_limit() attenuates an fd;
+               "the fd is the capability." Grounds the FreeBSD arm of Layer C. Full PDF fetch 403.}
+}
+
+@misc{Landlock,
+  author       = {{The Linux Kernel}},
+  title        = {Landlock: unprivileged access control; seccomp BPF},
+  howpublished = {kernel.org},
+  url          = {https://docs.kernel.org/userspace-api/landlock.html},
+  note         = {PRIMARY. Unprivileged self-restriction; path_beneath filesystem scoping; documented
+                  limits (cannot restrict chmod/stat — not a general ocap model, so seccomp complements).
+                  Grounds the Linux arm of Layer C. seccomp: https://docs.kernel.org/userspace-api/seccomp_filter.html}
+}
+
+@misc{UnixScmRights,
+  author       = {{man7.org}},
+  title        = {unix(7): SCM\_RIGHTS file-descriptor passing},
+  howpublished = {man7.org},
+  url          = {https://www.man7.org/linux/man-pages/man7/unix.7.html},
+  note         = {PRIMARY. Passes an unforgeable reference to an open file description (like dup) across
+                  processes — the delegation channel for the P2 mapping (hand in authority, no ambient regain).}
+}
+
+% ---------------------------------------------------------------------------
+% Goose confinement finding (why Layer C is MANDATORY)
+% ---------------------------------------------------------------------------
+
+@misc{GooseSecurity,
+  author       = {{Block, Inc.}},
+  title        = {Goose SECURITY.md; permission modes; macOS sandbox},
+  howpublished = {block/goose},
+  url          = {https://github.com/block/goose/blob/main/SECURITY.md},
+  note         = {PRIMARY/DOCS. Runs with full user privileges by default; permission modes are in-process
+                  approval gates (not OS boundaries); optional off-by-default macOS-only Seatbelt sandbox
+                  (sandbox-exec + sandbox.sb + local egress proxy via GOOSE_SANDBOX); no native Linux/Windows
+                  sandbox. GOOSE_SANDBOX presence/semantics vary Desktop vs CLI vs version (verify in build).
+                  Some pages FETCH-BLOCKED; corroborated.}
+}
+
+% ---------------------------------------------------------------------------
+% Internal — baseAgent / agentteams (read this session; paths are source of record)
+% ---------------------------------------------------------------------------
+
+@misc{TrackBLanguageAnchor,
+  author       = {{baseAgent (Track B)}},
+  title        = {Language Anchor Selection for baseAgent},
+  howpublished = {baseAgent repo},
+  url          = {Projects/LanguageAnchorSelection/language-anchor-selection.report.md},
+  note         = {INTERNAL. Two-anchor design (C + Endo.js); WASM/WASI as confinement substrate; the
+                  "Goose confines nothing by default" finding; OS-mechanism -> P1/P2/P3 mapping.
+                  Itself UNVERIFIED/source-grounded — inherits the verification debt.}
+}
+
+@misc{AgentteamsWPScopingDocs,
+  author       = {{agentteams}},
+  title        = {Workspace Privilege Scoping (API reference)},
+  howpublished = {agentteams repo},
+  url          = {/Users/jamescaton/githubrepositories/agentteams/docs_src/api-reference/workspace-privilege-scoping.md},
+  note         = {INTERNAL. Shipped P1 (write confinement) / P2 (signed grants) / P3 (read-exclusion,
+                  outbound dual + P3b inbound advisory). Read this session.}
+}
+
+@misc{AgentteamsWPScopingReport,
+  author       = {{agentteams}},
+  title        = {Workspace Privilege Scoping — Findings \& Directions},
+  howpublished = {agentteams repo},
+  url          = {/Users/jamescaton/githubrepositories/agentteams/references/plans/workspace-privilege-scoping.report.md},
+  note         = {INTERNAL. Investigation report behind P1/P2/P3; "a macaroon without a macaroon's
+                  guarantees" (attenuation/revocation are the open edges of P2). Read this session.}
+}
+
+@misc{GooseOSConfinementHandoff,
+  author       = {{baseAgent -> agentteams}},
+  title        = {Handoff Report — OS-Enforced Confinement for the Goose Framework (closes P1-1)},
+  howpublished = {agentteams repo},
+  url          = {/Users/jamescaton/githubrepositories/agentteams/references/plans/goose-os-confinement.handoff.report.md},
+  note         = {INTERNAL. Design behind Layer D: goose:sandbox emission, deny network* default,
+                  named LLM-endpoint exfil residual, GOOSE_SANDBOX build-variance fail-closed. Read this session.}
+}
+
+@misc{AgentteamsP11Merged,
+  author       = {{agentteams}},
+  title        = {P1-1 — macOS Seatbelt OS-confinement for the Goose framework (commit f932f15)},
+  howpublished = {agentteams repo, branch main},
+  url          = {git:f932f15},
+  note         = {VERIFIED-LOCAL (2026-08-27). Confirmed on agentteams local main via git log /
+                  git branch --contains / git show --stat. Adds frameworks/_goose_sandbox_emit.py,
+                  host_features.py goose:sandbox token, cli/standalone_modes.py verify_goose_sandbox_wiring
+                  (--check-wiring analog), docs, and tests/test_goose_os_confinement.py. Grounds Layer D.
+                  CAVEAT: verified on the local checkout only — not confirmed as a released/tagged version.}
+}
+
+% ---------------------------------------------------------------------------
+% GROUNDED by the Phase 1 security/POLA literature review (2026-08-27).
+% These were the NOT-YET-GROUNDED placeholders the earlier DRAFT owed. Each is now grounded,
+% copied verbatim from Projects/SecurityPOLA/references/bibliography.bib (source of record:
+% Projects/SecurityPOLA/01-literature-review.md). Keys adopt the SecurityPOLA keys (the prior
+% *_FLAGGED keys are retired). Placeholder #2 (Miller2006, GROUNDED + READ-VERBATIM) is updated
+% in place in the ocap section above; #1, #3, #4 are here.
+% Still navigation for a human to confirm, not proof.
+% ---------------------------------------------------------------------------
+
+@article{SaltzerSchroeder1975,
+  author  = {Saltzer, Jerome H. and Schroeder, Michael D.},
+  title   = {The Protection of Information in Computer Systems},
+  journal = {Proceedings of the IEEE},
+  volume  = {63},
+  number  = {9},
+  pages   = {1278--1308},
+  year    = {1975},
+  doi     = {10.1109/PROC.1975.9939},
+  url     = {https://doi.org/10.1109/PROC.1975.9939},
+  note    = {PRIMARY, VERIFIED (2026-08-27, IEEE Xplore doc 9939 + DOI resolver).
+             GROUNDS FLAGGED PLACEHOLDER #1 (grounded by the Phase 1 review). The protection-principle
+             canon: economy of mechanism, fail-safe defaults, complete mediation, open design,
+             separation of privilege, LEAST PRIVILEGE, least common mechanism, psychological
+             acceptability. Also the origin of the "principle of least privilege" phrasing the ocap
+             POLA refines. Full text mirror: https://www.cs.virginia.edu/~evans/cs551/saltzer/}
+}
+
+@misc{OWASP-LLM-2025,
+  author       = {{OWASP GenAI Security Project}},
+  title        = {OWASP Top 10 for LLM Applications 2025},
+  howpublished = {OWASP GenAI Security Project},
+  year         = {2025},
+  url          = {https://genai.owasp.org/llm-top-10/},
+  note         = {DOCS, VERIFIED (2026-08-27). GROUNDS FLAGGED PLACEHOLDER #3 (load-bearing edition;
+                  grounded by the Phase 1 review). Community risk taxonomy. Load-bearing IDs for the
+                  spec: LLM01:2025 Prompt Injection (top-ranked, verified); LLM02:2025 Sensitive
+                  Information Disclosure (data exfil / DLP — bounds the T6 sanctioned-endpoint residual);
+                  LLM06:2025 Excessive Agency (over-granted operational autonomy — the least-authority
+                  case for tool-using agents). Stable landing:
+                  https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/}
+}
+
+@inproceedings{Birgisson2014,
+  author    = {Birgisson, Arnar and Politz, Joe Gibbs and Erlingsson, {\'U}lfar
+               and Taly, Ankur and Vrable, Michael and Lentczner, Mark},
+  title     = {Macaroons: Cookies with Contextual Caveats for Decentralized Authorization in the Cloud},
+  booktitle = {Proceedings of the Network and Distributed System Security Symposium (NDSS)},
+  year      = {2014},
+  url       = {https://www.ndss-symposium.org/ndss2014/ndss-2014-programme/macaroons-cookies-contextual-caveats-decentralized-authorization-cloud/},
+  note      = {PRIMARY, VERIFIED (2026-08-27, NDSS 2014 programme). GROUNDS FLAGGED PLACEHOLDER #4
+               (grounded by the Phase 1 review). HMAC-chained bearer credentials carrying CAVEATS that
+               attenuate and contextually confine authority; supports client-side attenuation and
+               third-party caveats — the attenuation/delegation the agentteams P2 grant forgoes
+               ("a macaroon without a macaroon's guarantees"). Honest ceiling: a symmetric-HMAC bearer
+               credential defends a keyless actor, not a key-holder. Full text mirror:
+               https://research.chalmers.se/publication/539211/file/539211_Fulltext.pdf}
+}
+
+@misc{Biscuit,
+  author       = {{Eclipse Biscuit Project}},
+  title        = {Biscuit Specifications: Public-Key-Signed Authorization Tokens with Offline Attenuation and Datalog Checks},
+  howpublished = {Eclipse Biscuit project specification},
+  year         = {2021},
+  url          = {https://doc.biscuitsec.org/reference/specifications.html},
+  note         = {DOCS, VERIFIED. Part of GROUNDING for FLAGGED PLACEHOLDER #4 (grounded by the Phase 1
+                  review). Public-key-signed, OFFLINE-ATTENUABLE macaroon successor with Datalog
+                  authorizer — the concrete design to study if baseAgent wants asymmetric signing and
+                  holder-side attenuation for P2. No peer-reviewed paper; the project spec is authoritative.}
+}

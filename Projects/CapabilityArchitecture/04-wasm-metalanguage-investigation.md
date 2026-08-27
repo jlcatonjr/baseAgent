@@ -32,7 +32,7 @@ adversarial LLM agent?**
 > (`resource` handles, shared-nothing instances, `world`/`interface` binding generation) are
 > **corroborated against the WebAssembly Component Model specification but are not yet grounded by
 > a dedicated entry in this project's bibliography** — they are flagged inline as
-> **[CM-SPEC, confirm before quoting]** and must be read verbatim before appearing in a compiled
+> **[CM-SPEC → VERIFIED 2026-08-27; see §8]** and must be read verbatim before appearing in a compiled
 > deliverable (researchteam fail-closed rule).
 >
 > **Dependency on Agent A (corpus grounding).** The security/ABM/ocap source corpus
@@ -123,9 +123,9 @@ descriptor *is* the capability, and there is no "open any path by name" primitiv
 (`WASIDesignPrinciples`, PRIMARY/DOCS). This is the direct WASM analogue of the C/OS
 **"the fd is the capability"** model (Capsicum `cap_enter()`; Landlock path-beneath rules;
 `SCM_RIGHTS` fd-passing — `Watson2010Capsicum`, `Landlock`, `UnixScmRights`). WASI Preview 1 is the
-POSIX-flavored fd/preopen snapshot; **WASI 0.2 / Preview 2 is defined *on top of* the Component
-Model** and expresses these same capabilities as typed interfaces **[CM-SPEC, confirm before
-quoting]**. Either way, WASI delivers real **S1** and a real **S4 (confinement of untrusted code)**
+POSIX-flavored fd/preopen snapshot; **WASI 0.2 / Preview 2 is a stable set of WIT definitions that
+components target** (`WasmComponentIntro`), expressing these same capabilities as typed interfaces
+**[CM-SPEC → VERIFIED 2026-08-27; see §8]**. Either way, WASI delivers real **S1** and a real **S4 (confinement of untrusted code)**
 substrate — it is purpose-built to run components you do not trust.
 
 ### 2.3 The Component Model, WIT, and the Canonical ABI
@@ -140,8 +140,7 @@ This is where WASM most closely resembles an ocap *language* rather than only a 
 - **`resource` types = unforgeable, typed handles.** WIT (the Component Model's interface
   definition language) lets an interface declare `resource` types: opaque handles the guest holds
   but cannot fabricate, forge, or dereference — they are engine-managed references, passed
-  `own`/`borrow`, that name a capability held on the other side of the boundary **[CM-SPEC,
-  confirm before quoting]**. This is a language-level realization of **S2 (unforgeable
+  `own`/`borrow`, that name a capability held on the other side of the boundary **[CM-SPEC → VERIFIED 2026-08-27; see §8]**. This is a language-level realization of **S2 (unforgeable
   capabilities)** and the core of **S3 (confused-deputy safety)**: a component receives a *handle
   to* "ask the model," never the model instance, so calling through the handle cannot leak the
   callee's authority to the caller — the same property the 03 spec assigns to Endo.js attenuated
@@ -150,7 +149,7 @@ This is where WASM most closely resembles an ocap *language* rather than only a 
 - **`world` / `interface` = the capability contract.** A component's `world` names exactly the
   imports it requires and the exports it offers. That is a machine-checkable statement of *least
   authority*: the component's total possible authority is the closure of its imports, and nothing
-  else is in scope **[CM-SPEC, confirm before quoting]**.
+  else is in scope **[CM-SPEC → VERIFIED 2026-08-27; see §8]**.
 
 ### 2.4 Scorecard (WASM vs the Track B POLA criteria)
 
@@ -226,7 +225,7 @@ a **target**, not an authoring language. The template's behavior must originate 
 
 WIT is language-neutral **by design**: its purpose is to describe an interface once and generate
 idiomatic bindings for many languages (C, Rust, JS, Python, …) that meet at the Canonical ABI
-**[CM-SPEC, confirm before quoting]**. That is *exactly* the shape of the capability-contract slice
+**[CM-SPEC → VERIFIED 2026-08-27; see §8]**. That is *exactly* the shape of the capability-contract slice
 of baseAgent's metalanguage: **"here are the capabilities a modeled agent may hold, their types,
 how they are passed (`own`/`borrow`), and which are unforgeable `resource` handles."** For that
 slice — the **ocap interface**, the part most load-bearing for confinement — WIT is a credible
@@ -252,6 +251,27 @@ without over-claiming an authoring role it cannot fill.
 **Net:** WASM is best understood as **a facilitator plus a partial interface-metalanguage (via
 WIT)** — not as baseAgent's whole portable metalanguage. The authoring metalanguage for *behavior*
 remains an open, separate question the operator has (correctly) not yet committed to building.
+
+### 3.5 A third axis the interface/behavior split omits (adversarial review, 2026-08-27)
+
+The interface-vs-behavior dichotomy above is **incomplete**, and the omission is load-bearing.
+baseAgent's defining purpose is not merely to *name* capabilities (interface) or *author* agent
+logic (behavior) — it is to enforce **POLA attenuation and revocation policy**: capabilities that
+are *strictly weaker* than the ones held, and that can be *revoked*. That is a **third axis**, and:
+
+- **WIT does not type it.** WIT has no subtyping; nothing in the interface language expresses that
+  one handle is a weaker facet of another (§2.5.1). So the "surviving foothold" (WIT-as-interface-
+  metalanguage, §3.2) covers *which* capabilities exist and *how they pass* — but **not** the
+  attenuation/revocation policy that is the confinement-critical part.
+- **WASM does not provide it.** No built-in caretaker or attenuated capability (§2.5.1) — it is a
+  host/library pattern (the macaroon/caretaker lineage: `Miller2006`, `Birgisson2014`, `Biscuit`).
+
+**Consequence for the verdict:** the headline "build the interface + facilitator slice" is correct
+but **understates the gap**. The attenuation/revocation *policy metalanguage* has **no home** in
+either WASM or WIT — it is neither the interface slice (done here, illustratively) nor the
+behavioral slice (deferred). It is a distinct, still-unbuilt piece, and it is precisely the layer
+baseAgent exists to provide. Any future "build the metalanguage" decision should treat the **policy
+axis** as a first-class deliverable, not a corollary of the interface or behavior work.
 
 ---
 
@@ -337,7 +357,7 @@ question remains genuinely open and should not be closed by declaring "WASM is i
    lacks (§2.5.1)? **[CORPUS-PENDING]** for the ocap-literature grounding from Agent A.
 3. **Component Model maturity.** WASI 0.2 / Preview 2 stability, async support, and toolchain
    coverage (which of C/Rust/JS/Python/Julia actually produce and consume components today)
-   **[CM-SPEC, confirm before quoting]** — this gates whether WIT-as-interface-metalanguage is
+   **[CM-SPEC → VERIFIED 2026-08-27; see §8]** — this gates whether WIT-as-interface-metalanguage is
    usable now or aspirational.
 4. **ABM partitioning.** Where is the confined-WASM ↔ fast-native line drawn for a model with many
    agents and frequent boundary crossings (§2.5.5)? This is the same open question the Track B
@@ -423,17 +443,56 @@ for the external ocap/ABI/OS entries: `Projects/LanguageAnchorSelection/referenc
 - The four-layer confinement architecture and Layer-B/D placement of WASM —
   `03-architecture-spec.md` (this project, DRAFT).
 
-**Flagged — confirm before quoting in a compiled deliverable:**
+**[CM-SPEC] — DISCHARGED 2026-08-27 (verbatim spec fetch; now grounded):**
 
-- **[CM-SPEC]** WebAssembly Component Model / WIT specifics — `resource` handles (`own`/`borrow`),
-  shared-nothing component instances, `world`/`interface` binding generation, WASI 0.2/Preview 2
-  built on the Component Model. Corroborated against the Component Model specification (the
-  bytecodealliance `component-model` spec referenced in `TrackBLanguageAnchor` ref 14 and the
-  `WasmCanonicalABI` entry) but **not yet grounded by a dedicated bibliography entry in this
-  project** — read verbatim and add a keyed entry before quotation.
+- **`resource` handles (`own`/`borrow`), `world`/`interface`** — VERIFIED against the WIT design
+  spec, keyed `WasmComponentModelWIT` ("A resource is a handle to some entity that exists outside of
+  the component"; borrow/own drop semantics; world = "a set of imports and exports"; interface =
+  "a named set of types and functions").
+- **Shared-nothing instances + Canonical ABI copy** — VERIFIED, keyed `WasmComponentModelWhy`
+  ("a component may not export a memory and thus it cannot indirectly communicate to others by
+  writing to its memory"; Canonical ABI specifies "the bit-level representations of types"). The
+  "stronger than a shared heap" phrasing is this document's own analysis, not a spec claim.
+- **WIT multi-language binding generation** — VERIFIED, keyed `WasmComponentLanguageSupport`
+  (C/C++, C#, Go, JS/jco, Python/componentize-py, Rust, MoonBit, WAT via wit-bindgen).
+- **WASI 0.2 relationship** — PARTIAL, keyed `WasmComponentIntro`: grounded as "WASI 0.2.0 is a
+  stable set of WIT definitions that components can target"; the stronger "built on the Component
+  Model" is softened to this WIT-based phrasing (see §2.2).
 - **[CORPUS-PENDING]** Deeper ocap / ABM / security-literature grounding is owed to Agent A's
   `source-corpus-surface5`, which was **operator-OOB-pending** at authoring time. No claim here
   depends on it; items so marked would be *strengthened*, not established, by it.
+
+---
+
+---
+
+## 9. Follow-on artifacts (plan `wasm-facilitator-foundation`, 2026-08-27)
+
+Acting on this investigation's verdict — *build the facilitator + interface slice; do not build the
+behavioral metalanguage* — the following were produced this session, all inside the guardrail
+(nothing compiled, bound, or implemented):
+
+1. **`[CM-SPEC]` flags discharged.** The Component-Model / WIT / Canonical-ABI claims this document
+   rests on were verified verbatim against the spec (fetched 2026-08-27) and grounded with keyed
+   bibliography entries `WasmComponentModelWIT`, `WasmComponentModelWhy`,
+   `WasmComponentLanguageSupport`, `WasmComponentIntro`. The only softened claim is WASI-0.2 (now
+   stated precisely as "a stable set of WIT definitions that components target"; §2.2, §8).
+2. **Illustrative WIT capability contract — `wit/ask-the-model.wit`.** The interface-metalanguage
+   slice (§3.2) made concrete for one capability: a `model` `resource` handle (unforgeable;
+   confused-deputy-safe `own`/`borrow`), an `attenuated-model` facet that *names the attenuation/
+   revocation gap as a host pattern* (§2.5.1, honest ceiling), and `modeled-agent` /
+   `confined-modeled-agent` `world`s whose import closure IS their least authority. **Not compiled,
+   not bound** — a design artifact "on paper" (§6.2.3).
+3. **WASI preopen proof-of-denial prototype — `prototypes/wasi-preopen-denial/`.** Source + an
+   operator-OOB run harness demonstrating S1/S4: an in-preopen write succeeds, an out-of-preopen
+   write is denied, an un-imported capability is unreachable. Running it needs a `wasmtime`/`rustup`
+   install (out-of-root → confinement-denied in-session), so it is an **operator-OOB** step; the
+   guardrail *permits* the concept-denial prototype, only the session's write-confinement blocks the
+   install (§6.3).
+
+**What remains deliberately un-started:** the *behavioral* authoring metalanguage (§6.1.1) — the
+open question the operator has not committed to building. This session strengthened the *interface*
+and *confinement* foundations it would sit on, without touching it.
 
 ---
 
