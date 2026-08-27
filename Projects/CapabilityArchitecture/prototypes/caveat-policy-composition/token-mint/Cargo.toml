@@ -1,0 +1,24 @@
+# Throwaway OFFLINE-AUTHORITY helper for the caveat-policy-composition CONCEPT DEMO (06 Candidate 1).
+# NOT a baseAgent crate; @0.0.x = "sketch". A NATIVE (host) binary — run OPERATOR-OOB by run.sh BEFORE
+# the components are built. It stands in for the offline root authority + a downstream holder:
+#   - mints a base authority biscuit granting right("ask")           (uses biscuit-auth)
+#   - APPENDS a narrowing block `check if call_count($n), $n < 3`     (biscuit offline attenuation)
+#   - prints the root PUBLIC key (paste into manager), both token base64 blobs, and the block
+#     REVOCATION IDENTIFIERS (paste into the revocation demo).
+# It authors NO evaluator and NO attenuation logic of its own — every mint/append/revocation-id call
+# is biscuit-auth's (guardrail HARD STOP). Native target (not wasm): it only generates DATA.
+[package]
+name = "token-mint"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "token-mint"
+path = "src/main.rs"
+
+[dependencies]
+# THE EXISTING library — used here for KeyPair, Biscuit builder, offline `append` attenuation,
+# base64 serialization, and revocation_identifiers(). Version pin ILLUSTRATIVE / version-specific.
+biscuit-auth = "5"
+hex = "0.4"

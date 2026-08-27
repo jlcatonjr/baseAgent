@@ -1,0 +1,37 @@
+# Throwaway Capability-Manager component for the caveat-policy-composition CONCEPT DEMO
+# (06 Candidate 1). NOT a baseAgent crate; @0.0.x = "sketch". Built OPERATOR-OOB with cargo-component
+# (target wasm32-wasip2). This is the 05 §F5 enforcement SITE turned into a 06 Candidate 1 EVALUATOR
+# HOST: it imports the raw model, exports the caveat-gated facet, and EVALUATES a biscuit token on
+# every ask. The evaluator is the EXISTING `biscuit-auth` crate — we author NO Datalog engine.
+[package]
+name = "manager"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen-rt = "0.x"
+
+# THE EVALUATOR — an EXISTING library. biscuit-auth is the reference (Rust) implementation of the
+# Biscuit token: verification, offline attenuation, and the Datalog authorizer (checks + allow/deny
+# policy). We consume it; we do not reimplement any of it (guardrail HARD STOP).
+#   Version pin is ILLUSTRATIVE — the exact API surface used in src/lib.rs is version-specific
+#   (Biscuit spec + biscuit-auth releases evolve; 06 §4 "verify per target"). PER-TARGET CAVEAT:
+#   biscuit-auth must build for wasm32-wasip2 (pure-Rust + ed25519 crypto — expected to, but this is
+#   exactly the "varying implementation completeness / verify per target" residual of 06 §4; CONFIRM
+#   before trusting). Nothing is built in-session, so this is UNVERIFIED here — flag.
+biscuit-auth = "5"
+
+[package.metadata.component]
+package = "baseagent-sketch:caveat-policy"
+
+[package.metadata.component.target]
+path = "../wit"
+world = "manager"
+
+[profile.release]
+opt-level = "s"
+strip = true

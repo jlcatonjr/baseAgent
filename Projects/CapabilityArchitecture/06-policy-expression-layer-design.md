@@ -117,6 +117,12 @@ This would **substantially advance** the third axis — collapsing "policy code 
 gap `05` §F5 only relocated; it does **not** fully close it (evaluators can diverge — §1; the
 residuals below stand). Calling it "closed" would repeat the §F5 overclaim one level up.
 
+> **Specced (2026-08-27):** `07-caveat-policy-layer-spec.md` takes this direction to a design
+> specification (Biscuit-grounded block/attenuation/revocation model, an evaluator contract at the
+> Capability-Manager site, and a forward roadmap with a go/no-go decision gate) plus a concept
+> prototype that composes an existing `biscuit-auth` evaluator with the site — a proposal, not a
+> build commitment.
+
 ## 4. Honest residuals (must not be closed by assertion)
 
 - **This is a direction, not a design.** No caveat language, evaluator, or token format is specified

@@ -361,5 +361,13 @@
   note         = {DOCS, VERIFIED. Part of GROUNDING for FLAGGED PLACEHOLDER #4 (grounded by the Phase 1
                   review). Public-key-signed, OFFLINE-ATTENUABLE macaroon successor with Datalog
                   authorizer — the concrete design to study if baseAgent wants asymmetric signing and
-                  holder-side attenuation for P2. No peer-reviewed paper; the project spec is authoritative.}
+                  holder-side attenuation for P2. No peer-reviewed paper; the project spec is authoritative.
+                  RE-VERIFIED VERBATIM 2026-08-27 (specifications + datalog pages) for doc 07:
+                  append-only signed BLOCK chain (authority block + restricting check blocks);
+                  MONOTONIC attenuation by construction ("adding a block can only restrict what a token
+                  can do, and never extend it"; blocks trust only authority/authorizer/same-block facts;
+                  removing a block invalidates the signature); REVOCATION-ID per block = its signature
+                  bytes, emitted as revocation_id(index, bytes); evaluation = validate each check then run
+                  allow/deny policies in order. TERMINATION/decidability of the Datalog is NOT documented
+                  on those pages (flagged in doc 07 as a requirement to prove, not an established fact).}
 }

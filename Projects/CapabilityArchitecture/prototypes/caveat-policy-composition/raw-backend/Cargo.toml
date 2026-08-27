@@ -1,0 +1,26 @@
+# Throwaway raw-backend component for the caveat-policy-composition CONCEPT DEMO (06 Candidate 1).
+# NOT a baseAgent crate; @0.0.x = "sketch". Built OPERATOR-OOB with cargo-component. Exports the
+# UNDERLYING (unattenuated, non-caveated) `raw-model` — the authority the manager gates behind a
+# biscuit token. Identical in role to A2's raw-backend; carried over unchanged.
+[package]
+name = "raw-backend"
+version = "0.0.1"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wit-bindgen-rt = "0.x"
+
+[package.metadata.component]
+package = "baseagent-sketch:caveat-policy"
+
+[package.metadata.component.target]
+path = "../wit"
+world = "raw-backend"
+
+[profile.release]
+opt-level = "s"
+strip = true
