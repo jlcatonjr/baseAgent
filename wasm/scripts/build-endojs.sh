@@ -12,7 +12,15 @@ node wasm/endojs/deny-probe.mjs
 
 if ! have jco; then warn "jco absent — skipping the componentize build (run 00-install-toolchain.sh)"; exit 0; fi
 mkdir -p "$ART"
+# componentize-js must RESOLVE the bare `import "ses"` in entry.mjs to a real module — otherwise it
+# fails with "Error opening file ./ses.js". Install ses locally (idempotent) so node resolution from
+# entry.mjs finds it. (Not global: componentize resolves relative to the entry file's package tree.)
+if [ ! -d "$REPO_ROOT/node_modules/ses" ]; then
+  log "npm install ses (componentize-js resolves the bare 'ses' import from here)"
+  ( cd "$REPO_ROOT" && npm install --no-save ses@^1.13.0 ) || die "npm install ses failed"
+fi
 log "componentize the SES agent (StarlingMonkey bundles ses + runs lockdown() inside the component)"
+# Resolve entry.mjs's imports from the repo root (where node_modules/ses lives).
 jco componentize wasm/endojs/entry.mjs \
   --wit wit/baseagent-abm.wit --world-name augmented-agent \
   --out "$ART/endojs-augmented.component.wasm"

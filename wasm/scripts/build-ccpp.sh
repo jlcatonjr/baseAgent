@@ -22,8 +22,11 @@ CFLAGS=(--target=wasm32-wasi --sysroot="$WASI_SDK/share/wasi-sysroot" -mexec-mod
 log "compile honest guest -> core module"
 "$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O2 src/guest.c "$GEN/augmented_agent.c" "$GEN/augmented_agent_component_type.o" -o "$ART/ccpp-augmented.core.wasm"
 ok "core -> $ART/ccpp-augmented.core.wasm"
-log "compile containment probe -> separate core module (-O1 preserves the deliberate UB)"
-"$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O1 containment-probe.c "$GEN/augmented_agent.c" "$GEN/augmented_agent_component_type.o" -o "$ART/ccpp-probe.core.wasm" || warn "probe build failed (non-fatal, diagnostic only)"
+log "compile containment probe -> STANDALONE core module (-O1 preserves the deliberate UB)"
+# The probe is standalone (its own exports; NOT the augmented-agent world) — do NOT link the generated
+# bindings (they demand the honest `step` export). Its one forged capability call is left as an
+# undefined wasm import (--allow-undefined); the point is that the boundary denies it, not that it links.
+"$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O1 -Wl,--allow-undefined containment-probe.c -o "$ART/ccpp-probe.core.wasm" || warn "probe build failed (non-fatal, diagnostic only)"
 
 log "core -> component (adapt wasi_snapshot_preview1 with the reactor adapter)"
 wasm-tools component new "$ART/ccpp-augmented.core.wasm" --adapt "wasi_snapshot_preview1=$ADAPTER" -o "$ART/ccpp-augmented.component.wasm"

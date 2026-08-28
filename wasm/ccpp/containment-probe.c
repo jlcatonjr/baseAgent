@@ -85,7 +85,7 @@ uint8_t probe_reach_beyond_linear_memory(uint32_t host_addr) {
 /* A minimal extern mirroring ONE generated import symbol, so the forged-handle call type-checks
  * standalone. The real signature comes from the generated bindings at build time; only the SHAPE
  * (a resource method taking a handle index) matters for the demonstration. */
-extern double baseagent_abm_rng_method_stream_next(int32_t forged_handle);
+extern double baseagent_abm_rng_method_stream_handle_next(int32_t forged_handle);
 
 /* CLAIM 3 — call an imported capability through a handle the host NEVER minted. A capability is a
  * host-table index, not a forgeable pointer. An out-of-range/unowned index is rejected at the
@@ -95,7 +95,7 @@ PROBE_EXPORT("probe_forge_capability_handle")
 double probe_forge_capability_handle(int32_t forged_handle) {
     /* We were handed no rng stream; we invent a table index. The boundary — not our code — decides,
      * and it denies. There is no path from a fabricated i32 to the host's authority. */
-    return baseagent_abm_rng_method_stream_next(forged_handle);
+    return baseagent_abm_rng_method_stream_handle_next(forged_handle);
 }
 
 /* Native-only driver so `clang -fsyntax-only`/a native build has a complete translation unit. Under
