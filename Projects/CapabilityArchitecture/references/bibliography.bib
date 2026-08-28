@@ -371,3 +371,44 @@
                   allow/deny policies in order. TERMINATION/decidability of the Datalog is NOT documented
                   on those pages (flagged in doc 07 as a requirement to prove, not an established fact).}
 }
+
+% ---------------------------------------------------------------------------
+% Consolidated from the parallel next-steps investigations (docs 09-13, 2026-08-27).
+% Each doc's own References section is the DETAILED source-of-record (URL + flag + verbatim
+% quote); these shared entries attribute the fetch-verification to the investigation that did it.
+% ---------------------------------------------------------------------------
+
+@misc{WitBindgenGuestLanguages,
+  author       = {{Bytecode Alliance}},
+  title        = {wit-bindgen: guest-language bindings generators for the Component Model},
+  howpublished = {GitHub},
+  url          = {https://github.com/bytecodealliance/wit-bindgen},
+  note         = {PRIMARY/DOCS. Fetch-verified 2026-08-27 in doc 09 (Julia) + doc 12 (XS). The
+                  guest-language set (Rust/C-C++/C#/Go/JS/Python/…) does NOT include Julia —
+                  the VERIFIED-negative grounding for doc 08 §4.5 / doc 09's "Julia is Route-C-only".}
+}
+
+@misc{JuliaWasmStatus,
+  author       = {{Julia community}},
+  title        = {Julia and WebAssembly: status (GSoC wasm project; StaticCompiler; discourse)},
+  howpublished = {julialang.org / discourse.julialang.org / juliapackages.com},
+  url          = {https://julialang.org/jsoc/gsoc/wasm/},
+  note         = {DOCS/COMMUNITY, fetch-verified 2026-08-27 in doc 09. Julia->wasm exists only as an
+                  experimental restricted-subset CORE wasm module (StaticCompiler/WebAssemblyCompiler
+                  via GPUCompiler+LLVM) — "mostly demos", no Component-Model/WIT/WASI target, no
+                  componentize-julia. UNVERIFIED for production/component use. See also
+                  https://discourse.julialang.org/t/julia-and-wasm/108482. Grounds the doc-08 Julia gap.}
+}
+
+@misc{ModdableXSWasm,
+  author       = {{Moddable / phoddie}},
+  title        = {Moddable XS in WebAssembly (Emscripten simulator + experimental tools build)},
+  howpublished = {github.com/Moddable-OpenSource/moddable; github.com/phoddie/runmod},
+  url          = {https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/wasm.md},
+  note         = {DOCS, fetch-verified 2026-08-27 in doc 12. XS compiles to wasm only as an
+                  Emscripten/browser SIMULATOR ("the Moddable SDK runs in WebAssembly") plus an
+                  experimental tools build ("These tools are experimental"); XS-as-a-WASI-0.2/
+                  Component-Model component is ABSENT. XS implements Hardened JS NATIVELY (Agoric-grade)
+                  but on the wrong substrate. Resolves doc 05 §F4 UNVERIFIED-2 negatively; see also
+                  https://github.com/phoddie/runmod/blob/master/wasmtools.md , https://www.moddable.com/agoric.}
+}
