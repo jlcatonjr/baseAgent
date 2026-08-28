@@ -74,14 +74,15 @@
    fraction ≥ a tolerance threshold; even a *mild* preference drives global segregation
    (mean same-kind fraction ~0.50 → ~0.91).
 2. **Sugarscape (rules G+M)** — agents harvest sugar, pay metabolism, and die if starved; population
-   falls to the landscape's **carrying capacity** and wealth **Gini** rises (~0.37).
+   falls to the landscape's **carrying capacity** and wealth **Gini** rises (~0.36; seed 42: 400 → 235).
 3. **Zero-intelligence traders (Gode–Sunder ZI-C)** — agents post random *budget-bounded* bids/asks;
-   prices converge to the **competitive equilibrium (~105)** at high allocative efficiency (~0.96).
+   prices converge to the **competitive equilibrium (~105)** at high allocative efficiency (~0.95).
 4. The three **validate the core in-session** and each reproduces its **textbook emergent result** —
    evidence the POLA structure does not distort the science. (The full suite — core + the three models
    + the augmentation and caveat layers — is **46 `pytest` tests, all passing**, run this session.
-   Note: `baseagent/README.md` and `ports/README.md` still quote a stale "21 passed" that predates the
-   `augment/` suites — the editions use the verified 46.)
+   Seed-42 reference figures: Schelling 0.50 → 0.91 (unhappy 407 → 0); Sugarscape 400 → 235, Gini 0.363;
+   ZI efficiency 0.95, price → CE 105. A stale "21 passed" was corrected to 46 across `baseagent/README.md`,
+   `ports/README.md`, and doc 15 this session.)
 5. Each model uses a **POLA endowment** (census / locale / sugar-view / market-handle + an RNG stream),
    never the whole world.
 **Source.** `baseagent/README.md`; the `baseagent/` model modules; `tests/` (46 tests, run 2026-08-28);

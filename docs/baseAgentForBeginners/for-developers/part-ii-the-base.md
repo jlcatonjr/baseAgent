@@ -61,8 +61,8 @@ result:
 | Model | Endowment (what the agent holds) | Result |
 |---|---|---|
 | **Schelling** | census (counts) + empty-cells + move | segregation ~0.50 → ~0.91 |
-| **Sugarscape** | scoped sugar-view + move | population → carrying capacity; Gini ~0.37 |
-| **ZI traders** | market handle (post + best-quote) | price → CE ~105; efficiency ~0.96 |
+| **Sugarscape** | scoped sugar-view + move | population → carrying capacity (400 → 235); Gini ~0.36 |
+| **ZI traders** | market handle (post + best-quote) | price → CE ~105; efficiency ~0.95 |
 
 `pytest tests/` runs all of it — **46 tests, ~2s** (core + models + the augmentation/caveat layers).
 More: [Reference S4](../reference/part-ii-the-base.md#S4).

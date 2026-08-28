@@ -16,7 +16,7 @@ Concept-first definitions for readers new to ABM and to object-capabilities.
   Sugarscape.
 - **Competitive equilibrium** — the price that clears a market; ZI traders converge to it without
   strategy.
-- **Gini coefficient** — a 0–1 measure of inequality; emerges in Sugarscape (~0.37).
+- **Gini coefficient** — a 0–1 measure of inequality; emerges in Sugarscape (~0.36).
 
 **Security terms**
 - **POLA (Principle of Least Authority)** — give each agent exactly the authority it needs, no more.

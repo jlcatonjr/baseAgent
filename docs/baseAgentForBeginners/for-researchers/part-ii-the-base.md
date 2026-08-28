@@ -58,13 +58,13 @@ agent. Its endowment: the census (counts), a view of nearby empty cells, and the
 ### Sugarscape (rules Growback + Metabolism)
 Agents live on a landscape of regenerating "sugar," harvest it, pay a metabolic cost each tick, and die
 if they run out. The population falls to the landscape's **carrying capacity**, and wealth inequality
-(the **Gini coefficient ~0.37**) emerges from identical rules plus positional luck. Its endowment: a
+(the **Gini coefficient ~0.36**) emerges from identical rules plus positional luck. Its endowment: a
 scoped view of nearby sugar, and movement.
 
 ### Zero-intelligence traders (Gode–Sunder ZI-C)
 Traders post **random** bids and asks, constrained only by their budget (a buyer never bids above its
 value; a seller never asks below its cost). With no strategy at all, prices converge to the
-**competitive equilibrium (~105)** at high allocative efficiency (~0.96). The lesson is the architecture's
+**competitive equilibrium (~105)** at high allocative efficiency (~0.95). The lesson is the architecture's
 thesis in miniature: **the guarantee comes from the *structure* (the budget constraint at the
 enforcement point), not from agent intelligence.** Its endowment: a market channel to post and observe
 best quotes — never the book.

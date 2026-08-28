@@ -14,7 +14,7 @@ Status legend: ✅ implemented & validated in-session · ⚙ design/proposal, no
 | S1 | Vision & purpose | `Projects/CapabilityArchitecture/01-agent-model-and-capability-augmentation.md` §1–2; `baseagent/README.md`; `.claude/CLAUDE.md` | ✅ |
 | S2 | The base agent | `baseagent/agent.py`; `baseagent/scheduler.py`; `baseagent/space.py` | ✅ |
 | S3 | Capabilities & endowment | `baseagent/capability.py`; `baseagent/model.py`; `wit/baseagent-abm.wit`; doc 01 §3–4 | ✅ |
-| S4 | The three models | `baseagent/README.md`; the model modules; `tests/` (**46 tests, all passing**, run 2026-08-28 — supersedes the stale "21 passed" in both READMEs); `ports/*/` results | ✅ |
+| S4 | The three models | `baseagent/README.md`; the model modules; `tests/` (**46 tests, all passing**, run 2026-08-28; a stale "21 passed" was corrected to 46 across both READMEs + doc 15 this session); `ports/*/` results | ✅ |
 | S5 | One framework, many languages | `ports/README.md`; `wit/baseagent-abm.wit`; `viz/trace-schema.md` | ✅ |
 | S6.0 | The tier spine | `ports/README.md`; docs 04, 08 | ✅ |
 | S6.1 | Plain native | `ports/README.md`; `Projects/CapabilityArchitecture/08-language-port-architecture.md` | ✅ |

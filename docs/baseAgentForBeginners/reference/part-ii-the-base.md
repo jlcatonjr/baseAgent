@@ -105,8 +105,8 @@ each reproduces its textbook emergent result.
 | Model | Mechanism | Emergent result | POLA endowment |
 |---|---|---|---|
 | **Schelling** | two kinds on a grid; an agent is content while its same-kind neighbour fraction ≥ a tolerance threshold; unhappy agents relocate | even a *mild* preference drives global segregation — mean same-kind fraction **~0.50 → ~0.91** | a `census` (counts, not neighbours) + empty-cell view + move |
-| **Sugarscape (G+M)** | agents harvest sugar, pay a metabolism, and die if starved; sugar regrows | population falls to the landscape's **carrying capacity**; wealth **Gini ~0.37** | a scoped sugar-view + move |
-| **Zero-intelligence traders** (Gode–Sunder ZI-C) | agents post *random, budget-bounded* bids/asks | prices converge to the **competitive equilibrium (~105)** at high allocative efficiency (~0.96) | a market handle: post + best-quote, never the book |
+| **Sugarscape (G+M)** | agents harvest sugar, pay a metabolism, and die if starved; sugar regrows | population falls to the landscape's **carrying capacity** (seed 42: 400 → 235); wealth **Gini ~0.36** | a scoped sugar-view + move |
+| **Zero-intelligence traders** (Gode–Sunder ZI-C) | agents post *random, budget-bounded* bids/asks | prices converge to the **competitive equilibrium (~105)** at high allocative efficiency (~0.95) | a market handle: post + best-quote, never the book |
 
 The lesson of ZI-traders is worth stating: near-optimal market prices emerge from agents with **no
 intelligence at all** — the structure (budget-bounded bids at the enforcement site), not agent
@@ -117,8 +117,8 @@ Each model uses a **POLA endowment** — a census / sugar-view / market-handle p
 — **never the whole world**. Together they are validated in-session by the test suite: **46 `pytest`
 tests, all passing** (core + the three models + the augmentation and caveat layers; run 2026-08-28).
 
-> Note for maintainers: `baseagent/README.md` and `ports/README.md` still quote a stale "21 passed"
-> that predates the `augment/` suites; the verified figure is 46.
+> Note for maintainers: the verified figure is **46** (a stale "21 passed", predating the `augment/`
+> suites, was corrected across `baseagent/README.md`, `ports/README.md`, and doc 15 this session).
 
 ## One framework, many languages {#S5}
 

@@ -24,7 +24,7 @@ the same base class with different endowments (doc 01).
 | `space.py` | `Grid` (model-owned) exposed to agents only as a scoped `LocaleView` capability |
 | `model.py` | `Model` (authority root that endows agents) + `RNGStream` capability |
 
-## Validated in-session (`pytest tests/` → 21 passed)
+## Validated in-session (`pytest tests/` → 46 passed)
 
 Three canonical models (`../models/`), each POLA-structured (agents endowed only with scoped
 capabilities — a census/locale/sugar-view/market-handle + an RNG stream — never the model or the
@@ -33,8 +33,8 @@ whole world) and each reproducing its textbook emergent result:
 | Model | Emergent result (seeded, in-session) |
 |---|---|
 | **Schelling** (`schelling.py`) | mean same-kind-neighbour fraction 0.50 → 0.91; unhappy 407 → 0 |
-| **Sugarscape** (`sugarscape.py`, rules G+M) | population 400 → carrying capacity 214; wealth Gini 0.372 |
-| **Zero-intelligence traders** (`zi_traders.py`, Gode–Sunder ZI-C) | allocative efficiency 0.96; prices converge to CE = 105 |
+| **Sugarscape** (`sugarscape.py`, rules G+M) | population 400 → carrying capacity 235; wealth Gini 0.363 |
+| **Zero-intelligence traders** (`zi_traders.py`, Gode–Sunder ZI-C) | allocative efficiency 0.95; prices converge to CE = 105 |
 
 ## Honest ceiling (doc 01 §2 / §8)
 
@@ -48,6 +48,6 @@ which this reference deliberately does not build. `tests/test_core.py` includes 
 ## Run
 
 ```bash
-python3 -m pytest -q tests/        # 21 passed
+python3 -m pytest -q tests/        # 46 passed (core, 3 models, augmentation + caveat)
 python3 models/zi_traders.py       # or schelling.py / sugarscape.py — prints its emergent metrics
 ```

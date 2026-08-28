@@ -21,14 +21,14 @@ The framework is anchored on **two** reference cores; the rest are ports of the 
 | **`c/` — bare-metal C** | *plain / efficiency* tier + the C-ABI/FFI seam (Route-C) | opaque handles, no runtime, maximal speed; the seam every native language crosses | discipline + OS/compiler + trust; raw `void*` handles are **forgeable** (the exact ceiling Layer-C OS confinement backstops) |
 
 The runnable **Python reference lives in `../baseagent/`** (not here): it is the pedagogical port and
-the in-session test oracle (`pytest tests/` → 21 passed). `rust/`, `cpp/`, `julia/` are additional
+the in-session test oracle (`pytest tests/` → 46 passed). `rust/`, `cpp/`, `julia/` are additional
 ports authored against the same two contracts.
 
 ## Status of each port
 
 | Port | Build/run in-session | Emergent results | Notable POLA property |
 |---|---|---|---|
-| **`../baseagent/` (Python)** | ✅ validated (`pytest`, 21) | Schelling 0.50→0.91 · Sugar 400→225, Gini 0.36 · ZI eff 0.96, price→CE 105 | reference semantics; honest ceiling: discipline not boundary |
+| **`../baseagent/` (Python)** | ✅ validated (`pytest`, 46) | Schelling 0.50→0.91 · Sugar 400→235, Gini 0.363 · ZI eff 0.95, price→CE 105 | reference semantics; honest ceiling: discipline not boundary |
 | **`c/` (canonical)** | ✅ validated (clang, clean) | Schelling 0.52→0.86 · Sugar 400→229, Gini 0.35 · ZI eff 0.96, price 108.8 vs CE 105 | opaque `void*` endowment; forgeable → Route-C ceiling stated |
 | **`endojs/` (canonical)** | ✅ logic validated (node); SES layer **OOB** | Schelling 0.50→0.92 · Sugar 400→211, Gini 0.38 · ZI eff 0.95, price 105.98 vs CE 105 | hardened closures (strongest); `lockdown()` authored, `npm i ses` blocked in-session |
 | **`rust/`** | ⚙ **OOB** (rustc absent) | expected (literature/Python-mirrored) | endowment = *owned fields*; `own`=move, `borrow`=`&mut` → POLA is **compile-time**, not asserted |

@@ -11,7 +11,7 @@ a generalized multi-language template.**
   **A + B + G**, then for **Track E multi-language ports + the D3 viz template**. Built so far:
   - **Python reference of Tracks A + B** (`../../baseagent/`) — BUILT, validated in-session by
     **Track G**; three canonical POLA models (`../../models/`) reproduce their textbook results
-    (`pytest tests/` → 21 passed).
+    (`pytest tests/` → 46 passed, incl. the augmentation + caveat suites).
   - **Track E ports** (`../../ports/`) — the **two canonical anchors** are runnable: **C** (bare-metal,
     clang, validated) and **Endo.js** (managed-ocap, node logic validated; SES `lockdown` OOB).
     **Rust / C++ / Julia** are authored against the same contracts, build operator-OOB (toolchains
