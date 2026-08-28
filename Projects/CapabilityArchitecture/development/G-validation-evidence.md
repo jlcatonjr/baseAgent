@@ -39,22 +39,33 @@ option* — earned by the Rust + C Route-W baselines, not before.
 | SES `lockdown()` holds **inside StarlingMonkey** (the wasm component) | `jco componentize` of the bundled `entry.mjs`, then the in-wasm deny-probe | ⏳ **PENDING** |
 
 Honest status (doc 05 §F3): node-passing does **not** imply StarlingMonkey-passing. Operator-run
-progress toward the in-wasm verdict, each error resolved in turn:
+progress toward the in-wasm verdict — every plumbing/toolchain gate cleared, each error resolved:
 1. WIT `stream` keyword → renamed `stream-handle` (shared fix; unblocked all three guests).
 2. `entry.mjs` top-level-await/dynamic-import → static import (StarlingMonkey Wizer pre-init forbids it).
-3. bare `import "ses"` unresolved → pre-bundle with esbuild (WIT imports external, ses inlined),
-   anchored by `wasm/endojs/package.json`. **Bundle validated in-session.**
-4. **CURRENT BLOCKER (not yet the SES verdict):** `componentize-js 0.10.0` fails to generate an
-   import wrapper for our **resource-based** WIT interfaces — it looks for a non-existent
-   `baseagent__abm$locale.js` and traps. Every capability is a `resource` + accessor; 0.10's
-   import-wrapper generation does not cover that. This is a **toolchain-maturity** limit, not a
-   contract defect (Rust + C bind the same resource-rich WIT and validate cleanly).
+3. bare `import "ses"` unresolved → `jco componentize --bundle` (jco's built-in Rolldown bundler),
+   `ses` in `wasm/endojs/node_modules` (anchored by `wasm/endojs/package.json`).
+4. jco 1.4/componentize-js 0.10 too old → upgraded to jco 1.32 / componentize-js 0.22 (+ the
+   `@bytecodealliance/preview2-shim` runtime dep). Cleared root-owned `~/.npm` + global node_modules
+   from earlier `sudo` runs.
 
-**Next step to clear it:** upgrade to current `jco` (≥ 1.11) + `componentize-js` (≥ 0.18), which
-support resource imports (`00-install-toolchain.sh` now installs/force-upgrades to latest). If the
-current toolchain still cannot package the resource-rich guest, that is a valid **§F3 refutation**:
-the Endo.js anchor stays validated under browser/Node SES (7/7 + deny-probe) and Route-W-for-JS
-awaits toolchain maturity. Either way, **the Rust + C WASM baseline is unaffected and validated.**
+**§F3 VERDICT — REFUTED (for our capability model, current toolchain).** With all plumbing cleared,
+componentize-js **0.22** (StarlingMonkey) does **not provide our resource-based WIT world imports as
+loadable modules** to the guest: `import { getView } from "baseagent:abm/locale"` fails at Wizer
+top-level eval — `Error loading module "baseagent:abm/locale": No such file or directory`. Every
+capability is a `resource` + accessor returning a resource; componentize-js's import registration does
+not cover resource-bearing imported interfaces (the README itself: *"experimental, no guarantees"*).
+Confirm with `jco componentize … --bundle --debug-bindings` (prints the `IMPORT{i}_NAME` list — our
+four interfaces are absent).
+
+**Consequences (all honest, none affecting the baseline):**
+- The **naive SES-in-wasm-via-componentize path does not work for a resource-rich capability WIT** in
+  jco 1.32 / componentize-js 0.22. This is exactly the outcome doc 05 §F3 flagged as possible.
+- The **Endo.js anchor remains fully validated under Node/browser SES** (`run-conformance.mjs` 7/7 +
+  `deny-probe.mjs`: baseline leaks, lockdown+Compartment blocks all three). Route-W-for-JS awaits
+  componentize-js resource-import support, OR a WIT-import shape componentize supports today (a
+  JS-only, non-resource import surface — a separate design question, not a change to the frozen
+  contract Rust + C validate).
+- **Rust + C Route-W remain green** — the WASM baseline is unaffected.
 
 ## Toolchain / environment notes (for reproducibility)
 - All builders are absent in the authoring sandbox; these results are the operator's. In-session the
