@@ -12,7 +12,7 @@
 // POLA (doc 01 §2/§3, WIT `locale.resource-at`): agents are PLAIN — no LLM. Each SugarAgent reaches
 // the world ONLY through a per-agent SugarView capability, scoped to its own position + vision. The
 // SugarField (every cell's value, capacities, growback) and the Grid stay with the model, captured
-// privately in the view's closure. Verified: endowment.names() === ["sugar"].
+// privately in the view's closure. endowment.names() === ["sugar","rng"] (rng added for the rule-M random tie-break).
 
 import { Agent, Model, Grid, RandomActivation, maybeHarden } from "../core/index.mjs";
 
@@ -96,17 +96,19 @@ export class SugarAgent extends Agent {
   step() {
     if (!this.alive) return;
     const view = this.cap("sugar");
+    const rng = this.cap("rng");
     const candidates = view.look();
-    // most sugar; nearest on a tie; lowest cell coord on a further tie (deterministic).
-    let [bestCell, bestSugar, bestDist] = candidates[0];
-    for (let i = 1; i < candidates.length; i++) {
-      const [cell, sugar, dist] = candidates[i];
-      const better =
-        sugar > bestSugar ||
-        (sugar === bestSugar && (dist < bestDist ||
-          (dist === bestDist && (cell[0] < bestCell[0] || (cell[0] === bestCell[0] && cell[1] < bestCell[1])))));
-      if (better) [bestCell, bestSugar, bestDist] = [cell, sugar, dist];
-    }
+    // Rule M (Epstein & Axtell): the MOST sugar, the NEAREST among those, and — critically — a
+    // RANDOM pick among the remaining ties. A deterministic coordinate tie-break (e.g. "lowest cell
+    // coord") instead biases every ambiguous move in one fixed direction: on the concentric
+    // equal-sugar rings around each peak many candidates tie, so agents systematically drift toward
+    // one corner (the up-left bias this replaces). Random ties keep the population symmetric.
+    let maxSugar = -Infinity;
+    for (const c of candidates) if (c[1] > maxSugar) maxSugar = c[1];
+    let minDist = Infinity;
+    for (const c of candidates) if (c[1] === maxSugar && c[2] < minDist) minDist = c[2];
+    const winners = candidates.filter((c) => c[1] === maxSugar && c[2] === minDist);
+    const bestCell = (winners.length === 1 ? winners[0] : rng.choice(winners))[0];
     const [hx, hy] = view.here();
     if (bestCell[0] !== hx || bestCell[1] !== hy) view.moveTo(bestCell);
     this.sugar += view.harvest();
@@ -146,7 +148,10 @@ export class SugarscapeModel extends Model {
       const sugar = this.rng.randint(sugarMin, sugarMax);
       const a = new SugarAgent(i, vision, metabolism, sugar, undefined);
       this.grid.place(a, cells[i]);
-      a.endowment = this.endow({ sugar: makeSugarView(this.grid, this.field, a, vision) });
+      a.endowment = this.endow({
+        sugar: makeSugarView(this.grid, this.field, a, vision),
+        rng: this.rngSubstream(i), // private stream for the rule-M random tie-break (POLA)
+      });
       this.add(a);
     }
 

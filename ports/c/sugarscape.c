@@ -97,28 +97,31 @@ static int view_harvest(SugarView *v) {              /* collect ALL sugar at own
     int amt = f->sugar[idx]; f->sugar[idx] = 0; return amt;
 }
 
-typedef struct { SugarView *sugar; } SugarEndow;
+typedef struct { SugarView *sugar; ba_rng *rng; } SugarEndow;
 
 /* ============================================================================================
  * Behavior — Rule M, acting only through the endowed SugarView.
  * ============================================================================================ */
 static bool sugar_step(ba_agent *self) {
     SugarAgent *a = (SugarAgent *)self;
-    SugarView *view = ((SugarEndow *)self->endowment)->sugar;
+    SugarEndow *e = (SugarEndow *)self->endowment;
+    SugarView *view = e->sugar;
 
     Candidate cand[64];
     int n = view_look(view, cand, 64);
-    Candidate best = cand[0];
-    for (int i = 1; i < n; ++i) {
-        /* Prefer more sugar, then nearer, then lower (x,y) — deterministic for a fixed seed. */
-        Candidate c = cand[i];
-        int better = 0;
-        if (c.sugar != best.sugar) better = c.sugar > best.sugar;
-        else if (c.dist != best.dist) better = c.dist < best.dist;
-        else if (c.x != best.x) better = c.x < best.x;
-        else better = c.y < best.y;
-        if (better) best = c;
-    }
+    /* Rule M (Epstein & Axtell): the most sugar, the nearest among those, and — critically — a
+     * RANDOM pick among the remaining ties. A deterministic (x,y) tie-break instead drifts agents
+     * toward one corner on the concentric equal-sugar rings around each peak; random ties keep the
+     * population symmetric (still reproducible: the agent's own seeded substream). */
+    int max_sugar = cand[0].sugar;
+    for (int i = 1; i < n; ++i) if (cand[i].sugar > max_sugar) max_sugar = cand[i].sugar;
+    int min_dist = 1 << 30;
+    for (int i = 0; i < n; ++i)
+        if (cand[i].sugar == max_sugar && cand[i].dist < min_dist) min_dist = cand[i].dist;
+    int win[64], nw = 0;
+    for (int i = 0; i < n; ++i)
+        if (cand[i].sugar == max_sugar && cand[i].dist == min_dist) win[nw++] = i;
+    Candidate best = cand[win[nw == 1 ? 0 : (int)ba_rng_int_below(e->rng, (uint32_t)nw)]];
     if (best.x != a->x || best.y != a->y) view_move(view, best.x, best.y);
     a->sugar += view_harvest(view);
     a->sugar -= a->metabolism;
@@ -130,7 +133,7 @@ static bool sugar_step(ba_agent *self) {
  * ============================================================================================ */
 typedef struct {
     Grid *grid; SugarField *field;
-    SugarAgent *agents; SugarView *views; SugarEndow *endows;
+    SugarAgent *agents; SugarView *views; SugarEndow *endows; ba_rng **rngs;
     size_t n0;                 /* initial population (backing storage size) */
     ba_agent **pop; size_t n;  /* current live population */
     ba_rng *model_rng; uint64_t seed;
@@ -167,6 +170,7 @@ static SugarModel *sugar_new(int n, int w, int h, int growback,
     m->agents = calloc(n, sizeof(SugarAgent));
     m->views  = calloc(n, sizeof(SugarView));
     m->endows = calloc(n, sizeof(SugarEndow));
+    m->rngs   = calloc(n, sizeof(ba_rng *));
     m->pop    = calloc(n, sizeof(ba_agent *));
 
     size_t ncells = (size_t)w * h;
@@ -185,7 +189,8 @@ static SugarModel *sugar_new(int n, int w, int h, int growback,
         int cell = cells[i]; a->x = cell % w; a->y = cell / w;
         m->grid->occ[a->y * w + a->x] = &a->base;
         m->views[i]  = (SugarView){ .grid = m->grid, .field = m->field, .owner = a, .vision = a->vision };
-        m->endows[i] = (SugarEndow){ .sugar = &m->views[i] };
+        m->rngs[i]   = ba_rng_substream(seed, (uint64_t)i);  /* private stream for the tie-break */
+        m->endows[i] = (SugarEndow){ .sugar = &m->views[i], .rng = m->rngs[i] };
         a->base.endowment = &m->endows[i];
         m->pop[i] = &a->base;
     }
@@ -227,6 +232,8 @@ static double gini(const int *vals, size_t n) {
 }
 
 static void sugar_free(SugarModel *m) {
+    for (size_t i = 0; i < m->n0; ++i) ba_rng_free(m->rngs[i]);
+    free(m->rngs);
     free(m->agents); free(m->views); free(m->endows); free(m->pop);
     free(m->grid->occ); free(m->grid);
     free(m->field->cap); free(m->field->sugar); free(m->field);

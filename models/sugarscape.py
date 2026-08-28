@@ -177,13 +177,17 @@ class SugarAgent(Agent):
             return
         view = self.cap("sugar")
 
-        # Rule M: among own site + unoccupied visible sites, pick the most sugar, nearest on a
-        # tie, then lowest cell coord on a further tie (deterministic for a fixed seed).
+        # Rule M (Epstein & Axtell): pick the most sugar, the nearest among those, and — critically
+        # — a RANDOM choice among the remaining ties. A deterministic coordinate tie-break instead
+        # biases every ambiguous move one fixed way: on the concentric equal-sugar rings around each
+        # peak many candidates tie, so agents drift toward one corner. Random ties keep the
+        # population symmetric around the peaks (still reproducible: the RNG is the agent's seeded
+        # substream).
         candidates = view.look()
-        best_cell, best_sugar, best_dist = candidates[0]
-        for cell, sugar, dist in candidates[1:]:
-            if (sugar, -dist, cell) > (best_sugar, -best_dist, best_cell):
-                best_cell, best_sugar, best_dist = cell, sugar, dist
+        max_sugar = max(sugar for _, sugar, _ in candidates)
+        min_dist = min(dist for _, sugar, dist in candidates if sugar == max_sugar)
+        winners = [cell for cell, sugar, dist in candidates if sugar == max_sugar and dist == min_dist]
+        best_cell = winners[0] if len(winners) == 1 else self.cap("rng").choice(winners)
 
         if best_cell != view.here():
             view.move_to(best_cell)
@@ -229,7 +233,10 @@ class SugarscapeModel(Model):
             a = SugarAgent(aid=i, vision=vision, metabolism=metabolism, sugar=sugar,
                            endowment=Endowment())
             self.grid.place(a, cells[i])
-            a.endowment = Endowment(sugar=SugarView(self.grid, self.field, a, vision))
+            a.endowment = Endowment(
+                sugar=SugarView(self.grid, self.field, a, vision),
+                rng=self.rng_substream(i),  # private stream for the rule-M random tie-break (POLA)
+            )
             self.add(a)
 
         self.collect("population", lambda m: len(m.agents))

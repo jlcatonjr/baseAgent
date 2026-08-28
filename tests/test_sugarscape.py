@@ -75,12 +75,13 @@ def test_pola_agent_is_endowed_only_with_scoped_sugar_view():
     m = SugarscapeModel(n=3, seed=SEED)
     agent = m.agents[0]
     assert isinstance(agent, SugarAgent)
-    assert agent.endowment.names() == ("sugar",)
+    assert agent.endowment.names() == ("rng", "sugar")
     view = agent.cap("sugar")
     assert isinstance(view, SugarView)
 
-    # Un-endowed authorities are unreachable BY NAME (POLA), not merely denied.
-    for missing in ("field", "grid", "model", "rng"):
+    # Un-endowed authorities are unreachable BY NAME (POLA), not merely denied. (`rng` and `sugar`
+    # ARE endowed — the scoped view + the private stream for the rule-M random tie-break.)
+    for missing in ("field", "grid", "model"):
         try:
             agent.cap(missing)
             assert False, f"agent must not be endowed with {missing!r}"
