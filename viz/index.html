@@ -88,9 +88,11 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
 <div class="controls">
   <label>model
     <select id="model">
-      <option value="schelling">Schelling segregation</option>
-      <option value="sugarscape">Sugarscape</option>
-      <option value="zi">Zero-intelligence traders</option>
+      <option value="schelling">Schelling segregation (Endo.js)</option>
+      <option value="sugarscape">Sugarscape (Endo.js)</option>
+      <option value="zi">Zero-intelligence traders (Endo.js)</option>
+      <option value="schelling-ccpp">Schelling — C wasm component</option>
+      <option value="schelling-rust">Schelling — Rust wasm component</option>
     </select>
   </label>
   <label id="param-wrap">threshold <input type="number" id="param" step="0.05" min="0" max="1" value="0.55"></label>
@@ -156,6 +158,9 @@ const [{ SchellingModel }, { SugarscapeModel }, { ZIMarketModel }] = await Promi
   import("../ports/endojs/models/sugarscape.mjs"),
   import("../ports/endojs/models/zi_traders.mjs"),
 ]);
+// shared host for the C/Rust WASM-component engines (drives a real Schelling model whose agent
+// decision runs inside the operator-built, jco-transpiled augmented-agent component).
+const { createWorld } = await import("../wasm/demo/schelling-host.mjs");
 const tip = $("tip");
 function showTip(evt, html) {
   tip.innerHTML = html; tip.hidden = false;
@@ -236,8 +241,33 @@ function ziEngine(p) {
     },
   };
 }
-const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine };
-const PARAM_LABEL = { schelling: ["threshold", 0.55, 0.05, 0, 1], sugarscape: ["agents (n)", 400, 10, 1, 2500], zi: null };
+// A WASM-component engine: the agent DECISION runs inside the operator-built, jco-transpiled
+// augmented-agent component (C or Rust); the shared host (createWorld) mints each agent's scoped
+// capabilities and mediates every ask(). Reset is ASYNC (fetch + instantiate the component).
+function wasmSchellingEngine(p, lang, base) {
+  let world = null, inst = null, t = 0;
+  const legend = { 0: { label: "empty", color: "#1a1d26" }, 1: { label: "type A", color: "#4f9cf9" }, 2: { label: "type B", color: "#f97066" } };
+  const scal = () => ({ segregation: world.segregation(), "ask()": world.ctx.backendCalls });
+  return {
+    meta: () => ({ model: `schelling · ${lang} wasm component`, grid: { width: 30, height: 30 }, cell_kind: "categorical", legend }),
+    async reset() {
+      const dir = `../wasm/wasm-artifacts/${lang}-augmented-transpiled/`;
+      const mod = await import(dir + base + ".component.js");
+      const getCore = async (name) => WebAssembly.compileStreaming(fetch(dir + name));
+      world = createWorld({ width: 30, height: 30, seed: +p.seed || 42 });
+      inst = typeof mod.instantiate === "function" ? await mod.instantiate(getCore, world.imports) : mod;
+      t = 0;
+    },
+    snapshot: () => ({ t, cells: world.frameCells(), scalars: scal() }),
+    advance() { const moved = world.tick(() => inst.step()); t += 1;
+      return { t, cells: world.frameCells(), scalars: scal(), done: moved === 0 && t > 3 }; },
+  };
+}
+const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
+  "schelling-ccpp": (p) => wasmSchellingEngine(p, "ccpp", "ccpp-augmented"),
+  "schelling-rust": (p) => wasmSchellingEngine(p, "rust", "rust-augmented") };
+const PARAM_LABEL = { schelling: ["threshold", 0.55, 0.05, 0, 1], sugarscape: ["agents (n)", 400, 10, 1, 2500],
+  zi: null, "schelling-ccpp": null, "schelling-rust": null };
 
 // ---- live state + recorder ----------------------------------------------------------------------
 let engine = null, meta = null, timer = null;
@@ -389,7 +419,7 @@ function render(delta) {
   drawGrid(delta); drawScalars(delta); drawCharts();
   $("tick").textContent = "t = " + delta.t;
 }
-function reset() {
+async function reset() {
   stop(); $("err").textContent = "";
   const kind = $("model").value;
   const params = { seed: $("seed").value, param: $("param").value };
@@ -398,7 +428,13 @@ function reset() {
     meta = engine.meta();
   } catch (err) { $("err").textContent = "reset failed: " + err.message; return; }
   rec.frames.length = 0; rec.events.length = 0; for (const k in rec.series) delete rec.series[k];
-  engine.reset();
+  try {
+    await engine.reset();   // async for the WASM-component engines (fetch + instantiate); instant for the JS engines
+  } catch (err) {
+    $("err").textContent = "load failed: " + err.message +
+      " — for a wasm component, build the artifacts (wasm/scripts/build-*.sh) and serve from the repo root.";
+    engine = null; return;
+  }
   sizeCanvas(); drawLegend();
   const first = engine.snapshot(); record(first); render(first);
   $("meta").textContent = `model=${meta.model}${meta.grid ? ` · ${meta.grid.width}×${meta.grid.height}` : ""} · seed=${params.seed}`;
@@ -409,8 +445,8 @@ function tick() {
   record(delta); render(delta);
   if (delta.done) { stop(); $("tick").textContent += " · converged"; }
 }
-function play() {
-  if (!engine) reset();
+async function play() {
+  if (!engine) { await reset(); if (!engine) return; }
   stop(); $("play").textContent = "❚❚ pause";
   const delay = 130 - +$("speed").value;   // higher speed slider = shorter delay
   timer = setInterval(tick, Math.max(0, delay));

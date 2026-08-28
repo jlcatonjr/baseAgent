@@ -36,6 +36,13 @@ handing it scoped DOM functions.
 | **Sugarscape** | scalar heatmap (canvas) | landscape depletes/regrows; population dies to carrying capacity, Gini rises |
 | **Zero-intelligence traders** | series + trade scatter | trade prices converge to CE 105 tick by tick |
 
+The dropdown also offers **Schelling — C wasm component** and **Schelling — Rust wasm component**:
+each agent's decision runs inside the operator-built, `jco`-transpiled augmented-agent WASM component
+(reusing `../wasm/demo/schelling-host.mjs`, the host validated in node by
+`wasm/demo/schelling-wasm.mjs`), mediated by the host. These require the built artifacts in
+`wasm/wasm-artifacts/<lang>-augmented-transpiled/` (`wasm/scripts/build-*.sh`) and the server rooted
+at the repo; if absent, the viewer shows a "build the artifacts" message.
+
 ## Controls & interactivity
 
 - **model / seed / param** — reconstruct the model live (threshold for Schelling, agent count for
