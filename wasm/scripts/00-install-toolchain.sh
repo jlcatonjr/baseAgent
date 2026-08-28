@@ -76,6 +76,13 @@ else ok "wit-bindgen $WIT_BINDGEN_VER present"; fi
 
 # --- node tools: jco + componentize-js -------------------------------------------------------------
 need node
+# Preflight: a prior `sudo` run can leave ROOT-OWNED files inside ~/.npm/_cacache, which makes a later
+# non-sudo `npm install` fail with EACCES. Detect + tell the user the exact fix (don't chown for them).
+if [ -d "$HOME/.npm/_cacache" ] && find "$HOME/.npm/_cacache" -user 0 -print -quit 2>/dev/null | grep -q .; then
+  die "~/.npm contains root-owned files (from an earlier sudo run) — npm will fail with EACCES.
+   Fix it, then re-run WITHOUT sudo:
+     sudo chown -R $(id -u):$(id -g) \"$HOME/.npm\""
+fi
 # Install/upgrade to CURRENT jco + componentize-js. Force-upgrade an old jco (< 1.11) — 1.4/0.10 can't
 # componentize resource-based WIT (the endojs gate). Does not affect the validated Rust/C flow, which
 # uses `jco transpile` + world-binding via wasm-tools.
