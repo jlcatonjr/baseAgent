@@ -1,11 +1,16 @@
 # 03 — Modeled-Agent Confinement Architecture (baseAgent Capability Architecture)
 
-**How baseAgent confines the *simulated* agents inside its agent-based model (ABM) — each one holding an LLM + Goose harness that may be compromised or adversarial — down to least authority, by construction and by OS mechanism.**
+**How baseAgent confines the *simulated* agents inside its agent-based model (ABM) that are **LLM/Goose-AUGMENTED** — an optional capability (`01`) that makes them potentially compromised or adversarial — down to least authority, by construction and by OS mechanism. (Plain, un-augmented agents are trusted native objects, out of scope here.)**
 
 - **Project:** baseAgent — a generalized, POLA-enforcing agent-based-modeling framework
 - **Component:** Capability Architecture / `03-architecture-spec.md`
 - **Track:** Track B — modeled-agent confinement (WASM/WASI substrate + Goose outside-in)
 - **Plan:** `tmp/by-week/2026-W35/trackb-agent-confinement.plan.md`, step 1 (create + draft)
+- **Foundational model:** `01-agent-model-and-capability-augmentation.md` — the base `Agent` is a
+  plain OOP object (state + behavior, scheduler-driven); the LLM/Goose harness is an **optional,
+  POLA-governed capability** an agent may be *endowed* with, and that endowment *is* the
+  security/efficiency tier boundary. This spec is the specification of the **augmented** case; read
+  `01` first for why a plain agent needs none of the machinery below.
 - **Companion:** `04-wasm-metalanguage-investigation.md` — investigates whether WASM/WIT can *be* or
   *facilitate* the portable metalanguage (verdict: facilitator + partial WIT interface-metalanguage,
   not the whole metalanguage; §3.5 names the attenuation/revocation *policy* axis as still-unbuilt).
@@ -63,16 +68,38 @@ boundary is a cooperative-by-default developer convenience; the modeled-agent bo
 assumes an **actively hostile** occupant and must hold against it. This spec is written to the
 second, adversarial, threat model throughout.
 
-### 1.2 What a "modeled agent" is here
+**A second distinction, within the modeled-agent problem (see `01`).** "The modeled agents inside
+the ABM" is not a uniform population. A **plain** modeled agent — a base OOP object with state, a
+`step()`, and grant-only references, holding **no LLM and no Goose harness** — is *trusted native
+code* and runs on the fast path with **none** of the confinement machinery below; ordinary POLA
+(grant-only handles) is its whole security story (`01` §2, §8). What pulls a modeled agent into the
+adversarial tier this document specifies is **augmentation**: endowing it with the "ask the model"
+(LLM) and/or Goose-harness capability. Augmentation *is* the security/efficiency tier boundary
+(`01` §5, §7): plain → trusted/native/fast; augmented → confined/mediated/assumed-adversarial. So
+every boundary in this spec targets the **LLM-augmented** modeled agent; a model with a million
+plain agents and a handful of augmented ones pays this confinement cost only for the handful. The
+threat and mechanism claims below are unchanged — they simply have their subject named precisely:
+the augmented occupant.
 
-A modeled agent is a simulated ABM entity that is granted an **LLM harness** (it can call a
-language model) and a **Goose harness** (it can run agentic tool-use — filesystem, shell,
+### 1.2 What a "modeled agent" is here — specifically, the *augmented* one
+
+The base modeled agent is just an OOP object — state, a `step()`, and the grant-only references it
+was handed at construction (`01` §2). **This section describes the confined case: an
+LLM-*augmented* modeled agent** — the base object *endowed* with the "ask the model" (LLM) and
+Goose capabilities. A plain (un-augmented) modeled agent holds neither, is trusted native code, and
+needs none of the four-layer machinery below; the confinement engages precisely *because* an agent
+was augmented (`01` §4–§5, §8).
+
+An augmented modeled agent is a simulated ABM entity that is granted an **LLM harness** (it can call
+a language model) and a **Goose harness** (it can run agentic tool-use — filesystem, shell,
 network — via the Goose runtime). It authors and runs code, calls tools, and reads/writes a
 private scratch area. In the adversarial case, its LLM has been jailbroken or prompt-injected,
 or the code it authored is deliberately malicious. The architecture must confine it so that a
-fully hostile modeled agent still cannot: write outside its own scratch root, read a sibling
-agent's or the model's private state, obtain ambient authority, inherit the model's write
-authority (confused deputy), or exfiltrate freely to the network.
+fully hostile augmented modeled agent still cannot: write outside its own scratch root, read a
+sibling agent's or the model's private state, obtain ambient authority, inherit the model's write
+authority (confused deputy), or exfiltrate freely to the network. (The "adversarial" posture is a
+property of the *LLM/harness capability*, not of ABM agents as such — holding that capability is
+what makes the occupant the assumed-hostile case; `01` §4.2.)
 
 ### 1.3 Why this is mandatory, not optional
 

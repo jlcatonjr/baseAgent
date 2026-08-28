@@ -7,8 +7,15 @@ Every external claim carries a VERIFIED/UNVERIFIED flag; honest ceilings are nam
 
 ## The architecture in one paragraph
 
-baseAgent confines a potentially-adversarial modeled agent by making **object-capability / POLA
-discipline a property of a language-neutral BOUNDARY**, so any language port inherits it. The
+baseAgent's `Agent` is **first a standard OOP agent-based-modeling object** (state + behavior),
+like NetLogo/MASON/MESA; an **LLM + agentic harness is an OPTIONAL, POLA-governed capability an
+agent may be *endowed* with — an augmentation, not the base** (`01`). This reconciles the three
+goals: a **plain agent runs native/fast with no per-agent adversarial-confinement cost (efficient —
+given its interactions stay off the mediated boundary; `01` §8)**; confinement engages
+**only for agents holding the adversarial LLM capability (secure)**; capabilities are à-la-carte so
+any mix of plain and augmented agents works (**flexible**). For the *augmented* case, baseAgent
+confines the potentially-adversarial agent by making **object-capability / POLA discipline a
+property of a language-neutral BOUNDARY**, so any language port inherits it. The
 boundary is: **WIT interface contracts** (unforgeable `resource` handles, `own`/`borrow`) over the
 **Canonical ABI** (≈ the C ABI), enforced at a **Capability-Manager** component that mediates every
 capability call, with **attenuation/revocation policy** expressed (proposed) as **portable caveat
@@ -23,7 +30,8 @@ preserving POLA via the boundary and low-level fidelity where the language is na
 
 | Doc | Subject | One-line result |
 |---|---|---|
-| `03-architecture-spec.md` | Four-layer modeled-agent confinement (A/B/C/D) + §4.B.1 Capability-Manager | The confinement stack; layers are enforcement, D is provenance |
+| `01-agent-model-and-capability-augmentation.md` | **The agent model (foundational)** | **Base `Agent` = plain OOP object; LLM/harness = optional POLA-governed augmentation; augmentation is the efficiency/security tier boundary. Read first.** |
+| `03-architecture-spec.md` | Four-layer confinement of the *augmented* agent (A/B/C/D) + §4.B.1 Capability-Manager | The confinement stack; layers are enforcement, D is provenance |
 | `04-wasm-metalanguage-investigation.md` | Can WASM *be* the metalanguage? | **Verdict:** facilitator + partial *interface* metalanguage (WIT), not the whole thing; §3.5 names the attenuation/revocation "third axis" |
 | `05-ses-wasm-composition-investigation.md` | SES-in-WASM × the Component Model | The **Capability-Manager (WIT-resource exporter) is the language-neutral *enforcement site*** (§F5) — a site, not a policy metalanguage |
 | `06-policy-expression-layer-design.md` | How to express the policy portably | **Direction:** policy-as-portable-caveat-DATA; a *reduction* (N ports → 1 evaluator/host), not elimination |
@@ -34,6 +42,7 @@ preserving POLA via the boundary and low-level fidelity where the language is na
 | `11-abm-partitioning-analysis.md` | Confined-WASM ↔ fast-native boundary | Decision framework (no fabricated numbers); **D3 per-call caveat cost is orthogonal to the partition and can dominate** |
 | `12-xs-wasm-ses-engine-investigation.md` | XS-in-wasm as a SES host | XS-in-wasm is browser/Emscripten only; **StarlingMonkey is the only in-component SES host today** (its SES support still UNVERIFIED) |
 | `13-caveat-datalog-termination.md` | Caveat evaluator termination (G2) | Biscuit = positive Datalog with a **RunLimits fuel backstop, no decidability theorem**; pin a smaller fragment + prove/fuzz |
+| `14-architecture-graphs-and-integration.md` | Directed graphs + integration report | Four directed graphs (planes, layers, capability flow, ports) + architectural choices across languages + security integration by level |
 
 ## Open questions these investigations CLOSED (back-references)
 
@@ -59,6 +68,6 @@ preserving POLA via the boundary and low-level fidelity where the language is na
   **build** of the policy layer / any port (all of the above is design + concept prototypes).
 
 ## Reading order
-New readers: `03` → `04` → `05` → `08` (the spine + ports), then `06`/`07` (policy), then the
+New readers: **`01` (the agent model — read first)** → `03` → `04` → `05` → `08` (the spine + ports), then `06`/`07` (policy), then `14` (graphs), then the
 investigations `09`–`13` as needed. `references/bibliography.bib` is the shared source-of-record;
 each doc's own References section carries its verbatim-quoted sources.

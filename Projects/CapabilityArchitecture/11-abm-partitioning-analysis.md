@@ -11,6 +11,9 @@ was run, and none can be run in-session.**
 - **Component:** Capability Architecture / `11-abm-partitioning-analysis.md`
 - **Consolidates the partitioning thread from:** `04` §2.5.3/§2.5.5/§5.2/§6.1.4, `05` §F1/§F6,
   `07` §7/§8 (G5), `08` §3/§6 (two-tier deployment)
+- **Names the discriminator (`01`):** the confined↔fast line drawn here *is* the augmentation
+  boundary — plain agents (no LLM) → native/fast tier; LLM/harness-augmented agents → confined tier.
+  Gate 0's trust question is precisely "does this agent hold the adversarial LLM/harness capability."
 - **Date:** 2026-08-27
 - **Status:** ANALYSIS / DESIGN — not an implementation, **not** a benchmark. The quantitative
   crossover points are explicitly left OPEN and marked **[AWAITS-EMPIRICAL]**.
@@ -179,6 +182,18 @@ analysis **cannot** supply. **[AWAITS-EMPIRICAL — `04` §6.1.4; `07` §8 G5.]*
 Apply the gates in order. Gate 0 is mandatory and non-overridable; the rest are cost-driven.
 
 ### Gate 0 — Trust (mandatory, precedes all cost reasoning)
+
+> **Framing (`01`): Gate 0 *is* the augmentation test.** The partitioning discriminator is not a
+> property of the workload but of the agent's **endowment** — plain agents (a base OOP object with a
+> `step()` and grant-only references, **no LLM**) are trusted native code and belong to the fast tier;
+> agents endowed with the adversarial **LLM/harness capability** are the untrusted case and belong to
+> the confined tier. So "is this agent's code untrusted?" below reduces to **"does this agent hold the
+> LLM/harness capability?"** — augmentation is the untrust. Consequence for a many-agent ABM: a model
+> of a **million plain agents + a few augmented ones** pays the confinement cost (D1/D2 and the Layer-B
+> penalty) **only for the few**; the plain bulk runs native, mediated by nothing heavier than ordinary
+> POLA references. (This is the same tier boundary `01` §5 and `08` §6 draw; §4's archetype table
+> applies it per population.)
+
 - **Is the agent's code untrusted / agent-authored (LLM- or Goose-authored tool code)?**
   - **Yes →** it MUST be confined. **Default to Layer B** (Route W): unforgeable handles and
     shared-nothing isolation hold *by construction*, portably (`04` §2.3, §5.2). Layer C is

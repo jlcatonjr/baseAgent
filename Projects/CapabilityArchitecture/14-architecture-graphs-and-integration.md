@@ -30,6 +30,15 @@ Four directed graphs, each with an explanation:
 Then: §6 the architectural choices and how they translate across languages; §7 the security-component
 integration by level (the sandbox-at-agent / at-model / at-host question); §8 ceilings.
 
+> **Framing (read `01` first).** The "modeled agent" that **G2** and **G3** depict as *confined* is
+> the **LLM-AUGMENTED** agent — a base agent endowed with the adversarial "ask the model" (+ Goose)
+> capability. Per `01` (the foundational agent model), that augmentation *is* the tier boundary: a
+> **plain OOP agent is a trusted native object** that sits **outside** the confined tier — its
+> `step()` runs native/fast (Route C, `08`), it holds no adversarial capability, and Layers A/B and
+> the Capability-Manager/caveat machinery do **not** engage for it. So the confinement stack below is
+> the specification of the *augmented* case; a model may mix a million plain agents with a handful of
+> augmented ones and pay the confinement cost only for the handful.
+
 > **Rendering.** Each graph appears as inline **mermaid** (renders natively in the IDE/GitHub) AND as
 > a committed, **visually-validated SVG** under `graphs/` (with `.dot` source + PNG). The SVGs were
 > rendered browser-free with Graphviz `dot` and checked by reading the PNGs, because the live
@@ -77,6 +86,8 @@ The rest of this document is the **modeled-agent plane** unless it says "operati
 Per modeled agent (`03` §3–§4). The three inner layers are *enforcement*; Layer D is *provenance*.
 (The nesting depicts the **JS anchor** — the fullest case A⊂B⊂C. **Non-JS authored code has no
 Layer A**; it sits directly in Layer B. Native-only code has neither A nor B and relies on Layer C.)
+The agent shown here is the **augmented** case (`01`) — a *plain* agent holds no adversarial
+capability, so none of these layers apply to it; it runs native/fast outside the stack.
 
 ```mermaid
 flowchart TB
@@ -202,7 +213,9 @@ so porting a language means writing its behavior + choosing its route — not re
 
 ## 7. Security-component integration — by level
 
-*"How does the sandbox integrate at the level of the agent, of the model, etc.?"* — explicitly:
+*"How does the sandbox integrate at the level of the agent, of the model, etc.?"* — explicitly.
+Throughout §7, **"agent" means the LLM-augmented agent** (`01`); a plain agent imports none of the
+adversarial capabilities below and integrates with no sandbox at all (trusted native object).
 
 ### 7.1 At the AGENT level
 The modeled agent's authored code executes **inside Layer B (WASM/WASI)** — it begins with **no
@@ -263,8 +276,10 @@ verify-before-trust obligation, not a construction guarantee.
 - **Everything above is design/spec + concept prototypes — nothing is built.**
 
 ## 9. References
-Internal: `00-README.md`, `03`–`13`. Bibliography: `references/bibliography.bib` (WIT, Canonical ABI,
-WASI, SES, Biscuit, ocap/OS-mechanism entries), each doc's own References the detailed source-of-record.
+Internal: `01-agent-model-and-capability-augmentation.md` (the foundational agent model — the agent
+G2/G3 confine is the *augmented* case; read it first), `00-README.md`, `03`–`13`. Bibliography:
+`references/bibliography.bib` (WIT, Canonical ABI, WASI, SES, Biscuit, ocap/OS-mechanism entries),
+each doc's own References the detailed source-of-record.
 
 ---
 

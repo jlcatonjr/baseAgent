@@ -9,6 +9,9 @@ implementation is built (guardrail HARD STOP).**
 - **Component:** Capability Architecture / `08-language-port-architecture.md`
 - **Consolidates:** `03` (confinement layers + §7 port mapping — this doc expands it), `04` (WASM
   facilitator + WIT interface metalanguage), `05` (Capability-Manager site), `06`/`07` (caveat-policy)
+- **Grounds in:** `01` (the base `Agent` is a plain OOP object; the LLM/harness is an *optional*
+  POLA-governed capability). What ports here is that base object; the LLM capability ports as one
+  more imported `resource` (Route W) or attenuated native reference (Route C) — see §1, §6.
 - **Date:** 2026-08-27
 - **Status:** ARCHITECTURE / DESIGN — not an implementation.
 
@@ -37,6 +40,16 @@ low-level axis wherever the language is itself native.
 
 > **Principle:** *Push POLA to the boundary; keep low-level where the language is native; bridge the
 > two with a single invariant spine.*
+
+**What actually ports is the plain base `Agent`** (`01`): a standard OOP object — state + a `step()`,
+scheduled by the model — expressible in every target language below. The LLM/harness is not part of
+that base; it is an **optional capability** an agent may be endowed with, and it ports the *same way
+the spine does* — as a WIT `resource` the agent's `world` **optionally imports** (Route W) or an
+attenuated native reference across the C ABI (Route C). Two corollaries the rest of this doc relies
+on: (a) a **plain agent needs none of the Layer-B/caveat machinery** — its behavior is trusted
+modeler code, so it is **native by default (Route C)**, which is the framework's efficiency path;
+(b) endowing an agent with the LLM is *adding one imported `resource` to its `world`*, not switching
+languages or port routes — augmentation rides the same boundary as every other capability (`01` §6).
 
 ## 2. The invariant spine (what every port binds to)
 
@@ -168,6 +181,13 @@ The **facilitator + interface metalanguage** (Route W's substrate + WIT), not an
   of Route W's embedded engine.
 - **Two-tier deployment** — untrusted authored code runs confined (Route W / Layer B, or Route C /
   Layer C); trusted hot loops run native (Route C / Layer C). The partition is per-component.
+- **Augmentation ports like the spine, not as a special case** (`01`). The base `Agent` ports to
+  every anchor above; the LLM/harness capability rides in as one imported WIT `resource` (Route W) or
+  one attenuated native reference (Route C) on top of that base. So a **plain** Julia or C agent is
+  just a native Route-C object (no Layer B, no Capability-Manager call, no caveat eval) — the
+  efficiency path — while the *same* agent, once endowed with the adversarial LLM/harness capability,
+  inherits exactly the confinement its language's row in §5 already specifies. No new port machinery
+  is introduced by augmentation; it reuses the boundary the matrix already grades.
 
 ## 7. Honest ceilings
 
@@ -189,6 +209,12 @@ The **facilitator + interface metalanguage** (Route W's substrate + WIT), not an
 - **Caveat-policy residuals carry per host** — the fact-vocabulary is per-host imperative code
   (`07` §5.2); cross-language evaluator divergence (`07` §5.1); both apply to any multi-language use.
 - **Route-W SES is UNVERIFIED on StarlingMonkey** (`05` §F3) — prototype target.
+- **"Plain agent = free native path" is POLA-but-trusted, not adversarially confined** (`01` §8). A
+  plain Route-C agent skips Layer B and the caveat machinery *because its code is the modeler's* — a
+  buggy plain agent is a correctness fault, not a confinement breach. The moment an agent is endowed
+  with the LLM/harness it becomes the adversarial case and takes on its language's full §5/§7
+  residuals (complete-mediation-required, Route-C forgeability, T6 exfiltration). Augmentation buys
+  none of them off.
 - **Design only** — no port, binding, or engine is built here (guardrail).
 
 ## 8. Next steps

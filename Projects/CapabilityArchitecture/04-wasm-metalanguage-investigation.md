@@ -149,7 +149,11 @@ This is where WASM most closely resembles an ocap *language* rather than only a 
 - **`world` / `interface` = the capability contract.** A component's `world` names exactly the
   imports it requires and the exports it offers. That is a machine-checkable statement of *least
   authority*: the component's total possible authority is the closure of its imports, and nothing
-  else is in scope **[CM-SPEC → VERIFIED 2026-08-27; see §8]**.
+  else is in scope **[CM-SPEC → VERIFIED 2026-08-27; see §8]**. Note that an adversarial capability
+  such as "ask the model" is one an agent's `world` **optionally imports** — a *plain* agent
+  (`01-agent-model-and-capability-augmentation.md` §2, §6) imports **none** of the adversarial
+  capabilities, so its import closure names no LLM/harness at all; endowing that capability is one
+  added `world` import, which is exactly what pulls the agent into the confined tier (`01` §4–§5).
 
 ### 2.4 Scorecard (WASM vs the Track B POLA criteria)
 
