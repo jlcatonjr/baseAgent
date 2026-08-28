@@ -48,7 +48,9 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
 
 - **model / seed / param** — reconstruct the model live (threshold for Schelling, agent count for
   Sugarscape).
-- **play / pause / step / reset**, and a **speed** slider.
+- **play / pause / step / reset**, and a **speed** slider — dragging it to the far right (**max (∞)**)
+  removes the throttle entirely: a `requestAnimationFrame` loop then runs as many ticks as fit a fixed
+  per-frame time budget (so it's CPU-bound yet the UI never blocks), rendering once per frame.
 - **⤓ trace** — download the live-recorded `baseagent-trace/v1` JSON of the current run.
 - **Hover:** a grid cell → `(x, y)` + label/value; a legend entry → spotlight that kind; a line chart
   → crosshair + value at the nearest tick; a trade dot → price + signed CE deviation.

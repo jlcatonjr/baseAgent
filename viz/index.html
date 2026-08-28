@@ -104,7 +104,8 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
   <button id="play" class="primary">▶ play</button>
   <button id="stepb">step</button>
   <button id="reset">reset</button>
-  <label>speed <input type="range" id="speed" min="0" max="120" value="40"></label>
+  <label>speed <input type="range" id="speed" min="0" max="100" value="40"
+    title="drag to the far right for unlimited speed (run as fast as possible)"><span id="speed-label" class="sub"></span></label>
   <span class="tick" id="tick">t = 0</span>
   <button id="download">⤓ trace</button>
 </div>
@@ -283,7 +284,7 @@ const PARAM_LABEL = { schelling: TOL, sugarscape: NAG, zi: null,
   "schelling-ccpp": TOL, "schelling-rust": TOL, "sugarscape-ccpp": NAG, "sugarscape-rust": NAG, "zi-ccpp": null, "zi-rust": null };
 
 // ---- live state + recorder ----------------------------------------------------------------------
-let engine = null, meta = null, timer = null;
+let engine = null, meta = null, rafId = null, lastTs = 0, acc = 0;
 let curCells = [], curMap = new Map(), spotlight = null;
 const rec = { frames: [], series: {}, events: [] };   // accumulated live -> baseagent-trace/v1
 
@@ -452,19 +453,47 @@ async function reset() {
   const first = engine.snapshot(); record(first); render(first);
   $("meta").textContent = `model=${meta.model}${meta.grid ? ` · ${meta.grid.width}×${meta.grid.height}` : ""} · seed=${params.seed}`;
 }
-function tick() {
-  let delta;
-  try { delta = engine.advance(); } catch (err) { $("err").textContent = "step failed: " + err.message; stop(); return; }
-  record(delta); render(delta);
+// Playback is one requestAnimationFrame loop. Each frame advances as many ticks as the speed setting
+// allows within a fixed time BUDGET (so the UI never blocks), then renders ONCE. The speed slider maps
+// to a target delay-per-tick; at its MAXIMUM the delay is 0 → "unlimited": run ticks until the frame
+// budget is spent (CPU-bound throughput, still one render per frame, still responsive). This replaces
+// the old setInterval, whose ~10ms floor and render-per-tick capped throughput and wasted work.
+const FRAME_BUDGET_MS = 12;                 // max model work per frame; the rest of ~16ms is render + UI
+const SLOWEST_MS_PER_TICK = 240;            // delay at the slider's low end
+function msPerTick() {
+  const el = $("speed"), max = +el.max || 100, f = (+el.value) / max;   // 0 (slow) .. 1 (max)
+  return f >= 1 ? 0 : Math.round(SLOWEST_MS_PER_TICK * (1 - f));        // f === 1 → unlimited
+}
+function advanceOnce() {                     // advance + record ONE tick; render happens once per frame
+  try { const delta = engine.advance(); record(delta); return delta; }
+  catch (err) { $("err").textContent = "step failed: " + err.message; return null; }
+}
+function frameLoop(ts) {
+  if (rafId === null) return;                // stopped between frames
+  const dt = lastTs ? Math.min(100, ts - lastTs) : 16; lastTs = ts;
+  const mspt = msPerTick(), t0 = performance.now();
+  let delta = null, ended = false;
+  if (mspt === 0) {                          // unlimited: fill the frame's time budget
+    while (performance.now() - t0 < FRAME_BUDGET_MS) { const r = advanceOnce(); if (!r) { ended = true; break; } delta = r; if (r.done) { ended = true; break; } }
+  } else {                                   // paced: run whatever fits the elapsed time (and the budget)
+    acc += dt;
+    while (acc >= mspt && performance.now() - t0 < FRAME_BUDGET_MS) { const r = advanceOnce(); if (!r) { ended = true; break; } delta = r; acc -= mspt; if (r.done) { ended = true; break; } }
+  }
+  if (delta) render(delta);                  // one render per frame, latest state
+  if (ended) { const converged = delta && delta.done; stop(); if (converged) $("tick").textContent += " · converged"; return; }
+  rafId = requestAnimationFrame(frameLoop);
+}
+function tickOnce() {                         // the "step" button: one tick, rendered
+  const delta = advanceOnce(); if (!delta) return;
+  render(delta);
   if (delta.done) { stop(); $("tick").textContent += " · converged"; }
 }
 async function play() {
   if (!engine) { await reset(); if (!engine) return; }
   stop(); $("play").textContent = "❚❚ pause";
-  const delay = 130 - +$("speed").value;   // higher speed slider = shorter delay
-  timer = setInterval(tick, Math.max(0, delay));
+  lastTs = 0; acc = 0; rafId = requestAnimationFrame(frameLoop);
 }
-function stop() { if (timer) clearInterval(timer); timer = null; $("play").textContent = "▶ play"; }
+function stop() { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } $("play").textContent = "▶ play"; }
 
 // ---- param control switches with the model ------------------------------------------------------
 function syncParam() {
@@ -493,8 +522,9 @@ function downloadTrace() {
 }
 
 // ---- wiring -------------------------------------------------------------------------------------
-$("play").onclick = () => (timer ? stop() : play());
-$("stepb").onclick = () => { if (!engine) reset(); else tick(); };
+$("play").onclick = () => (rafId !== null ? stop() : play());
+$("stepb").onclick = () => { if (!engine) reset(); else tickOnce(); };
+$("speed").oninput = () => { $("speed-label").textContent = (+$("speed").value >= +$("speed").max) ? "max (∞)" : ""; };
 $("reset").onclick = reset;
 $("model").onchange = () => { syncParam(); reset(); };
 $("param").onchange = reset;   // applying a new tolerance / agent count re-inits the model
