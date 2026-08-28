@@ -506,6 +506,14 @@ Collected so nothing is buried:
 
 ## 7. Language-Port Mapping (anchors ⟷ layers)
 
+> **Expanded (2026-08-27):** `08-language-port-architecture.md` develops this into the full
+> multi-language architecture — the invariant spine (WIT + Canonical ABI + Capability-Manager +
+> caveat-policy), two binding routes (native wasm component vs native + C-ABI FFI), a per-language
+> port story for all six targets (C, Rust, C++, Python, Julia, Endo/SES), and a
+> **feature-preservation matrix** showing how POLA is preserved via the boundary for every language
+> and low-level fidelity per language (incl. the honest Julia wasm-component gap). The two-anchor
+> table below is the seed of that matrix.
+
 baseAgent's two-anchor design (Track B report §5) maps directly onto the confinement layers:
 
 | Anchor / substrate | Role in Track B | Confinement layer | What it enforces here |
