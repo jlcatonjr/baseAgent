@@ -30,6 +30,12 @@ Four directed graphs, each with an explanation:
 Then: §6 the architectural choices and how they translate across languages; §7 the security-component
 integration by level (the sandbox-at-agent / at-model / at-host question); §8 ceilings.
 
+> **Rendering.** Each graph appears as inline **mermaid** (renders natively in the IDE/GitHub) AND as
+> a committed, **visually-validated SVG** under `graphs/` (with `.dot` source + PNG). The SVGs were
+> rendered browser-free with Graphviz `dot` and checked by reading the PNGs, because the live
+> operating-team Seatbelt sandbox blocks headless-browser renderers (mmdc/Playwright chromium cannot
+> launch — see `graphs/README.md`). Mermaid and SVG encode the same graph.
+
 ## 2. G1 — Two confinement planes (do not conflate)
 
 The single most important structural fact (`03` §1.1): "confinement" names **two different problems**
@@ -55,6 +61,8 @@ flowchart TB
   OT -.- NOTE
   NOTE -.- MA
 ```
+
+![G1 — Two confinement planes (rendered SVG)](graphs/G1-two-planes.svg)
 
 - **Operating-team plane (Track 1, live & verified).** The agents building baseAgent are confined by
   a real macOS Seatbelt sandbox merged into `.claude/settings.json`; a signed-decision control plane
@@ -89,6 +97,8 @@ flowchart TB
   D -. emits .-> C
 ```
 
+![G2 — Four-layer confinement stack (rendered SVG)](graphs/G2-layer-stack.svg)
+
 - **Layer A (Endo/SES)** confines *cooperative single-realm JavaScript* by an in-process membrane —
   richest attenuation, JS-only, softest boundary.
 - **Layer B (WASM/WASI)** confines *any-language adversarial authored code* by the engine — the
@@ -122,6 +132,8 @@ flowchart LR
   MODEL -->|"completion"| MGR
   MGR -->|"result (never the model object)"| AGENT
 ```
+
+![G3 — Capability enforcement flow (rendered SVG)](graphs/G3-capability-flow.svg)
 
 Where each security component integrates in this flow:
 - **The sandbox (Layer B/C)** wraps the *agent* and its handle: the agent can reach the model **only**
@@ -164,6 +176,8 @@ flowchart TB
   RW -->|"WIT bindings; Layer-B confinement by construction"| SPINE
   RC -->|"C-ABI FFI; confinement OUTSIDE-IN via Layer C"| SPINE
 ```
+
+![G4 — Multi-language ports (rendered SVG)](graphs/G4-language-ports.svg)
 
 - **Route W** (untrusted authored code): compile the port to a wasm component; it gets Layer-B
   confinement + unforgeable WIT handles by construction. Tooling exists for C/C++, Rust, JS, Python.
