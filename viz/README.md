@@ -48,9 +48,16 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
 
 - **model / seed / param** — reconstruct the model live (threshold for Schelling, agent count for
   Sugarscape).
-- **play / pause / step / reset**, and a **speed** slider — dragging it to the far right (**max (∞)**)
+- **play / pause / step / reset**, a **speed** slider — dragging it to the far right (**max (∞)**)
   removes the throttle entirely: a `requestAnimationFrame` loop then runs as many ticks as fit a fixed
-  per-frame time budget (so it's CPU-bound yet the UI never blocks), rendering once per frame.
+  per-frame time budget (so it's CPU-bound yet the UI never blocks) — and a **refresh** slider that
+  controls the *redraw* cadence independently of speed: far left redraws every frame, far right
+  **never** redraws during play (run without drawing; pausing shows the result). Speed × refresh let
+  you run a model to convergence at full tilt without paying for rendering.
+- **Live parameters:** the tolerance / agent-count widget applies **without resetting** — for
+  Schelling, dragging the tolerance mid-run re-tunes every agent's comfort threshold live (in both the
+  Endo.js and C/Rust engines); init-only params (e.g. Sugarscape agent count) take effect on the next
+  reset. Nothing re-inits the model on a parameter change.
 - **⤓ trace** — download the live-recorded `baseagent-trace/v1` JSON of the current run.
 - **Hover:** a grid cell → `(x, y)` + label/value; a legend entry → spotlight that kind; a line chart
   → crosshair + value at the nearest tick; a trade dot → price + signed CE deviation.
