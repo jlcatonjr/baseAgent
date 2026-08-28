@@ -20,7 +20,29 @@ export function createWorld(kind, params = {}) {
   if (kind === "schelling") return schelling(params);
   if (kind === "sugarscape") return sugarscape(params);
   if (kind === "zi") return zi(params);
+  if (kind === "compute") return compute(params);
   throw new Error("unknown model: " + kind);
+}
+
+// A benchmark world (see wasm/bench/bench-compute.mjs): the policy hands every agent a `y N` action,
+// which the guest actuates by running an N-iteration 32-bit integer-mix loop IN ITS OWN LANGUAGE and
+// posting the result as a bid. That `postBid` is a real capability call — a non-elidable sink, so no
+// compiler can optimize the loop away — and the host records it. This is the ONLY host mode where the
+// per-language guest compute (not the JS host) dominates the step, so C / Rust / SES diverge on it.
+function compute({ width = 30, height = 30, seed = 42, density = 0.80, work = 0 } = {}) {
+  const W = width, H = height, rng = mulberry32(seed >>> 0);
+  const cells = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) cells.push([x, y]); shuffle(cells, rng);
+  const n = Math.round(W * H * density), agents = [];
+  for (let i = 0; i < n; i++) { const [x, y] = cells[i]; agents.push({ x, y, rng: mulberry32((seed ^ (i * 2654435761)) >>> 0) }); }
+  const market = { postBid(_i, p) { world.sink = (world.sink + (p | 0)) >>> 0; world.sinkCalls++; }, postAsk() {}, bestBid: () => undefined, bestAsk: () => undefined };
+  const world = { W, H, sink: 0, sinkCalls: 0, census: () => [0, 0], emptyNear: () => [], moveTo() {}, market };
+  const ctx = { cur: 0, backendCalls: 0, params: { work } };
+  const policy = () => `y ${ctx.params.work}`;                 // every ask → "do N iterations of guest compute"
+  return {
+    kind: "compute", spatial: false, agents, ctx, imports: makeImports(ctx, agents, world, policy),
+    setWork(w) { ctx.params.work = w; },
+    tick(stepFn) { for (let i = 0; i < agents.length; i++) { ctx.cur = i; stepFn(); } return { sink: world.sink, sinkCalls: world.sinkCalls }; },
+  };
 }
 
 // -- shared capability host (the guest binds these; Model.ask is the per-model policy) ------------

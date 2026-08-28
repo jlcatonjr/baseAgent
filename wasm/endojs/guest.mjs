@@ -36,6 +36,17 @@ export class AugmentedAgent extends Agent {
     // `result<string,ask-error>` as the ok string (or THROWS on err). Fail-closed either way.
     try {
       const r = this.cap("model").ask(`same=${same} other=${other}`);
+      // BENCHMARK action "y N": run N iterations of a 32-bit integer-mix loop IN JS (this component's
+      // JS engine runs inside wasm), then post the result — a non-elidable capability sink (see
+      // wasm/bench/bench-compute.mjs). Same 4 ops (Math.imul + shifts) as the C and Rust guests. JS's
+      // `>>>` gives the unsigned shift; the values stay int32 (no float slow path), so the sweep's
+      // slope measures this engine's raw integer compute against the AOT-compiled guests.
+      if (typeof r === "string" && r.charCodeAt(0) === 121 /* 'y' */) {
+        const n = parseInt(r.slice(1), 10) | 0;
+        let h = (Math.imul(same, 73856093) ^ Math.imul(other, 19349663) ^ 0x9e3779b9) | 0;
+        for (let i = 0; i < n; i++) { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; h = Math.imul(h, 0x9e3779b1); }
+        this.cap("market").postBid((h >>> 0) % 1000);
+      }
       return typeof r === "string" ? true : r?.tag === "ok";
     } catch {
       return false; // jco err path (refused / rate-limited / backend-unavailable)

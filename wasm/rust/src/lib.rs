@@ -104,6 +104,21 @@ impl Guest for Component {
                 }
                 true
             }
+            'y' => {
+                // BENCHMARK action "y N": run N iterations of a 32-bit integer-mix loop IN RUST, then
+                // post the result as a bid — a non-elidable capability sink (wasm/bench/bench-compute.mjs).
+                // Same 4 ops as the C and Endo.js guests, so the sweep's slope isolates raw compute.
+                let n = nums.next().unwrap_or(0);
+                let mut h: u32 = here.x.wrapping_mul(73856093) ^ here.y.wrapping_mul(19349663) ^ 0x9e37_79b9;
+                for _ in 0..n {
+                    h ^= h << 13;
+                    h ^= h >> 17;
+                    h ^= h << 5;
+                    h = h.wrapping_mul(0x9e37_79b1);
+                }
+                market::get_handle().post_bid((h % 1000) as f64);
+                true
+            }
             'd' => false, // died (e.g. Sugarscape starvation) — the host reaps
             _ => true,    // "s" / unknown → stay
         }
