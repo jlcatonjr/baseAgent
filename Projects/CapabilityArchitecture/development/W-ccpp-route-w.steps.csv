@@ -1,0 +1,8 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,W-ccpp,Phase-0 gate check + confirm W-rust host+harness published,wasm/wit + wasm/host,go/stop,pending,binds W-rust's host; STOP if absent,
+2,W-ccpp,Bind frozen WIT via wit-bindgen c (guest side),wit/baseagent-abm.wit,wasm/ccpp/wit/ + generated stubs plan,pending,report awkward resource lowering to W-rust+main,1
+3,W-ccpp,Author guest.c (export step; call imported caps; wrap ports/c logic),ports/c logic,wasm/ccpp/src/guest.c,pending,,2
+4,W-ccpp,Author containment-probe.c (deliberate OOB write the wasm sandbox must TRAP),memory-safety argument,wasm/ccpp/containment-probe.c,pending,the thing Route-C cannot do,3
+5,W-ccpp,Author BUILD.md (wasi-sdk clang -> core module -> wasm-tools component new + WASI adapter),toolchain runbook,wasm/ccpp/BUILD.md,pending,pin wasi-sdk + adapter versions,3
+6,W-ccpp,Static-validate guest.c + probe design + WIT binding,all above,validation report,pending,build is operator-OOB,4
+7,W-ccpp,OPERATOR: wasi-sdk build + node harness asserts bind+mediation+denial AND probe TRAPS,runbook,wasm-artifacts/ccpp-augmented.component.wasm + PASS,pending,containment proven on artifact,5

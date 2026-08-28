@@ -1,0 +1,9 @@
+step,agent,action,inputs,outputs,status,notes,depends_on
+1,W-rust,Phase-0 gate check (frozen WIT world + host import contract + harness interface present),wasm/wit + wasm/host contract,go/stop decision,pending,STOP if Phase-0 not frozen,
+2,W-rust,Copy/bind frozen augmented-agent WIT into guest,wit/baseagent-abm.wit,wasm/rust/wit/,pending,guest binds the ONE frozen world,1
+3,W-rust,Author guest lib.rs (impl Guest: step->bool; call imported locale/rng/market/model-access),ports/rust logic + bindings,wasm/rust/src/lib.rs,pending,ownership=compile-time POLA; imports=endowment,2
+4,W-rust,Author Cargo.toml + [package.metadata.component] targeting wasm32-wasip2,cargo-component conventions,wasm/rust/Cargo.toml,pending,pin versions,3
+5,W-rust,Author the SHARED host (Capability-Manager as import provider) + node conformance harness,augment/manager.py semantics,wasm/host/*.mjs + wasm/harness/*.mjs,pending,W-rust publishes host+harness FIRST; announce import sigs,3
+6,W-rust,Author BUILD.md (cargo component build --release -> .wasm),toolchain runbook,wasm/rust/BUILD.md,pending,operator runs; document wasip1+adapter fallback,4
+7,W-rust,Static-validate: WIT well-formed; source vs wit-bindgen conventions; harness unit-tested vs mock component,all above,in-session validation report,pending,everything short of the build,5
+8,W-rust,OPERATOR: cargo component build + node conformance harness asserts bind+mediation+denial,runbook,wasm-artifacts/rust-augmented.component.wasm + PASS,pending,operator-OOB build; node validates artifact,6
