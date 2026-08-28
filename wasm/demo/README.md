@@ -15,7 +15,23 @@ runnable thing.
  baseagent-trace/v1  ──▶  the D3 viewer (viz/) renders it
 ```
 
-## What it demonstrates (validated in-session)
+## Run it live in the browser
+
+`index.html` runs the **same** wasm component + host in the browser and **animates** the model —
+each agent's decision executed by the confined component, live on a canvas.
+
+```bash
+python3 -m http.server        # from the repo root
+# open http://localhost:8000/wasm/demo/  — pick the C or Rust component, press play
+```
+
+It fetches + `WebAssembly.compileStreaming`s the transpiled component's core modules, supplies the
+host imports from the shared `schelling-host.mjs`, and drives the population per tick. Requires the
+operator-built artifacts in `wasm/wasm-artifacts/<lang>-augmented-transpiled/` (from
+`wasm/scripts/build-*.sh`). The host logic is shared with the node driver below and validated there;
+the browser render itself is operator-run (no browser in the authoring sandbox).
+
+## Run it in node (validated in-session)
 
 ```
 node wasm/demo/schelling-wasm.mjs wasm/wasm-artifacts/ccpp-augmented-transpiled --ticks 40

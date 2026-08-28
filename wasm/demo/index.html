@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>baseAgent · wasm-agent Schelling</title>
+<style>
+  :root { --bg:#0f1117; --panel:#181b24; --ink:#e7e9ee; --muted:#8b90a0; --line:#2a2f3d; --accent:#4f9cf9; --empty:#1a1d26; --good:#3fb950; }
+  * { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:14px 18px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0; font-weight:600; }
+  .badge { font-size:11px; color:var(--accent); border:1px solid var(--line); border-radius:999px; padding:2px 9px; }
+  .controls { display:flex; align-items:center; gap:10px 14px; padding:10px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  label { color:var(--muted); font-size:12px; display:inline-flex; align-items:center; gap:6px; }
+  select,button,input { background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:13px; }
+  button { cursor:pointer; } button:hover { border-color:var(--accent); } button.primary { border-color:var(--accent); color:var(--accent); }
+  input[type=range] { width:130px; }
+  main { display:flex; gap:20px; padding:16px 20px; align-items:flex-start; flex-wrap:wrap; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  #grid { image-rendering:pixelated; border-radius:4px; background:var(--empty); display:block; }
+  .legend { display:flex; gap:14px; margin-top:10px; font-size:12px; color:var(--muted); }
+  .sw { width:12px; height:12px; border-radius:3px; display:inline-block; vertical-align:-1px; margin-right:5px; }
+  .stat { font-variant-numeric:tabular-nums; } .stat b { color:var(--ink); }
+  .hint { color:var(--muted); font-size:12px; padding:6px 20px 18px; } code { background:#000; padding:1px 5px; border-radius:4px; color:#b9c6df; }
+  #err { color:#f97066; font-size:12px; padding:4px 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>baseAgent <span style="color:var(--muted);font-weight:400">· Schelling, each agent a confined WASM component</span></h1>
+  <span class="badge" id="engine">engine: —</span>
+</header>
+<div class="controls">
+  <label>component
+    <select id="component">
+      <option value="ccpp|ccpp-augmented">C (bare-metal, WASI-free)</option>
+      <option value="rust|rust-augmented">Rust (ownership + wasm sandbox)</option>
+    </select>
+  </label>
+  <label>seed <input type="number" id="seed" value="42" step="1"></label>
+  <button id="play" class="primary">▶ play</button>
+  <button id="step">step</button>
+  <button id="reset">reset</button>
+  <label>speed <input type="range" id="speed" min="0" max="60" value="30"></label>
+  <span class="stat" id="tick">t = 0</span>
+</div>
+<div id="err"></div>
+<main>
+  <section class="panel">
+    <canvas id="grid" width="480" height="480"></canvas>
+    <div class="legend">
+      <span><span class="sw" style="background:#4f9cf9"></span>type A</span>
+      <span><span class="sw" style="background:#f97066"></span>type B</span>
+      <span><span class="sw" style="background:#1a1d26;border:1px solid #2a2f3d"></span>empty</span>
+    </div>
+  </section>
+  <section class="panel stat" style="min-width:220px">
+    <div>segregation: <b id="seg">—</b></div>
+    <div>moved last tick: <b id="moved">—</b></div>
+    <div>mediated <code>ask()</code> calls: <b id="asks">0</b></div>
+    <div style="color:var(--muted);margin-top:10px">Each agent's decision runs inside the wasm component; the host mints its scoped capabilities and mediates every <code>ask</code>. The component never holds the grid or the model backend.</div>
+  </section>
+</main>
+<p class="hint">
+  Runs the operator-built, <code>jco</code>-transpiled augmented-agent component live in your browser
+  (the same component the Route-W build produces). <b>Serve from the repo root</b>
+  (<code>python3 -m http.server</code>) and open <code>/wasm/demo/</code>. Requires the transpiled
+  artifacts in <code>wasm/wasm-artifacts/&lt;lang&gt;-augmented-transpiled/</code> (built via
+  <code>wasm/scripts/build-*.sh</code>).
+</p>
+<script type="module">
+"use strict";
+import { createWorld } from "./schelling-host.mjs";
+const $ = (id) => document.getElementById(id);
+const canvas = $("grid"), ctx2d = canvas.getContext("2d");
+const W = 30, H = 30;
+let world = null, inst = null, timer = null, t = 0, cellPx = 16;
+
+async function loadComponent() {
+  const [lang, base] = $("component").value.split("|");
+  const dir = `../wasm-artifacts/${lang}-augmented-transpiled/`;
+  const mod = await import(dir + base + ".component.js");
+  const getCore = async (name) => WebAssembly.compileStreaming(fetch(dir + name));
+  world = createWorld({ width: W, height: H, seed: +$("seed").value });
+  inst = typeof mod.instantiate === "function" ? await mod.instantiate(getCore, world.imports) : mod;
+  if (typeof inst.step !== "function") throw new Error("component has no step() export");
+  $("engine").textContent = "engine: " + lang + " wasm component";
+}
+function draw() {
+  cellPx = Math.max(2, Math.floor(canvas.width / W));
+  ctx2d.fillStyle = getComputedStyle(document.body).getPropertyValue("--empty") || "#1a1d26";
+  ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+  for (const a of world.agents) { ctx2d.fillStyle = a.kind === 0 ? "#4f9cf9" : "#f97066"; ctx2d.fillRect(a.x * cellPx, a.y * cellPx, cellPx, cellPx); }
+  $("seg").textContent = world.segregation().toFixed(4);
+  $("asks").textContent = world.ctx.backendCalls;
+  $("tick").textContent = "t = " + t;
+}
+async function reset() {
+  stop(); $("err").textContent = "";
+  try { await loadComponent(); } catch (e) { $("err").textContent = "load failed: " + e.message + " — serve from the repo root and build the artifacts first."; return; }
+  t = 0; $("moved").textContent = "—"; draw();
+}
+function tick() {
+  const moved = world.tick(() => inst.step()); t++; $("moved").textContent = moved; draw();
+  if (moved === 0 && t > 3) { stop(); $("tick").textContent += " · converged"; }
+}
+function play() { if (!world) return; stop(); $("play").textContent = "❚❚ pause"; timer = setInterval(tick, Math.max(0, 70 - +$("speed").value)); }
+function stop() { if (timer) clearInterval(timer); timer = null; $("play").textContent = "▶ play"; }
+
+$("play").onclick = () => (timer ? stop() : play());
+$("step").onclick = () => { if (world) tick(); };
+$("reset").onclick = reset;
+$("component").onchange = reset;
+$("seed").onchange = reset;
+reset();
+</script>
+</body>
+</html>
