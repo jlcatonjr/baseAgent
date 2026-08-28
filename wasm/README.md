@@ -16,19 +16,32 @@ in-session**; the three language guests (Rust, C/C++, Endo.js) are Phase-1 spoke
 
 Validate Phase 0 now: `node wasm/harness/run.mjs` → all conformance checks PASS against the mock guest.
 
-## The two-level validation model (audit B1/O3 — the toolchain reality)
+## The two-level validation model (audit B1/O3; refined by the W-rust reference-exerciser finding)
 
 `node`/V8 runs **core** wasm modules only; it has **no Component Model support**, so a
-`.component.wasm` must be `jco transpile`-d first. Hence:
+`.component.wasm` must be `jco transpile`-d first. But there is a second subtlety the Rust spoke
+surfaced: **a `wit-bindgen`/`cargo-component` core module does NOT speak a plain-JS import ABI** — it
+speaks the **Canonical ABI** (flattened params, `cabi_realloc`, linear-memory string lifting), which
+`host/host.mjs`'s plain `getView()`/`getModel()` functions cannot satisfy directly. So the levels map
+to guests by *how the guest's imports are shaped*, not one-size-fits-all:
 
-- **Level 1 — core-module node gate (real, in-session on an operator artifact).** The operator builds
-  a **core** wasm module of the guest; `node` instantiates it, `host/host.mjs` satisfies its imports,
-  and `harness/conformance.mjs` asserts confinement *behaviour*. This is the primary gate.
-- **Level 2 — component conformance.** The operator builds the `.component.wasm`, runs
-  `wasm-tools validate` (this — **not** `node** — is what checks **world-binding**) and
-  `jco transpile`; `node` then runs the transpiled bundle through the *same* harness.
+- **Level 1 — plain-import node gate (in-session, no `.wasm` needed).** For a guest whose imports are
+  the plain-JS namespace — the **JS mock guest** and the **Endo.js guest run as plain JS** —
+  `host/host.mjs` satisfies the imports directly and `harness/conformance.mjs` asserts confinement
+  *behaviour*. This is what validates the **host + harness contract surface in-session** (it runs
+  now). It also covers a hypothetical hand-written-simple-ABI core module, but **not** a
+  Canonical-ABI (`wit-bindgen`) core module.
+- **Level 2 — Canonical-ABI component conformance (how the real Rust/C/Endo components validate).**
+  The operator builds the `.component.wasm`, runs `wasm-tools validate` (this — **not** `node` — is
+  what checks **world-binding**), then `jco transpile` → a JS bundle whose generated glue `host.mjs`
+  feeds; `node` runs that bundle through the *same* harness for runtime *behaviour*. This is the real
+  behavioural gate for the Canonical-ABI guests.
 
-`node` validates runtime *behaviour*, never world-binding and never a raw `.component.wasm`.
+`node` validates runtime *behaviour*, never world-binding and never a raw `.component.wasm`. **Known
+Level-2 reconciliation point (W-rust finding #2):** `jco` may surface a WIT `result<_, ask-error>` as
+throw-on-error rather than the `{tag, val}` shape `host.mjs` returns for the mock; the guests are
+clean either way, and the host/harness `result` handling is reconciled against `jco`'s actual
+lowering when Level-2 is first run on an artifact.
 
 ## How a guest binds (all three languages, identically)
 

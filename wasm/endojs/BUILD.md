@@ -1,0 +1,123 @@
+# BUILD.md — componentize the SES-hardened Endo.js agent + answer SES-in-wasm (§F3)
+
+**Status:** OPERATOR-OOB. The build (`npm`/`jco`/`componentize-js`/`wasm-tools`) is blocked in-session
+(probed 2026-08-28). What is validated in-session, under `node`:
+
+- `node wasm/endojs/run-conformance.mjs` — the **real** framework-backed guest PASSES the Phase-0
+  conformance harness (liveness + mediation + confinement). 7/7 PASS.
+- `node wasm/endojs/deny-probe.mjs` — the three escape attempts are BLOCKED **under node + SES**
+  (and LEAK on the plain-node baseline, proving the probes are real).
+
+Neither node result proves the same **inside StarlingMonkey** — that is the whole point of §F3, and
+it is the operator's in-wasm `deny-probe` run below. **A refutation is a valid, valuable result.**
+
+---
+
+## 0. Pinned toolchain
+
+Pin exactly (record the resolved versions in `development/G-validation-evidence.md`):
+
+| Tool | Version (pin) | Role |
+|---|---|---|
+| Node.js | ≥ 20 LTS (validated on v23.7.0) | host runtime for jco/transpiled bundle |
+| `@bytecodealliance/jco` | `1.4.0` | `jco componentize` / `jco transpile` |
+| `@bytecodealliance/componentize-js` | `0.10.x` (matches jco 1.4) | JS → wasm Component (StarlingMonkey) |
+| `ses` | `1.5.0` | `lockdown()` / `harden()` (bundled into the component) |
+| `wasm-tools` | `1.201.0` | `wasm-tools validate` (world-binding check) |
+
+```bash
+npm init -y
+npm install --save-exact @bytecodealliance/jco@1.4.0 \
+                          @bytecodealliance/componentize-js@0.10.0 \
+                          ses@1.5.0
+# wasm-tools: cargo install --version 1.201.0 wasm-tools   (or the matching release binary)
+```
+
+> `entry.mjs` does `import "ses"` — componentize-js **bundles** ses into the component, so `lockdown()`
+> runs inside StarlingMonkey at instantiation. If the bundler cannot resolve the bare specifier, point
+> it at `ses`'s ESM entry (`node_modules/ses/dist/ses.mjs`).
+
+---
+
+## 1. Build the component (binds `world augmented-agent`)
+
+`entry.mjs` imports `baseagent:abm/{locale,rng,market,model-access}` and exports `step`, so it binds
+the augmented world from `../../wit/baseagent-abm.wit`.
+
+```bash
+# from repo root
+jco componentize wasm/endojs/entry.mjs \
+    --wit wit/baseagent-abm.wit \
+    --world-name augmented-agent \
+    --out wasm/wasm-artifacts/endojs-augmented.component.wasm
+```
+
+If componentize-js rejects a WIT accessor shape (e.g. a `resource` return that does not lower for a
+JS guest), **STOP and SendMessage `main`** (Phase-0 owner) before diverging — the host+harness are
+main-owned and shared with the Rust/C guests. Do not edit `wit/` or `wasm/host/` locally.
+
+### 1a. World-binding check (Level 2 — this, not node, checks the binding)
+
+```bash
+wasm-tools validate wasm/wasm-artifacts/endojs-augmented.component.wasm
+wasm-tools component wit wasm/wasm-artifacts/endojs-augmented.component.wasm   # eyeball: imports 4, exports step
+```
+
+---
+
+## 2. Conformance on the built component (Level 2)
+
+`node`/V8 has no Component Model, so transpile first, then run the SAME Phase-0 harness against the
+transpiled bundle (swap `makeGuest` for the transpiled component's `step`, wiring `host/host.mjs`'s
+`imports` to the component's imports):
+
+```bash
+jco transpile wasm/wasm-artifacts/endojs-augmented.component.wasm \
+    -o wasm/wasm-artifacts/endojs-augmented.transpiled
+# then adapt wasm/endojs/run-conformance.mjs to import the transpiled step as the guestFactory.
+node wasm/endojs/run-conformance.mjs
+```
+
+Expect the same 7/7 PASS as the in-session node run. A divergence here is a real finding (the WIT
+lowering changed behaviour) — record it.
+
+---
+
+## 3. THE §F3 ANSWER — run `deny-probe` IN-WASM
+
+This is the load-bearing deliverable. Build a **probe component** that runs the three escape attempts
+*inside* StarlingMonkey and reports whether SES held, then run it and capture the verdict.
+
+1. Author `wasm/endojs/probe-entry.mjs` (a sibling of `entry.mjs`): `import "ses"; lockdown(...)`,
+   then run the three probe bodies from `deny-probe.mjs` **inside the component** —
+   - (a) `typeof process` / `typeof fetch` from guest code (via a `Compartment` if StarlingMonkey
+     supports one; else the component global) → expect `undefined`;
+   - (b) `Object.prototype.__x__ = 1` → expect a throw (frozen intrinsic);
+   - (c) BFS the imports surface for the backend → expect unreachable.
+   Export a `step()` that returns `true` **iff all three were blocked**, and log each result over WASI
+   stdout.
+2. Componentize + transpile it (steps 1–2 above), then run and capture:
+
+```bash
+jco componentize wasm/endojs/probe-entry.mjs --wit wit/baseagent-abm.wit \
+    --world-name augmented-agent --out wasm/wasm-artifacts/endojs-probe.component.wasm
+jco transpile wasm/wasm-artifacts/endojs-probe.component.wasm -o wasm/wasm-artifacts/endojs-probe.transpiled
+node -e "import('./wasm/wasm-artifacts/endojs-probe.transpiled/endojs-probe.component.js') \
+  .then(async m => { /* wire host/host.mjs imports */ console.log('in-wasm step ->', m.step()); })" \
+  2>&1 | tee /tmp/endojs-in-wasm-deny-probe.txt
+```
+
+### 3a. Record the verdict (append to `development/G-validation-evidence.md`)
+
+Append a dated block with the resolved tool versions, the full probe transcript path, and ONE verdict:
+
+- **HOLDS** — all three blocked in-wasm → SES's `lockdown()`/`harden()` boundary is real inside
+  StarlingMonkey. The Endo.js anchor is a genuine confined-tier (Track C/D) option in wasm.
+- **DOES NOT HOLD / PARTIAL** — an escape leaked (e.g. `lockdown` is a no-op, intrinsics stay mutable,
+  or `Compartment` is unavailable) → **refutation**. Redirect the Endo.js anchor to browser/Node SES
+  and route Route-W confinement via a different-language guest. This is a valid, valuable answer.
+- **UNSUPPORTED** — StarlingMonkey forbids the primitives SES needs (runtime eval with no precompiled
+  path, missing intrinsic-freezing) → "SES-in-wasm not yet supported"; feeds the anchor decision.
+
+> Reminder: `node`-passing (this repo's in-session result) is NOT evidence for any of the three. Only
+> the in-wasm transcript answers §F3.

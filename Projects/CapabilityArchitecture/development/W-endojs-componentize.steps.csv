@@ -1,7 +1,7 @@
 step,agent,action,inputs,outputs,status,notes,depends_on
-1,W-endojs,Phase-0 gate check + bind W-rust host+harness,wasm/wit + wasm/host,go/stop,pending,parallel; not gating rust/ccpp,
-2,W-endojs,Author componentize entry.mjs (lockdown() then export step over the SES agent),ports/endojs + harden.mjs,wasm/endojs/entry.mjs,pending,binds frozen world,1
-3,W-endojs,Author deny-probe.mjs (ambient global / frozen-intrinsic / backend-reach attempts),SES semantics,wasm/endojs/deny-probe.mjs,pending,each MUST fail if SES holds in-wasm,2
-4,W-endojs,Validate SES boundary under node (unhardened vs hardened; sesActive; deny-probe),ses.umd.js,in-session SES report,pending,node result != wasm result,3
-5,W-endojs,Author BUILD.md (jco componentize / componentize-js + StarlingMonkey),toolchain runbook,wasm/endojs/BUILD.md,pending,operator-OOB,3
+1,W-endojs,Phase-0 gate check + bind W-rust host+harness,wasm/wit + wasm/host,go/stop,done,go: Phase-0 host+harness pass (node wasm/harness/run.mjs); consumed unchanged,
+2,W-endojs,Author componentize entry.mjs (lockdown() then export step over the SES agent) + guest.mjs factory,ports/endojs + harden.mjs,wasm/endojs/entry.mjs + guest.mjs,done,binds frozen world; guest.mjs = plain-JS factory for the harness,1
+3,W-endojs,Author deny-probe.mjs (ambient global / frozen-intrinsic / backend-reach attempts),SES semantics,wasm/endojs/deny-probe.mjs,done,each MUST fail if SES holds in-wasm; guest runs in a Compartment,2
+4,W-endojs,Validate SES boundary + REAL guest conformance under node (baseline vs hardened; sesActive; deny-probe; run-conformance),ses.umd.js,in-session reports,done,conformance 7/7 PASS; deny-probe all-blocked under node; node result != wasm result,3
+5,W-endojs,Author BUILD.md (jco componentize / componentize-js + StarlingMonkey) + run-conformance.mjs,toolchain runbook,wasm/endojs/BUILD.md + run-conformance.mjs,done,operator-OOB,3
 6,W-endojs,OPERATOR: componentize + run deny-probe IN-WASM; record verdict,runbook,G-validation-evidence.md append + verdict,pending,answers SES-in-wasm §F3; refutation is valid,5

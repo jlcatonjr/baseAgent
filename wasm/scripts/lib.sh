@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# wasm/scripts/lib.sh — shared helpers for the gate-clearing scripts. Source, don't execute.
+set -euo pipefail
+
+# repo root = two levels up from this file (wasm/scripts/ -> repo)
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+WASM_DIR="$REPO_ROOT/wasm"
+ART="$WASM_DIR/wasm-artifacts"
+
+c_reset=$'\033[0m'; c_ok=$'\033[32m'; c_warn=$'\033[33m'; c_err=$'\033[31m'; c_dim=$'\033[2m'
+log()  { printf '%s==>%s %s\n' "$c_dim" "$c_reset" "$*"; }
+ok()   { printf '%s  ok%s %s\n' "$c_ok" "$c_reset" "$*"; }
+warn() { printf '%swarn%s %s\n' "$c_warn" "$c_reset" "$*"; }
+die()  { printf '%s err%s %s\n' "$c_err" "$c_reset" "$*" >&2; exit 1; }
+
+have() { command -v "$1" >/dev/null 2>&1; }
+need() { have "$1" || die "missing '$1' — run wasm/scripts/00-install-toolchain.sh first"; }
+
+# print "name version" if present, else "name ABSENT"
+ver() {
+  local bin="$1"; shift
+  if have "$bin"; then printf '  %-16s %s\n' "$bin" "$("$@" 2>&1 | head -1)"; else printf '  %-16s %sABSENT%s\n' "$bin" "$c_warn" "$c_reset"; fi
+}
+
+os_id()   { uname -s | tr '[:upper:]' '[:lower:]'; }     # darwin | linux
+arch_id() { case "$(uname -m)" in arm64|aarch64) echo arm64;; x86_64|amd64) echo x86_64;; *) uname -m;; esac; }
