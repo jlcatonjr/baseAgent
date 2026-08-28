@@ -14,19 +14,22 @@
 // model backend lives only in a host closure and is not in this component's import surface at all
 // (that is the confinement the harness proves structurally, and the deny-probe tests behaviourally).
 //
-// ── WHY lockdown() SITS BETWEEN THE STATIC IMPORTS AND A DYNAMIC IMPORT ──────────────────────────
-// ES `import` bindings are evaluated before any statement in this module body, so a statically
-// imported `ports/endojs` core would evaluate its import-time `maybeHarden` calls (e.g. the module-
-// level `NO_ENDOWMENT`) BEFORE lockdown() ran — hardening as the identity function. The correct SES
-// sequencing (see ../../ports/endojs/harden.mjs) is: import 'ses' (installs lockdown/harden), call
-// lockdown(), THEN dynamic-import the app so every core module evaluates inside the already-locked
-// realm. The WIT binding imports below are inert host shims (no import-time hardening), so hoisting
-// them above lockdown() is harmless; only `./guest.mjs` (which pulls the endojs core) is deferred.
+// ── STATIC IMPORTS + lockdown() BEFORE makeGuest() (componentize-js / StarlingMonkey) ────────────
+// StarlingMonkey's Wizer pre-initializer does NOT support top-level await or dynamic `import()` (it
+// parse-errors: "expected expression, got '.'" — confirmed on the operator's first componentize run),
+// so the guest is a STATIC import. The SES sequencing still holds where it matters: all static
+// imports evaluate first, THEN this module body runs `lockdown()` and only AFTER that calls
+// `makeGuest(imports)` — so the agent and every capability it mints are built inside the already-
+// locked realm and harden for real. The one honest caveat: module-LEVEL constants in the statically
+// imported `ports/endojs` core (e.g. `NO_ENDOWMENT`) evaluate their `maybeHarden` before lockdown, so
+// those specific shared constants are not transitively frozen. The per-agent runtime capabilities —
+// the ones that carry authority — are hardened. `maybeHarden` reads `globalThis.harden` at CALL time
+// (see ../../ports/endojs/harden.mjs), which is what makes the post-lockdown `makeGuest()` call work.
 //
 // PACKAGING NOTE (doc 05 §F3): if StarlingMonkey forbids runtime eval, SES's precompiled/no-eval
-// module path (`__syncModuleFunctor__`) is the mandatory route — a prototype target, UNVERIFIED here.
-// Whether lockdown()/harden() actually hold inside StarlingMonkey is exactly the open question this
-// plan answers via the operator's in-wasm `deny-probe` run. See ./BUILD.md.
+// module path (`__syncModuleFunctor__`) is the mandatory route — UNVERIFIED here. Whether
+// lockdown()/harden() actually hold inside StarlingMonkey is the open question the operator's in-wasm
+// `deny-probe` run answers. See ./BUILD.md.
 
 // eslint-disable-next-line import/no-unresolved  -- 'ses' is an operator-OOB npm dependency (pin in BUILD.md)
 import "ses"; // installs globalThis.lockdown and globalThis.harden
@@ -38,13 +41,13 @@ import { getStream } from "baseagent:abm/rng";
 import { getHandle } from "baseagent:abm/market";
 import { getModel } from "baseagent:abm/model-access";
 
-// Freeze the realm NOW (during module instantiation), before the dynamic import below. Options mirror
-// Endo's recommended tamed-realm defaults; a production confinement build tightens errorTaming.
-lockdown({ errorTaming: "unsafe", stackFiltering: "verbose", overrideTaming: "severe" });
+// The guest factory — STATIC import (no dynamic import; StarlingMonkey pre-init forbids it). Its
+// module body only DEFINES makeGuest; it does not mint agent capabilities at import time.
+import { makeGuest } from "./guest.mjs";
 
-// Load the guest AFTER lockdown so ports/endojs core hardens for real. Top-level await is awaited by
-// the component instantiation, so `step` below is never invoked before `guest` is assigned.
-const { makeGuest } = await import("./guest.mjs");
+// Freeze the realm NOW, before makeGuest() runs below. Options mirror Endo's tamed-realm defaults; a
+// production confinement build tightens errorTaming.
+lockdown({ errorTaming: "unsafe", stackFiltering: "verbose", overrideTaming: "severe" });
 
 // Re-shape the WIT bindings into the Phase-0 jco-shaped namespace `makeGuest` expects (identical to
 // ../host/host.mjs's `imports`). This is the SAME guest object validated by ./run-conformance.mjs.

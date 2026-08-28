@@ -50,7 +50,12 @@ class Model {
   }
 }
 
+// A std-based guest (Rust) also imports wasi:* even if its compute path never calls it; jco
+// destructures those at instantiation, so provide minimal stubs. A WASI-free guest (our C guest)
+// simply doesn't reference them.
+const { wasiImports } = await import("./wasi-stub.mjs");
 const imports = {
+  ...wasiImports,
   "baseagent:abm/locale": { View, getView: () => new View() },
   "baseagent:abm/rng": { StreamHandle, getStream: () => new StreamHandle() },
   "baseagent:abm/market": { Handle, getHandle: () => new Handle() },
