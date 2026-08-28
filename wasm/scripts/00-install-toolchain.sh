@@ -96,8 +96,11 @@ fi
 jco_ver="$(jco --version 2>/dev/null || echo 0.0.0)"
 jco_maj="$(echo "$jco_ver" | cut -d. -f1)"; jco_min="$(echo "$jco_ver" | cut -d. -f2)"
 if ! have jco || [ "${jco_maj:-0}" -lt 1 ] || { [ "${jco_maj:-0}" -eq 1 ] && [ "${jco_min:-0}" -lt 11 ]; }; then
-  log "npm -g jco@latest + componentize-js@latest (current; resource-import support)"
-  npm install -g "@bytecodealliance/jco@latest" "@bytecodealliance/componentize-js@latest"
+  log "npm -g jco + componentize-js + preview2-shim (current; resource-import support)"
+  # preview2-shim is componentize-js's runtime WASI dep; installing jco + componentize-js as separate
+  # top-level globals leaves it uninstalled -> "Cannot find package @bytecodealliance/preview2-shim".
+  # Install all three together so they co-locate and resolve each other.
+  npm install -g "@bytecodealliance/jco@latest" "@bytecodealliance/componentize-js@latest" "@bytecodealliance/preview2-shim@latest"
 else ok "jco present ($jco_ver)"; fi
 
 # --- WASI reactor adapter (for the wasip1 + C/C++ component-new path) -------------------------------
