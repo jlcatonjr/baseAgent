@@ -9,8 +9,16 @@ integration plans — Rust, Endo.js, C/C++ — plus the shared host + conformanc
 - **Date:** 2026-08-28
 - **Parents:** `15-development-metaplan.md` (Track C augmented tier, Track E ports), `08` (Route-W vs
   Route-C), `04`/`05` (WIT + Component Model), `01` (augmentation seam).
-- **Status:** DEVELOPMENT METAPLAN. Build-gated by the toolchain reality (below); Phase 0 (contract
-  freeze) + all authoring is in-scope now; the wasm *build* steps are operator-OOB.
+- **Status:** DEVELOPMENT METAPLAN. **Route-W baseline VALIDATED (2026-08-28).** Phase 0 (contract
+  freeze) done; Phase 1 guests built; **Rust and C are green end-to-end** on the operator's toolchain
+  — build → `wasm-tools validate` (world-binding) → live conformance on the real component (calls the
+  4 caps via the Canonical ABI, `ask()` mediated, backend unreachable). Evidence:
+  `development/G-validation-evidence.md`. Per the operator directive, **Route-C is now unblocked as a
+  future option**, earned by these baselines. Endo.js componentization reached the genuine
+  SES-on-StarlingMonkey frontier (§F3) — node-SES passes; the in-wasm verdict is the operator's next
+  run, and a refutation is a valid result. The wasm *build* steps remain operator-run (toolchains
+  blocked in the authoring sandbox); the C component was additionally built + validated + run
+  in-session.
 
 ---
 
