@@ -17,26 +17,19 @@ mkdir -p "$ART"
 # `npm install ses`). The standard fix (Bytecode Alliance's own SES examples): PRE-BUNDLE entry.mjs
 # into one self-contained ESM file — inlining ses + guest.mjs + the endojs core — with ONLY the WIT
 # imports left external for componentize to wire to the world.
-# Install ses + esbuild ANCHORED to wasm/endojs/ (it has a package.json). Without one, npm walks up
-# and installs into a parent node_modules — the cause of the "esbuild: No such file" failure.
+# Install ses into wasm/endojs/ (its package.json anchors the install) so jco's bundler resolves the
+# bare `import "ses"`. jco >= 1.11 has a BUILT-IN --bundle (Rolldown) that inlines ses + guest + core
+# AND keeps the WIT imports external + wired to the world — the correct integration. (An esbuild
+# pre-bundle instead mangled the WIT imports so componentize could not resolve them at Wizer eval.)
 EJS="$WASM_DIR/endojs"
-ESBUILD="$EJS/node_modules/.bin/esbuild"
-if [ ! -x "$ESBUILD" ] || [ ! -d "$EJS/node_modules/ses" ]; then
-  log "npm install (ses + esbuild) in wasm/endojs/"
+if [ ! -d "$EJS/node_modules/ses" ]; then
+  log "npm install ses in wasm/endojs/ (jco --bundle resolves the bare 'ses' import from here)"
   ( cd "$EJS" && npm install ) || die "npm install failed"
 fi
-[ -x "$ESBUILD" ] || die "esbuild still not at $ESBUILD after npm install"
-BUNDLE="$ART/endojs-entry.bundled.mjs"
-log "bundle entry.mjs (inline ses + guest + core; keep the 4 WIT imports external)"
-"$ESBUILD" "$EJS/entry.mjs" --bundle --format=esm --platform=neutral \
-  --external:"baseagent:abm/locale" --external:"baseagent:abm/rng" \
-  --external:"baseagent:abm/market" --external:"baseagent:abm/model-access" \
-  --outfile="$BUNDLE" || die "esbuild bundle failed"
-ok "bundle -> $BUNDLE"
-
-log "componentize the bundled SES agent (lockdown() runs inside StarlingMonkey at pre-init)"
-jco componentize "$BUNDLE" \
+log "componentize the SES agent with jco's built-in bundler (--bundle)"
+jco componentize "$EJS/entry.mjs" \
   --wit wit/baseagent-abm.wit --world-name augmented-agent \
+  --bundle \
   --out "$ART/endojs-augmented.component.wasm" || {
     warn "componentize failed — this is the genuine SES-on-StarlingMonkey frontier (doc 05 §F3)."
     warn "If it trapped inside ses (eval/Compartment), that is a REFUTATION of the naive SES-in-wasm"

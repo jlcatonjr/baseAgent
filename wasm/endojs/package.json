@@ -3,9 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SES-hardened Endo.js augmented-agent guest — bundling deps for jco componentize. Anchors npm install to THIS directory (without a package.json, npm walks up and installs into a parent node_modules).",
+  "description": "SES-hardened Endo.js augmented-agent guest. Anchors `npm install ses` to THIS directory so jco's built-in --bundle resolves the bare `import \"ses\"` (without a package.json npm walks up into a parent node_modules).",
   "devDependencies": {
-    "esbuild": "^0.24.0",
     "ses": "^1.13.0"
   }
 }
