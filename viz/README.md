@@ -1,84 +1,73 @@
-# viz — the language-neutral D3 visualization template
+# viz — the live, interactive D3 viewer (runs the framework under SES)
 
-One D3 template (`index.html`) renders **any** model run from **any** language, because every port
-emits the same trace format. The template knows nothing about the producing language — it reads the
-`baseagent-trace/v1` *data* contract, exactly as WIT is the language-neutral *interface* contract.
+`index.html` runs the baseAgent models **live in the browser** and renders them tick-by-tick. It does
+**not** replay a pre-baked file: it constructs the chosen model with the Endo.js framework port
+(`../ports/endojs/`), steps it under **SES `lockdown()`** (so every capability is a hardened ocap —
+the real managed-ocap runtime boundary), draws each tick to a canvas + live D3 charts, and **records
+the run** as a `baseagent-trace/v1` trace you can download.
 
 ```
- model (any language)  ──emits──▶  *.trace.json  ──rendered by──▶  viz/index.html (D3)
- Python / C / Endo.js /                (baseagent-trace/v1)          categorical grid
- C++ / Rust / Julia                                                  scalar heatmap
-                                                                     series + events
+ SES lockdown()  ─▶  Endo.js framework (hardened)  ─▶  step() each tick  ─▶  canvas + live D3 charts
+   (viz/vendor)        (../ports/endojs, our anchor)      live drive           + ⤓ recorded trace
 ```
+
+This mirrors the canonical Endo/SES live-viz pattern (secure execution first, then the animation
+loop drives the UI). The model code **never touches the DOM** — it computes; the trusted host renders
+— so the confined tier holds: the sandboxed model has zero DOM authority, which is stronger than
+handing it scoped DOM functions.
 
 ## Files
 
 | Path | Role |
 |---|---|
-| `trace-schema.md` | the `baseagent-trace/v1` data contract every language emits |
-| `index.html` | the D3 template — loads one trace, renders grid + series + events, with playback |
-| `vendor/d3.v7.min.js` | D3 v7, vendored so the template runs **offline** (no CDN, no network) |
-| `make_samples.py` | runs the three Python models and writes the sample traces below |
-| `check_render.mjs` | validates every render computation (scales, ramp, line, bisector, events) against all sample traces, with the vendored d3 loaded browser-style — `node viz/check_render.mjs` |
-| `samples/python-*.trace.json` | real traces from the Python reference (one per D3 render mode) |
+| `index.html` | the live viewer — lockdown → framework → per-tick canvas + charts, with playback + trace export |
+| `vendor/d3.v7.min.js` | D3 v7, vendored so the page runs **offline** |
+| `vendor/ses.umd.js` | SES 1.13, vendored — `lockdown()` runs offline; no CDN |
+| `trace-schema.md` | the `baseagent-trace/v1` format the viewer records + exports |
+| `check_render.mjs` | validates every render computation against saved traces — `node viz/check_render.mjs` |
+| `make_samples.py` | (re)generates the Python reference sample traces below |
+| `samples/*.trace.json` | reference traces from the ports (Python/C/Endo.js); the live viewer exports the same format |
 
-The C and Endo.js anchors emit the same schema (`ports/c/`, `ports/endojs/`) and write their traces
-to `samples/c-*.trace.json` / `samples/endojs-*.trace.json`; the C++/Rust/Julia ports author the
-same emitter, run operator-OOB.
+## The three models (each exercises a different render mode)
+
+| Model | render | live behaviour you watch |
+|---|---|---|
+| **Schelling** | categorical grid (canvas) | clusters form; segregation series climbs 0.5 → ~0.9, unhappy → 0 |
+| **Sugarscape** | scalar heatmap (canvas) | landscape depletes/regrows; population dies to carrying capacity, Gini rises |
+| **Zero-intelligence traders** | series + trade scatter | trade prices converge to CE 105 tick by tick |
+
+## Controls & interactivity
+
+- **model / seed / param** — reconstruct the model live (threshold for Schelling, agent count for
+  Sugarscape).
+- **play / pause / step / reset**, and a **speed** slider.
+- **⤓ trace** — download the live-recorded `baseagent-trace/v1` JSON of the current run.
+- **Hover:** a grid cell → `(x, y)` + label/value; a legend entry → spotlight that kind; a line chart
+  → crosshair + value at the nearest tick; a trade dot → price + signed CE deviation.
+- **SES badge** — 🔒 when lockdown succeeded (hardened ocap runtime boundary); ⚠ if SES could not
+  load/lock, in which case the page degrades to the discipline-only path and still runs.
 
 ## Run it
 
-The browser blocks `fetch` over `file://`, so serve the folder (or use the in-page file picker):
+Serve **from the repo root** (so `../ports/endojs` and `./vendor` both resolve):
 
 ```bash
-python3 viz/make_samples.py          # (re)generate the Python sample traces
-cd viz && python3 -m http.server     # then open http://localhost:8000/
+python3 -m http.server        # in the repo root
+# open http://localhost:8000/viz/
 ```
 
-Pick a sample from the dropdown, or load any `*.trace.json` with the file picker. Press **play** to
-animate the frames; drag the scrubber to a tick.
+## Honest ceiling — what is validated, and what is browser-only
 
-### Interactivity
+Validated in-session (node): the framework **runs correctly under real `lockdown()`** (`sesActive()`
+true, `harden()` active) and the **full live pipeline** — framework drive → per-tick record →
+`baseagent-trace/v1` → render math — is clean for all three models (Schelling → 0.917 segregation;
+Sugarscape → carrying-capacity plateau, Gini ~0.37; ZI mean price → CE 105). `index.html`'s module
+(top-level await + dynamic import), the vendored d3, and ses all parse clean; `check_render.mjs`
+replays the render math against every saved trace.
 
-The template is not a static render — hover conveys the model detail behind each mark:
-
-- **Grid cell** → a tooltip with the cell's `(x, y)` and its value (the `legend` label for a
-  categorical model, or the scalar reading for a heatmap model).
-- **Legend entry** → spotlights only that kind's cells (dims the rest), so you can read one
-  population out of a crowded frame.
-- **Line chart** → a crosshair + focus dot follows the cursor and reports the series value at the
-  nearest tick.
-- **Event dot** (ZI trades) → the trade's tick, price, and signed deviation from the CE price.
-
-## The three render modes (one per model, so the template is exercised end-to-end)
-
-| Sample | `cell_kind` | What the template does |
-|---|---|---|
-| `schelling` | `categorical` | grid cells colored by `legend` (type A / type B); segregation + unhappy series |
-| `sugarscape` | `scalar` | grid cells ramped by sugar level (heatmap); population + Gini series |
-| `zi_traders` | *(no grid)* | series panel only: trade **events** scatter (price vs time) with the CE line |
-
-## Emitting a trace from a new language
-
-Write JSON matching `trace-schema.md` — `schema` + `model` are the only required fields. Minimal
-spatial example:
-
-```json
-{ "schema": "baseagent-trace/v1", "model": "mymodel",
-  "grid": { "width": 10, "height": 10 }, "cell_kind": "categorical",
-  "legend": { "1": { "label": "A", "color": "#1f77b4" } },
-  "frames": [ { "t": 0, "cells": [[2,3,1]], "scalars": { "metric": 0.5 } } ] }
-```
-
-Drop the file in `samples/` (or load it with the picker) and it renders — no template changes.
-
-## Honest ceiling
-
-The **data path is validated in-session**: `make_samples.py` produces real traces from the tested
-Python models (Schelling 0.50→0.91 segregation; Sugarscape 400→225 carrying capacity, Gini→0.36; ZI
-274 trades, mean price ~102.6 vs CE 105); `index.html`'s inline JS + the vendored D3 parse clean
-under `node --check`; and `check_render.mjs` replays every d3 render computation (scales, scalar
-ramp, line generator, hover bisector, events + CE line) against **all 9 sample traces** with the
-same d3 the page ships — clean. The **visual render itself is operator-OOB** — the in-session
-sandbox blocks a browser (chromium/playwright), so the pixels were not captured here. Open the page
-in any browser to view it.
+Browser-only (not captured in-session — the sandbox has no browser): the literal canvas/SVG pixels
+and the pointer interactions. The canonical Endo/SES example this mirrors demonstrates d3 + SES
+coexisting in a real browser. **WASM:** Endo.js *is* the wasm-lineage anchor (Endo/SES is the JS
+subset that compiles to a WASM component), and the `LiveEngine` seam is wasm-ready — a wasm-compiled
+C/Endo engine drops in with the same interface. Compiling that component is operator-OOB: this build
+has no clang-wasm backend ("No available targets ... wasm32") and no emscripten/wasi-sdk.
