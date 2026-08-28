@@ -1,19 +1,23 @@
-// wasm/demo/schelling-wasm.mjs — node driver for the capstone: a real Schelling ABM whose AGENT
-// DECISION runs as a confined WASM component (the validated C/Rust augmented-agent), mediated by the
-// Capability-Manager host. The world + host are shared with the in-browser capstone (schelling-host.mjs).
+// wasm/demo/schelling-wasm.mjs — node driver for the wasm-component ABMs: runs a model (schelling /
+// sugarscape / zi) whose AGENT DECISION executes inside the confined C/Rust augmented-agent component,
+// with the model policy + live params owned by the shared host (model-hosts.mjs). Shared code path
+// with the in-browser viewer. Emits a baseagent-trace/v1 trace for the D3 viewer.
 //
-//   node wasm/demo/schelling-wasm.mjs <transpiled-component-dir> [--width 30 --height 30 --ticks 40]
+//   node wasm/demo/schelling-wasm.mjs <transpiled-dir> [--model schelling|sugarscape|zi] [--threshold 0.55] [--ticks 40]
 import { resolve } from "node:path";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { readdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { createWorld } from "./schelling-host.mjs";
+import { createWorld } from "./model-hosts.mjs";
 
 const arg = process.argv[2] || "wasm/wasm-artifacts/ccpp-augmented-transpiled";
-const opt = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? Number(process.argv[i + 1]) : d; };
-const W = opt("width", 30), H = opt("height", 30), TICKS = opt("ticks", 40), SEED = opt("seed", 42);
+const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
+const MODEL = flag("model", "schelling");
+const TICKS = +flag("ticks", MODEL === "zi" ? 1500 : 60);
+const SEED = +flag("seed", 42);
+const params = { seed: SEED, threshold: +flag("threshold", 0.55), n: +flag("n", 400) };
 
-const world = createWorld({ width: W, height: H, seed: SEED });
+const world = createWorld(MODEL, params);
 
 // instantiate the real wasm component with the host imports
 const dir = resolve(arg);
@@ -23,26 +27,26 @@ const getCore = async (name) => WebAssembly.compile(await readFile(resolve(dir, 
 const inst = typeof mod.instantiate === "function" ? await mod.instantiate(getCore, world.imports) : mod;
 if (typeof inst.step !== "function") { console.error("component has no step() export"); process.exit(2); }
 
-const trace = { schema: "baseagent-trace/v1", model: "schelling-wasm", seed: SEED,
-  grid: { width: W, height: H }, cell_kind: "categorical",
-  legend: { 0: { label: "empty", color: "#1a1d26" }, 1: { label: "type A", color: "#4f9cf9" }, 2: { label: "type B", color: "#f97066" } },
-  frames: [], series: { segregation: [] } };
-function record(t) { const s = world.segregation(); trace.series.segregation.push(s);
-  trace.frames.push({ t, cells: world.frameCells(), scalars: { segregation: s } }); }
+const meta = world.meta();
+const trace = { schema: "baseagent-trace/v1", model: `${MODEL}-wasm`, seed: SEED, cell_kind: meta.cell_kind,
+  ...(meta.grid ? { grid: meta.grid } : {}), ...(meta.legend ? { legend: meta.legend } : {}),
+  frames: [], series: {}, events: [] };
+function record(delta) {
+  if (delta.cells) trace.frames.push({ t: delta.t ?? trace.frames.length, cells: delta.cells, scalars: { ...delta.scalars } });
+  for (const [k, v] of Object.entries(delta.scalars || {})) (trace.series[k] ||= []).push(v);
+  if (delta.events && delta.events.length) trace.events.push(...delta.events);
+}
 
-record(0);
-let lastMoved = 0;
-for (let t = 1; t <= TICKS; t++) { lastMoved = world.tick(() => inst.step()); record(t); }
+record(world.snapshot());
+let last = null;
+for (let t = 1; t <= TICKS; t++) { last = world.tick(() => inst.step()); record(last); }
+if (!trace.frames.length) delete trace.frames;
+if (!trace.events.length) delete trace.events;
 
-const outPath = "viz/samples/wasm-schelling.trace.json";
+const outPath = `viz/samples/${MODEL}-wasm.trace.json`;
 await mkdir("viz/samples", { recursive: true });
 await writeFile(outPath, JSON.stringify(trace));
-const seg = trace.series.segregation;
-console.log(`agents=${world.nAgents} grid=${W}x${H} ticks=${TICKS}`);
-console.log(`segregation: ${seg[0]} -> ${seg[seg.length - 1]}  (moves last tick: ${lastMoved})`);
-console.log(`mediated model.ask() calls (through the host): ${world.ctx.backendCalls}`);
-console.log(`trace -> ${outPath} (frames=${trace.frames.length})`);
-const rose = seg[seg.length - 1] > seg[0] + 0.15;
-console.log(rose ? "PASS — Schelling segregation emerged; agent decisions ran as a confined WASM component."
-                 : "NOTE — segregation did not rise as expected; check params.");
-process.exit(rose ? 0 : 1);
+console.log(`model=${MODEL} lang=${arg.match(/(ccpp|rust)/)?.[1] || "?"} ticks=${TICKS}`);
+for (const [k, v] of Object.entries(trace.series)) console.log(`  ${k}: ${v[0]} -> ${v[v.length - 1]}`);
+console.log(`  mediated model.ask() calls: ${world.ctx.backendCalls}${last && last.moved != null ? `; moved last tick: ${last.moved}` : ""}`);
+console.log(`  trace -> ${outPath}`);

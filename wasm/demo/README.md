@@ -1,67 +1,52 @@
-# wasm/demo — the capstone: a real ABM whose agents are confined WASM components
+# wasm/demo — ABMs whose agents are confined WASM components
 
-`schelling-wasm.mjs` runs a full **Schelling segregation** model in which **every agent's decision is
-executed by the validated augmented-agent WASM component** — the same confined component the Route-W
-build produces — driven by the Capability-Manager host. It connects every validated piece into one
-runnable thing.
+The augmented-agent WASM component (C or Rust) runs as a **generic confined actuator**: each step it
+asks the mediated model for an action and executes it through its capabilities. The **model policy
+and its live parameters live in the host** (`model-hosts.mjs`, the model authority root) — so one
+component per language serves **all three models** (Schelling, Sugarscape, ZI) with runtime params
+(e.g. the Schelling tolerance). The intelligence is in the model; the agent is the hands.
 
 ```
- model owns the world (grid, RNG, mediated model backend)
-        │  per agent, per tick: host sets `currentAgent`, mints its scoped caps, calls component.step()
+ host owns the model policy + params (tolerance, …) and the world (grid / sugar field / order book)
+        │  per agent per tick: host sets currentAgent; Model.ask() returns an ACTION for it
         ▼
- ONE wasm component (the C or Rust augmented agent)  ──imports──▶  locale / rng / market / model-access
-        │  reaches the world ONLY through those host-minted imports; never holds the grid or the backend
+ ONE wasm component (C or Rust) — the confined ACTUATOR — imports locale / market / model-access
+        │  executes the action through capabilities ONLY (move / bid / ask); never holds the world or backend
         ▼
- baseagent-trace/v1  ──▶  the D3 viewer (viz/) renders it
+ baseagent-trace/v1  ──▶  the D3 viewer (../../viz/) renders + animates it
 ```
+
+Action protocol (guest ⇄ host): `m X Y` move · `b P` / `a P` post bid/ask · `d` die · else stay.
+
+## Files
+- `model-hosts.mjs` — `createWorld(kind, params)` for `schelling` (with `threshold`), `sugarscape`
+  (`n`), `zi`; the Component-Model host (resource classes + accessors) + the per-model policy in
+  `Model.ask`. Browser-safe; shared by the node driver and the live viewer.
+- `schelling-wasm.mjs` — node driver: `node wasm/demo/schelling-wasm.mjs <transpiled-dir> --model
+  schelling|sugarscape|zi [--threshold 0.55] [--ticks N]`. Emits `viz/samples/<model>-wasm.trace.json`.
 
 ## Run it live in the browser
 
-`index.html` runs the **same** wasm component + host in the browser and **animates** the model —
-each agent's decision executed by the confined component, live on a canvas.
+The main viewer (`../../viz/index.html`) now offers all six wasm engines directly (Schelling /
+Sugarscape / ZI × C / Rust), with the tolerance / agent-count widget:
 
 ```bash
-python3 -m http.server        # from the repo root
-# open http://localhost:8000/wasm/demo/  — pick the C or Rust component, press play
+python3 -m http.server        # from the repo ROOT (so ../wasm/… resolves)
+# open http://localhost:8000/viz/  → pick e.g. "Sugarscape — Rust wasm component" → play
 ```
 
-It fetches + `WebAssembly.compileStreaming`s the transpiled component's core modules, supplies the
-host imports from the shared `schelling-host.mjs`, and drives the population per tick. Requires the
-operator-built artifacts in `wasm/wasm-artifacts/<lang>-augmented-transpiled/` (from
-`wasm/scripts/build-*.sh`). The host logic is shared with the node driver below and validated there;
-the browser render itself is operator-run (no browser in the authoring sandbox).
+## Validated in-session (node, both languages)
 
-## Run it in node (validated in-session)
-
-```
-node wasm/demo/schelling-wasm.mjs wasm/wasm-artifacts/ccpp-augmented-transpiled --ticks 40
-node wasm/demo/schelling-wasm.mjs wasm/wasm-artifacts/rust-augmented-transpiled --ticks 40
-```
-
-| Component | segregation (seed 42, 40 ticks) | mediated `model.ask()` calls |
-|---|---|---|
-| **C** (WASI-free; imports only the 4 caps) | 0.496 → **0.860** | 28,800 — every agent, every tick, through the host |
-| **Rust** (std → wasi stubs supplied) | 0.496 → **0.922** | 1,057 — the guest asks only when unhappy |
-
-Both reproduce Schelling's textbook result **with the agent behaviour running as a confined wasm
-component**, and every model consultation routes through the host's mediated `ask` (the augmented
-tier's whole point). The run writes `viz/samples/wasm-schelling.trace.json`, which passes
-`check_render` and the D3 viewer renders unchanged.
-
-## Why this is the capstone
-
-- **POLA end to end:** the component's entire authority is its four host-minted imports; it cannot
-  reach the grid, the RNG's seed, the order book, or the model backend — the backend lives only in a
-  host closure, structurally unreachable (the confinement `run-component.mjs` proves).
-- **The confinement is real, not asserted:** the agent code runs in wasm linear memory; the host is
-  the sole provider of every capability and the sole mediator of `ask`.
-- **Language-neutral:** the *same host* drives the C and Rust components identically — the WIT + trace
-  contracts made concrete.
+| Model | result (C == Rust; the host drives, the guest actuates) |
+|---|---|
+| Schelling | tolerance **live**: 0.40 → seg 0.809, 0.55 → 0.91, 0.75 → 0.86 |
+| Sugarscape | population 400 → ~239 (carrying capacity), Gini → ~0.37 |
+| ZI traders | ~5,500 trades, mean price → ~104 vs CE 105 |
 
 ## Honest ceiling
 
-The wasm **build** is operator-run (see `../scripts/`); this demo consumes the operator-built,
-`jco`-transpiled component. The host here is a demonstration host (a real grid + a stub "stay" model
-backend); a production host would supply a real LLM backend behind the same mediated `ask`. The
-Endo.js component is not driven here — its Route-W packaging is blocked upstream (componentize-js
-resource-import limit, §F3); it runs under Node/browser SES instead.
+The wasm **build** is operator-run (`../scripts/`); this consumes the operator-built, jco-transpiled
+components. The host is a demonstration host — its `Model.ask` implements the model policy; a
+production host would put a real LLM/Goose backend behind the same mediated `ask`. The browser render
+is operator-run (no browser in the authoring sandbox); the host + all three policies are validated in
+node.

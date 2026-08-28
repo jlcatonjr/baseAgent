@@ -52,12 +52,11 @@
 #[allow(warnings)]
 mod bindings;
 
-use bindings::baseagent::abm::{locale, market, model_access, rng};
+// The generic actuator uses locale + market + model-access; the world also imports `rng`, but all
+// randomness lives in the host's model policy, so `rng` is intentionally not brought into scope
+// (the linker drops the unused import — the built component imports only what it calls).
+use bindings::baseagent::abm::{locale, market, model_access};
 use bindings::Guest;
-
-/// The augmented agent's Schelling same-kind comfort threshold (from `ports/rust/bin/schelling.rs`:
-/// content while the same-kind fraction of *occupied* neighbours meets this; isolated ⇒ content).
-const THRESHOLD: f64 = 0.55;
 
 /// The unit struct the world export is implemented on. It holds NO fields: an augmented agent's
 /// endowment is the world's imports, not any captured state — the strongest possible statement of
@@ -65,75 +64,50 @@ const THRESHOLD: f64 = 0.55;
 struct Component;
 
 impl Guest for Component {
-    /// One activation of the LLM-augmented Schelling agent. Returns still-alive (Schelling agents
-    /// never die, so this is always `true`; the `bool` honours the WIT `step -> bool` contract and
-    /// the fail-closed convention that a *refused* augmentation must never silently look like a good
-    /// step — it degrades to the private-RNG fallback, it does not fabricate an answer).
+    /// One activation of the generic CONFINED ACTUATOR (doc 01 §4): the agent delegates its decision
+    /// to the mediated model (the host is the model policy — Schelling / Sugarscape / ZI, with the
+    /// LIVE parameters) and ACTUATES the result through its capabilities. It reads its own position
+    /// (a POLA locale read), asks the model for an ACTION, and executes it. The intelligence lives in
+    /// the model; the agent is the hands. Fail-closed: a refused ask → stay.
+    ///
+    /// Action protocol: "m X Y" move · "b P"/"a P" post bid/ask (int price) · "d" die · else stay.
     fn step() -> bool {
-        // ── ACQUIRE each capability via its ACCESSOR — the HOST mints every scoped handle ──────────
-        // A guest cannot fabricate a handle; `get_*` is the only door, and the host owns what is
-        // behind it. This is the link-time endowment (doc 15 §4, Route-W).
         let view = locale::get_view(); // scoped to THIS agent's cell — never the whole grid
-        let stream = rng::get_stream(); // this agent's PRIVATE reproducible stream
-        let market_handle = market::get_handle(); // attenuated: post/observe, never the order book
-        let model = model_access::get_model(); // MEDIATED model handle — the backend is NOT in scope
-
-        // ── SCHELLING CENSUS — counts, not neighbour objects (POLA; ports/rust/space.rs) ──────────
-        // `census` returns (same, other): neighbour identities/states never cross to the guest.
-        let (same, other) = view.census(0);
-        let total = same + other;
-        let happy = total == 0 || (same as f64) / (total as f64) >= THRESHOLD;
-
-        // ── RELOCATION, AUGMENTED (doc 01 §4: the ONE added authority is `model-access`) ──────────
-        if !happy {
-            // Bounded by move-radius; never arbitrary cells. `mut` so we can move a chosen `Cell`
-            // out by value (swap_remove) — robust whether or not the generated `Cell` derives `Copy`.
-            let mut empties = view.empty_cells();
-            if !empties.is_empty() {
-                let n = empties.len();
-                // The augmentation: consult the model for a relocation choice. The ONLY path to the
-                // model is `ask`, and it is mediated by the host (revocation + budget + fail-closed).
-                // We NEVER hold the backend — there is no name for it in this world.
-                let prompt = format!(
-                    "Schelling: unhappy (same={same}, other={other}); choose 0..{n} of the empty cells"
-                );
-                let choice = match model.ask(&prompt) {
-                    // Advice is DATA (C-4): we bound it into the valid index range; a compromised or
-                    // adversarial model can never move us outside our own empty-cell endowment.
-                    Ok(answer) => parse_bounded_index(&answer, n),
-                    // FAIL-CLOSED: a refused / rate-limited / unavailable augmentation degrades to the
-                    // agent's private randomness — the plain-agent behaviour — never to a wild move.
-                    Err(_) => stream.int_below(n as u32) as usize,
-                };
-                let target = empties.swap_remove(choice); // move the endowed cell out by value
-                view.move_to(target);
+        let here = view.here();
+        let prompt = format!("act {} {}", here.x, here.y);
+        let model = model_access::get_model(); // MEDIATED — the backend is NOT nameable in this world
+        let ans = match model.ask(&prompt) {
+            Ok(a) => a,
+            Err(_) => return true, // fail-closed: stay
+        };
+        // The reply is untrusted DATA (C-4): parse the action + its integer args, bounded by capability.
+        let mut nums = ans
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse::<u32>().ok());
+        match ans.trim_start().chars().next().unwrap_or('s') {
+            'm' => {
+                if let (Some(x), Some(y)) = (nums.next(), nums.next()) {
+                    view.move_to(locale::Cell { x, y }); // move ONLY within the endowed locale
+                }
+                true
             }
+            'b' => {
+                if let Some(p) = nums.next() {
+                    market::get_handle().post_bid(p as f64); // attenuated: post only, never the book
+                }
+                true
+            }
+            'a' => {
+                if let Some(p) = nums.next() {
+                    market::get_handle().post_ask(p as f64);
+                }
+                true
+            }
+            'd' => false, // died (e.g. Sugarscape starvation) — the host reaps
+            _ => true,    // "s" / unknown → stay
         }
-
-        // ── A ZI-flavoured market gesture — exercises the `market` capability (ports/rust/zi_traders)
-        // Post a random no-loss-style bid; observe best quote. This never reveals the book or another
-        // trader's private value — the handle is attenuated to exactly these operations.
-        let _best = market_handle.best_bid();
-        market_handle.post_bid(stream.next() * 100.0);
-
-        true // Schelling agents never die (WIT `step -> bool` = still-alive)
     }
-}
-
-/// Interpret the model's free-text answer as a cell index, clamped into `[0, len)`.
-///
-/// The model's reply is untrusted CONTENT (Constitutional C-4): we parse the first integer we find
-/// and clamp it, so no answer — malformed, hostile, or huge — can drive `move_to` outside the
-/// agent's own empty-cell endowment. If nothing parses, fall back to index 0 (still a valid, endowed
-/// cell). This keeps the augmentation's authority strictly inside the endowment the host minted.
-fn parse_bounded_index(answer: &str, len: usize) -> usize {
-    debug_assert!(len > 0, "caller guarantees a non-empty empty-cell list");
-    let parsed = answer
-        .split(|c: char| !c.is_ascii_digit())
-        .find(|s| !s.is_empty())
-        .and_then(|s| s.parse::<usize>().ok())
-        .unwrap_or(0);
-    parsed % len
 }
 
 // Wire the world export. `export!` registers `Component` as the implementation of `world

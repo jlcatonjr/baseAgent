@@ -93,6 +93,10 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
       <option value="zi">Zero-intelligence traders (Endo.js)</option>
       <option value="schelling-ccpp">Schelling — C wasm component</option>
       <option value="schelling-rust">Schelling — Rust wasm component</option>
+      <option value="sugarscape-ccpp">Sugarscape — C wasm component</option>
+      <option value="sugarscape-rust">Sugarscape — Rust wasm component</option>
+      <option value="zi-ccpp">Zero-intelligence traders — C wasm component</option>
+      <option value="zi-rust">Zero-intelligence traders — Rust wasm component</option>
     </select>
   </label>
   <label id="param-wrap">threshold <input type="number" id="param" step="0.05" min="0" max="1" value="0.55"></label>
@@ -158,9 +162,9 @@ const [{ SchellingModel }, { SugarscapeModel }, { ZIMarketModel }] = await Promi
   import("../ports/endojs/models/sugarscape.mjs"),
   import("../ports/endojs/models/zi_traders.mjs"),
 ]);
-// shared host for the C/Rust WASM-component engines (drives a real Schelling model whose agent
-// decision runs inside the operator-built, jco-transpiled augmented-agent component).
-const { createWorld } = await import("../wasm/demo/schelling-host.mjs");
+// shared multi-model host for the C/Rust WASM-component engines: the confined guest actuates; the
+// host owns the model policy (Schelling / Sugarscape / ZI) and its live parameters (e.g. tolerance).
+const { createWorld } = await import("../wasm/demo/model-hosts.mjs");
 const tip = $("tip");
 function showTip(evt, html) {
   tip.innerHTML = html; tip.hidden = false;
@@ -242,32 +246,41 @@ function ziEngine(p) {
   };
 }
 // A WASM-component engine: the agent DECISION runs inside the operator-built, jco-transpiled
-// augmented-agent component (C or Rust); the shared host (createWorld) mints each agent's scoped
-// capabilities and mediates every ask(). Reset is ASYNC (fetch + instantiate the component).
-function wasmSchellingEngine(p, lang, base) {
-  let world = null, inst = null, t = 0;
-  const legend = { 0: { label: "empty", color: "#1a1d26" }, 1: { label: "type A", color: "#4f9cf9" }, 2: { label: "type B", color: "#f97066" } };
-  const scal = () => ({ segregation: world.segregation(), "ask()": world.ctx.backendCalls });
+// augmented-agent component (C or Rust); the multi-model host (createWorld) owns the model policy +
+// LIVE params and mediates every ask(). Reset is ASYNC (fetch + instantiate the component). One
+// generic component per language serves all three models — the guest is a pure confined actuator.
+function paramsFor(kind, p) {
+  const seed = +p.seed || 0;
+  if (kind === "schelling") return { seed, threshold: p.param != null && p.param !== "" ? +p.param : 0.55 };
+  if (kind === "sugarscape") return { seed, n: p.param != null && p.param !== "" ? +p.param : 400 };
+  return { seed };
+}
+function wasmEngine(p, kind, lang, base) {
+  const mk = () => createWorld(kind, paramsFor(kind, p));
+  let world = mk(), inst = null, t = 0;
   return {
-    meta: () => ({ model: `schelling · ${lang} wasm component`, grid: { width: 30, height: 30 }, cell_kind: "categorical", legend }),
+    meta: () => world.meta(),
     async reset() {
       const dir = `../wasm/wasm-artifacts/${lang}-augmented-transpiled/`;
       const mod = await import(dir + base + ".component.js");
       const getCore = async (name) => WebAssembly.compileStreaming(fetch(dir + name));
-      world = createWorld({ width: 30, height: 30, seed: +p.seed || 42 });
+      world = mk();
       inst = typeof mod.instantiate === "function" ? await mod.instantiate(getCore, world.imports) : mod;
       t = 0;
     },
-    snapshot: () => ({ t, cells: world.frameCells(), scalars: scal() }),
-    advance() { const moved = world.tick(() => inst.step()); t += 1;
-      return { t, cells: world.frameCells(), scalars: scal(), done: moved === 0 && t > 3 }; },
+    snapshot: () => ({ ...world.snapshot(), t }),
+    advance() { const d = world.tick(() => inst.step()); t += 1;
+      return { t, cells: d.cells, scalars: d.scalars, events: d.events, done: world.spatial && d.moved === 0 && t > 3 }; },
   };
 }
+const W_ENGINE = (kind, lang, base) => (p) => wasmEngine(p, kind, lang, base);
 const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
-  "schelling-ccpp": (p) => wasmSchellingEngine(p, "ccpp", "ccpp-augmented"),
-  "schelling-rust": (p) => wasmSchellingEngine(p, "rust", "rust-augmented") };
-const PARAM_LABEL = { schelling: ["threshold", 0.55, 0.05, 0, 1], sugarscape: ["agents (n)", 400, 10, 1, 2500],
-  zi: null, "schelling-ccpp": null, "schelling-rust": null };
+  "schelling-ccpp": W_ENGINE("schelling", "ccpp", "ccpp-augmented"), "schelling-rust": W_ENGINE("schelling", "rust", "rust-augmented"),
+  "sugarscape-ccpp": W_ENGINE("sugarscape", "ccpp", "ccpp-augmented"), "sugarscape-rust": W_ENGINE("sugarscape", "rust", "rust-augmented"),
+  "zi-ccpp": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented") };
+const TOL = ["tolerance", 0.55, 0.05, 0, 1], NAG = ["agents (n)", 400, 10, 1, 2500];
+const PARAM_LABEL = { schelling: TOL, sugarscape: NAG, zi: null,
+  "schelling-ccpp": TOL, "schelling-rust": TOL, "sugarscape-ccpp": NAG, "sugarscape-rust": NAG, "zi-ccpp": null, "zi-rust": null };
 
 // ---- live state + recorder ----------------------------------------------------------------------
 let engine = null, meta = null, timer = null;
@@ -484,6 +497,7 @@ $("play").onclick = () => (timer ? stop() : play());
 $("stepb").onclick = () => { if (!engine) reset(); else tick(); };
 $("reset").onclick = reset;
 $("model").onchange = () => { syncParam(); reset(); };
+$("param").onchange = reset;   // applying a new tolerance / agent count re-inits the model
 $("download").onclick = downloadTrace;
 window.addEventListener("error", (e) => { $("err").textContent = "load error: " + e.message +
   " — serve from the repo root so ../ports modules resolve."; });
