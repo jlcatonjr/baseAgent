@@ -26,7 +26,7 @@ else warn "wasm-tools absent — skipping world-binding validate"; fi
 
 log "transpile + conformance harness on the artifact"
 jco transpile "$ART/endojs-augmented.component.wasm" --instantiation async -o "$ART/endojs-augmented-transpiled"
-node "$WASM_DIR/harness/run-artifact.mjs" "$ART/endojs-augmented-transpiled"
+node "$WASM_DIR/harness/run-component.mjs" "$ART/endojs-augmented-transpiled"
 
 echo
 warn "SES-in-wasm (§F3) is STILL OPEN until you run the deny-probe INSIDE the component."

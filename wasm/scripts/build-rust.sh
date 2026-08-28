@@ -27,4 +27,4 @@ wasm-tools component wit "$ART/rust-augmented.component.wasm" | sed -n '1,40p'
 
 log "transpile for node, then run the frozen conformance harness on the artifact"
 jco transpile "$ART/rust-augmented.component.wasm" --instantiation async -o "$ART/rust-augmented-transpiled"
-node "$WASM_DIR/harness/run-artifact.mjs" "$ART/rust-augmented-transpiled"
+node "$WASM_DIR/harness/run-component.mjs" "$ART/rust-augmented-transpiled"

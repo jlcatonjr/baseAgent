@@ -15,22 +15,25 @@ mkdir -p src/generated "$ART"
 log "generate C bindings from the frozen WIT (wit-bindgen c)"
 wit-bindgen c "$REPO_ROOT/wit" --world augmented-agent --out-dir src/generated && ok "bindings generated"
 
-CFLAGS=(--target=wasm32-wasi --sysroot="$WASI_SDK/share/wasi-sysroot" -mexec-model=reactor -Wall -Wextra -std=c11 -I src -I src/generated)
+# wit-bindgen 0.61 emits UNDERSCORE names: augmented_agent.{c,h} + augmented_agent_component_type.o.
+# The .o MUST be linked (it defines __component_type_object_force_link_*). (Validated in-session.)
+GEN=src/generated
+CFLAGS=(--target=wasm32-wasi --sysroot="$WASI_SDK/share/wasi-sysroot" -mexec-model=reactor -Wall -Wextra -std=c11 -I src -I "$GEN")
 log "compile honest guest -> core module"
-"$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O2 src/guest.c src/generated/augmented-agent.c -o "$ART/ccpp-augmented.core.wasm"
+"$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O2 src/guest.c "$GEN/augmented_agent.c" "$GEN/augmented_agent_component_type.o" -o "$ART/ccpp-augmented.core.wasm"
 ok "core -> $ART/ccpp-augmented.core.wasm"
 log "compile containment probe -> separate core module (-O1 preserves the deliberate UB)"
-"$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O1 containment-probe.c src/generated/augmented-agent.c -o "$ART/ccpp-probe.core.wasm" || warn "probe build failed (non-fatal, diagnostic only)"
+"$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O1 containment-probe.c "$GEN/augmented_agent.c" "$GEN/augmented_agent_component_type.o" -o "$ART/ccpp-probe.core.wasm" || warn "probe build failed (non-fatal, diagnostic only)"
 
 log "core -> component (adapt wasi_snapshot_preview1 with the reactor adapter)"
 wasm-tools component new "$ART/ccpp-augmented.core.wasm" --adapt "wasi_snapshot_preview1=$ADAPTER" -o "$ART/ccpp-augmented.component.wasm"
 log "GATE (Level-2): world-binding via wasm-tools (NOT node)"
 wasm-tools validate --features component-model "$ART/ccpp-augmented.component.wasm" && ok "world-binding valid"
-wasm-tools component wit "$ART/ccpp-augmented.component.wasm" | sed -n '1,40p'
+wasm-tools component wit "$ART/ccpp-augmented.component.wasm" | grep -E "world|import|export step"
 
-log "transpile + conformance harness on the artifact"
+log "transpile + run the REAL component through the Component-Model host (validated in-session)"
 jco transpile "$ART/ccpp-augmented.component.wasm" --instantiation async -o "$ART/ccpp-augmented-transpiled"
-node "$WASM_DIR/harness/run-artifact.mjs" "$ART/ccpp-augmented-transpiled"
+node "$WASM_DIR/harness/run-component.mjs" "$ART/ccpp-augmented-transpiled"
 
 echo
 log "containment: the wasm sandbox CONTAINS memory-unsafety (blast radius = the guest's linear memory);"
