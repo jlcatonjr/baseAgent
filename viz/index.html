@@ -43,9 +43,22 @@
   .hint { color: var(--muted); font-size: 12px; padding: 6px 20px 16px; }
   code { background: #000; padding: 1px 5px; border-radius: 4px; color: #b9c6df; }
   .empty-note { color: var(--muted); font-size: 12px; padding: 8px 0; }
+  .tip { position: fixed; pointer-events: none; z-index: 50; background: #05070c;
+         border: 1px solid var(--accent); border-radius: 6px; padding: 6px 9px; font-size: 12px;
+         color: var(--ink); max-width: 240px; box-shadow: 0 4px 16px rgba(0,0,0,.5);
+         font-variant-numeric: tabular-nums; transition: opacity .06s; }
+  .tip[hidden] { display: none; }
+  .tip b { color: var(--accent); }
+  .tip .k { color: var(--muted); }
+  rect.cell:hover { stroke: #fff; stroke-width: 1.2px; }
+  .legend span.item { cursor: pointer; user-select: none; }
+  .legend span.item.dim { opacity: .35; }
+  circle.evt:hover, circle.focus { stroke: #fff; stroke-width: 1.4px; }
+  .hoverline { stroke: var(--muted); stroke-dasharray: 3 3; opacity: .6; }
 </style>
 </head>
 <body>
+<div class="tip" id="tip" hidden></div>
 <header>
   <h1>baseAgent <span class="sub">· trace viewer (<code>baseagent-trace/v1</code>)</span></h1>
   <label class="sub">sample:
@@ -92,7 +105,9 @@
 
 <p class="hint">
   Any language that emits <code>baseagent-trace/v1</code> renders here unchanged — this template has
-  no knowledge of the producing language. To load the samples over <code>file://</code> the browser
+  no knowledge of the producing language. <b>Interactive:</b> hover a grid cell for its coordinates +
+  value/label, hover a legend entry to spotlight that kind, and hover the charts for the value at any
+  tick or the price + CE-deviation of any trade. To load the samples over <code>file://</code> the browser
   blocks <code>fetch</code>, so serve the folder: <code>python3 -m http.server</code> in
   <code>viz/</code>, then open <code>http://localhost:8000/</code>. (The file picker works on
   <code>file://</code> too.)
@@ -106,6 +121,19 @@ let trace = null, frameIdx = 0, timer = null;
 
 const $ = (id) => document.getElementById(id);
 const GRID_PX = 420;           // logical grid canvas size
+
+// ---- tooltip ----------------------------------------------------------------------------------
+const tip = $("tip");
+function showTip(evt, html) {
+  tip.innerHTML = html; tip.hidden = false;
+  // keep the tip on-screen near the cursor
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  if (x + w > window.innerWidth) x = evt.clientX - w - pad;
+  if (y + h > window.innerHeight) y = evt.clientY - h - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.hidden = true; }
 
 // ---- loading ----------------------------------------------------------------------------------
 async function loadUrl(url) {
@@ -159,10 +187,18 @@ function renderFrame() {
                  d3.max(frame.cells || [], (c) => c[2]) || 1;
     ramp = d3.scaleSequential(d3.interpolateYlOrRd).domain([0, vmax]);
   }
+  const scalarName = (trace.legend && trace.legend.max && trace.legend.max.label) || "value";
   svg.append("g").selectAll("rect").data(frame.cells || []).join("rect")
+     .attr("class", "cell")
      .attr("x", (c) => c[0] * cell).attr("y", (c) => c[1] * cell)
      .attr("width", cell).attr("height", cell)
-     .attr("fill", (c) => scalar ? ramp(c[2]) : colorFor(c[2]));
+     .attr("fill", (c) => scalar ? ramp(c[2]) : colorFor(c[2]))
+     .on("mousemove", (e, c) => {
+       const label = scalar ? `${scalarName} <b>${fmt(c[2])}</b>`
+         : `<b>${(trace.legend && trace.legend[c[2]] && trace.legend[c[2]].label) || "value " + c[2]}</b>`;
+       showTip(e, `<span class="k">cell</span> (${c[0]}, ${c[1]})<br>${label}`);
+     })
+     .on("mouseleave", hideTip);
 
   $("tick").textContent = "t = " + (frame.t != null ? frame.t : frameIdx);
   const sc = frame.scalars || {};
@@ -184,7 +220,19 @@ function renderLegend() {
     return;
   }
   host.innerHTML = Object.keys(L).map((k) =>
-      `<span><span class="swatch" style="background:${L[k].color}"></span> ${L[k].label}</span>`).join("");
+      `<span class="item" data-val="${k}"><span class="swatch" style="background:${L[k].color}"></span> ${L[k].label}</span>`).join("");
+  // Hover a legend entry to spotlight only that kind's cells (categorical interactivity).
+  host.querySelectorAll(".item").forEach((el) => {
+    el.onmouseenter = () => {
+      const v = el.getAttribute("data-val");
+      d3.selectAll("#grid rect.cell").attr("opacity", (c) => (String(c[2]) === v ? 1 : 0.12));
+      host.querySelectorAll(".item").forEach((o) => o.classList.toggle("dim", o !== el));
+    };
+    el.onmouseleave = () => {
+      d3.selectAll("#grid rect.cell").attr("opacity", 1);
+      host.querySelectorAll(".item").forEach((o) => o.classList.remove("dim"));
+    };
+  });
 }
 
 // ---- series + events charts -------------------------------------------------------------------
@@ -213,6 +261,21 @@ function lineChart(host, name, values) {
   g.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
   g.append("path").datum(clean).attr("fill", "none").attr("stroke", "var(--accent)").attr("stroke-width", 1.6)
    .attr("d", d3.line().x((d) => x(d[0])).y((d) => y(d[1])));
+
+  // hover: crosshair + focus dot + tooltip at the nearest sample
+  const vline = g.append("line").attr("class", "hoverline").attr("y1", m.t + 8).attr("y2", h - m.b).style("display", "none");
+  const dot = g.append("circle").attr("r", 3.2).attr("fill", "var(--accent)").attr("stroke", "#fff").style("display", "none");
+  const bisect = d3.bisector((d) => d[0]).center;
+  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", h - m.t)
+     .attr("fill", "transparent")
+     .on("mousemove", (e) => {
+       const mx = d3.pointer(e)[0], i = bisect(clean, x.invert(mx)), d = clean[i];
+       if (!d) return;
+       dot.attr("cx", x(d[0])).attr("cy", y(d[1])).style("display", null);
+       vline.attr("x1", x(d[0])).attr("x2", x(d[0])).style("display", null);
+       showTip(e, `<span class="k">${name}</span> @ t=${d[0]}<br><b>${fmt(d[1])}</b>`);
+     })
+     .on("mouseleave", () => { dot.style("display", "none"); vline.style("display", "none"); hideTip(); });
 }
 
 function eventsChart(host, events) {
@@ -235,8 +298,14 @@ function eventsChart(host, events) {
      .attr("fill", "#d62728").style("font-size", "10px").text("CE " + ce);
   }
   g.append("g").selectAll("circle").data(pts).join("circle")
-   .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 2)
-   .attr("fill", "var(--accent)").attr("opacity", 0.55);
+   .attr("class", "evt")
+   .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 2.4)
+   .attr("fill", "var(--accent)").attr("opacity", 0.55)
+   .on("mousemove", (e, d) => {
+     const dev = ce != null ? ` <span class="k">(${d[1] >= ce ? "+" : ""}${fmt(d[1] - ce)} vs CE)</span>` : "";
+     showTip(e, `<span class="k">trade</span> @ t=${d[0]}<br>price <b>${fmt(d[1])}</b>${dev}`);
+   })
+   .on("mouseleave", hideTip);
 }
 
 // ---- playback ---------------------------------------------------------------------------------

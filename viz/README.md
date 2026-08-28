@@ -37,6 +37,18 @@ cd viz && python3 -m http.server     # then open http://localhost:8000/
 Pick a sample from the dropdown, or load any `*.trace.json` with the file picker. Press **play** to
 animate the frames; drag the scrubber to a tick.
 
+### Interactivity
+
+The template is not a static render — hover conveys the model detail behind each mark:
+
+- **Grid cell** → a tooltip with the cell's `(x, y)` and its value (the `legend` label for a
+  categorical model, or the scalar reading for a heatmap model).
+- **Legend entry** → spotlights only that kind's cells (dims the rest), so you can read one
+  population out of a crowded frame.
+- **Line chart** → a crosshair + focus dot follows the cursor and reports the series value at the
+  nearest tick.
+- **Event dot** (ZI trades) → the trade's tick, price, and signed deviation from the CE price.
+
 ## The three render modes (one per model, so the template is exercised end-to-end)
 
 | Sample | `cell_kind` | What the template does |
