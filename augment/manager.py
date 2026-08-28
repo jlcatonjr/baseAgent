@@ -1,0 +1,182 @@
+"""Capability-Manager + the `ask-the-model` augmentation capability — the Track C *logic* tier.
+
+This is the runnable reference for the **augmented-agent tier** (doc 01 §4, doc 03 §4.B.1, WIT
+`interface model-access` + `world augmented-agent`). An agent becomes *augmented* — and enters the
+assumed-adversarial, mediated tier — the moment its endowment includes the `model` capability minted
+here. Everything in this module engages **only** for augmented agents; a plain agent never holds a
+`ModelAccess`, so it pays none of this cost (the efficiency invariant, doc 03 §1.1).
+
+What this realizes, and what it does NOT
+----------------------------------------
+It realizes the **enforcement site and its policy**, in-process, validatable in-session:
+
+  * **Complete mediation (verify-before-trust).** The `CapabilityManager` is the *sole importer* of
+    the real model backend. An agent never holds the backend — only an unforgeable `ModelAccess`
+    handle whose every `ask()` routes back through `_ask()`, which checks *before* it trusts.
+  * **Call-time revocation.** `revoke(agent_id)` flips a flag read on *every* subsequent call, so
+    authority is withdrawn immediately, not at some cache boundary (doc 03 T2, doc 06 revocation).
+  * **Budget / rate attenuation, fail-closed.** Each grant carries a call budget; exhaustion returns
+    `rate-limited` rather than calling the backend. The default on *any* internal error is refusal.
+  * **Confused-deputy safety.** A handle is bound to one `agent_id`; agent B's handle cannot spend
+    agent A's budget or borrow A's authority — the manager attributes every call to the bound id.
+
+HONEST CEILING (doc 01 §2 / §8, doc 03 Layers B/C — the part that is OPERATOR-OOB here):
+In Python this mediation is **discipline + policy, not a runtime boundary**. The handle keeps the
+manager in a private slot, but reflection (`gc`, `object.__getattribute__`) could still reach
+`handle._manager._backend`. The *real* boundary — where the agent's code runs in a separate WASM
+instance / OS process and the backend object is simply **not in its address space** (Layer B WASM,
+Layer C OS sandbox) — is exactly what this reference does not build in-session (the toolchains are
+blocked). What is real here is the enforcement *logic* every layer must run at the site; the layers
+are what make it unforgeable. That split is the whole point of the tier boundary.
+"""
+from __future__ import annotations
+
+from typing import Callable, Protocol
+
+from baseagent.capability import Capability
+
+
+# -- the WIT `variant ask-error { rate-limited, refused(string), backend-unavailable }` --------------
+class AskError:
+    """An `ask` failure, mirroring the WIT `ask-error` variant. Data, not an exception, so a mediated
+    refusal is an ordinary value an agent must handle — the augmentation can always fail closed."""
+
+    __slots__ = ("kind", "reason")
+
+    RATE_LIMITED = "rate-limited"
+    REFUSED = "refused"
+    BACKEND_UNAVAILABLE = "backend-unavailable"
+
+    def __init__(self, kind: str, reason: str = "") -> None:
+        self.kind = kind
+        self.reason = reason
+
+    def __repr__(self) -> str:
+        return f"AskError({self.kind}{(': ' + self.reason) if self.reason else ''})"
+
+
+# -- the WIT `result<string, ask-error>` ------------------------------------------------------------
+class Ask:
+    """A result of `ask()`: either `ok` (a completion string) or `err` (an `AskError`).
+
+    Mirrors WIT `result<string, ask-error>` so the port surface is identical across languages. Use
+    `.is_ok`; read `.value` on success or `.error` on failure. `unwrap_or(default)` is the fail-safe
+    accessor an agent typically uses so a refusal degrades to a default action, never a crash."""
+
+    __slots__ = ("is_ok", "value", "error")
+
+    def __init__(self, is_ok: bool, value: str | None, error: AskError | None) -> None:
+        self.is_ok = is_ok
+        self.value = value
+        self.error = error
+
+    @classmethod
+    def ok(cls, value: str) -> "Ask":
+        return cls(True, value, None)
+
+    @classmethod
+    def err(cls, error: AskError) -> "Ask":
+        return cls(False, None, error)
+
+    def unwrap_or(self, default: str) -> str:
+        return self.value if self.is_ok else default
+
+
+class ModelBackend(Protocol):
+    """The real completion engine (an LLM, a Goose harness, a stub). The manager is its SOLE holder;
+    it is never handed to an agent. May raise to simulate an unavailable backend."""
+
+    def answer(self, prompt: str) -> str: ...
+
+
+# -- the attenuated capability an augmented agent actually holds ------------------------------------
+class ModelAccess(Capability):
+    """The `ask-the-model` capability (WIT `resource model`): an unforgeable, attenuated handle.
+
+    It exposes exactly one method — `ask(prompt) -> Ask` — and holds NO reference to the backend and
+    NO authority over any other agent. It is bound to its owner's `agent_id`, so it cannot be used to
+    act on another agent's behalf (confused-deputy safety). It is the ONLY new thing an augmented
+    agent's endowment gains over a plain agent's (doc 01 §4)."""
+
+    __slots__ = ("_manager", "_agent_id")
+
+    def __init__(self, manager: "CapabilityManager", agent_id: object) -> None:
+        self._manager = manager
+        self._agent_id = agent_id
+
+    def ask(self, prompt: str) -> Ask:
+        # Every call re-enters the manager — the sole mediation path. The handle decides nothing.
+        return self._manager._ask(self._agent_id, prompt)
+
+
+# -- the enforcement site ---------------------------------------------------------------------------
+class CapabilityManager:
+    """The sole importer of the model backend and the single site every `ask` is mediated at.
+
+    The model (authority root) creates ONE manager, hands it the backend, and `grant(agent_id, ...)`s
+    a `ModelAccess` into each augmented agent's endowment. The manager holds all policy state
+    (revocation set + per-agent budget + call accounting); the handles hold none."""
+
+    __slots__ = ("_backend", "_default_budget", "_revoked", "_budget", "_calls", "_denied")
+
+    def __init__(self, backend: ModelBackend, *, default_budget: int | None = None) -> None:
+        self._backend = backend
+        self._default_budget = default_budget
+        self._revoked: set = set()
+        self._budget: dict = {}          # agent_id -> remaining calls (absent = unlimited)
+        self._calls: dict = {}           # agent_id -> successful calls (accounting)
+        self._denied: dict = {}          # agent_id -> denied calls (accounting)
+
+    # -- granting (the augmentation seam) ----------------------------------------------------------
+    def grant(self, agent_id: object, *, budget: int | None = None) -> ModelAccess:
+        """Mint the `model` capability for one agent, optionally with a call budget. This is what an
+        augmented agent's `endowment.augmented(model=...)` receives."""
+        b = budget if budget is not None else self._default_budget
+        if b is not None:
+            self._budget[agent_id] = b
+        return ModelAccess(self, agent_id)
+
+    # -- revocation (call-time) --------------------------------------------------------------------
+    def revoke(self, agent_id: object) -> None:
+        """Withdraw an agent's model authority. Read on the NEXT call — immediate, not deferred."""
+        self._revoked.add(agent_id)
+
+    def is_revoked(self, agent_id: object) -> bool:
+        return agent_id in self._revoked
+
+    # -- the sole mediation path -------------------------------------------------------------------
+    def _ask(self, agent_id: object, prompt: str) -> Ask:
+        """Complete mediation: check revocation, then budget, THEN (and only then) call the backend.
+
+        Verify-before-trust ordering matters — a revoked or out-of-budget agent never reaches the
+        backend at all. Any backend exception fails closed as `backend-unavailable`."""
+        # 1. call-time revocation
+        if agent_id in self._revoked:
+            self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+            return Ask.err(AskError(AskError.REFUSED, "capability revoked"))
+        # 2. budget / rate attenuation
+        if agent_id in self._budget:
+            if self._budget[agent_id] <= 0:
+                self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+                return Ask.err(AskError(AskError.RATE_LIMITED))
+        # 3. now trust the backend (attributed to this agent_id)
+        try:
+            value = self._backend.answer(prompt)
+        except Exception as exc:  # fail closed — a broken backend never leaks into agent logic
+            self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+            return Ask.err(AskError(AskError.BACKEND_UNAVAILABLE, type(exc).__name__))
+        # 4. account for the successful call
+        if agent_id in self._budget:
+            self._budget[agent_id] -= 1
+        self._calls[agent_id] = self._calls.get(agent_id, 0) + 1
+        return Ask.ok(value)
+
+    # -- accounting (model-side observability; not exposed to agents) ------------------------------
+    def calls_by(self, agent_id: object) -> int:
+        return self._calls.get(agent_id, 0)
+
+    def denials_by(self, agent_id: object) -> int:
+        return self._denied.get(agent_id, 0)
+
+    def remaining_budget(self, agent_id: object) -> int | None:
+        return self._budget.get(agent_id)

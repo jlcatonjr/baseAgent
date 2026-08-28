@@ -20,8 +20,16 @@ a generalized multi-language template.**
   - **D3 viz template** (`../../viz/index.html`, D3 vendored offline) renders any port's trace
     unchanged — 9 real sample traces (3 models × {Python, C, Endo.js}) in one viewer; visual render
     is operator-OOB (browser blocked), data path validated in-session.
-  Tracks **C, D** (the confined/augmented tier + caveat policy) and the WASM-Component packaging of
-  the spine remain **gated / operator-OOB**. See the BUILD-GATE banner for the rest.
+  - **Track C — augmentation-tier LOGIC** (`../../augment/`) — the **Capability-Manager** +
+    `ask-the-model` augmentation capability is BUILT on the frozen core (no base change → proves
+    T-A4) and validated in-session: five invariants — augmentation-without-base-change, complete
+    mediation, call-time revocation, budget attenuation, confused-deputy safety
+    (`pytest tests/test_augment.py` → 7 passed; full suite → 28 passed). What remains OOB in Track C
+    is the *unforgeability* boundary — **Layers A/B/C** (SES Compartment / WASM component / OS
+    sandbox), gated on Track-G evidence (toolchains blocked in-session); a test *demonstrates* the
+    Python discipline-not-boundary ceiling rather than hiding it.
+  Track **D** (caveat policy — Biscuit tokens + G2 termination), Track **C Layers A/B/C**, and the
+  WASM-Component packaging of the spine remain **gated / operator-OOB**. See the BUILD-GATE banner.
 
 ---
 
