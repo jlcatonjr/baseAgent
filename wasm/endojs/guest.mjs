@@ -31,9 +31,15 @@ export class AugmentedAgent extends Agent {
     // Non-adversarial reads: the Schelling census pattern (same/other counts within reach).
     const [same, other] = this.cap("census").sameOther(0);
     // The augmentation: ask the model. This is the ONLY path to the backend, and it is mediated by
-    // the host (revocation + budget). The agent never holds the backend.
-    const r = this.cap("model").ask(`same=${same} other=${other}`);
-    return r.tag === "ok"; // fail-closed
+    // the host (revocation + budget). The agent never holds the backend. Handle BOTH result shapes:
+    // the Phase-0 mock host returns `{tag:'ok'|'err'}`; a REAL jco component-model host lowers WIT
+    // `result<string,ask-error>` as the ok string (or THROWS on err). Fail-closed either way.
+    try {
+      const r = this.cap("model").ask(`same=${same} other=${other}`);
+      return typeof r === "string" ? true : r?.tag === "ok";
+    } catch {
+      return false; // jco err path (refused / rate-limited / backend-unavailable)
+    }
   }
 }
 

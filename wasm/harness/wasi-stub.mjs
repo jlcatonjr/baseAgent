@@ -37,4 +37,16 @@ export const wasiImports = {
   "wasi:io/streams": { InputStream, OutputStream },
   "wasi:filesystem/types": { Descriptor: class {}, DirectoryEntryStream: class {}, filesystemErrorCode: () => undefined },
   "wasi:filesystem/preopens": { getDirectories: () => [] },
+  // A StarlingMonkey (SES/Endo.js) component pulls in random + http too. random IS called at init
+  // (engine entropy); http is destructured but a compute step() never calls it (empty classes suffice).
+  "wasi:random/random": {
+    getRandomBytes: (len) => { const n = Number(len); const a = new Uint8Array(n); for (let i = 0; i < n; i++) a[i] = (Math.imul(i + 1, 2654435761) >>> 24) & 255; return a; },
+    getRandomU64: () => 0n,
+  },
+  "wasi:http/outgoing-handler": { handle: () => { throw new Error("guest attempted an HTTP call (unexpected in a compute step)"); } },
+  "wasi:http/types": {
+    Fields: class {}, FutureIncomingResponse: class {}, IncomingBody: class {}, IncomingRequest: class {},
+    IncomingResponse: class {}, OutgoingBody: class {}, OutgoingRequest: class {}, OutgoingResponse: class {},
+    RequestOptions: class {}, ResponseOutparam: class {},
+  },
 };

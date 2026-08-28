@@ -14,10 +14,11 @@ integration plans — Rust, Endo.js, C/C++ — plus the shared host + conformanc
   — build → `wasm-tools validate` (world-binding) → live conformance on the real component (calls the
   4 caps via the Canonical ABI, `ask()` mediated, backend unreachable). Evidence:
   `development/G-validation-evidence.md`. Per the operator directive, **Route-C is now unblocked as a
-  future option**, earned by these baselines. Endo.js componentization reached the genuine
-  SES-on-StarlingMonkey frontier (§F3) and is **REFUTED** for our resource-based capability WIT
-  (componentize-js does not register resource-bearing imported interfaces, `development/G-validation-evidence.md`);
-  the Endo.js anchor stays validated under Node/browser SES. **CAPSTONE (2026-08-28):**
+  future option**, earned by these baselines. **§F3 AFFIRMED — SES-in-wasm works:** the SES-hardened
+  Endo.js agent componentizes into a StarlingMonkey wasm component, world-binding-validates, and runs
+  live (mediated, confined); `lockdown()` runs inside Wizer without trapping. So **all three canonical
+  augmented-agent components — C, Rust, Endo.js/SES — are validated** (fixes: versioned import
+  specifier + lazy guest construction; `development/G-validation-evidence.md`). **CAPSTONE (2026-08-28):**
   `wasm/demo/schelling-wasm.mjs` drives the real C **and** Rust augmented-agent components as a full
   Schelling model — 720 agents, each decision executed by the confined wasm component, every `ask`
   mediated by the host, reproducing segregation (C 0.50→0.86, Rust 0.50→0.92) and emitting a

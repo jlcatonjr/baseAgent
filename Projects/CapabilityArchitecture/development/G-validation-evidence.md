@@ -48,24 +48,30 @@ progress toward the in-wasm verdict — every plumbing/toolchain gate cleared, e
    `@bytecodealliance/preview2-shim` runtime dep). Cleared root-owned `~/.npm` + global node_modules
    from earlier `sudo` runs.
 
-**§F3 VERDICT — REFUTED (for our capability model, current toolchain).** With all plumbing cleared,
-componentize-js **0.22** (StarlingMonkey) does **not provide our resource-based WIT world imports as
-loadable modules** to the guest: `import { getView } from "baseagent:abm/locale"` fails at Wizer
-top-level eval — `Error loading module "baseagent:abm/locale": No such file or directory`. Every
-capability is a `resource` + accessor returning a resource; componentize-js's import registration does
-not cover resource-bearing imported interfaces (the README itself: *"experimental, no guarantees"*).
-Confirm with `jco componentize … --bundle --debug-bindings` (prints the `IMPORT{i}_NAME` list — our
-four interfaces are absent).
+**§F3 VERDICT — AFFIRMED. SES-in-wasm WORKS.** (Supersedes an earlier REFUTED note, which was wrong:
+the blocker was not resources but two fixable issues, isolated with minimal `jco componentize` repros
+run in-session.) The real SES-hardened Endo.js agent (`entry.mjs` → `ports/endojs/` core, `lockdown()`
+at pre-init) **componentizes into a 14 MB StarlingMonkey wasm component, world-binding-VALIDATES**
+(imports the four caps + exports `step`), and **runs live** through the Component-Model host:
+`run-component.mjs` → `step()=true`, capabilities called via the Canonical ABI, `ask()` mediated,
+backend unreachable. `lockdown()` ran inside StarlingMonkey's Wizer pre-init **without trapping** —
+SES's realm-freezing machinery works there. The Phase-0 harness (mock host) still passes 7/7.
 
-**Consequences (all honest, none affecting the baseline):**
-- The **naive SES-in-wasm-via-componentize path does not work for a resource-rich capability WIT** in
-  jco 1.32 / componentize-js 0.22. This is exactly the outcome doc 05 §F3 flagged as possible.
-- The **Endo.js anchor remains fully validated under Node/browser SES** (`run-conformance.mjs` 7/7 +
-  `deny-probe.mjs`: baseline leaks, lockdown+Compartment blocks all three). Route-W-for-JS awaits
-  componentize-js resource-import support, OR a WIT-import shape componentize supports today (a
-  JS-only, non-resource import surface — a separate design question, not a change to the frozen
-  contract Rust + C validate).
-- **Rust + C Route-W remain green** — the WASM baseline is unaffected.
+The two fixes (each isolated with a 2-line repro):
+1. **Versioned import specifier.** componentize-js 0.22 matches the guest's import module to the WIT
+   world import **by exact string**, so a `@0.1.0` package needs the version IN the JS specifier:
+   `import { getView } from "baseagent:abm/locale@0.1.0"`. Unversioned failed with a misleading
+   `No such file or directory`. (This is *not* resource-specific — a plain-function import failed the
+   same way unversioned, and a resource import succeeded once versioned.)
+2. **Lazy guest construction.** Imported functions may not be called during Wizer pre-init; the guest
+   is built on the first `step()` (runtime), not at module top level.
+
+**Consequence:** all **three** canonical Route-W augmented-agent components are validated — **C, Rust,
+and Endo.js/SES** — the full WASM-baseline augmented tier across the managed-ocap and native anchors.
+The Endo.js anchor is validated **both** under Node/browser SES (7/7 + deny-probe) **and** as a wasm
+component. Remaining §F3 refinement (not blocking): an in-wasm run of the deny-probe (a guest that
+*attempts* ambient-authority/intrinsic escapes from inside the component) to confirm the SES boundary
+*denies* in StarlingMonkey, not just that `lockdown()` runs.
 
 ## Toolchain / environment notes (for reproducibility)
 - All builders are absent in the authoring sandbox; these results are the operator's. In-session the

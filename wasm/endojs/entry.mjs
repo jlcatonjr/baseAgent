@@ -36,10 +36,10 @@ import "ses"; // installs globalThis.lockdown and globalThis.harden
 
 // WIT imported interfaces — componentize-js resolves these module specifiers from `world
 // augmented-agent`. They are the host's minted-accessor shims (inert; safe to hoist above lockdown).
-import { getView } from "baseagent:abm/locale";
-import { getStream } from "baseagent:abm/rng";
-import { getHandle } from "baseagent:abm/market";
-import { getModel } from "baseagent:abm/model-access";
+import { getView } from "baseagent:abm/locale@0.1.0";
+import { getStream } from "baseagent:abm/rng@0.1.0";
+import { getHandle } from "baseagent:abm/market@0.1.0";
+import { getModel } from "baseagent:abm/model-access@0.1.0";
 
 // The guest factory — STATIC import (no dynamic import; StarlingMonkey pre-init forbids it). Its
 // module body only DEFINES makeGuest; it does not mint agent capabilities at import time.
@@ -57,9 +57,15 @@ const imports = {
   "baseagent:abm/market": { getHandle },
   "baseagent:abm/model-access": { getModel },
 };
-const guest = makeGuest(imports);
+
+// LAZY construction (componentize-js / Wizer constraint): imported functions may NOT be called during
+// Wizer pre-initialization — `makeGuest` calls the host accessors (get-view/…), so it must run at
+// RUNTIME, not at module top level. Build the guest on the first `step()` call. `lockdown()` already
+// ran at pre-init (it calls no imports), so `maybeHarden` is real by the time this runs.
+let guest = null;
 
 /** The `world augmented-agent` export: one activation of the SES-hardened agent. Returns still-alive. */
 export function step() {
+  if (guest === null) guest = makeGuest(imports);
   return guest.step();
 }
