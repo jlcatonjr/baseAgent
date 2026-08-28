@@ -23,23 +23,34 @@ LLVM→wasm.
 
 ## #1 — Actuator throughput (`bench.mjs`)
 
-Same Schelling run (30×30, 720 agents, threshold 0.7, seed 42) on four engines: the pure-JS Endo.js
-framework (no wasm boundary) and the C / Rust / Endo.js-SES **components**. `ns/agent-step` normalizes
-for the per-engine tick counts.
+Same Schelling run (30×30, 720 agents, threshold 0.7, seed 42) on five engines: the pure-JS Endo.js
+framework (no wasm, no lockdown), the **same** framework under a real **SES realm** (`lockdown()` +
+`harden()`, no wasm), and the C / Rust / Endo.js-SES **components**. `ns/agent-step` normalizes for the
+per-engine tick counts.
 
-| engine | ns/agent-step | relative |
-|---|---:|---:|
-| Endo.js framework (pure JS, no wasm) | 2,753 | ×1.00 |
-| **C wasm component** | **34,828** | **×12.7** |
-| **Rust wasm component** | **34,499** | **×12.5** |
-| Endo.js/SES wasm component | 469,988 | ×170.7 |
+| engine | ns/agent-step | relative | boundary |
+|---|---:|---:|---|
+| Endo.js framework (pure JS, no lockdown) | 2,766 | ×1.00 | none (discipline only) |
+| **Endo.js framework + SES lockdown (no wasm)** | **2,792** | **×1.01** | in-realm ocap (harden) |
+| **C wasm component** | **34,171** | **×12.4** | wasm Component-Model |
+| **Rust wasm component** | **34,979** | **×12.7** | wasm Component-Model |
+| Endo.js/SES wasm component | 488,100 | ×176.5 | JS engine inside wasm |
 
-**Reading it.** C and Rust are within **~1%** — indistinguishable, because a trivial actuator step
-(acquire handle → `ask` → execute) is all boundary-crossing and host work, none of which is
-language-specific. The pure-JS framework is ~12× *faster* than either wasm component: that ×12 is the
-Component-Model boundary tax (resource handle acquire/borrow/drop + the `ask` round-trip) paid per
-agent per tick — the price of confinement for a step that does almost no compute. The SES component
-(~×173) is a full JS engine instantiated inside wasm, per step.
+**Reading it.** Two results, both central to the framework's plain-vs-confined thesis:
+
+1. **The SES runtime ocap boundary is essentially free.** Locking down the realm and hardening every
+   capability (transitive freeze — the genuinely tamper-proof in-realm confinement, `sesActive()` true)
+   costs **~1%** per step. Frozen objects and closure-captured state are the same speed as plain ones
+   under V8. So *confinement within a JS realm is nearly zero-cost*.
+2. **The wasm boundary is the expensive one.** C and Rust are within ~1% of each other (a trivial
+   actuator step is all boundary-crossing + host work, none language-specific), and both are ~12×
+   *slower* than the in-realm framework. That ×12 is the Component-Model tax — resource handle
+   acquire/borrow/drop + the `ask` round-trip — paid per agent per tick. The SES *component* (~×170) is
+   a whole JS engine instantiated inside wasm.
+
+The lesson: **you don't pay for confinement, you pay for the wasm boundary.** SES gives a real ocap
+boundary in-realm for free; wasm buys you OS-grade isolation of untrusted/native guest code, at ~12×
+per crossing. Which tier a model wants is a real, now-quantified trade — not a guess.
 
 ## #2 — In-guest compute (`bench-compute.mjs`)
 
@@ -68,7 +79,8 @@ compute the language matters and is measurable; for a thin actuator it is invisi
 
 | Path | Role |
 |---|---|
-| `bench.mjs` | actuator throughput — four engines on the same Schelling run |
+| `bench.mjs` | actuator throughput — five engines on the same Schelling run |
+| `bench-lockdown-child.mjs` | the SES-lockdown framework row, measured in its own process (lockdown is process-global); spawned by `bench.mjs` |
 | `bench-compute.mjs` | in-guest compute — the `y N` loop, slope = ns/iteration |
 
 Both require the built components in `../wasm-artifacts/<lang>-augmented-transpiled/`

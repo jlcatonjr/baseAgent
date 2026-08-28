@@ -15,10 +15,12 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readFile } from "node:fs/promises";
 import { readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { createWorld } from "../demo/model-hosts.mjs";
 import { SchellingModel } from "../../ports/endojs/models/schelling.mjs";
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = resolve(HERE, "../..");
 const GRID = 30, THRESHOLD = 0.7, SEED = 42;                 // threshold 0.7 keeps agents churning (sustained work)
 const newWorld = () => createWorld("schelling", { seed: SEED, threshold: THRESHOLD, width: GRID, height: GRID });
 
@@ -60,27 +62,37 @@ const summarize = (times, agents, ticks) => {
   const med = median(times);
   return { med, ticks, ticksPerSec: Math.round(ticks / (med / 1000)), nsPerStep: (med * 1e6) / (agents * ticks), agents };
 };
+// The SAME framework under a REAL SES realm (lockdown + harden, no wasm). lockdown() is irreversible
+// and process-global, so it must run in its own process — spawn the child and fold in its one result.
+function benchFrameworkLockdown() {
+  const out = execFileSync(process.execPath, [resolve(HERE, "bench-lockdown-child.mjs")], { encoding: "utf8", timeout: 120000 });
+  const j = JSON.parse(out.trim().split("\n").pop());
+  if (j.error) throw new Error(j.error);
+  return { med: j.ms, ticks: j.ticks, ticksPerSec: Math.round(j.ticks / (j.ms / 1000)), nsPerStep: j.nsPerStep, agents: j.agents };
+}
 
 // Per-engine workload — ns/agent-step is invariant to tick count, so the slow SES engine runs fewer.
 const ENGINES = [
-  { name: "Endo.js framework (pure JS, no wasm)", run: () => benchFramework({ ticks: 300, warmup: 40, reps: 7 }) },
+  { name: "Endo.js framework (pure JS, no lockdown)", run: () => benchFramework({ ticks: 300, warmup: 40, reps: 7 }) },
+  { name: "Endo.js framework + SES lockdown (no wasm)", run: async () => benchFrameworkLockdown() },
   { name: "C wasm component",                     run: () => benchWasm("ccpp",   { ticks: 200, warmup: 30, reps: 7 }) },
   { name: "Rust wasm component",                  run: () => benchWasm("rust",   { ticks: 200, warmup: 30, reps: 7 }) },
   { name: "Endo.js/SES wasm component",           run: () => benchWasm("endojs", { ticks: 40,  warmup: 8,  reps: 3 }) },
 ];
 
 console.log(`Schelling ${GRID}x${GRID} (${newWorld().agents.length} agents), threshold ${THRESHOLD}, median of N, seed ${SEED}\n`);
-console.log("engine".padEnd(38) + "ticks".padStart(7) + "ms/run".padStart(9) + "ticks/s".padStart(9) + "ns/agent-step".padStart(15) + "rel".padStart(8));
-console.log("-".repeat(86));
+console.log("engine".padEnd(44) + "ticks".padStart(7) + "ms/run".padStart(9) + "ticks/s".padStart(9) + "ns/agent-step".padStart(15));
+console.log("-".repeat(84));
 const rows = [];
 for (const e of ENGINES) {
   try {
     const r = await e.run(); rows.push({ name: e.name, ...r });
-    console.log(e.name.padEnd(38) + String(r.ticks).padStart(7) + r.med.toFixed(1).padStart(9) + String(r.ticksPerSec).padStart(9) + r.nsPerStep.toFixed(1).padStart(15));
-  } catch (err) { console.log(e.name.padEnd(38) + "  (skipped: " + (err.message || err) + ")"); }
+    console.log(e.name.padEnd(44) + String(r.ticks).padStart(7) + r.med.toFixed(1).padStart(9) + String(r.ticksPerSec).padStart(9) + r.nsPerStep.toFixed(1).padStart(15));
+  } catch (err) { console.log(e.name.padEnd(44) + "  (skipped: " + (err.message || err) + ")"); }
 }
 const fastest = Math.min(...rows.map((r) => r.nsPerStep));
 console.log("\nrelative to fastest (ns/agent-step):");
-for (const r of rows) console.log("  " + r.name.padEnd(36) + "×" + (r.nsPerStep / fastest).toFixed(2));
-console.log("\nns/agent-step = median run time / (agents × ticks). Actuator step: the guest asks the host");
-console.log("for an action and executes it — model work is in the host, so C≈Rust; only the guest engine differs.");
+for (const r of rows) console.log("  " + r.name.padEnd(44) + "×" + (r.nsPerStep / fastest).toFixed(2));
+console.log("\nns/agent-step = median run time / (agents × ticks). The two framework rows are the SAME model:");
+console.log("SES lockdown+harden (real in-realm ocap boundary) costs ~nothing per step; the ~12× gap to the");
+console.log("wasm components is the Component-Model boundary tax (a step's model work is all in the host, so C≈Rust).");
