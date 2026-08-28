@@ -76,12 +76,19 @@ else ok "wit-bindgen $WIT_BINDGEN_VER present"; fi
 
 # --- node tools: jco + componentize-js -------------------------------------------------------------
 need node
-# Preflight: a prior `sudo` run can leave ROOT-OWNED files inside ~/.npm/_cacache, which makes a later
-# non-sudo `npm install` fail with EACCES. Detect + tell the user the exact fix (don't chown for them).
-if [ -d "$HOME/.npm/_cacache" ] && find "$HOME/.npm/_cacache" -user 0 -print -quit 2>/dev/null | grep -q .; then
-  die "~/.npm contains root-owned files (from an earlier sudo run) — npm will fail with EACCES.
-   Fix it, then re-run WITHOUT sudo:
-     sudo chown -R $(id -u):$(id -g) \"$HOME/.npm\""
+# Preflight: a prior `sudo` run can leave ROOT-OWNED files in TWO npm locations — the cache
+# (~/.npm/_cacache) and the global install dir (`npm root -g`, e.g. .../@bytecodealliance) — either of
+# which makes a later non-sudo `npm install -g` fail with EACCES. Detect BOTH and print the exact fix.
+poisoned=""
+[ -d "$HOME/.npm/_cacache" ] && find "$HOME/.npm/_cacache" -user 0 -print -quit 2>/dev/null | grep -q . && poisoned="$HOME/.npm"
+NPM_G="$(npm root -g 2>/dev/null)"
+if [ -n "$NPM_G" ] && find "$NPM_G/@bytecodealliance" -user 0 -print -quit 2>/dev/null | grep -q .; then
+  poisoned="$poisoned${poisoned:+ }$NPM_G/@bytecodealliance"
+fi
+if [ -n "$poisoned" ]; then
+  die "root-owned files from an earlier sudo run will make npm fail with EACCES.
+   Hand them back to you, then re-run this script WITHOUT sudo:
+     sudo chown -R $(id -u):$(id -g) $poisoned"
 fi
 # Install/upgrade to CURRENT jco + componentize-js. Force-upgrade an old jco (< 1.11) — 1.4/0.10 can't
 # componentize resource-based WIT (the endojs gate). Does not affect the validated Rust/C flow, which
