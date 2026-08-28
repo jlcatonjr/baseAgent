@@ -1,11 +1,11 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# researchteam — Repository Architecture Map
+# baseagent — Repository Architecture Map
 
-> **Auto-generated.** Regenerated on every commit that touches the `researchteam` package. Do not edit manually — changes will be overwritten.
+> **Auto-generated.** Regenerated on every commit that touches the `baseagent` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **7**
+- Modules mapped: **6**
 - Packages: **1**
-- Internal import edges: **9**
+- Internal import edges: **11**
 - Distinct external dependencies: **0**
 
 ---
@@ -14,7 +14,7 @@
 
 Inter-package import dependencies (module-level detail in the tables below).
 
-![researchteam package dependency diagram](architecture-graph.svg)
+![baseagent package dependency diagram](architecture-graph.svg)
 
 ---
 
@@ -22,7 +22,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 | Package | Modules | Depends on |
 | --- | --- | --- |
-| `researchteam` | 7 | — |
+| `baseagent` | 6 | — |
 
 ---
 
@@ -30,7 +30,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 Every module, coloured by package (full adjacency in the table below).
 
-![researchteam module dependencies](architecture-modules.svg)
+![baseagent module dependencies](architecture-modules.svg)
 
 ---
 
@@ -38,13 +38,12 @@ Every module, coloured by package (full adjacency in the table below).
 
 | Module | Imports (internal) | Imported by |
 | --- | --- | --- |
-| `researchteam` | — | `researchteam.cli` |
-| `researchteam._doctor_cmd` | — | `researchteam.cli` |
-| `researchteam._fetch` | — | `researchteam._init_cmd`, `researchteam._update_cmd` |
-| `researchteam._init_cmd` | `researchteam._fetch`, `researchteam._manifest` | `researchteam.cli` |
-| `researchteam._manifest` | — | `researchteam._init_cmd`, `researchteam._update_cmd`, `researchteam.cli` |
-| `researchteam._update_cmd` | `researchteam._fetch`, `researchteam._manifest` | `researchteam.cli` |
-| `researchteam.cli` | `researchteam`, `researchteam._doctor_cmd`, `researchteam._init_cmd`, `researchteam._manifest`, `researchteam._update_cmd` | — |
+| `baseagent` | `baseagent.agent`, `baseagent.capability`, `baseagent.model`, `baseagent.scheduler`, `baseagent.space` | — |
+| `baseagent.agent` | `baseagent.capability` | `baseagent`, `baseagent.model`, `baseagent.scheduler` |
+| `baseagent.capability` | — | `baseagent`, `baseagent.agent`, `baseagent.model`, `baseagent.space` |
+| `baseagent.model` | `baseagent.agent`, `baseagent.capability`, `baseagent.scheduler` | `baseagent` |
+| `baseagent.scheduler` | `baseagent.agent` | `baseagent`, `baseagent.model` |
+| `baseagent.space` | `baseagent.capability` | `baseagent` |
 
 ---
 
@@ -65,16 +64,16 @@ _None detected (standard library only)._
 flowchart LR
     classDef root fill:#e8eefb,stroke:#1b3fa0,color:#000
     classDef sub  fill:#eef6ee,stroke:#3f8f4f,color:#000
-    researchteam["researchteam"]
-    class researchteam root
+    baseagent["baseagent"]
+    class baseagent root
 ```
 
 ```dot
-digraph "researchteam architecture" {
+digraph "baseagent architecture" {
     rankdir=LR;
     node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef6ee"];
     edge [fontsize=9];
-    "researchteam" [fillcolor="#e8eefb"];
+    "baseagent" [fillcolor="#e8eefb"];
 }
 ```
 
@@ -86,72 +85,68 @@ digraph "researchteam architecture" {
 
 ```json
 {
-  "root_package": "researchteam",
+  "root_package": "baseagent",
   "modules": {
-    "researchteam": {
-      "package": "researchteam",
-      "path": "researchteam/__init__.py",
+    "baseagent": {
+      "package": "baseagent",
+      "path": "baseagent/__init__.py",
       "is_package": true,
-      "imports_internal": [],
-      "external": [],
-      "repo_local": []
-    },
-    "researchteam._doctor_cmd": {
-      "package": "researchteam",
-      "path": "researchteam/_doctor_cmd.py",
-      "is_package": false,
-      "imports_internal": [],
-      "external": [],
-      "repo_local": []
-    },
-    "researchteam._fetch": {
-      "package": "researchteam",
-      "path": "researchteam/_fetch.py",
-      "is_package": false,
-      "imports_internal": [],
-      "external": [],
-      "repo_local": []
-    },
-    "researchteam._init_cmd": {
-      "package": "researchteam",
-      "path": "researchteam/_init_cmd.py",
-      "is_package": false,
       "imports_internal": [
-        "researchteam._fetch",
-        "researchteam._manifest"
+        "baseagent.agent",
+        "baseagent.capability",
+        "baseagent.model",
+        "baseagent.scheduler",
+        "baseagent.space"
       ],
       "external": [],
       "repo_local": []
     },
-    "researchteam._manifest": {
-      "package": "researchteam",
-      "path": "researchteam/_manifest.py",
+    "baseagent.agent": {
+      "package": "baseagent",
+      "path": "baseagent/agent.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.capability"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.capability": {
+      "package": "baseagent",
+      "path": "baseagent/capability.py",
       "is_package": false,
       "imports_internal": [],
       "external": [],
       "repo_local": []
     },
-    "researchteam._update_cmd": {
-      "package": "researchteam",
-      "path": "researchteam/_update_cmd.py",
+    "baseagent.model": {
+      "package": "baseagent",
+      "path": "baseagent/model.py",
       "is_package": false,
       "imports_internal": [
-        "researchteam._fetch",
-        "researchteam._manifest"
+        "baseagent.agent",
+        "baseagent.capability",
+        "baseagent.scheduler"
       ],
       "external": [],
       "repo_local": []
     },
-    "researchteam.cli": {
-      "package": "researchteam",
-      "path": "researchteam/cli.py",
+    "baseagent.scheduler": {
+      "package": "baseagent",
+      "path": "baseagent/scheduler.py",
       "is_package": false,
       "imports_internal": [
-        "researchteam",
-        "researchteam._doctor_cmd",
-        "researchteam._init_cmd",
-        "researchteam._manifest",
-        "researchteam._update_cmd"
+        "baseagent.agent"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.space": {
+      "package": "baseagent",
+      "path": "baseagent/space.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.capability"
       ],
       "external": [],
       "repo_local": []
@@ -160,40 +155,48 @@ digraph "researchteam architecture" {
   "package_edges": [],
   "module_edges": [
     {
-      "source": "researchteam._init_cmd",
-      "target": "researchteam._fetch"
+      "source": "baseagent",
+      "target": "baseagent.agent"
     },
     {
-      "source": "researchteam._init_cmd",
-      "target": "researchteam._manifest"
+      "source": "baseagent",
+      "target": "baseagent.capability"
     },
     {
-      "source": "researchteam._update_cmd",
-      "target": "researchteam._fetch"
+      "source": "baseagent",
+      "target": "baseagent.model"
     },
     {
-      "source": "researchteam._update_cmd",
-      "target": "researchteam._manifest"
+      "source": "baseagent",
+      "target": "baseagent.scheduler"
     },
     {
-      "source": "researchteam.cli",
-      "target": "researchteam"
+      "source": "baseagent",
+      "target": "baseagent.space"
     },
     {
-      "source": "researchteam.cli",
-      "target": "researchteam._doctor_cmd"
+      "source": "baseagent.agent",
+      "target": "baseagent.capability"
     },
     {
-      "source": "researchteam.cli",
-      "target": "researchteam._init_cmd"
+      "source": "baseagent.model",
+      "target": "baseagent.agent"
     },
     {
-      "source": "researchteam.cli",
-      "target": "researchteam._manifest"
+      "source": "baseagent.model",
+      "target": "baseagent.capability"
     },
     {
-      "source": "researchteam.cli",
-      "target": "researchteam._update_cmd"
+      "source": "baseagent.model",
+      "target": "baseagent.scheduler"
+    },
+    {
+      "source": "baseagent.scheduler",
+      "target": "baseagent.agent"
+    },
+    {
+      "source": "baseagent.space",
+      "target": "baseagent.capability"
     }
   ],
   "external_dependencies": [],

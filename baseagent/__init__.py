@@ -1,0 +1,40 @@
+"""baseAgent — a POLA-enforcing agent-based-modeling framework (runnable Python reference core).
+
+This package is the **runnable reference implementation of Tracks A (core ABM engine) + B (capability
+model & endowment)** from the development metaplan (`Projects/CapabilityArchitecture/15-development-
+metaplan.md`), realizing the base agent model of doc `01`. It is a *reference/validation* build in
+Python (a target language, doc `08`); the Endo.js and C anchors (Track E) and the WASM confinement of
+the augmented tier (Tracks C/D) remain operator-OOB / gated.
+
+Public API (the frozen core contract other code — incl. the example models — binds to):
+  - Agent, Capability, Endowment, CapabilityError, NO_ENDOWMENT   (the agent + POLA model)
+  - Grid, LocaleView                                              (scoped spatial capabilities)
+  - Model, RNGStream                                             (the authority root + RNG capability)
+  - Scheduler, RandomActivation, SimultaneousActivation          (capability-blind activation)
+
+POLA is *by construction of the object graph* (an agent reaches only its endowment), but — honestly —
+it is discipline+trust in Python, not a runtime boundary (doc 01 §2). The augmented (LLM) tier is
+where the runtime boundary lives; plain agents are trusted. See `capability.py` and the tests.
+"""
+from .agent import Agent
+from .capability import Capability, CapabilityError, Endowment, NO_ENDOWMENT
+from .model import Model, RNGStream
+from .scheduler import RandomActivation, Scheduler, SimultaneousActivation
+from .space import Grid, LocaleView
+
+__all__ = [
+    "Agent",
+    "Capability",
+    "CapabilityError",
+    "Endowment",
+    "NO_ENDOWMENT",
+    "Grid",
+    "LocaleView",
+    "Model",
+    "RNGStream",
+    "Scheduler",
+    "RandomActivation",
+    "SimultaneousActivation",
+]
+
+__version__ = "0.0.1-reference"

@@ -1,31 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 234" width="440" height="234" font-family="monospace">
-  <title>researchteam — Module Dependencies</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 744 202" width="744" height="202" font-family="monospace">
+  <title>baseagent — Module Dependencies</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <polygon points="0,0 10,5 0,10" fill="#8a8a8a"/>
     </marker>
   </defs>
-  <path d="M244,127 L256,127 C292,127 292,93 328,93 L340,93" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M244,127 L256,127 C292,127 292,141 328,141" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M252,175 L256,175 C292,175 292,93 328,93 L340,93" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M252,175 L256,175 C292,175 292,141 328,141" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M64,117 C100,117 100,31 136,31" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M64,117 C100,117 100,79 136,79 L140,79" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M64,117 C100,117 100,127 136,127 L148,127" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M64,117 C100,117 100,213 136,213 L256,213 C292,213 292,141 328,141" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M64,117 C100,117 100,175 136,175 L140,175" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="136" y="16" width="120" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="196" y="36" font-size="13" text-anchor="middle" fill="#000000">researchteam</text>
-  <rect x="140" y="64" width="112" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="196" y="84" font-size="13" text-anchor="middle" fill="#000000">_doctor_cmd</text>
-  <rect x="340" y="78" width="72" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="376" y="98" font-size="13" text-anchor="middle" fill="#000000">_fetch</text>
-  <rect x="148" y="112" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="196" y="132" font-size="13" text-anchor="middle" fill="#000000">_init_cmd</text>
-  <rect x="328" y="126" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="376" y="146" font-size="13" text-anchor="middle" fill="#000000">_manifest</text>
-  <rect x="140" y="160" width="112" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="196" y="180" font-size="13" text-anchor="middle" fill="#000000">_update_cmd</text>
-  <rect x="16" y="102" width="48" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="40" y="122" font-size="13" text-anchor="middle" fill="#000000">cli</text>
+  <path d="M112,101 C148,101 148,25 184,25 L248,25 C284,25 284,21 320,21 L416,21 C452,21 452,59 488,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,101 C148,101 148,81 184,81 L248,81 C284,81 284,97 320,97 L416,97 L488,97 L552,97 C588,97 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,101 C148,101 148,119 184,119" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,101 C148,101 148,53 184,53 L248,53 C284,53 284,59 320,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,101 C148,101 148,167 184,167" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M552,59 C588,59 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M248,119 C284,119 284,125 320,125 L416,125 C452,125 452,59 488,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M248,119 C284,119 284,153 320,153 L416,153 C452,153 452,125 488,125 L552,125 C588,125 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M248,119 C284,119 284,59 320,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M416,59 L488,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M248,167 C284,167 284,181 320,181 L416,181 C452,181 452,153 488,153 L552,153 C588,153 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="16" y="86" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="64" y="106" font-size="13" text-anchor="middle" fill="#000000">baseagent</text>
+  <rect x="488" y="44" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="520" y="64" font-size="13" text-anchor="middle" fill="#000000">agent</text>
+  <rect x="624" y="86" width="104" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="676" y="106" font-size="13" text-anchor="middle" fill="#000000">capability</text>
+  <rect x="184" y="104" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="216" y="124" font-size="13" text-anchor="middle" fill="#000000">model</text>
+  <rect x="320" y="44" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="368" y="64" font-size="13" text-anchor="middle" fill="#000000">scheduler</text>
+  <rect x="184" y="152" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="216" y="172" font-size="13" text-anchor="middle" fill="#000000">space</text>
 </svg>

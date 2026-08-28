@@ -1,0 +1,75 @@
+"""Capability & endowment model — the POLA heart of baseAgent.
+
+An agent is an object-capability holder: it receives, at construction, an **Endowment** — the set of
+capabilities the model chose to grant it — and it can reach *only* what that endowment names. There
+is no global registry, no ambient `model` back-reference; authority is exactly the closure of the
+endowment (doc 01 §2, §3).
+
+HONEST CEILING (doc 01 §2, made concrete here): in Python this POLA is **discipline + trust, not a
+runtime boundary**. A hostile or buggy agent could reach past its endowment via reflection
+(`gc`, `__closure__`, module globals). The framework does *not* claim to catch that — plain agents
+are trusted (modeler-authored) code, which is exactly why the *augmented* (untrusted LLM) tier gets
+the real runtime boundary (Layers A/B/C, docs 03/05), and plain agents do not. See tests for the
+demonstrated non-guarantee.
+"""
+from __future__ import annotations
+
+
+class CapabilityError(RuntimeError):
+    """Raised when an agent reaches for a capability it was not endowed with."""
+
+
+class Capability:
+    """Marker base for an authority-bearing handle.
+
+    Holding a Capability grants exactly the authority its methods expose and nothing more. Passing a
+    Capability to another holder is the delegation mechanism (confused-deputy-safe: you hand the
+    handle, not the underlying object). Subclasses expose narrow, attenuated authority (e.g. a
+    neighbourhood view, a move request, an RNG stream, a market handle).
+    """
+
+    __slots__ = ()
+
+
+class Endowment:
+    """The immutable set of capabilities an agent is granted at construction (its 'world').
+
+    POLA: `get` on an un-endowed name raises rather than silently returning None, so a capability an
+    agent was not granted is unreachable *by name*, not merely 'denied'. `augmented` implements the
+    augmentation seam (doc 01 §4): it returns a NEW endowment with additional capabilities (e.g. an
+    LLM capability) — a monotonic grant that never mutates the original and never removes authority.
+    """
+
+    __slots__ = ("_caps",)
+
+    def __init__(self, **caps: object) -> None:
+        # Copy so the caller cannot mutate our grant after the fact.
+        self._caps = dict(caps)
+
+    def get(self, name: str) -> object:
+        try:
+            return self._caps[name]
+        except KeyError:
+            raise CapabilityError(
+                f"agent is not endowed with capability {name!r} "
+                f"(has: {', '.join(sorted(self._caps)) or 'none'})"
+            ) from None
+
+    def has(self, name: str) -> bool:
+        return name in self._caps
+
+    def names(self) -> tuple[str, ...]:
+        return tuple(sorted(self._caps))
+
+    def augmented(self, **more: object) -> "Endowment":
+        """Return a new endowment = this one plus `more` (the augmentation grant). Never mutates."""
+        merged = dict(self._caps)
+        merged.update(more)
+        return Endowment(**merged)
+
+    def __repr__(self) -> str:
+        return f"Endowment({', '.join(self.names())})"
+
+
+#: A shared empty endowment for plain agents that need no granted capabilities.
+NO_ENDOWMENT = Endowment()
