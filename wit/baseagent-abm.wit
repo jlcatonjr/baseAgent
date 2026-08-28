@@ -26,6 +26,10 @@ interface locale {
         resource-at: func(c: cell) -> f64;
         move-to: func(c: cell);
     }
+    /// Accessor (Phase-0 / audit B4): the host mints THIS agent's scoped view. Without an accessor
+    /// or constructor a guest importing the interface has no way to obtain a handle, so the world is
+    /// not instantiable. The host owns the grid and hands back a view bound to this agent's cell.
+    get-view: func() -> view;
 }
 
 /// A private, reproducible randomness capability (POLA for stochasticity, doc 01 §3).
@@ -34,6 +38,7 @@ interface rng {
         next: func() -> f64;                          // uniform [0,1)
         int-below: func(n: u32) -> u32;
     }
+    get-stream: func() -> stream;                     // accessor (B4): host mints the private stream
 }
 
 /// A market capability: post orders + observe best quotes, but NOT the order book or other traders'
@@ -46,6 +51,7 @@ interface market {
         best-ask: func() -> option<f64>;
         my-fill: func() -> option<f64>;               // this trader's executed price, if any
     }
+    get-handle: func() -> handle;                     // accessor (B4): host mints the bound handle
 }
 
 /// The AUGMENTATION capability (doc 01 §4): "ask the model". Adversarial — an agent holding this is
@@ -55,6 +61,10 @@ interface model-access {
     resource model {
         ask: func(prompt: string) -> result<string, ask-error>;
     }
+    /// Accessor (B4): the host (the Capability-Manager) mints the mediated model handle. The backend
+    /// lives ONLY behind this host-owned resource — never in the guest's world — which is what makes
+    /// the mediation unforgeable under the wasm boundary (the guest cannot reach the backend at all).
+    get-model: func() -> model;
 }
 
 /// A PLAIN modeled agent: imports only non-adversarial capabilities; exports `step`. Trusted native,
