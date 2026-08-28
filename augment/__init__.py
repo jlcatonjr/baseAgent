@@ -7,5 +7,13 @@ layers (B/C) that make the mediation *unforgeable* are operator-OOB; see `manage
 ceiling and `README.md`.
 """
 from .manager import Ask, AskError, CapabilityManager, ModelAccess, ModelBackend
+from .caveat import (
+    Caveat, CaveatSet, Decision, NO_CAVEATS, PINNED_VOCABULARY,
+    max_prompt_len, prompt_prefix, deny_substring, expires_after_tick, max_calls,
+)
 
-__all__ = ["Ask", "AskError", "CapabilityManager", "ModelAccess", "ModelBackend"]
+__all__ = [
+    "Ask", "AskError", "CapabilityManager", "ModelAccess", "ModelBackend",
+    "Caveat", "CaveatSet", "Decision", "NO_CAVEATS", "PINNED_VOCABULARY",
+    "max_prompt_len", "prompt_prefix", "deny_substring", "expires_after_tick", "max_calls",
+]

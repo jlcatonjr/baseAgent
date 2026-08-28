@@ -28,8 +28,16 @@ a generalized multi-language template.**
     is the *unforgeability* boundary — **Layers A/B/C** (SES Compartment / WASM component / OS
     sandbox), gated on Track-G evidence (toolchains blocked in-session); a test *demonstrates* the
     Python discipline-not-boundary ceiling rather than hiding it.
-  Track **D** (caveat policy — Biscuit tokens + G2 termination), Track **C Layers A/B/C**, and the
-  WASM-Component packaging of the spine remain **gated / operator-OOB**. See the BUILD-GATE banner.
+  - **Track D — caveat-policy LOGIC** (`../../augment/caveat.py`) — attenuation-as-DATA is BUILT and
+    validated in-session: caveats over a **pinned finite decidable vocabulary**, evaluated
+    fail-closed at the manager (unknown-op ⇒ deny), **monotonic** attenuation (`handle.attenuate`),
+    and call-time token revocation (`pytest tests/test_caveat.py` → 10 passed; full suite → 38). What
+    remains OOB is the **real Biscuit token + its Datalog fragment + the G2 termination proof**
+    (doc 13 §6.1) — this authors no engine and does not discharge G2 (a finite rule-free set
+    terminates trivially, which is not the proof over the fragment *with rules*).
+  Track **C Layers A/B/C** (unforgeability), Track **D**'s Biscuit/Datalog engine + **G2**, and the
+  WASM-Component packaging of the spine remain **gated / operator-OOB** — the turnkey validation
+  commands are in `../../docs/operator-oob-runbook.md`. See the BUILD-GATE banner.
 
 ---
 

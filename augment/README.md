@@ -14,6 +14,7 @@ the proof of T-A4 (augmentation adds a capability, it does not change the base c
 | `CapabilityManager` (`manager.py`) | the **sole importer** of the model backend; the single site every `ask` is mediated at; holds revocation set + per-agent budget + call accounting |
 | `ModelAccess` | the attenuated, unforgeable `ask-the-model` handle an augmented agent holds — one method (`ask`), no backend reference, bound to one `agent_id` |
 | `Ask` / `AskError` | mirror the WIT `result<string, ask-error>` (`rate-limited` / `refused` / `backend-unavailable`) so the surface is identical across ports |
+| `caveat.py` (Track D logic) | **attenuation as data** — `Caveat`/`CaveatSet` over a pinned, finite, decidable check vocabulary; evaluated fail-closed at the manager; `handle.attenuate(...)` delegates a strictly narrower handle |
 | `example.py` | a runnable `AugmentedMover` that delegates its decision to the model and fails safe |
 
 ## The five invariants it enforces (all demonstrated in-session)
@@ -30,6 +31,21 @@ the proof of T-A4 (augmentation adds a capability, it does not change the base c
    reaches the backend.
 5. **Confused-deputy safety** — a handle is bound to one `agent_id`; agent B's handle cannot spend
    agent A's budget or borrow A's authority.
+6. **Caveat attenuation as data (Track D logic)** — authority narrows by *appending* caveats
+   (`handle.attenuate(...)`), evaluated fail-closed over a pinned finite vocabulary (unknown op ⇒
+   deny); delegated tokens revoke at call time. `pytest tests/test_caveat.py` (10 passed).
+
+### Track D — what is real here vs. operator-OOB
+
+Real and tested: the **site-side enforcement of caveats-as-data** — conjunction, fail-closed,
+unknown-op-reject (the decidability guard), monotonic attenuation, call-time token revocation.
+
+NOT here (operator-OOB): this authors **no Datalog engine and no policy language** — it is a pinned
+*finite* check-set, not a general evaluator. The real system pins a decidable fragment of Datalog
+inside the existing `biscuit-auth` evaluator (a network install the sandbox blocks), and **G2
+(termination) is not discharged** — this vocabulary terminates trivially because it is finite and
+rule-free, which is *not* the termination proof over the pinned Datalog fragment with rules
+(doc 13 §6.1), the actual open obligation.
 
 ## Honest ceiling — what is real here, and what is operator-OOB
 

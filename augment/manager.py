@@ -31,9 +31,10 @@ are what make it unforgeable. That split is the whole point of the tier boundary
 """
 from __future__ import annotations
 
-from typing import Callable, Protocol
+from typing import Protocol
 
 from baseagent.capability import Capability
+from augment.caveat import Caveat, CaveatSet, NO_CAVEATS
 
 
 # -- the WIT `variant ask-error { rate-limited, refused(string), backend-unavailable }` --------------
@@ -98,15 +99,25 @@ class ModelAccess(Capability):
     act on another agent's behalf (confused-deputy safety). It is the ONLY new thing an augmented
     agent's endowment gains over a plain agent's (doc 01 §4)."""
 
-    __slots__ = ("_manager", "_agent_id")
+    __slots__ = ("_manager", "_agent_id", "_caveats", "_token_id")
 
-    def __init__(self, manager: "CapabilityManager", agent_id: object) -> None:
+    def __init__(self, manager: "CapabilityManager", agent_id: object,
+                 caveats: CaveatSet = NO_CAVEATS, token_id: object = None) -> None:
         self._manager = manager
         self._agent_id = agent_id
+        self._caveats = caveats
+        self._token_id = token_id
 
     def ask(self, prompt: str) -> Ask:
         # Every call re-enters the manager — the sole mediation path. The handle decides nothing.
-        return self._manager._ask(self._agent_id, prompt)
+        return self._manager._ask(self._agent_id, prompt, self._caveats, self._token_id)
+
+    def attenuate(self, *more: Caveat) -> "ModelAccess":
+        """Delegation-by-attenuation (macaroon/Biscuit lineage): return a STRICTLY NARROWER handle —
+        same agent + token, caveats = this handle's plus `more`. Monotonic: you can only add
+        restrictions, never lift them, so handing this on can never widen authority."""
+        return ModelAccess(self._manager, self._agent_id,
+                           self._caveats.attenuate(*more), self._token_id)
 
 
 # -- the enforcement site ---------------------------------------------------------------------------
@@ -117,7 +128,8 @@ class CapabilityManager:
     a `ModelAccess` into each augmented agent's endowment. The manager holds all policy state
     (revocation set + per-agent budget + call accounting); the handles hold none."""
 
-    __slots__ = ("_backend", "_default_budget", "_revoked", "_budget", "_calls", "_denied")
+    __slots__ = ("_backend", "_default_budget", "_revoked", "_budget", "_calls", "_denied",
+                 "_revoked_tokens", "_tick")
 
     def __init__(self, backend: ModelBackend, *, default_budget: int | None = None) -> None:
         self._backend = backend
@@ -126,15 +138,28 @@ class CapabilityManager:
         self._budget: dict = {}          # agent_id -> remaining calls (absent = unlimited)
         self._calls: dict = {}           # agent_id -> successful calls (accounting)
         self._denied: dict = {}          # agent_id -> denied calls (accounting)
+        self._revoked_tokens: set = set()  # token ids revoked (call-time, Track D revocation set)
+        self._tick: int = 0              # model clock, for time caveats (expires_after_tick)
+
+    # -- clock (model sets it each step; time-based caveats read it) --------------------------------
+    def set_tick(self, tick: int) -> None:
+        self._tick = int(tick)
 
     # -- granting (the augmentation seam) ----------------------------------------------------------
-    def grant(self, agent_id: object, *, budget: int | None = None) -> ModelAccess:
-        """Mint the `model` capability for one agent, optionally with a call budget. This is what an
-        augmented agent's `endowment.augmented(model=...)` receives."""
+    def grant(self, agent_id: object, *, budget: int | None = None,
+              caveats: CaveatSet = NO_CAVEATS, token_id: object = None) -> ModelAccess:
+        """Mint the `model` capability for one agent, optionally with a call budget, an attenuation
+        `caveats` set (Track D), and a `token_id` for call-time revocation. This is what an augmented
+        agent's `endowment.augmented(model=...)` receives; the agent can `.attenuate(...)` it further
+        before delegating (never wider)."""
         b = budget if budget is not None else self._default_budget
         if b is not None:
             self._budget[agent_id] = b
-        return ModelAccess(self, agent_id)
+        return ModelAccess(self, agent_id, caveats, token_id)
+
+    def revoke_token(self, token_id: object) -> None:
+        """Revoke a specific delegated token id (Track D revocation set) — read on every call."""
+        self._revoked_tokens.add(token_id)
 
     # -- revocation (call-time) --------------------------------------------------------------------
     def revoke(self, agent_id: object) -> None:
@@ -145,13 +170,15 @@ class CapabilityManager:
         return agent_id in self._revoked
 
     # -- the sole mediation path -------------------------------------------------------------------
-    def _ask(self, agent_id: object, prompt: str) -> Ask:
-        """Complete mediation: check revocation, then budget, THEN (and only then) call the backend.
+    def _ask(self, agent_id: object, prompt: str,
+             caveats: CaveatSet = NO_CAVEATS, token_id: object = None) -> Ask:
+        """Complete mediation: check revocation (agent + token), budget, THEN caveats, THEN (and only
+        then) call the backend.
 
-        Verify-before-trust ordering matters — a revoked or out-of-budget agent never reaches the
-        backend at all. Any backend exception fails closed as `backend-unavailable`."""
-        # 1. call-time revocation
-        if agent_id in self._revoked:
+        Verify-before-trust ordering matters — a revoked, out-of-budget, or caveat-denied agent never
+        reaches the backend at all. Any backend exception fails closed as `backend-unavailable`."""
+        # 1. call-time revocation (agent-level, then delegated-token-level)
+        if agent_id in self._revoked or (token_id is not None and token_id in self._revoked_tokens):
             self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
             return Ask.err(AskError(AskError.REFUSED, "capability revoked"))
         # 2. budget / rate attenuation
@@ -159,13 +186,21 @@ class CapabilityManager:
             if self._budget[agent_id] <= 0:
                 self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
                 return Ask.err(AskError(AskError.RATE_LIMITED))
-        # 3. now trust the backend (attributed to this agent_id)
+        # 3. caveat-policy attenuation (Track D): ALL caveats must pass, fail-closed, unknown-op-reject
+        if len(caveats):
+            facts = {"tick": self._tick, "prompt": prompt, "agent_id": agent_id,
+                     "calls": self._calls.get(agent_id, 0)}
+            decision = caveats.evaluate(facts)
+            if not decision.ok:
+                self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+                return Ask.err(AskError(AskError.REFUSED, decision.reason))
+        # 4. now trust the backend (attributed to this agent_id)
         try:
             value = self._backend.answer(prompt)
         except Exception as exc:  # fail closed — a broken backend never leaks into agent logic
             self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
             return Ask.err(AskError(AskError.BACKEND_UNAVAILABLE, type(exc).__name__))
-        # 4. account for the successful call
+        # 5. account for the successful call
         if agent_id in self._budget:
             self._budget[agent_id] -= 1
         self._calls[agent_id] = self._calls.get(agent_id, 0) + 1

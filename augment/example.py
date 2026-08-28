@@ -118,8 +118,20 @@ def main() -> None:
     b.cap("model").ask("same=3 total=4")  # attributed to B, never A
     print(f"  A's call count unchanged by B's asks: {manager.calls_by('A') == a_calls_before}")
 
-    print("\nAll five augmentation invariants demonstrated in-session (logic tier; "
-          "OS/WASM confinement is operator-OOB).")
+    print("\n=== 6. caveat attenuation as data (Track D logic) ===")
+    from augment.caveat import CaveatSet, deny_substring, prompt_prefix
+    c = AugmentedMover(
+        "C", Endowment(census=_census(1, 4)).augmented(
+            model=manager.grant("C", caveats=CaveatSet(prompt_prefix("same=")))))
+    ok = c.cap("model").ask("same=1 total=4").is_ok
+    # delegate a STRICTLY NARROWER handle (append a caveat; can never widen)
+    delegated = c.cap("model").attenuate(deny_substring("total"))
+    denied = delegated.ask("same=1 total=4")
+    print(f"  C's caveated ask (prefix ok): is_ok={ok}; "
+          f"delegated narrower handle denies 'total': {denied.error and denied.error.kind}")
+
+    print("\nAll six augmentation invariants demonstrated in-session (logic tier; "
+          "OS/WASM confinement + the Biscuit/Datalog policy engine are operator-OOB).")
 
 
 if __name__ == "__main__":
