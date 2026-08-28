@@ -1,0 +1,53 @@
+// harden.mjs — the SES-HARDENED entry (Endo.js managed-ocap layer).  *** OPERATOR-OOB ***
+//
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+//  STATUS: AUTHORED, NOT RUN IN-SESSION.  Running this needs `npm install ses`, which is blocked in
+//  the live sandbox ($HOME/node_modules writes are denied). SES-on-StarlingMonkey is additionally
+//  UNVERIFIED per doc 05 §F3 (the componentize-js / wasm-component packaging route). This file is the
+//  DOCUMENTED SES layer; the validated path is ./run.mjs (plain node, no SES).
+// ─────────────────────────────────────────────────────────────────────────────────────────────
+//
+// WHAT SES ADDS OVER THE PLAIN-NODE PATH (doc 05 §F2, doc 01 §2 honest-ceiling):
+//   * `lockdown()` freezes ALL shared intrinsics/prototypes of the realm → no prototype pollution,
+//     no monkey-patching Array/Object/Function out from under a capability. This is the runtime
+//     boundary the plain-node path LACKS: there, POLA is closure capture + language discipline only.
+//   * `harden(x)` (installed by lockdown) transitively freezes a capability object → a genuinely
+//     tamper-proof ocap handle. On the plain-node path `maybeHarden` is the identity function, so a
+//     capability's METHOD TABLE is still mutable even though its captured private state is not.
+//   * Together they realize the doc-01 §2 claim "no ambient authority" as a RUNTIME guarantee for
+//     the confined tier, not merely design intent — the augmentation (LLM) tier's requirement.
+//
+// WHY IT MUST RUN BEFORE THE CORE LOADS:
+//   ES module imports are evaluated before any statement in this module body, so lockdown() cannot
+//   sit "between" static imports. The correct SES pattern is: import 'ses' (installs lockdown/harden
+//   as globals), call lockdown(), THEN dynamic-import the app so every core/model module evaluates
+//   inside the already-locked realm and `maybeHarden` (core/harden.mjs) resolves to the REAL harden.
+//
+// PACKAGING NOTE (doc 05 §F3): to ship this as a wasm Component via componentize-js/StarlingMonkey,
+// the SES no-eval path (`__syncModuleFunctor__`, precompiled modules) is the mandatory route if the
+// engine forbids runtime eval — a prototype target, not a blocker (doc 05 §F3, F4). UNVERIFIED here.
+
+// eslint-disable-next-line import/no-unresolved  -- 'ses' is an operator-OOB dependency (npm i ses)
+import "ses"; // installs globalThis.lockdown and globalThis.harden
+
+// Freeze the realm. Options mirror Endo's recommended defaults for a deterministic, tamed realm.
+lockdown({
+  // Keep errors legible in a dev/repro context; a production confinement build tightens these.
+  errorTaming: "unsafe",
+  stackFiltering: "verbose",
+  overrideTaming: "severe",
+});
+
+// Now that the realm is locked and `harden` is live, load the app INSIDE the hardened realm.
+// core/harden.mjs's `maybeHarden` will resolve to the real `harden`, so every capability minted by
+// the core (endowment, RNG stream, locale view, census, sugar view, market handle) is hardened.
+const { default: _run } = await import("./run.mjs").catch((err) => {
+  console.error("[harden.mjs] failed to load app under SES — this entry is OPERATOR-OOB.", err);
+  console.error("Run the validated plain-node path instead:  node ports/endojs/run.mjs");
+  throw err;
+});
+
+// (run.mjs executes on import: it runs all three models, asserts emergent results, writes traces —
+//  now with every capability hardened and every shared intrinsic frozen. Expected in-realm:
+//  `sesActive()` → true, and any attempt to monkey-patch a prototype or reach an ambient global
+//  from within a capability throws rather than silently succeeding.)

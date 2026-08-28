@@ -1,0 +1,300 @@
+/* sugarscape.c — Sugarscape (Epstein & Axtell 1996) on the baseAgent C core (POLA-structured).
+ *
+ * The two classic rules of the carrying-capacity model:
+ *   - Rule G (growback): every site regrows sugar toward its fixed capacity by `growback` each tick.
+ *   - Rule M (movement): each agent looks out to `vision` sites along the four cardinal directions,
+ *     moves to the nearest UNOCCUPIED visible site holding the most sugar (staying put competes),
+ *     harvests ALL sugar there, then pays `metabolism`. An agent whose stock falls below zero dies.
+ *
+ * With no replacement these reproduce the textbook results: a population seeded ABOVE carrying
+ * capacity dies off to a stable PLATEAU, and the surviving WEALTH distribution is strongly SKEWED
+ * (Gini well above zero) — inequality emerging from agents that differ only in vision/metabolism.
+ *
+ * POLA (doc 01 §2/§3, mirroring models/sugarscape.py). Each SugarAgent is ENDOWED with exactly one
+ * capability — a per-agent `SugarView` scoped to its own position + vision (see sugar+occupancy
+ * within reach; move+harvest from its own site) — plus nothing else. The whole `SugarField` (every
+ * other cell's sugar + capacity + the growback) stays with the model. This is the wit
+ * `locale.view.resource-at` pattern: a scalar reading within reach, never the whole field.
+ *
+ * Honest ceiling (doc 01 §8): the SugarView seals the field/grid pointers, but in C this is
+ * DISCIPLINE, not a boundary — raw pointers are forgeable. Plain agents are trusted modeler code.
+ */
+#include "core/ba_core.h"
+#include "core/ba_trace.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+/* ============================================================================================
+ * Model-owned world: occupancy grid + a per-cell sugar field (capacity + current sugar).
+ * ============================================================================================ */
+typedef struct { int w, h; ba_agent **occ; } Grid;   /* occ[y*w+x] */
+typedef struct { int w, h; int growback; int *cap; int *sugar; } SugarField;
+
+static inline int wrap(int v, int m) { v %= m; return v < 0 ? v + m : v; }
+
+static Grid *grid_new(int w, int h) {
+    Grid *g = malloc(sizeof(*g)); g->w = w; g->h = h;
+    g->occ = calloc((size_t)w * h, sizeof(ba_agent *)); return g;
+}
+static SugarField *field_new(int w, int h, int growback) {
+    SugarField *f = malloc(sizeof(*f)); f->w = w; f->h = h; f->growback = growback;
+    f->cap = calloc((size_t)w * h, sizeof(int));
+    f->sugar = calloc((size_t)w * h, sizeof(int));
+    return f;
+}
+static void field_grow(SugarField *f) {          /* Rule G */
+    size_t n = (size_t)f->w * f->h;
+    for (size_t i = 0; i < n; ++i)
+        if (f->sugar[i] < f->cap[i]) {
+            f->sugar[i] += f->growback;
+            if (f->sugar[i] > f->cap[i]) f->sugar[i] = f->cap[i];
+        }
+}
+
+/* ============================================================================================
+ * The concrete agent (embeds ba_agent). Private state: vision, metabolism, sugar, position.
+ * ============================================================================================ */
+typedef struct {
+    ba_agent base;
+    int vision, metabolism, sugar;
+    int x, y;
+} SugarAgent;
+
+/* ============================================================================================
+ * The scoped capability (opaque handle): see within vision, move+harvest from own site.
+ * ============================================================================================ */
+typedef struct {
+    Grid *grid; SugarField *field; SugarAgent *owner; int vision;
+} SugarView;
+
+typedef struct { int x, y, sugar, dist; } Candidate;
+
+/* Rule-M candidate set: own site (dist 0) + every UNOCCUPIED visible cardinal site out to vision. */
+static int view_look(SugarView *v, Candidate *out, int max) {
+    int n = 0;
+    int cx = v->owner->x, cy = v->owner->y;
+    Grid *g = v->grid; SugarField *f = v->field;
+    out[n++] = (Candidate){ cx, cy, f->sugar[cy * f->w + cx], 0 };
+    static const int dirs[4][2] = { {1,0},{-1,0},{0,1},{0,-1} };
+    for (int d = 1; d <= v->vision && n < max; ++d)
+        for (int k = 0; k < 4 && n < max; ++k) {
+            int nx = wrap(cx + dirs[k][0] * d, g->w), ny = wrap(cy + dirs[k][1] * d, g->h);
+            if (nx == cx && ny == cy) continue;
+            if (g->occ[ny * g->w + nx] != NULL) continue;   /* occupied sites excluded */
+            out[n++] = (Candidate){ nx, ny, f->sugar[ny * f->w + nx], d };
+        }
+    return n;
+}
+static void view_move(SugarView *v, int nx, int ny) {
+    Grid *g = v->grid; SugarAgent *a = v->owner;
+    g->occ[a->y * g->w + a->x] = NULL;
+    a->x = nx; a->y = ny;
+    g->occ[ny * g->w + nx] = &a->base;
+}
+static int view_harvest(SugarView *v) {              /* collect ALL sugar at own site */
+    SugarField *f = v->field; int idx = v->owner->y * f->w + v->owner->x;
+    int amt = f->sugar[idx]; f->sugar[idx] = 0; return amt;
+}
+
+typedef struct { SugarView *sugar; } SugarEndow;
+
+/* ============================================================================================
+ * Behavior — Rule M, acting only through the endowed SugarView.
+ * ============================================================================================ */
+static bool sugar_step(ba_agent *self) {
+    SugarAgent *a = (SugarAgent *)self;
+    SugarView *view = ((SugarEndow *)self->endowment)->sugar;
+
+    Candidate cand[64];
+    int n = view_look(view, cand, 64);
+    Candidate best = cand[0];
+    for (int i = 1; i < n; ++i) {
+        /* Prefer more sugar, then nearer, then lower (x,y) — deterministic for a fixed seed. */
+        Candidate c = cand[i];
+        int better = 0;
+        if (c.sugar != best.sugar) better = c.sugar > best.sugar;
+        else if (c.dist != best.dist) better = c.dist < best.dist;
+        else if (c.x != best.x) better = c.x < best.x;
+        else better = c.y < best.y;
+        if (better) best = c;
+    }
+    if (best.x != a->x || best.y != a->y) view_move(view, best.x, best.y);
+    a->sugar += view_harvest(view);
+    a->sugar -= a->metabolism;
+    return a->sugar >= 0;   /* still-alive; the model reaps a dead agent from the grid */
+}
+
+/* ============================================================================================
+ * Model / authority root.
+ * ============================================================================================ */
+typedef struct {
+    Grid *grid; SugarField *field;
+    SugarAgent *agents; SugarView *views; SugarEndow *endows;
+    size_t n0;                 /* initial population (backing storage size) */
+    ba_agent **pop; size_t n;  /* current live population */
+    ba_rng *model_rng; uint64_t seed;
+} SugarModel;
+
+static void build_landscape(SugarModel *m, int w, int h) {
+    /* Two sugar mountains + concentric capacity rings (Euclidean distance -> capacity). */
+    const int peaks[2][2] = { { (int)(0.70 * w + 0.5), (int)(0.30 * h + 0.5) },
+                              { (int)(0.30 * w + 0.5), (int)(0.70 * h + 0.5) } };
+    const int rings[4][2] = { {6,4}, {12,3}, {18,2}, {24,1} };
+    for (int x = 0; x < w; ++x)
+        for (int y = 0; y < h; ++y) {
+            int cap = 0;
+            for (int p = 0; p < 2; ++p) {
+                double dx = x - peaks[p][0], dy = y - peaks[p][1];
+                double dd = sqrt(dx * dx + dy * dy);
+                for (int r = 0; r < 4; ++r)
+                    if (dd <= rings[r][0]) { if (rings[r][1] > cap) cap = rings[r][1]; break; }
+            }
+            m->field->cap[y * w + x] = cap;
+            m->field->sugar[y * w + x] = cap;   /* sites begin fully grown */
+        }
+}
+
+static SugarModel *sugar_new(int n, int w, int h, int growback,
+                             int vision_max, int metab_max, int sugar_min, int sugar_max,
+                             uint64_t seed) {
+    SugarModel *m = calloc(1, sizeof(*m));
+    m->seed = seed; m->model_rng = ba_rng_new(seed);
+    m->grid = grid_new(w, h); m->field = field_new(w, h, growback);
+    build_landscape(m, w, h);
+
+    m->n0 = n; m->n = n;
+    m->agents = calloc(n, sizeof(SugarAgent));
+    m->views  = calloc(n, sizeof(SugarView));
+    m->endows = calloc(n, sizeof(SugarEndow));
+    m->pop    = calloc(n, sizeof(ba_agent *));
+
+    size_t ncells = (size_t)w * h;
+    int *cells = malloc(ncells * sizeof(int));
+    for (size_t i = 0; i < ncells; ++i) cells[i] = (int)i;
+    for (size_t i = ncells; i > 1; --i) {
+        uint32_t j = ba_rng_int_below(m->model_rng, (uint32_t)i);
+        int t = cells[i - 1]; cells[i - 1] = cells[j]; cells[j] = t;
+    }
+    for (int i = 0; i < n; ++i) {
+        SugarAgent *a = &m->agents[i];
+        a->base.aid = i; a->base.alive = true; a->base.step = sugar_step;
+        a->vision = ba_rng_int_in(m->model_rng, 1, vision_max);
+        a->metabolism = ba_rng_int_in(m->model_rng, 1, metab_max);
+        a->sugar = ba_rng_int_in(m->model_rng, sugar_min, sugar_max);
+        int cell = cells[i]; a->x = cell % w; a->y = cell / w;
+        m->grid->occ[a->y * w + a->x] = &a->base;
+        m->views[i]  = (SugarView){ .grid = m->grid, .field = m->field, .owner = a, .vision = a->vision };
+        m->endows[i] = (SugarEndow){ .sugar = &m->views[i] };
+        a->base.endowment = &m->endows[i];
+        m->pop[i] = &a->base;
+    }
+    free(cells);
+    return m;
+}
+
+static void sugar_reap(SugarModel *m) {
+    size_t k = 0;
+    for (size_t i = 0; i < m->n; ++i) {
+        ba_agent *a = m->pop[i];
+        if (a->alive) m->pop[k++] = a;
+        else {
+            SugarAgent *sa = (SugarAgent *)a;
+            m->grid->occ[sa->y * m->grid->w + sa->x] = NULL;  /* free the cell */
+        }
+    }
+    m->n = k;
+}
+
+static void sugar_step_tick(SugarModel *m) {
+    field_grow(m->field);                              /* Rule G */
+    ba_sched_random_step(m->pop, m->n, m->model_rng);  /* Rule M */
+    sugar_reap(m);                                      /* remove the starved */
+}
+
+static double gini(const int *vals, size_t n) {
+    if (n == 0) return 0.0;
+    int *xs = malloc(n * sizeof(int));
+    for (size_t i = 0; i < n; ++i) xs[i] = vals[i];
+    /* insertion/qsort ascending */
+    for (size_t i = 1; i < n; ++i) { int v = xs[i]; size_t j = i;
+        while (j > 0 && xs[j-1] > v) { xs[j] = xs[j-1]; j--; } xs[j] = v; }
+    double total = 0; for (size_t i = 0; i < n; ++i) total += xs[i];
+    if (total == 0) { free(xs); return 0.0; }
+    double cum = 0; for (size_t i = 0; i < n; ++i) cum += (double)(i + 1) * xs[i];
+    double g = (2.0 * cum) / (n * total) - (double)(n + 1) / n;
+    free(xs); return g;
+}
+
+static void sugar_free(SugarModel *m) {
+    free(m->agents); free(m->views); free(m->endows); free(m->pop);
+    free(m->grid->occ); free(m->grid);
+    free(m->field->cap); free(m->field->sugar); free(m->field);
+    ba_rng_free(m->model_rng); free(m);
+}
+
+/* ============================================================================================ */
+int main(void) {
+    const int N = 400, W = 50, H = 50, STEPS = 120;
+    const long SEED = 42;
+    SugarModel *m = sugar_new(N, W, H, 1, 6, 4, 5, 25, SEED);
+
+    ba_trace *tr = ba_trace_new("sugarscape");
+    ba_trace_set_seed(tr, SEED);
+    ba_trace_set_grid(tr, W, H);
+    ba_trace_set_cell_kind(tr, "scalar");   /* agent sugar ramps as a heatmap value */
+
+    size_t start_pop = m->n, peak_pop = m->n, min_pop = m->n;
+    const int FRAME_EVERY = 8;
+    int tail[24]; int tail_n = 0;
+    for (int t = 0; t <= STEPS; ++t) {
+        if (t > 0) sugar_step_tick(m);
+        if (m->n > peak_pop) peak_pop = m->n;
+        if (m->n < min_pop) min_pop = m->n;
+        long total_sugar = 0; for (size_t i = 0; i < m->n; ++i) total_sugar += ((SugarAgent*)m->pop[i])->sugar;
+        ba_trace_series_push(tr, "population", (double)m->n);
+        ba_trace_series_push(tr, "total_sugar", (double)total_sugar);
+        if (t % FRAME_EVERY == 0 || t == STEPS) {
+            ba_trace_begin_frame(tr, t);
+            for (size_t i = 0; i < m->n; ++i) {
+                SugarAgent *a = (SugarAgent *)m->pop[i];
+                ba_trace_frame_cell(tr, a->x, a->y, a->sugar);
+            }
+            ba_trace_frame_scalar(tr, "population", (double)m->n);
+            ba_trace_end_frame(tr);
+        }
+        if (t >= STEPS - 20) tail[tail_n++] = (int)m->n;
+    }
+
+    /* Surviving wealth + Gini. */
+    size_t nlive = m->n;
+    int *wealth = malloc((nlive ? nlive : 1) * sizeof(int));
+    for (size_t i = 0; i < nlive; ++i) wealth[i] = ((SugarAgent *)m->pop[i])->sugar;
+    double g = gini(wealth, nlive);
+
+    int tail_min = tail[0], tail_max = tail[0];
+    for (int i = 1; i < tail_n; ++i) { if (tail[i] < tail_min) tail_min = tail[i]; if (tail[i] > tail_max) tail_max = tail[i]; }
+
+    printf("== Sugarscape (C) ==\n");
+    printf("grid=%dx%d start=%zu peak=%zu min=%zu final=%zu\n",
+           W, H, start_pop, peak_pop, min_pop, nlive);
+    printf("carrying-capacity plateau (last 20 ticks): min=%d max=%d (band=%d)\n",
+           tail_min, tail_max, tail_max - tail_min);
+    printf("final Gini (surviving wealth) = %.3f\n", g);
+
+    /* Assert: die-off to a plateau + skewed wealth. */
+    int died_off  = nlive < start_pop;
+    int plateau   = (tail_max - tail_min) <= (int)(0.10 * tail_max + 3); /* stable tail */
+    int skewed    = g > 0.30;
+    int ok = died_off && plateau && skewed;
+    printf("ASSERT die-off to carrying capacity: %s\n", died_off ? "PASS" : "FAIL");
+    printf("ASSERT population plateau (stable tail): %s\n", plateau ? "PASS" : "FAIL");
+    printf("ASSERT skewed wealth (Gini > 0.30): %s\n", skewed ? "PASS" : "FAIL");
+
+    const char *path = "viz/samples/c-sugarscape.trace.json";
+    int wrc = ba_trace_write(tr, path);
+    printf("trace: %s (%s)\n", path, wrc == 0 ? "written" : "WRITE FAILED");
+
+    free(wealth); ba_trace_free(tr); sugar_free(m);
+    return ok && wrc == 0 ? 0 : 1;
+}

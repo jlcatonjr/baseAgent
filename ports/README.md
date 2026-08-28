@@ -1,0 +1,53 @@
+# ports — baseAgent in every target language, on two shared contracts
+
+Every language here realizes the **same two language-neutral contracts**, which is what makes them
+one framework rather than six lookalikes:
+
+- **`wit/baseagent-abm.wit`** — the *interface* spine: the base agent's `step`, and the à-la-carte
+  capabilities a model endows (locale / rng / market), plus the `model-access` import that is the
+  LLM *augmentation* (`plain-agent` vs `augmented-agent` worlds).
+- **`viz/trace-schema.md`** — the *data* spine (`baseagent-trace/v1`): every port emits it, and the
+  single D3 template (`viz/index.html`) renders any of them **unchanged**. That is visualization
+  "integrated regardless of language" — proven, not asserted: 9 traces (3 models × {Python, C,
+  Endo.js}) render in the same viewer.
+
+## The two canonical core anchors (operator directive 2026-08-27)
+
+The framework is anchored on **two** reference cores; the rest are ports of the same spine.
+
+| Anchor | Tier it defines | Why it is canonical | POLA strength |
+|---|---|---|---|
+| **`endojs/` — Endo.js / SES** | *augmented / confined* tier | a JS subset that compiles to WASM with native object-capability enforcement (`lockdown`/`harden`) — where POLA is a **runtime boundary** | **strongest**: hardened-closure capture is unreachable by any reflection (`census._locale` is `undefined` from outside) |
+| **`c/` — bare-metal C** | *plain / efficiency* tier + the C-ABI/FFI seam (Route-C) | opaque handles, no runtime, maximal speed; the seam every native language crosses | discipline + OS/compiler + trust; raw `void*` handles are **forgeable** (the exact ceiling Layer-C OS confinement backstops) |
+
+The runnable **Python reference lives in `../baseagent/`** (not here): it is the pedagogical port and
+the in-session test oracle (`pytest tests/` → 21 passed). `rust/`, `cpp/`, `julia/` are additional
+ports authored against the same two contracts.
+
+## Status of each port
+
+| Port | Build/run in-session | Emergent results | Notable POLA property |
+|---|---|---|---|
+| **`../baseagent/` (Python)** | ✅ validated (`pytest`, 21) | Schelling 0.50→0.91 · Sugar 400→225, Gini 0.36 · ZI eff 0.96, price→CE 105 | reference semantics; honest ceiling: discipline not boundary |
+| **`c/` (canonical)** | ✅ validated (clang, clean) | Schelling 0.52→0.86 · Sugar 400→229, Gini 0.35 · ZI eff 0.96, price 108.8 vs CE 105 | opaque `void*` endowment; forgeable → Route-C ceiling stated |
+| **`endojs/` (canonical)** | ✅ logic validated (node); SES layer **OOB** | Schelling 0.50→0.92 · Sugar 400→211, Gini 0.38 · ZI eff 0.95, price 105.98 vs CE 105 | hardened closures (strongest); `lockdown()` authored, `npm i ses` blocked in-session |
+| **`rust/`** | ⚙ **OOB** (rustc absent) | expected (literature/Python-mirrored) | endowment = *owned fields*; `own`=move, `borrow`=`&mut` → POLA is **compile-time**, not asserted |
+| **`cpp/`** | ⚙ **OOB** (xcrun blocked); `-fsyntax-only` clean on all 3 | expected | RAII: `own`=`unique_ptr`, `borrow`=ref; memory-unsafe → Route-C ceiling |
+| **`julia/`** | ⚙ **OOB** (julia absent) | expected | **Route-C-only** (no native wasm component); no native ocap → discipline+trust; numeric hot-loop anchor |
+
+"OOB" = operator-out-of-band: the in-session sandbox blocks that toolchain (network / `$HOME` /
+xcrun writes), so the source is authored for correctness against the spine + the Python reference,
+and the operator's first build is the real check. Each port's `README.md` carries its exact build
+command and honest ceilings.
+
+## The one invariant every port keeps
+
+An agent is a plain OOP object that reaches the world **only through its endowment** — the
+capabilities the model granted at construction. No ambient authority, no model back-reference. An LLM
+is not special: it would be **one more capability** (`model-access`), which is the whole point of the
+`plain-agent` vs `augmented-agent` split. Every port omits `model-access` (plain agents only, the
+build guardrail); the augmented/confined tier (Tracks C/D) is deliberately not built here.
+
+Where a language *enforces* that invariant differs, and the table's last column is the honest map of
+it: Rust makes it compile-time, Endo.js/SES makes it a runtime boundary, and C/C++/Julia/Python make
+it discipline the OS layer (Route-C / Layer-C) has to backstop.

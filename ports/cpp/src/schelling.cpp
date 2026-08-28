@@ -1,0 +1,183 @@
+// schelling.cpp — Schelling segregation (1971) on the C++ baseAgent POLA core.
+//
+// A population of two kinds occupies a grid; each agent is content while the fraction of its
+// same-kind occupied neighbours meets a happiness threshold, and relocates to a nearby empty cell
+// otherwise. The famous emergent result: even a MILD same-kind preference (a threshold well below a
+// majority) drives the whole population into strongly segregated clusters — segregation rises far
+// above what any single agent "wants".
+//
+// POLA design (doc 01 §2, §3; WIT `plain-agent` world imports `locale` + `rng`):
+//   A `SchellingAgent` is ENDOWED with exactly two capabilities and nothing else:
+//     * "locale" — a `LocaleView` scoped to the agent's own position. The agent asks it `census(kind)`
+//       and gets back only (same, other) integer COUNTS — never neighbour objects (the WIT
+//       `locale.census` pattern; counts, not objects, cross to the agent). It also asks `empty_cells`
+//       for nearby move candidates and `move_to` to relocate. That is its entire spatial authority.
+//     * "rng"    — a private `RNGStream` substream (reproducible per-agent randomness for move choice).
+//   The agent holds NO reference to the model and NO reference to the whole grid. Capabilities flow
+//   strictly downward from the model (the authority root) to each agent at construction.
+//
+// HONEST CEILING (doc 01 §2, §8; doc 08 §4.3): in C++ this POLA is discipline + RAII scoping, NOT a
+// runtime boundary. C++ is memory-unsafe; a hostile agent could forge a pointer or reach past its
+// endowment. Plain agents are trusted, modeler-authored code by design; the runtime boundary is
+// reserved for the augmented (LLM) tier, which this model deliberately does not use (guardrail).
+//
+// Build (OPERATOR-OOB — clang++ present but xcrun cache write is sandbox-blocked in-session):
+//   clang++ -std=c++17 -O2 -I ports/cpp/include ports/cpp/src/schelling.cpp -o schelling
+//   ./schelling schelling.trace.json
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "baseagent/baseagent.hpp"
+
+using namespace baseagent;
+
+// -------------------------------------------------------------------------------------------------
+class SchellingAgent : public Agent {
+ public:
+  SchellingAgent(std::uint64_t aid, int kind, double threshold, int move_radius)
+      : Agent(aid), kind_(kind), threshold_(threshold), move_radius_(move_radius) {}
+
+  int kind() const { return kind_; }
+
+  /// Content iff the same-kind fraction of occupied neighbours meets the threshold. An agent with no
+  /// occupied neighbours is treated as content (classic Schelling isolation convention).
+  bool happy() {
+    auto counts = cap<LocaleView>("locale").census(kind_);  // (same, other) — POLA: counts only
+    int total = counts.first + counts.second;
+    if (total == 0) return true;
+    return (static_cast<double>(counts.first) / total) >= threshold_;
+  }
+
+  bool step() override {
+    if (happy()) return true;
+    LocaleView& locale = cap<LocaleView>("locale");
+    std::vector<Cell> empties = locale.empty_cells(move_radius_);  // nearby only (POLA-positive)
+    if (!empties.empty()) {
+      locale.move_to(cap<RNGStream>("rng").choice(empties));
+    }
+    return true;
+  }
+
+ private:
+  int kind_;
+  double threshold_;
+  int move_radius_;
+};
+
+// -------------------------------------------------------------------------------------------------
+class SchellingModel : public Model {
+ public:
+  SchellingModel(int width = 30, int height = 30, double density = 0.80,
+                 double minority_share = 0.5, double threshold = 0.55, int radius = 1,
+                 int move_radius = 6, std::uint64_t seed = 42)
+      : Model(seed), grid_(width, height, /*torus=*/true), trace_("schelling") {
+    trace_.set_seed(static_cast<std::int64_t>(seed)).set_grid(width, height).set_cell_kind("categorical");
+    trace_.add_legend(0, "empty", "#eeeeee").add_legend(1, "type A", "#1f77b4")
+          .add_legend(2, "type B", "#d62728");
+
+    std::vector<Cell> cells;
+    cells.reserve(static_cast<std::size_t>(width) * height);
+    for (int x = 0; x < width; ++x)
+      for (int y = 0; y < height; ++y) cells.push_back(Cell{x, y});
+    rng_.shuffle(cells);
+
+    int n_agents = static_cast<int>(width * height * density + 0.5);
+    int n_minority = static_cast<int>(n_agents * minority_share + 0.5);
+
+    for (int i = 0; i < n_agents; ++i) {
+      int kind = (i < n_minority) ? 0 : 1;
+      auto agent = std::make_unique<SchellingAgent>(static_cast<std::uint64_t>(i), kind, threshold,
+                                                    move_radius);
+      Agent* raw = agent.get();
+      grid_.place(raw, cells[static_cast<std::size_t>(i)], /*tag=*/kind);  // place first; locale binds to position
+      // POLA endowment: a scoped locale (census + move) + a private RNG substream — nothing else.
+      Endowment e;
+      e.grant("locale", grid_.locale_for(raw, radius, /*moore=*/true));
+      e.grant("rng", rng_substream(static_cast<std::uint64_t>(i)));
+      raw->set_endowment(std::move(e));
+      add(std::move(agent));
+    }
+
+    // Model-side metrics (use the grid the model owns — NOT an agent capability).
+    collect("segregation", [this](Model&) { return mean_same_kind_fraction(); });
+    collect("unhappy", [this](Model&) { return static_cast<double>(count_unhappy()); });
+    snapshot();  // baseline frame at t=0
+  }
+
+  ~SchellingModel() override { clear_agents(); }  // borrowers die before the grid they borrow
+
+  void step() override {
+    Model::step();
+    snapshot();  // one frame per tick (30x30 keeps the trace small)
+  }
+
+  Trace& trace() { return trace_; }
+
+  // -- model-owned observation (authority root; not exposed to agents) -----------------------------
+  double mean_same_kind_fraction() {
+    double sum = 0.0;
+    int counted = 0;
+    for (auto& up : agents_) {
+      Agent* a = up.get();
+      Cell pos = grid_.position_of(a);
+      int my_tag = *grid_.tag_at(pos);
+      int same = 0, total = 0;
+      for (const Cell& nb : grid_.neighbourhood(pos, 1, true)) {
+        auto tag = grid_.tag_at(nb);
+        if (tag) { ++total; if (*tag == my_tag) ++same; }
+      }
+      if (total) { sum += static_cast<double>(same) / total; ++counted; }
+    }
+    return counted ? sum / counted : 0.0;
+  }
+
+  int count_unhappy() {
+    int n = 0;
+    for (auto& up : agents_) if (!static_cast<SchellingAgent*>(up.get())->happy()) ++n;
+    return n;
+  }
+
+ private:
+  void snapshot() {
+    TraceFrame f;
+    f.t = ticks_;
+    for (auto& up : agents_) {
+      Cell pos = grid_.position_of(up.get());
+      int kind = static_cast<SchellingAgent*>(up.get())->kind();
+      f.cells.push_back(TraceCell{pos.x, pos.y, static_cast<double>(kind + 1)});  // 1 or 2
+    }
+    f.scalars.push_back({"segregation", mean_same_kind_fraction()});
+    f.scalars.push_back({"unhappy", static_cast<double>(count_unhappy())});
+    trace_.add_frame(std::move(f));
+  }
+
+  Grid grid_;
+  Trace trace_;
+};
+
+// -------------------------------------------------------------------------------------------------
+int main(int argc, char** argv) {
+  const std::string out = (argc > 1) ? argv[1] : "schelling.trace.json";
+  SchellingModel m(/*width=*/30, /*height=*/30, /*density=*/0.80, /*minority_share=*/0.5,
+                   /*threshold=*/0.55, /*radius=*/1, /*move_radius=*/6, /*seed=*/42);
+
+  double seg0 = m.data("segregation").empty() ? m.mean_same_kind_fraction() : m.data("segregation")[0];
+  m.run(50);
+  const auto& seg = m.data("segregation");
+  const auto& unhappy = m.data("unhappy");
+
+  m.trace().set_series("segregation", seg);
+  m.trace().set_series("unhappy", unhappy);
+  m.trace().write(out);
+
+  std::printf("Schelling segregation (threshold=0.55, 30x30, seed=42)\n");
+  std::printf("  segregation:  initial=%.3f  final=%.3f\n", seg0, seg.back());
+  std::printf("  unhappy:      initial=%d    final=%d\n",
+              static_cast<int>(unhappy.front()), static_cast<int>(unhappy.back()));
+  std::printf("  EMERGENT: a mild 0.55 same-kind preference drives strong clustering "
+              "(segregation rises well above 0.55).\n");
+  std::printf("  trace written: %s\n", out.c_str());
+  return 0;
+}

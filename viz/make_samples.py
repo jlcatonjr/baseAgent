@@ -1,0 +1,164 @@
+"""Generate real `baseagent-trace/v1` sample traces from the three Python reference models.
+
+Runs each model (the same POLA-structured `models/` used by the test suite) and records its run as a
+trace via `baseagent.trace.Trace`, writing `viz/samples/python-<model>.trace.json`. These are the
+*real* sample traces the D3 template (`viz/index.html`) loads — one per D3 rendering mode:
+
+  * schelling   -> categorical grid (legend colors)         -> D3 categorical cell path
+  * sugarscape  -> scalar grid (sugar-level heatmap ramp)   -> D3 scalar-ramp cell path
+  * zi_traders  -> no grid: series + trade events (scatter) -> D3 series/events path
+
+The C and Endo.js anchors emit the *same* schema (see `ports/`), so the D3 renders them unchanged;
+this script is just the Python reference producer. Run:  python3 viz/make_samples.py
+"""
+from __future__ import annotations
+
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from baseagent.trace import Trace  # noqa: E402
+
+SAMPLES = ROOT / "viz" / "samples"
+
+
+# --------------------------------------------------------------------------------------------------
+def make_schelling(seed: int = 42, steps: int = 40) -> Trace:
+    from models.schelling import SchellingModel
+
+    m = SchellingModel(width=30, height=30, seed=seed)
+    tr = Trace(
+        "schelling",
+        seed=seed,
+        grid=(m.grid.width, m.grid.height),
+        cell_kind="categorical",
+        legend={
+            0: ("empty", "#eeeeee"),
+            1: ("type A", "#1f77b4"),
+            2: ("type B", "#d62728"),
+        },
+    )
+
+    def snapshot(t: int) -> None:
+        cells = []
+        for agent in m.agents:
+            x, y = m.grid.position_of(agent)
+            cells.append((x, y, agent.kind + 1))  # +1 so legend 0 stays "empty"
+        tr.frame(
+            t,
+            cells=cells,
+            scalars={
+                "segregation": m.mean_same_kind_fraction(),
+                "unhappy": m.count_unhappy(),
+            },
+        )
+
+    snapshot(0)
+    for t in range(1, steps + 1):
+        m.step()
+        snapshot(t)
+    return tr
+
+
+# --------------------------------------------------------------------------------------------------
+def make_sugarscape(seed: int = 42, steps: int = 60) -> Trace:
+    from models.sugarscape import SugarscapeModel, gini
+
+    m = SugarscapeModel(n=400, width=50, height=50, seed=seed)
+    max_cap = max(m.field.capacity.values()) or 1
+    tr = Trace(
+        "sugarscape",
+        seed=seed,
+        grid=(m.grid.width, m.grid.height),
+        cell_kind="scalar",  # cell value = sugar level; D3 ramps it
+    )
+    # A hint for the scalar ramp domain (D3 reads legend["max"] if present).
+    tr._legend = {"max": ("sugar", str(max_cap))}  # noqa: SLF001 (reference emitter convenience)
+
+    def snapshot(t: int) -> None:
+        cells = []
+        for cell, level in m.field.sugar.items():
+            if level > 0:
+                cells.append((cell[0], cell[1], level))
+        wealth = [a.sugar for a in m.agents]
+        tr.frame(
+            t,
+            cells=cells,
+            scalars={
+                "population": len(m.agents),
+                "total_sugar_held": sum(wealth),
+                "gini": gini(wealth),
+            },
+        )
+
+    snapshot(0)
+    for t in range(1, steps + 1):
+        m.step()
+        snapshot(t)
+    return tr
+
+
+# --------------------------------------------------------------------------------------------------
+def make_zi(seed: int = 42, periods: int = 25) -> Trace:
+    from models.zi_traders import ZIMarketModel
+
+    m = ZIMarketModel(seed=seed)
+    tr = Trace("zi_traders", seed=seed, cell_kind="categorical")
+
+    ce_series: list[float] = []
+    mean_price_series: list[float] = []
+    global_t = 0
+    for _ in range(periods):
+        m.market.reset_period()
+        for a in m.agents:
+            a.reset_period()
+        stale = 0
+        period_prices: list[int] = []
+        for _tick in range(200):
+            before = len(m.market.transactions)
+            m.scheduler.step(m.agents, m.rng)
+            m.ticks += 1
+            global_t += 1
+            new = m.market.transactions[before:]
+            for price in new:
+                tr.event(global_t, "trade", price=float(price))
+                period_prices.append(int(price))
+            if len(m.market.transactions) == before:
+                stale += 1
+                if stale >= 8 and m.market.best_bid is None and m.market.best_ask is None:
+                    break
+            else:
+                stale = 0
+        ce_series.append(float(m.ce_price))
+        mean_price_series.append(
+            sum(period_prices) / len(period_prices) if period_prices else float("nan")
+        )
+
+    tr.series("ce_price", ce_series)
+    tr.series("mean_price_per_period", mean_price_series)
+    return tr
+
+
+# --------------------------------------------------------------------------------------------------
+def main() -> None:
+    SAMPLES.mkdir(parents=True, exist_ok=True)
+    builders = {
+        "schelling": make_schelling,
+        "sugarscape": make_sugarscape,
+        "zi_traders": make_zi,
+    }
+    for name, build in builders.items():
+        tr = build()
+        path = SAMPLES / f"python-{name}.trace.json"
+        tr.write(str(path))
+        d = tr.to_dict()
+        nframes = len(d.get("frames", []))
+        nevents = len(d.get("events", []))
+        print(f"wrote {path.relative_to(ROOT)}  frames={nframes} events={nevents} "
+              f"series={list(d.get('series', {}))}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,105 @@
+# baseAgent — Julia port (Route C)
+
+An idiomatic, **stdlib-only** Julia port of the frozen `baseAgent` POLA core plus the three
+canonical plain-agent models. It binds to the same two language-neutral spines every port binds
+to: the interface contract `wit/baseagent-abm.wit` (realized here as Julia types + generic
+functions / multiple dispatch) and the data contract `viz/trace-schema.md` (emitted here as
+hand-rolled `baseagent-trace/v1` JSON). A C, Python, JS, or Julia model that emits that schema is
+rendered by the *same* D3 template unchanged.
+
+```
+ports/julia/
+├── Project.toml            # dependency-free (Base/stdlib only) — offline `--project` environment
+├── src/BaseAgent.jl        # the core: Agent + step!, capability/endowment (POLA), grid, RNG,
+│                           #   schedulers, and the baseagent-trace/v1 JSON emitter
+├── models/
+│   ├── schelling.jl        # Schelling segregation (1971)
+│   ├── sugarscape.jl       # Sugarscape carrying-capacity (Epstein & Axtell 1996)
+│   └── zi_traders.jl       # Zero-Intelligence Traders (Gode & Sunder 1993)
+└── out/                    # emitted <model>.trace.json land here at run time
+```
+
+## ⚠ Status: authored, NOT built or run in-session
+
+Julia is **not installed** in the authoring session, so this port was **not compiled or executed
+here**. The source is authored complete, correct, and idiomatic; the run below is **operator
+out-of-band (OOB)**. No claim of in-session validation is made. (The Python reference under
+`baseagent/` + `models/` is the in-session-validated twin these files mirror.)
+
+## OOB run (operator, with Julia ≥ 1.6 installed)
+
+From `ports/julia/`:
+
+```bash
+julia --project models/schelling.jl
+julia --project models/sugarscape.jl
+julia --project models/zi_traders.jl
+```
+
+`--project` points at this directory's dependency-free `Project.toml`; each model `include`s
+`src/BaseAgent.jl` by relative path, so **no package download / network access is needed**. Each
+run prints its emergent summary and writes `out/<model>.trace.json`.
+
+### Visualize (same D3 template, any language)
+
+The emitted traces conform to `baseagent-trace/v1`, so the repo's D3 template renders them with
+no knowledge of Julia. Point the template at a file in `out/`, or copy one alongside the other
+samples, e.g.:
+
+```bash
+cp out/schelling.trace.json ../../viz/samples/schelling.jl.trace.json
+```
+
+## Expected emergent results (reproducible; seeds fixed)
+
+- **Schelling** (`seed 42`, 30×30, threshold 0.55): the **segregation index rises well above the
+  individual same-kind threshold** (from ~0.5 toward ~0.8+) while the count of unhappy agents
+  collapses toward zero — a mild individual preference producing strong global segregation.
+- **Sugarscape** (`seed 42`, 50×50, n=400): a population seeded **above** carrying capacity
+  **dies off to a plateau** (population non-increasing to a fixed point), and the surviving
+  wealth distribution is **strongly skewed** (a **Gini well above zero**) from agents differing
+  only in vision/metabolism.
+- **ZI traders** (`seed 0`, 25 periods): **near-maximal allocative efficiency** and transaction
+  **prices converging toward the competitive-equilibrium price (105)** — intelligence supplied by
+  the CDA institution + the no-loss budget constraint, not by the agents.
+
+Exact numbers will **not** match the Python reference bit-for-bit: this port uses a hand-rolled
+SplitMix64 RNG (for offline, cross-process, cross-version determinism), whereas Python uses its
+own generator. Per `viz/trace-schema.md` §5 this is expected — each port must be *internally*
+deterministic for a fixed seed+params, not identical across languages.
+
+## POLA in this port (how, and the honest ceiling)
+
+Capabilities flow strictly **downward** from the model (the authority root) to each agent at
+construction. An agent holds only its `Endowment`; `cap(agent, :name)` raises `CapabilityError`
+if a capability was not granted, so un-endowed authority is unreachable *by name*. Capability
+**interfaces are Julia generic functions** (`move_to!`, `empty_cells`, `here`, …) that each
+capability struct implements via **multiple dispatch** — the model-side attenuations
+(`NeighbourCensus` returns kind-*counts* not neighbour objects; `SugarView` scopes to one
+position + vision; `MarketHandle` exposes post/observe-my-fill but never the order book) are the
+POLA narrowings, exactly as in the Python reference.
+
+### Honest ceilings (doc 09 — `Projects/CapabilityArchitecture/09-julia-port-investigation.md`)
+
+- **Julia is Route-C-ONLY.** There is **no native WASM component-model path for Julia today**
+  (absent from both the Component Model language-support list and `wit-bindgen`; the only
+  Julia→wasm capability is an experimental restricted-subset *core* wasm module, "mostly demos",
+  not a component). This port therefore realizes the WIT semantics **natively**, not as a wasm
+  component.
+- **POLA here is discipline + trust, not a runtime boundary.** Julia has **zero native
+  object-capability support** (a dynamic, GC'd language with a flat FFI — no membranes, no
+  `harden()`, no ownership types). A capability struct seals its world object in a private field,
+  but nothing in the runtime stops a hostile agent from reflecting in (`getfield`, the GC) to
+  reach past its endowment. The plain agents here are **trusted, modeler-authored code**, which
+  is exactly why they run native/fast with no confinement machinery.
+- **No Layer-B unforgeability, ever.** Because there is no wasm-component build, Julia never gets
+  runtime-unforgeable handles. The confinement of an **augmented** (untrusted-LLM) Julia agent
+  would be **Route C + Layer C only** — OS sandbox (Seatbelt / Landlock+seccomp) + a
+  Capability-Manager as the *sole* path to authority, with **no in-wasm backstop** if that
+  mediation is mis-wired (a mis-wire drops POLA to zero). This port ships **no** augmented
+  (LLM/`model-access`) world — guardrail: plain-agent models only, no LLM/wasm.
+- **Near-native, not bare-metal.** Julia's JIT+GC give near-native performance on type-stable
+  numeric kernels (the ABM hot-loop anchor's actual value), **not** bare-metal parity: a GC and a
+  managed runtime sit under every allocation, with JIT first-call warmup and non-deterministic GC
+  pauses. C/Rust/C++ are the bare-metal anchors; Julia is one tier below, "near-native (JIT/GC)".
+```

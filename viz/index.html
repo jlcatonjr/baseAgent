@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>baseAgent trace viewer</title>
+<!-- D3 vendored locally (viz/vendor/) so the template runs offline — no CDN, no network. -->
+<script src="./vendor/d3.v7.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117; --panel: #181b24; --ink: #e7e9ee; --muted: #8b90a0;
+    --line: #2a2f3d; --accent: #4f9cf9; --empty: #262a35;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--ink); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex;
+           gap: 18px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .2px; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  select, button, input[type=file] { background: var(--panel); color: var(--ink);
+           border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  button { cursor: pointer; } button:hover { border-color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+         gap: 16px; padding: 16px 20px; align-items: start; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+              color: var(--muted); margin: 0 0 10px; }
+  .controls { display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+              border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .controls input[type=range] { flex: 1; min-width: 180px; }
+  .tick { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 92px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .scalars { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12px;
+             color: var(--muted); font-variant-numeric: tabular-nums; }
+  .scalars b { color: var(--ink); font-weight: 600; }
+  svg { max-width: 100%; height: auto; display: block; }
+  .axis text { fill: var(--muted); font-size: 10px; }
+  .axis path, .axis line { stroke: var(--line); }
+  .hint { color: var(--muted); font-size: 12px; padding: 6px 20px 16px; }
+  code { background: #000; padding: 1px 5px; border-radius: 4px; color: #b9c6df; }
+  .empty-note { color: var(--muted); font-size: 12px; padding: 8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>baseAgent <span class="sub">· trace viewer (<code>baseagent-trace/v1</code>)</span></h1>
+  <label class="sub">sample:
+    <select id="sample">
+      <optgroup label="python (runnable reference)">
+        <option value="./samples/python-schelling.trace.json">python · schelling</option>
+        <option value="./samples/python-sugarscape.trace.json">python · sugarscape</option>
+        <option value="./samples/python-zi_traders.trace.json">python · zi_traders</option>
+      </optgroup>
+      <optgroup label="C (canonical bare-metal anchor)">
+        <option value="./samples/c-schelling.trace.json">C · schelling</option>
+        <option value="./samples/c-sugarscape.trace.json">C · sugarscape</option>
+        <option value="./samples/c-zi.trace.json">C · zi_traders</option>
+      </optgroup>
+      <optgroup label="Endo.js (canonical managed-ocap anchor)">
+        <option value="./samples/endojs-schelling.trace.json">Endo.js · schelling</option>
+        <option value="./samples/endojs-sugarscape.trace.json">Endo.js · sugarscape</option>
+        <option value="./samples/endojs-zi.trace.json">Endo.js · zi_traders</option>
+      </optgroup>
+    </select>
+  </label>
+  <label class="sub">or load a file: <input type="file" id="file" accept=".json"></label>
+  <span class="sub" id="meta"></span>
+</header>
+
+<div class="controls">
+  <button id="play">▶ play</button>
+  <input type="range" id="scrub" min="0" max="0" value="0">
+  <span class="tick" id="tick">t = –</span>
+</div>
+
+<main>
+  <section class="panel" id="grid-panel">
+    <h2>space</h2>
+    <div id="grid"></div>
+    <div class="legend" id="legend"></div>
+    <div class="scalars" id="scalars"></div>
+  </section>
+  <section class="panel" id="chart-panel">
+    <h2>series &amp; events</h2>
+    <div id="charts"></div>
+  </section>
+</main>
+
+<p class="hint">
+  Any language that emits <code>baseagent-trace/v1</code> renders here unchanged — this template has
+  no knowledge of the producing language. To load the samples over <code>file://</code> the browser
+  blocks <code>fetch</code>, so serve the folder: <code>python3 -m http.server</code> in
+  <code>viz/</code>, then open <code>http://localhost:8000/</code>. (The file picker works on
+  <code>file://</code> too.)
+</p>
+
+<script>
+"use strict";
+
+// ---- state ------------------------------------------------------------------------------------
+let trace = null, frameIdx = 0, timer = null;
+
+const $ = (id) => document.getElementById(id);
+const GRID_PX = 420;           // logical grid canvas size
+
+// ---- loading ----------------------------------------------------------------------------------
+async function loadUrl(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status);
+    setTrace(await r.json());
+  } catch (e) {
+    $("meta").textContent = "could not fetch " + url + " (serve via http.server, or use the file picker)";
+  }
+}
+function loadFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => { try { setTrace(JSON.parse(rd.result)); } catch (e) { $("meta").textContent = "bad JSON: " + e; } };
+  rd.readAsText(file);
+}
+
+function setTrace(t) {
+  if (!t || t.schema !== "baseagent-trace/v1") { $("meta").textContent = "not a baseagent-trace/v1 document"; return; }
+  trace = t; frameIdx = 0; stop();
+  const nf = (t.frames || []).length;
+  $("meta").textContent = `model=${t.model}` + (t.seed != null ? ` · seed=${t.seed}` : "") +
+        (t.grid ? ` · grid ${t.grid.width}×${t.grid.height}` : "") +
+        ` · ${nf} frame${nf === 1 ? "" : "s"}` + (t.events ? ` · ${t.events.length} events` : "");
+  const scrub = $("scrub");
+  scrub.max = Math.max(0, nf - 1); scrub.value = 0;
+  renderLegend(); renderCharts(); renderFrame();
+}
+
+// ---- grid rendering (categorical legend OR scalar ramp) ---------------------------------------
+function renderFrame() {
+  const host = d3.select("#grid"); host.selectAll("*").remove();
+  $("scalars").innerHTML = "";
+  if (!trace.grid || !(trace.frames && trace.frames.length)) {
+    host.append("div").attr("class", "empty-note")
+        .text(trace.grid ? "no frames in this trace" : "non-spatial model — see the series panel →");
+    $("tick").textContent = "t = –";
+    return;
+  }
+  const W = trace.grid.width, H = trace.grid.height;
+  const cell = Math.max(2, Math.floor(GRID_PX / Math.max(W, H)));
+  const svg = host.append("svg").attr("width", W * cell).attr("height", H * cell)
+                  .attr("viewBox", `0 0 ${W * cell} ${H * cell}`);
+  svg.append("rect").attr("width", W * cell).attr("height", H * cell).attr("fill", "var(--empty)");
+
+  const frame = trace.frames[frameIdx];
+  const scalar = trace.cell_kind === "scalar";
+  let ramp = null;
+  if (scalar) {
+    const vmax = (trace.legend && trace.legend.max && +trace.legend.max.color) ||
+                 d3.max(frame.cells || [], (c) => c[2]) || 1;
+    ramp = d3.scaleSequential(d3.interpolateYlOrRd).domain([0, vmax]);
+  }
+  svg.append("g").selectAll("rect").data(frame.cells || []).join("rect")
+     .attr("x", (c) => c[0] * cell).attr("y", (c) => c[1] * cell)
+     .attr("width", cell).attr("height", cell)
+     .attr("fill", (c) => scalar ? ramp(c[2]) : colorFor(c[2]));
+
+  $("tick").textContent = "t = " + (frame.t != null ? frame.t : frameIdx);
+  const sc = frame.scalars || {};
+  $("scalars").innerHTML = Object.keys(sc).map((k) =>
+      `<span>${k} <b>${fmt(sc[k])}</b></span>`).join("");
+}
+
+function colorFor(v) {
+  const L = trace.legend || {};
+  return (L[v] && L[v].color) || d3.schemeCategory10[(+v) % 10] || "#888";
+}
+
+function renderLegend() {
+  const host = $("legend"); host.innerHTML = "";
+  const L = trace.legend;
+  if (!L || trace.cell_kind === "scalar") {
+    if (trace.cell_kind === "scalar")
+      host.innerHTML = `<span><span class="swatch" style="background:linear-gradient(90deg,#ffffcc,#800026)"></span> low → high</span>`;
+    return;
+  }
+  host.innerHTML = Object.keys(L).map((k) =>
+      `<span><span class="swatch" style="background:${L[k].color}"></span> ${L[k].label}</span>`).join("");
+}
+
+// ---- series + events charts -------------------------------------------------------------------
+function renderCharts() {
+  const host = d3.select("#charts"); host.selectAll("*").remove();
+  const series = trace.series || {};
+  const names = Object.keys(series);
+  if (names.length) {
+    for (const name of names) lineChart(host, name, series[name]);
+  }
+  if (trace.events && trace.events.length) eventsChart(host, trace.events);
+  if (!names.length && !(trace.events && trace.events.length))
+    host.append("div").attr("class", "empty-note").text("no series or events in this trace");
+}
+
+function lineChart(host, name, values) {
+  const w = 380, h = 120, m = { t: 12, r: 12, b: 20, l: 40 };
+  const clean = values.map((v, i) => [i, v]).filter((d) => d[1] != null && !Number.isNaN(d[1]));
+  const svg = host.append("svg").attr("width", w).attr("height", h + 20);
+  svg.append("text").attr("x", m.l).attr("y", 12).attr("fill", "var(--muted)")
+     .style("font-size", "11px").text(name);
+  const x = d3.scaleLinear().domain(d3.extent(clean, (d) => d[0])).range([m.l, w - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(clean, (d) => d[1])).nice().range([h - m.b, m.t + 8]);
+  const g = svg.append("g").attr("transform", "translate(0,8)");
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(5));
+  g.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
+  g.append("path").datum(clean).attr("fill", "none").attr("stroke", "var(--accent)").attr("stroke-width", 1.6)
+   .attr("d", d3.line().x((d) => x(d[0])).y((d) => y(d[1])));
+}
+
+function eventsChart(host, events) {
+  const w = 380, h = 150, m = { t: 12, r: 12, b: 24, l: 40 };
+  const pts = events.filter((e) => e.price != null).map((e) => [e.t, +e.price]);
+  const svg = host.append("svg").attr("width", w).attr("height", h + 20);
+  svg.append("text").attr("x", m.l).attr("y", 12).attr("fill", "var(--muted)")
+     .style("font-size", "11px").text("events · price over time (ZI trades vs CE)");
+  const x = d3.scaleLinear().domain(d3.extent(pts, (d) => d[0])).range([m.l, w - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(pts, (d) => d[1])).nice().range([h - m.b, m.t + 8]);
+  const g = svg.append("g").attr("transform", "translate(0,8)");
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(5));
+  g.append("g").attr("class", "axis").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
+  // CE reference line if a ce_price series is present.
+  const ce = trace.series && trace.series.ce_price && trace.series.ce_price[0];
+  if (ce != null) {
+    g.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y(ce)).attr("y2", y(ce))
+     .attr("stroke", "#d62728").attr("stroke-dasharray", "4 3").attr("stroke-width", 1);
+    g.append("text").attr("x", w - m.r).attr("y", y(ce) - 3).attr("text-anchor", "end")
+     .attr("fill", "#d62728").style("font-size", "10px").text("CE " + ce);
+  }
+  g.append("g").selectAll("circle").data(pts).join("circle")
+   .attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1])).attr("r", 2)
+   .attr("fill", "var(--accent)").attr("opacity", 0.55);
+}
+
+// ---- playback ---------------------------------------------------------------------------------
+function play() {
+  if (!trace || !(trace.frames && trace.frames.length)) return;
+  stop();
+  $("play").textContent = "❚❚ pause";
+  timer = setInterval(() => {
+    frameIdx = (frameIdx + 1) % trace.frames.length;
+    $("scrub").value = frameIdx; renderFrame();
+    if (frameIdx === trace.frames.length - 1) { /* loop */ }
+  }, 120);
+}
+function stop() { if (timer) { clearInterval(timer); timer = null; } $("play").textContent = "▶ play"; }
+
+function fmt(v) {
+  if (typeof v !== "number") return v;
+  return Number.isInteger(v) ? v : v.toFixed(3);
+}
+
+// ---- wiring -----------------------------------------------------------------------------------
+$("play").onclick = () => (timer ? stop() : play());
+$("scrub").oninput = (e) => { stop(); frameIdx = +e.target.value; renderFrame(); };
+$("sample").onchange = (e) => loadUrl(e.target.value);
+$("file").onchange = (e) => { if (e.target.files[0]) loadFile(e.target.files[0]); };
+
+// initial load (works over http; on file:// use the picker)
+loadUrl($("sample").value);
+</script>
+</body>
+</html>

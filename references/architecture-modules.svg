@@ -5,19 +5,19 @@
       <polygon points="0,0 10,5 0,10" fill="#8a8a8a"/>
     </marker>
   </defs>
-  <path d="M112,101 C148,101 148,25 184,25 L248,25 C284,25 284,21 320,21 L416,21 C452,21 452,59 488,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M112,101 C148,101 148,81 184,81 L248,81 C284,81 284,97 320,97 L416,97 L488,97 L552,97 C588,97 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M112,101 C148,101 148,119 184,119" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M112,101 C148,101 148,53 184,53 L248,53 C284,53 284,59 320,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M112,101 C148,101 148,167 184,167" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,77 C148,77 148,25 184,25 L248,25 C284,25 284,21 320,21 L416,21 C452,21 452,59 488,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,77 C148,77 148,81 184,81 L248,81 C284,81 284,97 320,97 L416,97 L488,97 L552,97 C588,97 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,77 C148,77 148,119 184,119" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,77 C148,77 148,53 184,53 L248,53 C284,53 284,59 320,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M112,77 C148,77 148,167 184,167" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
   <path d="M552,59 C588,59 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
   <path d="M248,119 C284,119 284,125 320,125 L416,125 C452,125 452,59 488,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
   <path d="M248,119 C284,119 284,153 320,153 L416,153 C452,153 452,125 488,125 L552,125 C588,125 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
   <path d="M248,119 C284,119 284,59 320,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
   <path d="M416,59 L488,59" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
   <path d="M248,167 C284,167 284,181 320,181 L416,181 C452,181 452,153 488,153 L552,153 C588,153 588,101 624,101" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="16" y="86" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="64" y="106" font-size="13" text-anchor="middle" fill="#000000">baseagent</text>
+  <rect x="16" y="62" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="64" y="82" font-size="13" text-anchor="middle" fill="#000000">baseagent</text>
   <rect x="488" y="44" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
   <text x="520" y="64" font-size="13" text-anchor="middle" fill="#000000">agent</text>
   <rect x="624" y="86" width="104" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
@@ -28,4 +28,6 @@
   <text x="368" y="64" font-size="13" text-anchor="middle" fill="#000000">scheduler</text>
   <rect x="184" y="152" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
   <text x="216" y="172" font-size="13" text-anchor="middle" fill="#000000">space</text>
+  <rect x="32" y="110" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="64" y="130" font-size="13" text-anchor="middle" fill="#000000">trace</text>
 </svg>

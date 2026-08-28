@@ -3,7 +3,7 @@
 
 > **Auto-generated.** Regenerated on every commit that touches the `baseagent` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **6**
+- Modules mapped: **7**
 - Packages: **1**
 - Internal import edges: **11**
 - Distinct external dependencies: **0**
@@ -22,7 +22,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 | Package | Modules | Depends on |
 | --- | --- | --- |
-| `baseagent` | 6 | — |
+| `baseagent` | 7 | — |
 
 ---
 
@@ -44,6 +44,7 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.model` | `baseagent.agent`, `baseagent.capability`, `baseagent.scheduler` | `baseagent` |
 | `baseagent.scheduler` | `baseagent.agent` | `baseagent`, `baseagent.model` |
 | `baseagent.space` | `baseagent.capability` | `baseagent` |
+| `baseagent.trace` | — | — |
 
 ---
 
@@ -148,6 +149,14 @@ digraph "baseagent architecture" {
       "imports_internal": [
         "baseagent.capability"
       ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.trace": {
+      "package": "baseagent",
+      "path": "baseagent/trace.py",
+      "is_package": false,
+      "imports_internal": [],
       "external": [],
       "repo_local": []
     }

@@ -8,12 +8,20 @@ a generalized multi-language template.**
 - **Component:** Capability Architecture / `15-development-metaplan.md`
 - **Date:** 2026-08-27
 - **Status:** DEVELOPMENT METAPLAN. **Build progress (2026-08-27):** operator lifted the gate for
-  **A + B + G**; a runnable **Python reference of Tracks A + B** (`../../baseagent/`) is BUILT and
-  validated in-session by **Track G** — three canonical POLA-structured models
-  (Schelling, Sugarscape, zero-intelligence traders; `../../models/`) all reproduce their textbook
-  emergent results (`pytest tests/` → 21 passed). Tracks **C, D** and the WASM/Endo.js/C
-  realization of A/B/E remain **gated / operator-OOB** (toolchains blocked in-session). See the
-  BUILD-GATE banner for the rest.
+  **A + B + G**, then for **Track E multi-language ports + the D3 viz template**. Built so far:
+  - **Python reference of Tracks A + B** (`../../baseagent/`) — BUILT, validated in-session by
+    **Track G**; three canonical POLA models (`../../models/`) reproduce their textbook results
+    (`pytest tests/` → 21 passed).
+  - **Track E ports** (`../../ports/`) — the **two canonical anchors** are runnable: **C** (bare-metal,
+    clang, validated) and **Endo.js** (managed-ocap, node logic validated; SES `lockdown` OOB).
+    **Rust / C++ / Julia** are authored against the same contracts, build operator-OOB (toolchains
+    absent/blocked; C++ passes `-fsyntax-only` clean). All bind **`../../wit/baseagent-abm.wit`**
+    (interface spine) and emit **`baseagent-trace/v1`** (`../../viz/trace-schema.md`).
+  - **D3 viz template** (`../../viz/index.html`, D3 vendored offline) renders any port's trace
+    unchanged — 9 real sample traces (3 models × {Python, C, Endo.js}) in one viewer; visual render
+    is operator-OOB (browser blocked), data path validated in-session.
+  Tracks **C, D** (the confined/augmented tier + caveat policy) and the WASM-Component packaging of
+  the spine remain **gated / operator-OOB**. See the BUILD-GATE banner for the rest.
 
 ---
 
@@ -40,8 +48,30 @@ architecture is already specified; these tracks are its *realization*.
 | **B** | **Capability model & spine** — WIT capability contracts, endowment mechanism, Canonical-ABI binding | `04`/`05`/`08` | medium; the language-neutral spine |
 | **C** | **Capability-Manager & confinement** — enforcement site + Layer A/B/C wiring + LLM/Goose augmentation | `03`/`05`/`01` | heavy; the *augmented*-agent tier |
 | **D** | **Caveat-policy layer** — attenuation/revocation via a pinned Datalog fragment | `06`/`07`/`13` | heavy; **gated on G2 + empirical** |
-| **E** | **Reference implementations & ports** — Endo.js managed-ocap baseline, C bare-metal port, multi-language template | `08`/`09`/`10` + brief | heavy; per-anchor |
+| **E** | **Reference implementations & ports** — **Endo.js + C are the CANONICAL CORE anchors**; Python/Rust/C++/Julia are *ports* of that spine, multi-language template | `08`/`09`/`10` + brief | heavy; per-anchor |
 | **G** | **Empirical validation & tooling** (cross-cutting gate) — run the concept prototypes; WASM/biscuit toolchains; discharge the decision gates | `11`/`07` §8/`14` | operator-OOB |
+
+### 1a. Endo.js and C are the canonical core (Track-E anchoring, operator directive 2026-08-27)
+
+The framework is **anchored on two reference cores**, and every other language is a *port* of the
+same two contracts they realize:
+
+- **Endo.js / SES — the canonical *managed-ocap* core.** Endo.js is a subset of JS that compiles to
+  WASM and gives object-capability enforcement natively (`lockdown()` / `harden()`), so it is the
+  reference for the *augmented / confined* tier: it is where POLA is a **runtime boundary**, not a
+  discipline. (`ports/endojs/`.)
+- **C — the canonical *bare-metal* core.** C is the reference for the *plain / efficiency* tier and
+  the C-ABI/FFI seam every native language crosses (Route-C): opaque handles, no runtime, maximal
+  speed. Its honest ceiling — no memory safety, forgeable handles — is the exact ceiling Layer-C OS
+  confinement exists to backstop. (`ports/c/`.)
+
+These two are the **language-neutral spine made concrete twice** (doc `08` §2): the WIT interface
+contract (`wit/baseagent-abm.wit`) and the trace data contract (`viz/trace-schema.md`) are defined
+so that *both* anchors realize them identically — which is the proof the spine is truly neutral. The
+**Python reference (`baseagent/`) is the runnable pedagogical port** (validated in-session, the test
+oracle); **Rust / C++ / Julia are additional ports** (`ports/`) authored against the same two
+contracts. A port is "correct" iff it binds the WIT contract and emits a conforming trace that the
+single D3 template (`viz/index.html`) renders unchanged.
 
 ## 2. Dependency graph
 

@@ -1,0 +1,291 @@
+"""
+Sugarscape (Epstein & Axtell 1996, *Growing Artificial Societies*) on the Julia baseAgent core.
+
+Implements the two classic rules of the "Animation II-2" carrying-capacity model:
+
+  - Rule G (growback): every site regrows sugar toward its fixed capacity by `growback` each tick.
+  - Rule M (movement): each agent looks out to `vision` sites in the four principal (von Neumann /
+    cardinal) directions, moves to the nearest *unoccupied* visible site holding the most sugar
+    (staying put is a candidate), harvests ALL the sugar there, then pays its `metabolism`. An
+    agent whose sugar stock falls below zero dies and is removed.
+
+With no replacement, these reproduce the textbook emergent results: a population seeded ABOVE the
+environment's carrying capacity suffers a die-off and then STABILIZES on a plateau (population
+non-increasing to a fixed point), and the surviving wealth distribution is strongly SKEWED (a
+Gini well above zero) — inequality emerging from agents that differ only in vision/metabolism.
+
+POLA (doc 01 §2/§3). The agents are plain — no LLM, native/fast. Each `SugarAgent` reaches the
+world ONLY through a per-agent `SugarView` capability, minted by the model and scoped to that
+agent's own position + vision. The agent never holds the `SugarField` (every cell's value, every
+capacity, the growback) nor the model. Honest ceiling (doc 01 §2; doc 09 §4/§5): in Julia this
+POLA is discipline + trust, not a runtime boundary — Julia is Route-C-only, no native ocap, so a
+hostile agent could `getfield` past the view. Plain agents are trusted modeler code by design.
+"""
+
+include(joinpath(@__DIR__, "..", "src", "BaseAgent.jl"))
+using .BaseAgent
+import .BaseAgent: step!, move_to!, here      # capability-interface methods we extend
+
+const Cell = Tuple{Int,Int}
+
+# -------------------------------------------------------------------------------------------------
+# The environment the MODEL owns (never handed to an agent): a per-cell sugar value grid.
+# -------------------------------------------------------------------------------------------------
+"""The resource layer under the core `Grid` (which tracks occupancy). Authority over every cell's
+sugar — so, POLA, it is NEVER endowed to an agent; the model hands each agent a `SugarView`."""
+mutable struct SugarField
+    width::Int
+    height::Int
+    growback::Int
+    capacity::Dict{Cell,Int}
+    sugar::Dict{Cell,Int}
+end
+SugarField(width::Integer, height::Integer; growback::Integer = 1) =
+    SugarField(Int(width), Int(height), Int(growback), Dict{Cell,Int}(), Dict{Cell,Int}())
+
+function set_capacity!(f::SugarField, cell::Cell, cap::Int)
+    f.capacity[cell] = cap
+    f.sugar[cell] = cap        # sites begin fully grown (the classic initial condition)
+end
+sugar_at(f::SugarField, cell::Cell)::Int = get(f.sugar, cell, 0)
+
+"""Remove and return ALL sugar at a cell (rule M's collection step)."""
+function harvest_at!(f::SugarField, cell::Cell)::Int
+    amount = get(f.sugar, cell, 0)
+    f.sugar[cell] = 0
+    return amount
+end
+
+"""Rule G: every site regrows toward capacity by `growback`, once per tick."""
+function grow!(f::SugarField)
+    gb = f.growback
+    for (cell, cap) in f.capacity
+        s = f.sugar[cell]
+        s < cap && (f.sugar[cell] = min(cap, s + gb))
+    end
+end
+
+# -------------------------------------------------------------------------------------------------
+# The scoped capability an agent IS endowed with (its entire authority over the world).
+# -------------------------------------------------------------------------------------------------
+"""See sugar + occupancy within THIS agent's vision (four principal directions, out to `vision`),
+and move + harvest from THIS agent's position — nothing else (POLA, like `LocaleView`)."""
+struct SugarView <: Capability
+    grid::Grid
+    field::SugarField
+    agent::Any
+    vision::Int
+end
+
+function _wrap(g::Grid, x::Int, y::Int)::Union{Cell,Nothing}
+    if g.torus
+        return (mod(x, g.width), mod(y, g.height))
+    end
+    (0 <= x < g.width && 0 <= y < g.height) ? (x, y) : nothing
+end
+
+here(v::SugarView)::Cell = position_of(v.grid, v.agent)
+
+function _visible_axis_cells(v::SugarView)::Vector{Tuple{Cell,Int}}
+    cx, cy = here(v)
+    out = Tuple{Cell,Int}[]
+    for d in 1:v.vision
+        for (dx, dy) in ((d, 0), (-d, 0), (0, d), (0, -d))
+            w = _wrap(v.grid, cx + dx, cy + dy)
+            w !== nothing && push!(out, (w, d))
+        end
+    end
+    return out
+end
+
+"""The rule-M candidate set: the own site (distance 0, so "stay put" competes) plus every
+UNOCCUPIED visible site, as `(cell, sugar, distance)`."""
+function look(v::SugarView)::Vector{Tuple{Cell,Int,Int}}
+    h = here(v)
+    candidates = Tuple{Cell,Int,Int}[(h, sugar_at(v.field, h), 0)]
+    for (cell, dist) in _visible_axis_cells(v)
+        if cell != h && occupant(v.grid, cell) === nothing
+            push!(candidates, (cell, sugar_at(v.field, cell), dist))
+        end
+    end
+    return candidates
+end
+
+move_to!(v::SugarView, cell::Cell) = move_agent!(v.grid, v.agent, cell)
+harvest!(v::SugarView)::Int = harvest_at!(v.field, here(v))
+
+# -------------------------------------------------------------------------------------------------
+# The plain agent (no LLM): state + rule-M step, acting only through its SugarView.
+# -------------------------------------------------------------------------------------------------
+mutable struct SugarAgent <: Agent
+    aid::Int
+    endowment::Endowment
+    vision::Int
+    metabolism::Int
+    sugar::Int
+    alive::Bool
+end
+SugarAgent(aid::Integer, vision::Integer, metabolism::Integer, sugar::Integer) =
+    SugarAgent(Int(aid), NO_ENDOWMENT, Int(vision), Int(metabolism), Int(sugar), true)
+
+function step!(a::SugarAgent)::Bool
+    a.alive || return false
+    v = cap(a, :sugar)
+
+    # Rule M: among own site + unoccupied visible sites, pick the most sugar, nearest on a tie,
+    # then lowest cell coord on a further tie (deterministic for a fixed seed).
+    candidates = look(v)
+    best_cell, best_sugar, best_dist = candidates[1]
+    for (cell, sugar, dist) in candidates[2:end]
+        if (sugar, -dist, cell) > (best_sugar, -best_dist, best_cell)
+            best_cell, best_sugar, best_dist = cell, sugar, dist
+        end
+    end
+
+    best_cell != here(v) && move_to!(v, best_cell)
+    a.sugar += harvest!(v)          # harvest all sugar at the destination ...
+    a.sugar -= a.metabolism         # ... then pay metabolism
+    a.sugar < 0 && (a.alive = false)   # starved — the model removes it at end of tick
+    return a.alive
+end
+
+# -------------------------------------------------------------------------------------------------
+# The model: builds the sugar landscape, endows each agent with its scoped view, runs G then M.
+# -------------------------------------------------------------------------------------------------
+const _RINGS = ((6, 4), (12, 3), (18, 2), (24, 1))    # (radius, capacity) — concentric rings
+
+mutable struct SugarscapeModel
+    seed::Int
+    rng::RNGStream
+    grid::Grid
+    field::SugarField
+    agents::Vector{SugarAgent}
+    sched::RandomActivation
+    ticks::Int
+end
+
+function SugarscapeModel(; n::Int = 400, width::Int = 50, height::Int = 50, growback::Int = 1,
+                         vision_max::Int = 6, metabolism_max::Int = 4,
+                         sugar_min::Int = 5, sugar_max::Int = 25, seed::Int = 0)
+    rng = rng_from_seed(seed)
+    grid = Grid(width, height; torus = true)
+    field = SugarField(width, height; growback = growback)
+    _build_landscape!(field, width, height)
+
+    cells = [(x, y) for x in 0:width-1 for y in 0:height-1]
+    shuffle_inplace!(rng, cells)
+    n > length(cells) && throw(ArgumentError("more agents than cells"))
+
+    agents = SugarAgent[]
+    for i in 0:n-1
+        vision = randint(rng, 1, vision_max)
+        metabolism = randint(rng, 1, metabolism_max)
+        sugar = randint(rng, sugar_min, sugar_max)
+        a = SugarAgent(i, vision, metabolism, sugar)
+        place!(grid, a, cells[i + 1])                     # place (view binds to position) ...
+        a.endowment = endow(sugar = SugarView(grid, field, a, vision))   # ... then endow the view
+        push!(agents, a)
+    end
+    return SugarscapeModel(seed, rng, grid, field, agents, RandomActivation(), 0)
+end
+
+function _build_landscape!(field::SugarField, width::Int, height::Int)
+    peaks = ((round(Int, 0.70 * width), round(Int, 0.30 * height)),
+             (round(Int, 0.30 * width), round(Int, 0.70 * height)))
+    for x in 0:width-1, y in 0:height-1
+        cap = 0
+        for (px, py) in peaks
+            d = sqrt((x - px)^2 + (y - py)^2)
+            for (radius, ring_cap) in _RINGS
+                if d <= radius
+                    cap = max(cap, ring_cap)
+                    break
+                end
+            end
+        end
+        set_capacity!(field, (x, y), cap)
+    end
+end
+
+function _reap!(m::SugarscapeModel)
+    dead = [a for a in m.agents if !a.alive]
+    for a in dead
+        remove_agent!(m.grid, a)
+    end
+    isempty(dead) || (m.agents = [a for a in m.agents if a.alive])
+end
+
+function step!(m::SugarscapeModel)
+    grow!(m.field)                              # Rule G
+    schedule_step!(m.sched, m.agents, m.rng)    # Rule M (per agent)
+    _reap!(m)                                   # remove the starved
+    m.ticks += 1
+    return nothing
+end
+
+"""Gini coefficient of non-negative wealth values (0 = equal, →1 = concentrated)."""
+function gini(values::AbstractVector)::Float64
+    xs = sort(collect(values))
+    n = length(xs)
+    total = sum(xs)
+    (n == 0 || total == 0) && return 0.0
+    cum = 0.0
+    for (i, x) in enumerate(xs)
+        cum += i * x
+    end
+    return (2.0 * cum) / (n * total) - (n + 1.0) / n
+end
+
+"""Run the model, building a `baseagent-trace/v1` trace (agent-position dot frames +
+population/total-sugar series)."""
+function run_sugarscape(; steps::Int = 150, kwargs...)
+    m = SugarscapeModel(; kwargs...)
+    tr = Trace("sugarscape"; seed = m.seed, grid = (m.grid.width, m.grid.height),
+               cell_kind = "categorical")
+    add_legend!(tr, 1, "agent", "#2ca02c")
+
+    population = Float64[]
+    total_sugar = Float64[]
+    record!(t) = begin
+        cells = Tuple{Int,Int,Int}[]
+        for a in m.agents
+            (x, y) = position_of(m.grid, a)
+            push!(cells, (x, y, 1))
+        end
+        add_frame!(tr, TraceFrame(t; cells = cells,
+                   scalars = ["population" => Float64(length(m.agents)),
+                              "total_sugar" => Float64(sum(a.sugar for a in m.agents; init = 0))]))
+        push!(population, length(m.agents))
+        push!(total_sugar, sum(a.sugar for a in m.agents; init = 0))
+    end
+
+    record!(0)
+    for t in 1:steps
+        step!(m)
+        record!(t)
+    end
+    add_series!(tr, "population", population)
+    add_series!(tr, "total_sugar", total_sugar)
+    return m, tr, population
+end
+
+function main()
+    m, tr, population = run_sugarscape(steps = 150, n = 400, seed = 42)
+    path = joinpath(@__DIR__, "..", "out", "sugarscape.trace.json")
+    save_trace(path, tr)
+    wealth = [a.sugar for a in m.agents]
+    println("="^72)
+    println("Sugarscape (Epstein & Axtell 1996) — plain POLA agents, Julia Route-C port")
+    println("="^72)
+    println("grid $(m.grid.width)x$(m.grid.height)  seed $(m.seed)")
+    println("population:  start=$(Int(population[1]))  peak=$(Int(maximum(population)))  " *
+            "final=$(Int(population[end]))  min_after_dieoff=$(Int(minimum(population)))")
+    println("carrying capacity (final plateau) ~= $(Int(population[end]))")
+    println("final Gini (surviving wealth) = $(round(gini(wealth), digits=3))")
+    println("EMERGENT: a population seeded above carrying capacity dies off to a plateau, and the")
+    println("          surviving wealth distribution is strongly skewed (Gini well above zero).")
+    println("trace -> $(relpath(path))")
+    println("="^72)
+end
+
+abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()

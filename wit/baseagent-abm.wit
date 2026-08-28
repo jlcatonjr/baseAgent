@@ -1,0 +1,77 @@
+// baseagent-abm.wit — the language-neutral ABM capability contract (interface spine, doc 08 §2).
+//
+// This is the WIT surface every port binds to: the base agent's `step`, and the à-la-carte
+// capabilities a model may ENDOW an agent with (doc 01). A plain agent's `world` imports only the
+// non-adversarial capabilities (locale, rng, market); an LLM-AUGMENTED agent's world additionally
+// imports `model-access` (the augmentation — the same base, one extra import). The runnable Python /
+// C / JS anchors realize these semantics natively; the wasm-component binding (wit-bindgen /
+// componentize-*) is operator-OOB (toolchains blocked in-session).
+//
+// STATUS: interface contract (design). Not compiled to bindings in-session (guardrail + toolchain).
+// resource/own/borrow/world/interface semantics are the verified ones (see 04 §2.3, bib WasmComponentModelWIT).
+
+package baseagent:abm@0.1.0;
+
+/// Scoped spatial capability: an agent sees its neighbourhood and can move within it — never the
+/// whole grid (POLA; the model owns the grid, mints one `locale` per agent, doc 01 §3).
+interface locale {
+    record cell { x: u32, y: u32 }
+    resource view {
+        here: func() -> cell;
+        /// Counts, not objects: how many neighbours match / differ on a categorical tag (the
+        /// Schelling census pattern — neighbour OBJECTS never cross to the agent).
+        census: func(tag: u32) -> tuple<u32, u32>;   // (same, other)
+        empty-cells: func() -> list<cell>;
+        /// A scalar resource reading within reach (the Sugarscape sugar-view pattern).
+        resource-at: func(c: cell) -> f64;
+        move-to: func(c: cell);
+    }
+}
+
+/// A private, reproducible randomness capability (POLA for stochasticity, doc 01 §3).
+interface rng {
+    resource stream {
+        next: func() -> f64;                          // uniform [0,1)
+        int-below: func(n: u32) -> u32;
+    }
+}
+
+/// A market capability: post orders + observe best quotes, but NOT the order book or other traders'
+/// private values (the zero-intelligence-traders pattern; attenuated exchange authority).
+interface market {
+    resource handle {
+        post-bid: func(price: f64);
+        post-ask: func(price: f64);
+        best-bid: func() -> option<f64>;
+        best-ask: func() -> option<f64>;
+        my-fill: func() -> option<f64>;               // this trader's executed price, if any
+    }
+}
+
+/// The AUGMENTATION capability (doc 01 §4): "ask the model". Adversarial — an agent holding this is
+/// pulled into the confined tier (Tracks C/D). Unforgeable handle, never the model object (S3).
+interface model-access {
+    variant ask-error { rate-limited, refused(string), backend-unavailable }
+    resource model {
+        ask: func(prompt: string) -> result<string, ask-error>;
+    }
+}
+
+/// A PLAIN modeled agent: imports only non-adversarial capabilities; exports `step`. Trusted native,
+/// no confinement machinery (doc 01 §2, the efficiency path).
+world plain-agent {
+    import locale;
+    import rng;
+    import market;
+    export step: func() -> bool;                      // returns still-alive
+}
+
+/// An LLM-AUGMENTED modeled agent: the SAME base + the `model-access` import (the augmentation). Its
+/// authority closure now includes the adversarial capability -> confined tier (Tracks C/D).
+world augmented-agent {
+    import locale;
+    import rng;
+    import market;
+    import model-access;                              // the one added import = the augmentation
+    export step: func() -> bool;
+}

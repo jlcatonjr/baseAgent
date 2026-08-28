@@ -1,0 +1,286 @@
+/* schelling.c — Schelling segregation (1971) on the baseAgent C core (POLA-structured).
+ *
+ * A population of two kinds occupies a toroidal grid. An agent is content while the fraction of its
+ * SAME-kind occupied neighbours meets a threshold, and relocates to a random nearby empty cell
+ * otherwise. The famous emergent result: even a MILD same-kind preference drives the whole
+ * population into strongly segregated clusters — segregation rises far above what any agent "wants".
+ *
+ * POLA (doc 01 §2/§3, mirroring models/schelling.py). A SchellingAgent is ENDOWED with exactly two
+ * capabilities and nothing else:
+ *   - a `NeighbourCensus` — a narrow, model-minted handle answering only the two questions the rule
+ *     needs ("how many neighbours are my kind vs. other?" and "where can I move?"). Neighbour agent
+ *     OBJECTS never cross to the agent; only integer counts and empty-cell coordinates do. This is
+ *     the Schelling census pattern of wit `locale.view.census` — counts, not objects.
+ *   - a private `ba_rng` substream (reproducible per-agent randomness for the move choice).
+ * The agent holds NO grid pointer and NO model back-reference. Authority flows strictly downward
+ * from the model (the authority root) to each agent at construction.
+ *
+ * Honest ceiling (doc 01 §8): the census keeps its grid pointer in a struct the agent never reads,
+ * but in C this is DISCIPLINE, not a boundary — the endowment is a raw `void*` and the census a raw
+ * pointer a memory-unsafe agent could forge or reach past. Plain agents are trusted modeler code.
+ */
+#include "core/ba_core.h"
+#include "core/ba_trace.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* ============================================================================================
+ * The world the MODEL owns: a toroidal single-occupancy grid (never handed to an agent).
+ * ============================================================================================ */
+typedef struct {
+    int w, h;
+    ba_agent **occ;   /* occ[y*w + x] -> occupant or NULL */
+} Grid;
+
+static Grid *grid_new(int w, int h) {
+    Grid *g = (Grid *)malloc(sizeof(*g));
+    g->w = w; g->h = h;
+    g->occ = (ba_agent **)calloc((size_t)w * h, sizeof(ba_agent *));
+    return g;
+}
+static void grid_free(Grid *g) { free(g->occ); free(g); }
+static inline int wrap(int v, int m) { v %= m; return v < 0 ? v + m : v; }
+
+/* ============================================================================================
+ * The concrete agent (embeds ba_agent — the C "subclass" idiom). Its OWN state (kind, threshold,
+ * position) lives here; its AUTHORITY lives in the endowment, reached only through the census.
+ * ============================================================================================ */
+typedef struct {
+    ba_agent base;      /* MUST be first: a ba_agent* aliases a SchellingAgent* */
+    int kind;           /* public: the ONLY field a neighbour census may read   */
+    double threshold;
+    int x, y;
+} SchellingAgent;
+
+/* ============================================================================================
+ * The scoped capability the agent IS endowed with (opaque handle; its entire social authority).
+ * Reads neighbour `.kind` INSIDE this trusted, model-side capability and returns only counts.
+ * ============================================================================================ */
+typedef struct {
+    Grid *grid;                 /* sealed inside the capability; never surfaced to the agent */
+    SchellingAgent *owner;
+    int radius;                 /* census neighbourhood radius (Moore) */
+    int move_radius;            /* how far the agent may look for an empty cell */
+} NeighbourCensus;
+
+/* (same, other) occupied-neighbour counts over the census radius (Moore). */
+static void census_counts(NeighbourCensus *c, int *same, int *other) {
+    *same = *other = 0;
+    Grid *g = c->grid;
+    for (int dy = -c->radius; dy <= c->radius; ++dy)
+        for (int dx = -c->radius; dx <= c->radius; ++dx) {
+            if (dx == 0 && dy == 0) continue;
+            int nx = wrap(c->owner->x + dx, g->w), ny = wrap(c->owner->y + dy, g->h);
+            ba_agent *o = g->occ[ny * g->w + nx];
+            if (!o) continue;
+            if (((SchellingAgent *)o)->kind == c->owner->kind) (*same)++;
+            else (*other)++;
+        }
+}
+
+/* Fill `out` with up to `max` nearby empty cells (within move_radius, Moore); returns the count. */
+static int census_empty_cells(NeighbourCensus *c, int *out /*pairs x,y*/, int max) {
+    Grid *g = c->grid;
+    int n = 0;
+    for (int dy = -c->move_radius; dy <= c->move_radius && n < max; ++dy)
+        for (int dx = -c->move_radius; dx <= c->move_radius && n < max; ++dx) {
+            if (dx == 0 && dy == 0) continue;
+            int nx = wrap(c->owner->x + dx, g->w), ny = wrap(c->owner->y + dy, g->h);
+            if (g->occ[ny * g->w + nx] == NULL) { out[2 * n] = nx; out[2 * n + 1] = ny; n++; }
+        }
+    return n;
+}
+
+static void census_move_to(NeighbourCensus *c, int nx, int ny) {
+    Grid *g = c->grid;
+    SchellingAgent *a = c->owner;
+    g->occ[a->y * g->w + a->x] = NULL;
+    a->x = nx; a->y = ny;
+    g->occ[ny * g->w + nx] = &a->base;
+}
+
+/* The endowment bundle: EXACTLY the two capabilities this agent is granted. */
+typedef struct {
+    NeighbourCensus *census;
+    ba_rng          *rng;
+} SchellingEndow;
+
+/* ============================================================================================
+ * The agent behavior — acts ONLY through its endowment (census + rng). No global reach.
+ * ============================================================================================ */
+static bool schelling_happy(SchellingAgent *a, NeighbourCensus *census) {
+    int same, other; census_counts(census, &same, &other);
+    int total = same + other;
+    if (total == 0) return true;                 /* isolated agents are content (classic convention) */
+    return ((double)same / total) >= a->threshold;
+}
+
+static bool schelling_step(ba_agent *self) {
+    SchellingAgent *a = (SchellingAgent *)self;
+    SchellingEndow *e = (SchellingEndow *)self->endowment;
+    if (schelling_happy(a, e->census)) return true;
+    int empties[2 * 512];
+    int n = census_empty_cells(e->census, empties, 512);
+    if (n > 0) {
+        uint32_t pick = ba_rng_int_below(e->rng, (uint32_t)n);
+        census_move_to(e->census, empties[2 * pick], empties[2 * pick + 1]);
+    }
+    return true; /* Schelling agents never die */
+}
+
+/* ============================================================================================
+ * The model / authority root — owns the grid, mints one census + rng per agent, drives ticks.
+ * ============================================================================================ */
+typedef struct {
+    Grid *grid;
+    SchellingAgent *agents;     /* contiguous storage */
+    NeighbourCensus *censuses;
+    SchellingEndow *endows;
+    ba_rng **rngs;
+    ba_agent **pop;             /* pointer array for the scheduler */
+    size_t n;
+    ba_rng *model_rng;
+    uint64_t seed;
+} SchellingModel;
+
+/* Mean over agents of (same-kind occupied neighbours / all occupied neighbours) — the segregation
+ * index. Computed MODEL-side from the grid it owns (NOT an agent capability). */
+static double segregation_index(SchellingModel *m) {
+    double acc = 0.0; int counted = 0;
+    Grid *g = m->grid;
+    for (size_t i = 0; i < m->n; ++i) {
+        SchellingAgent *a = &m->agents[i];
+        int same = 0, total = 0;
+        for (int dy = -1; dy <= 1; ++dy)
+            for (int dx = -1; dx <= 1; ++dx) {
+                if (dx == 0 && dy == 0) continue;
+                int nx = wrap(a->x + dx, g->w), ny = wrap(a->y + dy, g->h);
+                ba_agent *o = g->occ[ny * g->w + nx];
+                if (!o) continue;
+                total++;
+                if (((SchellingAgent *)o)->kind == a->kind) same++;
+            }
+        if (total) { acc += (double)same / total; counted++; }
+    }
+    return counted ? acc / counted : 0.0;
+}
+
+static int count_unhappy(SchellingModel *m) {
+    int u = 0;
+    for (size_t i = 0; i < m->n; ++i)
+        if (!schelling_happy(&m->agents[i], &m->censuses[i])) u++;
+    return u;
+}
+
+static SchellingModel *schelling_new(int w, int h, double density, double minority_share,
+                                     double threshold, int radius, int move_radius, uint64_t seed) {
+    SchellingModel *m = (SchellingModel *)calloc(1, sizeof(*m));
+    m->seed = seed;
+    m->model_rng = ba_rng_new(seed);
+    m->grid = grid_new(w, h);
+
+    size_t ncells = (size_t)w * h;
+    size_t nagents = (size_t)(density * ncells + 0.5);
+    size_t nminority = (size_t)(minority_share * nagents + 0.5);
+    m->n = nagents;
+    m->agents   = (SchellingAgent *)calloc(nagents, sizeof(SchellingAgent));
+    m->censuses = (NeighbourCensus *)calloc(nagents, sizeof(NeighbourCensus));
+    m->endows   = (SchellingEndow *)calloc(nagents, sizeof(SchellingEndow));
+    m->rngs     = (ba_rng **)calloc(nagents, sizeof(ba_rng *));
+    m->pop      = (ba_agent **)calloc(nagents, sizeof(ba_agent *));
+
+    /* Shuffle cell indices, place the first nagents. */
+    int *cells = (int *)malloc(ncells * sizeof(int));
+    for (size_t i = 0; i < ncells; ++i) cells[i] = (int)i;
+    /* Fisher-Yates on ints via the model rng. */
+    for (size_t i = ncells; i > 1; --i) {
+        uint32_t j = ba_rng_int_below(m->model_rng, (uint32_t)i);
+        int t = cells[i - 1]; cells[i - 1] = cells[j]; cells[j] = t;
+    }
+
+    for (size_t i = 0; i < nagents; ++i) {
+        int cell = cells[i];
+        int cx = cell % w, cy = cell / w;
+        SchellingAgent *a = &m->agents[i];
+        a->base.aid = i; a->base.alive = true; a->base.step = schelling_step;
+        a->kind = (i < nminority) ? 1 : 2;   /* legend uses 1/2 (0 reserved for "empty") */
+        a->threshold = threshold;
+        a->x = cx; a->y = cy;
+        m->grid->occ[cy * w + cx] = &a->base;
+
+        /* Mint the scoped capability + private rng, then endow (POLA: census, NOT the raw grid). */
+        m->censuses[i] = (NeighbourCensus){ .grid = m->grid, .owner = a,
+                                            .radius = radius, .move_radius = move_radius };
+        m->rngs[i] = ba_rng_substream(seed, i);
+        m->endows[i] = (SchellingEndow){ .census = &m->censuses[i], .rng = m->rngs[i] };
+        a->base.endowment = &m->endows[i];
+        m->pop[i] = &a->base;
+    }
+    free(cells);
+    return m;
+}
+
+static void schelling_free(SchellingModel *m) {
+    for (size_t i = 0; i < m->n; ++i) ba_rng_free(m->rngs[i]);
+    free(m->agents); free(m->censuses); free(m->endows); free(m->rngs); free(m->pop);
+    grid_free(m->grid); ba_rng_free(m->model_rng); free(m);
+}
+
+/* ============================================================================================ */
+int main(void) {
+    const int W = 30, H = 30, STEPS = 40, RADIUS = 1, MOVE_R = 6;
+    const double DENSITY = 0.80, MINORITY = 0.5, THRESHOLD = 0.50;
+    const long SEED = 42;
+
+    SchellingModel *m = schelling_new(W, H, DENSITY, MINORITY, THRESHOLD, RADIUS, MOVE_R, SEED);
+
+    ba_trace *tr = ba_trace_new("schelling");
+    ba_trace_set_seed(tr, SEED);
+    ba_trace_set_grid(tr, W, H);
+    ba_trace_set_cell_kind(tr, "categorical");
+    ba_trace_add_legend(tr, 0, "empty",  "#eeeeee");
+    ba_trace_add_legend(tr, 1, "type A", "#1f77b4");
+    ba_trace_add_legend(tr, 2, "type B", "#d62728");
+
+    double seg0 = segregation_index(m);
+    double seg = seg0;
+    int unhappy0 = count_unhappy(m);
+
+    /* Record the tick-0 baseline, then run. We sample a frame every few ticks for the viz. */
+    const int FRAME_EVERY = 4;
+    for (int t = 0; t <= STEPS; ++t) {
+        if (t > 0) ba_sched_random_step(m->pop, m->n, m->model_rng);
+        seg = segregation_index(m);
+        int unhappy = count_unhappy(m);
+        ba_trace_series_push(tr, "segregation", seg);
+        ba_trace_series_push(tr, "unhappy", (double)unhappy);
+        if (t % FRAME_EVERY == 0 || t == STEPS) {
+            ba_trace_begin_frame(tr, t);
+            for (size_t i = 0; i < m->n; ++i)
+                ba_trace_frame_cell(tr, m->agents[i].x, m->agents[i].y, m->agents[i].kind);
+            ba_trace_frame_scalar(tr, "segregation", seg);
+            ba_trace_frame_scalar(tr, "unhappy", (double)unhappy);
+            ba_trace_end_frame(tr);
+        }
+    }
+    int unhappyF = count_unhappy(m);
+
+    printf("== Schelling segregation (C) ==\n");
+    printf("grid=%dx%d agents=%zu threshold=%.2f seed=%ld steps=%d\n",
+           W, H, m->n, THRESHOLD, SEED, STEPS);
+    printf("segregation: initial=%.4f  final=%.4f  (rise=%+.4f)\n", seg0, seg, seg - seg0);
+    printf("unhappy: initial=%d  final=%d\n", unhappy0, unhappyF);
+
+    /* Assert the classic emergent result: mild preference -> strong segregation. */
+    int ok = (seg > 0.70) && (seg > seg0 + 0.15);
+    printf("ASSERT segregation rises to a strongly-segregated regime: %s\n", ok ? "PASS" : "FAIL");
+
+    const char *path = "viz/samples/c-schelling.trace.json";
+    int wrc = ba_trace_write(tr, path);
+    printf("trace: %s (%s)\n", path, wrc == 0 ? "written" : "WRITE FAILED");
+
+    ba_trace_free(tr);
+    schelling_free(m);
+    return ok && wrc == 0 ? 0 : 1;
+}
