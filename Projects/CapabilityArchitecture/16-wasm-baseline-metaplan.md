@@ -15,9 +15,14 @@ integration plans — Rust, Endo.js, C/C++ — plus the shared host + conformanc
   4 caps via the Canonical ABI, `ask()` mediated, backend unreachable). Evidence:
   `development/G-validation-evidence.md`. Per the operator directive, **Route-C is now unblocked as a
   future option**, earned by these baselines. Endo.js componentization reached the genuine
-  SES-on-StarlingMonkey frontier (§F3) — node-SES passes; the in-wasm verdict is the operator's next
-  run, and a refutation is a valid result. The wasm *build* steps remain operator-run (toolchains
-  blocked in the authoring sandbox); the C component was additionally built + validated + run
+  SES-on-StarlingMonkey frontier (§F3) and is **REFUTED** for our resource-based capability WIT
+  (componentize-js does not register resource-bearing imported interfaces, `development/G-validation-evidence.md`);
+  the Endo.js anchor stays validated under Node/browser SES. **CAPSTONE (2026-08-28):**
+  `wasm/demo/schelling-wasm.mjs` drives the real C **and** Rust augmented-agent components as a full
+  Schelling model — 720 agents, each decision executed by the confined wasm component, every `ask`
+  mediated by the host, reproducing segregation (C 0.50→0.86, Rust 0.50→0.92) and emitting a
+  `baseagent-trace/v1` the D3 viewer renders. The wasm *build* steps remain operator-run; the C
+  component was additionally built + validated + run in-session, and both components run the capstone
   in-session.
 
 ---
