@@ -17,14 +17,18 @@ mkdir -p "$ART"
 # `npm install ses`). The standard fix (Bytecode Alliance's own SES examples): PRE-BUNDLE entry.mjs
 # into one self-contained ESM file — inlining ses + guest.mjs + the endojs core — with ONLY the WIT
 # imports left external for componentize to wire to the world.
-if [ ! -d "$REPO_ROOT/node_modules/ses" ]; then
-  log "npm install ses + esbuild (bundler)"; ( cd "$REPO_ROOT" && npm install --no-save ses@^1.13.0 esbuild ) || die "npm install failed"
-elif [ ! -x "$REPO_ROOT/node_modules/.bin/esbuild" ]; then
-  log "npm install esbuild (bundler)"; ( cd "$REPO_ROOT" && npm install --no-save esbuild ) || die "npm install esbuild failed"
+# Install ses + esbuild ANCHORED to wasm/endojs/ (it has a package.json). Without one, npm walks up
+# and installs into a parent node_modules — the cause of the "esbuild: No such file" failure.
+EJS="$WASM_DIR/endojs"
+ESBUILD="$EJS/node_modules/.bin/esbuild"
+if [ ! -x "$ESBUILD" ] || [ ! -d "$EJS/node_modules/ses" ]; then
+  log "npm install (ses + esbuild) in wasm/endojs/"
+  ( cd "$EJS" && npm install ) || die "npm install failed"
 fi
+[ -x "$ESBUILD" ] || die "esbuild still not at $ESBUILD after npm install"
 BUNDLE="$ART/endojs-entry.bundled.mjs"
 log "bundle entry.mjs (inline ses + guest + core; keep the 4 WIT imports external)"
-"$REPO_ROOT/node_modules/.bin/esbuild" wasm/endojs/entry.mjs --bundle --format=esm --platform=neutral \
+"$ESBUILD" "$EJS/entry.mjs" --bundle --format=esm --platform=neutral \
   --external:"baseagent:abm/locale" --external:"baseagent:abm/rng" \
   --external:"baseagent:abm/market" --external:"baseagent:abm/model-access" \
   --outfile="$BUNDLE" || die "esbuild bundle failed"

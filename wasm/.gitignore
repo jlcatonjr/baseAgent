@@ -6,3 +6,7 @@ rust/src/bindings.rs           # cargo-component generated bindings
 # operator-built artifacts (the drop-zone keeps only its README)
 wasm-artifacts/*
 !wasm-artifacts/README.md
+
+# JS bundling deps for componentize (ses + esbuild), installed by build-endojs.sh
+endojs/node_modules/
+endojs/package-lock.json
