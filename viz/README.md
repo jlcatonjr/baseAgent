@@ -19,6 +19,7 @@ emits the same trace format. The template knows nothing about the producing lang
 | `index.html` | the D3 template — loads one trace, renders grid + series + events, with playback |
 | `vendor/d3.v7.min.js` | D3 v7, vendored so the template runs **offline** (no CDN, no network) |
 | `make_samples.py` | runs the three Python models and writes the sample traces below |
+| `check_render.mjs` | validates every render computation (scales, ramp, line, bisector, events) against all sample traces, with the vendored d3 loaded browser-style — `node viz/check_render.mjs` |
 | `samples/python-*.trace.json` | real traces from the Python reference (one per D3 render mode) |
 
 The C and Endo.js anchors emit the same schema (`ports/c/`, `ports/endojs/`) and write their traces
@@ -75,7 +76,9 @@ Drop the file in `samples/` (or load it with the picker) and it renders — no t
 
 The **data path is validated in-session**: `make_samples.py` produces real traces from the tested
 Python models (Schelling 0.50→0.91 segregation; Sugarscape 400→225 carrying capacity, Gini→0.36; ZI
-274 trades, mean price ~102.6 vs CE 105), and `index.html`'s logic + the vendored D3 both parse
-clean under `node --check`. The **visual render itself is operator-OOB** — the in-session sandbox
-blocks a browser (chromium/playwright), so the pixels were not captured here. Open the page in any
-browser to view it.
+274 trades, mean price ~102.6 vs CE 105); `index.html`'s inline JS + the vendored D3 parse clean
+under `node --check`; and `check_render.mjs` replays every d3 render computation (scales, scalar
+ramp, line generator, hover bisector, events + CE line) against **all 9 sample traces** with the
+same d3 the page ships — clean. The **visual render itself is operator-OOB** — the in-session
+sandbox blocks a browser (chromium/playwright), so the pixels were not captured here. Open the page
+in any browser to view it.

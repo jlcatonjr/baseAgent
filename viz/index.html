@@ -266,7 +266,8 @@ function lineChart(host, name, values) {
   const vline = g.append("line").attr("class", "hoverline").attr("y1", m.t + 8).attr("y2", h - m.b).style("display", "none");
   const dot = g.append("circle").attr("r", 3.2).attr("fill", "var(--accent)").attr("stroke", "#fff").style("display", "none");
   const bisect = d3.bisector((d) => d[0]).center;
-  svg.append("rect").attr("x", m.l).attr("y", m.t).attr("width", w - m.l - m.r).attr("height", h - m.t)
+  // overlay lives in `g` (same translated space as the dot/crosshair) so the hit-zone aligns
+  g.append("rect").attr("x", m.l).attr("y", 0).attr("width", w - m.l - m.r).attr("height", h)
      .attr("fill", "transparent")
      .on("mousemove", (e) => {
        const mx = d3.pointer(e)[0], i = bisect(clean, x.invert(mx)), d = clean[i];
