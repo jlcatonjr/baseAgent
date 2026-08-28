@@ -15,9 +15,10 @@ non-increasing to a fixed point), and the surviving wealth distribution is stron
 Gini well above zero) — inequality emerging from agents that differ only in vision/metabolism.
 
 POLA (doc 01 §2/§3). The agents are plain — no LLM, native/fast. Each `SugarAgent` reaches the
-world ONLY through a per-agent `SugarView` capability, minted by the model and scoped to that
-agent's own position + vision. The agent never holds the `SugarField` (every cell's value, every
-capacity, the growback) nor the model. Honest ceiling (doc 01 §2; doc 09 §4/§5): in Julia this
+world through a per-agent `SugarView` capability, minted by the model and scoped to that agent's
+own position + vision, plus a private `RNGStream` substream (used only for the rule-M random
+tie-break). The agent never holds the `SugarField` (every cell's value, every capacity, the
+growback) nor the model. Honest ceiling (doc 01 §2; doc 09 §4/§5): in Julia this
 POLA is discipline + trust, not a runtime boundary — Julia is Route-C-only, no native ocap, so a
 hostile agent could `getfield` past the view. Plain agents are trusted modeler code by design.
 """
@@ -132,15 +133,18 @@ function step!(a::SugarAgent)::Bool
     a.alive || return false
     v = cap(a, :sugar)
 
-    # Rule M: among own site + unoccupied visible sites, pick the most sugar, nearest on a tie,
-    # then lowest cell coord on a further tie (deterministic for a fixed seed).
+    # Rule M (Epstein & Axtell): the MOST sugar, the NEAREST among those, then — critically — a
+    # RANDOM pick among the remaining ties. A deterministic (sugar, -dist, cell) tie-break instead
+    # biases every ambiguous move one fixed way: on the concentric equal-sugar rings around each peak
+    # many candidates tie on BOTH sugar and distance, so agents systematically drift toward one corner
+    # (the up-left bias this replaces). A random tie-break keeps the population symmetric around the
+    # peaks (still reproducible: the RNG is the agent's own seeded substream). Own site is distance 0,
+    # so an agent still stays put unless a strictly-higher-sugar visible cell exists.
     candidates = look(v)
-    best_cell, best_sugar, best_dist = candidates[1]
-    for (cell, sugar, dist) in candidates[2:end]
-        if (sugar, -dist, cell) > (best_sugar, -best_dist, best_cell)
-            best_cell, best_sugar, best_dist = cell, sugar, dist
-        end
-    end
+    max_sugar = maximum(c[2] for c in candidates)
+    min_dist = minimum(c[3] for c in candidates if c[2] == max_sugar)
+    winners = [c[1] for c in candidates if c[2] == max_sugar && c[3] == min_dist]
+    best_cell = length(winners) == 1 ? winners[1] : choice(cap(a, :rng), winners)
 
     best_cell != here(v) && move_to!(v, best_cell)
     a.sugar += harvest!(v)          # harvest all sugar at the destination ...
@@ -183,7 +187,9 @@ function SugarscapeModel(; n::Int = 400, width::Int = 50, height::Int = 50, grow
         sugar = randint(rng, sugar_min, sugar_max)
         a = SugarAgent(i, vision, metabolism, sugar)
         place!(grid, a, cells[i + 1])                     # place (view binds to position) ...
-        a.endowment = endow(sugar = SugarView(grid, field, a, vision))   # ... then endow the view
+        # ... then endow the scoped view + a private RNG substream (for the rule-M random tie-break).
+        a.endowment = endow(sugar = SugarView(grid, field, a, vision),
+                            rng = rng_substream(seed, i))
         push!(agents, a)
     end
     return SugarscapeModel(seed, rng, grid, field, agents, RandomActivation(), 0)

@@ -12,11 +12,12 @@
 // that differ only in vision/metabolism draws.
 //
 // POLA (doc 01 §2, §3; WIT `locale.resource-at`/`move-to` pattern). The agents are PLAIN — no LLM,
-// native/fast. Each `SugarAgent` reaches the world ONLY through a per-agent `SugarView` capability,
-// minted by the model and scoped to that agent's own position + vision. The agent never holds the
-// `SugarField` (the per-cell value grid) nor the `Model`: it may SEE sugar+occupancy within its own
-// vision, and MOVE+HARVEST from its own position — and nothing else. The whole field stays with the
-// model. HONEST CEILING (doc 08 §4.3): C++ is memory-unsafe; the `SugarView` BORROWS the grid+field
+// native/fast. Each `SugarAgent` reaches the world through a per-agent `SugarView` capability, minted
+// by the model and scoped to that agent's own position + vision, PLUS a private `RNGStream` substream
+// (used only for the rule-M random tie-break). The agent never holds the `SugarField` (the per-cell
+// value grid) nor the `Model`: it may SEE sugar+occupancy within its own vision, and MOVE+HARVEST from
+// its own position — and nothing else. The whole field stays with the model. HONEST CEILING (doc 08
+// §4.3): C++ is memory-unsafe; the `SugarView` BORROWS the grid+field
 // by raw pointer (WIT borrow), valid only within the model's lifetime — a discipline RAII scopes but
 // does not enforce. Plain agents are trusted modeler code; no augmented/confined tier here (guardrail).
 //
@@ -26,6 +27,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <limits>
 #include <memory>
 #include <string>
 #include <tuple>
@@ -126,20 +128,27 @@ class SugarAgent : public Agent {
   bool step() override {
     if (!alive_) return false;
     SugarView& view = cap<SugarView>("sugar");
+    RNGStream& rng = cap<RNGStream>("rng");
 
-    // Among own site + unoccupied visible sites, keep the max of (sugar, -dist, cell) — most sugar,
-    // nearest on a tie, then largest cell coord on a further tie. This matches the Python reference's
-    // `(sugar, -dist, cell) > best` comparison exactly (deterministic for a fixed seed).
+    // Rule M (Epstein & Axtell): the MOST sugar, the NEAREST among those, then — critically — a
+    // RANDOM pick among the remaining ties. A deterministic (sugar, -dist, cell) tie-break instead
+    // biases every ambiguous move one fixed way: on the concentric equal-sugar rings around each peak
+    // many candidates tie on BOTH sugar and distance, so agents systematically drift toward one corner
+    // (the up-left bias this replaces). A random tie-break keeps the population symmetric around the
+    // peaks (still reproducible: the RNG is the agent's own seeded substream). Own site is distance 0,
+    // so an agent still stays put unless a strictly-higher-sugar visible cell exists.
     std::vector<Sighting> cands = view.look();
-    Sighting best = cands[0];
-    for (std::size_t i = 1; i < cands.size(); ++i) {
-      const Sighting& s = cands[i];
-      auto key_s = std::make_tuple(s.sugar, -s.dist, s.cell.x, s.cell.y);
-      auto key_b = std::make_tuple(best.sugar, -best.dist, best.cell.x, best.cell.y);
-      if (key_s > key_b) best = s;
-    }
+    int max_sugar = cands[0].sugar;
+    for (const Sighting& s : cands) max_sugar = std::max(max_sugar, s.sugar);
+    int min_dist = std::numeric_limits<int>::max();
+    for (const Sighting& s : cands)
+      if (s.sugar == max_sugar) min_dist = std::min(min_dist, s.dist);
+    std::vector<Cell> winners;  // candidates tying on BOTH max sugar and min distance
+    for (const Sighting& s : cands)
+      if (s.sugar == max_sugar && s.dist == min_dist) winners.push_back(s.cell);
+    Cell best = winners.size() == 1 ? winners[0] : rng.choice(winners);
 
-    if (!(best.cell == view.here())) view.move_to(best.cell);
+    if (!(best == view.here())) view.move_to(best);
     sugar_ += view.harvest();
     sugar_ -= metabolism_;
     if (sugar_ < 0) alive_ = false;  // starved — the model removes it at end of tick
@@ -188,7 +197,8 @@ class SugarscapeModel : public Model {
       Agent* raw = a.get();
       grid_.place(raw, cells[static_cast<std::size_t>(i)]);
       Endowment e;
-      e.grant("sugar", std::make_unique<SugarView>(&grid_, &field_, raw, vision));  // scoped view only
+      e.grant("sugar", std::make_unique<SugarView>(&grid_, &field_, raw, vision));  // scoped view ...
+      e.grant("rng", rng_substream(static_cast<std::uint64_t>(i)));  // ... + private RNG substream (POLA)
       raw->set_endowment(std::move(e));
       add(std::move(a));
     }

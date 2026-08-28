@@ -100,7 +100,8 @@ schema explicitly allows, rule 5. The *qualitative* emergent result is the invar
   book or another trader's private valuation. This is authority attenuation by construction.
 - **Per-model WIT mapping.** Schelling realizes the `plain-agent` world's `locale` + `rng` imports;
   ZI traders realize `market` + `rng`; Sugarscape realizes the `locale.resource-at` / `move-to`
-  spatial pattern via its own scoped `SugarView`. None import `model-access` — that is the
+  spatial pattern via its own scoped `SugarView` (+ `rng`, for the rule-M random tie-break). None
+  import `model-access` — that is the
   *augmentation* (doc 01 §4) this port deliberately omits.
 
 ## Honest ceilings (doc 01 §2/§8, doc 08 §4.3/§7 — no overclaiming)

@@ -83,7 +83,7 @@ reflection or pointer arithmetic). In **safe** Rust it is a *compile-time proper
 Concretely in this port:
 
 - An agent's **endowment IS its owned fields**. A `SchellingAgent` owns a `Locale` + an `Rng`; a
-  `SugarAgent` owns a `SugarView`; a `ZITrader` owns a `MarketHandle` + `Rng` + its private
+  `SugarAgent` owns a `SugarView` + an `Rng`; a `ZITrader` owns a `MarketHandle` + `Rng` + its private
   valuation. There is **no `model` back-reference and no global**, so an agent *cannot name* anything
   outside its own fields — the compiler rejects it. (See `src/capability.rs`.)
 - **Granting is a move** (`own`): the model constructs a handle and moves it into the agent;

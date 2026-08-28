@@ -10,11 +10,12 @@
 //! PLATEAU, and surviving wealth is strongly SKEWED (Gini ≫ 0) — inequality from agents that differ
 //! only in vision/metabolism draws.
 //!
-//! POLA (doc 01 §2–§3), by ownership. A `SugarAgent` OWNS a single [`SugarView`] capability and
-//! nothing else — it never holds the `SugarField` (per-cell value grid) nor the `Grid` nor the model.
-//! Through the view it may *see* sugar+occupancy within its own vision and *move+harvest* from its own
-//! position, and nothing more. The `SugarView` lives HERE (in the model binary), built on the frozen
-//! core `Grid`, exactly as the Python `SugarView` builds on `baseagent` without editing it.
+//! POLA (doc 01 §2–§3), by ownership. A `SugarAgent` OWNS a [`SugarView`] capability plus a private
+//! [`Rng`] substream (used only for the rule-M random tie-break) — and nothing else: it never holds
+//! the `SugarField` (per-cell value grid) nor the `Grid` nor the model. Through the view it may *see*
+//! sugar+occupancy within its own vision and *move+harvest* from its own position, and nothing more.
+//! The `SugarView` lives HERE (in the model binary), built on the frozen core `Grid`, exactly as the
+//! Python `SugarView` builds on `baseagent` without editing it.
 //!
 //! Honest ceiling: safe Rust throughout (no `unsafe`). The model shares `Grid`/`SugarField` with the
 //! per-agent views via `Rc<RefCell<_>>` (std-only, offline) — memory-safe, interior mutation
@@ -123,7 +124,8 @@ struct SugarAgent {
     metabolism: i64,
     sugar: i64,
     alive: bool,
-    view: SugarView, // the single owned capability == the endowment
+    view: SugarView, // scoped world capability ...
+    rng: Rng,        // ... + private RNG substream for the rule-M random tie-break (POLA)
 }
 
 impl Agent for SugarAgent {
@@ -132,19 +134,31 @@ impl Agent for SugarAgent {
         if !self.alive {
             return false;
         }
-        // Rule M: among own site + unoccupied visible sites, pick the most sugar; nearest on a tie;
-        // then highest cell coord on a further tie — matching the Python reference's ordering
-        // `max (sugar, -dist, cell)`. Any total order works (the schema requires only internal
-        // determinism, not cross-language bit-match); this one mirrors the anchor.
+        // Rule M (Epstein & Axtell): the MOST sugar, the NEAREST among those, then — critically — a
+        // RANDOM pick among the remaining ties. A deterministic (sugar, -dist, cell) tie-break instead
+        // biases every ambiguous move one fixed way: on the concentric equal-sugar rings around each
+        // peak many candidates tie on BOTH sugar and distance, so agents systematically drift toward
+        // one corner (the up-left bias this replaces). A random tie-break keeps the population
+        // symmetric around the peaks (still reproducible: the RNG is the agent's own seeded substream).
+        // Own site is distance 0, so an agent still stays put unless a strictly-higher-sugar cell shows.
         let candidates = self.view.look();
-        let (mut best_cell, mut best_sugar, mut best_dist) = candidates[0];
-        for &(cell, sugar, dist) in &candidates[1..] {
-            if (sugar, -dist, cell) > (best_sugar, -best_dist, best_cell) {
-                best_cell = cell;
-                best_sugar = sugar;
-                best_dist = dist;
-            }
-        }
+        let max_sugar = candidates.iter().map(|&(_, s, _)| s).max().unwrap();
+        let min_dist = candidates
+            .iter()
+            .filter(|&&(_, s, _)| s == max_sugar)
+            .map(|&(_, _, d)| d)
+            .min()
+            .unwrap();
+        let winners: Vec<Cell> = candidates
+            .iter()
+            .filter(|&&(_, s, d)| s == max_sugar && d == min_dist)
+            .map(|&(cell, _, _)| cell)
+            .collect();
+        let best_cell = if winners.len() == 1 {
+            winners[0]
+        } else {
+            *self.rng.choice(&winners).unwrap()
+        };
 
         if best_cell != self.view.here() {
             self.view.move_to(best_cell);
@@ -212,7 +226,13 @@ impl SugarscapeModel {
                 id: i,
                 vision,
             };
-            agents.push(SugarAgent { metabolism, sugar, alive: true, view });
+            agents.push(SugarAgent {
+                metabolism,
+                sugar,
+                alive: true,
+                view,
+                rng: Rng::substream(seed, i as u64), // private stream for the rule-M random tie-break
+            });
         }
 
         SugarscapeModel {
