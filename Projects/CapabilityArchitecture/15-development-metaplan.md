@@ -7,7 +7,13 @@ a generalized multi-language template.**
 
 - **Component:** Capability Architecture / `15-development-metaplan.md`
 - **Date:** 2026-08-27
-- **Status:** DEVELOPMENT METAPLAN (planning). See the BUILD-GATE banner.
+- **Status:** DEVELOPMENT METAPLAN. **Build progress (2026-08-27):** operator lifted the gate for
+  **A + B + G**; a runnable **Python reference of Tracks A + B** (`../../baseagent/`) is BUILT and
+  validated in-session by **Track G** — three canonical POLA-structured models
+  (Schelling, Sugarscape, zero-intelligence traders; `../../models/`) all reproduce their textbook
+  emergent results (`pytest tests/` → 21 passed). Tracks **C, D** and the WASM/Endo.js/C
+  realization of A/B/E remain **gated / operator-OOB** (toolchains blocked in-session). See the
+  BUILD-GATE banner for the rest.
 
 ---
 

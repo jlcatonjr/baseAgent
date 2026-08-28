@@ -63,8 +63,13 @@ class Model:
         return Endowment(**caps)
 
     def rng_substream(self, key: object) -> RNGStream:
-        """A reproducible private RNG capability derived from the model seed + a key."""
-        return RNGStream(random.Random((self.seed, key).__hash__()))
+        """A reproducible private RNG capability derived from the model seed + a key.
+
+        Seeded from a *stable* string (not Python's salted ``hash()``) so a substream is identical
+        across processes regardless of ``key`` type — `random.Random` hashes a str/bytes seed with
+        SHA-512, which is not affected by PYTHONHASHSEED. (Fix from the ZI-traders build: keying on
+        ``hash((seed, key))`` was process-dependent for string keys.)"""
+        return RNGStream(random.Random(f"{self.seed}\x00{key!r}"))
 
     # -- run loop ----------------------------------------------------------------------------
     def collect(self, name: str, fn: Callable[["Model"], object]) -> None:
