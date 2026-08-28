@@ -14,12 +14,13 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 WASM_TOOLS_VER=1.220.0
 WIT_BINDGEN_VER=0.61.1    # standalone CLI for the C guest — the version wasm/ccpp/guest.c is
                          # reconciled to + validated against (built a valid component in-session).
-JCO_VER=1.4.0
+# jco + componentize-js: install CURRENT, not the old 1.4.0/0.10.0. componentize-js 0.10 fails to
+# generate import wrappers for RESOURCE-based WIT interfaces (our capabilities) — the endojs
+# componentize gate. Current versions (jco ≥ 1.11 / componentize-js ≥ 0.18) support resource imports.
 # cargo-component is NOT pinned to an old version: 0.13.2 (the first guess) asks for the retired
 # `wasm32-wasi` target and FAILS on a 2025+ rustc (which only has wasm32-wasip1/wasip2). We install
 # the current cargo-component, which knows the new target names. A too-old one installed earlier is
 # force-upgraded below.
-COMPONENTIZE_JS_VER=0.10.0
 WASI_SDK_VER=24          # wasi-sdk-24  -> dirs use 24.0
 WASMTIME_ADAPTER_VER=v26.0.0
 WASI_SDK_ROOT="${WASI_SDK:-/opt/wasi-sdk}"
@@ -75,10 +76,15 @@ else ok "wit-bindgen $WIT_BINDGEN_VER present"; fi
 
 # --- node tools: jco + componentize-js -------------------------------------------------------------
 need node
-if ! have jco; then
-  log "npm -g jco@$JCO_VER + componentize-js@$COMPONENTIZE_JS_VER"
-  npm install -g "@bytecodealliance/jco@$JCO_VER" "@bytecodealliance/componentize-js@$COMPONENTIZE_JS_VER"
-else ok "jco present"; fi
+# Install/upgrade to CURRENT jco + componentize-js. Force-upgrade an old jco (< 1.11) — 1.4/0.10 can't
+# componentize resource-based WIT (the endojs gate). Does not affect the validated Rust/C flow, which
+# uses `jco transpile` + world-binding via wasm-tools.
+jco_ver="$(jco --version 2>/dev/null || echo 0.0.0)"
+jco_maj="$(echo "$jco_ver" | cut -d. -f1)"; jco_min="$(echo "$jco_ver" | cut -d. -f2)"
+if ! have jco || [ "${jco_maj:-0}" -lt 1 ] || { [ "${jco_maj:-0}" -eq 1 ] && [ "${jco_min:-0}" -lt 11 ]; }; then
+  log "npm -g jco@latest + componentize-js@latest (current; resource-import support)"
+  npm install -g "@bytecodealliance/jco@latest" "@bytecodealliance/componentize-js@latest"
+else ok "jco present ($jco_ver)"; fi
 
 # --- WASI reactor adapter (for the wasip1 + C/C++ component-new path) -------------------------------
 if [ ! -f "$ADAPTER_PATH" ]; then

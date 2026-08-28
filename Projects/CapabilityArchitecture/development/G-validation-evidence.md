@@ -38,12 +38,23 @@ option* — earned by the Rust + C Route-W baselines, not before.
 | SES `lockdown()` gives a real boundary **under node/V8** | `deny-probe.mjs` — baseline LEAKS ambient authority + mutable intrinsics; under lockdown+Compartment all three escapes BLOCKED | ✅ (node only) |
 | SES `lockdown()` holds **inside StarlingMonkey** (the wasm component) | `jco componentize` of the bundled `entry.mjs`, then the in-wasm deny-probe | ⏳ **PENDING** |
 
-Honest status (doc 05 §F3): node-passing does **not** imply StarlingMonkey-passing. componentize
-first needed the entry pre-bundled (componentize-js does no node_modules resolution). The load-bearing
-question — whether SES's `lockdown()`/`harden()` machinery (which uses `eval`/`Compartment`) runs
-inside StarlingMonkey — is the operator's next in-wasm run. **A refutation is a valid, valuable
-result:** it redirects the Endo.js anchor to browser/Node SES (where it passes) + a Route-W-via-
-Rust/C story, and does not affect the validated Rust + C baseline.
+Honest status (doc 05 §F3): node-passing does **not** imply StarlingMonkey-passing. Operator-run
+progress toward the in-wasm verdict, each error resolved in turn:
+1. WIT `stream` keyword → renamed `stream-handle` (shared fix; unblocked all three guests).
+2. `entry.mjs` top-level-await/dynamic-import → static import (StarlingMonkey Wizer pre-init forbids it).
+3. bare `import "ses"` unresolved → pre-bundle with esbuild (WIT imports external, ses inlined),
+   anchored by `wasm/endojs/package.json`. **Bundle validated in-session.**
+4. **CURRENT BLOCKER (not yet the SES verdict):** `componentize-js 0.10.0` fails to generate an
+   import wrapper for our **resource-based** WIT interfaces — it looks for a non-existent
+   `baseagent__abm$locale.js` and traps. Every capability is a `resource` + accessor; 0.10's
+   import-wrapper generation does not cover that. This is a **toolchain-maturity** limit, not a
+   contract defect (Rust + C bind the same resource-rich WIT and validate cleanly).
+
+**Next step to clear it:** upgrade to current `jco` (≥ 1.11) + `componentize-js` (≥ 0.18), which
+support resource imports (`00-install-toolchain.sh` now installs/force-upgrades to latest). If the
+current toolchain still cannot package the resource-rich guest, that is a valid **§F3 refutation**:
+the Endo.js anchor stays validated under browser/Node SES (7/7 + deny-probe) and Route-W-for-JS
+awaits toolchain maturity. Either way, **the Rust + C WASM baseline is unaffected and validated.**
 
 ## Toolchain / environment notes (for reproducibility)
 - All builders are absent in the authoring sandbox; these results are the operator's. In-session the
