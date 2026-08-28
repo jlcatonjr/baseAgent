@@ -11,9 +11,14 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-CARGO_COMPONENT_VER=0.13.2
 WASM_TOOLS_VER=1.220.0
+WIT_BINDGEN_VER=0.61.1    # standalone CLI for the C guest — the version wasm/ccpp/guest.c is
+                         # reconciled to + validated against (built a valid component in-session).
 JCO_VER=1.4.0
+# cargo-component is NOT pinned to an old version: 0.13.2 (the first guess) asks for the retired
+# `wasm32-wasi` target and FAILS on a 2025+ rustc (which only has wasm32-wasip1/wasip2). We install
+# the current cargo-component, which knows the new target names. A too-old one installed earlier is
+# force-upgraded below.
 COMPONENTIZE_JS_VER=0.10.0
 WASI_SDK_VER=24          # wasi-sdk-24  -> dirs use 24.0
 WASMTIME_ADAPTER_VER=v26.0.0
@@ -53,9 +58,20 @@ have cargo || { [ -f "$HOME/.cargo/env" ] && source "$HOME/.cargo/env"; }
 log "rustup wasm targets (wasip2 primary, wasip1 fallback)"
 rustup target add wasm32-wasip2 wasm32-wasip1 2>/dev/null || warn "add the wasm32 targets manually if this rustup lacks them"
 
-have cargo-component || { log "cargo install cargo-component@$CARGO_COMPONENT_VER"; cargo install cargo-component --version "$CARGO_COMPONENT_VER" --locked; }
+# cargo-component: install current; force-upgrade a too-old 0.13.x (incompatible with rustc ≥ 1.82,
+# it requests the retired wasm32-wasi target).
+if ! have cargo-component; then
+  log "cargo install cargo-component (current)"; cargo install cargo-component --locked
+elif cargo-component --version 2>/dev/null | grep -qE " 0\.1[0-3]\."; then
+  warn "cargo-component $(cargo-component --version) is too old for a modern rustc — force-upgrading"
+  cargo install cargo-component --locked --force
+else ok "cargo-component present ($(cargo-component --version))"; fi
 have wasm-tools     || { log "cargo install wasm-tools@$WASM_TOOLS_VER";           cargo install wasm-tools --version "$WASM_TOOLS_VER" --locked; }
-have wit-bindgen    || { log "cargo install wit-bindgen-cli (C guest bindings)";    cargo install wit-bindgen-cli --locked; }
+# version-aware: the C guest needs wit-bindgen-cli == $WIT_BINDGEN_VER exactly (not just "present").
+if ! have wit-bindgen || ! wit-bindgen --version 2>/dev/null | grep -q " $WIT_BINDGEN_VER$"; then
+  log "cargo install wit-bindgen-cli@$WIT_BINDGEN_VER (C guest bindings; --force to re-pin)"
+  cargo install wit-bindgen-cli --version "$WIT_BINDGEN_VER" --locked --force
+else ok "wit-bindgen $WIT_BINDGEN_VER present"; fi
 
 # --- node tools: jco + componentize-js -------------------------------------------------------------
 need node

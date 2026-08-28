@@ -35,8 +35,10 @@
  * In-session (no generator) the sketch lets `clang -fsyntax-only` type-check the guest's shape.
  * NOTE the honest ceiling: a clean parse against the sketch is NOT a parse against the real ABI;
  * symbol names are reconciled at build time (../BUILD.md §"Reconcile generated symbols"). */
-#if defined(__has_include) && __has_include("augmented-agent.h")
-#  include "augmented-agent.h"          /* the real wit-bindgen c output (operator build)      */
+/* wit-bindgen 0.61 emits `augmented_agent.h` (UNDERSCORES, world name). Reconciled to the real
+ * output; the sketch remains only as the no-generator fallback for a bare syntax check. */
+#if defined(__has_include) && __has_include("augmented_agent.h")
+#  include "augmented_agent.h"          /* the real wit-bindgen c output (operator build)      */
 #else
 #  include "baseagent-abm.expected.h"   /* in-session sketch — REVIEW/PARSE ONLY, not authoritative */
 #endif
@@ -44,8 +46,25 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
-#include <stdio.h>
 #include <string.h>
+
+/* Append `v` as decimal to buf[*pos..cap) (no stdio — see the WASI note below). Returns new pos. */
+static size_t ba_append_uint(char *buf, size_t pos, size_t cap, uint32_t v) {
+    char tmp[10]; size_t t = 0;
+    do { tmp[t++] = (char)('0' + (v % 10u)); v /= 10u; } while (v && t < sizeof(tmp));
+    while (t > 0 && pos < cap) buf[pos++] = tmp[--t];
+    return pos;
+}
+static size_t ba_append_str(char *buf, size_t pos, size_t cap, const char *s) {
+    while (*s && pos < cap) buf[pos++] = *s++;
+    return pos;
+}
+
+/* WHY NO STDIO (confinement design, not incidental): `snprintf` pulls in wasi-libc's stdio init,
+ * which makes the component import wasi:io / wasi:cli/stdout / wasi:filesystem — ambient authority a
+ * confined augmented agent has no business holding. Building the prompt by hand keeps the component's
+ * import surface to EXACTLY the four capabilities (locale/rng/market/model-access) — the endowment and
+ * nothing else. Verified: `wasm-tools component wit` shows no wasi:* imports. */
 
 /* The Schelling contentment threshold this augmented agent carries (ports/c/schelling.c uses 0.50).
  * Kept as a compile-time constant here because the wasm guest holds only its own private state; the
@@ -67,9 +86,9 @@ bool exports_augmented_agent_step(void) {
      *    see the grid, only the census counts and nearby empty cells (the Schelling POLA pattern:
      *    counts, not neighbour objects). */
     baseagent_abm_locale_own_view_t view_own = baseagent_abm_locale_get_view();
-    baseagent_abm_locale_borrow_view_t view = baseagent_abm_borrow_view(view_own);
+    baseagent_abm_locale_borrow_view_t view = baseagent_abm_locale_borrow_view(view_own);
 
-    baseagent_abm_tuple2_u32_u32_t census;
+    augmented_agent_tuple2_u32_u32_t census;
     baseagent_abm_locale_method_view_census(view, /*tag=*/0u, &census);
     uint32_t same = census.f0, other = census.f1;
     uint32_t total = same + other;
@@ -80,8 +99,8 @@ bool exports_augmented_agent_step(void) {
         (total == 0u) || ((double)same / (double)total) >= BA_HAPPY_THRESHOLD;
 
     /* 2. RNG — the host mints a private, reproducible stream (accessor get-stream). */
-    baseagent_abm_rng_own_stream_t rng_own = baseagent_abm_rng_get_stream();
-    baseagent_abm_rng_borrow_stream_t rng = baseagent_abm_borrow_stream(rng_own);
+    baseagent_abm_rng_own_stream_handle_t rng_own = baseagent_abm_rng_get_stream();
+    baseagent_abm_rng_borrow_stream_handle_t rng = baseagent_abm_rng_borrow_stream_handle(rng_own);
 
     /* 3. MODEL-ACCESS — the augmentation. Ask the mediated model whether to relocate given the local
      *    census. The backend is NOT in this module; ask() routes through the host (revocation /
@@ -89,63 +108,71 @@ bool exports_augmented_agent_step(void) {
      *    fail closed to `happy_baseline` on any non-ok result. */
     bool want_move = !happy_baseline;   /* default: Schelling rule alone */
     baseagent_abm_model_access_own_model_t model_own = baseagent_abm_model_access_get_model();
-    baseagent_abm_model_access_borrow_model_t model = baseagent_abm_borrow_model(model_own);
+    baseagent_abm_model_access_borrow_model_t model = baseagent_abm_model_access_borrow_model(model_own);
 
     char prompt_buf[128];
-    int pn = snprintf(prompt_buf, sizeof(prompt_buf),
-                      "schelling agent: same=%u other=%u threshold=%.2f; relocate? answer move/stay",
-                      same, other, BA_HAPPY_THRESHOLD);
+    size_t pn = 0;
+    pn = ba_append_str(prompt_buf, pn, sizeof(prompt_buf), "schelling agent: same=");
+    pn = ba_append_uint(prompt_buf, pn, sizeof(prompt_buf), same);
+    pn = ba_append_str(prompt_buf, pn, sizeof(prompt_buf), " other=");
+    pn = ba_append_uint(prompt_buf, pn, sizeof(prompt_buf), other);
+    pn = ba_append_str(prompt_buf, pn, sizeof(prompt_buf), "; relocate? answer move/stay");
     if (pn > 0) {
-        baseagent_abm_string_t prompt;
+        augmented_agent_string_t prompt;
         prompt.ptr = (uint8_t *)prompt_buf;
-        prompt.len = (size_t)pn < sizeof(prompt_buf) ? (size_t)pn : sizeof(prompt_buf) - 1;
+        prompt.len = pn;
 
-        baseagent_abm_model_access_result_string_ask_error_t ans;
-        baseagent_abm_model_access_method_model_ask(model, &prompt, &ans);
-        if (!ans.is_err) {
+        /* wit-bindgen c lowers `result<string, ask-error>` as: returns bool (true = ok), writing the
+         * completion to `*ret` on ok and the error to `*err` otherwise. */
+        augmented_agent_string_t ret;
+        baseagent_abm_model_access_ask_error_t err;
+        bool ok = baseagent_abm_model_access_method_model_ask(model, &prompt, &ret, &err);
+        if (ok) {
             /* Mediated completion arrived. Take the advice ONLY as an override toward moving; a
              * corrupted/garbage completion can at worst make this agent move when it need not — a
              * WRONG answer, not an escape (containment != correctness). Then free the owned string. */
-            baseagent_abm_string_t *ok = &ans.val.ok;
-            if (ok->ptr != NULL && ok->len >= 4 && memcmp(ok->ptr, "move", 4) == 0) {
+            if (ret.ptr != NULL && ret.len >= 4 && memcmp(ret.ptr, "move", 4) == 0) {
                 want_move = true;
             }
-            baseagent_abm_string_free(ok);
+            augmented_agent_string_free(&ret);
+        } else {
+            /* refused / rate-limited / backend-unavailable -> keep `want_move = !happy_baseline`
+             * (fail closed to the pure-Schelling decision). No un-mediated fallback exists, by design. */
+            baseagent_abm_model_access_ask_error_free(&err);
         }
-        /* else: refused / rate-limited / backend-unavailable -> keep `want_move = !happy_baseline`
-         * (fail closed to the pure-Schelling decision). No un-mediated fallback exists, by design. */
     }
 
     /* 4. Act through the locale capability only. If relocating, ask the view for nearby empty cells
      *    and pick one with the private rng (ports/c/schelling.c census_empty_cells + move_to). */
     if (want_move) {
-        baseagent_abm_list_cell_t empties;
+        baseagent_abm_locale_list_cell_t empties;
         baseagent_abm_locale_method_view_empty_cells(view, &empties);
         size_t n = empties.len < (size_t)BA_MAX_EMPTIES ? empties.len : (size_t)BA_MAX_EMPTIES;
         if (n > 0) {
-            uint32_t pick = baseagent_abm_rng_method_stream_int_below(rng, (uint32_t)n);
+            uint32_t pick = baseagent_abm_rng_method_stream_handle_int_below(rng, (uint32_t)n);
             baseagent_abm_locale_cell_t dest = empties.ptr[pick];
             baseagent_abm_locale_method_view_move_to(view, &dest);
         }
-        baseagent_abm_list_cell_free(&empties);   /* the list is guest-owned; release it */
+        baseagent_abm_locale_list_cell_free(&empties);   /* the list is guest-owned; release it */
     }
 
     /* 5. MARKET — bind and exercise the fourth import so the whole augmented-agent surface is live
      *    (the world imports all four). A ZI-style touch: observe the best bid (option<f64>) and, if
      *    the book is empty, post a token bid. Attenuated authority: we see quotes, never the book. */
     baseagent_abm_market_own_handle_t mkt_own = baseagent_abm_market_get_handle();
-    baseagent_abm_market_borrow_handle_t mkt = baseagent_abm_borrow_handle(mkt_own);
-    baseagent_abm_option_f64_t bb;
-    baseagent_abm_market_method_handle_best_bid(mkt, &bb);
-    if (!bb.is_some) {
-        double px = 1.0 + baseagent_abm_rng_method_stream_next(rng) * 99.0;  /* ~U[1,100) */
+    baseagent_abm_market_borrow_handle_t mkt = baseagent_abm_market_borrow_handle(mkt_own);
+    /* wit-bindgen c lowers `option<f64>` as: returns bool (is-some), writing the value to `*ret`. */
+    double bb;
+    bool has_bid = baseagent_abm_market_method_handle_best_bid(mkt, &bb);
+    if (!has_bid) {
+        double px = 1.0 + baseagent_abm_rng_method_stream_handle_next(rng) * 99.0;  /* ~U[1,100) */
         baseagent_abm_market_method_handle_post_bid(mkt, px);
     }
 
     /* 6. Release the host-minted handles (owned resources dropped back to the host table). */
     baseagent_abm_market_handle_drop_own(mkt_own);
     baseagent_abm_model_access_model_drop_own(model_own);
-    baseagent_abm_rng_stream_drop_own(rng_own);
+    baseagent_abm_rng_stream_handle_drop_own(rng_own);
     baseagent_abm_locale_view_drop_own(view_own);
 
     /* Schelling agents never die; the augmentation degrades, it does not kill the agent. */

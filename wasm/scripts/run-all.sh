@@ -13,7 +13,8 @@ echo
 declare -A RESULT
 for g in rust ccpp endojs; do
   echo; log "================= build $g ================="
-  if bash "$here/build-$g.sh"; then RESULT[$g]="PASS"; else RESULT[$g]="FAIL (see log above)"; fi
+  # merge stderr into stdout so tool/`die` errors are captured even when you redirect with `>`
+  if bash "$here/build-$g.sh" 2>&1; then RESULT[$g]="PASS"; else RESULT[$g]="FAIL (see log above)"; fi
 done
 
 echo; log "================= SUMMARY ================="

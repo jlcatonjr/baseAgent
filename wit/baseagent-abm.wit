@@ -34,11 +34,14 @@ interface locale {
 
 /// A private, reproducible randomness capability (POLA for stochasticity, doc 01 §3).
 interface rng {
-    resource stream {
+    // NB: the resource is `stream-handle`, not `stream` — `stream` is a RESERVED keyword in current
+    // WIT (WASI 0.3 async built-in type), and naming a resource `stream` is a parse error in
+    // wit-parser / wasm-tools / wit-bindgen / jco. (Caught when the real toolchain first parsed this.)
+    resource stream-handle {
         next: func() -> f64;                          // uniform [0,1)
         int-below: func(n: u32) -> u32;
     }
-    get-stream: func() -> stream;                     // accessor (B4): host mints the private stream
+    get-stream: func() -> stream-handle;              // accessor (B4): host mints the private stream
 }
 
 /// A market capability: post orders + observe best quotes, but NOT the order book or other traders'

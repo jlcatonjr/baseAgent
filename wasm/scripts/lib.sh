@@ -7,6 +7,14 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WASM_DIR="$REPO_ROOT/wasm"
 ART="$WASM_DIR/wasm-artifacts"
 
+# rustup installs cargo-component / wasm-tools / wit-bindgen into ~/.cargo/bin, which it adds to your
+# shell PROFILE — but a non-login shell running these scripts won't have sourced that. Put it on PATH
+# here so every build script finds the tools regardless of how the shell was started. (This was the
+# cause of the first run's "cargo ABSENT" + instant rust/ccpp failure.)
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+case ":$PATH:" in *":$HOME/.cargo/bin:"*) ;; *) [ -d "$HOME/.cargo/bin" ] && PATH="$HOME/.cargo/bin:$PATH";; esac
+export PATH
+
 c_reset=$'\033[0m'; c_ok=$'\033[32m'; c_warn=$'\033[33m'; c_err=$'\033[31m'; c_dim=$'\033[2m'
 log()  { printf '%s==>%s %s\n' "$c_dim" "$c_reset" "$*"; }
 ok()   { printf '%s  ok%s %s\n' "$c_ok" "$c_reset" "$*"; }
