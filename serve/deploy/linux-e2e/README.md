@@ -21,8 +21,9 @@ cp serve/deploy/linux-e2e/src/main.rs /tmp/e2e/src/
 cp wit/baseagent-abm.wit /tmp/e2e/wit/
 cp wasm/wasm-artifacts/ccpp-augmented.component.wasm /tmp/e2e/component.wasm
 tar -C /tmp -czf /tmp/e2e.tgz e2e
-sshpass -p "$testLinux_PASSWORD" scp -P 2222 -o StrictHostKeyChecking=no /tmp/e2e.tgz "$UH:e2e.tgz"
-sshpass -p "$testLinux_PASSWORD" ssh -p 2222 -o StrictHostKeyChecking=no "$UH" 'rm -rf ~/e2e && tar -xzf ~/e2e.tgz -C ~ && bash ~/e2e/run.sh'
+# NOTE: use an ABSOLUTE remote path — newer macOS scp (SFTP) fails silently on relative dests.
+sshpass -p "$testLinux_PASSWORD" scp -P 2222 -o StrictHostKeyChecking=no /tmp/e2e.tgz "$UH:/tmp/e2e.tgz"
+sshpass -p "$testLinux_PASSWORD" ssh -p 2222 -o StrictHostKeyChecking=no "$UH" 'rm -rf ~/e2e && tar -xzf /tmp/e2e.tgz -C ~ && bash ~/e2e/run.sh'
 ```
 
 The **first** run installs `rustup` + `build-essential` and compiles wasmtime (~10–15 min); later runs
