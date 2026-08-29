@@ -6,82 +6,48 @@ mod bindings {
     wasmtime::component::bindgen!({
         inline: r#"
 package baseagent:abm@0.1.0;
-
-/// Scoped spatial capability: an agent sees its neighbourhood and can move within it — never the
-/// whole grid (POLA; the model owns the grid, mints one `locale` per agent, doc 01 §3).
 interface locale {
-    record cell { x: u32, y: u32 }
-    resource view {
-        here: func() -> cell;
-        /// Counts, not objects: how many neighbours match / differ on a categorical tag (the
-        /// Schelling census pattern — neighbour OBJECTS never cross to the agent).
-        census: func(tag: u32) -> tuple<u32, u32>;   // (same, other)
-        empty-cells: func() -> list<cell>;
-        /// A scalar resource reading within reach (the Sugarscape sugar-view pattern).
-        resource-at: func(c: cell) -> f64;
-        move-to: func(c: cell);
-    }
-    /// Accessor (Phase-0 / audit B4): the host mints THIS agent's scoped view. Without an accessor
-    /// or constructor a guest importing the interface has no way to obtain a handle, so the world is
-    /// not instantiable. The host owns the grid and hands back a view bound to this agent's cell.
-    get-view: func() -> view;
+  record cell { x: u32, y: u32 }
+  resource view {
+    here: func() -> cell;
+    census: func(tag: u32) -> tuple<u32, u32>;
+    empty-cells: func() -> list<cell>;
+    resource-at: func(c: cell) -> f64;
+    move-to: func(c: cell);
+  }
+  get-view: func() -> view;
 }
-
-/// A private, reproducible randomness capability (POLA for stochasticity, doc 01 §3).
 interface rng {
-    // NB: the resource is `stream-handle`, not `stream` — `stream` is a RESERVED keyword in current
-    // WIT (WASI 0.3 async built-in type), and naming a resource `stream` is a parse error in
-    // wit-parser / wasm-tools / wit-bindgen / jco. (Caught when the real toolchain first parsed this.)
-    resource stream-handle {
-        next: func() -> f64;                          // uniform [0,1)
-        int-below: func(n: u32) -> u32;
-    }
-    get-stream: func() -> stream-handle;              // accessor (B4): host mints the private stream
+  resource stream-handle {
+    next: func() -> f64;
+    int-below: func(n: u32) -> u32;
+  }
+  get-stream: func() -> stream-handle;
 }
-
-/// A market capability: post orders + observe best quotes, but NOT the order book or other traders'
-/// private values (the zero-intelligence-traders pattern; attenuated exchange authority).
 interface market {
-    resource handle {
-        post-bid: func(price: f64);
-        post-ask: func(price: f64);
-        best-bid: func() -> option<f64>;
-        best-ask: func() -> option<f64>;
-        my-fill: func() -> option<f64>;               // this trader's executed price, if any
-    }
-    get-handle: func() -> handle;                     // accessor (B4): host mints the bound handle
+  resource handle {
+    post-bid: func(price: f64);
+    post-ask: func(price: f64);
+    best-bid: func() -> option<f64>;
+    best-ask: func() -> option<f64>;
+    my-fill: func() -> option<f64>;
+  }
+  get-handle: func() -> handle;
 }
-
-/// The AUGMENTATION capability (doc 01 §4): "ask the model". Adversarial — an agent holding this is
-/// pulled into the confined tier (Tracks C/D). Unforgeable handle, never the model object (S3).
 interface model-access {
-    variant ask-error { rate-limited, refused(string), backend-unavailable }
-    resource model {
-        ask: func(prompt: string) -> result<string, ask-error>;
-    }
-    /// Accessor (B4): the host (the Capability-Manager) mints the mediated model handle. The backend
-    /// lives ONLY behind this host-owned resource — never in the guest's world — which is what makes
-    /// the mediation unforgeable under the wasm boundary (the guest cannot reach the backend at all).
-    get-model: func() -> model;
+  variant ask-error { rate-limited, refused(string), backend-unavailable }
+  resource model {
+    ask: func(prompt: string) -> result<string, ask-error>;
+  }
+  get-model: func() -> model;
 }
-
-/// A PLAIN modeled agent: imports only non-adversarial capabilities; exports `step`. Trusted native,
-/// no confinement machinery (doc 01 §2, the efficiency path).
 world plain-agent {
-    import locale;
-    import rng;
-    import market;
-    export step: func() -> bool;                      // returns still-alive
+  import locale; import rng; import market;
+  export step: func() -> bool;
 }
-
-/// An LLM-AUGMENTED modeled agent: the SAME base + the `model-access` import (the augmentation). Its
-/// authority closure now includes the adversarial capability -> confined tier (Tracks C/D).
 world augmented-agent {
-    import locale;
-    import rng;
-    import market;
-    import model-access;                              // the one added import = the augmentation
-    export step: func() -> bool;
+  import locale; import rng; import market; import model-access;
+  export step: func() -> bool;
 }
 "#,
         world: "augmented-agent",

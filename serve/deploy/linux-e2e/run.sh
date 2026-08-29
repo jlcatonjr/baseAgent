@@ -4,6 +4,7 @@
 # Pass the sudo password as SUDO_PW=... in the environment so build-essential installs non-interactively.
 set -e
 cd "$(dirname "$0")"
+rm -rf wit deps   # remove any stale wit/ dir left by earlier (path-based) runs — WIT is now inlined
 
 if ! command -v cc >/dev/null 2>&1; then
   echo "[setup] installing build-essential (C toolchain) via sudo -S"
