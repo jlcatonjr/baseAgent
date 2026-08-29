@@ -18,7 +18,12 @@ if ! command -v cargo >/dev/null 2>&1 && [ ! -x "$HOME/.cargo/bin/cargo" ]; then
 fi
 source "$HOME/.cargo/env" 2>/dev/null || export PATH="$HOME/.cargo/bin:$PATH"
 
-echo "[build] cargo build --release (first build compiles wasmtime, ~10-15 min)"
+echo "  bindgen mode in shipped source: $(grep -oE 'inline:|path: *"wit"' src/main.rs | head -1)"
+# The VM clock is ~7 days behind, so source files land with future mtimes and cargo's fingerprint
+# cache can reuse a STALE compile of a previous source. Force a rebuild of just our crate (wasmtime
+# deps stay cached), so the shipped source is always what's built.
+cargo clean -p linux-e2e 2>/dev/null || true
+echo "[build] cargo build --release (wasmtime cached after first run; our crate ~1-2 min)"
 cargo build --release 2>&1 | tee /tmp/build.log | tail -6
 BIN=target/release/component-host
 if [ ! -x "$BIN" ]; then
