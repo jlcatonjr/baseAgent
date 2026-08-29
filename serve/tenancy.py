@@ -31,6 +31,11 @@ class MultiTenantHost:
     def register(self, tenant: str, host) -> None:
         self._hosts[tenant] = host
 
+    def deregister(self, tenant: str) -> None:
+        """Remove a tenant's route (idempotent). Used by the OP4 TenantSupervisor teardown so it need
+        not reach into the private `_hosts` dict."""
+        self._hosts.pop(tenant, None)
+
     def tenants(self) -> tuple:
         return tuple(sorted(self._hosts))
 

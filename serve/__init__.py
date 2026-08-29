@@ -16,6 +16,11 @@ from serve.tenancy import MultiTenantHost, TenantDenied
 from serve.audit import AuditSink
 from serve.secrets import (SecretsBroker, SecretProvider, EnvSecretProvider, FileSecretProvider,
                            BrokeredBackend, RedactedSecret, SecretUnavailable)
+from serve.secrets_providers import VaultSecretProvider, SystemdCredsProvider
+from serve.telemetry import (LedgerSink, InMemoryLedgerSink, LedgerExporter, LedgerExportError,
+                             MetricsRecorder, TracerHook, NoopMetricsRecorder, NoopTracerHook,
+                             AlertRule, AlertRuleError, load_alert_rules, validate_alert_rules,
+                             default_alert_rules, DEFAULT_ALERT_RULES)
 from serve.host import AppTierHost, BOUNDARY_NOTE
 
 __all__ = [
@@ -26,5 +31,10 @@ __all__ = [
     "MultiTenantHost", "TenantDenied",
     "SecretsBroker", "SecretProvider", "EnvSecretProvider", "FileSecretProvider",
     "BrokeredBackend", "RedactedSecret", "SecretUnavailable",
+    "VaultSecretProvider", "SystemdCredsProvider",
+    "LedgerSink", "InMemoryLedgerSink", "LedgerExporter", "LedgerExportError",
+    "MetricsRecorder", "TracerHook", "NoopMetricsRecorder", "NoopTracerHook",
+    "AlertRule", "AlertRuleError", "load_alert_rules", "validate_alert_rules",
+    "default_alert_rules", "DEFAULT_ALERT_RULES",
     "AuditSink", "AppTierHost", "BOUNDARY_NOTE",
 ]

@@ -3,9 +3,9 @@
 
 > **Auto-generated.** Regenerated on every commit that touches the `serve` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **10**
+- Modules mapped: **14**
 - Packages: **2**
-- Internal import edges: **16**
+- Internal import edges: **22**
 - Distinct external dependencies: **0**
 
 ---
@@ -22,8 +22,8 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 | Package | Modules | Depends on |
 | --- | --- | --- |
-| `serve` | 8 | — |
-| `serve.deploy` | 2 | `serve` |
+| `serve` | 10 | — |
+| `serve.deploy` | 4 | `serve` |
 
 ---
 
@@ -39,16 +39,20 @@ Every module, coloured by package (full adjacency in the table below).
 
 | Module | Imports (internal) | Imported by |
 | --- | --- | --- |
-| `serve` | `serve.audit`, `serve.egress`, `serve.host`, `serve.limits`, `serve.secrets`, `serve.store`, `serve.tenancy` | — |
+| `serve` | `serve.audit`, `serve.egress`, `serve.host`, `serve.limits`, `serve.secrets`, `serve.secrets_providers`, `serve.store`, `serve.telemetry`, `serve.tenancy` | — |
 | `serve.audit` | `serve.store` | `serve`, `serve.host` |
-| `serve.deploy.egress_proxy` | `serve.deploy.egress_reference`, `serve.egress` | — |
+| `serve.deploy.egress_gate_runner` | `serve.deploy.egress_proxy`, `serve.egress` | — |
+| `serve.deploy.egress_proxy` | `serve.deploy.egress_reference`, `serve.egress` | `serve.deploy.egress_gate_runner` |
 | `serve.deploy.egress_reference` | `serve.egress` | `serve.deploy.egress_proxy` |
-| `serve.egress` | — | `serve`, `serve.deploy.egress_proxy`, `serve.deploy.egress_reference`, `serve.host` |
+| `serve.deploy.supervisor` | `serve.tenancy` | — |
+| `serve.egress` | — | `serve`, `serve.deploy.egress_gate_runner`, `serve.deploy.egress_proxy`, `serve.deploy.egress_reference`, `serve.host` |
 | `serve.host` | `serve.audit`, `serve.egress`, `serve.limits`, `serve.secrets`, `serve.store` | `serve` |
 | `serve.limits` | — | `serve`, `serve.host` |
-| `serve.secrets` | — | `serve`, `serve.host` |
+| `serve.secrets` | — | `serve`, `serve.host`, `serve.secrets_providers` |
+| `serve.secrets_providers` | `serve.secrets` | `serve` |
 | `serve.store` | — | `serve`, `serve.audit`, `serve.host` |
-| `serve.tenancy` | — | `serve` |
+| `serve.telemetry` | — | `serve` |
+| `serve.tenancy` | — | `serve`, `serve.deploy.supervisor` |
 
 ---
 
@@ -109,7 +113,9 @@ digraph "serve architecture" {
         "serve.host",
         "serve.limits",
         "serve.secrets",
+        "serve.secrets_providers",
         "serve.store",
+        "serve.telemetry",
         "serve.tenancy"
       ],
       "external": [],
@@ -123,6 +129,17 @@ digraph "serve architecture" {
       "is_package": false,
       "imports_internal": [
         "serve.store"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "serve.deploy.egress_gate_runner": {
+      "package": "serve.deploy",
+      "path": "serve/deploy/egress_gate_runner.py",
+      "is_package": false,
+      "imports_internal": [
+        "serve.deploy.egress_proxy",
+        "serve.egress"
       ],
       "external": [],
       "repo_local": []
@@ -144,6 +161,16 @@ digraph "serve architecture" {
       "is_package": false,
       "imports_internal": [
         "serve.egress"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "serve.deploy.supervisor": {
+      "package": "serve.deploy",
+      "path": "serve/deploy/supervisor.py",
+      "is_package": false,
+      "imports_internal": [
+        "serve.tenancy"
       ],
       "external": [],
       "repo_local": []
@@ -192,6 +219,16 @@ digraph "serve architecture" {
       "external": [],
       "repo_local": []
     },
+    "serve.secrets_providers": {
+      "package": "serve",
+      "path": "serve/secrets_providers.py",
+      "is_package": false,
+      "imports_internal": [
+        "serve.secrets"
+      ],
+      "external": [],
+      "repo_local": []
+    },
     "serve.store": {
       "package": "serve",
       "path": "serve/store.py",
@@ -201,6 +238,14 @@ digraph "serve architecture" {
       "repo_local": [
         "augment"
       ]
+    },
+    "serve.telemetry": {
+      "package": "serve",
+      "path": "serve/telemetry.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
     },
     "serve.tenancy": {
       "package": "serve",
@@ -240,7 +285,15 @@ digraph "serve architecture" {
     },
     {
       "source": "serve",
+      "target": "serve.secrets_providers"
+    },
+    {
+      "source": "serve",
       "target": "serve.store"
+    },
+    {
+      "source": "serve",
+      "target": "serve.telemetry"
     },
     {
       "source": "serve",
@@ -249,6 +302,14 @@ digraph "serve architecture" {
     {
       "source": "serve.audit",
       "target": "serve.store"
+    },
+    {
+      "source": "serve.deploy.egress_gate_runner",
+      "target": "serve.deploy.egress_proxy"
+    },
+    {
+      "source": "serve.deploy.egress_gate_runner",
+      "target": "serve.egress"
     },
     {
       "source": "serve.deploy.egress_proxy",
@@ -261,6 +322,10 @@ digraph "serve architecture" {
     {
       "source": "serve.deploy.egress_reference",
       "target": "serve.egress"
+    },
+    {
+      "source": "serve.deploy.supervisor",
+      "target": "serve.tenancy"
     },
     {
       "source": "serve.host",
@@ -281,6 +346,10 @@ digraph "serve architecture" {
     {
       "source": "serve.host",
       "target": "serve.store"
+    },
+    {
+      "source": "serve.secrets_providers",
+      "target": "serve.secrets"
     }
   ],
   "external_dependencies": [],

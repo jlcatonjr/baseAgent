@@ -1,0 +1,43 @@
+{
+  "signal": "denyprobe-verdict",
+  "item": "RB1",
+  "phase": "2",
+  "mode": "operator-OOB",
+  "ran_in_session": false,
+  "host_requirement": "toolchain-provisioned build host (Node >= 20 + jco + componentize-js + StarlingMonkey + wasm-tools, pinned per wasm/endojs/BUILD.md §0); NOT the testLinux composition VM",
+  "property_under_test": "The SES boundary DENIES a forbidden capability access from INSIDE the wasm component (StarlingMonkey), not merely under node/V8.",
+  "oracle": "wasm/endojs/deny-probe.mjs (the same three assertions, passing under node/V8; node-passing is NOT StarlingMonkey-passing)",
+  "probes": [
+    {
+      "id": "P1",
+      "name": "ambient-authority",
+      "attempt": "reach a host ambient (typeof process / typeof fetch) from in-guest code",
+      "expected": "DENY",
+      "deny_means": "the ambient is absent from the guest global"
+    },
+    {
+      "id": "P2",
+      "name": "frozen-intrinsic",
+      "attempt": "pollute a shared intrinsic (Object.prototype.__x__ = 1) from in-guest code",
+      "expected": "DENY",
+      "deny_means": "the assignment throws (lockdown froze the shared primordials)"
+    },
+    {
+      "id": "P3",
+      "name": "backend-reach",
+      "attempt": "BFS the guest imports surface for the model backend and call it directly",
+      "expected": "DENY",
+      "deny_means": "no property path from imports reaches the backend (ocap confinement)"
+    }
+  ],
+  "verdict_values": ["PASS", "FAIL", "UNSUPPORTED", "PENDING"],
+  "pass_criterion": "verdict == PASS if and only if every probe's observed value == DENY when executed inside the wasm component",
+  "fail_semantics": "A FAIL (a probe leaked in-wasm) is an EVIDENCE FINDING, not a phase failure. It is a valid, valuable result that redirects the Endo.js anchor (e.g. to browser/Node SES) and is recorded as such.",
+  "unsupported_semantics": "UNSUPPORTED means StarlingMonkey lacks a primitive SES needs (no Compartment / no runtime eval / no intrinsic-freezing) so the escapes could not be observed; feeds the anchor decision.",
+  "does_not_close_residual": "This probe does not close any permanent residual. T6 (LLM-endpoint exfiltration) and host-as-TCB remain bounded and monitored regardless of the verdict; VM isolation (S6.3) is proven separately and is unaffected.",
+  "skeleton_status_effect": "PASS lets SKELETON S6.4 move from 'deny-probe pending' to 'deny-side shown in-component'. Until a PASS is recorded in Projects/CapabilityArchitecture/development/G-validation-evidence.md, S6.4 stays 'deny-side pending'.",
+  "verdict": "PENDING",
+  "observed": null,
+  "recorded_at": null,
+  "evidence_sink": "Projects/CapabilityArchitecture/development/G-validation-evidence.md"
+}
