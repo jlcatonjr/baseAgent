@@ -1,0 +1,19 @@
+baseAgent wasmtime WT resource limits (fuel + StoreLimits memory) — captured ON-TARGET transcript
+target: testLinux VM (VirtualBox), Linux 7.0.0-30-generic aarch64
+toolchain: rustc/cargo 1.98.0 (installed on the VM), wasmtime crate 48.0.1
+date: 2026-08-29
+runner: serve/deploy/host-build-wtlimits.sh -> serve/deploy/wt-limits/ (cargo run --release, 2m25s build)
+scope: the RUNTIME boundary confines RESOURCES, not just authority — via a real wasmtime host embedding:
+       fuel bounds CPU (runaway guest trapped) and StoreLimits bounds memory (memory-bomb guest trapped
+       when grow is denied). The host process survives both. This is the authoritative WT-memory gate
+       (host-imposed StoreLimits), not the CLI module-max shortcut.
+honesty: closes nothing — T6 (LLM-endpoint exfiltration) and host-as-TCB stay permanent.
+
+--- captured stdout ---
+fuel:runaway-guest-trapped = true
+  -> wasm trap: all fuel consumed by WebAssembly
+fuel:bounded-call-ok = true
+memory:bomb-contained = true
+  -> wasm trap: wasm `unreachable` instruction executed
+
+RESULT: wasmtime resource limits ENFORCED — runaway (fuel) + memory-bomb (StoreLimits) both stopped, host survived.

@@ -282,6 +282,9 @@ _RECORDED_ONTARGET = (
     ("2026-08-29-wt-fuel-ontarget.txt", "ON-TARGET WT-FUEL GATE GREEN",
      ("WT-fuel-runaway-trapped",),
      "on-target (testLinux, wasmtime 48.0.1) runaway trapped by fuel exhaustion"),
+    ("2026-08-29-wt-memory-ontarget.txt", "memory:bomb-contained = true",
+     ("WT-memory-bomb-contained",),
+     "on-target (testLinux, wasmtime 48.0.1) memory-bomb contained by StoreLimits (grow denied -> trap)"),
 )
 
 

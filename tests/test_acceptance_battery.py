@@ -153,14 +153,14 @@ def test_recorded_ontarget_transcripts_make_egress_and_layerc_gates_green():
     verdicts = {v.gate_id: v for v in battery.run()}
     green_ids = ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip",
                  "LC-T5-netns-deny", "LC-T1T4-fs-confinement", "LC-DoS-cgroup-memcap", "LC-no-new-privs",
-                 "WT-fuel-runaway-trapped")
+                 "WT-fuel-runaway-trapped", "WT-memory-bomb-contained")
     for gid in green_ids:
         assert verdicts[gid].verdict == "green", (gid, verdicts[gid].verdict)
         assert verdicts[gid].transcript.strip()                      # green carries its transcript
-    assert battery.green_count() == 8                                 # exactly the captured gates
+    assert battery.green_count() == 9                                 # exactly the captured gates
     assert verdicts["EG-G4-key-isolation"].verdict != "green"        # record-only, never green from this run
-    assert verdicts["SV-per-tenant-isolation"].verdict != "green"    # needs Rust component build → pending
-    assert verdicts["WT-memory-bomb-contained"].verdict != "green"   # not yet captured → pending
+    assert verdicts["SV-per-tenant-isolation"].verdict != "green"    # needs the component-host build → pending
+    assert verdicts["TEL-ledger-export-live"].verdict != "green"     # needs a real sink → pending
 
 
 def test_missing_transcript_yields_no_green_egress_gates(tmp_path):
