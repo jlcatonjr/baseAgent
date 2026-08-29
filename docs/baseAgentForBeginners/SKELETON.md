@@ -175,8 +175,13 @@
    termination proof**. Docs 06/07/13 carry an explicit "hard stop before building a policy
    language/engine" guardrail — scoped to *that* engine, **not** to the enforcement logic that ships.
    Editions must present the token engine as a direction, and the enforcement logic as real.
+4. **The hard stop is now documented, not just asserted ⚙.** The engine has a formal **design dossier**
+   (`docs/specs/policy-engine-dossier.md`) and an **UNSIGNED, operator-confirmed sanction request**
+   (`docs/specs/policy-engine-sanction-request.md`) — the guardrail was *honored*, so **no engine code
+   was written**; the design is captured, the build gated.
 **Source.** `augment/caveat.py`; `augment/manager.py`; `tests/test_caveat.py`;
-`tests/test_augment_edge.py`; docs 06, 07, 13. **Dial.** R Full · D Core · S Light · E Skip.
+`tests/test_augment_edge.py`; docs 06, 07, 13; `docs/specs/policy-engine-dossier.md`;
+`docs/specs/policy-engine-sanction-request.md`. **Dial.** R Full · D Core · S Light · E Skip.
 
 **S6.6 The model-access seam — confining the LLM.** ✅ *(mediation logic implemented & tested; a real LLM backend is host-pluggable)*
 1. The **LLM backend lives host-side**, behind a **host-owned `model` resource**; the guest holds only
@@ -305,10 +310,19 @@ accessor, caveat, confinement, blast radius, Route-C / Route-W.
    and the **host is the trust root** (mis-wiring is a named failure mode, doc 03 §6.4). A "confined"
    agent means fs-confined + sibling-read-excluded + network-default-denied-to-one-endpoint — **not**
    "cannot exfiltrate."
-4. **Honest ceiling of the shipped tier:** the Python manager is **"discipline, not a runtime boundary"**
+4. **The residuals are now on a standing register with a mechanical guard.**
+   `docs/residuals-register.md` records **R1 (T6)** and **R2 (host-as-TCB)** — each with its bound,
+   monitoring, owner, and review cadence — and a CI lint, `scripts/check_no_closed_residual.py`
+   (+ `tests/test_no_closed_residual.py`, 7 tests), **fails the build if any prose attaches
+   "closed / eliminated / resolved" to T6 or host-TCB.** The discipline "never call these closed" is
+   thus enforced, not merely intended. (The lint correctly still permits the honest "T1/T4/T5/DoS *are*
+   closed on Linux" claims — it is scoped to the two permanent residuals.)
+5. **Honest ceiling of the shipped tier:** the Python manager is **"discipline, not a runtime boundary"**
    until Layers A/B/C wrap it — its own docstring says so, and `test_augment.py` *demonstrates*
    reflection reaching the backend rather than hiding it.
-**Source.** `augment/manager.py`, `augment/README.md`; doc 03 §5.1, §6; `docs/operator-oob-runbook.md`;
+**Source.** `augment/manager.py`, `augment/README.md`; doc 03 §5.1, §6; `docs/residuals-register.md`;
+`scripts/check_no_closed_residual.py`; `docs/specs/t6-bounding.spec.md`;
+`docs/specs/host-tcb-hardening.spec.md`; `docs/operator-oob-runbook.md`;
 `docs/runbooks/os-enforced-confinement-macos.md`.
 **Dial.** R Full · D Full · S Core · E Light.
 
@@ -347,7 +361,18 @@ accessor, caveat, confinement, blast radius, Route-C / Route-W.
    component-host runs *inside* the Layer-C gates (netns + cgroup) on the real kernel — runtime boundary
    and OS sandbox composed. Remaining is the **operational plane** (egress proxy, secrets, gateway,
    telemetry, orchestration) — deployment engineering, not capability; T6 and host-TCB stay ⛔.
-**Source.** `production-readiness-report.md` §5–6.2; `serve/`; `wasm/boundary-evidence.md`; doc 16; doc 03 §4.C.
+6. **The operational plane now has an in-session blueprint 🔨 (reference, not a deployment).** An A1–A7
+   index (`serve/deploy/operational-plane.md`) separates what exists in-session from what stays
+   operator-OOB; the egress control point has a tested **reference**, `serve/deploy/egress_reference.py`
+   (`EgressGuard`: allowlist one endpoint + DLP + rate + size, 5 gates) — explicitly **reference logic,
+   not a network boundary** (it bounds T6 only once the OS layer forces sole egress through it); and the
+   two residuals have handoff **specs** (`docs/specs/t6-bounding.spec.md`,
+   `docs/specs/host-tcb-hardening.spec.md`). The enforcing proxy/secrets/gateway/telemetry themselves
+   stay 🔨 operator-OOB — **no production is stood up in-session.** The full repo suite is now
+   **71 `pytest` passing** (46 modeling core + 25 app-tier/production reference: 13 `serve/` + 5 egress
+   + 7 never-closed guard).
+**Source.** `production-readiness-report.md` §5–6.2; `serve/`; `serve/deploy/operational-plane.md`;
+`serve/deploy/egress_reference.py`; `docs/specs/`; `wasm/boundary-evidence.md`; doc 16; doc 03 §4.C.
 **Dial.** R Full · D Full · S Light · E Skip.
 
 ---

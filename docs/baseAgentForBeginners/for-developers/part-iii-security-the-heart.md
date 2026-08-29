@@ -74,7 +74,9 @@ every call (macaroon/Biscuit lineage).
   `attenuate()` is **monotonic**; `evaluate()` is **fail-closed / unknown-op-reject**. Tests:
   `test_caveat.py` (10), `test_augment_edge.py` (8). You can use this today.
 - **⚙ Design-only:** the portable **Biscuit/Datalog** token engine + termination proof (docs 06/07/13,
-  "hard stop"). Don't build against it.
+  "hard stop"). Don't build against it — the design is captured in
+  [`docs/specs/policy-engine-dossier.md`](../../specs/policy-engine-dossier.md) with an UNSIGNED sanction
+  request; the hard stop was honored, so **no engine code exists.**
 
 ## The model-access seam — confining the LLM {#S6.6}
 

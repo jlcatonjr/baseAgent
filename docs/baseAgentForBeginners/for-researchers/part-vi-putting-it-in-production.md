@@ -45,7 +45,11 @@ Two honest points a researcher should carry away:
    that same channel can be used to *smuggle information out* (hidden in the questions it sends and the
    answers it reads). This can be **limited** — scanning and rate-limiting the traffic — but **not
    eliminated**. Any honest description of "a confined agent" must include this open channel; "confined"
-   never means "cannot leak."
+   never means "cannot leak." This honesty is now written into a standing **residuals register**
+   ([`docs/residuals-register.md`](../../residuals-register.md), covering this leak and the "you must trust
+   the host" assumption) and *enforced by a test* — a small checker fails the build if any document ever
+   calls these two limits "closed," "eliminated," or "resolved." The discipline is mechanical, not just a
+   promise.
 
 What is *not* yet built is the surrounding **service plumbing** — a place to keep secrets, the
 one-endpoint network gateway, and the machinery to run many customers at once. That is ordinary
@@ -56,5 +60,8 @@ engineering, not a gap in the security mechanisms, which are demonstrated.
 The security mechanisms are **built and shown working on real Linux** — the sandbox runtime, the resource
 limits, the network isolation, the mediation, and all of them composed around a running agent. Turning
 that into a deployed *service* is the remaining engineering: the secrets store, the controlled-network
-proxy, and multi-customer orchestration. The hard security thinking is done *and demonstrated*; this last
-part is plumbing. Full architecture: [Reference S15](../reference/part-vi-putting-it-in-production.md#S15).
+proxy, and multi-customer orchestration. That plumbing now has a **written blueprint** — an index that
+lists each piece and marks what exists as a reference versus what an operator must still build, plus a
+tested *reference* for the network gateway's screening logic (not yet a real network wall). The hard
+security thinking is done *and demonstrated*; this last part is plumbing with a plan. Full architecture:
+[Reference S15](../reference/part-vi-putting-it-in-production.md#S15).

@@ -36,7 +36,10 @@ Two honest things to know:
    AI model — and that same conversation can be used to *smuggle information out*, hidden inside the
    questions it asks and the answers it gets back. You can **watch and limit** that conversation, but you
    can't completely stop it. So "safely confined" here honestly means "locked down *except* for that one
-   supervised conversation" — never "can't possibly leak anything."
+   supervised conversation" — never "can't possibly leak anything." To keep everyone honest about this,
+   the project now keeps a short **written list** of the handful of things that can never be fully
+   sealed — this leak, and the fact that you have to trust the computer itself — and an **automatic check
+   refuses to let anyone quietly describe them as "fixed."**
 
 In short: the safety mechanisms are built and proven to work. What's *not* finished is the surrounding
 "front desk" around them — a secure place to keep passwords, the single supervised phone line to the AI,

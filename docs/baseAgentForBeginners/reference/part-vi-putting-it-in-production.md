@@ -74,6 +74,24 @@ WASM components are validated by the operator (S6.3/S6.4).
 - **The host is the trust root.** Everything assumes a correctly-wired, uncompromised host; doc 03 §6.4
   names **mis-wiring** a first-class failure mode ("a boundary is only as good as its instantiation").
 
+**The residuals are now on a standing register, and "never closed" is mechanically enforced.**
+[`docs/residuals-register.md`](../../residuals-register.md) records **R1 (T6)** and **R2 (host-as-TCB)**
+— each with its precise statement, why it cannot be closed, its current bound, monitoring, owner, and
+review cadence. And a CI lint, [`scripts/check_no_closed_residual.py`](../../../scripts/check_no_closed_residual.py)
+(with `tests/test_no_closed_residual.py`, 7 tests), **fails the build the moment any prose in the repo
+attaches a closure word — closed, eliminated, resolved — to either permanent residual.** The guard is
+sentence-scoped and negation-aware, so it still permits the honest, *legitimate* closures —
+"T1/T4/T5/DoS *are* closed on Linux" passes — while catching any drift toward overclaiming the two
+permanent residuals. The discipline this whole chapter
+insists on ("document T6 as an open channel, never as closed") is thus no longer a convention a writer
+must remember; it is a test that fails.
+
+Two **handoff specs** accompany the register: [`docs/specs/t6-bounding.spec.md`](../../specs/t6-bounding.spec.md)
+(the egress controls that *bound* T6 — single-endpoint allow-list, outbound DLP, rate/size caps, OWASP-LLM
+injection screening, with acceptance gates) and [`docs/specs/host-tcb-hardening.spec.md`](../../specs/host-tcb-hardening.spec.md)
+(a minimal-TCB + wiring-verification checklist against the doc 03 §6.4 mis-wiring failure mode). Both frame
+every control as a **bound, never a closure.**
+
 **The ceiling of the shipped tier, in its own words.** The Python manager's docstring states it is
 **"discipline + policy, not a runtime boundary"** — reflection can reach `handle._manager._backend`, and
 `test_augment.py` *demonstrates* this rather than papering over it. Unforgeability arrives only when
@@ -142,6 +160,22 @@ egress proxy, secrets broker, request gateway, telemetry, multi-tenant orchestra
 deployment engineering, not new capability. And two limits stay ⛔ **permanent**: T6 (LLM-endpoint
 exfiltration, bounded but never closed) and host-as-TCB.
 
+**The operational plane now has an in-session blueprint 🔨 (reference, not a deployment).**
+[`serve/deploy/operational-plane.md`](../../../serve/deploy/operational-plane.md) is an **A1–A7 index**
+that separates, item by item, what exists in-session (reference/spec) from what stays operator-OOB (the
+real thing). The egress control point has a tested reference,
+[`serve/deploy/egress_reference.py`](../../../serve/deploy/egress_reference.py) — an `EgressGuard` that
+allow-lists one endpoint and applies DLP + rate + size (5 acceptance gates,
+`tests/test_egress_reference.py`) — but it is marked, emphatically, **reference logic, not a network
+boundary**: in-process an agent bypasses it exactly as `serve/`'s reflection bypass shows, and it *bounds*
+T6 only once the OS layer (Layer C) forces the agent's sole egress through the proxy that enforces it. The
+enforcing proxy, the secrets broker, the gateway, and telemetry themselves stay 🔨 **operator-OOB** — the
+blueprint indexes them, it does not stand them up. **No production is stood up in-session.** (The full repo
+suite is now **71 `pytest` passing**: 46 modeling core + 25 app-tier/production reference — 13 `serve/`,
+5 egress, 7 never-closed guard.)
+
 **Bottom line:** every security tier is now **demonstrated and composed on real Linux** — the hard,
-easy-to-botch decisions are right and shown working. A production deployment is the operational plane
-above (engineering) plus the two permanent residuals; it is no longer a question of unproven capability.
+easy-to-botch decisions are right and shown working — and the operational plane above it now has a
+**blueprint + specs + a tested egress reference**, with its enforcing deployment (proxy / secrets /
+gateway / telemetry) the remaining engineering. A production deployment is that operational plane plus the
+two permanent ⛔ residuals; it is no longer a question of unproven capability.

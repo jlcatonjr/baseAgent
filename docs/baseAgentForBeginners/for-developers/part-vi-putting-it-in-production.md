@@ -58,6 +58,17 @@ backend reachable only through it. Route-W components validated by the operator.
   "cannot exfiltrate."
 - **Host = trust root.** Mis-wiring is a first-class failure mode (doc 03 §6.4).
 
+**Both residuals are on a register with a CI guard you can wire in.**
+[`docs/residuals-register.md`](../../residuals-register.md) tracks R1 (T6) and R2 (host-as-TCB) — bound,
+monitoring, owner, cadence — and [`scripts/check_no_closed_residual.py`](../../../scripts/check_no_closed_residual.py)
+(`tests/test_no_closed_residual.py`, 7 tests) is a stdlib-only lint that **exits non-zero the moment any
+doc attaches a closure word — closed, eliminated, resolved — to either permanent residual.** Run it in
+CI: it's sentence-scoped and negation-aware, so honest "T1/T4/T5/DoS closed on Linux" claims pass while
+overclaims on the two permanent residuals fail. Handoff specs for the bounding work:
+[`docs/specs/t6-bounding.spec.md`](../../specs/t6-bounding.spec.md) (egress controls + acceptance gates)
+and [`docs/specs/host-tcb-hardening.spec.md`](../../specs/host-tcb-hardening.spec.md) (minimal-TCB +
+wiring-verification checklist).
+
 **Ceiling of the *Python* tier (its own docstring):** the Python manager is **"discipline, not a runtime
 boundary"** — reflection reaches `handle._manager._backend`, and `test_augment.py` demonstrates it.
 Unforgeability arrives only when Layers A/B/C wrap it — **now demonstrated and composed on real Linux**
@@ -92,6 +103,16 @@ under **wasmtime** with mediation + limits (`serve/deploy/component-host/`), the
 4/4 on real Linux, and the **end-to-end composition** (host *inside* Layer-C) passes on Linux
 (`serve/deploy/linux-e2e/`). What's left is the operational plane (orchestration, secrets, egress proxy,
 gateway, telemetry) — see the S14 list.
+
+**The operational plane now has a blueprint to build against 🔨 (reference, not a deployment).**
+[`serve/deploy/operational-plane.md`](../../../serve/deploy/operational-plane.md) is an **A1–A7 index**
+mapping each op-plane box to what exists in-session vs what's operator-OOB. The egress control point has a
+tested reference — [`serve/deploy/egress_reference.py`](../../../serve/deploy/egress_reference.py)
+(`EgressGuard`: allow-list one endpoint + DLP + rate + size; `tests/test_egress_reference.py`, 5 gates) —
+but treat it as **reference logic, not a network boundary**: in-process it's bypassable exactly like
+`serve/`'s egress, and it *bounds* T6 only once Layer C forces the sole egress through the enforcing proxy
+you deploy. **No production is stood up in-session.** Repo suite is now **71 passing** (46 core + 13 serve
++ 5 egress + 7 guard).
 
 Full detail + the mapping table: [Reference S15](../reference/part-vi-putting-it-in-production.md#S15).
 See also [`docs/modeling-vs-production.md`](../../modeling-vs-production.md).

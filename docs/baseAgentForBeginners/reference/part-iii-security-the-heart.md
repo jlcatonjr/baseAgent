@@ -150,7 +150,11 @@ narrowed by **caveats**: small typed predicates carried as **data** alongside a 
 **G2 termination proof** are a documented *direction* (docs 06/07/13), which carry an explicit "hard
 stop before building a policy language/engine." That guardrail is scoped to *that engine* — **not** to
 the enforcement logic above, which ships. Present the token engine as a direction; present the
-enforcement as real.
+enforcement as real. The direction is now captured in a formal **design dossier**
+([`docs/specs/policy-engine-dossier.md`](../../specs/policy-engine-dossier.md)) paired with an **UNSIGNED,
+operator-confirmed sanction request** ([`docs/specs/policy-engine-sanction-request.md`](../../specs/policy-engine-sanction-request.md)):
+the hard stop was **honored** — the design is written down and the build gated, and **no engine code was
+written.**
 
 **Security it promotes:** attenuation and revocation of *delegated* authority (least authority over
 time, not just at grant). **Ceiling:** the pinned vocabulary is intentionally limited; the portable,
