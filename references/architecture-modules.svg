@@ -1,58 +1,68 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928 422" width="928" height="422" font-family="monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 928 478" width="928" height="478" font-family="monospace">
   <title>serve — Module Dependencies</title>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <polygon points="0,0 10,5 0,10" fill="#8a8a8a"/>
     </marker>
   </defs>
-  <path d="M160,211 L240,211 C276,211 276,249 312,249 L488,249 C524,249 524,271 560,271 L632,271" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M160,211 L240,211 C276,211 276,69 312,69 L488,69 C524,69 524,45 560,45 L768,45 C804,45 804,187 840,187" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M160,211 L240,211 C276,211 276,391 312,391 L372,391" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M160,211 L240,211 C276,211 276,277 312,277 L488,277 C524,277 524,319 560,319 L628,319" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M160,211 L240,211 C276,211 276,353 312,353 L488,353 C524,353 524,367 560,367 L624,367" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M160,211 L240,211 C276,211 276,315 312,315 L320,315" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M160,211 L240,211 C276,211 276,145 312,145 L488,145 C524,145 524,121 560,121 L768,121 C804,121 804,235 840,235 L844,235" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M160,211 L240,211 C276,211 276,107 312,107 L352,107" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M160,211 L240,211 C276,211 276,31 312,31 L360,31" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M696,271 L768,271 C804,271 804,235 840,235 L844,235" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M240,259 C276,259 276,183 312,183" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M240,259 C276,259 276,221 312,221 L488,221 C524,221 524,177 560,177 L768,177 C804,177 804,187 840,187" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M488,183 C524,183 524,83 560,83" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M488,183 C524,183 524,149 560,149 L768,149 C804,149 804,187 840,187" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M768,83 C804,83 804,187 840,187" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M208,163 L240,163 C276,163 276,31 312,31 L360,31" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M428,391 L488,391 C524,391 524,271 560,271 L632,271" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M428,391 L488,391 C524,391 524,205 560,205 L768,205 C804,205 804,187 840,187" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M428,391 L488,391 C524,391 524,319 560,319 L628,319" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M428,391 L488,391 C524,391 524,367 560,367 L624,367" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M428,391 L488,391 C524,391 524,233 560,233 L768,233 C804,233 804,235 840,235 L844,235" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <path d="M480,315 L488,315 C524,315 524,367 560,367 L624,367" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <rect x="96" y="196" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="128" y="216" font-size="13" text-anchor="middle" fill="#000000">serve</text>
-  <rect x="632" y="256" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="664" y="276" font-size="13" text-anchor="middle" fill="#000000">audit</text>
-  <rect x="16" y="244" width="224" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="128" y="264" font-size="13" text-anchor="middle" fill="#000000">deploy.egress_gate_runner</text>
-  <rect x="312" y="168" width="176" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="400" y="188" font-size="13" text-anchor="middle" fill="#000000">deploy.egress_proxy</text>
-  <rect x="560" y="68" width="208" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="664" y="88" font-size="13" text-anchor="middle" fill="#000000">deploy.egress_reference</text>
-  <rect x="48" y="148" width="160" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
-  <text x="128" y="168" font-size="13" text-anchor="middle" fill="#000000">deploy.supervisor</text>
-  <rect x="840" y="172" width="72" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="876" y="192" font-size="13" text-anchor="middle" fill="#000000">egress</text>
-  <rect x="372" y="376" width="56" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="400" y="396" font-size="13" text-anchor="middle" fill="#000000">host</text>
-  <rect x="628" y="304" width="72" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="664" y="324" font-size="13" text-anchor="middle" fill="#000000">limits</text>
-  <rect x="624" y="352" width="80" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="664" y="372" font-size="13" text-anchor="middle" fill="#000000">secrets</text>
-  <rect x="320" y="300" width="160" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="400" y="320" font-size="13" text-anchor="middle" fill="#000000">secrets_providers</text>
-  <rect x="844" y="220" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="876" y="240" font-size="13" text-anchor="middle" fill="#000000">store</text>
-  <rect x="352" y="92" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="400" y="112" font-size="13" text-anchor="middle" fill="#000000">telemetry</text>
-  <rect x="360" y="16" width="80" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
-  <text x="400" y="36" font-size="13" text-anchor="middle" fill="#000000">tenancy</text>
+  <path d="M160,239 L240,239 C276,239 276,201 312,201 L488,201 C524,201 524,233 560,233 L632,233" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 C276,239 276,69 312,69 L488,69 C524,69 524,35 560,35 L768,35 C804,35 804,215 840,215" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 C276,239 276,419 312,419 L360,419" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 C276,239 276,343 312,343 L372,343" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 C276,239 276,305 312,305 L488,305 C524,305 524,385 560,385 L628,385" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 C276,239 276,277 312,277 L488,277 C524,277 524,337 560,337 L624,337" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 L312,239 L320,239" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 C276,239 276,97 312,97 L488,97 C524,97 524,111 560,111 L768,111 C804,111 804,263 840,263 L844,263" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 C276,239 276,31 312,31 L352,31" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M160,239 L240,239 C276,239 276,381 312,381 L488,381 C524,381 524,433 560,433 L624,433" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M696,233 L768,233 C804,233 804,263 840,263 L844,263" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M220,143 L240,143 C276,143 276,31 312,31 L352,31" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M240,191 C276,191 276,135 312,135" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M240,191 C276,191 276,173 312,173 L488,173 C524,173 524,167 560,167 L768,167 C804,167 804,215 840,215" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M488,135 C524,135 524,73 560,73" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M488,135 C524,135 524,139 560,139 L768,139 C804,139 804,215 840,215" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M768,73 C804,73 804,215 840,215" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M208,287 L240,287 C276,287 276,457 312,457 L488,457 C524,457 524,433 560,433 L624,433" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M440,419 L488,419 C524,419 524,299 560,299 L768,299 C804,299 804,215 840,215" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M440,419 L488,419 C524,419 524,433 560,433 L624,433" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M428,343 L488,343 C524,343 524,233 560,233 L632,233" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M428,343 L488,343 C524,343 524,195 560,195 L768,195 C804,195 804,215 840,215" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M428,343 L488,343 C524,343 524,385 560,385 L628,385" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M428,343 L488,343 C524,343 524,337 560,337 L624,337" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M428,343 L488,343 C524,343 524,271 560,271 L768,271 C804,271 804,263 840,263 L844,263" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M480,239 L488,239 C524,239 524,337 560,337 L624,337" fill="none" stroke="#8a8a8a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="96" y="224" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="128" y="244" font-size="13" text-anchor="middle" fill="#000000">serve</text>
+  <rect x="632" y="218" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="664" y="238" font-size="13" text-anchor="middle" fill="#000000">audit</text>
+  <rect x="16" y="320" width="224" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="128" y="340" font-size="13" text-anchor="middle" fill="#000000">deploy.acceptance_battery</text>
+  <rect x="36" y="128" width="184" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="128" y="148" font-size="13" text-anchor="middle" fill="#000000">deploy.alert_binding</text>
+  <rect x="16" y="176" width="224" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="128" y="196" font-size="13" text-anchor="middle" fill="#000000">deploy.egress_gate_runner</text>
+  <rect x="312" y="120" width="176" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="400" y="140" font-size="13" text-anchor="middle" fill="#000000">deploy.egress_proxy</text>
+  <rect x="560" y="58" width="208" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="664" y="78" font-size="13" text-anchor="middle" fill="#000000">deploy.egress_reference</text>
+  <rect x="48" y="272" width="160" height="30" rx="6" fill="#eef6ee" stroke="#3f8f4f" stroke-width="1.5"/>
+  <text x="128" y="292" font-size="13" text-anchor="middle" fill="#000000">deploy.supervisor</text>
+  <rect x="840" y="200" width="72" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="876" y="220" font-size="13" text-anchor="middle" fill="#000000">egress</text>
+  <rect x="360" y="404" width="80" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="400" y="424" font-size="13" text-anchor="middle" fill="#000000">gateway</text>
+  <rect x="372" y="328" width="56" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="400" y="348" font-size="13" text-anchor="middle" fill="#000000">host</text>
+  <rect x="628" y="370" width="72" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="664" y="390" font-size="13" text-anchor="middle" fill="#000000">limits</text>
+  <rect x="624" y="322" width="80" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="664" y="342" font-size="13" text-anchor="middle" fill="#000000">secrets</text>
+  <rect x="320" y="224" width="160" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="400" y="244" font-size="13" text-anchor="middle" fill="#000000">secrets_providers</text>
+  <rect x="844" y="248" width="64" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="876" y="268" font-size="13" text-anchor="middle" fill="#000000">store</text>
+  <rect x="352" y="16" width="96" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="400" y="36" font-size="13" text-anchor="middle" fill="#000000">telemetry</text>
+  <rect x="624" y="418" width="80" height="30" rx="6" fill="#e8eefb" stroke="#1b3fa0" stroke-width="1.5"/>
+  <text x="664" y="438" font-size="13" text-anchor="middle" fill="#000000">tenancy</text>
 </svg>

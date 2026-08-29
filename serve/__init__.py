@@ -21,6 +21,8 @@ from serve.telemetry import (LedgerSink, InMemoryLedgerSink, LedgerExporter, Led
                              MetricsRecorder, TracerHook, NoopMetricsRecorder, NoopTracerHook,
                              AlertRule, AlertRuleError, load_alert_rules, validate_alert_rules,
                              default_alert_rules, DEFAULT_ALERT_RULES)
+from serve.gateway import (Principal, Authenticator, StaticAuthenticator, AuthorizationPolicy,
+                           TableAuthorizationPolicy, TenantRateLimiter, DenialRecord, RequestGateway)
 from serve.host import AppTierHost, BOUNDARY_NOTE
 
 __all__ = [
@@ -36,5 +38,7 @@ __all__ = [
     "MetricsRecorder", "TracerHook", "NoopMetricsRecorder", "NoopTracerHook",
     "AlertRule", "AlertRuleError", "load_alert_rules", "validate_alert_rules",
     "default_alert_rules", "DEFAULT_ALERT_RULES",
+    "Principal", "Authenticator", "StaticAuthenticator", "AuthorizationPolicy",
+    "TableAuthorizationPolicy", "TenantRateLimiter", "DenialRecord", "RequestGateway",
     "AuditSink", "AppTierHost", "BOUNDARY_NOTE",
 ]
