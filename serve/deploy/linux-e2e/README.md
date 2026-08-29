@@ -11,16 +11,18 @@ It needs `wit/baseagent-abm.wit` and the built `component.wasm` shipped alongsid
 ## Run it (from the Mac host — this session's sandbox can't reach the VM; creds sourced from `.env`, never echoed)
 
 ```bash
-# zsh-safe: sshpass/-o written literally each line (zsh does not word-split unquoted vars)
+# zsh-safe + one-tarball ship (avoids newer-scp multi-file/relative-dest quirks)
 cd ~/githubrepositories/baseAgent
 set -a; source ~/githubrepositories/agentteams/.env; set +a
 UH="$testLinux_USERNAME@127.0.0.1"
-sshpass -p "$testLinux_PASSWORD" ssh -p 2222 -o StrictHostKeyChecking=no "$UH" 'rm -rf ~/e2e && mkdir -p ~/e2e/src ~/e2e/wit'
-sshpass -p "$testLinux_PASSWORD" scp -P 2222 -o StrictHostKeyChecking=no serve/deploy/linux-e2e/Cargo.toml serve/deploy/linux-e2e/run.sh "$UH:e2e/"
-sshpass -p "$testLinux_PASSWORD" scp -P 2222 -o StrictHostKeyChecking=no serve/deploy/linux-e2e/src/main.rs "$UH:e2e/src/"
-sshpass -p "$testLinux_PASSWORD" scp -P 2222 -o StrictHostKeyChecking=no wit/baseagent-abm.wit "$UH:e2e/wit/"
-sshpass -p "$testLinux_PASSWORD" scp -P 2222 -o StrictHostKeyChecking=no wasm/wasm-artifacts/ccpp-augmented.component.wasm "$UH:e2e/component.wasm"
-sshpass -p "$testLinux_PASSWORD" ssh -p 2222 -o StrictHostKeyChecking=no "$UH" 'bash ~/e2e/run.sh'
+rm -rf /tmp/e2e && mkdir -p /tmp/e2e/src /tmp/e2e/wit
+cp serve/deploy/linux-e2e/Cargo.toml serve/deploy/linux-e2e/run.sh /tmp/e2e/
+cp serve/deploy/linux-e2e/src/main.rs /tmp/e2e/src/
+cp wit/baseagent-abm.wit /tmp/e2e/wit/
+cp wasm/wasm-artifacts/ccpp-augmented.component.wasm /tmp/e2e/component.wasm
+tar -C /tmp -czf /tmp/e2e.tgz e2e
+sshpass -p "$testLinux_PASSWORD" scp -P 2222 -o StrictHostKeyChecking=no /tmp/e2e.tgz "$UH:e2e.tgz"
+sshpass -p "$testLinux_PASSWORD" ssh -p 2222 -o StrictHostKeyChecking=no "$UH" 'rm -rf ~/e2e && tar -xzf ~/e2e.tgz -C ~ && bash ~/e2e/run.sh'
 ```
 
 The **first** run installs `rustup` + `build-essential` and compiles wasmtime (~10–15 min); later runs
