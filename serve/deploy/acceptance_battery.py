@@ -285,6 +285,9 @@ _RECORDED_ONTARGET = (
     ("2026-08-29-wt-memory-ontarget.txt", "memory:bomb-contained = true",
      ("WT-memory-bomb-contained",),
      "on-target (testLinux, wasmtime 48.0.1) memory-bomb contained by StoreLimits (grow denied -> trap)"),
+    ("2026-08-29-sv-ontarget.txt", "ON-TARGET SV PER-TENANT ISOLATION GREEN",
+     ("SV-per-tenant-isolation",),
+     "on-target (testLinux) two wasmtime tenants in distinct netns+cgroup, cannot reach each other"),
 )
 
 

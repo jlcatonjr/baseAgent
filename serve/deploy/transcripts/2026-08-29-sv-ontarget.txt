@@ -1,0 +1,23 @@
+baseAgent SV per-tenant isolation — captured ON-TARGET transcript
+target: testLinux VM (VirtualBox), Linux 7.0.0-30-generic aarch64, wasmtime 48.0.1
+date: 2026-08-29
+runner: serve/deploy/vm-ontarget-sv.sh (two wasmtime instances, each in its own netns + cgroup)
+scope: the per-tenant OS ISOLATION the SystemdWasmtimeProvisioner provides — each tenant's wasmtime
+       instance runs in a DISTINCT network namespace (tenants cannot reach each other), each is
+       egress-denied by default, and each agent is fuel-bounded under its own cgroup.
+honesty: proves per-tenant OS isolation on a real kernel; the mediated C component + the production
+         supervisor automation are separately evidenced (component-host/, app-tier tests). Closes
+         nothing — T6 (LLM-endpoint exfiltration) and host-as-TCB stay ⛔ permanent.
+
+--- captured stdout ---
+using wasmtime: wasmtime 48.0.1 (7bac2c277 2026-08-24)
+  tenant A: net:[4026532283] denied
+  tenant B: net:[4026532338] denied
+-- isolation assertions --
+  [ok  ] tenants in DISTINCT network namespaces (net:[4026532283] vs net:[4026532338]) — cannot share/reach each other's network
+  [ok  ] neither tenant can egress — per-tenant deny-by-default
+-- each tenant's wasmtime agent runs fuel-bounded inside its own netns + cgroup --
+  [ok  ] a tenant wasmtime agent ran in its own netns+cgroup and was fuel-trapped (rc=134)
+
+TRANSCRIPT: {"target":"Linux 7.0.0-30-generic","pass":3,"fail":0}
+=> ON-TARGET SV PER-TENANT ISOLATION GREEN
