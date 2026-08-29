@@ -10,20 +10,22 @@ It needs `wit/baseagent-abm.wit` and the built `component.wasm` shipped alongsid
 
 ## Run it (from the Mac host — this session's sandbox can't reach the VM; creds sourced from `.env`, never echoed)
 
+The WIT is **inlined** in `src/main.rs`, so only `Cargo.toml` + `src/main.rs` + `run.sh` + the built
+`component.wasm` need shipping (no `wit/` dir). The bundle is **overlaid** onto `~/e2e` (not wiped), so
+the VM's `target/` keeps its compiled wasmtime and a re-run rebuilds in ~2 min.
+
 ```bash
-# zsh-safe + one-tarball ship (avoids newer-scp multi-file/relative-dest quirks)
+# zsh-safe; one-tarball; absolute remote path; COPYFILE_DISABLE avoids macOS ._ files
 cd ~/githubrepositories/baseAgent
 set -a; source ~/githubrepositories/agentteams/.env; set +a
 UH="$testLinux_USERNAME@127.0.0.1"
-rm -rf /tmp/e2e && mkdir -p /tmp/e2e/src /tmp/e2e/wit
+rm -rf /tmp/e2e && mkdir -p /tmp/e2e/src
 cp serve/deploy/linux-e2e/Cargo.toml serve/deploy/linux-e2e/run.sh /tmp/e2e/
 cp serve/deploy/linux-e2e/src/main.rs /tmp/e2e/src/
-cp wit/baseagent-abm.wit /tmp/e2e/wit/
 cp wasm/wasm-artifacts/ccpp-augmented.component.wasm /tmp/e2e/component.wasm
-tar -C /tmp -czf /tmp/e2e.tgz e2e
-# NOTE: use an ABSOLUTE remote path — newer macOS scp (SFTP) fails silently on relative dests.
+COPYFILE_DISABLE=1 tar -C /tmp -czf /tmp/e2e.tgz e2e
 sshpass -p "$testLinux_PASSWORD" scp -P 2222 -o StrictHostKeyChecking=no /tmp/e2e.tgz "$UH:/tmp/e2e.tgz"
-sshpass -p "$testLinux_PASSWORD" ssh -p 2222 -o StrictHostKeyChecking=no "$UH" 'rm -rf ~/e2e && tar -xzf /tmp/e2e.tgz -C ~ && bash ~/e2e/run.sh'
+sshpass -p "$testLinux_PASSWORD" ssh -p 2222 -o StrictHostKeyChecking=no "$UH" "mkdir -p ~/e2e && tar -xzf /tmp/e2e.tgz -C ~ && SUDO_PW='$testLinux_PASSWORD' bash ~/e2e/run.sh"
 ```
 
 The **first** run installs `rustup` + `build-essential` and compiles wasmtime (~10–15 min); later runs
