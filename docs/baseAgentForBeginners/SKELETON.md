@@ -342,9 +342,11 @@ accessor, caveat, confinement, blast radius, Route-C / Route-W.
    the backend a host closure with no guest path, under fuel + memory limits — the real runtime, not the
    node behaviour gate. **Item 2 (resource limits / DoS)** likewise enforced by wasmtime (fuel kills a
    runaway, `StoreLimits` contains a memory-bomb). And **Layer C (OS sandbox) is 4/4 on a real Linux VM**
-   (netns egress-deny, `bwrap` fs confinement, cgroup mem-cap OOM-kill, `NoNewPrivs`). The remaining
-   step is **composition** (the wasmtime host inside the Layer-C gates on Linux) + the ops plane; T6 and
-   host-TCB stay ⛔.
+   (netns egress-deny, `bwrap` fs confinement, cgroup mem-cap OOM-kill, `NoNewPrivs`). And the
+   **end-to-end composition is ✅ demonstrated on Linux** (`serve/deploy/linux-e2e/`): the wasmtime
+   component-host runs *inside* the Layer-C gates (netns + cgroup) on the real kernel — runtime boundary
+   and OS sandbox composed. Remaining is the **operational plane** (egress proxy, secrets, gateway,
+   telemetry, orchestration) — deployment engineering, not capability; T6 and host-TCB stay ⛔.
 **Source.** `production-readiness-report.md` §5–6.2; `serve/`; `wasm/boundary-evidence.md`; doc 16; doc 03 §4.C.
 **Dial.** R Full · D Full · S Light · E Skip.
 

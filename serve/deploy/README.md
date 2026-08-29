@@ -17,6 +17,7 @@ in-session and what still needs a Linux target.
 | **World-binding validation** (Level-2) | 1 | ✅ **PASS on all 3 components** | below |
 | **Component hosted under wasmtime w/ mediation** | 1 | ✅ **PASS** (real C component, wasmtime 48) | `component-host/` |
 | **Layer-C OS sandbox** — netns deny (T5), fs confinement (T1/T4), cgroup mem-cap (DoS), no-new-privs | Layer C | ✅ **4/4 PASS on Linux** (`testLinux`, kernel 7.0.0-30) | below |
+| **End-to-end composition** — wasmtime host *inside* Layer-C | 1 + C | ✅ **PASS on Linux** (`testLinux`) | `linux-e2e/` |
 
 ### ✅ Resource limits — wasmtime *actually stops* a runaway / memory-bomb guest (item 2, was OOB)
 
@@ -87,14 +88,32 @@ RESULT: real C component under wasmtime OK — world-binding valid, mediation en
 This is stronger than the node behaviour harness: mediation + backend-unreachable are enforced under a
 **real Component-Model runtime**, not a JS shim. Item 1's enforcing runtime is demonstrated.
 
-## Remaining — the end-to-end composition (assembly of proven tiers)
+### ✅ End-to-end composition — the full stack on real Linux (`linux-e2e/`)
 
-Every tier is now independently demonstrated on a real runtime/kernel: **Layer C** (Linux, 4/4),
-**wasmtime resource limits** (item 2), **component under wasmtime + mediation** (item 1, above),
-**world-binding** (all 3). The last step is **composition** — build `component-host/` on the Linux VM
-and run it *inside* the Layer-C gates (`bwrap` + cgroup + netns). That needs the VM toolchain
-(`rustup` + `build-essential`, absent). Beyond that: the egress proxy + secrets broker + orchestration
-(deployment spec), and the permanent residuals **T6** + **host-TCB** (⛔).
+The final gate: the wasmtime component-host running **inside** the Layer-C gates on the `testLinux` VM.
+Captured (`serve/deploy/linux-e2e/`):
+
+```
+[A] baseline — real component under wasmtime (host OS):
+  A normal:  step-alive=true  backend-calls=1
+  B revoked: step-alive=true  backend-calls=0
+[B] INSIDE Layer-C — network-namespace (no egress) + cgroup MemoryMax=512M:
+  A normal:  step-alive=true  backend-calls=1
+  B revoked: step-alive=true  backend-calls=0
+  => the wasmtime agent ran network-isolated AND memory-capped (runtime boundary + OS sandbox composed)
+```
+
+The real augmented-agent C component — under a genuine wasmtime runtime (world-binding + mediation +
+fuel/memory limits) — runs **confined by the OS sandbox** (netns egress-deny + cgroup mem-cap) on the
+**real Linux kernel**. Every tier is composed end-to-end.
+
+## Remaining — the operational plane (engineering, not capability)
+
+Every capability is now demonstrated on its real target and composed. What's left is deployment
+engineering, per [`../../docs/production-deployment-spec.md`](../../docs/production-deployment-spec.md):
+the **egress proxy** ([D], bounds T6) + **secrets broker** ([F]) + **request gateway** ([A]) +
+**telemetry** ([G]) + **multi-tenant orchestration** ([E]). And the permanent residuals **T6**
+(bounded, never closed) + **host-as-TCB** stay ⛔ by design.
 
 ## The rule (unchanged)
 

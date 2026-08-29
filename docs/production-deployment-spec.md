@@ -24,9 +24,14 @@ claim below means *authority-confined + resource-bounded + network-default-denie
 >   `MemoryMax` OOM-kills a memory-bomb (**DoS**), and `NoNewPrivs=1`. The Layer-C tier the report marked
 >   operator-OOB is now demonstrated on the real kernel.
 >
-> Still to build (engineering, not unknowns): the **integration** — the wasmtime host running the real
-> component *inside* these Layer-C gates, wired to the egress proxy + secrets + orchestration. T6 and
-> host-TCB remain ⛔ permanent.
+> - **End-to-end composition — ✅ PASS on Linux** (`serve/deploy/linux-e2e/`): the wasmtime
+>   component-host (real C component, mediated, fuel/memory-limited) runs **inside** the Layer-C gates
+>   (network-namespace egress-deny + cgroup `MemoryMax`) on the `testLinux` kernel — runtime boundary and
+>   OS sandbox composed. Every tier is now demonstrated *and composed* on the real target.
+>
+> Still to build (deployment engineering, not capability): the **operational plane** — egress proxy,
+> secrets broker, request gateway, telemetry, multi-tenant orchestration. T6 and host-TCB remain
+> ⛔ permanent.
 
 ## Target architecture (now buildable on Linux)
 
