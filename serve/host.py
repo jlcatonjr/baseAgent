@@ -28,10 +28,14 @@ discipline, not enforcement. To make it a real boundary, the operator must run e
 own WASM instance (Layer B, wasmtime — ABSENT in-session) under an OS sandbox with `deny network*`
 (Layer C), so that (a) the backend object is not in the agent's address space, and (b) the agent's only
 egress is through the MediatedBackend/proxy. Until then, the controls here bound cooperative code only.
-Not provided here (operator-OOB build-out, report §4/§5): the WASM/OS runtime boundary, a secrets broker
-for backend credentials, a request gateway (authN/Z), external telemetry/tracing, and closing the
-fail-open residuals (enforce_decision_signing rename; PreToolUse gate). T6 (LLM-endpoint exfiltration)
-remains bounded-never-closed regardless.\
+Referenced now but still operator-OOB to ENFORCE: a secrets broker (`serve/secrets.py`, OP2 — resolves a
+backend credential host-side; the real Vault/systemd-creds provider and address-space exclusion of the
+secret stay OOB) and the egress proxy as the sole egress (`serve/deploy/egress_proxy.py` +
+`egress-netns-wiring.sh`, OP1 — the reference handler + inert wiring; nftables/netns in force stays OOB).
+Still not provided here at all (operator-OOB build-out, report §4/§5): the WASM/OS runtime boundary, a
+request gateway (authN/Z), external telemetry/tracing, and closing the fail-open residuals
+(enforce_decision_signing rename; PreToolUse gate). T6 (LLM-endpoint exfiltration) remains
+bounded-never-closed regardless.\
 """
 
 
@@ -47,8 +51,18 @@ class AppTierHost:
     def __init__(self, backend: ModelBackend, *, store: PersistentPolicyStore | None = None,
                  tenant: str = "default", default_budget: int | None = None,
                  token_budget: int | None = None, timeout_s: float = 30.0,
-                 egress_kwargs: dict | None = None, clock=time.time) -> None:
+                 egress_kwargs: dict | None = None, secrets: tuple | None = None,
+                 secrets_auth=None, clock=time.time) -> None:
         self.store = store if store is not None else PersistentPolicyStore(":memory:")
+        # Optional secrets broker (OP2 reference): inject the backend credential INNERMOST — closest to
+        # the real backend, downstream of the egress DLP scan — so the broker never DLP-blocks its own
+        # auth. When `secrets` is None the pipeline is byte-identical to before (back-compat: the
+        # reflection-bypass test's manager._backend._backend._backend still reaches the raw backend).
+        # NOT A BOUNDARY: the secret is resolved into this process; see serve/secrets.py.
+        if secrets is not None:
+            from serve.secrets import BrokeredBackend
+            broker, secret_id = secrets
+            backend = BrokeredBackend(backend, broker, secret_id, auth=secrets_auth)
         # backend pipeline: timeout innermost (wraps the real backend), egress outermost (scan first)
         wrapped = MediatedBackend(TimeoutBackend(backend, timeout_s=timeout_s), **(egress_kwargs or {}))
         self.egress = wrapped

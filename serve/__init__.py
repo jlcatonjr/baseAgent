@@ -14,6 +14,8 @@ from serve.egress import MediatedBackend, EgressBlocked, default_dlp_patterns
 from serve.limits import TimeoutBackend, BackendTimeout, TokenBudget
 from serve.tenancy import MultiTenantHost, TenantDenied
 from serve.audit import AuditSink
+from serve.secrets import (SecretsBroker, SecretProvider, EnvSecretProvider, FileSecretProvider,
+                           BrokeredBackend, RedactedSecret, SecretUnavailable)
 from serve.host import AppTierHost, BOUNDARY_NOTE
 
 __all__ = [
@@ -22,5 +24,7 @@ __all__ = [
     "MediatedBackend", "EgressBlocked", "default_dlp_patterns",
     "TimeoutBackend", "BackendTimeout", "TokenBudget",
     "MultiTenantHost", "TenantDenied",
+    "SecretsBroker", "SecretProvider", "EnvSecretProvider", "FileSecretProvider",
+    "BrokeredBackend", "RedactedSecret", "SecretUnavailable",
     "AuditSink", "AppTierHost", "BOUNDARY_NOTE",
 ]
