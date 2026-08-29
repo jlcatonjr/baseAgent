@@ -1,0 +1,8 @@
+=== baseAgent SC verify-pins — on-target Linux 6.17.0-41-generic x86_64 ===
+  [ok  ] verify_pins matched 2 REAL on-disk artifacts:
+          wasmtime   sha256=5a61e28214e31c2a... (70733544 bytes)
+          rustc      sha256=4acc9acc76d50795... (20838840 bytes)
+  [ok  ] a wrong/tampered pin is REJECTED (fail-closed)
+  note: detects a CHANGED artifact; provenance/attestation (signing, transparency log) is operator-OOB.
+=> ON-TARGET SC VERIFY-PINS GREEN
+=== end ===

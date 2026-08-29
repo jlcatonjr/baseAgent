@@ -1,0 +1,16 @@
+=== baseAgent wasmtime probe — Linux 6.17.0-41-generic x86_64 | Python 3.11.7 ===
+-- toolchain presence --
+  [have] wasmtime -> wasmtime 48.0.1 (7bac2c277 2026-08-24)
+  [have] cargo -> cargo 1.98.0 (797e8a9bc 2026-08-05)
+  [have] rustc -> rustc 1.98.0 (88d9e12ae 2026-08-18)
+  [MISS] wasm-tools
+  [have] gcc -> gcc (Ubuntu 15.2.0-4ubuntu4) 15.2.0
+-- discover the fuel CLI flag for this wasmtime version --
+    (no 'fuel' in run --help)
+-- WT-fuel-runaway-trapped: an infinite loop under a fuel cap must TRAP --
+  FLAG=[-W fuel=1000000 --invoke run] rc=134 ::     2: wasm trap: all fuel consumed by WebAssembly
+  [ok  ] runaway guest TRAPPED by wasmtime fuel exhaustion
+
+TRANSCRIPT: {"target":"Linux 6.17.0-41-generic","wasmtime":"wasmtime 48.0.1 (7bac2c277 2026-08-24)","wt_fuel_green":1}
+=> ON-TARGET WT-FUEL GATE GREEN
+=== end probe ===
