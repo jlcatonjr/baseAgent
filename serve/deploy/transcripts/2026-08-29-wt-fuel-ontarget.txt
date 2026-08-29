@@ -1,0 +1,18 @@
+baseAgent wasmtime WT-fuel — captured ON-TARGET transcript
+target: testLinux VM (VirtualBox), Linux 7.0.0-30-generic aarch64
+wasmtime: 48.0.1 (7bac2c277 2026-08-24), standalone CLI (downloaded on the Mac, scp'd to the offline VM)
+date: 2026-08-29
+runner: serve/deploy/host-provision-wasmtime.sh (inline .wat infinite loop under -W fuel=1000000)
+scope: the RUNTIME boundary bounds a compute-DoS — a runaway (infinite-loop) guest is TRAPPED by
+       wasmtime fuel exhaustion. Confines resources, not just authority.
+honesty: closes nothing — T6 (LLM-endpoint exfiltration) and host-as-TCB stay ⛔ permanent. This is the
+         runtime-tier compute-DoS bound (distinct from the OS-tier cgroup mem-cap, LC-DoS).
+
+--- captured stdout (relevant lines) ---
+using /tmp/wasmtime-v48.0.1-aarch64-linux/wasmtime (wasmtime 48.0.1 (7bac2c277 2026-08-24))
+fuel options in this wasmtime:
+  (none in --help)
+  [-W fuel=1000000 --invoke run] rc=134 ::     2: wasm trap: all fuel consumed by WebAssembly
+  [ok  ] runaway guest TRAPPED by wasmtime fuel exhaustion
+TRANSCRIPT: {"target":"Linux 7.0.0-30-generic","wasmtime":"wasmtime 48.0.1 (7bac2c277 2026-08-24)","wt_fuel_green":1}
+=> ON-TARGET WT-FUEL GATE GREEN

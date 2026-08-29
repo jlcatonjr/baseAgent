@@ -279,6 +279,9 @@ _RECORDED_ONTARGET = (
     ("2026-08-29-layerc-ontarget.txt", "ON-TARGET LAYERC GATES GREEN",
      ("LC-T5-netns-deny", "LC-T1T4-fs-confinement", "LC-DoS-cgroup-memcap", "LC-no-new-privs"),
      "on-target (testLinux) Layer-C confinement gate captured green"),
+    ("2026-08-29-wt-fuel-ontarget.txt", "ON-TARGET WT-FUEL GATE GREEN",
+     ("WT-fuel-runaway-trapped",),
+     "on-target (testLinux, wasmtime 48.0.1) runaway trapped by fuel exhaustion"),
 )
 
 
