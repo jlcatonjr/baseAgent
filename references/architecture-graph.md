@@ -1,11 +1,11 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# baseagent — Repository Architecture Map
+# serve — Repository Architecture Map
 
-> **Auto-generated.** Regenerated on every commit that touches the `baseagent` package. Do not edit manually — changes will be overwritten.
+> **Auto-generated.** Regenerated on every commit that touches the `serve` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **7**
-- Packages: **1**
-- Internal import edges: **11**
+- Modules mapped: **8**
+- Packages: **2**
+- Internal import edges: **12**
 - Distinct external dependencies: **0**
 
 ---
@@ -14,7 +14,7 @@
 
 Inter-package import dependencies (module-level detail in the tables below).
 
-![baseagent package dependency diagram](architecture-graph.svg)
+![serve package dependency diagram](architecture-graph.svg)
 
 ---
 
@@ -22,7 +22,8 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 | Package | Modules | Depends on |
 | --- | --- | --- |
-| `baseagent` | 7 | — |
+| `serve` | 7 | — |
+| `serve.deploy` | 1 | `serve` |
 
 ---
 
@@ -30,7 +31,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 Every module, coloured by package (full adjacency in the table below).
 
-![baseagent module dependencies](architecture-modules.svg)
+![serve module dependencies](architecture-modules.svg)
 
 ---
 
@@ -38,13 +39,14 @@ Every module, coloured by package (full adjacency in the table below).
 
 | Module | Imports (internal) | Imported by |
 | --- | --- | --- |
-| `baseagent` | `baseagent.agent`, `baseagent.capability`, `baseagent.model`, `baseagent.scheduler`, `baseagent.space` | — |
-| `baseagent.agent` | `baseagent.capability` | `baseagent`, `baseagent.model`, `baseagent.scheduler` |
-| `baseagent.capability` | — | `baseagent`, `baseagent.agent`, `baseagent.model`, `baseagent.space` |
-| `baseagent.model` | `baseagent.agent`, `baseagent.capability`, `baseagent.scheduler` | `baseagent` |
-| `baseagent.scheduler` | `baseagent.agent` | `baseagent`, `baseagent.model` |
-| `baseagent.space` | `baseagent.capability` | `baseagent` |
-| `baseagent.trace` | — | — |
+| `serve` | `serve.audit`, `serve.egress`, `serve.host`, `serve.limits`, `serve.store`, `serve.tenancy` | — |
+| `serve.audit` | `serve.store` | `serve`, `serve.host` |
+| `serve.deploy.egress_reference` | `serve.egress` | — |
+| `serve.egress` | — | `serve`, `serve.deploy.egress_reference`, `serve.host` |
+| `serve.host` | `serve.audit`, `serve.egress`, `serve.limits`, `serve.store` | `serve` |
+| `serve.limits` | — | `serve`, `serve.host` |
+| `serve.store` | — | `serve`, `serve.audit`, `serve.host` |
+| `serve.tenancy` | — | `serve` |
 
 ---
 
@@ -53,6 +55,8 @@ Every module, coloured by package (full adjacency in the table below).
 Third-party (non-stdlib) top-level packages imported by the mapped package:
 
 _None detected (standard library only)._
+
+**Repo-local (outside the mapped package):** `augment`
 
 ---
 
@@ -65,16 +69,21 @@ _None detected (standard library only)._
 flowchart LR
     classDef root fill:#e8eefb,stroke:#1b3fa0,color:#000
     classDef sub  fill:#eef6ee,stroke:#3f8f4f,color:#000
-    baseagent["baseagent"]
-    class baseagent root
+    serve["serve"]
+    class serve root
+    serve_deploy["serve.deploy"]
+    class serve_deploy sub
+    serve_deploy --> serve
 ```
 
 ```dot
-digraph "baseagent architecture" {
+digraph "serve architecture" {
     rankdir=LR;
     node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef6ee"];
     edge [fontsize=9];
-    "baseagent" [fillcolor="#e8eefb"];
+    "serve" [fillcolor="#e8eefb"];
+    "serve.deploy" [fillcolor="#eef6ee"];
+    "serve.deploy" -> "serve";
 }
 ```
 
@@ -86,130 +95,159 @@ digraph "baseagent architecture" {
 
 ```json
 {
-  "root_package": "baseagent",
+  "root_package": "serve",
   "modules": {
-    "baseagent": {
-      "package": "baseagent",
-      "path": "baseagent/__init__.py",
+    "serve": {
+      "package": "serve",
+      "path": "serve/__init__.py",
       "is_package": true,
       "imports_internal": [
-        "baseagent.agent",
-        "baseagent.capability",
-        "baseagent.model",
-        "baseagent.scheduler",
-        "baseagent.space"
+        "serve.audit",
+        "serve.egress",
+        "serve.host",
+        "serve.limits",
+        "serve.store",
+        "serve.tenancy"
       ],
       "external": [],
-      "repo_local": []
+      "repo_local": [
+        "augment"
+      ]
     },
-    "baseagent.agent": {
-      "package": "baseagent",
-      "path": "baseagent/agent.py",
+    "serve.audit": {
+      "package": "serve",
+      "path": "serve/audit.py",
       "is_package": false,
       "imports_internal": [
-        "baseagent.capability"
+        "serve.store"
       ],
       "external": [],
       "repo_local": []
     },
-    "baseagent.capability": {
-      "package": "baseagent",
-      "path": "baseagent/capability.py",
+    "serve.deploy.egress_reference": {
+      "package": "serve.deploy",
+      "path": "serve/deploy/egress_reference.py",
+      "is_package": false,
+      "imports_internal": [
+        "serve.egress"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "serve.egress": {
+      "package": "serve",
+      "path": "serve/egress.py",
       "is_package": false,
       "imports_internal": [],
       "external": [],
-      "repo_local": []
+      "repo_local": [
+        "augment"
+      ]
     },
-    "baseagent.model": {
-      "package": "baseagent",
-      "path": "baseagent/model.py",
+    "serve.host": {
+      "package": "serve",
+      "path": "serve/host.py",
       "is_package": false,
       "imports_internal": [
-        "baseagent.agent",
-        "baseagent.capability",
-        "baseagent.scheduler"
+        "serve.audit",
+        "serve.egress",
+        "serve.limits",
+        "serve.store"
       ],
       "external": [],
-      "repo_local": []
+      "repo_local": [
+        "augment"
+      ]
     },
-    "baseagent.scheduler": {
-      "package": "baseagent",
-      "path": "baseagent/scheduler.py",
+    "serve.limits": {
+      "package": "serve",
+      "path": "serve/limits.py",
       "is_package": false,
-      "imports_internal": [
-        "baseagent.agent"
-      ],
+      "imports_internal": [],
       "external": [],
-      "repo_local": []
+      "repo_local": [
+        "augment"
+      ]
     },
-    "baseagent.space": {
-      "package": "baseagent",
-      "path": "baseagent/space.py",
+    "serve.store": {
+      "package": "serve",
+      "path": "serve/store.py",
       "is_package": false,
-      "imports_internal": [
-        "baseagent.capability"
-      ],
+      "imports_internal": [],
       "external": [],
-      "repo_local": []
+      "repo_local": [
+        "augment"
+      ]
     },
-    "baseagent.trace": {
-      "package": "baseagent",
-      "path": "baseagent/trace.py",
+    "serve.tenancy": {
+      "package": "serve",
+      "path": "serve/tenancy.py",
       "is_package": false,
       "imports_internal": [],
       "external": [],
       "repo_local": []
     }
   },
-  "package_edges": [],
+  "package_edges": [
+    {
+      "source": "serve.deploy",
+      "target": "serve"
+    }
+  ],
   "module_edges": [
     {
-      "source": "baseagent",
-      "target": "baseagent.agent"
+      "source": "serve",
+      "target": "serve.audit"
     },
     {
-      "source": "baseagent",
-      "target": "baseagent.capability"
+      "source": "serve",
+      "target": "serve.egress"
     },
     {
-      "source": "baseagent",
-      "target": "baseagent.model"
+      "source": "serve",
+      "target": "serve.host"
     },
     {
-      "source": "baseagent",
-      "target": "baseagent.scheduler"
+      "source": "serve",
+      "target": "serve.limits"
     },
     {
-      "source": "baseagent",
-      "target": "baseagent.space"
+      "source": "serve",
+      "target": "serve.store"
     },
     {
-      "source": "baseagent.agent",
-      "target": "baseagent.capability"
+      "source": "serve",
+      "target": "serve.tenancy"
     },
     {
-      "source": "baseagent.model",
-      "target": "baseagent.agent"
+      "source": "serve.audit",
+      "target": "serve.store"
     },
     {
-      "source": "baseagent.model",
-      "target": "baseagent.capability"
+      "source": "serve.deploy.egress_reference",
+      "target": "serve.egress"
     },
     {
-      "source": "baseagent.model",
-      "target": "baseagent.scheduler"
+      "source": "serve.host",
+      "target": "serve.audit"
     },
     {
-      "source": "baseagent.scheduler",
-      "target": "baseagent.agent"
+      "source": "serve.host",
+      "target": "serve.egress"
     },
     {
-      "source": "baseagent.space",
-      "target": "baseagent.capability"
+      "source": "serve.host",
+      "target": "serve.limits"
+    },
+    {
+      "source": "serve.host",
+      "target": "serve.store"
     }
   ],
   "external_dependencies": [],
-  "repo_local_dependencies": []
+  "repo_local_dependencies": [
+    "augment"
+  ]
 }
 ```
 <!-- AGENTTEAMS:END content -->
