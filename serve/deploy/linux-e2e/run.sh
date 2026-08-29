@@ -33,6 +33,8 @@ if [ ! -x "$BIN" ]; then
   echo "  wasmtime resolved: $(grep -A1 'name = "wasmtime"' Cargo.lock 2>/dev/null | grep version | head -1)"
   echo "  --- errors ---"
   grep -nE "^error|-->|cannot find|expected|not (found|referenced)|no such|unresolved" /tmp/build.log | head -30
+  echo "  --- bindgen block actually compiled (src/main.rs lines 5-12) ---"; sed -n '5,12p' src/main.rs
+  echo "  --- stale wit/ present? ---"; ls -la wit 2>/dev/null || echo "  (no wit/ dir — good)"
   exit 4
 fi
 
