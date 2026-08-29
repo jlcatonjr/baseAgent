@@ -121,22 +121,27 @@ revocations" residual), egress DLP/rate/size mediation (3), a backend-latency ti
 (2), and multi-tenant structuring (5). It is **app-tier discipline + durability, bypassable in-process**
 — its own tests demonstrate the egress bypass and cross-tenant co-residence — so it does **not** move
 any item to "done": items 2–5 stay 🔨 *for production* until item 1 wraps them in the runtime boundary.
-`serve/` is the trusted host's *inside*, still waiting for its boundary. See
+`serve/` is the trusted host's *inside*; its wasmtime runtime boundary + Layer-C OS sandbox are now
+demonstrated and composed around it on real Linux (next). See
 [`../../modeling-vs-production.md`](../../modeling-vs-production.md).
 
-**Runtime-boundary tier — the confinement property is now demonstrated (item 1, partially).** On the
-real C component, the conformance harness proves the backend is unreachable from the guest's imports and
-mediation fails closed ([`../../../wasm/boundary-evidence.md`](../../../wasm/boundary-evidence.md)) — the
-exact reflection bypass `serve/` cannot stop, closed for a wasm-hosted guest. Read it precisely, though:
-`jco`→`node` is a **conformance gate, not the runtime boundary** (the guest's isolation is the wasm
-sandbox's job — V8 in-session, **wasmtime in production** — which the harness trusts, not tests); it
-**confines authority, not resources** (no CPU/memory/time bound); and "no egress but model-access" holds
-for the **C component only** (Rust imports `wasi:filesystem`, Endo.js imports `wasi:http/outgoing-handler`,
-closed in-session only by the host's inert WASI stubs). So item 1's *enforcing runtime* (wasmtime + OS
-sandbox) stays 🔨; only its confinement *property* is shown. **This does not make baseAgent
-production-ready.**
+**Runtime boundary + OS sandbox — now demonstrated *and composed* on real Linux** (what was 🔨 above).
+The tiers are shown working on the target ([`../../../serve/deploy/`](../../../serve/deploy/)):
+- **Item 1 — enforcing runtime ✅.** The real C component runs under a genuine **wasmtime 48** runtime
+  with model-access **mediated** (revoke → the backend is *not reached*, `backend-calls=0`), the backend
+  a host closure with no guest path, under fuel + memory limits (`component-host/`). This is the real
+  Component-Model runtime enforcing the boundary — stronger than the `jco`→`node` behaviour gate.
+- **Item 2 — resource limits ✅.** wasmtime fuel kills a runaway; `StoreLimits` contains a memory-bomb.
+- **Layer-C OS sandbox ✅ 4/4 on a real Linux VM:** network-namespace egress-deny (**T5**), `bwrap`
+  read-only-root (**T1/T4**), cgroup `MemoryMax` OOM-kills a memory-bomb (**DoS**), `NoNewPrivs=1`.
+- **End-to-end composition ✅ on Linux** (`linux-e2e/`): the wasmtime host runs *inside* the Layer-C
+  gates — the mediated agent, network-isolated and memory-capped, on the real kernel.
 
-**Bottom line:** deploy baseAgent's *architecture* as your foundation and head start — it gets the hard,
-easy-to-botch security decisions right and is honest about its limits. **Do not deploy the reference
-implementation as-is as your safety boundary**: the runtime-unforgeability and the service plane are the
-build-out above, and two limits (T6, host-as-TCB) are permanent and must be designed around.
+**This still does not make baseAgent a finished product.** What remains is the **operational plane** —
+egress proxy, secrets broker, request gateway, telemetry, multi-tenant orchestration — which is
+deployment engineering, not new capability. And two limits stay ⛔ **permanent**: T6 (LLM-endpoint
+exfiltration, bounded but never closed) and host-as-TCB.
+
+**Bottom line:** every security tier is now **demonstrated and composed on real Linux** — the hard,
+easy-to-botch decisions are right and shown working. A production deployment is the operational plane
+above (engineering) plus the two permanent residuals; it is no longer a question of unproven capability.

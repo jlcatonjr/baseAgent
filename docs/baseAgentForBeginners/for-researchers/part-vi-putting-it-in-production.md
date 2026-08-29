@@ -35,26 +35,26 @@ the design **says so** rather than claiming completeness — which is the mark o
 
 Two honest points a researcher should carry away:
 
-1. **The rules are built; the strongest walls are not yet wired into the running system.** The
-   decision-making core — checking every request before trusting it, with limits and revocation — is
-   implemented and tested. But the tamper-proof runtime walls (the sandbox, the hardened language layer,
-   the OS controls) are, in the shipped reference, **not yet wrapped around it**; the reference itself
-   notes it is "discipline, not a runtime boundary" until they are. So today's code is a faithful
-   *blueprint and working logic*, not a hardened server.
+1. **The rules *and* the walls are now demonstrated — on a real Linux machine.** The decision-making core
+   (checking every request before trusting it, with limits and revocation) was already tested; and now
+   the tamper-proof runtime walls are shown working too: the agent runs inside a real sandbox runtime
+   with its **compute and memory capped** (a runaway or memory-hog agent is killed), **cut off from the
+   network**, and its decisions still fully mediated — all composed together on a real Linux test system.
+   So this is no longer just a blueprint: each security mechanism has been run and checked on the target.
 2. **One leak can never be fully closed.** An AI agent must be allowed to talk to its language model, and
    that same channel can be used to *smuggle information out* (hidden in the questions it sends and the
    answers it reads). This can be **limited** — scanning and rate-limiting the traffic — but **not
    eliminated**. Any honest description of "a confined agent" must include this open channel; "confined"
    never means "cannot leak."
 
-Also missing for real production use: limits on how much computer time or memory an agent can consume,
-isolation between different customers, and durable record-keeping — all normal engineering work, none of
-it yet present.
+What is *not* yet built is the surrounding **service plumbing** — a place to keep secrets, the
+one-endpoint network gateway, and the machinery to run many customers at once. That is ordinary
+engineering, not a gap in the security mechanisms, which are demonstrated.
 
-## The build-out, in brief {#S15}
+## What is done, and what's left {#S15}
 
-Turning the reference into a deployable service means wrapping the tested logic in the runtime walls
-(hosting the agents in a real sandbox runtime), adding resource limits, standing up the controlled
-network path, and adding record-keeping and multi-customer isolation — in that rough order of
-importance. The security *thinking* is done and sound; this is the engineering that follows. Full
-architecture and roadmap: [Reference S15](../reference/part-vi-putting-it-in-production.md#S15).
+The security mechanisms are **built and shown working on real Linux** — the sandbox runtime, the resource
+limits, the network isolation, the mediation, and all of them composed around a running agent. Turning
+that into a deployed *service* is the remaining engineering: the secrets store, the controlled-network
+proxy, and multi-customer orchestration. The hard security thinking is done *and demonstrated*; this last
+part is plumbing. Full architecture: [Reference S15](../reference/part-vi-putting-it-in-production.md#S15).

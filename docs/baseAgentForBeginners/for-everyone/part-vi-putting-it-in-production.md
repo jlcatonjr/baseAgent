@@ -26,16 +26,20 @@ To keep an untrusted AI helper safe, the system is upfront about a few things:
 
 Two honest things to know:
 
-1. **The plans and the "brain" are built; the strongest walls aren't fully installed yet.** The part
-   that *decides* what each helper is allowed to do — checking every request, setting limits, cutting off
-   access — is built and tested. But the tamper-proof walls that would make it truly unbreakable are, in
-   the current version, **not yet fully wrapped around it.** So think of today's system as a solid,
-   working blueprint — a strong foundation — rather than a finished, ship-it product.
+1. **The "brain" and the walls are now built — and tested on a real computer.** The part that *decides*
+   what each helper may do (checking every request, setting limits, cutting off access) was already
+   tested; and now the tamper-proof walls are shown working too. On a real test machine, a helper was run
+   **sealed in its room, cut off from the internet, and with a hard cap on how much memory and computing
+   it could use** — and a helper that tried to hog memory was stopped cold, while its every request stayed
+   supervised. So the safety pieces aren't just a plan anymore; each one has been switched on and checked.
 2. **There's one leak nobody can fully seal.** An AI helper has to be allowed to talk to its
    AI model — and that same conversation can be used to *smuggle information out*, hidden inside the
    questions it asks and the answers it gets back. You can **watch and limit** that conversation, but you
    can't completely stop it. So "safely confined" here honestly means "locked down *except* for that one
    supervised conversation" — never "can't possibly leak anything."
 
-In short: a strong and honest foundation, well-suited to the job — but treat it as something to build on
-and finish, not as a finished product to trust blindly on day one.
+In short: the safety mechanisms are built and proven to work. What's *not* finished is the surrounding
+"front desk" around them — a secure place to keep passwords, the single supervised phone line to the AI,
+and the machinery to serve many customers at once. That's ordinary construction work, not a question of
+whether the locks hold — those have been tested. Treat it as a strong, proven core still being built into
+a full product, and remember the one leak above that never fully closes.

@@ -36,13 +36,19 @@ Design your deployment to *these* denials; if a layer is off, the table tells yo
 ([`augment/manager.py`](../../../augment/manager.py)): revoke → budget → caveats → backend, fail-closed;
 backend reachable only through it. Route-W components validated by the operator.
 
-**Build-out 🔨 (you must add for production):**
+**Now demonstrated on real Linux ✅** (was build-out; see [`serve/deploy/`](../../../serve/deploy/)):
 
-- [ ] wrap the manager behind the **unforgeable runtime boundary** (host Route-W under `wasmtime`)
-- [ ] **resource quotas** — CPU/memory/wall-clock (only a per-agent *call* budget exists; no DoS defense)
-- [ ] **multi-tenancy** — no isolation model today
-- [ ] **persistence** — revocation/budget are in-memory; a restart forgets revocations
-- [ ] **secrets broker**, **audit/telemetry export**, an actual **server process** (it's a library now)
+- [x] **runtime boundary** — the real C component runs under **wasmtime 48** with mediation enforced
+  (revoke → `backend-calls=0`) + fuel/memory limits (`component-host/`) — the enforcing runtime, not the
+  node behaviour gate.
+- [x] **resource quotas** — wasmtime **fuel** kills a runaway, `StoreLimits` contains a memory-bomb (`wt-limits/`).
+- [x] **persistence** — durable SQLite revocations/budgets + audit ledger survive restart (`serve/store.py`).
+- [x] **Layer-C OS sandbox** — 4/4 on a real Linux VM (netns egress-deny, `bwrap` fs, cgroup mem-cap, no-new-privs).
+- [x] **end-to-end composition** — the wasmtime host runs *inside* the Layer-C gates on real Linux (`linux-e2e/`).
+
+**Still to build 🔨 (operational plane — engineering, not capability):** multi-tenant **orchestration**
+(per-instance isolation is shown; the scheduler/supervisor isn't built), a **secrets broker**, the
+**egress proxy** (bounds T6), **request gateway** (authN/Z), and **telemetry/audit export**.
 
 **Residuals ⛔ (cannot be closed — design around them):**
 
@@ -52,9 +58,11 @@ backend reachable only through it. Route-W components validated by the operator.
   "cannot exfiltrate."
 - **Host = trust root.** Mis-wiring is a first-class failure mode (doc 03 §6.4).
 
-**Ceiling of the shipped tier (its own docstring):** the Python manager is **"discipline, not a runtime
+**Ceiling of the *Python* tier (its own docstring):** the Python manager is **"discipline, not a runtime
 boundary"** — reflection reaches `handle._manager._backend`, and `test_augment.py` demonstrates it.
-Unforgeability arrives only when Layers A/B/C wrap it. Don't ship the reference as your boundary.
+Unforgeability arrives only when Layers A/B/C wrap it — **now demonstrated and composed on real Linux**
+(`serve/deploy/linux-e2e/`). So: don't ship the *Python* reference as your boundary; run untrusted agents
+in the **wasmtime + OS-sandbox** composition (the `component-host` inside the Layer-C gates).
 
 ## A reference deployment architecture & roadmap {#S15}
 
@@ -77,11 +85,13 @@ Unforgeability arrives only when Layers A/B/C wrap it. Don't ship the reference 
 5. **Multi-tenancy** over per-tenant instances.
 6. **Portable policy engine** (⚙, optional) — Biscuit/Datalog + G2 proof, for cross-language delegation.
 
-**Already built (app tier):** [`serve/`](../../../serve/) (`AppTierHost`) implements items 2–5 as tested
-Python — durable persistence + audit ledger, egress DLP/rate/size, backend-timeout + token budgets,
-multi-tenant structuring (`pytest tests/test_serve.py` → 13 passed, incl. two bypass tests). It is
-**app-tier discipline + durability, bypassable in-process** — it does *not* flip items 2–5 to done;
-they stay 🔨 until item 1 (the runtime boundary) wraps `serve/`. Start there, then build item 1 around it.
+**Already built & demonstrated:** [`serve/`](../../../serve/) (`AppTierHost`) is the tested app-tier
+(persistence + audit ledger, egress DLP/rate/size, budgets, tenancy — `test_serve.py` → 13 passed, incl.
+two bypass tests). **And the runtime boundary + OS sandbox are no longer 🔨:** the real component runs
+under **wasmtime** with mediation + limits (`serve/deploy/component-host/`), the **Layer-C** gates pass
+4/4 on real Linux, and the **end-to-end composition** (host *inside* Layer-C) passes on Linux
+(`serve/deploy/linux-e2e/`). What's left is the operational plane (orchestration, secrets, egress proxy,
+gateway, telemetry) — see the S14 list.
 
 Full detail + the mapping table: [Reference S15](../reference/part-vi-putting-it-in-production.md#S15).
 See also [`docs/modeling-vs-production.md`](../../modeling-vs-production.md).
