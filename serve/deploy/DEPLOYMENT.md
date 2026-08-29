@@ -11,7 +11,12 @@
 
 The tier evidence already captured on real targets (2026-08-28, see [`README.md`](README.md)) — Layer-C
 OS sandbox 4/4 on Linux, wasmtime resource limits, the component under wasmtime with mediation, and the
-end-to-end composition — is the foundation this build-out sits on. The in-session **composition smoke
+end-to-end composition — is the foundation this build-out sits on. **Recorded in the acceptance battery
+so far: 7/13 gates green** with captured on-target transcripts ([`transcripts/`](transcripts/), testLinux
+VM 2026-08-29) — the four Layer-C gates and the three egress gates (G1 deny-by-default, G2
+proxy-as-sole-egress, G3 controls); the remaining six (wasmtime WT limits, per-tenant supervisor
+isolation, telemetry export, supply-chain pins, egress G4 key-isolation) stay `pending` until their own
+on-target transcripts are captured — several need the VM toolchain (wasmtime) provisioned first. The in-session **composition smoke
 test** ([`../../tests/test_composition_e2e.py`](../../tests/test_composition_e2e.py)) shows the reference
 modules' contracts line up (gateway → tenant host → broker → backend adapter); the real components below
 replace each fake with operator infrastructure.

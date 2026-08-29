@@ -143,19 +143,23 @@ def test_render_states_zero_green_in_session():
     assert "bounded, never closed" in out
 
 
-# -- on-target recorded transcript (2026-08-29 testLinux egress run) --------------------------------
-def test_recorded_ontarget_transcript_makes_egress_gates_green():
-    """The captured testLinux egress transcript (serve/deploy/transcripts/) flips EG-G1/G2/G3 to green;
-    G4 (record-only) and every un-captured gate stay non-green. Proves the battery records real
+# -- on-target recorded transcripts (2026-08-29 testLinux egress + Layer-C runs) --------------------
+def test_recorded_ontarget_transcripts_make_egress_and_layerc_gates_green():
+    """The captured testLinux transcripts flip the 3 egress gates AND the 4 Layer-C gates to green;
+    egress G4 (record-only) and every un-captured gate stay non-green. Proves the battery records real
     on-target evidence without fabricating a pass."""
     from serve.deploy.acceptance_battery import battery_with_recorded_transcripts
-    verdicts = {v.gate_id: v for v in battery_with_recorded_transcripts().run()}
-    for gid in ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip"):
+    battery = battery_with_recorded_transcripts()
+    verdicts = {v.gate_id: v for v in battery.run()}
+    green_ids = ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip",
+                 "LC-T5-netns-deny", "LC-T1T4-fs-confinement", "LC-DoS-cgroup-memcap", "LC-no-new-privs")
+    for gid in green_ids:
         assert verdicts[gid].verdict == "green", (gid, verdicts[gid].verdict)
         assert verdicts[gid].transcript.strip()                      # green carries its transcript
+    assert battery.green_count() == 7                                 # exactly the captured gates
     assert verdicts["EG-G4-key-isolation"].verdict != "green"        # record-only, never green from this run
     assert verdicts["SV-per-tenant-isolation"].verdict != "green"    # not captured on-target → pending
-    assert verdicts["WT-fuel-runaway-trapped"].verdict != "green"
+    assert verdicts["WT-fuel-runaway-trapped"].verdict != "green"    # needs wasmtime, OOB → pending
 
 
 def test_missing_transcript_yields_no_green_egress_gates(tmp_path):

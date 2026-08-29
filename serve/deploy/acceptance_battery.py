@@ -269,39 +269,46 @@ def insession_battery() -> AcceptanceBattery:
 #: Where captured on-target transcripts are recorded.
 TRANSCRIPT_DIR = "serve/deploy/transcripts"
 
-#: The egress gates PROVEN on a real Linux target 2026-08-29 (rootless netns on the testLinux VM,
-#: serve/deploy/vm-ontarget-egress.sh). G4 is intentionally excluded — key-isolation is record-only
-#: (the API-key address-space exclusion is W8, operator-OOB), so it never goes green from this run.
-_EGRESS_ONTARGET_GATES = ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip")
-_EGRESS_TRANSCRIPT = "2026-08-29-egress-ontarget.txt"
+#: On-target transcripts captured on the testLinux VM 2026-08-29, each as
+#: (transcript filename, the runner's green marker, the gate ids it proves). G4 (egress key-isolation)
+#: is intentionally excluded — it is record-only (W8 address-space exclusion is operator-OOB).
+_RECORDED_ONTARGET = (
+    ("2026-08-29-egress-ontarget.txt", "ON-TARGET EGRESS GATES GREEN",
+     ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip"),
+     "on-target (rootless netns, testLinux) egress gate captured green"),
+    ("2026-08-29-layerc-ontarget.txt", "ON-TARGET LAYERC GATES GREEN",
+     ("LC-T5-netns-deny", "LC-T1T4-fs-confinement", "LC-DoS-cgroup-memcap", "LC-no-new-privs"),
+     "on-target (testLinux) Layer-C confinement gate captured green"),
+)
 
 
-def recorded_egress_probes(transcript_path: str) -> dict:
-    """Green probes for the on-target egress gates (G1/G2/G3), built ONLY from a transcript actually
-    captured on a real target and marked green by the runner. Returns {} if the file is missing or is
-    not a green run — never fabricates a pass."""
+def recorded_probes(transcript_dir: str = TRANSCRIPT_DIR) -> dict:
+    """Green probes for gates whose on-target transcript has ACTUALLY been captured and marked green by
+    its runner. Reads each recorded transcript in `transcript_dir`; a missing file or a non-green run
+    contributes no probe — this never fabricates a pass. Egress G4 is excluded by design (record-only)."""
     from pathlib import Path
-    p = Path(transcript_path)
-    if not p.exists():
-        return {}
-    text = p.read_text(encoding="utf-8")
-    if "ON-TARGET EGRESS GATES GREEN" not in text:
-        return {}
-    def _probe(_t=text):
-        return TranscriptResult(passed=True, transcript=_t, captured_on_target=True,
-                                detail="on-target (rootless netns, testLinux) egress gate captured green")
-    return {gid: _probe for gid in _EGRESS_ONTARGET_GATES}
+    probes: dict = {}
+    for fname, marker, gate_ids, detail in _RECORDED_ONTARGET:
+        p = Path(transcript_dir) / fname
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8")
+        if marker not in text:
+            continue
+        def _probe(_t=text, _d=detail):
+            return TranscriptResult(passed=True, transcript=_t, captured_on_target=True, detail=_d)
+        for gid in gate_ids:
+            probes[gid] = _probe
+    return probes
 
 
 def battery_with_recorded_transcripts(transcript_dir: str = TRANSCRIPT_DIR) -> AcceptanceBattery:
     """The battery with whatever on-target transcripts have actually been captured wired in as green
-    probes. Today that is the egress G1/G2/G3 gates (see `_EGRESS_TRANSCRIPT`); every other gate stays
-    `pending` until its own on-target transcript is captured. This is NOT a claim that the operational
-    plane is deployed — only that these specific gates hold on a real Linux kernel; T6 and host-as-TCB
-    stay bounded, never closed."""
-    import os
-    probes = recorded_egress_probes(os.path.join(transcript_dir, _EGRESS_TRANSCRIPT))
-    return AcceptanceBattery(battery_gates(probes))
+    probes. Today: the egress G1/G2/G3 gates and the four Layer-C gates (testLinux, 2026-08-29); every
+    other gate stays `pending` until its own on-target transcript is captured. This is NOT a claim that
+    the operational plane is deployed — only that these specific gates hold on a real Linux kernel; T6
+    and host-as-TCB stay bounded, never closed."""
+    return AcceptanceBattery(battery_gates(recorded_probes(transcript_dir)))
 
 
 def main(argv: list[str] | None = None) -> int:
