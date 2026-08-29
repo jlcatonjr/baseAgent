@@ -12,9 +12,13 @@ claim below means *authority-confined + resource-bounded + network-default-denie
 "cannot exfiltrate."
 
 > **Already verified (2026-08-28), see [`../serve/deploy/`](../serve/deploy/):**
-> - **[B] wasmtime 48.0.1 resource limits ENFORCED** — a runaway guest is killed by fuel, a memory-bomb
->   is contained by `StoreLimits`, host survives (**roadmap item 2 / DoS, no longer OOB**); all three
->   components pass **Level-2 world-binding validation**. (OS-agnostic — the runtime, not the OS.)
+> - **[B] wasmtime 48.0.1 — item 1 enforcing runtime + item 2 resource limits DEMONSTRATED.** The **real
+>   augmented-agent C component runs under wasmtime** (`serve/deploy/component-host/`) with model-access
+>   **mediated** (revoke → the backend is *not reached*, `backend-calls=0`), the backend a host closure
+>   the guest has no WIT path to, under fuel + memory limits — stronger than the `jco`→`node` behaviour
+>   gate. Resource limits enforced: a runaway is killed by fuel, a memory-bomb contained by `StoreLimits`
+>   (**item 2 / DoS, no longer OOB**). All three components pass **Level-2 world-binding validation**.
+>   (OS-agnostic — the runtime, not the OS.)
 > - **[C] Layer-C OS sandbox — 4/4 PASS on a real Linux VM** (`testLinux`, kernel 7.0.0-30-generic):
 >   network-namespace egress-deny (**T5**), `bwrap` read-only-root fs confinement (**T1/T4**), cgroup v2
 >   `MemoryMax` OOM-kills a memory-bomb (**DoS**), and `NoNewPrivs=1`. The Layer-C tier the report marked

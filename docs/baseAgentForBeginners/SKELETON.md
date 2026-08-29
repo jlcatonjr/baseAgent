@@ -337,7 +337,14 @@ accessor, caveat, confinement, blast radius, Route-C / Route-W.
    *trusts*, not tests); it **confines authority, not resources** (no CPU/memory/time bound); and
    "no egress but model-access" holds for the **C component only** (Rust imports `wasi:filesystem`,
    Endo.js imports `wasi:http/outgoing-handler`, both closed in-session only by host inert WASI stubs).
-   Item 1's **enforcing runtime (wasmtime) + OS sandbox stay 🔨**; only its confinement *property* is shown.
+5. **Item 1's enforcing runtime is now DEMONSTRATED** (`serve/deploy/component-host/`): the real C
+   component runs under **wasmtime 48** with model-access **mediated** (revoke → backend not reached),
+   the backend a host closure with no guest path, under fuel + memory limits — the real runtime, not the
+   node behaviour gate. **Item 2 (resource limits / DoS)** likewise enforced by wasmtime (fuel kills a
+   runaway, `StoreLimits` contains a memory-bomb). And **Layer C (OS sandbox) is 4/4 on a real Linux VM**
+   (netns egress-deny, `bwrap` fs confinement, cgroup mem-cap OOM-kill, `NoNewPrivs`). The remaining
+   step is **composition** (the wasmtime host inside the Layer-C gates on Linux) + the ops plane; T6 and
+   host-TCB stay ⛔.
 **Source.** `production-readiness-report.md` §5–6.2; `serve/`; `wasm/boundary-evidence.md`; doc 16; doc 03 §4.C.
 **Dial.** R Full · D Full · S Light · E Skip.
 

@@ -15,7 +15,7 @@ in-session and what still needs a Linux target.
 |---|---|---|---|
 | **Resource limits (fuel + memory)** | 2 (DoS) | ✅ **PASS on wasmtime 48.0.1** | below |
 | **World-binding validation** (Level-2) | 1 | ✅ **PASS on all 3 components** | below |
-| **Component hosted under wasmtime w/ mediation** | 1 | ◻ partial — see "Remaining" | — |
+| **Component hosted under wasmtime w/ mediation** | 1 | ✅ **PASS** (real C component, wasmtime 48) | `component-host/` |
 | **Layer-C OS sandbox** — netns deny (T5), fs confinement (T1/T4), cgroup mem-cap (DoS), no-new-privs | Layer C | ✅ **4/4 PASS on Linux** (`testLinux`, kernel 7.0.0-30) | below |
 
 ### ✅ Resource limits — wasmtime *actually stops* a runaway / memory-bomb guest (item 2, was OOB)
@@ -74,17 +74,27 @@ on wasmtime, so this is confirmation, not new evidence).
 bash serve/deploy/layerc-escape-tests.sh    # inside the VM (or scp'd in) — PASS / FAIL / N/A per gate
 ```
 
-## Remaining (to finish item 1 fully)
+### ✅ Component hosted under wasmtime with mediation (item 1, enforcing runtime)
 
-- **Component hosted under wasmtime with mediation.** A wasmtime component host (bindgen against
-  `wit/`, satisfying `locale/rng/market/model-access` with the mediated `CapabilityManager` semantics —
-  identical to the already-validated `wasm/host/host.mjs` / `augment/manager.py`) would prove mediation
-  + backend-unreachable **under wasmtime world-binding** rather than the node behaviour harness. The
-  world-binding is validated (above) and the resource-limit runtime works; finishing this is a matter of
-  the wasmtime 48 component-bindgen resource-mapping wiring, not new design. The mediation behaviour it
-  would show is already proven behaviourally in `wasm/boundary-evidence.md`.
-- **The full Layer-C sandbox + egress proxy + secrets + orchestration** — per the deployment spec, on
-  the Linux target.
+`component-host/` runs the real C component on wasmtime 48 with mediated model-access + resource limits:
+
+```
+A normal:  step-alive=true  backend-calls=1  (mediated ask reached host backend)
+B revoked: step-alive=true  backend-calls=0  (mediation refused -> backend NOT reached)
+RESULT: real C component under wasmtime OK — world-binding valid, mediation enforced, ...
+```
+
+This is stronger than the node behaviour harness: mediation + backend-unreachable are enforced under a
+**real Component-Model runtime**, not a JS shim. Item 1's enforcing runtime is demonstrated.
+
+## Remaining — the end-to-end composition (assembly of proven tiers)
+
+Every tier is now independently demonstrated on a real runtime/kernel: **Layer C** (Linux, 4/4),
+**wasmtime resource limits** (item 2), **component under wasmtime + mediation** (item 1, above),
+**world-binding** (all 3). The last step is **composition** — build `component-host/` on the Linux VM
+and run it *inside* the Layer-C gates (`bwrap` + cgroup + netns). That needs the VM toolchain
+(`rustup` + `build-essential`, absent). Beyond that: the egress proxy + secrets broker + orchestration
+(deployment spec), and the permanent residuals **T6** + **host-TCB** (⛔).
 
 ## The rule (unchanged)
 

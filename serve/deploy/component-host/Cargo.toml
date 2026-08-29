@@ -1,0 +1,10 @@
+[package]
+name = "component-host"
+version = "0.1.0"
+edition = "2021"
+
+# Acceptance gate (item 1): hosts the REAL augmented-agent C component under a genuine wasmtime
+# runtime with mediated model-access + fuel/memory limits. Build+run from this dir:
+#   CARGO_HOME=$TMPDIR/cargohome CARGO_TARGET_DIR=$TMPDIR/cht cargo run --release
+[dependencies]
+wasmtime = "48"

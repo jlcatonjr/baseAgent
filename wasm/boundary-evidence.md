@@ -53,7 +53,13 @@ The guest's inability to reach *outside* its imports — to fabricate authority,
 reflection over host objects the way Python `serve/` can — is provided by the **wasm sandbox**: **V8
 core-wasm in-session, `wasmtime` in production.** The harness **trusts** that sandbox; it does not test
 world-binding (doc 16 §0: "`node` validates *behaviour*, never world-binding"). So `jco`→`node` is a
-**behaviour / conformance gate, not the runtime boundary itself.** The Python reflection bypass that
+**behaviour / conformance gate, not the runtime boundary itself.**
+
+> **Update — the real runtime boundary is now demonstrated too.** `serve/deploy/component-host/` runs the
+> real C component under **wasmtime 48** (a genuine Component-Model runtime): it world-binds and runs,
+> model-access is **mediated** (revoke → `backend-calls=0`, backend not reached), the backend is a host
+> closure the guest has no WIT path to, and the activation runs under fuel + memory limits. The property
+> this node harness could only *trust* is now *shown* under wasmtime. The Python reflection bypass that
 `serve/` cannot stop is closed for a wasm-hosted guest because a wasm guest cannot execute Python
 reflection over host objects — a property of the guest execution model, **shown by this behaviour
 harness and enforced at runtime by the sandbox**, not "proven enforced" by the BFS.
