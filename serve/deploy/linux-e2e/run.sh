@@ -19,8 +19,16 @@ fi
 source "$HOME/.cargo/env" 2>/dev/null || export PATH="$HOME/.cargo/bin:$PATH"
 
 echo "[build] cargo build --release (first build compiles wasmtime, ~10-15 min)"
-cargo build --release 2>&1 | tail -3
+cargo build --release 2>&1 | tee /tmp/build.log | tail -6
 BIN=target/release/component-host
+if [ ! -x "$BIN" ]; then
+  echo "  !! BUILD FAILED — full diagnostics:"
+  echo "  rustc: $(rustc --version 2>/dev/null)"
+  echo "  wasmtime resolved: $(grep -A1 'name = "wasmtime"' Cargo.lock 2>/dev/null | grep version | head -1)"
+  echo "  --- errors ---"
+  grep -nE "^error|-->|cannot find|expected|not (found|referenced)|no such|unresolved" /tmp/build.log | head -30
+  exit 4
+fi
 
 echo; echo "[A] baseline — real component under wasmtime (host OS):"
 ./$BIN
