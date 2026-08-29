@@ -256,8 +256,93 @@ accessor, caveat, confinement, blast radius, Route-C / Route-W.
 (`wasm/bench/`); the viewer (`viz/`).
 **Source.** repo. **Dial.** R Full · D Core · S Light · E Skip.
 
+## Part VI — Putting it in production
+
+> Full investigation: [`production-readiness-report.md`](production-readiness-report.md). Status marks
+> here add **🔨 build-required** (not in the repo) and **⛔ architectural residual** (cannot be closed)
+> to the usual ✅/⚙.
+
+### S12 — The deployment proposal & why the architecture fits  ✅ *(proposal + fit)*
+**Canonical facts.**
+1. A stated purpose of the confinement architecture is to **safely run untrusted, LLM-driven agents as
+   a server-side service**. The plain/augmented split makes this affordable: **only augmented agents are
+   confined**, so the server pays the boundary cost only where it is needed.
+2. "Safely running untrusted agents" **is** the object-capability + sandbox problem, and baseAgent is a
+   faithful instance of it — explicit adversary + TCB, POLA / no ambient authority, **complete mediation
+   as an obligation** (not assumed), deny-by-default egress, and output-is-data.
+3. **Verdict:** the proposal is **reasonable**; baseAgent is a **sound foundation**, but the running repo
+   is a design + logic-tier *reference* — production is an **engineering build-out**, not a config change.
+**Source.** doc 01 §4; doc 03 §2; `production-readiness-report.md`.
+**Dial.** R Full · D Full · S Core · E Light.
+
+### S13 — The server threat model  ✅ *(design)*
+**Canonical facts.**
+1. **Explicit adversary** (doc 03 §2.1): a compromised / jailbroken / prompt-injected LLM agent that
+   authors malicious code and tries to read peers or credentials and exfiltrate.
+2. **Explicit TCB** (doc 03 §2.2): the host kernel + sandbox primitives, SES `lockdown()` integrity, the
+   WASM runtime (`wasmtime`), and **baseAgent's own wiring** — *not* the LLM, the code it writes, or any
+   in-process gate.
+3. **Defense in depth** (doc 03 §4): Layer A = SES in-realm, Layer B = the WASM sandbox, Layer C = the
+   OS/kernel sandbox (**mandatory**, incl. `deny network*` by default), plus the Capability-Manager
+   enforcement site.
+4. **Threat table** (doc 03 §5): each abusable capability is bound to a fail-closed mechanism — T1
+   fs-write escape, T2 confused deputy, T3 ambient authority, T4 lateral sibling read, T5 open egress.
+**Source.** doc 03 §2, §4, §5.
+**Dial.** R Full · D Full · S Core · E Light.
+
+### S14 — Production readiness: built vs build-out, and the residuals you can't close  ✅/🔨/⛔
+**Canonical facts.**
+1. **Built ✅ (tested):** the enforcement-site **logic** — `CapabilityManager._ask` (complete mediation:
+   revoke → budget → caveats → backend, fail-closed) in `augment/manager.py`; the Route-W WASM
+   components are validated by the operator (S6.3/S6.4).
+2. **Build-out 🔨 (not in the running repo):** the **unforgeable runtime boundary** wrapping the manager
+   at deploy time; **resource quotas** (CPU/memory/wall-clock — only a per-agent *call* budget exists);
+   **multi-tenancy**; **persistence** of revocation/budget state (currently in-memory — a restart loses
+   it); a **secrets broker**; **audit/telemetry export**; an actual **server process** (today it is an
+   in-process library).
+3. **Architectural residuals ⛔ (cannot be built away):** **T6** — exfiltration *through* the one
+   sanctioned LLM endpoint is **bounded** (DLP / rate / size / injection screening), **never closed**;
+   and the **host is the trust root** (mis-wiring is a named failure mode, doc 03 §6.4). A "confined"
+   agent means fs-confined + sibling-read-excluded + network-default-denied-to-one-endpoint — **not**
+   "cannot exfiltrate."
+4. **Honest ceiling of the shipped tier:** the Python manager is **"discipline, not a runtime boundary"**
+   until Layers A/B/C wrap it — its own docstring says so, and `test_augment.py` *demonstrates*
+   reflection reaching the backend rather than hiding it.
+**Source.** `augment/manager.py`, `augment/README.md`; doc 03 §5.1, §6; `docs/operator-oob-runbook.md`;
+`docs/runbooks/os-enforced-confinement-macos.md`.
+**Dial.** R Full · D Full · S Core · E Light.
+
+### S15 — A reference deployment architecture & roadmap  🔨 *(build-out plan)*
+**Canonical facts.**
+1. **Reference deployment:** a request gateway (authN/Z, per-tenant limits) → the **trusted host**
+   (CapabilityManager as sole backend importer + a persistent policy store + a secrets broker + an audit
+   sink) → **per-tenant WASM instances** (`wasmtime`, with fuel/epoch/memory limits) + an **egress proxy**
+   (deny-network default, one LLM endpoint, DLP). The security-model pieces are ✅ present; the boxes to
+   build are 🔨.
+2. **Roadmap (most safety per unit effort):** (a) host Route-W under `wasmtime` so mediation runs behind
+   the **unforgeable boundary** + close the SES-in-wasm deny-probe; (b) wire **resource limits**; (c)
+   stand up the **egress plane**; (d) **persist** governance state + export audit; (e) **multi-tenancy**;
+   (f) optional **portable policy engine** (Biscuit/Datalog + G2 termination proof, ⚙).
+3. **App-tier reference now built (`serve/`, `AppTierHost`; tested):** items (b)–(e) have a Python
+   reference — durable persistence (closes the "restart forgets revocations" residual), egress
+   DLP/rate/size, budgets + backend-timeout, multi-tenant structuring, an audit ledger. It is **app-tier
+   discipline + durability, bypassable in-process** (its tests demonstrate the bypass on purpose) and
+   does **not** move any item to "done": (b)–(e) stay **🔨 for production** until (a) the runtime boundary
+   wraps them; (f) stays ⚙; T6 + host-TCB stay ⛔.
+4. **Runtime-boundary tier — authority-confinement *demonstrated* (item 1, partially):** on the real C
+   component the conformance harness proves the backend is **unreachable from the guest's imports** and
+   mediation **fails closed** (`wasm/boundary-evidence.md`) — closing the reflection bypass `serve/`
+   cannot. Read precisely: `jco`→`node` is a **conformance gate, not the runtime boundary** (the guest's
+   isolation is the wasm sandbox's — V8 in-session, **wasmtime in production** — which the harness
+   *trusts*, not tests); it **confines authority, not resources** (no CPU/memory/time bound); and
+   "no egress but model-access" holds for the **C component only** (Rust imports `wasi:filesystem`,
+   Endo.js imports `wasi:http/outgoing-handler`, both closed in-session only by host inert WASI stubs).
+   Item 1's **enforcing runtime (wasmtime) + OS sandbox stay 🔨**; only its confinement *property* is shown.
+**Source.** `production-readiness-report.md` §5–6.2; `serve/`; `wasm/boundary-evidence.md`; doc 16; doc 03 §4.C.
+**Dial.** R Full · D Full · S Light · E Skip.
+
 ---
 
 ## Section index (the ID set `check-skeleton.py` enforces)
 
-`S1, S2, S3, S4, S5, S6.0, S6.1, S6.2, S6.3, S6.4, S6.5, S6.6, S7, S8, S9, S10, S11`
+`S1, S2, S3, S4, S5, S6.0, S6.1, S6.2, S6.3, S6.4, S6.5, S6.6, S7, S8, S9, S10, S11, S12, S13, S14, S15`

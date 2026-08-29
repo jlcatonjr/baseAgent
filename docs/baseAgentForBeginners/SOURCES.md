@@ -28,6 +28,10 @@ Status legend: ✅ implemented & validated in-session · ⚙ design/proposal, no
 | S9 | How each layer secures | consolidates S2–S7 | ✅/⚙ |
 | S10 | Glossary | all prior sections | ✅ |
 | S11 | Sources & further reading | the repo | ✅ |
+| S12 | Deployment proposal & fit | doc 01 §4; doc 03 §2; `production-readiness-report.md` | ✅ proposal |
+| S13 | Server threat model | `Projects/CapabilityArchitecture/03-architecture-spec.md` §2, §4, §5 | ✅ design |
+| S14 | Production readiness + residuals | `augment/manager.py`, `augment/README.md`; doc 03 §5.1, §6; `docs/operator-oob-runbook.md`; `docs/runbooks/os-enforced-confinement-macos.md` | ✅ logic / 🔨 boundary+ops / ⛔ T6, host-TCB |
+| S15 | Reference deployment & roadmap | `production-readiness-report.md` §5–6.1; **`serve/`** (app-tier reference, tested); **`wasm/boundary-evidence.md`** (Layer-B authority-confinement, C component); `docs/modeling-vs-production.md`; doc 16; doc 03 §4.C | ✅ app-tier / 🔨 runtime-boundary |
 
 ## Authoritative design docs (the `Projects/CapabilityArchitecture/` spine)
 

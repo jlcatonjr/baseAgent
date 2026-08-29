@@ -28,6 +28,7 @@ node wasm/bench/bench-compute.mjs  # raw in-guest compute
 | S4 · S5 | The three models · one framework, many languages | [Part II](part-ii-the-base.md#S4) |
 | S6.0–S6.6 | The security tiers (+ a tier-choice guide) | [Part III](part-iii-security-the-heart.md#S6.0) |
 | S7 · S8 · S9 | What it costs · running it · how each layer secures | [Part IV](part-iv-evidence-and-synthesis.md#S7) |
+| S12–S15 | **Putting it in production** — proposal, threat model, readiness, deployment | [Part VI](part-vi-putting-it-in-production.md#S12) |
 | S10 · S11 | Glossary · sources | [Part V](part-v-reference-matter.md#S10) |
 
 **The one rule to hold onto:** an agent reaches the world **only through its endowment**. If you

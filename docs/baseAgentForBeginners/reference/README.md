@@ -26,6 +26,10 @@ it.
 | S7 | What confinement costs | [Part IV](part-iv-evidence-and-synthesis.md#S7) |
 | S8 | Seeing it run | [Part IV](part-iv-evidence-and-synthesis.md#S8) |
 | S9 | How each layer promotes security | [Part IV](part-iv-evidence-and-synthesis.md#S9) |
+| S12 | The deployment proposal & why it fits | [Part VI](part-vi-putting-it-in-production.md#S12) |
+| S13 | The server threat model | [Part VI](part-vi-putting-it-in-production.md#S13) |
+| S14 | Production readiness: built vs build-out; residuals | [Part VI](part-vi-putting-it-in-production.md#S14) |
+| S15 | Reference deployment architecture & roadmap | [Part VI](part-vi-putting-it-in-production.md#S15) |
 | S10 | Glossary | [Part V](part-v-reference-matter.md#S10) |
 | S11 | Sources & further reading | [Part V](part-v-reference-matter.md#S11) |
 

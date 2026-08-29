@@ -23,6 +23,7 @@ into the [Reference edition](../reference/).
 | S4 · S5 | The three models · one framework, many languages | [Part II](part-ii-the-base.md#S4) |
 | S6.0–S6.6 | The security layers | [Part III](part-iii-security-the-heart.md#S6.0) |
 | S7 · S8 · S9 | What it costs · seeing it run · how each layer secures | [Part IV](part-iv-evidence-and-synthesis.md#S7) |
+| S12–S15 | Putting it in production — the proposal, threat model, and honest readiness | [Part VI](part-vi-putting-it-in-production.md#S12) |
 | S10 · S11 | Glossary · sources | [Part V](part-v-reference-matter.md#S10) |
 
 **One idea to carry throughout:** an agent can act **only through what it was explicitly given**. In

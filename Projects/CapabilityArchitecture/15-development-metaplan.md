@@ -35,6 +35,24 @@ a generalized multi-language template.**
     remains OOB is the **real Biscuit token + its Datalog fragment + the G2 termination proof**
     (doc 13 §6.1) — this authors no engine and does not discharge G2 (a finite rule-free set
     terminates trivially, which is not the proof over the fragment *with rules*).
+  - **Operational-plane reference — `serve/`** (application tier over Track C) — **gate lifted by
+    operator instruction 2026-08-28** ("prep for production / implement the roadmap"); recorded here
+    per the BUILD-GATE (a new runnable track is not gate-exempt for being additive). BUILT app-tier:
+    a durable policy store (persistence — closes the in-memory revocation/budget fail-open residual),
+    egress mediation (DLP / rate / size — *bounds T6 only under the absent Layer C*), call/token
+    budgets + a backend-latency timeout, multi-tenant structuring, an audit ledger, and a reference
+    host (`AppTierHost`). **Honest ceiling: app-tier discipline + durability, NOT a runtime
+    boundary** — every control is bypassable in-process exactly as Track C's ceiling test shows, and
+    becomes enforcement only behind Layers A/B/C. Does **not** build the Biscuit/Datalog engine (HARD
+    STOP) or wasmtime/OS confinement (OOB). See `../../serve/README.md`,
+    `../../docs/modeling-vs-production.md`. **Runtime-boundary evidence** for the augmented tier is
+    captured in `../../wasm/boundary-evidence.md`: on the real C component the conformance harness proves
+    backend-unreachable-from-imports + fail-closed mediation (revoke→refused, budget→rate-limited) —
+    but `jco`→`node` is a **conformance gate, not the runtime boundary** (guest isolation = V8 in-session /
+    wasmtime in production, trusted not tested), it confines **authority not resources**, and the clean
+    "no egress but model-access" import surface holds for **C only** (Rust imports `wasi:filesystem`,
+    Endo.js `wasi:http/outgoing-handler`; closed in-session by host inert WASI stubs). The enforcing
+    runtime (wasmtime) + Layer C OS sandbox stay OOB; this does not make the system production-ready.
   Track **C Layers A/B/C** (unforgeability), Track **D**'s Biscuit/Datalog engine + **G2**, and the
   WASM-Component packaging of the spine remain **gated / operator-OOB** — the turnkey validation
   commands are in `../../docs/operator-oob-runbook.md`. See the BUILD-GATE banner.

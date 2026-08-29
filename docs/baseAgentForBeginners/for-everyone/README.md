@@ -13,6 +13,7 @@ If you can picture **keys and rooms**, you can follow the whole thing. It's a pr
 | The pieces | agents, their "keys," and three famous examples | [Part II](part-ii-the-base.md#S2) |
 | Keeping it safe | how the safety layers work | [Part III](part-iii-security-the-heart.md#S6.0) |
 | What it costs & why it's safe | the trade-offs, plainly | [Part IV](part-iv-evidence-and-synthesis.md#S7) |
+| Using it in the real world | running AI helpers on a server — and one leak that can't be sealed | [Part VI](part-vi-putting-it-in-production.md#S12) |
 | Word list | the handful of terms, defined simply | [Part V](part-v-reference-matter.md#S10) |
 
 **The one idea:** every character in these simulations can only do things it was **handed a key for**.
