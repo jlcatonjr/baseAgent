@@ -288,6 +288,9 @@ _RECORDED_ONTARGET = (
     ("2026-08-29-sv-ontarget.txt", "ON-TARGET SV PER-TENANT ISOLATION GREEN",
      ("SV-per-tenant-isolation",),
      "on-target (testLinux) two wasmtime tenants in distinct netns+cgroup, cannot reach each other"),
+    ("2026-08-29-sc-ontarget.txt", "ON-TARGET SC VERIFY-PINS GREEN",
+     ("SC-verify-pins",),
+     "on-target (testLinux) verify_pins matched real wasmtime+rustc digests; wrong pin rejected fail-closed"),
 )
 
 

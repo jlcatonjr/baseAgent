@@ -12,16 +12,16 @@
 The tier evidence already captured on real targets (2026-08-28, see [`README.md`](README.md)) — Layer-C
 OS sandbox 4/4 on Linux, wasmtime resource limits, the component under wasmtime with mediation, and the
 end-to-end composition — is the foundation this build-out sits on. **Recorded in the acceptance battery
-so far: 10/13 gates green** with captured on-target transcripts ([`transcripts/`](transcripts/), testLinux
+so far: 11/13 gates green** with captured on-target transcripts ([`transcripts/`](transcripts/), testLinux
 VM 2026-08-29) — the four Layer-C gates, the three egress gates (G1 deny-by-default, G2
 proxy-as-sole-egress, G3 controls), both wasmtime resource-limit gates (**WT-fuel** runaway-trap +
-**WT-memory** bomb-contained via real StoreLimits, wasmtime 48.0.1), and **SV per-tenant isolation** (two
-wasmtime tenants in distinct netns+cgroups, network-isolated). The remaining **three are not capability
-gaps** — they need real production services or are permanent by design: **TEL** telemetry-export-live
-needs a real OTel/SIEM sink, **SC** verify-pins needs real pinned artifact digests, and **EG-G4**
-key-isolation is the ⛔ **W8 address-space exclusion (operator-OOB)**. T6 and host-as-TCB stay ⛔ permanent.
-Every core security tier — OS sandbox, egress, runtime CPU+memory limits, per-tenant isolation — is now
-proven on a real Linux kernel. The in-session **composition smoke
+**WT-memory** bomb-contained via real StoreLimits, wasmtime 48.0.1), **SV per-tenant isolation** (two
+wasmtime tenants in distinct netns+cgroups), and **SC verify-pins** (over the real on-disk wasmtime+rustc
+digests, fail-closed). The remaining **two are not capability gaps**: **TEL** telemetry-export-live needs a
+real OTel/SIEM sink (the exporter is built + tested, OS-agnostic), and **EG-G4** key-isolation is the
+⛔ **W8 address-space exclusion (operator-OOB)**. T6 and host-as-TCB stay ⛔ permanent. Every core security
+tier — OS sandbox, egress, runtime CPU+memory limits, per-tenant isolation, and supply-chain integrity —
+is now proven on a real Linux kernel; **11/13 is the honest maximum on this VM.** The in-session **composition smoke
 test** ([`../../tests/test_composition_e2e.py`](../../tests/test_composition_e2e.py)) shows the reference
 modules' contracts line up (gateway → tenant host → broker → backend adapter); the real components below
 replace each fake with operator infrastructure.

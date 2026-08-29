@@ -1,0 +1,16 @@
+baseAgent SC supply-chain verify-pins — captured ON-TARGET transcript
+target: testLinux VM (VirtualBox), Linux 7.0.0-30-generic aarch64
+date: 2026-08-29
+runner: serve/deploy/vm-ontarget-sc.sh (pins the real on-disk toolchain digests, verify_pins fail-closed)
+scope: supply-chain INTEGRITY over the real on-disk toolchain artifacts now on the VM — verify_pins
+       matches the known-good sha256 of each artifact and rejects a wrong/tampered pin (fail-closed).
+honesty: detects a CHANGED artifact; it is NOT provenance/attestation (signing, transparency log) —
+         that stays operator-OOB. Closes nothing — T6 and host-as-TCB stay ⛔ permanent.
+
+--- captured stdout ---
+  [ok  ] verify_pins matched 2 REAL on-disk artifacts:
+          wasmtime   sha256=5286d7ad6b9802bc... (69861976 bytes)
+          rustc      sha256=9732d6c5e2a098d3... (19502880 bytes)
+  [ok  ] a wrong/tampered pin is REJECTED (fail-closed)
+  note: detects a CHANGED artifact; provenance/attestation (signing, transparency log) is operator-OOB.
+=> ON-TARGET SC VERIFY-PINS GREEN
