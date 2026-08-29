@@ -141,3 +141,25 @@ def test_render_states_zero_green_in_session():
     assert "NOT a passed on-target battery" in out
     assert "green: 0/" in out
     assert "bounded, never closed" in out
+
+
+# -- on-target recorded transcript (2026-08-29 testLinux egress run) --------------------------------
+def test_recorded_ontarget_transcript_makes_egress_gates_green():
+    """The captured testLinux egress transcript (serve/deploy/transcripts/) flips EG-G1/G2/G3 to green;
+    G4 (record-only) and every un-captured gate stay non-green. Proves the battery records real
+    on-target evidence without fabricating a pass."""
+    from serve.deploy.acceptance_battery import battery_with_recorded_transcripts
+    verdicts = {v.gate_id: v for v in battery_with_recorded_transcripts().run()}
+    for gid in ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip"):
+        assert verdicts[gid].verdict == "green", (gid, verdicts[gid].verdict)
+        assert verdicts[gid].transcript.strip()                      # green carries its transcript
+    assert verdicts["EG-G4-key-isolation"].verdict != "green"        # record-only, never green from this run
+    assert verdicts["SV-per-tenant-isolation"].verdict != "green"    # not captured on-target → pending
+    assert verdicts["WT-fuel-runaway-trapped"].verdict != "green"
+
+
+def test_missing_transcript_yields_no_green_egress_gates(tmp_path):
+    """No fabrication: point at an empty dir and the egress gates fall back to pending, not green."""
+    from serve.deploy.acceptance_battery import battery_with_recorded_transcripts
+    verdicts = {v.gate_id: v for v in battery_with_recorded_transcripts(str(tmp_path)).run()}
+    assert verdicts["EG-G1-deny-by-default"].verdict != "green"

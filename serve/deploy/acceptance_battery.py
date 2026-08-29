@@ -266,6 +266,44 @@ def insession_battery() -> AcceptanceBattery:
     return AcceptanceBattery(battery_gates())
 
 
+#: Where captured on-target transcripts are recorded.
+TRANSCRIPT_DIR = "serve/deploy/transcripts"
+
+#: The egress gates PROVEN on a real Linux target 2026-08-29 (rootless netns on the testLinux VM,
+#: serve/deploy/vm-ontarget-egress.sh). G4 is intentionally excluded — key-isolation is record-only
+#: (the API-key address-space exclusion is W8, operator-OOB), so it never goes green from this run.
+_EGRESS_ONTARGET_GATES = ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip")
+_EGRESS_TRANSCRIPT = "2026-08-29-egress-ontarget.txt"
+
+
+def recorded_egress_probes(transcript_path: str) -> dict:
+    """Green probes for the on-target egress gates (G1/G2/G3), built ONLY from a transcript actually
+    captured on a real target and marked green by the runner. Returns {} if the file is missing or is
+    not a green run — never fabricates a pass."""
+    from pathlib import Path
+    p = Path(transcript_path)
+    if not p.exists():
+        return {}
+    text = p.read_text(encoding="utf-8")
+    if "ON-TARGET EGRESS GATES GREEN" not in text:
+        return {}
+    def _probe(_t=text):
+        return TranscriptResult(passed=True, transcript=_t, captured_on_target=True,
+                                detail="on-target (rootless netns, testLinux) egress gate captured green")
+    return {gid: _probe for gid in _EGRESS_ONTARGET_GATES}
+
+
+def battery_with_recorded_transcripts(transcript_dir: str = TRANSCRIPT_DIR) -> AcceptanceBattery:
+    """The battery with whatever on-target transcripts have actually been captured wired in as green
+    probes. Today that is the egress G1/G2/G3 gates (see `_EGRESS_TRANSCRIPT`); every other gate stays
+    `pending` until its own on-target transcript is captured. This is NOT a claim that the operational
+    plane is deployed — only that these specific gates hold on a real Linux kernel; T6 and host-as-TCB
+    stay bounded, never closed."""
+    import os
+    probes = recorded_egress_probes(os.path.join(transcript_dir, _EGRESS_TRANSCRIPT))
+    return AcceptanceBattery(battery_gates(probes))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Print the honest in-session verdicts (all pending). No network, no kernel, nothing stood up."""
     print(insession_battery().render())

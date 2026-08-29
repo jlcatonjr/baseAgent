@@ -16,7 +16,7 @@ ROWS = [
     dict(id="OP1", item="Egress proxy (network boundary)", category="Operational plane",
          status="build-required", priority="P1",
          description="The enforcing forward proxy that makes the one LLM endpoint the sole reachable host (OS netns/nftables deny-network), running DLP + rate + size + OWASP-LLM outbound screening.",
-         remaining_work="Reference now exists: EgressGuard controls (5 gates), a choke-point handler egress_proxy.py (6 gates), an inert OS wiring script (--apply required), and an on-target gate runner egress_gate_runner.py (G1-G4, green only with a captured transcript, 10 gates) + apply runbook. Remaining: APPLY the netns/nftables wiring on a real target and run the gates with a captured transcript.",
+         remaining_work="Reference built + PARTIALLY PROVEN ON-TARGET: EgressGuard controls, choke-point handler, gate runner, apply runbook — and on the testLinux VM (2026-08-29, rootless netns) G1 deny-by-default, G2 proxy-as-sole-egress, G3 allow-list/DLP/size/rate are GREEN (serve/deploy/transcripts/2026-08-29-egress-ontarget.txt; acceptance_battery 3/13 green). Remaining: the DEPLOYED forward proxy + nftables on the real host (not a netns demo), G4 key-isolation (W8, OOB), and the rest of the battery.",
          gate_or_blocker="@security clearance (C-5) before go-live; bounds (never closes) residual T6.",
          source="docs/specs/t6-bounding.spec.md; serve/deploy/egress_reference.py; serve/deploy/egress_proxy.py; readiness section 3E"),
     dict(id="OP2", item="Secrets broker", category="Operational plane",
