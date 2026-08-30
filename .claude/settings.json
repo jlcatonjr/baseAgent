@@ -1,0 +1,42 @@
+{
+  "_comment": [
+    "baseAgent .claude/settings.json — activates os-enforced-confinement (2026-W35).",
+    "Constitutional PreToolUse gate + hand-authored workspace-confinement `sandbox` block.",
+    "Hand-authored because baseAgent's claude framework is a BRIDGE to the copilot-vscode",
+    "canonical team, and agentteams does NOT emit a sandbox block for bridge targets",
+    "(host_features.py:57-60). settings.json is operator-owned and gitignored — agentteams",
+    "never regenerates it, so this block persists.",
+    "",
+    "confined profile: allowWrite ['.'] (whole workspace), allowUnsandboxedCommands false.",
+    "denyWrite (wins over allowWrite) covers the control-plane files at the gate's read path:",
+    "the enforce_decision_signing switch, the gate hook, the approver roster, and the signed",
+    "decisions log. RESTART Claude Code for the OS boundary (macOS Seatbelt) to load; until",
+    "then the block is inert. After restart this session's own writes outside '.' are denied."
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/constitutional-gate.py\""
+          }
+        ]
+      }
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "allowWrite": ["."],
+      "denyWrite": [
+        "references/agent-privilege.json",
+        ".claude/hooks/constitutional-gate.py",
+        "references/security-approvers.txt",
+        "references/security-decisions.log.csv"
+      ]
+    },
+    "allowUnsandboxedCommands": false
+  }
+}

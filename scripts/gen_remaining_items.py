@@ -16,8 +16,8 @@ ROWS = [
     dict(id="OP1", item="Egress proxy (network boundary)", category="Operational plane",
          status="build-required", priority="P1",
          description="The enforcing forward proxy that makes the one LLM endpoint the sole reachable host (OS netns/nftables deny-network), running DLP + rate + size + OWASP-LLM outbound screening.",
-         remaining_work="Reference built + PARTIALLY PROVEN ON-TARGET: EgressGuard controls, choke-point handler, gate runner, apply runbook — and on the testLinux VM (2026-08-29, rootless netns) G1 deny-by-default, G2 proxy-as-sole-egress, G3 allow-list/DLP/size/rate are GREEN (serve/deploy/transcripts/2026-08-29-egress-ontarget.txt; acceptance_battery 3/13 green). Remaining: the DEPLOYED forward proxy + nftables on the real host (not a netns demo), G4 key-isolation (W8, OOB), and the rest of the battery.",
-         gate_or_blocker="@security clearance (C-5) before go-live; bounds (never closes) residual T6.",
+         remaining_work="Reference built + PARTIALLY PROVEN ON-TARGET: EgressGuard controls, choke-point handler, gate runner, apply runbook — and on the testLinux VM (2026-08-29, rootless netns) G1 deny-by-default, G2 proxy-as-sole-egress, G3 allow-list/DLP/size/rate are GREEN (serve/deploy/transcripts/2026-08-29-egress-ontarget.txt; acceptance_battery 3/13 green). RE-PROVEN ON-TARGET 2026-08-30 on the baseagent-vm Lima VM (kernel 6.17.0-40 aarch64) under a SIGNED C-5 (references/security-decisions.log.csv sig 5246347c): G1/G2/G3 GREEN 3/0 (serve/deploy/transcripts/local/2026-08-30-op1-egress-lima.txt) via the one-command driver serve/deploy/op1-op2-golive-lima.sh. A non-applying `--check` readiness preflight (5 tests) + go-live checklist also added. Remaining (production, not dev-VM-closeable): the DEPLOYED forward-proxy service + nftables --apply (op1-op2-golive-lima.sh nft-apply), OP4 per-tenant isolation, a real OP2 credential (operator-supplied), G4 key-isolation (W8, permanent-OOB), and the TEL sink.",
+         gate_or_blocker="@security clearance (C-5) SIGNED 2026-08-30 for the on-target egress run; production go-live still bounds (never closes) residual T6.",
          source="docs/specs/t6-bounding.spec.md; serve/deploy/egress_reference.py; serve/deploy/egress_proxy.py; readiness section 3E"),
     dict(id="OP2", item="Secrets broker", category="Operational plane",
          status="build-required", priority="P1",
@@ -64,15 +64,15 @@ ROWS = [
     dict(id="GV1", item="Activate decision-signing + close fail-open guard paths", category="Governance / security",
          status="build-required", priority="P1",
          description="Decision-signing is NOT active (every C-5 clearance is UNSIGNED, operator-confirmed). Two guard paths fail OPEN: enforce_decision_signing if the references/ dir is renamed, and the constitutional PreToolUse gate on an internal error.",
-         remaining_work="Reference now exists: a fail-closed signing sentinel + a hardened-gate reference + a decision-signing test driving the real agentteams gate (scripts/enforce_signing_guard.py, scripts/constitutional_gate_hardened.py, 10 tests). Remaining: real key custody, operator-authored signed rows, the upstream agentteams absent-fail-closed patch, and the live-hook swap (restart) stay operator-OOB.",
+         remaining_work="Reference + in-repo guard closure (2026-08-30): fail-closed signing sentinel + hardened-gate reference + decision-signing test driving the real agentteams gate (scripts/enforce_signing_guard.py, scripts/constitutional_gate_hardened.py, 10 tests); guard (a) now CI-invokable (scripts/check_signing_governance.py, 5 tests) and guard (b) is a one-cp hardened live-hook drop-in (scripts/constitutional-gate.live-dropin.py, 5 tests, crash->ask); gate verified 7/7 in-session under an ephemeral key. Remaining (operator-OOB): real key custody, operator-authored signed rows, the upstream agentteams absent-fail-closed patch, and the live-hook swap (restart).",
          gate_or_blocker="operator: enable signing keys + custody. Also gates the C-5 clearances on OP1/OP2/OP7.",
          source="readiness section 3J + section 4; serve/deploy/operational-plane.md; metaplan ledger A-security-gate"),
     dict(id="RB1", item="In-wasm SES deny-probe", category="Runtime boundary",
-         status="pending-evidence (operator-OOB)", priority="P1",
-         description="Confirm the SES boundary actually DENIES from inside the wasm component. lockdown() running inside StarlingMonkey is affirmed; the deny-side has passed under node/V8 only, not yet inside the component.",
-         remaining_work="Spec + harness + pass/fail contract now exist (serve/deploy/denyprobe/, verdict PENDING). Remaining: build + run the deny-probe on a toolchain-provisioned build host (NOT the testLinux composition VM) and record the verdict.",
-         gate_or_blocker="needs a toolchain host (operator-OOB).",
-         source="handbook SKELETON S6.4; metaplan ledger C1"),
+         status="evidence-recorded (PASS 2026-08-30)", priority="P1",
+         description="Confirm the SES boundary actually DENIES from inside the wasm component. lockdown() running inside StarlingMonkey is affirmed; the deny-side is now SHOWN in-component (was node/V8 only).",
+         remaining_work="DONE (2026-08-30): built + ran the deny-probe inside the StarlingMonkey wasm component on macOS — VERDICT PASS, all three escapes (ambient-authority, frozen-intrinsic, backend-reach) DENIED in-component. Artifacts: wasm/endojs/probe-entry.mjs, serve/deploy/denyprobe/{run-denyprobe.sh,deny_probe.mjs,denyprobe-verdict.json}, transcript serve/deploy/transcripts/local/2026-08-30-rb1-denyprobe-inwasm-mac.txt; recorded in G-validation-evidence.md + SKELETON S6.4. WELL-FORMED evidence, not total-containment proof; closes ONLY the B2.1 gap (T6/host-as-TCB stay bounded).",
+         gate_or_blocker="-",
+         source="handbook SKELETON S6.4; Projects/CapabilityArchitecture/development/G-validation-evidence.md; metaplan ledger C1"),
     dict(id="RB2", item="Alert-rules live binding", category="Runtime boundary / ops",
          status="pending", priority="P2",
          description="Bind the in-session residual alert rules to live telemetry so DLP/rate/injection/anomaly events actually fire.",
@@ -148,6 +148,11 @@ def bucket(r):
         return "permanent"
     if prio == "Gated":
         return "gated"
+    # A finished item that has been evidenced on-target (e.g. GV1 activated, RB1 deny-side shown).
+    # Checked before the family keywords below so a "done (…)" / "verified" / "active" status maps here
+    # rather than falling through to "other" and silently dropping from the summary tally.
+    if any(tok in s for tok in ("done", "verified", "active", "complete", "evidence-recorded")):
+        return "completed"
     if "operator-OOB" in s:
         return "operator-OOB"
     if "build-required" in s:
@@ -167,6 +172,7 @@ permanent = buckets["permanent"]
 gated = buckets["gated"]
 pending = buckets["pending"]
 design_level = buckets["design-level"]
+completed = buckets["completed"]
 
 TABLE_COLS = ["id", "item", "category", "status", "priority", "description", "remaining_work", "gate_or_blocker"]
 TABLE_HEADERS = ["ID", "Item", "Category", "Status", "Prio", "Description", "Remaining work", "Gate / blocker"]
@@ -213,6 +219,8 @@ gate** still remains, and it lives inside **OP7**'s gate battery, not in this ex
 - **pending-evidence** - the mechanism exists; an on-target run must still be captured.
 - **design-level** - a design/spec exists; nothing built yet (weaker than a HARD-STOP gate).
 - **design-only / HARD STOP** - specified but deliberately un-built behind a recorded gate.
+- **completed** - an item finished + evidenced on-target (e.g. GV1 activated, RB1 deny-side shown);
+  status carries `done`/`verified`/`active`. Not a residual - those never move here.
 - **bounded, never closed** - a permanent residual: held small and watched, never eliminated.
 
 ## Summary
@@ -220,7 +228,7 @@ gate** still remains, and it lives inside **OP7**'s gate battery, not in this ex
 - **{len(ROWS)} items** across {len(cat_counts)} categories.
 - By status family (sums to {len(ROWS)}): **{build_required} build-required** - **{oob} operator-OOB**
   - **{pending} pending-evidence** - **{design_level} design-level** - **{gated} gated (HARD STOP)** -
-  **{permanent} permanent residuals** (monitor, not develop).
+  **{completed} completed** - **{permanent} permanent residuals** (monitor, not develop).
 - Priority: **P1** = highest safety per unit effort (do first); **P2** = core service plumbing;
   **P3** = housekeeping / operator-supplied; **Gated** / **Ongoing** as marked.
 

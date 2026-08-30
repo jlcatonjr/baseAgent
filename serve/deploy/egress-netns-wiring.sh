@@ -22,13 +22,38 @@ NETNS="${NETNS:-baseagent-egress}"
 PROXY_ADDR="${PROXY_ADDR:-127.0.0.1}"
 PROXY_PORT="${PROXY_PORT:-8443}"
 APPLY=0
+CHECK=0
 for arg in "$@"; do
   case "$arg" in
     --apply) APPLY=1 ;;
+    --check) CHECK=1 ;;
     -h|--help) grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown arg: $arg" >&2; exit 2 ;;
   esac
 done
+
+# --- --check: non-applying readiness probe (distinct from the inert rule-preview below) ------------
+# Answers "will --apply succeed on THIS host?" by validating prerequisites only. It changes nothing,
+# makes no network call, and never installs a rule. Fail-CLOSED: any missing prerequisite => non-zero,
+# so a not-ready host can never be mistaken for ready. Runs safely as non-root (it only reports whether
+# root is present). This is a preflight, NOT the boundary and NOT proof the applied boundary holds —
+# that still needs G1-G3 on-target (see the R2 banner above).
+if [[ "${CHECK}" -eq 1 ]]; then
+  ready=1
+  echo "== egress wiring readiness check (non-applying) =="
+  if ! bash -n "$0"; then echo "  [FAIL] script self-syntax (bash -n)"; ready=0; else echo "  [ok]   script self-syntax (bash -n)"; fi
+  if [[ "$(uname -s)" == "Linux" ]]; then echo "  [ok]   kernel is Linux (netns/nftables are Linux-only)"; else echo "  [FAIL] kernel is $(uname -s), not Linux — netns/nftables unavailable"; ready=0; fi
+  if command -v nft >/dev/null 2>&1; then echo "  [ok]   nftables (nft) present"; else echo "  [FAIL] nftables (nft) not found"; ready=0; fi
+  if command -v ip  >/dev/null 2>&1; then echo "  [ok]   iproute2 (ip) present"; else echo "  [FAIL] iproute2 (ip) not found"; ready=0; fi
+  if command -v ip >/dev/null 2>&1 && ip netns list >/dev/null 2>&1; then echo "  [ok]   'ip netns' usable"; else echo "  [warn] 'ip netns' not usable here (needs Linux + privileges)"; fi
+  if [[ "$(id -u)" -eq 0 ]]; then echo "  [ok]   running as root (required for --apply)"; else echo "  [warn] not root — --apply will require root"; fi
+  if [[ "${ready}" -eq 1 ]]; then
+    echo "READY: prerequisites satisfied. --apply may proceed AFTER a signed C-5 clearance (GV1) and with root."
+    exit 0
+  fi
+  echo "NOT READY: fix the [FAIL] items above before --apply. (Non-Linux hosts cannot run this boundary.)"
+  exit 1
+fi
 
 read -r -d '' NFT_RULES <<EOF || true
 table inet baseagent_egress {

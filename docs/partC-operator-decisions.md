@@ -110,8 +110,18 @@ Because this host has no passwordless sudo, it is an operator action; the agent 
 
 | Step | Action requiring C-5 | Status |
 |---|---|---|
-| GV1 | activate signing (self-clearing, **unsigned** by necessity) | pending operator |
-| OP2 | real-credential go-live through the broker | pending (PROVISIONAL) |
-| OP1 | `egress-netns-wiring.sh --apply` as root | pending (PROVISIONAL) |
+| GV1 | activate signing (self-clearing, **unsigned** by necessity) | ✅ **ACTIVATED** 2026-08-30 (operator, macOS Keychain dev lane) — signing live, gate 7/7, hardened hook installed, upstream fail-closed patch applied; rows now SIGNED |
+| OP1 | egress on-target acceptance run (G1/G2/G3) on baseagent-vm | ✅ **SIGNED + GREEN** 2026-08-30 (ledger sig `5246347c`; transcript `serve/deploy/transcripts/local/2026-08-30-op1-egress-lima.txt`, 3/0 on kernel 6.17) |
+| OP2 | real-credential go-live through the broker | pending (PROVISIONAL) — needs an operator-supplied backend credential sealed via the shared systemd-creds/TPM2 custody on a real host |
+| OP1-prod | deployed forward-proxy service + `egress-netns-wiring.sh --apply` (real nftables) + OP4 | pending — dev-VM increment available via `op1-op2-golive-lima.sh nft-apply`; full production needs OP4 + a real host |
 | OP7 | run the full battery on the deployment; go-live | pending (PROVISIONAL) |
 | OP6 | real backend go-live + SC1 pin | pending (PROVISIONAL) |
+
+> **GV1 status (2026-08-30): ✅ ACTIVATED (dev).** The operator sealed an HMAC key in macOS Keychain,
+> installed the hardened live hook (`scripts/constitutional-gate.live-dropin.py`, crash→ask), and the
+> installed agentteams gate refuses unsigned/wrong-sig/non-roster rows **7/7**. Guard (a)
+> `scripts/check_signing_governance.py` is CI-invokable and fail-closed; the durable upstream
+> absent→fail-closed patch was applied to `agentteams`. C-5 rows are now **SIGNED** (three in the
+> ledger: Seatbelt, GV1 activation, OP1 on-target egress). **Production note:** this is the macOS
+> Keychain *dev* lane; a production deployment re-does custody via the shared Linux systemd-creds/TPM2
+> seal. T6 and host-as-TCB stay ⛔ bounded regardless.

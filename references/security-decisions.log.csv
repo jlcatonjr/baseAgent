@@ -1,2 +1,4 @@
 timestamp,requesting_agent,action_reviewed,verdict,conditions,conditions_verified,signature
 2026-08-27T21:51:34Z,security,os-enforced-confinement P1: macOS Seatbelt write-confinement activated; escape test PASS (denies HOME + 4 control-plane paths; in-root allowed),PASS,escape-test-evidence-2026-08-27; repair-verified; checksums b63e/93d0/790b,yes,49f643e945122a969e1c3745030e22eae246b3c9545c2e4d5da544e68d983c43
+2026-08-30T20:24:07Z,security,"GV1: activate decision-signing (dev, macOS Keychain) on jamescaton",PASS,custody=keychain(dev); guard-a green; hardened drop-in installed,yes,15200c2150539d1e27be82b9200113607f6b3be3d236fe82a25031a047e730cc
+2026-08-30T22:37:22Z,security,OP1: egress deny-default + sole-proxy-egress on-target acceptance run on baseagent-vm (Lima),PASS,on-target G1/G2/G3 via rootless netns; G4 record-only (W8 OOB); T6 bounded not closed,yes,5246347cd958042d048c849a15abac2fe3ef74855221c5a39a77cb78515ea25f

@@ -1,0 +1,151 @@
+% Bibliography — Language Anchor Selection (baseAgent, Track B)
+% Verification: entries carry a note with PRIMARY/DOCS/BLOG and any fetch caveat.
+% Per the researchteam fail-closed rule, confirm each source before quoting in a compiled deliverable.
+
+@phdthesis{Miller2006,
+  author  = {Miller, Mark S.},
+  title   = {Robust Composition: Towards a Unified Approach to Access Control and Concurrency Control},
+  school  = {Johns Hopkins University},
+  year    = {2006},
+  url     = {http://erights.org/talks/thesis/markm-thesis.pdf},
+  note    = {PRIMARY. Canonical object-capability / POLA / revocation (caretaker pattern) treatment; presents the E language. JHU record: https://jscholarship.library.jhu.edu/handle/1774.2/873. Fetch-blocked; corroborated.}
+}
+
+@inproceedings{Watson2010Capsicum,
+  author    = {Watson, Robert N. M. and Anderson, Jonathan and Laurie, Ben and Kennaway, Kris},
+  title     = {Capsicum: Practical Capabilities for {UNIX}},
+  booktitle = {19th USENIX Security Symposium},
+  year      = {2010},
+  url       = {https://www.usenix.org/conference/usenixsecurity10/capsicum-practical-capabilities-unix},
+  note      = {PRIMARY. Capability mode (cap\_enter) + per-fd rights (cap\_rights\_limit); the fd is the capability. Full PDF fetch 403.}
+}
+
+@inproceedings{Clebsch2015Deny,
+  author    = {Clebsch, Sylvan and Drossopoulou, Sophia and Blessing, Sebastian and McNeil, Andy},
+  title     = {Deny Capabilities for Safe, Fast Actors},
+  booktitle = {AGERE! 2015 (SPLASH Workshop)},
+  year      = {2015},
+  url       = {https://www.ponylang.io/media/papers/fast-cheap.pdf},
+  note      = {PRIMARY. Formal foundation of Pony's reference-capability system. PDF not text-extracted; venue page: https://2015.splashcon.org/details/agere2015/2/Deny-Capabilities-for-Safe-Fast-Actors}
+}
+
+@inproceedings{Mettler2010JoeE,
+  author    = {Mettler, Adrian and Wagner, David and Close, Tyler},
+  title     = {Joe-E: A Security-Oriented Subset of Java},
+  booktitle = {Network and Distributed System Security Symposium (NDSS)},
+  year      = {2010},
+  url       = {https://www.ndss-symposium.org/ndss2010/joe-e-security-oriented-subset-java/},
+  note      = {PRIMARY. Capability-safe Java subset; least privilege; safe interaction with untrusted code. PDF not text-extracted.}
+}
+
+@misc{EndoSESGuide,
+  author       = {{Agoric / endojs}},
+  title        = {SES Guide: lockdown, harden, Compartment (Hardened JavaScript)},
+  howpublished = {endojs/endo},
+  url          = {https://github.com/endojs/endo/blob/master/packages/ses/docs/guide.md},
+  note         = {DOCS. Verbatim POLA: "By default, Compartments receive no ambient authority."}
+}
+
+@misc{EndoRepo,
+  author       = {{endojs}},
+  title        = {Endo: a distributed secure JavaScript sandbox based on SES},
+  howpublished = {GitHub},
+  url          = {https://github.com/endojs/endo},
+  note         = {DOCS. Object-capability model, POLA, eventual-send, OCapN; Agoric/MetaMask production use.}
+}
+
+@misc{TC39Compartments,
+  author       = {{TC39}},
+  title        = {proposal-compartments (Stage 1)},
+  howpublished = {GitHub},
+  url          = {https://github.com/tc39/proposal-compartments/blob/master/4-compartment.md},
+  note         = {PRIMARY. Standards-track Compartment specification.}
+}
+
+@misc{PonyObjectCapabilities,
+  author       = {{Pony}},
+  title        = {Object Capabilities; Reference Capabilities (Pony Tutorial)},
+  howpublished = {ponylang.io},
+  url          = {https://tutorial.ponylang.io/object-capabilities/object-capabilities.html},
+  note         = {DOCS. Unforgeable capability tokens; data-race-free at compile time. Homepage: "capabilities-secure".}
+}
+
+@misc{WASIDesignPrinciples,
+  author       = {{WebAssembly WASI}},
+  title        = {WASI Design Principles and Capabilities},
+  howpublished = {GitHub},
+  url          = {https://github.com/WebAssembly/WASI/blob/main/docs/DesignPrinciples.md},
+  note         = {PRIMARY/DOCS. No ambient authority; imports are capabilities; unforgeable handles; preopens. See also https://wasi.dev/security}
+}
+
+@misc{CapStd,
+  author       = {{Bytecode Alliance}},
+  title        = {cap-std: a capability-based version of the Rust standard library},
+  howpublished = {GitHub},
+  url          = {https://github.com/bytecodealliance/cap-std/blob/main/README.md},
+  note         = {DOCS. Ambient-authority critique; "not a sandbox for untrusted Rust code" (memory safety != capability security).}
+}
+
+@misc{RustExternBlocks,
+  author       = {{The Rust Project}},
+  title        = {The Rust Reference: External Blocks},
+  howpublished = {rust-lang.org},
+  url          = {https://doc.rust-lang.org/reference/items/external-blocks.html},
+  note         = {PRIMARY. Default extern ABI is "C"; "The Rust ABI offers no stability guarantees."}
+}
+
+@misc{ItaniumCxxABI,
+  author       = {{Itanium C++ ABI}},
+  title        = {Itanium C++ ABI},
+  howpublished = {itanium-cxx-abi.github.io},
+  url          = {https://itanium-cxx-abi.github.io/cxx-abi/abi.html},
+  note         = {PRIMARY. Full C++ binary contract; separate exception-handling ABI surface.}
+}
+
+@misc{GccLibstdcxxABI,
+  author       = {{GCC}},
+  title        = {libstdc++ ABI Policy and Guidelines},
+  howpublished = {gcc.gnu.org},
+  url          = {https://gcc.gnu.org/onlinedocs/libstdc++/manual/abi.html},
+  note         = {PRIMARY. C++ ABI not guaranteed across versions; "mixing C++ ABIs is not recommended."}
+}
+
+@misc{WasmCanonicalABI,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: Canonical ABI},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/advanced/canonical-abi.html},
+  note         = {PRIMARY/DOCS. Language toolchains lower to a shared Canonical ABI.}
+}
+
+@misc{Landlock,
+  author       = {{The Linux Kernel}},
+  title        = {Landlock: unprivileged access control; seccomp BPF},
+  howpublished = {kernel.org},
+  url          = {https://docs.kernel.org/userspace-api/landlock.html},
+  note         = {PRIMARY. Self-restriction of ambient rights; documented limits (not general ocap). seccomp: https://docs.kernel.org/userspace-api/seccomp_filter.html}
+}
+
+@misc{UnixScmRights,
+  author       = {{man7.org}},
+  title        = {unix(7): SCM\_RIGHTS file-descriptor passing},
+  howpublished = {man7.org},
+  url          = {https://www.man7.org/linux/man-pages/man7/unix.7.html},
+  note         = {PRIMARY. Passes an unforgeable reference to an open file description (like dup) across processes.}
+}
+
+@misc{GooseSecurity,
+  author       = {{Block, Inc.}},
+  title        = {Goose SECURITY.md; permission modes; macOS sandbox},
+  howpublished = {block/goose},
+  url          = {https://github.com/block/goose/blob/main/SECURITY.md},
+  note         = {PRIMARY/DOCS. Runs with full user privileges by default; in-process approval gates; optional off-by-default macOS Seatbelt sandbox only. Some pages fetch-blocked; corroborated.}
+}
+
+@misc{Ziglang,
+  author       = {{The Zig Software Foundation}},
+  title        = {Zig Language Overview},
+  howpublished = {ziglang.org},
+  url          = {https://ziglang.org/learn/overview/},
+  note         = {PRIMARY. No hidden control flow/allocations; comptime; first-class C interop. Pre-1.0 (0.16.x, 2026).}
+}

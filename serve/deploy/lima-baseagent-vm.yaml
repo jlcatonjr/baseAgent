@@ -1,0 +1,40 @@
+# Lima VM config for baseAgent Linux development (source: docs/lima-vm-agentic-protocol.md §2.1).
+# Ubuntu 25.10 arm64 with systemd, sufficient resources for wasmtime + bwrap + netns.
+# Recreate the VM turnkey:  limactl create --name baseagent-vm serve/deploy/lima-baseagent-vm.yaml && limactl start baseagent-vm
+images:
+  - location: "https://cloud-images.ubuntu.com/releases/25.10/release/ubuntu-25.10-server-cloudimg-arm64.img"
+    arch: "aarch64"
+cpus: 4
+memory: "16GiB"
+disk: "40GiB"
+mounts:
+  - location: "~/.ssh"
+    writable: false
+  # Do NOT mount the baseAgent repo — a clean clone inside the VM avoids macOS filesystem semantics.
+containerd:
+  system: false
+  user: false
+firmware:
+  legacyBIOS: false
+ssh:
+  localPort: 0  # auto-assign
+  loadDotSSHPubKeys: true
+  forwardX11: false
+  forwardAgent: false
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+      export DEBIAN_FRONTEND=noninteractive
+      until apt-get update -y 2>/dev/null; do sleep 2; done
+      apt-get install -y build-essential pkg-config git curl wget ca-certificates
+      apt-get install -y bubblewrap nftables libnftables1
+      apt-get install -y systemd dbus
+      apt-get install -y python3 python3-pip python3-venv
+      apt-get install -y kmod procps iproute2
+      echo "=== Provisioning complete ==="
+      echo "Kernel: $(uname -r)"
+      echo "systemd: $(systemctl --version | head -1)"
+      echo "bwrap: $(bwrap --version 2>/dev/null || echo 'not found')"
+      echo "nft: $(nft --version 2>/dev/null | head -1 || echo 'not found')"

@@ -31,37 +31,43 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 
 | Agent | Type | User-Invokable | Tools |
 | --- | --- | --- | --- |
-| `adversarial` | governance | Yes | read, search |
+| `adversarial` | governance | No | read, search |
 | `agent-refactor` | governance | No | edit, search, agent |
 | `agent-updater` | governance | No | edit, search, execute, agent |
+| `architecture-specification-expert` | workstream_expert | No | read, search, agent |
 | `cleanup` | governance | No | edit, search, execute |
 | `code-hygiene` | governance | No | read, search |
 | `cohesion-repairer` | domain | No | read, edit |
 | `conclusion-expert` | workstream_expert | No | read, search, agent |
 | `conflict-auditor` | governance | No | read, search |
 | `conflict-resolution` | governance | No | edit, search, read |
-| `content-enricher` | domain | Yes | read, edit, search |
+| `content-enricher` | domain | No | read, edit, search |
 | `format-converter` | domain | No | read, edit, execute |
-| `git-operations` | governance | Yes | read, execute, search |
+| `git-operations` | governance | No | read, execute, search |
 | `interpretation-advisor` | unknown | No | read, search, agent |
 | `literature-review-expert` | workstream_expert | No | read, search, agent |
 | `main-analysis-expert` | workstream_expert | No | read, search, agent |
+| `module-doc-author` | domain | No | read, edit, search |
+| `module-doc-validator` | domain | No | read, search |
 | `navigator` | governance | No | read, search, execute |
-| `orchestrator` | governance | Yes | read, edit, search, execute, todo, agent |
+| `orchestrator` | governance | No | read, edit, search, execute, todo, agent |
 | `output-compiler` | domain | No | read, edit, execute |
+| `post-production-auditor` | unknown | No | read, search, execute |
 | `primary-producer` | domain | No | read, edit, search |
 | `quality-auditor` | domain | No | read, search |
 | `reference-manager` | domain | No | read, edit, search, retrieval |
 | `repo-liaison` | governance | No | read, edit, search, execute, agent |
-| `research-analyst` | unknown | Yes | read, edit, search, execute |
+| `research-analyst` | unknown | No | read, edit, search, execute |
+| `retrieval-integrator` | unknown | No | read, search, execute |
 | `security` | governance | No | read, search |
-| `team-builder` | governance | Yes | read, edit, search, execute, todo |
+| `style-guardian` | domain | No | read, edit, search |
+| `team-builder` | governance | No | read, edit, search, execute, todo |
 | `technical-validator` | domain | No | read, search |
 | `tool-doc-researcher` | tool_specialist | No | read, search, retrieval |
 | `tool-pandoc` | tool_specialist | No | read, edit, execute, search |
 | `topic-scoping-expert` | workstream_expert | No | read, search, agent |
 | `visual-designer` | domain | No | read, edit, execute, search |
-| `work-summarizer` | domain | Yes | read, search, execute, edit, agent |
+| `work-summarizer` | domain | No | read, search, execute, edit, agent |
 
 ---
 
@@ -69,14 +75,15 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 
 | Agent | Receives from | Hands off to |
 | --- | --- | --- |
-| `adversarial` | `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `research-analyst`, `topic-scoping-expert`, `work-summarizer` | `conflict-auditor`, `orchestrator` |
+| `adversarial` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `topic-scoping-expert`, `work-summarizer` | `conflict-auditor`, `orchestrator` |
 | `agent-refactor` | `agent-updater`, `code-hygiene`, `orchestrator` | `conflict-auditor`, `orchestrator` |
 | `agent-updater` | `conflict-auditor`, `conflict-resolution`, `git-operations`, `orchestrator`, `tool-doc-researcher` | `agent-refactor`, `conflict-auditor`, `orchestrator` |
+| `architecture-specification-expert` | — | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `cleanup` | `code-hygiene`, `orchestrator` | `orchestrator` |
 | `code-hygiene` | `orchestrator` | `agent-refactor`, `cleanup`, `conflict-auditor`, `orchestrator`, `security` |
 | `cohesion-repairer` | `orchestrator`, `primary-producer`, `quality-auditor` | `orchestrator`, `quality-auditor` |
 | `conclusion-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
-| `conflict-auditor` | `adversarial`, `agent-refactor`, `agent-updater`, `code-hygiene`, `interpretation-advisor`, `orchestrator`, `primary-producer`, `reference-manager`, `repo-liaison`, `research-analyst`, `technical-validator`, `work-summarizer` | `agent-updater`, `conflict-resolution`, `technical-validator` |
+| `conflict-auditor` | `adversarial`, `agent-refactor`, `agent-updater`, `code-hygiene`, `interpretation-advisor`, `module-doc-author`, `module-doc-validator`, `orchestrator`, `post-production-auditor`, `primary-producer`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `technical-validator`, `work-summarizer` | `agent-updater`, `conflict-resolution`, `technical-validator` |
 | `conflict-resolution` | `conflict-auditor`, `git-operations`, `orchestrator` | `agent-updater`, `orchestrator` |
 | `content-enricher` | `interpretation-advisor` | `orchestrator`, `primary-producer`, `technical-validator` |
 | `format-converter` | `orchestrator`, `output-compiler`, `visual-designer` | `quality-auditor` |
@@ -84,17 +91,22 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `interpretation-advisor` | `orchestrator` | `adversarial`, `conflict-auditor`, `content-enricher`, `orchestrator`, `primary-producer`, `reference-manager`, `technical-validator` |
 | `literature-review-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `main-analysis-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
+| `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
+| `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-resolution`, `content-enricher`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `security`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-resolution`, `content-enricher`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer` |
 | `output-compiler` | `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
-| `primary-producer` | `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor` |
+| `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
+| `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor` |
 | `quality-auditor` | `cohesion-repairer`, `format-converter`, `orchestrator`, `primary-producer`, `visual-designer` | `cohesion-repairer`, `orchestrator`, `primary-producer` |
-| `reference-manager` | `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert` | `conflict-auditor`, `orchestrator` |
+| `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert` | `conflict-auditor`, `orchestrator` |
 | `repo-liaison` | `orchestrator` | `conflict-auditor`, `orchestrator`, `security` |
 | `research-analyst` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
-| `security` | `code-hygiene`, `git-operations`, `orchestrator`, `repo-liaison`, `tool-pandoc` | `orchestrator` |
+| `retrieval-integrator` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
+| `security` | `code-hygiene`, `git-operations`, `orchestrator`, `post-production-auditor`, `repo-liaison`, `tool-pandoc` | `orchestrator` |
+| `style-guardian` | — | `orchestrator`, `primary-producer` |
 | `team-builder` | — | — |
-| `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `orchestrator`, `output-compiler`, `research-analyst`, `tool-pandoc`, `work-summarizer` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
+| `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `work-summarizer` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `tool-doc-researcher` | `orchestrator` | `agent-updater`, `orchestrator` |
 | `tool-pandoc` | `orchestrator` | `orchestrator`, `security`, `technical-validator` |
 | `topic-scoping-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
@@ -121,6 +133,8 @@ flowchart LR
     class agent_refactor governance
     agent_updater["Agent Updater"]
     class agent_updater governance
+    architecture_specification_expert["Architecture and Object-Capability Specification Expert"]
+    class architecture_specification_expert workstream_expert
     cleanup["Cleanup"]
     class cleanup governance
     code_hygiene["Code Hygiene"]
@@ -145,12 +159,18 @@ flowchart LR
     class literature_review_expert workstream_expert
     main_analysis_expert["Main Analysis Expert"]
     class main_analysis_expert workstream_expert
+    module_doc_author["Module Doc Author"]
+    class module_doc_author domain
+    module_doc_validator["Module Doc Validator"]
+    class module_doc_validator domain
     navigator["Navigator"]
     class navigator governance
     orchestrator["Orchestrator"]
     class orchestrator governance
     output_compiler["Output Compiler"]
     class output_compiler domain
+    post_production_auditor["Post-Production Auditor"]
+    class post_production_auditor unknown
     primary_producer["Primary Producer"]
     class primary_producer domain
     quality_auditor["Quality Auditor"]
@@ -161,8 +181,12 @@ flowchart LR
     class repo_liaison governance
     research_analyst["Research Analyst"]
     class research_analyst unknown
+    retrieval_integrator["Retrieval Integrator"]
+    class retrieval_integrator unknown
     security["Security"]
     class security governance
+    style_guardian["Style Guardian"]
+    class style_guardian domain
     team_builder["Team Builder"]
     class team_builder governance
     technical_validator["Technical Validator"]
@@ -187,6 +211,13 @@ flowchart LR
     agent_updater -->|"Return to Orchestrator"| orchestrator
     agent_updater -.-> agent_refactor
     agent_updater -.-> conflict_auditor
+    architecture_specification_expert -->|"Vet Brief Before Drafting"| adversarial
+    architecture_specification_expert -->|"Return to Orchestrator"| orchestrator
+    architecture_specification_expert -->|"Send to Primary Producer"| primary_producer
+    architecture_specification_expert -->|"Verify Citations"| reference_manager
+    architecture_specification_expert -.-> adversarial
+    architecture_specification_expert -.-> primary_producer
+    architecture_specification_expert -.-> reference_manager
     cleanup -->|"Return to Orchestrator"| orchestrator
     code_hygiene -->|"Agent Refactor (Structural Violations)"| agent_refactor
     code_hygiene -->|"Cleanup Agent"| cleanup
@@ -245,6 +276,16 @@ flowchart LR
     main_analysis_expert -.-> adversarial
     main_analysis_expert -.-> primary_producer
     main_analysis_expert -.-> reference_manager
+    module_doc_author -->|"Conflict Audit"| conflict_auditor
+    module_doc_author -->|"Validate Documentation Accuracy"| module_doc_validator
+    module_doc_author -->|"Return to Orchestrator"| orchestrator
+    module_doc_author -.-> conflict_auditor
+    module_doc_author -.-> module_doc_validator
+    module_doc_validator -->|"Log Conflict"| conflict_auditor
+    module_doc_validator -->|"Route Corrections to Module Doc Author"| module_doc_author
+    module_doc_validator -->|"Return to Orchestrator"| orchestrator
+    module_doc_validator -.-> conflict_auditor
+    module_doc_validator -.-> module_doc_author
     navigator -->|"Return to Orchestrator"| orchestrator
     orchestrator -->|"Adversarial Review"| adversarial
     orchestrator -->|"Refactor Agent Docs"| agent_refactor
@@ -294,6 +335,16 @@ flowchart LR
     output_compiler -->|"Validate Technical Accuracy"| technical_validator
     output_compiler -.-> format_converter
     output_compiler -.-> technical_validator
+    post_production_auditor -->|"Adversarial Review"| adversarial
+    post_production_auditor -->|"Conflict Audit"| conflict_auditor
+    post_production_auditor -->|"Return to Orchestrator"| orchestrator
+    post_production_auditor -->|"Security Review"| security
+    post_production_auditor -->|"Technical Validation"| technical_validator
+    post_production_auditor -.-> adversarial
+    post_production_auditor -.-> conflict_auditor
+    post_production_auditor -.-> orchestrator
+    post_production_auditor -.-> security
+    post_production_auditor -.-> technical_validator
     primary_producer -->|"Cohesion Audit"| cohesion_repairer
     primary_producer -->|"Conflict Audit"| conflict_auditor
     primary_producer -->|"Return to Orchestrator"| orchestrator
@@ -318,7 +369,17 @@ flowchart LR
     research_analyst -.-> adversarial
     research_analyst -.-> conflict_auditor
     research_analyst -.-> technical_validator
+    retrieval_integrator -->|"Adversarial Review"| adversarial
+    retrieval_integrator -->|"Conflict Audit"| conflict_auditor
+    retrieval_integrator -->|"Return to Orchestrator"| orchestrator
+    retrieval_integrator -->|"Technical Validation"| technical_validator
+    retrieval_integrator -.-> adversarial
+    retrieval_integrator -.-> conflict_auditor
+    retrieval_integrator -.-> technical_validator
     security -->|"Return to Orchestrator"| orchestrator
+    style_guardian -->|"Return to Orchestrator"| orchestrator
+    style_guardian -->|"Route Style Corrections"| primary_producer
+    style_guardian -.-> primary_producer
     technical_validator -->|"Log Conflict"| conflict_auditor
     technical_validator -->|"Return to Orchestrator"| orchestrator
     technical_validator -->|"Route Corrections to Primary Producer"| primary_producer
@@ -362,6 +423,7 @@ digraph "ResearchTeam Agent Team" {
     "adversarial" [label="Adversarial", fillcolor="#e8e8ff"];
     "agent-refactor" [label="Agent Refactor", fillcolor="#e8e8ff"];
     "agent-updater" [label="Agent Updater", fillcolor="#e8e8ff"];
+    "architecture-specification-expert" [label="Architecture and Object-Capability Specification Expert", fillcolor="#fff8e8"];
     "cleanup" [label="Cleanup", fillcolor="#e8e8ff"];
     "code-hygiene" [label="Code Hygiene", fillcolor="#e8e8ff"];
     "cohesion-repairer" [label="Cohesion Repairer", fillcolor="#e8ffe8"];
@@ -374,15 +436,20 @@ digraph "ResearchTeam Agent Team" {
     "interpretation-advisor" [label="Interpretation Advisor", fillcolor="#f5f5f5"];
     "literature-review-expert" [label="Literature Review Expert", fillcolor="#fff8e8"];
     "main-analysis-expert" [label="Main Analysis Expert", fillcolor="#fff8e8"];
+    "module-doc-author" [label="Module Doc Author", fillcolor="#e8ffe8"];
+    "module-doc-validator" [label="Module Doc Validator", fillcolor="#e8ffe8"];
     "navigator" [label="Navigator", fillcolor="#e8e8ff"];
     "orchestrator" [label="Orchestrator", fillcolor="#e8e8ff"];
     "output-compiler" [label="Output Compiler", fillcolor="#e8ffe8"];
+    "post-production-auditor" [label="Post-Production Auditor", fillcolor="#f5f5f5"];
     "primary-producer" [label="Primary Producer", fillcolor="#e8ffe8"];
     "quality-auditor" [label="Quality Auditor", fillcolor="#e8ffe8"];
     "reference-manager" [label="Reference Manager", fillcolor="#e8ffe8"];
     "repo-liaison" [label="Repo Liaison", fillcolor="#e8e8ff"];
     "research-analyst" [label="Research Analyst", fillcolor="#f5f5f5"];
+    "retrieval-integrator" [label="Retrieval Integrator", fillcolor="#f5f5f5"];
     "security" [label="Security", fillcolor="#e8e8ff"];
+    "style-guardian" [label="Style Guardian", fillcolor="#e8ffe8"];
     "team-builder" [label="Team Builder", fillcolor="#e8e8ff"];
     "technical-validator" [label="Technical Validator", fillcolor="#e8ffe8"];
     "tool-doc-researcher" [label="Tool Documentation Researcher", fillcolor="#ffe8e8"];
@@ -397,6 +464,10 @@ digraph "ResearchTeam Agent Team" {
     "agent-updater" -> "agent-refactor" [style=solid, label="Refactor Agent Docs"];
     "agent-updater" -> "conflict-auditor" [style=solid, label="Run Conflict Audit"];
     "agent-updater" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "architecture-specification-expert" -> "adversarial" [style=solid, label="Vet Brief Before Drafting"];
+    "architecture-specification-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "architecture-specification-expert" -> "primary-producer" [style=solid, label="Send to Primary Producer"];
+    "architecture-specification-expert" -> "reference-manager" [style=solid, label="Verify Citations"];
     "cleanup" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "code-hygiene" -> "agent-refactor" [style=solid, label="Agent Refactor (Structural Violations)"];
     "code-hygiene" -> "cleanup" [style=solid, label="Cleanup Agent"];
@@ -437,6 +508,12 @@ digraph "ResearchTeam Agent Team" {
     "main-analysis-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "main-analysis-expert" -> "primary-producer" [style=solid, label="Send to Primary Producer"];
     "main-analysis-expert" -> "reference-manager" [style=solid, label="Verify Citations"];
+    "module-doc-author" -> "conflict-auditor" [style=solid, label="Conflict Audit"];
+    "module-doc-author" -> "module-doc-validator" [style=solid, label="Validate Documentation Accuracy"];
+    "module-doc-author" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "module-doc-validator" -> "conflict-auditor" [style=solid, label="Log Conflict"];
+    "module-doc-validator" -> "module-doc-author" [style=solid, label="Route Corrections to Module Doc Author"];
+    "module-doc-validator" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "navigator" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "orchestrator" -> "adversarial" [style=solid, label="Adversarial Review"];
     "orchestrator" -> "agent-refactor" [style=solid, label="Refactor Agent Docs"];
@@ -466,6 +543,11 @@ digraph "ResearchTeam Agent Team" {
     "output-compiler" -> "format-converter" [style=solid, label="Convert Missing Components"];
     "output-compiler" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "output-compiler" -> "technical-validator" [style=solid, label="Validate Technical Accuracy"];
+    "post-production-auditor" -> "adversarial" [style=solid, label="Adversarial Review"];
+    "post-production-auditor" -> "conflict-auditor" [style=solid, label="Conflict Audit"];
+    "post-production-auditor" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "post-production-auditor" -> "security" [style=solid, label="Security Review"];
+    "post-production-auditor" -> "technical-validator" [style=solid, label="Technical Validation"];
     "primary-producer" -> "cohesion-repairer" [style=solid, label="Cohesion Audit"];
     "primary-producer" -> "conflict-auditor" [style=solid, label="Conflict Audit"];
     "primary-producer" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
@@ -482,7 +564,13 @@ digraph "ResearchTeam Agent Team" {
     "research-analyst" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "research-analyst" -> "technical-validator" [style=solid, label="Technical Validation"];
     "research-analyst" -> "conflict-auditor" [style=dashed];
+    "retrieval-integrator" -> "adversarial" [style=solid, label="Adversarial Review"];
+    "retrieval-integrator" -> "conflict-auditor" [style=solid, label="Conflict Audit"];
+    "retrieval-integrator" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "retrieval-integrator" -> "technical-validator" [style=solid, label="Technical Validation"];
     "security" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "style-guardian" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "style-guardian" -> "primary-producer" [style=solid, label="Route Style Corrections"];
     "technical-validator" -> "conflict-auditor" [style=solid, label="Log Conflict"];
     "technical-validator" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "technical-validator" -> "primary-producer" [style=solid, label="Route Corrections to Primary Producer"];
@@ -519,7 +607,7 @@ digraph "ResearchTeam Agent Team" {
     "adversarial": {
       "display_name": "Adversarial",
       "agent_type": "governance",
-      "user_invokable": true,
+      "user_invokable": false,
       "tools": [
         "read",
         "search"
@@ -543,6 +631,16 @@ digraph "ResearchTeam Agent Team" {
         "edit",
         "search",
         "execute",
+        "agent"
+      ]
+    },
+    "architecture-specification-expert": {
+      "display_name": "Architecture and Object-Capability Specification Expert",
+      "agent_type": "workstream_expert",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
         "agent"
       ]
     },
@@ -606,7 +704,7 @@ digraph "ResearchTeam Agent Team" {
     "content-enricher": {
       "display_name": "Content Enricher",
       "agent_type": "domain",
-      "user_invokable": true,
+      "user_invokable": false,
       "tools": [
         "read",
         "edit",
@@ -626,7 +724,7 @@ digraph "ResearchTeam Agent Team" {
     "git-operations": {
       "display_name": "Git Operations",
       "agent_type": "governance",
-      "user_invokable": true,
+      "user_invokable": false,
       "tools": [
         "read",
         "execute",
@@ -663,6 +761,25 @@ digraph "ResearchTeam Agent Team" {
         "agent"
       ]
     },
+    "module-doc-author": {
+      "display_name": "Module Doc Author",
+      "agent_type": "domain",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "edit",
+        "search"
+      ]
+    },
+    "module-doc-validator": {
+      "display_name": "Module Doc Validator",
+      "agent_type": "domain",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search"
+      ]
+    },
     "navigator": {
       "display_name": "Navigator",
       "agent_type": "governance",
@@ -676,7 +793,7 @@ digraph "ResearchTeam Agent Team" {
     "orchestrator": {
       "display_name": "Orchestrator",
       "agent_type": "governance",
-      "user_invokable": true,
+      "user_invokable": false,
       "tools": [
         "read",
         "edit",
@@ -693,6 +810,16 @@ digraph "ResearchTeam Agent Team" {
       "tools": [
         "read",
         "edit",
+        "execute"
+      ]
+    },
+    "post-production-auditor": {
+      "display_name": "Post-Production Auditor",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
         "execute"
       ]
     },
@@ -741,10 +868,20 @@ digraph "ResearchTeam Agent Team" {
     "research-analyst": {
       "display_name": "Research Analyst",
       "agent_type": "unknown",
-      "user_invokable": true,
+      "user_invokable": false,
       "tools": [
         "read",
         "edit",
+        "search",
+        "execute"
+      ]
+    },
+    "retrieval-integrator": {
+      "display_name": "Retrieval Integrator",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
         "search",
         "execute"
       ]
@@ -758,10 +895,20 @@ digraph "ResearchTeam Agent Team" {
         "search"
       ]
     },
+    "style-guardian": {
+      "display_name": "Style Guardian",
+      "agent_type": "domain",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "edit",
+        "search"
+      ]
+    },
     "team-builder": {
       "display_name": "Team Builder",
       "agent_type": "governance",
-      "user_invokable": true,
+      "user_invokable": false,
       "tools": [
         "read",
         "edit",
@@ -824,7 +971,7 @@ digraph "ResearchTeam Agent Team" {
     "work-summarizer": {
       "display_name": "Work Summarizer",
       "agent_type": "domain",
-      "user_invokable": true,
+      "user_invokable": false,
       "tools": [
         "read",
         "search",
@@ -892,6 +1039,48 @@ digraph "ResearchTeam Agent Team" {
     {
       "source": "agent-updater",
       "target": "conflict-auditor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "architecture-specification-expert",
+      "target": "adversarial",
+      "edge_type": "handoff",
+      "label": "Vet Brief Before Drafting"
+    },
+    {
+      "source": "architecture-specification-expert",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "architecture-specification-expert",
+      "target": "primary-producer",
+      "edge_type": "handoff",
+      "label": "Send to Primary Producer"
+    },
+    {
+      "source": "architecture-specification-expert",
+      "target": "reference-manager",
+      "edge_type": "handoff",
+      "label": "Verify Citations"
+    },
+    {
+      "source": "architecture-specification-expert",
+      "target": "adversarial",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "architecture-specification-expert",
+      "target": "primary-producer",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "architecture-specification-expert",
+      "target": "reference-manager",
       "edge_type": "agents-list",
       "label": null
     },
@@ -1244,6 +1433,66 @@ digraph "ResearchTeam Agent Team" {
       "label": null
     },
     {
+      "source": "module-doc-author",
+      "target": "conflict-auditor",
+      "edge_type": "handoff",
+      "label": "Conflict Audit"
+    },
+    {
+      "source": "module-doc-author",
+      "target": "module-doc-validator",
+      "edge_type": "handoff",
+      "label": "Validate Documentation Accuracy"
+    },
+    {
+      "source": "module-doc-author",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "module-doc-author",
+      "target": "conflict-auditor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "module-doc-author",
+      "target": "module-doc-validator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "module-doc-validator",
+      "target": "conflict-auditor",
+      "edge_type": "handoff",
+      "label": "Log Conflict"
+    },
+    {
+      "source": "module-doc-validator",
+      "target": "module-doc-author",
+      "edge_type": "handoff",
+      "label": "Route Corrections to Module Doc Author"
+    },
+    {
+      "source": "module-doc-validator",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "module-doc-validator",
+      "target": "conflict-auditor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "module-doc-validator",
+      "target": "module-doc-author",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
       "source": "navigator",
       "target": "orchestrator",
       "edge_type": "handoff",
@@ -1538,6 +1787,66 @@ digraph "ResearchTeam Agent Team" {
       "label": null
     },
     {
+      "source": "post-production-auditor",
+      "target": "adversarial",
+      "edge_type": "handoff",
+      "label": "Adversarial Review"
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "conflict-auditor",
+      "edge_type": "handoff",
+      "label": "Conflict Audit"
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "security",
+      "edge_type": "handoff",
+      "label": "Security Review"
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "technical-validator",
+      "edge_type": "handoff",
+      "label": "Technical Validation"
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "adversarial",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "conflict-auditor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "orchestrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "security",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "post-production-auditor",
+      "target": "technical-validator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
       "source": "primary-producer",
       "target": "cohesion-repairer",
       "edge_type": "handoff",
@@ -1682,10 +1991,70 @@ digraph "ResearchTeam Agent Team" {
       "label": null
     },
     {
+      "source": "retrieval-integrator",
+      "target": "adversarial",
+      "edge_type": "handoff",
+      "label": "Adversarial Review"
+    },
+    {
+      "source": "retrieval-integrator",
+      "target": "conflict-auditor",
+      "edge_type": "handoff",
+      "label": "Conflict Audit"
+    },
+    {
+      "source": "retrieval-integrator",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "retrieval-integrator",
+      "target": "technical-validator",
+      "edge_type": "handoff",
+      "label": "Technical Validation"
+    },
+    {
+      "source": "retrieval-integrator",
+      "target": "adversarial",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "retrieval-integrator",
+      "target": "conflict-auditor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "retrieval-integrator",
+      "target": "technical-validator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
       "source": "security",
       "target": "orchestrator",
       "edge_type": "handoff",
       "label": "Return to Orchestrator"
+    },
+    {
+      "source": "style-guardian",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "style-guardian",
+      "target": "primary-producer",
+      "edge_type": "handoff",
+      "label": "Route Style Corrections"
+    },
+    {
+      "source": "style-guardian",
+      "target": "primary-producer",
+      "edge_type": "agents-list",
+      "label": null
     },
     {
       "source": "technical-validator",
@@ -1900,6 +2269,12 @@ digraph "ResearchTeam Agent Team" {
       "conflict-auditor",
       "orchestrator"
     ],
+    "architecture-specification-expert": [
+      "adversarial",
+      "orchestrator",
+      "primary-producer",
+      "reference-manager"
+    ],
     "cleanup": [
       "orchestrator"
     ],
@@ -1964,6 +2339,16 @@ digraph "ResearchTeam Agent Team" {
       "primary-producer",
       "reference-manager"
     ],
+    "module-doc-author": [
+      "conflict-auditor",
+      "module-doc-validator",
+      "orchestrator"
+    ],
+    "module-doc-validator": [
+      "conflict-auditor",
+      "module-doc-author",
+      "orchestrator"
+    ],
     "navigator": [
       "orchestrator"
     ],
@@ -1999,6 +2384,13 @@ digraph "ResearchTeam Agent Team" {
       "orchestrator",
       "technical-validator"
     ],
+    "post-production-auditor": [
+      "adversarial",
+      "conflict-auditor",
+      "orchestrator",
+      "security",
+      "technical-validator"
+    ],
     "primary-producer": [
       "cohesion-repairer",
       "conflict-auditor",
@@ -2025,8 +2417,18 @@ digraph "ResearchTeam Agent Team" {
       "orchestrator",
       "technical-validator"
     ],
+    "retrieval-integrator": [
+      "adversarial",
+      "conflict-auditor",
+      "orchestrator",
+      "technical-validator"
+    ],
     "security": [
       "orchestrator"
+    ],
+    "style-guardian": [
+      "orchestrator",
+      "primary-producer"
     ],
     "team-builder": [],
     "technical-validator": [

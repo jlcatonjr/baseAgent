@@ -88,12 +88,22 @@ The `GooseBackendTransport` (`augment/backends/goose_adapter.py`) is the key int
 
 ### 1.5 GV1 signing key
 
+> **Reconciled 2026-08-30 (single source of truth).** Earlier revisions of this block contradicted
+> each other and disk (one said the marker was "absent," others "in place"). The verified state is
+> below; use it everywhere.
+
 - **Sealed** in `systemd-creds` (TPM2+host) on the Linux machine.
-- **Not yet activated**: the `signing-governed.marker` file is absent and the
-  `.claude/hooks/` swap is still pending. Note: `enforce_decision_signing` is already
-  set to `true` in `references/agent-privilege.json` — that flag is in place; what
-  remains is the marker file and the live hook swap.
-- Until GV1 is active, every C-5 clearance is **PROVISIONAL / unsigned**.
+- **Present, not fully activated.** `enforce_decision_signing:true` in
+  `references/agent-privilege.json` AND the `signing-governed.marker` file **is present** (on disk).
+  The two fail-open guard paths now have mechanical closers: `scripts/check_signing_governance.py`
+  (guard a, CI-invokable, fail-closed) and `scripts/constitutional-gate.live-dropin.py` (guard b, a
+  one-`cp` hardened live hook that converts crash→ask). The installed agentteams gate refuses
+  unsigned/wrong-sig/non-roster rows **7/7 in-session** under an ephemeral key
+  (`serve/deploy/transcripts/local/2026-08-30-gv1-verify-mac.txt`).
+- **Still operator-OOB:** the live `.claude/hooks/constitutional-gate.py` swap + session restart, real
+  HMAC key custody (Keychain/TPM2), operator-authored **signed** rows, and the upstream agentteams
+  absent→fail-closed patch.
+- Until those land, every C-5 clearance is **PROVISIONAL / unsigned**.
 
 ---
 
@@ -586,8 +596,11 @@ gates green and captured transcripts.
 3. ✅ Integration test verified with live Goose invocation (4 live tests pass on Mac + VM)
 4. ✅ SC1 Mac pins created and verified
 5. ✅ agentteams collaboration established (P1-1 confirmed, adjacent repo registered)
-6. ✅ GV1 signing activated — systemd-creds host-key sealed, governance marker in place,
-   8/8 signing tests pass, 7/7 verify_decision_signing checks pass
+6. ◐ GV1 signing — marker + `enforce_decision_signing:true` present, systemd-creds host-key sealed
+   on Linux, in-repo fail-open guards (a)/(b) closed (`scripts/check_signing_governance.py`,
+   `scripts/constitutional-gate.live-dropin.py`); **10 signing/guard tests + 5 guard-a + 5 guard-b**
+   pass, 7/7 verify_decision_signing checks pass. **Not fully activated:** the live-hook swap + real
+   key custody + operator-signed rows stay operator-OOB, so C-5 clearances remain PROVISIONAL (see §1.5)
 7. ✅ Linux VM confinement — Lima VM (Ubuntu 25.10, kernel 6.17, systemd 257), 11/13 acceptance
    battery gates green on target:
    - Layer-C: 4/4 PASS (netns-deny, fs-confinement, cgroup-memcap, no-new-privs)

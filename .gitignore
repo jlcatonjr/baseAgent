@@ -75,3 +75,11 @@ Projects/**/*.synctex.gz
 # Rust/Cargo build output (never track — derived artifacts, CLAUDE.md Rule 4)
 /serve/deploy/wt-limits/target/
 target/
+wasm/wasm-artifacts/
+wasm/endojs/probe-transpiled/
+wasm/endojs/node_modules/
+serve/deploy/denyprobe/denyprobe-verdict.json
+.env
+12e.tgz
+scratchpad/
+*.cred

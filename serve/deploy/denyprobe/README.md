@@ -1,10 +1,18 @@
 # denyprobe — the in-wasm SES deny-probe SPEC (RB1, Phase 2)
 
-> **REFERENCE / TOOLCHAIN-HOST PROBE — does NOT run in-session.** This directory is a *spec plus a
-> runnable harness source plus a pass/fail contract*. The actual run needs a **toolchain-provisioned
-> build host** (Node ≥ 20 + `jco` + `componentize-js` + StarlingMonkey + `wasm-tools`) — which is
-> **NOT** the `testLinux` composition VM and is **operator-OOB**. Authoring these files is the
-> in-session deliverable; building the component and recording the verdict is the operator's.
+> **VERDICT RECORDED — PASS (2026-08-30).** The probe was built and run **inside the StarlingMonkey wasm
+> component** on macOS (Apple Silicon): all three escapes (P1 ambient-authority, P2 frozen-intrinsic,
+> P3 backend-reach) were **DENIED in-component**. The SES deny-side is now shown in-component, not just
+> under node/V8. Evidence: `Projects/CapabilityArchitecture/development/G-validation-evidence.md`,
+> verdict `denyprobe-verdict.json`, transcript
+> `serve/deploy/transcripts/local/2026-08-30-rb1-denyprobe-inwasm-mac.txt`. WELL-FORMED evidence, **not**
+> total-containment proof; closes ONLY the B2.1 gap — T6 and host-as-TCB stay ⛔ bounded.
+>
+> **Reproduce it** on any host with Node ≥ 20 + jco:
+> `bash serve/deploy/denyprobe/provision-and-run.sh all`. The validated recipe is
+> `jco componentize … --bundle` → `jco transpile … --map(WIT imports → ../probe-host-shims/*)` →
+> `node deny_probe.mjs`, with `@bytecodealliance/preview2-shim` installed in `wasm/endojs/node_modules`.
+> (Recent jco ≥ 1.32 / componentize-js ≥ 0.22 require the explicit `--bundle`; older jco auto-bundled.)
 
 ## Why this exists (the one genuine evidence gap)
 
@@ -48,8 +56,13 @@ residual: T6 (LLM-endpoint exfiltration) and host-as-TCB remain bounded-and-moni
   asserts every probe observed `DENY`, then emits the verdict JSON.
 - **`expected-result.json`** — the pass/fail contract: each probe → expected `DENY`, the verdict
   vocabulary, and the pass criterion. `verdict` ships as `PENDING`.
+- **`run-denyprobe.sh`** — a convenience RUNNER (added 2026-08-30). It detects the full toolchain
+  `{jco, wasm-tools, node}`; if any is missing it emits `VERDICT: PENDING` and exits non-zero
+  (fail-closed — a missing toolchain can never read as a PASS), and otherwise runs the recipe below and
+  lets `deny_probe.mjs` derive the verdict. It **does not** re-implement any verdict logic.
 - (repo) **`tests/test_denyprobe_spec.py`** — validates `expected-result.json` parses and carries the
-  required keys. It does **NOT** run the probe.
+  required keys. **`tests/test_denyprobe_runner.py`** — validates the runner's toolchain gate
+  (PENDING + non-zero when the toolchain is absent). Neither runs the probe.
 
 ## Toolchain host requirement
 
@@ -67,6 +80,13 @@ a HALT-gated destructive op — this is an **evidence run**, not a deploy, so th
 apply/go-live step**.
 
 ## How to run (on a toolchain host)
+
+```bash
+# Easiest: the runner does toolchain-detection + the two build steps + invokes the harness.
+bash serve/deploy/denyprobe/run-denyprobe.sh --out serve/deploy/denyprobe/denyprobe-verdict.json
+```
+
+Or run the steps by hand:
 
 ```bash
 # 1. build the probe component (see wasm/endojs/BUILD.md §3 for the full recipe)

@@ -1,0 +1,15 @@
+{
+  "artifact_type": "literature-index",
+  "ceiling_banner": "A green library audit certifies STRUCTURE, not truth. Records ship UNVERIFIED; vector similarity is navigation, not evidence, and never anchors a claim; this is a LEXICAL TF-IDF layer (semantic = STUB). This is not 'semantic search over all the literature.'",
+  "coverage_statement": "Coverage = the sources the agents surfaced and deemed relevant so far (each with acquired:true below). This is NOT a completeness proof and does NOT claim to be exhaustive.",
+  "inclusion_criterion": "One record per source the agents deemed relevant during investigation, keyed to the project bibliography; the record's relevance summary is the vectorized text.",
+  "project": "ABMComputation",
+  "record_count": 27,
+  "records_sha256": "eb663bc3c1e7a8bb99bc06c57062edc6d2f8af0bdf8da842937f223cca2a6111",
+  "schema_version": "1.0",
+  "seeded_this_build": 0,
+  "source_bib_sha256": "de9e2b2c56acd015d5289ede72808bec55a5a664256e4201c3fe135a80df6222",
+  "vector_method": "lexical-baseline",
+  "vector_model_id": "researchteam-tfidf-v1",
+  "vector_state": "lexical-operational; dense/semantic cross-language layer = STUB (deferred)"
+}

@@ -1,0 +1,423 @@
+% Bibliography — Agent-Based Modeling Frameworks (comparative) Literature Review
+% baseAgent :: Projects/ABMFrameworks/01-literature-review.md
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs/URLs.
+% Prepared: 2026-08-27. Author: Claude Code (researchteam literature-review-expert role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY        = peer-reviewed paper / thesis / standard / working paper of record.
+%   DOCS           = official project or vendor documentation (living doc; no peer-reviewed paper).
+%   SOFTWARE       = a software artifact cited as such (the canonical software citation).
+%   BOOK           = published book (here: a commercial-vendor reference).
+%   INTERNAL       = baseAgent / agentteams document (path is source of record).
+%   VERIFIED       = record confirmed on 2026-08-27 against an authoritative resolver
+%                    (CrossRef API, DOI resolver 3xx, Oxford Academic, journal landing page, RePEc).
+%   XREF-VERIFIED  = DOI/metadata confirmed via the CrossRef REST API (api.crossref.org/works/DOI).
+%   RESOLVER-302   = doi.org issued a 302/303 to the publisher for this exact DOI (DOI resolves);
+%                    the publisher landing page bot-blocks the automated fetcher (SagePub/Springer
+%                    return 403/303-to-IdP), so metadata was confirmed via CrossRef, not the landing.
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to
+% confirm*, not proof. "Well-formed is not resolved": a resolving DOI establishes a source exists
+% and says roughly what its title claims — never that it supports the specific attached claim.
+% Nothing here is fabricated. Every entry below was resolved on 2026-08-27; the two candidates that
+% could NOT be independently metadata-verified are listed in the review's exclusion audit (Sec. 7)
+% and are NOT present as load-bearing entries here.
+%
+% SOURCE-TYPE DISCIPLINE: a claim resting on a DOCS/SOFTWARE/BOOK entry (project docs, a software
+% citation, a vendor book) is never presented as a peer-reviewed empirical result. Toolkit *design*
+% claims are attributed to the toolkit's peer-reviewed paper where one exists; capability/scheduler
+% details lacking a paper are attributed to the project documentation as documentation.
+
+% ===========================================================================
+% 1. HISTORICAL ROOT
+% ===========================================================================
+
+@techreport{Minar1996Swarm,
+  author      = {Minar, Nelson and Burkhart, Roger and Langton, Christopher and Askenazi, Manor},
+  title       = {The {Swarm} Simulation System: A Toolkit for Building Multi-Agent Simulations},
+  institution = {Santa Fe Institute},
+  number      = {96-06-042},
+  type        = {SFI Working Paper},
+  year        = {1996},
+  url         = {https://ideas.repec.org/p/wop/safiwp/96-06-042.html},
+  note        = {PRIMARY (working paper of record), VERIFIED (2026-08-27, RePEc/IDEAS 96-06-042 +
+                 EconPapers). The historical root of general-purpose ABM toolkits: the "swarm" as a
+                 collection of agents executing a SCHEDULE of actions; hierarchical/nested swarms;
+                 reusable Objective-C object libraries for model, analysis, display, control.
+                 Establishes the model-as-scheduled-objects paradigm every later framework inherits
+                 (agents are in-process objects a central scheduler steps) — the paradigm within
+                 which "agent = trusted code object, not a confined principal" becomes the default.}
+}
+
+% ===========================================================================
+% 2. DESKTOP / EDUCATION-TO-RESEARCH FRAMEWORKS
+% ===========================================================================
+
+@misc{Wilensky1999NetLogo,
+  author       = {Wilensky, Uri},
+  title        = {{NetLogo}},
+  howpublished = {Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL},
+  year         = {1999},
+  url          = {http://ccl.northwestern.edu/netlogo/},
+  note         = {SOFTWARE (canonical software citation), VERIFIED (2026-08-27; CCL Northwestern +
+                 corroborated). The most widely used ABM environment; Logo-derived language, turtles/
+                 patches/links topology, BehaviorSpace for parameter sweeps. Cited as software (no
+                 DOI). Design paper: Tisue and Wilensky 2004 (below).}
+}
+
+@inproceedings{TisueWilensky2004NetLogo,
+  author    = {Tisue, Seth and Wilensky, Uri},
+  title     = {{NetLogo}: Design and Implementation of a Multi-Agent Modeling Environment},
+  booktitle = {Proceedings of the Agent 2004 Conference on Social Dynamics: Interaction, Reflexivity and Emergence},
+  address   = {Chicago, IL},
+  year      = {2004},
+  url        = {https://ccl.northwestern.edu/2013/netlogo-agent2004c.pdf},
+  note      = {PRIMARY (conference paper; no DOI), VERIFIED (2026-08-27; CCL Northwestern host PDF +
+               Semantic Scholar record). Design/implementation of NetLogo: the language runtime,
+               agent scheduling (the observer/turtles/patches/links model), and the deliberately
+               low-threshold design. Agents run as trusted interpreted code with full access to
+               model state; no per-agent authority boundary is part of the design.}
+}
+
+@misc{NetLogoSecurity,
+  author       = {{NetLogo project (Center for Connected Learning)}},
+  title        = {{NetLogo} and Security},
+  howpublished = {NetLogo GitHub wiki},
+  year         = {2024},
+  url          = {https://github.com/NetLogo/NetLogo/wiki/NetLogo-and-security},
+  note         = {DOCS, VERIFIED + READ-VERBATIM (2026-08-27). THE load-bearing gap-grounding source.
+                 Verbatim: "Malicious models pose a substantial risk due to the `startup` procedure,
+                 which is always run as the NetLogo model is opened"; "If you use the R Extension or
+                 Mathematica Link, the security risk is higher due to the power of interfacing with
+                 these more fully general-purpose programming environments"; and the recommendation:
+                 "If you must run NetLogo on a security-critical system, sandbox NetLogo using
+                 OS-Level tools, just as you would for any other 'potentially dangerous' program."
+                 This is the project's own statement that (a) confinement is DELEGATED WHOLESALE to
+                 the OS at whole-process granularity, and (b) the threat model is an untrusted WHOLE
+                 MODEL, not an adversarial agent WITHIN a model — the exact absence baseAgent fills.}
+}
+
+@article{Luke2005MASON,
+  author  = {Luke, Sean and Cioffi-Revilla, Claudio and Panait, Liviu and Sullivan, Keith and Balan, Gabriel},
+  title   = {{MASON}: A Multiagent Simulation Environment},
+  journal = {SIMULATION},
+  volume  = {81},
+  number  = {7},
+  pages   = {517--527},
+  year    = {2005},
+  doi     = {10.1177/0037549705058073},
+  url     = {https://doi.org/10.1177/0037549705058073},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: SIMULATION 81(7):517-527) + RESOLVER-302
+             (doi.org -> journals.sagepub.com; landing 403s the fetcher). Fast Java discrete-event
+             ABM core with a strict MODEL/VISUALIZATION separation (models detach/attach to
+             visualizers, change platforms mid-run) and, per the paper's abstract, guaranteed
+             duplicable/replicable results across platforms — the load-bearing reproducibility claim.
+             Schedules Steppable objects at real-valued times. Agents are Java objects sharing model
+             state; no capability or isolation boundary between agents.}
+}
+
+@article{North2013RepastSimphony,
+  author  = {North, Michael J. and Collier, Nicholson T. and Ozik, Jonathan and Tatara, Eric R.
+             and Macal, Charles M. and Bragen, Mark and Sydelko, Pam},
+  title   = {Complex Adaptive Systems Modeling with {Repast Simphony}},
+  journal = {Complex Adaptive Systems Modeling},
+  volume  = {1},
+  number  = {3},
+  year    = {2013},
+  doi     = {10.1186/2194-3206-1-3},
+  url     = {https://doi.org/10.1186/2194-3206-1-3},
+  note    = {PRIMARY (open access), XREF-VERIFIED (2026-08-27, CrossRef: CASM vol 1, article 3;
+             online 2013-03-13). Repast Simphony: JVM ABM environment (Java + ReLogo + point-and-
+             click flowcharts), rich spatial/network topology (continuous, grid, GIS, network
+             projections via the JUNG-derived layer), integrated data logging and batch runs for
+             replication. The reference Repast paper for the desktop/JVM line. Agents are JVM objects
+             on a shared context; no per-agent authority model.}
+}
+
+% ===========================================================================
+% 3. HIGH-PERFORMANCE / DISTRIBUTED / GPU FRAMEWORKS
+% ===========================================================================
+
+@article{CollierNorth2013RepastHPC,
+  author  = {Collier, Nicholson and North, Michael},
+  title   = {Parallel Agent-Based Simulation with {Repast} for High Performance Computing},
+  journal = {SIMULATION},
+  volume  = {89},
+  number  = {10},
+  pages   = {1215--1235},
+  year    = {2013},
+  doi     = {10.1177/0037549712462620},
+  url     = {https://doi.org/10.1177/0037549712462620},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: SIMULATION 89(10):1215-1235; online
+             2012-11-06, print 2013) + RESOLVER-302 (SagePub landing 403s). Repast HPC: C++/MPI
+             distributed ABM for supercomputers; agents partitioned across processes with local +
+             non-local (imported/exported) copies synchronized each step. Grounds the "distributed
+             scale" axis. Distribution is for throughput, not confinement: a process boundary here
+             partitions the agent population, it does not bound any agent's authority.}
+}
+
+@inproceedings{Collier2020Repast4Py,
+  author    = {Collier, Nicholson T. and Ozik, Jonathan and Tatara, Eric R.},
+  title     = {Experiences in Developing a Distributed Agent-Based Modeling Toolkit with {Python}},
+  booktitle = {2020 IEEE/ACM 9th Workshop on Python for High-Performance and Scientific Computing (PyHPC)},
+  pages     = {1--12},
+  publisher = {IEEE},
+  year      = {2020},
+  doi       = {10.1109/PyHPC51966.2020.00006},
+  url       = {https://doi.org/10.1109/PyHPC51966.2020.00006},
+  note      = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: PyHPC 2020, pp.1-12, IEEE). The
+               Repast4Py paper: a Python distributed-ABM toolkit over Repast HPC concepts, using
+               mpi4py, Numba, NumPy, and the Python C API to reach large HPC resources. Same
+               partition-for-scale model as Repast HPC; no agent-confinement layer. Docs:
+               https://repast.github.io/repast4py.site/index.html}
+}
+
+@article{Datseris2022AgentsJL,
+  author  = {Datseris, George and Vahdati, Ali R. and DuBois, Timothy C.},
+  title   = {{Agents.jl}: A Performant and Feature-Full Agent-Based Modeling Software of Minimal Code Complexity},
+  journal = {SIMULATION},
+  volume  = {100},
+  number  = {10},
+  pages   = {1019--1031},
+  year    = {2022},
+  doi     = {10.1177/00375497211068820},
+  url     = {https://doi.org/10.1177/00375497211068820},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef). CITED AS 2022 = date of online-first
+             publication (2022-01-05); the PRINT issue is SIMULATION 100(10):1019-1031 (Oct 2024) —
+             both stamps recorded to avoid a year-mismatch flag. Preprint: arXiv:2101.10072. Julia
+             ABM framework; benchmarks itself as the most performant with least code among NetLogo/
+             MASON/Mesa peers; discrete/continuous/GraphSpace + standard scheduler set (by id, by
+             property, random). Agents are Julia structs stepped by the model; no isolation boundary.}
+}
+
+@article{Richmond2010FlameGPU,
+  author  = {Richmond, Paul and Walker, Dawn and Coakley, Simon and Romano, Daniela},
+  title   = {High Performance Cellular Level Agent-Based Simulation with {FLAME} for the {GPU}},
+  journal = {Briefings in Bioinformatics},
+  volume  = {11},
+  number  = {3},
+  pages   = {334--347},
+  year    = {2010},
+  doi     = {10.1093/bib/bbp073},
+  url     = {https://doi.org/10.1093/bib/bbp073},
+  note    = {PRIMARY, VERIFIED + READ-LANDING (2026-08-27, Oxford Academic: Brief. Bioinform.
+             11(3):334-347). FLAME GPU: X-machine (formal, communicating state-machine) agents
+             compiled to CUDA for ~250x cellular-scale speedups. The GPU-scale axis anchor. Agents
+             are data-parallel state machines with message-list I/O; the confinement of concern is
+             numerical/data-race correctness on the GPU, NOT authority — there is no adversary model.}
+}
+
+@inproceedings{Kiran2010FLAME,
+  author    = {Kiran, Mariam and Richmond, Paul and Holcombe, Mike and Chin, Lee S. and Worth, David and Greenough, Chris},
+  title     = {{FLAME}: Simulating Large Populations of Agents on Parallel Hardware Architectures},
+  booktitle = {Proceedings of the 9th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2010)},
+  pages     = {1633--1636},
+  year      = {2010},
+  url       = {http://flame.ac.uk/pubs/pdf/p1633-kiran.pdf},
+  note      = {PRIMARY (AAMAS 2010 short/demo paper), VERIFIED (2026-08-27; IFAAMAS proceedings host
+               + flame.ac.uk, file p1633-kiran.pdf -> start page 1633; end page 1636 inferred from
+               the standard 4-page AAMAS demo format and NOT independently confirmed). FLAME (the
+               CPU/HPC framework, distinct from FLAME GPU): template-driven X-machine agents that
+               auto-generate parallelisable C for different hardware. Grounds the FLAME (non-GPU)
+               parallel line. Cite the START page as load-bearing; the page RANGE is soft.}
+}
+
+% ===========================================================================
+% 4. SPATIALLY-EXPLICIT AND DOMAIN FRAMEWORKS
+% ===========================================================================
+
+@article{Taillandier2019GAMA,
+  author  = {Taillandier, Patrick and Gaudou, Benoit and Grignard, Arnaud and Huynh, Quang-Nghi
+             and Marilleau, Nicolas and Caillou, Philippe and Philippon, Damien and Drogoul, Alexis},
+  title   = {Building, Composing and Experimenting Complex Spatial Models with the {GAMA} Platform},
+  journal = {GeoInformatica},
+  volume  = {23},
+  number  = {2},
+  pages   = {299--322},
+  year    = {2019},
+  doi     = {10.1007/s10707-018-00339-6},
+  url     = {https://doi.org/10.1007/s10707-018-00339-6},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: GeoInformatica 23(2):299-322; online
+             2018-12-23) + RESOLVER-303 (Springer landing -> IdP). GAMA 1.8: the GAML modeling
+             language and first-class GIS/spatial support (multi-level, spatially explicit models).
+             The reference for the spatially-explicit/GIS axis. Agents are GAML species instances on
+             a shared scheduler; no per-agent authority or sandbox model.}
+}
+
+@inproceedings{Bousquet1998Cormas,
+  author    = {Bousquet, Fran\c{c}ois and Bakam, Innocent and Proton, Hubert and Le Page, Christophe},
+  title     = {{Cormas}: Common-Pool Resources and Multi-Agent Systems},
+  booktitle = {Tasks and Methods in Applied Artificial Intelligence (IEA/AIE-98)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1416},
+  pages     = {826--837},
+  publisher = {Springer},
+  year      = {1998},
+  doi       = {10.1007/3-540-64574-8_469},
+  url       = {https://doi.org/10.1007/3-540-64574-8_469},
+  note      = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: LNCS, pp.826-837, Springer 1998; series
+               vol 1416 per IEA/AIE-98 proceedings). Cormas (CIRAD): a Smalltalk (VisualWorks) ABM
+               platform specialized for common-pool-resource management and PARTICIPATORY modeling
+               (humans in the loop). Included as a domain/participatory data point; the human-in-the-
+               loop stance still confines nothing about the software agents themselves.}
+}
+
+@article{Harwick2025Helipad,
+  author  = {Harwick, Cameron},
+  title   = {{Helipad}: A Framework for Agent-Based Modeling in {Python}},
+  journal = {Journal of Open Research Software},
+  volume  = {13},
+  number  = {1},
+  year    = {2025},
+  doi     = {10.5334/jors.547},
+  url     = {https://doi.org/10.5334/jors.547},
+  note    = {PRIMARY (software metapaper; peer-reviewed), VERIFIED + READ-LANDING (2026-08-27,
+             openresearchsoftware.metajnl.com: JORS 13(1); published 2025-11-05; accepted
+             2025-10-27). Helipad: a hook-based Python ABM framework aimed at agent-based ECONOMICS
+             (also biological/game-theoretic/network models) with strong built-in visualization.
+             The agent-based-economics Python data point. Hook architecture is for extensibility, not
+             confinement; agents are Python objects with full in-process authority. SSRN preprint:
+             https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3870501}
+}
+
+@misc{Kazil2020Mesa,
+  author    = {Kazil, Jackie and Masad, David and Crooks, Andrew},
+  title     = {Utilizing {Python} for Agent-Based Modeling: The {Mesa} Framework},
+  booktitle = {Social, Cultural, and Behavioral Modeling (SBP-BRiMS 2020)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12268},
+  pages     = {308--317},
+  publisher = {Springer},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-61255-9_30},
+  url       = {https://doi.org/10.1007/978-3-030-61255-9_30},
+  note      = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: LNCS Social/Cultural/Behavioral
+               Modeling, pp.308-317, Springer 2020; SBP-BRiMS 2020 = LNCS 12268). Mesa: the
+               modular Python ABM framework (Model + Agent + a schedule/AgentSet activation regime +
+               space + a browser-based visualization/DataCollector). The reference for the
+               Python/desktop line. Agents are Python objects the scheduler activates; arbitrary
+               model/agent Python runs with full process authority — no sandbox. (@misc used because
+               this is a book-chapter in an LNCS proceedings; the DOI is the authority.)}
+}
+
+@misc{BorshchevAnyLogic2013,
+  author       = {Borshchev, Andrei},
+  title        = {The Big Book of Simulation Modeling: Multimethod Modeling with {AnyLogic} 6},
+  howpublished = {AnyLogic North America},
+  year         = {2013},
+  isbn         = {9780989573177},
+  url          = {https://www.anylogic.com/resources/books/big-book-of-simulation-modeling/},
+  note         = {BOOK (commercial-vendor reference), VERIFIED-AS-PUBLISHED (2026-08-27; ISBN
+                 9780989573177, corroborated). Included ONLY as the commercial multimethod (agent-
+                 based + system-dynamics + discrete-event) counterpoint (AnyLogic, closed-source,
+                 JVM-backed). Cited as a vendor book, never as a peer-reviewed result; AnyLogic's
+                 internals are proprietary, so its (non-)treatment of agent isolation is reported as
+                 "not publicly specified", not asserted.}
+}
+
+% ===========================================================================
+% 5. TOOLKIT DOCUMENTATION (living docs; cite as documentation, not as results)
+% ===========================================================================
+
+@misc{MesaDocs,
+  author       = {{Mesa project (Project Mesa)}},
+  title        = {Mesa: Agent-Based Modeling in Python (Documentation)},
+  howpublished = {mesa.readthedocs.io},
+  year         = {2025},
+  url          = {https://mesa.readthedocs.io/latest/},
+  note         = {DOCS, VERIFIED (2026-08-27). Scheduler/AgentSet activation, space (grid/continuous/
+                 network), DataCollector, batch_run for replication. Documentation for the scheduling/
+                 reproducibility/topology axes where the 2020 paper is silent on current API detail.}
+}
+
+@misc{AgentsJLDocs,
+  author       = {{JuliaDynamics}},
+  title        = {Agents.jl Documentation},
+  howpublished = {juliadynamics.github.io/Agents.jl},
+  year         = {2025},
+  url          = {https://juliadynamics.github.io/Agents.jl/stable/},
+  note         = {DOCS, VERIFIED (2026-08-27). Scheduler options (Schedulers.ByID, ByProperty,
+                 Randomly, ByType), space types (GridSpace, ContinuousSpace, GraphSpace, OpenStreetMap),
+                 and reproducibility via an explicit model RNG (abmrng). Documentation for the
+                 scheduling/topology/reproducibility axes.}
+}
+
+@misc{FlameGPUSite,
+  author       = {{FLAME GPU project}},
+  title        = {FLAME GPU: Flexible Large-Scale Agent Modelling Environment for the GPU},
+  howpublished = {flamegpu.com},
+  year         = {2025},
+  url          = {https://flamegpu.com/},
+  note         = {DOCS, VERIFIED (2026-08-27). FLAME GPU 2 (CUDA/C++ and Python bindings), message-
+                 based agent communication, ensemble runs. Documentation for the GPU-scale axis
+                 alongside the Richmond et al. 2010 paper.}
+}
+
+@misc{MASONSite,
+  author       = {{George Mason University Evolutionary Computation Laboratory (ECLab)}},
+  title        = {MASON Multiagent Simulation Toolkit},
+  howpublished = {cs.gmu.edu/~eclab/projects/mason},
+  year         = {2025},
+  url          = {https://cs.gmu.edu/~eclab/projects/mason/},
+  note         = {DOCS, VERIFIED (2026-08-27). Project home for MASON and its GeoMASON / Distributed
+                 MASON (D-MASON) extensions. Documentation for the scheduler, model/visualization
+                 split, and the distributed extension on the scale axis.}
+}
+
+% ===========================================================================
+% 6. INTERNAL — baseAgent context this review connects to (source of record)
+% ===========================================================================
+
+@misc{BaseAgentBrief,
+  author       = {{baseAgent}},
+  title        = {baseAgent Project Brief (brief.json)},
+  howpublished = {baseAgent repo},
+  year         = {2026},
+  url          = {brief.json},
+  note         = {INTERNAL, read this session. States baseAgent's goal: a generalized, POLA-enforcing
+                 ABM framework whose language-neutral template ports to C/Rust/C++/Python/Julia and
+                 hardened JS (Endo/SES); every agent/object is an object-capability holder receiving
+                 minimal, explicitly-attributed authority; the motivating use case is ABMs whose
+                 agents hold LLM access and Goose harnesses, so per-agent confinement of a possibly
+                 adversarial LLM agent is first-class. The requirement this review shows the field
+                 does not meet.}
+}
+
+@misc{BaseAgentSecurityPOLAReview,
+  author       = {{baseAgent (SecurityPOLA)}},
+  title        = {Security / Agentic Security / POLA / Object-Capability Literature Review (01)},
+  howpublished = {baseAgent repo},
+  year         = {2026},
+  url          = {Projects/SecurityPOLA/01-literature-review.md},
+  note         = {INTERNAL, read this session. The companion Phase 1 review that grounds the
+                 confinement side of the bridge: Saltzer and Schroeder 1975; Lampson 1973 (covert
+                 channels / the T6 residual); Miller 2006 (caretaker/membrane revocation, attenuated
+                 facets); Birgisson et al. 2014 (macaroons); Greshake et al. 2023 + OWASP LLM Top 10
+                 (the adversarial-agent threat); Watson et al. 2010 / Landlock / WASI / Endo-SES (the
+                 OS + ocap mechanisms). This ABM-frameworks review supplies the OTHER half — what the
+                 ABM field offers — and states why the two must be joined.}
+}
+
+@misc{BaseAgentArchSpec,
+  author       = {{baseAgent (Capability Architecture)}},
+  title        = {Modeled-Agent Confinement Architecture (03-architecture-spec.md)},
+  howpublished = {baseAgent repo},
+  year         = {2026},
+  url          = {Projects/CapabilityArchitecture/03-architecture-spec.md},
+  note         = {INTERNAL, read this session. The four-layer confinement design (A: Endo/SES ocap;
+                 B: WASM/WASI untrusted-code substrate; C: outside-in OS mechanisms for a Goose that
+                 confines nothing; D: signed cross-domain grants) that this review positions as the
+                 missing privilege layer the surveyed ABM frameworks lack.}
+}
+
+@misc{BaseAgentLanguageAnchor,
+  author       = {{baseAgent (Track B)}},
+  title        = {Language Anchor Selection for baseAgent},
+  howpublished = {baseAgent repo},
+  year         = {2026},
+  url          = {Projects/LanguageAnchorSelection/language-anchor-selection.report.md},
+  note         = {INTERNAL, read this session. Selects C + Endo.js/SES as anchors with WASM/WASI as
+                 the confinement substrate; establishes that Julia/Python ABM runtimes (Agents.jl,
+                 Mesa, Helipad) execute agent code with full ambient process authority, motivating
+                 the substrate choice. Itself source-grounded / inherits verification debt.}
+}

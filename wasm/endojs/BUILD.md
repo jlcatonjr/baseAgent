@@ -88,23 +88,32 @@ lowering changed behaviour) — record it.
 This is the load-bearing deliverable. Build a **probe component** that runs the three escape attempts
 *inside* StarlingMonkey and reports whether SES held, then run it and capture the verdict.
 
-1. Author `wasm/endojs/probe-entry.mjs` (a sibling of `entry.mjs`): `import "ses"; lockdown(...)`,
-   then run the three probe bodies from `deny-probe.mjs` **inside the component** —
-   - (a) `typeof process` / `typeof fetch` from guest code (via a `Compartment` if StarlingMonkey
-     supports one; else the component global) → expect `undefined`;
+1. `wasm/endojs/probe-entry.mjs` is **authored** (2026-08-30). It does `import "ses"; lockdown(...)`,
+   then runs the three probe bodies from `deny-probe.mjs` **directly, EVAL-FREE, in the component's own
+   post-lockdown realm** (StarlingMonkey's Wizer pre-init forbids runtime eval / dynamic import, and may
+   not expose `Compartment` — so no nested Compartment; a PASS means "component-realm deny-side shown"):
+   - (a) `typeof process` / `typeof fetch` → expect `undefined`;
    - (b) `Object.prototype.__x__ = 1` → expect a throw (frozen intrinsic);
    - (c) BFS the imports surface for the backend → expect unreachable.
-   Export a `step()` that returns `true` **iff all three were blocked**, and log each result over WASI
-   stdout.
-2. Componentize + transpile it (steps 1–2 above), then run and capture:
+   It exports `step()` returning the OBJECT `{P1,P2,P3}` (`true == DENY == blocked`), **not** a bare
+   boolean — a bare boolean would be indistinguishable from `entry.mjs`'s aliveness `step()` and the
+   deny-probe harness would mis-score it as an all-DENY PASS. The `tests/test_probe_entry_shape.py`
+   static guard enforces this.
+2. Build + run via the runner (it detects the toolchain and delegates the verdict to `deny_probe.mjs`):
+
+```bash
+bash serve/deploy/denyprobe/run-denyprobe.sh --out serve/deploy/denyprobe/denyprobe-verdict.json
+```
+
+Or run the componentize/transpile steps by hand, then invoke the harness:
 
 ```bash
 jco componentize wasm/endojs/probe-entry.mjs --wit wit/baseagent-abm.wit \
     --world-name augmented-agent --out wasm/wasm-artifacts/endojs-probe.component.wasm
 jco transpile wasm/wasm-artifacts/endojs-probe.component.wasm -o wasm/wasm-artifacts/endojs-probe.transpiled
-node -e "import('./wasm/wasm-artifacts/endojs-probe.transpiled/endojs-probe.component.js') \
-  .then(async m => { /* wire host/host.mjs imports */ console.log('in-wasm step ->', m.step()); })" \
-  2>&1 | tee /tmp/endojs-in-wasm-deny-probe.txt
+node serve/deploy/denyprobe/deny_probe.mjs \
+    --component wasm/wasm-artifacts/endojs-probe.transpiled/endojs-probe.component.js \
+    --out serve/deploy/denyprobe/denyprobe-verdict.json
 ```
 
 ### 3a. Record the verdict (append to `development/G-validation-evidence.md`)

@@ -1,0 +1,31 @@
+The Principle of Least Authority in Agent Systems
+
+The principle of least authority (POLA), sometimes called least privilege, holds that every
+component of a system should be granted only the permissions it needs to perform its task, and no
+more. When an autonomous agent operates on a workstation, this means the agent's file system reach,
+network access, and ability to spawn processes ought to be confined to an explicit workspace. A
+confinement boundary that denies writes outside a declared set of roots turns an accidental or
+adversarial escape attempt into a caught error rather than a silent breach.
+
+Operating-system enforced confinement differs from advisory confinement. Advisory rules ask a
+well-behaved program to stay inside its lane; enforced confinement uses kernel facilities such as
+sandbox profiles, seccomp filters, or containers so that a violation is refused by the operating
+system itself, regardless of the program's intent. The distinction matters most precisely when the
+program is untrusted or compromised, because that is the case where advisory rules provide no
+protection at all.
+
+Retrieval over a local corpus is a navigation aid, not a source of evidence. A returned passage is a
+pointer that a human or agent must open and verify against the real source before it can support a
+claim. Extraction is not verification: text pulled from a scanned facsimile by optical character
+recognition is noisy, and every quotation must be checked against the page it came from. Absence of a
+retrieved chunk is not proof that a source says nothing about the topic.
+
+Page anchoring ties each chunk of text back to the document and page span it was drawn from. This lets
+a reader jump directly to the exact location in the source and confirm that the surrounding context
+actually supports the passage. Without anchors, a semantic index becomes an oracle that is trusted
+blindly; with anchors, it remains a map that always points back to verifiable ground.
+
+Dense embeddings computed by a real local model capture semantic similarity that lexical keyword
+matching misses. Two passages that share no words but express the same idea can still rank near each
+other. The vectors must be produced by an actual neural embedder running offline, never invented by a
+language model, because a fabricated vector is a fabricated relationship dressed up as arithmetic.
