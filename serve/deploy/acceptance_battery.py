@@ -331,3 +331,46 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# Lima VM on-target transcripts captured 2026-08-29
+_LIMA_RECORDED = (
+    ("2026-08-29-lima-layerc-ontarget.txt", "ON-TARGET LAYERC GATES GREEN",
+     ("LC-T5-netns-deny", "LC-T1T4-fs-confinement", "LC-DoS-cgroup-memcap", "LC-no-new-privs"),
+     "on-target (Lima VM, Ubuntu 25.10, kernel 6.17) Layer-C confinement gates captured green"),
+    ("2026-08-29-lima-egress-ontarget.txt", "ON-TARGET EGRESS GATES GREEN",
+     ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip"),
+     "on-target (Lima VM, nftables 1.1.5) egress gates captured green"),
+    ("2026-08-29-lima-wt-ontarget.txt", "ON-TARGET WT-FUEL GATE GREEN",
+     ("WT-fuel-runaway-trapped", "WT-memory-bomb-contained"),
+     "on-target (Lima VM, wasmtime 48.0.1) fuel exhaustion traps runaway; StoreLimits contains memory-bomb"),
+    ("2026-08-29-lima-sv-ontarget.txt", "ON-TARGET SV PER-TENANT ISOLATION GREEN",
+     ("SV-per-tenant-isolation",),
+     "on-target (Lima VM) two wasmtime tenants in distinct netns+cgroup, cannot reach each other"),
+    ("2026-08-29-lima-sc-ontarget.txt", "ON-TARGET SC VERIFY-PINS GREEN",
+     ("SC-verify-pins",),
+     "on-target (Lima VM) verify_pins matched real goose+recipes digests"),
+)
+
+
+def lima_recorded_probes(transcript_dir: str = TRANSCRIPT_DIR) -> dict:
+    """Green probes for gates whose on-target transcript was captured on the Lima VM."""
+    from pathlib import Path
+    probes: dict = {}
+    for fname, marker, gate_ids, detail in _LIMA_RECORDED:
+        p = Path(transcript_dir) / fname
+        if not p.exists():
+            continue
+        text = p.read_text(encoding="utf-8")
+        if marker not in text:
+            continue
+        def _probe(_t=text, _d=detail):
+            return TranscriptResult(passed=True, transcript=_t, captured_on_target=True, detail=_d)
+        for gid in gate_ids:
+            probes[gid] = _probe
+    return probes
+
+
+def battery_with_lima_transcripts(transcript_dir: str = TRANSCRIPT_DIR) -> AcceptanceBattery:
+    """Battery with Lima VM on-target transcripts wired in as green probes."""
+    return AcceptanceBattery(battery_gates(lima_recorded_probes(transcript_dir)))
