@@ -11,7 +11,7 @@ Keep three things separate (developers trip on this):
 1. **Logic tier — ✅ built & tested** (Python `augment/`): the capability model, complete mediation, and
    caveat enforcement rules.
 2. **Runtime boundary — ✅ built**: SES in-realm (S6.2) and the WASM components (S6.3), with the SES
-   *in-wasm deny-probe* still ⏳ pending (S6.4).
+   *in-wasm deny-probe* now ✅ shown in-component (PASS, 2026-08-30, S6.4).
 3. **Portable policy-token engine — ⚙ design-only** (S6.5): don't code against it yet.
 
 ### Tier-choice guide
@@ -60,8 +60,9 @@ step is all boundary — S7). Use for **untrusted or native** guest code.
 
 Endo.js compiles to a wasm component that runs `lockdown()` *inside* the sandbox → VM isolation **and**
 in-realm hardening. **Status:** §F3 affirmed via operator runs — `lockdown()` runs in StarlingMonkey and
-the component validates/runs live; the **in-wasm deny-probe is ⏳ pending** (it's passed under node/V8,
-not yet inside wasm). Cost **~176×**. Use only when you must contain a hostile guest *and* hostile
+the component validates/runs live; the **in-wasm deny-probe is now shown in-component — PASS,
+2026-08-30** (all three escapes DENIED from inside the component; well-formed evidence, not
+total-containment proof). Cost **~176×**. Use only when you must contain a hostile guest *and* hostile
 in-guest code. Detail: [Reference S6.4](../reference/part-iii-security-the-heart.md#S6.4).
 
 ## The policy / caveat layer {#S6.5}

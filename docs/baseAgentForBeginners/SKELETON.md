@@ -115,7 +115,7 @@
 3. **Three things are realized to different degrees — keep them distinct.** (a) The capability /
    mediation / caveat **logic tier** is **implemented & tested** in Python (`augment/`, S6.5/S6.6);
    (b) the runtime **boundary** that enforces it — **SES in-realm ✅** and the **WASM component ✅**
-   (with the in-wasm SES deny-probe still pending, S6.4) — is built; (c) the **portable policy-token
+   (with the in-wasm SES deny-probe now shown in-component — PASS, 2026-08-30, S6.4) — is built; (c) the **portable policy-token
    engine** (Biscuit/Datalog) is **⚙ design-only**. An edition must not blur "the logic exists" with
    "the strongest boundary is fully proven."
 **Source.** `ports/README.md`; docs 03, 04, 08; `augment/`. **Dial.** R Full · D Full · S Core · E Light.
@@ -153,11 +153,12 @@
 **S6.4 Endo.js/SES *inside* wasm — both boundaries stacked.** ✅
 1. Endo.js **compiles to a wasm component** that runs `lockdown()`/`harden()` **inside** the sandbox →
    **VM isolation *and* in-realm hardening** at once (belt and suspenders).
-2. §F3 **affirmed (operator runs):** `lockdown()` **runs inside StarlingMonkey** and the SES-in-wasm
-   component **validates and runs live**. The in-wasm **deny-probe** — confirming the SES boundary
-   actually *denies* from inside wasm — is **still pending** (the deny-probe has passed under node/V8,
-   not yet inside the component). So the VM isolation is proven; the in-wasm SES hardening *runs* but
-   its deny-side is not yet independently shown.
+2. §F3 **shown in-component (2026-08-30):** `lockdown()` **runs inside StarlingMonkey**, the SES-in-wasm
+   component **validates and runs live**, AND the in-wasm **deny-probe PASSED** — all three escapes
+   (ambient-authority, frozen-intrinsic, backend-reach) were **DENIED from inside the component**, not
+   merely under node/V8 (evidence: `development/G-validation-evidence.md`, verdict
+   `serve/deploy/denyprobe/denyprobe-verdict.json`). The deny-side is now independently shown
+   in-component — WELL-FORMED evidence, not total-containment proof (T6 / host-as-TCB stay ⛔).
 3. Cost: the highest (**~176×**) — a whole hardened JS engine per step inside the VM.
 **Source.** doc 05; `Projects/CapabilityArchitecture/development/G-validation-evidence.md`; bench.
 **Dial.** R Full · D Full · S Light · E Skip.
@@ -241,7 +242,8 @@ against → its honest ceiling**, consolidating S2–S6:
 7. **model-access mediation** — the `CapabilityManager` (`augment/manager.py`) is the sole importer of
    the backend and completely mediates every `ask` (output is data; caveat/budget/revocation checked);
    confines the LLM. Ceiling: the host policy is the trust root; the strongest *runtime* boundary
-   (SES-in-wasm) has its in-wasm deny-probe pending (S6.4).
+   (SES-in-wasm) now has its in-wasm deny-probe shown in-component (PASS, 2026-08-30; S6.4) — WELL-FORMED
+   evidence, not total-containment proof; T6 + host-TCB stay ⛔.
 **Source.** consolidates S2–S7 sources. **Dial.** R Full · D Core · S Core · E Light.
 
 ## Part V — Reference matter

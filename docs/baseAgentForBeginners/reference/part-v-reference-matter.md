@@ -67,7 +67,7 @@ The authoritative material behind this handbook. A consolidated claim→source m
 - `06-policy-expression-layer-design.md`, `07-caveat-policy-layer-spec.md`, `13-caveat-datalog-termination.md` — the policy/caveat direction (S6.5, ⚙).
 - `08-language-port-architecture.md` — the ports and their POLA properties (S5, S6.1).
 - `14`, `15`, `16` — architecture graphs and metaplans.
-- `development/G-validation-evidence.md` — §F3 affirmation + Route-W validation + the pending in-wasm deny-probe (S6.4).
+- `development/G-validation-evidence.md` — §F3 affirmation + Route-W validation + the in-wasm deny-probe shown in-component (RB1 PASS, 2026-08-30; S6.4).
 
 **The code:**
 

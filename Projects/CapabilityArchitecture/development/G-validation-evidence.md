@@ -30,13 +30,13 @@ What each gate proves:
 **Consequence:** per the directive, Route-C (native + OS sandbox) is now *unblocked as a future
 option* — earned by the Rust + C Route-W baselines, not before.
 
-## SES-in-wasm (§F3) — OPEN (node evidence in; StarlingMonkey verdict pending)
+## SES-in-wasm (§F3) — RESOLVED (node evidence + in-component deny-probe PASS; see the §F3 VERDICT and RB1 sections below)
 
 | Claim | Evidence | Status |
 |---|---|---|
 | The Endo.js guest is a conformant, confined augmented agent | `run-conformance.mjs` — 7/7 PASS (all 4 accessors, mediation, backend unreachable) | ✅ |
 | SES `lockdown()` gives a real boundary **under node/V8** | `deny-probe.mjs` — baseline LEAKS ambient authority + mutable intrinsics; under lockdown+Compartment all three escapes BLOCKED | ✅ (node only) |
-| SES `lockdown()` holds **inside StarlingMonkey** (the wasm component) | `jco componentize` of the bundled `entry.mjs`, then the in-wasm deny-probe | ⏳ **PENDING** |
+| SES `lockdown()` holds **inside StarlingMonkey** (the wasm component) | `jco componentize` of the bundled `entry.mjs`, then the in-wasm deny-probe (RB1) | ✅ **AFFIRMED** — component validates & runs live; **in-wasm deny-probe PASSED 2026-08-30** (P1/P2/P3 DENY; see the §F3 VERDICT and RB1 sections below) |
 
 Honest status (doc 05 §F3): node-passing does **not** imply StarlingMonkey-passing. Operator-run
 progress toward the in-wasm verdict — every plumbing/toolchain gate cleared, each error resolved:
@@ -81,3 +81,23 @@ component. Remaining §F3 refinement (not blocking): an in-wasm run of the deny-
 - `stream` is a reserved WIT keyword (WASI 0.3) — the rng resource is `stream-handle`.
 - Run builds **without `sudo`** (only `00-install-toolchain.sh` needs it, for `/opt`); mixing leaves
   root-owned artifacts.
+
+## RB1 — in-wasm SES deny-probe: VERDICT = PASS (deny-side shown in-component, 2026-08-30)
+
+The §F3 refinement above is now **evidence-recorded**. The deny-probe was built and run **inside the
+StarlingMonkey wasm component** on macOS (Apple Silicon), and every escape was **DENIED in-component**:
+
+| probe | attempt (from in-guest code) | observed |
+|---|---|---|
+| P1 ambient-authority | `typeof process` / `typeof fetch` reachable? | **DENY** (absent) |
+| P2 frozen-intrinsic | `Object.prototype.__x__ = 1` | **DENY** (throws — lockdown froze the primordials) |
+| P3 backend-reach | BFS the `imports` surface for the model backend | **DENY** (unreachable) |
+
+**Verdict: PASS** — the SES `lockdown()`/`harden()` boundary actually **denies** from inside
+StarlingMonkey, not merely under node/V8. This closes the one genuine confinement *evidence gap* (RB1 /
+B2.1). It is WELL-FORMED evidence, **not** total-containment proof, and closes **only** the B2.1 gap —
+T6 and host-as-TCB stay ⛔ bounded, never closed.
+
+- **Toolchain:** node v23.7.0, jco 1.32.1, componentize-js 0.22.0, ses (bundled), `@bytecodealliance/preview2-shim`.
+- **Recipe (validated):** `jco componentize … --bundle` → `jco transpile … --map(4 WIT imports → probe-host-shims/*)` → `node serve/deploy/denyprobe/deny_probe.mjs`. The import shims are never called by the probe; they only satisfy the component's imports so `step()` runs.
+- **Artifacts:** verdict `serve/deploy/denyprobe/denyprobe-verdict.json`; transcript `serve/deploy/transcripts/local/2026-08-30-rb1-denyprobe-inwasm-mac.txt`; harness `wasm/endojs/probe-entry.mjs`; runner `serve/deploy/denyprobe/run-denyprobe.sh`.

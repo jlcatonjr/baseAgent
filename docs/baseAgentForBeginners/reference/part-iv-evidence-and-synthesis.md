@@ -68,9 +68,9 @@ its *honest ceiling*:
 | **Discipline / compiler** (S6.1 native) | cheap least-authority; on Rust, a compile-time guarantee | accidental over-reach in *trusted* code | not a runtime boundary (Python); forgeable handles (C) |
 | **SES in-realm** (S6.2) | unforgeable, tamper-proof ocap handles, ~free | JS you author tampering with its own capabilities | confines JS in one realm, not native/hostile code |
 | **WASM sandbox + WIT** (S6.3) | OS-grade isolation + typed least authority | untrusted/native guest code reaching the host | ~12× boundary tax |
-| **SES inside wasm** (S6.4) | both boundaries stacked | a hostile guest *and* hostile in-guest code | ~176× cost; in-wasm deny-probe ⏳ pending |
+| **SES inside wasm** (S6.4) | both boundaries stacked | a hostile guest *and* hostile in-guest code | ~176× cost; in-wasm deny-probe ✅ shown in-component (PASS, 2026-08-30) — well-formed evidence, not total-containment proof |
 | **Policy / caveat layer** (S6.5) | attenuation + revocation of *delegated* authority — **enforcement logic ✅ implemented & tested** (`augment/`) | over-broad or stale delegated authority | portable Biscuit/Datalog token engine + termination proof ⚙ design-only |
-| **model-access mediation** (S6.6) | complete mediation of the LLM — output is data; every `ask` checked | an untrusted LLM reaching anything beyond its endowment | the host policy is the trust root; strongest boundary's deny-probe ⏳ pending |
+| **model-access mediation** (S6.6) | complete mediation of the LLM — output is data; every `ask` checked | an untrusted LLM reaching anything beyond its endowment | the host policy is the trust root; strongest boundary's deny-probe ✅ shown in-component (PASS, 2026-08-30) |
 
 The shape of the whole: **put the guarantee in the structure, and choose the enforcement strength by
 trust.** Endowment + attenuation make least authority the *default* in every tier; the tiers then buy

@@ -116,16 +116,20 @@ sandbox — so you get **VM isolation *and* in-realm hardening at once** (belt a
 boundary isolates the component from the host, and SES stops code *within* the guest from tampering with
 its own capabilities.
 
-**Status — read precisely (this is an ✅ with one ⏳):** §F3 is **affirmed via operator runs** —
-`lockdown()` *runs* inside StarlingMonkey and the SES-in-wasm component **validates and runs live**. The
-in-wasm **deny-probe** — the test that confirms the SES boundary actually *denies* from inside wasm — is
-**still pending** (the deny-probe has passed under node/V8, not yet inside the component). So the VM
-isolation is proven; the in-wasm SES hardening *runs*, but its deny-side is not yet independently shown.
-[`development/G-validation-evidence.md`](../../../Projects/CapabilityArchitecture/development/G-validation-evidence.md).
+**Status — read precisely (now a fuller ✅):** §F3 is **affirmed via operator runs** — `lockdown()`
+*runs* inside StarlingMonkey and the SES-in-wasm component **validates and runs live**. The in-wasm
+**deny-probe** — the test that confirms the SES boundary actually *denies* from inside wasm — is now
+**shown in-component (PASS, 2026-08-30):** all three escapes (ambient-authority, frozen-intrinsic,
+backend-reach) were **DENIED from inside the component**, not merely under node/V8. So the VM isolation
+is proven *and* the in-wasm SES hardening's deny-side is independently shown — **WELL-FORMED evidence,
+not total-containment proof** (T6 / host-TCB stay ⛔).
+[`development/G-validation-evidence.md`](../../../Projects/CapabilityArchitecture/development/G-validation-evidence.md);
+verdict [`serve/deploy/denyprobe/denyprobe-verdict.json`](../../../serve/deploy/denyprobe/denyprobe-verdict.json).
 
 **Security it promotes:** the maximal stack — a hostile guest *and* hostile in-guest code both
-contained. **Ceiling:** the highest cost (**~176×**, S7 — a whole hardened JS engine per step inside the
-VM) and the pending in-wasm deny-probe above.
+contained, with the deny-side now shown in-component. **Ceiling:** the highest cost (**~176×**, S7 — a
+whole hardened JS engine per step inside the VM); and this is well-formed evidence, not total-containment
+proof (T6 + host-TCB permanent).
 
 ## The policy / caveat layer {#S6.5}
 
@@ -191,8 +195,9 @@ mediation** — every `ask()` routes through `_ask()` (verify-before-trust). Val
 
 **Security it promotes:** an untrusted LLM can *influence* an agent but cannot *reach* anything its
 endowment doesn't already grant, and every request is mediated. **Ceiling:** the host policy is the
-trust root (it must be correct), and the *strongest runtime boundary* around all this (SES-in-wasm) has
-its in-wasm deny-probe pending (S6.4).
+trust root (it must be correct), and the *strongest runtime boundary* around all this (SES-in-wasm) now
+has its in-wasm deny-probe shown in-component (PASS, 2026-08-30; S6.4) — well-formed evidence, not
+total-containment proof.
 
 **Sources for Part III.** `ports/README.md`; docs 03, 04, 05, 08; `ports/endojs/core/harden.mjs`;
 `wasm/`; `wasm/bench/README.md`; `augment/caveat.py`, `augment/manager.py`;
