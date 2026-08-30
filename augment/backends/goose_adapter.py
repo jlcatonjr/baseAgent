@@ -94,7 +94,8 @@ class GooseBackendTransport:
     """
 
     # No credential field BY DESIGN — a provider key must never be retainable on this object.
-    __slots__ = ("_goose_bin", "_recipe", "_timeout", "_provider_key_env", "_sandbox", "_runner", "_base_env")
+    __slots__ = ("_goose_bin", "_recipe", "_timeout", "_provider_key_env", "_sandbox",
+                 "_max_turns", "_no_profile", "_runner", "_base_env")
 
     def __init__(
         self,
@@ -104,6 +105,8 @@ class GooseBackendTransport:
         timeout: float = 180.0,
         provider_key_env: Optional[str] = None,
         sandbox: bool = True,
+        max_turns: Optional[int] = 3,
+        no_profile: bool = True,
         base_env: Optional[Mapping[str, str]] = None,
         runner: GooseRunner = subprocess_runner,
     ) -> None:
@@ -113,6 +116,12 @@ class GooseBackendTransport:
         # env var name Goose reads its provider key from (e.g. "OPENROUTER_API_KEY"); None for local Ollama.
         self._provider_key_env = provider_key_env
         self._sandbox = sandbox
+        # Bounded agentic loop (agentteams runtime-pattern-guide best practice): hard upper bound on
+        # tool-call turns so a headless run is finite. Default 3; None leaves it to Goose's default.
+        self._max_turns = max_turns
+        # Suppress the global developer/summon tool loop (agentteams best practice): loads ONLY the
+        # recipe's extensions (none if no recipe), so GOOSE_MODE=auto cannot spin an open-ended tool loop.
+        self._no_profile = no_profile
         self._runner = runner
         # a frozen base environment (defaults to the current process env at construction); the per-call
         # credential is layered on top of a COPY of this — never mutated into it.
@@ -128,6 +137,10 @@ class GooseBackendTransport:
         cmd = [self._goose_bin, "run", "-t", prompt, "--quiet", "--no-session"]
         if recipe is not None:
             cmd += ["--recipe", recipe]
+        if self._max_turns is not None:
+            cmd += ["--max-turns", str(self._max_turns)]
+        if self._no_profile:
+            cmd += ["--no-profile"]
 
         env = dict(self._base_env)  # a copy — the per-call secret never lands on shared/persistent state
         if self._sandbox:

@@ -50,7 +50,22 @@ Entries for repositories whose agent infrastructure no longer exists at the regi
 
 -->
 
-*No adjacent repositories registered yet. Add entries when cross-repository relationships are identified.*
+### AgentTeamsModule (agentteams)
+
+| Field                | Value |
+|----------------------|-------|
+| **Local path**       | `~/githubrepositories/agentteams` |
+| **Agent infra path** | `~/githubrepositories/agentteams/.github/agents` |
+| **Relationship**     | agentteams generates and maintains the agent team infrastructure (copilot-vscode + goose) consumed by baseAgent. baseAgent's Goose backend transport (`augment/backends/goose_adapter.py`) drives `goose run` headlessly — the same Goose CLI that agentteams generates recipes for and documents runtime patterns for. agentteams P1-1 (Goose macOS Seatbelt OS-confinement) was filed as a cross-orchestrator request by baseAgent and has been merged. |
+| **Registered**       | 2026-08-29 |
+| **Orchestrator**     | `yes` |
+
+#### Changelog
+
+| Date | Action | Files changed | Summary |
+|------|--------|---------------|---------|
+| 2026-08-27 | Cross-orchestrator request filed | `references/cross-orchestrator-requests/2026-W35-agentteams-goose-os-confinement.md` | baseAgent requested agentteams implement P1-1 (Goose macOS Seatbelt OS-confinement) for baseAgent's Track-3 Layer C confinement |
+| 2026-08-29 | P1-1 completion confirmed | (agentteams: PR #154 merged) | agentteams merged `feat/security: P1-1 — macOS Seatbelt OS-confinement for the Goose framework`. `is_sandbox_capable('goose')` returns `True` on macOS. Adversarial + conflict-audit reviews completed. |
 
 ---
 

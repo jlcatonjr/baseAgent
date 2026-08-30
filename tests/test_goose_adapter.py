@@ -111,3 +111,25 @@ def test_local_ollama_needs_no_credential():
     tx = GooseBackendTransport(runner=runner, base_env={})  # no provider_key_env
     assert tx.request(None, "q", None) == "ok"  # None credential path: nothing injected
     assert "OPENROUTER_API_KEY" not in runner.calls[0][1]
+
+
+def test_max_turns_and_no_profile_in_command():
+    """The --max-turns and --no-profile flags (agentteams runtime-pattern-guide best practice)
+    appear in the command by default."""
+    runner = FakeRunner(stdout="ok")
+    tx = GooseBackendTransport(runner=runner, base_env={})
+    tx.request(None, "q", None)
+    cmd = runner.calls[0][0]
+    assert "--max-turns" in cmd
+    assert cmd[cmd.index("--max-turns") + 1] == "3"
+    assert "--no-profile" in cmd
+
+
+def test_max_turns_and_no_profile_can_be_disabled():
+    """An operator can opt out of both flags (e.g. for interactive debugging)."""
+    runner = FakeRunner(stdout="ok")
+    tx = GooseBackendTransport(runner=runner, base_env={}, max_turns=None, no_profile=False)
+    tx.request(None, "q", None)
+    cmd = runner.calls[0][0]
+    assert "--max-turns" not in cmd
+    assert "--no-profile" not in cmd

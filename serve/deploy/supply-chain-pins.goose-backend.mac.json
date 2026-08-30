@@ -1,0 +1,48 @@
+{
+  "description": "Mac M3 supply-chain pins for the Goose+Ollama backend (SC1). Fail-closed: if digests do not match, the backend is rejected.",
+  "host": "mac-m3",
+  "platform": "darwin",
+  "created": "2026-08-29",
+  "pins": [
+    {
+      "name": "goose",
+      "kind": "backend",
+      "binary": "/opt/homebrew/bin/goose",
+      "version": "1.37.0",
+      "sha256": "172a82829808953b6a2d1f7a895769370f4797229b6482a194a0c07641ecc1a9",
+      "note": "Homebrew install; SHA-256 of the Goose CLI binary on this Mac M3."
+    },
+    {
+      "name": "goose-recipe-bundle",
+      "kind": "backend",
+      "path": ".goose/recipes/*.yaml",
+      "recipe_count": 31,
+      "sha256": "475044bd3868cf973593ecb4db95747facdae68806372962882c973a2de62fda",
+      "note": "SHA-256 of the tar stream of all 31 .yaml recipe files in .goose/recipes/."
+    },
+    {
+      "name": "ollama",
+      "kind": "runtime",
+      "binary": "/usr/local/bin/ollama",
+      "version": "0.32.15",
+      "note": "Local model inference engine; not pinned by digest (runtime service, not a static artifact). Pinned by version + binary path."
+    },
+    {
+      "name": "model",
+      "kind": "model",
+      "name_detail": "qwen3:8b",
+      "id": "500a1f067a9f",
+      "size": "5.2 GB",
+      "note": "Ollama model tag; model weights are content-addressed by Ollama's own digest."
+    }
+  ],
+  "verification": {
+    "command": "python3 scripts/supply_chain_pins.py verify --manifest serve/deploy/supply-chain-pins.goose-backend.mac.json",
+    "fail_closed": true,
+    "on_mismatch": "reject backend (raise NotConfigured - the manager fails closed to backend-unavailable)"
+  },
+  "residuals": {
+    "T6": "bounded, never closed - exfiltration through the sanctioned model endpoint",
+    "host-as-TCB": "bounded, never closed - the process boundary is the trust ceiling"
+  }
+}
