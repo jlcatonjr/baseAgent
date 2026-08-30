@@ -12,6 +12,11 @@
 > pins created, agentteams collaboration established. Added §3a (completed work) and §10 (agentteams
 > collaboration). Linux VM development plan saved as
 > [`docs/linux-vm-development-plan.md`](linux-vm-development-plan.md).
+> **Revised 2026-08-30 (P1 critical-path closeout):** GV1 decision-signing **activated** (dev macOS
+> Keychain lane; guards a+b closed, gate 7/7, C-5 rows signed, upstream patch applied); RB1 in-wasm SES
+> deny-probe **PASS** (P1/P2/P3 all DENY in StarlingMonkey — deny-side shown in-component); OP1 egress
+> G1/G2/G3 **green on-target** on the Lima VM under a signed C-5. Full report:
+> [`docs/p1-closeout-report-2026-08-30.md`](p1-closeout-report-2026-08-30.md). T6 + host-as-TCB stay ⛔.
 
 ---
 
@@ -316,7 +321,7 @@ plan for a local Linux VM is in [`docs/linux-vm-development-plan.md`](linux-vm-d
 | OP1 — egress sole-egress | `egress-netns-wiring.sh --apply` (nftables + netns) | needs per-process network namespace |
 | Layer-C sandbox (4 gates) | netns-deny, fs-confinement, no-new-privs, cgroup mem-cap | all Linux-only |
 | SV per-tenant isolation | per-tenant netns + cgroup | Linux-only |
-| RB1 — in-wasm SES deny-probe | Build + run inside a wasm component | needs toolchain host |
+| ~~RB1 — in-wasm SES deny-probe~~ | ✅ **DONE 2026-08-30 — VERDICT PASS** (P1/P2/P3 all DENY in StarlingMonkey; `denyprobe-verdict.json`, S6.4) | was: needs toolchain host |
 
 **Mitigation for Mac development:** Goose's `GOOSE_SANDBOX=1` activates Seatbelt on macOS, which
 provides real single-process filesystem and network confinement for the Goose backend process. This

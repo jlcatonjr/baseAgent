@@ -6,6 +6,12 @@ evidence-ingestion tiers, the agentteams infrastructure, and the multi-edition h
 register groups everything outstanding into **development branches**, rates each item by importance
 **to the baseAgent system**, and names the critical path.
 
+> **✅ P1 CRITICAL PATH CLOSED (2026-08-30).** All three P1 items are resolved: **GV1** decision-signing
+> ACTIVATED (dev; 7/7, hardened hook installed, upstream patch applied, C-5 rows signed); **RB1** in-wasm
+> SES deny-probe **PASS** (P1/P2/P3 all DENY in StarlingMonkey); **OP1** egress G1/G2/G3 GREEN on-target
+> on the Lima VM under a signed C-5. Full suite 273 passed; lint green; committed + pushed to `main`.
+> Remaining work is P2+ / production-deployment residue (below). T6 and host-as-TCB stay ⛔ bounded.
+>
 > **How this relates to the other registers.** [`remaining-development-items.md`](remaining-development-items.md)
 > (generated from [`remaining-development-items.csv`](remaining-development-items.csv)) is the
 > authoritative 17-item production-plane enumeration; [`residuals-register.md`](residuals-register.md)
@@ -149,12 +155,13 @@ running model), OP1/OP2 reference tests **43 passed**, denyprobe spec **7 passed
 
 ## The critical path (P1)
 
-The three items that unblock everything else, in order:
+The three items that unblocked everything else — all now resolved:
 
-1. **GV1 governance (B6.1–B6.3)** — finish activating decision-signing and shut the two fail-open
-   guard paths, so every C-5 clearance stops being provisional. *Gates the go-live of OP1/OP2/OP7.*
-2. **OP1 + OP2 (B5.1–B5.2)** — the two `@security`-gated controls that *bound* residual T6 and remove
-   credentials from the agent's reach.
+1. **GV1 governance (B6.1–B6.3)** — ✅ **ACTIVATED (dev, 2026-08-30).** Both fail-open guard paths shut;
+   key sealed; hardened hook installed; upstream patch applied; gate 7/7; C-5 rows now signed. Production
+   custody re-does the seal via Linux systemd-creds/TPM2.
+2. **OP1 egress (B5.1)** — ✅ **on-target GREEN (2026-08-30).** G1/G2/G3 proven on the Lima VM under a
+   signed C-5. OP2 real-credential go-live + the deployed proxy service remain P2 production residue.
 3. **In-wasm SES deny-probe (B2.1 = B7.2)** — ✅ **closed as an evidence gap** by the RB1 in-component
    deny-probe PASS (2026-08-30): the one genuine evidence gap in the confinement story is now shown
    in-component (well-formed evidence, not total-containment proof; T6 + host-TCB stay ⛔).

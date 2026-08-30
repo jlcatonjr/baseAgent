@@ -62,10 +62,10 @@ ROWS = [
          gate_or_blocker="-",
          source="readiness section 3I; scripts/supply_chain_pins.py"),
     dict(id="GV1", item="Activate decision-signing + close fail-open guard paths", category="Governance / security",
-         status="build-required", priority="P1",
-         description="Decision-signing is NOT active (every C-5 clearance is UNSIGNED, operator-confirmed). Two guard paths fail OPEN: enforce_decision_signing if the references/ dir is renamed, and the constitutional PreToolUse gate on an internal error.",
-         remaining_work="Reference + in-repo guard closure (2026-08-30): fail-closed signing sentinel + hardened-gate reference + decision-signing test driving the real agentteams gate (scripts/enforce_signing_guard.py, scripts/constitutional_gate_hardened.py, 10 tests); guard (a) now CI-invokable (scripts/check_signing_governance.py, 5 tests) and guard (b) is a one-cp hardened live-hook drop-in (scripts/constitutional-gate.live-dropin.py, 5 tests, crash->ask); gate verified 7/7 in-session under an ephemeral key. Remaining (operator-OOB): real key custody, operator-authored signed rows, the upstream agentteams absent-fail-closed patch, and the live-hook swap (restart).",
-         gate_or_blocker="operator: enable signing keys + custody. Also gates the C-5 clearances on OP1/OP2/OP7.",
+         status="done (activated 2026-08-30, dev)", priority="P1",
+         description="Decision-signing is ACTIVE (dev, macOS Keychain lane). Both fail-open guard paths are closed: guard (a) enforce_decision_signing / references-renamed, and guard (b) the constitutional PreToolUse gate on internal error.",
+         remaining_work="DONE (2026-08-30): guard (a) CI-invokable fail-closed (scripts/check_signing_governance.py, 5 tests); guard (b) hardened live hook INSTALLED (scripts/constitutional-gate.live-dropin.py, crash->ask, 5 tests); operator sealed an HMAC key in Keychain, authored SIGNED C-5 rows (references/security-decisions.log.csv), and applied the upstream agentteams absent-fail-closed patch. Gate verified 7/7. PRODUCTION note (not a reopen): a production deployment re-does custody via the shared Linux systemd-creds/TPM2 seal (the Keychain lane is dev).",
+         gate_or_blocker="ACTIVATED; C-5 rows now signed. Production custody is systemd-creds/TPM2 on a real host.",
          source="readiness section 3J + section 4; serve/deploy/operational-plane.md; metaplan ledger A-security-gate"),
     dict(id="RB1", item="In-wasm SES deny-probe", category="Runtime boundary",
          status="evidence-recorded (PASS 2026-08-30)", priority="P1",
@@ -149,9 +149,9 @@ def bucket(r):
     if prio == "Gated":
         return "gated"
     # A finished item that has been evidenced on-target (e.g. GV1 activated, RB1 deny-side shown).
-    # Checked before the family keywords below so a "done (…)" / "verified" / "active" status maps here
-    # rather than falling through to "other" and silently dropping from the summary tally.
-    if any(tok in s for tok in ("done", "verified", "active", "complete", "evidence-recorded")):
+    # PRECISE match (a status STARTING with done/verified/complete, or carrying evidence-recorded/
+    # activated) so a substring like "build-required (app-tier reference done)" is NOT mis-bucketed here.
+    if s.startswith(("done", "verified", "complete")) or "evidence-recorded" in s or "activated" in s:
         return "completed"
     if "operator-OOB" in s:
         return "operator-OOB"
