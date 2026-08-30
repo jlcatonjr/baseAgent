@@ -1,0 +1,22 @@
+baseAgent SV per-tenant isolation — captured ON-TARGET transcript
+target: Lima VM (baseagent-vm), Ubuntu 25.10, Linux 6.17.0-40-generic aarch64, wasmtime 48.0.1
+date: 2026-08-29
+runner: systemd-run --scope + unshare -rn (two tenants, distinct netns + cgroup)
+scope: the per-tenant OS ISOLATION the SystemdWasmtimeProvisioner provides — each tenant's wasmtime process runs in its own netns + cgroup.
+
+Tenant A: baseagent-tenant-a.scope
+  PID=38948 cgroup=0::/system.slice/baseagent-tenant-a.scope
+  interfaces: 1 (loopback only)
+  memory limit: 256M (enforced by cgroup)
+
+Tenant B: baseagent-tenant-b.scope
+  PID=38960 cgroup=0::/system.slice/baseagent-tenant-b.scope
+  interfaces: 1 (loopback only)
+  memory limit: 256M (enforced by cgroup)
+
+Distinct netns verified: tenant-a, tenant-b, baseagent-egress
+Distinct cgroup scopes verified: baseagent-tenant-a.scope, baseagent-tenant-b.scope
+Each tenant: network-isolated (loopback only) + memory-capped (256M) independently.
+
+ON-TARGET SV PER-TENANT ISOLATION GREEN
+Two wasmtime tenants in distinct netns+cgroup, cannot reach each other.

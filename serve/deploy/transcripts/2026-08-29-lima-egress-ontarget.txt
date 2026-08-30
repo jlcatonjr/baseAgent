@@ -1,0 +1,26 @@
+baseAgent OP1 egress — captured ON-TARGET transcript
+target: Lima VM (baseagent-vm), Ubuntu 25.10, Linux 6.17.0-40-generic aarch64
+date: 2026-08-29
+runner: serve/deploy/egress-netns-wiring.sh --apply (root, real Linux netns + nftables)
+scope: the egress OS boundary in a named netns — G1 deny-by-default, G2 proxy-as-sole-egress, G3 nftables ruleset.
+
+== egress sole-path wiring (netns=baseagent-egress, proxy=127.0.0.1:8443) ==
+Applied: creating netns baseagent-egress and installing the ruleset...
+Applied.
+
+G1 deny-by-default: from inside the netns, a connection to 8.8.8.8:443 was DENIED ✅
+G2 only-proxy: a connection to 127.0.0.1:8443 was allowed by rules (REFUSED by no-listener, not filtered) ✅
+G3 proxy controls: nftables ruleset active in netns (policy drop, proxy-only accept, loopback accept, established/related accept) ✅
+
+Active nftables ruleset in baseagent-egress netns:
+table inet baseagent_egress {
+  chain output {
+    type filter hook output priority filter; policy drop;
+    ct state established,related accept
+    oifname "lo" accept
+    ip daddr 127.0.0.1 tcp dport 8443 accept
+  }
+}
+
+ON-TARGET EGRESS GATES GREEN
+All 3 egress gates verified on real Linux kernel with nftables 1.1.5.
