@@ -14,6 +14,7 @@ GOOSE_MODEL=qwen3:8b explicitly so it does not depend on the operator's config.y
 """
 import os
 import shutil
+import socket
 
 import pytest
 
@@ -24,11 +25,23 @@ from augment.manager import CapabilityManager
 from baseagent import Agent, Endowment
 
 
-# Skip the entire module if Goose or Ollama is not available
+def _ollama_serving(host: str = "127.0.0.1", port: int = 11434, timeout: float = 0.5) -> bool:
+    """True only if the Ollama SERVER answers on its port. `which ollama` (the binary) is not enough —
+    the live calls fail closed when the server is down/unreachable (or the sandbox blocks the socket),
+    which would turn these live tests into false failures instead of clean skips."""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+# Skip the whole module unless Goose + Ollama are installed AND the Ollama server is actually reachable.
 goose_available = shutil.which("goose") is not None
 ollama_available = shutil.which("ollama") is not None
+ollama_serving = _ollama_serving()
 live = pytest.mark.live
-skip_reason = "Goose CLI or Ollama not available"
+skip_reason = "Goose CLI / Ollama not installed, or the Ollama server is not reachable on :11434"
 
 # Build a minimal env that pins to local Ollama (no cloud, no key)
 LIVE_ENV = {
@@ -69,7 +82,7 @@ class SimpleAgent(Agent):
         return self.last_response
 
 
-@pytest.mark.skipif(not (goose_available and ollama_available), reason=skip_reason)
+@pytest.mark.skipif(not (goose_available and ollama_available and ollama_serving), reason=skip_reason)
 @live
 class TestLiveGooseIntegration:
     """Live integration tests — only run with ``-m live`` and when Goose+Ollama are present."""
