@@ -1,0 +1,45 @@
+{
+  "description": "Mac M3 supply-chain pins for the WASM build toolchain (SC1) used by the RB1 in-wasm deny-probe. Fail-closed: if a digest/version does not match, the build is rejected. Records the toolchain that produced the 2026-08-30 RB1 PASS verdict.",
+  "host": "mac-m3",
+  "platform": "darwin",
+  "created": "2026-08-30",
+  "pins": [
+    {
+      "name": "node",
+      "kind": "toolchain",
+      "version": "v23.7.0",
+      "note": "Host runtime for jco + the transpiled component. Version-pinned (not digest — managed runtime)."
+    },
+    {
+      "name": "jco",
+      "kind": "toolchain",
+      "binary": "/opt/homebrew/bin/jco",
+      "version": "1.32.1",
+      "sha256": "8e221d16534e1c61dff179a56e2a3f396019fcb862cfd11746819e92e6608aab",
+      "note": "@bytecodealliance/jco CLI wrapper (componentize --bundle + transpile --map). SHA-256 of the launcher on this Mac M3."
+    },
+    {
+      "name": "componentize-js",
+      "kind": "toolchain",
+      "version": "0.22.0",
+      "note": "@bytecodealliance/componentize-js (JS -> wasm Component via StarlingMonkey). Requires --bundle at this version. Version-pinned (npm package)."
+    },
+    {
+      "name": "ses",
+      "kind": "toolchain",
+      "path": "wasm/endojs/node_modules/ses",
+      "note": "SES lockdown()/harden(), bundled into the probe component. Declared in wasm/endojs/package.json (^1.13.0)."
+    },
+    {
+      "name": "preview2-shim",
+      "kind": "toolchain",
+      "version": "@bytecodealliance/preview2-shim",
+      "note": "WASI preview2 runtime shim the transpiled component imports; installed under wasm/endojs/node_modules."
+    }
+  ],
+  "verification": {
+    "command": "python3 scripts/supply_chain_pins.py verify --manifest serve/deploy/supply-chain-pins.wasm-toolchain.mac.json",
+    "semantics": "SC1 fail-closed. Digest pins (jco) must match; version pins are advisory records of the toolchain that produced RB1 PASS. Real SIGNED attestation (keys/custody/transparency log) is operator-OOB and shares the GV1/OP2 systemd-creds/TPM2 custody.",
+    "produced": "serve/deploy/denyprobe/denyprobe-verdict.json (RB1 VERDICT: PASS, 2026-08-30)"
+  }
+}

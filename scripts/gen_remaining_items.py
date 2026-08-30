@@ -46,7 +46,7 @@ ROWS = [
     dict(id="OP6", item="Real LLM backend", category="Operational plane",
          status="operator-OOB", priority="P3",
          description="A real model / Goose backend wired behind the host-side ModelBackend Protocol (the mediation seam is built and tested; the backend is pluggable).",
-         remaining_work="Reference now exists: an integration spec + a NotConfigured-by-default adapter shape (augment/backends/reference_adapter.py, 8 tests) tying creds to OP2's broker + an SC1 pin hook. Remaining: the real model/Goose backend + endpoint + credentials operator-supplied.",
+         remaining_work="Reference + LOCAL backend proven: NotConfigured-by-default adapter (augment/backends/reference_adapter.py, 8 tests) tying creds to OP2's broker + SC1 pin hook, AND augment/backends/goose_adapter.py (GooseBackendTransport) live-proven end-to-end with local Ollama qwen3:8b (248 tests incl. 4 live, 2026-08-29). Remaining: a real KEYED provider (e.g. OpenRouter/Anthropic) wired through OP2's SecretsBroker (per-call injection, never stored) + a backend-role recipe stripping developer/MCP extensions + endpoint/credentials operator-supplied. Go-live AFTER OP7 (per partC: OP6 lights the T6 channel).",
          gate_or_blocker="operator-supplied.",
          source="augment/manager.py (ModelBackend); serve/deploy/operational-plane.md A5"),
     dict(id="OP7", item="Deploy + run acceptance gates", category="Operational plane",

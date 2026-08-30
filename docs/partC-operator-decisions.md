@@ -113,7 +113,8 @@ Because this host has no passwordless sudo, it is an operator action; the agent 
 | GV1 | activate signing (self-clearing, **unsigned** by necessity) | ✅ **ACTIVATED** 2026-08-30 (operator, macOS Keychain dev lane) — signing live, gate 7/7, hardened hook installed, upstream fail-closed patch applied; rows now SIGNED |
 | OP1 | egress on-target acceptance run (G1/G2/G3) on baseagent-vm | ✅ **SIGNED + GREEN** 2026-08-30 (ledger sig `5246347c`; transcript `serve/deploy/transcripts/local/2026-08-30-op1-egress-lima.txt`, 3/0 on kernel 6.17) |
 | OP2 | real-credential go-live through the broker | pending (PROVISIONAL) — needs an operator-supplied backend credential sealed via the shared systemd-creds/TPM2 custody on a real host |
-| OP1-prod | deployed forward-proxy service + `egress-netns-wiring.sh --apply` (real nftables) + OP4 | pending — dev-VM increment available via `op1-op2-golive-lima.sh nft-apply`; full production needs OP4 + a real host |
+| OP4 | interactive-root per-tenant netns + cgroup wiring + FakeProvisioner→real swap (host mutation) | pending (SIGNABLE — GV1 active) — the linchpin; C-5 precedes host mutation; needs `security-clearance-op4` before `op4-orchestration` steps 7–8 |
+| OP1-prod | deployed forward-proxy service + `egress-netns-wiring.sh --apply` (real nftables) + OP4 | pending — dev-VM increment available via `op1-op2-golive-lima.sh nft-apply`; full production needs OP4 + a real host; `security-clearance-op1prod` |
 | OP7 | run the full battery on the deployment; go-live | pending (PROVISIONAL) |
 | OP6 | real backend go-live + SC1 pin | pending (PROVISIONAL) |
 
