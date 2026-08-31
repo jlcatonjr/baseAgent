@@ -16,10 +16,17 @@ once, runs plan → prereqs → capture → alerts → egress-preflight → veri
 cross-host steps (sign, egress `--apply`, deploy) with the exact next command. It never signs, applies,
 or deploys for you.
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jlcatonjr/baseAgent/main/serve/deploy/bootstrap-integrate.sh | bash
-# or, inside a checkout:
+# clone with your credentials (this repo is PRIVATE), then run the driver:
+git clone https://github.com/jlcatonjr/baseAgent.git ~/baseAgent && cd ~/baseAgent
 bash serve/deploy/bootstrap-integrate.sh
 ```
+The first run creates `serve/deploy/deploy.env` and stops so you can edit it; re-run to proceed.
+
+> **`curl | bash` only works if the repo is public.** For a private repo the raw URL returns 404 unless
+> you pass a token, e.g.
+> `curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/jlcatonjr/baseAgent/contents/serve/deploy/bootstrap-integrate.sh | bash`.
+> The clone-then-run form above is simpler.
+
 The step-by-step path below is the same thing, one command at a time.
 
 ## 0. Model of the two hosts
