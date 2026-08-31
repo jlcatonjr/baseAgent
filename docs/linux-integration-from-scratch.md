@@ -35,14 +35,45 @@ The step-by-step path below is the same thing, one command at a time.
   disposable for build/test; **never build or test on a production host.**
 
 ## 1. Prerequisites on the target
+
+### 1a. Get the code (this repo is PRIVATE — pick one auth method)
+- **HTTPS + a token** (simplest): create a fine-grained PAT (repo `baseAgent`, Contents: read) and clone:
+  ```bash
+  git clone https://github.com/jlcatonjr/baseAgent.git ~/baseAgent   # prompts for username + the PAT as password
+  ```
+- **SSH deploy key** (best for an unattended box — repo-scoped, read-only, revocable):
+  ```bash
+  ssh-keygen -t ed25519 -C "baseagent-deploy-$(hostname)" -f ~/.ssh/baseagent_deploy -N ""
+  cat ~/.ssh/baseagent_deploy.pub          # add this at GitHub → repo → Settings → Deploy keys (leave "write" UNCHECKED)
+  cat >> ~/.ssh/config <<'EOF'
+  Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/baseagent_deploy
+    IdentitiesOnly yes
+  EOF
+  chmod 600 ~/.ssh/config
+  ssh -T git@github.com                    # expect: "Hi jlcatonjr/baseAgent! ... does not provide shell access."
+  git clone git@github.com:jlcatonjr/baseAgent.git ~/baseAgent
+  ```
+  The target needs outbound SSH (port 22) to reach GitHub for this method; if that is blocked, use HTTPS.
+
+### 1b. Check the toolchain
 ```bash
-git clone https://github.com/jlcatonjr/baseAgent.git ~/baseAgent   # or your fork
 cd ~/baseAgent
 bash serve/deploy/integrate-linux.sh prereqs
 ```
 You need: `python3` + the `cryptography` package, `git`, `unshare` (user/network namespaces),
-`nft` or `iptables`, and `systemd`. The wasmtime gates (Layer-C, wasmtime limits, per-tenant SV) also
-need the runtime — see [host-provision-wasmtime.sh](../serve/deploy/host-provision-wasmtime.sh).
+`nft` or `iptables`, and `systemd`. On a minimal box:
+`sudo apt-get update && sudo apt-get install -y python3 python3-cryptography git nftables iproute2`.
+
+### 1c. Provision wasmtime (only for the LC / WT / SV gates)
+The egress and TEL gates need **no** wasmtime. The Layer-C, wasmtime-limits, and per-tenant SV gates do —
+install the standalone CLI (no root, ~1 binary; the box needs outbound internet):
+```bash
+bash serve/deploy/host-provision-wasmtime.sh          # unpacks wasmtime into /tmp; the gate scripts discover it there
+```
+If wasmtime is absent, `capture` marks those gates PENDING and keeps going (fail-closed, never a false green).
 
 ## 2. Configure — the one file you edit
 ```bash
@@ -108,6 +139,32 @@ bash serve/deploy/integrate-linux.sh deploy   # prints the gated checklist; neve
 ```
 Only after step 7 is green, follow [deploy-runbook.md](../serve/deploy/deploy-runbook.md) under a recorded
 C-5 clearance. **Never build or test on prod.**
+
+## A note on evidence across machines
+The committed signed transcripts were captured on a reference target (Ubuntu 26.04 aarch64). Two things
+matter on a **different** machine:
+- Most capture scripts (`egress`, `layerc`, `wasmtime`, `sv`, `sc`) print their proof to **stdout** and
+  do **not** overwrite the committed transcript files, so `verify` still reflects the committed, signed
+  evidence — your fresh run re-proves the controls hold live on your kernel.
+- **TEL is the exception**: `vm-ontarget-tel.sh` writes its transcript file, and that file embeds the
+  host platform string. On a machine whose `uname`/arch differs from the reference, the re-written TEL
+  transcript no longer matches the committed signature, so TEL shows not-green under `verify` until you
+  **re-sign it on your trusted host** (step 4) against a recorded clearance. This is correct, not a
+  regression: a signature binds *a specific capture on a specific machine* to a clearance.
+
+So on a genuinely new box, the honest loop is: `capture` (re-proves everything live) → for machine-specific
+evidence of record, copy the fresh transcripts to your trusted host and re-sign them.
+
+## Troubleshooting (seen on real fresh boxes)
+| Symptom | Cause & fix |
+|---|---|
+| `curl … bootstrap-integrate.sh` → **404** | Private repo; the raw URL needs a token. Use the clone-then-run form (§Quick start) or the token `curl` in §1a. |
+| `git pull` → *untracked working tree files would be overwritten* (a transcript) | A prior on-target capture left an untracked file. `git clean -f serve/deploy/transcripts/` (all are committed on `main`), then pull. Or use `git pull --rebase --autostash`. |
+| `python: command not found` (older checkout) | Fixed — scripts now fall back to `python3`. `git pull` to get it. |
+| wasmtime probe says `[MISS] wasmtime` but it's installed | Fixed — the probe now also discovers wasmtime in `/tmp` (where `host-provision-wasmtime.sh` unpacks it). `git pull`; or ensure `~/.wasmtime/bin` is on `PATH`. |
+| egress preflight → `No module named pytest` | Fixed — the preflight now skips the dev-host test sweep on a minimal target. `git pull`. |
+| `verify` shows fewer greens after a fresh capture | Expected for machine-specific transcripts (see *evidence across machines*). Re-sign on the trusted host. |
+| `ssh -T git@github.com` hangs / DNS fails | The box's outbound SSH (22) is blocked; use the **HTTPS + token** clone instead. |
 
 ---
 ### What stays operator-OOB no matter what

@@ -1,5 +1,10 @@
 # serve/deploy — production acceptance gates
 
+> **Installing on a fresh Linux machine?** Start with
+> **[`../../docs/linux-integration-from-scratch.md`](../../docs/linux-integration-from-scratch.md)** —
+> the one-command, config-driven path (`bootstrap-integrate.sh` → `deploy.env` → capture → sign →
+> verify), with private-repo clone, wasmtime provisioning, and troubleshooting.
+
 Runnable gates that test the Linux/runtime production properties from
 [`../../docs/production-deployment-spec.md`](../../docs/production-deployment-spec.md). Each gate must
 **fail closed** before that layer is trusted. This directory records what has been **run and passed**
