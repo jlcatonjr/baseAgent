@@ -9,6 +9,17 @@ never closed; do not build the Biscuit/Datalog engine (HARD STOP).**
 
 Verify progress any time (safe, read-only): `bash serve/deploy/verify-signed-battery.sh`.
 
+> **WHERE these run — read this first.** The `vm-ontarget-*.sh` gate scripts run **inside the Linux VM**
+> (`ssh -p 2222 jim@127.0.0.1`, then run them there), **not on the macOS host** — on the Mac they
+> correctly report `PENDING` (no Linux namespaces/cgroups, no wasmtime at the VM path). Only the *signing*
+> and *verify* scripts run on the Mac (they touch the committed repo).
+>
+> **Current gate status (2026-08-30): 11/13 green + signed + clearance-bound.** Already done —
+> LC×4, WT×2, EG-G1/2/3, SV, SC. So **do NOT re-run those** unless you want fresh evidence; if you do,
+> run them *in the VM* and sign with the concrete id `CLEARANCE_ID="2026-08-30T22:37:22Z"` (never a
+> `<placeholder>` — the CLI fail-closes on those). The only remaining acceptance gate is **TEL (O2)**;
+> **G4** stays record-only by design.
+
 ---
 
 ## Step 1 — O1: sign the captured transcripts (mostly tooling; do this first)
@@ -23,7 +34,7 @@ bash serve/deploy/gen-signing-key.sh                 # writes the private key (0
 git add serve/deploy/keys/transcript-signing.ed25519.pub && git commit -m "chore: transcript-signing public key (P1.1)"
 
 # 1b. Sign every captured transcript under a recorded C-5 clearance (key stays off argv)
-CLEARANCE_ID="<your recorded C-5 id>" bash serve/deploy/sign-all-transcripts.sh
+CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh   # concrete id; use a NEW recorded id only if you record one for a fresh capture
 git add serve/deploy/transcripts/*.sig.json && git commit -m "chore: signed on-target transcripts (P1.1/O1)"
 
 # 1c. Verify
@@ -39,7 +50,7 @@ The provisioner argv is locked + tested; execution needs root + systemd. Run per
 capture the SV transcript, then sign it (re-run Step 1b to pick up new transcripts).
 ```bash
 sudo bash serve/deploy/vm-ontarget-sv.sh             # two tenants in distinct netns + cgroup; captures the sv transcript
-CLEARANCE_ID="<C-5 id>" bash serve/deploy/sign-all-transcripts.sh
+CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh   # or a NEW recorded C-5 id for this fresh capture
 ```
 *(In code, this is `SystemdWasmtimeProvisioner(execute=True)`; the dry-run default records the exact argv.)*
 
@@ -52,7 +63,7 @@ bash serve/deploy/op1-op2-golive.sh preflight        # safe: egress --check READ
 # seal the backend credential (root custody) per the runbook: serve/deploy/gv1-op2-custody-runbook.md
 sudo bash serve/deploy/op1-op2-golive.sh apply --apply   # REQUIRES a signed C-5 row present in the ledger
 sudo bash serve/deploy/op1-op2-golive.sh gates       # G1-G3 from inside the netns; captures a transcript
-CLEARANCE_ID="<C-5 id>" bash serve/deploy/sign-all-transcripts.sh
+CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh   # or a NEW recorded C-5 id for this fresh capture
 ```
 
 ## Step 4 — O2: telemetry live-export gate
@@ -75,7 +86,7 @@ sudo bash serve/deploy/vm-ontarget-layerc.sh         # LC gates
 sudo bash serve/deploy/vm-ontarget-egress.sh         # EG gates
      bash serve/deploy/vm-ontarget-wasmtime.sh       # WT gates
      bash serve/deploy/vm-ontarget-sc.sh             # SC pins
-CLEARANCE_ID="<C-5 id>" bash serve/deploy/sign-all-transcripts.sh
+CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh   # or a NEW recorded C-5 id for this fresh capture
 ```
 
 ## Step 7 — O6: deploy to prod (last, gated)
