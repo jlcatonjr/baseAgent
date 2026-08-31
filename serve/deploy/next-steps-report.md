@@ -32,6 +32,14 @@ signature binds a specific capture to a specific recorded clearance.
   fresh on-target run. Signing ≠ re-verification.
 - **Type/effort:** 🛠 (verify side, *only under the asymmetric redesign*) + ⛔ (signing on target with the
   custody key). This is a **design change**, not a cheap reuse — scope it as such.
+- **Status (2026-08-29): verify-side IMPLEMENTED.** `serve/deploy/transcript_signing.py` (Ed25519,
+  fail-closed) + `acceptance_battery.signed_recorded_probes` / `battery_with_signed_transcripts` +
+  `tests/test_transcript_signing.py` (9 tests: valid verifies; altered transcript / tampered sig / wrong
+  key / clearance mismatch / missing sidecar all fail; a forged marker without a signature no longer
+  greens). The signed path yields **0 green in-repo** (no committed public key, no signed transcripts —
+  both OOB), which is the honest state; `recorded_probes` is retained but relabeled **UNSIGNED / dev-only
+  (forgeable)**. Remaining ⛔: the operator commits their public key to `serve/deploy/keys/` and signs the
+  captured transcripts on target with the custody private key (see `serve/deploy/keys/README.md`).
 
 ### P1.2 — Concurrency-safe credential injection (finding #2, MEDIUM)
 `BrokeredBackend.answer()` (`serve/secrets.py`) default path does `inner.set_credential(secret)` then

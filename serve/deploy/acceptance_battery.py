@@ -269,6 +269,11 @@ def insession_battery() -> AcceptanceBattery:
 #: Where captured on-target transcripts are recorded.
 TRANSCRIPT_DIR = "serve/deploy/transcripts"
 
+#: Committed Ed25519 PUBLIC key that verifies signed transcripts (P1.1). The matching PRIVATE key is
+#: operator-custody / OOB (never in the repo or CI). Absent until the operator commits their key — while
+#: absent, `signed_recorded_probes` verifies nothing and yields ZERO green (honest: unsigned = untrusted).
+PUBLIC_KEY_PATH = "serve/deploy/keys/transcript-signing.ed25519.pub"
+
 #: On-target transcripts captured on the testLinux VM 2026-08-29, each as
 #: (transcript filename, the runner's green marker, the gate ids it proves). G4 (egress key-isolation)
 #: is intentionally excluded — it is record-only (W8 address-space exclusion is operator-OOB).
@@ -315,8 +320,10 @@ def _probes_from_recorded(recorded, transcript_dir: str) -> dict:
 
 
 def recorded_probes(transcript_dir: str = TRANSCRIPT_DIR) -> dict:
-    """Green probes for testLinux gates whose on-target transcript was actually captured + marked green.
-    Egress G4 is excluded by design (record-only). Never fabricates a pass (see `_probes_from_recorded`)."""
+    """⚠ UNSIGNED path — dev/demo only. Wires green from transcript presence + a substring marker; the
+    marker is **forgeable** (anyone who can edit the repo can add it). It never *fabricates* a pass, but
+    it does not prove authenticity. **Production green requires `signed_recorded_probes` (P1.1) —
+    Ed25519-verified transcripts.** Egress G4 excluded (record-only)."""
     return _probes_from_recorded(_RECORDED_ONTARGET, transcript_dir)
 
 
@@ -328,6 +335,42 @@ def battery_with_recorded_transcripts(transcript_dir: str = TRANSCRIPT_DIR) -> A
     `pending`. This is NOT a claim that the operational plane is deployed — only that these specific
     gates hold on a real Linux kernel; T6 and host-as-TCB stay bounded, never closed."""
     return AcceptanceBattery(battery_gates(recorded_probes(transcript_dir)))
+
+
+def signed_recorded_probes(public_key_path: str = PUBLIC_KEY_PATH, transcript_dir: str = TRANSCRIPT_DIR,
+                           *, recorded=_RECORDED_ONTARGET, expected_clearance_id: str | None = None) -> dict:
+    """P1.1 — the TRUSTWORTHY path. Wires a green probe for a gate ONLY when its on-target transcript
+    carries a **valid Ed25519 signature** (a `<name>.sig.json` sidecar) verified against the committed
+    public key — and, secondarily, still contains its green marker. A missing public key, a missing or
+    invalid sidecar, an altered transcript, or a clearance mismatch contributes **no probe** (fail-closed;
+    unsigned = untrusted). Unlike `recorded_probes`, a forged marker alone can NOT produce a green."""
+    from pathlib import Path
+    from serve.deploy.transcript_signing import load_public_key, verify_transcript_file
+    if not Path(public_key_path).exists():
+        return {}  # no committed public key yet → verify nothing → zero green (honest)
+    pub = load_public_key(public_key_path)
+    probes: dict = {}
+    for fname, marker, gate_ids, detail in recorded:
+        tp = Path(transcript_dir) / fname
+        if not verify_transcript_file(tp, pub, expected_clearance_id=expected_clearance_id):
+            continue
+        if marker not in tp.read_text(encoding="utf-8"):  # secondary sanity check
+            continue
+        def _probe(_t=tp.read_text(encoding="utf-8"), _d=detail):
+            return TranscriptResult(passed=True, transcript=_t, captured_on_target=True, detail=_d)
+        for gid in gate_ids:
+            probes[gid] = _probe
+    return probes
+
+
+def battery_with_signed_transcripts(public_key_path: str = PUBLIC_KEY_PATH,
+                                    transcript_dir: str = TRANSCRIPT_DIR, *,
+                                    expected_clearance_id: str | None = None) -> AcceptanceBattery:
+    """The battery wired ONLY from Ed25519-verified transcripts (P1.1). In-repo today the committed
+    public key is absent, so this yields **0 green** — the honest state until the operator commits their
+    public key and signs the captured transcripts on target (the signing key is custody/OOB)."""
+    return AcceptanceBattery(battery_gates(
+        signed_recorded_probes(public_key_path, transcript_dir, expected_clearance_id=expected_clearance_id)))
 
 
 def main(argv: list[str] | None = None) -> int:

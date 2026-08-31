@@ -3,10 +3,10 @@
 
 > **Auto-generated.** Regenerated on every commit that touches the `serve` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **17**
+- Modules mapped: **18**
 - Packages: **2**
-- Internal import edges: **26**
-- Distinct external dependencies: **0**
+- Internal import edges: **27**
+- Distinct external dependencies: **1**
 
 ---
 
@@ -23,7 +23,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 | Package | Modules | Depends on |
 | --- | --- | --- |
 | `serve` | 11 | — |
-| `serve.deploy` | 6 | `serve` |
+| `serve.deploy` | 7 | `serve` |
 
 ---
 
@@ -41,12 +41,13 @@ Every module, coloured by package (full adjacency in the table below).
 | --- | --- | --- |
 | `serve` | `serve.audit`, `serve.egress`, `serve.gateway`, `serve.host`, `serve.limits`, `serve.secrets`, `serve.secrets_providers`, `serve.store`, `serve.telemetry`, `serve.tenancy` | — |
 | `serve.audit` | `serve.store` | `serve`, `serve.host` |
-| `serve.deploy.acceptance_battery` | — | — |
+| `serve.deploy.acceptance_battery` | `serve.deploy.transcript_signing` | — |
 | `serve.deploy.alert_binding` | `serve.telemetry` | — |
 | `serve.deploy.egress_gate_runner` | `serve.deploy.egress_proxy`, `serve.egress` | — |
 | `serve.deploy.egress_proxy` | `serve.deploy.egress_reference`, `serve.egress` | `serve.deploy.egress_gate_runner` |
 | `serve.deploy.egress_reference` | `serve.egress` | `serve.deploy.egress_proxy` |
 | `serve.deploy.supervisor` | `serve.tenancy` | — |
+| `serve.deploy.transcript_signing` | — | `serve.deploy.acceptance_battery` |
 | `serve.egress` | — | `serve`, `serve.deploy.egress_gate_runner`, `serve.deploy.egress_proxy`, `serve.deploy.egress_reference`, `serve.gateway`, `serve.host` |
 | `serve.gateway` | `serve.egress`, `serve.tenancy` | `serve` |
 | `serve.host` | `serve.audit`, `serve.egress`, `serve.limits`, `serve.secrets`, `serve.store` | `serve` |
@@ -63,7 +64,7 @@ Every module, coloured by package (full adjacency in the table below).
 
 Third-party (non-stdlib) top-level packages imported by the mapped package:
 
-_None detected (standard library only)._
+`cryptography`
 
 **Repo-local (outside the mapped package):** `augment`
 
@@ -141,7 +142,9 @@ digraph "serve architecture" {
       "package": "serve.deploy",
       "path": "serve/deploy/acceptance_battery.py",
       "is_package": false,
-      "imports_internal": [],
+      "imports_internal": [
+        "serve.deploy.transcript_signing"
+      ],
       "external": [],
       "repo_local": []
     },
@@ -195,6 +198,16 @@ digraph "serve architecture" {
         "serve.tenancy"
       ],
       "external": [],
+      "repo_local": []
+    },
+    "serve.deploy.transcript_signing": {
+      "package": "serve.deploy",
+      "path": "serve/deploy/transcript_signing.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [
+        "cryptography"
+      ],
       "repo_local": []
     },
     "serve.egress": {
@@ -343,6 +356,10 @@ digraph "serve architecture" {
       "target": "serve.store"
     },
     {
+      "source": "serve.deploy.acceptance_battery",
+      "target": "serve.deploy.transcript_signing"
+    },
+    {
       "source": "serve.deploy.alert_binding",
       "target": "serve.telemetry"
     },
@@ -403,7 +420,9 @@ digraph "serve architecture" {
       "target": "serve.secrets"
     }
   ],
-  "external_dependencies": [],
+  "external_dependencies": [
+    "cryptography"
+  ],
   "repo_local_dependencies": [
     "augment"
   ]
