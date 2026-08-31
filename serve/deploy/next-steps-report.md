@@ -36,9 +36,10 @@ signature binds a specific capture to a specific recorded clearance.
   fail-closed) + `acceptance_battery.signed_recorded_probes` / `battery_with_signed_transcripts` +
   `tests/test_transcript_signing.py` (9 tests: valid verifies; altered transcript / tampered sig / wrong
   key / clearance mismatch / missing sidecar all fail; a forged marker without a signature no longer
-  greens). The signed path yields **0 green in-repo** (no committed public key, no signed transcripts —
-  both OOB), which is the honest state; `recorded_probes` is retained but relabeled **UNSIGNED / dev-only
-  (forgeable)**. Remaining ⛔: the operator commits their public key to `serve/deploy/keys/` and signs the
+  greens). **Completed 2026-08-30:** the public key is committed and the 11 transcripts are signed +
+  bound to clearance `2026-08-30T22:37:22Z` — the signed path is now **11/13 green, clearance-bound**
+  (`249cec8`); `recorded_probes` is retained but relabeled **UNSIGNED / dev-only (forgeable)**. The
+  operator committed the public key to `serve/deploy/keys/` and signed the
   captured transcripts on target with the custody private key (see `serve/deploy/keys/README.md`).
 
 ### P1.2 — Concurrency-safe credential injection (finding #2, MEDIUM)

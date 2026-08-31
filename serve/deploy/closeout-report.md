@@ -15,9 +15,10 @@ clearance; this session's sandbox blocks SSH + VBox IPC) · **♾ permanent resi
 - **wasmtime item 1 (component under wasmtime + mediation) and item 2 (fuel/memory resource limits)** —
   exercised this session via cargo+wasmtime (OOB build; `component-host/` is a cargo project **not
   covered by the pytest suite**). **Layer-C OS sandbox 4/4 + end-to-end composition** — captured on the
-  real Linux VM. **Caveat:** those on-target transcripts are **UNSIGNED / dev-only** — under the signed
-  acceptance battery they green *nothing* until O1's signing runs. **The signed acceptance battery is
-  0-green in-repo today** (no committed public key, no signed transcripts) — the honest state.
+  real Linux VM, and (2026-08-30) **signed + committed**: the public key is committed and the 11 captured
+  transcripts are Ed25519-signed, bound to recorded clearance `2026-08-30T22:37:22Z`. **The signed
+  acceptance battery is now 11/13 green, clearance-bound** (G4 record-only + TEL pending stay not-green;
+  a wrong clearance id → 0/13, so the binding is real).
 - Operational-plane reference (egress proxy, supervisor, secrets, alert binder, telemetry, acceptance
   battery) + runbooks + on-target scripts — built.
 - **Code review + P1 remediation** (findings #1–#8): P1.2–P1.5 and P1.1 verify-side + signing CLI — done,
@@ -27,7 +28,7 @@ clearance; this session's sandbox blocks SSH + VBox IPC) · **♾ permanent resi
 
 | # | Item | Current state | Remaining work | Type |
 |---|---|---|---|---|
-| O1 | **P1.1 transcript signing — finish** | verify-side ✅ + **operator signing CLI ✅** (`sign_transcript.py`, this closeout) | on-target signing with the custody key + commit the public key to `serve/deploy/keys/` | ⛔ key/exec |
+| O1 | **P1.1 transcript signing** | ✅ **DONE** — verify-side + CLI + public key committed + 11 transcripts signed & bound to clearance `2026-08-30T22:37:22Z` (signed battery 11/13 clearance-bound, `249cec8`) | none (a *dedicated* clearance is optional — see note) | ✅ |
 | O2 | **TEL — telemetry live-export gate** | logic ✅ + tested (`serve/telemetry.py::LedgerExporter`, cursor/fail-closed) | wire to a real sink on target, capture a **signed** transcript → gate green | ⛔ |
 | O3 | **Real per-tenant isolation** | `FakeProvisioner` ✅ + seam + **tested argv builders + dry-run `SystemdWasmtimeProvisioner` ✅** (this closeout) | run with `execute=True` on a rooted target (systemd + root) | 🛠 argv/dry-run · ⛔ exec |
 | O4 | **Egress plane in force + secrets broker** | reference (`egress_reference`, `egress_proxy`) + `egress-netns-wiring.sh` + `secrets.py` broker | nftables/netns `deny network*` in force + a real secrets provider (Vault/systemd-creds) on target | ⛔ |
@@ -85,9 +86,11 @@ O7/O8 need no build.
 
 The **in-repo workflow is complete**: every capability is implemented + tested in-sandbox or captured on
 the real VM, the review findings are remediated, and P1.1's verify-side + signing CLI **provide the last
-in-repo surface** — but the evidence root closes only when the operator commits the public key and signs
-the transcripts on target (the **signed battery is 0-green in-repo today**, honestly). What remains (O1
-exec, O2, O4–O6, O10) is **on-target execution/input under a recorded C-5 clearance** — which this
+in-repo surface**, and the evidence root is now **closed for the captured gates**: the public key is
+committed and the 11 transcripts are signed + bound to a recorded clearance (**signed battery 11/13
+clearance-bound**, `249cec8`; the binding is to the OP1 egress clearance `2026-08-30T22:37:22Z` — the
+"one clearance" chosen, since the dedicated-decision step fail-closed without a key in env). What remains
+(O2, O4–O6, O10) is **on-target execution/input under a recorded C-5 clearance** — which this
 session's sandbox cannot perform (SSH + VBox IPC denied) — plus the permanent residuals (O7/O9) and the
 HARD STOP (O8). No item is left silently open; each is either done, an explicit operator step with a
 ready artifact, or a permanent/guarded non-goal.
