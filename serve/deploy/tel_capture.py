@@ -55,6 +55,20 @@ def _seed(store: PersistentPolicyStore, tenant: str, start: int, n: int) -> None
         store.append_audit(tenant, _AGENT, "ask", {"seq": i, "ok": True}, ts=float(i + 1))
 
 
+def _revive(sink_file: str, host: str, port: int, *, attempts: int = 20, delay: float = 0.1) -> Collector:
+    """Restart a collector bound to a SPECIFIC port (the one the exporter's sink still targets). Retries
+    briefly so a just-freed port in TIME_WAIT does not spuriously fail the run."""
+    import time
+    last: OSError | None = None
+    for _ in range(attempts):
+        try:
+            return Collector(sink_file, host=host, port=port).start()
+        except OSError as e:  # address still in use — wait for the kernel to release it
+            last = e
+            time.sleep(delay)
+    raise LedgerShipError(f"could not rebind collector on port {port} after {attempts} tries: {last}")
+
+
 def capture(host: str = "127.0.0.1") -> tuple[bool, str]:
     """Run the three phases. Returns (passed, transcript_text). Never partially trusts: a phase that does
     not behave exactly as required makes the whole run fail (no green marker)."""
@@ -115,7 +129,10 @@ def capture(host: str = "127.0.0.1") -> tuple[bool, str]:
               f"cursor held at {exporter.cursor!r} (acked prefix, no drop)")
         p3a = tail_raised and exporter.cursor == 5.0
 
-        col2 = Collector(sink_file, host=host).start()  # bring the collector back
+        # Bring the collector back ON THE SAME PORT — the exporter's sink still targets col.port, so a
+        # fresh random-port collector would leave it connecting to the dead port. SO_REUSEADDR lets us
+        # rebind immediately; retry briefly in case the port is momentarily in TIME_WAIT.
+        col2 = _revive(sink_file, host, col.port)
         try:
             reshipped = exporter.export()
             final = exporter.export()
