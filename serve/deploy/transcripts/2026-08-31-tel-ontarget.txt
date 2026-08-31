@@ -1,0 +1,17 @@
+=== TEL-ledger-export-live — on-target live-export capture ===
+host: Linux-7.0.0-30-generic-aarch64-with-glibc2.43  python: 3.14.4
+sink: serve.deploy.ledger_sink.SocketLedgerSink -> Collector (real separate-process socket sink)
+
+[phase 1] fail-closed: export() raised (LedgerShipError); cursor=None shipped=0
+[phase 1] PASS=True  (collector down => nothing shipped, cursor held at None)
+
+[phase 2] shipped=5 collector_file_lines=5 cursor=5.0
+[phase 2] PASS=True  (all 5 events shipped exactly once; cursor advanced)
+
+[phase 3a] collector down mid-flight: export() raised (LedgerShipError); cursor held at 5.0 (acked prefix, no drop)
+[phase 3b] re-shipped=3 final_export=0 cursor=8.0
+[phase 3 ] PASS=True  (only the 3-event tail re-shipped; no duplicate; then 0 left)
+
+captured_on_target: True  (Linux-7.0.0-30-generic-aarch64-with-glibc2.43)
+
+ON-TARGET TEL LEDGER-EXPORT LIVE GREEN

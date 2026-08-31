@@ -337,11 +337,11 @@ def recorded_probes(transcript_dir: str = TRANSCRIPT_DIR) -> dict:
 
 def battery_with_recorded_transcripts(transcript_dir: str = TRANSCRIPT_DIR) -> AcceptanceBattery:
     """The battery with whatever on-target transcripts have actually been captured wired in as green
-    probes. Today (testLinux, 2026-08-29) that is **11 gates**: egress G1–G3, the four Layer-C gates,
-    both wasmtime resource-limit gates (WT-fuel, WT-memory), per-tenant SV, and supply-chain SC. Only
-    **G4** (key-isolation — record-only, W8 address-space is OOB) and **TEL** (no transcript yet) stay
-    `pending`. This is NOT a claim that the operational plane is deployed — only that these specific
-    gates hold on a real Linux kernel; T6 and host-as-TCB stay bounded, never closed."""
+    probes. As of 2026-08-31 that is **12 gates**: egress G1–G3, the four Layer-C gates, both wasmtime
+    resource-limit gates (WT-fuel, WT-memory), per-tenant SV, supply-chain SC, and TEL live-export. Only
+    **G4** (key-isolation — record-only, W8 address-space is OOB) stays `pending`. This is NOT a claim
+    that the operational plane is deployed — only that these specific gates hold on a real Linux kernel;
+    T6 and host-as-TCB stay bounded, never closed."""
     return AcceptanceBattery(battery_gates(recorded_probes(transcript_dir)))
 
 

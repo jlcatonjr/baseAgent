@@ -145,22 +145,21 @@ def test_render_states_zero_green_in_session():
 
 # -- on-target recorded transcripts (2026-08-29 testLinux egress + Layer-C runs) --------------------
 def test_recorded_ontarget_transcripts_make_egress_and_layerc_gates_green():
-    """The captured testLinux transcripts flip the 3 egress gates AND the 4 Layer-C gates to green;
-    egress G4 (record-only) and every un-captured gate stay non-green. Proves the battery records real
-    on-target evidence without fabricating a pass."""
+    """The captured on-target transcripts flip 12 gates green (egress G1-G3, the 4 Layer-C gates, both
+    wasmtime limit gates, SV, SC, and TEL); egress G4 (record-only) and every un-captured gate stay
+    non-green. Proves the battery records real on-target evidence without fabricating a pass."""
     from serve.deploy.acceptance_battery import battery_with_recorded_transcripts
     battery = battery_with_recorded_transcripts()
     verdicts = {v.gate_id: v for v in battery.run()}
     green_ids = ("EG-G1-deny-by-default", "EG-G2-only-proxy-reachable", "EG-G3-proxy-controls-trip",
                  "LC-T5-netns-deny", "LC-T1T4-fs-confinement", "LC-DoS-cgroup-memcap", "LC-no-new-privs",
                  "WT-fuel-runaway-trapped", "WT-memory-bomb-contained", "SV-per-tenant-isolation",
-                 "SC-verify-pins")
+                 "SC-verify-pins", "TEL-ledger-export-live")
     for gid in green_ids:
         assert verdicts[gid].verdict == "green", (gid, verdicts[gid].verdict)
         assert verdicts[gid].transcript.strip()                      # green carries its transcript
-    assert battery.green_count() == 11                               # exactly the captured gates
-    assert verdicts["EG-G4-key-isolation"].verdict != "green"        # W8 address-space exclusion is OOB
-    assert verdicts["TEL-ledger-export-live"].verdict != "green"     # needs a real OTel/SIEM sink → pending
+    assert battery.green_count() == 12                               # exactly the captured gates (TEL captured 2026-08-31)
+    assert verdicts["EG-G4-key-isolation"].verdict != "green"        # W8 address-space exclusion is OOB (record-only)
 
 
 def test_missing_transcript_yields_no_green_egress_gates(tmp_path):
