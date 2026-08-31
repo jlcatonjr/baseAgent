@@ -41,8 +41,16 @@ stage_preflight() {
   require_linux
   echo "== preflight (non-applying) =="
   bash serve/deploy/egress-netns-wiring.sh --check
-  $PY -m pytest tests/test_egress_reference.py tests/test_egress_proxy.py \
-      tests/test_egress_gate_runner.py tests/test_secrets.py tests/test_secrets_providers.py -q
+  # The reference-test sweep is a DEV-HOST check; a minimal target need not carry pytest. Skip cleanly
+  # (not fail) when it is absent — the egress readiness check above and the on-target gate captures are
+  # what actually validate the boundary here.
+  if $PY -c 'import pytest' 2>/dev/null; then
+    $PY -m pytest tests/test_egress_reference.py tests/test_egress_proxy.py \
+        tests/test_egress_gate_runner.py tests/test_secrets.py tests/test_secrets_providers.py -q
+  else
+    echo "  [skip] pytest not installed on this target — reference tests are a dev-host check"
+    echo "         (to run them here: $PY -m pip install pytest && re-run preflight)"
+  fi
   $PY scripts/supply_chain_pins.py || echo "  (update the Linux pins if versions differ)"
   echo "  preflight complete."
 }
