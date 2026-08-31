@@ -1,0 +1,7 @@
+{
+  "alg": "ed25519",
+  "clearance_id": "<your recorded C-5 id>",
+  "nonce": "eea02a365d0271255bb27cff738c27a4",
+  "sha256": "3727266db8844b54981c494372732101810f56e122baa58c78da5b12f55d6d1b",
+  "sig": "s5s7yAhus9Ks5eNrj1dzT9eHHX3MGlEztBPLyohWvUaiIenNf5lfGBXTak+IqUJ5Pj7O7GtGDIHV6slXtn1QBw=="
+}
