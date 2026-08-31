@@ -3,9 +3,9 @@
 
 > **Auto-generated.** Regenerated on every commit that touches the `serve` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **19**
+- Modules mapped: **21**
 - Packages: **2**
-- Internal import edges: **28**
+- Internal import edges: **31**
 - Distinct external dependencies: **1**
 
 ---
@@ -23,7 +23,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 | Package | Modules | Depends on |
 | --- | --- | --- |
 | `serve` | 11 | — |
-| `serve.deploy` | 8 | `serve` |
+| `serve.deploy` | 10 | `serve` |
 
 ---
 
@@ -46,8 +46,10 @@ Every module, coloured by package (full adjacency in the table below).
 | `serve.deploy.egress_gate_runner` | `serve.deploy.egress_proxy`, `serve.egress` | — |
 | `serve.deploy.egress_proxy` | `serve.deploy.egress_reference`, `serve.egress` | `serve.deploy.egress_gate_runner` |
 | `serve.deploy.egress_reference` | `serve.egress` | `serve.deploy.egress_proxy` |
+| `serve.deploy.ledger_sink` | — | `serve.deploy.tel_capture` |
 | `serve.deploy.sign_transcript` | `serve.deploy.transcript_signing` | — |
 | `serve.deploy.supervisor` | `serve.tenancy` | — |
+| `serve.deploy.tel_capture` | `serve.deploy.ledger_sink`, `serve.store`, `serve.telemetry` | — |
 | `serve.deploy.transcript_signing` | — | `serve.deploy.acceptance_battery`, `serve.deploy.sign_transcript` |
 | `serve.egress` | — | `serve`, `serve.deploy.egress_gate_runner`, `serve.deploy.egress_proxy`, `serve.deploy.egress_reference`, `serve.gateway`, `serve.host` |
 | `serve.gateway` | `serve.egress`, `serve.tenancy` | `serve` |
@@ -55,8 +57,8 @@ Every module, coloured by package (full adjacency in the table below).
 | `serve.limits` | — | `serve`, `serve.host` |
 | `serve.secrets` | — | `serve`, `serve.host`, `serve.secrets_providers` |
 | `serve.secrets_providers` | `serve.secrets` | `serve` |
-| `serve.store` | — | `serve`, `serve.audit`, `serve.host` |
-| `serve.telemetry` | — | `serve`, `serve.deploy.alert_binding` |
+| `serve.store` | — | `serve`, `serve.audit`, `serve.deploy.tel_capture`, `serve.host` |
+| `serve.telemetry` | — | `serve`, `serve.deploy.alert_binding`, `serve.deploy.tel_capture` |
 | `serve.tenancy` | — | `serve`, `serve.deploy.supervisor`, `serve.gateway` |
 
 ---
@@ -191,6 +193,14 @@ digraph "serve architecture" {
       "external": [],
       "repo_local": []
     },
+    "serve.deploy.ledger_sink": {
+      "package": "serve.deploy",
+      "path": "serve/deploy/ledger_sink.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
     "serve.deploy.sign_transcript": {
       "package": "serve.deploy",
       "path": "serve/deploy/sign_transcript.py",
@@ -209,6 +219,18 @@ digraph "serve architecture" {
       "is_package": false,
       "imports_internal": [
         "serve.tenancy"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "serve.deploy.tel_capture": {
+      "package": "serve.deploy",
+      "path": "serve/deploy/tel_capture.py",
+      "is_package": false,
+      "imports_internal": [
+        "serve.deploy.ledger_sink",
+        "serve.store",
+        "serve.telemetry"
       ],
       "external": [],
       "repo_local": []
@@ -403,6 +425,18 @@ digraph "serve architecture" {
     {
       "source": "serve.deploy.supervisor",
       "target": "serve.tenancy"
+    },
+    {
+      "source": "serve.deploy.tel_capture",
+      "target": "serve.deploy.ledger_sink"
+    },
+    {
+      "source": "serve.deploy.tel_capture",
+      "target": "serve.store"
+    },
+    {
+      "source": "serve.deploy.tel_capture",
+      "target": "serve.telemetry"
     },
     {
       "source": "serve.gateway",

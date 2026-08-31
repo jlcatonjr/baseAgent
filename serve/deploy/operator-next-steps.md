@@ -66,11 +66,22 @@ sudo bash serve/deploy/op1-op2-golive.sh gates       # G1-G3 from inside the net
 CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh   # or a NEW recorded C-5 id for this fresh capture
 ```
 
-## Step 4 — O2: telemetry live-export gate
+## Step 4 — O2: telemetry live-export gate (TEL) — **now a one-script capture**
 
-Wire `serve/telemetry.py::LedgerExporter` to a real sink (an OpenTelemetry collector / SIEM), run it
-at-least-once + fail-closed, capture the `tel-ledger-export-live` transcript, then sign it (Step 1b). No
-in-repo code change — the exporter logic + cursor are done and tested.
+The real sink is **now in-repo**: `serve/deploy/ledger_sink.py::SocketLedgerSink` (a real separate-process
+socket sink) + `serve/deploy/tel_capture.py` (drives `LedgerExporter` through fail-closed + at-least-once
++ no-dup) + `vm-ontarget-tel.sh`. It's **localhost-only**, so it runs in the VM even under the egress
+lockdown. Run it **inside the VM**, then sign:
+```bash
+# inside the testLinux VM (ssh -p 2222 vboxuser@127.0.0.1), from the repo root:
+bash serve/deploy/vm-ontarget-tel.sh                 # writes transcripts/2026-08-31-tel-ontarget.txt (green marker ONLY on full pass)
+CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh   # or a NEW recorded id
+CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/verify-signed-battery.sh  # expect 12/13
+```
+The gate row is already wired in the acceptance battery (inert until this real transcript lands — no
+transcript ⇒ no green). **Production note:** the bundled collector is a real separate process, not a
+central SIEM; for production point `SocketLedgerSink` at your real OTel collector / SIEM endpoint. T6 +
+host-as-TCB stay bounded.
 
 ## Step 5 — O10: alert thresholds + live evaluation
 

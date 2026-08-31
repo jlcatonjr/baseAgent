@@ -296,6 +296,14 @@ _RECORDED_ONTARGET = (
     ("2026-08-29-sc-ontarget.txt", "ON-TARGET SC VERIFY-PINS GREEN",
      ("SC-verify-pins",),
      "on-target (testLinux) verify_pins matched real wasmtime+rustc digests; wrong pin rejected fail-closed"),
+    # TEL wiring is inert until a real capture lands: no transcript file => no probe (fail-closed). The
+    # transcript is produced on target by serve/deploy/vm-ontarget-tel.sh (serve.deploy.tel_capture),
+    # which drives LedgerExporter against a real out-of-process socket sink and emits this marker only on
+    # a full fail-closed + at-least-once + no-dup pass.
+    ("2026-08-31-tel-ontarget.txt", "ON-TARGET TEL LEDGER-EXPORT LIVE GREEN",
+     ("TEL-ledger-export-live",),
+     "on-target LedgerExporter shipped to a real separate-process socket sink; fail-closed (collector "
+     "down => no advance), at-least-once, and cursor-based no-duplicate re-ship all verified"),
 )
 
 
@@ -366,9 +374,12 @@ def signed_recorded_probes(public_key_path: str = PUBLIC_KEY_PATH, transcript_di
 def battery_with_signed_transcripts(public_key_path: str = PUBLIC_KEY_PATH,
                                     transcript_dir: str = TRANSCRIPT_DIR, *,
                                     expected_clearance_id: str | None = None) -> AcceptanceBattery:
-    """The battery wired ONLY from Ed25519-verified transcripts (P1.1). In-repo today the committed
-    public key is absent, so this yields **0 green** — the honest state until the operator commits their
-    public key and signs the captured transcripts on target (the signing key is custody/OOB)."""
+    """The battery wired ONLY from Ed25519-verified transcripts (P1.1). With the committed public key and
+    the signed on-target transcripts present, this yields **11/13 green, clearance-bound** (the 11
+    captured gates); **G4** (record-only) and **TEL** (until its on-target capture is signed) stay
+    not-green. Pass `expected_clearance_id` to require each sidecar be bound to a specific recorded C-5
+    clearance (a wrong id → 0 green). A missing key / missing / unsigned / altered / mismatched transcript
+    contributes no probe (fail-closed)."""
     return AcceptanceBattery(battery_gates(
         signed_recorded_probes(public_key_path, transcript_dir, expected_clearance_id=expected_clearance_id)))
 
