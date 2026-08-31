@@ -298,3 +298,56 @@ DEFAULT_ALERT_RULES: list[dict] = [
 def default_alert_rules() -> list[AlertRule]:
     """Load and validate the reference monitor definitions. A convenience for RB2 and tests."""
     return load_alert_rules(DEFAULT_ALERT_RULES)
+
+
+#: O10 config surface. A JSON file of the operator's full rule set (replaces the placeholders), or
+#: per-rule threshold overrides BASEAGENT_ALERT_THRESHOLD_<id-with-underscores>=<float>.
+ALERT_RULES_FILE_ENV = "BASEAGENT_ALERT_RULES_FILE"
+ALERT_THRESHOLD_ENV_PREFIX = "BASEAGENT_ALERT_THRESHOLD_"
+
+
+def alert_rules_from_config(*, env: Optional[dict] = None) -> list[AlertRule]:
+    """O10 — build the live alert rules from OPERATOR configuration (their real SLOs), fail-closed.
+
+    Resolution:
+      1. If ``BASEAGENT_ALERT_RULES_FILE`` is set, load the operator's full rule set from that JSON file
+         (a list of rule objects) and validate it — this REPLACES the placeholder ``DEFAULT_ALERT_RULES``.
+      2. Otherwise start from ``DEFAULT_ALERT_RULES`` and apply per-rule threshold overrides from
+         ``BASEAGENT_ALERT_THRESHOLD_<id>=<float>`` (rule id hyphens → underscores), so real SLO
+         thresholds can be set without editing code.
+
+    Any unreadable/malformed file, unknown rule id, or non-numeric threshold raises ``AlertRuleError`` and
+    NO rules load (a partial or still-placeholder set never silently ships). Setting real values is a
+    deployment decision (RB2); LIVE evaluation against a running collector stays operator-OOB. This does
+    not touch T6 / host-as-TCB — the residual monitors bound the residual, they do not close it.
+    """
+    import json
+    import os
+    from pathlib import Path
+
+    env = dict(os.environ if env is None else env)
+
+    rules_file = env.get(ALERT_RULES_FILE_ENV)
+    if rules_file:
+        try:
+            raw = json.loads(Path(rules_file).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            raise AlertRuleError(f"could not read {ALERT_RULES_FILE_ENV}={rules_file!r}: {e}") from e
+        if not isinstance(raw, list):
+            raise AlertRuleError(f"{ALERT_RULES_FILE_ENV}={rules_file!r} must be a JSON list of rules")
+        return load_alert_rules(raw)
+
+    by_id = {r["id"]: dict(r) for r in DEFAULT_ALERT_RULES}
+    id_by_key = {r["id"].replace("-", "_"): r["id"] for r in DEFAULT_ALERT_RULES}
+    for k, v in env.items():
+        if not k.startswith(ALERT_THRESHOLD_ENV_PREFIX):
+            continue
+        rid = id_by_key.get(k[len(ALERT_THRESHOLD_ENV_PREFIX):])
+        if rid is None:
+            raise AlertRuleError(
+                f"{k}: unknown rule id; known ids: {sorted(id_by_key)}")
+        try:
+            by_id[rid]["threshold"] = float(v)
+        except (TypeError, ValueError) as e:
+            raise AlertRuleError(f"{k}: threshold must be numeric, got {v!r}") from e
+    return load_alert_rules(list(by_id.values()))

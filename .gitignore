@@ -83,3 +83,6 @@ serve/deploy/denyprobe/denyprobe-verdict.json
 12e.tgz
 scratchpad/
 *.cred
+
+# operator-local deploy config (contains per-site values; never commit)
+serve/deploy/deploy.env
