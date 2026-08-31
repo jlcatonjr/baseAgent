@@ -20,7 +20,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-PY="${PYTHON:-python}"
+PY="${PYTHON:-$(command -v python3 || command -v python)}"
 LEDGER="references/security-decisions.log.csv"
 APPLY=0; [[ "${2:-}" == "--apply" ]] && APPLY=1
 TS="$(date +%Y-%m-%d)"

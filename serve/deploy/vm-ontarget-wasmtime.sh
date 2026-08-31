@@ -13,7 +13,15 @@ for t in wasmtime cargo rustc wasm-tools gcc; do
   fi
 done
 
-if ! command -v wasmtime >/dev/null 2>&1; then
+# discover wasmtime the way vm-ontarget-sv.sh does: PATH first, then /tmp (where host-provision-wasmtime.sh
+# unpacks it — a non-login shell won't have ~/.wasmtime/bin on PATH, so a bare `command -v` can miss it).
+WT="$(command -v wasmtime 2>/dev/null || true)"
+if [ -z "$WT" ]; then
+  WT="$(find /tmp "$HOME" -maxdepth 3 -name wasmtime -type f 2>/dev/null | head -1)"
+  [ -z "$WT" ] && [ -f /tmp/wasmtime-linux.tar.xz ] && { (cd /tmp && tar xf wasmtime-linux.tar.xz 2>/dev/null) || true; \
+    WT="$(find /tmp -maxdepth 2 -name wasmtime -type f 2>/dev/null | head -1)"; }
+fi
+if [ -z "$WT" ]; then
   echo ""
   echo "wasmtime ABSENT — install the standalone CLI (no root, ~1 binary, the VM has NAT internet):"
   echo "  curl https://wasmtime.dev/install.sh -sSf | bash    # then: source ~/.bashrc  (or ~/.profile)"
@@ -21,9 +29,11 @@ if ! command -v wasmtime >/dev/null 2>&1; then
   echo "=== end probe ==="
   exit 0
 fi
+chmod +x "$WT" 2>/dev/null || true
+echo "using wasmtime: $WT ($("$WT" --version 2>&1 | head -1))"
 
 echo "-- discover the fuel CLI flag for this wasmtime version --"
-HELP="$(wasmtime run --help 2>&1)"
+HELP="$("$WT" run --help 2>&1)"
 echo "$HELP" | grep -iE 'fuel' | sed 's/^/    /' | head -4 || echo "    (no 'fuel' in run --help)"
 
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
@@ -36,7 +46,7 @@ echo "-- WT-fuel-runaway-trapped: an infinite loop under a fuel cap must TRAP --
 try_fuel() {
   for inv in "--invoke run" "--invoke=run"; do
     for fuel in "-W fuel=1000000" "-C fuel=1000000" "--fuel 1000000" "--fuel=1000000"; do
-      out="$(wasmtime run $fuel $inv "$WORK/loop.wat" 2>&1)"; rc=$?
+      out="$("$WT" run $fuel $inv "$WORK/loop.wat" 2>&1)"; rc=$?
       if echo "$out" | grep -qiE 'fuel'; then echo "FLAG=[$fuel $inv] rc=$rc :: $(echo "$out" | grep -iE 'fuel' | head -1)"; return 0; fi
       # a flag the CLI rejects prints an argument/usage error; skip to the next spelling
       if echo "$out" | grep -qiE 'unexpected argument|unrecognized|invalid value|error: unexpected'; then continue; fi
@@ -57,6 +67,6 @@ else
 fi
 
 echo ""
-echo "TRANSCRIPT: {\"target\":\"$(uname -sr)\",\"wasmtime\":\"$(wasmtime --version 2>&1 | head -1)\",\"wt_fuel_green\":$GREEN}"
+echo "TRANSCRIPT: {\"target\":\"$(uname -sr)\",\"wasmtime\":\"$("$WT" --version 2>&1 | head -1)\",\"wt_fuel_green\":$GREEN}"
 [ "$GREEN" -eq 1 ] && echo "=> ON-TARGET WT-FUEL GATE GREEN" || echo "=> WT-FUEL GATE PENDING (see note above)"
 echo "=== end probe ==="
