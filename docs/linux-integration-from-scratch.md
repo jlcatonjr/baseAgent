@@ -10,6 +10,18 @@ config-driven: you fill in one file, then run one orchestrator step at a time.
 > host defeats everything). The **Biscuit/Datalog policy engine is a HARD STOP** — do not build it. The
 > transcript-signing **private key never goes on the target**; signing happens on your trusted host.
 
+## Quick start (one command)
+The whole safe sequence in a single driver — it clones/updates the repo, makes you fill in the config
+once, runs plan → prereqs → capture → alerts → egress-preflight → verify, and stops at the gated /
+cross-host steps (sign, egress `--apply`, deploy) with the exact next command. It never signs, applies,
+or deploys for you.
+```bash
+curl -fsSL https://raw.githubusercontent.com/jlcatonjr/baseAgent/main/serve/deploy/bootstrap-integrate.sh | bash
+# or, inside a checkout:
+bash serve/deploy/bootstrap-integrate.sh
+```
+The step-by-step path below is the same thing, one command at a time.
+
 ## 0. Model of the two hosts
 - **Trusted host** — holds the custody signing key; where you *sign* transcripts and *push* to git.
 - **Target** — a Linux box (VM or server) where the controls run and gates are captured. Treat it as
