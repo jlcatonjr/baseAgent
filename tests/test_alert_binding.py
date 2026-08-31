@@ -197,3 +197,17 @@ def test_no_event_means_no_alert_monitoring_bounds_never_closes():
     binder = AlertBinder(default_alert_rules(), sink=sink)
     assert binder.run(iter(())) == 0
     assert sink.alerts == []
+
+
+# --- P1.3: out-of-order delivery ------------------------------------------
+def test_late_out_of_order_event_excludes_newer_observations():
+    """A late (older-ts) event must see only its own (ts-window, ts] window, NOT observations newer than
+    itself — otherwise a real collector's out-of-order delivery causes spurious alerts. With the old
+    front-pruned, upper-unbounded window the late event below would have peaked at 9 and fired."""
+    binder = AlertBinder([_rule(threshold=5, window=10, comparison=">=")], sink=InMemoryAlertSink())
+    assert binder.consume(_event("s", 100, 1)) == []            # peak {1} < 5 → silent
+    fired = binder.consume(_event("s", 105, 9))                  # window (95,105]: {1,9} → 9 ≥ 5 → fires
+    assert len(fired) == 1
+    late = binder.consume(_event("s", 92, 1))                    # window (82,92]: only {1@92}; 9@105 is future
+    assert late == []                                            # no spurious fire from a future observation
+    assert binder.fired == 1

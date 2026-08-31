@@ -9,7 +9,7 @@ run must capture. The gates consolidated here are:
 
   * **Layer-C OS-sandbox escape gates** — netns egress-deny (T5), fs confinement (T1/T4), cgroup v2
     memory cap (DoS), no-new-privileges — from `serve/deploy/layerc-escape-tests.sh`
-    (`serve/deploy/README.md` records a 4/4 PASS run captured on the `testLinux` VM 2026-08-28).
+    (`serve/deploy/README.md` records a 4/4 PASS run captured on the `testLinux` VM 2026-08-29).
   * **wasmtime resource limits** — a runaway (fuel) guest trapped and a memory-bomb (StoreLimits)
     contained, host survives — from `serve/deploy/wt-limits/` (README run 2026-08-28).
   * **egress G1–G4** — deny-by-default, only-proxy-reachable, DLP/rate/size trip, key-isolation —
@@ -294,13 +294,13 @@ _RECORDED_ONTARGET = (
 )
 
 
-def recorded_probes(transcript_dir: str = TRANSCRIPT_DIR) -> dict:
-    """Green probes for gates whose on-target transcript has ACTUALLY been captured and marked green by
-    its runner. Reads each recorded transcript in `transcript_dir`; a missing file or a non-green run
-    contributes no probe — this never fabricates a pass. Egress G4 is excluded by design (record-only)."""
+def _probes_from_recorded(recorded, transcript_dir: str) -> dict:
+    """Build green probes from a recorded-transcript table (`(fname, marker, gate_ids, detail)` rows).
+    A missing file or a transcript without its green marker contributes NO probe — this never fabricates
+    a pass. Shared by `recorded_probes` (testLinux) and `lima_recorded_probes` (Lima)."""
     from pathlib import Path
     probes: dict = {}
-    for fname, marker, gate_ids, detail in _RECORDED_ONTARGET:
+    for fname, marker, gate_ids, detail in recorded:
         p = Path(transcript_dir) / fname
         if not p.exists():
             continue
@@ -314,12 +314,19 @@ def recorded_probes(transcript_dir: str = TRANSCRIPT_DIR) -> dict:
     return probes
 
 
+def recorded_probes(transcript_dir: str = TRANSCRIPT_DIR) -> dict:
+    """Green probes for testLinux gates whose on-target transcript was actually captured + marked green.
+    Egress G4 is excluded by design (record-only). Never fabricates a pass (see `_probes_from_recorded`)."""
+    return _probes_from_recorded(_RECORDED_ONTARGET, transcript_dir)
+
+
 def battery_with_recorded_transcripts(transcript_dir: str = TRANSCRIPT_DIR) -> AcceptanceBattery:
     """The battery with whatever on-target transcripts have actually been captured wired in as green
-    probes. Today: the egress G1/G2/G3 gates and the four Layer-C gates (testLinux, 2026-08-29); every
-    other gate stays `pending` until its own on-target transcript is captured. This is NOT a claim that
-    the operational plane is deployed — only that these specific gates hold on a real Linux kernel; T6
-    and host-as-TCB stay bounded, never closed."""
+    probes. Today (testLinux, 2026-08-29) that is **11 gates**: egress G1–G3, the four Layer-C gates,
+    both wasmtime resource-limit gates (WT-fuel, WT-memory), per-tenant SV, and supply-chain SC. Only
+    **G4** (key-isolation — record-only, W8 address-space is OOB) and **TEL** (no transcript yet) stay
+    `pending`. This is NOT a claim that the operational plane is deployed — only that these specific
+    gates hold on a real Linux kernel; T6 and host-as-TCB stay bounded, never closed."""
     return AcceptanceBattery(battery_gates(recorded_probes(transcript_dir)))
 
 
@@ -355,20 +362,7 @@ _LIMA_RECORDED = (
 
 def lima_recorded_probes(transcript_dir: str = TRANSCRIPT_DIR) -> dict:
     """Green probes for gates whose on-target transcript was captured on the Lima VM."""
-    from pathlib import Path
-    probes: dict = {}
-    for fname, marker, gate_ids, detail in _LIMA_RECORDED:
-        p = Path(transcript_dir) / fname
-        if not p.exists():
-            continue
-        text = p.read_text(encoding="utf-8")
-        if marker not in text:
-            continue
-        def _probe(_t=text, _d=detail):
-            return TranscriptResult(passed=True, transcript=_t, captured_on_target=True, detail=_d)
-        for gid in gate_ids:
-            probes[gid] = _probe
-    return probes
+    return _probes_from_recorded(_LIMA_RECORDED, transcript_dir)
 
 
 def battery_with_lima_transcripts(transcript_dir: str = TRANSCRIPT_DIR) -> AcceptanceBattery:

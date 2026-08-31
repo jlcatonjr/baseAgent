@@ -49,7 +49,12 @@ class EgressGuard:
             raise EgressBlocked("rate limit exceeded")
 
     def allow(self, endpoint: str, payload: str) -> bool:
-        """Convenience boolean form; True iff the outbound is permitted."""
+        """Convenience boolean form; True iff the outbound is permitted.
+
+        ⚠ NOT side-effect-free: it calls `check()`, so a permitted call **consumes a rate-limit token**
+        (and each call advances the bucket). Do not use `allow()` as a pure predicate or a dry-run probe
+        — calling it twice costs two tokens. For a real request use `check()`/`handle()` once and act on
+        the raise; `allow()` is a convenience for tests and single-shot decisions only."""
         try:
             self.check(endpoint, payload)
             return True

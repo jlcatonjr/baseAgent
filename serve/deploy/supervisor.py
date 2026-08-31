@@ -325,19 +325,11 @@ class TenantSupervisor:
         inst.handle = None
 
     def _deregister_from_host(self, tenant: str) -> None:
-        """Remove the tenant's route from the composed MultiTenantHost.
-
-        MultiTenantHost exposes register() but (as of this writing) no public deregister; prefer a
-        public method if the composed host grows one, else fall back to removing the private route
-        entry. See the orchestrator hand-off note: a public `MultiTenantHost.deregister(tenant)` is
-        the clean shared-file addition this fallback anticipates."""
-        deregister = getattr(self._host, "deregister", None) or getattr(self._host, "unregister", None)
+        """Remove the tenant's route via `MultiTenantHost.deregister` (the public, idempotent method
+        added for OP4). No longer reaches into the host's private `_hosts` dict."""
+        deregister = getattr(self._host, "deregister", None)
         if callable(deregister):
             deregister(tenant)
-            return
-        hosts = getattr(self._host, "_hosts", None)
-        if isinstance(hosts, dict):
-            hosts.pop(tenant, None)
 
     # -- health / restart-decision (emits a decision; never performs it) -----------------------
     def record_probe(self, tenant: str, alive: bool) -> None:

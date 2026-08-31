@@ -177,13 +177,16 @@ class AlertBinder:
             return []
 
         window_dq = self._windows[signal]
-        window_dq.append((float(ts), float(value)))
+        ev_ts = float(ts)
+        window_dq.append((ev_ts, float(value)))
         fired: list[Alert] = []
         for rule in rules:
-            # Prune to this rule's window: keep observations strictly newer than ts - window (exclusive
-            # lower bound — an observation exactly `window` seconds old is OUT of the window).
-            cutoff = float(ts) - rule.window
-            in_window = [v for (t, v) in window_dq if t > cutoff]
+            # This rule's window is (ev_ts - window, ev_ts]: strictly-newer-than lower bound AND an
+            # upper bound at the event's own ts. The upper bound makes OUT-OF-ORDER delivery safe — a
+            # late (older-ts) event no longer pulls in observations newer than itself — while leaving
+            # in-order behaviour unchanged (all prior observations already have t <= ev_ts).
+            lo = ev_ts - rule.window
+            in_window = [v for (t, v) in window_dq if lo < t <= ev_ts]
             if not in_window:
                 continue
             observed = max(in_window)  # peak-in-window aggregation (reference)
@@ -203,11 +206,17 @@ class AlertBinder:
                 self._sink.emit(alert)  # may raise -> propagates (fail-closed)
                 self.fired += 1
                 fired.append(alert)
-        # Bound memory: drop observations older than the widest window watching this signal.
+        # Bound memory: drop observations older than the widest window watching this signal — relative
+        # to the NEWEST ts seen (not this event's ts, which may be an out-of-order old one), and by
+        # FILTERING the whole deque rather than popleft-from-front (which assumed arrival order == ts
+        # order and could evict a still-in-window observation under out-of-order delivery).
         widest = max(r.window for r in rules)
-        floor = float(ts) - widest
-        while window_dq and window_dq[0][0] <= floor:
-            window_dq.popleft()
+        newest = max(t for (t, _) in window_dq)
+        floor = newest - widest
+        kept = [(t, v) for (t, v) in window_dq if t > floor]
+        if len(kept) != len(window_dq):
+            window_dq.clear()
+            window_dq.extend(kept)
         return fired
 
     def run(self, source: Iterable[dict]) -> int:

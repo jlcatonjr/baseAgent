@@ -145,26 +145,43 @@ class BrokeredBackend:
     effect immediately) and **fails closed** if it is unavailable — the inner backend is never called
     unauthenticated.
 
+    Two ways to apply the credential, and their concurrency contract matters:
+
+    * **`auth(inner, prompt, secret) -> str` — the concurrency-safe path, and the recommended default for
+      any shared or concurrent inner backend.** The secret is passed *per call*; nothing mutable is
+      stored on the shared inner, so two overlapping calls cannot cross credentials.
+    * **`inner.set_credential(secret)` then `inner.answer(prompt)` — the fallback, SINGLE-THREADED ONLY.**
+      It mutates shared state on the inner between set and answer: with a *shared* inner handling
+      concurrent calls for *different* secrets, call A's credential can be overwritten by call B before
+      A's `answer` runs (a TOCTOU credential-bleed). Safe only when the inner is per-call/per-instance or
+      the host is single-threaded. Pass `require_auth=True` to disable this fallback and fail closed
+      unless an `auth` callable is supplied — the right setting for a shared-process concurrent deployment.
+
     The credential is applied out-of-band, never embedded in the prompt (embedding it would make it an
-    outbound secret). By default the inner backend must expose a `set_credential(value)` hook; otherwise
-    pass an explicit `auth(inner, prompt, secret) -> str`. If neither is available the call fails closed.
-    NOT A BOUNDARY: the secret is resolved into this process and is reflection-reachable (see tests).
+    outbound secret). NOT A BOUNDARY: the secret is resolved into this process and is reflection-reachable
+    (see `tests/test_secrets.py`'s mandated bypass test).
     """
 
     def __init__(self, inner, broker: SecretsBroker, secret_id: str, *,
-                 auth: Callable[[object, str, str], str] | None = None) -> None:
+                 auth: Callable[[object, str, str], str] | None = None,
+                 require_auth: bool = False) -> None:
         self._inner = inner
         self._broker = broker
         self._secret_id = secret_id
         self._auth = auth
+        self._require_auth = require_auth
 
     def answer(self, prompt: str) -> str:
         secret = self._broker.reveal(self._secret_id)  # per-call; raises SecretUnavailable → fail-closed
         if self._auth is not None:
-            return self._auth(self._inner, prompt, secret)
+            return self._auth(self._inner, prompt, secret)  # concurrency-safe: secret passed per call
+        if self._require_auth:
+            raise SecretUnavailable(
+                f"require_auth is set for {self._secret_id!r} but no auth callable was supplied "
+                f"(the set_credential fallback is single-threaded-only; refusing it under require_auth)")
         setter = getattr(self._inner, "set_credential", None)
         if not callable(setter):
             raise SecretUnavailable(
                 f"inner backend for {self._secret_id!r} has no set_credential hook and no auth callable")
-        setter(secret)
+        setter(secret)  # SINGLE-THREADED ONLY — mutates shared inner state (see class docstring)
         return self._inner.answer(prompt)

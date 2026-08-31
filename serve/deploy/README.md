@@ -9,7 +9,7 @@ in-session and what still needs a Linux target.
 > binding). Production still needs the Layer-C OS sandbox, egress proxy, secrets, orchestration; T6 and
 > host-as-TCB are permanent.
 
-## Gate results (run 2026-08-28)
+## Gate results (2026-08-28 macOS host · 2026-08-29 on-target VM captures)
 
 | Gate | Roadmap item | Status | Evidence |
 |---|---|---|---|

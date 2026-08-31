@@ -133,3 +133,44 @@ def test_secret_is_reachable_by_reflection(monkeypatch):
     assert bb._broker.reveal(bb._secret_id) == FAKE_SECRET     # via the broker object
     assert bb._broker._provider.get(SECRET_ID) == FAKE_SECRET  # via the provider
     assert be.credential == FAKE_SECRET                        # it landed on the backend in-process
+
+
+# == P1.2 — credential-injection concurrency contract ==============================================
+def test_auth_path_passes_secret_per_call_no_shared_state(monkeypatch):
+    """The concurrency-safe `auth` path passes the secret PER CALL and stores nothing on the inner, so
+    two calls for different secrets over a SHARED inner cannot cross credentials."""
+    monkeypatch.setenv("SECRET_a", "AAA"); monkeypatch.setenv("SECRET_b", "BBB")
+    broker = SecretsBroker(EnvSecretProvider())
+    seen = []
+    auth = lambda inner, prompt, secret: (seen.append(secret), f"{secret}:{prompt}")[1]
+    shared_inner = object()  # never mutated — the auth path carries the secret per call
+    bb_a = BrokeredBackend(shared_inner, broker, "a", auth=auth)
+    bb_b = BrokeredBackend(shared_inner, broker, "b", auth=auth)
+    assert bb_a.answer("x") == "AAA:x"
+    assert bb_b.answer("y") == "BBB:y"
+    assert seen == ["AAA", "BBB"]   # each call carried its own secret; no shared state on the inner
+
+
+def test_set_credential_fallback_shares_mutable_state(monkeypatch):
+    """Honest-ceiling demonstration (finding #2): the set_credential fallback stores the credential on
+    the SHARED inner, so a later different-secret call overwrites it. Under concurrency this is a TOCTOU
+    credential-bleed; the safe path is `auth` (above) or `require_auth`."""
+    monkeypatch.setenv("SECRET_a", "AAA"); monkeypatch.setenv("SECRET_b", "BBB")
+    broker = SecretsBroker(EnvSecretProvider())
+    inner = AuthBackend()  # one shared inner
+    BrokeredBackend(inner, broker, "a").answer("x")
+    assert inner.credential == "AAA"
+    BrokeredBackend(inner, broker, "b").answer("y")
+    assert inner.credential == "BBB"   # A's credential was overwritten on the shared inner — the hazard
+
+
+def test_require_auth_refuses_the_single_threaded_fallback(monkeypatch):
+    """`require_auth=True` fails closed rather than take the single-threaded set_credential path — the
+    right setting for a shared-process concurrent deployment."""
+    monkeypatch.setenv("SECRET_a", "AAA")
+    broker = SecretsBroker(EnvSecretProvider())
+    inner = AuthBackend()  # has set_credential, but require_auth forbids that fallback
+    bb = BrokeredBackend(inner, broker, "a", require_auth=True)  # no auth callable supplied
+    with pytest.raises(SecretUnavailable):
+        bb.answer("x")
+    assert inner.calls == []   # never reached the backend (fail-closed)
