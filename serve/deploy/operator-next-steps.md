@@ -70,14 +70,38 @@ CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh   
 
 The real sink is **now in-repo**: `serve/deploy/ledger_sink.py::SocketLedgerSink` (a real separate-process
 socket sink) + `serve/deploy/tel_capture.py` (drives `LedgerExporter` through fail-closed + at-least-once
-+ no-dup) + `vm-ontarget-tel.sh`. It's **localhost-only**, so it runs in the VM even under the egress
-lockdown. Run it **inside the VM**, then sign:
++ no-dup) + `vm-ontarget-tel.sh`. It's **localhost-only** (no root, no wasmtime, no off-box egress), so it
+runs in the VM even under the egress lockdown. The flow spans **two hosts** — the VM *captures*, the Mac
+*signs* (the custody private key never leaves the Mac). Code moves to the VM over **git** (no shared
+folder), so the Mac must publish first.
+
+**① Mac — publish the code so the VM can pull it:**
 ```bash
-# inside the testLinux VM (ssh -p 2222 vboxuser@127.0.0.1), from the repo root:
-bash serve/deploy/vm-ontarget-tel.sh                 # writes transcripts/2026-08-31-tel-ontarget.txt (green marker ONLY on full pass)
-CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh   # or a NEW recorded id
-CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/verify-signed-battery.sh  # expect 12/13
+git push origin main
 ```
+
+**② VM — get the code (clone or pull), then capture:**
+```bash
+ssh -p 2222 vboxuser@127.0.0.1          # password: testLinux_PASSWORD from .env
+# bootstrap: pull if the repo is already there, else clone it (needs read access to the remote)
+cd ~/baseAgent 2>/dev/null && git pull --rebase \
+  || git clone git@github.com:jlcatonjr/baseAgent.git ~/baseAgent
+cd ~/baseAgent
+bash serve/deploy/vm-ontarget-tel.sh    # writes transcripts/2026-08-31-tel-ontarget.txt; green marker ONLY on a full pass
+exit
+```
+
+**③ Mac — copy the transcript back, then SIGN with the custody key (stays here):**
+```bash
+# pull the transcript off the VM (no VM push creds needed)
+scp -P 2222 vboxuser@127.0.0.1:~/baseAgent/serve/deploy/transcripts/2026-08-31-tel-ontarget.txt \
+    serve/deploy/transcripts/
+CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/sign-all-transcripts.sh    # signs only the new TEL transcript
+CLEARANCE_ID="2026-08-30T22:37:22Z" bash serve/deploy/verify-signed-battery.sh   # expect 12/13
+git add serve/deploy/transcripts/2026-08-31-tel-ontarget.txt serve/deploy/transcripts/2026-08-31-tel-ontarget.txt.sig.json
+git commit -m "evidence: signed TEL on-target transcript (O2) — battery 12/13" && git push origin main
+```
+
 The gate row is already wired in the acceptance battery (inert until this real transcript lands — no
 transcript ⇒ no green). **Production note:** the bundled collector is a real separate process, not a
 central SIEM; for production point `SocketLedgerSink` at your real OTel collector / SIEM endpoint. T6 +
