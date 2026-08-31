@@ -235,3 +235,50 @@ def test_module_header_declares_reference_not_a_boundary():
     # honesty: the file must not claim the permanent residuals are closed
     for banned in ("t6 closed", "host-as-tcb closed", "isolation is closed"):
         assert banned not in doc
+
+
+# --- P3.1 (O3): SystemdWasmtimeProvisioner — tested argv builders + dry-run ------------------------
+def test_systemd_wasmtime_argv_is_exact():
+    from serve.deploy.supervisor import systemd_wasmtime_argv
+    argv = systemd_wasmtime_argv("tenant a!", ResourceGrant(memory_max_mb=256), component_host="./component-host")
+    assert argv == ["systemd-run", "--scope", "--unit", "baseagent-tenant-a",
+                    "-p", "MemoryMax=256M", "-p", "NoNewPrivileges=yes",
+                    "--", "ip", "netns", "exec", "tenant-a", "./component-host"]
+
+
+def test_netns_argv():
+    from serve.deploy.supervisor import netns_add_argv, netns_del_argv
+    assert netns_add_argv("t") == ["ip", "netns", "add", "t"]
+    assert netns_del_argv("t") == ["ip", "netns", "delete", "t"]
+
+
+def test_dry_run_provisioner_records_argv_and_never_executes():
+    from serve.deploy.supervisor import SystemdWasmtimeProvisioner
+    ran = []
+    prov = SystemdWasmtimeProvisioner(execute=False, runner=lambda *a, **k: ran.append(a))
+    prov.provision("t", ResourceGrant(memory_max_mb=128))
+    handle = prov.spawn("t")
+    prov.drain("t")
+    prov.teardown("t")
+    assert ran == []                                   # execute=False → NEVER shells out
+    assert prov.commands[0] == ["ip", "netns", "add", "t"]
+    assert prov.commands[1][:3] == ["systemd-run", "--scope", "--unit"] and "MemoryMax=128M" in prov.commands[1]
+    assert prov.commands[-1] == ["ip", "netns", "delete", "t"]
+    with pytest.raises(NotImplementedError):           # the cross-process transport is OOB
+        handle.serve("a", "hi")
+
+
+def test_execute_true_invokes_runner_with_argv():
+    from serve.deploy.supervisor import SystemdWasmtimeProvisioner
+    ran = []
+    prov = SystemdWasmtimeProvisioner(execute=True, runner=lambda argv, check: ran.append(argv))
+    prov.provision("t", ResourceGrant())
+    assert ran and ran[0] == ["ip", "netns", "add", "t"]   # execute=True → runner called with the argv
+
+
+def test_supervisor_drives_dry_run_provisioner_end_to_end():
+    from serve.deploy.supervisor import SystemdWasmtimeProvisioner
+    prov = SystemdWasmtimeProvisioner(execute=False)
+    sup = TenantSupervisor(MultiTenantHost(), prov, capacity=2)
+    sup.admit("t", ResourceGrant(memory_max_mb=64)); sup.provision("t"); sup.start("t"); sup.teardown("t")
+    assert [c[0] for c in prov.commands] == ["ip", "systemd-run", "systemctl", "ip"]  # add, spawn, stop, delete

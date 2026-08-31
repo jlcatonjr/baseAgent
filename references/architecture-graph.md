@@ -3,9 +3,9 @@
 
 > **Auto-generated.** Regenerated on every commit that touches the `serve` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **18**
+- Modules mapped: **19**
 - Packages: **2**
-- Internal import edges: **27**
+- Internal import edges: **28**
 - Distinct external dependencies: **1**
 
 ---
@@ -23,7 +23,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 | Package | Modules | Depends on |
 | --- | --- | --- |
 | `serve` | 11 | — |
-| `serve.deploy` | 7 | `serve` |
+| `serve.deploy` | 8 | `serve` |
 
 ---
 
@@ -46,8 +46,9 @@ Every module, coloured by package (full adjacency in the table below).
 | `serve.deploy.egress_gate_runner` | `serve.deploy.egress_proxy`, `serve.egress` | — |
 | `serve.deploy.egress_proxy` | `serve.deploy.egress_reference`, `serve.egress` | `serve.deploy.egress_gate_runner` |
 | `serve.deploy.egress_reference` | `serve.egress` | `serve.deploy.egress_proxy` |
+| `serve.deploy.sign_transcript` | `serve.deploy.transcript_signing` | — |
 | `serve.deploy.supervisor` | `serve.tenancy` | — |
-| `serve.deploy.transcript_signing` | — | `serve.deploy.acceptance_battery` |
+| `serve.deploy.transcript_signing` | — | `serve.deploy.acceptance_battery`, `serve.deploy.sign_transcript` |
 | `serve.egress` | — | `serve`, `serve.deploy.egress_gate_runner`, `serve.deploy.egress_proxy`, `serve.deploy.egress_reference`, `serve.gateway`, `serve.host` |
 | `serve.gateway` | `serve.egress`, `serve.tenancy` | `serve` |
 | `serve.host` | `serve.audit`, `serve.egress`, `serve.limits`, `serve.secrets`, `serve.store` | `serve` |
@@ -188,6 +189,18 @@ digraph "serve architecture" {
         "serve.egress"
       ],
       "external": [],
+      "repo_local": []
+    },
+    "serve.deploy.sign_transcript": {
+      "package": "serve.deploy",
+      "path": "serve/deploy/sign_transcript.py",
+      "is_package": false,
+      "imports_internal": [
+        "serve.deploy.transcript_signing"
+      ],
+      "external": [
+        "cryptography"
+      ],
       "repo_local": []
     },
     "serve.deploy.supervisor": {
@@ -382,6 +395,10 @@ digraph "serve architecture" {
     {
       "source": "serve.deploy.egress_reference",
       "target": "serve.egress"
+    },
+    {
+      "source": "serve.deploy.sign_transcript",
+      "target": "serve.deploy.transcript_signing"
     },
     {
       "source": "serve.deploy.supervisor",

@@ -29,6 +29,8 @@ Design notes:
 """
 from __future__ import annotations
 
+import re
+import subprocess
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional, Protocol, runtime_checkable
@@ -204,6 +206,91 @@ class FakeProvisioner:
     # -- convenience accessors for tests --------------------------------------------------------
     def methods_for(self, tenant: str) -> list[str]:
         return [m for (m, t) in self.calls if t == tenant]
+
+
+# ---------------------------------------------------------------------------
+# Real-provisioner argv (P3.1) — PURE, unit-tested command construction. These replace the
+# commands that previously lived only as docstring prose (free to drift). subprocess EXECUTION needs
+# root + systemd + a real Linux host and is OOB — it lives only behind SystemdWasmtimeProvisioner's
+# execute=True; the default is a dry-run that records argv.
+# ---------------------------------------------------------------------------
+def _slug(tenant: str) -> str:
+    """A well-formed systemd-unit / netns name from a tenant id. (argv is a list — no shell injection —
+    but a unit/netns name must be sane.)"""
+    s = re.sub(r"[^A-Za-z0-9_-]", "-", str(tenant)).strip("-")
+    return s or "tenant"
+
+
+def netns_add_argv(tenant: str) -> list[str]:
+    """Create the tenant's named network namespace (egress-denied until wired to the proxy)."""
+    return ["ip", "netns", "add", _slug(tenant)]
+
+
+def netns_del_argv(tenant: str) -> list[str]:
+    """Delete the tenant's named network namespace at teardown."""
+    return ["ip", "netns", "delete", _slug(tenant)]
+
+
+def systemd_wasmtime_argv(tenant: str, grant: "ResourceGrant", *, component_host: str = "./component-host") -> list[str]:
+    """Spawn ONE tenant's isolated wasmtime instance under an OS cgroup cap + no-new-privileges, inside
+    the tenant's egress-denied netns. Emits:
+        systemd-run --scope --unit baseagent-<slug> -p MemoryMax=<mb>M -p NoNewPrivileges=yes
+            -- ip netns exec <slug> <component_host>
+    MemoryMax = the OS cgroup cap (LC-DoS gate); NoNewPrivileges (LC-no-new-privs); the netns
+    (LC-T5 / EG deny-egress). wasmtime fuel/StoreLimits are enforced INSIDE component_host (wt-limits/)."""
+    slug = _slug(tenant)
+    return ["systemd-run", "--scope", "--unit", f"baseagent-{slug}",
+            "-p", f"MemoryMax={int(grant.memory_max_mb)}M",
+            "-p", "NoNewPrivileges=yes",
+            "--", "ip", "netns", "exec", slug, component_host]
+
+
+class _SystemdHandle:
+    """Handle for a real per-tenant instance. `serve` would cross a process boundary to the isolated
+    wasmtime instance — that transport is operator-OOB, so it raises here (never silently no-ops)."""
+
+    def __init__(self, tenant: str) -> None:
+        self.tenant = tenant
+
+    def serve(self, agent_id: object, prompt: str):
+        raise NotImplementedError(
+            "cross-process transport to the isolated wasmtime instance is operator-OOB (build on target)")
+
+
+class SystemdWasmtimeProvisioner:
+    """Real `InstanceProvisioner` for P3.1 — one cgroup-capped, netns-isolated wasmtime process per
+    tenant. ⛔ EXECUTION IS OPERATOR-OOB (root + systemd + a real Linux host). The default
+    `execute=False` is a DRY-RUN that records the argv it WOULD run (so the commands are unit-testable
+    in-sandbox); `execute=True` actually shells out — only on target. All argv comes from the pure,
+    tested builders above; the ONLY OOB code path is `runner(argv)` under `execute=True`."""
+
+    def __init__(self, *, execute: bool = False, component_host: str = "./component-host", runner=None) -> None:
+        self.execute = execute
+        self._component_host = component_host
+        self._runner = runner or subprocess.run
+        self._grants: dict[str, ResourceGrant] = {}
+        self.commands: list[list[str]] = []  # ledger of argv (dry-run and executed)
+
+    def _do(self, argv: list[str]) -> None:
+        self.commands.append(argv)
+        if self.execute:
+            self._runner(argv, check=True)  # ⛔ OOB: needs root + systemd on target
+
+    def provision(self, tenant: str, grant: ResourceGrant) -> None:
+        self._grants[tenant] = grant
+        self._do(netns_add_argv(tenant))
+        # the deny-all-but-proxy nftables ruleset is applied by egress-netns-wiring.sh on target (OOB)
+
+    def spawn(self, tenant: str) -> _SystemdHandle:
+        self._do(systemd_wasmtime_argv(tenant, self._grants.get(tenant, ResourceGrant()),
+                                       component_host=self._component_host))
+        return _SystemdHandle(tenant)
+
+    def drain(self, tenant: str) -> None:
+        self._do(["systemctl", "stop", f"baseagent-{_slug(tenant)}.scope"])
+
+    def teardown(self, tenant: str) -> None:
+        self._do(netns_del_argv(tenant))
 
 
 # ---------------------------------------------------------------------------
