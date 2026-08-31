@@ -14,11 +14,11 @@ Verify progress any time (safe, read-only): `bash serve/deploy/verify-signed-bat
 > correctly report `PENDING` (no Linux namespaces/cgroups, no wasmtime at the VM path). Only the *signing*
 > and *verify* scripts run on the Mac (they touch the committed repo).
 >
-> **Current gate status (2026-08-30): 11/13 green + signed + clearance-bound.** Already done —
-> LC×4, WT×2, EG-G1/2/3, SV, SC. So **do NOT re-run those** unless you want fresh evidence; if you do,
-> run them *in the VM* and sign with the concrete id `CLEARANCE_ID="2026-08-30T22:37:22Z"` (never a
-> `<placeholder>` — the CLI fail-closes on those). The only remaining acceptance gate is **TEL (O2)**;
-> **G4** stays record-only by design.
+> **Current gate status (2026-08-31): 12/13 green + signed + clearance-bound.** Already done —
+> LC×4, WT×2, EG-G1/2/3, SV, SC, **and TEL** (captured on testLinux 2026-08-31, signed). So **do NOT
+> re-run those** unless you want fresh evidence; if you do, run them *in the VM* and sign with the
+> concrete id `CLEARANCE_ID="2026-08-30T22:37:22Z"` (never a `<placeholder>` — the CLI fail-closes on
+> those). No acceptance gate remains; **G4** stays record-only by design (not a failure).
 
 ---
 

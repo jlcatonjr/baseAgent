@@ -37,7 +37,8 @@ signature binds a specific capture to a specific recorded clearance.
   `tests/test_transcript_signing.py` (9 tests: valid verifies; altered transcript / tampered sig / wrong
   key / clearance mismatch / missing sidecar all fail; a forged marker without a signature no longer
   greens). **Completed 2026-08-30:** the public key is committed and the 11 transcripts are signed +
-  bound to clearance `2026-08-30T22:37:22Z` — the signed path is now **11/13 green, clearance-bound**
+  bound to clearance `2026-08-30T22:37:22Z` — with TEL captured + signed on target (2026-08-31) the
+  signed path is now **12/13 green, clearance-bound**
   (`249cec8`); `recorded_probes` is retained but relabeled **UNSIGNED / dev-only (forgeable)**. The
   operator committed the public key to `serve/deploy/keys/` and signed the
   captured transcripts on target with the custody private key (see `serve/deploy/keys/README.md`).
