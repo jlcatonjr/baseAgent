@@ -1,7 +1,7 @@
 {
   "alg": "ed25519",
-  "clearance_id": "<your recorded C-5 id>",
-  "nonce": "01011d3876de99361584959082ac1bb9",
+  "clearance_id": "2026-08-30T22:37:22Z",
+  "nonce": "8af13afe4411afc5520a93ca74695f2a",
   "sha256": "1bfe3e28a38da468458f8069c63b36c0475812fd80843dc1423a18fd70b0ea6e",
-  "sig": "md6zKQfQ8YDNB71SMcazNw4ePzIppkWZJj42oC7bV9SJgXgLua7ZhNMpRGz5xFxWrQEQgTi2UM8dUEpMnWlPBA=="
+  "sig": "qW6XXaX5EdiFJNwWCuqxHEhVldo1wATG/qCANQ8S+9yS1/Qsbq1neIcKE5qq/qY8iBZ++uxwQJ7gz0RpFfkrBg=="
 }
