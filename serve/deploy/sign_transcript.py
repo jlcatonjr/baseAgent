@@ -74,6 +74,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if not a.clearance_id.strip():
         raise SigningError("fail-closed: --clearance-id must be non-empty; wrote nothing")
+    if any(ch in a.clearance_id for ch in "<>"):
+        raise SigningError(
+            f"fail-closed: --clearance-id {a.clearance_id!r} looks like an unfilled placeholder "
+            "(contains '<' or '>'); pass the REAL recorded C-5 clearance id; wrote nothing")
     tp = Path(a.transcript)
     if not tp.exists():
         raise SigningError(f"fail-closed: transcript {a.transcript!r} not found; wrote nothing")

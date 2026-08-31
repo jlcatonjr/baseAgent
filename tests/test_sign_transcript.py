@@ -56,6 +56,15 @@ def test_empty_clearance_fails_closed(tmp_path):
     assert not _sidecar(tmp_path).exists()
 
 
+def test_placeholder_clearance_id_fails_closed(tmp_path):
+    """A clearance-id with angle brackets is an unfilled copy-paste placeholder — reject it, write nothing
+    (prevents binding the evidence to a bogus '<your recorded C-5 id>')."""
+    _, kf, _ = _keypair_file(tmp_path); tp = _transcript(tmp_path)
+    with pytest.raises(SystemExit):
+        main(["--transcript", str(tp), "--key-file", str(kf), "--clearance-id", "<your recorded C-5 id>"])
+    assert not _sidecar(tmp_path).exists()
+
+
 def test_missing_transcript_fails_closed(tmp_path):
     _, kf, _ = _keypair_file(tmp_path)
     with pytest.raises(SystemExit):
