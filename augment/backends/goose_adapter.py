@@ -45,8 +45,15 @@ propagate so `ReferenceBackendAdapter` (and the `CapabilityManager` above it) fa
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
-from typing import Mapping, Optional, Protocol, Sequence, runtime_checkable
+import tempfile
+from pathlib import Path
+from typing import Callable, Mapping, Optional, Protocol, Sequence, runtime_checkable
+
+# Default location of the provider-agnostic Linux confinement launcher (serve/deploy/confine-run.sh),
+# resolved relative to this file (…/augment/backends/goose_adapter.py -> repo root -> serve/deploy/…).
+_DEFAULT_CONFINE_WRAPPER = str(Path(__file__).resolve().parents[2] / "serve" / "deploy" / "confine-run.sh")
 
 
 class GooseBackendError(RuntimeError):
@@ -95,7 +102,9 @@ class GooseBackendTransport:
 
     # No credential field BY DESIGN — a provider key must never be retainable on this object.
     __slots__ = ("_goose_bin", "_recipe", "_timeout", "_provider_key_env", "_sandbox",
-                 "_max_turns", "_no_profile", "_runner", "_base_env")
+                 "_max_turns", "_no_profile", "_runner", "_base_env",
+                 "_goose_infra", "_confine", "_confine_wrapper", "_confine_scratch",
+                 "_confine_egress", "_confine_netns")
 
     def __init__(
         self,
@@ -109,7 +118,34 @@ class GooseBackendTransport:
         no_profile: bool = True,
         base_env: Optional[Mapping[str, str]] = None,
         runner: GooseRunner = subprocess_runner,
+        # -- TWO ORTHOGONAL AXES (operator directive 2026-08-31) --------------------------------------
+        # (A) goose_infra = which HARNESS: "blank" (simpler self-built Goose infra, plain `-t prompt`,
+        #     no emitted recipe) vs "agentteams" (an agentteams-GENERATED recipe bundle — pass it via
+        #     `recipe`). This selects recipe infrastructure; it does NOT by itself confine anything.
+        # (B) confine = the PROVIDER-AGNOSTIC OS sandbox, independent of the harness: "off" (no OS
+        #     boundary from this transport — regression-safe DEFAULT) vs "auto" (wrap the command in
+        #     serve/deploy/confine-run.sh, which OS-dispatches: Linux bwrap / macOS sandbox-exec / else
+        #     FAIL CLOSED). The same launcher confines ANY provider; it does not *claim* enforcement —
+        #     that is earned only by the on-target deny test (layerc-escape-tests.sh [5][6]).
+        goose_infra: str = "blank",
+        confine: str = "off",
+        confine_wrapper: Optional[str] = None,
+        confine_scratch: Optional[str] = None,
+        confine_egress: str = "proxy",   # production posture: sole-proxy egress (root+applied netns, OOB)
+        confine_netns: str = "baseagent-egress",
     ) -> None:
+        if goose_infra not in ("blank", "agentteams"):
+            raise ValueError(f"goose_infra must be 'blank' or 'agentteams' (got {goose_infra!r})")
+        if confine not in ("off", "auto"):
+            raise ValueError(f"confine must be 'off' or 'auto' (got {confine!r})")
+        if confine_egress not in ("deny", "proxy", "host"):
+            raise ValueError(f"confine_egress must be deny|proxy|host (got {confine_egress!r})")
+        self._goose_infra = goose_infra
+        self._confine = confine
+        self._confine_wrapper = confine_wrapper or _DEFAULT_CONFINE_WRAPPER
+        self._confine_scratch = confine_scratch
+        self._confine_egress = confine_egress
+        self._confine_netns = confine_netns
         self._goose_bin = goose_bin
         self._recipe = recipe
         self._timeout = timeout
@@ -134,6 +170,14 @@ class GooseBackendTransport:
         only and is never stored on `self`. Any failure raises `GooseBackendError` (propagates → the
         manager fails closed)."""
         recipe = endpoint if endpoint is not None else self._recipe
+        # HARNESS axis (orthogonal to confinement): "agentteams" REQUIRES an agentteams-generated recipe
+        # (fail-closed if none) — that is what makes it the agentteams harness. "blank" is the simpler
+        # self-built path: a recipe is OPTIONAL (plain `-t prompt`, or a hand-written recipe if supplied).
+        if self._goose_infra == "agentteams" and recipe is None:
+            raise GooseBackendError(
+                "goose_infra='agentteams' requires an agentteams-generated recipe (none provided via "
+                "endpoint or recipe=) — fail-closed. Use goose_infra='blank' for the simpler harness."
+            )
         cmd = [self._goose_bin, "run", "-t", prompt, "--quiet", "--no-session"]
         if recipe is not None:
             cmd += ["--recipe", recipe]
@@ -144,7 +188,7 @@ class GooseBackendTransport:
 
         env = dict(self._base_env)  # a copy — the per-call secret never lands on shared/persistent state
         if self._sandbox:
-            env["GOOSE_SANDBOX"] = "1"
+            env["GOOSE_SANDBOX"] = "1"  # defence-in-depth in BOTH branches — never the primary control
         if credential is not None:
             if not self._provider_key_env:
                 raise GooseBackendError(
@@ -153,7 +197,14 @@ class GooseBackendTransport:
                 )
             env[self._provider_key_env] = credential  # local to this call's env only
 
-        returncode, stdout, stderr = self._runner(cmd, env, self._timeout)
+        # confinement axis (orthogonal to the harness): wrap the command in the OS boundary when on.
+        cleanup: Callable[[], None] = lambda: None
+        if self._confine != "off":
+            cmd, cleanup = self._confined_cmd(cmd)
+        try:
+            returncode, stdout, stderr = self._runner(cmd, env, self._timeout)
+        finally:
+            cleanup()
         if returncode != 0:
             # stderr is named, not the credential (which was never echoed into the command line).
             raise GooseBackendError(
@@ -163,3 +214,43 @@ class GooseBackendTransport:
         if not text:
             raise GooseBackendError("goose run produced empty output (fail-closed)")
         return text
+
+    def _confined_cmd(self, cmd: Sequence[str]) -> tuple[list[str], Callable[[], None]]:
+        """Wrap `cmd` in the provider-agnostic confinement launcher (serve/deploy/confine-run.sh).
+
+        Returns the wrapped command and a cleanup callable (removes a per-call scratch dir if we created
+        one). The launcher OS-dispatches (Linux bwrap / macOS sandbox-exec / else FAIL CLOSED), so this
+        method is OS-neutral and fails closed only when the launcher itself is missing — the wrapper never
+        runs a command unconfined while labeled confined. The XDG state/data/cache redirect below is
+        Goose's per-provider profile (a read-only-root guest needs writable state); the generic launcher
+        stays provider-agnostic. The model config stays readable from the real `~/.config/goose`.
+        """
+        wrapper = self._confine_wrapper
+        if not wrapper or not os.path.exists(wrapper):
+            raise GooseBackendError(f"confinement launcher not found: {wrapper!r} (fail-closed)")
+
+        created: Optional[str] = None
+        scratch = self._confine_scratch
+        if scratch is None:
+            scratch = created = tempfile.mkdtemp(prefix="goose-confine-")
+        xs = os.path.join(scratch, "xdg-state")
+        xd = os.path.join(scratch, "xdg-data")
+        xc = os.path.join(scratch, "xdg-cache")
+        for d in (xs, xd, xc):
+            os.makedirs(d, exist_ok=True)
+
+        wrapped = [
+            wrapper, "--scratch", scratch, "--egress", self._confine_egress,
+            "--setenv", f"XDG_STATE_HOME={xs}",
+            "--setenv", f"XDG_DATA_HOME={xd}",
+            "--setenv", f"XDG_CACHE_HOME={xc}",
+        ]
+        if self._confine_egress == "proxy":
+            wrapped += ["--netns", self._confine_netns]
+        wrapped += ["--", *cmd]
+
+        def cleanup() -> None:
+            if created:
+                shutil.rmtree(created, ignore_errors=True)
+
+        return wrapped, cleanup

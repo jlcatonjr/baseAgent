@@ -133,3 +133,141 @@ def test_max_turns_and_no_profile_can_be_disabled():
     cmd = runner.calls[0][0]
     assert "--max-turns" not in cmd
     assert "--no-profile" not in cmd
+
+
+# -- TWO ORTHOGONAL AXES: harness (goose_infra) and confinement (confine) --------------------------
+
+def test_defaults_blank_harness_no_confinement():
+    """DEFAULTS (blank harness, confine off) are byte-for-byte today's behavior: command starts with the
+    goose binary and is NOT wrapped by the confinement launcher (regression-safe)."""
+    runner = FakeRunner(stdout="ok")
+    tx = GooseBackendTransport(runner=runner, base_env={})
+    tx.request(None, "q", None)
+    cmd = runner.calls[0][0]
+    assert cmd[0] == "goose"
+    assert not any("confine-run.sh" in part for part in cmd)
+
+
+def test_invalid_goose_infra_rejected():
+    with pytest.raises(ValueError):
+        GooseBackendTransport(runner=FakeRunner(), base_env={}, goose_infra="whatever")
+
+
+def test_invalid_confine_rejected():
+    with pytest.raises(ValueError):
+        GooseBackendTransport(runner=FakeRunner(), base_env={}, confine="sorta")
+
+
+def test_invalid_confine_egress_rejected():
+    with pytest.raises(ValueError):
+        GooseBackendTransport(runner=FakeRunner(), base_env={}, confine_egress="wide-open")
+
+
+# -- HARNESS axis (goose_infra) is REAL, independent of confinement --------------------------------
+
+def test_agentteams_harness_requires_recipe():
+    """'agentteams' harness fails closed with no recipe (it needs an agentteams-generated bundle)."""
+    tx = GooseBackendTransport(runner=FakeRunner(stdout="ok"), base_env={}, goose_infra="agentteams")
+    with pytest.raises(GooseBackendError):
+        tx.request(None, "q", None)  # no endpoint, no recipe
+
+
+def test_agentteams_harness_uses_recipe():
+    runner = FakeRunner(stdout="ok")
+    tx = GooseBackendTransport(runner=runner, base_env={}, goose_infra="agentteams",
+                               recipe="recipes/backend.yaml")
+    tx.request(None, "q", None)
+    cmd = runner.calls[0][0]
+    assert cmd[cmd.index("--recipe") + 1] == "recipes/backend.yaml"
+
+
+def test_blank_harness_recipe_optional():
+    """The blank harness makes a recipe OPTIONAL: none -> plain prompt; supplied -> passed through."""
+    r1 = FakeRunner(stdout="ok")
+    GooseBackendTransport(runner=r1, base_env={}, goose_infra="blank").request(None, "q", None)
+    assert "--recipe" not in r1.calls[0][0]                       # none -> plain
+    r2 = FakeRunner(stdout="ok")
+    GooseBackendTransport(runner=r2, base_env={}, goose_infra="blank",
+                          recipe="hand.yaml").request(None, "q", None)
+    assert r2.calls[0][0][r2.calls[0][0].index("--recipe") + 1] == "hand.yaml"  # supplied -> used
+
+
+# -- CONFINEMENT axis (confine) is REAL, independent of harness, OS-neutral (launcher dispatches) ---
+
+def test_confine_auto_wraps_command_any_harness(tmp_path):
+    """confine='auto' wraps `goose run …` inside confine-run.sh with a writable scratch, egress mode, and
+    XDG redirects — regardless of harness. The goose command survives after the `--` separator."""
+    runner = FakeRunner(stdout="ok")
+    tx = GooseBackendTransport(runner=runner, base_env={}, confine="auto",
+                               confine_scratch=str(tmp_path), confine_egress="deny")
+    tx.request(None, "q", None)
+    cmd = runner.calls[0][0]
+    assert cmd[0].endswith("confine-run.sh")
+    assert cmd[cmd.index("--scratch") + 1] == str(tmp_path)
+    assert cmd[cmd.index("--egress") + 1] == "deny"
+    assert any(a.startswith("XDG_STATE_HOME=") for a in cmd)
+    sep = cmd.index("--")
+    assert cmd[sep + 1] == "goose" and cmd[sep + 2] == "run"
+    assert runner.calls[0][1].get("GOOSE_SANDBOX") == "1"  # defence-in-depth on the confined path
+
+
+def test_confine_default_egress_is_proxy(tmp_path):
+    """Production posture: the confined path defaults to sole-proxy egress and names the netns."""
+    runner = FakeRunner(stdout="ok")
+    tx = GooseBackendTransport(runner=runner, base_env={}, confine="auto",
+                               confine_scratch=str(tmp_path))
+    tx.request(None, "q", None)
+    cmd = runner.calls[0][0]
+    assert cmd[cmd.index("--egress") + 1] == "proxy"
+    assert "--netns" in cmd
+
+
+def test_confine_off_never_wraps():
+    """confine='off' (the default) applies no OS boundary from the transport, on any platform."""
+    runner = FakeRunner(stdout="ok")
+    tx = GooseBackendTransport(runner=runner, base_env={}, confine="off")
+    assert tx.request(None, "q", None) == "ok"
+    assert runner.calls[0][0][0] == "goose"
+
+
+def test_confine_missing_launcher_fails_closed(tmp_path):
+    tx = GooseBackendTransport(runner=FakeRunner(), base_env={}, confine="auto",
+                               confine_wrapper=str(tmp_path / "nope.sh"), confine_scratch=str(tmp_path))
+    with pytest.raises(GooseBackendError):
+        tx.request(None, "q", None)
+
+
+def test_axes_are_orthogonal(tmp_path):
+    """agentteams harness + confinement compose; the wrapped command still carries --recipe."""
+    runner = FakeRunner(stdout="ok")
+    tx = GooseBackendTransport(runner=runner, base_env={}, goose_infra="agentteams",
+                               recipe="r.yaml", confine="auto", confine_scratch=str(tmp_path),
+                               confine_egress="host")
+    tx.request(None, "q", None)
+    cmd = runner.calls[0][0]
+    assert cmd[0].endswith("confine-run.sh")
+    assert "--recipe" in cmd and cmd[cmd.index("--recipe") + 1] == "r.yaml"
+
+
+# -- the blessed augmented-Goose backend factory ---------------------------------------------------
+
+def test_augmented_goose_backend_builds_goose_adapter():
+    from augment.backends.augmented_goose_backend import augmented_goose_backend
+    from augment.backends.reference_adapter import ReferenceBackendAdapter
+    backend = augmented_goose_backend(runner=FakeRunner(stdout="ok"), base_env={})
+    assert isinstance(backend, ReferenceBackendAdapter)
+    assert isinstance(backend._transport, GooseBackendTransport)
+    # blessed defaults: confine on (auto), egress honestly 'host', blank harness
+    assert backend._transport._confine == "auto"
+    assert backend._transport._confine_egress == "host"
+    assert backend._transport._goose_infra == "blank"
+
+
+def test_augmented_goose_backend_answers(tmp_path):
+    """The factory's adapter answers through the confined path (fake runner captures the wrapped cmd)."""
+    from augment.backends.augmented_goose_backend import augmented_goose_backend
+    runner = FakeRunner(stdout="hello")
+    backend = augmented_goose_backend(runner=runner, base_env={}, confine_scratch=str(tmp_path),
+                                      confine_egress="host")
+    assert backend.answer("q") == "hello"
+    assert runner.calls[0][0][0].endswith("confine-run.sh")

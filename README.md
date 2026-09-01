@@ -71,8 +71,8 @@ reproduces its textbook emergent result.
 | Path | What it is |
 |---|---|
 | [baseagent/](baseagent/) | **Python reference core** (Tracks A + B): `Agent`, `Endowment`, schedulers, model-owned `Grid` exposed as a scoped `LocaleView`. POLA by construction. |
-| [models/](models/) | Canonical ABMs on the core — Schelling, Sugarscape, zero-intelligence traders. |
-| [augment/](augment/) | **Augmented / confined tier** (Track C): the `CapabilityManager` (sole importer of the model backend, single mediation site), the attenuated `ModelAccess` handle, and caveats-as-data (Track D). Built on the frozen core without editing it. |
+| [models/](models/) | Canonical ABMs on the core — Schelling, Sugarscape, zero-intelligence traders. Each also carries an **opt-in LLM tier** (`llm_agents=…`, `backend=…`; default OFF = plain model unchanged) that endows agents as `LLM*Agent` whose decision is a mediated, fail-closed LLM choice over the model's *legal* option set — via the shared `augment.llm_choice` protocol and `augment.augmented_goose_backend`, with `fallback_rate`/`assert_llm_ran` telemetry. |
+| [augment/](augment/) | **Augmented / confined tier** (Track C): the `CapabilityManager` (sole importer of the model backend, single mediation site), the attenuated `ModelAccess` handle, the model-agnostic `llm_choice` protocol, the blessed `augmented_goose_backend`, and caveats-as-data (Track D). Built on the frozen core without editing it. |
 | [serve/](serve/) | **Application-tier host reference**: durable revocation / budget / audit store, mediated egress (DLP), limits, multi-tenancy, gateway, secrets. App-tier durability and discipline — **not** a runtime boundary (it runs in the agent's address space; bypass tests prove it). |
 | [wit/](wit/) | `baseagent-abm.wit` — the language-neutral capability contract every port binds: the base `step` plus the à-la-carte locale / rng / market capabilities and the `model-access` augmentation. |
 | [ports/](ports/) | The same two contracts realized in C, Rust, C++, Julia, and Endo.js. C and Endo.js are the two canonical anchors (bare-metal-efficiency and hardened-ocap tiers). |

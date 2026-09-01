@@ -83,9 +83,14 @@ def make_sugarscape(seed: int = 42, steps: int = 60) -> Trace:
             if level > 0:
                 cells.append((cell[0], cell[1], level))
         wealth = [a.sugar for a in m.agents]
+        # Agent positions overlay: `cells` are the sugar heatmap, so the agents need their own layer
+        # to be visible (the D3 draws them as markers on top of the ramp). Without this, sugarscape
+        # renders the landscape but no agents — the "agents not functioning" report.
+        agents = [m.grid.position_of(a) for a in m.agents]
         tr.frame(
             t,
             cells=cells,
+            agents=agents,
             scalars={
                 "population": len(m.agents),
                 "total_sugar_held": sum(wealth),

@@ -1,4 +1,13 @@
-# LLM & Agent Harness Integration Report — baseAgent → Goose/Ollama on macOS M3
+# LLM & Agent Harness Integration Report — baseAgent → Goose on macOS M3
+
+> **Revision (2026-09-01).** Since this report was written the integration has LANDED and moved on:
+> the blessed backend factory `augment/backends/augmented_goose_backend.py::augmented_goose_backend`
+> now exists (Goose behind `ModelBackend`, with the `goose_infra` blank/agentteams and `confine`
+> OS-sandbox axes), the shared choice protocol `augment/llm_choice.py` is in, and every canonical model
+> carries an opt-in `llm_agents` tier. **The live-verified provider is now OpenRouter `qwen/qwen3.8-flash`,
+> not local Ollama** — Ollama-local is one *pinned option* (smallest-egress), no longer the default (the
+> operator selected OpenRouter, 2026-08-31). Read the sections below with that correction; the
+> Ollama-as-default framing is historical.
 
 > **Purpose.** This report facilitates the remaining development to integrate LLMs and LLM harnesses
 > (via Goose) into the baseAgent secure agent-based modeling framework on **this machine (Mac M3,

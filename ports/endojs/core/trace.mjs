@@ -15,10 +15,12 @@ export class Trace {
     this.doc.frames = [];
   }
 
-  /** Add one recorded tick. `cells` = [[x,y,value],...] (optional); `scalars` = {metric:value}. */
-  frame(t, { cells, scalars } = {}) {
+  /** Add one recorded tick. `cells` = [[x,y,value],...] (optional); `agents` = [[x,y],...] (optional,
+   * drawn as markers on top of `cells`); `scalars` = {metric:value}. */
+  frame(t, { cells, scalars, agents } = {}) {
     const f = { t };
     if (cells) f.cells = cells;
+    if (agents) f.agents = agents;
     if (scalars) f.scalars = scalars;
     this.doc.frames.push(f);
     return this;

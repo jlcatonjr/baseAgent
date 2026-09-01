@@ -86,3 +86,10 @@ scratchpad/
 
 # operator-local deploy config (contains per-site values; never commit)
 serve/deploy/deploy.env
+
+# machine-local live re-proof (unsigned stdout captures on THIS box; never committed)
+serve/deploy/transcripts/live/
+
+# per-port model run outputs (the committed samples live under viz/samples/)
+ports/*/*.trace.json
+ports/rust/Cargo.lock

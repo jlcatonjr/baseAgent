@@ -46,11 +46,14 @@ double ba_rng_next(ba_rng *r) {
 
 uint32_t ba_rng_int_below(ba_rng *r, uint32_t n) {
     if (n == 0) return 0;
-    /* Rejection sampling for an unbiased int in [0, n). */
+    /* Rejection sampling for an unbiased int in [0, n). `limit` is the largest MULTIPLE of n that is
+     * <= 0xFFFFFFFF, so accepting v in [0, limit) gives exactly q values per residue (unbiased).
+     * Accepting v == limit too (a multiple of n) would map an extra draw onto residue 0 — an
+     * off-by-one bias; hence strict `<`. */
     uint32_t limit = 0xFFFFFFFFu - (0xFFFFFFFFu % n);
     for (;;) {
         uint32_t v = (uint32_t)(splitmix64(&r->state) & 0xFFFFFFFFu);
-        if (v <= limit) return v % n;
+        if (v < limit) return v % n;
     }
 }
 

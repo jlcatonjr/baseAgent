@@ -16,7 +16,7 @@ plateau (population non-increasing to a fixed point), and the surviving distribu
 wealth is strongly SKEWED (a Gini coefficient well above zero) — inequality emerging from a
 population of agents that differ only in vision/metabolism draws.
 
-POLA (doc 01 §2, §3). The agents are **plain** — no LLM, no augmentation, native/fast. Each
+POLA (doc 01 §2, §3). By default the agents are **plain** — no LLM, native/fast. Each
 `SugarAgent` reaches the world ONLY through a per-agent **`SugarView`** capability, minted by
 the model and scoped to that agent's own position + vision, exactly as `LocaleView` scopes the
 core grid. The agent never holds the `SugarField` (the per-cell value grid) nor the `Model`:
@@ -28,7 +28,16 @@ and nothing else. The whole `SugarField` — every other cell, every capacity, t
 stays with the model. Honest ceiling (doc 01 §2, §8): in Python this POLA is discipline +
 trust, not a runtime boundary — a hostile plain agent could still reach past the view via
 reflection. Plain agents are trusted modeler code by design; the runtime boundary is reserved
-for the augmented (LLM) tier, which this model deliberately does not use.
+for the augmented (LLM) tier.
+
+**Opt-in LLM tier (default OFF).** This model also carries an OPTIONAL augmented tier:
+`SugarscapeModel(llm_agents=…, backend=…)` endows some/all agents as `LLMSugarAgent`, whose
+movement CHOICE is a mediated, fail-closed LLM call over the SAME legal candidate set (the shared
+`augment.llm_choice` protocol behind an injected `ModelBackend`, e.g.
+`augment.augmented_goose_backend`). The LLM can only influence *which* candidate it moves to — never
+a movement-governing parameter — and any failure degrades to the deterministic Rule-M default
+(`fallback_rate` / `assert_llm_ran` telemetry). With `llm_agents=False` (the default) the model is
+byte-identical to the plain version above.
 
 Only the public frozen core (`baseagent`) is imported; the `SugarField` and its scoped
 `SugarView` capability live HERE, in the model, so this build never edits `baseagent/`.
@@ -153,6 +162,27 @@ class SugarView(Capability):
 
 
 # ----------------------------------------------------------------------------------------------
+# Movement-choice helpers (shared by the plain Rule-M pick and the LLM pick). These operate ONLY on
+# the legal candidate set the model-owned SugarView produced — never on model parameters.
+# ----------------------------------------------------------------------------------------------
+def rule_m_choice(candidates: list[tuple[tuple[int, int], int, int]], rng: object) -> tuple[int, int]:
+    """The canonical Rule-M pick: most sugar, nearest among those, RANDOM among the remaining ties.
+
+    `rng` is consulted ONLY when there is more than one tied winner — identical to the original
+    `SugarAgent.step`, so extracting it here keeps plain behavior byte-identical (same rng consumption).
+    """
+    max_sugar = max(sugar for _, sugar, _ in candidates)
+    min_dist = min(dist for _, sugar, dist in candidates if sugar == max_sugar)
+    winners = [cell for cell, sugar, dist in candidates if sugar == max_sugar and dist == min_dist]
+    return winners[0] if len(winners) == 1 else rng.choice(winners)
+
+
+# The DATA-ONLY prompt encoding + strict index parse are the SHARED, model-agnostic choice protocol
+# (`augment/llm_choice.py`), so Sugarscape/Schelling/ZI-traders all request LLM choices the same way.
+# Sugarscape only supplies a per-option `describe` (sugar+distance, NO model params) + the Rule-M default.
+
+
+# ----------------------------------------------------------------------------------------------
 # The plain agent (no LLM): state + rule-M step, acting only through its SugarView.
 # ----------------------------------------------------------------------------------------------
 class SugarAgent(Agent):
@@ -177,18 +207,13 @@ class SugarAgent(Agent):
             return
         view = self.cap("sugar")
 
-        # Rule M (Epstein & Axtell): pick the most sugar, the nearest among those, and — critically
-        # — a RANDOM choice among the remaining ties. A deterministic coordinate tie-break instead
-        # biases every ambiguous move one fixed way: on the concentric equal-sugar rings around each
-        # peak many candidates tie, so agents drift toward one corner. Random ties keep the
-        # population symmetric around the peaks (still reproducible: the RNG is the agent's seeded
-        # substream).
+        # The candidate set (rule-M sight) is produced by the model-owned SugarView. The agent's ONLY
+        # decision is which candidate to pick — delegated to `_choose`, which a subclass may override
+        # (e.g. an LLM policy). Everything after — move, harvest, metabolism, death — is applied here
+        # from the agent's own state, so a subclass can only ever ACT on a returned candidate; it can
+        # never change one-move-per-turn, harvest-all, metabolism, or the candidate set itself.
         candidates = view.look()
-        max_sugar = max(sugar for _, sugar, _ in candidates)
-        min_dist = min(dist for _, sugar, dist in candidates if sugar == max_sugar)
-        winners = [cell for cell, sugar, dist in candidates if sugar == max_sugar and dist == min_dist]
-        best_cell = winners[0] if len(winners) == 1 else self.cap("rng").choice(winners)
-
+        best_cell = self._choose(candidates)
         if best_cell != view.here():
             view.move_to(best_cell)
 
@@ -197,6 +222,62 @@ class SugarAgent(Agent):
         self.sugar -= self.metabolism
         if self.sugar < 0:
             self.alive = False  # starved — the model removes it at end of tick
+
+    def _choose(self, candidates: list[tuple[tuple[int, int], int, int]]) -> tuple[int, int]:
+        """Plain Rule-M pick over the legal candidate set. Overridden by `LLMSugarAgent`.
+
+        Random tie-break (the agent's seeded rng substream, consulted ONLY on ties) keeps the population
+        symmetric around the peaks while staying reproducible.
+        """
+        return rule_m_choice(candidates, self.cap("rng"))
+
+
+# ----------------------------------------------------------------------------------------------
+# The LLM agent: identical to SugarAgent EXCEPT the movement choice is a mediated, validated,
+# fail-closed model call over the SAME legal candidate set. It holds a `model` capability; it does
+# NOT hold vision/metabolism/growback as authority, so it cannot change a movement-governing rule —
+# only its choice among candidates. Any model failure degrades to the deterministic Rule-M default.
+# ----------------------------------------------------------------------------------------------
+class LLMSugarAgent(SugarAgent):
+    """A Sugarscape agent whose movement CHOICE is delegated to an LLM via the mediated `model` cap.
+
+    POLA: its only added authority is `model` (a `ModelAccess` handle). It can influence solely which
+    candidate it moves to; the model still applies one-move-per-turn, harvest-all, metabolism, and death,
+    from state the agent never holds. `decided_by`/`decide_reason` record whether the LLM or the
+    fail-closed default decided this step (telemetry for the H4 "did the LLM actually run" detector).
+    """
+
+    __slots__ = ("decided_by", "decide_reason")
+
+    def __init__(self, aid, vision, metabolism, sugar, endowment) -> None:
+        super().__init__(aid=aid, vision=vision, metabolism=metabolism, sugar=sugar,
+                         endowment=endowment)
+        self.decided_by: Optional[str] = None
+        self.decide_reason: Optional[str] = None
+
+    def _choose(self, candidates: list[tuple[tuple[int, int], int, int]]) -> tuple[int, int]:
+        # Use the shared, model-agnostic choice protocol. It is mediated, validated, and fail-closed: the
+        # LLM picks a candidate INDEX; anything invalid degrades to the deterministic Rule-M default, so
+        # the model never crashes on an agent's LLM behaviour and the pick is always a legal candidate.
+        # Lazily imported so the plain model (and `tests/test_sugarscape.py`) need not pull `augment`.
+        from augment.llm_choice import request_choice
+        rng = self.cap("rng")
+
+        def _default():
+            # The Rule-M default, returned as the SAME shape as an option (a candidate tuple) so the
+            # caller's `value[0]` is always the cell — on both the LLM and the fallback path.
+            cell = rule_m_choice(candidates, rng)
+            return next(c for c in candidates if c[0] == cell)
+
+        choice = request_choice(
+            self.cap("model"),
+            candidates,
+            describe=lambda cand: f"sugar={cand[1]} distance={cand[2]}",   # DATA only — no model params
+            default=_default,
+        )
+        self.decided_by = choice.decided_by
+        self.decide_reason = choice.reason
+        return choice.value[0]   # the (cell, sugar, distance) candidate's cell
 
 
 # ----------------------------------------------------------------------------------------------
@@ -215,11 +296,33 @@ class SugarscapeModel(Model):
 
     def __init__(self, n: int = 400, width: int = 50, height: int = 50, growback: int = 1,
                  vision_max: int = 6, metabolism_max: int = 4,
-                 sugar_min: int = 5, sugar_max: int = 25, seed: int = 0) -> None:
+                 sugar_min: int = 5, sugar_max: int = 25, seed: int = 0,
+                 llm_agents: object = False, backend: object = None,
+                 llm_budget: Optional[int] = None, llm_agent_cls: object = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
         self.field = SugarField(width, height, growback=growback)
         self._build_landscape(width, height)
+
+        # LLM tier — OPT-IN, default OFF. `llm_agents`: False (all plain Rule M, unchanged) | True (all
+        # LLM) | a fraction in (0,1] (that share LLM, rng-selected). When ANY LLM agent exists a `backend`
+        # (a `ModelBackend`) MUST be injected: fail-closed, so a misconfigured run can NEVER masquerade as
+        # a plain one (adversarial H4). Confinement + harness live inside the injected backend (e.g.
+        # `augment.backends.augmented_goose_backend`); this model stays backend-agnostic and testable with
+        # a stub at zero spend.
+        self._llm_agents = llm_agents
+        if llm_agents and backend is None:
+            raise ValueError(
+                "llm_agents is set but no backend was injected — refusing to run plain while claiming "
+                "LLM (fail-closed). Pass backend=augmented_goose_backend(...) or a test stub."
+            )
+        if backend is not None:
+            from augment.manager import CapabilityManager  # lazy: plain model never pulls augment
+            self._manager = CapabilityManager(backend)
+        else:
+            self._manager = None
+        self.llm_decisions = 0        # H4 telemetry: LLM-decided agent-steps over the run
+        self.fallback_decisions = 0   # agent-steps that fell back to the deterministic Rule-M default
 
         cells = [(x, y) for x in range(width) for y in range(height)]
         self.rng.shuffle(cells)
@@ -229,18 +332,32 @@ class SugarscapeModel(Model):
             vision = self.rng.randint(1, vision_max)
             metabolism = self.rng.randint(1, metabolism_max)
             sugar = self.rng.randint(sugar_min, sugar_max)
-            # construct, place (view is bound to position), then endow the scoped view.
-            a = SugarAgent(aid=i, vision=vision, metabolism=metabolism, sugar=sugar,
-                           endowment=Endowment())
+            is_llm = self._select_llm(llm_agents)
+            cls = (llm_agent_cls or LLMSugarAgent) if is_llm else SugarAgent
+            # construct, place (view is bound to position), then endow the scoped view (+ model if LLM).
+            a = cls(aid=i, vision=vision, metabolism=metabolism, sugar=sugar, endowment=Endowment())
             self.grid.place(a, cells[i])
-            a.endowment = Endowment(
+            caps = dict(
                 sugar=SugarView(self.grid, self.field, a, vision),
                 rng=self.rng_substream(i),  # private stream for the rule-M random tie-break (POLA)
             )
+            if is_llm:
+                # the ONLY added authority: a mediated model handle (budget-bounded, revocable).
+                caps["model"] = self._manager.grant(i, budget=llm_budget)
+            a.endowment = Endowment(**caps)
             self.add(a)
 
         self.collect("population", lambda m: len(m.agents))
         self.collect("total_sugar", lambda m: sum(ag.sugar for ag in m.agents))
+
+    def _select_llm(self, llm_agents: object) -> bool:
+        """Per-agent LLM selection. `False`/0 → no draw (plain rng stream preserved, byte-identical);
+        `True`/1 → all LLM (no draw); a fraction in (0,1) → a Bernoulli draw from the model rng."""
+        if llm_agents is False or llm_agents == 0:
+            return False
+        if llm_agents is True or llm_agents == 1:
+            return True
+        return self.rng.random() < float(llm_agents)
 
     def _build_landscape(self, width: int, height: int) -> None:
         peaks = ((round(0.70 * width), round(0.30 * height)),
@@ -266,9 +383,33 @@ class SugarscapeModel(Model):
     def step(self) -> None:
         self.field.grow()                          # Rule G
         self.scheduler.step(self.agents, self.rng)  # Rule M (per agent)
+        if self._manager is not None:
+            # H4 telemetry: tally who decided this tick (once per acting LLM agent), then reset the marker.
+            for a in self.agents:
+                if isinstance(a, LLMSugarAgent) and a.decided_by is not None:
+                    if a.decided_by == "llm":
+                        self.llm_decisions += 1
+                    else:
+                        self.fallback_decisions += 1
+                    a.decided_by = None
         self._reap()                                # remove the starved
         self.ticks += 1
         self._record()
+
+    def fallback_rate(self) -> float:
+        """Share of LLM-agent decisions that fell back to Rule M (0.0 when no LLM decisions yet)."""
+        total = self.llm_decisions + self.fallback_decisions
+        return (self.fallback_decisions / total) if total else 0.0
+
+    def assert_llm_ran(self) -> None:
+        """H4 detector — if the LLM tier is configured but produced ZERO llm-decided steps, the run
+        silently fell back to Rule M (misconfigured / unwired / always-failing backend). Raise, don't
+        hide: a green plain-model result must never be mistaken for a working LLM run."""
+        if self._manager is not None and self.llm_decisions == 0:
+            raise AssertionError(
+                "no LLM decisions occurred though llm_agents is set — the LLM tier silently fell back to "
+                "Rule M (check the injected backend / model config). See adversarial H4."
+            )
 
 
 def gini(values: list[float]) -> float:

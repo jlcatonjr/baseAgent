@@ -1,4 +1,7 @@
 /* ba_trace.c — implementation of the baseagent-trace/v1 JSON emitter. C11 + libc only. */
+/* strdup() is POSIX.1-2008, not ISO C11; request it so a strict `-std=c11` build (e.g. gcc) still
+ * declares it — otherwise it is implicitly declared int and the returned pointer is truncated. */
+#define _POSIX_C_SOURCE 200809L
 #include "ba_trace.h"
 #include <stdio.h>
 #include <stdlib.h>

@@ -53,12 +53,17 @@ class Trace:
         *,
         cells: Iterable[tuple[int, int, float]] | None = None,
         scalars: dict | None = None,
+        agents: Iterable[tuple[int, int]] | None = None,
     ) -> None:
         """Record one tick. `cells` are only the notable cells as (x, y, value); `scalars` are the
-        per-tick metrics (also auto-lifted into `series` on write)."""
+        per-tick metrics (also auto-lifted into `series` on write). `agents` is an OPTIONAL overlay of
+        agent positions as (x, y) — drawn as markers ON TOP of the cell layer (used by Sugarscape, whose
+        `cells` are the sugar heatmap, so the agents need their own layer to be visible)."""
         f: dict = {"t": t}
         if cells is not None:
             f["cells"] = [[int(x), int(y), _num(v)] for (x, y, v) in cells]
+        if agents is not None:
+            f["agents"] = [[int(x), int(y)] for (x, y) in agents]
         if scalars:
             f["scalars"] = {k: _num(v) for k, v in scalars.items()}
         self._frames.append(f)

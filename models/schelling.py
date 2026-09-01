@@ -58,12 +58,37 @@ class NeighbourCensus(Capability):
     asks for over the core's `LocaleView.neighbours()` (which returns agent objects).
     """
 
-    __slots__ = ("_locale", "_own_kind", "_move_radius")
+    __slots__ = ("_locale", "_own_kind", "_move_radius", "_grid", "_obs_radius")
 
-    def __init__(self, locale, own_kind: int, move_radius: int) -> None:
+    def __init__(self, locale, own_kind: int, move_radius: int,
+                 grid=None, obs_radius: int = 1) -> None:
         self._locale = locale          # a LocaleView — stays sealed inside this capability
         self._own_kind = own_kind
         self._move_radius = move_radius
+        self._grid = grid              # for candidate_social_counts (counts only, bounded); may be None
+        self._obs_radius = obs_radius
+
+    def candidate_social_counts(self) -> list:
+        """For each nearby empty cell (a legal move target), the (cell, same_kind, other_kind) counts it
+        WOULD have as neighbours. POLA-bounded: only integer counts leave (never neighbour objects), only
+        over the move-radius candidates, reading each occupant's public ``.kind``. Enables an INFORMED
+        relocation choice (pick a cell by prospective same-kind fit) without widening the agent's reach to
+        the whole grid. Returns cells-only (counts 0) if no grid was provided (baseline)."""
+        cells = self._locale.empty_cells(self._move_radius)
+        if self._grid is None:
+            return [(c, 0, 0) for c in cells]
+        out = []
+        for cell in cells:
+            same = other = 0
+            for nb in self._grid.neighbourhood(cell, radius=self._obs_radius, moore=True):
+                occ = self._grid.occupant(nb)
+                if occ is not None:
+                    if occ.kind == self._own_kind:
+                        same += 1
+                    else:
+                        other += 1
+            out.append((cell, same, other))
+        return out
 
     def same_other_counts(self) -> tuple[int, int]:
         """Count occupied neighbours by kind, returning (same_kind, other_kind).
@@ -121,6 +146,47 @@ class SchellingAgent(Agent):
             census.move_to(self.cap("rng").choice(empties))
 
 
+class LLMSchellingAgent(SchellingAgent):
+    """A Schelling agent whose relocation TARGET is chosen by an LLM via the shared choice protocol.
+
+    The rule "unhappy => relocate to a nearby empty cell" is MODEL-owned; the LLM only picks WHICH empty
+    cell among the census's legal candidates, fail-closed to the random default on any failure. Its only
+    added authority is a mediated `model` capability — it holds no threshold/radius, so it can never
+    change the happiness rule or the move radius, only which legal empty cell it relocates into.
+    `decided_by`/`decide_reason` feed the shared H4 "did the LLM actually run" telemetry.
+    """
+
+    __slots__ = ("decided_by", "decide_reason")
+
+    def __init__(self, aid, kind: int, threshold: float, endowment=None) -> None:
+        super().__init__(aid=aid, kind=kind, threshold=threshold, endowment=endowment)
+        self.decided_by = None
+        self.decide_reason = None
+
+    def step(self) -> None:
+        self.decided_by = None          # no decision unless we actually relocate this tick
+        if self.happy():
+            return
+        census = self.cap("census")
+        empties = census.empty_cells()
+        if not empties:
+            return
+        census.move_to(self._choose_move(empties))
+
+    def _choose_move(self, empties):
+        from augment.llm_choice import request_choice
+        rng = self.cap("rng")
+        choice = request_choice(
+            self.cap("model"),
+            empties,
+            describe=lambda cell: f"empty cell at {cell}",   # a legal move target — no model params
+            default=lambda: rng.choice(empties),             # fail-closed to the random Schelling move
+        )
+        self.decided_by = choice.decided_by
+        self.decide_reason = choice.reason
+        return choice.value
+
+
 class SchellingModel(Model):
     """Owns the grid + population; endows each agent with its scoped census + private RNG.
 
@@ -139,10 +205,30 @@ class SchellingModel(Model):
         radius: int = 1,
         move_radius: int = 6,
         seed: int = 0,
+        llm_agents: object = False,
+        backend: object = None,
+        llm_budget=None,
+        llm_agent_cls: object = None,
     ) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
         self.threshold = threshold
+
+        # LLM tier — OPT-IN, default OFF (see SugarscapeModel for the rationale). Fail-closed: a set
+        # `llm_agents` with no injected backend refuses rather than silently running plain (H4).
+        self._llm_agents = llm_agents
+        if llm_agents and backend is None:
+            raise ValueError(
+                "llm_agents is set but no backend was injected — refusing to run plain while claiming "
+                "LLM (fail-closed). Pass backend=augmented_goose_backend(...) or a test stub."
+            )
+        if backend is not None:
+            from augment.manager import CapabilityManager  # lazy: plain model never pulls augment
+            self._manager = CapabilityManager(backend)
+        else:
+            self._manager = None
+        self.llm_decisions = 0
+        self.fallback_decisions = 0
 
         cells = [(x, y) for x in range(width) for y in range(height)]
         self.rng.shuffle(cells)
@@ -151,14 +237,23 @@ class SchellingModel(Model):
 
         for i in range(n_agents):
             kind = 0 if i < n_minority else 1
-            agent = SchellingAgent(aid=i, kind=kind, threshold=threshold)
+            is_llm = self._select_llm(llm_agents)
+            cls = (llm_agent_cls or LLMSchellingAgent) if is_llm else SchellingAgent
+            agent = cls(aid=i, kind=kind, threshold=threshold)
             self.grid.place(agent, cells[i])                 # place first — census binds to position
             locale = self.grid.locale_for(agent, radius=radius, moore=True)
-            # POLA endowment: a narrow neighbour census (NOT the raw locale) + a private RNG stream.
-            agent.endowment = self.endow(
-                census=NeighbourCensus(locale, own_kind=kind, move_radius=move_radius),
+            # POLA endowment: a narrow neighbour census (NOT the raw locale) + a private RNG stream
+            # (+ a mediated model handle for LLM agents — their ONLY added authority). The census also
+            # carries a counts-only, move-radius-bounded grid read for candidate_social_counts (informed
+            # relocation) — never neighbour objects nor the whole grid.
+            caps = dict(
+                census=NeighbourCensus(locale, own_kind=kind, move_radius=move_radius,
+                                       grid=self.grid, obs_radius=radius),
                 rng=self.rng_substream(i),
             )
+            if is_llm:
+                caps["model"] = self._manager.grant(i, budget=llm_budget)
+            agent.endowment = self.endow(**caps)
             self.add(agent)
 
         # Model-side metric (uses the grid it owns — NOT an agent capability): mean same-kind
@@ -189,6 +284,35 @@ class SchellingModel(Model):
     def count_unhappy(self) -> int:
         return sum(1 for a in self.agents if not a.happy())
 
+    # -- LLM tier plumbing (shared shape with SugarscapeModel / ZIMarketModel) --------------------
+    def _select_llm(self, llm_agents: object) -> bool:
+        """False/0 -> no draw (plain rng stream preserved); True/1 -> all LLM; a fraction -> Bernoulli."""
+        if llm_agents is False or llm_agents == 0:
+            return False
+        if llm_agents is True or llm_agents == 1:
+            return True
+        return self.rng.random() < float(llm_agents)
+
+    def step(self) -> None:
+        super().step()
+        if self._manager is not None:
+            from augment.llm_choice import tally_decisions
+            l, f = tally_decisions(self.agents)
+            self.llm_decisions += l
+            self.fallback_decisions += f
+
+    def fallback_rate(self) -> float:
+        total = self.llm_decisions + self.fallback_decisions
+        return (self.fallback_decisions / total) if total else 0.0
+
+    def assert_llm_ran(self) -> None:
+        """H4 detector: raise if the LLM tier is configured but produced zero llm-decided relocations."""
+        if self._manager is not None and self.llm_decisions == 0:
+            raise AssertionError(
+                "no LLM decisions occurred though llm_agents is set — the LLM tier silently fell back "
+                "to the random Schelling move (check the injected backend). See adversarial H4."
+            )
+
 
 # --------------------------------------------------------------------------------------------------
 # POLA leak ledger (doc 01 §8 style — honest about residuals):
@@ -201,6 +325,11 @@ class SchellingModel(Model):
 #   2. Public `.kind` coupling (NARROW, intentional). The census reads `neighbour.kind`. That single
 #      field is the deliberate observation contract; no other neighbour state is touched. This is
 #      strictly narrower than the core `LocaleView.neighbours()`, which returns whole agent objects.
+#      `candidate_social_counts()` extends this contract to the move-radius empty cells: for each legal
+#      relocation target it returns only integer (same, other) counts — never a neighbour object — so an
+#      INFORMED agent can pick a cell by prospective same-kind fit. It reads occupancy via the grid
+#      (already transitively reachable through `_locale`, so no NEW capability), bounded to those
+#      candidates and to public `.kind`; the public API still hands back only counts + cells.
 #
 #   3. Move candidates are *nearby* only (POLA-positive). `empty_cells()` is bounded by the locale's
 #      move radius — an agent never enumerates the whole grid, so relocation carries no global-view

@@ -333,6 +333,14 @@ impl SugarscapeModel {
                 frame.cells.push((x, y, s as f64));
             }
         }
+        // Agent positions overlay (markers on top of the sugar heatmap) so the agents are visible —
+        // otherwise the trace shows only the landscape (the "agents not drawn" defect).
+        let g = self.grid.borrow();
+        for a in self.agents.iter() {
+            let (x, y) = g.position_of(a.view.id);
+            frame.agents.push((x, y));
+        }
+        drop(g);
         frame
             .scalar("population", *self.population.last().unwrap_or(&0.0))
             .scalar("gini", *self.gini_series.last().unwrap_or(&0.0))

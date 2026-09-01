@@ -96,13 +96,18 @@ function sugarscape(seed = 42, ticks = 150) {
   // Frames are DENSE (one per tick, so series align to frames per schema rule 3); the heavy `cells`
   // (sugar heatmap) payload is attached only on sampled ticks to keep the trace file small.
   const sampleEvery = 5;
-  trace.frame(0, { cells: m.sugarCells(), scalars: { population: m.agents.length } });
+  // Agent positions overlay (markers on top of the sugar heatmap) so agents are visible, not just the
+  // landscape. Emitted alongside `cells` on the sampled frames.
+  const agentCells = () => m.agents.map((a) => m.grid.positionOf(a));
+  trace.frame(0, { cells: m.sugarCells(), agents: agentCells(), scalars: { population: m.agents.length } });
   const giniSeries = [gini(m.agents.map((a) => a.sugar))];
   for (let t = 1; t <= ticks; t++) {
     m.step();
     giniSeries.push(gini(m.agents.map((a) => a.sugar)));
-    const cells = t % sampleEvery === 0 || t === ticks ? m.sugarCells() : undefined;
-    trace.frame(t, { cells, scalars: { population: m.agents.length } });
+    const sampled = t % sampleEvery === 0 || t === ticks;
+    const cells = sampled ? m.sugarCells() : undefined;
+    const agents = sampled ? agentCells() : undefined;
+    trace.frame(t, { cells, agents, scalars: { population: m.agents.length } });
   }
   const pop = m.data("population");
   trace.series("population", pop).series("total_sugar", m.data("total_sugar")).series("gini", giniSeries);
