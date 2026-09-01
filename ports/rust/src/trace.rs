@@ -19,13 +19,16 @@ pub struct Frame {
     pub t: u64,
     /// Cells worth drawing: `(x, y, value)`. Empty for non-spatial models.
     pub cells: Vec<(i64, i64, f64)>,
+    /// Agent positions `(x, y)` drawn as MARKERS on top of `cells` (Sugarscape's cells are the sugar
+    /// heatmap, so agents need their own layer to be visible). Empty when not used.
+    pub agents: Vec<(i64, i64)>,
     /// Per-tick named metrics.
     pub scalars: Vec<(String, f64)>,
 }
 
 impl Frame {
     pub fn new(t: u64) -> Self {
-        Frame { t, cells: Vec::new(), scalars: Vec::new() }
+        Frame { t, cells: Vec::new(), agents: Vec::new(), scalars: Vec::new() }
     }
     pub fn scalar(mut self, name: &str, v: f64) -> Self {
         self.scalars.push((name.to_string(), v));
@@ -145,6 +148,16 @@ impl Trace {
                     let _ = write!(s, "{x},{y},");
                     push_number(&mut s, *v);
                     s.push(']');
+                }
+                s.push(']');
+            }
+            if !frame.agents.is_empty() {
+                s.push_str(",\"agents\":[");
+                for (ai, (x, y)) in frame.agents.iter().enumerate() {
+                    if ai > 0 {
+                        s.push(',');
+                    }
+                    let _ = write!(s, "[{x},{y}]");
                 }
                 s.push(']');
             }

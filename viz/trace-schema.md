@@ -24,6 +24,10 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
     {
       "t": 0,                               // tick index
       "cells": [[0,0,1],[3,4,2], ...],      // optional (spatial): [x, y, value] for occupied/notable cells
+      "agents": [[7,3],[12,9], ...],        // optional (spatial): [x, y] agent positions, drawn as
+                                            //   MARKERS on top of `cells`. Used by Sugarscape, whose
+                                            //   `cells` are the sugar heatmap, so agents need their
+                                            //   own layer to be visible.
       "scalars": { "segregation": 0.50, "unhappy": 407 }  // optional: per-tick metrics
     }
   ],

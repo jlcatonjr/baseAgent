@@ -27,11 +27,17 @@ if (!d3 || typeof d3.scaleLinear !== "function") {
 const fmt = (v) => (typeof v !== "number" ? v : Number.isInteger(v) ? v : v.toFixed(3));
 
 function checkTrace(trace) {
-  const out = { cells: 0, series: 0, events: 0 };
+  const out = { cells: 0, series: 0, events: 0, agents: 0 };
   // grid path (categorical legend OR scalar ramp) — a mid frame
   if (trace.grid && trace.frames && trace.frames.length) {
     const frame = trace.frames[Math.floor(trace.frames.length / 2)];
     const scalar = trace.cell_kind === "scalar";
+    // agent overlay (markers on top of cells; used by sugarscape over the sugar heatmap)
+    for (const a of frame.agents || []) {
+      if (!Array.isArray(a) || a.length < 2 || typeof a[0] !== "number" || typeof a[1] !== "number")
+        throw new Error(`agent overlay entry not [x,y]: ${JSON.stringify(a)}`);
+      out.agents++;
+    }
     if (scalar) {
       const vmax = (trace.legend && trace.legend.max && +trace.legend.max.color) ||
                    d3.max(frame.cells || [], (c) => c[2]) || 1;

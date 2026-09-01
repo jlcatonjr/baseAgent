@@ -30,6 +30,12 @@ edits the frozen core (avoids conflicts with sibling model builders).
 Honest ceiling (doc 01 §2 / §8): this POLA is discipline + trust in Python, not a runtime boundary —
 plain agents are trusted modeler code. Nothing here claims otherwise.
 
+Opt-in LLM tier (default OFF): `ZIMarketModel(llm_agents=…, backend=…)` endows some/all traders as
+`LLMTrader`, whose posted PRICE is a mediated LLM choice via `request_value` over the no-loss range
+(`[1,value]` buyer / `[cost,ceiling]` seller). Because an out-of-range answer fails closed to the ZI
+random price, the LLM can never bid above its value or ask below its cost — the market's core invariant
+stays model-enforced. With `llm_agents=False` (default) `ZITrader` is exactly the plain agent above.
+
 Run:  python3 models/zi_traders.py       (prints efficiency + CE-vs-realized price)
 Test: python3 tests/test_zi_traders.py
 """
@@ -202,6 +208,60 @@ class ZITrader(Agent):
         self.active = False
 
 
+class LLMTrader(ZITrader):
+    """A trader whose posted PRICE is chosen by an LLM via the shared scalar protocol (`request_value`).
+
+    The no-loss budget constraint is the MODEL-owned range — buyer `[1, value]`, seller `[cost, ceiling]`
+    — passed to `request_value`. An out-of-range answer fails closed to the ZI random draw, so the LLM
+    can NEVER bid above its value or ask below its cost: the market's core invariant is enforced by the
+    range, not trusted to the agent. The LLM sees only PUBLIC market state (best bid/ask, ceiling) plus
+    its own range; no other trader's private valuation is exposed. `decided_by` feeds the H4 telemetry.
+    """
+
+    __slots__ = ("decided_by", "decide_reason")
+
+    def __init__(self, aid: object, role: str, valuation: int) -> None:
+        super().__init__(aid=aid, role=role, valuation=valuation)
+        self.decided_by = None
+        self.decide_reason = None
+
+    def step(self) -> None:
+        self.decided_by = None
+        if not self.active:
+            return
+        market = self.cap("market")
+        fill = market.my_fill()
+        if fill is not None:
+            self._settle(fill)
+            return
+        if self.role == "buyer":
+            lo, hi = 1, self.valuation
+            price = self._choose_price(lo, hi, market)
+            result = market.post_bid(price)
+        else:
+            lo, hi = self.valuation, market.ceiling()
+            price = self._choose_price(lo, hi, market)
+            result = market.post_ask(price)
+        if result is not None:
+            self._settle(result)
+
+    def _choose_price(self, lo: int, hi: int, market) -> int:
+        from augment.llm_choice import request_value
+        rng = self.cap("rng")
+        context = (
+            f"You are a {self.role} in a continuous double auction. Public state: "
+            f"best bid={market.best_bid()}, best ask={market.best_ask()}, ceiling={market.ceiling()}."
+        )
+        choice = request_value(
+            self.cap("model"), lo, hi,
+            default=lambda: rng.randint(lo, hi),   # fail-closed to the ZI-C random price (in range)
+            context=context,
+        )
+        self.decided_by = choice.decided_by
+        self.decide_reason = choice.reason
+        return choice.value
+
+
 # ---------------------------------------------------------------------------------------------
 # The model: builds the demand/supply schedule, endows the traders, runs trading periods.
 # ---------------------------------------------------------------------------------------------
@@ -245,12 +305,31 @@ def competitive_equilibrium(values: list[int], costs: list[int]) -> tuple[float,
 class ZIMarketModel(Model):
     """Owns the Market and a population of ZI-C traders; grants each a MarketHandle + RNG stream."""
 
-    def __init__(self, seed: int = 0, ceiling: int = 200) -> None:
+    def __init__(self, seed: int = 0, ceiling: int = 200,
+                 llm_agents: object = False, backend: object = None, llm_budget=None,
+                 llm_agent_cls: object = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         values, costs = make_schedule()
         self.ceiling = ceiling
         self.market = Market(ceiling=ceiling)             # the model owns the order book
         self.ce_price, self.ce_quantity, self.max_surplus = competitive_equilibrium(values, costs)
+
+        # LLM tier — OPT-IN, default OFF. Fail-closed if set without an injected backend (H4).
+        self._llm_agents = llm_agents
+        self._llm_budget = llm_budget
+        self._llm_agent_cls = llm_agent_cls
+        if llm_agents and backend is None:
+            raise ValueError(
+                "llm_agents is set but no backend was injected — refusing to run plain while claiming "
+                "LLM (fail-closed). Pass backend=augmented_goose_backend(...) or a test stub."
+            )
+        if backend is not None:
+            from augment.manager import CapabilityManager  # lazy: plain model never pulls augment
+            self._manager = CapabilityManager(backend)
+        else:
+            self._manager = None
+        self.llm_decisions = 0
+        self.fallback_decisions = 0
 
         # Integer aids: `rng_substream` keys the per-agent RNG on hash((seed, aid)); integers hash
         # to themselves, so the substreams are reproducible ACROSS processes (string/tuple keys
@@ -260,14 +339,40 @@ class ZIMarketModel(Model):
         for k, cost in enumerate(costs):
             self._make_trader(len(values) + k, role="seller", valuation=cost)
 
+    def _select_llm(self, llm_agents: object) -> bool:
+        """False/0 -> no draw (plain rng stream preserved); True/1 -> all LLM; a fraction -> Bernoulli."""
+        if llm_agents is False or llm_agents == 0:
+            return False
+        if llm_agents is True or llm_agents == 1:
+            return True
+        return self.rng.random() < float(llm_agents)
+
     def _make_trader(self, aid, role: str, valuation: int) -> None:
-        trader = ZITrader(aid=aid, role=role, valuation=valuation)
-        # POLA endowment: ONLY a market handle (bound to this trader) + a private RNG substream.
-        trader.endowment = Endowment(
+        is_llm = self._select_llm(self._llm_agents)
+        cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader
+        trader = cls(aid=aid, role=role, valuation=valuation)
+        # POLA endowment: ONLY a market handle (bound to this trader) + a private RNG substream
+        # (+ a mediated model handle for LLM traders — their ONLY added authority).
+        caps = dict(
             market=MarketHandle(self.market, trader),
             rng=self.rng_substream(aid),
         )
+        if is_llm:
+            caps["model"] = self._manager.grant(aid, budget=self._llm_budget)
+        trader.endowment = Endowment(**caps)
         self.add(trader)
+
+    def fallback_rate(self) -> float:
+        total = self.llm_decisions + self.fallback_decisions
+        return (self.fallback_decisions / total) if total else 0.0
+
+    def assert_llm_ran(self) -> None:
+        """H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices."""
+        if self._manager is not None and self.llm_decisions == 0:
+            raise AssertionError(
+                "no LLM decisions occurred though llm_agents is set — the LLM tier silently fell back "
+                "to the ZI random price (check the injected backend). See adversarial H4."
+            )
 
     def _all_settled(self) -> bool:
         # An untraded trader is "done for the period" once it can no longer improve the book toward
@@ -283,6 +388,11 @@ class ZIMarketModel(Model):
         for _ in range(max_ticks):
             before = len(self.market.transactions)
             self.scheduler.step(self.agents, self.rng)
+            if self._manager is not None:
+                from augment.llm_choice import tally_decisions
+                l, f = tally_decisions(self.agents)
+                self.llm_decisions += l
+                self.fallback_decisions += f
             self.ticks += 1
             if len(self.market.transactions) == before:
                 stale += 1

@@ -66,9 +66,13 @@ def test_census_hides_neighbour_objects():
     assert isinstance(same, int) and isinstance(other, int)
     for cell in census.empty_cells():
         assert isinstance(cell, tuple) and len(cell) == 2  # cells, not agents
+    # candidate_social_counts returns (cell, same, other) — counts + cells, never a neighbour object.
+    for cell, s, o in census.candidate_social_counts():
+        assert isinstance(cell, tuple) and len(cell) == 2
+        assert isinstance(s, int) and isinstance(o, int)
     # No public method hands back a neighbour object.
     public = [n for n in dir(census) if not n.startswith("_")]
-    assert set(public) == {"same_other_counts", "empty_cells", "move_to"}, public
+    assert set(public) == {"same_other_counts", "empty_cells", "move_to", "candidate_social_counts"}, public
 
 
 def test_plain_agent_no_llm():

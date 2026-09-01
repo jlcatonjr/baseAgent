@@ -16,6 +16,9 @@ the proof of T-A4 (augmentation adds a capability, it does not change the base c
 | `Ask` / `AskError` | mirror the WIT `result<string, ask-error>` (`rate-limited` / `refused` / `backend-unavailable`) so the surface is identical across ports |
 | `caveat.py` (Track D logic) | **attenuation as data** — `Caveat`/`CaveatSet` over a pinned, finite, decidable check vocabulary; evaluated fail-closed at the manager; `handle.attenuate(...)` delegates a strictly narrower handle |
 | `example.py` | a runnable `AugmentedMover` that delegates its decision to the model and fails safe |
+| `llm_choice.py` | the **model-agnostic choice protocol** every ABM model uses to request a decision from an LLM: `request_choice` (discrete option set), `request_value` (bounded scalar, e.g. a ZI price), strict length-bounded integer parsers, and `tally_decisions` — all **fail-closed** to a caller-supplied deterministic default |
+| `backends/augmented_goose_backend.py` | the **blessed default backend** for a model-augmented agent (`augmented_goose_backend`, re-exported from `augment`): Goose behind the `ModelBackend` seam, with the `goose_infra` (blank/agentteams) harness axis and the `confine` OS-sandbox axis; provider is OpenRouter (`qwen/qwen3.8-flash`). NOT an ambient default — plain agents never touch it |
+| `backends/goose_adapter.py` | the `GooseBackendTransport` that drives a headless `goose run` behind `ModelBackend`, fail-closed |
 
 ## The five invariants it enforces (all demonstrated in-session)
 
@@ -62,8 +65,11 @@ agent's reach entirely:
   `lockdown` authored in `../ports/endojs/harden.mjs`, `npm i ses` blocked in-session.)*
 - **Layer B** — the agent's code as a WASM component; the backend is simply not in its instance.
   *(WASM toolchain blocked in-session.)*
-- **Layer C** — the Goose/native process confined outside-in (macOS Seatbelt / Linux
-  seccomp-Landlock). *(Sandbox blocks the profile build.)*
+- **Layer C** — the Goose/native process confined outside-in by `serve/deploy/confine-run.sh`
+  (Linux: bwrap read-only-root + `--unshare-net` + NoNewPrivs + credential read-exclusion,
+  enforcement-verified; macOS: `sandbox-exec` with a path-agnostic Seatbelt profile). The launcher is
+  emitted from agentteams and kept byte-identical (`tests/test_confine_run_parity.py`). **seccomp-bpf +
+  Landlock are a further hardening layer, not yet added** (`docs/residuals-register.md` R2).
 
 Those layers are gated on **Track G** empirical evidence (running the confinement prototypes), which
 the live sandbox blocks. This module is the piece that *did not* need them to be real — and the

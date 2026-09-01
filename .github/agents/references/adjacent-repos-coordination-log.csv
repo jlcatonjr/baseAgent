@@ -1,3 +1,5 @@
 date,adjacent_repo,direction,outcome
 2026-08-27,agentteams,outbound,REQUEST: P1-1 Goose macOS Seatbelt OS-confinement
 2026-08-29,agentteams,inbound,COMPLETED: P1-1 merged (PR #154); is_sandbox_capable('goose')=True on macOS
+2026-08-31,agentteams,outbound,"HANDOFF to agentteams-83: framework-neutral Linux OS-sandbox emitter (Linux works like Seatbelt; NOT goose-gated). Spec: cross-orchestrator-requests/2026-W36-agentteams-linux-agnostic-sandbox.md; reference impl: serve/deploy/confine-run.sh (deny-verified 6/6). baseAgent blocked from editing agentteams (governance + classifier); agentteams implements under own @security."
+2026-08-31,agentteams,inbound,"COMPLETED+MERGED: framework-neutral Linux OS-sandbox emitter — agentteams PR #2 (merge bb2ecea, feat bd7521a); wired via base.extra_output_files for ALL frameworks; emits verbatim to repo-root sandbox/confine-run.sh; 110 sandbox tests. baseAgent RE-SYNCED: confine-run.sh -> canonical sha 7d6f3a51 (header genericized, body byte-identical), parity test re-pinned, deny 6/6 reproduced. RESPONSE.md added to baseAgent tree."

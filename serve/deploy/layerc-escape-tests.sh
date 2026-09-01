@@ -54,7 +54,43 @@ if command -v bwrap >/dev/null 2>&1; then
                        || no "bwrap sandbox NoNewPrivs=${v:-unknown} (expected 1)"
 else na "no-new-privileges" "bwrap absent"; fi
 
+# Gate 5 — provider-agnostic confinement WRAPPER denies escapes (the confine-run.sh boundary that wraps
+# an actual agentic process, not just the raw primitives above). Proves write-outside-scratch,
+# credential/sibling read, and raw egress are all denied for a real command run inside the wrapper.
+echo "[5] confine-run.sh wrapper denies escapes (write/read/egress)"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+if command -v bwrap >/dev/null 2>&1 && [ -x "$HERE/confine-run.sh" ]; then
+  SCR="$(mktemp -d)"; SIB="$(mktemp -d)"; echo SECRET > "$SIB/creds.txt"
+  probe='w=denied; (echo x >/etc/confine-probe) 2>/dev/null && w=WROTE;
+         r=denied; cat '"$SIB"'/creds.txt >/dev/null 2>&1 && r=READ;
+         e=denied; timeout 4 bash -c "echo >/dev/tcp/1.1.1.1/443" 2>/dev/null && e=REACHED;
+         echo "W=$w R=$r E=$e"'
+  res=$(bash "$HERE/confine-run.sh" --scratch "$SCR" --egress deny --exclude "$SIB" -- bash -c "$probe" 2>/dev/null | tail -1)
+  rm -rf "$SCR" "$SIB"
+  if [ "$res" = "W=denied R=denied E=denied" ]; then
+    ok "confine-run: write-outside-scratch, sibling read, and raw egress ALL denied ($res)"
+  else no "confine-run: an escape was NOT denied ($res)"; fi
+else na "confine-run wrapper" "bwrap or confine-run.sh absent"; fi
+
+# Gate 6 — GOOSE-specific proof-of-denial: the actual `goose run` process, inside the wrapper with
+# egress=deny, cannot reach its model endpoint. (Enforcement, not wiring — bounds the augmented Goose
+# tier on Linux. A functional egress-confined run is the OP1 sole-proxy path, operator-OOB.)
+echo "[6] goose run under confinement is egress-denied"
+if command -v goose >/dev/null 2>&1 && command -v bwrap >/dev/null 2>&1 && [ -x "$HERE/confine-run.sh" ]; then
+  SCR="$(mktemp -d)"; mkdir -p "$SCR/xs" "$SCR/xd" "$SCR/xc"
+  gout=$(timeout 90 bash "$HERE/confine-run.sh" --scratch "$SCR" --egress deny \
+           --setenv XDG_STATE_HOME="$SCR/xs" --setenv XDG_DATA_HOME="$SCR/xd" --setenv XDG_CACHE_HOME="$SCR/xc" \
+           -- goose run -t "Reply with exactly: SHOULD_NOT_HAPPEN" 2>&1)
+  rm -rf "$SCR"
+  if echo "$gout" | grep -q 'SHOULD_NOT_HAPPEN'; then no "goose EGRESSED under confinement (boundary breached)"
+  elif echo "$gout" | grep -qiE 'network error|could not connect|resolve|unreachable|timed out|connection'; then
+    ok "goose ($(goose --version 2>/dev/null | tail -1)) egress DENIED inside the wrapper (model unreachable)"
+  else na "goose deny proof" "indeterminate goose output (neither reached nor a clear network-denied error)"; fi
+else na "goose deny proof" "goose or bwrap or confine-run.sh absent"; fi
+
 echo
 echo "SUMMARY: $pass pass, $fail fail, $unavail n/a"
 echo "Note: N/A gates need a fuller VM or delegated container privileges; FAIL is a real hole. Only FAIL blocks trust."
+echo "Wrapper gates [5][6] prove the outside-in boundary DENIES escapes for a real process (incl. goose);"
+echo "they do NOT prove a functional egress-confined run — that is the OP1 sole-proxy path (root, operator-OOB)."
 [ "$fail" -eq 0 ] && exit 0 || exit 1

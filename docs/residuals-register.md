@@ -88,6 +88,20 @@ instantiation (`03-architecture-spec.md` §6.4, §6.5).
   verification debt;
 - **integrity monitoring** of the boundary configuration (sandbox profile, WASI grants, mediation
   wiring, proxy allow-list, cgroup/limits) so drift or tampering is detected.
+- **Linux augmented-Goose outside-in boundary (bound, not a closure).** On Linux, agentteams emits no
+  Goose OS profile, so baseAgent supplies the boundary itself: `serve/deploy/confine-run.sh` wraps
+  `goose run` (and any agentic provider) in bwrap read-only-root + `--unshare-net` + NoNewPrivs +
+  credential/sibling read-exclusion. Enforcement — not just wiring — is re-proven on-target by the
+  deny test (`serve/deploy/layerc-escape-tests.sh` gates [5][6]): write-outside-scratch, sibling/
+  credential read, and the real `goose` process's raw egress are all denied on this kernel + Goose
+  build. **Still open, never closed:** the *functional* egress-confined run is the OP1 sole-proxy
+  path (root + applied netns, operator-OOB); **seccomp-bpf + Landlock** syscall-filtering is a
+  further hardening layer not yet added; and T6 exfil through the sanctioned endpoint remains R1.
+  The provider-agnostic launcher `serve/deploy/confine-run.sh` OS-dispatches; on **macOS** it uses
+  `sandbox-exec` with a generated Seatbelt profile, **AUTHORED but enforcement- AND profile-syntax-
+  UNVERIFIED** off a macOS host (no `sandbox-exec` on Linux to even parse the profile). The `confine`
+  axis (independent of the Goose harness) never *claims* confinement the on-target deny test has not
+  established for that OS + build.
 
 **How it is monitored.** Integrity monitoring / attestation of the boundary config with alerting on
 drift; the acceptance gates re-run as escape tests (each must **fail closed**) before every

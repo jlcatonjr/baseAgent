@@ -11,9 +11,14 @@ from .caveat import (
     Caveat, CaveatSet, Decision, NO_CAVEATS, PINNED_VOCABULARY,
     max_prompt_len, prompt_prefix, deny_substring, expires_after_tick, max_calls,
 )
+# The blessed backend for a MODEL-AUGMENTED agent (baseAgent's augmented tier uses Goose). This is NOT
+# an ambient global default — plain agents hold no model capability and never touch it (brief.json:
+# Goose is optional, never the base). See augment/backends/augmented_goose_backend.py.
+from .backends.augmented_goose_backend import augmented_goose_backend
 
 __all__ = [
     "Ask", "AskError", "CapabilityManager", "ModelAccess", "ModelBackend",
     "Caveat", "CaveatSet", "Decision", "NO_CAVEATS", "PINNED_VOCABULARY",
     "max_prompt_len", "prompt_prefix", "deny_substring", "expires_after_tick", "max_calls",
+    "augmented_goose_backend",
 ]

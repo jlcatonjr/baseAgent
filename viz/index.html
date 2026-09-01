@@ -189,7 +189,7 @@ function gini(xs) {
 
 // ---- LiveEngine adapters — one per model, all bind the same interface ---------------------------
 // interface: meta() -> {model, grid?, legend?, cell_kind}; reset(); snapshot()->delta; advance()->delta
-//   delta: { t, cells?:[[x,y,v]], scalars?:{}, events?:[{t,kind,price}], done?:bool }
+//   delta: { t, cells?:[[x,y,v]], agents?:[[x,y]], scalars?:{}, events?:[{t,kind,price}], done?:bool }
 // A wasm-compiled engine implements the SAME interface (operator-OOB to build); nothing else changes.
 function schellingEngine(p) {
   const width = +p.width || 30, height = +p.height || 30, threshold = +p.param || 0.55, seed = +p.seed || 0;
@@ -214,14 +214,16 @@ function sugarscapeEngine(p) {
     for (const [k, v] of m.field.sugar) if (v > 0) { const [x, y] = k.split(",").map(Number); out.push([x, y, v]); }
     return out;
   };
+  // Agent positions overlay — the sugar heatmap is `cells`, so agents need their own layer to show.
+  const agentCells = () => m.agents.map((a) => m.grid.positionOf(a));
   const scal = () => ({ population: m.agents.length, total_sugar: m.data("total_sugar").at(-1),
     gini: gini(m.agents.map((a) => a.sugar)) });
   return {
     meta: () => ({ model: "sugarscape", grid: { width, height }, cell_kind: "scalar",
       legend: { max: { label: "sugar", color: "4" } } }),
     reset() { m = new SugarscapeModel({ n, width, height, seed }); m.recordBaseline(); },
-    snapshot: () => ({ t: m.ticks, cells: sugarCells(), scalars: scal() }),
-    advance() { m.step(); return { t: m.ticks, cells: sugarCells(), scalars: scal(),
+    snapshot: () => ({ t: m.ticks, cells: sugarCells(), agents: agentCells(), scalars: scal() }),
+    advance() { m.step(); return { t: m.ticks, cells: sugarCells(), agents: agentCells(), scalars: scal(),
       done: m.ticks > 20 && m.agents.length > 0 &&
         m.data("population").slice(-6).every((v) => v === m.agents.length) }; },
   };
@@ -289,12 +291,15 @@ const PARAM_LABEL = { schelling: TOL, sugarscape: NAG, zi: null,
 
 // ---- live state + recorder ----------------------------------------------------------------------
 let engine = null, meta = null, rafId = null, lastTs = 0, acc = 0, lastRenderTs = 0, lastDelta = null;
-let curCells = [], curMap = new Map(), spotlight = null;
+let curCells = [], curMap = new Map(), spotlight = null, curAgents = [];
 const rec = { frames: [], series: {}, events: [] };   // accumulated live -> baseagent-trace/v1
 
 function record(delta) {
-  if (meta.grid) rec.frames.push({ t: delta.t, cells: delta.cells || [],
-    scalars: { ...(delta.scalars || {}) } });
+  if (meta.grid) {
+    const fr = { t: delta.t, cells: delta.cells || [], scalars: { ...(delta.scalars || {}) } };
+    if (delta.agents) fr.agents = delta.agents;   // carry the agent overlay into a downloaded trace
+    rec.frames.push(fr);
+  }
   for (const [k, v] of Object.entries(delta.scalars || {})) (rec.series[k] ||= []).push(v);
   if (delta.events && delta.events.length) rec.events.push(...delta.events);
 }
@@ -317,6 +322,7 @@ function scalarRamp(cells) {
 function drawGrid(delta) {
   if (!meta.grid) { $("space-sub").textContent = "non-spatial model — see charts →"; return; }
   curCells = delta.cells || [];
+  if (delta.agents !== undefined) curAgents = delta.agents;   // keep last agents on cells-only redraws
   curMap = new Map(curCells.map((c) => [c[0] + "," + c[1], c[2]]));
   ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--empty") || "#1a1d26";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -327,7 +333,19 @@ function drawGrid(delta) {
     ctx.fillStyle = scalar ? ramp(c[2]) : ((meta.legend[c[2]] && meta.legend[c[2]].color) || "#888");
     ctx.fillRect(c[0] * cellPx, c[1] * cellPx, cellPx, cellPx);
   }
-  $("space-sub").textContent = `${meta.grid.width}×${meta.grid.height}`;
+  // Agent overlay: markers drawn ON TOP of the cell layer (Sugarscape's cells are the sugar heatmap,
+  // so its agents live in their own `agents:[[x,y]]` layer — otherwise they are invisible).
+  if (curAgents && curAgents.length) {
+    const r = Math.max(1, Math.floor(cellPx * 0.34));
+    ctx.fillStyle = "#0b0d12"; ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1;
+    for (const a of curAgents) {
+      ctx.beginPath();
+      ctx.arc(a[0] * cellPx + cellPx / 2, a[1] * cellPx + cellPx / 2, r, 0, 2 * Math.PI);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+  $("space-sub").textContent = `${meta.grid.width}×${meta.grid.height}`
+    + (curAgents.length ? ` · ${curAgents.length} agents` : "");
 }
 
 // ---- scalars + legend ---------------------------------------------------------------------------
