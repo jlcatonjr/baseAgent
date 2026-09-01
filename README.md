@@ -1,171 +1,131 @@
-# ResearchTeam
+# baseAgent
 
-Conduct rigorous, source-grounded scholarly research with agent-based workflows and robust update safety.
+A generalized, **POLA-enforcing agent-based-modeling (ABM) framework** whose language-neutral
+template ports to C, Rust, C++, Python, Julia, and hardened JavaScript (Endo.js / SES).
 
-## What is ResearchTeam?
+Every agent is **first** an ordinary object-oriented ABM object — state, behavior, and a `step()`
+scheduled by the model, exactly like NetLogo, MASON, MESA, Repast, or Agents.jl. What is different
+is *how an agent reaches the world*: only through its **endowment**, the set of object-capabilities
+the model granted it at construction. There is no ambient authority and no back-reference to the
+model. An LLM is not special — it is **one more capability** an agent may be endowed with, an
+*augmentation* of the base class, never the base itself.
 
-ResearchTeam is a pip-installable framework for producing well-structured research reports with verified citations, using agent-based workflows. All claims are grounded in peer-reviewed or reputable scholarly sources, with Chicago-style citations. Once installed, a derived project can receive infrastructure updates automatically — without touching user research content.
+That single design choice is what makes the framework simultaneously:
 
-## Installation
+- **Secure** — confinement and the caveat machinery engage *only* where the LLM / agentic-harness
+  capability is actually held. An agent that calls the model never inherits the model's authority
+  (confused-deputy-safe); augmentation is itself attenuable and revocable.
+- **Efficient** — a plain agent runs native and fast and pays **no** per-agent LLM or
+  adversarial-confinement cost. That is the common ABM case: many cheap agents.
+- **Flexible** — capabilities are à la carte. A single model freely mixes plain and LLM-augmented
+  agents, and each capability (a scoped locale view, an RNG stream, a market handle, model access) is
+  granted explicitly and minimally by default.
+
+## The one invariant
+
+> An agent is a plain OOP object that reaches the world **only through its endowment**. No ambient
+> authority, no model back-reference. Adding an LLM means adding the `model-access` capability — the
+> same base class, one extra grant.
+
+Where a language *enforces* this differs, and the framework is honest about it: Rust makes it
+compile-time (ownership), Endo.js / SES makes it a runtime boundary (hardened closures), and
+C / C++ / Julia / Python make it discipline that an OS-confinement layer must backstop.
+
+## Two media in one framework
+
+baseAgent is deliberately two things at once — see
+[docs/modeling-vs-production.md](docs/modeling-vs-production.md):
+
+1. **A modeling medium** — a runnable ABM engine you use today to build and study models. This half
+   is real, tested, and fast.
+2. **A secure-production medium** — a security architecture for deploying potentially adversarial,
+   LLM-augmented agents. This half is a *sound foundation and an honest map of the build-out*: the
+   enforcement **logic** (mediation, revocation, budgets, fail-closed caveats) is validated
+   in-session, but the **unforgeable runtime boundary** (SES / WASM / OS confinement) is
+   operator-out-of-band because the in-session sandbox blocks those toolchains. Do not deploy the
+   reference implementation as-is as your safety boundary against untrusted agents.
+
+Throughout the repo, **"OOB" (operator-out-of-band)** marks a claim whose real check needs a
+toolchain the development sandbox blocks (rustc, clang `wasm32`, `wasmtime`, `npm i ses`, …); the
+source is authored for correctness against the shared contracts and the Python reference, and the
+operator's first build is the real check.
+
+## Quick start — run the Python reference
+
+The runnable, in-session-validated anchor is the Python reference in [baseagent/](baseagent/) with
+three canonical models in [models/](models/):
 
 ```bash
-pip install git+https://github.com/jlcatonjr/researchteam.git
+python3 -m pytest -q tests/          # core, models, augmentation, caveats, serve tier
+python3 models/schelling.py          # segregation: mean same-kind fraction 0.50 → 0.91
+python3 models/sugarscape.py         # rules G+M: population 400 → carrying capacity 235, Gini 0.363
+python3 models/zi_traders.py         # Gode–Sunder ZI-C: allocative efficiency 0.95, price → CE 105
 ```
 
-## Quick Start
+Each model is POLA-structured — agents are endowed only with scoped capabilities (a census / locale
+/ sugar-view / market handle plus an RNG stream), never the model or the whole world — and each
+reproduces its textbook emergent result.
 
-### New project (recommended)
+## Repository layout
 
-```bash
-researchteam init my-research-project
-cd my-research-project
-```
-
-`init` scaffolds a complete project directory, runs `git init`, and makes an initial commit. Edit `brief.json` to describe your project before running any agents.
-
-### Existing clone
-
-```bash
-git clone https://github.com/jlcatonjr/researchteam.git my-research-project
-cd my-research-project
-```
-
-Then follow the onboarding steps in `CLAUDE.md` or `.github/copilot-instructions.md`.
-
-## CLI Reference
-
-| Command | Description |
+| Path | What it is |
 |---|---|
-| `researchteam init [name]` | Scaffold a new project from the upstream template |
-| `researchteam update` | Sync layer-2 files from upstream, then run agentteams update |
-| `researchteam update --layer2-only` | Sync layer-2 files only; skip agentteams |
-| `researchteam update --dry-run` | Preview changes without writing files |
-| `researchteam update --yes` | Apply all changes without interactive prompts (for CI) |
-| `researchteam status` | Show marker info and CLI version |
-| `researchteam --version` | Print CLI version |
+| [baseagent/](baseagent/) | **Python reference core** (Tracks A + B): `Agent`, `Endowment`, schedulers, model-owned `Grid` exposed as a scoped `LocaleView`. POLA by construction. |
+| [models/](models/) | Canonical ABMs on the core — Schelling, Sugarscape, zero-intelligence traders. |
+| [augment/](augment/) | **Augmented / confined tier** (Track C): the `CapabilityManager` (sole importer of the model backend, single mediation site), the attenuated `ModelAccess` handle, and caveats-as-data (Track D). Built on the frozen core without editing it. |
+| [serve/](serve/) | **Application-tier host reference**: durable revocation / budget / audit store, mediated egress (DLP), limits, multi-tenancy, gateway, secrets. App-tier durability and discipline — **not** a runtime boundary (it runs in the agent's address space; bypass tests prove it). |
+| [wit/](wit/) | `baseagent-abm.wit` — the language-neutral capability contract every port binds: the base `step` plus the à-la-carte locale / rng / market capabilities and the `model-access` augmentation. |
+| [ports/](ports/) | The same two contracts realized in C, Rust, C++, Julia, and Endo.js. C and Endo.js are the two canonical anchors (bare-metal-efficiency and hardened-ocap tiers). |
+| [wasm/](wasm/) | **Route-W**: the WASM-baseline confinement path — a frozen, main-owned WIT world plus the one JS host and a conformance harness that checks the backend is unreachable from a guest's import surface. |
+| [viz/](viz/) | Language-neutral trace schema (`baseagent-trace/v1`) and a single D3 template that renders any port's trace unchanged — visualization integrated regardless of source language. |
+| [Projects/](Projects/) | The **scholarly-research half**: source-grounded literature reviews and specifications (see below). |
+| [docs/](docs/) | Protocols, specs, runbooks, and [docs/baseAgentForBeginners/](docs/baseAgentForBeginners/) (audience-tiered guides + the production-readiness report). |
+| [tests/](tests/) | The pytest suite exercising the core, models, augmentation, caveats, and the serve tier. |
 
-### `init` options
+## The scholarly-research half
 
-```
-researchteam init [name] [--ref REF] [--remote URL]
-```
+baseAgent carries a heavy, source-grounded research element: every architectural claim is backed by
+peer-reviewed or primary computer-science sources, cited in Chicago style. The literature reviews and
+specifications live under [Projects/](Projects/):
 
-- `name` — directory to create (defaults to current directory if empty)
-- `--ref` — upstream git ref to scaffold from (default: `main`)
-- `--remote` — git remote URL to set as `origin` after init
+| Project | Focus |
+|---|---|
+| `ABMComputation/` | Agent-based computation — foundations and theory. |
+| `ABMFrameworks/` | Survey of ABM frameworks (NetLogo, MASON, MESA, Repast, Agents.jl, FLAME, Helipad, peers). |
+| `SecurityPOLA/` | Agentic security, the Principle of Least Authority, and the object-capability model. |
+| `CapabilityArchitecture/` | The architecture-and-capability specification and development metaplan that the reference implementations realize. |
+| `LanguageAnchorSelection/` | The rationale for the C and Endo.js canonical anchors. |
+| `CorpusSmokeTest/` | Source-corpus validation. |
 
-### `update` options
+Bibliographies live at `Projects/*/references/bibliography.bib`. No reference is fabricated; every
+citation is verifiable in its project bibliography.
 
-```
-researchteam update [--yes] [--dry-run] [--layer2-only] [--ref REF]
-```
+## Language ports at a glance
 
-- `--yes / -y` — skip interactive confirmation; required in CI
-- `--dry-run` — show what would change without writing files
-- `--layer2-only` — only sync layer-2 files; skip `agentteams --update --merge`
-- `--ref` — override the upstream ref (default: value in `.researchteam` marker)
+All six ports bind the same [wit/](wit/) interface spine and emit the same [viz/](viz/) trace schema.
 
-## Update Architecture
-
-ResearchTeam infrastructure is split into two independently updatable layers:
-
-| Layer | What it covers | Update mechanism |
+| Port | In-session status | Enforcement of the endowment invariant |
 |---|---|---|
-| **Layer-1** (agentteams-managed) | `.github/agents/`, `copilot-instructions.md` | `agentteams --update --merge` |
-| **Layer-2** (researchteam-managed) | `CLAUDE.md`, `docs/`, `scripts/`, `.claude/`, `README.md` | `researchteam update --layer2-only` |
+| **Python** ([baseagent/](baseagent/)) | ✅ validated (pytest) | reference semantics; discipline, not a runtime boundary (honest ceiling) |
+| **C** (`ports/c/`, canonical) | ✅ validated (clang) | opaque `void*` handles — forgeable → backstopped by OS confinement (Route-C) |
+| **Endo.js / SES** (`ports/endojs/`, canonical) | ✅ logic validated (node); SES layer OOB | hardened closures — **strongest**; `census._locale` unreachable by reflection |
+| **Rust** (`ports/rust/`) | ⚙ OOB (rustc absent) | endowment = owned fields; POLA is **compile-time** |
+| **C++** (`ports/cpp/`) | ⚙ OOB; `-fsyntax-only` clean | RAII (`unique_ptr` / ref); memory-unsafe → Route-C ceiling |
+| **Julia** (`ports/julia/`) | ⚙ OOB (julia absent) | Route-C-only; numeric hot-loop anchor |
 
-**User-owned files** (`brief.json`, `Projects/`, `references/`) are never touched by either update layer.
+## Development governance
 
-`researchteam update` (without `--layer2-only`) runs both layers in sequence.
+This repository is developed with an agent-team workflow (governance, security clearance, and
+conflict-audit roles) bridged to Claude, GitHub Copilot / VS Code, and a Goose harness. That
+infrastructure supports *building* baseAgent — the scholarly research and the reference
+implementations — and is documented in [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md), and
+[.github/](.github/). It is scaffolding around the framework, not part of the framework itself.
 
-### Derived-repo CI
+## Honest ceiling, restated
 
-Projects created with `researchteam init` receive a `.github/workflows/agentteams-sync.yml` that runs both layers automatically on a weekly schedule and on `workflow_dispatch`. The CI:
-
-1. Installs the `researchteam` CLI and runs `researchteam update --layer2-only --yes`
-2. Installs the `agentteams` CLI and runs `agentteams --update --merge --yes`
-3. Validates changed paths and fence integrity
-4. Optionally opens a PR with the combined diff (manual runs with `open_pr=true`)
-
-## Directory Structure
-
-| Path | Purpose |
-|---|---|
-| `Projects/` | Primary research deliverables (active) |
-| `reports/` | Optional deliverables path (create if needed) |
-| `references/` | Registry, plans, and shared references |
-| `tmp/by-week/` | Weekly plan and steps artifacts |
-| `.github/agents/` | Agent infrastructure and governance |
-| `.github/agents/references/` | Shared reference data for agents |
-| `.claude/` | Claude-specific templates and checklists |
-| `scripts/` | Helper scripts (bridge, validation) |
-| `docs/` | Policy and bridge documentation |
-| `researchteam/` | Installable CLI package (upstream repo only) |
-
-## Agent Workflows and Orchestrator
-
-### Orchestrator Agent
-The orchestrator agent is the entry point for all agent-based workflows. It coordinates requests, enforces constitutional rules, and ensures every multi-file session closes with a consistency check. **Do not bypass the orchestrator or invoke agents directly, except for the Team Builder bootstrap flow.**
-
-### Agent Roles
-- **Orchestrator:** Coordinates all agent operations and workflow routing.
-- **Domain Agents:** Specialized for research, writing, validation, reference management, and more. See `.github/copilot-instructions.md` for the full agent team list and roles.
-- **Note on topology:** `.github/agents/references/pipeline-graph.md` is auto-generated from `build_team.py`. Agents declared in `copilot-instructions.md` but not yet wired into `build_team.py` (e.g., `@work-summarizer`, `@git-operations`) will not appear in the graph until the build system is updated.
-- **Claude vs. Copilot/agentteams:**
-  - *Claude users* use the bridge in `CLAUDE.md` and `.claude/README.md`.
-  - *Copilot/agentteams users* follow `.github/copilot-instructions.md` and use `.github/agents/`.
-
-### Fenced Regions
-Fenced regions are blocks managed by agents. **Do not edit inside fenced regions manually.** User-authored content outside these regions is preserved during updates.
-
-## Onboarding and Safety Checklist
-
-1. **Install:** `pip install git+https://github.com/jlcatonjr/researchteam.git`
-2. **Initialize:** `researchteam init my-project` (or clone directly)
-3. **Edit `brief.json`** with your project name and goal.
-4. **Choose your workflow:** Claude (`CLAUDE.md`) or Copilot/agentteams (`.github/copilot-instructions.md`).
-5. **Run validation:** `bash scripts/validate_agentteams_update.sh` before and after infrastructure updates.
-6. **Keep infrastructure current:** run `researchteam update` periodically or let the CI workflow handle it.
-7. **Backup your work:** keep copies of `Projects/` and `brief.json` outside the repo.
-8. **Never edit inside fenced regions or agent files manually.**
-
-## Updating Infrastructure
-
-```bash
-# Interactive (shows diff for each changed file)
-researchteam update
-
-# Non-interactive (for scripts/CI)
-researchteam update --yes
-
-# Preview only
-researchteam update --dry-run
-```
-
-See `docs/agentteams-update-policy.md` and `scripts/validate_agentteams_update.sh` for update safety rules.
-
-## Key Docs
-
-- `CLAUDE.md` — Claude user bridge and workflow
-- `.claude/README.md` — Claude templates/checklists
-- `.github/copilot-instructions.md` — Copilot/agent governance
-- `.github/agents/references/pipeline-graph.md` — Agent team topology (auto-generated)
-- `docs/agentteams-update-policy.md` — Update/merge policy
-- `docs/agent-infrastructure-authority.md` — Path authority map
-
-## FAQ
-
-- **Is this a pip package?**
-  - Yes. `pip install git+https://github.com/jlcatonjr/researchteam.git` gives you the `researchteam` CLI for `init` and `update`.
-- **Will `researchteam update` overwrite my research?**
-  - No. `brief.json`, `Projects/`, and `references/` are user-owned and never touched. Only layer-2 infrastructure files (docs, scripts, `.claude/`) are synced.
-- **What are fenced regions?**
-  - Agent-managed blocks delimited by `AGENTTEAMS:BEGIN/END` comments. Do not edit inside them.
-- **Where do I start?**
-  - `pip install git+https://github.com/jlcatonjr/researchteam.git`, then `researchteam init my-project`.
-- **What if something goes wrong?**
-  - Review logs and validation output, restore from backup if needed, and see `docs/agent-infrastructure-authority.md` for recovery steps.
-
----
-
-For more, see the `docs/` folder and in-repo help scripts.
+The parts of baseAgent that make an agent boundary *unforgeable at runtime* — SES compartments (Layer
+A), WASM components (Layer B), and OS confinement (Layer C) — are the operator's build-out, gated on
+empirical evidence the in-session sandbox cannot produce. Two limits are permanent and must be
+*designed around*, never claimed closed: **T6** (an augmented agent exfiltrating through its own LLM
+endpoint) stays bounded-but-never-closed, and the **host is the trusted computing base**. baseAgent
+is a genuinely sound foundation and a head start on the hard decisions — and it says so plainly.
