@@ -167,11 +167,15 @@ def test_two_good_survival_rule_both_is_optional():
 
 # -- (g) Stage-B backends fail closed -------------------------------------------------------------
 
-def test_nn_and_llm_trade_backends_are_stage_b():
-    with pytest.raises(NotImplementedError):
-        SugarscapeModel(n=5, exchange=True, decisions="nn")
-    with pytest.raises(NotImplementedError):
-        SugarscapeModel(n=5, exchange=True, decisions="llm")
+def test_trade_backend_selection_is_either_or():
+    """Stage B: `nn` self-provisions a frozen backend and runs; `llm` requires an injected backend;
+    unknown modes and `exchange + llm_agents` are rejected. (Backend behaviour lives in
+    test_sugarscape_exchange_backends.py.)"""
+    assert SugarscapeModel(n=5, seed=1, exchange=True, decisions="nn")._trade_manager is not None
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=5, exchange=True, decisions="llm")   # no backend injected
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=5, exchange=True, decisions="both")  # 'both' is not an option
 
 
 def test_exchange_not_combined_with_single_good_llm_movement_in_stage_a():

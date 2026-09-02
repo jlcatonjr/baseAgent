@@ -362,7 +362,7 @@ class TwoGoodSugarAgent(SugarAgent):
     authority is a quote computed from its OWN state — the model settles.
     """
 
-    __slots__ = ("good", "metabolism2", "decided_by", "decide_reason")
+    __slots__ = ("good", "metabolism2", "decided_by", "decide_reason", "_markup")
 
     def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment) -> None:
         # `vision` + `sugar`/`alive` come from SugarAgent; `metabolism` (int) kept as sugar metabolism so
@@ -373,6 +373,7 @@ class TwoGoodSugarAgent(SugarAgent):
         self.metabolism2 = {"sugar": metabolism_sugar, "spice": metabolism_spice}
         self.decided_by = None
         self.decide_reason = None
+        self._markup = 1.0            # reservation-price multiplier; 1.0 = rule (no backend adjustment)
 
     # -- movement (welfare-maximizing generalization of Rule M) -------------------------------------
     def step(self) -> None:
@@ -413,13 +414,48 @@ class TwoGoodSugarAgent(SugarAgent):
         return (t / mt_) / (s / ms)
 
     def reservation_mrs(self) -> float:
-        """The reservation valuation the Market uses for this agent. Rule tier: the raw MRS. This is the
-        seam a Stage-B `nn`/`llm` policy overrides (a bounded markup via `request_value`), fail-closed to
-        this rule value."""
-        return self.mrs()
+        """The reservation valuation the Market uses for this agent: the raw MRS times a policy `_markup`.
+
+        `_markup` is 1.0 for the `rule` tier (pure MRS). For the `nn`/`llm` tier it is a small bounded
+        multiplier decided ONCE per tick by the injected backend (`decide_markup`), fail-closed to 1.0.
+        The raw MRS still recomputes each unit inside the retrade loop, so trading still converges."""
+        base = self.mrs()
+        if not math.isfinite(base):
+            return base
+        return max(1e-6, base * self._markup)
 
     def propose_quote(self) -> float:
         return self.reservation_mrs()
+
+    def decide_markup(self, public_price: float) -> None:
+        """Set `_markup` for this tick. Rule tier (no `model` cap): stays 1.0. Augmented tier: ask the
+        injected backend (LLM or frozen sklearn NN) for a bounded integer markup index via the mediated,
+        fail-closed `request_value` seam — one backend call per agent per tick — and map it to a small
+        multiplier. Features are OWN state + the PUBLIC price only (adversarial C1); any refusal/failure
+        degrades to 1.0 (the rule), recorded in `decided_by` for the H4 telemetry."""
+        self._markup = 1.0
+        if "model" not in self.endowment.names():
+            return
+        base = self.mrs()
+        if not math.isfinite(base):
+            self.decided_by = None          # MRS undefined (out of a good) — no trade decision this tick
+            return
+        # Lazy imports: plain/rule model never pulls augment. `encode_features` is the SINGLE source of the
+        # feature wire format shared with the nn backend's parser (co-located there; no sklearn pulled).
+        from augment.llm_choice import request_value
+        from augment.backends.sklearn_markup_backend import encode_features
+        price = public_price if math.isfinite(public_price) else 1.0
+        steps, scale = 5, 0.05
+        ctx = (
+            "You set a reservation price for trading sugar against spice. Reply with an integer markup "
+            f"in [-{steps}, {steps}]: negative shades your price down, positive up (each step ~{scale:.0%}). "
+            + encode_features(base, self.good["sugar"], self.good["spice"], price)
+        )
+        choice = request_value(self.cap("model"), -steps, steps,
+                               default=lambda: 0, context=ctx, clamp=True)
+        self.decided_by = choice.decided_by
+        self.decide_reason = choice.reason
+        self._markup = 1.0 + scale * choice.value
 
     def pay_metabolism(self, survival_rule: str = "either") -> None:
         self.good["sugar"] -= self.metabolism2["sugar"]
@@ -533,18 +569,37 @@ class SugarscapeModel(Model):
         self._exchange = bool(exchange)
         self._decisions = decisions
         self._survival_rule = survival_rule
+        self._trade_manager = None
+        self._trade_budget = llm_budget
+        self.trade_backend_decisions = 0     # trade-tier H4 telemetry (backend decided a reservation)
+        self.trade_fallback_decisions = 0    # reservation decisions that fell back to the rule MRS
         if self._exchange:
-            if decisions != "rule":
-                raise NotImplementedError(
-                    f"decisions={decisions!r} is a Stage-B trade backend; Stage A implements 'rule' only."
-                )
+            if decisions not in ("rule", "nn", "llm"):
+                raise ValueError(f"decisions must be 'rule' | 'nn' | 'llm' (got {decisions!r}).")
             if llm_agents:
                 raise NotImplementedError(
-                    "exchange=True with llm_agents (single-good LLM movement) is not combined in Stage A."
+                    "exchange=True with llm_agents (single-good LLM movement) is not combined here; the "
+                    "exchange tier's own decision backend is selected via `decisions`."
                 )
             self.field = SugarField(width, height, growback=growback, goods=("sugar", "spice"))
             self._build_two_good_landscape(width, height)
             self._market = Market(self.grid)
+            # Trade decision backend (D2 reservation-price lever) — EITHER-OR: `nn` | `llm`. Both ride ONE
+            # CapabilityManager (grant/budget/revoke/telemetry). `nn` self-provisions a frozen sklearn
+            # policy if no backend is injected; `llm` requires an injected ModelBackend (fail-closed).
+            if decisions in ("nn", "llm"):
+                trade_backend = backend
+                if trade_backend is None:
+                    if decisions == "nn":
+                        from augment.backends.sklearn_markup_backend import default_markup_backend
+                        trade_backend = default_markup_backend(seed=seed)
+                    else:
+                        raise ValueError(
+                            "decisions='llm' needs an injected backend=(ModelBackend); none given "
+                            "(fail-closed — a run must never claim an LLM tier while running the rule)."
+                        )
+                from augment.manager import CapabilityManager  # lazy: rule path never pulls augment
+                self._trade_manager = CapabilityManager(trade_backend)
         else:
             self.field = SugarField(width, height, growback=growback)
             self._build_landscape(width, height)
@@ -619,10 +674,16 @@ class SugarscapeModel(Model):
                                   metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                   endowment=Endowment())
             self.grid.place(a, cells[i])
-            a.endowment = Endowment(
+            caps = dict(
                 resource=ResourceView(self.grid, self.field, a, vision),
                 rng=self.rng_substream(i),
             )
+            if self._trade_manager is not None:
+                # The ONLY added authority for the trade tier: a mediated model handle (budget-bounded,
+                # revocable). Its use is confined to the reservation-price (D2) markup; the model still
+                # owns matching + settlement (Invariant I).
+                caps["model"] = self._trade_manager.grant(i, budget=self._trade_budget)
+            a.endowment = Endowment(**caps)
             self.add(a)
 
     def _select_llm(self, llm_agents: object) -> bool:
@@ -680,10 +741,25 @@ class SugarscapeModel(Model):
         self.field.grow()                          # Rule G
         self.scheduler.step(self.agents, self.rng)  # Rule M (per agent: move + harvest)
         if self._exchange:
-            # Rule T (trade), then metabolism/death — trade BEFORE metabolism so agents can trade to
-            # survive. The model-owned Market does all matching + settlement (Invariant I); agents only
-            # quoted from their own state.
+            # Trade tier: each augmented agent decides its reservation markup ONCE (from own state + the
+            # PUBLIC previous-period price), then Rule T (trade), then metabolism/death — trade BEFORE
+            # metabolism so agents can trade to survive. The model-owned Market does all matching +
+            # settlement (Invariant I); agents only ever quote from their own state.
+            if self._trade_manager is not None:
+                public_price = self._market.period_price   # previous tick's public gmean (nan on tick 1)
+                for a in self.agents:
+                    if a.alive:
+                        a.decide_markup(public_price)
             self._market.run([a for a in self.agents if a.alive], self.rng)
+            if self._trade_manager is not None:
+                # H4 telemetry: tally whether the backend actually decided each agent's reservation.
+                for a in self.agents:
+                    if getattr(a, "decided_by", None) is not None:
+                        if a.decided_by == "llm":
+                            self.trade_backend_decisions += 1
+                        else:
+                            self.trade_fallback_decisions += 1
+                        a.decided_by = None
             for a in self.agents:
                 if a.alive:
                     a.pay_metabolism(self._survival_rule)
@@ -714,6 +790,58 @@ class SugarscapeModel(Model):
                 "no LLM decisions occurred though llm_agents is set — the LLM tier silently fell back to "
                 "Rule M (check the injected backend / model config). See adversarial H4."
             )
+
+    def trade_fallback_rate(self) -> float:
+        """Share of trade-tier reservation decisions that fell back to the rule MRS (0.0 when none yet)."""
+        total = self.trade_backend_decisions + self.trade_fallback_decisions
+        return (self.trade_fallback_decisions / total) if total else 0.0
+
+    def assert_trade_backend_ran(self) -> None:
+        """H4 detector for the trade tier — if a `nn`/`llm` backend is configured but produced ZERO
+        backend-decided reservations, the run silently priced on the rule MRS. Raise, don't hide."""
+        if self._trade_manager is not None and self.trade_backend_decisions == 0:
+            raise AssertionError(
+                "no trade-backend decisions occurred though decisions is 'nn'/'llm' — the trade tier "
+                "silently fell back to the rule MRS (check the injected/constructed backend)."
+            )
+
+
+def mean_welfare(model: "SugarscapeModel") -> float:
+    """Mean Cobb-Douglas welfare of the surviving two-good population (0.0 if none / single-good)."""
+    ws = [cobb_douglas_welfare(a.good["sugar"], a.good["spice"],
+                               a.metabolism2["sugar"], a.metabolism2["spice"])
+          for a in model.agents if hasattr(a, "good")]
+    return sum(ws) / len(ws) if ws else 0.0
+
+
+def compare_trade_backend_to_rule(seed: int = 0, decisions: str = "nn", backend: object = None,
+                                  n: int = 200, steps: int = 40, **model_kwargs) -> dict:
+    """Degradation / mechanism guard (SEPARATE-MARKET A/B, adversarial C3/C7). Run the exchange model
+    twice from the SAME seed — once with `decisions='rule'`, once with the `nn`/`llm` backend — in
+    ISOLATED markets (so a backend's direct effect is not confounded by shared-price contamination), and
+    return the welfare / survival / price deltas. A NEGATIVE `welfare_delta` means the backend is
+    *degrading* the outcome versus the deterministic control — surface it, do not ship it silently.
+
+    This is necessary, NOT sufficient (adversarial C7): it measures a scalar outcome, not mechanistic
+    validity. Pair it with domain judgement about *why* a delta appears."""
+    rule = SugarscapeModel(n=n, seed=seed, exchange=True, decisions="rule", **model_kwargs).run(steps)
+    aug = SugarscapeModel(n=n, seed=seed, exchange=True, decisions=decisions, backend=backend,
+                          **model_kwargs).run(steps)
+
+    def _last_price(m):
+        series = [p for p in m.data("average_price") if not math.isnan(p)]
+        return series[-1] if series else float("nan")
+
+    return {
+        "rule_population": rule.data("population")[-1],
+        "aug_population": aug.data("population")[-1],
+        "rule_mean_welfare": mean_welfare(rule),
+        "aug_mean_welfare": mean_welfare(aug),
+        "welfare_delta": mean_welfare(aug) - mean_welfare(rule),
+        "rule_final_price": _last_price(rule),
+        "aug_final_price": _last_price(aug),
+        "aug_trade_fallback_rate": aug.trade_fallback_rate(),
+    }
 
 
 def gini(values: list[float]) -> float:
