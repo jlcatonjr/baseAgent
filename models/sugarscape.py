@@ -591,29 +591,33 @@ class TwoGoodSugarAgent(SugarAgent):
             return self.herder, self.herd_metric
         return mutate_boolean(self.herder, child_r, rng), self._mutate_metric(child_r, rng)
 
-    def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False):
+    def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False,
+                   r_scale: float = 1.0):
         """Construct this agent's asexual child — the single, breed-agnostic reproduction seam for BOTH
         breeds (Stage C3 unified it). The genome is ONE thing carried by every agent (theta, gamma, delta,
         r); `breed` is a Boolean selecting the active valuation, mutable at rate r (paper p.10).
 
-        Draw discipline / parity: with `breed_mutation=False` the child keeps the parent's breed and the
-        draw sequence is EXACTLY Stage C2 — an Optimizer child draws `child_r` fresh then inherits theta
-        (no gamma/delta draws); a Basic child inherits+mutates r, then theta, gamma, delta; herding flags
-        last. When `breed_mutation=True` a single gated `mutate_boolean` flip draw precedes these, and a
-        flipped child INHERITS the parent's (possibly latent) gamma/delta rather than re-drawing, so
-        accumulated selection survives the flip. `r` is heritable for a Basic child, fresh-drawn for an
-        Optimizer child."""
+        Draw discipline / parity: with `breed_mutation=False` and `r_scale=1.0` the child keeps the
+        parent's breed and the draw sequence is EXACTLY Stage C2 — an Optimizer child draws `child_r`
+        fresh then inherits theta (no gamma/delta draws); a Basic child inherits+mutates r, then theta,
+        gamma, delta; herding flags last. When `breed_mutation=True` a single gated `mutate_boolean` flip
+        draw precedes these, and a flipped child INHERITS the parent's (possibly latent) gamma/delta.
+
+        `r_scale` (Stage S10) multiplies the effective rate used for the CONTINUOUS trait mutations
+        (theta/gamma/delta) only — the mutation *intensity* — while the STORED heritable `mut_rate` and
+        the Boolean/flip rates stay at `child_r`. `r_scale=1.0` is an exact identity (parity)."""
         child_is_basic = (self.breed == "basic")
         if breed_mutation:
             child_is_basic = mutate_boolean(child_is_basic, self.mut_rate, rng)   # gated flip draw
         # child_r: a Basic child inherits+mutates the parent's r; an Optimizer child draws fresh.
         child_r = (mutate_continuous(self.mut_rate, self.mut_rate, rng) if child_is_basic
                    else draw_mut_rate(rng))
-        child_theta = inherit_theta(self.theta, child_r, rng)
+        eff_r = child_r * r_scale                    # S10: scaled mutation intensity for continuous traits
+        child_theta = inherit_theta(self.theta, eff_r, rng)
         child_gamma, child_delta = self.gamma, self.delta
         if child_is_basic:                          # only a Basic child draws gamma/delta (order = C2)
-            child_gamma = mutate_continuous(self.gamma, child_r, rng)
-            child_delta = mutate_continuous(self.delta, child_r, rng)
+            child_gamma = mutate_continuous(self.gamma, eff_r, rng)
+            child_delta = mutate_continuous(self.delta, eff_r, rng)
         child_herder, child_metric = self._inherit_herding_flags(child_r, rng, herding)
         cls = BasicTwoGoodAgent if child_is_basic else TwoGoodSugarAgent
         return cls(
@@ -830,7 +834,8 @@ class SugarscapeModel(Model):
                  spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
                  survival_rule: str = "either", reproduction: bool = False,
                  breeds: object = "optimizer", herding: bool = False,
-                 crossover_rate: float = 0.5, breed_mutation: bool = False) -> None:
+                 crossover_rate: float = 0.5, breed_mutation: bool = False,
+                 operator_controller: object = None, controller_period: int = 10) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
 
@@ -900,6 +905,28 @@ class SugarscapeModel(Model):
                     "breeds!='optimizer', herding=True, and breed_mutation=True require exchange=True "
                     "with decisions='rule' (the Basic breed values by gamma, not an MRS-markup backend)."
                 )
+        # ADAPTIVE OPERATOR-RATE CONTROLLER (Stage S10) — OPT-IN, default OFF. A population-level meta-
+        # controller (a ModelBackend) that, once per `controller_period` ticks, adjusts the mutation-
+        # intensity scale `_r_scale` from ABSTRACT population signals. Model-mediated (Invariant I): the
+        # MODEL owns the manager and a single ModelAccess; no agent holds it (no capability leakage into
+        # the per-agent trade path). `_r_scale` multiplies the mutation DRAW MAGNITUDE only, never the
+        # stored heritable `mut_rate`, so `operator_controller=None` (scale 1.0) is byte-identical.
+        self._operator_controller = operator_controller
+        self._controller_period = max(1, int(controller_period))
+        self._r_scale = 1.0
+        self.controller_decisions = 0        # population-level H4 marker (distinct from per-agent)
+        self.controller_fallbacks = 0
+        self._controller_mgr = None
+        self._controller_cap = None
+        if operator_controller is not None:
+            if not (self._reproduction and self._exchange and decisions == "rule"):
+                raise ValueError(
+                    "operator_controller requires reproduction=True, exchange=True, decisions='rule' "
+                    "(it tunes the genetic-algorithm mutation scale over the two-good reproduction tier)."
+                )
+            from augment.manager import CapabilityManager  # lazy: rule path never pulls augment
+            self._controller_mgr = CapabilityManager(operator_controller)
+            self._controller_cap = self._controller_mgr.grant("__operator_controller__", budget=llm_budget)
         if self._exchange:
             if decisions not in ("rule", "nn", "llm"):
                 raise ValueError(f"decisions must be 'rule' | 'nn' | 'llm' (got {decisions!r}).")
@@ -985,6 +1012,9 @@ class SugarscapeModel(Model):
                 # herding fitness signal the Basic breed will read in Stage C2.
                 self.collect("mean_children", lambda m: (
                     sum(ag.n_children for ag in m.agents) / len(m.agents)) if m.agents else 0.0)
+                if self._operator_controller is not None:
+                    # S10 telemetry: the meta-controller's current mutation-intensity scale over time.
+                    self.collect("r_scale", lambda m: m._r_scale)
             if self._has_basic or self._breed_mutation:
                 # Heuristic-breed telemetry: share of the population that is Basic, and the mean Basic
                 # reservation ratio gamma (tracks where the heuristic strategy converges). Registered
@@ -1181,11 +1211,31 @@ class SugarscapeModel(Model):
                     else:
                         self.fallback_decisions += 1
                     a.decided_by = None
+        if self._operator_controller is not None and self.ticks % self._controller_period == 0:
+            self._control_operators()  # S10: population-level mutation-scale meta-controller
         self._reap()                   # remove the starved FIRST, so cells freed by death this tick
         if self._reproduction:         # are available birth cells (a dead-but-unreaped neighbour must
             self._reproduce()          # not block a fertile agent's birth). Children born here are
         self.ticks += 1                # alive and are not reaped until a later tick.
         self._record()
+
+    def _control_operators(self) -> None:
+        """S10 — MODEL-MEDIATED adaptive operator-rate control. Once per window, build an ABSTRACT
+        population signal (no Sugarscape surface) and ask the model-owned controller backend for a
+        bounded adjustment to `_r_scale` (the mutation-intensity scale), fail-closed to unchanged. The
+        MODEL owns the capability; no agent holds it (no leakage into the per-agent trade path)."""
+        from models.sugarscape_control import encode_population_signal, decide_operator_scale
+        pop = len(self.agents)
+        cap_series = self.data("capital") if "capital" in self._collectors else self.data("population")
+        capital_delta = (cap_series[-1] - cap_series[-2]) if len(cap_series) >= 2 else 0.0
+        thetas = [a.theta for a in self.agents]
+        diversity = (max(thetas) - min(thetas)) if len(thetas) > 1 else 0.0
+        signal = encode_population_signal(pop, capital_delta, diversity, self.births)
+        self._r_scale, decided_by = decide_operator_scale(self._controller_cap, signal, self._r_scale)
+        if decided_by == "llm":
+            self.controller_decisions += 1
+        else:
+            self.controller_fallbacks += 1
 
     def _reproduce(self) -> None:
         """Distributed-GA reproduction phase (Stage C1) — MODEL-MEDIATED (Invariant I).
@@ -1224,7 +1274,8 @@ class SugarscapeModel(Model):
             # Breed-agnostic child construction: the parent's own `make_child` inherits+mutates the
             # traits its breed carries (Optimizer: theta only, r fresh — byte-identical to Stage C1;
             # Basic: theta/gamma/delta/r). `self._herding` gates the extra Boolean-inheritance draws.
-            child = parent.make_child(child_aid, gift, rng, self._herding, self._breed_mutation)
+            child = parent.make_child(child_aid, gift, rng, self._herding, self._breed_mutation,
+                                      self._r_scale)
             self.grid.place(child, birth_cell)
             # POLA: the child reaches the world ONLY through a scoped ResourceView + its own private rng
             # substream (keyed on its unique id) — the same endowment the model mints for gen-0 agents,
@@ -1281,13 +1332,10 @@ class SugarscapeModel(Model):
 
     def assert_llm_ran(self) -> None:
         """H4 detector — if the LLM tier is configured but produced ZERO llm-decided steps, the run
-        silently fell back to Rule M (misconfigured / unwired / always-failing backend). Raise, don't
-        hide: a green plain-model result must never be mistaken for a working LLM run."""
-        if self._manager is not None and self.llm_decisions == 0:
-            raise AssertionError(
-                "no LLM decisions occurred though llm_agents is set — the LLM tier silently fell back to "
-                "Rule M (check the injected backend / model config). See adversarial H4."
-            )
+        silently fell back to Rule M. Delegates to the single-source generalized detector
+        `augment.validity.assert_tier_ran` (S4), so the H4 logic lives in one place."""
+        from augment.validity import assert_tier_ran  # lazy: rule path never pulls augment
+        assert_tier_ran(self.llm_decisions, self._manager is not None, tier="LLM-movement")
 
     def trade_fallback_rate(self) -> float:
         """Share of trade-tier reservation decisions that fell back to the rule MRS (0.0 when none yet)."""
@@ -1295,13 +1343,11 @@ class SugarscapeModel(Model):
         return (self.trade_fallback_decisions / total) if total else 0.0
 
     def assert_trade_backend_ran(self) -> None:
-        """H4 detector for the trade tier — if a `nn`/`llm` backend is configured but produced ZERO
-        backend-decided reservations, the run silently priced on the rule MRS. Raise, don't hide."""
-        if self._trade_manager is not None and self.trade_backend_decisions == 0:
-            raise AssertionError(
-                "no trade-backend decisions occurred though decisions is 'nn'/'llm' — the trade tier "
-                "silently fell back to the rule MRS (check the injected/constructed backend)."
-            )
+        """H4 detector for the trade tier — delegates to the single-source `augment.validity`
+        detector (S4), so all H4 logic lives in one place."""
+        from augment.validity import assert_tier_ran  # lazy: rule path never pulls augment
+        assert_tier_ran(self.trade_backend_decisions, self._trade_manager is not None,
+                        tier="trade-backend")
 
 
 def mean_welfare(model: "SugarscapeModel") -> float:
