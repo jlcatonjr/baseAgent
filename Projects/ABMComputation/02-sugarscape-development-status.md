@@ -53,8 +53,9 @@ counts they accompany do check out.
 **Architectural strengths carried through every tier** (they define the seams the GA tier must use):
 
 - **Invariant I (model-mediated interaction).** Agents only *quote* from their own state; the
-  model-owned `Market` performs all matching (`Market.run`/`_neighbours`, `models/sugarscape.py:485-513`)
-  and settlement (`_trade_pair`, `:515-537`). No agent reads or mutates another agent's holdings.
+  model-owned `Market` performs all matching (`Market.run`/`_neighbours`) and settlement (`_trade_pair`)
+  in `models/sugarscape_agents.py` (the agent/market layer, extracted 2026-09-02; re-exported from
+  `models.sugarscape`). No agent reads or mutates another agent's holdings.
 - **Parity firewall.** Each opt-in tier is guarded so that with it off, construction and RNG draw
   order are byte-identical to the prior version — which is what keeps earlier tests valid.
 - **POLA.** Each agent reaches the world only through a scoped capability (`SugarView` /

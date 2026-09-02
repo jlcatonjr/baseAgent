@@ -106,7 +106,8 @@ implementation satisfies I1–I9, evidenced by `tests/test_sugarscape_policy_bre
 input/ReDoS-shape fail-closed test for I7); `conditions_verified` may move pending→verified on the
 operator's log append.
 
-**Built (not "picked up later"):** `PolicyTwoGoodAgent` in `models/sugarscape.py` (bounded weight-vector
+**Built (not "picked up later"):** `PolicyTwoGoodAgent` in `models/sugarscape_agents.py` (re-exported
+from `models.sugarscape`) (bounded weight-vector
 movement policy — NO program-genome/sandbox evaluator; that framing is retired per I9), operators in
 `models/sugarscape_genetics.py`, held-out-generalization test in `tests/test_sugarscape_policy_breed.py`.
 
