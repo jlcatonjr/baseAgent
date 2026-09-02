@@ -50,13 +50,15 @@ import pathlib
 from typing import Optional
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # so sugarscape_genetics imports whether run as a script or as models.sugarscape
 
 from baseagent import Agent, Capability, Endowment, Grid, Model, RandomActivation
 
 # Distributed-GA operator library (Stage C1–C2). Pure helpers, one-way import (no cycle); re-exported
-# here so callers/tests may keep importing them from `models.sugarscape`.
-from sugarscape_genetics import (  # noqa: E402
+# here so callers/tests may keep importing them from `models.sugarscape`. Imported by its package path
+# (`models.sugarscape_genetics`) — the repo root is on sys.path above, so this resolves to the SAME
+# module object whether this file is imported as `models.sugarscape` or run directly as a script,
+# avoiding a dual top-level/package load of the same source.
+from models.sugarscape_genetics import (  # noqa: E402
     mutate_continuous, mutate_boolean, draw_mut_rate, draw_theta, draw_gamma, draw_delta, inherit_theta,
 )
 
@@ -469,9 +471,6 @@ class TwoGoodSugarAgent(SugarAgent):
             return base
         return max(1e-6, base * self._markup)
 
-    def propose_quote(self) -> float:
-        return self.reservation_mrs()
-
     def decide_markup(self, public_price: float) -> None:
         """Set `_markup` for this tick. Rule tier (no `model` cap): stays 1.0. Augmented tier: ask the
         injected backend (LLM or frozen sklearn NN) for a bounded integer markup index via the mediated,
@@ -537,16 +536,11 @@ class TwoGoodSugarAgent(SugarAgent):
         to `reservation_mrs()` for the Optimizer makes the mixed market reduce byte-identically to C1."""
         return self.reservation_mrs()
 
-    def price_valuation(self) -> float:
-        """PRICE input: the scalar the Market feeds the geometric-mean price `sqrt(v_buyer*v_seller)`.
-        Optimizer = MRS, Basic = gamma, so the price reproduces all three paper forms (Tables 1–3):
-        sqrt(MRS*MRS), sqrt(gamma*gamma), sqrt(gamma*MRS)."""
-        return self.reservation_mrs()
-
     def would_cross_target(self, after_sugar: float, after_spice: float) -> bool:
-        """Per-breed STOP rule. The Optimizer has none of its own — it stops when reservation MRS cross,
-        which the Market's retrade loop detects by re-quoting each unit — so this returns False. The
-        Basic overrides it to stop before a unit pushes its goods ratio across its own gamma."""
+        """Per-breed satiation STOP rule. The Optimizer has none of its own — it stops when reservation
+        MRS cross (detected by the Market re-quoting each unit) and when the mutual-benefit gate binds —
+        so this returns False. The Basic overrides it to stop before a unit pushes its goods ratio across
+        its own gamma."""
         return False
 
     def herd_fitness(self) -> float:
@@ -655,16 +649,19 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
         points a low-gamma agent — one wanting more sugar — to BUY sugar (paper's inverse-of-MRS form)."""
         return 1.0 / self.gamma if self.gamma > 0 else float("inf")
 
-    def price_valuation(self) -> float:
-        """Price input = `gamma`, so a Basic–Basic price is sqrt(gamma_A*gamma_B) and a Basic–Optimizer
-        price is sqrt(gamma*MRS) (paper Tables 2–3)."""
-        return self.gamma
-
     def would_cross_target(self, after_sugar: float, after_spice: float) -> bool:
         """Stop before a unit would push the agent's goods ratio `spice/sugar` across its own `gamma`
-        (paper Table 2 / trade-algorithm step 5). Also stop if a holding hits zero (undefined ratio)."""
-        if self.good["sugar"] <= 0 or after_sugar <= 0:
-            return True
+        (paper Table 2 / trade-algorithm step 5).
+
+        Guards key on the AFTER holding, not the current one: a Basic that currently has zero sugar has an
+        (effectively infinite) ratio far above any finite gamma, so acquiring sugar moves it TOWARD gamma
+        and must be allowed — the earlier `current sugar == 0 → stop` guard wrongly blocked exactly the
+        recovery trade such an agent needs. Only an AFTER holding of zero (an undefined post-trade ratio)
+        is refused."""
+        if after_sugar <= 0 or after_spice <= 0:
+            return True                              # undefined post-trade ratio — refuse
+        if self.good["sugar"] <= 0:
+            return False                             # was zero (ratio ≫ gamma) → buying sugar helps
         before = self.good["spice"] / self.good["sugar"]
         after = after_spice / after_sugar
         return (before - self.gamma) * (after - self.gamma) < 0
@@ -758,25 +755,35 @@ class Market:
         Returns whether any unit traded. The MODEL performs every mutation; neither agent touches the
         other (Invariant I).
 
-        Breed-agnostic via two agent seams: `sugar_reservation()` sets DIRECTION (buyer = higher; = MRS
-        for an Optimizer, = 1/gamma for a Basic) and `price_valuation()` sets the geometric-mean PRICE
-        (= MRS or gamma). An Optimizer's `sugar_reservation`/`price_valuation` both equal
-        `reservation_mrs()` and its `would_cross_target` is False, so an all-Optimizer pair reduces
-        byte-identically to the Stage-A/B market. A Basic instead stops when a unit would push its goods
-        ratio across its own gamma."""
+        Breed-agnostic via one valuation scale: each agent exposes `sugar_reservation()` — its reservation
+        price for sugar in spice terms (= MRS for an Optimizer, = 1/gamma for a Basic; higher ⇒ more eager
+        to buy sugar). Sugar flows to the higher reservation, priced at the GEOMETRIC MEAN of the two
+        reservations, which therefore always lies strictly between them — so every executed unit is
+        MUTUALLY BENEFICIAL, for a mixed Optimizer–Basic pair as much as for a like pair. Using one scale
+        for both direction AND price is what fixes the earlier two-scale defect (a mixed price of
+        sqrt(gamma*MRS) could exceed the Optimizer's MRS and force a welfare-reducing trade). For two
+        Optimizers `sugar_reservation()` is `reservation_mrs()` and `would_cross_target` is False, so the
+        pair reduces BYTE-IDENTICALLY to the Stage-A/B market. A Basic additionally stops when a unit would
+        carry its goods ratio across its own gamma (satiation)."""
         did = False
         for _ in range(self.max_units_per_pair):
             ra, rb = a.sugar_reservation(), b.sugar_reservation()
             if not (ra > rb or rb > ra):          # equal (or both non-finite-equal) → no gains
                 break
             buyer, seller = (a, b) if ra > rb else (b, a)
-            price = math.sqrt(buyer.price_valuation() * seller.price_valuation())
-            # Legality (Invariant I): seller must have a sugar unit, buyer must afford `price` spice,
-            # and neither may go negative. Enforced by the MODEL, not trusted to the agents.
+            vb, vs = buyer.sugar_reservation(), seller.sugar_reservation()
+            price = math.sqrt(vb * vs)            # geometric mean of the two reservations (one scale)
+            # Mutual-benefit gate (Invariant I): the price must lie strictly between the two reservations,
+            # so the buyer pays below its value and the seller receives above its own. For an all-Optimizer
+            # pair this is always true (the geo-mean of two MRS), so the gate never fires — parity. For a
+            # mixed pair it is what refuses a unit that would make the Optimizer worse off.
+            if not (vs < price < vb):
+                break
+            # Legality: seller must have a sugar unit, buyer must afford `price` spice, none go negative.
             if seller.good["sugar"] < 1 or buyer.good["spice"] < price:
                 break
-            # Per-breed STOP: a Basic refuses a unit that would carry its ratio across its own gamma
-            # (Optimizers return False here; their stop is the reservation cross detected above).
+            # Per-breed satiation STOP: a Basic refuses a unit that would carry its ratio across its own
+            # gamma (Optimizers return False here; their stop is the reservation cross detected above).
             if (buyer.would_cross_target(buyer.good["sugar"] + 1, buyer.good["spice"] - price)
                     or seller.would_cross_target(seller.good["sugar"] - 1, seller.good["spice"] + price)):
                 break
@@ -859,6 +866,17 @@ class SugarscapeModel(Model):
                     "trade backend capability, contradicting scoped-endowment POLA. nn/llm reproduction "
                     "is a deferred seam."
                 )
+        # Fail-closed validation of the C2 knobs (consistent with the other constructor guards): breeds
+        # must be a known label or a fraction in [0,1]; crossover_rate a probability in [0,1].
+        if not (breeds in ("optimizer", "basic") or (isinstance(breeds, (int, float))
+                                                     and 0.0 <= float(breeds) <= 1.0)):
+            raise ValueError(
+                f"breeds must be 'optimizer' | 'basic' | a fraction in [0,1] (got {breeds!r})."
+            )
+        if not (0.0 <= self._crossover_rate <= 1.0):
+            raise ValueError(
+                f"crossover_rate must be a probability in [0,1] (got {crossover_rate!r})."
+            )
         if (self._has_basic or self._herding):
             if not self._exchange or decisions != "rule":
                 raise ValueError(
@@ -1134,10 +1152,10 @@ class SugarscapeModel(Model):
                     else:
                         self.fallback_decisions += 1
                     a.decided_by = None
-        if self._reproduction:
-            self._reproduce()          # distributed-GA reproduction, AFTER trade + metabolism
-        self._reap()                                # remove the starved
-        self.ticks += 1
+        self._reap()                   # remove the starved FIRST, so cells freed by death this tick
+        if self._reproduction:         # are available birth cells (a dead-but-unreaped neighbour must
+            self._reproduce()          # not block a fertile agent's birth). Children born here are
+        self.ticks += 1                # alive and are not reaped until a later tick.
         self._record()
 
     def _reproduce(self) -> None:

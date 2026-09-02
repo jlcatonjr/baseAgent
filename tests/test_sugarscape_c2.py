@@ -101,23 +101,40 @@ def test_basic_trade_moves_ratio_toward_gamma_and_conserves():
     assert a.good["sugar"] > 10 and b.good["spice"] > 10         # A bought sugar, B gained spice
 
 
-def test_basic_basic_price_is_geomean_of_gammas():
+def test_price_is_geomean_of_reservations_and_mutually_beneficial():
+    # Price is the geometric mean of the two sugar_reservations (one consistent scale), so it always
+    # lies strictly between them — every trade is mutually beneficial, in mixed pairs too.
     a = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                          sugar=10, spice=10, endowment=None, gamma=0.5)
+                          sugar=10, spice=10, endowment=None, gamma=0.5)  # sugar_reservation = 2.0
     b = BasicTwoGoodAgent(aid=1, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                          sugar=10, spice=10, endowment=None, gamma=2.0)
-    assert math.sqrt(a.price_valuation() * b.price_valuation()) == pytest.approx(math.sqrt(0.5 * 2.0))
-    # direction seam: lower-gamma agent has the higher sugar_reservation (buys sugar)
-    assert a.sugar_reservation() > b.sugar_reservation()
+                          sugar=10, spice=10, endowment=None, gamma=2.0)  # sugar_reservation = 0.5
+    va, vb = a.sugar_reservation(), b.sugar_reservation()
+    price = math.sqrt(va * vb)
+    assert va > vb                                          # low-gamma agent is the eager sugar buyer
+    assert vb < price < va                                  # price strictly between → both gain
 
 
-def test_basic_optimizer_price_is_geomean_gamma_mrs():
-    basic = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                              sugar=10, spice=20, endowment=None, gamma=1.5)
-    opt = TwoGoodSugarAgent(aid=1, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                            sugar=10, spice=20, endowment=None)
-    p = math.sqrt(basic.price_valuation() * opt.price_valuation())
-    assert p == pytest.approx(math.sqrt(1.5 * opt.reservation_mrs()))
+def test_mixed_pair_never_forces_optimizer_below_its_mrs():
+    # Regression for the two-scale defect: a mixed Optimizer–Basic trade must not push the Optimizer to
+    # buy sugar above its own MRS. The Optimizer's Cobb-Douglas welfare must not fall.
+    m = SugarscapeModel(n=200, seed=1, exchange=True, reproduction=True, breeds="basic")
+    opt = TwoGoodSugarAgent(aid=10_000, vision=1, metabolism_sugar=1, metabolism_spice=1,
+                            sugar=20, spice=20, endowment=None)   # MRS = 1.0
+    basic = m.agents[0]
+    basic.gamma, basic.good, basic.sugar = 2.0, {"sugar": 20, "spice": 20}, 20
+    from models.sugarscape import cobb_douglas_welfare
+    w0 = cobb_douglas_welfare(opt.good["sugar"], opt.good["spice"], 1, 1)
+    m._market._trade_pair(opt, basic)
+    w1 = cobb_douglas_welfare(opt.good["sugar"], opt.good["spice"], 1, 1)
+    assert w1 >= w0 - 1e-9                                  # Optimizer never made worse off
+
+
+def test_zero_sugar_basic_can_buy_sugar():
+    # Regression: a Basic with zero sugar (ratio ≫ gamma) must be allowed to buy the sugar it needs.
+    a = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
+                          sugar=0, spice=30, endowment=None, gamma=0.5)
+    assert a.would_cross_target(after_sugar=1, after_spice=28.0) is False   # buying sugar is allowed
+    assert a.would_cross_target(after_sugar=0, after_spice=30.0) is True    # zero-after is refused
 
 
 # -- (d) reservation check ------------------------------------------------------------------------
