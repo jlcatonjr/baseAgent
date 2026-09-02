@@ -7,7 +7,7 @@ and herding/crossover are built and tested in `models/sugarscape.py`. Not yet co
 deliverable.
 **Author:** Claude (Opus 4.8), on operator request.
 **Relationship to code:** grounds and is grounded by the baseAgent Sugarscape *distributed-GA tier*
-(`models/sugarscape.py`, Stage C1) and its status review
+(`models/sugarscape.py` + `models/sugarscape_genetics.py`, Stages C1–C2) and its status review
 (`Projects/ABMComputation/02-sugarscape-development-status.md`).
 
 > ⚠️ **Anti-fabrication (Constitutional Rule 5).** This scaffold lists *seed* sources that physically
@@ -33,7 +33,7 @@ implements the three operators of a genetic algorithm **without any central opti
 |-------------|------------------|--------------------|
 | **Selection** | Market exit — firms that cannot cover consumption die | agent death on a negative good |
 | **Mutation** | Trait deviation (rate `r`) during asexual firm reproduction | `mutate_continuous`, `_reproduce` |
-| **Crossover** | **Herding** — copy traits of the fittest trade partner met (rate `k`) | Stage C2 (not yet built) |
+| **Crossover** | **Herding** — copy traits of the fittest trade partner met (rate `k`) | Stage C2 (`_herd`, `apply_crossover`) |
 
 Fitness is not an external objective function: it is emergent (survival + reproduction), and the
 "landscape" is a dynamic, coevolving NK-style landscape whose structure is revealed only by running

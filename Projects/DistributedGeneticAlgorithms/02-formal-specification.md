@@ -9,7 +9,7 @@ retained to show which mechanism each element realizes; all are built and tested
 **Sources of truth:** Johnson, Caton, Miljkovic & Rayamajhee, *The Market Algorithm as Distributed
 Genetic Algorithm* (working paper; §"Model") and its reference implementation
 (`github.com/zacharyejohnson/Academics/tree/main/Sugarscape`); the baseAgent port in
-`models/sugarscape.py` (Stage C1 built; Stage C2 specified here).
+`models/sugarscape.py` + `models/sugarscape_genetics.py` (Stages C1 and C2 both built).
 
 This document states the model precisely enough to implement and to check an implementation against.
 Where the baseAgent port deviates from the paper, the deviation is flagged **[PORT]**.
@@ -102,7 +102,8 @@ Axtell's sexual rule):
 - **Selection** is market exit: an agent whose stock of a required good goes negative dies and is
   removed, deleting its strategy from the population.
 
-The baseAgent C1 `SugarscapeModel._reproduce` implements this for Optimizers (θ inherited + mutated;
+The baseAgent `SugarscapeModel._reproduce` implements this breed-agnostically via each parent's
+`make_child` seam — Optimizers pass on θ only, Basics also pass on γ/δ/r (θ inherited + mutated;
 `r` drawn fresh; POLA-scoped child; snapshot iteration; parent-substream randomness).
 
 ## 8. Crossover = herding [C2]

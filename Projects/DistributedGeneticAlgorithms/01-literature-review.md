@@ -26,7 +26,7 @@ computational economics (ACE), the method that makes the claim executable. This 
 sources around the project's four research questions — **fidelity** of the GA mapping, the
 **rationality gap** between heuristic and optimizing agents, the **search-versus-convergence**
 dynamics of mutation and herding, and the **macro/fitness interpretation** of capital growth — and
-closes by locating the baseAgent implementation (Stage C1 built; C2 specified) within the gaps the
+closes by locating the baseAgent implementation (Stages C1 and C2 both built) within the gaps the
 literature leaves open.
 
 ## 2. The genetic algorithm and its operators
@@ -212,9 +212,10 @@ Bowles, Kirman, and Sethi (2017, 225) name the gap the project addresses: no can
 framework for market process. The distributed-GA model is a candidate — POLA-clean and deterministic
 in the baseAgent port — that (a) unifies the three GA operators with named market mechanisms, (b)
 makes the heuristic-vs-optimizer comparison executable, and (c) endogenizes productivity as emergent
-fitness. Its principal open fidelity limit is Felin et al.'s (2014) unprestatability; its principal
-implementation milestone is Stage C2 (the Basic breed and herding/crossover), without which only the
-weak GA reading is realized. Validation against the docking standard (Axtell et al. 1996) and the
+fitness. Its principal open fidelity limit is Felin et al.'s (2014) unprestatability. Stage C2 (the
+Basic breed and herding/crossover) — the crossover operator without which only the weak GA reading is
+realized — is now implemented, so all three GA operators are present in the port. Validation against
+the docking standard (Axtell et al. 1996) and the
 authors' own reference implementation remains future work.
 
 ---
