@@ -35,6 +35,19 @@ class BrokenController:
         raise RuntimeError("boom")
 
 
+class MaliciousController:
+    """Returns hostile payloads (oversized / non-integer / injection-ish) to exercise I7 parser
+    discipline — the disciplined single-int parser must reject them and fail closed, never crash."""
+    def __init__(self):
+        self.payloads = ["not-an-int; drop table", "", "\x00\x00", "!!!", "NaN"]  # all non-numeric
+        self.i = 0
+
+    def answer(self, prompt: str) -> str:
+        p = self.payloads[self.i % len(self.payloads)]
+        self.i += 1
+        return p
+
+
 def _policy(seed, **kw):
     return SugarscapeModel(n=200, seed=seed, exchange=True, reproduction=True, policy=True, **kw)
 
@@ -112,6 +125,26 @@ def test_policy_controller_child_holds_no_capability_and_fails_closed():
 def test_policy_requires_reproduction_exchange_rule():
     with pytest.raises(ValueError):
         SugarscapeModel(n=10, seed=1, policy=True)                 # no reproduction
+
+
+def test_i7_hostile_backend_payloads_fail_closed():
+    # I7: oversized / non-integer / injection-shaped backend replies must be rejected by the disciplined
+    # single-int parser and fall back (weights keep inherited values, bounded); the run must not crash.
+    m = _policy(3, policy_controller=MaliciousController()).run(20)   # must not crash / hang (ReDoS)
+    # every payload is non-numeric → every proposal falls back to inherited weights (fail-closed).
+    assert m.policy_proposal_decisions == 0 and m.policy_proposal_fallbacks > 0
+    for a in m.agents:                                # weights untouched by hostile input, still bounded
+        assert all(-G.WEIGHT_BOUND <= w <= G.WEIGHT_BOUND for w in a.weights)
+
+
+def test_i7_oversized_digit_payload_is_clamped_not_crashing():
+    # A giant digit string must be parsed safely (256-char cap + clamp), never ReDoS/crash; whatever
+    # it yields is clamped into the weight bound — a benign value, not an escape.
+    class Oversized:
+        def answer(self, prompt): return "9" * 100000
+    m = _policy(3, policy_controller=Oversized()).run(15)
+    for a in m.agents:
+        assert all(-G.WEIGHT_BOUND <= w <= G.WEIGHT_BOUND for w in a.weights)
 
 
 # ---- held-out generalization: a policy evolved on one seed still functions on another -----------

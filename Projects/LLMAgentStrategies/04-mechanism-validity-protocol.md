@@ -40,9 +40,9 @@ first failing gate, `INCONCLUSIVE-…` when later gates' inputs are absent, or
   doubt to human/domain review. Fail-closed: an unmet gate blocks the claim.
 - **The second control is the hard one.** Most LLM-in-ABM work reports only "beats random / beats the
   rule." The informed control (gate 3b) is what separates *understanding* from *generic optimization*;
-  where it cannot be built (e.g. S1, because fitness is emergent and there is no queryable objective at
-  the seam), the honest report is INCONCLUSIVE, and the strategy owes a proxy-objective design before it
-  may claim the bar is met.
+  where it cannot be built the honest report is INCONCLUSIVE until a proxy is designed. (S1 resolved this
+  with an **elitist** informed control — nudging toward the `n_children`-fittest agent's θ; see doc 05.
+  Its E8 experiment first checks elitist ≠ random, so a "beats both" result is never hollow.)
 - **Layering.** `augment/validity.py` imports nothing from `models/`; the distance metric is injected as
   a callable, so the generic harness never couples to a specific model and no import cycle can form. The
   models' own H4 detectors (`assert_llm_ran`, `assert_trade_backend_ran`) delegate to this single source.

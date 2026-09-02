@@ -6,6 +6,14 @@ decision-making — and review each rigorously so the team can select the set mo
 (Sugarscape + distributed-GA + POLA/confinement harness) and most value-adding to the literature on
 **agentic harnesses**.
 
+> **Implementation status (2026-09-02, supersedes the recommendations below where they differ).** The
+> selected set is **built and merged**: S4 + S10 (Track A.1), then S3 + S1 (Track A.2), then S2. Two
+> reframes the audits forced after this review: **S2 was implemented in-repo as an @security-cleared
+> *bounded-DSL evolved linear movement policy* (`PolicyTwoGoodAgent`)** — NOT the "self-editing agents /
+> arbitrary code in confinement / spun-out separate project" framing used in the analysis below, which is
+> retired; and **S1's informed control is the *elitist* operator** (doc 05), resolving the "cannot build
+> the second control" caveat noted for S1. See docs 04 (validity) and 05 (Track A.2/B design of record).
+
 > **Scope vs. the F-family review.** `01-strategy-families-review.md` answers *what capability* an LLM
 > supplies (F1 constrained choice … F13 tool-use). This document answers a different question: *how the
 > LLM is integrated into the decision loop*, and specifically how integration composes with (a) the

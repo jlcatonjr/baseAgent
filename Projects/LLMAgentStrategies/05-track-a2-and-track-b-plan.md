@@ -1,8 +1,9 @@
 # Track A.2 (S3, S1) and Track B (S2) — Gated Follow-Up Plan
 
 **Project:** LLMAgentStrategies (baseAgent) · **Date:** 2026-09-02 · **Author:** Claude (Opus 4.8)
-**Status:** PLAN ONLY (not implemented). Track A.1 (S4 validity harness + S10 operator-rate controller)
-is implemented and merged; this document is the required "plan to follow up."
+**Status:** IMPLEMENTED (2026-09-02). Track A.1 (S4 + S10) shipped earlier; **S3, S1, and S2 are now
+built and merged** (commits 60f08a4, 27b8521, 88f5b1e). This document is retained as the design of
+record; the sections below describe what was built (with the corrected designs the audits required).
 **Why these are separate from A.1:** the plan audits (adversarial + conflict-auditor + code-hygiene)
 established that S3 and S1 relax a POLA invariant and/or have an unresolved falsification design, so they
 must not be batched with the clean methods contribution. Each below is a distinct, gated increment.
@@ -97,13 +98,17 @@ about being the same *kind* as γ/MRS evolution but multi-dimensional and per-mo
 - **Validation.** Held-out landscape generalization; the S4 harness for the LLM-tier claims.
 
 **Gating (binding).** S2 is a privileged capability surface: `@security` reviewed the bounded-DSL design
-and gave **CONDITIONAL PASS** (2026-09-02) under invariants I1–I9 (recorded in
-`references/security-decisions.log.csv`, `conditions_verified=pending` until confirmed in the merged
-tests). No confinement harness is needed for the stub-tested, no-exec path (nothing executes); live LLM
-runs remain operator-OOB. Implementation MUST satisfy I1–I9 or return for re-review.
+and gave **CONDITIONAL PASS** (2026-09-02) under invariants I1–I9. The decisions-log row for
+`references/security-decisions.log.csv` is PENDING an operator append (the file is sandbox-protected —
+the row text is in `tmp/by-week/2026-W36/dga-track-a2-and-b.plan.md`). No confinement harness is needed
+for the stub-tested, no-exec path (nothing executes); live LLM runs remain operator-OOB. The merged
+implementation satisfies I1–I9, evidenced by `tests/test_sugarscape_policy_breed.py` (incl. a malicious-
+input/ReDoS-shape fail-closed test for I7); `conditions_verified` may move pending→verified on the
+operator's log append.
 
-**Deliverable when picked up:** its own Rule-9 plan + `@security` review, then the program-genome +
-sandbox seam, then held-out-generalization experiments.
+**Built (not "picked up later"):** `PolicyTwoGoodAgent` in `models/sugarscape.py` (bounded weight-vector
+movement policy — NO program-genome/sandbox evaluator; that framing is retired per I9), operators in
+`models/sugarscape_genetics.py`, held-out-generalization test in `tests/test_sugarscape_policy_breed.py`.
 
 ---
 
