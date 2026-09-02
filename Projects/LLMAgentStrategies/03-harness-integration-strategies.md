@@ -26,6 +26,18 @@ decision-making — and review each rigorously so the team can select the set mo
 > that a direction is under-explored, or any citation, must be verified against the corpus / arXiv by
 > `@reference-manager` before this doc backs a compiled deliverable. Treat the novelty column as a
 > hypothesis to check, not an established fact.
+>
+> **Verification status (2026-09-02, offline).** What was checkable without network IS checked; what
+> needs network is marked, not guessed:
+> - **VERIFIED-OFFLINE:** the mechanical citation audit is clean (`citation-audit
+>   DistributedGeneticAlgorithms` → 0 defects, WELL-FORMED); the DGA bibliography's entries are
+>   corpus-grounded (extraction + sha256); the internal cross-references among docs 03/04/05 are
+>   consistent; every *code/repo* claim (the seams, the Stages, the tests) is repo-verifiable.
+> - **NEEDS-NETWORK (unresolved):** the external-literature *novelty* positioning — S1 ≈ ELM / FunSearch
+>   / LMX; S2 ≈ Darwin-Gödel-Machine / ADAS; S3 ≈ System-1/2 / hierarchical control; S4 ≈ the LLM-ABM
+>   validity-critique line — cannot be confirmed offline (CrossRef/arXiv unreachable in this sandbox).
+>   These remain hypotheses; `@reference-manager` must resolve them on a networked machine before any
+>   novelty claim is made load-bearing. Nothing here is compiled/released on the strength of them.
 
 ---
 

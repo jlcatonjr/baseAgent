@@ -1,11 +1,18 @@
 # Distributed Genetic Algorithms — Research Project (Scaffold)
 
-**Status:** IN PROGRESS (2026-09-02). Literature review + formal specification + bibliography (21
-grounded entries) drafted and audited (2-fold citation/claim audit: no fabrication; page anchors
-corrected). The reference implementation is complete through **Stage C3** — the Basic heuristic breed,
-herding/crossover, and breed-switching by mutation are all built and tested in `models/sugarscape.py` +
-`models/sugarscape_genetics.py`. Not yet compiled to a final
-deliverable.
+**Status:** IN PROGRESS — audited offline, NOT yet compiled (2026-09-02). Literature review + formal
+specification + bibliography (21 grounded entries). **Offline verification done:** mechanical
+citation audit clean (`citation-audit DistributedGeneticAlgorithms` → 0 defects, WELL-FORMED); every
+high-stakes quote corpus-verified verbatim (earlier 2-fold pass); page anchors corrected; internal
+cross-references consistent. **Network-gated (NOT done — this sandbox has no egress):** live DOI/arXiv
+re-resolution of the bibliography and the external-literature *novelty* positioning (see doc 03's
+verification-status note) — a `@reference-manager` pass on a networked machine is required before the
+project is "compile-ready." So this is audited-for-well-formedness, NOT released/compiled.
+The reference implementation is complete through **Stage C3** — the Basic heuristic breed,
+herding/crossover, and breed-switching by mutation — built and tested in `models/sugarscape.py` +
+`models/sugarscape_agents.py` + `models/sugarscape_genetics.py`; the LLM-integration tiers (S4/S10/S3/
+S1/S2) are in `augment/validity.py` + `models/sugarscape_control.py` + those files (see
+`Projects/LLMAgentStrategies/`).
 **Author:** Claude (Opus 4.8), on operator request.
 **Relationship to code:** grounds and is grounded by the baseAgent Sugarscape *distributed-GA tier*
 (`models/sugarscape.py` + `models/sugarscape_genetics.py`, Stages C1–C3) and its status review
