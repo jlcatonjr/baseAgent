@@ -337,6 +337,18 @@ class LLMSugarAgent(SugarAgent):
 # (`propose_quote`); the model-owned `Market` does all matching + atomic settlement — no agent ever
 # reads or mutates another agent's holdings. Honest ceiling: in Python this is discipline, not a
 # runtime boundary, exactly as for the single-good tier (module docstring).
+#
+# OPT-IN DISTRIBUTED-GA TIER (Stage C1), default OFF, layered on the exchange tier above. Following
+# Johnson, Caton, Miljkovic & Rayamajhee, *The Market Algorithm as Distributed Genetic Algorithm*,
+# the market process is read as a genetic algorithm: SELECTION is market exit (an agent that cannot
+# afford both goods dies), and MUTATION is trait deviation during asexual, wealth-triggered
+# reproduction. The exchange tier's `TwoGoodSugarAgent` (Cobb-Douglas / MRS) is the paper's OPTIMIZER
+# breed; C1 gives it the single heritable trait the paper allows optimizers — the reproduction ratio
+# `theta` — plus a per-agent, non-inherited mutation rate `r`. The third operator, CROSSOVER (= the
+# paper's HERDING), and the Basic heuristic breed (`gamma`/`delta`) are deferred to Stage C2, so C1 is
+# a faithful SUBSET (mutation + selection), not the whole market-as-GA thesis. Reproduction is
+# MODEL-MEDIATED (Invariant I): see `SugarscapeModel._reproduce`. Requires exchange=True and
+# decisions="rule".
 # ==============================================================================================
 def cobb_douglas_welfare(sugar: float, spice: float, m_sugar: int, m_spice: int) -> float:
     """Cobb-Douglas welfare `W = ws^(m_s/m_T) * wt^(m_t/m_T)`, where `w_g = holding_g / metabolism_g`.
@@ -352,6 +364,49 @@ def cobb_douglas_welfare(sugar: float, spice: float, m_sugar: int, m_spice: int)
     return (ws ** (m_sugar / mt)) * (wt ** (m_spice / mt))
 
 
+# ----------------------------------------------------------------------------------------------
+# Distributed-GA operators (Stage C1). Pure, deterministic given the rng handle — unit-testable in
+# isolation. These implement the paper's MUTATION operator (selection is market exit; crossover is
+# herding, deferred to C2). Mutation is gated by a per-agent rate `r` and, when it fires, is a
+# symmetric-in-log multiplicative step so up and down moves are reciprocal (E[Δ ln value] = 0).
+#
+# NOTE (source fidelity): the extracted text of the paper's eq. (4) is OCR-corrupted; this clean
+# symmetric form matches the paper's STATED intent ("changes must be symmetric", modest rate `r`) and
+# should be reconciled against the authors' reference implementation
+# (github.com/zacharyejohnson/Academics/tree/main/Sugarscape) before any quantitative claim.
+# ----------------------------------------------------------------------------------------------
+def mutate_continuous(value: float, r: float, rng) -> float:
+    """Mutate a positive continuous trait at rate `r`. With probability `r` the value is multiplied
+    by `(1 + r)` or divided by it (each direction p = 0.5) — symmetric in log-space, bounded, and a
+    no-op when it does not fire. `rng` is the agent's private RNGStream substream (POLA + determinism).
+    """
+    if r <= 0.0 or value <= 0.0:
+        return value
+    if rng.random() < r:
+        phi = 1.0 if rng.random() < 0.5 else -1.0
+        value = value * ((1.0 + r) ** phi)
+    return value
+
+
+def draw_mut_rate(rng) -> float:
+    """Draw a per-agent mutation rate `r = 1/u`, `u ~ U(2, 50)` (paper: reciprocal-uniform over
+    [0.02, 0.5]). Drawn at construction for every agent; NOT inherited by Optimizer children."""
+    u = rng.randint(2, 50)
+    return 1.0 / u
+
+
+def draw_theta(rng) -> float:
+    """Draw an initial reproduction ratio `theta` with `ln(theta) ~ U(ln(5/4), ln 5)` (paper Table 4):
+    the multiplier of initial endowment an agent must exceed (in both goods) to reproduce."""
+    return math.exp(rng.random() * (math.log(5.0) - math.log(1.25)) + math.log(1.25))
+
+
+def inherit_theta(parent_theta: float, child_r: float, rng) -> float:
+    """A child inherits the parent's `theta` (the lone heritable Optimizer trait) and mutates it at the
+    CHILD's own rate `child_r`. All draws come from the parent's substream at reproduction time."""
+    return mutate_continuous(parent_theta, child_r, rng)
+
+
 class TwoGoodSugarAgent(SugarAgent):
     """A Sugarscape agent holding TWO goods, moving by Cobb-Douglas welfare and trading via the Market.
 
@@ -362,9 +417,13 @@ class TwoGoodSugarAgent(SugarAgent):
     authority is a quote computed from its OWN state — the model settles.
     """
 
-    __slots__ = ("good", "metabolism2", "decided_by", "decide_reason", "_markup")
+    __slots__ = ("good", "metabolism2", "decided_by", "decide_reason", "_markup",
+                 # distributed-GA tier (Stage C1) — inert unless the model runs with reproduction=True.
+                 "theta", "mut_rate", "init_endow", "n_children")
 
-    def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment) -> None:
+    def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment,
+                 theta: float = 0.0, mut_rate: float = 0.0,
+                 init_endow: Optional[dict] = None) -> None:
         # `vision` + `sugar`/`alive` come from SugarAgent; `metabolism` (int) kept as sugar metabolism so
         # inherited helpers stay valid, and `good`/`metabolism2` carry the two-good state.
         super().__init__(aid=aid, vision=vision, metabolism=metabolism_sugar, sugar=sugar,
@@ -374,6 +433,16 @@ class TwoGoodSugarAgent(SugarAgent):
         self.decided_by = None
         self.decide_reason = None
         self._markup = 1.0            # reservation-price multiplier; 1.0 = rule (no backend adjustment)
+        # -- Distributed-GA genome (Stage C1, Johnson/Caton/Miljkovic/Rayamajhee). All inert (0/None)
+        #    unless the model constructs the agent with reproduction=True, so the exchange-only path is
+        #    byte-identical. `theta` is the reproduction ratio (the SCALAR multiplier of the agent's
+        #    initial endowment it must exceed in BOTH goods before it reproduces — the paper's lone
+        #    heritable Optimizer trait). `mut_rate` (r) governs mutation and is drawn per-agent, NOT
+        #    inherited. `init_endow` freezes the agent's ε per good, so R_i = theta * init_endow[i].
+        self.theta = theta
+        self.mut_rate = mut_rate
+        self.init_endow = dict(init_endow) if init_endow is not None else {"sugar": sugar, "spice": spice}
+        self.n_children = 0
 
     # -- movement (welfare-maximizing generalization of Rule M) -------------------------------------
     def step(self) -> None:
@@ -465,6 +534,23 @@ class TwoGoodSugarAgent(SugarAgent):
             else (self.good["sugar"] < 0 and self.good["spice"] < 0)
         if starved:
             self.alive = False
+
+    # -- distributed-GA reproduction predicate (computed from OWN state only — POLA) ----------------
+    def reproduction_criteria(self) -> dict:
+        """`R_i = theta * init_endow[i]` per good — the stock the agent must EXCEED in both goods to
+        reproduce (Johnson et al., p.13; Epstein & Axtell reproduction reframed as asexual firm
+        expansion). A scalar `theta` scales each good's frozen initial endowment."""
+        return {g: self.theta * self.init_endow[g] for g in self.good}
+
+    def can_reproduce(self) -> bool:
+        """Wealth precondition: strictly exceed the reproduction criteria in BOTH goods (paper p.13,
+        step 2). `theta <= 0` (reproduction tier off) can never satisfy this. The MODEL still owns the
+        act of reproduction (empty-cell check, child construction, endowment) — this only reports the
+        agent's own-state eligibility, never mutating anything (Invariant I)."""
+        if self.theta <= 0 or not self.alive:
+            return False
+        crit = self.reproduction_criteria()
+        return all(self.good[g] > crit[g] for g in self.good)
 
 
 class Market:
@@ -558,7 +644,7 @@ class SugarscapeModel(Model):
                  llm_budget: Optional[int] = None, llm_agent_cls: object = None,
                  exchange: bool = False, decisions: str = "rule",
                  spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
-                 survival_rule: str = "either") -> None:
+                 survival_rule: str = "either", reproduction: bool = False) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
 
@@ -573,6 +659,26 @@ class SugarscapeModel(Model):
         self._trade_budget = llm_budget
         self.trade_backend_decisions = 0     # trade-tier H4 telemetry (backend decided a reservation)
         self.trade_fallback_decisions = 0    # reservation decisions that fell back to the rule MRS
+        # DISTRIBUTED-GA tier (Stage C1) — OPT-IN, default OFF. When off, no genome is drawn and no
+        # reproduction phase runs, so the exchange-only path is byte-identical (parity firewall). It is
+        # meaningful only with two goods, so it REQUIRES exchange=True; and a dynamically-born child
+        # cannot be granted a trade `model` capability without breaking the scoped-endowment guarantee,
+        # so C1 REQUIRES decisions="rule" (nn/llm reproduction is a named later seam).
+        self._reproduction = bool(reproduction)
+        self._next_aid = n            # monotonic child-id counter → collision-free rng substream keys
+        self.births = 0
+        if self._reproduction:
+            if not self._exchange:
+                raise ValueError(
+                    "reproduction=True requires exchange=True — the distributed-GA tier is two-good "
+                    "(reservation/reproduction criteria are defined over sugar+spice)."
+                )
+            if decisions != "rule":
+                raise ValueError(
+                    "reproduction=True requires decisions='rule' (Stage C1) — a born child would need a "
+                    "trade backend capability, contradicting scoped-endowment POLA. nn/llm reproduction "
+                    "is a deferred seam."
+                )
         if self._exchange:
             if decisions not in ("rule", "nn", "llm"):
                 raise ValueError(f"decisions must be 'rule' | 'nn' | 'llm' (got {decisions!r}).")
@@ -636,6 +742,22 @@ class SugarscapeModel(Model):
             self.collect("total_sugar", lambda m: sum(ag.good["sugar"] for ag in m.agents))
             self.collect("total_spice", lambda m: sum(ag.good["spice"] for ag in m.agents))
             self.collect("average_price", lambda m: m._market.period_price)
+            if self._reproduction:
+                # Distributed-GA fitness analogues (paper §"Results"): capital = number of firms/agents
+                # (each agent is a unit of capital), Y = total wealth (both goods), TFP A = Y/K, and the
+                # mean reproduction ratio θ across the population (tracks the evolving fitness function).
+                self.collect("births", lambda m: m.births)
+                # `capital` is a deliberate GA-framing ALIAS of `population` (each agent = a unit of
+                # capital / a firm); kept as its own named series so the macro reading (K in A=Y/K) is
+                # legible alongside the demographic `population` series.
+                self.collect("capital", lambda m: len(m.agents))
+                self.collect("tfp", lambda m: _total_factor_productivity(m))
+                self.collect("mean_theta", lambda m: (
+                    sum(ag.theta for ag in m.agents) / len(m.agents)) if m.agents else 0.0)
+                # mean living-offspring count — per-agent reproductive-fitness telemetry; it is also the
+                # herding fitness signal the Basic breed will read in Stage C2.
+                self.collect("mean_children", lambda m: (
+                    sum(ag.n_children for ag in m.agents) / len(m.agents)) if m.agents else 0.0)
             return
 
         for i in range(n):
@@ -663,16 +785,30 @@ class SugarscapeModel(Model):
     def _build_two_good_agents(self, n, cells, vision_max, metabolism_max, spice_metabolism_max,
                                sugar_min, sugar_max, spice_min, spice_max) -> None:
         """Construct the two-good exchange population (used ONLY when exchange=True — separate rng regime
-        from the single-good path, which is left byte-identical)."""
+        from the single-good path, which is left byte-identical).
+
+        Parity firewall: the distributed-GA genome (`theta`, `mut_rate`) is drawn ONLY when
+        `reproduction=True`, and those draws come AFTER every existing per-agent draw, so with
+        reproduction OFF the rng draw order — and therefore every existing exchange test — is untouched.
+        The genome draws use each agent's OWN private substream (POLA + cross-process reproducibility),
+        not the shared model rng, so they cannot perturb the model-rng sequence either."""
         for i in range(n):
             vision = self.rng.randint(1, vision_max)
             m_sugar = self.rng.randint(1, metabolism_max)
             m_spice = self.rng.randint(1, spice_metabolism_max)
             sugar = self.rng.randint(sugar_min, sugar_max)
             spice = self.rng.randint(spice_min, spice_max)
+            theta = mut_rate = 0.0
+            if self._reproduction:
+                # A DISTINCT substream key from the agent's movement `rng` cap (keyed on `i`) so the
+                # genome draws do not share a sequence with — and thus correlate with — the agent's
+                # early movement tie-breaks. Still pure `(seed, key)`, so reproducible across processes.
+                sub = self.rng_substream(("genome", i))
+                theta = draw_theta(sub)
+                mut_rate = draw_mut_rate(sub)
             a = TwoGoodSugarAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                   metabolism_spice=m_spice, sugar=sugar, spice=spice,
-                                  endowment=Endowment())
+                                  endowment=Endowment(), theta=theta, mut_rate=mut_rate)
             self.grid.place(a, cells[i])
             caps = dict(
                 resource=ResourceView(self.grid, self.field, a, vision),
@@ -772,9 +908,66 @@ class SugarscapeModel(Model):
                     else:
                         self.fallback_decisions += 1
                     a.decided_by = None
+        if self._reproduction:
+            self._reproduce()          # distributed-GA reproduction, AFTER trade + metabolism
         self._reap()                                # remove the starved
         self.ticks += 1
         self._record()
+
+    def _reproduce(self) -> None:
+        """Distributed-GA reproduction phase (Stage C1) — MODEL-MEDIATED (Invariant I).
+
+        The paper models market growth as asexual firm reproduction: an agent that has EXCEEDED its
+        reproduction criteria in both goods spawns a child, gives it HALF of each criterion (a
+        parent-debited transfer — goods are conserved), and passes on its `theta` with mutation. Here
+        the MODEL performs every step: it reads each parent's own-state eligibility (`can_reproduce`),
+        finds an empty von-Neumann birth cell, computes the child genome from the PARENT's private
+        substream, debits the parent, and constructs + places + endows the child. A parent never
+        spawns, reads another agent, or mints a capability — its whole role is reporting eligibility
+        and holding its own genome.
+
+        Determinism/parity: iterate a SNAPSHOT taken before any birth (children are appended but do not
+        act or reproduce until the next tick); a parent that starved this tick does not reproduce; all
+        child-creation randomness comes from the parent's substream, so seeded runs are reproducible and
+        reproduction=False is byte-identical (this method never runs)."""
+        for parent in list(self.agents):            # snapshot — never iterate the list we append to
+            if not parent.can_reproduce():
+                continue
+            here = self.grid.position_of(parent)
+            empties = [c for c in self.grid.neighbourhood(here, radius=1, moore=False)
+                       if self.grid.occupant(c) is None]
+            if not empties:
+                continue                            # no room to place a child this tick
+            rng = parent.cap("rng")                 # ALL child-creation draws from the parent's stream
+            birth_cell = empties[0] if len(empties) == 1 else rng.choice(empties)
+            crit = parent.reproduction_criteria()
+            gift = {g: crit[g] / 2.0 for g in parent.good}          # child gets half each criterion
+            gift["sugar"] = int(gift["sugar"])                      # sugar is integer (conserved exactly)
+            for g in parent.good:                                   # parent-debited transfer (Invariant I)
+                parent.good[g] -= gift[g]
+            parent.sugar = parent.good["sugar"]
+            child_r = draw_mut_rate(rng)                            # r drawn fresh — NOT inherited (Optimizer)
+            child_theta = inherit_theta(parent.theta, child_r, rng) # inherit θ, mutate at child's r
+            child_aid = self._next_aid
+            self._next_aid += 1
+            child = TwoGoodSugarAgent(
+                aid=child_aid, vision=parent.vision,
+                metabolism_sugar=parent.metabolism2["sugar"], metabolism_spice=parent.metabolism2["spice"],
+                sugar=gift["sugar"], spice=gift["spice"], endowment=Endowment(),
+                theta=child_theta, mut_rate=child_r,
+                init_endow=dict(gift),                              # ε_child = amount RECEIVED
+            )
+            self.grid.place(child, birth_cell)
+            # POLA: the child reaches the world ONLY through a scoped ResourceView + its own private rng
+            # substream (keyed on its unique id) — the same endowment the model mints for gen-0 agents,
+            # and no more. It never holds the field, the grid, the model, or a trade capability.
+            child.endowment = Endowment(
+                resource=ResourceView(self.grid, self.field, child, parent.vision),
+                rng=self.rng_substream(child_aid),
+            )
+            self.add(child)
+            parent.n_children += 1
+            self.births += 1
 
     def fallback_rate(self) -> float:
         """Share of LLM-agent decisions that fell back to Rule M (0.0 when no LLM decisions yet)."""
@@ -812,6 +1005,17 @@ def mean_welfare(model: "SugarscapeModel") -> float:
                                a.metabolism2["sugar"], a.metabolism2["spice"])
           for a in model.agents if hasattr(a, "good")]
     return sum(ws) / len(ws) if ws else 0.0
+
+
+def _total_factor_productivity(model: "SugarscapeModel") -> float:
+    """The paper's fitness analogue A = Y/K (§"Total Factor Productivity"): each agent is a unit of
+    capital (K = population), Y = total wealth across both goods. Returns wealth-per-capital; 0 when the
+    population is empty. Used only as distributed-GA telemetry (reproduction=True)."""
+    agents = model.agents
+    if not agents:
+        return 0.0
+    y = sum(ag.good["sugar"] + ag.good["spice"] for ag in agents if hasattr(ag, "good"))
+    return y / len(agents)
 
 
 def compare_trade_backend_to_rule(seed: int = 0, decisions: str = "nn", backend: object = None,
