@@ -63,7 +63,7 @@ from baseagent import Agent, Capability, Endowment, Grid, Model, RandomActivatio
 # avoiding a dual top-level/package load of the same source.
 from models.sugarscape_genetics import (  # noqa: E402
     mutate_continuous, mutate_boolean, draw_mut_rate, draw_theta, draw_gamma, draw_delta, inherit_theta,
-    draw_weights, mutate_weight, score_candidate, POLICY_FEATURES,
+    draw_weights, mutate_weight, score_candidate, POLICY_FEATURES, THETA_MIN, THETA_MAX,
 )
 
 
@@ -1441,7 +1441,7 @@ class SugarscapeModel(Model):
         value, decided_by = decide_birth_adjustment(self._param_cap, ctx, -steps, steps)
         if decided_by == "llm":
             self.param_controller_decisions += 1
-            child.theta = max(1.25, min(5.0, child.theta * (1.0 + step * value)))   # bounded to legal θ
+            child.theta = max(THETA_MIN, min(THETA_MAX, child.theta * (1.0 + step * value)))   # bounded to legal θ
             if child.breed == "basic":
                 child.gamma = max(1e-6, child.gamma * (1.0 + step * value))
         else:
@@ -1467,7 +1467,7 @@ class SugarscapeModel(Model):
         if self._directed_mutation == "elitist":
             target = self._elitist_theta
             if target is not None:
-                child.theta = max(1.25, min(5.0, child.theta + step * (target - child.theta)))
+                child.theta = max(THETA_MIN, min(THETA_MAX, child.theta + step * (target - child.theta)))
         elif self._directed_mutation == "llm":
             from models.sugarscape_control import decide_birth_adjustment
             steps = 5
@@ -1477,7 +1477,7 @@ class SugarscapeModel(Model):
             value, decided_by = decide_birth_adjustment(self._mut_cap, ctx, -steps, steps)
             if decided_by == "llm":
                 self.directed_mut_decisions += 1
-                child.theta = max(1.25, min(5.0, child.theta * (1.0 + (step / steps) * value)))
+                child.theta = max(THETA_MIN, min(THETA_MAX, child.theta * (1.0 + (step / steps) * value)))
             else:
                 self.directed_mut_fallbacks += 1
 

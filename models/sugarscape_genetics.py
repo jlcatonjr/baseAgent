@@ -52,10 +52,14 @@ def draw_mut_rate(rng) -> float:
     return 1.0 / u
 
 
+THETA_MIN = 1.25       # reproduction ratio bounds (paper Table 4: ln theta ~ U(ln 5/4, ln 5)); single
+THETA_MAX = 5.0        # source for the initial draw AND every birth-time one-shot clamp.
+
+
 def draw_theta(rng) -> float:
     """Draw an initial reproduction ratio `theta` with `ln(theta) ~ U(ln(5/4), ln 5)` (paper Table 4):
     the multiplier of initial endowment an agent must exceed (in both goods) to reproduce."""
-    return math.exp(rng.random() * (math.log(5.0) - math.log(1.25)) + math.log(1.25))
+    return math.exp(rng.random() * (math.log(THETA_MAX) - math.log(THETA_MIN)) + math.log(THETA_MIN))
 
 
 def draw_gamma(rng) -> float:

@@ -73,9 +73,12 @@ def test_weights_are_bounded_and_inherited():
 
 # ---- I1: the decision path is pure arithmetic (no exec/eval/getattr/dynamic dispatch) -----------
 
-def test_decision_path_has_no_dynamic_execution():
-    src = inspect.getsource(PolicyTwoGoodAgent._choose) + inspect.getsource(G.score_candidate)
-    for sink in ("eval(", "exec(", "compile(", "getattr(", "__import__", "globals(", "locals("):
+def test_decision_and_proposal_paths_have_no_dynamic_execution():
+    # I1 covers BOTH the per-tick decision and the birth-time weight-proposal path.
+    src = (inspect.getsource(PolicyTwoGoodAgent._choose) + inspect.getsource(G.score_candidate)
+           + inspect.getsource(SugarscapeModel._apply_policy_controller))
+    for sink in ("eval(", "exec(", "compile(", "getattr(", "setattr(", "__import__", "globals(",
+                 "locals("):
         assert sink not in src
 
 
