@@ -40,25 +40,6 @@ Commands:
   library-check <project>
                 Fail-closed integrity gate for the library.
                 See docs/literature-library-protocol.md for the full protocol + honest ceiling.
-  corpus-build <project> [--ocr auto|off|force] [--workers N] [--limit N]
-                Retrieval surface #5 (source corpus) — extract + QA-assess + chunk & embed a
-                project's sources/ tree into a dense, page-anchored index (real LOCAL offline
-                embedder; the first run pulls the model once, then runs offline). Runs
-                build_source_corpus.py -> assess_extraction_quality.py -> embed_source_corpus.py.
-                Ships UNVERIFIED; navigation not evidence; extraction != verification (FLAG, never
-                rewrite). Build flags pass through to the extraction phase.
-                Env: CORPUS_PYTHON overrides the interpreter (default python3) when the on-PATH
-                python3 lacks fastembed/pymupdf (e.g. an anaconda-first shell).
-                Env: FASTEMBED_CACHE_PATH pins the embedder model cache (default
-                $HOME/.cache/fastembed) so the one-time ~130 MB pull persists across sessions
-                instead of re-downloading into an ephemeral $TMPDIR/fastembed_cache.
-  corpus-query <project> "<query>" [-k N] [--hybrid] [--min-quality Q] [--json]
-                Dense (page-anchored) semantic candidates from the source corpus (NAVIGATION only,
-                NOT evidence, never a citation anchor). --hybrid fuses a stdlib TF-IDF lexical pass.
-  corpus-check <project>
-                Fail-closed integrity gate for the source corpus (stale chunks vs manifest, orphan
-                bibkeys, misaligned vector index, missing ceiling banner). Green = STRUCTURE, not
-                truth. See docs/source-corpus-protocol.md for the full protocol + honest ceiling.
   code-query "<terms>" [--code-kind local|api|doc|all] [--code-query-k N]
                 Retrieval surface #2 (agentteams code & API index) — ranked candidates for
                 "where is this function / which API does this script call". NAVIGATION ONLY, not
@@ -152,57 +133,6 @@ command_library_check() {
   fi
 }
 
-command_corpus_build() {
-  # Surface #5 (source corpus) — the "make it queryable" one-shot, mirroring library-build:
-  # extract (Phase 1) -> QA Tier 1 assess -> chunk & embed (Phase 3). Build flags pass through to
-  # the extraction phase; assess/embed run per-project with defaults. FLAG, never rewrite; the
-  # embedder is a REAL local offline model (vectors are never model-authored). NAVIGATION, not
-  # evidence — a green build certifies STRUCTURE, not truth.
-  if [[ $# -lt 1 ]]; then
-    echo 'usage: corpus-build <project> [--ocr auto|off|force] [--workers N] [--limit N]' >&2
-    exit 2
-  fi
-  local project="$1"
-  if [[ ! -f "scripts/build_source_corpus.py" ]]; then
-    echo "Source-corpus builder not found at scripts/build_source_corpus.py" >&2
-    exit 1
-  fi
-  # The embed step needs the LOCAL offline embedder (fastembed). Default to `python3` (mirrors the
-  # library-* commands); set CORPUS_PYTHON to a specific interpreter when the on-PATH `python3` does
-  # not have fastembed (e.g. an anaconda-first shell — the extractor/embedder deps live in a venv).
-  local pybin="${CORPUS_PYTHON:-python3}"
-  # Pin fastembed's model cache to a STABLE location. Unset, fastembed defaults to
-  # $TMPDIR/fastembed_cache, which is ephemeral (wiped between sessions) — so the ~130 MB
-  # BAAI/bge-small-en-v1.5 (served as qdrant/bge-small-en-v1.5-onnx-q) model is re-pulled every
-  # session, and a network-blocked/interrupted pull leaves a *.incomplete blob that then fails
-  # offline. A stable dir means the one-time operator pull persists. Operator override respected.
-  export FASTEMBED_CACHE_PATH="${FASTEMBED_CACHE_PATH:-$HOME/.cache/fastembed}"
-  "$pybin" scripts/build_source_corpus.py "$@"
-  "$pybin" scripts/assess_extraction_quality.py "$project"
-  "$pybin" scripts/embed_source_corpus.py "$project"
-}
-
-command_corpus_query() {
-  # See corpus-build re: CORPUS_PYTHON / FASTEMBED_CACHE_PATH — the dense query also loads fastembed.
-  local pybin="${CORPUS_PYTHON:-python3}"
-  export FASTEMBED_CACHE_PATH="${FASTEMBED_CACHE_PATH:-$HOME/.cache/fastembed}"
-  if [[ -f "scripts/query_source_corpus.py" ]]; then
-    "$pybin" scripts/query_source_corpus.py "$@"
-  else
-    echo "Source-corpus query not found at scripts/query_source_corpus.py" >&2
-    exit 1
-  fi
-}
-
-command_corpus_check() {
-  if [[ -f "scripts/check_source_corpus_integrity.sh" ]]; then
-    bash scripts/check_source_corpus_integrity.sh "$@"
-  else
-    echo "Source-corpus gate not found at scripts/check_source_corpus_integrity.sh" >&2
-    exit 1
-  fi
-}
-
 command_code_query() {
   # Surface #2 (code index) — thin convenience over `agentteams --query-code`. NAVIGATION ONLY:
   # a hit is a candidate to open, never evidence and never a claim/link anchor. See
@@ -269,18 +199,6 @@ case "$cmd" in
   library-check)
     shift
     command_library_check "$@"
-    ;;
-  corpus-build)
-    shift
-    command_corpus_build "$@"
-    ;;
-  corpus-query)
-    shift
-    command_corpus_query "$@"
-    ;;
-  corpus-check)
-    shift
-    command_corpus_check "$@"
     ;;
   code-query)
     shift

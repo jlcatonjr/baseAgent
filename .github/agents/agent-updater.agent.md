@@ -1,7 +1,6 @@
 ---
 name: Agent Updater — ResearchTeam
 description: "Synchronizes agent documentation after project structure, deliverable, or reference changes in ResearchTeam"
-user-invokable: false
 tools: ['edit', 'search', 'execute', 'agent']
 agents: ['conflict-auditor', 'agent-refactor']
 model: ["auto"]
@@ -18,6 +17,7 @@ handoffs:
     agent: orchestrator
     prompt: "Agent documentation has been synchronized with project changes."
     send: false
+user-invocable: false
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 

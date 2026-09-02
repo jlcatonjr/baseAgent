@@ -1,7 +1,6 @@
 ---
 name: Output Compiler — ResearchTeam
 description: "Assembles all converted components into a final deliverable package for ResearchTeam — dependency check, ordering, build manifest"
-user-invokable: false
 tools: ['read', 'edit', 'execute']
 agents: ['format-converter', 'technical-validator']
 model: ["auto"]
@@ -18,6 +17,7 @@ handoffs:
     agent: orchestrator
     prompt: "Final output assembly complete."
     send: false
+user-invocable: false
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 

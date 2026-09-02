@@ -1,7 +1,6 @@
 ---
 name: Orchestrator — ResearchTeam
 description: "Coordinates all agent operations for ResearchTeam: routes work to domain agents, enforces constitutional rules, and closes every multi-file session with a consistency check."
-user-invokable: true
 tools: ['read', 'edit', 'search', 'execute', 'todo', 'agent']
 agents:
   - orchestrator
@@ -104,6 +103,7 @@ handoffs:
     agent: repo-liaison
     prompt: "Assess or communicate impact of this project's activity on adjacent repositories. Describe the change and list any known adjacent repos."
     send: false
+user-invocable: true
 ---
 <!--
 SECTION MANIFEST — orchestrator.template.md
@@ -168,13 +168,16 @@ including where operator instructions and read content sit: `references/instruct
 <!-- AGENTTEAMS:BEGIN authority_hierarchy v=1 -->
 ### Authority Hierarchy
 
-1. **JSTOR** (`https://www.jstor.org`) — humanities and social science peer-reviewed articles
-1. **PubMed / MEDLINE** (`https://pubmed.ncbi.nlm.nih.gov`) — biomedical and life-science literature
-2. **arXiv** (`https://arxiv.org`) — preprints in STEM fields
-2. **SSRN** (`https://ssrn.com`) — economics, law, and social science working papers
-2. **Semantic Scholar** (`https://www.semanticscholar.org`) — cross-disciplinary scholarly literature discovery and metadata
+1. **arXiv** (`https://arxiv.org`) — CS preprints — cs.MA (multiagent), cs.CR (security), cs.PL (programming languages), cs.SE, cs.DC
+1. **ACM Digital Library** (`https://dl.acm.org`) — peer-reviewed computer-science conferences and journals
+1. **IEEE Xplore** (`https://ieeexplore.ieee.org`) — peer-reviewed computer-science and engineering literature
+2. **USENIX** (`https://www.usenix.org/publications/proceedings`) — systems and security proceedings (OSDI, USENIX Security, NSDI)
+2. **Semantic Scholar** (`https://www.semanticscholar.org`) — cross-disciplinary scholarly discovery and metadata
+2. **DBLP** (`https://dblp.org`) — computer-science bibliographic verification
+2. **JSTOR** (`https://www.jstor.org`) — social-science foundations of agent-based modeling (Schelling, Axelrod, Epstein & Axtell)
+3. **SpringerLink (LNCS)** (`https://link.springer.com`) — computer-science proceedings and monographs
 3. **CrossRef** (`https://www.crossref.org`) — DOI resolution and bibliographic metadata verification
-3. **Google Scholar** (`https://scholar.google.com`) — broad academic literature discovery and citation counts
+3. **Google Scholar** (`https://scholar.google.com`) — broad academic discovery and citation counts
 <!-- AGENTTEAMS:END authority_hierarchy -->
 
 ### Domain Agent Routing

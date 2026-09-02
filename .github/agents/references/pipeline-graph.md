@@ -1,5 +1,5 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# ResearchTeam — Agent Team Topology
+# baseAgent — Agent Team Topology
 
 > **Auto-generated.** Regenerated on every `build_team.py` run.
 > Do not edit manually — changes will be overwritten.
@@ -8,11 +8,11 @@
 
 ## Team Topology Graph
 
-![ResearchTeam agent team topology](pipeline-graph.svg)
+![baseAgent agent team topology](pipeline-graph.svg)
 
 The handoff-only control-flow backbone (agents-list edges omitted):
 
-![ResearchTeam handoff backbone](pipeline-handoffs.svg)
+![baseAgent handoff backbone](pipeline-handoffs.svg)
 
 ---
 
@@ -31,7 +31,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 
 | Agent | Type | User-Invokable | Tools |
 | --- | --- | --- | --- |
-| `adversarial` | governance | No | read, search |
+| `adversarial` | governance | Yes | read, search |
 | `agent-refactor` | governance | No | edit, search, agent |
 | `agent-updater` | governance | No | edit, search, execute, agent |
 | `architecture-specification-expert` | workstream_expert | No | read, search, agent |
@@ -41,33 +41,33 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `conclusion-expert` | workstream_expert | No | read, search, agent |
 | `conflict-auditor` | governance | No | read, search |
 | `conflict-resolution` | governance | No | edit, search, read |
-| `content-enricher` | domain | No | read, edit, search |
+| `content-enricher` | domain | Yes | read, edit, search |
 | `format-converter` | domain | No | read, edit, execute |
-| `git-operations` | governance | No | read, execute, search |
+| `git-operations` | governance | Yes | read, execute, search |
 | `interpretation-advisor` | unknown | No | read, search, agent |
 | `literature-review-expert` | workstream_expert | No | read, search, agent |
 | `main-analysis-expert` | workstream_expert | No | read, search, agent |
 | `module-doc-author` | domain | No | read, edit, search |
 | `module-doc-validator` | domain | No | read, search |
 | `navigator` | governance | No | read, search, execute |
-| `orchestrator` | governance | No | read, edit, search, execute, todo, agent |
+| `orchestrator` | governance | Yes | read, edit, search, execute, todo, agent |
 | `output-compiler` | domain | No | read, edit, execute |
 | `post-production-auditor` | unknown | No | read, search, execute |
 | `primary-producer` | domain | No | read, edit, search |
 | `quality-auditor` | domain | No | read, search |
 | `reference-manager` | domain | No | read, edit, search, retrieval |
 | `repo-liaison` | governance | No | read, edit, search, execute, agent |
-| `research-analyst` | unknown | No | read, edit, search, execute |
+| `research-analyst` | unknown | Yes | read, edit, search, execute |
 | `retrieval-integrator` | unknown | No | read, search, execute |
 | `security` | governance | No | read, search |
 | `style-guardian` | domain | No | read, edit, search |
-| `team-builder` | governance | No | read, edit, search, execute, todo |
+| `team-builder` | governance | Yes | read, edit, search, execute, todo |
 | `technical-validator` | domain | No | read, search |
 | `tool-doc-researcher` | tool_specialist | No | read, search, retrieval |
 | `tool-pandoc` | tool_specialist | No | read, edit, execute, search |
 | `topic-scoping-expert` | workstream_expert | No | read, search, agent |
 | `visual-designer` | domain | No | read, edit, execute, search |
-| `work-summarizer` | domain | No | read, search, execute, edit, agent |
+| `work-summarizer` | domain | Yes | read, search, execute, edit, agent |
 
 ---
 
@@ -83,10 +83,10 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `code-hygiene` | `orchestrator` | `agent-refactor`, `cleanup`, `conflict-auditor`, `orchestrator`, `security` |
 | `cohesion-repairer` | `orchestrator`, `primary-producer`, `quality-auditor` | `orchestrator`, `quality-auditor` |
 | `conclusion-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
-| `conflict-auditor` | `adversarial`, `agent-refactor`, `agent-updater`, `code-hygiene`, `interpretation-advisor`, `module-doc-author`, `module-doc-validator`, `orchestrator`, `post-production-auditor`, `primary-producer`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `technical-validator`, `work-summarizer` | `agent-updater`, `conflict-resolution`, `technical-validator` |
+| `conflict-auditor` | `adversarial`, `agent-refactor`, `agent-updater`, `code-hygiene`, `interpretation-advisor`, `module-doc-author`, `module-doc-validator`, `orchestrator`, `post-production-auditor`, `primary-producer`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `technical-validator`, `work-summarizer` | `agent-updater`, `conflict-resolution`, `orchestrator`, `technical-validator` |
 | `conflict-resolution` | `conflict-auditor`, `git-operations`, `orchestrator` | `agent-updater`, `orchestrator` |
 | `content-enricher` | `interpretation-advisor` | `orchestrator`, `primary-producer`, `technical-validator` |
-| `format-converter` | `orchestrator`, `output-compiler`, `visual-designer` | `quality-auditor` |
+| `format-converter` | `orchestrator`, `output-compiler`, `visual-designer` | `orchestrator`, `output-compiler`, `quality-auditor` |
 | `git-operations` | — | `agent-updater`, `conflict-resolution`, `orchestrator`, `security` |
 | `interpretation-advisor` | `orchestrator` | `adversarial`, `conflict-auditor`, `content-enricher`, `orchestrator`, `primary-producer`, `reference-manager`, `technical-validator` |
 | `literature-review-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
@@ -94,8 +94,8 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
 | `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-resolution`, `content-enricher`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer` |
-| `output-compiler` | `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer` |
+| `output-compiler` | `format-converter`, `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
 | `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
 | `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor` |
 | `quality-auditor` | `cohesion-repairer`, `format-converter`, `orchestrator`, `primary-producer`, `visual-designer` | `cohesion-repairer`, `orchestrator`, `primary-producer` |
@@ -234,6 +234,10 @@ flowchart LR
     conclusion_expert -.-> adversarial
     conclusion_expert -.-> primary_producer
     conclusion_expert -.-> reference_manager
+    conflict_auditor -->|"Update Agent Docs"| agent_updater
+    conflict_auditor -->|"Resolve Conflicts"| conflict_resolution
+    conflict_auditor -->|"Return to Orchestrator"| orchestrator
+    conflict_auditor -->|"Verify Source Drift"| technical_validator
     conflict_auditor -.-> agent_updater
     conflict_auditor -.-> conflict_resolution
     conflict_auditor -.-> technical_validator
@@ -243,6 +247,9 @@ flowchart LR
     content_enricher -->|"Validate Enriched Content"| technical_validator
     content_enricher -.-> primary_producer
     content_enricher -.-> technical_validator
+    format_converter -->|"Return to Orchestrator"| orchestrator
+    format_converter -->|"Pass to Output Compiler"| output_compiler
+    format_converter -->|"Quality Check After Conversion"| quality_auditor
     format_converter -.-> quality_auditor
     git_operations -->|"Update Agent Docs"| agent_updater
     git_operations -->|"Conflict Resolution"| conflict_resolution
@@ -416,7 +423,7 @@ flowchart LR
 ```
 
 ```dot
-digraph "ResearchTeam Agent Team" {
+digraph "baseAgent Agent Team" {
     rankdir=LR;
     node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled"];
     edge [fontsize=9];
@@ -480,15 +487,18 @@ digraph "ResearchTeam Agent Team" {
     "conclusion-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "conclusion-expert" -> "primary-producer" [style=solid, label="Send to Primary Producer"];
     "conclusion-expert" -> "reference-manager" [style=solid, label="Verify Citations"];
-    "conflict-auditor" -> "agent-updater" [style=dashed];
-    "conflict-auditor" -> "conflict-resolution" [style=dashed];
-    "conflict-auditor" -> "technical-validator" [style=dashed];
+    "conflict-auditor" -> "agent-updater" [style=solid, label="Update Agent Docs"];
+    "conflict-auditor" -> "conflict-resolution" [style=solid, label="Resolve Conflicts"];
+    "conflict-auditor" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "conflict-auditor" -> "technical-validator" [style=solid, label="Verify Source Drift"];
     "conflict-resolution" -> "agent-updater" [style=solid, label="Update Agent Docs"];
     "conflict-resolution" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "content-enricher" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "content-enricher" -> "technical-validator" [style=solid, label="Validate Enriched Content"];
     "content-enricher" -> "primary-producer" [style=dashed];
-    "format-converter" -> "quality-auditor" [style=dashed];
+    "format-converter" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "format-converter" -> "output-compiler" [style=solid, label="Pass to Output Compiler"];
+    "format-converter" -> "quality-auditor" [style=solid, label="Quality Check After Conversion"];
     "git-operations" -> "agent-updater" [style=solid, label="Update Agent Docs"];
     "git-operations" -> "conflict-resolution" [style=solid, label="Conflict Resolution"];
     "git-operations" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
@@ -602,12 +612,12 @@ digraph "ResearchTeam Agent Team" {
 
 ```json
 {
-  "project_name": "ResearchTeam",
+  "project_name": "baseAgent",
   "nodes": {
     "adversarial": {
       "display_name": "Adversarial",
       "agent_type": "governance",
-      "user_invokable": false,
+      "user_invokable": true,
       "tools": [
         "read",
         "search"
@@ -704,7 +714,7 @@ digraph "ResearchTeam Agent Team" {
     "content-enricher": {
       "display_name": "Content Enricher",
       "agent_type": "domain",
-      "user_invokable": false,
+      "user_invokable": true,
       "tools": [
         "read",
         "edit",
@@ -724,7 +734,7 @@ digraph "ResearchTeam Agent Team" {
     "git-operations": {
       "display_name": "Git Operations",
       "agent_type": "governance",
-      "user_invokable": false,
+      "user_invokable": true,
       "tools": [
         "read",
         "execute",
@@ -793,7 +803,7 @@ digraph "ResearchTeam Agent Team" {
     "orchestrator": {
       "display_name": "Orchestrator",
       "agent_type": "governance",
-      "user_invokable": false,
+      "user_invokable": true,
       "tools": [
         "read",
         "edit",
@@ -868,7 +878,7 @@ digraph "ResearchTeam Agent Team" {
     "research-analyst": {
       "display_name": "Research Analyst",
       "agent_type": "unknown",
-      "user_invokable": false,
+      "user_invokable": true,
       "tools": [
         "read",
         "edit",
@@ -908,7 +918,7 @@ digraph "ResearchTeam Agent Team" {
     "team-builder": {
       "display_name": "Team Builder",
       "agent_type": "governance",
-      "user_invokable": false,
+      "user_invokable": true,
       "tools": [
         "read",
         "edit",
@@ -971,7 +981,7 @@ digraph "ResearchTeam Agent Team" {
     "work-summarizer": {
       "display_name": "Work Summarizer",
       "agent_type": "domain",
-      "user_invokable": false,
+      "user_invokable": true,
       "tools": [
         "read",
         "search",
@@ -1183,6 +1193,30 @@ digraph "ResearchTeam Agent Team" {
     {
       "source": "conflict-auditor",
       "target": "agent-updater",
+      "edge_type": "handoff",
+      "label": "Update Agent Docs"
+    },
+    {
+      "source": "conflict-auditor",
+      "target": "conflict-resolution",
+      "edge_type": "handoff",
+      "label": "Resolve Conflicts"
+    },
+    {
+      "source": "conflict-auditor",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "conflict-auditor",
+      "target": "technical-validator",
+      "edge_type": "handoff",
+      "label": "Verify Source Drift"
+    },
+    {
+      "source": "conflict-auditor",
+      "target": "agent-updater",
       "edge_type": "agents-list",
       "label": null
     },
@@ -1233,6 +1267,24 @@ digraph "ResearchTeam Agent Team" {
       "target": "technical-validator",
       "edge_type": "agents-list",
       "label": null
+    },
+    {
+      "source": "format-converter",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "format-converter",
+      "target": "output-compiler",
+      "edge_type": "handoff",
+      "label": "Pass to Output Compiler"
+    },
+    {
+      "source": "format-converter",
+      "target": "quality-auditor",
+      "edge_type": "handoff",
+      "label": "Quality Check After Conversion"
     },
     {
       "source": "format-converter",
@@ -2298,6 +2350,7 @@ digraph "ResearchTeam Agent Team" {
     "conflict-auditor": [
       "agent-updater",
       "conflict-resolution",
+      "orchestrator",
       "technical-validator"
     ],
     "conflict-resolution": [
@@ -2310,6 +2363,8 @@ digraph "ResearchTeam Agent Team" {
       "technical-validator"
     ],
     "format-converter": [
+      "orchestrator",
+      "output-compiler",
       "quality-auditor"
     ],
     "git-operations": [

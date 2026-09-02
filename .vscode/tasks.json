@@ -14,6 +14,18 @@
       "detail": "AGENTTEAMS"
     },
     {
+      "label": "script: branch_merged_audit",
+      "type": "shell",
+      "command": "bash scripts/branch_merged_audit.sh",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
       "label": "script: check_citation_integrity",
       "type": "shell",
       "command": "bash scripts/check_citation_integrity.sh",
@@ -59,9 +71,36 @@
       "detail": "AGENTTEAMS"
     },
     {
+      "label": "script: check_source_corpus_integrity",
+      "type": "shell",
+      "command": "bash scripts/check_source_corpus_integrity.sh",
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
       "label": "script: claude_researchteam_bridge",
       "type": "shell",
       "command": "bash scripts/claude_researchteam_bridge.sh",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "script: gv1_activate",
+      "type": "shell",
+      "command": "bash scripts/gv1_activate.sh",
       "group": "none",
       "presentation": {
         "reveal": "always",
