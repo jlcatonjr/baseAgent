@@ -53,7 +53,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from baseagent import Agent, Capability, Endowment, Grid, Model, RandomActivation
 
-# Distributed-GA operator library (Stage C1–C2). Pure helpers, one-way import (no cycle); re-exported
+# Distributed-GA operator + metrics library (Stages C1–C3). Pure helpers, one-way import (no cycle);
+# the agent classes / Market / model stay in THIS file because they construct each other — moving them
+# to the genetics module would close a model↔agent import cycle, so class extraction is deliberately
+# deferred (this file exceeds the ~1100-line hygiene tripwire by design). The helpers below are re-exported
 # here so callers/tests may keep importing them from `models.sugarscape`. Imported by its package path
 # (`models.sugarscape_genetics`) — the repo root is on sys.path above, so this resolves to the SAME
 # module object whether this file is imported as `models.sugarscape` or run directly as a script,
@@ -386,6 +389,11 @@ class TwoGoodSugarAgent(SugarAgent):
     __slots__ = ("good", "metabolism2", "decided_by", "decide_reason", "_markup",
                  # distributed-GA tier (Stage C1) — inert unless the model runs with reproduction=True.
                  "theta", "mut_rate", "init_endow", "n_children",
+                 # heuristic-breed genome (Stage C2). Carried by BOTH breeds so it survives a breed flip
+                 # (Stage C3): an Optimizer holds gamma/delta LATENTLY (its valuation ignores them) and
+                 # passes them to a child that flips to Basic — the paper's one-genome, breed-is-a-Boolean
+                 # design. Inert (defaults) unless drawn by the model.
+                 "gamma", "delta",
                  # herding / crossover tier (Stage C2) — inert unless the model runs with herding=True.
                  "herder", "herd_metric", "best_partner")
 
@@ -394,7 +402,7 @@ class TwoGoodSugarAgent(SugarAgent):
 
     def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment,
                  theta: float = 0.0, mut_rate: float = 0.0,
-                 init_endow: Optional[dict] = None,
+                 init_endow: Optional[dict] = None, gamma: float = 1.0, delta: float = 0.0,
                  herder: bool = False, herd_metric: str = "wealth") -> None:
         # `vision` + `sugar`/`alive` come from SugarAgent; `metabolism` (int) kept as sugar metabolism so
         # inherited helpers stay valid, and `good`/`metabolism2` carry the two-good state.
@@ -415,6 +423,11 @@ class TwoGoodSugarAgent(SugarAgent):
         self.mut_rate = mut_rate
         self.init_endow = dict(init_endow) if init_endow is not None else {"sugar": sugar, "spice": spice}
         self.n_children = 0
+        # Heuristic-breed genome, carried by both breeds (latent for an Optimizer). `gamma` is the Basic
+        # reservation ratio, `delta` its preference-change rate; an Optimizer ignores them in valuation
+        # but inherits/passes them so a Stage-C3 breed flip keeps accumulated selection.
+        self.gamma = gamma
+        self.delta = delta
         # -- Herding / crossover state (Stage C2). Inert unless herding is enabled. `best_partner` is a
         #    model-stored SNAPSHOT (id + fitness + trait dict) of the fittest partner met — never a live
         #    reference to another agent (POLA). The MODEL writes it and applies the copy (Invariant I).
@@ -578,20 +591,37 @@ class TwoGoodSugarAgent(SugarAgent):
             return self.herder, self.herd_metric
         return mutate_boolean(self.herder, child_r, rng), self._mutate_metric(child_r, rng)
 
-    def make_child(self, child_aid, gift: dict, rng, herding: bool):
-        """Construct this agent's asexual child (breed-agnostic reproduction seam). The Optimizer passes
-        on `theta` only (its lone heritable trait), mutated at the CHILD's freshly-drawn rate `r` — the
-        EXACT Stage-C1 draw order, so an all-Optimizer run stays byte-identical. `herding` gates the extra
-        Boolean-inheritance draws so that with herding off no new randomness is consumed (parity)."""
-        child_r = draw_mut_rate(rng)
+    def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False):
+        """Construct this agent's asexual child — the single, breed-agnostic reproduction seam for BOTH
+        breeds (Stage C3 unified it). The genome is ONE thing carried by every agent (theta, gamma, delta,
+        r); `breed` is a Boolean selecting the active valuation, mutable at rate r (paper p.10).
+
+        Draw discipline / parity: with `breed_mutation=False` the child keeps the parent's breed and the
+        draw sequence is EXACTLY Stage C2 — an Optimizer child draws `child_r` fresh then inherits theta
+        (no gamma/delta draws); a Basic child inherits+mutates r, then theta, gamma, delta; herding flags
+        last. When `breed_mutation=True` a single gated `mutate_boolean` flip draw precedes these, and a
+        flipped child INHERITS the parent's (possibly latent) gamma/delta rather than re-drawing, so
+        accumulated selection survives the flip. `r` is heritable for a Basic child, fresh-drawn for an
+        Optimizer child."""
+        child_is_basic = (self.breed == "basic")
+        if breed_mutation:
+            child_is_basic = mutate_boolean(child_is_basic, self.mut_rate, rng)   # gated flip draw
+        # child_r: a Basic child inherits+mutates the parent's r; an Optimizer child draws fresh.
+        child_r = (mutate_continuous(self.mut_rate, self.mut_rate, rng) if child_is_basic
+                   else draw_mut_rate(rng))
         child_theta = inherit_theta(self.theta, child_r, rng)
+        child_gamma, child_delta = self.gamma, self.delta
+        if child_is_basic:                          # only a Basic child draws gamma/delta (order = C2)
+            child_gamma = mutate_continuous(self.gamma, child_r, rng)
+            child_delta = mutate_continuous(self.delta, child_r, rng)
         child_herder, child_metric = self._inherit_herding_flags(child_r, rng, herding)
-        return TwoGoodSugarAgent(
+        cls = BasicTwoGoodAgent if child_is_basic else TwoGoodSugarAgent
+        return cls(
             aid=child_aid, vision=self.vision,
             metabolism_sugar=self.metabolism2["sugar"], metabolism_spice=self.metabolism2["spice"],
             sugar=gift["sugar"], spice=gift["spice"], endowment=Endowment(),
             theta=child_theta, mut_rate=child_r, init_endow=dict(gift),
-            herder=child_herder, herd_metric=child_metric,
+            gamma=child_gamma, delta=child_delta, herder=child_herder, herd_metric=child_metric,
         )
 
     def _mutate_metric(self, r: float, rng) -> str:
@@ -611,21 +641,13 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
     mutation rate `r` are ALL heritable and mutable for Basics (contrast the Optimizer: `theta` only).
 
     Parity firewall: a Basic is constructed ONLY when the model is asked for the Basic breed; the
-    single-good, Optimizer, and exchange paths never build one, so they stay byte-identical."""
+    single-good, Optimizer, and exchange paths never build one, so they stay byte-identical.
 
-    __slots__ = ("gamma", "delta")
+    `gamma`/`delta` live on the BASE class (both breeds carry them, latent for an Optimizer) so a breed
+    flip (Stage C3) preserves them; this class only overrides how they are USED (movement/trade)."""
+
+    __slots__ = ()
     breed = "basic"
-
-    def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment,
-                 theta: float = 0.0, mut_rate: float = 0.0, init_endow: Optional[dict] = None,
-                 gamma: float = 1.0, delta: float = 0.0,
-                 herder: bool = False, herd_metric: str = "wealth") -> None:
-        super().__init__(aid=aid, vision=vision, metabolism_sugar=metabolism_sugar,
-                         metabolism_spice=metabolism_spice, sugar=sugar, spice=spice,
-                         endowment=endowment, theta=theta, mut_rate=mut_rate, init_endow=init_endow,
-                         herder=herder, herd_metric=herd_metric)
-        self.gamma = gamma
-        self.delta = delta
 
     # -- movement: gamma-weighted site valuation (paper Eq. 8) --------------------------------------
     def _choose(self, candidates):
@@ -688,21 +710,8 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
         return {"theta": self.theta, "gamma": self.gamma, "delta": self.delta,
                 "mut_rate": self.mut_rate, "herder": self.herder, "herd_metric": self.herd_metric}
 
-    def make_child(self, child_aid, gift: dict, rng, herding: bool):
-        """A Basic child inherits+mutates theta, gamma, delta AND the mutation rate r (r is heritable for
-        Basics; it mutates at its own rate). Draw order is self-contained and deterministic on `rng`."""
-        child_r = mutate_continuous(self.mut_rate, self.mut_rate, rng)
-        child_theta = inherit_theta(self.theta, child_r, rng)
-        child_gamma = mutate_continuous(self.gamma, child_r, rng)
-        child_delta = mutate_continuous(self.delta, child_r, rng)
-        child_herder, child_metric = self._inherit_herding_flags(child_r, rng, herding)
-        return BasicTwoGoodAgent(
-            aid=child_aid, vision=self.vision,
-            metabolism_sugar=self.metabolism2["sugar"], metabolism_spice=self.metabolism2["spice"],
-            sugar=gift["sugar"], spice=gift["spice"], endowment=Endowment(),
-            theta=child_theta, mut_rate=child_r, init_endow=dict(gift),
-            gamma=child_gamma, delta=child_delta, herder=child_herder, herd_metric=child_metric,
-        )
+    # `make_child` is inherited from TwoGoodSugarAgent — the unified seam constructs the child's breed
+    # class and (for a Basic child) inherits+mutates gamma/delta, so a Basic parent needs no override.
 
 
 class Market:
@@ -821,7 +830,7 @@ class SugarscapeModel(Model):
                  spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
                  survival_rule: str = "either", reproduction: bool = False,
                  breeds: object = "optimizer", herding: bool = False,
-                 crossover_rate: float = 0.5) -> None:
+                 crossover_rate: float = 0.5, breed_mutation: bool = False) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
 
@@ -848,11 +857,14 @@ class SugarscapeModel(Model):
         # Optimizer, byte-identical to C1) | "basic" (all Basic) | a fraction in (0,1] = share Basic
         # (rng-selected). `herding` enables the crossover operator (fittest-partner trait copy at
         # `crossover_rate`). Both are meaningful only with the two-good market and the rule valuation, so
-        # they REQUIRE exchange=True + decisions="rule". Breed is set at construction and evolves only via
-        # reproduction/selection, NOT mutation (a scoped C2 simplification; breed-switching is a C3 seam).
+        # they REQUIRE exchange=True + decisions="rule". `breed_mutation` (Stage C3) lets a child flip
+        # breed at its mutation rate (paper p.10); with it OFF, breed is fixed at construction and evolves
+        # only via reproduction/selection (byte-identical to C2). When ON, every agent draws a full latent
+        # genome (Optimizers too) so a flip inherits gamma/delta rather than re-drawing.
         self._breeds = breeds
         self._herding = bool(herding)
         self._crossover_rate = float(crossover_rate)
+        self._breed_mutation = bool(breed_mutation)
         self._has_basic = not (breeds == "optimizer" or breeds == 0)
         if self._reproduction:
             if not self._exchange:
@@ -877,11 +889,16 @@ class SugarscapeModel(Model):
             raise ValueError(
                 f"crossover_rate must be a probability in [0,1] (got {crossover_rate!r})."
             )
-        if (self._has_basic or self._herding):
+        if self._breed_mutation and not self._reproduction:
+            raise ValueError(
+                "breed_mutation=True requires reproduction=True — breed flips are applied at "
+                "reproduction (there is no other point at which a new breed is realized)."
+            )
+        if (self._has_basic or self._herding or self._breed_mutation):
             if not self._exchange or decisions != "rule":
                 raise ValueError(
-                    "breeds!='optimizer' and herding=True require exchange=True with decisions='rule' "
-                    "(the Basic breed values by gamma, not an MRS-markup backend)."
+                    "breeds!='optimizer', herding=True, and breed_mutation=True require exchange=True "
+                    "with decisions='rule' (the Basic breed values by gamma, not an MRS-markup backend)."
                 )
         if self._exchange:
             if decisions not in ("rule", "nn", "llm"):
@@ -1012,16 +1029,20 @@ class SugarscapeModel(Model):
             sugar = self.rng.randint(sugar_min, sugar_max)
             spice = self.rng.randint(spice_min, spice_max)
             is_basic = self._select_basic()          # no model-rng draw unless breeds is a fraction
-            theta = mut_rate = gamma = delta = 0.0
+            theta = mut_rate = delta = 0.0
+            gamma = 1.0
             herder, herd_metric = False, "wealth"
-            # Genome is drawn only when a GA/heuristic/herding tier is active; with all three off the
-            # exchange path draws nothing extra (parity). Draws come from a DISTINCT ("genome", i)
+            # Genome is drawn only when a GA/heuristic/herding/breed-mutation tier is active; with all off
+            # the exchange path draws nothing extra (parity). Draws come from a DISTINCT ("genome", i)
             # substream so they never correlate with the agent's movement rng and never touch model rng.
-            if self._reproduction or self._has_basic or self._herding:
+            if self._reproduction or self._has_basic or self._herding or self._breed_mutation:
                 sub = self.rng_substream(("genome", i))
                 theta = draw_theta(sub)
                 mut_rate = draw_mut_rate(sub)
-                if is_basic:                          # Basic-only genome, drawn AFTER theta/mut_rate
+                # gamma/delta drawn for a Basic (it USES them) and, when breed_mutation is on, for an
+                # Optimizer too (LATENT — carried so a future flip to Basic inherits accumulated values).
+                # With breed_mutation off, an Optimizer draws no gamma/delta → C2 draw order preserved.
+                if is_basic or self._breed_mutation:
                     gamma = draw_gamma(sub)
                     delta = draw_delta(sub)
                 if self._herding:                     # initial herder mix (spreads later via inheritance)
@@ -1036,6 +1057,7 @@ class SugarscapeModel(Model):
                 a = TwoGoodSugarAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                       metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                       endowment=Endowment(), theta=theta, mut_rate=mut_rate,
+                                      gamma=gamma, delta=delta,   # latent for Optimizers (breed_mutation)
                                       herder=herder, herd_metric=herd_metric)
             self.grid.place(a, cells[i])
             caps = dict(
@@ -1195,7 +1217,7 @@ class SugarscapeModel(Model):
             # Breed-agnostic child construction: the parent's own `make_child` inherits+mutates the
             # traits its breed carries (Optimizer: theta only, r fresh — byte-identical to Stage C1;
             # Basic: theta/gamma/delta/r). `self._herding` gates the extra Boolean-inheritance draws.
-            child = parent.make_child(child_aid, gift, rng, self._herding)
+            child = parent.make_child(child_aid, gift, rng, self._herding, self._breed_mutation)
             self.grid.place(child, birth_cell)
             # POLA: the child reaches the world ONLY through a scoped ResourceView + its own private rng
             # substream (keyed on its unique id) — the same endowment the model mints for gen-0 agents,

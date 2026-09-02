@@ -26,7 +26,7 @@ computational economics (ACE), the method that makes the claim executable. This 
 sources around the project's four research questions — **fidelity** of the GA mapping, the
 **rationality gap** between heuristic and optimizing agents, the **search-versus-convergence**
 dynamics of mutation and herding, and the **macro/fitness interpretation** of capital growth — and
-closes by locating the baseAgent implementation (Stages C1 and C2 both built) within the gaps the
+closes by locating the baseAgent implementation (Stages C1, C2, and C3 built) within the gaps the
 literature leaves open.
 
 ## 2. The genetic algorithm and its operators

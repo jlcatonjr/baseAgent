@@ -2,12 +2,13 @@
 
 **Status:** IN PROGRESS (2026-09-02). Literature review + formal specification + bibliography (21
 grounded entries) drafted and audited (2-fold citation/claim audit: no fabrication; page anchors
-corrected). The reference implementation is complete through **Stage C2** — the Basic heuristic breed
-and herding/crossover are built and tested in `models/sugarscape.py`. Not yet compiled to a final
+corrected). The reference implementation is complete through **Stage C3** — the Basic heuristic breed,
+herding/crossover, and breed-switching by mutation are all built and tested in `models/sugarscape.py` +
+`models/sugarscape_genetics.py`. Not yet compiled to a final
 deliverable.
 **Author:** Claude (Opus 4.8), on operator request.
 **Relationship to code:** grounds and is grounded by the baseAgent Sugarscape *distributed-GA tier*
-(`models/sugarscape.py` + `models/sugarscape_genetics.py`, Stages C1–C2) and its status review
+(`models/sugarscape.py` + `models/sugarscape_genetics.py`, Stages C1–C3) and its status review
 (`Projects/ABMComputation/02-sugarscape-development-status.md`).
 
 > ⚠️ **Anti-fabrication (Constitutional Rule 5).** This scaffold lists *seed* sources that physically
@@ -61,7 +62,7 @@ the market (Kauffman & Levin's metaphor, generalized past a prestated `K`).
 - `02-formal-specification.md` — a precise statement of the operators, agent breeds (Optimizer/Basic),
   trade/price rules, reproduction rule `R_i = θ_i·ε_i`, mutation `eq.(4)`, and herding, cross-checked
   against the authors' reference implementation.
-- `03-implementation-and-experiments.md` — the baseAgent Stage C1/C2 tier as the experimental vehicle;
+- `03-implementation-and-experiments.md` — the baseAgent Stage C1–C3 tier as the experimental vehicle;
   determinism, conservation, and the Optimizer-vs-Basic efficiency comparison.
 
 ## 4. Seed sources (corpus-present; metadata UNVERIFIED here)

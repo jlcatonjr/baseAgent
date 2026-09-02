@@ -184,13 +184,16 @@ def test_herding_run_spreads_traits_and_is_model_mediated():
     assert any(getattr(a, "best_partner", None) is not None for a in m.agents)
 
 
-def test_optimizer_can_only_herd_traits_it_carries():
-    # An Optimizer herding a Basic must ignore gamma/delta (traits it does not have as slots).
+def test_optimizer_only_copies_the_traits_in_its_crossover_keys():
+    # An Optimizer herding a Basic copies theta (a trait it uses) but NOT gamma/delta: they are not in
+    # its _CROSSOVER_KEYS, so its own (latent) gamma is left untouched — an Optimizer never adopts a
+    # heuristic-only trait via herding, even though it now carries gamma latently for breed-flip support.
     opt = TwoGoodSugarAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                            sugar=10, spice=10, endowment=None, theta=1.0)
+                            sugar=10, spice=10, endowment=None, theta=1.0, gamma=1.0)
     opt.apply_crossover({"theta": 3.0, "gamma": 9.9, "delta": 9.9}, 1.0, _rng(0))
     assert opt.theta == 3.0
-    assert not hasattr(opt, "gamma")
+    assert opt.gamma == 1.0            # latent gamma unchanged — not copied from the Basic partner
+    assert "gamma" not in opt._CROSSOVER_KEYS
 
 
 # -- (f) POLA: a born Basic child endowment is scoped ---------------------------------------------
