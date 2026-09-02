@@ -89,8 +89,10 @@ signature to look for. "Config" values are the `--full` profile.
   an Optimizer-only `mean_r` is pinned near the draw-distribution mean *by construction* and could never
   show self-regulation — reporting it would be a definitional null, not an empirical one. The two-arm
   design makes this contrast explicit.)
-- **Metrics:** `mean_theta` (Optimizer arm) and `mean_r` (Basic arm) over time; `capital`/`tfp` vs
-  **log(period)**; `births` cumulative and an approximate generation count.
+- **Metrics:** `mean_theta` (Optimizer arm) and `mean_r` (Basic arm) start-vs-end; final `capital`;
+  `births` cumulative and an approximate generation count. (A `capital`/`tfp`-vs-**log(period)**
+  trajectory is available in the collected series and is intended as a descriptive *figure*; the
+  tabular harness records the endpoint, not the fitted series.)
 - **Signature:** θ evolves downward (lower reproduction thresholds selected); report whether Basic-arm
   `mean_r` self-regulates (declines) or is noisy — an honest negative is a valid result at this horizon.
   For capital/TFP vs log(period): reported as a DESCRIPTIVE trajectory only. The Kauffman & Levin law is
@@ -102,7 +104,7 @@ signature to look for. "Config" values are the `--full` profile.
 - **RQ:** RQ3 (crossover as exploitation).
 - **Config:** `exchange=True, reproduction=True, breeds=0.5` with `herding=True` vs `False`;
   120 ticks, 6 seeds.
-- **Metrics:** dispersion (population stdev) of `theta`/`gamma`; `herder_share`; `mean_welfare`.
+- **Metrics:** dispersion (population stdev) of `theta`; `herder_share`; `mean_welfare`.
 - **Signature:** herding reduces genome dispersion (a successful trait spreads) on average — noting
   this was noisy across seeds in short probes, so report the seed distribution, not a single number.
 
