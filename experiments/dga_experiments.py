@@ -227,8 +227,38 @@ def e7_ablation(prof):
             "noise_floor": round(noise, 4), "per_ablation": per, "signature_observed": obs}
 
 
+def e8_directed_mutation(prof):
+    """S1 falsification PREREQUISITE (integration strategy S1 + the S4 two-control bar). Establishes,
+    with REAL runs (no LLM), whether the informed control (elitist directed mutation) is distinct from
+    random mutation ('off') — the necessary condition for a later two-control claim. The LLM treatment
+    arm needs a live backend and is operator-OOB, so the two-control verdict is reported INCONCLUSIVE
+    (pending live LLM) here: this experiment validates that the informed control is non-trivial BEFORE
+    any spend, exactly as the audit required (never report SUPPORTED on a hollow, random-equivalent bar).
+    """
+    from models.sugarscape_genetics import distribution_distance
+    per = {}
+    for s in prof["seeds"]:
+        off = _run(prof["steps"], n=prof["n"], seed=s, exchange=True, reproduction=True, breeds="basic")
+        eli = _run(prof["steps"], n=prof["n"], seed=s, exchange=True, reproduction=True, breeds="basic",
+                   directed_mutation="elitist")
+        cross = _run(prof["steps"], n=prof["n"], seed=s + 100, exchange=True, reproduction=True,
+                     breeds="basic")
+        d_eli = distribution_distance(_wealth(off), _wealth(eli))
+        noise = distribution_distance(_wealth(off), _wealth(cross))
+        per[s] = {"elitist_vs_off": round(d_eli, 4), "noise_floor": round(noise, 4),
+                  "elitist_distinct": d_eli > noise}
+    distinct = sum(1 for v in per.values() if v["elitist_distinct"])
+    obs = (f"informed (elitist) control distinct from random in {distinct}/{len(per)} seeds "
+           "(prerequisite for the S1 two-control bar). LLM treatment arm is operator-OOB (live backend "
+           "needed), so the two-control verdict is INCONCLUSIVE-pending-live-LLM — NOT a SUPPORTED claim.")
+    return {"id": "E8", "rq": "RQ3 (S1)", "config": {"exchange": True, "reproduction": True,
+                                                     "breeds": "basic", **prof},
+            "per_seed": per, "summary": {"elitist_distinct_seeds": distinct},
+            "signature_observed": obs}
+
+
 EXPERIMENTS = [e1_carrying_capacity, e2_gains_from_trade, e3_breed_efficiency, e4_search_dynamics,
-               e5_herding, e6_breed_dynamics, e7_ablation]
+               e5_herding, e6_breed_dynamics, e7_ablation, e8_directed_mutation]
 
 
 # ---- output -------------------------------------------------------------------------------------

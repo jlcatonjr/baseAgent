@@ -30,6 +30,7 @@ from models.sugarscape import (
     SugarscapeModel, TwoGoodSugarAgent,
     mutate_continuous, draw_mut_rate, draw_theta, inherit_theta,
 )
+from models import sugarscape_genetics as _G
 
 SEED = 42
 
@@ -220,6 +221,21 @@ def test_inherit_theta_derives_from_parent_only():
     for s in range(200):
         child = inherit_theta(2.5, 0.4, _rng(s))
         assert child in (pytest.approx(2.5), pytest.approx(2.5 * 1.4), pytest.approx(2.5 / 1.4))
+
+
+def test_policy_operators_are_pure_and_bounded():
+    # S2 bounded-DSL operators (score_candidate / mutate_weight / draw_weights).
+    assert _G.score_candidate([1.0, 2.0, -1.0], 3, 4, 5) == pytest.approx(1*3 + 2*4 - 1*5)
+    for s in range(200):
+        w = _G.draw_weights(_rng(s))
+        assert len(w) == len(_G.POLICY_FEATURES) and all(-1.0 <= x <= 1.0 for x in w)
+    # signed mutation: rate 0 is a no-op; rate 1 always steps by +/- step; clamped to the bound
+    assert _G.mutate_weight(0.5, 0.0, _rng(1)) == 0.5
+    for s in range(200):
+        out = _G.mutate_weight(0.0, 1.0, _rng(s), step=0.3)
+        assert out in (pytest.approx(0.3), pytest.approx(-0.3))
+        assert -_G.WEIGHT_BOUND <= out <= _G.WEIGHT_BOUND
+    assert _G.mutate_weight(_G.WEIGHT_BOUND, 1.0, _rng(0)) <= _G.WEIGHT_BOUND   # clamp holds
 
 
 def test_optimizer_child_mut_rate_is_not_inherited():

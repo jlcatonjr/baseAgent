@@ -52,10 +52,14 @@ def draw_mut_rate(rng) -> float:
     return 1.0 / u
 
 
+THETA_MIN = 1.25       # reproduction ratio bounds (paper Table 4: ln theta ~ U(ln 5/4, ln 5)); single
+THETA_MAX = 5.0        # source for the initial draw AND every birth-time one-shot clamp.
+
+
 def draw_theta(rng) -> float:
     """Draw an initial reproduction ratio `theta` with `ln(theta) ~ U(ln(5/4), ln 5)` (paper Table 4):
     the multiplier of initial endowment an agent must exceed (in both goods) to reproduce."""
-    return math.exp(rng.random() * (math.log(5.0) - math.log(1.25)) + math.log(1.25))
+    return math.exp(rng.random() * (math.log(THETA_MAX) - math.log(THETA_MIN)) + math.log(THETA_MIN))
 
 
 def draw_gamma(rng) -> float:
@@ -75,6 +79,38 @@ def inherit_theta(parent_theta: float, child_r: float, rng) -> float:
     Optimizer breed `theta` is the lone heritable trait; for the Basic breed it is one of several. All
     draws come from the parent's substream at reproduction time."""
     return mutate_continuous(parent_theta, child_r, rng)
+
+
+# ---- Stage S2: bounded-DSL linear movement policy (weight genome) -------------------------------
+# Per @security clearance (invariants I1-I9): a "policy" is a fixed-arity WEIGHT VECTOR over a safe
+# feature set of each legal candidate; the decision is a pure-arithmetic argmax. NO exec/eval, no
+# getattr-by-genome, no dynamic dispatch — weights are only ever multiplicative coefficients in a dot
+# product (I1). Feature order is FIXED: (sugar, spice, distance) — strictly richer than the scalar gamma
+# (adds distance), which is what makes the policy breed non-redundant with the Basic breed.
+POLICY_FEATURES = ("sugar", "spice", "distance")
+WEIGHT_BOUND = 3.0          # each weight is clamped to [-WEIGHT_BOUND, WEIGHT_BOUND] (I3)
+
+
+def draw_weights(rng) -> list:
+    """Initial policy genome: one weight per POLICY_FEATURE, each ~ U(-1, 1)."""
+    return [rng.random() * 2.0 - 1.0 for _ in POLICY_FEATURES]
+
+
+def mutate_weight(w: float, r: float, rng, step: float = 0.3) -> float:
+    """Signed additive mutation of ONE weight at rate r (weights may be negative/zero, so the
+    multiplicative `mutate_continuous` does not apply). Fires with probability r; a symmetric +/- step;
+    clamped to [-WEIGHT_BOUND, WEIGHT_BOUND] (I3). Deterministic on the injected rng."""
+    if r <= 0.0:
+        return w
+    if rng.random() < r:
+        w = w + (step if rng.random() < 0.5 else -step)
+    return max(-WEIGHT_BOUND, min(WEIGHT_BOUND, w))
+
+
+def score_candidate(weights, sugar: float, spice: float, distance: float) -> float:
+    """The bounded-DSL decision score: a pure dot product of the weight genome with the FIXED feature
+    vector of one legal candidate (I1). No indexing/attribute access driven by weight VALUES."""
+    return weights[0] * sugar + weights[1] * spice + weights[2] * distance
 
 
 def distribution_distance(a: list, b: list) -> float:

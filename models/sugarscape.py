@@ -63,6 +63,7 @@ from baseagent import Agent, Capability, Endowment, Grid, Model, RandomActivatio
 # avoiding a dual top-level/package load of the same source.
 from models.sugarscape_genetics import (  # noqa: E402
     mutate_continuous, mutate_boolean, draw_mut_rate, draw_theta, draw_gamma, draw_delta, inherit_theta,
+    draw_weights, mutate_weight, score_candidate, POLICY_FEATURES, THETA_MIN, THETA_MAX,
 )
 
 
@@ -718,6 +719,60 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
     # class and (for a Basic child) inherits+mutates gamma/delta, so a Basic parent needs no override.
 
 
+class PolicyTwoGoodAgent(TwoGoodSugarAgent):
+    """Stage S2 (@security-cleared bounded-DSL): an agent whose MOVEMENT policy is a heritable, evolvable
+    WEIGHT VECTOR over a fixed safe feature set (sugar, spice, distance) of each legal candidate. The
+    decision is a pure-arithmetic `argmax` of the weighted score over exactly the candidates the scoped
+    `ResourceView` exposes (invariants I1/I2 — no exec/eval, no reaching past the view). The weights are
+    inherited + mutated by the GA and may be LLM-proposed ONCE at birth (model-owned one-shot, no cap);
+    per tick the move is pure arithmetic (no backend, no capability). This is a linear action-policy with
+    evolved weights — richer than the scalar gamma (it adds `distance`) — NOT self-modifying code.
+
+    Trade valuation is inherited from the Optimizer (MRS): S2 evolves MOVEMENT only. Parity firewall: a
+    Policy agent is built ONLY when the model runs with policy=True."""
+
+    __slots__ = ("weights",)
+    breed = "policy"
+
+    def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment,
+                 theta: float = 0.0, mut_rate: float = 0.0, init_endow: Optional[dict] = None,
+                 gamma: float = 1.0, delta: float = 0.0, herder: bool = False,
+                 herd_metric: str = "wealth", weights: Optional[list] = None) -> None:
+        super().__init__(aid=aid, vision=vision, metabolism_sugar=metabolism_sugar,
+                         metabolism_spice=metabolism_spice, sugar=sugar, spice=spice,
+                         endowment=endowment, theta=theta, mut_rate=mut_rate, init_endow=init_endow,
+                         gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric)
+        self.weights = list(weights) if weights is not None else [0.0 for _ in POLICY_FEATURES]
+
+    def _choose(self, candidates):
+        """Pure-arithmetic argmax of the weighted score over the visible candidates (I1/I2). Candidate
+        tuples are (cell, sugar, spice, distance) from ResourceView.look(); ties → nearest → rng, as the
+        other breeds. No eval/getattr/dynamic dispatch — `score_candidate` is a fixed dot product."""
+        scored = [(score_candidate(self.weights, cs, ct, dist), dist, cell)
+                  for (cell, cs, ct, dist) in candidates]
+        best = max(v for v, _d, _c in scored)
+        nearest = min(d for v, d, _c in scored if v == best)
+        winners = [c for v, d, c in scored if v == best and d == nearest]
+        return winners[0] if len(winners) == 1 else self.cap("rng").choice(winners)
+
+    def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False,
+                   r_scale: float = 1.0):
+        """A Policy child inherits theta (r fresh, like the Optimizer) AND the weight genome, mutated
+        per-weight at the child's rate. Breed does not flip here (S2 is its own tier); draw order:
+        child_r → theta → weights → herding flags."""
+        child_r = draw_mut_rate(rng)
+        child_theta = inherit_theta(self.theta, child_r * r_scale, rng)
+        child_weights = [mutate_weight(w, child_r * r_scale, rng) for w in self.weights]
+        child_herder, child_metric = self._inherit_herding_flags(child_r, rng, herding)
+        return PolicyTwoGoodAgent(
+            aid=child_aid, vision=self.vision,
+            metabolism_sugar=self.metabolism2["sugar"], metabolism_spice=self.metabolism2["spice"],
+            sugar=gift["sugar"], spice=gift["spice"], endowment=Endowment(),
+            theta=child_theta, mut_rate=child_r, init_endow=dict(gift),
+            herder=child_herder, herd_metric=child_metric, weights=child_weights,
+        )
+
+
 class Market:
     """The MODEL's bilateral exchange institution (Epstein & Axtell rule T). Model-owned; agents never
     hold it. Matches von-Neumann neighbours with differing MRS, prices each trade at the geometric mean
@@ -835,7 +890,12 @@ class SugarscapeModel(Model):
                  survival_rule: str = "either", reproduction: bool = False,
                  breeds: object = "optimizer", herding: bool = False,
                  crossover_rate: float = 0.5, breed_mutation: bool = False,
-                 operator_controller: object = None, controller_period: int = 10) -> None:
+                 operator_controller: object = None, controller_period: int = 10,
+                 param_controller: object = None, param_controller_budget: Optional[int] = None,
+                 directed_mutation: str = "off", mutation_controller: object = None,
+                 mutation_budget: Optional[int] = None,
+                 policy: bool = False, policy_controller: object = None,
+                 policy_budget: Optional[int] = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
 
@@ -927,6 +987,68 @@ class SugarscapeModel(Model):
             from augment.manager import CapabilityManager  # lazy: rule path never pulls augment
             self._controller_mgr = CapabilityManager(operator_controller)
             self._controller_cap = self._controller_mgr.grant("__operator_controller__", budget=llm_budget)
+        # AMORTIZED PARAM META-CONTROLLER (Stage S3) — OPT-IN, default OFF. At each birth the MODEL asks
+        # this backend ONCE (a model-owned one-shot in _reproduce, AFTER make_child, before endowment) for
+        # a bounded adjustment to the child's inherited theta/gamma, fail-closed to normal inheritance.
+        # POLA: the cap is MODEL-owned (single reused id + a run-level call BUDGET); the child holds NO
+        # cap (no leakage into decide_markup). param_controller=None ⇒ no call ⇒ byte-identical (parity).
+        self._param_controller = param_controller
+        self._param_mgr = None
+        self._param_cap = None
+        self.param_controller_decisions = 0     # population-level H4 marker (distinct from per-agent)
+        self.param_controller_fallbacks = 0
+        if param_controller is not None:
+            if not (self._reproduction and self._exchange and decisions == "rule"):
+                raise ValueError(
+                    "param_controller requires reproduction=True, exchange=True, decisions='rule' "
+                    "(it sets a born child's heritable params via a model-owned one-shot)."
+                )
+            from augment.manager import CapabilityManager  # lazy
+            self._param_mgr = CapabilityManager(param_controller)
+            self._param_cap = self._param_mgr.grant("__param_controller__", budget=param_controller_budget)
+        # DIRECTED MUTATION (Stage S1) — OPT-IN, default "off". At each birth the child's inherited theta
+        # is nudged by an operator: "elitist" (deterministic — toward the theta of the living agent with
+        # the most living children, a causal reproductive-fitness signal) or "llm" (a model-owned one-shot
+        # bounded signed step, fail-closed). The two are the informed and treatment arms of the S4
+        # two-control falsification; "off" is byte-identical (parity).
+        if directed_mutation not in ("off", "elitist", "llm"):
+            raise ValueError(f"directed_mutation must be 'off'|'elitist'|'llm' (got {directed_mutation!r}).")
+        self._directed_mutation = directed_mutation
+        self._mut_mgr = None
+        self._mut_cap = None
+        self._elitist_theta = None          # cached per _reproduce tick (elitist target)
+        self.directed_mut_decisions = 0     # population-level H4 marker (llm arm)
+        self.directed_mut_fallbacks = 0
+        if directed_mutation != "off":
+            if not (self._reproduction and self._exchange and decisions == "rule"):
+                raise ValueError(
+                    "directed_mutation requires reproduction=True, exchange=True, decisions='rule'."
+                )
+            if directed_mutation == "llm":
+                if mutation_controller is None:
+                    raise ValueError("directed_mutation='llm' needs a mutation_controller backend.")
+                from augment.manager import CapabilityManager  # lazy
+                self._mut_mgr = CapabilityManager(mutation_controller)
+                self._mut_cap = self._mut_mgr.grant("__mutation_controller__", budget=mutation_budget)
+        # POLICY BREED (Stage S2, @security-cleared bounded-DSL) — OPT-IN, default OFF. Agents move by an
+        # evolved WEIGHT VECTOR (pure argmax over the scoped candidates); the optional policy_controller
+        # LLM-proposes weights ONCE at birth via the model-owned one-shot, fail-closed. NO child cap; per
+        # tick the move is pure arithmetic. policy=False ⇒ no policy agents, no weight draws (parity).
+        self._policy = bool(policy)
+        self._policy_controller = policy_controller
+        self._policy_mgr = None
+        self._policy_cap = None
+        self.policy_proposal_decisions = 0     # population-level H4 marker (S2 llm birth proposal)
+        self.policy_proposal_fallbacks = 0
+        if self._policy or policy_controller is not None:
+            if not (self._reproduction and self._exchange and decisions == "rule"):
+                raise ValueError(
+                    "policy / policy_controller require reproduction=True, exchange=True, decisions='rule'."
+                )
+            if policy_controller is not None:
+                from augment.manager import CapabilityManager  # lazy
+                self._policy_mgr = CapabilityManager(policy_controller)
+                self._policy_cap = self._policy_mgr.grant("__policy_controller__", budget=policy_budget)
         if self._exchange:
             if decisions not in ("rule", "nn", "llm"):
                 raise ValueError(f"decisions must be 'rule' | 'nn' | 'llm' (got {decisions!r}).")
@@ -1072,7 +1194,8 @@ class SugarscapeModel(Model):
             # Genome is drawn only when a GA/heuristic/herding/breed-mutation tier is active; with all off
             # the exchange path draws nothing extra (parity). Draws come from a DISTINCT ("genome", i)
             # substream so they never correlate with the agent's movement rng and never touch model rng.
-            if self._reproduction or self._has_basic or self._herding or self._breed_mutation:
+            weights = None
+            if self._reproduction or self._has_basic or self._herding or self._breed_mutation or self._policy:
                 sub = self.rng_substream(("genome", i))
                 theta = draw_theta(sub)
                 mut_rate = draw_mut_rate(sub)
@@ -1085,7 +1208,14 @@ class SugarscapeModel(Model):
                 if self._herding:                     # initial herder mix (spreads later via inheritance)
                     herder = sub.random() < 0.5
                     herd_metric = "children" if sub.random() < 0.5 else "wealth"
-            if is_basic:
+                if self._policy:                      # S2: initial movement-policy weight genome
+                    weights = draw_weights(sub)
+            if self._policy:
+                a = PolicyTwoGoodAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
+                                       metabolism_spice=m_spice, sugar=sugar, spice=spice,
+                                       endowment=Endowment(), theta=theta, mut_rate=mut_rate,
+                                       herder=herder, herd_metric=herd_metric, weights=weights)
+            elif is_basic:
                 a = BasicTwoGoodAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                       metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                       endowment=Endowment(), theta=theta, mut_rate=mut_rate,
@@ -1253,6 +1383,8 @@ class SugarscapeModel(Model):
         act or reproduce until the next tick); a parent that starved this tick does not reproduce; all
         child-creation randomness comes from the parent's substream, so seeded runs are reproducible and
         reproduction=False is byte-identical (this method never runs)."""
+        if self._directed_mutation == "elitist":    # S1: cache the elitist target once per tick (O(pop))
+            self._elitist_theta = self._fittest_theta()
         for parent in list(self.agents):            # snapshot — never iterate the list we append to
             if not parent.can_reproduce():
                 continue
@@ -1276,6 +1408,12 @@ class SugarscapeModel(Model):
             # Basic: theta/gamma/delta/r). `self._herding` gates the extra Boolean-inheritance draws.
             child = parent.make_child(child_aid, gift, rng, self._herding, self._breed_mutation,
                                       self._r_scale)
+            if self._param_controller is not None:
+                self._apply_param_controller(child)   # S3: model-owned one-shot, AFTER make_child
+            if self._directed_mutation != "off":
+                self._apply_directed_mutation(child)   # S1: elitist / llm directed mutation of theta
+            if self._policy_controller is not None and child.breed == "policy":
+                self._apply_policy_controller(child)   # S2: model-owned birth weight proposal
             self.grid.place(child, birth_cell)
             # POLA: the child reaches the world ONLY through a scoped ResourceView + its own private rng
             # substream (keyed on its unique id) — the same endowment the model mints for gen-0 agents,
@@ -1287,6 +1425,84 @@ class SugarscapeModel(Model):
             self.add(child)
             parent.n_children += 1
             self.births += 1
+
+    def _apply_param_controller(self, child) -> None:
+        """S3 — MODEL-MEDIATED born-child parameter one-shot. Ask the model-owned param backend for a
+        bounded integer adjustment (fail-closed to 0 = no change) and apply it multiplicatively to the
+        child's inherited `theta` (and `gamma` for a Basic child), clamped to legal ranges. The MODEL
+        holds the capability; the child holds none. Runs AFTER `make_child`, so the parent-rng draw order
+        is untouched (parity when off). A run-level call budget caps total calls across all births."""
+        from models.sugarscape_control import decide_birth_adjustment
+        steps, step = 5, 0.1
+        ctx = ("Set a firm's reproduction threshold. Reply with an integer in "
+               f"[-{steps}, {steps}] (negative lowers it, positive raises it; each step ~{int(step*100)}%). "
+               f"Own state: sugar={child.good['sugar']}, spice={child.good['spice']:.3g}, "
+               f"theta={child.theta:.3g}.")
+        value, decided_by = decide_birth_adjustment(self._param_cap, ctx, -steps, steps)
+        if decided_by == "llm":
+            self.param_controller_decisions += 1
+            child.theta = max(THETA_MIN, min(THETA_MAX, child.theta * (1.0 + step * value)))   # bounded to legal θ
+            if child.breed == "basic":
+                child.gamma = max(1e-6, child.gamma * (1.0 + step * value))
+        else:
+            self.param_controller_fallbacks += 1
+
+    def _fittest_theta(self):
+        """S1 elitist target: the `theta` of the living agent with the most LIVING CHILDREN (realized
+        reproductive success — a causal fitness signal for a reproduction-ratio trait, unlike wealth).
+        Deterministic tie-break: lowest `aid`. Returns None when no agent has reproduced yet (degenerate
+        → the elitist nudge is a no-op), so early die-off cannot make it a random target."""
+        reproducers = [a for a in self.agents if a.alive and a.n_children > 0]
+        if not reproducers:
+            return None
+        best = max(reproducers, key=lambda a: (a.n_children, -a.aid))
+        return best.theta
+
+    def _apply_directed_mutation(self, child) -> None:
+        """S1 — nudge the child's inherited `theta` at birth (bounded to [1.25, 5]). 'elitist': a
+        deterministic step toward `_elitist_theta` (the informed, non-LLM control). 'llm': a model-owned
+        one-shot bounded signed step (the treatment arm), fail-closed to no change. MODEL-mediated; the
+        child holds no capability."""
+        step = 0.2
+        if self._directed_mutation == "elitist":
+            target = self._elitist_theta
+            if target is not None:
+                child.theta = max(THETA_MIN, min(THETA_MAX, child.theta + step * (target - child.theta)))
+        elif self._directed_mutation == "llm":
+            from models.sugarscape_control import decide_birth_adjustment
+            steps = 5
+            ctx = ("Adjust a firm's reproduction threshold for its offspring. Reply with an integer in "
+                   f"[-{steps}, {steps}]. Own state: sugar={child.good['sugar']}, "
+                   f"spice={child.good['spice']:.3g}, theta={child.theta:.3g}.")
+            value, decided_by = decide_birth_adjustment(self._mut_cap, ctx, -steps, steps)
+            if decided_by == "llm":
+                self.directed_mut_decisions += 1
+                child.theta = max(THETA_MIN, min(THETA_MAX, child.theta * (1.0 + (step / steps) * value)))
+            else:
+                self.directed_mut_fallbacks += 1
+
+    def _apply_policy_controller(self, child) -> None:
+        """S2 — MODEL-OWNED birth-time weight proposal for a Policy child. For each weight the model asks
+        the policy backend for ONE bounded integer step via the disciplined `request_value` seam (reusing
+        the existing single-int parser — no new multi-int parser, per @security I7) and applies it as a
+        signed, clamped adjustment (I3). Any refusal/parse-failure → that weight keeps its inherited value
+        (fail-closed, I4). The child holds NO capability (I5); this is the only backend touch — per tick
+        the move is pure arithmetic over the child's own weights."""
+        from models.sugarscape_control import decide_birth_adjustment
+        from models.sugarscape_genetics import WEIGHT_BOUND
+        steps, step = 5, 0.3
+        any_llm = False
+        for k, feat in enumerate(POLICY_FEATURES):
+            ctx = (f"Set the movement weight for feature '{feat}'. Reply with an integer in "
+                   f"[-{steps}, {steps}] (each step ~{step}). Current weights={ [round(w,2) for w in child.weights] }.")
+            value, decided_by = decide_birth_adjustment(self._policy_cap, ctx, -steps, steps)
+            if decided_by == "llm":
+                any_llm = True
+                child.weights[k] = max(-WEIGHT_BOUND, min(WEIGHT_BOUND, child.weights[k] + step * value))
+        if any_llm:
+            self.policy_proposal_decisions += 1
+        else:
+            self.policy_proposal_fallbacks += 1
 
     def _herd(self) -> None:
         """Crossover phase (Stage C2) = HERDING — MODEL-MEDIATED (Invariant I).
