@@ -15,9 +15,16 @@ from .caveat import (
 # an ambient global default — plain agents hold no model capability and never touch it (brief.json:
 # Goose is optional, never the base). See augment/backends/augmented_goose_backend.py.
 from .backends.augmented_goose_backend import augmented_goose_backend
+# Mechanism-validity harness (S4): model-agnostic falsification protocol for any augmented tier.
+from .validity import (
+    assert_tier_ran, fallback_share, outcome_shift, exceeds_noise, two_control,
+    mechanism_report, MechanismReport,
+)
 
 __all__ = [
     "Ask", "AskError", "CapabilityManager", "ModelAccess", "ModelBackend",
+    "assert_tier_ran", "fallback_share", "outcome_shift", "exceeds_noise", "two_control",
+    "mechanism_report", "MechanismReport",
     "Caveat", "CaveatSet", "Decision", "NO_CAVEATS", "PINNED_VOCABULARY",
     "max_prompt_len", "prompt_prefix", "deny_substring", "expires_after_tick", "max_calls",
     "augmented_goose_backend",
