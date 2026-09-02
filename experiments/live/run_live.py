@@ -194,7 +194,7 @@ def s2_row_cleared(log_path=LOG_PATH, *, require_signature=True):
     verdict = (row.get("verdict") or "").upper()
     if "PASS" not in verdict or "REJECT" in verdict or "HALT" in verdict:
         return False, f"S2 row verdict is not PASS-family ({verdict!r})"
-    if (row.get("conditions_verified") or "").strip().lower() not in ("yes", "true", "1"):
+    if (row.get("conditions_verified") or "").strip().lower() not in ("yes", "true", "1", "verified"):
         return False, "S2 row conditions_verified is not yes"
     if require_signature:
         if not os.environ.get("AGENTTEAMS_DECISION_SIGNING_KEY"):

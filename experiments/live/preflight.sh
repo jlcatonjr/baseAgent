@@ -35,7 +35,7 @@ else
 fi
 
 # 4) Proxy netns status (informational; run-live.sh enforces it when --egress proxy)
-NETNS="${NETNS:-agentteams-egress}"
+NETNS="${NETNS:-baseagent-egress}"   # matches augmented_goose_backend's confine_netns default
 if ! command -v ip >/dev/null 2>&1; then
   say "egress=proxy netns '$NETNS'" "N/A on $(uname -s) — proxy is Linux-only; egress=proxy will ABORT"
 elif ip netns list 2>/dev/null | grep -qw "$NETNS"; then

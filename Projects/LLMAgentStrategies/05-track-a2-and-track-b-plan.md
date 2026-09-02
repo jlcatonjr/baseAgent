@@ -103,8 +103,9 @@ and gave **CONDITIONAL PASS** (2026-09-02) under invariants I1–I9. The decisio
 the row text is in `tmp/by-week/2026-W36/dga-track-a2-and-b.plan.md`). No confinement harness is needed
 for the stub-tested, no-exec path (nothing executes); live LLM runs remain operator-OOB. The merged
 implementation satisfies I1–I9, evidenced by `tests/test_sugarscape_policy_breed.py` (incl. a malicious-
-input/ReDoS-shape fail-closed test for I7); `conditions_verified` may move pending→verified on the
-operator's log append.
+input/ReDoS-shape fail-closed test for I7); `conditions_verified` moves to `yes` on the operator's log
+append (via `experiments/live/append-security-row.sh`, which gates that attestation on the I1–I9 test
+being green), with `verdict` recorded as `CONDITIONAL PASS`.
 
 **Built (not "picked up later"):** `PolicyTwoGoodAgent` in `models/sugarscape_agents.py` (re-exported
 from `models.sugarscape`) (bounded weight-vector

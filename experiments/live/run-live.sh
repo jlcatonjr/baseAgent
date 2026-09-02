@@ -47,7 +47,8 @@ done
 [[ "$CONFIRM" -eq 1 ]] || { echo "ABORT: --confirm required (this spends money)." >&2; usage; exit 2; }
 [[ -n "$BUDGET" ]] || { echo "ABORT: --budget N required (mandatory call cap)." >&2; exit 2; }
 
-NETNS="${NETNS:-agentteams-egress}"   # the name confine-run.sh expects for --egress proxy
+NETNS="${NETNS:-baseagent-egress}"    # the netns the goose transport actually uses (augmented_goose_backend
+                                      # default confine_netns; created by serve/deploy/egress-netns-wiring.sh)
 
 # egress gate — no silent host fallback; proxy is Linux-only (needs `ip netns` + the OOB root netns)
 if [[ "$EGRESS" == "proxy" ]]; then
