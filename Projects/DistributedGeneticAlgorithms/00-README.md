@@ -1,6 +1,10 @@
 # Distributed Genetic Algorithms — Research Project (Scaffold)
 
-**Status:** SCAFFOLD (initiated 2026-09-02). Not yet compiled; no load-bearing citations verified.
+**Status:** IN PROGRESS (2026-09-02). Literature review + formal specification + bibliography (21
+grounded entries) drafted and audited (2-fold citation/claim audit: no fabrication; page anchors
+corrected). The reference implementation is complete through **Stage C2** — the Basic heuristic breed
+and herding/crossover are built and tested in `models/sugarscape.py`. Not yet compiled to a final
+deliverable.
 **Author:** Claude (Opus 4.8), on operator request.
 **Relationship to code:** grounds and is grounded by the baseAgent Sugarscape *distributed-GA tier*
 (`models/sugarscape.py`, Stage C1) and its status review
