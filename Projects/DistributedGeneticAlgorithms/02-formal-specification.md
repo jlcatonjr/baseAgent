@@ -37,16 +37,25 @@ Where the baseAgent port deviates from the paper, the deviation is flagged **[PO
 | Trait | Symbol | Breed | Initial distribution | Heritable? |
 |-------|--------|-------|----------------------|------------|
 | Reproduction ratio | `θ` | both | `ln θ ~ U(ln 5/4, ln 5)` | yes (the *lone* Optimizer trait) |
-| Reservation ratio | `γ` | Basic | `ln γ ~ U(ln 0.5, ln 2)` | yes |
-| Preference change | `δ` | Basic | `ln δ ~ U(ln 0.5, ln 2)` | yes |
-| Mutation rate | `r` | both | `r = 1/u, u ~ U(2, 50)` → `r ∈ [0.02, 0.5]` | **[PORT]** Optimizer C1: drawn per-agent, NOT inherited. Basic (C2) + paper: `r` is itself heritable/mutable |
+| Reservation ratio | `γ` | both* | `ln γ ~ U(ln 0.5, ln 2)` | yes |
+| Preference change | `δ` | both* | `ln δ ~ U(ln 0.5, ln 2)` | yes |
+| Mutation rate | `r` | both | `r = 1/u, u ~ U(2, 50)` → `r ∈ [0.02, 0.5]` | **[PORT]** Optimizer C1: drawn per-agent, NOT inherited. Basic + paper: `r` is itself heritable/mutable |
 | Herding on/off, herd-metric | boolean | both | — | yes (Boolean mutation flips) — **[C2]** |
+| **Breed** (Optimizer/Basic) | boolean | both | set by `breeds` | yes — **[C3]** Boolean mutation at rate `r` flips breed (paper p.10) |
+
+\* Following the paper's single-genome design (breed is a Boolean *selector*, not a separate genome),
+`γ`/`δ` are carried by BOTH breeds — an Optimizer holds them LATENTLY (its valuation ignores them) so a
+breed flip to Basic inherits accumulated `γ`/`δ` rather than re-drawing. In the baseAgent port these
+latent values are drawn for Optimizers only when `breed_mutation=True` (so `breed_mutation=False` stays
+byte-identical to C2, where Optimizers carry inert defaults).
 
 **Mutation operator.** A continuous trait mutates only when `U(0,1) < r`; when it fires it takes a
 symmetric-in-log multiplicative step. The paper's Eq. (4) is OCR-corrupted in the extracted text; the
 baseAgent port uses `value ← value · (1+r)^φ`, `φ ∈ {−1,+1}` each with probability 0.5 (**[PORT]**,
-flagged for reconciliation with the reference implementation). Boolean traits flip with probability
-`r`.
+flagged for reconciliation with the reference implementation). Boolean traits (herder flag, herd
+metric, and — C3 — breed) flip with probability `r`. **[PORT]** the paper's text says Boolean mutation
+switches "True to False" (one-directional); the port uses a *symmetric* flip (both directions), since a
+one-way flip would drift the population to a single value — flagged for reconciliation.
 
 ## 3. Rule G — growback
 

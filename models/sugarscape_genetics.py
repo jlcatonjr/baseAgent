@@ -1,4 +1,4 @@
-"""Distributed-GA operators for the Sugarscape market-as-genetic-algorithm tier (Stages C1–C2).
+"""Distributed-GA operators and metrics for the Sugarscape market-as-genetic-algorithm tier (Stages C1–C3).
 
 Pure, deterministic given an injected `rng` handle (an RNGStream substream) — unit-testable in
 isolation and imported by `models/sugarscape.py`. Imports flow ONE WAY (sugarscape → genetics): this
@@ -75,3 +75,23 @@ def inherit_theta(parent_theta: float, child_r: float, rng) -> float:
     Optimizer breed `theta` is the lone heritable trait; for the Basic breed it is one of several. All
     draws come from the parent's substream at reproduction time."""
     return mutate_continuous(parent_theta, child_r, rng)
+
+
+def distribution_distance(a: list, b: list) -> float:
+    """A simple, pure two-sample summary distance between two lists of non-negative values: the mean of
+    the absolute differences of a few order statistics (min, quartiles, max) after sorting, normalized by
+    the pooled scale. 0.0 means the summary shapes coincide; larger means they diverge. Used by the
+    Stage-C3 mechanism-sensitivity check (turning an operator off should move this well above 0) and the
+    reproducibility check (two seeds of the same config keep it small). Not a statistical test — a coarse,
+    dependency-free shape distance."""
+    if not a or not b:
+        return float("inf") if (a or b) else 0.0
+    sa, sb = sorted(a), sorted(b)
+
+    def q(xs, frac):
+        return xs[min(len(xs) - 1, max(0, int(round(frac * (len(xs) - 1)))))]
+
+    fracs = (0.0, 0.25, 0.5, 0.75, 1.0)
+    diffs = [abs(q(sa, f) - q(sb, f)) for f in fracs]
+    scale = (sum(sa) / len(sa) + sum(sb) / len(sb)) / 2.0
+    return (sum(diffs) / len(diffs)) / scale if scale > 0 else 0.0
