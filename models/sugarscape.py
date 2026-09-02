@@ -836,7 +836,9 @@ class SugarscapeModel(Model):
                  breeds: object = "optimizer", herding: bool = False,
                  crossover_rate: float = 0.5, breed_mutation: bool = False,
                  operator_controller: object = None, controller_period: int = 10,
-                 param_controller: object = None, param_controller_budget: Optional[int] = None) -> None:
+                 param_controller: object = None, param_controller_budget: Optional[int] = None,
+                 directed_mutation: str = "off", mutation_controller: object = None,
+                 mutation_budget: Optional[int] = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
 
@@ -947,6 +949,30 @@ class SugarscapeModel(Model):
             from augment.manager import CapabilityManager  # lazy
             self._param_mgr = CapabilityManager(param_controller)
             self._param_cap = self._param_mgr.grant("__param_controller__", budget=param_controller_budget)
+        # DIRECTED MUTATION (Stage S1) — OPT-IN, default "off". At each birth the child's inherited theta
+        # is nudged by an operator: "elitist" (deterministic — toward the theta of the living agent with
+        # the most living children, a causal reproductive-fitness signal) or "llm" (a model-owned one-shot
+        # bounded signed step, fail-closed). The two are the informed and treatment arms of the S4
+        # two-control falsification; "off" is byte-identical (parity).
+        if directed_mutation not in ("off", "elitist", "llm"):
+            raise ValueError(f"directed_mutation must be 'off'|'elitist'|'llm' (got {directed_mutation!r}).")
+        self._directed_mutation = directed_mutation
+        self._mut_mgr = None
+        self._mut_cap = None
+        self._elitist_theta = None          # cached per _reproduce tick (elitist target)
+        self.directed_mut_decisions = 0     # population-level H4 marker (llm arm)
+        self.directed_mut_fallbacks = 0
+        if directed_mutation != "off":
+            if not (self._reproduction and self._exchange and decisions == "rule"):
+                raise ValueError(
+                    "directed_mutation requires reproduction=True, exchange=True, decisions='rule'."
+                )
+            if directed_mutation == "llm":
+                if mutation_controller is None:
+                    raise ValueError("directed_mutation='llm' needs a mutation_controller backend.")
+                from augment.manager import CapabilityManager  # lazy
+                self._mut_mgr = CapabilityManager(mutation_controller)
+                self._mut_cap = self._mut_mgr.grant("__mutation_controller__", budget=mutation_budget)
         if self._exchange:
             if decisions not in ("rule", "nn", "llm"):
                 raise ValueError(f"decisions must be 'rule' | 'nn' | 'llm' (got {decisions!r}).")
@@ -1273,6 +1299,8 @@ class SugarscapeModel(Model):
         act or reproduce until the next tick); a parent that starved this tick does not reproduce; all
         child-creation randomness comes from the parent's substream, so seeded runs are reproducible and
         reproduction=False is byte-identical (this method never runs)."""
+        if self._directed_mutation == "elitist":    # S1: cache the elitist target once per tick (O(pop))
+            self._elitist_theta = self._fittest_theta()
         for parent in list(self.agents):            # snapshot — never iterate the list we append to
             if not parent.can_reproduce():
                 continue
@@ -1298,6 +1326,8 @@ class SugarscapeModel(Model):
                                       self._r_scale)
             if self._param_controller is not None:
                 self._apply_param_controller(child)   # S3: model-owned one-shot, AFTER make_child
+            if self._directed_mutation != "off":
+                self._apply_directed_mutation(child)   # S1: elitist / llm directed mutation of theta
             self.grid.place(child, birth_cell)
             # POLA: the child reaches the world ONLY through a scoped ResourceView + its own private rng
             # substream (keyed on its unique id) — the same endowment the model mints for gen-0 agents,
@@ -1330,6 +1360,40 @@ class SugarscapeModel(Model):
                 child.gamma = max(1e-6, child.gamma * (1.0 + step * value))
         else:
             self.param_controller_fallbacks += 1
+
+    def _fittest_theta(self):
+        """S1 elitist target: the `theta` of the living agent with the most LIVING CHILDREN (realized
+        reproductive success — a causal fitness signal for a reproduction-ratio trait, unlike wealth).
+        Deterministic tie-break: lowest `aid`. Returns None when no agent has reproduced yet (degenerate
+        → the elitist nudge is a no-op), so early die-off cannot make it a random target."""
+        reproducers = [a for a in self.agents if a.alive and a.n_children > 0]
+        if not reproducers:
+            return None
+        best = max(reproducers, key=lambda a: (a.n_children, -a.aid))
+        return best.theta
+
+    def _apply_directed_mutation(self, child) -> None:
+        """S1 — nudge the child's inherited `theta` at birth (bounded to [1.25, 5]). 'elitist': a
+        deterministic step toward `_elitist_theta` (the informed, non-LLM control). 'llm': a model-owned
+        one-shot bounded signed step (the treatment arm), fail-closed to no change. MODEL-mediated; the
+        child holds no capability."""
+        step = 0.2
+        if self._directed_mutation == "elitist":
+            target = self._elitist_theta
+            if target is not None:
+                child.theta = max(1.25, min(5.0, child.theta + step * (target - child.theta)))
+        elif self._directed_mutation == "llm":
+            from models.sugarscape_control import decide_birth_adjustment
+            steps = 5
+            ctx = ("Adjust a firm's reproduction threshold for its offspring. Reply with an integer in "
+                   f"[-{steps}, {steps}]. Own state: sugar={child.good['sugar']}, "
+                   f"spice={child.good['spice']:.3g}, theta={child.theta:.3g}.")
+            value, decided_by = decide_birth_adjustment(self._mut_cap, ctx, -steps, steps)
+            if decided_by == "llm":
+                self.directed_mut_decisions += 1
+                child.theta = max(1.25, min(5.0, child.theta * (1.0 + (step / steps) * value)))
+            else:
+                self.directed_mut_fallbacks += 1
 
     def _herd(self) -> None:
         """Crossover phase (Stage C2) = HERDING — MODEL-MEDIATED (Invariant I).

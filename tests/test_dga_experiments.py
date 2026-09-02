@@ -62,7 +62,7 @@ def test_run_all_writes_artifacts(tmp_path, monkeypatch):
     # run_all at the built-in quick profile writes 7 JSON + a SUMMARY.md; redirect output to tmp.
     monkeypatch.setattr(X, "RESULTS_DIR", tmp_path)
     results = X.run_all("quick", figures=False)
-    assert len(results) == 7
+    assert len(results) == len(X.EXPERIMENTS)
     assert (tmp_path / "SUMMARY.md").exists()
     for r in results:
         assert (tmp_path / f"{r['id']}.json").exists()
