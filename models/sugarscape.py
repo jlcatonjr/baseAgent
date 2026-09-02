@@ -44,6 +44,7 @@ Only the public frozen core (`baseagent`) is imported; the `SugarField` and its 
 """
 from __future__ import annotations
 
+import math
 import sys
 import pathlib
 from typing import Optional
@@ -57,41 +58,59 @@ from baseagent import Agent, Capability, Endowment, Grid, Model, RandomActivatio
 # The environment the MODEL owns (never handed to an agent): a per-cell sugar value grid.
 # ----------------------------------------------------------------------------------------------
 class SugarField:
-    """A grid of sugar values with a fixed per-cell capacity and a growback rule (model-owned).
+    """A grid of per-good resource values with fixed per-cell capacities and a growback rule (model-owned).
 
-    This is the resource layer that sits *under* the core `Grid` (which tracks occupancy). It is
-    authority over every cell's sugar, so — POLA — it is NEVER endowed to an agent; the model hands
-    each agent a `SugarView` scoped to that agent's vision instead.
+    This is the resource layer that sits *under* the core `Grid` (which tracks occupancy). It is authority
+    over every cell's resources, so — POLA — it is NEVER endowed to an agent; the model hands each agent a
+    scoped `SugarView` / `ResourceView` instead.
+
+    Generalized to carry MULTIPLE goods (default just ``"sugar"``) for the opt-in two-good exchange tier.
+    The single-good behaviour is preserved exactly: all methods default ``good="sugar"``, and ``sugar`` /
+    ``capacity`` are exposed as properties over the sugar good so existing readers (e.g. the `viz/` trace
+    sampler, which reads ``field.sugar`` / ``field.capacity``) and the single-good model are untouched.
     """
 
-    def __init__(self, width: int, height: int, growback: int = 1) -> None:
+    def __init__(self, width: int, height: int, growback: int = 1,
+                 goods: tuple[str, ...] = ("sugar",)) -> None:
         self.width = width
         self.height = height
         self.growback = growback
-        self.capacity: dict[tuple[int, int], int] = {}
-        self.sugar: dict[tuple[int, int], int] = {}
+        self.goods = tuple(goods)
+        self.value: dict[str, dict[tuple[int, int], int]] = {g: {} for g in self.goods}
+        self._cap: dict[str, dict[tuple[int, int], int]] = {g: {} for g in self.goods}
 
-    def set_capacity(self, cell: tuple[int, int], cap: int) -> None:
-        self.capacity[cell] = cap
+    # -- single-good compatibility surface (viz + the frozen single-good model read these) ------------
+    @property
+    def sugar(self) -> dict[tuple[int, int], int]:
+        return self.value["sugar"]
+
+    @property
+    def capacity(self) -> dict[tuple[int, int], int]:
+        return self._cap["sugar"]
+
+    def set_capacity(self, cell: tuple[int, int], cap: int, good: str = "sugar") -> None:
+        self._cap[good][cell] = cap
         # Sites begin fully grown (at capacity), the classic initial condition.
-        self.sugar[cell] = cap
+        self.value[good][cell] = cap
 
-    def sugar_at(self, cell: tuple[int, int]) -> int:
-        return self.sugar.get(cell, 0)
+    def sugar_at(self, cell: tuple[int, int], good: str = "sugar") -> int:
+        return self.value[good].get(cell, 0)
 
-    def harvest(self, cell: tuple[int, int]) -> int:
-        """Remove and return ALL sugar at a cell (rule M's collection step)."""
-        amount = self.sugar.get(cell, 0)
-        self.sugar[cell] = 0
+    def harvest(self, cell: tuple[int, int], good: str = "sugar") -> int:
+        """Remove and return ALL of `good` at a cell (rule M's collection step)."""
+        amount = self.value[good].get(cell, 0)
+        self.value[good][cell] = 0
         return amount
 
     def grow(self) -> None:
-        """Rule G: every site regrows toward capacity by `growback`, once per tick."""
+        """Rule G: every site regrows each good toward its capacity by `growback`, once per tick."""
         gb = self.growback
-        for cell, cap in self.capacity.items():
-            s = self.sugar[cell]
-            if s < cap:
-                self.sugar[cell] = min(cap, s + gb)
+        for good in self.goods:
+            cap, val = self._cap[good], self.value[good]
+            for cell, c in cap.items():
+                s = val[cell]
+                if s < c:
+                    val[cell] = min(c, s + gb)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -159,6 +178,37 @@ class SugarView(Capability):
     def harvest(self) -> int:
         """Collect ALL sugar at the agent's current site."""
         return self._field.harvest(self.here())
+
+
+# ----------------------------------------------------------------------------------------------
+# The two-good scoped capability (opt-in EXCHANGE tier). Reuses SugarView's vision/wrap/move helpers;
+# only `look` (reports BOTH goods) and harvest differ. Same POLA scope: this agent's own vision + site.
+# ----------------------------------------------------------------------------------------------
+class ResourceView(SugarView):
+    """A `SugarView` that reports and harvests TWO goods (sugar + spice) within the agent's own scope.
+
+    `look()` returns `(cell, sugar, spice, distance)` candidates (own site + unoccupied visible sites);
+    `harvest_both()` collects ALL of both goods at the agent's current site. Neighbour *identity* is never
+    exposed — occupancy is tested but never returned — so matching stays a model-side (Market) concern.
+    """
+
+    __slots__ = ()
+
+    def look(self) -> list[tuple[tuple[int, int], int, int, int]]:
+        here = self.here()
+        candidates: list[tuple[tuple[int, int], int, int, int]] = [
+            (here, self._field.sugar_at(here, "sugar"), self._field.sugar_at(here, "spice"), 0)
+        ]
+        for cell, dist in self._visible_axis_cells():
+            if cell != here and self._grid.occupant(cell) is None:
+                candidates.append((cell, self._field.sugar_at(cell, "sugar"),
+                                   self._field.sugar_at(cell, "spice"), dist))
+        return candidates
+
+    def harvest_both(self) -> dict[str, int]:
+        """Collect ALL sugar and spice at the agent's current site (two-good rule-M collection)."""
+        h = self.here()
+        return {"sugar": self._field.harvest(h, "sugar"), "spice": self._field.harvest(h, "spice")}
 
 
 # ----------------------------------------------------------------------------------------------
@@ -280,6 +330,213 @@ class LLMSugarAgent(SugarAgent):
         return choice.value[0]   # the (cell, sugar, distance) candidate's cell
 
 
+# ==============================================================================================
+# OPT-IN EXCHANGE TIER (Epstein & Axtell 1996, ch. 4 "Sugar and Spice: Trade"), default OFF.
+# Two goods (sugar + spice), Cobb-Douglas welfare, and a MODEL-MEDIATED bilateral market with
+# geometric-mean price formation. POLA (Invariant I): an agent only ever quotes from its OWN state
+# (`propose_quote`); the model-owned `Market` does all matching + atomic settlement — no agent ever
+# reads or mutates another agent's holdings. Honest ceiling: in Python this is discipline, not a
+# runtime boundary, exactly as for the single-good tier (module docstring).
+# ==============================================================================================
+def cobb_douglas_welfare(sugar: float, spice: float, m_sugar: int, m_spice: int) -> float:
+    """Cobb-Douglas welfare `W = ws^(m_s/m_T) * wt^(m_t/m_T)`, where `w_g = holding_g / metabolism_g`.
+
+    The exponents are the metabolism shares (Epstein & Axtell's welfare function). Zero in either good
+    gives zero welfare — acquiring the scarce good is what raises W, which is the whole point of trade.
+    """
+    mt = m_sugar + m_spice
+    ws = (sugar / m_sugar) if m_sugar else sugar
+    wt = (spice / m_spice) if m_spice else spice
+    if ws <= 0 or wt <= 0:
+        return 0.0
+    return (ws ** (m_sugar / mt)) * (wt ** (m_spice / mt))
+
+
+class TwoGoodSugarAgent(SugarAgent):
+    """A Sugarscape agent holding TWO goods, moving by Cobb-Douglas welfare and trading via the Market.
+
+    A sibling of `SugarAgent` used ONLY when `exchange=True`, so the single-good agent/`rule_m_choice`/
+    construction path stays byte-identical (adversarial C2 parity firewall). Its `step` does movement +
+    harvest ONLY; the model applies the market phase and metabolism/death after, so agents may trade to
+    survive. POLA: reaches the world only through its `resource` (`ResourceView`) capability; its trade
+    authority is a quote computed from its OWN state — the model settles.
+    """
+
+    __slots__ = ("good", "metabolism2", "decided_by", "decide_reason", "_markup")
+
+    def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment) -> None:
+        # `vision` + `sugar`/`alive` come from SugarAgent; `metabolism` (int) kept as sugar metabolism so
+        # inherited helpers stay valid, and `good`/`metabolism2` carry the two-good state.
+        super().__init__(aid=aid, vision=vision, metabolism=metabolism_sugar, sugar=sugar,
+                         endowment=endowment)
+        self.good = {"sugar": sugar, "spice": spice}
+        self.metabolism2 = {"sugar": metabolism_sugar, "spice": metabolism_spice}
+        self.decided_by = None
+        self.decide_reason = None
+        self._markup = 1.0            # reservation-price multiplier; 1.0 = rule (no backend adjustment)
+
+    # -- movement (welfare-maximizing generalization of Rule M) -------------------------------------
+    def step(self) -> None:
+        if not self.alive:
+            return
+        view = self.cap("resource")
+        candidates = view.look()                      # (cell, sugar, spice, distance)
+        best_cell = self._choose(candidates)
+        if best_cell != view.here():
+            view.move_to(best_cell)
+        h = view.harvest_both()
+        self.good["sugar"] += h["sugar"]
+        self.good["spice"] += h["spice"]
+
+    def _choose(self, candidates):
+        """Pick the visible candidate maximizing prospective Cobb-Douglas welfare; ties → nearest → rng."""
+        ms, mt_ = self.metabolism2["sugar"], self.metabolism2["spice"]
+        s, t = self.good["sugar"], self.good["spice"]
+        scored = [
+            (cobb_douglas_welfare(s + cs, t + ct, ms, mt_), dist, cell)
+            for (cell, cs, ct, dist) in candidates
+        ]
+        best_w = max(w for w, _d, _c in scored)
+        nearest = min(d for w, d, _c in scored if w == best_w)
+        winners = [c for w, d, c in scored if w == best_w and d == nearest]
+        return winners[0] if len(winners) == 1 else self.cap("rng").choice(winners)
+
+    # -- valuation + trade quote (computed from OWN state only — POLA) ------------------------------
+    def mrs(self) -> float:
+        """Marginal rate of substitution `(spice/m_spice)/(sugar/m_sugar)` — spice the agent will give per
+        sugar. `>1` ⇒ values sugar relatively more (a sugar buyer); `<1` ⇒ a sugar seller."""
+        ms, mt_ = self.metabolism2["sugar"], self.metabolism2["spice"]
+        s, t = self.good["sugar"], self.good["spice"]
+        if s <= 0:
+            return float("inf")          # out of sugar — maximal willingness to buy it
+        if t <= 0:
+            return 1e-9                   # out of spice — cannot pay, effectively a seller
+        return (t / mt_) / (s / ms)
+
+    def reservation_mrs(self) -> float:
+        """The reservation valuation the Market uses for this agent: the raw MRS times a policy `_markup`.
+
+        `_markup` is 1.0 for the `rule` tier (pure MRS). For the `nn`/`llm` tier it is a small bounded
+        multiplier decided ONCE per tick by the injected backend (`decide_markup`), fail-closed to 1.0.
+        The raw MRS still recomputes each unit inside the retrade loop, so trading still converges."""
+        base = self.mrs()
+        if not math.isfinite(base):
+            return base
+        return max(1e-6, base * self._markup)
+
+    def propose_quote(self) -> float:
+        return self.reservation_mrs()
+
+    def decide_markup(self, public_price: float) -> None:
+        """Set `_markup` for this tick. Rule tier (no `model` cap): stays 1.0. Augmented tier: ask the
+        injected backend (LLM or frozen sklearn NN) for a bounded integer markup index via the mediated,
+        fail-closed `request_value` seam — one backend call per agent per tick — and map it to a small
+        multiplier. Features are OWN state + the PUBLIC price only (adversarial C1); any refusal/failure
+        degrades to 1.0 (the rule), recorded in `decided_by` for the H4 telemetry."""
+        self._markup = 1.0
+        if "model" not in self.endowment.names():
+            return
+        base = self.mrs()
+        if not math.isfinite(base):
+            self.decided_by = None          # MRS undefined (out of a good) — no trade decision this tick
+            return
+        # Lazy imports: plain/rule model never pulls augment. `encode_features` is the SINGLE source of the
+        # feature wire format shared with the nn backend's parser (co-located there; no sklearn pulled).
+        from augment.llm_choice import request_value
+        from augment.backends.sklearn_markup_backend import encode_features
+        price = public_price if math.isfinite(public_price) else 1.0
+        steps, scale = 5, 0.05
+        ctx = (
+            "You set a reservation price for trading sugar against spice. Reply with an integer markup "
+            f"in [-{steps}, {steps}]: negative shades your price down, positive up (each step ~{scale:.0%}). "
+            + encode_features(base, self.good["sugar"], self.good["spice"], price)
+        )
+        choice = request_value(self.cap("model"), -steps, steps,
+                               default=lambda: 0, context=ctx, clamp=True)
+        self.decided_by = choice.decided_by
+        self.decide_reason = choice.reason
+        self._markup = 1.0 + scale * choice.value
+
+    def pay_metabolism(self, survival_rule: str = "either") -> None:
+        self.good["sugar"] -= self.metabolism2["sugar"]
+        self.good["spice"] -= self.metabolism2["spice"]
+        self.sugar = self.good["sugar"]   # keep the inherited `sugar` mirror in sync (telemetry/gini)
+        starved = (self.good["sugar"] < 0 or self.good["spice"] < 0) if survival_rule == "either" \
+            else (self.good["sugar"] < 0 and self.good["spice"] < 0)
+        if starved:
+            self.alive = False
+
+
+class Market:
+    """The MODEL's bilateral exchange institution (Epstein & Axtell rule T). Model-owned; agents never
+    hold it. Matches von-Neumann neighbours with differing MRS, prices each trade at the geometric mean
+    of the two reservation MRS, and settles atomically — one unit of sugar for `price` spice — repeating
+    until the MRS cross or holdings bind. Conserves both goods (sugar integer, spice float).
+    """
+
+    __slots__ = ("_grid", "period_prices", "period_price", "max_units_per_pair")
+
+    def __init__(self, grid: Grid, max_units_per_pair: int = 50) -> None:
+        self._grid = grid
+        self.period_prices: list[float] = []
+        self.period_price = float("nan")
+        self.max_units_per_pair = max_units_per_pair
+
+    def _neighbours(self, agent) -> list:
+        """Living trade candidates on the four von-Neumann-adjacent cells (torus handled by the core grid)."""
+        here = self._grid.position_of(agent)
+        out = []
+        for cell in self._grid.neighbourhood(here, radius=1, moore=False):
+            occ = self._grid.occupant(cell)
+            if occ is not None and getattr(occ, "alive", False) and occ is not agent:
+                out.append(occ)
+        return out
+
+    def run(self, agents, rng) -> None:
+        """One trade phase: each living agent may trade with one neighbour (partners_per_tick = 1)."""
+        self.period_prices = []
+        order = list(agents)
+        rng.shuffle(order)
+        traded = set()
+        for a in order:
+            if not a.alive or id(a) in traded:
+                continue
+            partners = [p for p in self._neighbours(a) if id(p) not in traded]
+            if not partners:
+                continue
+            b = partners[0] if len(partners) == 1 else rng.choice(partners)
+            if self._trade_pair(a, b):
+                traded.add(id(a))
+                traded.add(id(b))
+        self.period_price = (math.exp(sum(math.log(p) for p in self.period_prices)
+                                      / len(self.period_prices))
+                             if self.period_prices else float("nan"))
+
+    def _trade_pair(self, a, b) -> bool:
+        """Retrade unit-by-unit at the geometric-mean price until MRS cross or holdings bind. Returns
+        whether any unit traded. The MODEL performs every mutation; neither agent touches the other."""
+        did = False
+        for _ in range(self.max_units_per_pair):
+            ma, mb = a.propose_quote(), b.propose_quote()
+            if not (ma > mb or mb > ma):          # equal (or both non-finite-equal) → no gains
+                break
+            buyer, seller = (a, b) if ma > mb else (b, a)
+            price = math.sqrt(buyer.reservation_mrs() * seller.reservation_mrs())
+            # Legality (Invariant I): seller must have a sugar unit, buyer must afford `price` spice,
+            # and neither may go negative. Enforced by the MODEL, not trusted to the agents.
+            if seller.good["sugar"] < 1 or buyer.good["spice"] < price:
+                break
+            buyer.good["sugar"] += 1
+            buyer.good["spice"] -= price
+            seller.good["sugar"] -= 1
+            seller.good["spice"] += price
+            buyer.sugar = buyer.good["sugar"]
+            seller.sugar = seller.good["sugar"]
+            self.period_prices.append(price)
+            did = True
+        return did
+
+
 # ----------------------------------------------------------------------------------------------
 # The model: builds the sugar landscape, endows each agent with its scoped view, runs G + M.
 # ----------------------------------------------------------------------------------------------
@@ -298,18 +555,61 @@ class SugarscapeModel(Model):
                  vision_max: int = 6, metabolism_max: int = 4,
                  sugar_min: int = 5, sugar_max: int = 25, seed: int = 0,
                  llm_agents: object = False, backend: object = None,
-                 llm_budget: Optional[int] = None, llm_agent_cls: object = None) -> None:
+                 llm_budget: Optional[int] = None, llm_agent_cls: object = None,
+                 exchange: bool = False, decisions: str = "rule",
+                 spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
+                 survival_rule: str = "either") -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
-        self.field = SugarField(width, height, growback=growback)
-        self._build_landscape(width, height)
 
-        # LLM tier — OPT-IN, default OFF. `llm_agents`: False (all plain Rule M, unchanged) | True (all
-        # LLM) | a fraction in (0,1] (that share LLM, rng-selected). When ANY LLM agent exists a `backend`
-        # (a `ModelBackend`) MUST be injected: fail-closed, so a misconfigured run can NEVER masquerade as
-        # a plain one (adversarial H4). Confinement + harness live inside the injected backend (e.g.
-        # `augment.backends.augmented_goose_backend`); this model stays backend-agnostic and testable with
-        # a stub at zero spend.
+        # EXCHANGE tier — OPT-IN, default OFF. When off, the construction below is the LITERAL single-good
+        # path (byte-identical, adversarial C2 parity firewall). When on, a two-good landscape + market are
+        # built and a sibling `TwoGoodSugarAgent` is used, so the single-good agent/rng draw order is never
+        # touched. Stage A supports `decisions="rule"` only; `nn`/`llm` trade backends are Stage B.
+        self._exchange = bool(exchange)
+        self._decisions = decisions
+        self._survival_rule = survival_rule
+        self._trade_manager = None
+        self._trade_budget = llm_budget
+        self.trade_backend_decisions = 0     # trade-tier H4 telemetry (backend decided a reservation)
+        self.trade_fallback_decisions = 0    # reservation decisions that fell back to the rule MRS
+        if self._exchange:
+            if decisions not in ("rule", "nn", "llm"):
+                raise ValueError(f"decisions must be 'rule' | 'nn' | 'llm' (got {decisions!r}).")
+            if llm_agents:
+                raise NotImplementedError(
+                    "exchange=True with llm_agents (single-good LLM movement) is not combined here; the "
+                    "exchange tier's own decision backend is selected via `decisions`."
+                )
+            self.field = SugarField(width, height, growback=growback, goods=("sugar", "spice"))
+            self._build_two_good_landscape(width, height)
+            self._market = Market(self.grid)
+            # Trade decision backend (D2 reservation-price lever) — EITHER-OR: `nn` | `llm`. Both ride ONE
+            # CapabilityManager (grant/budget/revoke/telemetry). `nn` self-provisions a frozen sklearn
+            # policy if no backend is injected; `llm` requires an injected ModelBackend (fail-closed).
+            if decisions in ("nn", "llm"):
+                trade_backend = backend
+                if trade_backend is None:
+                    if decisions == "nn":
+                        from augment.backends.sklearn_markup_backend import default_markup_backend
+                        trade_backend = default_markup_backend(seed=seed)
+                    else:
+                        raise ValueError(
+                            "decisions='llm' needs an injected backend=(ModelBackend); none given "
+                            "(fail-closed — a run must never claim an LLM tier while running the rule)."
+                        )
+                from augment.manager import CapabilityManager  # lazy: rule path never pulls augment
+                self._trade_manager = CapabilityManager(trade_backend)
+        else:
+            self.field = SugarField(width, height, growback=growback)
+            self._build_landscape(width, height)
+            self._market = None
+
+        # LLM movement tier — OPT-IN, default OFF (single-good only). `llm_agents`: False (all plain Rule M,
+        # unchanged) | True (all LLM) | a fraction in (0,1] (that share LLM, rng-selected). When ANY LLM
+        # agent exists a `backend` (a `ModelBackend`) MUST be injected: fail-closed, so a misconfigured run
+        # can NEVER masquerade as a plain one (adversarial H4). Confinement + harness live inside the
+        # injected backend; this model stays backend-agnostic and testable with a stub at zero spend.
         self._llm_agents = llm_agents
         if llm_agents and backend is None:
             raise ValueError(
@@ -328,6 +628,16 @@ class SugarscapeModel(Model):
         self.rng.shuffle(cells)
         if n > len(cells):
             raise ValueError("more agents than cells")
+
+        if self._exchange:
+            self._build_two_good_agents(n, cells, vision_max, metabolism_max, spice_metabolism_max,
+                                        sugar_min, sugar_max, spice_min, spice_max)
+            self.collect("population", lambda m: len(m.agents))
+            self.collect("total_sugar", lambda m: sum(ag.good["sugar"] for ag in m.agents))
+            self.collect("total_spice", lambda m: sum(ag.good["spice"] for ag in m.agents))
+            self.collect("average_price", lambda m: m._market.period_price)
+            return
+
         for i in range(n):
             vision = self.rng.randint(1, vision_max)
             metabolism = self.rng.randint(1, metabolism_max)
@@ -349,6 +659,32 @@ class SugarscapeModel(Model):
 
         self.collect("population", lambda m: len(m.agents))
         self.collect("total_sugar", lambda m: sum(ag.sugar for ag in m.agents))
+
+    def _build_two_good_agents(self, n, cells, vision_max, metabolism_max, spice_metabolism_max,
+                               sugar_min, sugar_max, spice_min, spice_max) -> None:
+        """Construct the two-good exchange population (used ONLY when exchange=True — separate rng regime
+        from the single-good path, which is left byte-identical)."""
+        for i in range(n):
+            vision = self.rng.randint(1, vision_max)
+            m_sugar = self.rng.randint(1, metabolism_max)
+            m_spice = self.rng.randint(1, spice_metabolism_max)
+            sugar = self.rng.randint(sugar_min, sugar_max)
+            spice = self.rng.randint(spice_min, spice_max)
+            a = TwoGoodSugarAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
+                                  metabolism_spice=m_spice, sugar=sugar, spice=spice,
+                                  endowment=Endowment())
+            self.grid.place(a, cells[i])
+            caps = dict(
+                resource=ResourceView(self.grid, self.field, a, vision),
+                rng=self.rng_substream(i),
+            )
+            if self._trade_manager is not None:
+                # The ONLY added authority for the trade tier: a mediated model handle (budget-bounded,
+                # revocable). Its use is confined to the reservation-price (D2) markup; the model still
+                # owns matching + settlement (Invariant I).
+                caps["model"] = self._trade_manager.grant(i, budget=self._trade_budget)
+            a.endowment = Endowment(**caps)
+            self.add(a)
 
     def _select_llm(self, llm_agents: object) -> bool:
         """Per-agent LLM selection. `False`/0 → no draw (plain rng stream preserved, byte-identical);
@@ -373,6 +709,27 @@ class SugarscapeModel(Model):
                             break
                 self.field.set_capacity((x, y), cap)
 
+    def _build_two_good_landscape(self, width: int, height: int) -> None:
+        """Two OPPOSED pairs of peaks (Epstein & Axtell ch. 4): sugar NE/SW, spice NW/SE — so the two
+        goods are spatially anti-correlated and gains from trade are geographically structured."""
+        good_peaks = {
+            "sugar": ((round(0.70 * width), round(0.30 * height)),
+                      (round(0.30 * width), round(0.70 * height))),
+            "spice": ((round(0.30 * width), round(0.30 * height)),
+                      (round(0.70 * width), round(0.70 * height))),
+        }
+        for good, peaks in good_peaks.items():
+            for x in range(width):
+                for y in range(height):
+                    cap = 0
+                    for px, py in peaks:
+                        d = ((x - px) ** 2 + (y - py) ** 2) ** 0.5
+                        for radius, ring_cap in self._RINGS:
+                            if d <= radius:
+                                cap = max(cap, ring_cap)
+                                break
+                    self.field.set_capacity((x, y), cap, good)
+
     def _reap(self) -> None:
         dead = [a for a in self.agents if not a.alive]
         for a in dead:
@@ -382,7 +739,30 @@ class SugarscapeModel(Model):
 
     def step(self) -> None:
         self.field.grow()                          # Rule G
-        self.scheduler.step(self.agents, self.rng)  # Rule M (per agent)
+        self.scheduler.step(self.agents, self.rng)  # Rule M (per agent: move + harvest)
+        if self._exchange:
+            # Trade tier: each augmented agent decides its reservation markup ONCE (from own state + the
+            # PUBLIC previous-period price), then Rule T (trade), then metabolism/death — trade BEFORE
+            # metabolism so agents can trade to survive. The model-owned Market does all matching +
+            # settlement (Invariant I); agents only ever quote from their own state.
+            if self._trade_manager is not None:
+                public_price = self._market.period_price   # previous tick's public gmean (nan on tick 1)
+                for a in self.agents:
+                    if a.alive:
+                        a.decide_markup(public_price)
+            self._market.run([a for a in self.agents if a.alive], self.rng)
+            if self._trade_manager is not None:
+                # H4 telemetry: tally whether the backend actually decided each agent's reservation.
+                for a in self.agents:
+                    if getattr(a, "decided_by", None) is not None:
+                        if a.decided_by == "llm":
+                            self.trade_backend_decisions += 1
+                        else:
+                            self.trade_fallback_decisions += 1
+                        a.decided_by = None
+            for a in self.agents:
+                if a.alive:
+                    a.pay_metabolism(self._survival_rule)
         if self._manager is not None:
             # H4 telemetry: tally who decided this tick (once per acting LLM agent), then reset the marker.
             for a in self.agents:
@@ -410,6 +790,58 @@ class SugarscapeModel(Model):
                 "no LLM decisions occurred though llm_agents is set — the LLM tier silently fell back to "
                 "Rule M (check the injected backend / model config). See adversarial H4."
             )
+
+    def trade_fallback_rate(self) -> float:
+        """Share of trade-tier reservation decisions that fell back to the rule MRS (0.0 when none yet)."""
+        total = self.trade_backend_decisions + self.trade_fallback_decisions
+        return (self.trade_fallback_decisions / total) if total else 0.0
+
+    def assert_trade_backend_ran(self) -> None:
+        """H4 detector for the trade tier — if a `nn`/`llm` backend is configured but produced ZERO
+        backend-decided reservations, the run silently priced on the rule MRS. Raise, don't hide."""
+        if self._trade_manager is not None and self.trade_backend_decisions == 0:
+            raise AssertionError(
+                "no trade-backend decisions occurred though decisions is 'nn'/'llm' — the trade tier "
+                "silently fell back to the rule MRS (check the injected/constructed backend)."
+            )
+
+
+def mean_welfare(model: "SugarscapeModel") -> float:
+    """Mean Cobb-Douglas welfare of the surviving two-good population (0.0 if none / single-good)."""
+    ws = [cobb_douglas_welfare(a.good["sugar"], a.good["spice"],
+                               a.metabolism2["sugar"], a.metabolism2["spice"])
+          for a in model.agents if hasattr(a, "good")]
+    return sum(ws) / len(ws) if ws else 0.0
+
+
+def compare_trade_backend_to_rule(seed: int = 0, decisions: str = "nn", backend: object = None,
+                                  n: int = 200, steps: int = 40, **model_kwargs) -> dict:
+    """Degradation / mechanism guard (SEPARATE-MARKET A/B, adversarial C3/C7). Run the exchange model
+    twice from the SAME seed — once with `decisions='rule'`, once with the `nn`/`llm` backend — in
+    ISOLATED markets (so a backend's direct effect is not confounded by shared-price contamination), and
+    return the welfare / survival / price deltas. A NEGATIVE `welfare_delta` means the backend is
+    *degrading* the outcome versus the deterministic control — surface it, do not ship it silently.
+
+    This is necessary, NOT sufficient (adversarial C7): it measures a scalar outcome, not mechanistic
+    validity. Pair it with domain judgement about *why* a delta appears."""
+    rule = SugarscapeModel(n=n, seed=seed, exchange=True, decisions="rule", **model_kwargs).run(steps)
+    aug = SugarscapeModel(n=n, seed=seed, exchange=True, decisions=decisions, backend=backend,
+                          **model_kwargs).run(steps)
+
+    def _last_price(m):
+        series = [p for p in m.data("average_price") if not math.isnan(p)]
+        return series[-1] if series else float("nan")
+
+    return {
+        "rule_population": rule.data("population")[-1],
+        "aug_population": aug.data("population")[-1],
+        "rule_mean_welfare": mean_welfare(rule),
+        "aug_mean_welfare": mean_welfare(aug),
+        "welfare_delta": mean_welfare(aug) - mean_welfare(rule),
+        "rule_final_price": _last_price(rule),
+        "aug_final_price": _last_price(aug),
+        "aug_trade_fallback_rate": aug.trade_fallback_rate(),
+    }
 
 
 def gini(values: list[float]) -> float:
