@@ -1,15 +1,16 @@
 # Formal Specification — The Market as a Distributed Genetic Algorithm
 
 **Status:** DRAFT (2026-09-02). Cross-checked against the source paper and the baseAgent
-implementation. **Both stages are now implemented** in `models/sugarscape.py` + the operator library
-`models/sugarscape_genetics.py`: C1 (mutation + selection on the Optimizer breed) and C2 (the Basic
-heuristic breed and the crossover operator = herding). The `[C2 — to build]` markers below are
-retained to show which mechanism each element realizes; all are built and tested
-(`tests/test_sugarscape_genetics.py`, `tests/test_sugarscape_c2.py`).
+implementation. **All three stages are now implemented** in `models/sugarscape.py` + the operator
+library `models/sugarscape_genetics.py`: C1 (mutation + selection on the Optimizer breed), C2 (the
+Basic heuristic breed and the crossover operator = herding), and C3 (breed-switching by mutation over a
+unified genome). The `[C2 — to build]` markers below are retained to show which mechanism each element
+realizes; all are built and tested (`tests/test_sugarscape_genetics.py`, `tests/test_sugarscape_c2.py`,
+`tests/test_sugarscape_c3.py`).
 **Sources of truth:** Johnson, Caton, Miljkovic & Rayamajhee, *The Market Algorithm as Distributed
 Genetic Algorithm* (working paper; §"Model") and its reference implementation
 (`github.com/zacharyejohnson/Academics/tree/main/Sugarscape`); the baseAgent port in
-`models/sugarscape.py` + `models/sugarscape_genetics.py` (Stages C1 and C2 both built).
+`models/sugarscape.py` + `models/sugarscape_genetics.py` (Stages C1, C2, and C3 built).
 
 This document states the model precisely enough to implement and to check an implementation against.
 Where the baseAgent port deviates from the paper, the deviation is flagged **[PORT]**.
