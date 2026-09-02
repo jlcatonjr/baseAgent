@@ -26,9 +26,13 @@ asks about is the second one (the harness):
   **Finding: all seven experiments are agentic WITHOUT the harness.** None passes `llm_agents`,
   `backend`, or `decisions="nn"/"llm"`; every run uses `decisions="rule"` (the default). This is not
   incidental — the genetic-algorithm tiers (`reproduction`, `breeds`, `herding`, `breed_mutation`)
-  **require `decisions="rule"`** in the current implementation, so the GA and the LLM/harness tier are
-  presently **mutually exclusive** (nn/llm reproduction is a documented deferred seam). No experiment
-  in the suite exercises the harness at all.
+  **require `decisions="rule"`**, so the *per-agent* LLM decision tier (nn/llm movement/trade) and the
+  GA remain **mutually exclusive** (per-agent nn/llm reproduction is a documented deferred seam).
+  *Update (post-S10):* a *model-level* harness controller now DOES compose with the GA — the S10
+  adaptive operator-rate controller (`operator_controller=`) runs a `ModelBackend` alongside
+  reproduction under `decisions="rule"`. So the precise statement is: the GA excludes a *per-agent*
+  LLM decision tier, but not a *model-level* LLM controller. None of the E1–E7 experiments here
+  exercise either harness path.
 
 **Axis 2 — "uses a genetic algorithm."** A genetic algorithm here means the three GA operators the
 project maps onto market mechanisms, driven by heritable, mutating traits:
@@ -132,8 +136,10 @@ does not use:
   agent's reservation markup is decided by an LLM or a frozen sklearn NN.
 
 Because the GA tiers require `decisions="rule"`, **you cannot currently run a genetic-algorithm
-experiment with agents whose decisions come through the LLM harness** — combining them (LLM-driven
-agents that also reproduce/mutate/herd) is the named deferred seam. So on the harness axis the current
+experiment with individual agents whose per-tick decisions come through the LLM harness** — combining
+them (LLM-driven agents that also reproduce/mutate/herd) is the named deferred seam (Track A.2 S3/S1).
+*(A model-LEVEL LLM controller does compose with the GA — see S10 above — so this exclusion is about
+per-agent decisions, not all harness use.)* So on the harness axis the current
 suite is uniformly "without harness"; a genuinely *agentic-with-harness* experiment is future work.
 
 ## 5. One-line answer to the question
