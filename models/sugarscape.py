@@ -835,7 +835,8 @@ class SugarscapeModel(Model):
                  survival_rule: str = "either", reproduction: bool = False,
                  breeds: object = "optimizer", herding: bool = False,
                  crossover_rate: float = 0.5, breed_mutation: bool = False,
-                 operator_controller: object = None, controller_period: int = 10) -> None:
+                 operator_controller: object = None, controller_period: int = 10,
+                 param_controller: object = None, param_controller_budget: Optional[int] = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
 
@@ -927,6 +928,25 @@ class SugarscapeModel(Model):
             from augment.manager import CapabilityManager  # lazy: rule path never pulls augment
             self._controller_mgr = CapabilityManager(operator_controller)
             self._controller_cap = self._controller_mgr.grant("__operator_controller__", budget=llm_budget)
+        # AMORTIZED PARAM META-CONTROLLER (Stage S3) — OPT-IN, default OFF. At each birth the MODEL asks
+        # this backend ONCE (a model-owned one-shot in _reproduce, AFTER make_child, before endowment) for
+        # a bounded adjustment to the child's inherited theta/gamma, fail-closed to normal inheritance.
+        # POLA: the cap is MODEL-owned (single reused id + a run-level call BUDGET); the child holds NO
+        # cap (no leakage into decide_markup). param_controller=None ⇒ no call ⇒ byte-identical (parity).
+        self._param_controller = param_controller
+        self._param_mgr = None
+        self._param_cap = None
+        self.param_controller_decisions = 0     # population-level H4 marker (distinct from per-agent)
+        self.param_controller_fallbacks = 0
+        if param_controller is not None:
+            if not (self._reproduction and self._exchange and decisions == "rule"):
+                raise ValueError(
+                    "param_controller requires reproduction=True, exchange=True, decisions='rule' "
+                    "(it sets a born child's heritable params via a model-owned one-shot)."
+                )
+            from augment.manager import CapabilityManager  # lazy
+            self._param_mgr = CapabilityManager(param_controller)
+            self._param_cap = self._param_mgr.grant("__param_controller__", budget=param_controller_budget)
         if self._exchange:
             if decisions not in ("rule", "nn", "llm"):
                 raise ValueError(f"decisions must be 'rule' | 'nn' | 'llm' (got {decisions!r}).")
@@ -1276,6 +1296,8 @@ class SugarscapeModel(Model):
             # Basic: theta/gamma/delta/r). `self._herding` gates the extra Boolean-inheritance draws.
             child = parent.make_child(child_aid, gift, rng, self._herding, self._breed_mutation,
                                       self._r_scale)
+            if self._param_controller is not None:
+                self._apply_param_controller(child)   # S3: model-owned one-shot, AFTER make_child
             self.grid.place(child, birth_cell)
             # POLA: the child reaches the world ONLY through a scoped ResourceView + its own private rng
             # substream (keyed on its unique id) — the same endowment the model mints for gen-0 agents,
@@ -1287,6 +1309,27 @@ class SugarscapeModel(Model):
             self.add(child)
             parent.n_children += 1
             self.births += 1
+
+    def _apply_param_controller(self, child) -> None:
+        """S3 — MODEL-MEDIATED born-child parameter one-shot. Ask the model-owned param backend for a
+        bounded integer adjustment (fail-closed to 0 = no change) and apply it multiplicatively to the
+        child's inherited `theta` (and `gamma` for a Basic child), clamped to legal ranges. The MODEL
+        holds the capability; the child holds none. Runs AFTER `make_child`, so the parent-rng draw order
+        is untouched (parity when off). A run-level call budget caps total calls across all births."""
+        from models.sugarscape_control import decide_birth_adjustment
+        steps, step = 5, 0.1
+        ctx = ("Set a firm's reproduction threshold. Reply with an integer in "
+               f"[-{steps}, {steps}] (negative lowers it, positive raises it; each step ~{int(step*100)}%). "
+               f"Own state: sugar={child.good['sugar']}, spice={child.good['spice']:.3g}, "
+               f"theta={child.theta:.3g}.")
+        value, decided_by = decide_birth_adjustment(self._param_cap, ctx, -steps, steps)
+        if decided_by == "llm":
+            self.param_controller_decisions += 1
+            child.theta = max(1.25, min(5.0, child.theta * (1.0 + step * value)))   # bounded to legal θ
+            if child.breed == "basic":
+                child.gamma = max(1e-6, child.gamma * (1.0 + step * value))
+        else:
+            self.param_controller_fallbacks += 1
 
     def _herd(self) -> None:
         """Crossover phase (Stage C2) = HERDING — MODEL-MEDIATED (Invariant I).

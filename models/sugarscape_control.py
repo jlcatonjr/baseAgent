@@ -36,6 +36,17 @@ def encode_population_signal(population: int, capital_delta: float, genome_diver
     )
 
 
+def decide_birth_adjustment(model_cap, context: str, lo: int, hi: int) -> tuple[int, str]:
+    """Shared MODEL-OWNED birth-time one-shot (reused by S3 param-controller, the S1 'llm' directed-
+    mutation arm, and S2's weight proposal). Ask the backend for ONE bounded integer in [lo, hi] via the
+    fail-closed `request_value` seam; returns `(value, decided_by)`, value 0 (no adjustment) on any
+    refusal/parse-failure/exception. The MODEL holds the cap and applies the result — the child never
+    holds a capability (POLA / no leakage into the per-tick trade path)."""
+    from augment.llm_choice import request_value  # lazy: rule path never pulls augment
+    ch = request_value(model_cap, lo, hi, default=lambda: 0, context=context, clamp=True)
+    return ch.value, ch.decided_by
+
+
 def decide_operator_scale(model_cap, signal_ctx: str, current_scale: float) -> tuple[float, str]:
     """Ask the backend (via the mediated `request_value` seam) for a bounded adjustment to the mutation
     scale, apply it multiplicatively, and clamp to [R_SCALE_MIN, R_SCALE_MAX]. Fail-closed: any refusal /

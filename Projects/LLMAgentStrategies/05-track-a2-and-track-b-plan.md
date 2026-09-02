@@ -47,14 +47,16 @@ market selection (the flagship DGA-economics question).
 **Blocker (from the audit — must resolve BEFORE implementation):** the S4 contamination bar needs a
 **second, non-LLM *informed* control**, but fitness here is emergent (survival/reproduction over many
 ticks) — there is no queryable objective at the mutation seam for a gradient-free hill-climb to optimize.
-Options, to be decided first:
-1. **Define an explicit proxy objective** (e.g. prospective Cobb-Douglas welfare of the child's genome
-   at birth, or realized parent fitness) that BOTH the informed baseline and the LLM optimize — and
-   accept the reframed, narrower claim ("informed by *this proxy*", not "by economic understanding").
-2. **Descope to one control** (beat random only) — but then S1 CANNOT claim to distinguish understanding
-   from generic optimization; the S4 report stays INCONCLUSIVE on gate 3. Not recommended as the headline.
-Implementation proceeds only after (1) or (2) is chosen and recorded; the mechanism itself reuses the
-S3 one-shot seam (model-mediated, no child cap) + `mutate_continuous` fallback.
+**RESOLVED (2026-09-02):** the informed control is an **elitist** operator — nudge the child's inherited
+`theta` toward the `theta` of the living agent with the most **living children** (`n_children`, realized
+reproductive success — a *causal* fitness signal for a reproduction-ratio trait, unlike wealth, which is
+an age/luck-confounded stock; per the adversarial audit). Deterministic tie-break (lowest `aid`);
+degenerate cases (no reproducers yet, self-is-fittest) are a no-op. The claim is honestly reframed:
+"LLM adds value **beyond imitating the most reproductively successful agent**", not "by full economic
+understanding". BINDING: the S1 experiment must first show **elitist ≠ random** (a mechanism-sensitivity
+check) — if the elitist baseline collapses to random (early die-off / ties), a "beats both" result is
+hollow and must be reported INCONCLUSIVE, never SUPPORTED. The mechanism reuses the S3 one-shot seam
+(model-mediated, no child cap) + `mutate_continuous` fallback.
 
 **Tests.** Stub proposes a known step; determinism; fail-closed; parity off; the two-control scaffold
 runs under S4 and reports honestly (SUPPORTED only if both controls are beaten).
@@ -66,27 +68,39 @@ implement → tests under S4 → close-out → commit.
 
 ---
 
-## Track B — S2: GA-evolved LLM decision programs in confinement (`@security`-gated project)
+## Track B — S2: GA-evolved LLM movement *policies* (bounded-DSL, `@security`-CLEARED)
 
-**Goal & lane.** The flagship *agentic-harness / AI-safety* contribution (a different lane from the DGA
-economics of A.1/A.2): a sandboxed, evolving population of self-modifying LLM agents whose heritable
-genome is a small decision *program* the LLM writes; the market GA reproduces/mutates (LLM edits) and
-selects; the confinement harness (`confine-run.sh`) makes the mediation unforgeable.
+**Goal & lane.** An *agentic-harness* contribution (a different lane from the DGA economics of A.1/A.2):
+an evolving population of agents whose heritable genome is a small **weight vector** defining a linear
+movement policy the LLM may propose/edit at birth; the market GA reproduces/mutates the weights and
+selects by survival.
 
-**Design skeleton:**
-- **Program genome + execution seam.** A restricted decision-program type + a sandboxed evaluator that
-  runs it to pick among the SAME legal candidate set (POLA — the program cannot reach past the scoped
-  view). Fail-safes the operator specified: an edit that errors/loops falls back to the rule; model
-  constraints (vision/metabolism/growback/one-move) stay OUT of the agent's control.
-- **Selection stays objective.** Market survival/reproduction selects programs — NOT an LLM judge
-  (keep evolutionary-economics selection-without-a-designer and AI-safety sandboxing analytically
-  separate; an LLM in the fitness criterion is rejected, per S8).
-- **Validation.** Held-out landscapes (a discovered program must generalize, not overfit one seed);
-  the S4 harness for the LLM-tier claims.
+**REFRAMED (2026-09-02, per @security I9 + adversarial): NOT self-modifying code.** The earlier
+"arbitrary LLM-authored code / sandboxed evaluator" framing is **retired and must not be implemented** —
+it would build exactly the execution surface the safe design avoids. The binding representation is a
+**bounded decision DSL**: the genome is a fixed-arity weight vector over a SAFE feature set of each legal
+candidate (`sugar`, `spice`, `distance` — strictly richer than the scalar `γ`, which is what makes S2
+non-redundant with the Basic breed); the decision is `argmax` of the weighted sum over the SAME
+candidates `ResourceView.look()` exposes. This is a *linear action-policy with evolved weights*, honest
+about being the same *kind* as γ/MRS evolution but multi-dimensional and per-move — not a "program".
 
-**Gating (binding).** S2 is a privileged capability surface (arbitrary LLM-authored code): it requires
-`@security` clearance BEFORE execution (C-2/C-3/C-5), runs only under the confinement harness, and is a
-SEPARATE project from Track A. Gated additionally on S4 (its validity layer).
+**Design skeleton (bounded-DSL, cleared under invariants I1–I9):**
+- **Weight genome.** New `PolicyTwoGoodAgent` (sibling class, in-file); a fixed-arity weight vector; a
+  pure `models/sugarscape_genetics.py` scorer (arithmetic argmax over the scoped candidates) and
+  per-weight `mutate_continuous`. NO `exec`/`eval`/`getattr`-by-genome (I1); argmax over legal
+  candidates only (I2); bounded weights, safe features, never model params/other agents (I3).
+- **LLM role = birth-time weight proposal only**, via the shared model-owned one-shot seam (S3),
+  fail-closed to inherited+mutated weights (I4); the child holds NO capability (I5); per tick the move is
+  pure arithmetic over the child's own weights (no backend, no cap). Selection stays objective market
+  survival (I6). Any new multi-weight parser keeps the `augment/llm_choice` discipline + a ReDoS test
+  (I7). S2-off ⇒ byte-identical (I8).
+- **Validation.** Held-out landscape generalization; the S4 harness for the LLM-tier claims.
+
+**Gating (binding).** S2 is a privileged capability surface: `@security` reviewed the bounded-DSL design
+and gave **CONDITIONAL PASS** (2026-09-02) under invariants I1–I9 (recorded in
+`references/security-decisions.log.csv`, `conditions_verified=pending` until confirmed in the merged
+tests). No confinement harness is needed for the stub-tested, no-exec path (nothing executes); live LLM
+runs remain operator-OOB. Implementation MUST satisfy I1–I9 or return for re-review.
 
 **Deliverable when picked up:** its own Rule-9 plan + `@security` review, then the program-genome +
 sandbox seam, then held-out-generalization experiments.

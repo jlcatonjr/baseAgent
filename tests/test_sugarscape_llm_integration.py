@@ -100,3 +100,45 @@ def test_population_signal_is_domain_abstract():
     low = sig.lower()
     for surface in ("sugar", "spice", "price", "gamma", "theta", "landscape", "market"):
         assert surface not in low                             # scrambles cleanly (lowest contamination)
+
+
+# ================================================================================================
+# S3 — amortized param meta-controller (born-child one-shot). Model-owned; no child cap; budgeted.
+# ================================================================================================
+
+def test_param_controller_off_is_byte_identical():
+    a = _repro(7).run(30)
+    b = _repro(7, param_controller=None).run(30)
+    assert a.data("population") == b.data("population")
+    assert [round(x.theta, 9) for x in a.agents] == [round(x.theta, 9) for x in b.agents]
+
+
+def test_param_controller_drives_child_theta_and_is_deterministic():
+    m1 = _repro(3, param_controller=StubController(3)).run(25)
+    m2 = _repro(3, param_controller=StubController(3)).run(25)
+    assert m1.param_controller_decisions > 0 and m1.param_controller_fallbacks == 0
+    assert m1.data("population") == m2.data("population")
+
+
+def test_param_controller_child_holds_no_capability():
+    m = _repro(3, param_controller=StubController(2)).run(15)
+    for a in m.agents:
+        assert "model" not in a.endowment.names()            # POLA: no leakage into the trade path
+    kids = [a for a in m.agents if a.aid >= 200]
+    assert kids and all(1.25 <= k.theta <= 5.0 for k in kids)  # one-shot kept theta legal
+
+
+def test_param_controller_fails_closed():
+    m = _repro(3, param_controller=BrokenController()).run(20)
+    assert m.param_controller_decisions == 0 and m.param_controller_fallbacks > 0
+
+
+def test_param_controller_run_level_budget_caps_calls():
+    stub = StubController(3)
+    _repro(3, param_controller=stub, param_controller_budget=10).run(30)
+    assert stub.calls <= 10                                   # absolute run-level budget, not per-birth
+
+
+def test_param_controller_requires_reproduction_exchange_rule():
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=10, seed=1, param_controller=StubController(1))
