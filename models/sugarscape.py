@@ -975,13 +975,20 @@ class SugarscapeModel(Model):
                 self.collect("tfp", lambda m: _total_factor_productivity(m))
                 self.collect("mean_theta", lambda m: (
                     sum(ag.theta for ag in m.agents) / len(m.agents)) if m.agents else 0.0)
+                # mean mutation rate r across the population. NOTE: informative only when r is HERITABLE —
+                # i.e. for the Basic breed (Optimizer children redraw r fresh, so an Optimizer-only run
+                # pins mean_r near the draw-distribution mean by construction). Used by the E4 search-
+                # dynamics experiment to look for the paper's mutation-rate self-regulation.
+                self.collect("mean_r", lambda m: (
+                    sum(ag.mut_rate for ag in m.agents) / len(m.agents)) if m.agents else 0.0)
                 # mean living-offspring count — per-agent reproductive-fitness telemetry; it is also the
                 # herding fitness signal the Basic breed will read in Stage C2.
                 self.collect("mean_children", lambda m: (
                     sum(ag.n_children for ag in m.agents) / len(m.agents)) if m.agents else 0.0)
-            if self._has_basic:
+            if self._has_basic or self._breed_mutation:
                 # Heuristic-breed telemetry: share of the population that is Basic, and the mean Basic
-                # reservation ratio gamma (tracks where the heuristic strategy converges).
+                # reservation ratio gamma (tracks where the heuristic strategy converges). Registered
+                # when breed_mutation is on too, since Basics can then appear from an all-Optimizer start.
                 self.collect("basic_share", lambda m: (
                     sum(1 for a in m.agents if a.breed == "basic") / len(m.agents)) if m.agents else 0.0)
                 self.collect("mean_gamma", lambda m: _mean_gamma(m))

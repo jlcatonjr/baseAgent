@@ -1,0 +1,4 @@
+# Experiment run artifacts are derived + high-churn: keep only the curated SUMMARY.md in git.
+*
+!.gitignore
+!SUMMARY.md
