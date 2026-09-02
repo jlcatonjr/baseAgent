@@ -15,7 +15,8 @@ S1/S2) are in `augment/validity.py` + `models/sugarscape_control.py` + those fil
 `Projects/LLMAgentStrategies/`).
 **Author:** Claude (Opus 4.8), on operator request.
 **Relationship to code:** grounds and is grounded by the baseAgent Sugarscape *distributed-GA tier*
-(`models/sugarscape.py` + `models/sugarscape_genetics.py`, Stages C1–C3) and its status review
+(`models/sugarscape.py` + `models/sugarscape_agents.py` + `models/sugarscape_genetics.py`, Stages
+C1–C3) and its status review
 (`Projects/ABMComputation/02-sugarscape-development-status.md`).
 
 > ⚠️ **Anti-fabrication (Constitutional Rule 5).** This scaffold lists *seed* sources that physically
