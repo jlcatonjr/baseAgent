@@ -12,8 +12,9 @@ date used zero-spend stubs). **Do not run any step until the preconditions below
 >    run a live tier believing egress is sandboxed unless you have stood up the proxy netns.
 > 2. **S2 (policy) is `@security` CONDITIONAL PASS under I1–I9.** Those invariants are satisfied for the
 >    stub-tested code; a LIVE S2 run additionally inherits the egress caveat above. Confirm the S2
->    decision row is in `references/security-decisions.log.csv` (`conditions_verified=verified`) before a
->    live S2 run — as of this writing that append is **pending** (the log is sandbox-protected).
+>    decision row is in `references/security-decisions.log.csv` (`verdict` PASS-family,
+>    `conditions_verified=yes`) before a live S2 run — append it with
+>    `experiments/live/append-security-row.sh` (the log is sandbox-protected; needs your signing key).
 > 3. **Budget caps are mandatory.** Every tier accepts a call budget — set it. Without it, a run scales
 >    LLM calls with population (thousands of births) and with ticks.
 > 4. **Live LLM is NOT deterministic.** The byte-identical parity/golden guarantees hold only on the
@@ -45,7 +46,7 @@ population-level decision/fallback counter. **Set the budget.**
 
 | Tier | Model kwargs (add to `SugarscapeModel(n=…, seed=…, exchange=True, reproduction=True, breeds="basic")`) | H4 check |
 |------|------|------|
-| S10 operator-rate controller | `operator_controller=backend, controller_period=10` | `controller_decisions > 0` |
+| S10 operator-rate controller | `operator_controller=backend, controller_period=10, llm_budget=<N>` | `controller_decisions > 0` |
 | S3 born-child param one-shot | `param_controller=backend, param_controller_budget=<N>` | `assert model.param_controller_decisions > 0` |
 | S1 directed mutation (llm arm) | `directed_mutation="llm", mutation_controller=backend, mutation_budget=<N>` | `directed_mut_decisions > 0` |
 | S2 policy weight-proposal | `policy=True, policy_controller=backend, policy_budget=<N>` | `policy_proposal_decisions > 0` |
