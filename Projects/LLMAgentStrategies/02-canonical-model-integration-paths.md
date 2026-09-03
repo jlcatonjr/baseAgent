@@ -124,10 +124,15 @@ without disturbing the plain (native, trusted) tier.
   elasticity — so the control is strict *here*, not a universal law.)
 - **F4+F5 path:** give the trader episodic memory of its fills and losses across periods and a reflection
   step that revises its bidding policy in language (Shinn et al. 2023; the EconAgent memory-plus-reflection
-  pattern, Li et al. 2023). The acceptance test is strict and non-negotiable: the LLM tier must **beat
-  ZI-C efficiency across periods**, verified by the degradation guard (§4), or it is reverted. No cited
-  result demonstrates an LLM beating a zero-intelligence double-auction control, so this is an *open*
-  question we are equipped to answer cheaply — not a win we are predicting.
+  pattern, Li et al. 2023). The acceptance test is strict and non-negotiable — **but on the right metric.**
+  ZI-C is *already* ~99% allocatively efficient (Gode–Sunder), so "beat ZI-C efficiency" has essentially no
+  headroom and is near-unsatisfiable by construction (reconciliation R3 F-R3.6). The discriminating metric
+  is **price convergence / volatility — Smith's convergence coefficient α (lower is better) / RMSD from the
+  competitive-equilibrium price** — not efficiency: the LLM tier (and its non-LLM *informed* control, a
+  Gjerstad–Dickhaut / ZIP adaptive trader) must **converge better than ZI-C** across periods, verified by
+  the degradation guard (§4) and the S4 protocol, or it is reverted. No cited result demonstrates an LLM
+  beating a zero-intelligence double-auction control on convergence, so this is an *open* question we are
+  equipped to answer cheaply — not a win we are predicting.
 - **F8 path (institution change, later):** relax the sealed-bid auction to bilateral bargaining (Li et
   al. 2023, CAMEL role-play as a substrate). This is a *different market*, and Gode–Sunder no longer
   applies for free — so it is staged last and studied as a new institution, not a drop-in.
@@ -183,7 +188,7 @@ right for the right reason." Neither alone answers the validity question. Togeth
 | 0 (have) | F1 index choice | all | single-call | fail-closed default |
 | 1 | F2 persona heterogeneity | **Schelling** | single-call | constrained output + capable model *first*; homogeneity/mechanism check is a **blocking precondition**, degradation guard on |
 | 2 | F4 memory | Sugarscape, ZI | harness | Linux confinement verified; guard |
-| 3 | F5 reflection / verbal RL | **ZI-traders** | harness | must beat ZI-C control across periods (base-rate expectation: non-improvement) |
+| 3 | F5 reflection / verbal RL | **ZI-traders** | harness | must beat ZI-C on **price convergence (Smith's α), not efficiency** (R3 F-R3.6), and beat a non-LLM informed control (GD/ZIP); base-rate expectation: non-improvement |
 | 4 | F6 planning; F7+F10 comms + commons | **Sugarscape** | harness | guard; long-horizon metric (F7 messaging is what GovSim shows the commons needs) |
 | 5 | F9 emergent conventions; F8 negotiation | Schelling; ZI | harness / multi-agent | new-institution study, not drop-in; F9 readable only after Stage-1 mechanism check passes |
 

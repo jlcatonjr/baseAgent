@@ -74,6 +74,9 @@ Both projects put the **zero-intelligence trader at the centre as the baseline a
 - LLMAgentStrategies §2.3 calls ZI-C "the **strictest control arm** in the repo: a cheap falsification
   instrument," notes ZI-C has been near-efficient since Gode–Sunder (1993), and sets a non-negotiable
   acceptance test: the LLM tier "must **beat ZI-C efficiency across periods** … or it is reverted."
+  **(Corrected in R3 F-R3.6:** ZI-C is *already* ~99% allocatively efficient, so efficiency has no
+  headroom — the LLM/informed discriminator must be **price convergence** (Smith's α / RMSD-from-CE), not
+  efficiency; doc-02 §2.3 and doc-04 inherit this correction.)
 - AgenticCapital predicts the ZI cell mechanically: "ZI cells should track the ceiling
   mechanically; if LLM populations sit *systematically below* it while per-capita profits stay high, that
   is the silent-cartel signature … a phenomenon the ZI baseline cannot produce" (`lean/README.md` §"Using
@@ -136,9 +139,12 @@ conflate them** (an earlier draft did):
 
 - AgenticCapital's ceiling is a **cognition-independent upper bound** — proved to hold for "any agents,
   however clever." In S4 terms it is **not** a gate-3b *informed control* (which is a competitor the LLM
-  must *out-score*); it is a **null/calibration baseline** the LLM population must *not exceed*, i.e. an
-  input to the RAN/MOVED gates and the calibration battery, and a target for a conservation check.
-  "Beating" it is impossible by theorem, so it cannot occupy the "beats_informed" slot.
+  must *out-score*); it is a **null/calibration baseline** the LLM population must *not exceed*.
+  **(Refined in R3 — `docs/reconciliation/R3-validity-report.md` F-R3.2:** the S4 verdict is computed only
+  from `ran/moved/beats_*` and has no slot for "population ≤ bound", so the ceiling is **not** even a
+  RAN/MOVED verdict input — it lives *outside* the verdict as an R4 pytest calibration drill whose result is
+  reported *beside* the `MechanismReport`, and `augment/validity.py` stays unchanged.) "Beating" it is
+  impossible by theorem, so it cannot occupy the "beats_informed" slot regardless.
 - The **silent-cartel signature** (LLM population sitting *systematically below* the ceiling while
   per-capita profits stay high) is a **positive mechanism discriminator** — a specific "right for the
   right reason" test S4's generic two-control does not currently supply for this model. This is the more
@@ -278,8 +284,9 @@ gate-3b informed control (a distinction that matters).**
 The ceiling is a cognition-independent *upper bound* proved to hold for any agent; S4's gate-3b informed
 control is a competitor the LLM must *out-score*. They are opposite roles, so the ceiling **cannot** be
 wired into `two_control`'s `informed` slot (it would be always-fail/metric-mismatched). Instead:
- - use the ceiling as a **MOVED-gate reference and a conservation/calibration check** (does the LLM
-   population sit at/below the theorem's bound; does wealth conserve round-to-round);
+ - use the ceiling as a **calibration check reported beside S4** (an R4 pytest drill: does the LLM
+   population sit at/below the theorem's bound; does wealth conserve round-to-round) — **not** a verdict
+   input, since `mechanism_report` has no slot for it and the harness core stays unchanged (R3 F-R3.2);
  - add the **silent-cartel signature** (population systematically *below* the ceiling with high per-capita
    profit) as a **qualitative WHY-gate discriminator** specific to this model;
  - keep S4's gate-3b **informed control still open and owed** — it needs a hand-coded smart trader

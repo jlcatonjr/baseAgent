@@ -73,7 +73,10 @@ class Market:
     def reset_period(self) -> None:
         self.best_bid: tuple[int, object] | None = None   # (price, buyer)
         self.best_ask: tuple[int, object] | None = None   # (price, seller)
-        self._fills: dict[int, int] = {}                  # id(agent) -> execution price
+        self._fills: dict[object, int] = {}               # agent.aid -> execution price (stable key:
+        #   NOT id(agent) — once endogenous exit lets agents be GC'd, CPython recycles id(), so a later
+        #   spawned agent could collide with a dead one's fill and be misattributed surplus. aid is a
+        #   unique, stable integer per trader. (Reconciliation R2.B(i).)
         self.transactions: list[int] = []                 # execution prices, in order
 
     # -- reads the handle exposes (prices only; no identities, no valuations) --------------------
@@ -84,7 +87,7 @@ class Market:
         return None if self.best_ask is None else self.best_ask[0]
 
     def fill_for(self, agent: object) -> int | None:
-        return self._fills.get(id(agent))
+        return self._fills.get(agent.aid)
 
     # -- order submission (invoked only via a MarketHandle bound to `agent`) ---------------------
     def submit_bid(self, agent: object, price: int) -> int | None:
@@ -110,8 +113,8 @@ class Market:
         return None
 
     def _execute(self, buyer: object, seller: object, price: int) -> None:
-        self._fills[id(buyer)] = price
-        self._fills[id(seller)] = price
+        self._fills[buyer.aid] = price
+        self._fills[seller.aid] = price
         self.transactions.append(price)
         self.best_bid = None                               # clear the book after a trade
         self.best_ask = None

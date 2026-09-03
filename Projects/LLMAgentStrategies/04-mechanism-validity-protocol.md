@@ -47,6 +47,23 @@ first failing gate, `INCONCLUSIVE-…` when later gates' inputs are absent, or
   a callable, so the generic harness never couples to a specific model and no import cycle can form. The
   models' own H4 detectors (`assert_llm_ran`, `assert_trade_backend_ran`) delegate to this single source.
 
+## Per-model note — the ZI-trader market (reconciliation R3)
+
+For the ZI-trader market these bindings are fixed (see `docs/reconciliation/R3-validity-report.md`):
+- **Discriminating metric = price convergence, not efficiency.** ZI-C is already ~99% allocatively
+  efficient (Gode–Sunder), so efficiency has no headroom. The WHY gate compares **Smith's convergence
+  coefficient α (lower-is-better) / RMSD-from-CE** — so a ZI-model adapter must call `two_control` /
+  `mechanism_report` with **`higher_is_better=False`**.
+- **Informed control (gate 3b) = a non-LLM adaptive trader (Gjerstad–Dickhaut / ZIP), still OWED.** ZI-C is
+  the *random* control (gate 3a), which the code already fails closed to; it is NOT the informed control.
+  The informed control must first pass a hollow-check (converges better than ZI-C on α, multi-seed).
+- **AgenticCapital's carrying-capacity ceiling is a calibration NULL reported BESIDE the S4 verdict, not a
+  gate input.** `mechanism_report`'s verdict has no slot for "population ≤ bound"; the ceiling and
+  conservation checks live as pytest calibration drills (`tests/test_zi_traders_calibration.py`), whose
+  results a ZI-model validity adapter surfaces alongside the `MechanismReport`. The generic harness core is
+  unchanged. The **silent-cartel signature** is a qualitative WHY-gate flag (population systematically below
+  the ceiling with high per-capita profit), reported for human review — never a `two_control` scalar.
+
 ## Usage sketch
 
 ```python

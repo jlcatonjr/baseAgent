@@ -85,6 +85,21 @@ population ≤ the bound), **fidelity tables** (kernel-checked wave-1 trade coun
 
 ---
 
+## Decisions (dated; the single registry both projects cite)
+
+- **2026-09-03 — Market institution (reconciliation R2).** The LLM-trader experiment stays on the built
+  **continuous double auction** (`models/zi_traders.py`) for now. The **evolutionary layer**
+  (entry/exit/rent/capacity, Axis 2) is added **on the CDA next** — it is the cheaper route to
+  AgenticCapital's carrying-capacity/Alchian population predictions and avoids the call auction's
+  aggregate-profit attribution fence (the CDA fills named counterparties). The concrete **call-auction
+  pole** (Axis 1) is built **only if** the wave-4 predictions (`round_cap`, welfare-vs-volume clearing,
+  wave-1 fidelity tables) become the research target. The **LLM arm run** stays deferred behind its
+  doc-02 §5 staging + confinement gates (macOS enforcement-unverified). *Directional decision; the Axis-2
+  build carries pinned prerequisites — stable `aid`-keyed fills (done), deterministic spawned-aid rule,
+  pinned exit wealth-accounting, parent-debited entry σ, deterministic capacity-`Q` tie-break, and
+  selection-grain claims on CDA+`Q` marked theorem-uncovered.* Basis:
+  `docs/reconciliation/{R2-institution-report,METAPLAN}.md`.
+
 ## Cross-references
 - Full comparison + reconciliation recommendations: `Projects/RECONCILIATION-AgenticCapital-LLMAgentStrategies.md`.
 - AgenticCapital ↔ harness contract: `Projects/AgenticCapital/HARNESS_ALIGNMENT.md`, `.../lean/README.md`.
