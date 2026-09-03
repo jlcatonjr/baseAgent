@@ -78,3 +78,9 @@ cleanest possible experimental control.
 - `docs/lean-companion.pdf` — the theorems in ordinary notation with proof sketches.
 - The Lean sources are the artifact of record; every claim above cites a named, machine-checked
   theorem, and any AI toolchain can regenerate the statements from the code directly.
+- **Related projects & shared terms (reconciliation R1):**
+  `Projects/RECONCILIATION-AgenticCapital-LLMAgentStrategies.md` and
+  `Projects/GLOSSARY-market-and-llm-experiments.md`. Note in particular that this contract's §1 "must match
+  exactly" demand concerns the *concrete call auction* (Axis 1); the population theorems are abstract over
+  institution and require only the *evolutionary layer* (Axis 2), which can be added to the existing CDA
+  (`models/zi_traders.py`) as a cheaper route to the carrying-capacity predictions.

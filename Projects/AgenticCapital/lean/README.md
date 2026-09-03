@@ -133,3 +133,19 @@ The point of the formal layer is that the 2×2 experiment now has kernel-checked
 `docs/lean-companion.pdf` states the mathematics in ordinary notation with proof sketches — enough
 to work through on paper. The Lean names are cited beside every theorem; the code, not the PDF, is
 the source of truth, and your own tools can regenerate any statement from it directly.
+
+## Related projects (reconciliation R1)
+
+This formal layer sits alongside two sibling baseAgent projects — see
+`Projects/RECONCILIATION-AgenticCapital-LLMAgentStrategies.md` (full overlap analysis) and
+`Projects/GLOSSARY-market-and-llm-experiments.md` (shared terms):
+
+- **`Projects/LLMAgentStrategies/`** — how an LLM plugs into the canonical models and the S4
+  mechanism-validity protocol. This layer's carrying-capacity ceiling is a **theory-null / calibration**
+  input to S4 (and the *silent-cartel signature* a WHY-gate discriminator) — **not** S4's *informed
+  control*. Note the institution split: LLMAgentStrategies' ZI work runs on the **CDA**
+  `models/zi_traders.py`; the population theorems here are **abstract over institution** and need only the
+  *evolutionary layer* (entry/exit/rent/capacity), which the CDA currently lacks — so they can be tested by
+  adding that layer to the CDA without first building the concrete call auction.
+- **`Projects/DistributedGeneticAlgorithms/`** — the same evolutionary-market idea by *simulation* on
+  Sugarscape; the simulated counterpart to the results proved here.

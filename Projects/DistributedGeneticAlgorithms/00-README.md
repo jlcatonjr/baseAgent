@@ -28,6 +28,17 @@ C1–C3) and its status review
 
 ---
 
+## Related projects (reconciliation R1)
+
+The market-as-evolution idea studied here by *simulation* is treated by *machine-checked proof* in
+`Projects/AgenticCapital/` (a ZIT call-auction with entry/exit; carrying capacity, Alchian selection) and
+is the substrate for the LLM-integration + validity work in `Projects/LLMAgentStrategies/`. See
+`Projects/RECONCILIATION-AgenticCapital-LLMAgentStrategies.md` and
+`Projects/GLOSSARY-market-and-llm-experiments.md` for the shared terms (evolutionary layer, selection,
+theory-null vs informed control).
+
+---
+
 ## 1. Purpose
 
 Develop a source-grounded research treatment of the **market process as a distributed genetic

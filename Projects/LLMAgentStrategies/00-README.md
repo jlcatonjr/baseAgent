@@ -58,6 +58,22 @@ baseAgent's reason for existing.
 
 ---
 
+## Related projects (reconciliation R1)
+
+This Project studies *how an LLM plugs into* baseAgent's canonical models and *how to falsify* that it
+helped. Two sibling projects study the **market itself as an evolutionary process** and share objects with
+this one — see `Projects/RECONCILIATION-AgenticCapital-LLMAgentStrategies.md` for the full overlap analysis
+and `Projects/GLOSSARY-market-and-llm-experiments.md` for shared terms:
+
+- **`Projects/AgenticCapital/`** — a machine-checked (Lean) ZIT *call-auction with entry/exit*. It supplies
+  a theory-derived **null** (the carrying-capacity ceiling) and calibration drills for the ZI model that
+  feed this Project's S4 protocol (`04-…`). ⚠️ Two cautions the glossary fixes: (1) its market is a **call
+  auction with an evolutionary layer**, *not* the CDA `models/zi_traders.py` this Project's §2.3 targets;
+  (2) its ceiling is a **theory-null**, *not* S4's gate-3b **informed control** — a real non-LLM smart
+  trader for that slot is still owed.
+- **`Projects/DistributedGeneticAlgorithms/`** — the same evolutionary-market idea by *simulation* on
+  Sugarscape (`models/sugarscape*.py`); the S1/S3/S10/S2 tiers this Project defines are built there.
+
 ## Headline diagnosis (one paragraph)
 
 baseAgent's LLM tier currently uses the LLM as an **index-picker**: the model enumerates a legal option
