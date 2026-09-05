@@ -45,7 +45,12 @@ class Choice:
     value: object
     index: Optional[int]
     decided_by: str      # "llm" | "default"
-    reason: str          # "ok" | "unparseable-or-refused" | "out-of-range" | "exception"
+    reason: str          # accept: "ok" (strict in-range) | "clamped" (clamp-rescued — weak, see below).
+                         # fallback: "out-of-range" | "unparseable-or-refused" | "exception", or, when the
+                         # cap returns a real `Ask` error, the mediated kind: "rate-limited" (free) /
+                         # "backend-unavailable" (BILLED) / "refused". "clamped" still counts decided_by
+                         # "llm" (an answer ran) but flags that ANY integer in the first 256 chars was
+                         # clamped into range — NOT evidence of a well-formed intended answer.
 
 
 def parse_index(answer: str, n: int) -> Optional[int]:
@@ -89,28 +94,64 @@ def encode_choices(options: Sequence[T], describe: Callable[[T], str]) -> str:
     return "\n".join(lines)
 
 
+def _mediated_reason(result: object) -> Optional[str]:
+    """If `result` is a real `Ask`-like ERROR (falsey `.is_ok` with an `.error.kind`), return that kind
+    ("rate-limited" | "backend-unavailable" | "refused"); else None.
+
+    Duck-typed and fail-closed (SC2): a plain string-returning stub result exposes no `.is_ok`, so this
+    yields None and the caller keeps its coarse legacy reason. A missing/None error also yields None. This
+    NEVER turns a fallback into an `llm` accept — it only refines the *reason* string on a fallback.
+    """
+    if getattr(result, "is_ok", True):
+        return None
+    kind = getattr(getattr(result, "error", None), "kind", None)
+    return kind if isinstance(kind, str) else None
+
+
+def _record(recorder: Optional[Callable[["Choice", str], None]], choice: "Choice", raw: str) -> None:
+    """Fire the optional observability recorder for its side effect only (SC1). A recorder must NEVER
+    affect the decision, so any exception it raises is swallowed. `raw` is bounded to `_ANSWER_CAP`."""
+    if recorder is None:
+        return
+    try:
+        recorder(choice, (raw or "")[:_ANSWER_CAP])
+    except Exception:  # noqa: BLE001 - a broken recorder must not break a decision (fail-closed)
+        pass
+
+
 def request_choice(
     model_cap: object,
     options: Sequence[T],
     describe: Callable[[T], str],
     *,
     default: Callable[[], T],
+    recorder: Optional[Callable[["Choice", str], None]] = None,
 ) -> Choice:
     """Ask the LLM to pick ONE of `options` by index; fail-closed to `default()` on any failure.
 
     `default` is a zero-arg callable returning a legal option (e.g. the model's deterministic rule). The
     returned `Choice.value` is always a member of `options` (either the LLM's valid pick or the default).
+    `recorder` (optional) is an observability side-channel — see `_record` (it cannot affect the result).
     """
     if not options:
         raise ValueError("request_choice needs a non-empty option set")
     try:
-        answer = model_cap.ask(encode_choices(options, describe)).unwrap_or("")
+        result = model_cap.ask(encode_choices(options, describe))
+        answer = result.unwrap_or("")
         idx = parse_index(answer, len(options))
     except Exception:  # noqa: BLE001 - fail-closed by design; never propagate an agent's LLM error
-        return Choice(default(), None, "default", "exception")
+        ch = Choice(default(), None, "default", "exception")
+        _record(recorder, ch, "")
+        return ch
     if idx is not None:
-        return Choice(options[idx], idx, "llm", "ok")
-    return Choice(default(), None, "default", "unparseable-or-refused")
+        ch = Choice(options[idx], idx, "llm", "ok")
+        _record(recorder, ch, answer)
+        return ch
+    # Fallback: refine the reason to the mediated error kind (rate-limited / backend-unavailable /
+    # refused) when the cap surfaced a real Ask error; else the legacy coarse reason.
+    ch = Choice(default(), None, "default", _mediated_reason(result) or "unparseable-or-refused")
+    _record(recorder, ch, answer)
+    return ch
 
 
 def tally_decisions(agents) -> tuple[int, int]:
@@ -140,6 +181,7 @@ def request_value(
     default: Callable[[], int],
     context: str = "",
     clamp: bool = False,
+    recorder: Optional[Callable[["Choice", str], None]] = None,
 ) -> Choice:
     """Ask the LLM to pick an INTEGER in `[lo, hi]` (e.g. a price); fail-closed to `default()`.
 
@@ -147,6 +189,11 @@ def request_value(
     so an in-range answer cannot violate the constraint. An out-of-range answer is rejected to `default()`
     by default (POLA — the agent cannot push past the boundary); pass `clamp=True` to clamp it into range
     instead (still a legal value). Any failure → `default()`.
+
+    Reason honesty: a strict in-range answer is `"ok"`; a `clamp=True` rescue (ANY integer in the first
+    256 chars, clamped into range) is `decided_by="llm"` but `reason="clamped"` — an audit flag that the
+    accept may be an incidental integer, not a well-formed answer. `recorder` (optional) is an
+    observability side-channel that cannot affect the result (see `_record`).
     """
     if lo > hi:
         raise ValueError(f"request_value needs lo<=hi (got {lo}>{hi})")
@@ -156,14 +203,23 @@ def request_value(
         f"Reply with ONLY a single integer between {lo} and {hi} (inclusive)."
     )
     try:
-        answer = model_cap.ask(prompt).unwrap_or("")
+        result = model_cap.ask(prompt)
+        answer = result.unwrap_or("")
         v = parse_int_in_range(answer, lo, hi)
+        clamped = False
         if v is None and clamp:
             raw = _INT_RE.search((answer or "")[:_ANSWER_CAP])
             if raw is not None:
                 v = min(hi, max(lo, int(raw.group())))
+                clamped = True
     except Exception:  # noqa: BLE001 - fail-closed by design
-        return Choice(default(), None, "default", "exception")
+        ch = Choice(default(), None, "default", "exception")
+        _record(recorder, ch, "")
+        return ch
     if v is not None:
-        return Choice(v, None, "llm", "ok")
-    return Choice(default(), None, "default", "out-of-range")
+        ch = Choice(v, None, "llm", "clamped" if clamped else "ok")
+        _record(recorder, ch, answer)
+        return ch
+    ch = Choice(default(), None, "default", _mediated_reason(result) or "out-of-range")
+    _record(recorder, ch, answer)
+    return ch
