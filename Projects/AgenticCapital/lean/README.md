@@ -149,3 +149,32 @@ This formal layer sits alongside two sibling baseAgent projects — see
   adding that layer to the CDA without first building the concrete call auction.
 - **`Projects/DistributedGeneticAlgorithms/`** — the same evolutionary-market idea by *simulation* on
   Sugarscape; the simulated counterpart to the results proved here.
+
+---
+
+## Wave 5 (2026-09-04): the two owed items, delivered and referee-accepted
+
+**The attribution fence is discharged** (`ZITOwnedProfits.lean`). Profits are now paid to the
+actual clearing agents in population order, with lineage identity preserved
+(`ownedAllocation_lineage_identity`), aggregate agreement with the accepted wave-4 profits
+(`ownedProfits_sum_eq_callProfits`), a bidirectional multiplicity-sensitive characterization of who
+cleared (`owned_cleared_bid_iff_wave4` / `owned_cleared_ask_iff_wave4`), and the re-discharged
+institution `callAuctionOwned` with both population corollaries. Tie semantics are deterministic
+and choice-free; since `RoundOrder` carries lineage, identical orders can only belong to
+identical-lineage agents, so attribution ambiguity exists only where it is economically null.
+Selection-grain and stake-weighting work is now unblocked.
+
+**The CDA discharge is delivered** (`ZITCDAInterface.lean`). A certified CDA round — evidence-bearing
+trades, cross-side one-unit `Nodup`, capacity `Q` — is discharged against the wave-3 interface
+(`cdaInstitution`), so `carrying_capacity_CDA` and `extinction_CDA` hold for ANY protocol producing
+such rounds, `zi_traders.py` included, by theorem rather than analogy. The honesty rider
+(`uncapped_CDA_surplus_family` + its comment block) shows the capacity hypothesis is load-bearing:
+drop it and no fixed ceiling exists. This is the formal license for the finite-commons design
+requirement in `HARNESS_ALIGNMENT.md`.
+
+Referee record: pinned Mathlib v4.32.1 rebuild of all six modules, exit 0; all 25 new axiom audits
+exactly `{propext, Classical.choice, Quot.sound}`; independent recompute of the tie case passed.
+One spec erratum (the referee's own "nonzero iff cleared" phrasing, false at zero-rent boundaries)
+was caught by the prover and the correct characterization delivered instead —
+`ownedAllocation_nonzero_iff_cleared_and_strict` records the exact boundary. **A2b (greedy
+count-optimality) remains the development's one open theorem, untouched by design.**
