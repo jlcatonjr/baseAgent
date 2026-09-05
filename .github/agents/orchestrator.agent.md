@@ -656,3 +656,18 @@ a claim).
 - **Ceiling (binding):** the library ships `UNVERIFIED`; "vectorized" = lexical TF-IDF (semantic =
   STUB); never claim semantic search, or proven / exhaustive relevance. Protocol:
   `docs/literature-library-protocol.md`.
+
+### Routing: Lean → readable mathematics (`@lean-informalization`)
+
+`@lean-informalization` is a **bespoke adopted domain agent** (file at
+`.github/agents/lean-informalization.agent.md`, preserved not regenerated). The toolchain
+recognizes it as adoptable, but it is **not yet in this orchestrator's generated `agents:`/`handoffs:`
+front matter** — that fold-in needs `agentteams --adopt-orphans --overwrite` (operator step,
+currently pending a security-intel refresh); until then route to it per this rule. Route to it any
+request to **read/explain/narrate Lean 4 as mathematics** —
+informalization, Lean→prose, companion notes, "turn the Lean into math I can read." It narrates
+statements + foundations only (not proof internals), binding each statement to a named declaration
+under gates G1–G7. It hands off to `@technical-validator` (verify `[Lean: name]` tags against
+on-disk declarations), `@reference-manager` (new external citations), and returns to
+`@orchestrator` for the Rule 8 close-out. Reference application + worked example live in
+`Projects/LeanProofNarration/`.

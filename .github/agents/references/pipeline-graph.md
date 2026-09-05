@@ -45,6 +45,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `format-converter` | domain | No | read, edit, execute |
 | `git-operations` | governance | Yes | read, execute, search |
 | `interpretation-advisor` | unknown | No | read, search, agent |
+| `lean-informalization` | unknown | No | read, search, edit |
 | `literature-review-expert` | workstream_expert | No | read, search, agent |
 | `main-analysis-expert` | workstream_expert | No | read, search, agent |
 | `module-doc-author` | domain | No | read, edit, search |
@@ -89,24 +90,25 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `format-converter` | `orchestrator`, `output-compiler`, `visual-designer` | `orchestrator`, `output-compiler`, `quality-auditor` |
 | `git-operations` | — | `agent-updater`, `conflict-resolution`, `orchestrator`, `security` |
 | `interpretation-advisor` | `orchestrator` | `adversarial`, `conflict-auditor`, `content-enricher`, `orchestrator`, `primary-producer`, `reference-manager`, `technical-validator` |
+| `lean-informalization` | — | `orchestrator`, `reference-manager`, `technical-validator` |
 | `literature-review-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `main-analysis-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
 | `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer` |
 | `output-compiler` | `format-converter`, `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
 | `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
 | `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor` |
 | `quality-auditor` | `cohesion-repairer`, `format-converter`, `orchestrator`, `primary-producer`, `visual-designer` | `cohesion-repairer`, `orchestrator`, `primary-producer` |
-| `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert` | `conflict-auditor`, `orchestrator` |
+| `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert` | `conflict-auditor`, `orchestrator` |
 | `repo-liaison` | `orchestrator` | `conflict-auditor`, `orchestrator`, `security` |
 | `research-analyst` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 | `retrieval-integrator` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 | `security` | `code-hygiene`, `git-operations`, `orchestrator`, `post-production-auditor`, `repo-liaison`, `tool-pandoc` | `orchestrator` |
 | `style-guardian` | — | `orchestrator`, `primary-producer` |
 | `team-builder` | — | — |
-| `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `work-summarizer` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
+| `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `lean-informalization`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `work-summarizer` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `tool-doc-researcher` | `orchestrator` | `agent-updater`, `orchestrator` |
 | `tool-pandoc` | `orchestrator` | `orchestrator`, `security`, `technical-validator` |
 | `topic-scoping-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
@@ -155,6 +157,8 @@ flowchart LR
     class git_operations governance
     interpretation_advisor["Interpretation Advisor"]
     class interpretation_advisor unknown
+    lean_informalization["Lean Informalization"]
+    class lean_informalization unknown
     literature_review_expert["Literature Review Expert"]
     class literature_review_expert workstream_expert
     main_analysis_expert["Main Analysis Expert"]
@@ -269,6 +273,9 @@ flowchart LR
     interpretation_advisor -.-> primary_producer
     interpretation_advisor -.-> reference_manager
     interpretation_advisor -.-> technical_validator
+    lean_informalization -->|"Return to Orchestrator"| orchestrator
+    lean_informalization -->|"Verify / add external citations"| reference_manager
+    lean_informalization -->|"Verify narration against the code"| technical_validator
     literature_review_expert -->|"Vet Brief Before Drafting"| adversarial
     literature_review_expert -->|"Return to Orchestrator"| orchestrator
     literature_review_expert -->|"Send to Primary Producer"| primary_producer
@@ -441,6 +448,7 @@ digraph "baseAgent Agent Team" {
     "format-converter" [label="Format Converter", fillcolor="#e8ffe8"];
     "git-operations" [label="Git Operations", fillcolor="#e8e8ff"];
     "interpretation-advisor" [label="Interpretation Advisor", fillcolor="#f5f5f5"];
+    "lean-informalization" [label="Lean Informalization", fillcolor="#f5f5f5"];
     "literature-review-expert" [label="Literature Review Expert", fillcolor="#fff8e8"];
     "main-analysis-expert" [label="Main Analysis Expert", fillcolor="#fff8e8"];
     "module-doc-author" [label="Module Doc Author", fillcolor="#e8ffe8"];
@@ -510,6 +518,9 @@ digraph "baseAgent Agent Team" {
     "interpretation-advisor" -> "primary-producer" [style=solid, label="Commission Interpretive Map"];
     "interpretation-advisor" -> "reference-manager" [style=solid, label="Verify Citation Existence"];
     "interpretation-advisor" -> "technical-validator" [style=solid, label="Build Attribution Claim Ledger"];
+    "lean-informalization" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "lean-informalization" -> "reference-manager" [style=solid, label="Verify / add external citations"];
+    "lean-informalization" -> "technical-validator" [style=solid, label="Verify narration against the code"];
     "literature-review-expert" -> "adversarial" [style=solid, label="Vet Brief Before Drafting"];
     "literature-review-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "literature-review-expert" -> "primary-producer" [style=solid, label="Send to Primary Producer"];
@@ -749,6 +760,16 @@ digraph "baseAgent Agent Team" {
         "read",
         "search",
         "agent"
+      ]
+    },
+    "lean-informalization": {
+      "display_name": "Lean Informalization",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "edit"
       ]
     },
     "literature-review-expert": {
@@ -1399,6 +1420,24 @@ digraph "baseAgent Agent Team" {
       "target": "technical-validator",
       "edge_type": "agents-list",
       "label": null
+    },
+    {
+      "source": "lean-informalization",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "lean-informalization",
+      "target": "reference-manager",
+      "edge_type": "handoff",
+      "label": "Verify / add external citations"
+    },
+    {
+      "source": "lean-informalization",
+      "target": "technical-validator",
+      "edge_type": "handoff",
+      "label": "Verify narration against the code"
     },
     {
       "source": "literature-review-expert",
@@ -2379,6 +2418,11 @@ digraph "baseAgent Agent Team" {
       "content-enricher",
       "orchestrator",
       "primary-producer",
+      "reference-manager",
+      "technical-validator"
+    ],
+    "lean-informalization": [
+      "orchestrator",
       "reference-manager",
       "technical-validator"
     ],

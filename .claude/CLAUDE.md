@@ -202,3 +202,26 @@ No project-specific style rules defined.
 > Agent persona files receive an equivalent `## Project-Specific Notes` region automatically from
 > `emit`; instruction files do not, so it is declared here. Additions here may extend the
 > Constitutional Rules; they may not weaken the Constitutional Core.
+
+### Domain agent: `@lean-informalization` (adopted bespoke agent)
+
+`@lean-informalization` — **turns Lean 4 formal developments into faithful, readable mathematics
+(informalization)**. Statement-level only: it narrates *what* is proved and *on what foundations*,
+binding every prose statement to a named, kernel-checked Lean declaration (`[Lean: name]`), under
+faithfulness gates G1–G7; it does not narrate proof internals or run builds.
+
+- **Runtime files:** `.claude/agents/lean-informalization.md` (Claude) and
+  `.github/agents/lean-informalization.agent.md` (canonical copilot). Authoritative long-form
+  contract: `Projects/LeanProofNarration/agent-docs/lean-informalization-agent.md`.
+- **Membership:** a **bespoke adopted orphan** (not an archetype). The toolchain recognizes it as
+  adoptable (`agentteams --adopt-orphans` dry-run lists it), but it is **not yet in the generated
+  `@orchestrator` YAML `agents:`/`handoffs:` roster** — folding it in needs `--adopt-orphans
+  --overwrite`, currently blocked by a security-intel-freshness gate (operator step: refresh intel
+  online or issue a signed waiver). Until then, `@orchestrator` routes to it via the rule in its
+  Project-Specific Notes plus this registration, and this Claude runtime spawns it directly from
+  `.claude/agents/lean-informalization.md`. Its file is preserved, never regenerated. `brief.json`
+  is unchanged (protected; bespoke agents are adopted, not archetyped).
+- **`@orchestrator` routing:** send any "read/explain/narrate this Lean as math", Lean→prose,
+  companion-note, or informalization task to `@lean-informalization`. It hands off to
+  `@technical-validator` (verify `[Lean: name]` tags vs on-disk declarations), `@reference-manager`
+  (new citations), and back to `@orchestrator` for close-out.

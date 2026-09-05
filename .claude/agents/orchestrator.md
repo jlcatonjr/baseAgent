@@ -488,3 +488,14 @@ A workflow step may attach a workflow-specific instruction to its closeout refer
 ## Project-Specific Notes
 
 > ⚙️ **USER-EDITABLE** — project-specific rules, overrides, and extensions for this agent. This section lies outside every `AGENTTEAMS` fence and is preserved verbatim across `agentteams --update --merge`.
+
+### Routing: Lean → readable mathematics (`@lean-informalization`)
+
+Route any request to **read/explain/narrate Lean 4 as mathematics** — informalization, Lean→prose,
+companion notes, "turn the Lean into math I can read" — to `@lean-informalization` (spawn the
+`lean-informalization` subagent via the Task tool). It is a bespoke adopted domain agent
+(`.claude/agents/lean-informalization.md`); it narrates statements + foundations only (not proof
+internals), binding each statement to a named Lean declaration under gates G1–G7. It hands off to
+`@technical-validator` (verify `[Lean: name]` tags vs on-disk declarations), `@reference-manager`
+(new citations), and back to `@orchestrator` for the Rule 8 close-out. Reference application +
+worked example: `Projects/LeanProofNarration/`.
