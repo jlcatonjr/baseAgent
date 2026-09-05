@@ -36,24 +36,30 @@ def encode_population_signal(population: int, capital_delta: float, genome_diver
     )
 
 
-def decide_birth_adjustment(model_cap, context: str, lo: int, hi: int) -> tuple[int, str]:
+def decide_birth_adjustment(model_cap, context: str, lo: int, hi: int,
+                            recorder=None) -> tuple[int, str, str]:
     """Shared MODEL-OWNED birth-time one-shot (reused by S3 param-controller, the S1 'llm' directed-
     mutation arm, and S2's weight proposal). Ask the backend for ONE bounded integer in [lo, hi] via the
-    fail-closed `request_value` seam; returns `(value, decided_by)`, value 0 (no adjustment) on any
-    refusal/parse-failure/exception. The MODEL holds the cap and applies the result — the child never
-    holds a capability (POLA / no leakage into the per-tick trade path)."""
+    fail-closed `request_value` seam; returns `(value, decided_by, reason)`, value 0 (no adjustment) on
+    any refusal/parse-failure/exception. `reason` distinguishes a strict `"ok"` accept from a `"clamped"`
+    one and names the fallback class (rate-limited/backend-unavailable/parse) for the audit trail.
+    `recorder` (optional) is an observability side-channel that cannot affect the decision. The MODEL
+    holds the cap and applies the result — the child never holds a capability (POLA)."""
     from augment.llm_choice import request_value  # lazy: rule path never pulls augment
-    ch = request_value(model_cap, lo, hi, default=lambda: 0, context=context, clamp=True)
-    return ch.value, ch.decided_by
+    ch = request_value(model_cap, lo, hi, default=lambda: 0, context=context, clamp=True, recorder=recorder)
+    return ch.value, ch.decided_by, ch.reason
 
 
-def decide_operator_scale(model_cap, signal_ctx: str, current_scale: float) -> tuple[float, str]:
+def decide_operator_scale(model_cap, signal_ctx: str, current_scale: float,
+                          recorder=None) -> tuple[float, str, str]:
     """Ask the backend (via the mediated `request_value` seam) for a bounded adjustment to the mutation
     scale, apply it multiplicatively, and clamp to [R_SCALE_MIN, R_SCALE_MAX]. Fail-closed: any refusal /
-    parse failure returns index 0 → the scale is UNCHANGED. Returns `(new_scale, decided_by)` where
-    `decided_by ∈ {"llm","default"}` for the population-level H4 marker."""
+    parse failure returns index 0 → the scale is UNCHANGED. Returns `(new_scale, decided_by, reason)`
+    where `decided_by ∈ {"llm","default"}` (population-level H4 marker) and `reason` carries the accept/
+    fallback class for the audit trail. `recorder` (optional) cannot affect the decision."""
     from augment.llm_choice import request_value  # lazy: rule path never pulls augment
-    choice = request_value(model_cap, -_STEPS, _STEPS, default=lambda: 0, context=signal_ctx, clamp=True)
+    choice = request_value(model_cap, -_STEPS, _STEPS, default=lambda: 0, context=signal_ctx,
+                           clamp=True, recorder=recorder)
     new_scale = current_scale * (1.0 + _STEP * choice.value)
     new_scale = max(R_SCALE_MIN, min(R_SCALE_MAX, new_scale))
-    return new_scale, choice.decided_by
+    return new_scale, choice.decided_by, choice.reason

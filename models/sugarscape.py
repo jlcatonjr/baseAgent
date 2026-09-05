@@ -58,7 +58,7 @@ class SugarscapeModel(Model):
                  directed_mutation: str = "off", mutation_controller: object = None,
                  mutation_budget: Optional[int] = None,
                  policy: bool = False, policy_controller: object = None,
-                 policy_budget: Optional[int] = None) -> None:
+                 policy_budget: Optional[int] = None, decision_recorder: object = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
 
@@ -137,8 +137,12 @@ class SugarscapeModel(Model):
         self._operator_controller = operator_controller
         self._controller_period = max(1, int(controller_period))
         self._r_scale = 1.0
+        # OPT-IN observability recorder (default None ⇒ byte-identical). Forwarded to the model-owned
+        # decide_* one-shots; it can only observe (SC1 — it never affects a decision).
+        self._decision_recorder = decision_recorder
         self.controller_decisions = 0        # population-level H4 marker (distinct from per-agent)
         self.controller_fallbacks = 0
+        self.controller_reasons = {}         # {reason: count} audit breakdown (ok/clamped/rate-limited/…)
         self._controller_mgr = None
         self._controller_cap = None
         if operator_controller is not None:
@@ -160,6 +164,7 @@ class SugarscapeModel(Model):
         self._param_cap = None
         self.param_controller_decisions = 0     # population-level H4 marker (distinct from per-agent)
         self.param_controller_fallbacks = 0
+        self.param_controller_reasons = {}      # {reason: count} audit breakdown
         if param_controller is not None:
             if not (self._reproduction and self._exchange and decisions == "rule"):
                 raise ValueError(
@@ -182,6 +187,7 @@ class SugarscapeModel(Model):
         self._elitist_theta = None          # cached per _reproduce tick (elitist target)
         self.directed_mut_decisions = 0     # population-level H4 marker (llm arm)
         self.directed_mut_fallbacks = 0
+        self.directed_mut_reasons = {}      # {reason: count} audit breakdown (llm arm)
         if directed_mutation != "off":
             if not (self._reproduction and self._exchange and decisions == "rule"):
                 raise ValueError(
@@ -203,6 +209,7 @@ class SugarscapeModel(Model):
         self._policy_cap = None
         self.policy_proposal_decisions = 0     # population-level H4 marker (S2 llm birth proposal)
         self.policy_proposal_fallbacks = 0
+        self.policy_proposal_reasons = {}      # {reason: count} audit breakdown (per-weight decisions)
         if self._policy or policy_controller is not None:
             if not (self._reproduction and self._exchange and decisions == "rule"):
                 raise ValueError(
@@ -524,7 +531,10 @@ class SugarscapeModel(Model):
         thetas = [a.theta for a in self.agents]
         diversity = (max(thetas) - min(thetas)) if len(thetas) > 1 else 0.0
         signal = encode_population_signal(pop, capital_delta, diversity, self.births)
-        self._r_scale, decided_by = decide_operator_scale(self._controller_cap, signal, self._r_scale)
+        self._r_scale, decided_by, reason = decide_operator_scale(self._controller_cap, signal,
+                                                                  self._r_scale,
+                                                                  recorder=self._decision_recorder)
+        self.controller_reasons[reason] = self.controller_reasons.get(reason, 0) + 1
         if decided_by == "llm":
             self.controller_decisions += 1
         else:
@@ -601,7 +611,9 @@ class SugarscapeModel(Model):
                f"[-{steps}, {steps}] (negative lowers it, positive raises it; each step ~{int(step*100)}%). "
                f"Own state: sugar={child.good['sugar']}, spice={child.good['spice']:.3g}, "
                f"theta={child.theta:.3g}.")
-        value, decided_by = decide_birth_adjustment(self._param_cap, ctx, -steps, steps)
+        value, decided_by, reason = decide_birth_adjustment(self._param_cap, ctx, -steps, steps,
+                                                            recorder=self._decision_recorder)
+        self.param_controller_reasons[reason] = self.param_controller_reasons.get(reason, 0) + 1
         if decided_by == "llm":
             self.param_controller_decisions += 1
             child.theta = max(THETA_MIN, min(THETA_MAX, child.theta * (1.0 + step * value)))   # bounded to legal θ
@@ -637,7 +649,9 @@ class SugarscapeModel(Model):
             ctx = ("Adjust a firm's reproduction threshold for its offspring. Reply with an integer in "
                    f"[-{steps}, {steps}]. Own state: sugar={child.good['sugar']}, "
                    f"spice={child.good['spice']:.3g}, theta={child.theta:.3g}.")
-            value, decided_by = decide_birth_adjustment(self._mut_cap, ctx, -steps, steps)
+            value, decided_by, reason = decide_birth_adjustment(self._mut_cap, ctx, -steps, steps,
+                                                                recorder=self._decision_recorder)
+            self.directed_mut_reasons[reason] = self.directed_mut_reasons.get(reason, 0) + 1
             if decided_by == "llm":
                 self.directed_mut_decisions += 1
                 child.theta = max(THETA_MIN, min(THETA_MAX, child.theta * (1.0 + (step / steps) * value)))
@@ -658,7 +672,9 @@ class SugarscapeModel(Model):
         for k, feat in enumerate(POLICY_FEATURES):
             ctx = (f"Set the movement weight for feature '{feat}'. Reply with an integer in "
                    f"[-{steps}, {steps}] (each step ~{step}). Current weights={ [round(w,2) for w in child.weights] }.")
-            value, decided_by = decide_birth_adjustment(self._policy_cap, ctx, -steps, steps)
+            value, decided_by, reason = decide_birth_adjustment(self._policy_cap, ctx, -steps, steps,
+                                                                recorder=self._decision_recorder)
+            self.policy_proposal_reasons[reason] = self.policy_proposal_reasons.get(reason, 0) + 1
             if decided_by == "llm":
                 any_llm = True
                 child.weights[k] = max(-WEIGHT_BOUND, min(WEIGHT_BOUND, child.weights[k] + step * value))

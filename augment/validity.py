@@ -40,9 +40,26 @@ def assert_tier_ran(decided: int, configured: bool, *, tier: str = "augmented") 
 
 
 def fallback_share(decided: int, fell_back: int) -> float:
-    """Share of tier decisions that fell back to the deterministic default (0.0 when none yet)."""
+    """Share of tier decisions that fell back to the deterministic default (0.0 when none yet).
+
+    NOTE: `fell_back` lumps together FREE budget-exhaustion rate-limits, BILLED backend errors, and
+    genuine parse failures. When budget << decisions (populations far exceed the call budget) this is
+    dominated by benign rate-limits and does NOT track genuine failure — use `genuine_failure_share`
+    for a DEGRADED signal that ignores rate-limits."""
     total = decided + fell_back
     return (fell_back / total) if total else 0.0
+
+
+def genuine_failure_share(*, strict_ok: int, clamped: int, parse_fail: int, backend_error: int) -> float:
+    """Share of the calls that ACTUALLY REACHED the provider which then failed — i.e. billed-but-useless.
+
+    Denominator is provider-reaching calls only (`strict_ok + clamped + parse_fail + backend_error`);
+    FREE rate-limited fallbacks are excluded on purpose, because a budget cap declining to spend is not a
+    failure of the tier. Returns 0.0 when no call reached the provider (that "did it run at all?" question
+    is the H4 / RAN gate's job — see `assert_tier_ran` — not this metric's). This is the honest input to
+    a DEGRADED flag: it flags calls that cost money and produced nothing usable, not benign under-spend."""
+    reached = strict_ok + clamped + parse_fail + backend_error
+    return ((parse_fail + backend_error) / reached) if reached else 0.0
 
 
 # ---- Gate 2: MOVED (outcome shift beyond noise) -------------------------------------------------

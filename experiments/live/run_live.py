@@ -41,7 +41,9 @@ from augment import validity as V                                    # noqa: E40
 
 OUT_DIR = ROOT / "experiments" / "results" / "live"
 LOG_PATH = ROOT / "references" / "security-decisions.log.csv"
-DEGRADED_FALLBACK_SHARE = 0.5   # a tier that fell back on a majority of decisions is flagged degraded
+DEGRADED_FALLBACK_SHARE = 0.5   # legacy: any-fallback majority (kept as a reported field, not the flag)
+DEGRADED_GENUINE_FAILURE_SHARE = 0.5   # DEGRADED now keys on PROVIDER-REACHING failures, not rate-limits
+CLAMP_SUSPECT_SHARE = 0.5       # >half of accepts were clamp-rescued ⇒ decisions may be incidental ints
 
 
 def _wealth(m):
@@ -61,63 +63,109 @@ def _fell_back(m, attr):
     return int(getattr(m, attr, 0) or 0)
 
 
-def _tier_verdict(decided, fell_back, **mr_kwargs):
-    """mechanism_report verdict, annotated DEGRADED when a majority of decisions fell back."""
+def _rec(factory, tier, seed):
+    """Per-(tier, seed) decision recorder from an optional factory (None ⇒ no recorder ⇒ parity)."""
+    return factory(tier, seed) if factory else None
+
+
+def _merge_reasons(agg, reasons):
+    for k, v in (reasons or {}).items():
+        agg[k] = agg.get(k, 0) + int(v)
+
+
+def _class_breakdown(agg):
+    """Bucket raw Choice.reason tallies into the cost/quality classes. `parse_fail` = provider answered
+    but no usable int; `backend_error` = BILLED provider-then-failed; `rate_limited` = FREE budget cap;
+    `blocked` = revoked/caveat (free)."""
+    return {"strict_ok": agg.get("ok", 0), "clamped": agg.get("clamped", 0),
+            "parse_fail": agg.get("out-of-range", 0) + agg.get("unparseable-or-refused", 0),
+            "backend_error": agg.get("backend-unavailable", 0) + agg.get("exception", 0),
+            "rate_limited": agg.get("rate-limited", 0), "blocked": agg.get("refused", 0)}
+
+
+def _quality_fields(agg):
+    c = _class_breakdown(agg)
+    gfs = V.genuine_failure_share(strict_ok=c["strict_ok"], clamped=c["clamped"],
+                                  parse_fail=c["parse_fail"], backend_error=c["backend_error"])
+    accepts = c["strict_ok"] + c["clamped"]
+    return {"reasons": dict(agg), "class_breakdown": c, "genuine_failure_share": round(gfs, 3),
+            "clamped_share": round((c["clamped"] / accepts) if accepts else 0.0, 3)}
+
+
+def _annotate(verdict, ran, q):
+    """Annotate the S4 verdict with DEGRADED (genuine, provider-reaching failures — NOT free rate-limits),
+    LOW-COVERAGE (budget << decisions, benign under-spend), and CLAMP-SUSPECT (accepts may be incidental
+    integers, not well-formed answers)."""
+    c = q["class_breakdown"]
+    ann = verdict
+    if ran and q["genuine_failure_share"] > DEGRADED_GENUINE_FAILURE_SHARE:
+        ann += f" [DEGRADED: genuine_failure_share={q['genuine_failure_share']:.2f}]"
+    total = sum(c.values())
+    if total and c["rate_limited"] / total > 0.5:
+        ann += f" [LOW-COVERAGE: rate_limited={c['rate_limited']}/{total} — budget<<decisions]"
+    if ran and (c["strict_ok"] + c["clamped"]) > 0 and q["clamped_share"] > CLAMP_SUSPECT_SHARE:
+        ann += f" [CLAMP-SUSPECT: clamped_share={q['clamped_share']:.2f}]"
+    return ann
+
+
+def _tier_verdict(decided, fell_back, agg, **mr_kwargs):
+    """mechanism_report verdict + the reframed annotations and the class/quality fields."""
     rep = V.mechanism_report(decided=decided, configured=True, **mr_kwargs)
-    share = V.fallback_share(decided, fell_back)
-    verdict = rep.verdict
-    if rep.ran and share > DEGRADED_FALLBACK_SHARE:
-        verdict += f" [DEGRADED: fallback_share={share:.2f}]"
-    return verdict, share
+    q = _quality_fields(agg)
+    verdict = _annotate(rep.verdict, rep.ran, q)
+    return verdict, round(V.fallback_share(decided, fell_back), 3), q
 
 
 # ---- per-tier live runs -------------------------------------------------------------------------
-def run_s10(bf, seeds, n, steps, budget):
-    per, decided, fb = {}, 0, 0
+def run_s10(bf, seeds, n, steps, budget, recorder=None):
+    per, decided, fb, agg = {}, 0, 0, {}
     b = _per_seed_budget(budget, seeds)
     for s in seeds:
         m = SugarscapeModel(operator_controller=bf(), controller_period=10, llm_budget=b,
-                            **_base_kwargs(n, s)).run(steps)
+                            decision_recorder=_rec(recorder, "S10", s), **_base_kwargs(n, s)).run(steps)
         decided += m.controller_decisions; fb += _fell_back(m, "controller_fallbacks")
+        _merge_reasons(agg, getattr(m, "controller_reasons", {}))
         per[s] = {"controller_decisions": m.controller_decisions,
                   "controller_fallbacks": _fell_back(m, "controller_fallbacks"),
                   "r_scale_final": round(m.data("r_scale")[-1], 3), "pop_final": m.data("population")[-1]}
-    verdict, share = _tier_verdict(decided, fb, tier="S10")
-    return {"tier": "S10", "per_seed": per, "decided": decided, "fallback_share": round(share, 3),
-            "report": verdict}
+    verdict, share, q = _tier_verdict(decided, fb, agg, tier="S10")
+    return {"tier": "S10", "per_seed": per, "decided": decided, "fallback_share": share,
+            **q, "report": verdict}
 
 
-def run_s3(bf, seeds, n, steps, budget):
-    per, decided, fb = {}, 0, 0
+def run_s3(bf, seeds, n, steps, budget, recorder=None):
+    per, decided, fb, agg = {}, 0, 0, {}
     b = _per_seed_budget(budget, seeds)
     for s in seeds:
         m = SugarscapeModel(param_controller=bf(), param_controller_budget=b,
-                            **_base_kwargs(n, s)).run(steps)
+                            decision_recorder=_rec(recorder, "S3", s), **_base_kwargs(n, s)).run(steps)
         decided += m.param_controller_decisions; fb += _fell_back(m, "param_controller_fallbacks")
+        _merge_reasons(agg, getattr(m, "param_controller_reasons", {}))
         per[s] = {"decisions": m.param_controller_decisions,
                   "fallbacks": _fell_back(m, "param_controller_fallbacks"),
                   "pop_final": m.data("population")[-1], "welfare": round(mean_welfare(m), 3)}
-    verdict, share = _tier_verdict(decided, fb, tier="S3")
-    return {"tier": "S3", "per_seed": per, "decided": decided, "fallback_share": round(share, 3),
-            "report": verdict}
+    verdict, share, q = _tier_verdict(decided, fb, agg, tier="S3")
+    return {"tier": "S3", "per_seed": per, "decided": decided, "fallback_share": share,
+            **q, "report": verdict}
 
 
-def run_s1(bf, seeds, n, steps, budget):
+def run_s1(bf, seeds, n, steps, budget, recorder=None):
     """S1 two-control, PAIRED per seed. llm vs random ('off') vs elitist at matched seeds; the MOVED gate
     uses llm-vs-own-seed-rule distance against a cross-seed noise floor; the contamination bar is the
     FRACTION of seeds in which the llm arm beats each control (strict majority), not a means-of-means."""
     per = {}
     off_w, eli_w, llm_w = [], [], []
     shift, noise, eli_off = [], [], []
-    decided, fb = 0, 0
+    decided, fb, agg = 0, 0, {}
     b = _per_seed_budget(budget, seeds)
     for s in seeds:
         off = SugarscapeModel(directed_mutation="off", **_base_kwargs(n, s)).run(steps)
         eli = SugarscapeModel(directed_mutation="elitist", **_base_kwargs(n, s)).run(steps)
         llm = SugarscapeModel(directed_mutation="llm", mutation_controller=bf(), mutation_budget=b,
-                              **_base_kwargs(n, s)).run(steps)
+                              decision_recorder=_rec(recorder, "S1", s), **_base_kwargs(n, s)).run(steps)
         cross = SugarscapeModel(directed_mutation="off", **_base_kwargs(n, s + 1000)).run(steps)
         decided += llm.directed_mut_decisions; fb += _fell_back(llm, "directed_mut_fallbacks")
+        _merge_reasons(agg, getattr(llm, "directed_mut_reasons", {}))
         off_w.append(mean_welfare(off)); eli_w.append(mean_welfare(eli)); llm_w.append(mean_welfare(llm))
         shift.append(distribution_distance(_wealth(off), _wealth(llm)))
         noise.append(distribution_distance(_wealth(off), _wealth(cross)))
@@ -135,7 +183,8 @@ def run_s1(bf, seeds, n, steps, budget):
     elitist_distinct = st.fmean(eli_off) > mean_noise      # hollow-control prerequisite
     moved = V.exceeds_noise(mean_shift, mean_noise)
     ran = decided > 0
-    share = V.fallback_share(decided, fb)
+    share = round(V.fallback_share(decided, fb), 3)
+    q = _quality_fields(agg)
     if not ran:
         verdict = "FAIL-did-not-run (H4)"
     elif not elitist_distinct:
@@ -146,9 +195,8 @@ def run_s1(bf, seeds, n, steps, budget):
         verdict = "FAIL-controls (paired contamination bar not cleared)"
     else:
         verdict = "SUPPORTED-necessary-not-sufficient"
-    if ran and share > DEGRADED_FALLBACK_SHARE:
-        verdict += f" [DEGRADED: fallback_share={share:.2f}]"
-    return {"tier": "S1", "per_seed": per, "decided": decided, "fallback_share": round(share, 3),
+    verdict = _annotate(verdict, ran, q)
+    return {"tier": "S1", "per_seed": per, "decided": decided, "fallback_share": share, **q,
             "elitist_distinct_from_random": elitist_distinct, "moved_beyond_noise": moved,
             "win_fraction_vs_random": round(win_vs_random, 3),
             "win_fraction_vs_elitist": round(win_vs_elitist, 3),
@@ -156,19 +204,21 @@ def run_s1(bf, seeds, n, steps, budget):
             "beats_random": beats_random, "beats_informed": beats_informed, "report": verdict}
 
 
-def run_s2(bf, seeds, n, steps, budget):
-    per, decided, fb = {}, 0, 0
+def run_s2(bf, seeds, n, steps, budget, recorder=None):
+    per, decided, fb, agg = {}, 0, 0, {}
     b = _per_seed_budget(budget, seeds)
     for s in seeds:
         m = SugarscapeModel(policy=True, policy_controller=bf(), policy_budget=b,
+                            decision_recorder=_rec(recorder, "S2", s),
                             n=n, seed=s, exchange=True, reproduction=True).run(steps)
         decided += m.policy_proposal_decisions; fb += _fell_back(m, "policy_proposal_fallbacks")
+        _merge_reasons(agg, getattr(m, "policy_proposal_reasons", {}))
         per[s] = {"decisions": m.policy_proposal_decisions,
                   "fallbacks": _fell_back(m, "policy_proposal_fallbacks"),
                   "pop_final": m.data("population")[-1], "welfare": round(mean_welfare(m), 3)}
-    verdict, share = _tier_verdict(decided, fb, tier="S2")
-    return {"tier": "S2", "per_seed": per, "decided": decided, "fallback_share": round(share, 3),
-            "report": verdict}
+    verdict, share, q = _tier_verdict(decided, fb, agg, tier="S2")
+    return {"tier": "S2", "per_seed": per, "decided": decided, "fallback_share": share,
+            **q, "report": verdict}
 
 
 TIERS = {"s10": run_s10, "s3": run_s3, "s1": run_s1, "s2": run_s2}
@@ -227,20 +277,52 @@ def goose_backend_factory(confine_egress: str):
 
 
 # ---- orchestration -------------------------------------------------------------------------------
-def run(tiers, backend_factory, seeds, n, steps, budget, out_dir=OUT_DIR):
+def make_raw_logger(path):
+    """Build a decision-recorder FACTORY that appends each decision as one JSONL line to `path`, and the
+    open file handle (close it after the run). SC3: logs only the bounded raw answer (already ≤256 chars
+    from llm_choice._record) + the decided_by/reason/value — never the prompt and never a credential
+    (keys live in the child env only, not in the prompt/completion). Content is inert data (C-4)."""
+    fh = open(path, "a", encoding="utf-8")
+
+    def factory(tier, seed):
+        def rec(choice, raw):
+            fh.write(json.dumps({"tier": tier, "seed": seed, "decided_by": choice.decided_by,
+                                 "reason": choice.reason, "value": choice.value, "raw": raw},
+                                default=str) + "\n")
+        return rec
+    return factory, fh
+
+
+def run(tiers, backend_factory, seeds, n, steps, budget, out_dir=OUT_DIR, recorder=None, meta=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     results = []
     for name in tiers:
-        res = TIERS[name](backend_factory, seeds, n, steps, budget)
+        res = TIERS[name](backend_factory, seeds, n, steps, budget, recorder=recorder)
         results.append(res)
         (out_dir / f"{res['tier']}.json").write_text(json.dumps(res, indent=2, default=str))
+    if meta is not None:
+        (out_dir / "RUN_META.json").write_text(json.dumps(meta, indent=2, default=str))
     lines = ["# Live-LLM integration results", "",
              "NON-DETERMINISTIC (live backend). Each tier's `report` is the S4 mechanism-validity verdict "
              "(necessary-not-sufficient). S1 requires elitist != random, MOVED beyond noise, AND a paired "
-             "majority win over both controls.", ""]
+             "majority win over both controls.", "",
+             "DEGRADED now flags PROVIDER-REACHING failures (`genuine_failure_share`), not free budget "
+             "rate-limits; LOW-COVERAGE flags budget<<decisions; CLAMP-SUSPECT flags accepts that may be "
+             "incidental clamped integers rather than well-formed answers.", ""]
+    if meta is not None:
+        lines += [f"**Run:** provider=`{meta.get('provider')}` model=`{meta.get('model')}` "
+                  f"egress=`{meta.get('confine_egress')}` seeds={meta.get('seeds')} "
+                  f"budget/tier={meta.get('budget')}", ""]
     for r in results:
-        lines.append(f"## {r['tier']} — {r['report']}  (decided={r.get('decided')}, "
-                     f"fallback_share={r.get('fallback_share')})")
+        c = r.get("class_breakdown", {})
+        lines.append(f"## {r['tier']} — {r['report']}")
+        lines.append(f"  decided={r.get('decided')}  fallback_share={r.get('fallback_share')}  "
+                     f"genuine_failure_share={r.get('genuine_failure_share')}  "
+                     f"clamped_share={r.get('clamped_share')}")
+        if c:
+            lines.append(f"  classes: strict_ok={c.get('strict_ok')} clamped={c.get('clamped')} "
+                         f"parse_fail={c.get('parse_fail')} backend_error(billed)={c.get('backend_error')} "
+                         f"rate_limited(free)={c.get('rate_limited')}")
     (out_dir / "SUMMARY.md").write_text("\n".join(lines) + "\n")
     return results
 
@@ -264,6 +346,9 @@ def main(argv=None):
     p.add_argument("--check-s2-row", action="store_true", help="only check the S2 decisions-row gate; exit 0/1")
     p.add_argument("--no-verify-signature", action="store_true",
                    help="S2 gate: skip ledger signature verification (semantic row check only)")
+    p.add_argument("--log-raw", default=None, metavar="PATH",
+                   help="append each decision's BOUNDED raw completion + reason as JSONL to PATH "
+                        "(opt-in observability; lets you see whether answers are real or clamped junk)")
     args = p.parse_args(argv)
 
     if args.check_s2_row:
@@ -289,7 +374,20 @@ def main(argv=None):
         budget = args.budget
         bf = goose_backend_factory(args.egress)
 
-    results = run(tiers, bf, seeds, args.n, args.steps, budget)
+    # Reporting-discipline metadata (recorded alongside results) + optional raw-completion logger.
+    meta = {"backend": args.backend,
+            "provider": os.environ.get("GOOSE_PROVIDER", "openrouter" if os.environ.get("OPENROUTER_API_KEY") else "unknown"),
+            "model": os.environ.get("GOOSE_MODEL", "unknown"),
+            "confine_egress": args.egress if args.backend == "goose" else "n/a(stub)",
+            "seeds": seeds, "budget": budget, "n": args.n, "steps": args.steps}
+    recorder, raw_fh = (None, None)
+    if args.log_raw:
+        recorder, raw_fh = make_raw_logger(args.log_raw)
+    try:
+        results = run(tiers, bf, seeds, args.n, args.steps, budget, recorder=recorder, meta=meta)
+    finally:
+        if raw_fh is not None:
+            raw_fh.close()
     print(f"Wrote {len(results)} tier results to {OUT_DIR} (backend={args.backend}, "
           f"budget/tier={budget}, seeds={len(seeds)}).")
     for r in results:

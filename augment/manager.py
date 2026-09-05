@@ -129,7 +129,7 @@ class CapabilityManager:
     (revocation set + per-agent budget + call accounting); the handles hold none."""
 
     __slots__ = ("_backend", "_default_budget", "_revoked", "_budget", "_calls", "_denied",
-                 "_revoked_tokens", "_tick")
+                 "_denied_kind", "_revoked_tokens", "_tick")
 
     def __init__(self, backend: ModelBackend, *, default_budget: int | None = None) -> None:
         self._backend = backend
@@ -137,7 +137,10 @@ class CapabilityManager:
         self._revoked: set = set()
         self._budget: dict = {}          # agent_id -> remaining calls (absent = unlimited)
         self._calls: dict = {}           # agent_id -> successful calls (accounting)
-        self._denied: dict = {}          # agent_id -> denied calls (accounting)
+        self._denied: dict = {}          # agent_id -> denied calls (accounting; TOTAL, all kinds)
+        self._denied_kind: dict = {}     # agent_id -> {kind: count} — distinguishes FREE rate-limit
+                                         # from BILLED backend-unavailable (the cost-truth), plus
+                                         # revoked / refused. Sum equals `_denied` by construction.
         self._revoked_tokens: set = set()  # token ids revoked (call-time, Track D revocation set)
         self._tick: int = 0              # model clock, for time caveats (expires_after_tick)
 
@@ -179,12 +182,12 @@ class CapabilityManager:
         reaches the backend at all. Any backend exception fails closed as `backend-unavailable`."""
         # 1. call-time revocation (agent-level, then delegated-token-level)
         if agent_id in self._revoked or (token_id is not None and token_id in self._revoked_tokens):
-            self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+            self._deny(agent_id, "revoked")
             return Ask.err(AskError(AskError.REFUSED, "capability revoked"))
         # 2. budget / rate attenuation
         if agent_id in self._budget:
             if self._budget[agent_id] <= 0:
-                self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+                self._deny(agent_id, AskError.RATE_LIMITED)   # FREE — never reached the backend
                 return Ask.err(AskError(AskError.RATE_LIMITED))
         # 3. caveat-policy attenuation (Track D): ALL caveats must pass, fail-closed, unknown-op-reject
         if len(caveats):
@@ -192,13 +195,13 @@ class CapabilityManager:
                      "calls": self._calls.get(agent_id, 0)}
             decision = caveats.evaluate(facts)
             if not decision.ok:
-                self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+                self._deny(agent_id, "refused")
                 return Ask.err(AskError(AskError.REFUSED, decision.reason))
         # 4. now trust the backend (attributed to this agent_id)
         try:
             value = self._backend.answer(prompt)
         except Exception as exc:  # fail closed — a broken backend never leaks into agent logic
-            self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+            self._deny(agent_id, AskError.BACKEND_UNAVAILABLE)  # BILLED — reached the provider, then failed
             return Ask.err(AskError(AskError.BACKEND_UNAVAILABLE, type(exc).__name__))
         # 5. account for the successful call
         if agent_id in self._budget:
@@ -207,11 +210,25 @@ class CapabilityManager:
         return Ask.ok(value)
 
     # -- accounting (model-side observability; not exposed to agents) ------------------------------
+    def _deny(self, agent_id: object, kind: str) -> None:
+        """Record one denial, both in the TOTAL (`_denied`, backward-compatible) and per-kind
+        (`_denied_kind`). Called at each early return in `_ask` BEFORE the backend; it never runs after a
+        successful call, so budget is never decremented for a denial (the fail-closed invariant)."""
+        self._denied[agent_id] = self._denied.get(agent_id, 0) + 1
+        per = self._denied_kind.setdefault(agent_id, {})
+        per[kind] = per.get(kind, 0) + 1
+
     def calls_by(self, agent_id: object) -> int:
         return self._calls.get(agent_id, 0)
 
     def denials_by(self, agent_id: object) -> int:
         return self._denied.get(agent_id, 0)
+
+    def denials_by_kind(self, agent_id: object) -> dict:
+        """Per-kind denial breakdown: {"rate-limited": n (FREE), "backend-unavailable": n (BILLED),
+        "revoked": n, "refused": n}. Distinguishes the free budget-exhaustion path from the billed
+        provider-then-failed path — the split the cost/failure accounting needs. Sums to `denials_by`."""
+        return dict(self._denied_kind.get(agent_id, {}))
 
     def remaining_budget(self, agent_id: object) -> int | None:
         return self._budget.get(agent_id)
