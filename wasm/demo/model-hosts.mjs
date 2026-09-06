@@ -127,6 +127,10 @@ function sugarscape({ width = 50, height = 50, seed = 42, n = 400 } = {}) {
   return spatial({ kind: "sugarscape", W, H, agents, ctx, world, policy, seed, growback, afterStep, reap: true,
     cellKind: "scalar", legend: { max: { label: "sugar", color: "4" } }, sugar, cap,
     scalars: () => ({ population: agents.filter((a) => a.alive).length, gini: gini() }),
+    // `cells` is the sugar HEATMAP; the agents ride on top in their own marker layer (as in the Endo.js
+    // and native-trace sugarscape). Without this the viewer has no agent overlay for the wasm run and
+    // would show only harvested-cell holes / stale markers from a previously-viewed engine.
+    agentMarkers: () => agents.filter((a) => a.alive).map((a) => [a.x, a.y]),
     frameCells: () => { const out = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) { const v = sugar[y * W + x]; if (v > 0) out.push([x, y, v]); } return out; } });
 }
 
@@ -173,17 +177,21 @@ function spatial(o) {
   const { kind, W, H, agents, ctx, world, policy, seed, growback, afterStep, reap, cellKind = "categorical", legend, scalars } = o;
   const rng = mulberry32((seed ^ 0x9e37) >>> 0);
   const frameCells = o.frameCells || (() => agents.filter((a) => a.alive !== false).map((a) => [a.x, a.y, (a.kind ?? 0) + 1]));
+  // Models whose `cells` are NOT the agents (sugarscape: cells are the sugar heatmap) supply
+  // `agentMarkers` so the viewer can overlay agents on top. Models where agents ARE the cells
+  // (schelling) supply none, and no agent layer is emitted.
+  const agentMarkers = o.agentMarkers || null;
   return {
     kind, spatial: true, width: W, height: H, agents, ctx, imports: makeImports(ctx, agents, world, policy),
     meta: () => ({ model: kind, grid: { width: W, height: H }, cell_kind: cellKind, legend }),
     frameCells, segregation: kind === "schelling" ? scalars : undefined,
-    snapshot: () => ({ t: 0, cells: frameCells(), scalars: scalars() }),
+    snapshot: () => ({ t: 0, cells: frameCells(), scalars: scalars(), ...(agentMarkers ? { agents: agentMarkers() } : {}) }),
     tick(stepFn) {
       if (growback) growback();
       const order = agents.map((_, i) => i).filter((i) => agents[i].alive !== false); shuffle(order, rng);
       let moved = 0;
       for (const i of order) { if (agents[i].alive === false) continue; ctx.cur = i; const b = agents[i].x + "," + agents[i].y; stepFn(); if (afterStep) afterStep(i); if (agents[i].alive !== false && b !== agents[i].x + "," + agents[i].y) moved++; }
-      return { cells: frameCells(), scalars: scalars(), moved };
+      return { cells: frameCells(), scalars: scalars(), moved, ...(agentMarkers ? { agents: agentMarkers() } : {}) };
     },
   };
 }

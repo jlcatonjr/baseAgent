@@ -396,7 +396,7 @@ function wasmEngine(p, kind, lang, base) {
     },
     snapshot: () => ({ ...world.snapshot(), t }),
     advance() { const d = world.tick(() => inst.step()); t += 1;
-      return { t, cells: d.cells, scalars: d.scalars, events: d.events, done: world.spatial && d.moved === 0 && t > 3 }; },
+      return { t, cells: d.cells, agents: d.agents, scalars: d.scalars, events: d.events, done: world.spatial && d.moved === 0 && t > 3 }; },
     setParam(v) { if (world && world.ctx.params && kind === "schelling") world.ctx.params.threshold = v; },  // live tolerance
   };
 }
@@ -666,6 +666,8 @@ async function reset() {
   } catch (err) { $("err").textContent = "reset failed: " + err.message; return; }
   rec.frames.length = 0; rec.events.length = 0; for (const k in rec.series) delete rec.series[k];
   spotlight = null;   // drop any legend-hover filter so it can't leak into the next model/language
+  curCells = []; curAgents = []; curMap = new Map();   // never inherit the previous engine's cells/markers
+
   try {
     await engine.reset();   // async for the WASM-component engines (fetch + instantiate); instant for the JS engines
   } catch (err) {
