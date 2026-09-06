@@ -1,6 +1,6 @@
 # baseAgent — Julia port (Route C)
 
-An idiomatic, **stdlib-only** Julia port of the frozen `baseAgent` POLA core plus the three
+An idiomatic, **stdlib-only** Julia port of the frozen `baseAgent` POLA core plus the four
 canonical plain-agent models. It binds to the same two language-neutral spines every port binds
 to: the interface contract `wit/baseagent-abm.wit` (realized here as Julia types + generic
 functions / multiple dispatch) and the data contract `viz/trace-schema.md` (emitted here as
@@ -15,25 +15,30 @@ ports/julia/
 ├── models/
 │   ├── schelling.jl        # Schelling segregation (1971)
 │   ├── sugarscape.jl       # Sugarscape carrying-capacity (Epstein & Axtell 1996)
-│   └── zi_traders.jl       # Zero-Intelligence Traders (Gode & Sunder 1993)
+│   ├── zi_traders.jl       # Zero-Intelligence Traders (Gode & Sunder 1993)
+│   └── axtell_firms.jl     # Axtell firm formation (1999/2018; Schuler continuous-effort baseline)
 └── out/                    # emitted <model>.trace.json land here at run time
 ```
 
-## ⚠ Status: authored, NOT built or run in-session
+## Status: all four models RUN in-session (2026-09-06, Julia 1.10.5)
 
-Julia is **not installed** in the authoring session, so this port was **not compiled or executed
-here**. The source is authored complete, correct, and idiomatic; the run below is **operator
-out-of-band (OOB)**. No claim of in-session validation is made. (The Python reference under
-`baseagent/` + `models/` is the in-session-validated twin these files mirror.)
+Julia was installed in-session (1.10.5) and **all four models were compiled and executed** on the
+`BaseAgent.jl` core: schelling (segregation 0.50→0.93), sugarscape (carrying-capacity plateau, Gini
+0.41), zi_traders (efficiency 0.955, prices→CE 105), and axtell_firms (1000 singletons→374 firms,
+mean effort 0.293, right-skewed size tail). The `axtell_firms` pure primitives
+(`production`/`utility`/`optimal_effort`) match the Python oracle `models/axtell_firms.py` to 6
+decimals. (The install itself was operator-OOB/coerced — see the Julia-wasm BUILD notes; the *models*
+are stdlib-only and need no packages.)
 
-## OOB run (operator, with Julia ≥ 1.6 installed)
+## Run (Julia ≥ 1.6; installed 1.10.5 in-session)
 
-From `ports/julia/`:
+From the repo root (or `ports/julia/` with `--project`):
 
 ```bash
-julia --project models/schelling.jl
-julia --project models/sugarscape.jl
-julia --project models/zi_traders.jl
+julia --project=ports/julia ports/julia/models/schelling.jl
+julia --project=ports/julia ports/julia/models/sugarscape.jl
+julia --project=ports/julia ports/julia/models/zi_traders.jl
+julia --project=ports/julia ports/julia/models/axtell_firms.jl
 ```
 
 `--project` points at this directory's dependency-free `Project.toml`; each model `include`s
@@ -62,6 +67,12 @@ cp out/schelling.trace.json ../../viz/samples/schelling.jl.trace.json
 - **ZI traders** (`seed 0`, 25 periods): **near-maximal allocative efficiency** and transaction
   **prices converging toward the competitive-equilibrium price (105)** — intelligence supplied by
   the CDA institution + the no-loss budget constraint, not by the agents.
+- **Axtell firms** (`seed 0`, 40 periods, n=1000): from **1000 singleton firms** a **right-skewed /
+  heavy-tailed firm-size distribution** emerges (a few large firms + many small), with **mean effort
+  well below 1** (~0.29) and a **non-trivial free-rider share** (~0.5) — equal profit-sharing makes a
+  large firm's per-member payoff insensitive to any one member's effort, so effort collapses and
+  agents migrate away (firms perpetually churn). It is a **network** model (ν fixed neighbours), so
+  its trace is non-spatial series, not a grid.
 
 Exact numbers will **not** match the Python reference bit-for-bit: this port uses a hand-rolled
 SplitMix64 RNG (for offline, cross-process, cross-version determinism), whereas Python uses its

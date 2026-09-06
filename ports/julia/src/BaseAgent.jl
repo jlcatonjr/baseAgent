@@ -12,9 +12,10 @@ binds to the invariant spine on **Route C** (native + C-ABI `ccall` + Layer-C OS
 see `Projects/CapabilityArchitecture/09-julia-port-investigation.md`. In this reference port
 the WIT interfaces are realized natively as Julia types + generic functions (multiple
 dispatch), exactly as the Python reference realizes them as classes. The `plain-agent` world
-(imports `locale`, `rng`, `market`; exports `step`) is what the three bundled models use; the
-`augmented-agent` world (the one extra `model-access` import) is deliberately NOT provided here
-(guardrail: plain-agent models only, no LLM/wasm).
+(imports `locale`, `rng`, `market`; exports `step`) is what the grid/market models use; the
+`axtell_firms` model uses the `firm-agent` world (a model-local `firm` capability + `rng`); the
+`augmented-agent` world (the one extra `model-access` import) is deliberately NOT provided by any of
+the four bundled models (guardrail: plain-agent models only, no LLM/wasm).
 
 HONEST POLA CEILING (doc 01 §2; doc 09 §4/§5, made concrete here). In Julia this POLA is
 **discipline + trust, not a runtime boundary** — and Julia is the *strict* case: it is
