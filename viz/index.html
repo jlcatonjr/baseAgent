@@ -65,6 +65,37 @@
   circle.evt:hover, circle.focus { stroke: #fff; stroke-width: 1.4px; }
   .hoverline { stroke: var(--muted); stroke-dasharray: 3 3; opacity: .6; }
   #err { color: #f97066; font-size: 12px; padding: 4px 20px; }
+  /* ---- tabs + Execution-modes panel ---- */
+  .tabs { display: flex; gap: 6px; padding: 8px 20px 0; border-bottom: 1px solid var(--line); }
+  .tab { background: transparent; border: 1px solid var(--line); border-bottom: none;
+         border-radius: 6px 6px 0 0; padding: 6px 14px; color: var(--muted); font-size: 13px; }
+  .tab.active { color: var(--accent); border-color: var(--accent); background: var(--panel); }
+  #tab-modes { padding: 18px 22px; max-width: 980px; }
+  #tab-modes h2 { font-size: 15px; margin: 0 0 4px; }
+  .mode-toggles { display: flex; gap: 10px; margin: 14px 0 8px; flex-wrap: wrap; }
+  .mode-toggles label { display: inline-flex; align-items: center; gap: 7px; background: var(--panel);
+         border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; cursor: pointer;
+         font-variant-numeric: tabular-nums; }
+  .mode-toggles label.on { border-color: var(--accent); color: var(--accent); }
+  .mode-toggles input { accent-color: var(--accent); }
+  .layer { border: 1px solid var(--line); border-radius: 8px; padding: 10px 13px; margin: 10px 0;
+           background: var(--panel); }
+  .layer .lt { color: var(--accent); font-weight: 600; }
+  .layer .lw { color: var(--muted); font-size: 12.5px; margin: 2px 0 8px; }
+  .layer .cell { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 3px 0;
+                 border-top: 1px dashed var(--line); }
+  .layer .cell:first-of-type { border-top: none; }
+  .layer .cm { font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: .3px; }
+  .cm.trace { color: #d29922; } .cm.live { color: var(--good); } .cm.wasm { color: var(--accent); }
+  #mode-synth { border-left: 3px solid var(--accent); padding: 8px 12px; margin: 14px 0; color: var(--ink);
+                background: var(--panel); border-radius: 0 6px 6px 0; }
+  #mode-matrix table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 12px; }
+  #mode-matrix th, #mode-matrix td { border: 1px solid var(--line); padding: 5px 8px; text-align: left;
+                vertical-align: top; }
+  #mode-matrix th { color: var(--muted); font-weight: 600; }
+  #mode-matrix col.sel + col, #mode-matrix .selcol { background: rgba(79,156,249,.08); }
+  #mode-matrix td.sel, #mode-matrix th.sel { background: rgba(79,156,249,.10); color: var(--ink); }
+  #tab-modes .rref { color: var(--muted); font-size: 12px; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -85,6 +116,12 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
   <span class="sub" id="meta"></span>
 </header>
 
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="viewer" role="tab">Viewer</button>
+  <button class="tab" data-tab="modes" role="tab">Execution modes</button>
+</div>
+
+<div id="tab-viewer">
 <div class="controls">
   <label>model
     <select id="model"><!-- populated from MODELS --></select>
@@ -130,6 +167,25 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
   deviation. <b>Serve from the repo root</b> (<code>python3 -m http.server</code>, then open
   <code>/viz/</code>) so the framework modules load.
 </p>
+</div><!-- /#tab-viewer -->
+
+<div id="tab-modes" hidden>
+  <h2>Execution modes — <span class="cm trace">trace</span> · <span class="cm live">live</span> · <span class="cm wasm">wasm</span></h2>
+  <p class="sub">Every model/language pair in the Viewer is driven by exactly one of these three engines.
+  Toggle one or a combination below; the explanation reads <b>from the core outward</b> (L0 → L4),
+  showing how the selected modes are the same at the core and where they diverge.</p>
+  <div class="mode-toggles">
+    <label id="lab-trace"><input type="checkbox" id="m-trace" checked> <span class="cm trace">trace</span></label>
+    <label id="lab-live"><input type="checkbox" id="m-live"> <span class="cm live">live</span></label>
+    <label id="lab-wasm"><input type="checkbox" id="m-wasm"> <span class="cm wasm">wasm</span></label>
+  </div>
+  <div id="mode-explain"></div>
+  <div id="mode-synth"></div>
+  <div id="mode-matrix"></div>
+  <p class="rref">Source of record: <code>docs/viz-execution-modes-report.md</code> (accuracy-audited).
+  Confinement vocabulary: Layer A = SES in-process · Layer B = wasm sandbox · Layer C = OS
+  (<code>Projects/CapabilityArchitecture/03</code>, <code>08</code>).</p>
+</div><!-- /#tab-modes -->
 
 <script type="module">
 "use strict";
@@ -704,6 +760,83 @@ $("param").oninput = () => { if (engine && engine.setParam) engine.setParam(+$("
 $("download").onclick = downloadTrace;
 window.addEventListener("error", (e) => { $("err").textContent = "load error: " + e.message +
   " — serve from the repo root so ../ports modules resolve."; });
+
+// ---- "Execution modes" tab: trace / live / wasm, explained core→outward ------------------------
+// Copy is sourced from docs/viz-execution-modes-report.md (§2/§3/§4), accuracy-audited, so the tab
+// and the report cannot drift. Rendering is compositional: walk L0→L4 (core first), and at each
+// layer show a row per SELECTED mode. All 7 non-empty combinations are coherent by construction.
+const MODE_ORDER = ["trace", "live", "wasm"];
+const LAYERS = [
+  { id: "L0", title: "L0 · Core — the model",
+    what: "The language-neutral agent + step() + POLA capability contract (wit/baseagent-abm.wit). IDENTICAL across all three modes — one model, many executions." },
+  { id: "L1", title: "L1 · Execution — who runs step(), where, when",
+    what: "The first layer where the modes differ." },
+  { id: "L2", title: "L2 · Confinement — what stops the agent reaching past its endowment",
+    what: "The layer that most distinguishes live from wasm, and that trace relocates in time." },
+  { id: "L3", title: "L3 · Data — the baseagent-trace/v1 contract",
+    what: "The shared outer layer: live/wasm RECORD into it, trace REPLAYS from it; one D3 template renders all three identically." },
+  { id: "L4", title: "L4 · Interaction — what you see & do",
+    what: "The outermost layer." },
+];
+const CELL = {
+  L0: { trace: "Identical — the same model semantics.", live: "Identical — the same model semantics.", wasm: "Identical — the same model semantics." },
+  L1: { trace: "Already ran, offline, as a native process; the viewer runs nothing (it advances a cursor over recorded frames).",
+        live: "Runs now, in the browser's JS engine, one activation at a time (through the Endo.js/SES realm).",
+        wasm: "Runs now — the agent decision executes as WebAssembly inside the jco-transpiled component; the JS host drives the model policy." },
+  L2: { trace: "No view-time boundary — nothing computes while you watch. The boundary that mattered was the native language's Route-C trust (discipline + OS) at RECORD time.",
+        live: "Layer A — SES lockdown()/harden() freezes intrinsics and makes each capability a tamper-proof ocap: a real in-process runtime boundary. Degrades to discipline-only if SES fails to lock.",
+        wasm: "Layer B — the guest names only host-minted WIT capability imports; it cannot reference the backend. In the browser this is BEHAVIOUR-VALIDATED (as the node harness is); the structural component-boundary guarantee is proven only under a native runtime (wasmtime)." },
+  L3: { trace: "Replays a baseagent-trace/v1 document. The shipped fixtures are frozen NATIVE runs (Python/C/C++/Rust/Julia).",
+        live: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it).",
+        wasm: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it)." },
+  L4: { trace: "Deterministic playback — reproducible; you inspect WHAT happened, computed elsewhere.",
+        live: "Interactive — change a parameter (e.g. Schelling tolerance) and watch the trajectory respond.",
+        wasm: "Interactive + sandboxed (behaviour-validated in the browser; structural boundary under wasmtime) — the live Route-W demo; needs the built .wasm artifacts to instantiate." },
+};
+const SYNTH = {
+  "trace": "One model, executed elsewhere, watched as data. The core is identical; nothing computes here; no view-time boundary; pure replay of the shared schema. Use it to compare languages — a Python trace and a Rust trace of the same model render in the same panel because the core (L0) and the data contract (L3) are shared.",
+  "live": "One model, executing here in JS inside the SES Layer-A boundary. Core identical; compute is now; confinement is a real in-process runtime boundary; it records a trace as it goes; you can steer it live.",
+  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same live compute as 'live', but confinement is the wasm-sandbox boundary (behaviour-validated in the browser, structural under wasmtime); it needs the built artifacts.",
+  "trace,live": "The record↔replay pair: the same model, once frozen from an offline native run and once running live in JS. Everything at the core (L0) is identical; only execution (L1: past-native vs now-JS) and confinement (L2: record-time Route-C vs live Layer-A) differ; the data contract (L3) is the bridge.",
+  "trace,wasm": "The same pairing, with the live side confined by Layer B instead of Layer A: a recorded native run vs a live sandboxed-component run of one core model.",
+  "live,wasm": "The purest confinement comparison: identical live compute of one core model, held by Layer A (SES, in-process) vs Layer B (the wasm sandbox — structural under wasmtime, behaviour-validated here). Core and execution are essentially the same; the whole lesson is at L2 — two different, real boundaries around the same behaviour.",
+  "trace,live,wasm": "The full picture: one core model (L0), three executions (L1), placed on the confinement spectrum data-only → Layer A → Layer B (L2), all meeting at one data contract (L3). The framework's thesis in one screen — portability and confinement are properties of the boundary and the data schema, not of any one language or run.",
+};
+function selectedModes() { return MODE_ORDER.filter((m) => $("m-" + m).checked); }
+function esc(s) { return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+function renderModes() {
+  const modes = selectedModes();
+  for (const m of MODE_ORDER) $("lab-" + m).classList.toggle("on", $("m-" + m).checked);
+  const explain = $("mode-explain"), synth = $("mode-synth"), matrix = $("mode-matrix");
+  if (modes.length === 0) {
+    explain.innerHTML = `<div class="layer"><span class="lw">Select at least one mode above.</span></div>`;
+    synth.textContent = ""; matrix.innerHTML = ""; return;
+  }
+  explain.innerHTML = LAYERS.map((L) =>
+    `<div class="layer"><div class="lt">${esc(L.title)}</div><div class="lw">${esc(L.what)}</div>` +
+    modes.map((m) => `<div class="cell"><span class="cm ${m}">${m}</span><span>${esc(CELL[L.id][m])}</span></div>`).join("") +
+    `</div>`).join("");
+  synth.textContent = SYNTH[modes.join(",")] || "";
+  // mode × layer matrix, selected columns highlighted
+  const sel = new Set(modes);
+  const head = `<tr><th>layer (core→out)</th>` +
+    MODE_ORDER.map((m) => `<th class="${sel.has(m) ? "sel" : ""}">${m}</th>`).join("") + `</tr>`;
+  const rows = LAYERS.map((L) => `<tr><th>${esc(L.title.split(" — ")[0])}</th>` +
+    MODE_ORDER.map((m) => `<td class="${sel.has(m) ? "sel" : ""}">${esc(CELL[L.id][m])}</td>`).join("") + `</tr>`).join("");
+  matrix.innerHTML = `<table>${head}${rows}</table>`;
+}
+for (const m of MODE_ORDER) $("m-" + m).onchange = renderModes;
+// tab switching (the viewer engine is untouched; switching only shows/hides panels)
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.onclick = () => {
+    const which = btn.getAttribute("data-tab");
+    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+    $("tab-viewer").hidden = which !== "viewer";
+    $("tab-modes").hidden = which !== "modes";
+    if (which === "modes") renderModes();
+  };
+});
+renderModes();
 
 populateModels();
 populateLanguages();
