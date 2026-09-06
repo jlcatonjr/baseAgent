@@ -3,15 +3,20 @@
 The C++ realization of the baseAgent **plain base `Agent`** + the **capability/endowment** model
 (docs `01` and `08` §4.3), binding to the language-neutral WIT contract
 (`wit/baseagent-abm.wit`) and emitting the language-neutral trace (`viz/trace-schema.md`). It is a
-**header-only core** plus three canonical models, each a standalone executable. No LLM, no wasm, no
+**header-only core** plus four canonical models, each a standalone executable. No LLM, no wasm, no
 third-party libraries — C++17 standard library only (guardrail: plain-agent models only).
 
-> **STATUS — NOT BUILT IN-SESSION.** `clang++` (Apple clang 17) is present but `xcrun`'s compiler
-> cache write is **denied by the session sandbox** (`couldn't create cache file … errno=Operation
-> not permitted`), so nothing here was compiled or run in-session. The source is authored to be
-> complete, correct, and idiomatic C++17; **build + run is operator-OOB** (below). No in-session
-> validation of the emergent results is claimed — the expected results below are the model
-> literature's, reproduced by the Python reference in `models/`, which this port mirrors.
+> **STATUS — BUILT + RUN IN-SESSION (2026-09-06).** All four models were compiled with `clang++
+> -std=c++17 -O2 -Wall -I ports/cpp/include` and executed (the earlier xcrun compiler-cache sandbox
+> block is avoided by directing the build output to a sandbox-writable path). Emergent results
+> reproduced: Schelling segregation rises to ~0.9; Sugarscape dies to a carrying-capacity plateau
+> with a skewed wealth distribution; ZI traders reach ~high efficiency with prices near CE 105; and
+> **Axtell** goes from 1000 singletons to a right-skewed firm-size distribution (mean effort 0.299,
+> free-rider share 0.512). The `axtell_firms` pure primitives (`production`/`utility`/
+> `optimal_effort`) match the Python oracle `models/axtell_firms.py` to 6 decimals. The
+> `viz/samples/cpp-*.trace.json` samples were emitted by these in-session runs. Exact numeric parity
+> with the Python reference is NOT claimed (per-port RNG); the emergent result + exact-primitive
+> match are the cross-port bar.
 
 ## Layout
 
@@ -30,11 +35,12 @@ ports/cpp/
     schelling.cpp              # Schelling segregation (1971)
     sugarscape.cpp             # Sugarscape carrying-capacity model (Epstein & Axtell 1996)
     zi_traders.cpp             # Zero-Intelligence-Constrained traders in a CDA (Gode & Sunder 1993)
+    axtell_firms.cpp           # Axtell firm formation (1999/2018; Schuler continuous-effort baseline)
   CMakeLists.txt
   README.md                    # this file
 ```
 
-## Build + run (OPERATOR-OOB — run on an unsandboxed host)
+## Build + run (built + run in-session 2026-09-06; reproducible anywhere with clang++)
 
 ### Direct clang++ (no CMake needed) — from the repo root
 
@@ -42,10 +48,12 @@ ports/cpp/
 clang++ -std=c++17 -O2 -Wall -Wextra -I ports/cpp/include ports/cpp/src/schelling.cpp   -o schelling
 clang++ -std=c++17 -O2 -Wall -Wextra -I ports/cpp/include ports/cpp/src/sugarscape.cpp  -o sugarscape
 clang++ -std=c++17 -O2 -Wall -Wextra -I ports/cpp/include ports/cpp/src/zi_traders.cpp  -o zi_traders
+clang++ -std=c++17 -O2 -Wall -Wextra -I ports/cpp/include ports/cpp/src/axtell_firms.cpp -o axtell_firms
 
 ./schelling   schelling.trace.json
 ./sugarscape  sugarscape.trace.json
 ./zi_traders  zi_traders.trace.json
+./axtell_firms axtell_firms.trace.json
 ```
 
 `g++` works identically (`g++ -std=c++17 -O2 -I ports/cpp/include …`). Each program prints its
@@ -73,6 +81,7 @@ cmake --build ports/cpp/build
 | **Schelling** | With a *mild* 0.55 same-kind threshold, the mean same-kind-neighbour fraction (`segregation`) climbs from ~0.5 at seeding to well above the threshold (~0.8+), and `unhappy` collapses toward 0 — strong clustering from weak individual preference. |
 | **Sugarscape** | Population seeded (400) **above** carrying capacity dies off to a **stable plateau** (population non-increasing to a fixed point, ~a few-hundred survivors), and surviving wealth is **strongly skewed** — **Gini well above 0** (≈0.3–0.5). |
 | **ZI traders** | **Allocative efficiency ≈ 0.95–1.0** (realized ÷ maximum extractable surplus) and transaction prices **converge toward the CE price (105)** — efficiency from the institution, not the traders. |
+| **Axtell firms** | From **1000 singleton firms** a **right-skewed / heavy-tailed firm-size distribution** emerges (a few large firms + many small), with **mean effort well below 1** (~0.30) and a **non-trivial free-rider share** (~0.5) — equal profit-sharing makes a large firm's per-member payoff insensitive to any one member's effort, so effort collapses and agents migrate (firms perpetually churn). A **network** model (ν fixed neighbours); its trace is non-spatial series. |
 
 (Exact numbers depend on the RNG; this port is internally deterministic for a fixed seed, but is
 **not** bit-for-bit identical to the Python reference — a cross-language conformance point the trace
@@ -106,8 +115,9 @@ schema explicitly allows, rule 5. The *qualitative* emergent result is the invar
 
 ## Honest ceilings (doc 01 §2/§8, doc 08 §4.3/§7 — no overclaiming)
 
-- **Not built in-session.** clang++'s xcrun cache write is sandbox-blocked; build/run is OOB. The
-  source is authored correct-by-inspection, not compiler-verified here.
+- **Built + run in-session (2026-09-06).** All four models compile clean under `clang++ -std=c++17
+  -Wall` and reproduce their emergent results; `axtell_firms` primitives match the Python oracle
+  exactly. (Numeric parity across ports is not claimed — per-port RNG.)
 - **C++ has no memory safety.** POLA here is **discipline + RAII scoping, not a runtime boundary**. A
   hostile or buggy agent could forge a pointer, cast away `const`, retain a borrowed raw pointer past
   its owner's death (use-after-free), or reach past its endowment through the flat address space.

@@ -1,4 +1,4 @@
-# ports/cpp/CMakeLists.txt — build the three canonical baseAgent models (C++17, std-only, no deps).
+# ports/cpp/CMakeLists.txt — build the four canonical baseAgent models (C++17, std-only, no deps).
 #
 # OPERATOR-OOB: not configured/built in-session. clang++ is present but xcrun's cache write is denied
 # by the session sandbox, so cmake/clang cannot run here. This file is authored for an operator to run
@@ -20,7 +20,7 @@ target_include_directories(baseagent_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/
 
 add_compile_options(-Wall -Wextra)
 
-foreach(model schelling sugarscape zi_traders)
+foreach(model schelling sugarscape zi_traders axtell_firms)
   add_executable(${model} src/${model}.cpp)
   target_link_libraries(${model} PRIVATE baseagent_core)
 endforeach()

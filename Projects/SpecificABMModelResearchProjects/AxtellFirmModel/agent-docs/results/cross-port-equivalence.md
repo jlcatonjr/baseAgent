@@ -1,6 +1,6 @@
 # Cross-port equivalence report (Plan B M7)
 
-Verifies that the four baseAgent implementations of the Axtell baseline realize **one model** — the
+Verifies that the baseAgent implementations of the Axtell baseline realize **one model** — the
 same economics and the same emergent signature — and records the exact-pathwise-recovery invariant.
 All runs: seed 0, n = 1000 agents, 40 reporting periods (1000 activations/period).
 
@@ -12,6 +12,8 @@ All runs: seed 0, n = 1000 agents, 40 reporting periods (1000 activations/period
 | **Endo.js** | `ports/endojs/models/axtell_firms.mjs` | ✅ node | 429 | 19 | 0.319 | 0.462 |
 | **C** | `ports/c/axtell_firms.c` | ✅ clang -Wall, runs | 394 | 57 | 0.311 | 0.508 |
 | **Rust** | `ports/rust/src/bin/axtell_firms.rs` | ✅ rustc 1.98, runs | 414 | 43 | 0.306 | 0.504 |
+| **C++** *(added 2026-09-06)* | `ports/cpp/src/axtell_firms.cpp` | ✅ clang++ -Wall, runs | 394 | 26 | 0.299 | 0.512 |
+| **Julia** *(added 2026-09-06)* | `ports/julia/models/axtell_firms.jl` | ✅ julia 1.10.5, runs | 374 | 43 | 0.293 | 0.525 |
 
 > **Two run configurations, by design.** These per-port rows are **single seed-0, 40-period runs**
 > whose purpose is to demonstrate *cross-port equivalence*. The **reported empirical result** for the
@@ -61,5 +63,5 @@ clang -std=c11 -O2 -I ports/c ports/c/axtell_firms.c ports/c/core/ba_core.c port
 cargo run --release --manifest-path ports/rust/Cargo.toml --bin axtell_firms -- viz/samples/rust-axtell.trace.json 0 40 1000
 ```
 
-All four write a `baseagent-trace/v1` document to `viz/samples/*-axtell.trace.json`, rendered
+All six write a `baseagent-trace/v1` document to `viz/samples/*-axtell.trace.json`, rendered
 unchanged by `viz/index.html` (series panel; non-spatial, no grid).

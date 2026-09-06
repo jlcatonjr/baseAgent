@@ -87,21 +87,10 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
 
 <div class="controls">
   <label>model
-    <select id="model">
-      <option value="schelling">Schelling segregation (Endo.js)</option>
-      <option value="sugarscape">Sugarscape (Endo.js)</option>
-      <option value="zi">Zero-intelligence traders (Endo.js)</option>
-      <option value="axtell">Axtell firm formation (Endo.js, live)</option>
-      <option value="axtell-py">Axtell firm formation — Python (trace)</option>
-      <option value="axtell-c">Axtell firm formation — C (trace)</option>
-      <option value="axtell-rust">Axtell firm formation — Rust (trace)</option>
-      <option value="schelling-ccpp">Schelling — C wasm component</option>
-      <option value="schelling-rust">Schelling — Rust wasm component</option>
-      <option value="sugarscape-ccpp">Sugarscape — C wasm component</option>
-      <option value="sugarscape-rust">Sugarscape — Rust wasm component</option>
-      <option value="zi-ccpp">Zero-intelligence traders — C wasm component</option>
-      <option value="zi-rust">Zero-intelligence traders — Rust wasm component</option>
-    </select>
+    <select id="model"><!-- populated from MODELS --></select>
+  </label>
+  <label>language
+    <select id="language"><!-- populated per selected model from MATRIX --></select>
   </label>
   <label id="param-wrap">threshold <input type="number" id="param" step="0.05" min="0" max="1" value="0.55"></label>
   <label>seed <input type="number" id="seed" step="1" value="42"></label>
@@ -352,19 +341,87 @@ function wasmEngine(p, kind, lang, base) {
   };
 }
 const W_ENGINE = (kind, lang, base) => (p) => wasmEngine(p, kind, lang, base);
+// The LIVE engines the MATRIX below references by key: the four Endo.js in-browser models, and the
+// per-language wasm-component engines (one generic augmented-agent component per language serves the
+// grid/market models). Native-language runs (Python/C/C++/Rust/Julia) enter the MATRIX as trace
+// replays instead, so they are NOT keyed here.
 const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
   axtell: axtellEngine,
-  "axtell-py": (p) => traceReplayEngine(p, "samples/python-axtell.trace.json", "axtell_firms (Python)"),
-  "axtell-c": (p) => traceReplayEngine(p, "samples/c-axtell.trace.json", "axtell_firms (C)"),
-  "axtell-rust": (p) => traceReplayEngine(p, "samples/rust-axtell.trace.json", "axtell_firms (Rust)"),
   "schelling-ccpp": W_ENGINE("schelling", "ccpp", "ccpp-augmented"), "schelling-rust": W_ENGINE("schelling", "rust", "rust-augmented"),
   "sugarscape-ccpp": W_ENGINE("sugarscape", "ccpp", "ccpp-augmented"), "sugarscape-rust": W_ENGINE("sugarscape", "rust", "rust-augmented"),
   "zi-ccpp": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented") };
 const TOL = ["tolerance", 0.55, 0.05, 0, 1], NAG = ["agents (n)", 400, 10, 1, 2500];
 const NAX = ["agents (n)", 400, 10, 50, 1000];   // Axtell live: population (browser-friendly default)
-const PARAM_LABEL = { schelling: TOL, sugarscape: NAG, zi: null,
-  axtell: NAX, "axtell-py": null, "axtell-c": null, "axtell-rust": null,
-  "schelling-ccpp": TOL, "schelling-rust": TOL, "sugarscape-ccpp": NAG, "sugarscape-rust": NAG, "zi-ccpp": null, "zi-rust": null };
+
+// ---- two-axis selection: a MODEL dropdown + a LANGUAGE dropdown jointly pick the engine ----------
+// Instead of one flat menu of every model/language pair, #model chooses the model and #language
+// chooses the language/variant available FOR that model. Each MATRIX cell resolves to an engine: a
+// LIVE engine (Endo.js in-browser; the C/C++ & Rust wasm components) or a TRACE replay of
+// samples/<lang>-<model>.trace.json (Python/C/C++/Rust/Julia native runs). Only cells that exist are
+// offered — an unavailable pair is never listed, so no selection can silently break.
+const MODELS = [
+  { id: "schelling",  label: "Schelling segregation" },
+  { id: "sugarscape", label: "Sugarscape" },
+  { id: "zi",         label: "Zero-intelligence traders" },
+  { id: "axtell",     label: "Axtell firm formation" },
+];
+const LANGS = {
+  endojs: "Endo.js (live)", python: "Python (trace)", c: "C (trace)", cpp: "C++ (trace)",
+  rust: "Rust (trace)", julia: "Julia (trace)",
+  "ccpp-wasm": "C/C++ (wasm component, live)", "rust-wasm": "Rust (wasm component, live)",
+};
+const live = (key, param) => ({ engine: ENGINES[key], param });
+const trc  = (file, label) => ({ engine: (p) => traceReplayEngine(p, "samples/" + file, label), param: null });
+const MATRIX = {
+  schelling: {
+    endojs: live("schelling", TOL),
+    python: trc("python-schelling.trace.json", "Schelling (Python)"),
+    c:      trc("c-schelling.trace.json", "Schelling (C)"),
+    cpp:    trc("cpp-schelling.trace.json", "Schelling (C++)"),
+    julia:  trc("julia-schelling.trace.json", "Schelling (Julia)"),
+    "ccpp-wasm": live("schelling-ccpp", TOL),
+    "rust-wasm": live("schelling-rust", TOL),
+  },
+  sugarscape: {
+    endojs: live("sugarscape", NAG),
+    python: trc("python-sugarscape.trace.json", "Sugarscape (Python)"),
+    c:      trc("c-sugarscape.trace.json", "Sugarscape (C)"),
+    cpp:    trc("cpp-sugarscape.trace.json", "Sugarscape (C++)"),
+    julia:  trc("julia-sugarscape.trace.json", "Sugarscape (Julia)"),
+    "ccpp-wasm": live("sugarscape-ccpp", NAG),
+    "rust-wasm": live("sugarscape-rust", NAG),
+  },
+  zi: {
+    endojs: live("zi", null),
+    python: trc("python-zi_traders.trace.json", "ZI traders (Python)"),
+    c:      trc("c-zi.trace.json", "ZI traders (C)"),
+    cpp:    trc("cpp-zi_traders.trace.json", "ZI traders (C++)"),
+    julia:  trc("julia-zi_traders.trace.json", "ZI traders (Julia)"),
+    "ccpp-wasm": live("zi-ccpp", null),
+    "rust-wasm": live("zi-rust", null),
+  },
+  axtell: {
+    endojs: live("axtell", NAX),
+    python: trc("python-axtell.trace.json", "Axtell (Python)"),
+    c:      trc("c-axtell.trace.json", "Axtell (C)"),
+    cpp:    trc("cpp-axtell.trace.json", "Axtell (C++)"),
+    rust:   trc("rust-axtell.trace.json", "Axtell (Rust)"),
+    julia:  trc("julia-axtell.trace.json", "Axtell (Julia)"),
+  },
+};
+function currentSpec() {
+  const m = $("model").value, l = $("language").value;
+  return (MATRIX[m] && MATRIX[m][l]) || null;
+}
+function populateModels() {
+  $("model").innerHTML = MODELS.map((m) => `<option value="${m.id}">${m.label}</option>`).join("");
+}
+function populateLanguages() {
+  const m = $("model").value, sel = $("language"), prev = sel.value;
+  const langs = Object.keys(MATRIX[m] || {});
+  sel.innerHTML = langs.map((l) => `<option value="${l}">${LANGS[l]}</option>`).join("");
+  if (langs.includes(prev)) sel.value = prev;   // keep the language across a model switch when possible
+}
 
 // ---- live state + recorder ----------------------------------------------------------------------
 let engine = null, meta = null, rafId = null, lastTs = 0, acc = 0, lastRenderTs = 0, lastDelta = null;
@@ -534,10 +591,11 @@ function render(delta) {
 }
 async function reset() {
   stop(); $("err").textContent = "";
-  const kind = $("model").value;
+  const spec = currentSpec();
   const params = { seed: $("seed").value, param: $("param").value };
+  if (!spec) { $("err").textContent = "no engine for this model/language pair"; engine = null; return; }
   try {
-    engine = ENGINES[kind](params);
+    engine = spec.engine(params);
     meta = engine.meta();
   } catch (err) { $("err").textContent = "reset failed: " + err.message; return; }
   rec.frames.length = 0; rec.events.length = 0; for (const k in rec.series) delete rec.series[k];
@@ -606,7 +664,8 @@ function stop() { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = nul
 
 // ---- param control switches with the model ------------------------------------------------------
 function syncParam() {
-  const cfg = PARAM_LABEL[$("model").value];
+  const spec = currentSpec();
+  const cfg = spec ? spec.param : null;
   const wrap = $("param-wrap");
   if (!cfg) { wrap.style.display = "none"; return; }
   wrap.style.display = ""; wrap.childNodes[0].nodeValue = cfg[0] + " ";
@@ -636,7 +695,8 @@ $("stepb").onclick = () => { if (!engine) reset(); else tickOnce(); };
 $("speed").oninput = () => { $("speed-label").textContent = (+$("speed").value >= +$("speed").max) ? "max (∞)" : ""; };
 $("refresh").oninput = () => { const el = $("refresh"); $("refresh-label").textContent = +el.value >= +el.max ? "never" : +el.value === 0 ? "" : ""; };
 $("reset").onclick = reset;
-$("model").onchange = () => { syncParam(); reset(); };
+$("model").onchange = () => { populateLanguages(); syncParam(); reset(); };
+$("language").onchange = () => { syncParam(); reset(); };
 // Apply a parameter change LIVE (no reset). Engines that support a live param (Schelling tolerance)
 // implement setParam; others (e.g. Sugarscape agent count, an init-only param) update the input value
 // which the NEXT reset picks up — neither path re-inits mid-run.
@@ -645,6 +705,8 @@ $("download").onclick = downloadTrace;
 window.addEventListener("error", (e) => { $("err").textContent = "load error: " + e.message +
   " — serve from the repo root so ../ports modules resolve."; });
 
+populateModels();
+populateLanguages();
 syncParam();
 reset();
 </script>
