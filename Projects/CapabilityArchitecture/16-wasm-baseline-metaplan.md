@@ -174,11 +174,31 @@ Phase 0 — CONTRACT FREEZE + SHARED BUILD (main-owned, blocking):
    world-binding or a raw `.component.wasm`.
 4. Endo.js's SES-in-wasm question is **answered** (verified or refuted with a captured transcript).
 5. Route-C remains unbuilt and explicitly deferred.
+6. **(Scope extension, operator directive 2026-09-06.)** A **fourth guest, Python** (`wasm/python/`,
+   `componentize-py`), binds the same frozen `world augmented-agent`. Unlike criterion 1's three, it
+   was **built AND validated in a baseAgent session**: G0 componentize-py binds the frozen *resource*
+   imports, G1 componentizes, G2 `wasm-tools validate` passes, G3 Level-2 shows live/mediated/confined
+   (4/4). It edits **no** guest-facing Phase-0 contract (`wit/`, `wasm/host/`). The one wrinkle —
+   componentize-py embeds CPython (full WASI 0.2.x surface, sockets/filesystem included), which the
+   original WASI-light harness stub could not host — was **resolved by a main-ratified Phase-0
+   upgrade** (Option A, 2026-09-06, plan `phase0-harness-engine-guest-upgrade`): the shared
+   `harness/run-component.mjs` now detects a guest's WASI surface and feeds an engine guest real
+   `preview2-shim` WASI (authority-stripped: no preopens, network denied), while light guests keep the
+   unchanged no-op stub. Python is therefore graded by the **same shared rig, host classes, and four
+   assertions** as Rust/C/Endo.js — no per-guest runner. (The WASI *backend* differs by guest, as it
+   must; the harness prints which it used. The shared thing is the grading rig + confinement contract,
+   not the WASI shim.)
 
 ## 7. Honest ceilings
-- **The wasm build is operator-OOB** — no builders in-session. Every "it compiles / it runs" claim
-  for a `.wasm` is the operator's, on the shipped runbook; in-session we validate source + WIT + the
-  harness (against a mock) + any artifact the operator drops in.
+- **The wasm build was operator-OOB for the original three guests (Rust/C/Endo.js)** — no builders in
+  their authoring sessions. Every "it compiles / it runs" claim for those `.wasm` is the operator's,
+  on the shipped runbook; in-session those sessions validated source + WIT + the harness (against a
+  mock) + any artifact the operator dropped in. **Exception (criterion 6, 2026-09-06):** the Python
+  guest *was* built and validated in a baseAgent session on the real `.wasm` (G0–G3), so its
+  "compiles / runs / is confined" claim is in-session evidence, not deferred. Its Level-2 run is on
+  the **shared** `harness/run-component.mjs`, which was upgraded (main-ratified, 2026-09-06) to feed
+  engine guests real (authority-stripped) `preview2-shim` WASI — so no guest-local runner and no
+  provisional caveat; it is graded by the same rig + confinement contract as the other guests.
 - **SES-in-wasm (StarlingMonkey/componentize-js) is UNVERIFIED** (doc 05 §F3) — W-endojs may *refute*
   it; that is a valid, valuable outcome, not a failure.
 - **Route-C forgeability / memory-unsafety** arguments are why we prefer Route-W; they are not

@@ -10,3 +10,8 @@ wasm-artifacts/*
 # JS bundling deps for componentize (ses + esbuild), installed by build-endojs.sh
 endojs/node_modules/
 endojs/package-lock.json
+
+# Python guest: componentize-py's transient G0 bindings probe + any generated bindings/caches
+python/.bindings-probe/
+python/wit_world/
+python/__pycache__/

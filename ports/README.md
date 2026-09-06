@@ -40,6 +40,13 @@ xcrun writes), so the source is authored for correctness against the spine + the
 and the operator's first build is the real check. Each port's `README.md` carries its exact build
 command and honest ceilings.
 
+> **Route-W (WASM component) guests are separate, in `../wasm/`** — these are the `augmented-agent`
+> world bound to a real `.component.wasm`, not the native ports above. Four exist: Rust, C/C++,
+> Endo.js, and now **Python** (`../wasm/python/`, added 2026-09-06). Python's Route-W guest is the
+> one **built AND validated in a baseAgent session** (`wasm/scripts/build-python.sh`: componentize-py
+> binds the frozen resource imports, `wasm-tools validate` passes, and the Level-2 harness shows
+> live/mediated/confined, 4/4). See `../wasm/README.md` and `../wasm/python/BUILD.md`.
+
 ## The one invariant every port keeps
 
 An agent is a plain OOP object that reaches the world **only through its endowment** — the

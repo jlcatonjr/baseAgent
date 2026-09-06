@@ -2,7 +2,9 @@
 
 This directory is the **shared, main-owned contract** every Route-W language guest binds (metaplan
 `../Projects/CapabilityArchitecture/16-wasm-baseline-metaplan.md`). Phase 0 is **frozen and validated
-in-session**; the three language guests (Rust, C/C++, Endo.js) are Phase-1 spokes that consume it.
+in-session**; the four language guests (Rust, C/C++, Endo.js, Python) are Phase-1 spokes that consume
+it. (Python is a fourth guest admitted by operator directive, 2026-09-06 — a main-ratified metaplan
+scope extension bounded to `python/` + `scripts/build-python.sh`; it edits no Phase-0 artifact.)
 
 ## What Phase 0 froze (and why)
 
@@ -43,7 +45,7 @@ throw-on-error rather than the `{tag, val}` shape `host.mjs` returns for the moc
 clean either way, and the host/harness `result` handling is reconciled against `jco`'s actual
 lowering when Level-2 is first run on an artifact.
 
-## How a guest binds (all three languages, identically)
+## How a guest binds (all four languages, identically)
 
 1. Bind `world augmented-agent` from `../wit/baseagent-abm.wit`.
 2. In `step()`, acquire each capability via its accessor (`locale.get-view()`, `rng.get-stream()`,
@@ -54,9 +56,23 @@ lowering when Level-2 is first run on an artifact.
 
 ## Honest ceiling
 
-The **build is operator-OOB** (no wasm builders in-session — no `cargo`/`rustc`, no clang `wasm32`
-target, no `wasm-tools`/`jco`). What is validated in-session is the **host + harness logic** (against
-the mock guest) and the WIT well-formedness by inspection. Every "the guest compiles / runs / is
-confined" claim on a real `.wasm` is the operator's, produced by the guest's `BUILD.md` and checked
-by this harness. Route-C is **not** built here and is deferred behind rigorous Rust + C Route-W
-(operator directive).
+For the Rust/C/Endo.js spokes the **build was operator-OOB** in their authoring sessions (no wasm
+builders present — no `cargo`/`rustc`, no clang `wasm32` target, no `wasm-tools`/`jco`); what those
+sessions validated in-session was the **host + harness logic** (against the mock guest) and the WIT
+well-formedness by inspection, with every "the guest compiles / runs / is confined" claim on a real
+`.wasm` left to the operator via the guest's `BUILD.md`.
+
+**Python is the exception: it was built AND validated in a baseAgent-rooted session (2026-09-06)** —
+`wasm/scripts/build-python.sh` cleared G0 (componentize-py binds the frozen resource imports), G1
+(component built), G2 (`wasm-tools validate`), and G3 (Level-2 live/mediated/confined, 4/4 PASS) on
+the real `.wasm`, graded by the **shared** `harness/run-component.mjs` — the same rig and the same
+confinement/mediation/liveness assertions that grade the other guests. Because componentize-py embeds
+CPython (the full WASI surface, sockets/filesystem included), the harness was upgraded (main-ratified
+Phase-0 change, 2026-09-06) to pick a **guest-appropriate WASI backend**: it detects whether a guest
+imports any WASI interface the no-op stub does not cover and, if so, feeds it real `preview2-shim` WASI
+that is **authority-stripped** (no filesystem preopens, network denied — so real WASI grants no ambient
+authority and the confinement claim holds); light guests (Rust/C/Endo.js) keep the unchanged no-op
+stub, so their prior passes are untouched. The harness prints which backend it used. See
+`harness/wasi-stub.mjs` (`buildWasiImports`) and `python/BUILD.md`.
+
+Route-C is **not** built here and is deferred behind rigorous Rust + C Route-W (operator directive).
