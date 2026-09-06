@@ -534,10 +534,15 @@ function drawGrid(delta) {
     ctx.fillRect(c[0] * cellPx, c[1] * cellPx, cellPx, cellPx);
   }
   // Agent overlay: markers drawn ON TOP of the cell layer (Sugarscape's cells are the sugar heatmap,
-  // so its agents live in their own `agents:[[x,y]]` layer — otherwise they are invisible).
+  // so its agents live in their own `agents:[[x,y]]` layer — otherwise they are invisible). Each marker
+  // is centered in its cell (`+cellPx/2`), exactly registering with that cell's heatmap square. A
+  // BRIGHT cyan fill is chosen to contrast with BOTH the warm YlOrRd sugar ramp and the dark empty /
+  // harvested cells; a dark outline keeps it legible on pale-yellow sugar. Radius stays under half a
+  // cell so a marker never bleeds into a neighbour and its position reads unambiguously (a dim marker
+  // on a dark cell is what made correctly-placed agents look "offset").
   if (curAgents && curAgents.length) {
-    const r = Math.max(1, Math.floor(cellPx * 0.34));
-    ctx.fillStyle = "#0b0d12"; ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1;
+    const r = Math.min(Math.max(1.5, cellPx * 0.4), cellPx / 2 - 0.5);   // half-cell cap wins, even on tiny cells
+    ctx.fillStyle = "#22d3ee"; ctx.strokeStyle = "#0b1220"; ctx.lineWidth = Math.max(1, cellPx * 0.12);
     for (const a of curAgents) {
       ctx.beginPath();
       ctx.arc(a[0] * cellPx + cellPx / 2, a[1] * cellPx + cellPx / 2, r, 0, 2 * Math.PI);
