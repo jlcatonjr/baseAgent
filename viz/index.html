@@ -91,6 +91,10 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
       <option value="schelling">Schelling segregation (Endo.js)</option>
       <option value="sugarscape">Sugarscape (Endo.js)</option>
       <option value="zi">Zero-intelligence traders (Endo.js)</option>
+      <option value="axtell">Axtell firm formation (Endo.js, live)</option>
+      <option value="axtell-py">Axtell firm formation — Python (trace)</option>
+      <option value="axtell-c">Axtell firm formation — C (trace)</option>
+      <option value="axtell-rust">Axtell firm formation — Rust (trace)</option>
       <option value="schelling-ccpp">Schelling — C wasm component</option>
       <option value="schelling-rust">Schelling — Rust wasm component</option>
       <option value="sugarscape-ccpp">Sugarscape — C wasm component</option>
@@ -160,10 +164,11 @@ badge.textContent = SES_ON ? "🔒 SES active (hardened ocap)" : "⚠ SES off (d
 badge.style.color = SES_ON ? "var(--good)" : "var(--muted)";
 
 // import the framework AFTER the lockdown attempt (dynamic import so it runs post-lockdown)
-const [{ SchellingModel }, { SugarscapeModel }, { ZIMarketModel }] = await Promise.all([
+const [{ SchellingModel }, { SugarscapeModel }, { ZIMarketModel }, { AxtellModel, baseParams: axtellDefaults }] = await Promise.all([
   import("../ports/endojs/models/schelling.mjs"),
   import("../ports/endojs/models/sugarscape.mjs"),
   import("../ports/endojs/models/zi_traders.mjs"),
+  import("../ports/endojs/models/axtell_firms.mjs"),
 ]);
 // shared multi-model host for the C/Rust WASM-component engines: the confined guest actuates; the
 // host owns the model policy (Schelling / Sugarscape / ZI) and its live parameters (e.g. tolerance).
@@ -251,6 +256,67 @@ function ziEngine(p) {
     },
   };
 }
+// Axtell firm-formation (Endo.js, live): a NON-spatial network model. One "tick" = one reporting
+// period (n asynchronous activations). Firms coalesce from n singletons; the recorded series show the
+// right-skewed size distribution forming (n_firms falls, largest_firm grows) and free-riding (mean
+// effort collapses). Same LiveEngine interface as the others — scalars only, no grid.
+function axtellEngine(p) {
+  const seed = +p.seed || 0;
+  const n = p.param != null && p.param !== "" ? +p.param : 400;
+  const MAX_PERIODS = 40;
+  let m, t;
+  const scal = () => {
+    const nFirms = m.firmSizes().size;
+    return {
+      n_firms: nFirms,
+      mean_firm_size: n / nFirms,
+      largest_firm_size: m.largestFirmSize(),
+      mean_effort: m.meanEffort(),
+      free_rider_share: m.freeRiderShare(),
+    };
+  };
+  return {
+    meta: () => ({ model: "axtell_firms", cell_kind: "categorical" }),
+    reset() { m = new AxtellModel({ seed, params: { ...axtellDefaults(), nMax: n } }); t = 0; },
+    snapshot: () => ({ t, scalars: scal() }),
+    advance() { m.runPeriod(); t += 1; return { t, scalars: scal(), done: t >= MAX_PERIODS }; },
+  };
+}
+// Trace-replay engine: renders a PREBUILT `baseagent-trace/v1` document from another language port
+// (Python / C / Rust) through the SAME pipeline — the concrete demonstration that visualization is
+// language-neutral (viz/trace-schema.md). Used for the Axtell C/Rust/Python instances, which do not
+// run in-browser; it replays their recorded series (and frames/events if present) tick by tick.
+function traceReplayEngine(p, file, modelName) {
+  let doc = null, i = 0;
+  const seriesLen = () => Math.max(0, ...Object.values((doc && doc.series) || {}).map((a) => a.length));
+  const len = () => (doc && doc.frames ? doc.frames.length : seriesLen());
+  const scalarsAt = (idx) => {
+    const s = {};
+    for (const k of Object.keys((doc && doc.series) || {})) s[k] = doc.series[k][idx];
+    return s;
+  };
+  return {
+    // meta() is read before the async fetch, so a replayed trace is treated as non-spatial here
+    // (the Axtell traces are series-only); model name comes from the option.
+    meta: () => ({ model: modelName, cell_kind: (doc && doc.cell_kind) || "categorical" }),
+    async reset() {
+      const r = await fetch(file);
+      if (!r.ok) throw new Error(`${file} (HTTP ${r.status}) — serve from the repo root`);
+      doc = await r.json();
+      i = 0;
+    },
+    snapshot() {
+      if (doc.frames) { const f = doc.frames[0] || { t: 0 }; return { t: f.t ?? 0, cells: f.cells, agents: f.agents, scalars: f.scalars }; }
+      return { t: 0, scalars: scalarsAt(0), events: (doc.events || []).filter((e) => e.t === 0) };
+    },
+    advance() {
+      const last = len() - 1;
+      if (i < last) i += 1;
+      if (doc.frames) { const f = doc.frames[i]; return { t: f.t ?? i, cells: f.cells, agents: f.agents, scalars: f.scalars, done: i >= last }; }
+      return { t: i, scalars: scalarsAt(i), events: (doc.events || []).filter((e) => e.t === i), done: i >= last };
+    },
+  };
+}
 // A WASM-component engine: the agent DECISION runs inside the operator-built, jco-transpiled
 // augmented-agent component (C or Rust); the multi-model host (createWorld) owns the model policy +
 // LIVE params and mediates every ask(). Reset is ASYNC (fetch + instantiate the component). One
@@ -282,11 +348,17 @@ function wasmEngine(p, kind, lang, base) {
 }
 const W_ENGINE = (kind, lang, base) => (p) => wasmEngine(p, kind, lang, base);
 const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
+  axtell: axtellEngine,
+  "axtell-py": (p) => traceReplayEngine(p, "samples/python-axtell.trace.json", "axtell_firms (Python)"),
+  "axtell-c": (p) => traceReplayEngine(p, "samples/c-axtell.trace.json", "axtell_firms (C)"),
+  "axtell-rust": (p) => traceReplayEngine(p, "samples/rust-axtell.trace.json", "axtell_firms (Rust)"),
   "schelling-ccpp": W_ENGINE("schelling", "ccpp", "ccpp-augmented"), "schelling-rust": W_ENGINE("schelling", "rust", "rust-augmented"),
   "sugarscape-ccpp": W_ENGINE("sugarscape", "ccpp", "ccpp-augmented"), "sugarscape-rust": W_ENGINE("sugarscape", "rust", "rust-augmented"),
   "zi-ccpp": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented") };
 const TOL = ["tolerance", 0.55, 0.05, 0, 1], NAG = ["agents (n)", 400, 10, 1, 2500];
+const NAX = ["agents (n)", 400, 10, 50, 1000];   // Axtell live: population (browser-friendly default)
 const PARAM_LABEL = { schelling: TOL, sugarscape: NAG, zi: null,
+  axtell: NAX, "axtell-py": null, "axtell-c": null, "axtell-rust": null,
   "schelling-ccpp": TOL, "schelling-rust": TOL, "sugarscape-ccpp": NAG, "sugarscape-rust": NAG, "zi-ccpp": null, "zi-rust": null };
 
 // ---- live state + recorder ----------------------------------------------------------------------

@@ -1,0 +1,8 @@
+Schuler firmsAgents / AgenticAxtell — source snapshot provenance
+================================================================
+Repository: https://github.com/jsschuler/firmsAgents
+Snapshot commit (short): 9ec1b58
+Fetched: 2026-09-05 (verbatim raw-file retrieval, read-only C-4 data)
+
+The short SHA 9ec1b58 uniquely identifies the snapshot commit in the upstream
+repository above; resolve it there for the full 40-character hash if needed.
