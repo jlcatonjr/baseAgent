@@ -15,3 +15,11 @@ endojs/package-lock.json
 python/.bindings-probe/
 python/wit_world/
 python/__pycache__/
+
+# Julia spike: reproducible build outputs + local Julia install/depot (never committed — see julia/BUILD.md)
+julia/*.wasm
+julia/*.wat
+julia/*.wasm.js
+julia/*.tar.gz
+julia/julia-depot/
+julia/julia-1.*/

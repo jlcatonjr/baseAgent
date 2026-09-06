@@ -119,6 +119,25 @@ hot-loop anchor** (Route C), which is Julia's actual value for ABMs. **Ceiling:*
 Route-W (in-wasm) confinement today; untrusted Julia-authored code would need Route C + Layer C, and
 a native-wasm Julia path is a **flagged investigation**, not an assumed capability.
 
+> **Empirically probed 2026-09-06** (`wasm/julia/FEASIBILITY.md`; doc 09 §8a). The
+> StaticCompiler/WebAssemblyCompiler path was run for real: a Julia **numeric kernel** compiles to a
+> valid wasm component (hand-authored WIT world + `wasm-tools component embed`/`new`). The Julia
+> **`String` type** does not compile — **but the agent's logic over `Vector{UInt8}` does** (parse,
+> dispatch, byte reply), and WAC emits host-import calls (compiled, not run). So the ceiling is **not** "no agent logic in
+> Julia-wasm"; it is the missing **Component-Model ABI shim** (WAC emits flat `("js", fn)` imports, not
+> the world's resource/Canonical-ABI-string imports). A Julia agent is therefore reachable by
+> hand-building that shim (Route J1-agent) or via a Julia core module under a JS host (Route J1b,
+> weaker confinement) — substantial, unproven development; numeric-only lands via **Route J2** (a C
+> agent + Julia kernel). doc 09's Route-C (J3) stays the safe floor for untrusted Julia. This
+> reproduces §2.3's restricted-subset boundary for the `String` *type* only; §2.4's performance
+> argument was not measured and stands unrefuted, not confirmed.
+>
+> **UPDATE (2026-09-06, FEASIBILITY §7):** a Julia agent now **runs in wasm** as Route **J1b** — a
+> WasmGC guest under a JS host (`wasm/julia/`, live+mediated+confined (6 earned checks + GK5 by construction)). It is a **separate
+> Julia-WasmGC track, not a Route-W spoke**: a Julia *component* is unavailable in-session (WAC =
+> WasmGC / no linear memory; StaticCompiler = Julia-LLVM has no wasm backend), so J1b's confinement is
+> sandbox + trusted-JS-host, **not** Component-Model Layer-B.
+
 ### 4.6 Hardened-JS (Endo/SES) — managed-ocap anchor (POLA maximum)
 Route W (componentize-js / StarlingMonkey; jco bindings). **POLA:** the **richest** — in-process
 membranes, caretakers, `harden()`, revocable forwarders (Layer A) *inside* a component, over the

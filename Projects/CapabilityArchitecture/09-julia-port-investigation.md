@@ -247,6 +247,42 @@ bare-metal anchor.
 - §7 ceiling "Julia wasm-component gap — Route-C only today; native-wasm Julia is an open
   investigation" can be updated to "**investigated 2026-08-27; confirmed Route-C-only** (doc 09)."
 
+## 8a. Empirical addendum (2026-09-06) — the toolchain transcript §2 declined to run
+
+doc 09 was design-only under its guardrail. The Route-W-research spike
+(`tmp/by-week/2026-W36/julia-wasm-route-w-research`) has now **run the StaticCompiler/
+WebAssemblyCompiler toolchain empirically**; the full grounded transcript is
+`wasm/julia/FEASIBILITY.md`. It **reproduces §2.3's restricted-subset boundary empirically** and is
+careful to distinguish that from §2.4 (which it does not measure — see the last bullet):
+
+- **Julia numeric kernels DO compile to valid wasm.** `WebAssemblyCompiler.jl` (Julia 1.10.5) lowered
+  the ABM `y N` hot-loop and a polynomial to valid core wasm, and a **hand-authored WIT world +
+  `wasm-tools component embed`/`component new`** lifted the core export into a **valid Component-Model
+  component** (`export f: func(n: s64) -> f64`). So a Julia *numeric* component is achievable, and we
+  can hand-build the missing wit-binding layer ourselves.
+- **The Julia `String` TYPE does not compile** (`length(s::String)` → `KeyError`) — but the agent's
+  logic over **`Vector{UInt8}`** DOES (integer parse, action dispatch, byte reply all compile), and
+  WAC can also **call host imports** (`@jscall` emits `(import "js" …)`). So §2.3's subset blocks the
+  `String` type, **not** the agent's decision logic. **Correction to the first pass:** the earlier
+  claim that this "forecloses a Julia augmented-agent guest" was too strong. What is missing is the
+  **Component-Model ABI shim** — WAC emits flat `("js", fn)` numeric-ABI imports and its own byte-array
+  memory, not the frozen world's resource-typed, Canonical-ABI-string imports. Bridging that is a
+  hand-built wit-bindgen-for-Julia layer: substantial and unproven, but an engineering task, not a
+  language wall.
+- **§2.4 is NOT measured by this spike.** Its *performance* argument (task-stack marshalling + JIT→AOT
+  loss of a working Route-W Julia) was never exercised; §2.4 **stands unrefuted, not confirmed**.
+- **Net (revised):** a Julia *agent* is reachable by hand-building the CM ABI shim (Route J1-agent) or
+  by running the Julia core module under a JS host without a component (Route J1b, weaker confinement);
+  a numeric-only path is Route J2 (C agent + Julia kernel). doc 09's Route-C (J3) remains the safe
+  floor, especially for *untrusted* Julia. No bibliography edit (doc-09 rule preserved).
+- **UPDATE (2026-09-06, FEASIBILITY §7):** Route **J1b is now BUILT** — a Julia agent whose byte-based
+  `step` runs as a **WasmGC** module under a JS host (`wasm/julia/`), live+mediated+confined (6 earned checks + GK5 by construction)
+  (incl. fail-closed on refusal). It is **not** a Component-Model spoke: a Julia *component* stays
+  **unavailable in-session** — WAC emits WasmGC (no linear memory) that the linear-memory Canonical
+  ABI cannot bind, and StaticCompiler is linear-memory but Julia's LLVM has **no wasm backend**. So a
+  Julia *agent in the wasm sandbox* exists (J1b, sandbox+trusted-host confinement); a Julia
+  *Route-W/Layer-B component* does not. doc 09's Route-C floor is unchanged for untrusted Julia.
+
 ## 9. Sources (URL + flag + quote) — bib NOT edited by this doc
 
 Per guardrail, the bibliography is untouched. Keys are proposed for a later `@reference-manager`
