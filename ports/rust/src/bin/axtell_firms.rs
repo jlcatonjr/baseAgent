@@ -372,6 +372,7 @@ fn main() {
     // Non-spatial trace: series over reporting periods (no grid/cells).
     let mut trace = Trace::new("axtell_firms").seed(seed);
     trace.series("n_firms", snaps.iter().map(|s| s.n_firms).collect());
+    trace.series("mean_firm_size", snaps.iter().map(|s| n_max as f64 / s.n_firms).collect());
     trace.series("largest_firm_size", snaps.iter().map(|s| s.largest).collect());
     trace.series("mean_effort", snaps.iter().map(|s| s.mean_effort).collect());
     trace.series("free_rider_share", snaps.iter().map(|s| s.free_rider).collect());

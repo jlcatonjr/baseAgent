@@ -273,6 +273,7 @@ function axtellEngine(p) {
       largest_firm_size: m.largestFirmSize(),
       mean_effort: m.meanEffort(),
       free_rider_share: m.freeRiderShare(),
+      total_output: m.totalOutput(),
     };
   };
   return {
@@ -288,8 +289,12 @@ function axtellEngine(p) {
 // run in-browser; it replays their recorded series (and frames/events if present) tick by tick.
 function traceReplayEngine(p, file, modelName) {
   let doc = null, i = 0;
+  // A trace may carry an EMPTY `frames: []` (the C / Rust / Endo.js emitters always include the key)
+  // — treat that as a non-spatial, series-only trace, NOT as a frame trace with zero frames (which
+  // would read doc.frames[0] === undefined and throw). Branch on frame COUNT, never mere presence.
+  const hasFrames = () => !!(doc && Array.isArray(doc.frames) && doc.frames.length > 0);
   const seriesLen = () => Math.max(0, ...Object.values((doc && doc.series) || {}).map((a) => a.length));
-  const len = () => (doc && doc.frames ? doc.frames.length : seriesLen());
+  const len = () => (hasFrames() ? doc.frames.length : seriesLen());
   const scalarsAt = (idx) => {
     const s = {};
     for (const k of Object.keys((doc && doc.series) || {})) s[k] = doc.series[k][idx];
@@ -306,13 +311,13 @@ function traceReplayEngine(p, file, modelName) {
       i = 0;
     },
     snapshot() {
-      if (doc.frames) { const f = doc.frames[0] || { t: 0 }; return { t: f.t ?? 0, cells: f.cells, agents: f.agents, scalars: f.scalars }; }
+      if (hasFrames()) { const f = doc.frames[0]; return { t: f.t ?? 0, cells: f.cells, agents: f.agents, scalars: f.scalars }; }
       return { t: 0, scalars: scalarsAt(0), events: (doc.events || []).filter((e) => e.t === 0) };
     },
     advance() {
       const last = len() - 1;
       if (i < last) i += 1;
-      if (doc.frames) { const f = doc.frames[i]; return { t: f.t ?? i, cells: f.cells, agents: f.agents, scalars: f.scalars, done: i >= last }; }
+      if (hasFrames()) { const f = doc.frames[i]; return { t: f.t ?? i, cells: f.cells, agents: f.agents, scalars: f.scalars, done: i >= last }; }
       return { t: i, scalars: scalarsAt(i), events: (doc.events || []).filter((e) => e.t === i), done: i >= last };
     },
   };
