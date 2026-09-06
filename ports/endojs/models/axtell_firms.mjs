@@ -261,8 +261,10 @@ export function buildTrace(seed, snapshots) {
   return tr;
 }
 
-// Direct-run (node ports/endojs/models/axtell_firms.mjs [outPath] [seed] [periods] [nMax])
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Direct-run (node ports/endojs/models/axtell_firms.mjs [outPath] [seed] [periods] [nMax]).
+// Guarded on `process` so importing this module in a BROWSER (where `process` is undefined) does not
+// throw at load time — the viz app imports it as a pure module, exactly like the sibling models.
+if (typeof process !== "undefined" && Array.isArray(process.argv) && import.meta.url === `file://${process.argv[1]}`) {
   const { writeFileSync, mkdirSync } = await import("node:fs");
   const { dirname } = await import("node:path");
   const out = process.argv[2] || "viz/samples/endojs-axtell.trace.json";
