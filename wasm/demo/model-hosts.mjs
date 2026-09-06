@@ -112,14 +112,23 @@ function sugarscape({ width = 50, height = 50, seed = 42, n = 400 } = {}) {
   const world = { W, H, sugarAt,
     census: () => [0, 0], emptyNear: () => [],
     moveTo(i, c) { const a = agents[i]; occ.delete(a.x + "," + a.y); a.x = c.x; a.y = c.y; occ.set(a.x + "," + a.y, i); } };
-  const policy = (i) => {                       // Rule M: move to the nearest most-sugar unoccupied visible site
-    const a = agents[i]; let bx = a.x, by = a.y, best = sugarAt(a.x, a.y), bestd = 0;
+  const policy = (i) => {                       // Rule M (Epstein & Axtell): most sugar, nearest, RANDOM tie-break
+    // Collect the current cell (stay) plus every unoccupied visible site along the 4 axes out to
+    // vision, then choose the MAX sugar, NEAREST among those, and — critically — a RANDOM cell among
+    // the remaining ties (via the agent's own rng stream), exactly as the Endo.js model does. A fixed
+    // scan-order tie-break (the previous "[E,W,S,N], keep first" form) resolves every ambiguous move
+    // one way; on sugarscape's concentric equal-sugar rings that drifts the whole population East.
+    const a = agents[i];
+    const cands = [[a.x, a.y, sugarAt(a.x, a.y), 0]];
     for (let d = 1; d <= a.vision; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
       const x = wrap(a.x + dx, W), y = wrap(a.y + dy, H);
-      if (occ.has(x + "," + y)) continue; const s = sugarAt(x, y);
-      if (s > best || (s === best && d < bestd)) { best = s; bx = x; by = y; bestd = d; }
+      if (!occ.has(x + "," + y)) cands.push([x, y, sugarAt(x, y), d]);
     }
-    return (bx === a.x && by === a.y) ? "s" : `m ${bx} ${by}`;
+    let best = -Infinity; for (const c of cands) if (c[2] > best) best = c[2];
+    let near = Infinity; for (const c of cands) if (c[2] === best && c[3] < near) near = c[3];
+    const winners = cands.filter((c) => c[2] === best && c[3] === near);
+    const w = winners.length === 1 ? winners[0] : winners[Math.floor(a.rng() * winners.length)];
+    return (w[0] === a.x && w[1] === a.y) ? "s" : `m ${w[0]} ${w[1]}`;
   };
   const growback = () => { for (let k = 0; k < cap.length; k++) if (sugar[k] < cap[k]) sugar[k]++; };
   const afterStep = (i) => { const a = agents[i]; if (!a.alive) return; const k = a.y * W + a.x; a.sugar += sugar[k]; sugar[k] = 0; a.sugar -= a.metabolism; if (a.sugar < 0) { a.alive = false; occ.delete(a.x + "," + a.y); } };
