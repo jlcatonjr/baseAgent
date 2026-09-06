@@ -249,7 +249,7 @@ int main(void) {
     ba_trace *tr = ba_trace_new("sugarscape");
     ba_trace_set_seed(tr, SEED);
     ba_trace_set_grid(tr, W, H);
-    ba_trace_set_cell_kind(tr, "scalar");   /* agent sugar ramps as a heatmap value */
+    ba_trace_set_cell_kind(tr, "scalar");   /* site sugar level as a heatmap value; agents are markers */
 
     size_t start_pop = m->n, peak_pop = m->n, min_pop = m->n;
     const int FRAME_EVERY = 8;
@@ -263,9 +263,16 @@ int main(void) {
         ba_trace_series_push(tr, "total_sugar", (double)total_sugar);
         if (t % FRAME_EVERY == 0 || t == STEPS) {
             ba_trace_begin_frame(tr, t);
+            /* Canonical Sugarscape viz (matches the oracle): CELLS are the sugar HEATMAP (the model's
+             * per-site sugar level), AGENTS are their own marker layer — not cells. */
+            for (int y = 0; y < m->field->h; ++y)
+                for (int x = 0; x < m->field->w; ++x) {
+                    int s = m->field->sugar[y * m->field->w + x];
+                    if (s > 0) ba_trace_frame_cell(tr, x, y, (double)s);
+                }
             for (size_t i = 0; i < m->n; ++i) {
                 SugarAgent *a = (SugarAgent *)m->pop[i];
-                ba_trace_frame_cell(tr, a->x, a->y, a->sugar);
+                ba_trace_frame_agent(tr, a->x, a->y);
             }
             ba_trace_frame_scalar(tr, "population", (double)m->n);
             ba_trace_end_frame(tr);

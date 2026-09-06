@@ -236,7 +236,7 @@ int main(void) {
             period_price_sum += pr;
         }
         double mean_p = trades ? (double)period_price_sum / trades : NAN;
-        ba_trace_series_push(tr, "mean_price", mean_p);
+        ba_trace_series_push(tr, "mean_price_per_period", mean_p);
         ba_trace_series_push(tr, "ce_price", ce);
         ba_trace_series_push(tr, "efficiency", (double)realized / ((double)m->max_surplus * (p + 1)));
         if (p == PERIODS - 1) { last_period_sum = period_price_sum; last_period_n = trades; }

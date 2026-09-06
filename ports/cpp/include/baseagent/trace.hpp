@@ -8,7 +8,9 @@
 //
 // Shape produced (see viz/trace-schema.md):
 //   { "schema":"baseagent-trace/v1", "model":..., "seed":?, "grid":?, "legend":?, "cell_kind":?,
-//     "frames":[{ "t":k, "cells":[[x,y,v],...], "scalars":{...} }], "series":{...}, "events":[...] }
+//     "frames":[{ "t":k, "cells":[[x,y,v],...], "agents":[[x,y],...], "scalars":{...} }],
+//     "series":{...}, "events":[...] }
+//   ("agents" is emitted only when a frame has agent markers, e.g. sugarscape.)
 #ifndef BASEAGENT_TRACE_HPP
 #define BASEAGENT_TRACE_HPP
 
@@ -79,6 +81,7 @@ struct TraceFrame {
   long t = 0;
   std::vector<TraceCell> cells;                          // optional (spatial models)
   std::vector<std::pair<std::string, double>> scalars;   // optional per-tick metrics
+  std::vector<std::pair<int, int>> agents;               // optional (spatial): [x,y] agent markers
 };
 
 /// A point event (e.g. a ZI trade).
@@ -143,6 +146,12 @@ class Trace {
           const TraceCell& c = f.cells[ci];
           os << (ci ? "," : "") << "[" << c.x << "," << c.y << "," << json_num(c.value) << "]";
         }
+        os << "]";
+      }
+      if (!f.agents.empty()) {
+        os << ", \"agents\": [";
+        for (std::size_t ai = 0; ai < f.agents.size(); ++ai)
+          os << (ai ? "," : "") << "[" << f.agents[ai].first << "," << f.agents[ai].second << "]";
         os << "]";
       }
       if (!f.scalars.empty()) {

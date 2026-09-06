@@ -298,7 +298,9 @@ int main(int argc, char** argv) {
   double mean_last = 0; for (int px : last_prices) mean_last += px;
   mean_last = last_prices.empty() ? 0.0 : mean_last / last_prices.size();
 
-  m.trace().set_series("period_mean_price", period_mean_price);
+  // Consistent series names across ports (viz two-dropdown): the per-period mean and the CE reference.
+  m.trace().set_series("mean_price_per_period", period_mean_price);
+  m.trace().set_series("ce_price", std::vector<double>(period_mean_price.size(), m.ce_price()));
   m.trace().write(out);
 
   std::printf("========================================================================\n");

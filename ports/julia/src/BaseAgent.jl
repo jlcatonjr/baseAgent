@@ -311,15 +311,18 @@ end
 const TRACE_SCHEMA = "baseagent-trace/v1"
 
 """One recorded tick. `cells` are `(x, y, value)` for the cells worth drawing (occupied /
-non-zero); `value` keys into the legend (categorical) or is ramped (scalar). `scalars` are
-per-tick metrics."""
+non-zero); `value` keys into the legend (categorical) or is ramped (scalar). `agents` are
+`(x, y)` marker positions, emitted only when non-empty (e.g. sugarscape overlays movers on
+a sugar heatmap). `scalars` are per-tick metrics."""
 struct TraceFrame
     t::Int
     cells::Vector{Tuple{Int,Int,Int}}
     scalars::Vector{Pair{String,Float64}}
+    agents::Vector{Tuple{Int,Int}}                 # optional (spatial): [x,y] agent markers
 end
-TraceFrame(t::Integer; cells = Tuple{Int,Int,Int}[], scalars = Pair{String,Float64}[]) =
-    TraceFrame(Int(t), collect(cells), [String(k) => Float64(v) for (k, v) in scalars])
+TraceFrame(t::Integer; cells = Tuple{Int,Int,Int}[], scalars = Pair{String,Float64}[],
+           agents = Tuple{Int,Int}[]) =
+    TraceFrame(Int(t), collect(cells), [String(k) => Float64(v) for (k, v) in scalars], collect(agents))
 
 """A single JSON trace document conforming to `baseagent-trace/v1`."""
 mutable struct Trace
@@ -383,6 +386,14 @@ function _write_frame(io::IO, f::TraceFrame)
         for (i, (x, y, v)) in enumerate(f.cells)
             i > 1 && print(io, ",")
             print(io, "[", x, ",", y, ",", v, "]")
+        end
+        print(io, "]")
+    end
+    if !isempty(f.agents)
+        print(io, ",\"agents\":[")
+        for (i, (x, y)) in enumerate(f.agents)
+            i > 1 && print(io, ",")
+            print(io, "[", x, ",", y, "]")
         end
         print(io, "]")
     end

@@ -25,6 +25,7 @@ void ba_trace_add_legend(ba_trace *t, int value, const char *label, const char *
 /* Frames: begin a frame at tick `tt`, push its cells / scalars, then end it. */
 void ba_trace_begin_frame(ba_trace *t, int tt);
 void ba_trace_frame_cell(ba_trace *t, int x, int y, double value);   /* [x,y,value] */
+void ba_trace_frame_agent(ba_trace *t, int x, int y);                /* [x,y] agent marker */
 void ba_trace_frame_scalar(ba_trace *t, const char *name, double v); /* frames[].scalars */
 void ba_trace_end_frame(ba_trace *t);
 

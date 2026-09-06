@@ -26,7 +26,7 @@ handing it scoped DOM functions.
 | `trace-schema.md` | the `baseagent-trace/v1` format the viewer records + exports |
 | `check_render.mjs` | validates every render computation against saved traces — `node viz/check_render.mjs` |
 | `make_samples.py` | (re)generates the Python reference sample traces below |
-| `samples/*.trace.json` | reference traces from the ports (Python/C/Endo.js); the live viewer exports the same format |
+| `samples/*.trace.json` | reference traces from the ports (Python/C/C++/Rust/Julia/Endo.js); the live viewer exports the same format |
 
 ## The three models (each exercises a different render mode)
 

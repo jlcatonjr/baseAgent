@@ -246,19 +246,21 @@ end
 population/total-sugar series)."""
 function run_sugarscape(; steps::Int = 150, kwargs...)
     m = SugarscapeModel(; kwargs...)
+    # Canonical Sugarscape viz (matches the Python oracle + the schema): the CELLS are the sugar
+    # HEATMAP (scalar, value = current sugar level), and the agents are their own MARKER layer — not
+    # cells. This shows the sugar LANDSCAPE (the whole point of the model) plus where the agents sit.
     tr = Trace("sugarscape"; seed = m.seed, grid = (m.grid.width, m.grid.height),
-               cell_kind = "categorical")
-    add_legend!(tr, 1, "agent", "#2ca02c")
+               cell_kind = "scalar")
 
     population = Float64[]
     total_sugar = Float64[]
     record!(t) = begin
         cells = Tuple{Int,Int,Int}[]
-        for a in m.agents
-            (x, y) = position_of(m.grid, a)
-            push!(cells, (x, y, 1))
+        for ((x, y), s) in m.field.sugar
+            s > 0 && push!(cells, (x, y, s))          # sugar heatmap: [x, y, level]
         end
-        add_frame!(tr, TraceFrame(t; cells = cells,
+        agents = Tuple{Int,Int}[position_of(m.grid, a) for a in m.agents]   # agent markers
+        add_frame!(tr, TraceFrame(t; cells = cells, agents = agents,
                    scalars = ["population" => Float64(length(m.agents)),
                               "total_sugar" => Float64(sum(a.sugar for a in m.agents; init = 0))]))
         push!(population, length(m.agents))

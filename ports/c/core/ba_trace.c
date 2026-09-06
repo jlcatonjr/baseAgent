@@ -72,6 +72,7 @@ struct ba_trace {
     buf     legend;    int legend_count;   /* fragments: "\"1\":{...},\"2\":{...}" */
     buf     frames;    int frame_count;    /* fragments: "{...},{...}"             */
     buf     cur_cells; int cur_cell_count; int in_frame; int cur_t;
+    buf     cur_agents; int cur_agent_count;   /* [x,y] agent markers (spatial) */
     buf     cur_scalars; int cur_scalar_count;
 
     series *ser;       int ser_n; int ser_cap;
@@ -108,6 +109,8 @@ void ba_trace_begin_frame(ba_trace *t, int tt) {
     t->in_frame = 1; t->cur_t = tt;
     t->cur_cells.len = 0; if (t->cur_cells.data) t->cur_cells.data[0] = '\0';
     t->cur_cell_count = 0;
+    t->cur_agents.len = 0; if (t->cur_agents.data) t->cur_agents.data[0] = '\0';
+    t->cur_agent_count = 0;
     t->cur_scalars.len = 0; if (t->cur_scalars.data) t->cur_scalars.data[0] = '\0';
     t->cur_scalar_count = 0;
 }
@@ -120,6 +123,15 @@ void ba_trace_frame_cell(ba_trace *t, int x, int y, double value) {
     buf_num(&t->cur_cells, value);
     buf_putc(&t->cur_cells, ']');
     t->cur_cell_count++;
+}
+
+void ba_trace_frame_agent(ba_trace *t, int x, int y) {
+    if (t->cur_agent_count) buf_putc(&t->cur_agents, ',');
+    buf_putc(&t->cur_agents, '[');
+    buf_num(&t->cur_agents, x); buf_putc(&t->cur_agents, ',');
+    buf_num(&t->cur_agents, y);
+    buf_putc(&t->cur_agents, ']');
+    t->cur_agent_count++;
 }
 
 void ba_trace_frame_scalar(ba_trace *t, const char *name, double v) {
@@ -138,6 +150,11 @@ void ba_trace_end_frame(ba_trace *t) {
     if (t->cur_cell_count) {
         buf_puts(&t->frames, ",\"cells\":[");
         buf_puts(&t->frames, t->cur_cells.data ? t->cur_cells.data : "");
+        buf_putc(&t->frames, ']');
+    }
+    if (t->cur_agent_count) {
+        buf_puts(&t->frames, ",\"agents\":[");
+        buf_puts(&t->frames, t->cur_agents.data ? t->cur_agents.data : "");
         buf_putc(&t->frames, ']');
     }
     if (t->cur_scalar_count) {
@@ -234,7 +251,7 @@ void ba_trace_free(ba_trace *t) {
     if (!t) return;
     free(t->model); free(t->cell_kind);
     free(t->legend.data); free(t->frames.data);
-    free(t->cur_cells.data); free(t->cur_scalars.data);
+    free(t->cur_cells.data); free(t->cur_agents.data); free(t->cur_scalars.data);
     free(t->events.data);
     for (int i = 0; i < t->ser_n; ++i) { free(t->ser[i].name); free(t->ser[i].arr.data); }
     free(t->ser);

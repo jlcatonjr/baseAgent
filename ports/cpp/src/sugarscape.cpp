@@ -268,10 +268,16 @@ class SugarscapeModel : public Model {
   void snapshot() {
     TraceFrame f;
     f.t = ticks_;
+    // Canonical Sugarscape viz (matches the oracle): CELLS are the sugar HEATMAP (per-site level),
+    // AGENTS are their own marker layer — not cells.
+    for (int x = 0; x < grid_.width(); ++x)
+      for (int y = 0; y < grid_.height(); ++y) {
+        int s = field_.sugar_at(Cell{x, y});
+        if (s > 0) f.cells.push_back(TraceCell{x, y, static_cast<double>(s)});
+      }
     for (auto& up : agents_) {
       Cell pos = grid_.position_of(up.get());
-      int wealth = static_cast<SugarAgent*>(up.get())->sugar();
-      f.cells.push_back(TraceCell{pos.x, pos.y, static_cast<double>(wealth)});  // wealth heatmap
+      f.agents.push_back({pos.x, pos.y});
     }
     f.scalars.push_back({"population", static_cast<double>(agents_.size())});
     f.scalars.push_back({"total_sugar", static_cast<double>(total_sugar())});
