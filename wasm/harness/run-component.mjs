@@ -50,10 +50,21 @@ class Model {
   }
 }
 
-// A std-based guest (Rust) also imports wasi:* even if its compute path never calls it; jco
-// destructures those at instantiation, so provide minimal stubs. A WASI-free guest (our C guest)
-// simply doesn't reference them.
-const { wasiImports } = await import("./wasi-stub.mjs");
+// WASI backend selection (Phase-0 engine-guest upgrade, 2026-09-06). A LIGHT guest (Rust/C/Endo.js)
+// links only the WASI-light surface the no-op stub already covers; an EMBEDDED-ENGINE guest
+// (componentize-py's CPython) links more. The rule is PRINCIPLED, not a sockets proxy (audit G1): read
+// the guest's ACTUAL wasi imports off its `imports['wasi:...']` destructure sites — not stray text
+// (audit G4) — and use real preview2-shim WASI iff the guest imports ANY wasi interface the no-op stub
+// does NOT provide. That makes it impossible to grade an engine guest on an incomplete stub (the F4
+// silent-pass), for ANY heavy surface (sockets, extra filesystem, a future engine), not just sockets.
+const jsName = (await import("node:fs")).readdirSync(abs).find((f) => f.endsWith(".js") && !f.endsWith(".d.ts"));
+const jsSrc = await readFile(resolve(abs, jsName), "utf8");
+const importedWasi = new Set([...jsSrc.matchAll(/imports\[['"](wasi:[^'"]+)['"]\]/g)].map((m) => m[1]));
+const { wasiImports: stubImports, buildWasiImports } = await import("./wasi-stub.mjs");
+const stubKeys = new Set(Object.keys(stubImports));
+const missingFromStub = [...importedWasi].filter((k) => !stubKeys.has(k));
+const { imports: wasiImports, backend: wasiBackend } = await buildWasiImports({ full: missingFromStub.length > 0 });
+console.log(`  WASI backend: ${wasiBackend}` + (missingFromStub.length ? `\n  (guest imports beyond the stub: ${missingFromStub.sort().join(", ")})` : ""));
 const imports = {
   ...wasiImports,
   "baseagent:abm/locale": { View, getView: () => new View() },
@@ -62,7 +73,6 @@ const imports = {
   "baseagent:abm/model-access": { Model, getModel: () => new Model() },
 };
 
-const jsName = (await import("node:fs")).readdirSync(abs).find((f) => f.endsWith(".js") && !f.endsWith(".d.ts"));
 const mod = await import(pathToFileURL(resolve(abs, jsName)).href);
 const getCore = async (name) => WebAssembly.compile(await readFile(resolve(abs, name)));
 
