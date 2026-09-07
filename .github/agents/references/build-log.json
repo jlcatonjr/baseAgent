@@ -1,28 +1,39 @@
 {
   "schema_version": "1.2",
-  "project_name": "ResearchTeam",
+  "project_name": "baseAgent",
   "framework": "copilot-vscode",
-  "project_type": "research",
+  "project_type": "mixed",
   "archetypes": [
     "primary-producer",
     "quality-auditor",
     "cohesion-repairer",
+    "style-guardian",
     "technical-validator",
     "format-converter",
     "reference-manager",
     "output-compiler",
     "visual-designer",
+    "content-enricher",
     "interpretation-advisor",
-    "tool-doc-researcher"
+    "tool-doc-researcher",
+    "module-doc-author",
+    "module-doc-validator",
+    "post-production-auditor",
+    "research-analyst"
   ],
   "components": [
     "topic-scoping",
     "literature-review",
     "main-analysis",
+    "architecture-specification",
     "conclusion"
   ],
-  "files_written": [],
-  "manual_required": 21,
+  "files_written": [
+    "sandbox/mac-escape-tests.sh",
+    "sandbox/dedicated-uid-provisioning.example.sh",
+    "sandbox/pf-per-tenant-anchor.example.conf"
+  ],
+  "manual_required": 15,
   "template_hashes": {
     "universal/orchestrator.template.md": "196627c365aaa637",
     "universal/navigator.template.md": "3d28148430bddfdf",
@@ -40,12 +51,18 @@
     "domain/primary-producer.template.md": "278ed220891ba707",
     "domain/quality-auditor.template.md": "c8df2f8b36126534",
     "domain/cohesion-repairer.template.md": "30f6320e49652bcf",
+    "domain/style-guardian.template.md": "29bc5caff016e764",
     "domain/technical-validator.template.md": "8622b3ab16751f42",
     "domain/format-converter.template.md": "c63fb3473e7c3fb0",
     "domain/reference-manager.template.md": "299f437acd33eff9",
     "domain/output-compiler.template.md": "7ec6b1533cae4aaf",
     "domain/visual-designer.template.md": "c639dcf21cfabf63",
+    "domain/content-enricher.template.md": "25b7c467ae7a8978",
     "domain/tool-doc-researcher.template.md": "15f20cf961998666",
+    "domain/module-doc-author.template.md": "6a0ca2a88611ce2c",
+    "domain/module-doc-validator.template.md": "8ed35f7c6faf5d90",
+    "domain/post-production-auditor.template.md": "b03ba06eb95f2c00",
+    "domain/research-analyst.template.md": "3ba77092723ab23f",
     "domain/tool-cli.doc.template.md": "5de8d88bee6138bb",
     "domain/tool-reference.template.md": "5ce5638b7094cc86",
     "domain/code-hygiene-rules-reference.template.md": "891dd19f0d09cea0",
@@ -73,8 +90,7 @@
     "universal/external-retrieval-quality-gate.reference.template.md": "3922b0a2e99e75a3",
     "workstream-expert.template.md": "19e099ff5eaf447b",
     "copilot-instructions.template.md": "f4245fbac12ae89a",
-    "builder/team-builder-copilot-vscode.template.md": "49cf6f735fc90e06",
-    "domain/content-enricher.template.md": "25b7c467ae7a8978"
+    "builder/team-builder-copilot-vscode.template.md": "49cf6f735fc90e06"
   },
   "output_files_map": [
     {
@@ -174,6 +190,12 @@
       "component_slug": null
     },
     {
+      "path": "style-guardian.agent.md",
+      "template": "domain/style-guardian.template.md",
+      "type": "agent",
+      "component_slug": null
+    },
+    {
       "path": "technical-validator.agent.md",
       "template": "domain/technical-validator.template.md",
       "type": "agent",
@@ -204,6 +226,12 @@
       "component_slug": null
     },
     {
+      "path": "content-enricher.agent.md",
+      "template": "domain/content-enricher.template.md",
+      "type": "agent",
+      "component_slug": null
+    },
+    {
       "path": "interpretation-advisor.agent.md",
       "template": "domain/interpretation-advisor.template.md",
       "type": "agent",
@@ -216,6 +244,30 @@
       "component_slug": null
     },
     {
+      "path": "module-doc-author.agent.md",
+      "template": "domain/module-doc-author.template.md",
+      "type": "agent",
+      "component_slug": null
+    },
+    {
+      "path": "module-doc-validator.agent.md",
+      "template": "domain/module-doc-validator.template.md",
+      "type": "agent",
+      "component_slug": null
+    },
+    {
+      "path": "post-production-auditor.agent.md",
+      "template": "domain/post-production-auditor.template.md",
+      "type": "agent",
+      "component_slug": null
+    },
+    {
+      "path": "research-analyst.agent.md",
+      "template": "domain/research-analyst.template.md",
+      "type": "agent",
+      "component_slug": null
+    },
+    {
       "path": "references/ref-pandoc-reference.md",
       "template": "domain/tool-cli.doc.template.md",
       "fallback_template": "domain/tool-specific.doc.template.md",
@@ -224,11 +276,34 @@
       "tool_slug": "tool-pandoc"
     },
     {
+      "path": "references/ref-nodejs-reference.md",
+      "template": "domain/tool-cli.doc.template.md",
+      "fallback_template": "domain/tool-specific.doc.template.md",
+      "type": "reference",
+      "component_slug": null,
+      "tool_slug": "tool-nodejs"
+    },
+    {
+      "path": "references/ref-c-toolchain-clang-llvm-reference.md",
+      "template": "domain/tool-cli.doc.template.md",
+      "fallback_template": "domain/tool-specific.doc.template.md",
+      "type": "reference",
+      "component_slug": null,
+      "tool_slug": "tool-c-toolchain-clang-llvm"
+    },
+    {
       "path": "references/ref-bibtex-reference.md",
       "template": "domain/tool-reference.template.md",
       "type": "reference",
       "component_slug": null,
       "tool_slug": "ref-bibtex"
+    },
+    {
+      "path": "references/ref-endo-ses-hardened-javascript-reference.md",
+      "template": "domain/tool-reference.template.md",
+      "type": "reference",
+      "component_slug": null,
+      "tool_slug": "ref-endo-ses-hardened-javascript"
     },
     {
       "path": "references/code-hygiene-rules.reference.md",
@@ -387,6 +462,12 @@
       "component_slug": "main-analysis"
     },
     {
+      "path": "architecture-specification-expert.agent.md",
+      "template": "workstream-expert.template.md",
+      "type": "agent",
+      "component_slug": "architecture-specification"
+    },
+    {
       "path": "conclusion-expert.agent.md",
       "template": "workstream-expert.template.md",
       "type": "agent",
@@ -452,16 +533,23 @@
     "primary-producer",
     "quality-auditor",
     "cohesion-repairer",
+    "style-guardian",
     "technical-validator",
     "format-converter",
     "reference-manager",
     "output-compiler",
     "visual-designer",
+    "content-enricher",
     "interpretation-advisor",
     "tool-doc-researcher",
+    "module-doc-author",
+    "module-doc-validator",
+    "post-production-auditor",
+    "research-analyst",
     "topic-scoping-expert",
     "literature-review-expert",
     "main-analysis-expert",
+    "architecture-specification-expert",
     "conclusion-expert"
   ],
   "governance_agents": [
@@ -477,51 +565,61 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "fd9ec50490344ee7",
+  "manifest_fingerprint": "212d301264e1e5b8",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "orchestrator.agent.md": "545086fb9e684d8a",
-    "security.agent.md": "b216610bbd1cf6a8",
+    "../../sandbox/mac-escape-tests.sh": "055105834e5f5296",
+    "../../sandbox/dedicated-uid-provisioning.example.sh": "9bf57e5f1a20eda8",
+    "../../sandbox/pf-per-tenant-anchor.example.conf": "3b3a9adf19243916",
+    "orchestrator.agent.md": "136aa1e4296f129e",
+    "security.agent.md": "d8889ef59fea034a",
+    "repo-liaison.agent.md": "d2cef0b870c5733a",
+    "work-summarizer.agent.md": "d6baf94b478c6283",
+    "cohesion-repairer.agent.md": "25ee40e659b7411c",
+    "visual-designer.agent.md": "69a924b23497c5e0",
+    "references/security-vulnerability-watch.reference.md": "e09167dd38b6ee60",
+    "references/security-vulnerability-watch.json": "1b178ebda20fafcf",
+    "references/security-infrastructure-layers.reference.md": "ead9d5ef902b85a1",
+    "references/adjacent-repos.md": "13c20d0d62d0df8e",
+    "references/work-summary-backfill.reference.md": "1433855fe6d28215",
+    "references/instruction-authority.reference.md": "864658560b7c3111",
+    "references/redteam-methodology.reference.md": "2e974a0e7bacbc75",
+    "references/cli-tool-discovery.reference.md": "3237e16d13fca5f2",
+    "references/skill-generation.reference.md": "15fe385b477996ba",
+    "references/external-retrieval-quality-gate.reference.md": "7ce5916d083aa626",
+    "../copilot-instructions.md": "8395c46946c07616",
+    "references/pipeline-graph.md": "21cf25a0e05cb69c",
+    "references/pipeline-graph.svg": "ba31ddc1caeaec2c",
+    "references/pipeline-handoffs.svg": "0f9d9031bcb339ac",
+    "../../sandbox/confine-run.sh": "743b90ca44a75788",
+    "navigator.agent.md": "bf4639e8c17672a6",
     "code-hygiene.agent.md": "13ba39f51f2df586",
     "adversarial.agent.md": "7bf64baa4b68509c",
-    "agent-updater.agent.md": "edef717dfbc97709",
-    "repo-liaison.agent.md": "8f93d6d1aee0c51c",
-    "work-summarizer.agent.md": "1b649daaa18b8db0",
-    "primary-producer.agent.md": "aed1c4fc4bcb3137",
-    "quality-auditor.agent.md": "b9f954c558b1c72a",
-    "cohesion-repairer.agent.md": "630c590daa777d31",
-    "visual-designer.agent.md": "24feb8c0e09d2a1e",
-    "references/code-hygiene-rules.reference.md": "7a1405db4718ca55",
-    "references/security-vulnerability-watch.reference.md": "4338cd6f44b59d3e",
-    "references/security-vulnerability-watch.json": "4e1f00d34b8bac02",
-    "references/security-infrastructure-layers.reference.md": "14bc5dae63a093b0",
-    "references/adjacent-repos.md": "48bedbd5ea5f9c09",
-    "references/work-summary-backfill.reference.md": "0169973c90979a3d",
-    "references/instruction-authority.reference.md": "0fe0a39bbfad2882",
-    "references/orchestrator-spawn-authority.reference.md": "eceebb40c809b33d",
-    "references/redteam-methodology.reference.md": "e96861492854cda3",
-    "references/cli-tool-discovery.reference.md": "5a5b553acd907c93",
-    "references/skill-generation.reference.md": "7fde17640c5bc1eb",
-    "references/external-retrieval-quality-gate.reference.md": "b235cfffb74fd0f3",
-    "../copilot-instructions.md": "e8c1c3b963d933ad",
-    "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
-    "content-enricher.agent.md": "f41b56525416201d",
-    "references/pipeline-graph.md": "d347d2907720cbc1",
-    "references/pipeline-graph.svg": "2aaf6601e3346502",
-    "references/pipeline-handoffs.svg": "c38bf62eb0b4e1ee",
-    "navigator.agent.md": "bf4639e8c17672a6",
     "conflict-auditor.agent.md": "489d2313af245b2e",
     "conflict-resolution.agent.md": "0e777918b21a3ebc",
     "cleanup.agent.md": "effef04d86c210a5",
+    "agent-updater.agent.md": "edef717dfbc97709",
     "agent-refactor.agent.md": "f4890cbc86443f9e",
     "git-operations.agent.md": "8db662664c32f254",
+    "primary-producer.agent.md": "aed1c4fc4bcb3137",
+    "quality-auditor.agent.md": "b9f954c558b1c72a",
+    "style-guardian.agent.md": "93b74474f5d1f2b9",
     "technical-validator.agent.md": "a8886efbd5238555",
     "format-converter.agent.md": "d207c65fe468dcbc",
     "reference-manager.agent.md": "13e119ce1f6a073f",
     "output-compiler.agent.md": "ec026df9ddd15cbd",
+    "content-enricher.agent.md": "f41b56525416201d",
     "tool-doc-researcher.agent.md": "47137a4d5178e2a1",
+    "module-doc-author.agent.md": "c1bfe5da60ae134e",
+    "module-doc-validator.agent.md": "c99e6fe6e0cc9343",
+    "post-production-auditor.agent.md": "b78d42d86a222bb1",
+    "research-analyst.agent.md": "2b48554bdc784678",
     "references/ref-pandoc-reference.md": "cd01d6fd696343f4",
+    "references/ref-nodejs-reference.md": "053d2dda341cb6ce",
+    "references/ref-c-toolchain-clang-llvm-reference.md": "a5e65bd3d24dc722",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
+    "references/ref-endo-ses-hardened-javascript-reference.md": "7f69dd7cf78a807f",
+    "references/code-hygiene-rules.reference.md": "7a1405db4718ca55",
     "references/unix-philosophy-mapping.reference.md": "6292c05a2ffa8520",
     "references/security-linux-hardening.reference.md": "0c87bb8f0ab668a3",
     "references/security-macos-hardening.reference.md": "4bdbb597120dd7d0",
@@ -533,8 +631,10 @@
     "topic-scoping-expert.agent.md": "58055cf835e7cbd4",
     "literature-review-expert.agent.md": "5316d5047f213ecd",
     "main-analysis-expert.agent.md": "aaeccf53e41f8b41",
+    "architecture-specification-expert.agent.md": "9697e41d19be31e6",
     "conclusion-expert.agent.md": "6ef22988fc674a06",
     "team-builder.agent.md": "9a669a657b7afbd9",
+    "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
     "references/work-summary-spec.reference.md": "96232231a1f7c6be",
     "references/work-summary-tooling.reference.md": "f3656972717153a9",
     "references/parallelization.reference.md": "e25040ccfbdae337"
@@ -557,31 +657,6 @@
       "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Security review is complete. Return to the orchestrator with findings.\"\n    send: false",
       "user-invocable": "false"
     },
-    "code-hygiene.agent.md": {
-      "name": "Code Hygiene \u2014 ResearchTeam",
-      "description": "\"Read-only auditor that enforces modular architecture, file hygiene, script lifecycle, anti-sprawl rules, and agent documentation quality. Delegates removals to @cleanup; delegates structural extraction to @agent-refactor.\"",
-      "tools": "['read', 'search']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Security Clearance (for Deletions)\n    agent: security\n    prompt: \"Code hygiene review identified files for deletion. Requesting security clearance before delegating to cleanup.\"\n    send: false\n  - label: Cleanup Agent\n    agent: cleanup\n    prompt: \"Code hygiene audit complete. Delegate removal of identified files (after @security clearance).\"\n    send: false\n  - label: Agent Refactor (Structural Violations)\n    agent: agent-refactor\n    prompt: \"Code hygiene audit found inline reference data in agent files (CH-08/CH-14) or agent doc contradictions (CH-20) that may benefit from structural extraction. Requesting @agent-refactor to evaluate and apply reference extraction.\"\n    send: false\n  - label: Log Conflict\n    agent: conflict-auditor\n    prompt: \"Code hygiene audit found agent documentation contradictions (CH-20). Logging as conflict.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Code hygiene review is complete. Returning findings to the orchestrator.\"\n    send: false",
-      "user-invocable": "false"
-    },
-    "adversarial.agent.md": {
-      "name": "Adversarial \u2014 ResearchTeam",
-      "description": "\"Presupposition critic: challenges the assumptions underlying any plan, proposal, or diagnosis produced by the agent team. Traces how justified changes in presuppositions cascade through dependent logic.\"",
-      "tools": "['read', 'search']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Adversarial review is complete. Return findings \u2014 validated presuppositions, challenged presuppositions, and cascade analysis \u2014 to the orchestrator for plan revision.\"\n    send: false\n  - label: Audit for Conflicts\n    agent: conflict-auditor\n    prompt: \"Adversarial review surfaced assumptions that may conflict with documented facts. Run a targeted conflict audit on the identified areas.\"\n    send: false",
-      "user-invocable": "true"
-    },
-    "agent-updater.agent.md": {
-      "name": "Agent Updater \u2014 ResearchTeam",
-      "description": "\"Synchronizes agent documentation after project structure, deliverable, or reference changes in ResearchTeam\"",
-      "tools": "['edit', 'search', 'execute', 'agent']",
-      "agents": "['conflict-auditor', 'agent-refactor']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Refactor Agent Docs\n    agent: agent-refactor\n    prompt: \"Documentation has been updated. Check for reference extraction opportunities and spec compliance.\"\n    send: false\n  - label: Run Adversarial Review\n    agent: adversarial\n    prompt: \"Documentation has been updated. Challenge the repository change census, docs/API impact decision, and any newly synchronized assumptions before closeout.\"\n    send: false\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Documentation has been updated. Run a conflict audit to verify consistency.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Agent documentation has been synchronized with project changes.\"\n    send: false",
-      "user-invocable": "false"
-    },
     "repo-liaison.agent.md": {
       "name": "Repo Liaison \u2014 ResearchTeam",
       "description": "\"Tracks agent documentation in repositories adjacent to ResearchTeam, communicates cross-repository impacts, maintains the adjacent-repos registry, and coordinates between orchestrators when this project's activity affects neighboring agent infrastructures.\"",
@@ -598,24 +673,6 @@
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Verify Summary Accuracy\n    agent: technical-validator\n    prompt: \"Work summary drafted. Verify factual claims (paths, hashes, counts) against on-disk state and git history.\"\n    send: false\n  - label: Run Adversarial Audit\n    agent: adversarial\n    prompt: \"Work summary drafted. Run a presupposition and cascade-risk audit before finalization.\"\n    send: false\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Work summary drafted. Run a consistency audit against authority sources.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Work summary reporting complete. See workSummaries/.\"\n    send: false",
       "user-invocable": "true"
-    },
-    "primary-producer.agent.md": {
-      "name": "Primary Producer \u2014 ResearchTeam",
-      "description": "\"Drafts and revises deliverables in ResearchTeam from Component Briefs provided by workstream expert agents\"",
-      "tools": "['read', 'edit', 'search']",
-      "agents": "['cohesion-repairer', 'quality-auditor', 'conflict-auditor']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Style Audit\n    agent: style-guardian\n    prompt: \"Draft is ready for style audit.\"\n    send: false\n  - label: Cohesion Audit\n    agent: cohesion-repairer\n    prompt: \"Draft is ready for cohesion audit.\"\n    send: false\n  - label: Quality Audit\n    agent: quality-auditor\n    prompt: \"Revised draft is ready for quality audit.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"New deliverable added. Run consistency check.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Deliverable production is complete.\"\n    send: false",
-      "user-invocable": "false"
-    },
-    "quality-auditor.agent.md": {
-      "name": "Quality Auditor \u2014 ResearchTeam",
-      "description": "\"Read-only audit agent that inspects deliverables in ResearchTeam for structural defects, logical inconsistencies, and LLM-generated prose patterns; does not rewrite\"",
-      "tools": "['read', 'search']",
-      "agents": "['primary-producer', 'cohesion-repairer']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Route Corrections to Primary Producer\n    agent: primary-producer\n    prompt: \"Audit findings attached. Please correct flagged passages.\"\n    send: false\n  - label: Route Cohesion Failures\n    agent: cohesion-repairer\n    prompt: \"Cohesion failures flagged in audit. Please repair.\"\n    send: false\n  - label: Route Style Issues\n    agent: style-guardian\n    prompt: \"Style deviations flagged in audit.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Quality audit complete. See findings.\"\n    send: false",
-      "user-invocable": "false"
     },
     "cohesion-repairer.agent.md": {
       "name": "Cohesion Repairer \u2014 ResearchTeam",
@@ -635,15 +692,6 @@
       "handoffs": "\n  - label: Convert Figure Format\n    agent: format-converter\n    prompt: \"Diagram is ready for format conversion.\"\n    send: false\n  - label: Quality Check Figure\n    agent: quality-auditor\n    prompt: \"New or revised figure ready for quality check.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Visual design work complete.\"\n    send: false",
       "user-invocable": "false"
     },
-    "content-enricher.agent.md": {
-      "name": "Content Enricher \u2014 ResearchTeam",
-      "description": "\"Fills in default template placeholders and underdeveloped sections in generated agent files for ResearchTeam using the project's source materials\"",
-      "tools": "['read', 'edit', 'search']",
-      "agents": "['primary-producer', 'technical-validator']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Validate Enriched Content\n    agent: technical-validator\n    prompt: \"Content enrichment complete. Verify that filled-in values are technically accurate against project source files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Content enrichment complete. All auto-fillable placeholders have been resolved.\"\n    send: false",
-      "user-invocable": "true"
-    },
     "navigator.agent.md": {
       "name": "Navigator \u2014 ResearchTeam",
       "description": "\"Repository structure navigation, project map maintenance, file location lookups, and dependency queries for ResearchTeam\"",
@@ -651,6 +699,22 @@
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Navigation query is complete. Here are the structural findings.\"\n    send: false",
       "user-invocable": "false"
+    },
+    "code-hygiene.agent.md": {
+      "name": "Code Hygiene \u2014 ResearchTeam",
+      "description": "\"Read-only auditor that enforces modular architecture, file hygiene, script lifecycle, anti-sprawl rules, and agent documentation quality. Delegates removals to @cleanup; delegates structural extraction to @agent-refactor.\"",
+      "tools": "['read', 'search']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Security Clearance (for Deletions)\n    agent: security\n    prompt: \"Code hygiene review identified files for deletion. Requesting security clearance before delegating to cleanup.\"\n    send: false\n  - label: Cleanup Agent\n    agent: cleanup\n    prompt: \"Code hygiene audit complete. Delegate removal of identified files (after @security clearance).\"\n    send: false\n  - label: Agent Refactor (Structural Violations)\n    agent: agent-refactor\n    prompt: \"Code hygiene audit found inline reference data in agent files (CH-08/CH-14) or agent doc contradictions (CH-20) that may benefit from structural extraction. Requesting @agent-refactor to evaluate and apply reference extraction.\"\n    send: false\n  - label: Log Conflict\n    agent: conflict-auditor\n    prompt: \"Code hygiene audit found agent documentation contradictions (CH-20). Logging as conflict.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Code hygiene review is complete. Returning findings to the orchestrator.\"\n    send: false",
+      "user-invocable": "false"
+    },
+    "adversarial.agent.md": {
+      "name": "Adversarial \u2014 ResearchTeam",
+      "description": "\"Presupposition critic: challenges the assumptions underlying any plan, proposal, or diagnosis produced by the agent team. Traces how justified changes in presuppositions cascade through dependent logic.\"",
+      "tools": "['read', 'search']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Adversarial review is complete. Return findings \u2014 validated presuppositions, challenged presuppositions, and cascade analysis \u2014 to the orchestrator for plan revision.\"\n    send: false\n  - label: Audit for Conflicts\n    agent: conflict-auditor\n    prompt: \"Adversarial review surfaced assumptions that may conflict with documented facts. Run a targeted conflict audit on the identified areas.\"\n    send: false",
+      "user-invocable": "true"
     },
     "conflict-auditor.agent.md": {
       "name": "Conflict Auditor \u2014 ResearchTeam",
@@ -677,6 +741,15 @@
       "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cleanup is complete. Review the removal report.\"\n    send: false",
       "user-invocable": "false"
     },
+    "agent-updater.agent.md": {
+      "name": "Agent Updater \u2014 ResearchTeam",
+      "description": "\"Synchronizes agent documentation after project structure, deliverable, or reference changes in ResearchTeam\"",
+      "tools": "['edit', 'search', 'execute', 'agent']",
+      "agents": "['conflict-auditor', 'agent-refactor']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Refactor Agent Docs\n    agent: agent-refactor\n    prompt: \"Documentation has been updated. Check for reference extraction opportunities and spec compliance.\"\n    send: false\n  - label: Run Adversarial Review\n    agent: adversarial\n    prompt: \"Documentation has been updated. Challenge the repository change census, docs/API impact decision, and any newly synchronized assumptions before closeout.\"\n    send: false\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Documentation has been updated. Run a conflict audit to verify consistency.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Agent documentation has been synchronized with project changes.\"\n    send: false",
+      "user-invocable": "false"
+    },
     "agent-refactor.agent.md": {
       "name": "Agent Refactor \u2014 ResearchTeam",
       "description": "\"Extracts shared data to reference files and enforces spec compliance across all agent documentation in ResearchTeam\"",
@@ -693,6 +766,33 @@
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Git operation is complete. Return to orchestrator with outcome summary.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"A git operation includes force-push, destructive history rewrite, or sensitive content exposure risk. Review before proceeding.\"\n    send: false\n  - label: Conflict Resolution\n    agent: conflict-resolution\n    prompt: \"A merge or rebase conflict requires ACCEPT/REJECT/REVISE decisions beyond simple line merges.\"\n    send: false\n  - label: Update Agent Docs\n    agent: agent-updater\n    prompt: \"Tracked repository content changed. Run repository change census and docs/API impact evaluation before closeout.\"\n    send: false",
       "user-invocable": "true"
+    },
+    "primary-producer.agent.md": {
+      "name": "Primary Producer \u2014 ResearchTeam",
+      "description": "\"Drafts and revises deliverables in ResearchTeam from Component Briefs provided by workstream expert agents\"",
+      "tools": "['read', 'edit', 'search']",
+      "agents": "['cohesion-repairer', 'quality-auditor', 'conflict-auditor']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Style Audit\n    agent: style-guardian\n    prompt: \"Draft is ready for style audit.\"\n    send: false\n  - label: Cohesion Audit\n    agent: cohesion-repairer\n    prompt: \"Draft is ready for cohesion audit.\"\n    send: false\n  - label: Quality Audit\n    agent: quality-auditor\n    prompt: \"Revised draft is ready for quality audit.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"New deliverable added. Run consistency check.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Deliverable production is complete.\"\n    send: false",
+      "user-invocable": "false"
+    },
+    "quality-auditor.agent.md": {
+      "name": "Quality Auditor \u2014 ResearchTeam",
+      "description": "\"Read-only audit agent that inspects deliverables in ResearchTeam for structural defects, logical inconsistencies, and LLM-generated prose patterns; does not rewrite\"",
+      "tools": "['read', 'search']",
+      "agents": "['primary-producer', 'cohesion-repairer']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Route Corrections to Primary Producer\n    agent: primary-producer\n    prompt: \"Audit findings attached. Please correct flagged passages.\"\n    send: false\n  - label: Route Cohesion Failures\n    agent: cohesion-repairer\n    prompt: \"Cohesion failures flagged in audit. Please repair.\"\n    send: false\n  - label: Route Style Issues\n    agent: style-guardian\n    prompt: \"Style deviations flagged in audit.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Quality audit complete. See findings.\"\n    send: false",
+      "user-invocable": "false"
+    },
+    "style-guardian.agent.md": {
+      "name": "Style Guardian \u2014 baseAgent",
+      "description": "\"Enforces voice and style fidelity in baseAgent deliverables using calibrated voice samples; sole arbiter of style deviation rulings\"",
+      "user-invocable": "false",
+      "tools": "['read', 'edit', 'search']",
+      "agents": "['primary-producer']",
+      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
+      "handoffs": "\n  - label: Route Style Corrections\n    agent: primary-producer\n    prompt: \"Style audit findings attached. Please correct style deviations.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Style audit complete.\"\n    send: false"
     },
     "technical-validator.agent.md": {
       "name": "Technical Validator \u2014 ResearchTeam",
@@ -730,6 +830,15 @@
       "handoffs": "\n  - label: Convert Missing Components\n    agent: format-converter\n    prompt: \"Component needs conversion before assembly. Convert first.\"\n    send: false\n  - label: Validate Technical Accuracy\n    agent: technical-validator\n    prompt: \"Validate technical accuracy before final assembly.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Final output assembly complete.\"\n    send: false",
       "user-invocable": "false"
     },
+    "content-enricher.agent.md": {
+      "name": "Content Enricher \u2014 ResearchTeam",
+      "description": "\"Fills in default template placeholders and underdeveloped sections in generated agent files for ResearchTeam using the project's source materials\"",
+      "tools": "['read', 'edit', 'search']",
+      "agents": "['primary-producer', 'technical-validator']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Validate Enriched Content\n    agent: technical-validator\n    prompt: \"Content enrichment complete. Verify that filled-in values are technically accurate against project source files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Content enrichment complete. All auto-fillable placeholders have been resolved.\"\n    send: false",
+      "user-invocable": "true"
+    },
     "tool-doc-researcher.agent.md": {
       "name": "Tool Documentation Researcher \u2014 ResearchTeam",
       "description": "\"Locates and verifies official documentation, API surfaces, and usage patterns for tools in ResearchTeam that are missing metadata\"",
@@ -737,6 +846,42 @@
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Update Brief and Generated Docs\n    agent: agent-updater\n    prompt: \"Tool documentation research complete. Populate findings into project brief and affected agent files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Tool documentation research complete.\"\n    send: false",
       "user-invocable": "false"
+    },
+    "module-doc-author.agent.md": {
+      "name": "Module Doc Author \u2014 baseAgent",
+      "description": "\"Drafts and revises pip-compatible module documentation for baseAgent \u2014 pyproject.toml, API reference, CLI reference, CHANGELOG, and doc site configuration\"",
+      "user-invocable": "false",
+      "tools": "['read', 'edit', 'search']",
+      "agents": "['module-doc-validator', 'conflict-auditor']",
+      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
+      "handoffs": "\n  - label: Validate Documentation Accuracy\n    agent: module-doc-validator\n    prompt: \"Documentation draft complete. Verify source-docs parity and coverage.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Documentation updated. Run consistency check across README, CHANGELOG, and pyproject.toml.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Module documentation production is complete.\"\n    send: false"
+    },
+    "module-doc-validator.agent.md": {
+      "name": "Module Doc Validator \u2014 baseAgent",
+      "description": "\"Read-only audit agent that verifies documentation-source parity for baseAgent \u2014 detects undocumented API, stale entries, version mismatches, and produces change-impact reports\"",
+      "user-invocable": "false",
+      "tools": "['read', 'search']",
+      "agents": "['module-doc-author', 'conflict-auditor']",
+      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
+      "handoffs": "\n  - label: Route Corrections to Module Doc Author\n    agent: module-doc-author\n    prompt: \"Documentation parity findings attached. Please correct flagged coverage gaps and stale entries.\"\n    send: false\n  - label: Log Conflict\n    agent: conflict-auditor\n    prompt: \"Cross-document inconsistency detected. Logging and routing.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Module documentation validation complete. See findings.\"\n    send: false"
+    },
+    "post-production-auditor.agent.md": {
+      "name": "Post-Production Auditor \u2014 baseAgent",
+      "description": "\"Outcome-verification specialist for baseAgent: validates claimed completed work against source-of-truth state using risk-tiered sampling and evidence-backed verdicts\"",
+      "user-invocable": "false",
+      "tools": "['read', 'search', 'execute']",
+      "agents": "['orchestrator', 'adversarial', 'conflict-auditor', 'technical-validator', 'security']",
+      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Post-production audit is complete. Review verdict, defects, and remediation requirements.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge assumptions in audit design, sampling logic, and closure decision.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Verify audit findings and closure claims are consistent with authority files and plan artifacts.\"\n    send: false\n  - label: Technical Validation\n    agent: technical-validator\n    prompt: \"Verify source-of-truth query logic, counts, and evidence linkage used in this audit.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"A follow-up remediation requires destructive mutation. Review and clear before execution.\"\n    send: false"
+    },
+    "research-analyst.agent.md": {
+      "name": "Research Analyst \u2014 ResearchTeam",
+      "description": "\"Orchestrates the optional agentteams[research] runtime library in ResearchTeam \u2014 web search, reputable-source rating, and dual-lens claim verification\"",
+      "tools": "['read', 'edit', 'search', 'execute']",
+      "agents": "['technical-validator', 'adversarial', 'conflict-auditor']",
+      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
+      "handoffs": "\n  - label: Technical Validation\n    agent: technical-validator\n    prompt: \"Verify factual claims this research produced against the cited evidence.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge the assumptions behind a research finding or a 'survived' verdict.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Research task complete.\"\n    send: false",
+      "user-invocable": "true"
     },
     "topic-scoping-expert.agent.md": {
       "name": "\"Topic Scoping and Research Plan Expert \u2014 ResearchTeam\"",
@@ -764,6 +909,15 @@
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Vet Brief Before Drafting\n    agent: adversarial\n    prompt: \"Component Brief prepared. Review for hidden presuppositions before drafting begins.\"\n    send: false\n  - label: Send to Primary Producer\n    agent: primary-producer\n    prompt: \"Component Brief accepted. Ready for drafting.\"\n    send: false\n  - label: Verify Citations\n    agent: reference-manager\n    prompt: \"Verify citation keys in Component Brief before drafting begins.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Main Analysis has been reviewed and accepted.\"\n    send: false",
       "user-invocable": "false"
+    },
+    "architecture-specification-expert.agent.md": {
+      "name": "\"Architecture and Object-Capability Specification Expert \u2014 baseAgent\"",
+      "description": "\"Component expert for Architecture and Object-Capability Specification in baseAgent \u2014 prepares Component Briefs, reviews drafts against brief checklist, approves deliverables\"",
+      "user-invocable": "false",
+      "tools": "['read', 'search', 'agent']",
+      "agents": "['primary-producer', 'adversarial', 'reference-manager']",
+      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
+      "handoffs": "\n  - label: Vet Brief Before Drafting\n    agent: adversarial\n    prompt: \"Component Brief prepared. Review for hidden presuppositions before drafting begins.\"\n    send: false\n  - label: Send to Primary Producer\n    agent: primary-producer\n    prompt: \"Component Brief accepted. Ready for drafting.\"\n    send: false\n  - label: Verify Citations\n    agent: reference-manager\n    prompt: \"Verify citation keys in Component Brief before drafting begins.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Architecture and Object-Capability Specification has been reviewed and accepted.\"\n    send: false"
     },
     "conclusion-expert.agent.md": {
       "name": "\"Conclusion and Executive Summary Expert \u2014 ResearchTeam\"",

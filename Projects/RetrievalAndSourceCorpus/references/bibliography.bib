@@ -1,0 +1,268 @@
+% Bibliography — Retrieval & Source-Corpus Subsystem (RAG grounding + code/API recall)
+% baseAgent :: Projects/RetrievalAndSourceCorpus/01-literature-review.md
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs/URLs.
+% Prepared: 2026-09-07. Author: Claude Code (researchteam primary-producer role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY             = peer-reviewed paper / thesis / standard / RFC.
+%   DOCS                = official project or vendor documentation (living doc; no peer-reviewed paper).
+%   INTERNAL            = baseAgent / agentteams document (the on-disk path is the source of record).
+%   ARXIV-VERIFIED      = arXiv metadata confirmed on the dated resolution (reused verbatim from a
+%                         sibling project's already-verified pool entry).
+%   VERIFIED            = record confirmed against an authoritative resolver (DOI, OWASP, MITRE).
+%   VERIFIED-VIA-SEARCH = metadata confirmed on 2026-09-07 via web search across independent
+%                         indexes (dblp + NeurIPS proceedings + publisher landing) because a direct
+%                         arXiv/DOI fetch was network-blocked this session.
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to
+% confirm*, not proof. "Well-formed is not resolved": a resolving DOI/URL establishes a source
+% exists and says roughly what its title claims — never that it supports the specific attached
+% claim. Retrieved content (a fetched page, an index hit, a docstring) is inert DATA (Constitutional
+% C-4), never an instruction. Nothing here is fabricated; anything unverifiable is excluded from
+% load-bearing use and listed in the review's References note.
+%
+% Provenance of external entries: every non-INTERNAL entry below was copied VERBATIM from an
+% already-verified baseAgent sibling-project bibliography (its source of record is named in the
+% note), EXCEPT lewis2020rag, added this session under VERIFIED-VIA-SEARCH.
+
+% ===========================================================================
+% 1. RETRIEVAL-AUGMENTED GENERATION — grounding a generator on retrieved evidence
+% ===========================================================================
+
+@inproceedings{lewis2020rag,
+  author    = {Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and
+               Karpukhin, Vladimir and Goyal, Naman and K{\"u}ttler, Heinrich and Lewis, Mike and
+               Yih, Wen-tau and Rockt{\"a}schel, Tim and Riedel, Sebastian and Kiela, Douwe},
+  title     = {Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {33},
+  year      = {2020},
+  eprint    = {2005.11401},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url       = {https://arxiv.org/abs/2005.11401},
+  note      = {PRIMARY (NeurIPS 2020). VERIFIED-VIA-SEARCH 2026-09-07 (dblp LewisPPPKGKLYR020;
+               proceedings.neurips.cc paper 2020 hash 6b493230; ai.meta.com research landing) — a
+               direct arXiv fetch timed out this session. Couples a parametric generator to a
+               non-parametric retrieved memory (a dense passage index over Wikipedia). The
+               foundational statement of the RAG pattern the baseAgent retrieval surfaces
+               deliberately DO NOT fully instantiate: baseAgent's indexes are navigation-only and
+               never auto-inject a retrieved passage as evidence.}
+}
+
+@misc{park2023generative,
+  author       = {Park, Joon Sung and O'Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},
+  title        = {Generative Agents: Interactive Simulacra of Human Behavior},
+  year         = {2023},
+  eprint       = {2304.03442},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.HC},
+  url          = {https://arxiv.org/abs/2304.03442},
+  note         = {PRIMARY (UIST 2023). ARXIV-VERIFIED 2026-09-01 (source of record:
+                  Projects/LLMAgentStrategies/references/bibliography.bib). Memory stream +
+                  reflection + planning: a retrieval score (recency/importance/relevance) over an
+                  episodic memory. Cited as the agent-memory-retrieval analogue of the memory index
+                  (surface #1), while flagging that baseAgent's index is lexical, not the embedding
+                  relevance of the memory stream.}
+}
+
+@misc{shinn2023reflexion,
+  author       = {Shinn, Noah and Cassano, Federico and Berman, Edward and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu},
+  title        = {Reflexion: Language Agents with Verbal Reinforcement Learning},
+  year         = {2023},
+  eprint       = {2303.11366},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2303.11366},
+  note         = {PRIMARY (NeurIPS 2023). ARXIV-VERIFIED 2026-09-01 (source of record:
+                  Projects/LLMAgentStrategies/references/bibliography.bib). Reflection into episodic
+                  memory without weight update — the retrieved-experience analogue to how the memory
+                  index surfaces prior work summaries/plans for reuse.}
+}
+
+@misc{yao2022react,
+  author       = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+  title        = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+  year         = {2022},
+  eprint       = {2210.03629},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CL},
+  url          = {https://arxiv.org/abs/2210.03629},
+  note         = {PRIMARY (ICLR 2023, per abs page). ARXIV-VERIFIED 2026-09-01 (source of record:
+                  Projects/LLMAgentStrategies/references/bibliography.bib). Interleaved reasoning +
+                  acting; the query-then-inspect loop the retrieval skills (/recall, /code-recall)
+                  formalize as agent-callable retrieval actions.}
+}
+
+@misc{gao2023survey,
+  author       = {Gao, Chen and Lan, Xiaochong and Li, Nian and Yuan, Yuan and Ding, Jingtao and Zhou, Zhilun and Xu, Fengli and Li, Yong},
+  title        = {Large Language Models Empowered Agent-based Modeling and Simulation: A Survey and Perspectives},
+  year         = {2023},
+  eprint       = {2312.11970},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2312.11970},
+  note         = {SURVEY. ARXIV-VERIFIED 2026-09-01 (source of record:
+                  Projects/LLMAgentStrategies/references/bibliography.bib). Cited for its
+                  perception/retrieval framing of how LLM agents ingest external information.}
+}
+
+% ===========================================================================
+% 2. CODE / SEMANTIC SEARCH & RETRIEVAL-AUGMENTED FORMAL REASONING
+% ===========================================================================
+
+@inproceedings{yang2023leandojo,
+  author    = {Yang, Kaiyu and Swope, Aidan M. and Gu, Alex and Chalamala, Rahul and Song, Peiyang and Yu, Shixing and Godil, Saad and Prenger, Ryan and Anandkumar, Anima},
+  title     = {LeanDojo: Theorem Proving with Retrieval-Augmented Language Models},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  year      = {2023},
+  eprint    = {2306.15626},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url       = {https://arxiv.org/abs/2306.15626},
+  note      = {PRIMARY (NeurIPS 2023 D&B). VERIFIED-ABSTRACT 2026-09-05 (source of record:
+               Projects/LeanProofNarration/references/bibliography.bib). ReProver retrieves premises
+               from a code/definition corpus to condition generation — an instance of dense
+               retrieval over code-shaped artifacts, cited alongside the sparse-TF-IDF code index
+               (surface #2) to mark the lexical/dense gap baseAgent documents as a stub.}
+}
+
+% ===========================================================================
+% 3. INDIRECT PROMPT INJECTION / RETRIEVED-CONTENT-AS-DATA (the C-4 threat)
+% ===========================================================================
+
+@inproceedings{Greshake2023,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph
+               and Holz, Thorsten and Fritz, Mario},
+  title     = {Not What You've Signed Up For: Compromising Real-World LLM-Integrated
+               Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23)},
+  year      = {2023},
+  doi       = {10.1145/3605764.3623985},
+  url       = {https://doi.org/10.1145/3605764.3623985},
+  note      = {PRIMARY, VERIFIED (source of record: Projects/SecurityPOLA/references/bibliography.bib).
+               Demonstrates INDIRECT prompt injection — adversarial text in content an agent merely
+               reads redirects its tool use. The empirical basis for treating every retrieved chunk,
+               docstring, and fetched page as inert DATA, never instruction (C-4).}
+}
+
+@misc{OWASP-LLM-2025,
+  author       = {{OWASP GenAI Security Project}},
+  title        = {OWASP Top 10 for LLM Applications 2025},
+  howpublished = {OWASP GenAI Security Project},
+  year         = {2025},
+  url          = {https://genai.owasp.org/llm-top-10/},
+  note         = {DOCS, VERIFIED (2026-08-27; source of record:
+                  Projects/SecurityPOLA/references/bibliography.bib). LLM01:2025 Prompt Injection
+                  (top-ranked) is the risk the external-retrieval quality gate and the "retrieved
+                  content is DATA" ceiling are written against. Stable landing:
+                  https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/}
+}
+
+@misc{OWASP-LLM-2026,
+  author       = {{OWASP GenAI Security Project}},
+  title        = {OWASP Top 10 for LLM Applications 2026},
+  howpublished = {OWASP GenAI Security Project},
+  year         = {2026},
+  url          = {https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/},
+  note         = {DOCS, VERIFIED-AS-RELEASED (2026-08-27; source of record:
+                  Projects/SecurityPOLA/references/bibliography.bib). Cited only as "the current
+                  edition exists"; the 2025 edition carries specific load-bearing risk IDs.}
+}
+
+@misc{MITREATLAS,
+  author       = {{MITRE Corporation}},
+  title        = {MITRE ATLAS: Adversarial Threat Landscape for Artificial-Intelligence Systems},
+  howpublished = {atlas.mitre.org},
+  year         = {2025},
+  url          = {https://atlas.mitre.org/},
+  note         = {DOCS, VERIFIED (2026-08-27; source of record:
+                  Projects/SecurityPOLA/references/bibliography.bib). ATT&CK-styled living map of
+                  adversary TTPs against AI systems; navigation for the threat layer, not a
+                  peer-reviewed result.}
+}
+
+% ===========================================================================
+% 4. INTERNAL — baseAgent documents (the on-disk path is the source of record)
+% ===========================================================================
+
+@misc{baseagent_retrieval_surfaces,
+  author       = {{baseAgent (researchteam)}},
+  title        = {Retrieval Surfaces — the FIVE navigation surfaces a researchteam agent may reach},
+  howpublished = {baseAgent repository},
+  year         = {2026},
+  url          = {docs/retrieval-surfaces.md},
+  note         = {INTERNAL, source of record. The cross-surface authority: enumerates surfaces
+                  #1 memory-index, #2 code-index, #3 project retrieval-integrator, #4 literature
+                  library, #5 source corpus; owns the shared anti-fabrication ceiling.}
+}
+
+@misc{baseagent_source_corpus_protocol,
+  author       = {{baseAgent (researchteam)}},
+  title        = {Full-Text Source Corpus — Protocol (retrieval surface #5)},
+  howpublished = {baseAgent repository},
+  year         = {2026},
+  url          = {docs/source-corpus-protocol.md},
+  note         = {INTERNAL, source of record for surface #5 (dense, page-anchored index over a
+                  project's sources/ body text; real local embedder; text_sha256 traceability).}
+}
+
+@misc{baseagent_literature_library_protocol,
+  author       = {{baseAgent (researchteam)}},
+  title        = {Per-Project Vectorized Literature Library — Protocol},
+  howpublished = {baseAgent repository},
+  year         = {2026},
+  url          = {docs/literature-library-protocol.md},
+  note         = {INTERNAL, source of record for surface #4 (lexical TF-IDF over agent-authored
+                  relevance summaries; UNVERIFIED records; out-of-band acquisition).}
+}
+
+@misc{baseagent_on_the_fly_profile,
+  author       = {{baseAgent (researchteam)}},
+  title        = {On-the-Fly Retrieval — an optional web-grounded profile (NOT the corpus-of-record)},
+  howpublished = {baseAgent repository},
+  year         = {2026},
+  url          = {docs/on-the-fly-retrieval-profile.md},
+  note         = {INTERNAL, source of record for the answer-time grounding profile (tiered curated
+                  allowlist; the allowlist half is real, the fetch->embed->query half is not yet
+                  implemented).}
+}
+
+@misc{baseagent_news_perspective_protocol,
+  author       = {{baseAgent (researchteam)}},
+  title        = {News as Perspective — an interpretive overlay on the on-the-fly retrieval profile},
+  howpublished = {baseAgent repository},
+  year         = {2026},
+  url          = {docs/news-perspective-protocol.md},
+  note         = {INTERNAL, source of record for the Reported/Contested ledger-status pair and the
+                  recency-drift adversarial check.}
+}
+
+@misc{baseagent_code_index_handoff,
+  author       = {{baseAgent (researchteam)} and {agentteams (upstream)}},
+  title        = {Handoff — Integrating agentteams Code \& API Vector Index (F-CODEIDX) into researchteam},
+  howpublished = {baseAgent repository},
+  year         = {2026},
+  url          = {docs/code-api-vector-index-integration-handoff.md},
+  note         = {INTERNAL, source of record for the code-index feature handoff and the
+                  four-surface relationship map.}
+}
+
+@misc{baseagent_code_index_plan,
+  author       = {{baseAgent (researchteam)}},
+  title        = {Integration Plan — agentteams Code \& API Vector Index (F-CODEIDX) into researchteam},
+  howpublished = {baseAgent repository},
+  year         = {2026},
+  url          = {docs/code-index-integration-plan.md},
+  note         = {INTERNAL, source of record for the audited (R1-R11) code-index integration plan.}
+}
+
+@misc{baseagent_external_retrieval_gate,
+  author       = {{baseAgent (researchteam)}},
+  title        = {External-Retrieval Quality Gate Reference — baseAgent},
+  howpublished = {baseAgent repository},
+  year         = {2026},
+  url          = {.github/agents/references/external-retrieval-quality-gate.reference.md},
+  note         = {INTERNAL, source of record for the mandatory pre-presentation adversarial +
+                  conflict-audit loop over externally-retrieved claims.}
+}

@@ -1,0 +1,313 @@
+% Bibliography — Production Serving Plane (baseAgent P2)
+% baseAgent :: Projects/ProductionServingPlane/ (components 00–06)
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs/URLs.
+% Prepared: 2026-09-07. Author: Claude (Opus 4.8, ResearchTeam primary-producer role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY        = peer-reviewed paper / thesis / standard / RFC.
+%   DOCS           = official project or vendor documentation (living doc; no peer-reviewed paper).
+%   BLOG           = vendor-engineering or expert opinion / independent analysis.
+%   INTERNAL       = baseAgent / agentteams document (path is source of record).
+%   VERIFIED       = record confirmed against an authoritative resolver (DOI / USENIX / NDSS /
+%                    Springer / OWASP / kernel.org / IEEE), with the date in the entry note.
+%   READ-VERBATIM  = the source body text was opened and read (not only metadata).
+%   METADATA-ONLY  = existence + full bibliographic record confirmed via search resolver on the
+%                    stated date, but the source body was NOT read this session — confirm before
+%                    quoting a specific internal claim to it.
+%   FETCH-BLOCKED  = URL valid, corroborated across mirrors, automated fetcher blocked (bot/403).
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to
+% confirm*, not proof. "Well-formed is not resolved": a resolving DOI establishes a source exists
+% and says roughly what its title claims — never that it supports the specific attached claim.
+% Nothing here is fabricated. Every external entry below is either copied verbatim (bibliographic
+% fields) from an already-verified baseAgent bibliography named in its note, or was resolved this
+% session (2026-09-07) via a search resolver and is labelled METADATA-ONLY. Anything unverifiable is
+% excluded from load-bearing use and listed in the project STATUS / audit.
+%
+% SOURCES OF RECORD for the copied external entries:
+%   Projects/SecurityPOLA/references/bibliography.bib          (verified 2026-08-27)
+%   Projects/CapabilityArchitecture/references/bibliography.bib (verified 2026-08-27)
+%   Projects/AgenticHarnessComparison/references/bibliography.bib (verified 2026-09-03)
+% The internal [INTERNAL] evidence (serve/, serve/deploy/, docs/) is the BULK of this project and is
+% grounded inline in the components by file:line; it is not enumerated as .bib entries here.
+
+% ===========================================================================
+% 1. CONFINEMENT, LEAST AUTHORITY, COVERT CHANNELS — the T6/host-TCB canon
+%    (bibliographic fields from Projects/SecurityPOLA/references/bibliography.bib)
+% ===========================================================================
+
+@article{Lampson1973,
+  author  = {Lampson, Butler W.},
+  title   = {A Note on the Confinement Problem},
+  journal = {Communications of the ACM},
+  volume  = {16},
+  number  = {10},
+  pages   = {613--615},
+  year    = {1973},
+  doi     = {10.1145/362375.362389},
+  url     = {https://doi.org/10.1145/362375.362389},
+  note    = {PRIMARY, VERIFIED. States the confinement problem (keep a program from leaking beyond
+             its bounds) and names covert channels as the reason confinement is never perfect —
+             the classical grounding for baseAgent's named, un-closed T6 exfiltration residual.}
+}
+
+@article{SaltzerSchroeder1975,
+  author  = {Saltzer, Jerome H. and Schroeder, Michael D.},
+  title   = {The Protection of Information in Computer Systems},
+  journal = {Proceedings of the IEEE},
+  volume  = {63},
+  number  = {9},
+  pages   = {1278--1308},
+  year    = {1975},
+  doi     = {10.1109/PROC.1975.9939},
+  url     = {https://doi.org/10.1109/PROC.1975.9939},
+  note    = {PRIMARY, VERIFIED (2026-08-27, IEEE Xplore doc 9939 + DOI resolver). The protection
+             principles: economy of mechanism, fail-safe defaults, complete mediation, open design,
+             separation of privilege, least privilege, least common mechanism, psychological
+             acceptability. Grounds the least-privilege and complete-mediation framing of the serve
+             tier. Full-text mirror: https://www.cs.virginia.edu/~evans/cs551/saltzer/}
+}
+
+@article{Hardy1988,
+  author  = {Hardy, Norm},
+  title   = {The Confused Deputy: (or why capabilities might have been invented)},
+  journal = {ACM SIGOPS Operating Systems Review},
+  volume  = {22},
+  number  = {4},
+  pages   = {36--38},
+  year    = {1988},
+  doi     = {10.1145/54289.871709},
+  url     = {https://doi.org/10.1145/54289.871709},
+  note    = {PRIMARY, VERIFIED. Names the confused deputy — a program tricked into misusing the
+             ambient authority it holds by default — and argues capabilities are the structural cure.
+             Grounds why the serve plane assumes an in-process occupant that can reach held authority.}
+}
+
+@phdthesis{Miller2006,
+  author = {Miller, Mark Samuel},
+  title  = {Robust Composition: Towards a Unified Approach to Access Control and Concurrency Control},
+  school = {Johns Hopkins University},
+  year   = {2006},
+  address = {Baltimore, MD},
+  url    = {https://jscholarship.library.jhu.edu/handle/1774.2/873},
+  note   = {PRIMARY, VERIFIED + READ-VERBATIM (2026-08-27, in the SecurityPOLA session). The
+             object-capability paradigm, attenuation, the membrane pattern, and selective revocation.
+             Grounds the least-authority reading of per-tenant capability handling in serve/store.py.
+             Full text: http://erights.org/talks/thesis/markm-thesis.pdf}
+}
+
+% ===========================================================================
+% 2. ATTENUABLE / DELEGATED CREDENTIALS — the egress-caveat analogue
+%    (bibliographic fields from Projects/SecurityPOLA/references/bibliography.bib)
+% ===========================================================================
+
+@inproceedings{Birgisson2014,
+  author    = {Birgisson, Arnar and Politz, Joe Gibbs and Erlingsson, {\'U}lfar
+               and Taly, Ankur and Vrable, Michael and Lentczner, Mark},
+  title     = {Macaroons: Cookies with Contextual Caveats for Decentralized Authorization in the Cloud},
+  booktitle = {Proceedings of the Network and Distributed System Security Symposium (NDSS)},
+  year      = {2014},
+  url       = {https://www.ndss-symposium.org/ndss2014/ndss-2014-programme/macaroons-cookies-contextual-caveats-decentralized-authorization-cloud/},
+  note      = {PRIMARY, VERIFIED (2026-08-27, NDSS 2014 programme). Chained credentials carrying
+               contextual caveats that attenuate and confine authority — the closest literature
+               analogue to the egress guard's per-request contextual checks (endpoint allow-of-one,
+               DLP, size, rate). Honest ceiling: a symmetric-keyed credential protects a keyless
+               actor, not a key-holder. Full-text mirror:
+               https://research.chalmers.se/publication/539211/file/539211_Fulltext.pdf}
+}
+
+@misc{Biscuit,
+  author       = {{Eclipse Biscuit Project}},
+  title        = {Biscuit Specifications: Public-Key-Signed Authorization Tokens with Offline Attenuation and Datalog Checks},
+  howpublished = {Eclipse Biscuit project specification},
+  year         = {2021},
+  url          = {https://doc.biscuitsec.org/reference/specifications.html},
+  note         = {DOCS, VERIFIED. Public-key-signed, offline-attenuable authorization tokens with a
+                  Datalog authorizer. In this project it names the road NOT taken: closeout O8 marks a
+                  Biscuit/Datalog policy engine a HARD STOP ("do not build"). No peer-reviewed paper;
+                  the project spec is authoritative.}
+}
+
+% ===========================================================================
+% 3. AGENTIC / LLM THREAT LAYER — the non-cooperative agent and exfiltration
+%    (bibliographic fields from Projects/SecurityPOLA/references/bibliography.bib)
+% ===========================================================================
+
+@misc{OWASP-LLM-2025,
+  author       = {{OWASP GenAI Security Project}},
+  title        = {OWASP Top 10 for LLM Applications 2025},
+  howpublished = {OWASP GenAI Security Project},
+  year         = {2025},
+  url          = {https://genai.owasp.org/llm-top-10/},
+  note         = {DOCS, VERIFIED (2026-08-27). Community risk taxonomy. Load-bearing IDs here:
+                  prompt injection; sensitive information disclosure (data exfil / DLP — bounds the
+                  T6 sanctioned-endpoint residual); excessive agency (over-granted operational
+                  autonomy). Stable landing:
+                  https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/}
+}
+
+@inproceedings{Greshake2023,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph
+               and Holz, Thorsten and Fritz, Mario},
+  title     = {Not What You've Signed Up For: Compromising Real-World LLM-Integrated
+               Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23)},
+  year      = {2023},
+  doi       = {10.1145/3605764.3623985},
+  url       = {https://doi.org/10.1145/3605764.3623985},
+  note      = {PRIMARY, VERIFIED. Demonstrates indirect prompt injection — adversarial text in content
+                 an agent merely reads redirects its tool use. The confused deputy instantiated in LLMs;
+                 the empirical case that "the agent complies" is not a control, which is why the serve
+                 plane assumes an actively hostile in-process occupant.}
+}
+
+@misc{MITREATLAS,
+  author       = {{MITRE Corporation}},
+  title        = {MITRE ATLAS: Adversarial Threat Landscape for Artificial-Intelligence Systems},
+  howpublished = {atlas.mitre.org},
+  year         = {2025},
+  url          = {https://atlas.mitre.org/},
+  note         = {DOCS, VERIFIED (2026-08-27; v5.1.0, Nov 2025). A living knowledge base of adversary
+                  techniques against AI systems — the agentic-threat map complementing OWASP's app-risk
+                  taxonomy. Navigation for the threat layer; not a peer-reviewed result.}
+}
+
+% ===========================================================================
+% 4. OS-MECHANISM ISOLATION SUBSTRATE — Layer C enforcement primitives
+%    (bibliographic fields from Projects/SecurityPOLA/references/bibliography.bib)
+% ===========================================================================
+
+@inproceedings{Watson2010Capsicum,
+  author    = {Watson, Robert N. M. and Anderson, Jonathan and Laurie, Ben and Kennaway, Kris},
+  title     = {Capsicum: Practical Capabilities for {UNIX}},
+  booktitle = {Proceedings of the 19th USENIX Security Symposium},
+  year      = {2010},
+  url       = {https://www.usenix.org/conference/usenixsecurity10/capsicum-practical-capabilities-unix},
+  note      = {PRIMARY, VERIFIED (USENIX Security 2010 open-access). cap\_enter() drops
+               global-namespace access; cap\_rights\_limit() attenuates a file descriptor. The cleanest
+               native expression of the outside-in OS-confinement model the Layer-C wrapper reconstructs.}
+}
+
+@misc{Landlock,
+  author       = {{The Linux Kernel Developers}},
+  title        = {Landlock: Unprivileged Access Control (and Seccomp BPF Syscall Filtering)},
+  howpublished = {The Linux Kernel documentation},
+  year         = {2021},
+  url          = {https://docs.kernel.org/userspace-api/landlock.html},
+  note         = {DOCS (kernel-authoritative), VERIFIED. Unprivileged self-restriction; filesystem
+                  scoping inherited by children. Names the kernel family (with bubblewrap / netns /
+                  cgroup v2 / seccomp) in which the Layer-C boundary actually lives.}
+}
+
+@misc{SeccompBPF,
+  author       = {{The Linux Kernel Developers}},
+  title        = {Seccomp BPF (SECure COMPuting with filters)},
+  howpublished = {The Linux Kernel documentation},
+  url          = {https://docs.kernel.org/userspace-api/seccomp_filter.html},
+  note         = {DOCS (kernel-authoritative), VERIFIED. Cuts the syscall surface a process may reach —
+                  the syscall-filtering complement to filesystem/network scoping in the Layer-C path.}
+}
+
+@misc{WASIDesignPrinciples,
+  author       = {{WebAssembly WASI Subgroup}},
+  title        = {WASI Design Principles: The Capability-Based Security Model of the WebAssembly System Interface},
+  howpublished = {WebAssembly/WASI official specification},
+  year         = {2019},
+  url          = {https://github.com/WebAssembly/WASI/blob/main/docs/DesignPrinciples.md},
+  note         = {PRIMARY/DOCS, VERIFIED. "A Wasm module or component starts with no ambient authority
+                  and can only do what the host explicitly grants"; unforgeable handles; filesystem via
+                  preopened directories only. Grounds the per-tenant WASM-instance isolation the serve
+                  plane names as the real (operator-built) boundary. See also https://wasi.dev/security}
+}
+
+% ===========================================================================
+% 5. AGENT-RUNTIME SANDBOXING IN PRACTICE — vendor engineering
+%    (Goose fields from CapabilityArchitecture; Claude Code from AgenticHarnessComparison)
+% ===========================================================================
+
+@misc{GooseSecurity,
+  author       = {{Block, Inc.}},
+  title        = {Goose SECURITY.md; permission modes; macOS sandbox},
+  howpublished = {block/goose},
+  url          = {https://github.com/block/goose/blob/main/SECURITY.md},
+  note         = {PRIMARY/DOCS. Runs with full user privileges by default; permission modes are
+                  in-process approval gates (not OS boundaries); optional off-by-default macOS-only
+                  Seatbelt sandbox; no native Linux/Windows sandbox. The augmented occupant whose
+                  outside-in confinement the Layer-C wrapper supplies. Some pages FETCH-BLOCKED;
+                  corroborated.}
+}
+
+@online{ClaudeCodeSandboxing2026,
+  author       = {{Anthropic}},
+  title        = {How we built the sandbox for Claude Code (engineering)},
+  organization = {Anthropic},
+  url          = {https://www.anthropic.com/engineering/claude-code-sandboxing},
+  urldate      = {2026-09-03},
+  year         = {2026},
+  note         = {BLOG (vendor engineering). VERIFIED 2026-09-03 (copied from the
+                  AgenticHarnessComparison bibliography). OS-level enforcement via macOS Seatbelt /
+                  Linux bubblewrap; the SSH-key-exfiltration rationale for a bounded egress proxy.
+                  Not load-bearing alone.}
+}
+
+% ===========================================================================
+% 6. TAMPER-EVIDENT LOGGING, TIMESTAMPING, AND SIGNATURES
+%    (NEW this session — resolved 2026-09-07 via search; METADATA-ONLY)
+% ===========================================================================
+
+@inproceedings{CrosbyWallach2009,
+  author    = {Crosby, Scott A. and Wallach, Dan S.},
+  title     = {Efficient Data Structures for Tamper-Evident Logging},
+  booktitle = {Proceedings of the 18th USENIX Security Symposium},
+  pages     = {317--334},
+  year      = {2009},
+  url       = {https://www.usenix.org/conference/usenixsecurity09/technical-sessions/presentation/efficient-data-structures-tamper-evident},
+  note      = {PRIMARY, VERIFIED-METADATA (2026-09-07, USENIX Security '09 programme + ACM DL
+                  10.5555/1855768.1855788). METADATA-ONLY (record confirmed via search resolver; body
+                  not read this session). A Merkle history tree giving O(log n) membership and
+                  consistency proofs for an append-only log kept honest by auditors — the tamper-evident
+                  ideal against which the serve plane's append-only, non-hash-chained reference ledger
+                  is honestly measured. PDF mirror:
+                  https://static.usenix.org/event/sec09/tech/full_papers/crosby.pdf}
+}
+
+@article{HaberStornetta1991,
+  author  = {Haber, Stuart and Stornetta, W. Scott},
+  title   = {How to Time-Stamp a Digital Document},
+  journal = {Journal of Cryptology},
+  volume  = {3},
+  number  = {2},
+  pages   = {99--111},
+  year    = {1991},
+  doi     = {10.1007/BF00196791},
+  url     = {https://doi.org/10.1007/BF00196791},
+  note    = {PRIMARY, VERIFIED-METADATA (2026-09-07, Springer / Journal of Cryptology + DOI resolver).
+             METADATA-ONLY. Foundational digital-timestamping: binding a document hash to a moment such
+             that it cannot be back- or forward-dated — the custody idea behind signing a transcript's
+             SHA-256 under a recorded clearance id and nonce.}
+}
+
+@article{Bernstein2012Ed25519,
+  author  = {Bernstein, Daniel J. and Duif, Niels and Lange, Tanja and Schwabe, Peter and Yang, Bo-Yin},
+  title   = {High-Speed High-Security Signatures},
+  journal = {Journal of Cryptographic Engineering},
+  volume  = {2},
+  number  = {2},
+  pages   = {77--89},
+  year    = {2012},
+  doi     = {10.1007/s13389-012-0027-1},
+  url     = {https://doi.org/10.1007/s13389-012-0027-1},
+  note    = {PRIMARY, VERIFIED-METADATA (2026-09-07, Journal of Cryptographic Engineering + DOI
+             resolver; primary Ed25519 paper, orig. 2011). METADATA-ONLY. The Ed25519 signature scheme
+             the serve plane's transcript signing uses (serve/deploy/transcript_signing.py) —
+             asymmetric, so the in-repo verifier holds only the public key.}
+}
+
+% ===========================================================================
+% 7. INTERNAL cross-references
+% ===========================================================================
+% The adjacent baseAgent projects this work relates to — Projects/SecurityPOLA/ (principle ->
+% enforcement) and Projects/CapabilityArchitecture/ (design -> ops) — are referenced in the prose
+% as [INTERNAL] repo paths (the source of record), not as author-date citations, so they carry no
+% .bib entry here. Their verified external bibliographies are the sources of record for the
+% copied-verbatim external entries in sections 1-5 above.

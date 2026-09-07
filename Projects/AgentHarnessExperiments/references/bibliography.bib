@@ -1,0 +1,185 @@
+% Bibliography — Agent-Harness Experiments across the baseAgent ABMs (P5 project)
+% baseAgent :: Projects/AgentHarnessExperiments/
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs/URLs where printed.
+% Prepared: 2026-09-07. Author: Claude (Opus 4.8, ResearchTeam primary-producer role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note` / `verification_state`):
+%   PRIMARY              = peer-reviewed paper / thesis / working paper / conference proceedings.
+%   VERIFIED             = record confirmed against an authoritative resolver (CrossRef/DOI, MIT Press,
+%                          arXiv abstract page) on the dated day noted in the entry.
+%   ARXIV-VERIFIED       = arXiv id + metadata confirmed on the arXiv abstract page (dated in-entry).
+%   XREF-VERIFIED        = DOI confirmed live at CrossRef (dated in-entry).
+%   CORPUS-GROUNDED      = title-page metadata read verbatim from a corpus extract + sha256; no DOI when
+%                          none is printed (fail-closed — a later journal version is a DISTINCT record).
+%   CORPUS-QUOTE-VERIFIED= specific quoted text confirmed verbatim against a corpus extract (dated).
+%   REUSED-VERBATIM      = entry copied verbatim from a sibling baseAgent project's verified bibliography;
+%                          the source-of-record project is named in the note.
+%
+% PROVENANCE OF THESE ENTRIES (anti-fabrication, Constitutional Rule 5 + C-4). Every entry below is
+% copied VERBATIM from an already-verified baseAgent bibliography — this project introduces NO new
+% external source and fabricates nothing:
+%   * Schelling1971, EpsteinAxtell1996 <- Projects/ABMComputation/references/bibliography.bib
+%   * gode1993allocative, park2023generative, yao2022react, shinn2023reflexion, li2023econagent
+%       <- Projects/LLMAgentStrategies/references/bibliography.bib
+%   * axtell-emergence-of-firms, hayek-use-of-knowledge-in-society,
+%     alchian-uncertainty-evolution-economic-theory
+%       <- Projects/DistributedGeneticAlgorithms/references/bibliography.bib
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to confirm*,
+% not proof. "Well-formed is not resolved": a resolving DOI establishes a source exists and says roughly
+% what its title claims — never that it supports the specific attached claim. Anything unverifiable is
+% excluded here and listed as UNVERIFIED in the citing component's audit-ready notes.
+%
+% NOTE ON INTERNAL EVIDENCE. This project's load-bearing claims are almost entirely `[INTERNAL]` — real
+% file:line references into experiments/harness/, augment/, models/, and the handoff/TAXONOMY/GLOSSARY
+% docs. Those are cited inline in the components (path is source of record), not as .bib entries.
+
+% ===========================================================================
+% 1. CANONICAL ABM ANCHORS — the four models the harness attaches to
+% ===========================================================================
+
+@article{Schelling1971,
+  author  = {Schelling, Thomas C.},
+  title   = {Dynamic Models of Segregation},
+  journal = {The Journal of Mathematical Sociology},
+  volume  = {1},
+  number  = {2},
+  pages   = {143--186},
+  year    = {1971},
+  doi     = {10.1080/0022250X.1971.9989794},
+  url     = {https://doi.org/10.1080/0022250X.1971.9989794},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The founding demonstration that
+             macro-level segregation EMERGES from micro-level agents with only mild same-neighbor
+             preferences — the canonical proof that aggregate pattern need not mirror individual
+             intent. Grounds baseAgent's emergence / bottom-up theme and the whole premise that a
+             modeled agent is a locally-acting, boundedly-informed unit, not a global optimizer.}
+}
+
+@book{EpsteinAxtell1996,
+  author    = {Epstein, Joshua M. and Axtell, Robert L.},
+  title     = {Growing Artificial Societies: Social Science from the Bottom Up},
+  publisher = {Brookings Institution Press / The MIT Press},
+  address   = {Washington, DC / Cambridge, MA},
+  series    = {Complex Adaptive Systems},
+  year      = {1996},
+  isbn      = {9780262550253},
+  url       = {https://direct.mit.edu/books/monograph/2503/Growing-Artificial-SocietiesSocial-Science-from},
+  note      = {PRIMARY, VERIFIED (2026-08-27, MIT Press catalog + ISBN). The Sugarscape program:
+               a single artificial society from which trade, wealth distributions, migration,
+               combat, disease and cultural transmission are GROWN bottom-up. The paradigm statement
+               of "generative" social science and the archetypal multi-agent framework of simple,
+               trusted, homogeneous-rule agents on a spatial grid — exactly the trust model
+               baseAgent identifies as the foundational blind spot.}
+}
+
+@article{gode1993allocative,
+  author       = {Gode, Dhananjay K. and Sunder, Shyam},
+  title        = {Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality},
+  journal      = {Journal of Political Economy},
+  year         = {1993},
+  volume       = {101},
+  number       = {1},
+  pages        = {119--137},
+  doi          = {10.1086/261868},
+  note         = {PRIMARY. XREF-VERIFIED 2026-09-01 (CrossRef 10.1086/261868). The zero-intelligence (ZI) result our ZI-traders model implements.}
+}
+
+@techreport{axtell-emergence-of-firms,
+  title            = {The Emergence of Firms in a Population of Agents: Local Increasing Returns, Unstable Nash Equilibria, and Power Law Size Distributions},
+  author           = {Robert Axtell},
+  year             = {1999},
+  institution      = {Brookings Institution, Center on Social and Economic Dynamics},
+  type             = {Working Paper},
+  number           = {3},
+  month            = {June},
+  url              = {https://www.brookings.edu/wp-content/uploads/2016/06/firms.pdf},
+  verification_state = {CORPUS-GROUNDED (title, author, series, working-paper number, month/year ALL printed on the title page + sha256; working paper, no DOI). The `url` is a DESCRIPTIVE LOCATOR (Brookings CSED working-paper landing/PDF) — navigation, not a claim — UNVERIFIED until confirmed live.},
+  sourcefile       = {corpus/text/9-axtell-firms.jsonl},
+  sha256           = {90f8431758b351a554dbc821d7c3d7e4090d89f0a0e1b8dcdd643fe275f8b542},
+  bibkey_slug      = {axtell-emergence-of-firms},
+  note             = {CORPUS-GROUNDED. Title page (sha256 above) prints the full title, "Robert Axtell / Center on Social and Economic Dynamics / Working Paper No. 3 / June 1999", "Brookings Institution 1999", NSF grant IRI-9725302. WORKING PAPER -- NO DOI (this is the Brookings CSED WP; a journal version was later published but is a DISTINCT record and is NOT asserted here). Series, number 3, and June 1999 are title-page-grounded. The added `url` is a Brookings-hosted descriptive locator for the working paper (navigation only; NO DOI asserted; fail-closed).},
+}
+
+% ===========================================================================
+% 2. EVOLUTIONARY / AUSTRIAN POLITICAL-ECONOMY ANCHORS (why the phenomena matter)
+% ===========================================================================
+
+@article{hayek-use-of-knowledge-in-society,
+  title            = {The Use of Knowledge in Society},
+  author           = {F. A. Hayek},
+  year             = {1945},
+  journal          = {The American Economic Review},
+  volume           = {35},
+  number           = {4},
+  pages            = {519--530},
+  url              = {https://www.jstor.org/stable/1809376},
+  verification_state = {CORPUS-GROUNDED (title, author, journal, volume, issue, year, pages ALL printed on the JSTOR title page + sha256; no DOI asserted)},
+  sourcefile       = {corpus/text/hayek-the-use-of-knowledge-in-society.jsonl},
+  sha256           = {59f549abaad07243c9876d2217d0a09ec64277f4bca3ddf48d090fe916906899},
+  bibkey_slug      = {hayek-use-of-knowledge-in-society},
+  note             = {CORPUS-GROUNDED (strong). JSTOR cover page (sha256 above) prints "The Use of Knowledge in Society / F. A. Hayek / The American Economic Review, Vol. 35, No. 4. (Sep., 1945), pp. 519-530". Journal, volume 35, issue 4, year 1945, pages 519-530 are title-page-grounded. The `url` is the canonical JSTOR stable form of the printed sici; UNVERIFIED until confirmed live. NO DOI ASSERTED (none printed; fail-closed).},
+}
+
+@article{alchian-uncertainty-evolution-economic-theory,
+  title            = {Uncertainty, Evolution, and Economic Theory},
+  author           = {Armen A. Alchian},
+  year             = {1950},
+  journal          = {The Journal of Political Economy},
+  volume           = {58},
+  number           = {3},
+  pages            = {211--221},
+  url              = {https://www.jstor.org/stable/1827159},
+  verification_state = {CORPUS-GROUNDED (title, author, journal, volume, issue, year, pages ALL printed on the JSTOR title page + sha256; no DOI asserted)},
+  sourcefile       = {corpus/text/alchian-evolution-uncertainty-and-economic-theory.jsonl},
+  sha256           = {03bf70eaf3680815a3c6c733a56b0591bcadfcfa9b7558b9f7564fedb9e9fd57},
+  bibkey_slug      = {alchian-uncertainty-evolution-economic-theory},
+  note             = {CORPUS-GROUNDED (strong). JSTOR cover page (sha256 above; OCR method, conf 93.85) prints "Uncertainty, Evolution, and Economic Theory / Armen A. Alchian / The Journal of Political Economy, Volume 58, Issue 3 (Jun., 1950), 211-221". Journal, volume 58, issue 3, year 1950, pages 211-221 are title-page-grounded. The `url` is the canonical JSTOR stable form of the sici printed on the page; treat as UNVERIFIED until the stable id is confirmed live. NO DOI ASSERTED (none printed; the publisher DOI 10.1086/256940 was not confirmed at source; fail-closed).},
+}
+
+% ===========================================================================
+% 3. LLM-AGENT ARCHITECTURE ANCHORS (the altitude the harness raises toward)
+% ===========================================================================
+
+@misc{park2023generative,
+  author       = {Park, Joon Sung and O'Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},
+  title        = {Generative Agents: Interactive Simulacra of Human Behavior},
+  year         = {2023},
+  eprint       = {2304.03442},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.HC},
+  url          = {https://arxiv.org/abs/2304.03442},
+  note         = {PRIMARY (UIST 2023). ARXIV-VERIFIED 2026-09-01. Memory stream + reflection + planning architecture.}
+}
+
+@misc{yao2022react,
+  author       = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+  title        = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+  year         = {2022},
+  eprint       = {2210.03629},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CL},
+  url          = {https://arxiv.org/abs/2210.03629},
+  note         = {PRIMARY (ICLR 2023, per abs page). ARXIV-VERIFIED 2026-09-01. Interleaved reasoning + acting loop.}
+}
+
+@misc{shinn2023reflexion,
+  author       = {Shinn, Noah and Cassano, Federico and Berman, Edward and Gopinath, Ashwin and Narasimhan, Karthik and Yao, Shunyu},
+  title        = {Reflexion: Language Agents with Verbal Reinforcement Learning},
+  year         = {2023},
+  eprint       = {2303.11366},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2303.11366},
+  note         = {PRIMARY (NeurIPS 2023). ARXIV-VERIFIED 2026-09-01. Verbal RL: reflect on failure into episodic memory, no weight update.}
+}
+
+@misc{li2023econagent,
+  author       = {Li, Nian and Gao, Chen and Li, Mingyu and Li, Yong and Liao, Qingmin},
+  title        = {{EconAgent}: Large Language Model-Empowered Agents for Simulating Macroeconomic Activities},
+  year         = {2023},
+  eprint       = {2310.10436},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.AI},
+  url          = {https://arxiv.org/abs/2310.10436},
+  note         = {PRIMARY (ACL 2024). ARXIV-VERIFIED 2026-09-01. Households/firms; work + consumption decisions with memory + reflection.}
+}

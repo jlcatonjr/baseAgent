@@ -1,0 +1,315 @@
+% Bibliography — Visualization and Trace-Rendering Subsystem (baseAgent)
+% baseAgent :: Projects/VisualizationAndTrace/01-literature-review.md (+ 04-conclusion)
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs / URLs.
+% Prepared: 2026-09-07. Author: Claude (Opus 4.8; ResearchTeam primary-producer role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY        = peer-reviewed paper / conference paper / handbook chapter.
+%   SOFTWARE       = canonical software citation (no DOI).
+%   DOCS           = official project or vendor documentation (living doc; no peer-reviewed paper).
+%   TEXTBOOK       = pedagogical text / secondary synthesis (cited as textbook, not as a result).
+%   SECONDARY      = review / tutorial / methods overview.
+%   INTERNAL       = baseAgent document (path is the source of record).
+%   VERIFIED       = record confirmed against an authoritative resolver on the date in the note.
+%   XREF-VERIFIED  = confirmed via CrossRef metadata on the date in the note.
+%   READ-VERBATIM  = the source body text was opened and read (not only metadata).
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to
+% confirm*, not proof. "Well-formed is not resolved": a resolving DOI/valid record establishes a
+% source EXISTS and says roughly what its title claims — never that it supports the SPECIFIC claim
+% a citation attaches to it. Nothing here is fabricated; anything unverifiable is excluded and
+% listed in 01-literature-review.md §7 (UNVERIFIED).
+%
+% PROVENANCE OF THESE ENTRIES (binding). Every entry below is COPIED VERBATIM from an already-
+% verified baseAgent pool bibliography — keys, URLs, DOIs, and notes are unaltered. This project
+% authored NO new bib entry; where a needed source was absent from the pool it was marked UNVERIFIED
+% (01 §7), never invented. Pool sources of record:
+%   * Projects/ABMComputation/references/bibliography.bib     (ODD; docking/alignment; WilenskyRand)
+%   * Projects/ABMFrameworks/references/bibliography.bib      (NetLogo/MASON/Repast/Mesa/Agents.jl)
+%   * Projects/CapabilityArchitecture/references/bibliography.bib  (SES; wasm Component Model / WIT)
+
+% ===========================================================================
+% 1. ABM VISUALIZATION PLATFORMS — where the renderer is coupled to the platform
+%    (verbatim from Projects/ABMFrameworks/references/bibliography.bib)
+% ===========================================================================
+
+@misc{Wilensky1999NetLogo,
+  author       = {Wilensky, Uri},
+  title        = {{NetLogo}},
+  howpublished = {Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL},
+  year         = {1999},
+  url          = {http://ccl.northwestern.edu/netlogo/},
+  note         = {SOFTWARE (canonical software citation), VERIFIED (2026-08-27; CCL Northwestern +
+                 corroborated). The most widely used ABM environment; Logo-derived language, turtles/
+                 patches/links topology, BehaviorSpace for parameter sweeps. Cited as software (no
+                 DOI). Design paper: Tisue and Wilensky 2004 (below).}
+}
+
+@inproceedings{TisueWilensky2004NetLogo,
+  author    = {Tisue, Seth and Wilensky, Uri},
+  title     = {{NetLogo}: Design and Implementation of a Multi-Agent Modeling Environment},
+  booktitle = {Proceedings of the Agent 2004 Conference on Social Dynamics: Interaction, Reflexivity and Emergence},
+  address   = {Chicago, IL},
+  year      = {2004},
+  url        = {https://ccl.northwestern.edu/2013/netlogo-agent2004c.pdf},
+  note      = {PRIMARY (conference paper; no DOI), VERIFIED (2026-08-27; CCL Northwestern host PDF +
+               Semantic Scholar record). Design/implementation of NetLogo: the language runtime,
+               agent scheduling (the observer/turtles/patches/links model), and the deliberately
+               low-threshold design. Agents run as trusted interpreted code with full access to
+               model state; no per-agent authority boundary is part of the design.}
+}
+
+@article{Luke2005MASON,
+  author  = {Luke, Sean and Cioffi-Revilla, Claudio and Panait, Liviu and Sullivan, Keith and Balan, Gabriel},
+  title   = {{MASON}: A Multiagent Simulation Environment},
+  journal = {SIMULATION},
+  volume  = {81},
+  number  = {7},
+  pages   = {517--527},
+  year    = {2005},
+  doi     = {10.1177/0037549705058073},
+  url     = {https://doi.org/10.1177/0037549705058073},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: SIMULATION 81(7):517-527) + RESOLVER-302
+             (doi.org -> journals.sagepub.com; landing 403s the fetcher). Fast Java discrete-event
+             ABM core with a strict MODEL/VISUALIZATION separation (models detach/attach to
+             visualizers, change platforms mid-run) and, per the paper's abstract, guaranteed
+             duplicable/replicable results across platforms — the load-bearing reproducibility claim.
+             Schedules Steppable objects at real-valued times. Agents are Java objects sharing model
+             state; no capability or isolation boundary between agents.}
+}
+
+@article{North2013RepastSimphony,
+  author  = {North, Michael J. and Collier, Nicholson T. and Ozik, Jonathan and Tatara, Eric R.
+             and Macal, Charles M. and Bragen, Mark and Sydelko, Pam},
+  title   = {Complex Adaptive Systems Modeling with {Repast Simphony}},
+  journal = {Complex Adaptive Systems Modeling},
+  volume  = {1},
+  number  = {3},
+  year    = {2013},
+  doi     = {10.1186/2194-3206-1-3},
+  url     = {https://doi.org/10.1186/2194-3206-1-3},
+  note    = {PRIMARY (open access), XREF-VERIFIED (2026-08-27, CrossRef: CASM vol 1, article 3;
+             online 2013-03-13). Repast Simphony: JVM ABM environment (Java + ReLogo + point-and-
+             click flowcharts), rich spatial/network topology (continuous, grid, GIS, network
+             projections via the JUNG-derived layer), integrated data logging and batch runs for
+             replication. The reference Repast paper for the desktop/JVM line. Agents are JVM objects
+             on a shared context; no per-agent authority model.}
+}
+
+@misc{Kazil2020Mesa,
+  author    = {Kazil, Jackie and Masad, David and Crooks, Andrew},
+  title     = {Utilizing {Python} for Agent-Based Modeling: The {Mesa} Framework},
+  booktitle = {Social, Cultural, and Behavioral Modeling (SBP-BRiMS 2020)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12268},
+  pages     = {308--317},
+  publisher = {Springer},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-61255-9_30},
+  url       = {https://doi.org/10.1007/978-3-030-61255-9_30},
+  note      = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: LNCS Social/Cultural/Behavioral
+               Modeling, pp.308-317, Springer 2020; SBP-BRiMS 2020 = LNCS 12268). Mesa: the
+               modular Python ABM framework (Model + Agent + a schedule/AgentSet activation regime +
+               space + a browser-based visualization/DataCollector). The reference for the
+               Python/desktop line. Agents are Python objects the scheduler activates; arbitrary
+               model/agent Python runs with full process authority — no sandbox. (@misc used because
+               this is a book-chapter in an LNCS proceedings; the DOI is the authority.)}
+}
+
+@misc{MesaDocs,
+  author       = {{Mesa project (Project Mesa)}},
+  title        = {Mesa: Agent-Based Modeling in Python (Documentation)},
+  howpublished = {mesa.readthedocs.io},
+  year         = {2025},
+  url          = {https://mesa.readthedocs.io/latest/},
+  note         = {DOCS, VERIFIED (2026-08-27). Scheduler/AgentSet activation, space (grid/continuous/
+                 network), DataCollector, batch_run for replication. Documentation for the scheduling/
+                 reproducibility/topology axes where the 2020 paper is silent on current API detail.}
+}
+
+@article{Datseris2022AgentsJL,
+  author  = {Datseris, George and Vahdati, Ali R. and DuBois, Timothy C.},
+  title   = {{Agents.jl}: A Performant and Feature-Full Agent-Based Modeling Software of Minimal Code Complexity},
+  journal = {SIMULATION},
+  volume  = {100},
+  number  = {10},
+  pages   = {1019--1031},
+  year    = {2022},
+  doi     = {10.1177/00375497211068820},
+  url     = {https://doi.org/10.1177/00375497211068820},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef). CITED AS 2022 = date of online-first
+             publication (2022-01-05); the PRINT issue is SIMULATION 100(10):1019-1031 (Oct 2024) —
+             both stamps recorded to avoid a year-mismatch flag. Preprint: arXiv:2101.10072. Julia
+             ABM framework; benchmarks itself as the most performant with least code among NetLogo/
+             MASON/Mesa peers; discrete/continuous/GraphSpace + standard scheduler set (by id, by
+             property, random). Agents are Julia structs stepped by the model; no isolation boundary.}
+}
+
+@book{WilenskyRand2015,
+  author    = {Wilensky, Uri and Rand, William},
+  title     = {An Introduction to Agent-Based Modeling: Modeling Natural, Social, and Engineered Complex Systems with NetLogo},
+  publisher = {The MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2015},
+  isbn      = {9780262731898},
+  url       = {https://mitpress.mit.edu/9780262731898/an-introduction-to-agent-based-modeling/},
+  note      = {TEXTBOOK, VERIFIED (2026-08-27, MIT Press catalog + ISBN; author Wilensky is the
+               NetLogo language author). Hands-on introduction anchoring ABM pedagogy to a concrete
+               platform; cited for the constituent-parts account (agents, patches/environment,
+               observer, topology) and for situating NetLogo as the de facto teaching framework.}
+}
+
+% ===========================================================================
+% 2. DOCUMENTATION / REPRODUCIBILITY STANDARDS AND PROVENANCE (docking/alignment)
+%    (verbatim from Projects/ABMComputation/references/bibliography.bib)
+% ===========================================================================
+
+@article{Grimm2006ODD,
+  author  = {Grimm, Volker and Berger, Uta and Bastiansen, Finn and Eliassen, Sigrunn and Ginot, Vincent and Giske, Jarl and Goss-Custard, John and Grand, Tamara and Heinz, Simone K. and Huse, Geir and Huth, Andreas and Jepsen, Jane U. and J{\o}rgensen, Christian and Mooij, Wolf M. and M{\"u}ller, Birgit and Pe'er, Guy and Piou, Cyril and Railsback, Steven F. and Robbins, Andrew M. and Robbins, Martha M. and Rossmanith, Eva and R{\"u}ger, Nadja and Strand, Espen and Souissi, Sami and Stillman, Richard A. and Vab{\o}, Rune and Visser, Ute and DeAngelis, Donald L.},
+  title   = {A Standard Protocol for Describing Individual-Based and Agent-Based Models},
+  journal = {Ecological Modelling},
+  volume  = {198},
+  number  = {1--2},
+  pages   = {115--126},
+  year    = {2006},
+  doi     = {10.1016/j.ecolmodel.2006.04.023},
+  url     = {https://doi.org/10.1016/j.ecolmodel.2006.04.023},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; 28 authors confirmed). The original ODD
+             (Overview, Design concepts, Details) protocol — the community's answer to the
+             communication and replication crisis in agent/individual-based modeling. Central to
+             the review's verification/replication theme and the standardization debate.}
+}
+
+@article{Grimm2010ODD,
+  author  = {Grimm, Volker and Berger, Uta and DeAngelis, Donald L. and Polhill, J. Gary and Giske, Jarl and Railsback, Steven F.},
+  title   = {The ODD Protocol: A Review and First Update},
+  journal = {Ecological Modelling},
+  volume  = {221},
+  number  = {23},
+  pages   = {2760--2768},
+  year    = {2010},
+  doi     = {10.1016/j.ecolmodel.2010.08.019},
+  url     = {https://doi.org/10.1016/j.ecolmodel.2010.08.019},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; first three authors confirmed, et al.). First
+             revision of ODD after four years of use; documents adoption and remaining ambiguities.
+             Evidence that model documentation standardization is an active, contested engineering
+             problem, not a solved one.}
+}
+
+@article{Grimm2020ODD,
+  author  = {Grimm, Volker and Railsback, Steven F. and Vincenot, Christian E. and Berger, Uta and Gallagher, Cara and DeAngelis, Donald L. and Edmonds, Bruce and Ge, Jiaqi and Giske, Jarl and Groeneveld, J{\"u}rgen and Johnston, Alice S. A. and Milles, Alexander and Nabe-Nielsen, Jacob and Polhill, J. Gary and Radchuk, Viktoriia and Rohw{\"a}der, Marie-Sophie and Stillman, Richard A. and Th{\'e}le, Jan C. and Ayll{\'o}n, Daniel},
+  title   = {The ODD Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  volume  = {23},
+  number  = {2},
+  pages   = {7},
+  year    = {2020},
+  doi     = {10.18564/jasss.4259},
+  url     = {https://doi.org/10.18564/jasss.4259},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; JASSS 23(2):7). The current ODD (second
+             update), explicitly framing itself around CLARITY and REPLICATION. The most recent
+             community standard for making an agent-based model describable and reproducible;
+             load-bearing for the verification/replication theme and the review's claim that ODD
+             addresses model-DESCRIPTION, not agent-PRIVILEGE.}
+}
+
+@article{Axtell1996Docking,
+  author  = {Axtell, Robert and Axelrod, Robert and Epstein, Joshua M. and Cohen, Michael D.},
+  title   = {Aligning Simulation Models: A Case Study and Results},
+  journal = {Computational and Mathematical Organization Theory},
+  volume  = {1},
+  number  = {2},
+  pages   = {123--141},
+  year    = {1996},
+  doi     = {10.1007/BF01299065},
+  url     = {https://doi.org/10.1007/BF01299065},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The "docking" study: re-implementing one
+             model on another platform to test whether results ALIGN. The origin of the
+             replication/alignment methodology and the honest recognition that agent-based results
+             can be platform- and implementation-dependent. Central to the replication debate.}
+}
+
+@article{EdmondsHales2003,
+  author  = {Edmonds, Bruce and Hales, David},
+  title   = {Replication, Replication and Replication: Some Hard Lessons from Model Alignment},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  volume  = {6},
+  number  = {4},
+  pages   = {11},
+  year    = {2003},
+  url     = {https://www.jasss.org/6/4/11.html},
+  note    = {PRIMARY, VERIFIED (2026-08-27, JASSS 6(4):11 article page). Independently re-implements
+             a published ABM and finds the original's conclusions did not fully survive — the
+             sharpest statement that publication of ABM results without independent replication is
+             unsafe. Load-bearing for the review's verification/replication theme and its argument
+             that ABM's reliability rests on process discipline, not on any per-agent guarantee.}
+}
+
+% ===========================================================================
+% 3. IN-BROWSER / SANDBOXED EXECUTION SUBSTRATE — SES (Layer A) and the wasm
+%    Component Model / WIT (Layer B)
+%    (verbatim from Projects/CapabilityArchitecture/references/bibliography.bib)
+% ===========================================================================
+
+@misc{EndoSESGuide,
+  author       = {{Agoric / endojs}},
+  title        = {SES Guide: lockdown, harden, Compartment (Hardened JavaScript)},
+  howpublished = {endojs/endo},
+  url          = {https://github.com/endojs/endo/blob/master/packages/ses/docs/guide.md},
+  note         = {DOCS. Verbatim POLA: "By default, Compartments receive no ambient authority.
+                  They are created without host-provided APIs (for example no fetch)." Grounds Layer A.}
+}
+
+@misc{Ses,
+  author       = {{Agoric / endojs}},
+  title        = {SES (Secure ECMAScript) — package README},
+  howpublished = {endojs/endo, packages/ses},
+  url          = {https://github.com/endojs/endo/blob/master/packages/ses/README.md},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "SES runs atop an ES6-compliant
+                  platform"; requires "an implementation of JavaScript conforming to ECMAScript 262 as
+                  of 2021, providing no unspecified embedding host behavior"; "ses occludes the stack
+                  on V8 and SpiderMonkey" (SpiderMonkey supported). NO-EVAL PATH: __syncModuleFunctor__
+                  "is an optional function that if present is used instead of the evaluation of the
+                  __syncModuleProgram__ string ... intended to be used in environments where eval is
+                  not available." Notes XS "has a distinct Hardened JavaScript implementation."
+                  Grounds F2/F3/F4. Distinct from EndoSESGuide (lockdown/harden guide).}
+}
+
+@misc{WasmComponentModelWIT,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: WIT (world, interface, resource, own/borrow)},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/design/wit.html},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). Discharges [CM-SPEC] for the
+                  interface layer: resource = "a handle to some entity that exists outside of the
+                  component ... Components can pass resources to each other via a handle"; own/borrow
+                  ("when a resource type name is wrapped with borrow<...>, it stands for a 'borrowed'
+                  resource ... the owner of an owned resource drops that resource, the resource is
+                  destroyed"); world = "a set of imports and exports"; interface = "a named set of
+                  types and functions". Grounds S2 (unforgeable handles) + S3 (pass a handle, not the
+                  object) in 04-wasm-metalanguage-investigation.md.}
+}
+
+@misc{ComponentizeJS,
+  author       = {{Bytecode Alliance}},
+  title        = {ComponentizeJS: JavaScript to WebAssembly Component},
+  howpublished = {GitHub},
+  url          = {https://github.com/bytecodealliance/ComponentizeJS},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "Componentization of
+                  JavaScript ... involves embedding the JS runtime engine into the component itself"
+                  (~8MB) using StarlingMonkey; componentize() "takes as input a JavaScript source
+                  file and a WebAssembly Component WIT World, and outputs a WebAssembly Component
+                  binary with the same interface." disableFeatures: [stdio, random, clocks, http,
+                  fetch-event]. Runtime eval stance UNDOCUMENTED on the page (UNVERIFIED). Grounds F1.}
+}
+
+@misc{WasmComponentIntro,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: Introduction (WASI 0.2 as WIT definitions)},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/introduction.html},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "WASI 0.2.0 is a stable set of
+                  WIT definitions that components can target." Grounds the precise claim (WASI 0.2 =
+                  WIT-defined, component-targeting); doc 04's stronger "built on the Component Model"
+                  is softened to this WIT-based phrasing (PARTIAL on the fetched page).}
+}

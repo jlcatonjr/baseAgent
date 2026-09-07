@@ -1,5 +1,5 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# Skill Generation Reference — ResearchTeam
+# Skill Generation Reference — baseAgent
 
 The capability-gap protocol: what to do when a request needs a resource this team cannot
 already reliably access. Operative step: Workflow 0's "Capability gap check" in the

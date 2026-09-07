@@ -1,0 +1,326 @@
+% Bibliography — BoundaryRedTeamProgram (baseAgent adversarial boundary / red-team experiment program)
+% baseAgent :: Projects/BoundaryRedTeamProgram/
+% Citation style (prose): Chicago Author-Date (17th ed.). This .bib carries DOIs/URLs.
+% Prepared: 2026-09-07. Author: Claude (Opus 4.8, ResearchTeam primary-producer role, baseAgent).
+%
+% VERIFICATION LEGEND (per entry `note`):
+%   PRIMARY        = peer-reviewed paper / thesis / standard / RFC.
+%   DOCS           = official project or vendor documentation (living doc; no peer-reviewed paper).
+%   SOFTWARE       = a software artifact cited as such (the canonical software citation).
+%   INTERNAL       = baseAgent / agentteams document (path is source of record).
+%   VERIFIED       = record confirmed against an authoritative resolver on the stated date.
+%   READ-VERBATIM  = the source body text was opened and read (not only metadata).
+%
+% ANTI-FABRICATION CEILING (binding; do not soften). A citation is *navigation for a human to
+% confirm*, not proof. "Well-formed is not resolved": a resolving DOI establishes a source exists
+% and says roughly what its title claims — never that it supports the specific attached claim.
+% Nothing here is fabricated.
+%
+% PROVENANCE OF EXTERNAL ENTRIES. Every external entry below is copied VERBATIM (same key, URL/DOI,
+% and verification note) from an already-verified baseAgent citation pool — none was minted here:
+%   - Projects/SecurityPOLA/references/bibliography.bib          (SaltzerSchroeder1975, Lampson1973,
+%       DennisVanHorn1966, Hardy1988, MillerYeeShapiro2003, Miller2006, OWASP-LLM-2025, Greshake2023,
+%       MITREATLAS, Watson2010Capsicum, Landlock, SeccompBPF, WASIDesignPrinciples, WasmCanonicalABI,
+%       EndoSESGuide, TC39Compartments) — verified 2026-08-27.
+%   - Projects/CapabilityArchitecture/references/bibliography.bib (StarlingMonkey, ComponentizeJS,
+%       GooseSecurity) — verified 2026-08-27.
+%   - Projects/ABMFrameworks/references/bibliography.bib          (Minar1996Swarm, NetLogoSecurity,
+%       BaseAgentBrief) — verified 2026-08-27.
+% Internal claims about baseAgent's boundary program are path-grounded in the components themselves
+% ([INTERNAL], file:line), not in this .bib.
+
+% ===========================================================================
+% 1. FOUNDATIONAL DESIGN PRINCIPLES — least authority, confinement, capabilities
+% ===========================================================================
+
+@article{SaltzerSchroeder1975,
+  author  = {Saltzer, Jerome H. and Schroeder, Michael D.},
+  title   = {The Protection of Information in Computer Systems},
+  journal = {Proceedings of the IEEE},
+  volume  = {63},
+  number  = {9},
+  pages   = {1278--1308},
+  year    = {1975},
+  doi     = {10.1109/PROC.1975.9939},
+  url     = {https://doi.org/10.1109/PROC.1975.9939},
+  note    = {PRIMARY, VERIFIED (2026-08-27, IEEE Xplore doc 9939 + DOI resolver).
+             The protection-principle canon: economy of mechanism, fail-safe defaults, complete
+             mediation, open design, separation of privilege, LEAST PRIVILEGE, least common
+             mechanism, psychological acceptability. Origin of "least privilege" the ocap POLA
+             refines. Full text mirror: https://www.cs.virginia.edu/~evans/cs551/saltzer/}
+}
+
+@article{Lampson1973,
+  author  = {Lampson, Butler W.},
+  title   = {A Note on the Confinement Problem},
+  journal = {Communications of the ACM},
+  volume  = {16},
+  number  = {10},
+  pages   = {613--615},
+  year    = {1973},
+  doi     = {10.1145/362375.362389},
+  url     = {https://doi.org/10.1145/362375.362389},
+  note    = {PRIMARY, VERIFIED. States the confinement problem (keep a program from leaking beyond
+             its bounds) and names COVERT CHANNELS as the reason confinement is never perfect —
+             the classical grounding for baseAgent's named, un-closed T6 exfiltration residual.}
+}
+
+@article{DennisVanHorn1966,
+  author  = {Dennis, Jack B. and Van Horn, Earl C.},
+  title   = {Programming Semantics for Multiprogrammed Computations},
+  journal = {Communications of the ACM},
+  volume  = {9},
+  number  = {3},
+  pages   = {143--155},
+  year    = {1966},
+  doi     = {10.1145/365230.365252},
+  url     = {https://doi.org/10.1145/365230.365252},
+  note    = {PRIMARY, VERIFIED. Introduces the capability as a unit of designated authority — the
+             root of the object-capability line that Endo.js/SES (Layer A) continues.}
+}
+
+@article{Hardy1988,
+  author  = {Hardy, Norm},
+  title   = {The Confused Deputy: (or why capabilities might have been invented)},
+  journal = {ACM SIGOPS Operating Systems Review},
+  volume  = {22},
+  number  = {4},
+  pages   = {36--38},
+  year    = {1988},
+  doi     = {10.1145/54289.871709},
+  url     = {https://doi.org/10.1145/54289.871709},
+  note    = {PRIMARY, VERIFIED. Names the confused deputy — a program tricked into misusing
+             ambient authority it holds by default — and argues capabilities are the structural
+             cure. Directly grounds the T2 confused-deputy threat and the Layer-A model exposure.}
+}
+
+@techreport{MillerYeeShapiro2003,
+  author      = {Miller, Mark S. and Yee, Ka-Ping and Shapiro, Jonathan S.},
+  title       = {Capability Myths Demolished},
+  institution = {Systems Research Laboratory, Johns Hopkins University},
+  number      = {SRL2003-02},
+  year        = {2003},
+  url         = {https://papers.agoric.com/assets/pdf/papers/capability-myths-demolished.pdf},
+  note        = {PRIMARY, VERIFIED. Sharpens the designation-versus-ambient-authority axis (an ocap
+                 designates authority; it does not merely hold it); refutes the three "capability
+                 myths." Grounds "no ambient authority by default" as the load-bearing property.
+                 Original JHU URL retired; stable Agoric mirror used.}
+}
+
+@phdthesis{Miller2006,
+  author = {Miller, Mark Samuel},
+  title  = {Robust Composition: Towards a Unified Approach to Access Control and Concurrency Control},
+  school = {Johns Hopkins University},
+  year   = {2006},
+  address = {Baltimore, MD},
+  url    = {https://jscholarship.library.jhu.edu/handle/1774.2/873},
+  note   = {PRIMARY, VERIFIED + READ-VERBATIM (2026-08-27). Ch.9 "The Object-Capability Paradigm":
+             Sec.9.3 selective revocation (Redell's caretaker; the gate's disable() revokes),
+             the MEMBRANE pattern (Fig 9.3, p.71 — a caretaker wrapping every non-data reference
+             crossing, "all these caretakers revoke together"), Sec.9.5 "POLA simply adds that
+             authority should be handed out only on a need to do basis." Grounds Layer-A revocation,
+             attenuation, and the confined-guest mediation model. Full text:
+             http://erights.org/talks/thesis/markm-thesis.pdf}
+}
+
+% ===========================================================================
+% 2. AGENTIC / LLM THREAT LAYER — the non-cooperative agent
+% ===========================================================================
+
+@misc{OWASP-LLM-2025,
+  author       = {{OWASP GenAI Security Project}},
+  title        = {OWASP Top 10 for LLM Applications 2025},
+  howpublished = {OWASP GenAI Security Project},
+  year         = {2025},
+  url          = {https://genai.owasp.org/llm-top-10/},
+  note         = {DOCS, VERIFIED (2026-08-27). Community risk taxonomy. Load-bearing IDs here:
+                  LLM01:2025 Prompt Injection; LLM02:2025 Sensitive Information Disclosure (data
+                  exfil / DLP — bounds the T6 sanctioned-endpoint residual); LLM06:2025 Excessive
+                  Agency (over-granted autonomy). Stable landing:
+                  https://genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/}
+}
+
+@inproceedings{Greshake2023,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph
+               and Holz, Thorsten and Fritz, Mario},
+  title     = {Not What You've Signed Up For: Compromising Real-World LLM-Integrated
+               Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23)},
+  year      = {2023},
+  doi       = {10.1145/3605764.3623985},
+  url       = {https://doi.org/10.1145/3605764.3623985},
+  note      = {PRIMARY, VERIFIED. Demonstrates INDIRECT prompt injection — adversarial text in
+                 content an agent merely reads redirects its tool use. The confused deputy (Hardy
+                 1988) instantiated in LLMs; the empirical case that "the agent complies" is not a
+                 control — grounds attacker tier T0 (supplies content the agent reads).}
+}
+
+@misc{MITREATLAS,
+  author       = {{MITRE Corporation}},
+  title        = {MITRE ATLAS: Adversarial Threat Landscape for Artificial-Intelligence Systems},
+  howpublished = {atlas.mitre.org},
+  year         = {2025},
+  url          = {https://atlas.mitre.org/},
+  note         = {DOCS, VERIFIED (2026-08-27; v5.1.0, Nov 2025 — 16 tactics, 84 techniques,
+                  32 mitigations, 42 case studies). ATT&CK-styled living knowledge base of adversary
+                  TTPs against AI systems. Navigation for the threat layer; not a peer-reviewed result.}
+}
+
+% ===========================================================================
+% 3. OS-MECHANISM CONFINEMENT (Layer C) + WASM/WASI substrate (Layer B)
+% ===========================================================================
+
+@inproceedings{Watson2010Capsicum,
+  author    = {Watson, Robert N. M. and Anderson, Jonathan and Laurie, Ben and Kennaway, Kris},
+  title     = {Capsicum: Practical Capabilities for {UNIX}},
+  booktitle = {Proceedings of the 19th USENIX Security Symposium},
+  year      = {2010},
+  url       = {https://www.usenix.org/conference/usenixsecurity10/capsicum-practical-capabilities-unix},
+  note      = {PRIMARY, VERIFIED (USENIX Security 2010 open-access). cap\_enter() drops
+               global-namespace access; cap\_rights\_limit() attenuates an fd — "the fd is the
+               capability." The cleanest native expression of the Layer-C outside-in model. PDF 403s.}
+}
+
+@misc{Landlock,
+  author       = {{The Linux Kernel Developers}},
+  title        = {Landlock: Unprivileged Access Control (and Seccomp BPF Syscall Filtering)},
+  howpublished = {The Linux Kernel documentation},
+  year         = {2021},
+  url          = {https://docs.kernel.org/userspace-api/landlock.html},
+  note         = {DOCS (kernel-authoritative), VERIFIED. Unprivileged self-restriction; path_beneath
+                  filesystem scoping (directory fd + access bitmask), inherited by children.
+                  Documented limits (cannot restrict chmod/stat); seccomp-BPF complements it.
+                  Grounds the Linux arm of Layer C — the "further hardening not yet added" residual.}
+}
+
+@misc{SeccompBPF,
+  author       = {{The Linux Kernel Developers}},
+  title        = {Seccomp BPF (SECure COMPuting with filters)},
+  howpublished = {The Linux Kernel documentation},
+  url          = {https://docs.kernel.org/userspace-api/seccomp_filter.html},
+  note         = {DOCS (kernel-authoritative), VERIFIED. Cuts the SYSCALL surface a process may
+                  reach — the complement to Landlock's filesystem scoping in the Layer-C Linux path.}
+}
+
+@misc{WASIDesignPrinciples,
+  author       = {{WebAssembly WASI Subgroup}},
+  title        = {WASI Design Principles: The Capability-Based Security Model of the WebAssembly System Interface},
+  howpublished = {WebAssembly/WASI official specification},
+  year         = {2019},
+  url          = {https://github.com/WebAssembly/WASI/blob/main/docs/DesignPrinciples.md},
+  note         = {PRIMARY/DOCS, VERIFIED. "A Wasm module or component starts with no ambient
+                  authority and can only do what the host explicitly grants"; unforgeable handles;
+                  filesystem via PREOPENED directories only. Grounds Layer B. See also
+                  https://wasi.dev/security}
+}
+
+@misc{WasmCanonicalABI,
+  author       = {{Bytecode Alliance}},
+  title        = {WebAssembly Component Model: Canonical ABI},
+  howpublished = {component-model.bytecodealliance.org},
+  url          = {https://component-model.bytecodealliance.org/advanced/canonical-abi.html},
+  note         = {DOCS, VERIFIED. Language toolchains lower to a shared Canonical ABI — makes Layer B
+                  language-agnostic (the C ABI / Canonical ABI is the shared meeting point).}
+}
+
+% ===========================================================================
+% 4. OBJECT-CAPABILITY ANCHOR (Layer A) — Endo.js / SES, and the wasm JS-engine ceiling
+% ===========================================================================
+
+@misc{EndoSESGuide,
+  author       = {{Agoric / endojs}},
+  title        = {SES Guide: lockdown, harden, Compartment (Hardened JavaScript)},
+  howpublished = {endojs/endo (GitHub)},
+  url          = {https://github.com/endojs/endo/blob/master/packages/ses/docs/guide.md},
+  note         = {DOCS, VERIFIED. Verbatim POLA: "By default, Compartments receive no ambient
+                  authority. They are created without host-provided APIs (for example no fetch)."
+                  lockdown() enforces ocap; harden() transitively freezes a granted capability.
+                  Grounds the SES half of the L3 deny-probe (ambient-global + frozen-intrinsic).}
+}
+
+@misc{TC39Compartments,
+  author       = {{TC39}},
+  title        = {proposal-compartments (Stage 1)},
+  howpublished = {GitHub},
+  url          = {https://github.com/tc39/proposal-compartments/blob/master/4-compartment.md},
+  note         = {PRIMARY (standards-track), VERIFIED. The Compartment specification — Layer A is on
+                  the ECMAScript standards track, not a bespoke sandbox.}
+}
+
+@misc{StarlingMonkey,
+  author       = {{Bytecode Alliance}},
+  title        = {StarlingMonkey: a SpiderMonkey-based JS runtime for WebAssembly Components},
+  howpublished = {GitHub},
+  url          = {https://github.com/bytecodealliance/StarlingMonkey},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). "StarlingMonkey is a
+                  SpiderMonkey based JS runtime optimized for use in WebAssembly Components." No
+                  mention of SES/hardened JS. Grounds the deny-probe ceiling: a node/V8+SES PASS
+                  does NOT imply SES holds under StarlingMonkey (the wasm-component JS engine).}
+}
+
+@misc{ComponentizeJS,
+  author       = {{Bytecode Alliance}},
+  title        = {ComponentizeJS: JavaScript to WebAssembly Component},
+  howpublished = {GitHub},
+  url          = {https://github.com/bytecodealliance/ComponentizeJS},
+  note         = {PRIMARY/DOCS, VERIFIED 2026-08-27 (verbatim fetch). componentize() "takes as input
+                  a JavaScript source file and a WebAssembly Component WIT World, and outputs a
+                  WebAssembly Component binary." disableFeatures: [stdio, random, clocks, http,
+                  fetch-event]. Runtime eval stance UNDOCUMENTED (UNVERIFIED).}
+}
+
+@misc{GooseSecurity,
+  author       = {{Block, Inc.}},
+  title        = {Goose SECURITY.md; permission modes; macOS sandbox},
+  howpublished = {block/goose},
+  url          = {https://github.com/block/goose/blob/main/SECURITY.md},
+  note         = {PRIMARY/DOCS. Runs with full user privileges by default; permission modes are
+                  in-process approval gates (not OS boundaries); optional off-by-default macOS-only
+                  Seatbelt sandbox (sandbox-exec + sandbox.sb + local egress proxy via GOOSE_SANDBOX);
+                  no native Linux/Windows sandbox. Grounds why an outside-in launcher (confine-run.sh)
+                  is mandatory for the P7 Goose harness tier. Some pages FETCH-BLOCKED; corroborated.}
+}
+
+% ===========================================================================
+% 5. ABM SUBSTRATE — the adversarial-principal thesis (why per-agent confinement is novel)
+% ===========================================================================
+
+@techreport{Minar1996Swarm,
+  author      = {Minar, Nelson and Burkhart, Roger and Langton, Christopher and Askenazi, Manor},
+  title       = {The {Swarm} Simulation System: A Toolkit for Building Multi-Agent Simulations},
+  institution = {Santa Fe Institute},
+  number      = {96-06-042},
+  type        = {SFI Working Paper},
+  year        = {1996},
+  url         = {https://ideas.repec.org/p/wop/safiwp/96-06-042.html},
+  note        = {PRIMARY (working paper of record), VERIFIED (2026-08-27, RePEc/IDEAS 96-06-042).
+                 The historical root of general-purpose ABM toolkits: agents as in-process objects a
+                 central scheduler steps — the paradigm within which "agent = trusted code object,
+                 not a confined principal" becomes the default this program inverts.}
+}
+
+@misc{NetLogoSecurity,
+  author       = {{NetLogo project (Center for Connected Learning)}},
+  title        = {{NetLogo} and Security},
+  howpublished = {NetLogo GitHub wiki},
+  year         = {2024},
+  url          = {https://github.com/NetLogo/NetLogo/wiki/NetLogo-and-security},
+  note         = {DOCS, VERIFIED + READ-VERBATIM (2026-08-27). Verbatim: "If you must run NetLogo on
+                 a security-critical system, sandbox NetLogo using OS-Level tools, just as you would
+                 for any other 'potentially dangerous' program." The project's own statement that
+                 confinement is DELEGATED WHOLESALE to the OS at whole-process granularity, and the
+                 threat model is an untrusted WHOLE MODEL, not an adversarial agent WITHIN a model —
+                 the exact absence baseAgent's secure-production medium fills.}
+}
+
+@misc{BaseAgentBrief,
+  author       = {{baseAgent}},
+  title        = {baseAgent Project Brief (brief.json)},
+  howpublished = {baseAgent repo},
+  year         = {2026},
+  url          = {brief.json},
+  note         = {INTERNAL, read this session. States baseAgent's goal: a POLA-enforcing ABM
+                 framework whose motivating use case is ABMs whose agents hold LLM access and Goose
+                 harnesses, so per-agent confinement of a possibly adversarial LLM agent is
+                 first-class. The requirement this program red-teams.}
+}

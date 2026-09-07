@@ -193,7 +193,16 @@ including where operator instructions and read content sit: `references/instruct
 <!-- AGENTTEAMS:BEGIN authority_hierarchy v=1 -->
 ### Authority Hierarchy
 
-1. **Project source files** — ground truth for all technical claims
+1. **arXiv** (`https://arxiv.org`) — CS preprints — cs.MA (multiagent), cs.CR (security), cs.PL (programming languages), cs.SE, cs.DC
+1. **ACM Digital Library** (`https://dl.acm.org`) — peer-reviewed computer-science conferences and journals
+1. **IEEE Xplore** (`https://ieeexplore.ieee.org`) — peer-reviewed computer-science and engineering literature
+2. **USENIX** (`https://www.usenix.org/publications/proceedings`) — systems and security proceedings (OSDI, USENIX Security, NSDI)
+2. **Semantic Scholar** (`https://www.semanticscholar.org`) — cross-disciplinary scholarly discovery and metadata
+2. **DBLP** (`https://dblp.org`) — computer-science bibliographic verification
+2. **JSTOR** (`https://www.jstor.org`) — social-science foundations of agent-based modeling (Schelling, Axelrod, Epstein & Axtell)
+3. **SpringerLink (LNCS)** (`https://link.springer.com`) — computer-science proceedings and monographs
+3. **CrossRef** (`https://www.crossref.org`) — DOI resolution and bibliographic metadata verification
+3. **Google Scholar** (`https://scholar.google.com`) — broad academic discovery and citation counts
 <!-- AGENTTEAMS:END authority_hierarchy -->
 
 ### Domain Agent Routing
