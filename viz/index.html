@@ -215,7 +215,7 @@ const [{ SchellingModel }, { SugarscapeModel }, { ZIMarketModel }, { AxtellModel
   import("../ports/endojs/models/zi_traders.mjs"),
   import("../ports/endojs/models/axtell_firms.mjs"),
 ]);
-// shared multi-model host for the C/Rust WASM-component engines: the confined guest actuates; the
+// shared multi-model host for the C/C++/Rust WASM-component engines: the confined guest actuates; the
 // host owns the model policy (Schelling / Sugarscape / ZI / Axtell) and its live parameters (e.g. tolerance).
 const { createWorld } = await import("../wasm/demo/model-hosts.mjs");
 const tip = $("tip");
@@ -329,9 +329,9 @@ function axtellEngine(p) {
   };
 }
 // Trace-replay engine: renders a PREBUILT `baseagent-trace/v1` document from another language port
-// (Python / C / Rust) through the SAME pipeline — the concrete demonstration that visualization is
-// language-neutral (viz/trace-schema.md). Used for the Axtell C/Rust/Python instances, which do not
-// run in-browser; it replays their recorded series (and frames/events if present) tick by tick.
+// (Python / C / C++ / Rust / Julia) through the SAME pipeline — the concrete demonstration that
+// visualization is language-neutral (viz/trace-schema.md). Used for the native-language trace
+// instances, which do not run in-browser; it replays their recorded series (and frames/events) tick by tick.
 function traceReplayEngine(p, file, modelName) {
   let doc = null, i = 0;
   // A trace may carry an EMPTY `frames: []` (the C / Rust / Endo.js emitters always include the key)
@@ -372,7 +372,7 @@ function traceReplayEngine(p, file, modelName) {
   };
 }
 // A WASM-component engine: the agent DECISION runs inside the operator-built, jco-transpiled
-// augmented-agent component (C or Rust); the multi-model host (createWorld) owns the model policy +
+// augmented-agent component (C, C++, or Rust); the multi-model host (createWorld) owns the model policy +
 // LIVE params and mediates every ask(). Reset is ASYNC (fetch + instantiate the component). One
 // generic component per language serves all four models — the guest is a pure confined actuator.
 // Per-model mapping of the single #param widget → the model's named live/init param (keyed by model,
@@ -417,17 +417,21 @@ const W_ENGINE = (kind, lang, base) => (p) => wasmEngine(p, kind, lang, base);
 // replays instead, so they are NOT keyed here.
 const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
   axtell: axtellEngine,
-  "schelling-ccpp": W_ENGINE("schelling", "ccpp", "ccpp-augmented"), "schelling-rust": W_ENGINE("schelling", "rust", "rust-augmented"),
-  "sugarscape-ccpp": W_ENGINE("sugarscape", "ccpp", "ccpp-augmented"), "sugarscape-rust": W_ENGINE("sugarscape", "rust", "rust-augmented"),
-  "zi-ccpp": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented"),
-  "axtell-ccpp": W_ENGINE("axtell", "ccpp", "ccpp-augmented"), "axtell-rust": W_ENGINE("axtell", "rust", "rust-augmented") };
+  // C and C++ are SEPARATE wasm components: the C guest (ccpp-augmented, wasm/ccpp/src/guest.c) and
+  // the C++ guest (cxx-augmented, wasm/cxx/src/guest.cpp). Both are pure actuators, so their
+  // trajectories are identical — the split demonstrates that each native language compiles to its own
+  // contained Route-W component (symmetric with the separate C and C++ native trace ports).
+  "schelling-c": W_ENGINE("schelling", "ccpp", "ccpp-augmented"), "schelling-cxx": W_ENGINE("schelling", "cxx", "cxx-augmented"), "schelling-rust": W_ENGINE("schelling", "rust", "rust-augmented"),
+  "sugarscape-c": W_ENGINE("sugarscape", "ccpp", "ccpp-augmented"), "sugarscape-cxx": W_ENGINE("sugarscape", "cxx", "cxx-augmented"), "sugarscape-rust": W_ENGINE("sugarscape", "rust", "rust-augmented"),
+  "zi-c": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-cxx": W_ENGINE("zi", "cxx", "cxx-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented"),
+  "axtell-c": W_ENGINE("axtell", "ccpp", "ccpp-augmented"), "axtell-cxx": W_ENGINE("axtell", "cxx", "cxx-augmented"), "axtell-rust": W_ENGINE("axtell", "rust", "rust-augmented") };
 const TOL = ["tolerance", 0.55, 0.05, 0, 1], NAG = ["agents (n)", 400, 10, 1, 2500];
 const NAX = ["agents (n)", 400, 10, 50, 1000];   // Axtell live: population (browser-friendly default)
 
 // ---- two-axis selection: a MODEL dropdown + a LANGUAGE dropdown jointly pick the engine ----------
 // Instead of one flat menu of every model/language pair, #model chooses the model and #language
 // chooses the language/variant available FOR that model. Each MATRIX cell resolves to an engine: a
-// LIVE engine (Endo.js in-browser; the C/C++ & Rust wasm components) or a TRACE replay of
+// LIVE engine (Endo.js in-browser; the C, C++ & Rust wasm components) or a TRACE replay of
 // samples/<lang>-<model>.trace.json (Python/C/C++/Rust/Julia native runs). Only cells that exist are
 // offered — an unavailable pair is never listed, so no selection can silently break.
 const MODELS = [
@@ -439,7 +443,7 @@ const MODELS = [
 const LANGS = {
   endojs: "Endo.js (live)", python: "Python (trace)", c: "C (trace)", cpp: "C++ (trace)",
   rust: "Rust (trace)", julia: "Julia (trace)",
-  "ccpp-wasm": "C/C++ (wasm component, live)", "rust-wasm": "Rust (wasm component, live)",
+  "c-wasm": "C (wasm component, live)", "cpp-wasm": "C++ (wasm component, live)", "rust-wasm": "Rust (wasm component, live)",
 };
 const live = (key, param) => ({ engine: ENGINES[key], param });
 const trc  = (file, label) => ({ engine: (p) => traceReplayEngine(p, "samples/" + file, label), param: null });
@@ -450,7 +454,8 @@ const MATRIX = {
     c:      trc("c-schelling.trace.json", "Schelling (C)"),
     cpp:    trc("cpp-schelling.trace.json", "Schelling (C++)"),
     julia:  trc("julia-schelling.trace.json", "Schelling (Julia)"),
-    "ccpp-wasm": live("schelling-ccpp", TOL),
+    "c-wasm": live("schelling-c", TOL),
+    "cpp-wasm": live("schelling-cxx", TOL),
     "rust-wasm": live("schelling-rust", TOL),
   },
   sugarscape: {
@@ -459,7 +464,8 @@ const MATRIX = {
     c:      trc("c-sugarscape.trace.json", "Sugarscape (C)"),
     cpp:    trc("cpp-sugarscape.trace.json", "Sugarscape (C++)"),
     julia:  trc("julia-sugarscape.trace.json", "Sugarscape (Julia)"),
-    "ccpp-wasm": live("sugarscape-ccpp", NAG),
+    "c-wasm": live("sugarscape-c", NAG),
+    "cpp-wasm": live("sugarscape-cxx", NAG),
     "rust-wasm": live("sugarscape-rust", NAG),
   },
   zi: {
@@ -468,7 +474,8 @@ const MATRIX = {
     c:      trc("c-zi.trace.json", "ZI traders (C)"),
     cpp:    trc("cpp-zi_traders.trace.json", "ZI traders (C++)"),
     julia:  trc("julia-zi_traders.trace.json", "ZI traders (Julia)"),
-    "ccpp-wasm": live("zi-ccpp", null),
+    "c-wasm": live("zi-c", null),
+    "cpp-wasm": live("zi-cxx", null),
     "rust-wasm": live("zi-rust", null),
   },
   axtell: {
@@ -478,7 +485,8 @@ const MATRIX = {
     cpp:    trc("cpp-axtell.trace.json", "Axtell (C++)"),
     rust:   trc("rust-axtell.trace.json", "Axtell (Rust)"),
     julia:  trc("julia-axtell.trace.json", "Axtell (Julia)"),
-    "ccpp-wasm": live("axtell-ccpp", NAX),
+    "c-wasm": live("axtell-c", NAX),
+    "cpp-wasm": live("axtell-cxx", NAX),
     "rust-wasm": live("axtell-rust", NAX),
   },
 };

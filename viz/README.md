@@ -36,9 +36,9 @@ handing it scoped DOM functions.
 | **Sugarscape** | scalar heatmap (canvas) | landscape depletes/regrows; population dies to carrying capacity, Gini rises |
 | **Zero-intelligence traders** | series + trade scatter | trade prices converge to CE 105 tick by tick |
 
-The dropdown also offers all eight **WASM-component engines** — Schelling / Sugarscape / ZI / Axtell ×
-**C** / **Rust** (Axtell shares ZI's series render) — with the **tolerance** (Schelling) /
-**agent-count** (Sugarscape / Axtell) widget live. Each agent's
+The dropdown also offers all twelve **WASM-component engines** — Schelling / Sugarscape / ZI / Axtell ×
+**C** / **C++** / **Rust** (C and C++ are separate components; Axtell shares ZI's series render) — with
+the **tolerance** (Schelling) / **agent-count** (Sugarscape / Axtell) widget live. Each agent's
 decision runs inside the operator-built, `jco`-transpiled augmented-agent component (a generic confined
 actuator); the model policy + live params live in the host (`../wasm/demo/model-hosts.mjs`, validated
 in node by `wasm/demo/schelling-wasm.mjs`), which mediates every `ask`. These require the built
@@ -57,7 +57,7 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
   you run a model to convergence at full tilt without paying for rendering.
 - **Live parameters:** the tolerance / agent-count widget applies **without resetting** — for
   Schelling, dragging the tolerance mid-run re-tunes every agent's comfort threshold live (in both the
-  Endo.js and C/Rust engines); init-only params (e.g. Sugarscape agent count) take effect on the next
+  Endo.js and C/C++/Rust engines); init-only params (e.g. Sugarscape agent count) take effect on the next
   reset. Nothing re-inits the model on a parameter change.
 - **⤓ trace** — download the live-recorded `baseagent-trace/v1` JSON of the current run.
 - **Hover:** a grid cell → `(x, y)` + label/value; a legend entry → spotlight that kind; a line chart

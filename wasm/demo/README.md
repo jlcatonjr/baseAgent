@@ -1,6 +1,6 @@
 # wasm/demo — ABMs whose agents are confined WASM components
 
-The augmented-agent WASM component (C or Rust) runs as a **generic confined actuator**: each step it
+The augmented-agent WASM component (C, C++, or Rust) runs as a **generic confined actuator**: each step it
 asks the mediated model for an action and executes it through its capabilities. The **model policy
 and its live parameters live in the host** (`model-hosts.mjs`, the model authority root) — so one
 component per language serves **all four models** (Schelling, Sugarscape, ZI, Axtell) with runtime params
@@ -10,7 +10,7 @@ component per language serves **all four models** (Schelling, Sugarscape, ZI, Ax
  host owns the model policy + params (tolerance, …) and the world (grid / sugar field / order book)
         │  per agent per tick: host sets currentAgent; Model.ask() returns an ACTION for it
         ▼
- ONE wasm component (C or Rust) — the confined ACTUATOR — imports locale / market / model-access
+ ONE wasm component per language (C, C++, or Rust) — the confined ACTUATOR — imports locale / market / model-access
         │  executes the action through capabilities ONLY (move / bid / ask); never holds the world or backend
         ▼
  baseagent-trace/v1  ──▶  the D3 viewer (../../viz/) renders + animates it
@@ -27,17 +27,18 @@ Action protocol (guest ⇄ host): `m X Y` move · `b P` / `a P` post bid/ask · 
 
 ## Run it live in the browser
 
-The main viewer (`../../viz/index.html`) now offers all eight wasm engines directly (Schelling /
-Sugarscape / ZI / Axtell × C / Rust), with the tolerance / agent-count widget:
+The main viewer (`../../viz/index.html`) now offers all twelve wasm engines directly (Schelling /
+Sugarscape / ZI / Axtell × C / C++ / Rust — C and C++ are separate components), with the tolerance /
+agent-count widget:
 
 ```bash
 python3 -m http.server        # from the repo ROOT (so ../wasm/… resolves)
 # open http://localhost:8000/viz/  → pick e.g. "Sugarscape — Rust wasm component" → play
 ```
 
-## Validated in-session (node, both languages)
+## Validated in-session (node, all three languages)
 
-| Model | result (C == Rust; the host drives, the guest actuates) |
+| Model | result (C == C++ == Rust; the host drives, the guest actuates) |
 |---|---|
 | Schelling | tolerance **live**: 0.40 → seg 0.809, 0.55 → 0.91, 0.75 → 0.86 |
 | Sugarscape | population 400 → ~239 (carrying capacity), Gini → ~0.37 |

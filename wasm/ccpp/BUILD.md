@@ -1,4 +1,7 @@
-# BUILD.md — operator runbook: C/C++ augmented-agent → WebAssembly component (Route-W)
+# BUILD.md — operator runbook: C augmented-agent → WebAssembly component (Route-W)
+<!-- The C++ component is built by wasm/scripts/build-cxx.sh (wasm/cxx/src/guest.cpp → cxx-augmented);
+     this runbook covers the C component (ccpp-augmented, a historic name kept for the artifact path). -->
+
 
 **Status: OPERATOR-OOB.** None of the commands below run in the authoring session — there is no
 `wasm32` clang target, no `wit-bindgen`, no `wasm-tools`, no `jco` in-session (all probed absent).

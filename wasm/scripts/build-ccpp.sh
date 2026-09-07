@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# build-ccpp.sh — build + validate + conformance-test the C/C++ augmented-agent component (Route-W).
+# build-ccpp.sh — build + validate + conformance-test the C augmented-agent component (Route-W). The
+# C++ sibling is build-cxx.sh (cxx-augmented); this builds the C guest (ccpp-augmented, historic name).
 # Mirrors wasm/ccpp/BUILD.md. Needs wasi-sdk. Run after 00-install-toolchain.sh.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

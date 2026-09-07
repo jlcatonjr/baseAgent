@@ -11,10 +11,11 @@ blocked steps on your own machine** and finish the Route-W integration.
 bash wasm/scripts/00-install-toolchain.sh          # install the toolchain (idempotent)
 bash wasm/scripts/00-install-toolchain.sh --check  # or just verify what's present
 
-bash wasm/scripts/run-all.sh                        # build all three guests + conformance + summary
+bash wasm/scripts/run-all.sh                        # build all four guests + conformance + summary
 # — or individually —
 bash wasm/scripts/build-rust.sh
-bash wasm/scripts/build-ccpp.sh
+bash wasm/scripts/build-ccpp.sh                     # C
+bash wasm/scripts/build-cxx.sh                      # C++
 bash wasm/scripts/build-endojs.sh
 ```
 
@@ -24,7 +25,8 @@ bash wasm/scripts/build-endojs.sh
 |---|---|---|
 | `00-install-toolchain.sh` | the toolchain-absence gate | rustup + `wasm32` targets + `cargo-component`, `wasm-tools`, `wit-bindgen`, `jco` + `componentize-js`, the WASI reactor adapter, and `wasi-sdk` |
 | `build-rust.sh` | the Rust build gate | `.component.wasm` → `wasm-tools validate` (world-binding) → `jco transpile` → **conformance harness** on the artifact |
-| `build-ccpp.sh` | the C/C++ build gate | `wit-bindgen c` → wasi-sdk core module → component → validate → harness, **plus the containment probe** |
+| `build-ccpp.sh` | the C build gate | `wit-bindgen c` → wasi-sdk core module → component → validate → harness, **plus the containment probe** |
+| `build-cxx.sh` | the C++ build gate | `wit-bindgen c` bindings + a C++17 guest (clang++) → wasi-sdk core module → component → validate → transpile → harness |
 | `build-endojs.sh` | the componentize gate | in-session gates first, then `jco componentize` (SES in StarlingMonkey) → validate → harness; points you at the **in-wasm SES deny-probe** (§F3) |
 | `run-all.sh` | all of the above | one summary table |
 
