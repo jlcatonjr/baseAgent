@@ -36,8 +36,9 @@ handing it scoped DOM functions.
 | **Sugarscape** | scalar heatmap (canvas) | landscape depletes/regrows; population dies to carrying capacity, Gini rises |
 | **Zero-intelligence traders** | series + trade scatter | trade prices converge to CE 105 tick by tick |
 
-The dropdown also offers all six **WASM-component engines** — Schelling / Sugarscape / ZI × **C** /
-**Rust** — with the **tolerance** (Schelling) / **agent-count** (Sugarscape) widget live. Each agent's
+The dropdown also offers all eight **WASM-component engines** — Schelling / Sugarscape / ZI / Axtell ×
+**C** / **Rust** (Axtell shares ZI's series render) — with the **tolerance** (Schelling) /
+**agent-count** (Sugarscape / Axtell) widget live. Each agent's
 decision runs inside the operator-built, `jco`-transpiled augmented-agent component (a generic confined
 actuator); the model policy + live params live in the host (`../wasm/demo/model-hosts.mjs`, validated
 in node by `wasm/demo/schelling-wasm.mjs`), which mediates every `ask`. These require the built

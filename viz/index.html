@@ -216,7 +216,7 @@ const [{ SchellingModel }, { SugarscapeModel }, { ZIMarketModel }, { AxtellModel
   import("../ports/endojs/models/axtell_firms.mjs"),
 ]);
 // shared multi-model host for the C/Rust WASM-component engines: the confined guest actuates; the
-// host owns the model policy (Schelling / Sugarscape / ZI) and its live parameters (e.g. tolerance).
+// host owns the model policy (Schelling / Sugarscape / ZI / Axtell) and its live parameters (e.g. tolerance).
 const { createWorld } = await import("../wasm/demo/model-hosts.mjs");
 const tip = $("tip");
 function showTip(evt, html) {
@@ -374,11 +374,12 @@ function traceReplayEngine(p, file, modelName) {
 // A WASM-component engine: the agent DECISION runs inside the operator-built, jco-transpiled
 // augmented-agent component (C or Rust); the multi-model host (createWorld) owns the model policy +
 // LIVE params and mediates every ask(). Reset is ASYNC (fetch + instantiate the component). One
-// generic component per language serves all three models — the guest is a pure confined actuator.
+// generic component per language serves all four models — the guest is a pure confined actuator.
 function paramsFor(kind, p) {
   const seed = +p.seed || 0;
   if (kind === "schelling") return { seed, threshold: p.param != null && p.param !== "" ? +p.param : 0.55 };
   if (kind === "sugarscape") return { seed, n: p.param != null && p.param !== "" ? +p.param : 400 };
+  if (kind === "axtell") return { seed, n: p.param != null && p.param !== "" ? +p.param : 400 };
   return { seed };
 }
 function wasmEngine(p, kind, lang, base) {
@@ -396,20 +397,24 @@ function wasmEngine(p, kind, lang, base) {
     },
     snapshot: () => ({ ...world.snapshot(), t }),
     advance() { const d = world.tick(() => inst.step()); t += 1;
-      return { t, cells: d.cells, agents: d.agents, scalars: d.scalars, events: d.events, done: world.spatial && d.moved === 0 && t > 3 }; },
+      // `d.done` lets a non-spatial host signal its own end (Axtell stops at MAX_PERIODS); the grid
+      // engines never set it, so this is a safe generalization of the spatial quiescence check.
+      return { t, cells: d.cells, agents: d.agents, scalars: d.scalars, events: d.events,
+        done: d.done || (world.spatial && d.moved === 0 && t > 3) }; },
     setParam(v) { if (world && world.ctx.params && kind === "schelling") world.ctx.params.threshold = v; },  // live tolerance
   };
 }
 const W_ENGINE = (kind, lang, base) => (p) => wasmEngine(p, kind, lang, base);
 // The LIVE engines the MATRIX below references by key: the four Endo.js in-browser models, and the
-// per-language wasm-component engines (one generic augmented-agent component per language serves the
-// grid/market models). Native-language runs (Python/C/C++/Rust/Julia) enter the MATRIX as trace
+// per-language wasm-component engines (one generic augmented-agent component per language serves all
+// four models). Native-language runs (Python/C/C++/Rust/Julia) enter the MATRIX as trace
 // replays instead, so they are NOT keyed here.
 const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
   axtell: axtellEngine,
   "schelling-ccpp": W_ENGINE("schelling", "ccpp", "ccpp-augmented"), "schelling-rust": W_ENGINE("schelling", "rust", "rust-augmented"),
   "sugarscape-ccpp": W_ENGINE("sugarscape", "ccpp", "ccpp-augmented"), "sugarscape-rust": W_ENGINE("sugarscape", "rust", "rust-augmented"),
-  "zi-ccpp": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented") };
+  "zi-ccpp": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented"),
+  "axtell-ccpp": W_ENGINE("axtell", "ccpp", "ccpp-augmented"), "axtell-rust": W_ENGINE("axtell", "rust", "rust-augmented") };
 const TOL = ["tolerance", 0.55, 0.05, 0, 1], NAG = ["agents (n)", 400, 10, 1, 2500];
 const NAX = ["agents (n)", 400, 10, 50, 1000];   // Axtell live: population (browser-friendly default)
 
@@ -467,6 +472,8 @@ const MATRIX = {
     cpp:    trc("cpp-axtell.trace.json", "Axtell (C++)"),
     rust:   trc("rust-axtell.trace.json", "Axtell (Rust)"),
     julia:  trc("julia-axtell.trace.json", "Axtell (Julia)"),
+    "ccpp-wasm": live("axtell-ccpp", NAX),
+    "rust-wasm": live("axtell-rust", NAX),
   },
 };
 function currentSpec() {

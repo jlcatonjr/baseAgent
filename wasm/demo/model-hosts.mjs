@@ -1,5 +1,5 @@
 // wasm/demo/model-hosts.mjs — the Capability-Manager host for the wasm-component ABMs, with the
-// MODEL POLICY (Schelling / Sugarscape / ZI) and its LIVE PARAMETERS owned here (the model authority
+// MODEL POLICY (Schelling / Sugarscape / ZI / Axtell) and its LIVE PARAMETERS owned here (the authority
 // root, doc 01 §3). The confined wasm guest is a generic ACTUATOR: it asks `model.ask()` for an
 // action and executes it through its capabilities. `Model.ask` returns the action for the current
 // agent per the model policy; the guest never sees the world or the backend.
@@ -20,6 +20,7 @@ export function createWorld(kind, params = {}) {
   if (kind === "schelling") return schelling(params);
   if (kind === "sugarscape") return sugarscape(params);
   if (kind === "zi") return zi(params);
+  if (kind === "axtell") return axtell(params);
   if (kind === "compute") return compute(params);
   throw new Error("unknown model: " + kind);
 }
@@ -177,6 +178,107 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
       return { t, events: events.splice(0), scalars: { ce_price: 105, mean_price: round(mean(allPrices)) } };
     },
     snapshot: () => ({ t, events: [], scalars: { ce_price: 105, mean_price: round(mean(allPrices)) } }),
+  };
+}
+
+// ================================================================================================
+// Axtell firm-formation — a NON-spatial network model, mirror of ports/endojs/models/axtell_firms.mjs
+// (itself a mirror of models/axtell_firms.py). Heterogeneous agents with local increasing returns to
+// effort O(E)=aE+bE^β and EQUAL profit sharing; equal sharing makes a large firm's per-member payoff
+// insensitive to any one member's effort, so effort collapses to free-riding, agents migrate, and
+// large firms decline — a right-skewed firm-size distribution over perpetual micro-churn. Like zi, the
+// confined guest is a pure actuator: each activation it asks the host for an action and posts the
+// agent's chosen effort as a market `bid`; the HOST — the authority-root firm registry — commits the
+// agent's (firm, effort) transition inside its `postBid` capability handler. Economics are verbatim-
+// equivalent to the endojs/py oracle (production / utility / golden-section BestResponse / candidates).
+function axtell({ seed = 42, n = 400 } = {}) {
+  const P = { a: 1.0, b: 1.0, beta: 2.0, neighborsPerAgent: 2, initialEffort: 0.5,
+              optTol: 1e-10, utilTol: 1e-12 };
+  const MAX_PERIODS = 40;
+  const setup = mulberry32(seed >>> 0);   // one stream for theta, neighbours, and activation order
+
+  // pure economic primitives (Schuler / py oracle)
+  const production = (E) => P.a * E + P.b * E ** P.beta;
+  const utility = (theta, e, others, size) => {
+    if (!(theta >= 0 && theta <= 1) || !(e >= 0 && e <= 1) || size <= 0) return -Infinity;
+    const income = production(e + others) / size;
+    if (income < 0) return -Infinity;
+    return income ** theta * (1 - e) ** (1 - theta);
+  };
+  const optimalEffort = (theta, others, size) => {   // golden-section on [0,1], argmax over {0, interior, 1}
+    let lo = 0, hi = 1; const g = (Math.sqrt(5) - 1) / 2;
+    let x1 = hi - g * (hi - lo), x2 = lo + g * (hi - lo);
+    const f = (e) => utility(theta, e, others, size);
+    while (hi - lo > P.optTol) {
+      if (f(x1) < f(x2)) { lo = x1; x1 = x2; x2 = lo + g * (hi - lo); }
+      else { hi = x2; x2 = x1; x1 = hi - g * (hi - lo); }
+    }
+    const cs = [0, (lo + hi) / 2, 1], vs = cs.map(f); let b = 0; for (let i = 1; i < 3; i++) if (vs[i] > vs[b]) b = i; return cs[b];
+  };
+
+  // per-agent records + firm registry (aid 0..n-1). x/y are unused placeholders so View.here() works.
+  const rec = [];
+  for (let aid = 0; aid < n; aid++) {
+    const pool = []; for (let i = 0; i < n; i++) if (i !== aid) pool.push(i);
+    const neighbors = [];
+    for (let k = 0; k < P.neighborsPerAgent && pool.length; k++) { const idx = Math.floor(setup() * pool.length); neighbors.push(pool[idx]); pool.splice(idx, 1); }
+    rec.push({ x: 0, y: 0, theta: setup(), effort: P.initialEffort, firmId: aid, neighbors,
+               rng: mulberry32((seed ^ ((aid + 1) * 40503)) >>> 0) });
+  }
+  let nextFirmId = n;
+  const firmMembers = (fid) => { const out = []; for (let i = 0; i < n; i++) if (rec[i].firmId === fid) out.push(i); return out; };
+  const firmEffort = (fid) => { let s = 0; for (let i = 0; i < n; i++) if (rec[i].firmId === fid) s += rec[i].effort; return s; };
+
+  const ctx = { cur: 0, backendCalls: 0, params: {} };
+  // The decision computed in policy(), COMMITTED in the market.postBid capability handler (mediated
+  // actuation): sequential activation means `pend` is set and consumed within one agent's step.
+  let pend = { firmId: 0, startup: false, effort: 0.5, done: true };
+  const market = {
+    // Idempotent per activation: one commit per agent even if a guest were to post more than once
+    // (the reference C/Rust guests post exactly once), so `nextFirmId` can't double-increment.
+    postBid(i, _p) { if (pend.done) return; const r = rec[i]; r.effort = pend.effort; r.firmId = pend.firmId; if (pend.startup) nextFirmId += 1; pend.done = true; },
+    postAsk() {}, bestBid: () => undefined, bestAsk: () => undefined,
+  };
+  const world = { W: 0, H: 0, census: () => [0, 0], emptyNear: () => [], moveTo: () => {}, market };
+
+  const policy = (i) => {                           // pick the (firm, effort) maximizing welfare; random tie-break
+    const me = rec[i];
+    const cands = [{ firmId: me.firmId, startup: false }]; const seen = new Set([me.firmId]);
+    for (const nb of me.neighbors) { const f = rec[nb].firmId; if (!seen.has(f)) { cands.push({ firmId: f, startup: false }); seen.add(f); } }
+    cands.push({ firmId: nextFirmId, startup: true });
+    const alts = [];
+    for (const c of cands) {
+      let others = 0, size;
+      if (c.startup) { size = 1; }
+      else { const members = firmMembers(c.firmId); for (const m of members) if (m !== i) others += rec[m].effort; size = members.length + (me.firmId === c.firmId ? 0 : 1); }
+      const eff = optimalEffort(me.theta, others, size), w = utility(me.theta, eff, others, size);
+      alts.push({ c, eff, w });
+    }
+    let maxW = -Infinity; for (const a of alts) if (a.w > maxW) maxW = a.w;
+    const tied = alts.filter((a) => maxW - a.w <= P.utilTol);
+    const pick = tied.length === 1 ? tied[0] : tied[Math.floor(me.rng() * tied.length)];
+    pend = { firmId: pick.c.firmId, startup: pick.c.startup, effort: pick.eff, done: false };
+    return `b ${Math.max(1, Math.round(pick.eff * 1000))}`;   // actuate: post chosen effort as a bid
+  };
+
+  let period = 0;
+  const firmSizes = () => { const m = new Map(); for (let i = 0; i < n; i++) m.set(rec[i].firmId, (m.get(rec[i].firmId) || 0) + 1); return m; };
+  const scal = () => {
+    const sizes = firmSizes(); const nF = sizes.size; let largest = 0; for (const v of sizes.values()) if (v > largest) largest = v;
+    let se = 0, fr = 0; for (let i = 0; i < n; i++) { se += rec[i].effort; if (rec[i].effort <= 0.05) fr++; }
+    let out = 0; for (const f of sizes.keys()) out += production(firmEffort(f));
+    return { n_firms: nF, mean_firm_size: round(n / nF), largest_firm_size: largest,
+             mean_effort: round(se / n), free_rider_share: round(fr / n), total_output: round(out) };
+  };
+  return {
+    kind: "axtell", spatial: false, agents: rec, ctx, imports: makeImports(ctx, rec, world, policy),
+    meta: () => ({ model: "axtell_firms", cell_kind: "categorical" }),
+    snapshot: () => ({ t: 0, scalars: scal() }),
+    tick(stepFn) {                                  // one reporting period = n asynchronous activations
+      for (let a = 0; a < n; a++) { ctx.cur = Math.floor(setup() * n); stepFn(); }
+      period += 1;
+      return { t: period, events: [], scalars: scal(), done: period >= MAX_PERIODS };
+    },
   };
 }
 
