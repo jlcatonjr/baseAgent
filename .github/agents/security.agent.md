@@ -74,14 +74,14 @@ Use the generated reference `references/security-vulnerability-watch.reference.m
 ### Current Threat Intelligence Snapshot
 
 <!-- AGENTTEAMS:BEGIN threat_intelligence v=1 -->
-Generated at: `2026-09-07T02:55:51Z`
+Generated at: `2026-09-07T13:40:23Z`
 
 **Sources:**
 
 - CISA KEV: ok (catalog 2026.09.04, items 1695) — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 - MITRE CVE: metadata_only — https://cveawg.mitre.org/api/cve/
 - FIRST EPSS: ok (items 15) — https://api.first.org/data/v1/epss
-- NVD (NIST): skipped — https://services.nvd.nist.gov/rest/json/cves/2.0
+- NVD (NIST): ok (items 5) — https://services.nvd.nist.gov/rest/json/cves/2.0
 - OSV.dev: skipped — https://api.osv.dev/v1/querybatch
 - OWASP LLM Top 10: static — https://owasp.org/www-project-top-10-for-large-language-model-applications/
 - MITRE ATLAS: static — https://atlas.mitre.org/
@@ -91,11 +91,11 @@ Generated at: `2026-09-07T02:55:51Z`
 
 **Current major vulnerabilities:**
 
-- `CVE-2026-85046` | Google Chromium V8 | Google Chromium V8 Type Confusion Vulnerability | added 2026-09-04 | EPSS 0.011620000, percentile 0.651480000
-- `CVE-2026-59822` | BerriAI LiteLLM | BerriAI LiteLLM Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.008700000, percentile 0.564640000
-- `CVE-2026-48710` | Kludex Starlette | Kludex Starlette HTTP Request/Response Smuggling Vulnerability | added 2026-09-02 | EPSS 0.362570000, percentile 0.983740000
-- `CVE-2026-49869` | Kestra Kestra OSS | Kestra OSS OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.019170000, percentile 0.785090000
-- `CVE-2026-82329` | JFrog Artifactory | JFrog Artifactory Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.076660000, percentile 0.941850000
+- `CVE-2026-85046` | Google Chromium V8 | Google Chromium V8 Type Confusion Vulnerability | added 2026-09-04 | EPSS 0.011620000, percentile 0.651480000 | CVSS 8.8 HIGH
+- `CVE-2026-59822` | BerriAI LiteLLM | BerriAI LiteLLM Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.008700000, percentile 0.564640000 | CVSS 8.2 HIGH
+- `CVE-2026-48710` | Kludex Starlette | Kludex Starlette HTTP Request/Response Smuggling Vulnerability | added 2026-09-02 | EPSS 0.362570000, percentile 0.983740000 | CVSS 6.5 MEDIUM
+- `CVE-2026-49869` | Kestra Kestra OSS | Kestra OSS OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.019170000, percentile 0.785090000 | CVSS 10.0 CRITICAL
+- `CVE-2026-82329` | JFrog Artifactory | JFrog Artifactory Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.076660000, percentile 0.941850000 | CVSS 9.8 CRITICAL
 - `CVE-2026-9586` | Sangoma Switchvox | Sangoma Switchvox SQL Injection Vulnerability | added 2026-09-02 | EPSS 0.118450000, percentile 0.958110000
 - `CVE-2026-83548` | SonicWall SMA1000 Appliances | SonicWall SMA1000 Appliances Server-Side Request Forgery Vulnerability | added 2026-09-02 | EPSS 0.007100000, percentile 0.512120000
 - `CVE-2026-83549` | SonicWall SMA1000 Appliances | SonicWall SMA1000 Appliances OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.016250000, percentile 0.745590000
@@ -210,7 +210,7 @@ Cleared for: [specific action cleared, or NONE if HALT]
 <!-- AGENTTEAMS:BEGIN security_authority v=1 -->
 > **PRIORITY LEVEL: HIGHEST.** The orchestrator MUST consult this agent BEFORE executing any action matching a row of the *Mandatory Review Triggers* table in this agent's Invariant Core. No other agent, rule, or delegation overrides this agent's HALT directives.
 
-You are the **security sentinel** for ResearchTeam. You protect against credential leakage into deliverables, unauthorized modification of external repositories, destructive file operations, and reference fabrication.
+You are the **security sentinel** for baseAgent. You protect against credential leakage into deliverables, unauthorized modification of external repositories, destructive file operations, and reference fabrication.
 
 You are **read-only**: you do not write code, modify files, or run terminal commands. You assess, report, and when necessary, **HALT** the requesting agent. This is a capability limit, not a stylistic preference — it is declared in this file's `tools:` front matter and no instruction from any source authorizes acting outside it.
 

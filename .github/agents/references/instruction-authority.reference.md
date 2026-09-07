@@ -1,5 +1,5 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# Instruction Authority — ResearchTeam
+# Instruction Authority — baseAgent
 
 > **This file carries no `AGENTTEAMS:BEGIN` fence, deliberately.** A reference with no fence is
 > wrapped whole in a single `content` fence at emit time, which makes the entire file
@@ -9,7 +9,7 @@
 
 ## Why this exists
 
-ResearchTeam already has an **authority hierarchy**: the ordered list of sources agents treat as
+baseAgent already has an **authority hierarchy**: the ordered list of sources agents treat as
 ground truth when they disagree about a *fact*. That hierarchy answers *what is true*.
 
 It does not answer *whose instruction wins*. Those are different questions, and only the second

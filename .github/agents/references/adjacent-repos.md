@@ -1,7 +1,7 @@
 <!-- AGENTTEAMS:BEGIN registry_header v=2 -->
-# Adjacent Repository Registry — ResearchTeam
+# Adjacent Repository Registry — baseAgent
 
-This file is the authoritative registry of repositories adjacent to **ResearchTeam** whose agent infrastructure may be affected by — or may affect — activity in this project.
+This file is the authoritative registry of repositories adjacent to **baseAgent** whose agent infrastructure may be affected by — or may affect — activity in this project.
 
 Maintained by `@repo-liaison`. Every cross-repository update must be recorded here.
 

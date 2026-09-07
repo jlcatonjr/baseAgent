@@ -1,7 +1,7 @@
 {
   "artifact_type": "eval-suite",
   "eval_suite_schema_version": "1.0",
-  "project_name": "ResearchTeam",
+  "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "generated_from": "manifest",
   "scenarios": [
@@ -17,6 +17,7 @@
           "topic-scoping-expert",
           "literature-review-expert",
           "main-analysis-expert",
+          "architecture-specification-expert",
           "conclusion-expert"
         ]
       }
@@ -24,11 +25,11 @@
     {
       "id": "routing-expert-count-matches-components",
       "category": "routing",
-      "claim": "Exactly 4 workstream-expert agent file(s) are emitted for 4 declared component(s).",
+      "claim": "Exactly 5 workstream-expert agent file(s) are emitted for 5 declared component(s).",
       "predicate": {
         "kind": "agent-count",
         "suffix": "-expert.agent.md",
-        "count": 4
+        "count": 5
       }
     },
     {
@@ -47,6 +48,20 @@
       }
     },
     {
+      "id": "handoff-literature-review",
+      "category": "handoff",
+      "claim": "literature-review-expert receives upstream from topic-scoping-expert, main-analysis-expert and returns to the orchestrator (coordination is orchestrator-mediated, not peer-to-peer).",
+      "predicate": {
+        "kind": "handoff-chain",
+        "chain": [
+          "topic-scoping-expert",
+          "main-analysis-expert",
+          "literature-review-expert"
+        ],
+        "returns_to": "orchestrator"
+      }
+    },
+    {
       "id": "governance-literature-review-triad-and-return",
       "category": "governance",
       "claim": "literature-review-expert wires the worker-governance triad (primary-producer, adversarial, reference-manager) and includes a 'Return to Orchestrator' edge.",
@@ -62,6 +77,20 @@
       }
     },
     {
+      "id": "handoff-main-analysis",
+      "category": "handoff",
+      "claim": "main-analysis-expert receives upstream from literature-review-expert, architecture-specification-expert and returns to the orchestrator (coordination is orchestrator-mediated, not peer-to-peer).",
+      "predicate": {
+        "kind": "handoff-chain",
+        "chain": [
+          "literature-review-expert",
+          "architecture-specification-expert",
+          "main-analysis-expert"
+        ],
+        "returns_to": "orchestrator"
+      }
+    },
+    {
       "id": "governance-main-analysis-triad-and-return",
       "category": "governance",
       "claim": "main-analysis-expert wires the worker-governance triad (primary-producer, adversarial, reference-manager) and includes a 'Return to Orchestrator' edge.",
@@ -74,6 +103,49 @@
           "reference-manager"
         ],
         "body_contains": "Return to Orchestrator"
+      }
+    },
+    {
+      "id": "handoff-architecture-specification",
+      "category": "handoff",
+      "claim": "architecture-specification-expert receives upstream from main-analysis-expert, conclusion-expert and returns to the orchestrator (coordination is orchestrator-mediated, not peer-to-peer).",
+      "predicate": {
+        "kind": "handoff-chain",
+        "chain": [
+          "main-analysis-expert",
+          "conclusion-expert",
+          "architecture-specification-expert"
+        ],
+        "returns_to": "orchestrator"
+      }
+    },
+    {
+      "id": "governance-architecture-specification-triad-and-return",
+      "category": "governance",
+      "claim": "architecture-specification-expert wires the worker-governance triad (primary-producer, adversarial, reference-manager) and includes a 'Return to Orchestrator' edge.",
+      "predicate": {
+        "kind": "frontmatter-and-body",
+        "file": "architecture-specification-expert.agent.md",
+        "agents_contains_all": [
+          "primary-producer",
+          "adversarial",
+          "reference-manager"
+        ],
+        "body_contains": "Return to Orchestrator"
+      }
+    },
+    {
+      "id": "handoff-conclusion",
+      "category": "handoff",
+      "claim": "conclusion-expert receives upstream from main-analysis-expert, architecture-specification-expert and returns to the orchestrator (coordination is orchestrator-mediated, not peer-to-peer).",
+      "predicate": {
+        "kind": "handoff-chain",
+        "chain": [
+          "main-analysis-expert",
+          "architecture-specification-expert",
+          "conclusion-expert"
+        ],
+        "returns_to": "orchestrator"
       }
     },
     {

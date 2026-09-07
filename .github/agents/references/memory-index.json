@@ -2,16 +2,16 @@
   "artifact_type": "memory-index",
   "memory_index_schema_version": "1.3",
   "index_format_version": "json-bm25-postings-v2",
-  "index_build_id": "6aafe020a1a8e20820bdda0b013aedd0e2c93a06b7deddbad8c1bffacf7215e3",
+  "index_build_id": "87bec87d3906436e03c29b1ec1d29c3adc54c57e376032f270dea473456075bd",
   "index_write_owner": "agentteams.build_team",
   "vector_runtime_mode": "sparse-tfidf-cosine",
   "vector_model_id": null,
   "vector_dim": null,
   "fallback_policy": "non-blocking-file-read-then-search",
-  "source_fingerprint": "9de7fadc1348b10761bd0746dd295a355b9d739ab546ccb4320def13b416ac30",
-  "project_name": "ResearchTeam",
+  "source_fingerprint": "9b7247d20ad9dda8b823b34642e56d2f0a2ef787b9766b244ea55ac672667538",
+  "project_name": "baseAgent",
   "framework": "copilot-vscode",
-  "built_at": "2026-09-07T02:55:54.264777Z",
+  "built_at": "2026-09-07T13:41:01.325608Z",
   "source_count": 22,
   "documents": [
     {
@@ -31,7 +31,7 @@
       ],
       "source_hash": "f1e6855bd6ab154b2638da9cfcc396e6ff00d4c30ad1864e0f804b9cc07f2c0f",
       "source_mtime": 1787874987.6983497,
-      "vector_norm_sq": 2469.5269666304207
+      "vector_norm_sq": 2466.7339241849045
     },
     {
       "doc_id": 1,
@@ -63,7 +63,7 @@
       ],
       "source_hash": "72d244d7676ac902c494e3c983688a0410e41f7db07936b22952fb1cc211e6ff",
       "source_mtime": 1788138013.0616388,
-      "vector_norm_sq": 25297.81386752518
+      "vector_norm_sq": 25234.569077655247
     },
     {
       "doc_id": 2,
@@ -95,7 +95,7 @@
       ],
       "source_hash": "3bcdd4adf11ddb3b825829de4747b672bf85a60bdb2e8c155a57081451d291d0",
       "source_mtime": 1788043771.8710513,
-      "vector_norm_sq": 11055.319020180495
+      "vector_norm_sq": 11050.527486029236
     },
     {
       "doc_id": 3,
@@ -127,7 +127,7 @@
       ],
       "source_hash": "687ced755467d926ebae9d0b3d7dfcfb4ec484099b45322cb00e2e8996da3c5a",
       "source_mtime": 1788130064.294266,
-      "vector_norm_sq": 9513.570761592633
+      "vector_norm_sq": 9510.85730142585
     },
     {
       "doc_id": 4,
@@ -159,7 +159,7 @@
       ],
       "source_hash": "4187e483fd662ec73f9034500e3d10aef0009e46512e618b7c95d6826223eaa5",
       "source_mtime": 1788265448.9304068,
-      "vector_norm_sq": 23104.023687292167
+      "vector_norm_sq": 23079.292068091174
     },
     {
       "doc_id": 5,
@@ -191,7 +191,7 @@
       ],
       "source_hash": "11e99451a93a07e9533eca2df9dda90af7448f7976e239a9843ef2e75ff60374",
       "source_mtime": 1788352212.5361104,
-      "vector_norm_sq": 12459.024234388547
+      "vector_norm_sq": 12450.084819746588
     },
     {
       "doc_id": 6,
@@ -223,7 +223,7 @@
       ],
       "source_hash": "d3db3df478646ec34a2b789d1165d657c4fa98fb726dc51e1f68127e54a0f789",
       "source_mtime": 1788383839.4363565,
-      "vector_norm_sq": 126341.239089183
+      "vector_norm_sq": 126202.35907387815
     },
     {
       "doc_id": 7,
@@ -255,7 +255,7 @@
       ],
       "source_hash": "876312c4bff90b010451671179bf7cc3a9ef21a1594790c590d37e99e15c057a",
       "source_mtime": 1788452037.9524841,
-      "vector_norm_sq": 13126.1980958189
+      "vector_norm_sq": 13119.130188677706
     },
     {
       "doc_id": 8,
@@ -284,13 +284,13 @@
       ],
       "source_hash": "a58af5f1bcbb349dcd226b2d6a62d9191b97548571a8a0a57ce90ed645fb3f4d",
       "source_mtime": 1788634456.440043,
-      "vector_norm_sq": 4648.314944887939
+      "vector_norm_sq": 4645.643402915084
     },
     {
       "doc_id": 9,
       "path": "workSummaries/daily/2026-09-06.md",
       "title": "Daily Work Summary \u2014 2026-09-06",
-      "length": 6535,
+      "length": 7105,
       "snippet": "- **Date:** 2026-09-06 - **Window Start:** 2026-09-06 00:00 (local) - **Window End:** 2026-09-06 23:59 (local) - **Commits Count:** 0 (no commits in the 2026-09-06 author-date window; latest repo commit is `9dcabb9` dated 2026-09-05, \"feat(",
       "paragraphs": [
         "- **Date:** 2026-09-06 - **Window Start:** 2026-09-06 00:00 (local) - **Window End:** 2026-09-06 23:59 (local) - **Commits Count:** 0 (no commits in the 2026-09-06 author-date window; latest repo commit is `9dcabb9` dated 2026-09-05, \"feat(agents): integrate @lean-informalization into the team roster\" \u2014 prior/unrelated to this session. All session work is present as **uncommitted working-tree changes**, not yet committed.) - **Plans Touched Count:** 3 - **Files Changed Count:",
@@ -314,9 +314,9 @@
         "- **Plan:** `tmp/by-week/2026-W36/phase0-harness-engine-guest-upgrade.{plan.md,steps.csv}` (H0\u2013H10). - **Trigger:** operator, asked to choose how to resolve the F4 finding above, directed **Option A** (\"proceed with implementation of option A\") \u2014 the ratification for editing frozen Phase-0.",
         "Made the shared, `main`-owned WASM harness host engine-bearing guests, so Python is graded by the same rig as Rust/C/Endo.js and the guest-local runner is retired. - **`wasm/harness/wasi-stub.mjs`** \u2014 added `buildWasiImports({ full })`: light guests keep the unchanged no-op `wasiImports` (still exported for `wasm/demo/model-hosts.mjs`); engine guests get real `@bytecodealliance/preview2-shim` WASI, **authority-stripped** (no filesystem preopens; TCP/ UDP/DNS denied) so real W"
       ],
-      "source_hash": "82f046ab797032414e941b3df26c401db71ee82d135353db3fe7c25708f20d01",
-      "source_mtime": 1788743846.9470248,
-      "vector_norm_sq": 272361.35507292993
+      "source_hash": "35d08792383c51473975e78db3276a0ad3bd8e3f34539b999feb378dc3eddb2c",
+      "source_mtime": 1788752491.6735644,
+      "vector_norm_sq": 323157.6271426081
     },
     {
       "doc_id": 10,
@@ -348,7 +348,7 @@
       ],
       "source_hash": "9ad40b7a2fadc0426bb95e91d49eb4f5c725b3ec505a775af0e614f01a313702",
       "source_mtime": 1788352212.5328112,
-      "vector_norm_sq": 8299.081239147106
+      "vector_norm_sq": 8245.420487803309
     },
     {
       "doc_id": 11,
@@ -369,7 +369,7 @@
       ],
       "source_hash": "f360af45316511b3f7d9ec7b3f578ba92431efe77ec14f9395330b643c4aab14",
       "source_mtime": 1788182693.1058366,
-      "vector_norm_sq": 139943.21190494313
+      "vector_norm_sq": 139941.84713317387
     },
     {
       "doc_id": 12,
@@ -382,7 +382,7 @@
       ],
       "source_hash": "07fb2f77a6b5ec19f6f7acc05f97f69d3e8bceda0e738d810c905573fa62b5ae",
       "source_mtime": 1788183650.0252078,
-      "vector_norm_sq": 9711.722573809739
+      "vector_norm_sq": 9463.79946640966
     },
     {
       "doc_id": 13,
@@ -410,7 +410,7 @@
       ],
       "source_hash": "aba9ce681117ac9e5dbe7478e0639a6f768517e075d1263ef515335983fd001f",
       "source_mtime": 1788183650.0261993,
-      "vector_norm_sq": 283.5215653563654
+      "vector_norm_sq": 282.9155247944341
     },
     {
       "doc_id": 15,
@@ -454,7 +454,7 @@
       ],
       "source_hash": "abd597151d9d15550ea27a3d109f4a1e799633fa9df78bb56d2cdf3ba86efd27",
       "source_mtime": 1788043771.1288278,
-      "vector_norm_sq": 7802.68807309902
+      "vector_norm_sq": 7629.87908278174
     },
     {
       "doc_id": 18,
@@ -484,7 +484,7 @@
       ],
       "source_hash": "87c596cad0ded60612d951cbfff357429898e844f7b830247bc702fa7d72802c",
       "source_mtime": 1787841962.7321653,
-      "vector_norm_sq": 284.22856169623066
+      "vector_norm_sq": 283.6225211342993
     },
     {
       "doc_id": 20,
@@ -517,7 +517,7 @@
       ],
       "source_hash": "66ca8d2078b55b442e309f16fc8544262333b4f8c954d7bfd3bb03db55b6fd66",
       "source_mtime": 1787841962.731913,
-      "vector_norm_sq": 708.288070044489
+      "vector_norm_sq": 708.1210986711856
     }
   ],
   "postings": {
@@ -598,7 +598,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 10
+        "tf": 11
       },
       {
         "doc_id": 10,
@@ -752,7 +752,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 9
+        "tf": 10
       }
     ],
     "start": [
@@ -888,7 +888,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "end": [
@@ -990,7 +990,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 12
       }
     ],
     "count": [
@@ -1124,7 +1124,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "plan": [
@@ -1166,7 +1166,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 74
+        "tf": 78
       },
       {
         "doc_id": 10,
@@ -1282,7 +1282,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 19
+        "tf": 21
       }
     ],
     "out-of-band": [
@@ -1344,7 +1344,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 24
+        "tf": 27
       }
     ],
     "working-tree": [
@@ -1366,7 +1366,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 17
       }
     ],
     "changes": [
@@ -1556,7 +1556,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 17
+        "tf": 20
       },
       {
         "doc_id": 10,
@@ -1838,7 +1838,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 8
       },
       {
         "doc_id": 10,
@@ -1984,7 +1984,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       }
     ],
     "csv": [
@@ -2026,7 +2026,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 40
+        "tf": 43
       }
     ],
     "appended": [
@@ -2124,7 +2124,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 8
       },
       {
         "doc_id": 10,
@@ -2178,7 +2178,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 29
+        "tf": 33
       },
       {
         "doc_id": 10,
@@ -2234,7 +2234,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "these": [
@@ -2402,7 +2402,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 16
+        "tf": 17
       }
     ],
     "live": [
@@ -2444,7 +2444,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 22
+        "tf": 28
       }
     ],
     "verified": [
@@ -2482,7 +2482,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 25
+        "tf": 27
       },
       {
         "doc_id": 10,
@@ -2638,7 +2638,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 29
+        "tf": 31
       },
       {
         "doc_id": 10,
@@ -2974,7 +2974,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 9
+        "tf": 10
       }
     ],
     "denied": [
@@ -3030,7 +3030,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 18
       }
     ],
     "control-plane": [
@@ -3080,7 +3080,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       },
       {
         "doc_id": 10,
@@ -3222,7 +3222,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 16
+        "tf": 17
       },
       {
         "doc_id": 15,
@@ -3264,7 +3264,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 4
       }
     ],
     "t21": [
@@ -3388,7 +3388,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 16
       },
       {
         "doc_id": 12,
@@ -3542,7 +3542,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 45
+        "tf": 49
       },
       {
         "doc_id": 10,
@@ -3594,7 +3594,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 11
       }
     ],
     "reached": [
@@ -3658,7 +3658,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 31
+        "tf": 33
       }
     ],
     "only": [
@@ -3700,7 +3700,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 35
+        "tf": 36
       },
       {
         "doc_id": 10,
@@ -3854,7 +3854,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 12
+        "tf": 13
       }
     ],
     "constitutional": [
@@ -4178,7 +4178,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "unblocked": [
@@ -4252,7 +4252,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       },
       {
         "doc_id": 10,
@@ -4442,7 +4442,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 14
+        "tf": 15
       }
     ],
     "container": [
@@ -4608,7 +4608,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       }
     ],
     "deviations": [
@@ -4714,7 +4714,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 9
       },
       {
         "doc_id": 10,
@@ -4760,7 +4760,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 24
+        "tf": 25
       }
     ],
     "run": [
@@ -5154,7 +5154,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "host_features": [
@@ -5327,6 +5327,10 @@
       {
         "doc_id": 6,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 2
       },
       {
         "doc_id": 14,
@@ -5778,12 +5782,16 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 8
       }
     ],
     "task": [
       {
         "doc_id": 0,
+        "tf": 1
+      },
+      {
+        "doc_id": 9,
         "tf": 1
       }
     ],
@@ -5822,7 +5830,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 25
+        "tf": 28
       }
     ],
     "sanction": [
@@ -6064,7 +6072,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       },
       {
         "doc_id": 12,
@@ -6344,7 +6352,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 16
       },
       {
         "doc_id": 10,
@@ -6398,7 +6406,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 17
+        "tf": 18
       },
       {
         "doc_id": 10,
@@ -6452,7 +6460,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 17
+        "tf": 18
       },
       {
         "doc_id": 10,
@@ -6512,7 +6520,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 24
+        "tf": 25
       },
       {
         "doc_id": 11,
@@ -6558,7 +6566,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 38
+        "tf": 44
       },
       {
         "doc_id": 10,
@@ -6612,7 +6620,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 66
+        "tf": 73
       }
     ],
     "refresh-slider": [
@@ -6652,7 +6660,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 121
+        "tf": 146
       }
     ],
     "bench": [
@@ -6794,7 +6802,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 8
       }
     ],
     "model-hosts": [
@@ -6822,7 +6830,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 56
+        "tf": 59
       }
     ],
     "benchmarks": [
@@ -6858,7 +6866,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 26
+        "tf": 32
       },
       {
         "doc_id": 10,
@@ -6884,7 +6892,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 30
+        "tf": 34
       },
       {
         "doc_id": 14,
@@ -6914,7 +6922,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 30
+        "tf": 34
       }
     ],
     "two-benchmark": [
@@ -6940,7 +6948,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 26
+        "tf": 28
       }
     ],
     "endo": [
@@ -7038,7 +7046,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 41
+        "tf": 45
       },
       {
         "doc_id": 21,
@@ -7076,7 +7084,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 32
+        "tf": 33
       },
       {
         "doc_id": 11,
@@ -7140,7 +7148,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 12
       },
       {
         "doc_id": 10,
@@ -7186,7 +7194,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 27
+        "tf": 29
       }
     ],
     "jco-transpiled": [
@@ -7332,7 +7340,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       }
     ],
     "throughput": [
@@ -7406,7 +7414,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 12
       }
     ],
     "visible": [
@@ -7448,7 +7456,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 25
+        "tf": 34
       },
       {
         "doc_id": 12,
@@ -7474,7 +7482,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 20
+        "tf": 21
       }
     ],
     "inside": [
@@ -7508,12 +7516,16 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 5
       }
     ],
     "bench-compute": [
       {
         "doc_id": 1,
+        "tf": 1
+      },
+      {
+        "doc_id": 9,
         "tf": 1
       }
     ],
@@ -7552,7 +7564,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 13
+        "tf": 19
       },
       {
         "doc_id": 10,
@@ -7660,7 +7672,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 23
+        "tf": 32
       }
     ],
     "same": [
@@ -7686,7 +7698,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 6
       }
     ],
     "bit": [
@@ -7966,7 +7978,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 21
+        "tf": 23
       }
     ],
     "unaffected": [
@@ -8058,7 +8070,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 5
       }
     ],
     "because": [
@@ -8076,7 +8088,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "thin": [
@@ -8104,7 +8116,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 9
       }
     ],
     "language-specific": [
@@ -8128,7 +8140,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       }
     ],
     "become": [
@@ -8182,7 +8194,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 4
       }
     ],
     "demonstrates": [
@@ -8218,7 +8230,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 12
       }
     ],
     "wasm-artifacts": [
@@ -8228,7 +8240,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 5
       }
     ],
     "ignored": [
@@ -8248,7 +8260,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "regenerated": [
@@ -8304,7 +8316,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 12
+        "tf": 14
       }
     ],
     "scripts": [
@@ -8322,7 +8334,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 17
       },
       {
         "doc_id": 10,
@@ -8400,7 +8412,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 8
       }
     ],
     "part": [
@@ -8414,7 +8426,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "convention": [
@@ -8711,6 +8723,10 @@
       {
         "doc_id": 3,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "dials": [
@@ -8844,7 +8860,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 14
+        "tf": 17
       },
       {
         "doc_id": 12,
@@ -8877,6 +8893,10 @@
       {
         "doc_id": 3,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "script": [
@@ -8890,6 +8910,10 @@
       },
       {
         "doc_id": 4,
+        "tf": 1
+      },
+      {
+        "doc_id": 9,
         "tf": 1
       },
       {
@@ -9031,6 +9055,10 @@
       {
         "doc_id": 6,
         "tf": 10
+      },
+      {
+        "doc_id": 9,
+        "tf": 3
       },
       {
         "doc_id": 11,
@@ -9516,7 +9544,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       }
     ],
     "lives": [
@@ -9534,7 +9562,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "ports": [
@@ -9548,7 +9576,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 45
+        "tf": 46
       }
     ],
     "flagged": [
@@ -9696,6 +9724,10 @@
       },
       {
         "doc_id": 5,
+        "tf": 1
+      },
+      {
+        "doc_id": 9,
         "tf": 1
       },
       {
@@ -9890,7 +9922,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       },
       {
         "doc_id": 12,
@@ -10574,7 +10606,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       }
     ],
     "code-free": [
@@ -11058,7 +11090,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "stop": [
@@ -11178,7 +11210,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 22
+        "tf": 23
       },
       {
         "doc_id": 12,
@@ -11472,7 +11504,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 23
+        "tf": 25
       }
     ],
     "wall-clock": [
@@ -11586,7 +11618,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 14
+        "tf": 15
       }
     ],
     "module": [
@@ -11990,7 +12022,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 6
       }
     ],
     "boundary_note": [
@@ -12062,7 +12094,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 5
       }
     ],
     "mandated": [
@@ -12232,7 +12264,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       },
       {
         "doc_id": 10,
@@ -12258,7 +12290,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "leads": [
@@ -12354,7 +12386,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       },
       {
         "doc_id": 10,
@@ -12664,7 +12696,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       },
       {
         "doc_id": 11,
@@ -12780,7 +12812,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 32
+        "tf": 34
       }
     ],
     "trusted": [
@@ -12828,7 +12860,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 24
+        "tf": 27
       },
       {
         "doc_id": 10,
@@ -13088,7 +13120,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 22
+        "tf": 24
       },
       {
         "doc_id": 10,
@@ -13146,7 +13178,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "projects": [
@@ -13312,7 +13344,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "move": [
@@ -13516,7 +13548,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "gate": [
@@ -13584,7 +13616,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 21
+        "tf": 22
       }
     ],
     "bfs": [
@@ -13626,7 +13658,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 7
       },
       {
         "doc_id": 15,
@@ -13846,7 +13878,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 13
+        "tf": 14
       },
       {
         "doc_id": 21,
@@ -13934,7 +13966,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 6
       }
     ],
     "shows": [
@@ -13997,6 +14029,10 @@
       {
         "doc_id": 1,
         "tf": 2
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "market": [
@@ -14018,7 +14054,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "model-access": [
@@ -14028,7 +14064,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "http": [
@@ -14148,7 +14184,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 12
+        "tf": 17
       },
       {
         "doc_id": 10,
@@ -14328,7 +14364,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 6
       }
     ],
     "mediated": [
@@ -14906,7 +14942,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "docker": [
@@ -15286,7 +15322,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "longer": [
@@ -15324,7 +15360,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       },
       {
         "doc_id": 21,
@@ -15564,7 +15600,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "layer-c": [
@@ -15724,7 +15760,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 17
+        "tf": 18
       },
       {
         "doc_id": 12,
@@ -16222,7 +16258,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "sigkill": [
@@ -16424,7 +16460,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 6
       },
       {
         "doc_id": 10,
@@ -16530,7 +16566,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 9
+        "tf": 10
       },
       {
         "doc_id": 18,
@@ -16776,7 +16812,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "throughout": [
@@ -17012,7 +17048,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "min": [
@@ -17112,7 +17148,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 17
+        "tf": 19
       },
       {
         "doc_id": 12,
@@ -17608,7 +17644,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 12
       },
       {
         "doc_id": 10,
@@ -17856,7 +17892,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 16
       },
       {
         "doc_id": 12,
@@ -17904,7 +17940,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 6
       },
       {
         "doc_id": 21,
@@ -18022,7 +18058,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 9
+        "tf": 10
       }
     ],
     "c-3": [
@@ -18242,7 +18278,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 15
       }
     ],
     "stop-the-line": [
@@ -18828,7 +18864,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 8
       }
     ],
     "classified": [
@@ -19132,7 +19168,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "test_": [
@@ -19204,7 +19240,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 9
       }
     ],
     "reviewed": [
@@ -19422,7 +19458,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 16
+        "tf": 17
       }
     ],
     "o10": [
@@ -19460,7 +19496,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "sign_transcript": [
@@ -19496,7 +19532,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 9
+        "tf": 11
       },
       {
         "doc_id": 10,
@@ -19691,6 +19727,10 @@
       {
         "doc_id": 1,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "ed25519": [
@@ -19834,7 +19874,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "forgeable": [
@@ -19888,7 +19928,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 10
+        "tf": 12
       },
       {
         "doc_id": 12,
@@ -20809,6 +20849,10 @@
         "tf": 2
       },
       {
+        "doc_id": 9,
+        "tf": 1
+      },
+      {
         "doc_id": 10,
         "tf": 1
       }
@@ -20920,7 +20964,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "egress_proxy": [
@@ -21052,7 +21096,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       },
       {
         "doc_id": 10,
@@ -21160,7 +21204,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 5
       }
     ],
     "back-compat": [
@@ -21474,7 +21518,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       },
       {
         "doc_id": 12,
@@ -21701,6 +21745,10 @@
       {
         "doc_id": 6,
         "tf": 2
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "concurrently": [
@@ -21854,7 +21902,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 8
       },
       {
         "doc_id": 10,
@@ -22664,7 +22712,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 6
       }
     ],
     "oom": [
@@ -22760,7 +22808,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       },
       {
         "doc_id": 12,
@@ -22810,6 +22858,10 @@
       },
       {
         "doc_id": 7,
+        "tf": 1
+      },
+      {
+        "doc_id": 9,
         "tf": 1
       }
     ],
@@ -23198,7 +23250,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "self-hosted": [
@@ -23678,7 +23730,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 14
+        "tf": 15
       },
       {
         "doc_id": 12,
@@ -23768,7 +23820,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       },
       {
         "doc_id": 11,
@@ -25086,7 +25138,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "go-live": [
@@ -25248,7 +25300,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 7
       },
       {
         "doc_id": 12,
@@ -25328,7 +25380,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 37
+        "tf": 39
       }
     ],
     "agent-execution": [
@@ -25740,7 +25792,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 9
       }
     ],
     "path-check": [
@@ -25808,7 +25860,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 12
       },
       {
         "doc_id": 11,
@@ -25974,7 +26026,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "trivial": [
@@ -26192,7 +26244,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 13
+        "tf": 14
       },
       {
         "doc_id": 14,
@@ -26230,7 +26282,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       }
     ],
     "existed": [
@@ -26240,7 +26292,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 10
+        "tf": 11
       }
     ],
     "sessions": [
@@ -26254,7 +26306,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 9
+        "tf": 10
       }
     ],
     "non-overlapping": [
@@ -26330,7 +26382,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       }
     ],
     "exhaustive": [
@@ -26746,7 +26798,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 6
       }
     ],
     "process": [
@@ -27120,7 +27172,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "stage": [
@@ -27402,7 +27454,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "failed": [
@@ -27539,6 +27591,10 @@
       {
         "doc_id": 8,
         "tf": 4
+      },
+      {
+        "doc_id": 9,
+        "tf": 3
       },
       {
         "doc_id": 10,
@@ -27732,7 +27788,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 18
+        "tf": 19
       }
     ],
     "linux-integration-kit": [
@@ -27960,7 +28016,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 16
       }
     ],
     "box": [
@@ -28261,6 +28317,10 @@
       {
         "doc_id": 4,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 2
       }
     ],
     "intentionally": [
@@ -28958,7 +29018,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "per-provider": [
@@ -29030,7 +29090,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 5
       },
       {
         "doc_id": 12,
@@ -29288,7 +29348,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 24
+        "tf": 26
       }
     ],
     "dead": [
@@ -29502,7 +29562,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "concurrent": [
@@ -29643,6 +29703,10 @@
       {
         "doc_id": 4,
         "tf": 2
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "impl": [
@@ -29690,7 +29754,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       }
     ],
     "names": [
@@ -29722,7 +29786,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 5
       },
       {
         "doc_id": 11,
@@ -29790,7 +29854,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 9
       }
     ],
     "cross-session": [
@@ -30154,7 +30218,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 16
+        "tf": 18
       },
       {
         "doc_id": 10,
@@ -30344,7 +30408,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 6
       }
     ],
     "tripwire": [
@@ -30414,7 +30478,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 45
+        "tf": 47
       }
     ],
     "drafted": [
@@ -30626,7 +30690,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       }
     ],
     "sugarview": [
@@ -30876,7 +30940,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 6
       }
     ],
     "f10": [
@@ -31228,7 +31292,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "llm_choice": [
@@ -31282,7 +31346,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 21
+        "tf": 23
       }
     ],
     "request_value": [
@@ -31711,6 +31775,10 @@
       {
         "doc_id": 4,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "empty_cells": [
@@ -31962,12 +32030,16 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       }
     ],
     "segregation": [
       {
         "doc_id": 4,
+        "tf": 1
+      },
+      {
+        "doc_id": 9,
         "tf": 1
       }
     ],
@@ -32018,7 +32090,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "silent-no-op": [
@@ -32694,7 +32766,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "agent-audited": [
@@ -32784,7 +32856,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       },
       {
         "doc_id": 10,
@@ -32862,7 +32934,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 3
       }
     ],
     "c11": [
@@ -33023,6 +33095,10 @@
       {
         "doc_id": 6,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "same-module": [
@@ -33045,6 +33121,10 @@
       {
         "doc_id": 7,
         "tf": 2
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "in-module": [
@@ -33122,7 +33202,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 45
+        "tf": 46
       }
     ],
     "invisible": [
@@ -33218,7 +33298,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 18
+        "tf": 20
       }
     ],
     "draw": [
@@ -33238,7 +33318,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 8
       }
     ],
     "render": [
@@ -33794,7 +33874,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 4
       }
     ],
     "tier-b": [
@@ -33997,6 +34077,10 @@
       {
         "doc_id": 5,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "downgrade": [
@@ -34036,7 +34120,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 8
       }
     ],
     "quote": [
@@ -34084,7 +34168,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 16
       }
     ],
     "close-out": [
@@ -35170,7 +35254,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 5
       }
     ],
     "double": [
@@ -35406,7 +35490,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 42
+        "tf": 44
       }
     ],
     "trade": [
@@ -36299,6 +36383,10 @@
       {
         "doc_id": 5,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "distributed-ga": [
@@ -36734,7 +36822,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 16
       }
     ],
     "computes": [
@@ -37040,7 +37128,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "a41a4": [
@@ -37098,7 +37186,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 5
       },
       {
         "doc_id": 10,
@@ -37132,7 +37220,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 14
+        "tf": 16
       }
     ],
     "all-": [
@@ -38014,7 +38102,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 5
+        "tf": 6
       }
     ],
     "unified": [
@@ -38210,7 +38298,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "assert": [
@@ -38234,7 +38322,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "tracked": [
@@ -38244,7 +38332,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "resolution": [
@@ -38364,7 +38452,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "sugarscape-c3-and-functional-tests": [
@@ -38686,7 +38774,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 15
+        "tf": 17
       }
     ],
     "b9f051": [
@@ -38789,6 +38877,10 @@
       {
         "doc_id": 6,
         "tf": 1
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "mutate_boolean": [
@@ -38845,6 +38937,10 @@
       {
         "doc_id": 6,
         "tf": 6
+      },
+      {
+        "doc_id": 9,
+        "tf": 1
       }
     ],
     "period": [
@@ -40910,7 +41006,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       },
       {
         "doc_id": 10,
@@ -41318,6 +41414,10 @@
     "list": [
       {
         "doc_id": 6,
+        "tf": 1
+      },
+      {
+        "doc_id": 9,
         "tf": 1
       },
       {
@@ -42434,7 +42534,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "ground": [
@@ -42844,7 +42944,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 6
       }
     ],
     "low-coverage": [
@@ -43214,7 +43314,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 12
       }
     ],
     "native-enforced": [
@@ -43944,7 +44044,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "append-4": [
@@ -44002,7 +44102,7 @@
       },
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "turn": [
@@ -44686,7 +44786,7 @@
     "theme": [
       {
         "doc_id": 9,
-        "tf": 9
+        "tf": 10
       }
     ],
     "firm-formation": [
@@ -44794,7 +44894,7 @@
     "matches": [
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       },
       {
         "doc_id": 18,
@@ -44816,7 +44916,7 @@
     "clang": [
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "wall": [
@@ -44828,7 +44928,7 @@
     "src": [
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 15
       },
       {
         "doc_id": 16,
@@ -44954,7 +45054,7 @@
     "semantics": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "contracts": [
@@ -45238,7 +45338,7 @@
     "existence": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "literally": [
@@ -45262,7 +45362,7 @@
     "expected": [
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       }
     ],
     "m10": [
@@ -45286,7 +45386,7 @@
     "route-w": [
       {
         "doc_id": 9,
-        "tf": 8
+        "tf": 9
       }
     ],
     "python-route-w-integration": [
@@ -45496,7 +45596,7 @@
     "ccpp": [
       {
         "doc_id": 9,
-        "tf": 12
+        "tf": 20
       }
     ],
     "u32-mix": [
@@ -45514,7 +45614,7 @@
     "export": [
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "witworld": [
@@ -45656,7 +45756,7 @@
     "chose": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "retired": [
@@ -46024,7 +46124,7 @@
     "uses": [
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       }
     ],
     "iff": [
@@ -47376,7 +47476,7 @@
     "writing": [
       {
         "doc_id": 9,
-        "tf": 11
+        "tf": 12
       },
       {
         "doc_id": 10,
@@ -47392,7 +47492,7 @@
     "faithful": [
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "continuous-effort": [
@@ -47560,7 +47660,7 @@
     "cpp": [
       {
         "doc_id": 9,
-        "tf": 33
+        "tf": 37
       }
     ],
     "primitive": [
@@ -47620,7 +47720,7 @@
     "today": [
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "include": [
@@ -47674,7 +47774,7 @@
     "engines": [
       {
         "doc_id": 9,
-        "tf": 14
+        "tf": 17
       }
     ],
     "replay": [
@@ -47740,7 +47840,7 @@
     "coverage": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "columns": [
@@ -47794,7 +47894,7 @@
     "comment": [
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "zi-slug-per-cell": [
@@ -47812,7 +47912,7 @@
     "raii": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "bit-identical": [
@@ -48020,7 +48120,7 @@
     "viewer": [
       {
         "doc_id": 9,
-        "tf": 12
+        "tf": 13
       }
     ],
     "wrapped": [
@@ -48248,7 +48348,7 @@
     "representation": [
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "divergence": [
@@ -48314,7 +48414,7 @@
     "mean_price": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "period_mean_price": [
@@ -48380,7 +48480,7 @@
     "economics": [
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "monotone": [
@@ -48416,7 +48516,7 @@
     "path-scoped": [
       {
         "doc_id": 9,
-        "tf": 7
+        "tf": 9
       }
     ],
     "swept": [
@@ -48492,7 +48592,7 @@
     "trace-replay": [
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "await": [
@@ -48750,7 +48850,7 @@
     "wasm-live": [
       {
         "doc_id": 9,
-        "tf": 6
+        "tf": 7
       }
     ],
     "agent-marker": [
@@ -49290,7 +49390,7 @@
     "large": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "grids": [
@@ -49346,7 +49446,7 @@
     "refresh": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "otherwise": [
@@ -49632,7 +49732,7 @@
     "signature": [
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 4
       }
     ],
     "winners": [
@@ -49740,7 +49840,7 @@
     "caches": [
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "post-fix": [
@@ -49752,7 +49852,7 @@
     "pop": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "instances": [
@@ -49782,7 +49882,7 @@
     "ccpp-augmented": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "rust-augmented": [
@@ -49884,7 +49984,7 @@
     "mirror": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "equal-sharing": [
@@ -50014,7 +50114,7 @@
     "ccpp-wasm": [
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 4
       }
     ],
     "rust-wasm": [
@@ -50134,7 +50234,7 @@
     "langs": [
       {
         "doc_id": 9,
-        "tf": 2
+        "tf": 3
       }
     ],
     "enumerations": [
@@ -50146,7 +50246,7 @@
     "eight": [
       {
         "doc_id": 9,
-        "tf": 1
+        "tf": 2
       }
     ],
     "daa12c5": [
@@ -50170,13 +50270,13 @@
     "object-dispatch": [
       {
         "doc_id": 9,
-        "tf": 3
+        "tf": 4
       }
     ],
     "refactor": [
       {
         "doc_id": 9,
-        "tf": 4
+        "tf": 5
       },
       {
         "doc_id": 12,
@@ -50584,6 +50684,346 @@
     "confirming": [
       {
         "doc_id": 9,
+        "tf": 2
+      }
+    ],
+    "cxx-wasm-split": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "combined": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      },
+      {
+        "doc_id": 10,
+        "tf": 1
+      }
+    ],
+    "produces": [
+      {
+        "doc_id": 9,
+        "tf": 2
+      },
+      {
+        "doc_id": 12,
+        "tf": 1
+      }
+    ],
+    "therefore": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "completeness": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "cxx": [
+      {
+        "doc_id": 9,
+        "tf": 16
+      }
+    ],
+    "rewrite": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      },
+      {
+        "doc_id": 12,
+        "tf": 1
+      },
+      {
+        "doc_id": 17,
+        "tf": 1
+      }
+    ],
+    "templated": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "fixedtext": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "buffer": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "deleted": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "string_view": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "extern": [
+      {
+        "doc_id": 9,
+        "tf": 2
+      }
+    ],
+    "wit-bindgen": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "bindings": [
+      {
+        "doc_id": 9,
+        "tf": 3
+      }
+    ],
+    "fno-exceptions": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "fno-rtti": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "freestanding-safe": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "build-cxx": [
+      {
+        "doc_id": 9,
+        "tf": 7
+      }
+    ],
+    "build-ccpp": [
+      {
+        "doc_id": 9,
+        "tf": 3
+      }
+    ],
+    "link": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "mexec-model": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "reactor": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "link-only": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "cxx-augmented-transpiled": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "run-all": [
+      {
+        "doc_id": 9,
+        "tf": 3
+      }
+    ],
+    "c-wasm": [
+      {
+        "doc_id": 9,
+        "tf": 2
+      }
+    ],
+    "cpp-wasm": [
+      {
+        "doc_id": 9,
+        "tf": 2
+      }
+    ],
+    "replacing": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "historic": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "cxx-augmented": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "instantiates": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "trajectories": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "creep": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "libc": [
+      {
+        "doc_id": 9,
+        "tf": 2
+      }
+    ],
+    "dangling": [
+      {
+        "doc_id": 9,
+        "tf": 2
+      }
+    ],
+    "operator-built": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "line-by-line": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "die": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "global-constructor": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "pull-in": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "conclusive": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "linkage": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "non-wasm": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "verification-symmetry": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "conformance-harness": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "twelve": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "augmented_agent": [
+      {
+        "doc_id": 9,
+        "tf": 2
+      }
+    ],
+    "cxx-split": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "ca3e": [
+      {
+        "doc_id": 9,
+        "tf": 2
+      }
+    ],
+    "addendum-14": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "agent-infrastructure": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "churn": [
+      {
+        "doc_id": 9,
+        "tf": 1
+      }
+    ],
+    "path-scoping": [
+      {
+        "doc_id": 9,
         "tf": 1
       }
     ],
@@ -50890,12 +51330,6 @@
       }
     ],
     "opens": [
-      {
-        "doc_id": 10,
-        "tf": 1
-      }
-    ],
-    "combined": [
       {
         "doc_id": 10,
         "tf": 1
@@ -52375,12 +52809,6 @@
         "tf": 1
       }
     ],
-    "produces": [
-      {
-        "doc_id": 12,
-        "tf": 1
-      }
-    ],
     "change-impact": [
       {
         "doc_id": 12,
@@ -52552,16 +52980,6 @@
       }
     ],
     "llm-generated": [
-      {
-        "doc_id": 12,
-        "tf": 1
-      },
-      {
-        "doc_id": 17,
-        "tf": 1
-      }
-    ],
-    "rewrite": [
       {
         "doc_id": 12,
         "tf": 1
@@ -53966,6 +54384,6 @@
       }
     ]
   },
-  "avgdl": 1229.1818181818182,
+  "avgdl": 1255.090909090909,
   "N": 22
 }

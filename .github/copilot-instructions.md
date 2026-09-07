@@ -80,14 +80,19 @@ SECTION MANIFEST — copilot-instructions.template.md
 - `@primary-producer` — drafts and revises primary deliverables
 - `@quality-auditor` — read-only structural and prose quality audit
 - `@cohesion-repairer` — repairs within-section cohesion failures
+- `@style-guardian` — enforces voice and style fidelity
 - `@technical-validator` — verifies technical accuracy against authority sources
 - `@format-converter` — converts deliverables to final output format
 - `@reference-manager` — manages the reference/bibliography database
 - `@output-compiler` — assembles components into the final deliverable package
 - `@visual-designer` — creates and revises diagrams and figures
+- `@content-enricher` — specialized domain agent
 - `@interpretation-advisor` — specialized domain agent
-- `@research-analyst` — specialized domain agent
 - `@tool-doc-researcher` — specialized domain agent
+- `@module-doc-author` — specialized domain agent
+- `@module-doc-validator` — specialized domain agent
+- `@post-production-auditor` — specialized domain agent
+- `@research-analyst` — specialized domain agent
 
 ### Workstream Experts
 - `@topic-scoping-expert` — Topic Scoping and Research Plan
@@ -102,7 +107,16 @@ SECTION MANIFEST — copilot-instructions.template.md
 <!-- AGENTTEAMS:BEGIN authority_hierarchy v=1 -->
 ## Authority Hierarchy
 
-1. **Project source files** — ground truth for all technical claims
+1. **arXiv** (`https://arxiv.org`) — CS preprints — cs.MA (multiagent), cs.CR (security), cs.PL (programming languages), cs.SE, cs.DC
+1. **ACM Digital Library** (`https://dl.acm.org`) — peer-reviewed computer-science conferences and journals
+1. **IEEE Xplore** (`https://ieeexplore.ieee.org`) — peer-reviewed computer-science and engineering literature
+2. **USENIX** (`https://www.usenix.org/publications/proceedings`) — systems and security proceedings (OSDI, USENIX Security, NSDI)
+2. **Semantic Scholar** (`https://www.semanticscholar.org`) — cross-disciplinary scholarly discovery and metadata
+2. **DBLP** (`https://dblp.org`) — computer-science bibliographic verification
+2. **JSTOR** (`https://www.jstor.org`) — social-science foundations of agent-based modeling (Schelling, Axelrod, Epstein & Axtell)
+3. **SpringerLink (LNCS)** (`https://link.springer.com`) — computer-science proceedings and monographs
+3. **CrossRef** (`https://www.crossref.org`) — DOI resolution and bibliographic metadata verification
+3. **Google Scholar** (`https://scholar.google.com`) — broad academic discovery and citation counts
 <!-- AGENTTEAMS:END authority_hierarchy -->
 
 <!-- AGENTTEAMS:BEGIN constitutional_core v=2 -->
@@ -162,7 +176,16 @@ ordering, including where operator instructions and read content sit:
 <!-- AGENTTEAMS:BEGIN source_repositories v=1 -->
 ## Source Repositories
 
-- Project source files (read-only)
+- `https://arxiv.org` — CS preprints — cs.MA (multiagent), cs.CR (security), cs.PL (programming languages), cs.SE, cs.DC
+- `https://dl.acm.org` — peer-reviewed computer-science conferences and journals
+- `https://ieeexplore.ieee.org` — peer-reviewed computer-science and engineering literature
+- `https://www.usenix.org/publications/proceedings` — systems and security proceedings (OSDI, USENIX Security, NSDI)
+- `https://www.semanticscholar.org` — cross-disciplinary scholarly discovery and metadata
+- `https://dblp.org` — computer-science bibliographic verification
+- `https://www.jstor.org` — social-science foundations of agent-based modeling (Schelling, Axelrod, Epstein & Axtell)
+- `https://link.springer.com` — computer-science proceedings and monographs
+- `https://www.crossref.org` — DOI resolution and bibliographic metadata verification
+- `https://scholar.google.com` — broad academic discovery and citation counts
 <!-- AGENTTEAMS:END source_repositories -->
 
 ---

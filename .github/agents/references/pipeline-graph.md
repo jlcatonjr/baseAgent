@@ -1,5 +1,5 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# ResearchTeam — Agent Team Topology
+# baseAgent — Agent Team Topology
 
 > **Auto-generated.** Regenerated on every `build_team.py` run.
 > Do not edit manually — changes will be overwritten.
@@ -8,11 +8,11 @@
 
 ## Team Topology Graph
 
-![ResearchTeam agent team topology](pipeline-graph.svg)
+![baseAgent agent team topology](pipeline-graph.svg)
 
 The handoff-only control-flow backbone (agents-list edges omitted):
 
-![ResearchTeam handoff backbone](pipeline-handoffs.svg)
+![baseAgent handoff backbone](pipeline-handoffs.svg)
 
 ---
 
@@ -437,7 +437,7 @@ flowchart LR
 ```
 
 ```dot
-digraph "ResearchTeam Agent Team" {
+digraph "baseAgent Agent Team" {
     rankdir=LR;
     node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled"];
     edge [fontsize=9];
@@ -637,7 +637,7 @@ digraph "ResearchTeam Agent Team" {
 
 ```json
 {
-  "project_name": "ResearchTeam",
+  "project_name": "baseAgent",
   "nodes": {
     "adversarial": {
       "display_name": "Adversarial",

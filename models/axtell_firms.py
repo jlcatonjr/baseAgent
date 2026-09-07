@@ -315,16 +315,92 @@ class AxtellAgent(Agent):
         view.commit(candidate, effort)
 
 
+class LLMFirmAgent(AxtellAgent):
+    """An Axtell agent whose FIRM choice (which firm to migrate to) is a mediated LLM pick over the
+    same host-enumerated candidate set, via the shared `request_choice` protocol.
+
+    FIRM-CHOICE-ONLY (post-audit resolution C1): the LLM picks *which* candidate firm; the committed
+    **effort stays the golden-section best-response** for that firm (`optimal_effort`), so Invariant I
+    holds over a small discrete set and no continuous-range escape is opened. This exercises Axtell's
+    *mobility/migration* half — the "agents migrate away → large firms decline" mechanism — not effort
+    deviation (an effort-grid variant is the deferred AX-W1b). The `describe` callback exposes ONLY the
+    aggregate conditions the `FirmView` already surfaces (others' total effort, resulting size, the
+    agent's own projected welfare, startup flag) — never a neighbour's private θ. On ANY LLM
+    failure/refusal the choice fails closed to the mechanical argmax-welfare tie-broken pick — exactly
+    plain `AxtellAgent.step` — so a degraded run is a plain Axtell run, never an illegal move.
+    """
+
+    __slots__ = ("decided_by", "decide_reason")
+
+    def __init__(self, aid: int, theta: float, params: ModelParams) -> None:
+        super().__init__(aid, theta, params)
+        self.decided_by = None
+        self.decide_reason = None
+
+    def step(self) -> None:
+        from augment.llm_choice import request_choice
+        view: FirmView = self.cap("firm")
+        rng = self.cap("rng")
+        p = self.params
+
+        # alt = (candidate, effort*, welfare, others_effort, size); effort* is best-response for that firm
+        alts = []
+        for candidate in view.candidate_firms():
+            others, size = view.conditions(candidate)
+            effort = optimal_effort(self.theta, others, size, p)
+            welfare = utility(self.theta, effort, others, size, p)
+            alts.append((candidate, effort, welfare, others, size))
+
+        def _default():
+            """Plain AxtellAgent behaviour: argmax welfare, ties broken by the private rng draw."""
+            max_w = max(a[2] for a in alts)
+            tied = [a for a in alts if max_w - a[2] <= p.utility_tolerance]
+            return tied[rng.randint(0, len(tied) - 1)]
+
+        choice = request_choice(
+            self.cap("model"),
+            alts,
+            describe=lambda a: (f"firm: others_effort={a[3]:.3f} size={a[4]} "
+                                f"projected_welfare={a[2]:.5f} startup={a[0].startup}"),
+            default=_default,
+        )
+        self.decided_by = choice.decided_by
+        self.decide_reason = choice.reason
+        candidate, effort, _w, _o, _s = choice.value
+        view.commit(candidate, effort)
+
+
 # =================================================================================================
 # The model (authority root): owns the registry + population; runs event-based asynchronous
 # activation; applies the nine inert extension operators; emits the trace.
 # =================================================================================================
 class AxtellModel(Model):
     def __init__(self, seed: int = 0, params: ModelParams | None = None,
-                 config: ModelConfig | None = None) -> None:
+                 config: ModelConfig | None = None,
+                 llm_agents: object = False, backend: object = None, llm_budget=None,
+                 llm_agent_cls: object = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.params = params if params is not None else ModelParams()
         self.config = config if config is not None else ModelConfig()
+
+        # LLM tier — OPT-IN, default OFF (shared shape with SchellingModel / ZIMarketModel /
+        # SugarscapeModel). FIRM-CHOICE-ONLY: an LLM agent's migration target is a mediated pick over
+        # the host-enumerated candidate firms; effort stays the golden-section best-response. Fail-closed
+        # (H4): `llm_agents` set with no injected backend REFUSES rather than silently running plain.
+        self._llm_agents = llm_agents
+        self._llm_agent_cls = llm_agent_cls
+        if llm_agents and backend is None:
+            raise ValueError(
+                "llm_agents is set but no backend was injected — refusing to run plain while claiming "
+                "LLM (fail-closed). Pass backend=augmented_goose_backend(...) or a test stub."
+            )
+        if backend is not None:
+            from augment.manager import CapabilityManager  # lazy: a plain model never pulls augment
+            self._manager = CapabilityManager(backend)
+        else:
+            self._manager = None
+        self.llm_decisions = 0
+        self.fallback_decisions = 0
 
         # -- initialize: every agent a singleton firm; ν distinct random fixed neighbours;
         #    θ ~ U[0,1]; effort = initial_effort (Initialization.jl) ------------------------------
@@ -344,13 +420,40 @@ class AxtellModel(Model):
         self.registry = FirmRegistry(records, next_firm_id=n + 1)
 
         for aid in ids:
-            agent = AxtellAgent(aid, records[aid].theta, self.params)
-            agent.endowment = self.endow(
+            is_llm = self._select_llm(llm_agents)
+            cls = (llm_agent_cls or LLMFirmAgent) if is_llm else AxtellAgent
+            agent = cls(aid, records[aid].theta, self.params)
+            caps = dict(
                 firm=FirmView(self.registry, aid),
                 rng=self.rng_substream(aid),
             )
+            if is_llm:
+                caps["model"] = self._manager.grant(aid, budget=llm_budget)
+            agent.endowment = self.endow(**caps)
             self.add(agent)
         self._by_id = {a.aid: a for a in self.agents}
+
+    # -- LLM tier plumbing (shared shape with SchellingModel / ZIMarketModel) ---------------------
+    def _select_llm(self, llm_agents: object) -> bool:
+        """False/0 → no draw (plain rng stream preserved, P0 byte-identical); True/1 → all LLM; a
+        fraction → Bernoulli on the model rng."""
+        if llm_agents is False or llm_agents == 0:
+            return False
+        if llm_agents is True or llm_agents == 1:
+            return True
+        return self.rng.random() < float(llm_agents)
+
+    def fallback_rate(self) -> float:
+        total = self.llm_decisions + self.fallback_decisions
+        return (self.fallback_decisions / total) if total else 0.0
+
+    def assert_llm_ran(self) -> None:
+        """H4 detector: raise if the LLM tier is configured but produced zero llm-decided migrations."""
+        if self._manager is not None and self.llm_decisions == 0:
+            raise AssertionError(
+                "no LLM decisions occurred though llm_agents is set — the LLM tier silently fell back "
+                "to the mechanical Axtell choice (check the injected backend). See adversarial H4."
+            )
 
     # -- the nine agentic extension operators (Transition.jl order). Each is an INERT identity,
     #    faithful to Schuler's Extensions.jl (inert even when the flag is true). Present for the
@@ -370,7 +473,19 @@ class AxtellModel(Model):
         an agent chosen uniformly at random WITH replacement), each applying that agent's choice."""
         for _ in range(self.params.activations()):
             aid = self.rng.randint(1, self.params.n_max)   # uniform activated agent (Draws.jl)
-            self._by_id[aid].step()                        # baseline_transition
+            agent = self._by_id[aid]
+            agent.step()                                   # baseline_transition
+            # Per-ACTIVATION H4 tally (not once-per-period): activation is with replacement, so an agent
+            # may decide 0..k times per period; a once-per-period reset would miscount. Guarded behind the
+            # manager so a plain (no-LLM) run does no extra work and stays byte-identical.
+            if self._manager is not None:
+                dec = getattr(agent, "decided_by", None)
+                if dec == "llm":
+                    self.llm_decisions += 1
+                elif dec == "default":
+                    self.fallback_decisions += 1
+                if dec is not None:
+                    agent.decided_by = None
             self._apply_extensions(aid)                    # nine inert operators
         self.ticks += 1
 
