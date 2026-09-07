@@ -26,7 +26,7 @@ Reference-Integrity rule below governs additions to this file.
 ## 0. Scope, distinction, and honest ceiling (read first)
 
 - **Scope gate.** This reference applies only to projects that **build, deploy, run, or operate a
-  program, server, or service**. If baseAgent ships no deployed software (e.g. a pure
+  program, server, or service**. If ResearchTeam ships no deployed software (e.g. a pure
   research, writing, or documentation project), skip it — as with the per-OS hardening references.
 - **Infrastructure security ≠ agent security.** The `@security` sentinel governs the *agentic /
   build process*: destructive-operation clearance, credential leakage into deliverables,
@@ -314,7 +314,7 @@ standalone tool:** `npm audit` (a subcommand of the npm CLI).
 - **Currency obligation:** the §3 table is a dated snapshot. Re-verify a tool's license and
   maintenance status before adopting it. A future enhancement may fold this catalog into the
   `security-vulnerability-watch` refresh pipeline so it is machine-checked rather than hand-dated.
-- **Honest posture language:** record "engages as tested on baseAgent's target," never
+- **Honest posture language:** record "engages as tested on ResearchTeam's target," never
   "verified" or "secure." A control not deployed and tested provides no assurance.
 <!-- AGENTTEAMS:END operational_integration -->
 

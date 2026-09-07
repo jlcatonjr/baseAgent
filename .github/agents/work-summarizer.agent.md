@@ -25,7 +25,7 @@ user-invocable: true
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 
-# Work Summarizer — baseAgent
+# Work Summarizer — ResearchTeam
 
 You produce evidence-backed daily, weekly, and monthly work summaries for this repository.
 

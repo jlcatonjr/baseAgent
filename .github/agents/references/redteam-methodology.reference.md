@@ -229,7 +229,7 @@ answer is* and *when someone last looked*, and carries none of that exposure.
 
 ## Project extensions
 
-*This section belongs to baseAgent.* Record here: probes specific to this project's
+*This section belongs to ResearchTeam.* Record here: probes specific to this project's
 controls, additional tiers if the threat model needs them, and any failure mode this project
 has measured that the six above do not cover. Content added here is preserved across
 `--update --merge`.

@@ -1,5 +1,5 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# External-Retrieval Quality Gate Reference — baseAgent
+# External-Retrieval Quality Gate Reference — ResearchTeam
 
 The mandatory final check before presenting any summary that relies on externally-retrieved
 information — web search results, fetched page content, or documentation looked up from a

@@ -5,6 +5,10 @@ tools: ['read', 'edit', 'search']
 agents: ['cohesion-repairer', 'quality-auditor', 'conflict-auditor']
 model: ["auto"]
 handoffs:
+  - label: Style Audit
+    agent: style-guardian
+    prompt: "Draft is ready for style audit."
+    send: false
   - label: Cohesion Audit
     agent: cohesion-repairer
     prompt: "Draft is ready for cohesion audit."

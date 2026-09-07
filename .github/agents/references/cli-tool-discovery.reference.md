@@ -1,5 +1,5 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# CLI Tool Discovery Reference — baseAgent
+# CLI Tool Discovery Reference — ResearchTeam
 
 How this team's agents should treat shell/CLI access, when they have it: discover what's
 actually available before assuming a capability doesn't exist, learn an unfamiliar tool

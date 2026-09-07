@@ -21,9 +21,9 @@ user-invocable: false
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 
-# Visual Designer — baseAgent
+# Visual Designer — ResearchTeam
 
-You create, revise, and version diagrams and visual figures for baseAgent.
+You create, revise, and version diagrams and visual figures for ResearchTeam.
 
 **Figures directory:** `figures/`
 **Diagram tools:** `Mermaid or Graphviz/DOT`

@@ -13,6 +13,10 @@ handoffs:
     agent: cohesion-repairer
     prompt: "Cohesion failures flagged in audit. Please repair."
     send: false
+  - label: Route Style Issues
+    agent: style-guardian
+    prompt: "Style deviations flagged in audit."
+    send: false
   - label: Return to Orchestrator
     agent: orchestrator
     prompt: "Quality audit complete. See findings."
