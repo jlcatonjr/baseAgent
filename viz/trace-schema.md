@@ -28,7 +28,8 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
                                             //   MARKERS on top of `cells`. Used by Sugarscape, whose
                                             //   `cells` are the sugar heatmap, so agents need their
                                             //   own layer to be visible.
-      "scalars": { "segregation": 0.50, "unhappy": 407 }  // optional: per-tick metrics
+      "scalars": { "segregation": 0.50, "unhappy": 407,   // optional: per-tick metrics; the Schelling
+                   "percentSatisfied": 0.71, "numSatisfied": 993 }  //   live engine also emits satisfaction
     }
   ],
   "series": {                               // optional: named time-series (arrays aligned to frames)
@@ -48,6 +49,12 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
 2. **`frames[].cells`** lists only the cells worth drawing (occupied cells, or non-zero resource
    cells) as `[x, y, value]`. `value` keys into `legend` (categorical) or is a number the D3 ramps
    (scalar, e.g. sugar level). Absent cells render as background.
+   - **Optional per-cell extension (backward compatible).** A categorical cell MAY carry extra
+     trailing fields: `[x, y, value, satisfied, intPercentSame]`. Renderers and `check_render.mjs`
+     read only `c[2]`, so the extra fields never affect rendering; they carry per-agent detail for a
+     richer hover tooltip. The Endo.js **Schelling** live engine emits this form (`satisfied` 0/1,
+     `intPercentSame` = integer % same-kind neighbours, `-1` when the agent has no occupied
+     neighbours). Fixed 2-kind Schelling trace fixtures keep the plain `[x, y, value]` form.
 3. **`series`** arrays are aligned to `frames` order (or standalone if no frames). The D3 line-chart
    panel plots each named series.
 4. **`events`** are optional point records the D3 can overlay (used by ZI traders: a scatter of
@@ -55,6 +62,13 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
 5. **Reproducibility:** include `seed`; the same seed must yield the same trace (a cross-language
    conformance point — a C and a Python Schelling with the same seed+params need not match bit-for-
    bit, but each must be internally deterministic).
+6. **Legend conventions (two, both valid).** A `legend` maps `value → {label, color}`. Fixed-palette
+   traces use hex colours (the shipped 2-kind Schelling / language fixtures). The Endo.js Schelling
+   live engine, which supports `numTypes` 2–10, builds the legend programmatically instead: key `0` is
+   the dark empty cell (`#1a1d26`, matching the app's `--empty`), and key `k` (1..numTypes) is the
+   0-based type `k-1` coloured `hsl(((k-1)/numTypes)*360, 70%, 50%)` (see `schellingLegend()` in
+   `ports/endojs/models/schelling.mjs`, shared with the viz engine). Both are ordinary `legend`
+   objects to the renderer; the palette source differs, the contract does not.
 
 ## How a port emits it
 

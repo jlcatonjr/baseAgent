@@ -32,7 +32,7 @@ handing it scoped DOM functions.
 
 | Model | render | live behaviour you watch |
 |---|---|---|
-| **Schelling** | categorical grid (canvas) | clusters form; segregation series climbs 0.5 → ~0.9, unhappy → 0 |
+| **Schelling** | categorical grid (canvas) | clusters form; segregation climbs 0.5 → ~0.9, unhappy → 0, `percentSatisfied` rises → 1 |
 | **Sugarscape** | scalar heatmap (canvas) | landscape depletes/regrows; population dies to carrying capacity, Gini rises |
 | **Zero-intelligence traders** | series + trade scatter | trade prices converge to CE 105 tick by tick |
 
@@ -59,9 +59,21 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
   Schelling, dragging the tolerance mid-run re-tunes every agent's comfort threshold live (in both the
   Endo.js and C/C++/Rust engines); init-only params (e.g. Sugarscape agent count) take effect on the next
   reset. Nothing re-inits the model on a parameter change.
+- **Schelling panel (Endo.js live only)** — following the "Round 2" tutorial spec
+  (`viz/docs/schelling-round2-reference.md`), selecting **Schelling + Endo.js (live)** reveals two extra
+  init-only knobs: **types** (`numTypes` 2–10) and **% vacant** (`percentVacant`), plus a **period**
+  readout. `numTypes>2` colours the grid by `hsl(((type)/numTypes)*360,70%,50%)` with a legend built to
+  match. These are hidden for every other model/language pair — the WASM Schelling guests are fixed
+  2-kind and a replayed trace is fixed data, so the panel would otherwise show dead controls. Tolerance
+  still uses the shared threshold input; play/step/reset and speed are the shared controls.
+- **Satisfaction charts:** the live Schelling run plots `percentSatisfied` and `numSatisfied` (from the
+  model's own convention — an isolated agent is content) alongside `segregation`/`unhappy`, one D3 line
+  chart each. The one intentional deviation from the source tutorial (its isolated-agent handling) is
+  documented in `viz/docs/schelling-round2-reference.md`.
 - **⤓ trace** — download the live-recorded `baseagent-trace/v1` JSON of the current run.
-- **Hover:** a grid cell → `(x, y)` + label/value; a legend entry → spotlight that kind; a line chart
-  → crosshair + value at the nearest tick; a trade dot → price + signed CE deviation.
+- **Hover:** a grid cell → `(x, y)` + label/value (Schelling live also shows 😊/😞 + `% similar`
+  neighbours); a legend entry → spotlight that kind; a line chart → crosshair + value at the nearest
+  tick; a trade dot → price + signed CE deviation.
 - **SES badge** — 🔒 when lockdown succeeded (hardened ocap runtime boundary); ⚠ if SES could not
   load/lock, in which case the page degrades to the discipline-only path and still runs.
 
@@ -81,10 +93,13 @@ true, `harden()` active) and the **full live pipeline** — framework drive → 
 `baseagent-trace/v1` → render math — is clean for all three models (Schelling → 0.917 segregation;
 Sugarscape → carrying-capacity plateau, Gini ~0.37; ZI mean price → CE 105). `index.html`'s module
 (top-level await + dynamic import), the vendored d3, and ses all parse clean; `check_render.mjs`
-replays the render math against every saved trace.
+replays the render math against every saved trace; `check_schelling.mjs` checks the Endo.js Schelling
+"Round 2" model logic directly (N-type population, satisfaction series, the extended cell tuple,
+`agentStates`, and the shared `schellingLegend()` HSL builder).
 
 Browser-only (not captured in-session — the sandbox has no browser): the literal canvas/SVG pixels
-and the pointer interactions. The canonical Endo/SES example this mirrors demonstrates d3 + SES
+and the pointer interactions — including the live Schelling parameter panel's DOM, the multi-type HSL
+grid as painted, and the enriched hover tooltip. The canonical Endo/SES example this mirrors demonstrates d3 + SES
 coexisting in a real browser. **WASM:** Endo.js *is* the wasm-lineage anchor (Endo/SES is the JS
 subset that compiles to a WASM component), and the `LiveEngine` seam is wasm-ready — a wasm-compiled
 C/Endo engine drops in with the same interface. Compiling that component is operator-OOB: this build

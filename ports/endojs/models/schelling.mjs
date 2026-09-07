@@ -68,6 +68,7 @@ export class SchellingModel extends Model {
     height = 30,
     density = 0.8,
     minorityShare = 0.5,
+    numTypes = 2,
     threshold = 0.55,
     radius = 1,
     moveRadius = 6,
@@ -78,6 +79,10 @@ export class SchellingModel extends Model {
     this.threshold = threshold;
     this._width = width;
     this._height = height;
+    // numTypes generalizes the classic 2-kind model to N kinds (viz "Round 2" spec). Clamped to
+    // [2, 10]; the two-kind default preserves the exact original minorityShare partition so existing
+    // samples/tests are unchanged.
+    this.numTypes = Math.max(2, Math.min(10, Math.round(numTypes)));
 
     const cells = [];
     for (let x = 0; x < width; x++) for (let y = 0; y < height; y++) cells.push([x, y]);
@@ -86,7 +91,9 @@ export class SchellingModel extends Model {
     const nMinority = Math.round(nAgents * minorityShare);
 
     for (let i = 0; i < nAgents; i++) {
-      const kind = i < nMinority ? 0 : 1;
+      // 2-kind: keep the original minorityShare split (bit-for-bit backward compatible).
+      // N-kind (numTypes > 2): assign evenly across kinds over the shuffled cells (i % numTypes).
+      const kind = this.numTypes === 2 ? (i < nMinority ? 0 : 1) : i % this.numTypes;
       const agent = new SchellingAgent(i, kind, threshold, undefined);
       this.grid.place(agent, cells[i]); // place first — census binds to position
       const locale = this.grid.localeFor(agent, radius, true);
@@ -99,6 +106,13 @@ export class SchellingModel extends Model {
 
     this.collect("segregation", (m) => m.meanSameKindFraction());
     this.collect("unhappy", (m) => m.countUnhappy());
+    // Satisfaction series (viz "Round 2" spec). numSatisfied = population - unhappy;
+    // percentSatisfied = numSatisfied / population. Computed under baseAgent's own convention
+    // (an isolated agent is content — see happy()), so these never contradict the movement rule.
+    // Registered in the constructor so recordBaseline() captures them at t=0.
+    this.collect("numSatisfied", (m) => m.agents.length - m.countUnhappy());
+    this.collect("percentSatisfied", (m) =>
+      m.agents.length ? (m.agents.length - m.countUnhappy()) / m.agents.length : 0);
   }
 
   // Model-owned observation (authority root; NOT exposed to agents).
@@ -124,11 +138,57 @@ export class SchellingModel extends Model {
     return this.agents.reduce((n, a) => n + (a.happy() ? 0 : 1), 0);
   }
 
-  /** Occupied cells as [x, y, legendValue] (kind 0→1, kind 1→2; 0 is empty in the legend). */
+  /**
+   * Model-owned neighbour census for ONE agent (authority root; NOT the agent's `census` cap — POLA:
+   * per-agent satisfaction is observed by the model, never by widening the agent's granted view).
+   * Returns {x, y, same, total}. Mirrors meanSameKindFraction()'s neighbour loop.
+   */
+  _sameFrac(agent) {
+    const [x, y] = this.grid.positionOf(agent);
+    let same = 0, total = 0;
+    for (const nb of this.grid.neighbourhood([x, y], 1, true)) {
+      const occ = this.grid.occupant(nb);
+      if (occ !== null) { total += 1; if (occ.kind === agent.kind) same += 1; }
+    }
+    return { x, y, same, total };
+  }
+
+  /**
+   * Occupied cells as the extended tuple [x, y, legendValue, satisfied(0/1), intPercentSame].
+   * legendValue = kind + 1 (0 stays reserved for empty), unchanged from the 2-kind version, so the
+   * categorical legend / spotlight / check_render (which read only c[2]) are undisturbed. The extra
+   * two fields drive the enriched Schelling hover tooltip. `satisfied` uses happy() (isolated =
+   * content); `intPercentSame` is -1 when the agent has no occupied neighbours.
+   */
   occupiedCells() {
     return this.agents.map((a) => {
-      const [x, y] = this.grid.positionOf(a);
-      return [x, y, a.kind + 1];
+      const { x, y, same, total } = this._sameFrac(a);
+      const satisfied = a.happy() ? 1 : 0;
+      const intPct = total ? Math.round((100 * same) / total) : -1;
+      return [x, y, a.kind + 1, satisfied, intPct];
     });
   }
+
+  /** Per-agent state for tests/inspection (object form of occupiedCells' extra fields). */
+  agentStates() {
+    return this.agents.map((a) => {
+      const { x, y, same, total } = this._sameFrac(a);
+      return { x, y, kind: a.kind, satisfied: a.happy(), percentSame: total ? same / total : null };
+    });
+  }
+}
+
+/**
+ * The categorical legend for an N-type Schelling render: key 0 is empty (dark, matches the app's
+ * `--empty`); keys 1..numTypes are the 0-based types coloured `hsl(((k-1)/numTypes)*360, 70%, 50%)`
+ * — the `-1` maps legend key (kind+1) back to the 0-based type so the hue matches the "Round 2" spec.
+ * Exported so the viz engine and the headless test share one definition.
+ */
+export function schellingLegend(numTypes) {
+  const n = Math.max(2, Math.min(10, Math.round(numTypes)));
+  const legend = { 0: { label: "empty", color: "#1a1d26" } };
+  for (let k = 1; k <= n; k++) {
+    legend[k] = { label: `type ${k - 1}`, color: `hsl(${Math.round(((k - 1) / n) * 360)},70%,50%)` };
+  }
+  return legend;
 }
