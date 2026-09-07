@@ -16,13 +16,16 @@ function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math
 const round = (v) => Math.round(v * 1e4) / 1e4;
 
 // ================================================================================================
+// Model registry: kind -> builder. The builders are hoisted function declarations, so this map may
+// sit here even though they are defined below. Adding a model is one entry (same style as the
+// viewer's MATRIX/ENGINES tables) rather than another branch in a dispatch chain. A NULL-prototype
+// map so a crafted kind ("toString", "constructor", …) can't resolve an inherited Object member —
+// it stays a clean "unknown model" throw, exactly as the former if-chain behaved.
+const WORLDS = Object.assign(Object.create(null), { schelling, sugarscape, zi, axtell, compute });
 export function createWorld(kind, params = {}) {
-  if (kind === "schelling") return schelling(params);
-  if (kind === "sugarscape") return sugarscape(params);
-  if (kind === "zi") return zi(params);
-  if (kind === "axtell") return axtell(params);
-  if (kind === "compute") return compute(params);
-  throw new Error("unknown model: " + kind);
+  const build = WORLDS[kind];
+  if (!build) throw new Error("unknown model: " + kind);
+  return build(params);
 }
 
 // A benchmark world (see wasm/bench/bench-compute.mjs): the policy hands every agent a `y N` action,

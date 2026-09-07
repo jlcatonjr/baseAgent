@@ -375,12 +375,18 @@ function traceReplayEngine(p, file, modelName) {
 // augmented-agent component (C or Rust); the multi-model host (createWorld) owns the model policy +
 // LIVE params and mediates every ask(). Reset is ASYNC (fetch + instantiate the component). One
 // generic component per language serves all four models — the guest is a pure confined actuator.
+// Per-model mapping of the single #param widget → the model's named live/init param (keyed by model,
+// same table style as MATRIX/ENGINES). Unlisted models take the `{ seed }` default. Null-prototype so
+// a non-model key can't hit an inherited Object member and skip that default.
+const num = (v, dflt) => (v != null && v !== "" ? +v : dflt);
+const PARAM_BUILDERS = Object.assign(Object.create(null), {
+  schelling: (seed, v) => ({ seed, threshold: num(v, 0.55) }),
+  sugarscape: (seed, v) => ({ seed, n: num(v, 400) }),
+  axtell: (seed, v) => ({ seed, n: num(v, 400) }),
+});
 function paramsFor(kind, p) {
   const seed = +p.seed || 0;
-  if (kind === "schelling") return { seed, threshold: p.param != null && p.param !== "" ? +p.param : 0.55 };
-  if (kind === "sugarscape") return { seed, n: p.param != null && p.param !== "" ? +p.param : 400 };
-  if (kind === "axtell") return { seed, n: p.param != null && p.param !== "" ? +p.param : 400 };
-  return { seed };
+  return (PARAM_BUILDERS[kind] || ((s) => ({ seed: s })))(seed, p.param);
 }
 function wasmEngine(p, kind, lang, base) {
   const mk = () => createWorld(kind, paramsFor(kind, p));
