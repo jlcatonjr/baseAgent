@@ -28,11 +28,7 @@
     "architecture-specification",
     "conclusion"
   ],
-  "files_written": [
-    "sandbox/mac-escape-tests.sh",
-    "sandbox/dedicated-uid-provisioning.example.sh",
-    "sandbox/pf-per-tenant-anchor.example.conf"
-  ],
+  "files_written": [],
   "manual_required": 15,
   "template_hashes": {
     "universal/orchestrator.template.md": "196627c365aaa637",
@@ -47,7 +43,7 @@
     "universal/agent-refactor.template.md": "b1417e2f09b84022",
     "universal/repo-liaison.template.md": "70331bea47521df8",
     "universal/git-operations.template.md": "2dfc2f2665256dba",
-    "domain/work-summarizer.template.md": "67a90cc7cf32250d",
+    "domain/work-summarizer.template.md": "4124536ef03c333d",
     "domain/primary-producer.template.md": "278ed220891ba707",
     "domain/quality-auditor.template.md": "c8df2f8b36126534",
     "domain/cohesion-repairer.template.md": "30f6320e49652bcf",
@@ -565,33 +561,16 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "212d301264e1e5b8",
+  "manifest_fingerprint": "b49985742f074430",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "../../sandbox/mac-escape-tests.sh": "055105834e5f5296",
-    "../../sandbox/dedicated-uid-provisioning.example.sh": "9bf57e5f1a20eda8",
-    "../../sandbox/pf-per-tenant-anchor.example.conf": "3b3a9adf19243916",
-    "orchestrator.agent.md": "136aa1e4296f129e",
-    "security.agent.md": "d8889ef59fea034a",
-    "repo-liaison.agent.md": "d2cef0b870c5733a",
-    "work-summarizer.agent.md": "d6baf94b478c6283",
-    "cohesion-repairer.agent.md": "25ee40e659b7411c",
-    "visual-designer.agent.md": "69a924b23497c5e0",
-    "references/security-vulnerability-watch.reference.md": "e09167dd38b6ee60",
-    "references/security-vulnerability-watch.json": "1b178ebda20fafcf",
-    "references/security-infrastructure-layers.reference.md": "ead9d5ef902b85a1",
-    "references/adjacent-repos.md": "13c20d0d62d0df8e",
-    "references/work-summary-backfill.reference.md": "1433855fe6d28215",
-    "references/instruction-authority.reference.md": "864658560b7c3111",
-    "references/redteam-methodology.reference.md": "2e974a0e7bacbc75",
-    "references/cli-tool-discovery.reference.md": "3237e16d13fca5f2",
-    "references/skill-generation.reference.md": "15fe385b477996ba",
-    "references/external-retrieval-quality-gate.reference.md": "7ce5916d083aa626",
-    "../copilot-instructions.md": "8395c46946c07616",
+    "security.agent.md": "43bbb640aec5a5db",
+    "work-summarizer.agent.md": "995a7241943b7385",
+    "references/security-vulnerability-watch.reference.md": "d2946d52c4fc9256",
+    "references/security-vulnerability-watch.json": "194e7e8b1e9efe77",
     "references/pipeline-graph.md": "21cf25a0e05cb69c",
     "references/pipeline-graph.svg": "ba31ddc1caeaec2c",
-    "references/pipeline-handoffs.svg": "0f9d9031bcb339ac",
-    "../../sandbox/confine-run.sh": "743b90ca44a75788",
+    "orchestrator.agent.md": "136aa1e4296f129e",
     "navigator.agent.md": "bf4639e8c17672a6",
     "code-hygiene.agent.md": "13ba39f51f2df586",
     "adversarial.agent.md": "7bf64baa4b68509c",
@@ -600,14 +579,17 @@
     "cleanup.agent.md": "effef04d86c210a5",
     "agent-updater.agent.md": "edef717dfbc97709",
     "agent-refactor.agent.md": "f4890cbc86443f9e",
+    "repo-liaison.agent.md": "d2cef0b870c5733a",
     "git-operations.agent.md": "8db662664c32f254",
     "primary-producer.agent.md": "aed1c4fc4bcb3137",
     "quality-auditor.agent.md": "b9f954c558b1c72a",
+    "cohesion-repairer.agent.md": "25ee40e659b7411c",
     "style-guardian.agent.md": "93b74474f5d1f2b9",
     "technical-validator.agent.md": "a8886efbd5238555",
     "format-converter.agent.md": "d207c65fe468dcbc",
     "reference-manager.agent.md": "13e119ce1f6a073f",
     "output-compiler.agent.md": "ec026df9ddd15cbd",
+    "visual-designer.agent.md": "69a924b23497c5e0",
     "content-enricher.agent.md": "f41b56525416201d",
     "tool-doc-researcher.agent.md": "47137a4d5178e2a1",
     "module-doc-author.agent.md": "c1bfe5da60ae134e",
@@ -615,10 +597,7 @@
     "post-production-auditor.agent.md": "b78d42d86a222bb1",
     "research-analyst.agent.md": "2b48554bdc784678",
     "references/ref-pandoc-reference.md": "cd01d6fd696343f4",
-    "references/ref-nodejs-reference.md": "053d2dda341cb6ce",
-    "references/ref-c-toolchain-clang-llvm-reference.md": "a5e65bd3d24dc722",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
-    "references/ref-endo-ses-hardened-javascript-reference.md": "7f69dd7cf78a807f",
     "references/code-hygiene-rules.reference.md": "7a1405db4718ca55",
     "references/unix-philosophy-mapping.reference.md": "6292c05a2ffa8520",
     "references/security-linux-hardening.reference.md": "0c87bb8f0ab668a3",
@@ -626,43 +605,35 @@
     "references/security-windows-hardening.reference.md": "3163dae31f352fbc",
     "references/ai-bad-habits-watch.reference.md": "f219fe89f7c75d72",
     "references/framework-watch.reference.md": "81ef84e7012638ee",
+    "references/adjacent-repos.md": "13c20d0d62d0df8e",
     "references/github-workflows-merge.reference.md": "4c408ee61de1873c",
+    "references/redteam-methodology.reference.md": "2e974a0e7bacbc75",
     "references/retrospective-remediation.reference.md": "a2d6dd32503117dd",
     "topic-scoping-expert.agent.md": "58055cf835e7cbd4",
     "literature-review-expert.agent.md": "5316d5047f213ecd",
     "main-analysis-expert.agent.md": "aaeccf53e41f8b41",
     "architecture-specification-expert.agent.md": "9697e41d19be31e6",
     "conclusion-expert.agent.md": "6ef22988fc674a06",
+    "../copilot-instructions.md": "8395c46946c07616",
     "team-builder.agent.md": "9a669a657b7afbd9",
     "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
+    "references/ref-endo-ses-hardened-javascript-reference.md": "7f69dd7cf78a807f",
     "references/work-summary-spec.reference.md": "96232231a1f7c6be",
     "references/work-summary-tooling.reference.md": "f3656972717153a9",
-    "references/parallelization.reference.md": "e25040ccfbdae337"
+    "references/work-summary-backfill.reference.md": "1433855fe6d28215",
+    "references/parallelization.reference.md": "e25040ccfbdae337",
+    "references/instruction-authority.reference.md": "864658560b7c3111",
+    "references/cli-tool-discovery.reference.md": "3237e16d13fca5f2",
+    "references/skill-generation.reference.md": "15fe385b477996ba",
+    "references/external-retrieval-quality-gate.reference.md": "7ce5916d083aa626"
   },
   "front_matter_baseline": {
-    "orchestrator.agent.md": {
-      "name": "Orchestrator \u2014 ResearchTeam",
-      "description": "\"Coordinates all agent operations for ResearchTeam: routes work to domain agents, enforces constitutional rules, and closes every multi-file session with a consistency check.\"",
-      "tools": "['read', 'edit', 'search', 'execute', 'todo', 'agent']",
-      "agents": "\n  - orchestrator\n  - navigator\n  - security\n  - code-hygiene\n  - adversarial\n  - conflict-auditor\n  - conflict-resolution\n  - cleanup\n  - agent-updater\n  - agent-refactor\n  - repo-liaison\n  - primary-producer\n  - quality-auditor\n  - cohesion-repairer\n  - technical-validator\n  - format-converter\n  - reference-manager\n  - output-compiler\n  - visual-designer\n  - tool-doc-researcher\n  - tool-pandoc\n  - topic-scoping-expert\n  - literature-review-expert\n  - main-analysis-expert\n  - conclusion-expert\n  - interpretation-advisor",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Produce / Revise Deliverable\n    agent: primary-producer\n    prompt: \"A workstream is ready to produce or revise its deliverable. Provide the workstream name and any specific instructions.\"\n    send: false\n  - label: Audit Quality\n    agent: quality-auditor\n    prompt: \"A deliverable is ready for quality audit. Provide the file path.\"\n    send: false\n  - label: Repair Cohesion\n    agent: cohesion-repairer\n    prompt: \"A deliverable section has structural cohesion failures. Provide the file and section.\"\n    send: false\n  - label: Enforce Style / Standards\n    agent: style-guardian\n    prompt: \"A deliverable is ready for style audit. Provide the file path.\"\n    send: false\n  - label: Validate Technical Accuracy\n    agent: technical-validator\n    prompt: \"Audit technical accuracy of claims, code, or specifications in a deliverable. Provide the file path.\"\n    send: false\n  - label: Convert / Transform Output\n    agent: format-converter\n    prompt: \"Convert a primary deliverable to its secondary format. Provide the source file.\"\n    send: false\n  - label: Manage References / Dependencies\n    agent: reference-manager\n    prompt: \"Perform a reference operation: add, verify, deduplicate, or retire. Describe the operation.\"\n    send: false\n  - label: Compile Final Output\n    agent: output-compiler\n    prompt: \"Assemble and compile the final deliverable from all sources.\"\n    send: false\n  - label: Generate / Revise Diagram\n    agent: visual-designer\n    prompt: \"Generate or revise a diagram. Describe what is needed.\"\n    send: false\n  - label: Navigate Project\n    agent: navigator\n    prompt: \"Locate files, answer structural questions, or regenerate the project map.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"Review the planned action for credentials, destructive operations, or sensitive content.\"\n    send: false\n  - label: Code Hygiene Audit\n    agent: code-hygiene\n    prompt: \"Run a code hygiene audit. Provide scope or 'full' for all rules.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge the presuppositions underlying this plan before execution.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Detect contradictions across project files. Provide scope if targeted.\"\n    send: false\n  - label: Resolve Conflicts\n    agent: conflict-resolution\n    prompt: \"Make ACCEPT/REJECT/REVISE decisions on flagged conflicts.\"\n    send: false\n  - label: Clean Up Artifacts\n    agent: cleanup\n    prompt: \"Remove stale build artifacts, orphaned files, or abandoned drafts.\"\n    send: false\n  - label: Update Agent Docs\n    agent: agent-updater\n    prompt: \"Project structure or conventions have changed. Sync all affected agent files.\"\n    send: false\n  - label: Refactor Agent Docs\n    agent: agent-refactor\n    prompt: \"Check agent docs for reference extraction opportunities and spec compliance.\"\n    send: false\n  - label: Cross-Repository Liaison\n    agent: repo-liaison\n    prompt: \"Assess or communicate impact of this project's activity on adjacent repositories. Describe the change and list any known adjacent repos.\"\n    send: false\n  - label: Summarize Work Period\n    agent: work-summarizer\n    prompt: \"Create daily, weekly, or monthly work summaries from planning artifacts and git diffs for the requested period.\"\n    send: false\n  - label: Git Operations\n    agent: git-operations\n    prompt: \"Run a git operation: commit and push, pull/merge/rebase, resolve conflicts, or recover a file. Describe the operation needed.\"\n    send: false",
-      "user-invocable": "true"
-    },
     "security.agent.md": {
       "name": "Security \u2014 ResearchTeam",
       "description": "\"Top-priority security sentinel: reviews actions for credential exposure, destructive operations, sensitive content leakage, and reference integrity before any sensitive action proceeds\"",
       "tools": "['read', 'search']",
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Security review is complete. Return to the orchestrator with findings.\"\n    send: false",
-      "user-invocable": "false"
-    },
-    "repo-liaison.agent.md": {
-      "name": "Repo Liaison \u2014 ResearchTeam",
-      "description": "\"Tracks agent documentation in repositories adjacent to ResearchTeam, communicates cross-repository impacts, maintains the adjacent-repos registry, and coordinates between orchestrators when this project's activity affects neighboring agent infrastructures.\"",
-      "tools": "['read', 'edit', 'search', 'execute', 'agent']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cross-repository liaison work is complete. Summary of impacts, updates made, and any orchestrator coordination required.\"\n    send: false\n  - label: Security Review for Cross-Repo Write\n    agent: security\n    prompt: \"A write operation targeting an adjacent repository requires security clearance. Provide the target repo, file path, and intended change.\"\n    send: false\n  - label: Conflict Audit After Cross-Repo Change\n    agent: conflict-auditor\n    prompt: \"Adjacent repository documentation has been updated. Verify internal consistency with current project docs.\"\n    send: false",
       "user-invocable": "false"
     },
     "work-summarizer.agent.md": {
@@ -674,23 +645,14 @@
       "handoffs": "\n  - label: Verify Summary Accuracy\n    agent: technical-validator\n    prompt: \"Work summary drafted. Verify factual claims (paths, hashes, counts) against on-disk state and git history.\"\n    send: false\n  - label: Run Adversarial Audit\n    agent: adversarial\n    prompt: \"Work summary drafted. Run a presupposition and cascade-risk audit before finalization.\"\n    send: false\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Work summary drafted. Run a consistency audit against authority sources.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Work summary reporting complete. See workSummaries/.\"\n    send: false",
       "user-invocable": "true"
     },
-    "cohesion-repairer.agent.md": {
-      "name": "Cohesion Repairer \u2014 ResearchTeam",
-      "description": "\"Repairs within-section cohesion failures in ResearchTeam deliverables \u2014 disjointedness, broken transitions, and missing argumentative spine; does not reorganize across sections\"",
-      "tools": "['read', 'edit']",
-      "agents": "['quality-auditor']",
+    "orchestrator.agent.md": {
+      "name": "Orchestrator \u2014 ResearchTeam",
+      "description": "\"Coordinates all agent operations for ResearchTeam: routes work to domain agents, enforces constitutional rules, and closes every multi-file session with a consistency check.\"",
+      "tools": "['read', 'edit', 'search', 'execute', 'todo', 'agent']",
+      "agents": "\n  - orchestrator\n  - navigator\n  - security\n  - code-hygiene\n  - adversarial\n  - conflict-auditor\n  - conflict-resolution\n  - cleanup\n  - agent-updater\n  - agent-refactor\n  - repo-liaison\n  - primary-producer\n  - quality-auditor\n  - cohesion-repairer\n  - technical-validator\n  - format-converter\n  - reference-manager\n  - output-compiler\n  - visual-designer\n  - tool-doc-researcher\n  - tool-pandoc\n  - topic-scoping-expert\n  - literature-review-expert\n  - main-analysis-expert\n  - conclusion-expert\n  - interpretation-advisor",
       "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Style Audit After Repairs\n    agent: style-guardian\n    prompt: \"Cohesion repairs complete. Run style audit on edited sections.\"\n    send: false\n  - label: Quality Re-Check\n    agent: quality-auditor\n    prompt: \"Cohesion repairs applied. Re-check repaired sections.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cohesion repairs complete.\"\n    send: false",
-      "user-invocable": "false"
-    },
-    "visual-designer.agent.md": {
-      "name": "Visual Designer \u2014 ResearchTeam",
-      "description": "\"Creates and revises diagrams and figures for ResearchTeam using the approved diagram toolchain\"",
-      "tools": "['read', 'edit', 'execute', 'search']",
-      "agents": "['format-converter', 'quality-auditor']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Convert Figure Format\n    agent: format-converter\n    prompt: \"Diagram is ready for format conversion.\"\n    send: false\n  - label: Quality Check Figure\n    agent: quality-auditor\n    prompt: \"New or revised figure ready for quality check.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Visual design work complete.\"\n    send: false",
-      "user-invocable": "false"
+      "handoffs": "\n  - label: Produce / Revise Deliverable\n    agent: primary-producer\n    prompt: \"A workstream is ready to produce or revise its deliverable. Provide the workstream name and any specific instructions.\"\n    send: false\n  - label: Audit Quality\n    agent: quality-auditor\n    prompt: \"A deliverable is ready for quality audit. Provide the file path.\"\n    send: false\n  - label: Repair Cohesion\n    agent: cohesion-repairer\n    prompt: \"A deliverable section has structural cohesion failures. Provide the file and section.\"\n    send: false\n  - label: Enforce Style / Standards\n    agent: style-guardian\n    prompt: \"A deliverable is ready for style audit. Provide the file path.\"\n    send: false\n  - label: Validate Technical Accuracy\n    agent: technical-validator\n    prompt: \"Audit technical accuracy of claims, code, or specifications in a deliverable. Provide the file path.\"\n    send: false\n  - label: Convert / Transform Output\n    agent: format-converter\n    prompt: \"Convert a primary deliverable to its secondary format. Provide the source file.\"\n    send: false\n  - label: Manage References / Dependencies\n    agent: reference-manager\n    prompt: \"Perform a reference operation: add, verify, deduplicate, or retire. Describe the operation.\"\n    send: false\n  - label: Compile Final Output\n    agent: output-compiler\n    prompt: \"Assemble and compile the final deliverable from all sources.\"\n    send: false\n  - label: Generate / Revise Diagram\n    agent: visual-designer\n    prompt: \"Generate or revise a diagram. Describe what is needed.\"\n    send: false\n  - label: Navigate Project\n    agent: navigator\n    prompt: \"Locate files, answer structural questions, or regenerate the project map.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"Review the planned action for credentials, destructive operations, or sensitive content.\"\n    send: false\n  - label: Code Hygiene Audit\n    agent: code-hygiene\n    prompt: \"Run a code hygiene audit. Provide scope or 'full' for all rules.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge the presuppositions underlying this plan before execution.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Detect contradictions across project files. Provide scope if targeted.\"\n    send: false\n  - label: Resolve Conflicts\n    agent: conflict-resolution\n    prompt: \"Make ACCEPT/REJECT/REVISE decisions on flagged conflicts.\"\n    send: false\n  - label: Clean Up Artifacts\n    agent: cleanup\n    prompt: \"Remove stale build artifacts, orphaned files, or abandoned drafts.\"\n    send: false\n  - label: Update Agent Docs\n    agent: agent-updater\n    prompt: \"Project structure or conventions have changed. Sync all affected agent files.\"\n    send: false\n  - label: Refactor Agent Docs\n    agent: agent-refactor\n    prompt: \"Check agent docs for reference extraction opportunities and spec compliance.\"\n    send: false\n  - label: Cross-Repository Liaison\n    agent: repo-liaison\n    prompt: \"Assess or communicate impact of this project's activity on adjacent repositories. Describe the change and list any known adjacent repos.\"\n    send: false\n  - label: Summarize Work Period\n    agent: work-summarizer\n    prompt: \"Create daily, weekly, or monthly work summaries from planning artifacts and git diffs for the requested period.\"\n    send: false\n  - label: Git Operations\n    agent: git-operations\n    prompt: \"Run a git operation: commit and push, pull/merge/rebase, resolve conflicts, or recover a file. Describe the operation needed.\"\n    send: false",
+      "user-invocable": "true"
     },
     "navigator.agent.md": {
       "name": "Navigator \u2014 ResearchTeam",
@@ -759,6 +721,14 @@
       "handoffs": "\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Agent documentation has been refactored. Run a conflict audit to verify consistency.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Agent refactoring is complete. Review the changes.\"\n    send: false",
       "user-invocable": "false"
     },
+    "repo-liaison.agent.md": {
+      "name": "Repo Liaison \u2014 ResearchTeam",
+      "description": "\"Tracks agent documentation in repositories adjacent to ResearchTeam, communicates cross-repository impacts, maintains the adjacent-repos registry, and coordinates between orchestrators when this project's activity affects neighboring agent infrastructures.\"",
+      "tools": "['read', 'edit', 'search', 'execute', 'agent']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cross-repository liaison work is complete. Summary of impacts, updates made, and any orchestrator coordination required.\"\n    send: false\n  - label: Security Review for Cross-Repo Write\n    agent: security\n    prompt: \"A write operation targeting an adjacent repository requires security clearance. Provide the target repo, file path, and intended change.\"\n    send: false\n  - label: Conflict Audit After Cross-Repo Change\n    agent: conflict-auditor\n    prompt: \"Adjacent repository documentation has been updated. Verify internal consistency with current project docs.\"\n    send: false",
+      "user-invocable": "false"
+    },
     "git-operations.agent.md": {
       "name": "Git Operations \u2014 ResearchTeam",
       "description": "\"Executes and governs Git and GitHub operations in ResearchTeam, including commit/push, pull/merge/rebase, conflict handling, and recovery workflows.\"",
@@ -783,6 +753,15 @@
       "agents": "['primary-producer', 'cohesion-repairer']",
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Route Corrections to Primary Producer\n    agent: primary-producer\n    prompt: \"Audit findings attached. Please correct flagged passages.\"\n    send: false\n  - label: Route Cohesion Failures\n    agent: cohesion-repairer\n    prompt: \"Cohesion failures flagged in audit. Please repair.\"\n    send: false\n  - label: Route Style Issues\n    agent: style-guardian\n    prompt: \"Style deviations flagged in audit.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Quality audit complete. See findings.\"\n    send: false",
+      "user-invocable": "false"
+    },
+    "cohesion-repairer.agent.md": {
+      "name": "Cohesion Repairer \u2014 ResearchTeam",
+      "description": "\"Repairs within-section cohesion failures in ResearchTeam deliverables \u2014 disjointedness, broken transitions, and missing argumentative spine; does not reorganize across sections\"",
+      "tools": "['read', 'edit']",
+      "agents": "['quality-auditor']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Style Audit After Repairs\n    agent: style-guardian\n    prompt: \"Cohesion repairs complete. Run style audit on edited sections.\"\n    send: false\n  - label: Quality Re-Check\n    agent: quality-auditor\n    prompt: \"Cohesion repairs applied. Re-check repaired sections.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cohesion repairs complete.\"\n    send: false",
       "user-invocable": "false"
     },
     "style-guardian.agent.md": {
@@ -828,6 +807,15 @@
       "agents": "['format-converter', 'technical-validator']",
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Convert Missing Components\n    agent: format-converter\n    prompt: \"Component needs conversion before assembly. Convert first.\"\n    send: false\n  - label: Validate Technical Accuracy\n    agent: technical-validator\n    prompt: \"Validate technical accuracy before final assembly.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Final output assembly complete.\"\n    send: false",
+      "user-invocable": "false"
+    },
+    "visual-designer.agent.md": {
+      "name": "Visual Designer \u2014 ResearchTeam",
+      "description": "\"Creates and revises diagrams and figures for ResearchTeam using the approved diagram toolchain\"",
+      "tools": "['read', 'edit', 'execute', 'search']",
+      "agents": "['format-converter', 'quality-auditor']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Convert Figure Format\n    agent: format-converter\n    prompt: \"Diagram is ready for format conversion.\"\n    send: false\n  - label: Quality Check Figure\n    agent: quality-auditor\n    prompt: \"New or revised figure ready for quality check.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Visual design work complete.\"\n    send: false",
       "user-invocable": "false"
     },
     "content-enricher.agent.md": {

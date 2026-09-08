@@ -16,12 +16,99 @@ function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math
 const round = (v) => Math.round(v * 1e4) / 1e4;
 
 // ================================================================================================
+// DGA (two-good Sugarscape-with-exchange) pure economics — VERBATIM from ports/c/dga.c, itself
+// VERBATIM from models/sugarscape_agents.py. RNG-free primitives, so both the live `dga()` host and
+// the deterministic self-check (viz/check_dga_native.mjs constants) call the SAME code. An "agent"
+// here is any object with { breed, m_sugar, m_spice, good_sugar, good_spice, gamma } as needed.
+// Sugar is an integer stock; spice is a float stock (trade prices are irrational).
+export const BREED_OPTIMIZER = 0, BREED_BASIC = 1;
+// Cobb-Douglas welfare over the two goods, weighted by per-good metabolism (mirrors cobb_douglas_welfare).
+export function cobbDouglasWelfare(sugar, spice, mSugar, mSpice) {
+  const mt = mSugar + mSpice;
+  const ws = mSugar ? sugar / mSugar : sugar;
+  const wt = mSpice ? spice / mSpice : spice;
+  if (ws <= 0 || wt <= 0) return 0;
+  return Math.pow(ws, mSugar / mt) * Math.pow(wt, mSpice / mt);
+}
+// MRS of spice for sugar (agent_mrs): out of sugar → +inf (maximal buyer); out of spice → ~0 (seller).
+export function agentMrs(a) {
+  if (a.good_sugar <= 0) return Infinity;
+  if (a.good_spice <= 0) return 1e-9;
+  return (a.good_spice / a.m_spice) / (a.good_sugar / a.m_sugar);
+}
+// Optimizer reservation price for sugar — markup fixed 1.0 (decisions="rule"), floored at 1e-6.
+export function reservationMrs(a) {
+  const base = agentMrs(a);
+  if (!Number.isFinite(base)) return base;
+  const v = base * 1.0;
+  return v > 1e-6 ? v : 1e-6;
+}
+// Direction indicator: reservation price for sugar in spice (higher ⇒ more eager to buy sugar).
+export function sugarReservation(a) {
+  if (a.breed === BREED_BASIC) return a.gamma > 0 ? 1.0 / a.gamma : Infinity;
+  return reservationMrs(a);
+}
+// Per-breed satiation stop. Optimizer: none. Basic: refuse a unit that would cross its gamma target.
+export function wouldCrossTarget(a, afterSugar, afterSpice) {
+  if (a.breed !== BREED_BASIC) return false;
+  if (afterSugar <= 0 || afterSpice <= 0) return true;   // undefined post-trade ratio
+  if (a.good_sugar <= 0) return false;                   // was zero (ratio ≫ gamma) → helps
+  const before = a.good_spice / a.good_sugar;
+  const after = afterSpice / afterSugar;
+  return (before - a.gamma) * (after - a.gamma) < 0.0;
+}
+// Bilateral exchange (Market._trade_pair): retrade one sugar unit at a time at the geometric-mean price
+// until reservations cross, the mutual-benefit gate binds, holdings bind, or a breed's satiation fires.
+// `sink(price)` records each unit price. Returns whether any unit traded. VERBATIM from trade_pair().
+export function tradePair(a, b, maxUnits, sink) {
+  let did = false;
+  for (let u = 0; u < maxUnits; u++) {
+    const ra = sugarReservation(a), rb = sugarReservation(b);
+    if (!(ra > rb || rb > ra)) break;                    // equal → no gains
+    const buyer = (ra > rb) ? a : b;
+    const seller = (ra > rb) ? b : a;
+    const vb = sugarReservation(buyer), vs = sugarReservation(seller);
+    const price = Math.sqrt(vb * vs);                    // geometric mean (one scale)
+    if (!(vs < price && price < vb)) break;              // mutual-benefit gate
+    if (seller.good_sugar < 1 || buyer.good_spice < price) break;   // legality
+    if (wouldCrossTarget(buyer, buyer.good_sugar + 1, buyer.good_spice - price)
+      || wouldCrossTarget(seller, seller.good_sugar - 1, seller.good_spice + price)) break;
+    buyer.good_sugar += 1; buyer.good_spice -= price;
+    seller.good_sugar -= 1; seller.good_spice += price;
+    sink(price);
+    did = true;
+  }
+  return did;
+}
+// End-of-period Basic preference adjustment (reservation_check, paper Eqs. 9–10 log-nudge). Mutates a.gamma.
+export function reservationCheck(a) {
+  const s = a.good_sugar, t = a.good_spice;
+  if (s <= 0 || t <= 0) return;
+  const rr = a.init_sugar ? (a.init_spice / a.init_sugar) : 0.0;
+  if (rr <= 0) return;
+  a.gamma += a.delta * Math.log((t / s) / rr);
+  if (a.gamma <= 0) a.gamma = 1e-6;
+}
+// Distributed-GA mutation operators (VERBATIM from models/sugarscape_genetics.py / dga.c).
+function mutateContinuous(value, r, rng) {
+  if (r <= 0.0 || value <= 0.0) return value;
+  if (rng() < r) { const phi = (rng() < 0.5) ? 1.0 : -1.0; value = value * Math.pow(1.0 + r, phi); }
+  return value;
+}
+function mutateBoolean(value, r, rng) {
+  if (r <= 0.0) return value;
+  return (rng() < r) ? !value : value;
+}
+export const _dgaInternals = { BREED_OPTIMIZER, BREED_BASIC, cobbDouglasWelfare, agentMrs,
+  reservationMrs, sugarReservation, wouldCrossTarget, tradePair, reservationCheck };
+
+// ================================================================================================
 // Model registry: kind -> builder. The builders are hoisted function declarations, so this map may
 // sit here even though they are defined below. Adding a model is one entry (same style as the
 // viewer's MATRIX/ENGINES tables) rather than another branch in a dispatch chain. A NULL-prototype
 // map so a crafted kind ("toString", "constructor", …) can't resolve an inherited Object member —
 // it stays a clean "unknown model" throw, exactly as the former if-chain behaved.
-const WORLDS = Object.assign(Object.create(null), { schelling, sugarscape, zi, axtell, compute });
+const WORLDS = Object.assign(Object.create(null), { schelling, sugarscape, zi, axtell, dga, compute });
 export function createWorld(kind, params = {}) {
   const build = WORLDS[kind];
   if (!build) throw new Error("unknown model: " + kind);
@@ -285,6 +372,220 @@ function axtell({ seed = 42, n = 400 } = {}) {
   };
 }
 
+// ================================================================================================
+// DGA — two-good Sugarscape-with-exchange = a Distributed Genetic Algorithm (Johnson, Caton, Miljkovic
+// & Rayamajhee; Epstein & Axtell 1996 ch.4). The LIVE wasm host, faithful to ports/c/dga.c (itself
+// verbatim from models/sugarscape_agents.py + models/sugarscape.py). Like the other spatial hosts the
+// confined guest is a generic ACTUATOR: policy(i) returns the welfare/gamma-weighted best move ("m X Y"
+// or "s") and the guest executes it; the model-level phases (bilateral Market, herding/crossover,
+// Basic reservation nudge, metabolism/death, reap, reproduction) run ONCE per tick in `afterAll`, in
+// the exact C step order. Canonical config: exchange + reproduction + herding, decisions="rule",
+// breeds="basic" — so every reservation markup stays 1.0 and the whole shipped run is the BASIC breed.
+// (RNG differs from the C/Python ports — SplitMix64/SHA-512 vs mulberry32 — so a run never numerically
+// matches; only its emergent bands do. Fidelity rests on the RNG-free primitives above, which
+// viz/check_dga_native.mjs pins against the real Python modules.)
+function dga({ width = 50, height = 50, seed = 42, n = 250 } = {}) {
+  const W = width, H = height, CROSSOVER = 0.5, MAX_UNITS = 50, GROWBACK = 1;
+  const rng = mulberry32(seed >>> 0);            // model/setup stream (landscape shuffle, market/herd draws)
+  const wrap = (v, m) => ((v % m) + m) % m;
+  const key = (x, y) => x + "," + y;
+
+  // Two-good landscape: sugar peaks NE/SW, spice peaks NW/SE (anti-correlated), same concentric RINGS.
+  const capS = new Int16Array(W * H), valS = new Int16Array(W * H);
+  const capT = new Int16Array(W * H), valT = new Int16Array(W * H);
+  const RINGS = [[6, 4], [12, 3], [18, 2], [24, 1]];
+  const sugarPeaks = [[Math.round(0.70 * W), Math.round(0.30 * H)], [Math.round(0.30 * W), Math.round(0.70 * H)]];
+  const spicePeaks = [[Math.round(0.30 * W), Math.round(0.30 * H)], [Math.round(0.70 * W), Math.round(0.70 * H)]];
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
+    let cs = 0, ct = 0;
+    for (const [px, py] of sugarPeaks) { const d = Math.hypot(x - px, y - py); for (const [r, rc] of RINGS) if (d <= r) { if (rc > cs) cs = rc; break; } }
+    for (const [px, py] of spicePeaks) { const d = Math.hypot(x - px, y - py); for (const [r, rc] of RINGS) if (d <= r) { if (rc > ct) ct = rc; break; } }
+    const k = y * W + x; capS[k] = cs; valS[k] = cs; capT[k] = ct; valT[k] = ct;   // sites begin fully grown
+  }
+
+  // distributed-GA genome draws (VERBATIM from dga.c draw_*): log-uniform theta/gamma/delta; r = 1/u, u∈[2,50].
+  const drawTheta = (r) => Math.exp(r() * (Math.log(5.0) - Math.log(1.25)) + Math.log(1.25));
+  const drawGamma = (r) => Math.exp(r() * (Math.log(2.0) - Math.log(0.5)) + Math.log(0.5));
+  const drawDelta = (r) => Math.exp(r() * (Math.log(2.0) - Math.log(0.5)) + Math.log(0.5));
+  const drawMutRate = (r) => 1.0 / (2 + Math.floor(r() * 49));   // randint(2,50) inclusive
+
+  const scells = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) scells.push([x, y]); shuffle(scells, rng);
+  const agents = [], occ = new Map();
+  let nextAid = n, births = 0;
+  for (let i = 0; i < n; i++) {
+    const [x, y] = scells[i];
+    const a = {
+      aid: i, breed: BREED_BASIC, alive: true, x, y,
+      vision: 1 + Math.floor(rng() * 6), m_sugar: 1 + Math.floor(rng() * 4), m_spice: 1 + Math.floor(rng() * 4),
+      good_sugar: 5 + Math.floor(rng() * 21), good_spice: 5 + Math.floor(rng() * 21),   // int_in(5,25)
+      init_sugar: 0, init_spice: 0,
+      theta: drawTheta(rng), mut_rate: drawMutRate(rng), gamma: drawGamma(rng), delta: drawDelta(rng),
+      herder: rng() < 0.5, herd_metric: rng() < 0.5 ? 1 : 0,
+      n_children: 0, traded: false,
+      rng: mulberry32((seed ^ ((i + 1) * 40503)) >>> 0),    // private movement/child-creation stream (POLA)
+      has_best: false, best_aid: 0, best_fitness: 0, bp: null,
+    };
+    a.init_sugar = a.good_sugar; a.init_spice = a.good_spice;   // frozen ε per good
+    agents.push(a); occ.set(key(x, y), a);
+  }
+
+  const ctx = { cur: 0, backendCalls: 0, params: {} };
+  const world = { W, H, sugarAt: (x, y) => valS[wrap(y, H) * W + wrap(x, W)],
+    census: () => [0, 0], emptyNear: () => [],
+    moveTo(i, c) { const a = agents[i]; occ.delete(key(a.x, a.y)); a.x = c.x; a.y = c.y; occ.set(key(c.x, c.y), a); } };
+
+  // policy(i) = Rule-M generalization: score reachable sites by the Basic gamma-weighted holdings
+  //   (s+cs)/g + (t+ct)*g, take MAX → NEAREST → the agent's own rng tie-break. (breeds="basic" ⇒ the
+  //   Optimizer Cobb-Douglas branch of dga.c's dga_move_step is never taken here.) Harvest is afterStep.
+  const policy = (i) => {
+    const a = agents[i];
+    const cands = [[a.x, a.y, valS[a.y * W + a.x], valT[a.y * W + a.x], 0]];
+    for (let d = 1; d <= a.vision; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
+      const nx = wrap(a.x + dx, W), ny = wrap(a.y + dy, H);
+      if (nx === a.x && ny === a.y) continue;
+      if (occ.has(key(nx, ny))) continue;               // occupied sites excluded
+      cands.push([nx, ny, valS[ny * W + nx], valT[ny * W + nx], d]);
+    }
+    const g = a.gamma > 0 ? a.gamma : 1e-6;
+    const scored = cands.map((c) => ((a.good_sugar + c[2]) / g) + ((a.good_spice + c[3]) * g));
+    let best = -Infinity; for (const s of scored) if (s > best) best = s;
+    let minDist = Infinity; for (let j = 0; j < cands.length; j++) if (scored[j] === best && cands[j][4] < minDist) minDist = cands[j][4];
+    const win = []; for (let j = 0; j < cands.length; j++) if (scored[j] === best && cands[j][4] === minDist) win.push(j);
+    const p = cands[win.length === 1 ? win[0] : win[Math.floor(a.rng() * win.length)]];
+    return (p[0] === a.x && p[1] === a.y) ? "s" : `m ${p[0]} ${p[1]}`;
+  };
+
+  const growback = () => {                              // Rule G — both goods regrow toward capacity
+    for (let k = 0; k < capS.length; k++) {
+      if (valS[k] < capS[k]) { valS[k] += GROWBACK; if (valS[k] > capS[k]) valS[k] = capS[k]; }
+      if (valT[k] < capT[k]) { valT[k] += GROWBACK; if (valT[k] > capT[k]) valT[k] = capT[k]; }
+    }
+  };
+  const afterStep = (i) => {                            // harvest BOTH goods at the (post-move) site
+    const a = agents[i]; if (!a.alive) return; const k = a.y * W + a.x;
+    a.good_sugar += valS[k]; valS[k] = 0;
+    a.good_spice += valT[k]; valT[k] = 0;
+  };
+
+  // -- model-level phases (afterAll), in the C step order --------------------------------------------
+  let periodPrice = NaN;
+  const vonN = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const herdFitness = (a) => a.herd_metric === 1 ? a.n_children : a.good_sugar + a.good_spice;
+  const marketRun = () => {                             // Rule T — one bilateral trade phase
+    const prices = [];
+    for (const a of agents) a.traded = false;
+    const order = agents.filter((a) => a.alive); shuffle(order, rng);
+    for (const a of order) {
+      if (!a.alive || a.traded) continue;
+      const partners = [];
+      for (const [dx, dy] of vonN) { const o = occ.get(key(wrap(a.x + dx, W), wrap(a.y + dy, H))); if (o && o.alive && o !== a && !o.traded) partners.push(o); }
+      if (!partners.length) continue;
+      const b = partners.length === 1 ? partners[0] : partners[Math.floor(rng() * partners.length)];
+      if (tradePair(a, b, MAX_UNITS, (p) => prices.push(p))) { a.traded = true; b.traded = true; }
+    }
+    if (prices.length) { let s = 0; for (const p of prices) s += Math.log(p); periodPrice = Math.exp(s / prices.length); }
+    else periodPrice = NaN;
+  };
+  const findByAid = (aid) => { for (const a of agents) if (a.alive && a.aid === aid) return a; return null; };
+  const snapBest = (h, src) => { h.has_best = true; h.best_aid = src.aid; h.best_fitness = herdFitness(src);
+    h.bp = { theta: src.theta, gamma: src.gamma, delta: src.delta, mut_rate: src.mut_rate, herder: src.herder, herd_metric: src.herd_metric }; };
+  const modelHerd = () => {                             // crossover = herding (apply_crossover, Basic keys)
+    for (const h of agents) {
+      if (!h.alive || !h.herder) continue;
+      if (h.has_best) { const live = findByAid(h.best_aid); if (!live || live === h) h.has_best = false; else snapBest(h, live); }
+      for (const [dx, dy] of vonN) { const o = occ.get(key(wrap(h.x + dx, W), wrap(h.y + dy, H))); if (!o || o === h || !o.alive) continue; const f = herdFitness(o); if (!h.has_best || f > h.best_fitness) snapBest(h, o); }
+      if (h.has_best) { const bp = h.bp;
+        if (rng() < CROSSOVER) h.theta = bp.theta;
+        if (rng() < CROSSOVER) h.gamma = bp.gamma;
+        if (rng() < CROSSOVER) h.delta = bp.delta;
+        if (rng() < CROSSOVER) h.mut_rate = bp.mut_rate;
+        if (rng() < CROSSOVER) h.herder = bp.herder;
+        if (rng() < CROSSOVER) h.herd_metric = bp.herd_metric;
+      }
+    }
+  };
+  const payMetabolism = () => {                         // survival_rule = "either"
+    for (const a of agents) if (a.alive) { a.good_sugar -= a.m_sugar; a.good_spice -= a.m_spice; if (a.good_sugar < 0 || a.good_spice < 0) a.alive = false; }
+  };
+  const reap = () => {                                  // remove the starved (clears their cells first)
+    for (let i = agents.length - 1; i >= 0; i--) { const a = agents[i]; if (!a.alive) { if (occ.get(key(a.x, a.y)) === a) occ.delete(key(a.x, a.y)); agents.splice(i, 1); } }
+  };
+  const modelReproduce = () => {                        // distributed-GA reproduction (children don't act this tick)
+    const snap = agents.length;
+    for (let i = 0; i < snap; i++) {
+      const p = agents[i];
+      if (!p.alive || p.theta <= 0) continue;
+      const critS = p.theta * p.init_sugar, critT = p.theta * p.init_spice;
+      if (!(p.good_sugar > critS && p.good_spice > critT)) continue;   // can_reproduce
+      const ex = [];
+      for (const [dx, dy] of vonN) { const nx = wrap(p.x + dx, W), ny = wrap(p.y + dy, H); if (!occ.has(key(nx, ny))) ex.push([nx, ny]); }
+      if (!ex.length) continue;
+      const pr = p.rng;                                 // ALL child-creation draws from the parent's stream
+      const [bx, by] = ex.length === 1 ? ex[0] : ex[Math.floor(pr() * ex.length)];
+      const giftS = Math.trunc(critS / 2.0);            // int() truncation toward zero (critS ≥ 0)
+      const giftT = critT / 2.0;
+      p.good_sugar -= giftS; p.good_spice -= giftT;
+      const childAid = nextAid++;
+      const childR = mutateContinuous(p.mut_rate, p.mut_rate, pr);
+      const effR = childR;
+      const childTheta = mutateContinuous(p.theta, effR, pr);
+      const childGamma = mutateContinuous(p.gamma, effR, pr);
+      const childDelta = mutateContinuous(p.delta, effR, pr);
+      const childHerder = mutateBoolean(p.herder, childR, pr);
+      const metricFlip = mutateBoolean(p.herd_metric === 1, childR, pr);
+      const c = { aid: childAid, breed: BREED_BASIC, alive: true, x: bx, y: by,
+        vision: p.vision, m_sugar: p.m_sugar, m_spice: p.m_spice,
+        good_sugar: giftS, good_spice: giftT, init_sugar: giftS, init_spice: giftT,
+        theta: childTheta, mut_rate: childR, gamma: childGamma, delta: childDelta,
+        herder: childHerder, herd_metric: metricFlip ? 1 : 0,
+        n_children: 0, traded: false, rng: mulberry32((seed ^ ((childAid + 1) * 40503)) >>> 0),
+        has_best: false, best_aid: 0, best_fitness: 0, bp: null };
+      occ.set(key(bx, by), c); agents.push(c);
+      p.n_children += 1; births += 1;
+    }
+  };
+  const afterAll = () => {   // C step order: M+harvest (done) → T → herd → Basic Δγ → metabolism → reap → reproduce
+    marketRun();
+    modelHerd();
+    for (const a of agents) if (a.alive) reservationCheck(a);
+    payMetabolism();
+    reap();
+    modelReproduce();
+  };
+
+  // -- telemetry: the 11 DGA metrics (identical formulas to the Python collectors); non-finite → null --
+  const fin = (v) => Number.isFinite(v) ? v : null;
+  const giniOf = (xsIn) => { const xs = xsIn.slice().sort((a, b) => a - b); const N = xs.length, t = xs.reduce((a, b) => a + b, 0); if (!N || t === 0) return 0; let cu = 0; for (let j = 0; j < N; j++) cu += (j + 1) * xs[j]; return 2 * cu / (N * t) - (N + 1) / N; };
+  const scalars = () => {
+    const live = agents.filter((a) => a.alive), pop = live.length;
+    const wealth = live.map((a) => a.good_sugar + a.good_spice);
+    let sumTheta = 0, sumR = 0, sumGammaBasic = 0, nBasic = 0, nHerder = 0, yTotal = 0;
+    for (const a of live) { sumTheta += a.theta; sumR += a.mut_rate; yTotal += a.good_sugar + a.good_spice; if (a.breed === BREED_BASIC) { nBasic++; sumGammaBasic += a.gamma; } if (a.herder) nHerder++; }
+    return {
+      population: pop,
+      average_price: fin(periodPrice),                  // NaN before/without a trade → JSON null
+      gini_wealth: fin(round(giniOf(wealth))),
+      tfp: fin(pop ? round(yTotal / pop) : 0),
+      capital: pop,                                     // GA-framing alias of population
+      mean_r: fin(pop ? round(sumR / pop) : 0),
+      mean_theta: fin(pop ? round(sumTheta / pop) : 0),
+      births,
+      basic_share: fin(pop ? round(nBasic / pop) : 0),
+      mean_gamma: fin(nBasic ? round(sumGammaBasic / nBasic) : 0),
+      herder_share: fin(pop ? round(nHerder / pop) : 0),
+    };
+  };
+  const frameCells = () => {                            // packed sugar*1000 + spice for sites with sugar+spice>0 (DA9; spice<1000)
+    const out = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = y * W + x, s = valS[k], p = valT[k]; if (s + p > 0) out.push([x, y, s * 1000 + p]); } return out;
+  };
+  const agentMarkers = () => agents.filter((a) => a.alive).map((a) => [a.x, a.y]);
+
+  // cellKind "scalar", NO legend (DA2 — the viewer's model==="dga" branch computes its own amber↔violet ramp).
+  return spatial({ kind: "dga", W, H, agents, ctx, world, policy, seed,
+    growback, afterStep, afterAll, cellKind: "scalar", legend: undefined,
+    scalars, frameCells, agentMarkers });
+}
+
 // -- spatial-model wrapper (schelling, sugarscape): drive + optional growback/afterStep/reap ------
 const KIND_LEGEND = { 0: { label: "empty", color: "#1a1d26" }, 1: { label: "type A", color: "#4f9cf9" }, 2: { label: "type B", color: "#f97066" } };
 function spatial(o) {
@@ -305,6 +606,7 @@ function spatial(o) {
       const order = agents.map((_, i) => i).filter((i) => agents[i].alive !== false); shuffle(order, rng);
       let moved = 0;
       for (const i of order) { if (agents[i].alive === false) continue; ctx.cur = i; const b = agents[i].x + "," + agents[i].y; stepFn(); if (afterStep) afterStep(i); if (agents[i].alive !== false && b !== agents[i].x + "," + agents[i].y) moved++; }
+      if (o.afterAll) o.afterAll();   // one model-level phase after the per-agent loop (DGA market/herd/metabolism/reap/reproduce); other models pass none → unchanged
       return { cells: frameCells(), scalars: scalars(), moved, ...(agentMarkers ? { agents: agentMarkers() } : {}) };
     },
   };

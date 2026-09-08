@@ -137,6 +137,12 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
     <label>% vacant <input type="range" id="sch-vacant" step="0.01" min="0" max="0.9" value="0.2"><span id="sch-vacant-val" class="sub">0.20</span></label>
     <span class="sub">period <b id="sch-period">0</b></span>
   </span>
+  <!-- DGA "Round 2"-style init-only knobs (endojs live only): crossover (herding) rate + basic-breed
+       fraction. Mutation scale is controller-driven (out of scope), so it is not exposed. -->
+  <span id="dga-panel" hidden>
+    <label>crossover <input type="range" id="dga-cross" step="0.05" min="0" max="1" value="0.5"><span id="dga-cross-val" class="sub">0.50</span></label>
+    <label>% basic <input type="range" id="dga-basic" step="0.1" min="0" max="1" value="1"><span id="dga-basic-val" class="sub">1.0</span></label>
+  </span>
   <label>seed <input type="number" id="seed" step="1" value="42"></label>
   <button id="play" class="primary">▶ play</button>
   <button id="stepb">step</button>
@@ -216,11 +222,12 @@ badge.textContent = SES_ON ? "🔒 SES active (hardened ocap)" : "⚠ SES off (d
 badge.style.color = SES_ON ? "var(--good)" : "var(--muted)";
 
 // import the framework AFTER the lockdown attempt (dynamic import so it runs post-lockdown)
-const [{ SchellingModel, schellingLegend }, { SugarscapeModel }, { ZIMarketModel }, { AxtellModel, baseParams: axtellDefaults }] = await Promise.all([
+const [{ SchellingModel, schellingLegend }, { SugarscapeModel }, { ZIMarketModel }, { AxtellModel, baseParams: axtellDefaults }, { SugarscapeExchangeModel }] = await Promise.all([
   import("../ports/endojs/models/schelling.mjs"),
   import("../ports/endojs/models/sugarscape.mjs"),
   import("../ports/endojs/models/zi_traders.mjs"),
   import("../ports/endojs/models/axtell_firms.mjs"),
+  import("../ports/endojs/models/sugarscape_exchange.mjs"),
 ]);
 // shared multi-model host for the C/C++/Rust WASM-component engines: the confined guest actuates; the
 // host owns the model policy (Schelling / Sugarscape / ZI / Axtell) and its live parameters (e.g. tolerance).
@@ -288,6 +295,50 @@ function sugarscapeEngine(p) {
     advance() { m.step(); return { t: m.ticks, cells: sugarCells(), agents: agentCells(), scalars: scal(),
       done: m.ticks > 20 && m.agents.length > 0 &&
         m.data("population").slice(-6).every((v) => v === m.agents.length) }; },
+  };
+}
+// Two-good Sugarscape-with-exchange = distributed genetic algorithm (Johnson, Caton, Miljkovic &
+// Rayamajhee). Endo.js live port of the Python DGA (source of record models/sugarscape_agents.py),
+// fidelity-gated by viz/check_dga.mjs. Each grid cell PACKS both goods (sugar*1000 + spice); the viewer
+// blends amber (sugar) ↔ violet (spice) so the anti-correlated mountain-pairs read as distinct warm/cool
+// regions and no agent renders on empty land. The two-good economics is also told through the series
+// (price convergence, Gini on sugar+spice wealth, TFP, mean_r, capital,
+// births). numTypes/percentVacant have no analogue here; the DGA panel exposes init-only crossover rate
+// + basic-breed fraction. Live only (endojs) — there is no wasm DGA host and no cross-language fixture.
+function dgaEngine(p) {
+  const width = +p.width || 50, height = +p.height || 50, n = +p.param || 250, seed = +p.seed || 0;
+  const crossoverRate = (p.crossoverRate != null && p.crossoverRate !== "") ? +p.crossoverRate : 0.5;
+  const bf = (p.breedsFrac != null && p.breedsFrac !== "") ? +p.breedsFrac : 1;   // fraction Basic
+  const breeds = bf >= 1 ? "basic" : (bf <= 0 ? "optimizer" : bf);
+  let m;
+  const fin = (v) => (v == null || Number.isNaN(v)) ? null : v;                    // non-finite -> null (D3)
+  const dv = (name) => { try { const s = m.data(name); return s && s.length ? fin(s.at(-1)) : null; } catch { return null; } };
+  const agentsOverlay = () => m.agentCells().map((a) => [a[0], a[1]]);             // positions for the overlay
+  // Cells carry BOTH goods packed as sugar*1000 + spice (levels are small ints), so one scalar cell
+  // value differentiates sugar vs spice in drawGrid/tooltip while staying a plain 3-tuple (schema- and
+  // check_render-compatible). Identical packing in the Python producer (make_dga) so trace + live match.
+  const packedCells = () => {
+    const sug = m.field.value.get("sugar"), spi = m.field.value.get("spice");
+    const keys = new Set([...sug.keys(), ...spi.keys()]);
+    const out = [];
+    for (const k of keys) {
+      const s = sug.get(k) || 0, p = spi.get(k) || 0;
+      if (s + p > 0) { const [x, y] = k.split(",").map(Number); out.push([x, y, s * 1000 + p]); }
+    }
+    return out;
+  };
+  const scal = () => ({ population: m.agents.length, average_price: dv("average_price"),
+    gini_wealth: gini(m.agents.map((a) => a.good.sugar + a.good.spice)),           // D8: two-good wealth
+    tfp: dv("tfp"), capital: dv("capital"), mean_r: dv("mean_r"), births: dv("births"),
+    basic_share: dv("basic_share"), mean_gamma: dv("mean_gamma"), herder_share: dv("herder_share") });
+  return {
+    meta: () => ({ model: "dga", grid: { width, height }, cell_kind: "scalar",
+      legend: { max: { label: "sugar+spice", color: "8" } } }),
+    reset() { m = new SugarscapeExchangeModel({ n, width, height, seed, breeds, crossoverRate,
+      reproduction: true, herding: true }); m.recordBaseline(); },
+    snapshot: () => ({ t: m.ticks, cells: packedCells(), agents: agentsOverlay(), scalars: scal() }),
+    advance() { m.step(); return { t: m.ticks, cells: packedCells(), agents: agentsOverlay(),
+      scalars: scal(), done: m.agents.length === 0 }; },   // evolves/grows; stop only if the population dies
   };
 }
 function ziEngine(p) {
@@ -362,7 +413,10 @@ function traceReplayEngine(p, file, modelName) {
     // which is correct for the series-only Axtell traces) and again AFTER reset() loads the doc, at
     // which point a spatial trace's grid/legend become known and the grid can render. Surfacing
     // doc.grid/doc.legend here is what makes trace-backed sugarscape/schelling draw their space.
-    meta: () => ({ model: modelName, cell_kind: (doc && doc.cell_kind) || "categorical",
+    // model-for-render is the trace's OWN `model` field (so model-keyed rendering — e.g. the DGA
+    // two-good sugar/spice colouring + tooltip — fires for a trace column exactly as for the live
+    // engine); `modelName` (the human label) is only the fallback before the doc loads.
+    meta: () => ({ model: (doc && doc.model) || modelName, cell_kind: (doc && doc.cell_kind) || "categorical",
       ...(doc && doc.grid ? { grid: doc.grid } : {}),
       ...(doc && doc.legend ? { legend: doc.legend } : {}) }),
     async reset() {
@@ -395,6 +449,7 @@ const PARAM_BUILDERS = Object.assign(Object.create(null), {
   schelling: (seed, v) => ({ seed, threshold: num(v, 0.55) }),
   sugarscape: (seed, v) => ({ seed, n: num(v, 400) }),
   axtell: (seed, v) => ({ seed, n: num(v, 400) }),
+  dga: (seed, v) => ({ seed, n: num(v, 250) }),   // two-good DGA wasm host (guest actuates movement)
 });
 function paramsFor(kind, p) {
   const seed = +p.seed || 0;
@@ -422,13 +477,55 @@ function wasmEngine(p, kind, lang, base) {
     setParam(v) { if (world && world.ctx.params && kind === "schelling") world.ctx.params.threshold = v; },  // live tolerance
   };
 }
+// A WASMGC-HOSTED engine (Route J1b) — the agent DECISION runs inside a Julia-compiled **WasmGC** core
+// module (wasm/julia/guest.wasm), NOT a jco Component. Raw `WebAssembly.instantiate` with SIX flat `js.*`
+// capability imports wired to the SAME createWorld(kind) host the wasm-component columns use (host owns
+// the model policy + market/GA; the Julia guest is a pure movement actuator: it asks for an action string
+// and calls move_to). HONEST CEILING (wasm/julia/FEASIBILITY.md §7.2): confinement is the wasm sandbox +
+// this trusted JS host shim — it is **not** Component-Model Layer-B (no WIT world binds it, no wasmtime).
+function juliaWasmEngine(p, kind) {
+  const url = "../wasm/julia/guest.wasm";
+  let world = createWorld(kind, paramsFor(kind, p)), ex = null, t = 0;
+  const enc = new TextEncoder();
+  // Build a WasmGC Vector{UInt8} the guest can read via the guest's OWN exported byte-builders (JS cannot
+  // construct a WasmGC array directly). Reused from wasm/julia/run-julia.mjs — the ONLY reusable piece.
+  const makeAnswer = (str) => { const b = enc.encode(str); const ref = ex.alloc_bytes(b.length);
+    for (let i = 0; i < b.length; i++) ex["set_byte!"](ref, i, b[i]); return ref; };
+  const flatImports = () => {
+    const view = world.imports["baseagent:abm/locale"].getView();       // reads ctx.cur at call time →
+    const model = world.imports["baseagent:abm/model-access"].getModel(); // one instance serves all agents
+    const mkt = world.imports["baseagent:abm/market"].getHandle();
+    return { js: {
+      here_x: () => view.here().x, here_y: () => view.here().y,
+      ask: (_promptRef) => makeAnswer(model.ask()),   // the host's movement policy for the current agent
+      move_to: (x, y) => view.moveTo({ x, y }),
+      post_bid: (pr) => mkt.postBid(pr), post_ask: (pr) => mkt.postAsk(pr) } };
+  };
+  return {
+    meta: () => world.meta(),
+    async reset() {
+      world = createWorld(kind, paramsFor(kind, p)); t = 0; ex = null;
+      let buf;
+      try { const r = await fetch(url); if (!r.ok) throw 0; buf = await r.arrayBuffer(); }
+      catch { throw new Error("Julia WasmGC guest not built — run `bash wasm/scripts/build-julia-wasmgc.sh` " +
+        "(needs Julia + WebAssemblyCompiler.jl) to produce wasm/julia/guest.wasm, and serve from the repo root."); }
+      // arrayBuffer (not compileStreaming) → no application/wasm MIME requirement; import object is just {js:{…}}.
+      const { instance } = await WebAssembly.instantiate(buf, flatImports());
+      ex = instance.exports;
+    },
+    snapshot: () => ({ ...world.snapshot(), t }),
+    advance() { const d = world.tick(() => ex.step()); t += 1;
+      return { t, cells: d.cells, agents: d.agents, scalars: d.scalars,
+        done: d.done || (world.spatial && d.moved === 0 && t > 3) }; },
+  };
+}
 const W_ENGINE = (kind, lang, base) => (p) => wasmEngine(p, kind, lang, base);
 // The LIVE engines the MATRIX below references by key: the four Endo.js in-browser models, and the
 // per-language wasm-component engines (one generic augmented-agent component per language serves all
 // four models). Native-language runs (Python/C/C++/Rust/Julia) enter the MATRIX as trace
 // replays instead, so they are NOT keyed here.
 const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
-  axtell: axtellEngine,
+  axtell: axtellEngine, dga: dgaEngine,
   // C and C++ are SEPARATE wasm components: the C guest (ccpp-augmented, wasm/ccpp/src/guest.c) and
   // the C++ guest (cxx-augmented, wasm/cxx/src/guest.cpp). Both are pure actuators, so their
   // trajectories are identical — the split demonstrates that each native language compiles to its own
@@ -436,8 +533,12 @@ const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: 
   "schelling-c": W_ENGINE("schelling", "ccpp", "ccpp-augmented"), "schelling-cxx": W_ENGINE("schelling", "cxx", "cxx-augmented"), "schelling-rust": W_ENGINE("schelling", "rust", "rust-augmented"),
   "sugarscape-c": W_ENGINE("sugarscape", "ccpp", "ccpp-augmented"), "sugarscape-cxx": W_ENGINE("sugarscape", "cxx", "cxx-augmented"), "sugarscape-rust": W_ENGINE("sugarscape", "rust", "rust-augmented"),
   "zi-c": W_ENGINE("zi", "ccpp", "ccpp-augmented"), "zi-cxx": W_ENGINE("zi", "cxx", "cxx-augmented"), "zi-rust": W_ENGINE("zi", "rust", "rust-augmented"),
-  "axtell-c": W_ENGINE("axtell", "ccpp", "ccpp-augmented"), "axtell-cxx": W_ENGINE("axtell", "cxx", "cxx-augmented"), "axtell-rust": W_ENGINE("axtell", "rust", "rust-augmented") };
+  "axtell-c": W_ENGINE("axtell", "ccpp", "ccpp-augmented"), "axtell-cxx": W_ENGINE("axtell", "cxx", "cxx-augmented"), "axtell-rust": W_ENGINE("axtell", "rust", "rust-augmented"),
+  // DGA wasm: the pre-built generic guest actuates the per-agent MOVEMENT; the createWorld("dga") host
+  // owns Rule G + the two-good market + reproduction + herding (movement-only confinement, as sugarscape).
+  "dga-c": W_ENGINE("dga", "ccpp", "ccpp-augmented"), "dga-cxx": W_ENGINE("dga", "cxx", "cxx-augmented"), "dga-rust": W_ENGINE("dga", "rust", "rust-augmented") };
 const TOL = ["tolerance", 0.55, 0.05, 0, 1], NAG = ["agents (n)", 400, 10, 1, 2500];
+const DGA_N = ["agents (n)", 250, 10, 50, 1500];   // DGA initial population (init-only; reproduction grows it)
 const NAX = ["agents (n)", 400, 10, 50, 1000];   // Axtell live: population (browser-friendly default)
 
 // ---- two-axis selection: a MODEL dropdown + a LANGUAGE dropdown jointly pick the engine ----------
@@ -451,13 +552,16 @@ const MODELS = [
   { id: "sugarscape", label: "Sugarscape" },
   { id: "zi",         label: "Zero-intelligence traders" },
   { id: "axtell",     label: "Axtell firm formation" },
+  { id: "dga",        label: "Sugarscape + Exchange (DGA)" },
 ];
 const LANGS = {
   endojs: "Endo.js (live)", python: "Python (trace)", c: "C (trace)", cpp: "C++ (trace)",
   rust: "Rust (trace)", julia: "Julia (trace)",
   "c-wasm": "C (wasm component, live)", "cpp-wasm": "C++ (wasm component, live)", "rust-wasm": "Rust (wasm component, live)",
+  "julia-wasm": "Julia (WasmGC guest, live)",   // Route J1b — NOT a component; sandbox+trusted-host, not Layer-B
 };
 const live = (key, param) => ({ engine: ENGINES[key], param });
+const jwasm = (kind, param) => ({ engine: (p) => juliaWasmEngine(p, kind), param });   // Route J1b WasmGC guest
 const trc  = (file, label) => ({ engine: (p) => traceReplayEngine(p, "samples/" + file, label), param: null });
 const MATRIX = {
   schelling: {
@@ -501,6 +605,25 @@ const MATRIX = {
     "cpp-wasm": live("axtell-cxx", NAX),
     "rust-wasm": live("axtell-rust", NAX),
   },
+  // Two-good Sugarscape-with-exchange (DGA) — the COMPLETE language/type matrix (Rule 5 / C-4: real
+  // fixtures/hosts only). Endo.js live + Python/C/C++/Rust/Julia trace replays (packed sugar*1000+spice
+  // cells, gated by check_dga_native.mjs) + C/C++/Rust wasm-live (jco COMPONENTS: createWorld("dga") host
+  // over the pre-built generic guests) + julia-wasm (Route J1b — a Julia WasmGC guest under the JS host,
+  // NOT a component: sandbox+trusted-host, not Layer-B; see wasm/julia/FEASIBILITY.md). All wasm columns
+  // need operator-built artifacts (git-ignored) — they degrade to a "build" message if absent. See
+  // viz/docs/dga-integration.md.
+  dga: {
+    endojs: live("dga", DGA_N),
+    python: trc("python-dga.trace.json", "Sugarscape + Exchange / DGA (Python)"),
+    c:      trc("c-dga.trace.json", "Sugarscape + Exchange / DGA (C)"),
+    cpp:    trc("cpp-dga.trace.json", "Sugarscape + Exchange / DGA (C++)"),
+    rust:   trc("rust-dga.trace.json", "Sugarscape + Exchange / DGA (Rust)"),
+    julia:  trc("julia-dga.trace.json", "Sugarscape + Exchange / DGA (Julia)"),
+    "c-wasm": live("dga-c", DGA_N),
+    "cpp-wasm": live("dga-cxx", DGA_N),
+    "rust-wasm": live("dga-rust", DGA_N),
+    "julia-wasm": jwasm("dga", DGA_N),   // Route J1b: Julia WasmGC guest actuates movement; same dga host
+  },
 };
 function currentSpec() {
   const m = $("model").value, l = $("language").value;
@@ -518,7 +641,7 @@ function populateLanguages() {
 
 // ---- live state + recorder ----------------------------------------------------------------------
 let engine = null, meta = null, rafId = null, lastTs = 0, acc = 0, lastRenderTs = 0, lastDelta = null;
-let curCells = [], curMap = new Map(), spotlight = null, curAgents = [];
+let curCells = [], curMap = new Map(), spotlight = null, curAgents = [], curAgentSet = new Set();
 const rec = { frames: [], series: {}, events: [] };   // accumulated live -> baseagent-trace/v1
 
 function record(delta) {
@@ -546,6 +669,19 @@ function scalarRamp(cells) {
                d3.max(cells, (c) => c[2]) || 1;
   return d3.scaleSequential(d3.interpolateYlOrRd).domain([0, vmax]);
 }
+// Two-good (DGA) cell colour: a cell's value packs both goods as sugar*1000 + spice. Sugar pulls the
+// hue toward AMBER, spice toward VIOLET (so sugar-rich land reads warm, spice-rich land reads cool, and
+// a mixed cell blends between) — the two anti-correlated mountain-pairs are visually distinct. Intensity
+// scales with the total level, floored so a low-but-occupied cell never fades into the dark empty ground.
+const DGA_SUGAR = "#e8a13a", DGA_SPICE = "#8b6cff";
+const dgaUnpack = (v) => [Math.floor(v / 1000), v % 1000];                 // [sugar, spice]
+function dgaCellColor(sugar, spice, vmax, bg) {
+  const tot = sugar + spice;
+  if (tot <= 0) return null;
+  const hue = d3.interpolateRgb(DGA_SUGAR, DGA_SPICE)(spice / tot);         // sugar↔spice by ratio
+  const inten = Math.max(0.30, Math.min(1, tot / (vmax || 1)));
+  return d3.interpolateRgb(bg, hue)(inten);
+}
 function drawGrid(delta) {
   if (!meta.grid) {
     // Non-spatial model (or a not-yet-loaded engine): wipe the canvas and drop any carried-over
@@ -557,13 +693,20 @@ function drawGrid(delta) {
   curCells = delta.cells || [];
   if (delta.agents !== undefined) curAgents = delta.agents;   // keep last agents on cells-only redraws
   curMap = new Map(curCells.map((c) => [c[0] + "," + c[1], c]));   // store the whole cell tuple (tooltip reads c[2] + Schelling's c[3]/c[4])
-  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--empty") || "#1a1d26";
+  curAgentSet = new Set((curAgents || []).map((a) => a[0] + "," + a[1]));   // agent positions, for the tooltip
+  const bg = (getComputedStyle(document.body).getPropertyValue("--empty").trim()) || "#1a1d26";
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const twoGood = meta.model === "dga";                          // DGA: packed sugar+spice → blended colour
   const scalar = meta.cell_kind === "scalar";
-  const ramp = scalar ? scalarRamp(curCells) : null;
+  const ramp = (scalar && !twoGood) ? scalarRamp(curCells) : null;
+  const dgaVmax = twoGood ? (d3.max(curCells, (c) => { const [s, p] = dgaUnpack(c[2]); return s + p; }) || 1) : 1;
   for (const c of curCells) {
     if (spotlight != null && !scalar && String(c[2]) !== spotlight) continue;
-    ctx.fillStyle = scalar ? ramp(c[2]) : ((meta.legend[c[2]] && meta.legend[c[2]].color) || "#888");
+    let col;
+    if (twoGood) { const [s, p] = dgaUnpack(c[2]); col = dgaCellColor(s, p, dgaVmax, bg); if (!col) continue; }
+    else col = scalar ? ramp(c[2]) : ((meta.legend[c[2]] && meta.legend[c[2]].color) || "#888");
+    ctx.fillStyle = col;
     ctx.fillRect(c[0] * cellPx, c[1] * cellPx, cellPx, cellPx);
   }
   // Agent overlay: markers drawn ON TOP of the cell layer (Sugarscape's cells are the sugar heatmap,
@@ -593,6 +736,14 @@ function drawScalars(delta) {
 }
 function drawLegend() {
   const host = $("legend");
+  if (meta.model === "dga") {   // two-good: a sugar↔spice blend swatch + the two endpoints
+    host.innerHTML =
+      `<span class="item"><span class="swatch" style="background:${DGA_SUGAR}"></span> sugar</span>` +
+      `<span class="item"><span class="swatch" style="background:linear-gradient(90deg,${DGA_SUGAR},${DGA_SPICE})"></span> mixed</span>` +
+      `<span class="item"><span class="swatch" style="background:${DGA_SPICE}"></span> spice</span>` +
+      `<span class="item"><span class="swatch" style="background:#22d3ee"></span> agent</span>`;
+    return;
+  }
   if (!meta.grid || meta.cell_kind === "scalar") {
     host.innerHTML = meta.cell_kind === "scalar"
       ? `<span class="item"><span class="swatch" style="background:linear-gradient(90deg,#ffffcc,#800026)"></span> low → high sugar</span>` : "";
@@ -679,7 +830,17 @@ canvas.addEventListener("mousemove", (e) => {
   const r = canvas.getBoundingClientRect();
   const gx = Math.floor((e.clientX - r.left) / (r.width / meta.grid.width));
   const gy = Math.floor((e.clientY - r.top) / (r.height / meta.grid.height));
-  const cell = curMap.get(gx + "," + gy);
+  const key = gx + "," + gy;
+  const cell = curMap.get(key);
+  // DGA: report BOTH goods (from the packed value) and whether an agent stands here. An agent on a
+  // cell it has harvested to zero used to read "empty" — now it reads the agent + its 0/0 resource.
+  if (meta.model === "dga") {
+    const onAgent = curAgentSet.has(key);
+    const [s, p] = cell ? dgaUnpack(cell[2]) : [0, 0];
+    if (!cell && !onAgent) { showTip(e, `<span class="k">cell</span> (${gx}, ${gy})<br>empty`); return; }
+    showTip(e, `<span class="k">cell</span> (${gx}, ${gy})<br>sugar <b>${s}</b> · spice <b>${p}</b>${onAgent ? " · 🧍 agent" : ""}`);
+    return;
+  }
   if (cell === undefined) { showTip(e, `<span class="k">cell</span> (${gx}, ${gy})<br>empty`); return; }
   const v = cell[2];
   const label = meta.cell_kind === "scalar"
@@ -706,7 +867,8 @@ async function reset() {
   stop(); $("err").textContent = "";
   const spec = currentSpec();
   const params = { seed: $("seed").value, param: $("param").value,
-    numTypes: $("sch-numTypes").value, percentVacant: $("sch-vacant").value };
+    numTypes: $("sch-numTypes").value, percentVacant: $("sch-vacant").value,
+    crossoverRate: $("dga-cross").value, breedsFrac: $("dga-basic").value };
   if (!spec) { $("err").textContent = "no engine for this model/language pair"; engine = null; return; }
   try {
     engine = spec.engine(params);
@@ -720,7 +882,7 @@ async function reset() {
     await engine.reset();   // async for the WASM-component engines (fetch + instantiate); instant for the JS engines
   } catch (err) {
     $("err").textContent = "load failed: " + err.message +
-      " — for a wasm component, build the artifacts (wasm/scripts/build-*.sh) and serve from the repo root.";
+      " — for a wasm column, build the artifacts (wasm/scripts/build-*.sh) and serve from the repo root.";
     engine = null; return;
   }
   // Re-read meta AFTER the load: a trace-replay engine only knows its grid/legend once the JSON is
@@ -801,6 +963,10 @@ function syncSchellingPanel() {
   const isSchEndo = $("model").value === "schelling" && $("language").value === "endojs";
   $("schelling-panel").hidden = !isSchEndo;
 }
+// DGA init-only panel, gated on the exact (dga, endojs) pair (the DGA is Endo.js-live only).
+function syncDgaPanel() {
+  $("dga-panel").hidden = !($("model").value === "dga" && $("language").value === "endojs");
+}
 
 // ---- download the live-recorded trace -----------------------------------------------------------
 function downloadTrace() {
@@ -825,13 +991,19 @@ $("stepb").onclick = () => { if (!engine) reset(); else tickOnce(); };
 $("speed").oninput = () => { $("speed-label").textContent = (+$("speed").value >= +$("speed").max) ? "max (∞)" : ""; };
 $("refresh").oninput = () => { const el = $("refresh"); $("refresh-label").textContent = +el.value >= +el.max ? "never" : +el.value === 0 ? "" : ""; };
 $("reset").onclick = reset;
-$("model").onchange = () => { populateLanguages(); syncParam(); syncSchellingPanel(); reset(); };
-$("language").onchange = () => { syncParam(); syncSchellingPanel(); reset(); };
+$("model").onchange = () => { populateLanguages(); syncParam(); syncSchellingPanel(); syncDgaPanel(); reset(); };
+$("language").onchange = () => { syncParam(); syncSchellingPanel(); syncDgaPanel(); reset(); };
 // Schelling panel: numTypes + percentVacant are init-only knobs (they reshape the population), so a
 // change re-inits via reset(); the vacancy readout tracks the slider live.
 $("sch-numTypes").onchange = reset;
 $("sch-vacant").onchange = reset;
 $("sch-vacant").oninput = () => { $("sch-vacant-val").textContent = (+$("sch-vacant").value).toFixed(2); };
+// DGA panel: crossover rate + basic-breed fraction are init-only (they reshape reproduction/breeds), so
+// a change re-inits; the readouts track the sliders live.
+$("dga-cross").onchange = reset;
+$("dga-basic").onchange = reset;
+$("dga-cross").oninput = () => { $("dga-cross-val").textContent = (+$("dga-cross").value).toFixed(2); };
+$("dga-basic").oninput = () => { $("dga-basic-val").textContent = (+$("dga-basic").value).toFixed(1); };
 // Apply a parameter change LIVE (no reset). Engines that support a live param (Schelling tolerance)
 // implement setParam; others (e.g. Sugarscape agent count, an init-only param) update the input value
 // which the NEXT reset picks up — neither path re-inits mid-run.
@@ -861,10 +1033,10 @@ const CELL = {
   L0: { trace: "Identical — the same model semantics.", live: "Identical — the same model semantics.", wasm: "Identical — the same model semantics." },
   L1: { trace: "Already ran, offline, as a native process; the viewer runs nothing (it advances a cursor over recorded frames).",
         live: "Runs now, in the browser's JS engine, one activation at a time (through the Endo.js/SES realm).",
-        wasm: "Runs now — the agent decision executes as WebAssembly inside the jco-transpiled component; the JS host drives the model policy." },
+        wasm: "Runs now — the agent decision executes as WebAssembly inside the jco-transpiled component; the JS host drives the model policy. (The julia-wasm variant instead runs a Julia-compiled WasmGC core module under the JS host — same movement actuation, no jco component.)" },
   L2: { trace: "No view-time boundary — nothing computes while you watch. The boundary that mattered was the native language's Route-C trust (discipline + OS) at RECORD time.",
         live: "Layer A — SES lockdown()/harden() freezes intrinsics and makes each capability a tamper-proof ocap: a real in-process runtime boundary. Degrades to discipline-only if SES fails to lock.",
-        wasm: "Layer B — the guest names only host-minted WIT capability imports; it cannot reference the backend. In the browser this is BEHAVIOUR-VALIDATED (as the node harness is); the structural component-boundary guarantee is proven only under a native runtime (wasmtime)." },
+        wasm: "Layer B — the guest names only host-minted WIT capability imports; it cannot reference the backend. In the browser this is BEHAVIOUR-VALIDATED (as the node harness is); the structural component-boundary guarantee is proven only under a native runtime (wasmtime). EXCEPTION: the julia-wasm variant is Route J1b — a WasmGC guest under a trusted JS host (six flat capability imports), whose confinement is the wasm sandbox + host shim, NOT this WIT component-boundary/wasmtime tier." },
   L3: { trace: "Replays a baseagent-trace/v1 document. The shipped fixtures are frozen NATIVE runs (Python/C/C++/Rust/Julia).",
         live: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it).",
         wasm: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it)." },
@@ -875,9 +1047,9 @@ const CELL = {
 const SYNTH = {
   "trace": "One model, executed elsewhere, watched as data. The core is identical; nothing computes here; no view-time boundary; pure replay of the shared schema. Use it to compare languages — a Python trace and a Rust trace of the same model render in the same panel because the core (L0) and the data contract (L3) are shared.",
   "live": "One model, executing here in JS inside the SES Layer-A boundary. Core identical; compute is now; confinement is a real in-process runtime boundary; it records a trace as it goes; you can steer it live.",
-  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same live compute as 'live', but confinement is the wasm-sandbox boundary (behaviour-validated in the browser, structural under wasmtime); it needs the built artifacts.",
+  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same live compute as 'live', but confinement is the wasm-sandbox boundary (behaviour-validated in the browser, structural under wasmtime); it needs the built artifacts. EXCEPTION: the julia-wasm variant is Route J1b — a WasmGC guest under a trusted JS host, whose confinement is the wasm sandbox + host shim, NOT this WIT-component/wasmtime tier.",
   "trace,live": "The record↔replay pair: the same model, once frozen from an offline native run and once running live in JS. Everything at the core (L0) is identical; only execution (L1: past-native vs now-JS) and confinement (L2: record-time Route-C vs live Layer-A) differ; the data contract (L3) is the bridge.",
-  "trace,wasm": "The same pairing, with the live side confined by Layer B instead of Layer A: a recorded native run vs a live sandboxed-component run of one core model.",
+  "trace,wasm": "The same pairing, with the live side confined by the wasm sandbox instead of Layer A: a recorded native run vs a live wasm-sandboxed run of one core model (a jco component, or the julia-wasm J1b WasmGC guest).",
   "live,wasm": "The purest confinement comparison: identical live compute of one core model, held by Layer A (SES, in-process) vs Layer B (the wasm sandbox — structural under wasmtime, behaviour-validated here). Core and execution are essentially the same; the whole lesson is at L2 — two different, real boundaries around the same behaviour.",
   "trace,live,wasm": "The full picture: one core model (L0), three executions (L1), placed on the confinement spectrum data-only → Layer A → Layer B (L2), all meeting at one data contract (L3). The framework's thesis in one screen — portability and confinement are properties of the boundary and the data schema, not of any one language or run.",
 };
@@ -921,6 +1093,7 @@ populateModels();
 populateLanguages();
 syncParam();
 syncSchellingPanel();
+syncDgaPanel();
 reset();
 </script>
 </body>

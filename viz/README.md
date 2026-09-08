@@ -35,6 +35,7 @@ handing it scoped DOM functions.
 | **Schelling** | categorical grid (canvas) | clusters form; segregation climbs 0.5 → ~0.9, unhappy → 0, `percentSatisfied` rises → 1 |
 | **Sugarscape** | scalar heatmap (canvas) | landscape depletes/regrows; population dies to carrying capacity, Gini rises |
 | **Zero-intelligence traders** | series + trade scatter | trade prices converge to CE 105 tick by tick |
+| **Sugarscape + Exchange (DGA)** | sugar/spice blended heatmap (amber↔violet) + series | two-good market: price converges, population/capital grow via reproduction, Gini rises, `mean_r` evolves (distributed genetic algorithm) |
 
 The dropdown also offers all twelve **WASM-component engines** — Schelling / Sugarscape / ZI / Axtell ×
 **C** / **C++** / **Rust** (C and C++ are separate components; Axtell shares ZI's series render) — with
@@ -66,6 +67,16 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
   match. These are hidden for every other model/language pair — the WASM Schelling guests are fixed
   2-kind and a replayed trace is fixed data, so the panel would otherwise show dead controls. Tolerance
   still uses the shared threshold input; play/step/reset and speed are the shared controls.
+- **DGA panel (Endo.js live only)** — selecting **Sugarscape + Exchange (DGA) + Endo.js (live)** reveals
+  two init-only knobs: **crossover** (herding rate) and **% basic** (fraction of the Basic breed). The
+  grid colours each cell by **blending amber (sugar) ↔ violet (spice)** in proportion to the two goods
+  (each cell packs `sugar*1000 + spice`), so the anti-correlated sugar (NE/SW) and spice (NW/SE)
+  mountains read as distinct warm/cool regions; hovering a cell reports `sugar S · spice P` (and `🧍
+  agent` when one stands there). The two-good economics is also read from the series (price convergence,
+  Gini on sugar+spice wealth, TFP, `mean_r`, capital, births). The DGA is listed only for **Endo.js (live)** and **Python (trace)** — it is
+  Python-only, so no cross-language/wasm columns are offered; `viz/docs/dga-integration.md` documents
+  the operator path to add them, and the Endo.js port's fidelity to the Python source of record is
+  gated by `node viz/check_dga.mjs`.
 - **Satisfaction charts:** the live Schelling run plots `percentSatisfied` and `numSatisfied` (from the
   model's own convention — an isolated agent is content) alongside `segregation`/`unhappy`, one D3 line
   chart each. The one intentional deviation from the source tutorial (its isolated-agent handling) is
@@ -95,7 +106,10 @@ Sugarscape → carrying-capacity plateau, Gini ~0.37; ZI mean price → CE 105).
 (top-level await + dynamic import), the vendored d3, and ses all parse clean; `check_render.mjs`
 replays the render math against every saved trace; `check_schelling.mjs` checks the Endo.js Schelling
 "Round 2" model logic directly (N-type population, satisfaction series, the extended cell tuple,
-`agentStates`, and the shared `schellingLegend()` HSL builder).
+`agentStates`, and the shared `schellingLegend()` HSL builder); `check_dga.mjs` cross-checks the
+Endo.js two-good DGA port's economics against numbers computed by the real Python modules
+(Cobb-Douglas welfare, MRS, one geometric-mean Market settlement, reproduction criteria, mutation
+magnitude, crossover keys) plus emergent bands.
 
 Browser-only (not captured in-session — the sandbox has no browser): the literal canvas/SVG pixels
 and the pointer interactions — including the live Schelling parameter panel's DOM, the multi-type HSL
