@@ -477,41 +477,75 @@ function wasmEngine(p, kind, lang, base) {
     setParam(v) { if (world && world.ctx.params && kind === "schelling") world.ctx.params.threshold = v; },  // live tolerance
   };
 }
-// A WASMGC-HOSTED engine (Route J1b) — the agent DECISION runs inside a Julia-compiled **WasmGC** core
-// module (wasm/julia/guest.wasm), NOT a jco Component. Raw `WebAssembly.instantiate` with SIX flat `js.*`
-// capability imports wired to the SAME createWorld(kind) host the wasm-component columns use (host owns
-// the model policy + market/GA; the Julia guest is a pure movement actuator: it asks for an action string
-// and calls move_to). HONEST CEILING (wasm/julia/FEASIBILITY.md §7.2): confinement is the wasm sandbox +
-// this trusted JS host shim — it is **not** Component-Model Layer-B (no WIT world binds it, no wasmtime).
+// The Julia wasm engine — prefers the GENUINE Component-Model component (Route W, Layer-B), and falls
+// back to the WasmGC guest (Route J1b) if only that is built. BOTH bind the SAME createWorld(kind) host
+// (host owns the model policy + two-good market/GA; the Julia guest is a pure confined actuator).
+//   • Route W  (wasm/wasm-artifacts/julia-dga-augmented-transpiled/, build-julia-component.sh): a real
+//     WIT component — jco-transpiled exactly like the C/C++/Rust columns — over a SCALAR-decomposed
+//     world (opcode+int args as s32, prices as f64). The host computes the policy once per step and
+//     serves its parsed parts through the eight $root scalar imports. This is genuine Layer-B
+//     (wasm/julia/FEASIBILITY.md §7): the linear-memory core, WIT type and Canonical-ABI import/export
+//     names are all real; the honest boundary vs C/C++/Rust is the scalar (not string/resource) ABI.
+//   • Route J1b (wasm/julia/guest.wasm, build-julia-wasmgc.sh): a WasmGC core under this trusted JS host
+//     with six flat js.* imports — sandbox + host-shim confinement, NOT a WIT-component/wasmtime tier.
 function juliaWasmEngine(p, kind) {
-  const url = "../wasm/julia/guest.wasm";
-  let world = createWorld(kind, paramsFor(kind, p)), ex = null, t = 0;
+  const compDir = "../wasm/wasm-artifacts/julia-dga-augmented-transpiled/";
+  const gcUrl = "../wasm/julia/guest.wasm";
+  let world = createWorld(kind, paramsFor(kind, p)), ex = null, t = 0, tier = null;
   const enc = new TextEncoder();
-  // Build a WasmGC Vector{UInt8} the guest can read via the guest's OWN exported byte-builders (JS cannot
-  // construct a WasmGC array directly). Reused from wasm/julia/run-julia.mjs — the ONLY reusable piece.
+  // -- Route W: scalar adapter — decompose the host's per-agent policy string into the eight $root imports.
+  const scalarImports = () => {
+    const view = world.imports["baseagent:abm/locale"].getView();        // reads ctx.cur at call time
+    const model = world.imports["baseagent:abm/model-access"].getModel();
+    const mkt = world.imports["baseagent:abm/market"].getHandle();
+    let a1 = 0, a2 = 0;                          // staged by ask-code (guest calls it before the arg getters)
+    const parse = (s) => { const q = (s || "s").trim().split(/\s+/);
+      a1 = parseInt(q[1] || "0", 10) || 0; a2 = parseInt(q[2] || "0", 10) || 0;
+      return (q[0] || "s").charCodeAt(0); };
+    return {
+      "here-x": { default: () => view.here().x }, "here-y": { default: () => view.here().y },
+      "ask-code": { default: () => parse(model.ask()) },   // the host movement policy for the current agent
+      "ask-arg1": { default: () => a1 }, "ask-arg2": { default: () => a2 },
+      "move-to": { default: (x, y) => view.moveTo({ x, y }) },
+      "post-bid": { default: (pr) => mkt.postBid(pr) }, "post-ask": { default: (pr) => mkt.postAsk(pr) },
+    };
+  };
+  async function resetComponent() {
+    const mod = await import(compDir + "julia-dga-augmented.js");        // throws if the component isn't built
+    const getCore = (name) => fetch(compDir + name).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then((b) => WebAssembly.compile(b));
+    const inst = await mod.instantiate(getCore, scalarImports());
+    ex = { step: () => inst.step() }; tier = "component";
+  }
+  // -- Route J1b: WasmGC guest. JS can't build a WasmGC Vector{UInt8}, so the guest exports byte-builders.
   const makeAnswer = (str) => { const b = enc.encode(str); const ref = ex.alloc_bytes(b.length);
     for (let i = 0; i < b.length; i++) ex["set_byte!"](ref, i, b[i]); return ref; };
   const flatImports = () => {
-    const view = world.imports["baseagent:abm/locale"].getView();       // reads ctx.cur at call time →
-    const model = world.imports["baseagent:abm/model-access"].getModel(); // one instance serves all agents
+    const view = world.imports["baseagent:abm/locale"].getView();
+    const model = world.imports["baseagent:abm/model-access"].getModel();
     const mkt = world.imports["baseagent:abm/market"].getHandle();
     return { js: {
       here_x: () => view.here().x, here_y: () => view.here().y,
-      ask: (_promptRef) => makeAnswer(model.ask()),   // the host's movement policy for the current agent
+      ask: (_promptRef) => makeAnswer(model.ask()),
       move_to: (x, y) => view.moveTo({ x, y }),
       post_bid: (pr) => mkt.postBid(pr), post_ask: (pr) => mkt.postAsk(pr) } };
   };
+  async function resetGC() {
+    const r = await fetch(gcUrl); if (!r.ok) throw 0;
+    const buf = await r.arrayBuffer();   // arrayBuffer (not compileStreaming) → no application/wasm MIME need
+    const { instance } = await WebAssembly.instantiate(buf, flatImports());
+    ex = instance.exports; tier = "wasmgc";
+  }
   return {
-    meta: () => world.meta(),
+    meta: () => ({ ...world.meta(), juliaTier: tier }),
     async reset() {
-      world = createWorld(kind, paramsFor(kind, p)); t = 0; ex = null;
-      let buf;
-      try { const r = await fetch(url); if (!r.ok) throw 0; buf = await r.arrayBuffer(); }
-      catch { throw new Error("Julia WasmGC guest not built — run `bash wasm/scripts/build-julia-wasmgc.sh` " +
-        "(needs Julia + WebAssemblyCompiler.jl) to produce wasm/julia/guest.wasm, and serve from the repo root."); }
-      // arrayBuffer (not compileStreaming) → no application/wasm MIME requirement; import object is just {js:{…}}.
-      const { instance } = await WebAssembly.instantiate(buf, flatImports());
-      ex = instance.exports;
+      world = createWorld(kind, paramsFor(kind, p)); t = 0; ex = null; tier = null;
+      try { await resetComponent(); return; }                 // prefer the genuine component (Layer-B)
+      catch { /* not built or failed to instantiate → try the WasmGC guest */ }
+      try { await resetGC(); return; }
+      catch { throw new Error("Julia wasm not built — run `bash wasm/scripts/build-julia-component.sh` " +
+        "(genuine Component-Model, Route W) or `bash wasm/scripts/build-julia-wasmgc.sh` (Route J1b WasmGC), " +
+        "and serve from the repo root."); }
     },
     snapshot: () => ({ ...world.snapshot(), t }),
     advance() { const d = world.tick(() => ex.step()); t += 1;
@@ -558,10 +592,10 @@ const LANGS = {
   endojs: "Endo.js (live)", python: "Python (trace)", c: "C (trace)", cpp: "C++ (trace)",
   rust: "Rust (trace)", julia: "Julia (trace)",
   "c-wasm": "C (wasm component, live)", "cpp-wasm": "C++ (wasm component, live)", "rust-wasm": "Rust (wasm component, live)",
-  "julia-wasm": "Julia (WasmGC guest, live)",   // Route J1b — NOT a component; sandbox+trusted-host, not Layer-B
+  "julia-wasm": "Julia (wasm component, live)",   // Route W genuine component (scalar ABI); J1b WasmGC fallback
 };
 const live = (key, param) => ({ engine: ENGINES[key], param });
-const jwasm = (kind, param) => ({ engine: (p) => juliaWasmEngine(p, kind), param });   // Route J1b WasmGC guest
+const jwasm = (kind, param) => ({ engine: (p) => juliaWasmEngine(p, kind), param });   // Route W component → J1b fallback
 const trc  = (file, label) => ({ engine: (p) => traceReplayEngine(p, "samples/" + file, label), param: null });
 const MATRIX = {
   schelling: {
@@ -608,10 +642,10 @@ const MATRIX = {
   // Two-good Sugarscape-with-exchange (DGA) — the COMPLETE language/type matrix (Rule 5 / C-4: real
   // fixtures/hosts only). Endo.js live + Python/C/C++/Rust/Julia trace replays (packed sugar*1000+spice
   // cells, gated by check_dga_native.mjs) + C/C++/Rust wasm-live (jco COMPONENTS: createWorld("dga") host
-  // over the pre-built generic guests) + julia-wasm (Route J1b — a Julia WasmGC guest under the JS host,
-  // NOT a component: sandbox+trusted-host, not Layer-B; see wasm/julia/FEASIBILITY.md). All wasm columns
-  // need operator-built artifacts (git-ignored) — they degrade to a "build" message if absent. See
-  // viz/docs/dga-integration.md.
+  // over the pre-built generic guests) + julia-wasm (Route W — a GENUINE jco COMPONENT over a scalar-
+  // decomposed world, build-julia-component.sh; falls back to the Route-J1b WasmGC guest if only that is
+  // built; see wasm/julia/FEASIBILITY.md §7). All wasm columns need operator-built artifacts (git-ignored)
+  // — they degrade to a "build" message if absent. See viz/docs/dga-integration.md.
   dga: {
     endojs: live("dga", DGA_N),
     python: trc("python-dga.trace.json", "Sugarscape + Exchange / DGA (Python)"),
@@ -622,7 +656,7 @@ const MATRIX = {
     "c-wasm": live("dga-c", DGA_N),
     "cpp-wasm": live("dga-cxx", DGA_N),
     "rust-wasm": live("dga-rust", DGA_N),
-    "julia-wasm": jwasm("dga", DGA_N),   // Route J1b: Julia WasmGC guest actuates movement; same dga host
+    "julia-wasm": jwasm("dga", DGA_N),   // Route W genuine component (scalar ABI) → J1b WasmGC fallback; same dga host
   },
 };
 function currentSpec() {
@@ -1033,10 +1067,10 @@ const CELL = {
   L0: { trace: "Identical — the same model semantics.", live: "Identical — the same model semantics.", wasm: "Identical — the same model semantics." },
   L1: { trace: "Already ran, offline, as a native process; the viewer runs nothing (it advances a cursor over recorded frames).",
         live: "Runs now, in the browser's JS engine, one activation at a time (through the Endo.js/SES realm).",
-        wasm: "Runs now — the agent decision executes as WebAssembly inside the jco-transpiled component; the JS host drives the model policy. (The julia-wasm variant instead runs a Julia-compiled WasmGC core module under the JS host — same movement actuation, no jco component.)" },
+        wasm: "Runs now — the agent decision executes as WebAssembly inside the jco-transpiled component; the JS host drives the model policy. (The julia-wasm variant is also a genuine jco component, over a scalar-decomposed world; if only the Route-J1b WasmGC guest is built it falls back to that — same movement actuation, no jco component.)" },
   L2: { trace: "No view-time boundary — nothing computes while you watch. The boundary that mattered was the native language's Route-C trust (discipline + OS) at RECORD time.",
         live: "Layer A — SES lockdown()/harden() freezes intrinsics and makes each capability a tamper-proof ocap: a real in-process runtime boundary. Degrades to discipline-only if SES fails to lock.",
-        wasm: "Layer B — the guest names only host-minted WIT capability imports; it cannot reference the backend. In the browser this is BEHAVIOUR-VALIDATED (as the node harness is); the structural component-boundary guarantee is proven only under a native runtime (wasmtime). EXCEPTION: the julia-wasm variant is Route J1b — a WasmGC guest under a trusted JS host (six flat capability imports), whose confinement is the wasm sandbox + host shim, NOT this WIT component-boundary/wasmtime tier." },
+        wasm: "Layer B — the guest names only host-minted WIT capability imports; it cannot reference the backend. In the browser this is BEHAVIOUR-VALIDATED (as the node harness is); the structural component-boundary guarantee is proven only under a native runtime (wasmtime). The julia-wasm variant is a genuine Layer-B component too (Route W, wasm/julia/FEASIBILITY.md §7), with one honest difference: its WIT world is SCALAR-decomposed (opcode+int args as s32, prices as f64), where C/C++/Rust use the string/resource world — hand-rolling the string/resource Canonical ABI in Julia is the remaining gap. FALLBACK: if only the Route-J1b WasmGC guest is built, julia-wasm degrades to that — a WasmGC guest under a trusted JS host (sandbox + host shim), NOT this WIT component-boundary/wasmtime tier." },
   L3: { trace: "Replays a baseagent-trace/v1 document. The shipped fixtures are frozen NATIVE runs (Python/C/C++/Rust/Julia).",
         live: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it).",
         wasm: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it)." },
@@ -1047,9 +1081,9 @@ const CELL = {
 const SYNTH = {
   "trace": "One model, executed elsewhere, watched as data. The core is identical; nothing computes here; no view-time boundary; pure replay of the shared schema. Use it to compare languages — a Python trace and a Rust trace of the same model render in the same panel because the core (L0) and the data contract (L3) are shared.",
   "live": "One model, executing here in JS inside the SES Layer-A boundary. Core identical; compute is now; confinement is a real in-process runtime boundary; it records a trace as it goes; you can steer it live.",
-  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same live compute as 'live', but confinement is the wasm-sandbox boundary (behaviour-validated in the browser, structural under wasmtime); it needs the built artifacts. EXCEPTION: the julia-wasm variant is Route J1b — a WasmGC guest under a trusted JS host, whose confinement is the wasm sandbox + host shim, NOT this WIT-component/wasmtime tier.",
+  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same live compute as 'live', but confinement is the wasm-sandbox boundary (behaviour-validated in the browser, structural under wasmtime); it needs the built artifacts. The julia-wasm variant is a genuine Layer-B component too (Route W), differing only in a scalar-decomposed WIT world (vs the string/resource world of C/C++/Rust); it falls back to the Route-J1b WasmGC guest (sandbox + host shim, not this WIT-component tier) if only that is built.",
   "trace,live": "The record↔replay pair: the same model, once frozen from an offline native run and once running live in JS. Everything at the core (L0) is identical; only execution (L1: past-native vs now-JS) and confinement (L2: record-time Route-C vs live Layer-A) differ; the data contract (L3) is the bridge.",
-  "trace,wasm": "The same pairing, with the live side confined by the wasm sandbox instead of Layer A: a recorded native run vs a live wasm-sandboxed run of one core model (a jco component, or the julia-wasm J1b WasmGC guest).",
+  "trace,wasm": "The same pairing, with the live side confined by the wasm sandbox instead of Layer A: a recorded native run vs a live wasm-sandboxed run of one core model (a jco component — including julia-wasm's Route-W scalar-ABI component, or its Route-J1b WasmGC guest fallback).",
   "live,wasm": "The purest confinement comparison: identical live compute of one core model, held by Layer A (SES, in-process) vs Layer B (the wasm sandbox — structural under wasmtime, behaviour-validated here). Core and execution are essentially the same; the whole lesson is at L2 — two different, real boundaries around the same behaviour.",
   "trace,live,wasm": "The full picture: one core model (L0), three executions (L1), placed on the confinement spectrum data-only → Layer A → Layer B (L2), all meeting at one data contract (L3). The framework's thesis in one screen — portability and confinement are properties of the boundary and the data schema, not of any one language or run.",
 };
