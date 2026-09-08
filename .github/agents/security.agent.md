@@ -74,7 +74,7 @@ Use the generated reference `references/security-vulnerability-watch.reference.m
 ### Current Threat Intelligence Snapshot
 
 <!-- AGENTTEAMS:BEGIN threat_intelligence v=1 -->
-Generated at: `2026-09-07T13:40:23Z`
+Generated at: `2026-09-08T14:20:22Z`
 
 **Sources:**
 
@@ -91,21 +91,21 @@ Generated at: `2026-09-07T13:40:23Z`
 
 **Current major vulnerabilities:**
 
-- `CVE-2026-85046` | Google Chromium V8 | Google Chromium V8 Type Confusion Vulnerability | added 2026-09-04 | EPSS 0.011620000, percentile 0.651480000 | CVSS 8.8 HIGH
-- `CVE-2026-59822` | BerriAI LiteLLM | BerriAI LiteLLM Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.008700000, percentile 0.564640000 | CVSS 8.2 HIGH
-- `CVE-2026-48710` | Kludex Starlette | Kludex Starlette HTTP Request/Response Smuggling Vulnerability | added 2026-09-02 | EPSS 0.362570000, percentile 0.983740000 | CVSS 6.5 MEDIUM
-- `CVE-2026-49869` | Kestra Kestra OSS | Kestra OSS OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.019170000, percentile 0.785090000 | CVSS 10.0 CRITICAL
-- `CVE-2026-82329` | JFrog Artifactory | JFrog Artifactory Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.076660000, percentile 0.941850000 | CVSS 9.8 CRITICAL
-- `CVE-2026-9586` | Sangoma Switchvox | Sangoma Switchvox SQL Injection Vulnerability | added 2026-09-02 | EPSS 0.118450000, percentile 0.958110000
-- `CVE-2026-83548` | SonicWall SMA1000 Appliances | SonicWall SMA1000 Appliances Server-Side Request Forgery Vulnerability | added 2026-09-02 | EPSS 0.007100000, percentile 0.512120000
-- `CVE-2026-83549` | SonicWall SMA1000 Appliances | SonicWall SMA1000 Appliances OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.016250000, percentile 0.745590000
-- `CVE-2026-82078` | PaperCut NG/MF | PaperCut NG/MF Unsafe Reflection Vulnerability | added 2026-08-31 | EPSS 0.016910000, percentile 0.755610000
-- `CVE-2026-81578` | PaperCut NG/MF | PaperCut NG/MF Missing Authentication for Critical Function Vulnerability | added 2026-08-31 | EPSS 0.016170000, percentile 0.744300000
+- `CVE-2026-85046` | Google Chromium V8 | Google Chromium V8 Type Confusion Vulnerability | added 2026-09-04 | EPSS 0.011620000, percentile 0.651520000 | CVSS 8.8 HIGH
+- `CVE-2026-59822` | BerriAI LiteLLM | BerriAI LiteLLM Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.008700000, percentile 0.564650000 | CVSS 8.2 HIGH
+- `CVE-2026-48710` | Kludex Starlette | Kludex Starlette HTTP Request/Response Smuggling Vulnerability | added 2026-09-02 | EPSS 0.362570000, percentile 0.983750000 | CVSS 6.5 MEDIUM
+- `CVE-2026-49869` | Kestra Kestra OSS | Kestra OSS OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.019170000, percentile 0.785140000 | CVSS 10.0 CRITICAL
+- `CVE-2026-82329` | JFrog Artifactory | JFrog Artifactory Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.076660000, percentile 0.941870000 | CVSS 9.8 CRITICAL
+- `CVE-2026-9586` | Sangoma Switchvox | Sangoma Switchvox SQL Injection Vulnerability | added 2026-09-02 | EPSS 0.118450000, percentile 0.958120000
+- `CVE-2026-83548` | SonicWall SMA1000 Appliances | SonicWall SMA1000 Appliances Server-Side Request Forgery Vulnerability | added 2026-09-02 | EPSS 0.007100000, percentile 0.512200000
+- `CVE-2026-83549` | SonicWall SMA1000 Appliances | SonicWall SMA1000 Appliances OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.016250000, percentile 0.745670000
+- `CVE-2026-82078` | PaperCut NG/MF | PaperCut NG/MF Unsafe Reflection Vulnerability | added 2026-08-31 | EPSS 0.016910000, percentile 0.755670000
+- `CVE-2026-81578` | PaperCut NG/MF | PaperCut NG/MF Missing Authentication for Critical Function Vulnerability | added 2026-08-31 | EPSS 0.016170000, percentile 0.744370000
 - `CVE-2023-49105` | ownCloud ownCloud | ownCloud Improper Authentication Vulnerability | added 2026-08-27 | EPSS 0.432050000, percentile 0.986350000
-- `CVE-2026-53362` | Linux Kernel | Linux Kernel Unspecified Vulnerability | added 2026-08-27 | EPSS 0.005100000, percentile 0.416890000
-- `CVE-2026-66384` | JFrog Artifactory | JFrog Artifactory Improper Limitation of a Pathname to a Restricted Directory Vulnerability | added 2026-08-27 | EPSS 0.005790000, percentile 0.455440000
+- `CVE-2026-53362` | Linux Kernel | Linux Kernel Unspecified Vulnerability | added 2026-08-27 | EPSS 0.005100000, percentile 0.416950000
+- `CVE-2026-66384` | JFrog Artifactory | JFrog Artifactory Improper Limitation of a Pathname to a Restricted Directory Vulnerability | added 2026-08-27 | EPSS 0.005790000, percentile 0.455540000
 - `CVE-2021-23758` | Ajax.NET Professional Ajax.NET Professional | Ajax.NET Professional Deserialization of Untrusted Data Vulnerability | added 2026-08-26 | EPSS 0.836330000, percentile 0.996680000
-- `CVE-2015-3246` | Red Hat Libuser | Red Hat Libuser Race Condition Vulnerability | added 2026-08-26 | EPSS 0.087990000, percentile 0.948280000
+- `CVE-2015-3246` | Red Hat Libuser | Red Hat Libuser Race Condition Vulnerability | added 2026-08-26 | EPSS 0.087990000, percentile 0.948290000
 
 **Prevention and mitigation playbook:**
 
