@@ -74,7 +74,13 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
 
 Any language writes this JSON to a file (or stdout). In-session validated emitters:
 - **Python:** `baseagent/trace.py` (`Trace` builder) — used by `viz/make_samples.py` to produce
-  `viz/samples/*.trace.json`.
+  `viz/samples/*.trace.json`, including `make_dga()` → `python-dga.trace.json` (the two-good
+  Sugarscape-with-exchange **distributed genetic algorithm**: a `scalar` grid whose cell value **packs
+  both goods as `sugar*1000 + spice`** (the viewer unpacks it to colour sugar amber vs spice violet and
+  to report both in the tooltip), plus the DGA series `average_price`, `gini_wealth`, `tfp`,
+  `mean_r`, `capital`, `births`, `basic_share`, `mean_gamma`, `herder_share`). Non-finite scalars —
+  e.g. `average_price` before the first trade — are emitted as JSON `null`, never a bare `NaN` token
+  (which `JSON.parse`/`r.json()` reject). See `viz/docs/dga-integration.md`.
 - **C / JS:** the C and Endo.js anchors emit the same shape (see `ports/`); C is validated in-session
   (clang), JS logic in-session (node), SES-hardening operator-OOB.
 - **C++ / Rust / Julia:** emitters authored in `ports/`; build/run is operator-OOB (toolchains

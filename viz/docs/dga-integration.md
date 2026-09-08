@@ -1,0 +1,127 @@
+# DGA (two-good Sugarscape-with-exchange) in the viz app — integration & operator path
+
+**Added:** 2026-09-07 · Plan of record: `tmp/by-week/2026-W37/dga-app-integration.{plan.md,steps.csv}`;
+cross-language + wasm extension: `tmp/by-week/2026-W37/dga-all-languages.{plan.md,steps.csv}` (incl. the
+2026-09-08 amendment that wired Julia + wasm once their toolchains were confirmed present).
+
+The **distributed genetic algorithm** — two-good Sugarscape with exchange + reproduction + herding
+(Johnson, Caton, Miljkovic & Rayamajhee, *The Market Algorithm as Distributed Genetic Algorithm*) — is
+now a first-class model in the viewer: **"Sugarscape + Exchange (DGA)"**.
+
+## What is wired (and why)
+
+Following the app's own rule — *"only cells that exist are offered"* (`viz/index.html`,
+`populateLanguages`) — the DGA `MATRIX` row lists every column whose port is **built and run in this
+sandbox** (so a real fixture exists — no fabrication, Rule 5 / C-4):
+
+| Column | Type | Source | Fidelity |
+|---|---|---|---|
+| **Endo.js (live)** | live engine | `ports/endojs/models/sugarscape_exchange.mjs` (`dgaEngine`) | `viz/check_dga.mjs` |
+| **Python (trace)** | replay | `viz/samples/python-dga.trace.json` (`make_dga()`) | source of record |
+| **C (trace)** | replay | `ports/c/dga.c` → `viz/samples/c-dga.trace.json` (clang) | `viz/check_dga_native.mjs c` |
+| **C++ (trace)** | replay | `ports/cpp/src/dga.cpp` → `viz/samples/cpp-dga.trace.json` (clang++) | `viz/check_dga_native.mjs cpp` |
+| **Rust (trace)** | replay | `ports/rust/src/bin/dga.rs` → `viz/samples/rust-dga.trace.json` (cargo) | `viz/check_dga_native.mjs rust` |
+| **Julia (trace)** | replay | `ports/julia/models/dga.jl` (+ `dga.sh`) → `viz/samples/julia-dga.trace.json` | `viz/check_dga_native.mjs julia` |
+| **C / C++ / Rust wasm (live)** | live component | `createWorld("dga")` in `wasm/demo/model-hosts.mjs` + pre-built `{ccpp,cxx,rust}-augmented` guests | node harness + `_dgaInternals` self-check |
+| **Julia wasm (live, Route J1b)** | live WasmGC guest | `wasm/julia/guest.jl` → `guest.wasm` (WebAssemblyCompiler.jl) under `juliaWasmEngine` + the same `createWorld("dga")` host | `run-julia.mjs` 6 checks (guest) + **frame-equality vs c-wasm** |
+
+The DGA row is now the **complete** language/type matrix — all nine columns built and verified here.
+**C is the systems-language reference**; C++, Rust, and Julia are faithful translations of it, each gated
+by the same `check_dga_native.mjs` deterministic oracle (below). Every trace cell packs `sugar*1000 +
+spice` and emits the same 11 per-frame scalars, so all columns render with the same amber↔violet
+two-good colouring and sugar/spice tooltip.
+
+**wasm columns — movement-only confinement (stated honestly).** The pre-built generic guest actuates
+each agent's **movement** (`"m X Y"`); the `createWorld("dga")` host owns Rule G + the two-good market +
+reproduction + herding (via a minimal additive `afterAll` hook in `spatial()`). This is the same
+confinement altitude as the sugarscape-wasm column (guest moves; host owns growback/reap). The wasm
+guests are pure actuators, so all of c/cpp/rust/julia-wasm share one host and produce **frame-identical**
+trajectories (verified by pixel-identity in Playwright).
+
+**Julia wasm is Route J1b, a DIFFERENT (weaker) confinement tier — labeled as such.** Unlike the C/C++/Rust
+wasm columns (jco-transpiled **Components** whose WIT capability boundary is structurally unforgeable under
+wasmtime), Julia does not compile to a Component-Model component: WebAssemblyCompiler.jl emits **WasmGC**
+with no linear memory, so the Canonical-ABI resource shim cannot be built (StaticCompiler's LLVM has no
+wasm target either). Instead, `guest.wasm` is a **WasmGC core module under a trusted JS host** (`juliaWasmEngine`
+wires 6 flat capability imports to the same host). Its confinement is **wasm sandbox + trusted-host shim**,
+NOT Component-Model Layer-B / wasmtime — the `LANGS` label ("Julia (WasmGC guest, live)"), the MATRIX
+comment, and the Execution-modes explainer all say so. Full detail + the routes: `wasm/julia/FEASIBILITY.md`.
+Build the guest with `bash wasm/scripts/build-julia-wasmgc.sh` (operator; needs Julia + WAC; grounded on
+Julia 1.10.5). Like every wasm artifact it is git-ignored, so an absent `guest.wasm` degrades to a build
+message, not a broken column.
+
+**Toolchains** — all present this session (earlier "no wasm toolchain / no julia" was a misdiagnosis):
+verify with `bash wasm/scripts/00-install-toolchain.sh --check` (wasi-sdk, cargo-component, wasm-tools,
+wit-bindgen, jco) and install a persistent Julia with `bash ports/julia/install-julia.sh`.
+
+## Rendering: differentiated sugar vs spice (packed two-good cell)
+
+The two-good landscape puts sugar peaks NE/SW and spice peaks NW/SE (anti-correlated). A single-ramp
+heatmap cannot tell the two goods apart. So each cell carries **both goods packed into one scalar
+value — `sugar*1000 + spice`** (levels are small ints), which keeps the cell a plain 3-tuple
+`[x, y, packed]` (schema- and `check_render`-compatible) while letting the viewer differentiate them.
+The Endo.js engine and the Python producer (`make_dga`) pack identically, so the live and trace columns
+render the same.
+
+The viewer unpacks the value and colours each cell by **blending amber (sugar) ↔ violet (spice) in
+proportion to the two levels**, intensity scaled by the total (floored so an occupied cell never fades
+into the dark empty ground): sugar-rich land reads warm/amber, spice-rich land reads cool/violet, mixed
+cells blend between. The legend shows sugar / mixed / spice / agent swatches. The two-good *economics*
+is still told through the series: `average_price` (convergence), `gini_wealth` (on sugar+spice wealth),
+`tfp`, `mean_r`, `capital`, `births`, `basic_share`, `mean_gamma`, `herder_share`.
+
+**Hover tooltip** reports both goods and agent presence: `sugar S · spice P` (`· 🧍 agent` when an agent
+stands on the cell). An agent standing on a cell it has harvested to zero reads as `sugar 0 · spice 0 ·
+🧍 agent`, not "empty" — only a cell with no resource *and* no agent reads "empty".
+
+This rendering was verified against a real Chromium render (Playwright, `--single-process` to clear the
+sandbox's Mach-port block): sugar (amber) and spice (violet) regions are visibly distinct, and the
+tooltip differentiates the goods and shows agents. A per-good sugar/spice *toggle* remains a possible
+follow-up.
+
+## Fidelity: how every port is trusted
+
+Non-bit-exact across languages is expected (RNG differs; `trace-schema.md` permits this). Fidelity is
+established by two deterministic oracles, both keyed to values computed by the *real Python modules*:
+
+- **Endo.js** → `viz/check_dga.mjs`.
+- **C / C++ / Rust** → `viz/check_dga_native.mjs <lang> <binary> <fixture>` — each native port has a
+  `--selftest` mode that prints its primitive computations; the driver hard-codes the Python-derived
+  expected values (each with its reproducing `python3.12 -c` one-liner in a comment) and asserts a match.
+
+Both oracles work in two layers:
+
+1. **Deterministic primitive cross-checks (the fidelity gate).** Fixed RNG-free inputs whose expected
+   values are Python-computed and hard-coded. Because the shipped config is **`breeds="basic"`**, the
+   native driver pins the **Basic** path specifically — a `_trade_pair` with the `1/gamma` reservation +
+   `would_cross_target` satiation, and a `reservation_check` γ-nudge — as well as the Optimizer
+   welfare/MRS/geometric-mean settlement, the **reproduction gift-split** (`gift=crit/2`, `int()`
+   truncation, parent debit, conservation), and a **mutual-benefit refuse**. Tolerance: ≤1e-12 for
+   `sqrt`/arithmetic (correctly-rounded), looser for `pow`/`exp`/`log` (not cross-libm correctly-rounded).
+2. **Emergent bands (a *non-discriminating* smoke test).** `average_price` finite; no NaN; Gini rises;
+   population/capital grow; all 11 scalars present. These are RNG-path-sensitive across three independent
+   generators, so they can pass a subtly-wrong port — **fidelity rests on layer 1**, not the bands.
+
+Run: `node viz/check_dga.mjs` (endojs) and `node viz/check_dga_native.mjs {c|cpp|rust|julia} <bin> <fixture>`
+(for julia, `<bin>` is the `ports/julia/dga.sh` wrapper; set `JULIA=<path>` if julia isn't on PATH).
+`node viz/check_render.mjs` replays every fixture's render math.
+
+## Rebuilding the fixtures (operator)
+
+All nine columns are already wired. To regenerate the committed trace fixtures with your own toolchain
+(e.g. after changing the economics), rebuild + re-run each port and re-pass its gate:
+
+- **C:** `clang -std=c11 -O2 -I ports/c ports/c/dga.c ports/c/core/ba_core.c ports/c/core/ba_trace.c -lm -o ports/c/build/dga && ports/c/build/dga` → `viz/samples/c-dga.trace.json`.
+- **C++:** `clang++ -std=c++17 -O2 -I ports/cpp/include ports/cpp/src/dga.cpp -o ports/cpp/build/dga && ports/cpp/build/dga`.
+- **Rust:** `cargo build --release --offline --manifest-path ports/rust/Cargo.toml --bin dga && ports/rust/target/release/dga`.
+- **Julia:** `bash ports/julia/install-julia.sh` (once), then `ports/julia/dga.sh`.
+- Gate each: `node viz/check_dga_native.mjs <lang> <binary-or-wrapper> viz/samples/<lang>-dga.trace.json`.
+- **wasm** columns are live (no fixture): the `createWorld("dga")` host in `wasm/demo/model-hosts.mjs`
+  runs in-browser over the pre-built `{ccpp,cxx,rust}-augmented` guests; rebuild the guests only if you
+  change the guest actuator (`bash wasm/scripts/00-install-toolchain.sh --check` verifies the toolchain).
+
+## Honest ceiling
+
+Browser canvas pixels, the DGA panel DOM, and pointer interactions are operator-OOB (no browser in the
+build sandbox). In-session proof is the model logic + the fidelity gate + the render math — not the
+rendered image.

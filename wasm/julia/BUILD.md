@@ -106,3 +106,12 @@ The guest imports exactly six capability functions (`here_x`/`here_y`/`ask`/`mov
 `post_ask`) and exports `step` + `alloc_bytes`/`set_byte!` (the host builds answer byte-arrays via the
 latter, since JS cannot construct a WasmGC array directly). Deviations: `y N` uses a Float64 loop (WAC
 rejects the u32 bit-mix); `optimize=false` (a Binaryen `LocalCSE` assertion). Artifacts git-ignored.
+
+## Viz integration (the `julia-wasm` column, Route J1b)
+
+`guest.wasm` is consumed by the viz app as the **`julia-wasm`** live column on the DGA (and can be added
+to other models): `viz/index.html`'s `juliaWasmEngine` instantiates it via raw `WebAssembly.instantiate`
+with six flat capability imports wired to the same `createWorld(kind)` host the C/C++/Rust wasm-component
+columns use. Rebuild with `bash wasm/scripts/build-julia-wasmgc.sh` (or `--check` to run the J1b gate on
+an existing `guest.wasm`). Honest tier: **WasmGC guest + trusted JS host, NOT a Component-Model column**
+(see §7 / FEASIBILITY.md). It renders **frame-identically** to the c/cpp/rust-wasm columns (same host + seed).

@@ -13,6 +13,7 @@ this script is just the Python reference producer. Run:  python3 viz/make_sample
 """
 from __future__ import annotations
 
+import math
 import pathlib
 import sys
 
@@ -106,6 +107,80 @@ def make_sugarscape(seed: int = 42, steps: int = 60) -> Trace:
 
 
 # --------------------------------------------------------------------------------------------------
+def make_dga(seed: int = 42, steps: int = 100) -> Trace:
+    """Two-good Sugarscape-with-exchange = distributed genetic algorithm (Johnson, Caton, Miljkovic &
+    Rayamajhee). Canonical zero-spend base DGA: exchange + reproduction + herding, rule decisions, the
+    BASIC breed (so mean_r / basic_share / mean_gamma are meaningful — the Hayekian mutation-rate
+    self-regulation signature). Each grid cell PACKS both goods as sugar*1000 + spice (see snapshot),
+    so the viewer can colour sugar (amber) vs spice (violet) distinctly and no agent renders on visibly
+    empty land. Two-good economics is also told through the series (price, Gini, TFP, mean_r, capital,
+    births).
+    Non-finite scalars (e.g. average_price before the first trade) are emitted as JSON null, never NaN.
+    """
+    from models.sugarscape import SugarscapeModel, gini
+
+    m = SugarscapeModel(n=250, width=50, height=50, seed=seed,
+                        exchange=True, reproduction=True, herding=True,
+                        decisions="rule", breeds="basic")
+
+    def combined_level(cell) -> int:
+        return int(m.field.value["sugar"].get(cell, 0)) + int(m.field.value["spice"].get(cell, 0))
+
+    all_cells = set(m.field.value["sugar"]) | set(m.field.value["spice"])
+    max_cap = max((combined_level(c) for c in all_cells), default=1) or 1
+
+    tr = Trace("dga", seed=seed, grid=(m.grid.width, m.grid.height), cell_kind="scalar")
+    tr._legend = {"max": ("sugar+spice", str(max_cap))}  # noqa: SLF001 (reference emitter convenience)
+
+    def san(v):
+        """Non-finite -> None (JSON null). _num(None) passes through; _num(NaN) would emit an
+        unparseable bare NaN token (breaks r.json()/JSON.parse)."""
+        if v is None:
+            return None
+        if isinstance(v, float) and not math.isfinite(v):
+            return None
+        return v
+
+    def last(name):
+        s = m.data(name) if name in getattr(m, "_collectors", {}) else []
+        return san(s[-1]) if s else None
+
+    def snapshot(t: int) -> None:
+        cells = []
+        for cell in all_cells:
+            s = int(m.field.value["sugar"].get(cell, 0))
+            p = int(m.field.value["spice"].get(cell, 0))
+            if s + p > 0:
+                # Pack BOTH goods into one scalar cell value: sugar*1000 + spice (levels are small
+                # ints). The viewer's DGA render/tooltip unpack it to colour sugar (amber) vs spice
+                # (violet) and report both — identical packing to the Endo.js live engine.
+                cells.append((cell[0], cell[1], s * 1000 + p))
+        agents = [m.grid.position_of(a) for a in m.agents]
+        wealth = [a.good["sugar"] + a.good["spice"] for a in m.agents]   # D8: two-good wealth
+        scalars = {
+            "population": len(m.agents),
+            "average_price": last("average_price"),
+            "gini_wealth": gini(wealth),
+            "tfp": last("tfp"),
+            "capital": last("capital"),
+            "mean_r": last("mean_r"),
+            "mean_theta": last("mean_theta"),
+            "births": last("births"),
+            "basic_share": last("basic_share"),
+            "mean_gamma": last("mean_gamma"),
+            "herder_share": last("herder_share"),
+        }
+        tr.frame(t, cells=cells, agents=agents,
+                 scalars={k: v for k, v in scalars.items() if v is not None})
+
+    snapshot(0)
+    for t in range(1, steps + 1):
+        m.step()
+        snapshot(t)
+    return tr
+
+
+# --------------------------------------------------------------------------------------------------
 def make_zi(seed: int = 42, periods: int = 25) -> Trace:
     from models.zi_traders import ZIMarketModel
 
@@ -153,6 +228,7 @@ def main() -> None:
         "schelling": make_schelling,
         "sugarscape": make_sugarscape,
         "zi_traders": make_zi,
+        "dga": make_dga,
     }
     for name, build in builders.items():
         tr = build()
