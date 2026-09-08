@@ -23,9 +23,9 @@ sandbox** (so a real fixture exists — no fabrication, Rule 5 / C-4):
 | **Rust (trace)** | replay | `ports/rust/src/bin/dga.rs` → `viz/samples/rust-dga.trace.json` (cargo) | `viz/check_dga_native.mjs rust` |
 | **Julia (trace)** | replay | `ports/julia/models/dga.jl` (+ `dga.sh`) → `viz/samples/julia-dga.trace.json` | `viz/check_dga_native.mjs julia` |
 | **C / C++ / Rust wasm (live)** | live component | `createWorld("dga")` in `wasm/demo/model-hosts.mjs` + pre-built `{ccpp,cxx,rust}-augmented` guests | node harness + `_dgaInternals` self-check |
-| **Julia wasm (live, Route J1b)** | live WasmGC guest | `wasm/julia/guest.jl` → `guest.wasm` (WebAssemblyCompiler.jl) under `juliaWasmEngine` + the same `createWorld("dga")` host | `run-julia.mjs` 6 checks (guest) + **frame-equality vs c-wasm** |
+| **Julia wasm (live, Route W component)** | live jco Component (scalar ABI); J1b WasmGC fallback | `wasm/julia/component/guest.jl` → `julia-dga-augmented.component.wasm` (Julia IR → wasi-clang-18 → `wasm-tools component new`) under `juliaWasmEngine` + the same `createWorld("dga")` host; falls back to `wasm/julia/guest.jl` → `guest.wasm` (WasmGC) | `run-component.mjs` (component, all branches) / `run-julia.mjs` 6 checks (J1b) + **frame-equality vs c-wasm** |
 
-The DGA row is now the **complete** language/type matrix — all nine columns built and verified here.
+The DGA row is now the **complete** language/type matrix — all ten columns built and verified here.
 **C is the systems-language reference**; C++, Rust, and Julia are faithful translations of it, each gated
 by the same `check_dga_native.mjs` deterministic oracle (below). Every trace cell packs `sugar*1000 +
 spice` and emits the same 11 per-frame scalars, so all columns render with the same amber↔violet
@@ -38,17 +38,22 @@ confinement altitude as the sugarscape-wasm column (guest moves; host owns growb
 guests are pure actuators, so all of c/cpp/rust/julia-wasm share one host and produce **frame-identical**
 trajectories (verified by pixel-identity in Playwright).
 
-**Julia wasm is Route J1b, a DIFFERENT (weaker) confinement tier — labeled as such.** Unlike the C/C++/Rust
-wasm columns (jco-transpiled **Components** whose WIT capability boundary is structurally unforgeable under
-wasmtime), Julia does not compile to a Component-Model component: WebAssemblyCompiler.jl emits **WasmGC**
-with no linear memory, so the Canonical-ABI resource shim cannot be built (StaticCompiler's LLVM has no
-wasm target either). Instead, `guest.wasm` is a **WasmGC core module under a trusted JS host** (`juliaWasmEngine`
-wires 6 flat capability imports to the same host). Its confinement is **wasm sandbox + trusted-host shim**,
-NOT Component-Model Layer-B / wasmtime — the `LANGS` label ("Julia (WasmGC guest, live)"), the MATRIX
-comment, and the Execution-modes explainer all say so. Full detail + the routes: `wasm/julia/FEASIBILITY.md`.
-Build the guest with `bash wasm/scripts/build-julia-wasmgc.sh` (operator; needs Julia + WAC; grounded on
-Julia 1.10.5). Like every wasm artifact it is git-ignored, so an absent `guest.wasm` degrades to a build
-message, not a broken column.
+**Julia wasm is now a GENUINE Route-W component, with an honest scalar-ABI boundary.** As of 2026-09-08
+(`wasm/julia/FEASIBILITY.md` §7.3), Julia **does** compile to a real Component-Model component: Julia
+1.12.7 ships LLVM 18, matching wasi-clang-18, so Julia IR lowers to a **linear-memory wasm32** core that
+`wasm-tools component new` wraps into a validated WIT component and `jco` transpiles — the same Layer-B
+pipeline as C/C++/Rust. `juliaWasmEngine` loads this component first (`wasm/wasm-artifacts/
+julia-dga-augmented-transpiled/`), wiring the host policy into eight `$root` scalar imports.
+The **honest boundary** (§7.4): its WIT world is **scalar-decomposed** (opcode + int args as `s32`, prices
+as `f64`), where C/C++/Rust bind the **string/resource** world — hand-rolling the string/resource Canonical
+ABI in Julia (no wit-bindgen Julia backend exists) is the remaining gap. The confinement contract (guest
+names only host-minted WIT imports) is identical; only the ABI shape differs, and the `LANGS` label
+("Julia (wasm component, live)"), the MATRIX comment and the Execution-modes explainer all say so.
+**Fallback:** if only the older **Route-J1b** WasmGC guest is built (`build-julia-wasmgc.sh`; WebAssembly
+Compiler.jl emits WasmGC under a trusted JS host — sandbox + host-shim confinement, not Layer-B), the
+column degrades to that. Build the component with `bash wasm/scripts/build-julia-component.sh` (operator;
+needs Julia 1.12.x + wasi-sdk clang-18 + wasm-tools + jco); its fidelity gate is `run-component.mjs`. Like
+every wasm artifact both are git-ignored, so an absent build degrades to a build message, not a broken column.
 
 **Toolchains** — all present this session (earlier "no wasm toolchain / no julia" was a misdiagnosis):
 verify with `bash wasm/scripts/00-install-toolchain.sh --check` (wasi-sdk, cargo-component, wasm-tools,
@@ -108,7 +113,7 @@ Run: `node viz/check_dga.mjs` (endojs) and `node viz/check_dga_native.mjs {c|cpp
 
 ## Rebuilding the fixtures (operator)
 
-All nine columns are already wired. To regenerate the committed trace fixtures with your own toolchain
+All ten columns are already wired. To regenerate the committed trace fixtures with your own toolchain
 (e.g. after changing the economics), rebuild + re-run each port and re-pass its gate:
 
 - **C:** `clang -std=c11 -O2 -I ports/c ports/c/dga.c ports/c/core/ba_core.c ports/c/core/ba_trace.c -lm -o ports/c/build/dga && ports/c/build/dga` → `viz/samples/c-dga.trace.json`.

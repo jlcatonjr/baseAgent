@@ -1,0 +1,14 @@
+package baseagent:dga-agent;
+// Scalar Canonical ABI for the DGA confined actuator. The host computes the model policy once per
+// step and exposes its decomposed parts through the ask-* getters; the guest only actuates.
+world dga-agent {
+  import here-x: func() -> s32;              // POLA locale read
+  import here-y: func() -> s32;
+  import ask-code: func() -> s32;            // opcode byte: 'm'/'b'/'a'/'d'/'s'
+  import ask-arg1: func() -> s32;            // first integer arg (x, or price)
+  import ask-arg2: func() -> s32;            // second integer arg (y)
+  import move-to: func(x: s32, y: s32);
+  import post-bid: func(price: f64);
+  import post-ask: func(price: f64);
+  export step: func() -> s32;                // 1 = alive/acted, 0 = die
+}

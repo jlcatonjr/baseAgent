@@ -11,12 +11,16 @@
 
 ## 0. Verdict (one line)
 
-> **LATEST (2026-09-06, §7 — supersedes the finer points below): a working Julia agent now RUNS in
-> wasm (Route J1b — a WasmGC guest under a JS host; live+mediated+confined (6 earned checks + GK5 by construction)). A Julia *Component*
-> (Route-W spoke) remains UNAVAILABLE in-session: both Julia→wasm compilers fail the component route —
-> WebAssemblyCompiler emits WasmGC (no linear memory) which the linear-memory Canonical ABI can't
-> bind, and StaticCompiler is linear-memory but Julia's bundled LLVM has no wasm backend. Read §7
-> first; §0–§6 are the earlier, finer-grained reasoning it corrects.**
+> **LATEST (2026-09-08, §7.3/§7.4 — supersedes everything below, including the 2026-09-06 verdict): a
+> genuine Julia Component-Model COMPONENT is now BUILT and viz-integrated (Route W).** Julia 1.12.7
+> ships LLVM 18, matching wasi-clang-18, so Julia IR → linear-memory wasm32 → `wasm-tools component new`
+> → a real WIT component that `jco` transpiles and runs, ABI round-tripping every actuator branch. The
+> honest boundary (§7.4): its WIT world is SCALAR-decomposed (opcode+int args as s32, prices as f64),
+> where C/C++/Rust use the string/resource world — the string/resource Canonical ABI in Julia (no
+> wit-bindgen backend exists) is the remaining gap. This FLIPS the earlier "component route UNAVAILABLE"
+> finding, which was true only for the older Julia 1.10.5/LLVM-16 toolchains. The Route-J1b WasmGC guest
+> (a WasmGC guest under a JS host; 6 earned checks + GK5) remains as the fallback. Read §7.3 first;
+> §0–§7.2 are the earlier reasoning it corrects.**
 
 **A Julia NUMERIC KERNEL compiles to a valid wasm component today. A Julia AUGMENTED-AGENT guest is
 NOT foreclosed at the language layer — the barrier is narrower than the first pass claimed, and is an
@@ -215,9 +219,10 @@ section is authoritative where it differs from the earlier reasoning.
   unknown-unknown",…)` → *"No available targets are compatible with triple wasm32-unknown-unknown."*
   So it emits no wasm at all in-session. The only conceivable component path is StaticCompiler-IR → an
   **external** wasm-capable LLVM/clang, untested and out of scope.
-- **Net:** a Julia Route-W *component* is **unavailable with the in-session toolchains** (two, failing
-  for different reasons). This is an empirical toolchain block, **not** a proof of impossibility; the
-  external-LLVM-IR path is the one untested lead. Do not sell a Julia component as feasible today.
+- **Net (SUPERSEDED by §7.3):** as of the toolchains probed *then* (Julia 1.10.5 / LLVM 16), a Julia
+  Route-W component was unavailable. That was an empirical toolchain block, **not** a proof of
+  impossibility — and the "one untested lead" named here (the **external-LLVM-IR path**) is exactly what
+  §7.3 went on to build. Read §7.3/§7.4: the component route is now **BUILT and viz-integrated**.
 
 ### 7.2 Route J1b is BUILT and passing (a real Julia agent in wasm)
 `wasm/julia/guest.jl` compiles to a **valid WasmGC module** (`guest.wasm`, ~1.8 KB) importing exactly
@@ -239,3 +244,46 @@ missing *ceiling* (they can in principle reach native-runtime Layer-B; J1b never
 **Documented deviations:** the `y N` benchmark uses a Float64-accumulate loop, not the other guests'
 u32 bit-mix (WAC rejects the u32 mix — `trunc_int` unsupported); `optimize=false` (an `optimize=true`
 Binaryen `LocalCSE` assertion); install used a globally-disabled TLS verify (§1). Reproduce: `BUILD.md`.
+
+### 7.3 UPDATE 2026-09-08 — the external-LLVM path WORKS: a genuine Julia Component-Model component is BUILT
+The §7.1 "one untested lead" is no longer untested. **Julia 1.12.7 ships LLVM 18.1.7, which matches
+wasi-sdk clang-18** — so Julia-emitted LLVM IR compiles to **linear-memory wasm32** through an external
+wasm-capable LLVM, and a real WIT component follows. The full chain (all steps run in-session, Node
+v23 + wasm-tools 1.220 + jco 1.32):
+
+1. **IR:** `InteractiveUtils.code_llvm(step, (); dump_module=true)` emits the module for `step`.
+2. **Retarget:** rewrite `target datalayout` to clang's exact wasm32 string (the arm64 64-bit-pointer
+   datalayout is wrong for wasm32; clang overrides the triple with a warning but not the datalayout).
+3. **Imports:** each host capability is declared with `Base.llvmcall` carrying
+   `"wasm-import-module"="$root"` + `"wasm-import-name"="<kebab>"` attributes — **NOT `ccall`**, which
+   emits `jlplt_*_got` PLT/GOT stubs unusable as wasm imports. These surface as the *exact*
+   Canonical-ABI import names the WIT world declares (verified: `$root."ask-code"` etc.).
+4. **Export:** inject `"wasm-export-name"="step"` onto the step function's attribute group (the
+   `@ccallable step()=step()` form self-recurses into `@llvm.trap`; a distinct impl name + this
+   attribute is the clean fix).
+5. **Lower:** `wasi-clang --target=wasm32-wasi -nostdlib -mexec-model=reactor --no-entry` → a
+   linear-memory core with 8 `$root` scalar imports and a `step` export.
+6. **Component:** `wasm-tools component embed <world.wit> && component new` → a component whose
+   `wasm-tools component wit` derivation **matches the authored world**; `wasm-tools validate
+   --features component-model` passes.
+7. **Run:** `jco transpile --instantiation async` → the component **executes in Node**, ABI
+   round-tripping every actuator branch (move/bid/ask/die/stay) correctly.
+
+**Verdict flip:** a Julia Route-W *component* is **feasible and built**, superseding §7.1's
+"unavailable" (which was true only for the older Julia 1.10.5/LLVM-16 toolchains). Artifacts:
+`wasm/julia/component/guest.jl` (source), `wasm/julia/component/dga-agent.wit` (world),
+`wasm/scripts/build-julia-component.sh` (operator build), `wasm/julia/component/run-component.mjs`
+(fidelity gate). All produced wasm is git-ignored, like every wasm artifact.
+
+### 7.4 Honest boundary — the world is SCALAR-decomposed (not string/resource)
+The C/C++/Rust `augmented-agent` components bind the full `baseagent-abm` world with **resources**
+(View/Model/Market handles) and **strings** (`model.ask()` returns a policy string). The Julia
+component instead binds a **scalar** world: opcode + integer args as `s32`, prices as `f64`. This is a
+real distinction, not a hidden one — hand-rolling the string/resource Canonical ABI (cabi_realloc,
+string lift/lower, resource handle tables) in Julia **without a wit-bindgen Julia backend (which does
+not exist)** is the remaining gap. The scalar world is the faithful subset the confined **actuator**
+needs: the host computes the policy once per step and serves its parsed parts through the `ask-code`/
+`ask-arg1`/`ask-arg2` getters, exactly as the byte-string J1b guest parses the same policy in-wasm.
+The confinement contract (guest names only host-minted WIT imports; host owns model + market/GA) is
+identical to the other columns; only the ABI shape differs. The viz `julia-wasm` column loads this
+genuine component first and falls back to the J1b WasmGC guest if only that is built.

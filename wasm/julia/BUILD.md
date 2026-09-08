@@ -87,8 +87,16 @@ wasm-tools component wit  julia-numeric.component.wasm                        # 
 
 ## 6. Route J1b (BUILT 2026-09-06) — a Julia agent under a JS host
 
-The one route that runs a real Julia **agent** in wasm today. NOT a Component-Model component (see
-FEASIBILITY §7): a WasmGC guest driven by a JS host; confinement = wasm sandbox + trusted host shim.
+> **SUPERSEDED as the primary Julia wasm path by Route W (2026-09-08).** A GENUINE Julia
+> Component-Model component is now built via the **external-LLVM path** (Julia 1.12.7 / LLVM 18 →
+> wasi-clang-18 → `wasm-tools component new`): `wasm/julia/component/` + `bash
+> wasm/scripts/build-julia-component.sh`, gated by `run-component.mjs`. See **FEASIBILITY.md §7.3/§7.4**.
+> The viz `julia-wasm` column loads that component first and falls back to the Route-J1b guest below only
+> if the component is not built. Route J1b remains a valid, simpler WasmGC track (documented here).
+
+The route that runs a real Julia **agent** in wasm as a WasmGC guest. NOT a Component-Model component
+(see FEASIBILITY §7.1/§7.2): a WasmGC guest driven by a JS host; confinement = wasm sandbox + trusted
+host shim. (Route W above *is* a component; this is the fallback tier.)
 
 Files: `guest.jl` (the byte-based confined actuator), `run-julia.mjs` (JS host + runner),
 `assertions.mjs` (shared liveness/mediation/confinement predicates).
