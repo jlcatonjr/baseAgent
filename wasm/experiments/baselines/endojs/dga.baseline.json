@@ -1,0 +1,129 @@
+{
+  "model": "dga",
+  "engine": "endojs",
+  "pathway": "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
+  "policy": "model's own endogenous decision (baseline; no LLM)",
+  "generated": "2026-09-09T01:11:11.180Z",
+  "params": {
+    "n": 250
+  },
+  "ticks": 200,
+  "seeds": [
+    1,
+    7,
+    42
+  ],
+  "representative_trace": "traces/endojs-dga.trace.json",
+  "neutrality_invariants": {
+    "rng_draws_zero": true,
+    "one_ask_per_step": true
+  },
+  "per_seed": [
+    {
+      "seed": 1,
+      "ticks": 200,
+      "final_scalars": {
+        "population": 1808,
+        "average_price": 0.2697489250148881,
+        "gini_wealth": 0.5216,
+        "tfp": 3.1287,
+        "capital": 1808,
+        "mean_r": 0.0262,
+        "mean_theta": 1.3929,
+        "births": 9775,
+        "basic_share": 1,
+        "mean_gamma": 10.4137,
+        "herder_share": 0.0006
+      },
+      "asks": 318558,
+      "steps": 318558,
+      "rng_draws": 0,
+      "series_digest": "ebe6ae8dfbcc76a4",
+      "assertions": [
+        {
+          "name": "population grows via reproduction (final > 250)",
+          "pass": true
+        },
+        {
+          "name": "births occurred",
+          "pass": true
+        },
+        {
+          "name": "wealth inequality emerges (Gini > 0.30)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "ticks": 200,
+      "final_scalars": {
+        "population": 1824,
+        "average_price": null,
+        "gini_wealth": 0.5193,
+        "tfp": 3.3832,
+        "capital": 1824,
+        "mean_r": 0.0261,
+        "mean_theta": 1.2913,
+        "births": 6634,
+        "basic_share": 1,
+        "mean_gamma": 5.3538,
+        "herder_share": 0.0011
+      },
+      "asks": 322837,
+      "steps": 322837,
+      "rng_draws": 0,
+      "series_digest": "b0c535fa086f0ef1",
+      "assertions": [
+        {
+          "name": "population grows via reproduction (final > 250)",
+          "pass": true
+        },
+        {
+          "name": "births occurred",
+          "pass": true
+        },
+        {
+          "name": "wealth inequality emerges (Gini > 0.30)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "ticks": 200,
+      "final_scalars": {
+        "population": 1831,
+        "average_price": 0.3770524689858259,
+        "gini_wealth": 0.4653,
+        "tfp": 2.3686,
+        "capital": 1831,
+        "mean_r": 0.0569,
+        "mean_theta": 1.3273,
+        "births": 13728,
+        "basic_share": 1,
+        "mean_gamma": 5.0069,
+        "herder_share": 0.0016
+      },
+      "asks": 302032,
+      "steps": 302032,
+      "rng_draws": 0,
+      "series_digest": "a036045a0f828183",
+      "assertions": [
+        {
+          "name": "population grows via reproduction (final > 250)",
+          "pass": true
+        },
+        {
+          "name": "births occurred",
+          "pass": true
+        },
+        {
+          "name": "wealth inequality emerges (Gini > 0.30)",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "all_pass": true
+}

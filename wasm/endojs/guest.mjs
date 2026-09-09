@@ -22,34 +22,65 @@ import { makeEndowment } from "../../ports/endojs/core/capability.mjs";
 import { maybeHarden } from "../../ports/endojs/core/harden.mjs";
 
 /**
- * An LLM-AUGMENTED agent: the SAME base `Agent` whose endowment additionally includes `model` (the
- * augmentation, doc 01 §4). It reads its scoped locale census (counts, never neighbour objects),
- * asks the mediated model, and is FAIL-CLOSED — a refused/rate-limited ask means not-alive.
+ * An LLM-AUGMENTED agent used as the framework's GENERIC ACTUATOR (doc 01 §4): the SAME base `Agent`
+ * whose endowment additionally includes the mediated `model` capability. Each activation it reads its
+ * own scoped cell (a POLA locale read), asks the mediated model for an ACTION, and EXECUTES that action
+ * through its capabilities. The intelligence lives in the model (the host policy); the agent is the
+ * hands. This is the SAME contract the Rust/C reference guests implement (`wasm/rust/src/lib.rs`,
+ * `wasm/ccpp/src/guest.c`), so any faithful guest reproduces the model bit-for-bit — the actuator is
+ * language-neutral.
+ *
+ * Action protocol (guest ⇐ host, the reply is untrusted DATA — C-4, parsed + bounded by capability):
+ *   "m X Y" move · "b P" post bid · "a P" post ask · "y N" benchmark compute · "d" die · else stay.
+ * FAIL-CLOSED: a refused / rate-limited / unavailable ask → STAY (return true), matching the reference.
  */
 export class AugmentedAgent extends Agent {
   step() {
-    // Non-adversarial reads: the Schelling census pattern (same/other counts within reach).
-    const [same, other] = this.cap("census").sameOther(0);
-    // The augmentation: ask the model. This is the ONLY path to the backend, and it is mediated by
-    // the host (revocation + budget). The agent never holds the backend. Handle BOTH result shapes:
-    // the Phase-0 mock host returns `{tag:'ok'|'err'}`; a REAL jco component-model host lowers WIT
-    // `result<string,ask-error>` as the ok string (or THROWS on err). Fail-closed either way.
+    // POLA locale read: THIS agent's own cell — never the whole grid.
+    const here = this.cap("locale").here();
+    // The augmentation: ask the mediated model. This is the ONLY path to the backend (revocation +
+    // budget mediated by the host); the agent never holds the backend. Handle BOTH result shapes: the
+    // Phase-0 mock host returns `{tag:'ok'|'err', val}`; a REAL jco component-model host lowers WIT
+    // `result<string, ask-error>` as the ok string (or THROWS on err).
+    let ans;
     try {
-      const r = this.cap("model").ask(`same=${same} other=${other}`);
-      // BENCHMARK action "y N": run N iterations of a 32-bit integer-mix loop IN JS (this component's
-      // JS engine runs inside wasm), then post the result — a non-elidable capability sink (see
-      // wasm/bench/bench-compute.mjs). Same 4 ops (Math.imul + shifts) as the C and Rust guests. JS's
-      // `>>>` gives the unsigned shift; the values stay int32 (no float slow path), so the sweep's
-      // slope measures this engine's raw integer compute against the AOT-compiled guests.
-      if (typeof r === "string" && r.charCodeAt(0) === 121 /* 'y' */) {
-        const n = parseInt(r.slice(1), 10) | 0;
-        let h = (Math.imul(same, 73856093) ^ Math.imul(other, 19349663) ^ 0x9e3779b9) | 0;
+      const r = this.cap("model").ask(`act ${here.x} ${here.y}`);
+      if (typeof r === "string") ans = r;
+      else if (r && r.tag === "ok") ans = r.val;
+      else return true; // err (refused / rate-limited) → fail-closed: stay
+    } catch {
+      return true; // jco err path (refused / rate-limited / backend-unavailable) → stay
+    }
+
+    // Parse the action char + its integer args, BOUNDED by capability (never the whole world).
+    const s = String(ans).replace(/^\s+/, "");
+    const nums = (s.match(/\d+/g) || []).map((n) => parseInt(n, 10) | 0);
+    switch (s.charCodeAt(0)) {
+      case 109 /* 'm' */: // move ONLY within the endowed locale
+        if (nums.length >= 2) this.cap("locale").moveTo({ x: nums[0], y: nums[1] });
+        return true;
+      case 98 /* 'b' */: // post a bid (attenuated: post only, never the book)
+        if (nums.length >= 1) this.cap("market").postBid(nums[0]);
+        return true;
+      case 97 /* 'a' */: // post an ask
+        if (nums.length >= 1) this.cap("market").postAsk(nums[0]);
+        return true;
+      case 121 /* 'y' */: {
+        // BENCHMARK "y N": run N iterations of a 32-bit integer-mix loop IN JS (this component's JS
+        // engine runs inside wasm), then post the result — a non-elidable capability sink (see
+        // wasm/bench/bench-compute.mjs). Same 4 ops (Math.imul + shifts) and same `(here.x, here.y)`
+        // hash seed as the C and Rust guests, so the sweep's slope isolates this engine's raw integer
+        // compute against the AOT-compiled guests.
+        const n = nums.length ? nums[0] : 0;
+        let h = (Math.imul(here.x, 73856093) ^ Math.imul(here.y, 19349663) ^ 0x9e3779b9) | 0;
         for (let i = 0; i < n; i++) { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; h = Math.imul(h, 0x9e3779b1); }
         this.cap("market").postBid((h >>> 0) % 1000);
+        return true;
       }
-      return typeof r === "string" ? true : r?.tag === "ok";
-    } catch {
-      return false; // jco err path (refused / rate-limited / backend-unavailable)
+      case 100 /* 'd' */: // died (e.g. Sugarscape starvation) — the host reaps
+        return false;
+      default: // 's' / unknown → stay
+        return true;
     }
   }
 }
@@ -79,9 +110,13 @@ export function makeGuest(imports) {
 
   // Narrow each host handle to a hardened, single-authority ocap capability. Each closes over its
   // host handle and publishes only the methods the agent may call — nothing reflective can widen it.
-  const census = maybeHarden({
-    sameOther: (tag) => view.census(tag), // WIT census(tag) -> (same, other): counts, not objects
+  // The locale capability exposes exactly the `view` surface the actuator uses: its own cell (`here`),
+  // a scoped move (`moveTo` — the WIT locale `move-to`, mirroring the Rust guest's `view.move_to`), and
+  // the non-adversarial census (`sameOther`). It never yields neighbour objects or the whole grid.
+  const locale = maybeHarden({
     here: () => view.here(),
+    moveTo: (cell) => view.moveTo(cell),
+    sameOther: (tag) => view.census(tag), // WIT census(tag) -> (same, other): counts, not objects
   });
   const rng = maybeHarden({
     next: () => stream.next(),
@@ -97,7 +132,7 @@ export function makeGuest(imports) {
   // `model` is already a host-owned resource whose backend is closed over host-side; we pass it
   // straight into the endowment as the (single) adversarial capability.
 
-  const endowment = makeEndowment({ census, rng, market, model });
+  const endowment = makeEndowment({ locale, rng, market, model });
   const agent = new AugmentedAgent("endojs-augmented", endowment);
 
   return {

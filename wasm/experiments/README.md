@@ -1,0 +1,83 @@
+# `wasm/experiments/` — Agentic-Harness Baseline Battery
+
+A reproducible **battery of baseline experiments** that runs each ABM through the **agentic-harness
+pathway** — the confined augmented-agent guest ⇄ mediated `model.ask` seam (doc 01 §4) — with the
+**model's own endogenous decision** answering every ask. No LLM. This is the *baseline* ("operating
+within the logic of the model"): a faithful-actuation correctness anchor that a future real
+agentic/LLM policy, or another language's guest, is compared against.
+
+**WASM-ENDO.js is the anchor:** the Endo.js/SES augmented-agent guest (`../endojs/guest.mjs`) is the
+first guest driven; the runner is language-parametric so the follow-up (Rust / C / C++ / Python /
+Julia) is a driver swap.
+
+## Run
+
+```bash
+node wasm/experiments/baseline-battery.mjs                    # run the battery, write baselines
+node wasm/experiments/baseline-battery.mjs --compare wasm/wasm-artifacts/ccpp-augmented-transpiled
+```
+
+The first form writes, per model, `baselines/endojs/<model>.baseline.json` (seed set, params, ticks,
+per-seed final scalars, series digest, assertions, neutrality invariants) and a representative trace
+`baselines/endojs/traces/endojs-<model>.trace.json` (a `baseagent-trace/v1` the D3 viewer renders).
+Exit code is non-zero if any assertion or invariant fails.
+
+## Models & emergent bands (5)
+
+| model | horizon | emergent baseline asserted | band source |
+|---|---|---|---|
+| `schelling` | 40 | segregation rises (seg0<0.6, +>0.2, segN>0.75) | `ports/endojs/run.mjs` |
+| `sugarscape` | 150 | die-off, monotone, plateau, wealth Gini>0.25 | `ports/endojs/run.mjs` |
+| `zi` | 1500 | mean price converges to CE (\|mean−105\|<15) | `ports/endojs/run.mjs` |
+| `axtell` | 40 | right-skew firms (largest≥3×mean), free-riding | observed-derived |
+| `dga` | 200 | GA reproduction (pop grows), births, Gini>0.30 | observed-derived |
+
+`schelling`/`sugarscape`/`zi` bands are the `run.mjs` oracle's own assertions; `axtell`/`dga` have no
+`run.mjs` oracle, so their margins were widened from the first fixed-guest run.
+
+## How it works (and why the results mean what they do)
+
+The host (`../demo/model-hosts.mjs`) owns the **model policy** and every live parameter; its
+`Model.ask()` returns the model's decision for the current agent and **ignores the prompt**. The guest
+is a **generic actuator**: it reads its own cell, asks, and executes the returned action
+(`m`/`b`/`a`/`y`/`d`/`s`) through its POLA capabilities. The intelligence is in the model; the guest is
+the hands.
+
+Because the decision is host-computed, the emergent trajectory is **actuator-neutral** — it depends
+only on four guest invariants, two of which the runner asserts directly every run:
+
+1. correct action parse, and 2. right capability + args — proven by the bands matching and by
+   `--compare`;
+3. **the guest never draws its `rng` capability** (all randomness is host-side) — asserted
+   (`rng_draws == 0`);
+4. **exactly one `ask` per `step`** — asserted (`asks == steps`).
+
+`--compare` drives a transpiled wasm guest (e.g. ccpp) through the **same** host + seed and diffs the
+recorded series. A faithful guest is **byte-identical**; a stale/degenerate artifact yields a
+*documented divergence*, never a false pass. Current result: endojs-guest ≡ ccpp-guest, byte-identical
+on all five models.
+
+## Honest ceilings
+
+- **In-session runs the JS guest source, not the wasm.** The battery drives `makeGuest` under `node`
+  (`maybeHarden` = identity), the honest in-session gate while the componentize build is operator-OOB
+  (doc 16 §0). `entry.mjs` ships the same `makeGuest`, so the operator's future wasm rebuild inherits
+  the same behaviour. This is **not** the SES/wasm confinement boundary — that is `../endojs/deny-probe.mjs`
+  plus the operator's in-wasm run (doc 05 §F3).
+- **The emergent baseline is language-invariant by construction.** So the cross-language follow-up
+  confirms *identity*, not per-language behavioural difference. Language/perf **differentiation** lives
+  only in the `compute` benchmark mode (`../bench/`), which this battery excludes.
+
+## Extending to the other guests (follow-up)
+
+Point `--compare` at another transpiled guest directory:
+
+```bash
+node wasm/experiments/baseline-battery.mjs --compare wasm/wasm-artifacts/rust-augmented-transpiled
+node wasm/experiments/baseline-battery.mjs --compare wasm/wasm-artifacts/python-augmented-transpiled
+```
+
+To make another language its *own* baseline anchor (not just a comparison), generalize the runner's
+guest factory from `makeGuest` to a transpiled-guest loader (the `--compare` path already has one) and
+write `baselines/<engine>/`. The action protocol and host are shared, so a guest that passes `--compare`
+here will reproduce these same baselines.
