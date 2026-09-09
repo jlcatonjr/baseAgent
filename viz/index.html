@@ -184,9 +184,11 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
 
 <div id="tab-modes" hidden>
   <h2>Execution modes — <span class="cm trace">trace</span> · <span class="cm live">live</span> · <span class="cm wasm">wasm</span></h2>
-  <p class="sub">Every model/language pair in the Viewer is driven by exactly one of these three engines.
-  Toggle one or a combination below; the explanation reads <b>from the core outward</b> (L0 → L4),
-  showing how the selected modes are the same at the core and where they diverge.</p>
+  <p class="sub">Every model/language pair in the Viewer is driven by exactly one of these three <b>modes</b>.
+  (The <span class="cm wasm">wasm</span> mode has several substrates — AOT components in C / C++ / Rust,
+  the Endo.js <b>JS-in-wasm</b> component, and the Julia scalar-ABI component with a WasmGC fallback —
+  but they are one mode.) Toggle one or a combination below; the explanation reads <b>from the core
+  outward</b> (L0 → L4), showing how the selected modes are the same at the core and where they diverge.</p>
   <div class="mode-toggles">
     <label id="lab-trace"><input type="checkbox" id="m-trace" checked> <span class="cm trace">trace</span></label>
     <label id="lab-live"><input type="checkbox" id="m-live"> <span class="cm live">live</span></label>
@@ -438,9 +440,10 @@ function traceReplayEngine(p, file, modelName) {
   };
 }
 // A WASM-component engine: the agent DECISION runs inside the operator-built, jco-transpiled
-// augmented-agent component (C, C++, or Rust); the multi-model host (createWorld) owns the model policy +
-// LIVE params and mediates every ask(). Reset is ASYNC (fetch + instantiate the component). One
-// generic component per language serves all four models — the guest is a pure confined actuator.
+// augmented-agent component (C, C++, Rust, or Endo.js JS-in-wasm; Julia has its own scalar-ABI engine
+// below); the multi-model host (createWorld) owns the model policy + LIVE params and mediates every
+// ask(). Reset is ASYNC (fetch + instantiate the component). One generic component per language serves
+// all five models (schelling/sugarscape/zi/axtell/dga) — the guest is a pure confined actuator.
 // Per-model mapping of the single #param widget → the model's named live/init param (keyed by model,
 // same table style as MATRIX/ENGINES). Unlisted models take the `{ seed }` default. Null-prototype so
 // a non-model key can't hit an inherited Object member and skip that default.
@@ -554,10 +557,10 @@ function juliaWasmEngine(p, kind) {
   };
 }
 const W_ENGINE = (kind, lang, base) => (p) => wasmEngine(p, kind, lang, base);
-// The LIVE engines the MATRIX below references by key: the four Endo.js in-browser models, and the
-// per-language wasm-component engines (one generic augmented-agent component per language serves all
-// four models). Native-language runs (Python/C/C++/Rust/Julia) enter the MATRIX as trace
-// replays instead, so they are NOT keyed here.
+// The LIVE engines the MATRIX below references by key: the five Endo.js in-browser models, and the
+// per-language wasm-component engines (one generic augmented-agent component per language — C, C++,
+// Rust, and Endo.js JS-in-wasm — serves all five models). Native-language runs (Python/C/C++/Rust/
+// Julia) enter the MATRIX as trace replays instead, so they are NOT keyed here.
 const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: ziEngine,
   axtell: axtellEngine, dga: dgaEngine,
   // C and C++ are SEPARATE wasm components: the C guest (ccpp-augmented, wasm/ccpp/src/guest.c) and
@@ -570,7 +573,14 @@ const ENGINES = { schelling: schellingEngine, sugarscape: sugarscapeEngine, zi: 
   "axtell-c": W_ENGINE("axtell", "ccpp", "ccpp-augmented"), "axtell-cxx": W_ENGINE("axtell", "cxx", "cxx-augmented"), "axtell-rust": W_ENGINE("axtell", "rust", "rust-augmented"),
   // DGA wasm: the pre-built generic guest actuates the per-agent MOVEMENT; the createWorld("dga") host
   // owns Rule G + the two-good market + reproduction + herding (movement-only confinement, as sugarscape).
-  "dga-c": W_ENGINE("dga", "ccpp", "ccpp-augmented"), "dga-cxx": W_ENGINE("dga", "cxx", "cxx-augmented"), "dga-rust": W_ENGINE("dga", "rust", "rust-augmented") };
+  "dga-c": W_ENGINE("dga", "ccpp", "ccpp-augmented"), "dga-cxx": W_ENGINE("dga", "cxx", "cxx-augmented"), "dga-rust": W_ENGINE("dga", "rust", "rust-augmented"),
+  // Endo.js JS-in-wasm component (endojs-augmented-transpiled): the SAME generic actuator as the AOT
+  // columns, over the SAME string/resource WIT world (full resource ABI — no scalar decomposition).
+  // One component serves all five models; rebuilt + node-validated 2026-09-08 (schelling seg->0.9115,
+  // == Rust; see tmp/by-week/2026-W37/endojs-wasm-integration.plan.md §8). Browser render operator-run.
+  "schelling-endojs": W_ENGINE("schelling", "endojs", "endojs-augmented"), "sugarscape-endojs": W_ENGINE("sugarscape", "endojs", "endojs-augmented"),
+  "zi-endojs": W_ENGINE("zi", "endojs", "endojs-augmented"), "axtell-endojs": W_ENGINE("axtell", "endojs", "endojs-augmented"),
+  "dga-endojs": W_ENGINE("dga", "endojs", "endojs-augmented") };
 const TOL = ["tolerance", 0.55, 0.05, 0, 1], NAG = ["agents (n)", 400, 10, 1, 2500];
 const DGA_N = ["agents (n)", 250, 10, 50, 1500];   // DGA initial population (init-only; reproduction grows it)
 const NAX = ["agents (n)", 400, 10, 50, 1000];   // Axtell live: population (browser-friendly default)
@@ -593,6 +603,12 @@ const LANGS = {
   rust: "Rust (trace)", julia: "Julia (trace)",
   "c-wasm": "C (wasm component, live)", "cpp-wasm": "C++ (wasm component, live)", "rust-wasm": "Rust (wasm component, live)",
   "julia-wasm": "Julia (wasm component, live)",   // Route W genuine component (scalar ABI); J1b WasmGC fallback
+  // Endo.js as a JS-IN-WASM component: the SAME generic confined actuator, but the guest is JS
+  // interpreted by a StarlingMonkey JS engine that is itself compiled to wasm (jco componentize) — so
+  // the label says "JS-in-wasm", not bare "wasm component", to keep it honest vs the AOT C/C++/Rust
+  // columns. Uses the string/resource WIT world exactly like C/C++/Rust (no scalar decomposition — that
+  // was Julia-only). Same createWorld(kind) host serves all five models.
+  "endojs-wasm": "Endo.js (JS-in-wasm component, live)",
 };
 const live = (key, param) => ({ engine: ENGINES[key], param });
 const jwasm = (kind, param) => ({ engine: (p) => juliaWasmEngine(p, kind), param });   // Route W component → J1b fallback
@@ -607,6 +623,7 @@ const MATRIX = {
     "c-wasm": live("schelling-c", TOL),
     "cpp-wasm": live("schelling-cxx", TOL),
     "rust-wasm": live("schelling-rust", TOL),
+    "endojs-wasm": live("schelling-endojs", TOL),
   },
   sugarscape: {
     endojs: live("sugarscape", NAG),
@@ -617,6 +634,7 @@ const MATRIX = {
     "c-wasm": live("sugarscape-c", NAG),
     "cpp-wasm": live("sugarscape-cxx", NAG),
     "rust-wasm": live("sugarscape-rust", NAG),
+    "endojs-wasm": live("sugarscape-endojs", NAG),
   },
   zi: {
     endojs: live("zi", null),
@@ -627,6 +645,7 @@ const MATRIX = {
     "c-wasm": live("zi-c", null),
     "cpp-wasm": live("zi-cxx", null),
     "rust-wasm": live("zi-rust", null),
+    "endojs-wasm": live("zi-endojs", null),
   },
   axtell: {
     endojs: live("axtell", NAX),
@@ -638,6 +657,7 @@ const MATRIX = {
     "c-wasm": live("axtell-c", NAX),
     "cpp-wasm": live("axtell-cxx", NAX),
     "rust-wasm": live("axtell-rust", NAX),
+    "endojs-wasm": live("axtell-endojs", NAX),
   },
   // Two-good Sugarscape-with-exchange (DGA) — the COMPLETE language/type matrix (Rule 5 / C-4: real
   // fixtures/hosts only). Endo.js live + Python/C/C++/Rust/Julia trace replays (packed sugar*1000+spice
@@ -657,6 +677,7 @@ const MATRIX = {
     "cpp-wasm": live("dga-cxx", DGA_N),
     "rust-wasm": live("dga-rust", DGA_N),
     "julia-wasm": jwasm("dga", DGA_N),   // Route W genuine component (scalar ABI) → J1b WasmGC fallback; same dga host
+    "endojs-wasm": live("dga-endojs", DGA_N),   // JS-in-wasm, FULL resource ABI (like C/C++/Rust; unlike julia scalar)
   },
 };
 function currentSpec() {
@@ -1066,25 +1087,25 @@ const LAYERS = [
 const CELL = {
   L0: { trace: "Identical — the same model semantics.", live: "Identical — the same model semantics.", wasm: "Identical — the same model semantics." },
   L1: { trace: "Already ran, offline, as a native process; the viewer runs nothing (it advances a cursor over recorded frames).",
-        live: "Runs now, in the browser's JS engine, one activation at a time (through the Endo.js/SES realm).",
-        wasm: "Runs now — the agent decision executes as WebAssembly inside the jco-transpiled component; the JS host drives the model policy. (The julia-wasm variant is also a genuine jco component, over a scalar-decomposed world; if only the Route-J1b WasmGC guest is built it falls back to that — same movement actuation, no jco component.)" },
+        live: "Runs now, in the browser's own JS engine, one activation at a time (through the Endo.js/SES realm) — distinct from the endojs-wasm column, which runs the same guest JS INSIDE a wasm-hosted engine.",
+        wasm: "Runs now — the agent decision runs inside the jco-transpiled component (executed as WebAssembly for the AOT C/C++/Rust guests; for the endojs-wasm column the guest JS is INTERPRETED by a wasm-compiled JS engine — see below); the JS host drives the model policy. (The julia-wasm variant is also a genuine jco component, over a scalar-decomposed world; if only the Route-J1b WasmGC guest is built it falls back to that — same movement actuation, no jco component. The endojs-wasm variant is JS-IN-WASM: the guest is JS interpreted by a StarlingMonkey JS engine that is itself compiled to wasm — the string/resource WIT world is real like C/C++/Rust; the honest difference from the AOT columns is interpret-in-wasm vs compiled-to-wasm.)" },
   L2: { trace: "No view-time boundary — nothing computes while you watch. The boundary that mattered was the native language's Route-C trust (discipline + OS) at RECORD time.",
         live: "Layer A — SES lockdown()/harden() freezes intrinsics and makes each capability a tamper-proof ocap: a real in-process runtime boundary. Degrades to discipline-only if SES fails to lock.",
-        wasm: "Layer B — the guest names only host-minted WIT capability imports; it cannot reference the backend. In the browser this is BEHAVIOUR-VALIDATED (as the node harness is); the structural component-boundary guarantee is proven only under a native runtime (wasmtime). The julia-wasm variant is a genuine Layer-B component too (Route W, wasm/julia/FEASIBILITY.md §7), with one honest difference: its WIT world is SCALAR-decomposed (opcode+int args as s32, prices as f64), where C/C++/Rust use the string/resource world — hand-rolling the string/resource Canonical ABI in Julia is the remaining gap. FALLBACK: if only the Route-J1b WasmGC guest is built, julia-wasm degrades to that — a WasmGC guest under a trusted JS host (sandbox + host shim), NOT this WIT component-boundary/wasmtime tier." },
+        wasm: "Layer B — the guest can never name the model backend (it is in no import), so mediation holds for every column. But 'the import surface itself closes ALL egress' is true only for the C/C++ components (no wasi:*); the Rust and endojs-wasm components additionally import WASI (endojs-wasm even imports wasi:http — NETWORK), whose egress is closed in-session only by the host's inert/throwing WASI stubs — or, in production, an operator WASI policy (Layer C) — NOT by the import surface (wasm/boundary-evidence.md). Confinement is behaviour-validated under node/V8 in-session (the browser render is operator-run, same ceiling as the other wasm columns). The STRUCTURAL component-boundary guarantee is shown under wasmtime 48 for the real C component (boundary-evidence.md); the other columns inherit that ceiling but have not themselves been run under wasmtime. The julia-wasm variant is a genuine Layer-B component too (Route W, wasm/julia/FEASIBILITY.md §7), with one honest difference: its WIT world is SCALAR-decomposed (opcode+int args as s32, prices as f64), where C/C++/Rust use the string/resource world — hand-rolling the string/resource Canonical ABI in Julia is the remaining gap. FALLBACK: if only the Route-J1b WasmGC guest is built, julia-wasm degrades to that — a WasmGC guest under a trusted JS host (sandbox + host shim), NOT this WIT component-boundary/wasmtime tier." },
   L3: { trace: "Replays a baseagent-trace/v1 document. The shipped fixtures are frozen NATIVE runs (Python/C/C++/Rust/Julia).",
         live: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it).",
         wasm: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it)." },
   L4: { trace: "Deterministic playback — reproducible; you inspect WHAT happened, computed elsewhere.",
         live: "Interactive — change a parameter (e.g. Schelling tolerance) and watch the trajectory respond.",
-        wasm: "Interactive + sandboxed (behaviour-validated in the browser; structural boundary under wasmtime) — the live Route-W demo; needs the built .wasm artifacts to instantiate." },
+        wasm: "Interactive + sandboxed (behaviour-validated under node/V8 in-session — browser render operator-run; structural boundary shown under wasmtime for the C component, inherited-as-ceiling by the others) — the live Route-W demo; needs the built .wasm artifacts to instantiate." },
 };
 const SYNTH = {
   "trace": "One model, executed elsewhere, watched as data. The core is identical; nothing computes here; no view-time boundary; pure replay of the shared schema. Use it to compare languages — a Python trace and a Rust trace of the same model render in the same panel because the core (L0) and the data contract (L3) are shared.",
   "live": "One model, executing here in JS inside the SES Layer-A boundary. Core identical; compute is now; confinement is a real in-process runtime boundary; it records a trace as it goes; you can steer it live.",
-  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same live compute as 'live', but confinement is the wasm-sandbox boundary (behaviour-validated in the browser, structural under wasmtime); it needs the built artifacts. The julia-wasm variant is a genuine Layer-B component too (Route W), differing only in a scalar-decomposed WIT world (vs the string/resource world of C/C++/Rust); it falls back to the Route-J1b WasmGC guest (sandbox + host shim, not this WIT-component tier) if only that is built.",
+  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same live compute as 'live', but confinement is the wasm-sandbox boundary — behaviour-validated under node/V8 in-session (browser render operator-run), with the structural guarantee shown under wasmtime for the C component and inherited-as-ceiling by the rest; it needs the built artifacts. Substrates within this ONE mode: AOT C/C++/Rust (the C/C++ import surface itself closes egress; Rust also imports WASI, closed by host stub / Layer C); the endojs-wasm JS-in-wasm component (full string/resource ABI, guest JS interpreted by a wasm-compiled engine, and it imports WASI incl. network — closed by host stub / Layer C); and the julia-wasm variant, a genuine Layer-B component over a scalar-decomposed WIT world (vs the string/resource world), falling back to the Route-J1b WasmGC guest (sandbox + host shim, not this WIT-component tier) if only that is built.",
   "trace,live": "The record↔replay pair: the same model, once frozen from an offline native run and once running live in JS. Everything at the core (L0) is identical; only execution (L1: past-native vs now-JS) and confinement (L2: record-time Route-C vs live Layer-A) differ; the data contract (L3) is the bridge.",
   "trace,wasm": "The same pairing, with the live side confined by the wasm sandbox instead of Layer A: a recorded native run vs a live wasm-sandboxed run of one core model (a jco component — including julia-wasm's Route-W scalar-ABI component, or its Route-J1b WasmGC guest fallback).",
-  "live,wasm": "The purest confinement comparison: identical live compute of one core model, held by Layer A (SES, in-process) vs Layer B (the wasm sandbox — structural under wasmtime, behaviour-validated here). Core and execution are essentially the same; the whole lesson is at L2 — two different, real boundaries around the same behaviour.",
+  "live,wasm": "The purest confinement comparison: identical live compute of one core model, held by Layer A (SES, in-process) vs Layer B (the wasm sandbox — behaviour-validated under node/V8 in-session, with the structural boundary shown under wasmtime for the C component). Core and execution are essentially the same; the whole lesson is at L2 — two different, real boundaries around the same behaviour.",
   "trace,live,wasm": "The full picture: one core model (L0), three executions (L1), placed on the confinement spectrum data-only → Layer A → Layer B (L2), all meeting at one data contract (L3). The framework's thesis in one screen — portability and confinement are properties of the boundary and the data schema, not of any one language or run.",
 };
 function selectedModes() { return MODE_ORDER.filter((m) => $("m-" + m).checked); }

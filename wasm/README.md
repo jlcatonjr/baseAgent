@@ -62,6 +62,19 @@ sessions validated in-session was the **host + harness logic** (against the mock
 well-formedness by inspection, with every "the guest compiles / runs / is confined" claim on a real
 `.wasm` left to the operator via the guest's `BUILD.md`.
 
+**Endo.js later joined Python as in-session-validated on a real `.wasm` — in a subsequent
+baseAgent-rooted session (2026-09-08) where `jco 1.32.1` and `wasm-tools` *were* present.**
+`build-endojs.sh` rebuilt the SES-in-wasm component from the generic-actuator `guest.mjs`, cleared
+`wasm-tools validate` (world-binding) and the shared `harness/run-component.mjs` Level-2 gate (4/4:
+liveness / capabilities-through-canonical-ABI / mediation / confinement), and the component was then
+driven through the demo host across all five models (schelling segregation → 0.9115, == the Rust
+column; sugarscape / ZI / Axtell / DGA dynamics all correct) and wired into the viewer as the
+"Endo.js (JS-in-wasm component, live)" column. Two honesty bounds remain: (1) the **browser** render is
+still operator-run (no browser in the sandbox), exactly as for the C/C++/Rust/Julia columns — node is
+the in-session gate; (2) the **SES-in-wasm §F3** question (running the deny-probe *inside* the
+component) is **still open** — the build proves the component builds/runs/mediates/confines at the WIT
+boundary, not that `lockdown()`/`harden()` hold their in-realm guarantees inside StarlingMonkey.
+
 **Python is the exception: it was built AND validated in a baseAgent-rooted session (2026-09-06)** —
 `wasm/scripts/build-python.sh` cleared G0 (componentize-py binds the frozen resource imports), G1
 (component built), G2 (`wasm-tools validate`), and G3 (Level-2 live/mediated/confined, 4/4 PASS) on
