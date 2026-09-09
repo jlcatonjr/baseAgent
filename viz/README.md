@@ -37,11 +37,13 @@ handing it scoped DOM functions.
 | **Zero-intelligence traders** | series + trade scatter | trade prices converge to CE 105 tick by tick |
 | **Sugarscape + Exchange (DGA)** | sugar/spice blended heatmap (amber↔violet) + series | two-good market: price converges, population/capital grow via reproduction, Gini rises, `mean_r` evolves (distributed genetic algorithm) |
 
-The dropdown also offers all twelve **WASM-component engines** — Schelling / Sugarscape / ZI / Axtell ×
-**C** / **C++** / **Rust** (C and C++ are separate components; Axtell shares ZI's series render) — with
-the **tolerance** (Schelling) / **agent-count** (Sugarscape / Axtell) widget live. Each agent's
-decision runs inside the operator-built, `jco`-transpiled augmented-agent component (a generic confined
-actuator); the model policy + live params live in the host (`../wasm/demo/model-hosts.mjs`, validated
+The dropdown also offers the **WASM-component engines** — Schelling / Sugarscape / ZI / Axtell / DGA ×
+**C** / **C++** / **Rust** / **Endo.js** (C and C++ are separate components; Endo.js is a JS-in-wasm
+component; DGA additionally offers a **Julia** wasm column; Axtell shares ZI's series render) — with
+the **tolerance** (Schelling) / **agent-count** (Sugarscape / Axtell / DGA) widget live. Each agent's
+decision runs inside the operator-built (Endo.js rebuilt + node-validated 2026-09-08), `jco`-transpiled
+augmented-agent component (a generic confined actuator); the model policy + live params live in the
+host (`../wasm/demo/model-hosts.mjs`, validated
 in node by `wasm/demo/schelling-wasm.mjs`), which mediates every `ask`. These require the built
 artifacts in `wasm/wasm-artifacts/<lang>-augmented-transpiled/` (`wasm/scripts/build-*.sh`) and the
 server rooted at the repo; if absent, the viewer shows a "build the artifacts" message.
@@ -73,10 +75,11 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
   (each cell packs `sugar*1000 + spice`), so the anti-correlated sugar (NE/SW) and spice (NW/SE)
   mountains read as distinct warm/cool regions; hovering a cell reports `sugar S · spice P` (and `🧍
   agent` when one stands there). The two-good economics is also read from the series (price convergence,
-  Gini on sugar+spice wealth, TFP, `mean_r`, capital, births). The DGA is listed only for **Endo.js (live)** and **Python (trace)** — it is
-  Python-only, so no cross-language/wasm columns are offered; `viz/docs/dga-integration.md` documents
-  the operator path to add them, and the Endo.js port's fidelity to the Python source of record is
-  gated by `node viz/check_dga.mjs`.
+  Gini on sugar+spice wealth, TFP, `mean_r`, capital, births). The DGA is offered as **Endo.js (live)**,
+  **Python / C / C++ / Rust / Julia (trace)**, and the live wasm-component columns **C / C++ / Rust /
+  Endo.js** (full string/resource ABI) plus **Julia** (Route-W scalar-ABI component); the Endo.js
+  port's fidelity to the Python source of record is gated by `node viz/check_dga.mjs`, and
+  `viz/docs/dga-integration.md` documents the operator build path for the wasm columns.
 - **Satisfaction charts:** the live Schelling run plots `percentSatisfied` and `numSatisfied` (from the
   model's own convention — an isolated agent is content) alongside `segregation`/`unhappy`, one D3 line
   chart each. The one intentional deviation from the source tutorial (its isolated-agent handling) is
