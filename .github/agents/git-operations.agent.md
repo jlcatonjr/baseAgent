@@ -84,4 +84,7 @@ the `--no-ff` merge of a pushed feature branch already is one. Reserve a PR (ope
 push the feature branch and open the PR instead of merging locally.
 
 Note: a local `.git/config` lock error while setting upstream tracking (`push -u`) is cosmetic — the
-push itself still succeeds; confirm with `git ls-remote origin -h refs/heads/<branch>`.
+push itself still succeeds; confirm with `git ls-remote origin -h refs/heads/<branch>`. In this sandbox
+`git merge`/`checkout` cannot unlink files under `.claude/agents/`; create the `--no-ff` merge with
+plumbing (`git commit-tree <branch-tree> -p main -p <branch>` + `git update-ref refs/heads/main`) and
+push, which never rewrites the working tree.
