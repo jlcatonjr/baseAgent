@@ -1,0 +1,114 @@
+{
+  "model": "sugarscape",
+  "engine": "endojs",
+  "pathway": "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
+  "policy": "model's own endogenous decision (baseline; no LLM)",
+  "generated": "2026-09-09T01:11:07.744Z",
+  "params": {
+    "n": 400
+  },
+  "ticks": 150,
+  "seeds": [
+    1,
+    7,
+    42
+  ],
+  "representative_trace": "traces/endojs-sugarscape.trace.json",
+  "neutrality_invariants": {
+    "rng_draws_zero": true,
+    "one_ask_per_step": true
+  },
+  "per_seed": [
+    {
+      "seed": 1,
+      "ticks": 150,
+      "final_scalars": {
+        "population": 261,
+        "gini": 0.3773
+      },
+      "asks": 41228,
+      "steps": 41228,
+      "rng_draws": 0,
+      "series_digest": "78000aedd77020e7",
+      "assertions": [
+        {
+          "name": "population monotone non-increasing",
+          "pass": true
+        },
+        {
+          "name": "final < start (die-off)",
+          "pass": true
+        },
+        {
+          "name": "last-quarter plateau (flat <= max(3, 5%))",
+          "pass": true
+        },
+        {
+          "name": "wealth Gini > 0.25 (emergent inequality)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "ticks": 150,
+      "final_scalars": {
+        "population": 254,
+        "gini": 0.3598
+      },
+      "asks": 40583,
+      "steps": 40583,
+      "rng_draws": 0,
+      "series_digest": "a0e3ae7d2172c6cd",
+      "assertions": [
+        {
+          "name": "population monotone non-increasing",
+          "pass": true
+        },
+        {
+          "name": "final < start (die-off)",
+          "pass": true
+        },
+        {
+          "name": "last-quarter plateau (flat <= max(3, 5%))",
+          "pass": true
+        },
+        {
+          "name": "wealth Gini > 0.25 (emergent inequality)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "ticks": 150,
+      "final_scalars": {
+        "population": 235,
+        "gini": 0.3698
+      },
+      "asks": 38126,
+      "steps": 38126,
+      "rng_draws": 0,
+      "series_digest": "b4e156399b891314",
+      "assertions": [
+        {
+          "name": "population monotone non-increasing",
+          "pass": true
+        },
+        {
+          "name": "final < start (die-off)",
+          "pass": true
+        },
+        {
+          "name": "last-quarter plateau (flat <= max(3, 5%))",
+          "pass": true
+        },
+        {
+          "name": "wealth Gini > 0.25 (emergent inequality)",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "all_pass": true
+}

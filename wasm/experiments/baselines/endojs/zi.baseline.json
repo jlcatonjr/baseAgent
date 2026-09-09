@@ -1,0 +1,88 @@
+{
+  "model": "zi",
+  "engine": "endojs",
+  "pathway": "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
+  "policy": "model's own endogenous decision (baseline; no LLM)",
+  "generated": "2026-09-09T01:11:07.858Z",
+  "params": {},
+  "ticks": 1500,
+  "seeds": [
+    0,
+    1,
+    7
+  ],
+  "representative_trace": "traces/endojs-zi.trace.json",
+  "neutrality_invariants": {
+    "rng_draws_zero": true,
+    "one_ask_per_step": true
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "ticks": 1500,
+      "final_scalars": {
+        "ce_price": 105,
+        "mean_price": 104.2008
+      },
+      "asks": 60000,
+      "steps": 60000,
+      "rng_draws": 0,
+      "series_digest": "269e5d92e90e7f9e",
+      "assertions": [
+        {
+          "name": "mean price converged (|mean - CE| < 15)",
+          "pass": true
+        },
+        {
+          "name": "CE price is the schedule constant (105)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "ticks": 1500,
+      "final_scalars": {
+        "ce_price": 105,
+        "mean_price": 103.5809
+      },
+      "asks": 60000,
+      "steps": 60000,
+      "rng_draws": 0,
+      "series_digest": "e92ca1644694ad25",
+      "assertions": [
+        {
+          "name": "mean price converged (|mean - CE| < 15)",
+          "pass": true
+        },
+        {
+          "name": "CE price is the schedule constant (105)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "ticks": 1500,
+      "final_scalars": {
+        "ce_price": 105,
+        "mean_price": 103.8831
+      },
+      "asks": 60000,
+      "steps": 60000,
+      "rng_draws": 0,
+      "series_digest": "f2540c96fd1b6a03",
+      "assertions": [
+        {
+          "name": "mean price converged (|mean - CE| < 15)",
+          "pass": true
+        },
+        {
+          "name": "CE price is the schedule constant (105)",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "all_pass": true
+}

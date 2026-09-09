@@ -1,0 +1,99 @@
+{
+  "model": "schelling",
+  "engine": "endojs",
+  "pathway": "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
+  "policy": "model's own endogenous decision (baseline; no LLM)",
+  "generated": "2026-09-09T01:11:07.465Z",
+  "params": {
+    "threshold": 0.55
+  },
+  "ticks": 40,
+  "seeds": [
+    1,
+    7,
+    42
+  ],
+  "representative_trace": "traces/endojs-schelling.trace.json",
+  "neutrality_invariants": {
+    "rng_draws_zero": true,
+    "one_ask_per_step": true
+  },
+  "per_seed": [
+    {
+      "seed": 1,
+      "ticks": 40,
+      "final_scalars": {
+        "segregation": 0.923
+      },
+      "asks": 28800,
+      "steps": 28800,
+      "rng_draws": 0,
+      "series_digest": "510622cf9b6bc21c",
+      "assertions": [
+        {
+          "name": "seg0 < 0.60 (near-random mix)",
+          "pass": true
+        },
+        {
+          "name": "segN - seg0 > 0.20 (segregation rises)",
+          "pass": true
+        },
+        {
+          "name": "segN > 0.75 (strongly segregated)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 7,
+      "ticks": 40,
+      "final_scalars": {
+        "segregation": 0.9197
+      },
+      "asks": 28800,
+      "steps": 28800,
+      "rng_draws": 0,
+      "series_digest": "3ae651bb8f0bb8b9",
+      "assertions": [
+        {
+          "name": "seg0 < 0.60 (near-random mix)",
+          "pass": true
+        },
+        {
+          "name": "segN - seg0 > 0.20 (segregation rises)",
+          "pass": true
+        },
+        {
+          "name": "segN > 0.75 (strongly segregated)",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "ticks": 40,
+      "final_scalars": {
+        "segregation": 0.9115
+      },
+      "asks": 28800,
+      "steps": 28800,
+      "rng_draws": 0,
+      "series_digest": "bf48fc3b41ffd9a8",
+      "assertions": [
+        {
+          "name": "seg0 < 0.60 (near-random mix)",
+          "pass": true
+        },
+        {
+          "name": "segN - seg0 > 0.20 (segregation rises)",
+          "pass": true
+        },
+        {
+          "name": "segN > 0.75 (strongly segregated)",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "all_pass": true
+}
