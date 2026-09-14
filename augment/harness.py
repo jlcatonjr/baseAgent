@@ -25,6 +25,19 @@ Contracts every model must honour
   False`): the probability is 0 (`validate_harness` refuses a non-zero slider), every `uses_harness` is
   False (`assign_uses_harness`/`inherit_uses_harness` return False with NO draw), and the flag can never
   be mutated to True (`inherit_uses_harness` never calls the mutator when off).
+* **Math via tools — an agent NEVER performs arithmetic in the model itself (binding rule for EVERY
+  harness, minimal or not).** Any mathematical calculation a decision requires — a welfare/utility
+  function, a price, a marginal rate, a comparison over computed quantities — MUST be produced by a
+  deterministic TOOL (an in-code function / script), and the harness hands the model only the tool's
+  OUTPUTS to SELECT or DECIDE among; the model never computes them. The minimal harness satisfies this by
+  construction: the rule IS code (e.g. `rule_m_choice`, `cobb_douglas_welfare`), so no arithmetic is ever
+  delegated. A non-minimal (LLM) harness MUST expose the arithmetic as a tool and confine the model to
+  choosing over pre-computed values — presenting raw operands and a formula and asking the model to
+  compute is a contract violation. Empirical basis (2026-09-14 capability screen): low/mid-tier LLMs
+  follow simple comparison / argmax rules reliably (~70-100% — single-good Rule-M; Axtell argmax over
+  pre-computed welfare hit 100%) but collapse to ~chance (≈15-40% vs a 15% random baseline) on the
+  Cobb-Douglas welfare rule, which needs fractional-exponent arithmetic. So the arithmetic lives in a
+  tool; the model's job is selection, not calculation.
 
 This module is dependency-light: only `models.sugarscape_genetics.mutate_boolean` for the heritable-flag
 mutation (imported lazily so a plain model need not pull it). No harness *class* is defined — the minimal
@@ -43,7 +56,12 @@ def minimal_decide(rule: Callable[[], T]) -> T:
     and its own rng; the harness's decision IS `rule()`. Invoke it exactly once per agent per tick (seam
     cardinality) so it is the sole consumer of that decision's rng — then it is byte-identical to applying
     the rule directly. This is the seam a future non-minimal harness dispatch replaces on the
-    harness-user branch."""
+    harness-user branch.
+
+    `rule` embodies the "math via tools" contract (see the module docstring): all arithmetic the decision
+    needs is already computed inside this deterministic callable, so nothing is ever delegated to a model.
+    A non-minimal harness replacing this branch must keep that property — hand the model pre-computed
+    values to select among, never raw operands to calculate."""
     return rule()
 
 
