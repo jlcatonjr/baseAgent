@@ -50,6 +50,7 @@ class SugarscapeModel(Model):
                  llm_agents: object = False, backend: object = None,
                  llm_budget: Optional[int] = None, llm_agent_cls: object = None,
                  exchange: bool = False, decisions: str = "rule", separation: int = 0,
+                 sugar_bias: float = 0.0,
                  spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
                  survival_rule: str = "either", reproduction: bool = False,
                  breeds: object = "optimizer", herding: bool = False,
@@ -80,6 +81,20 @@ class SugarscapeModel(Model):
                 "over the two-good landscape."
             )
         self._separation = separation
+        # MAP-BIAS SLIDER (opt-in, default 0.0 = balanced). Scales patch capacities so the GLOBAL
+        # balance metric (Σsugar_cap − Σspice_cap)/(Σsugar_cap + Σspice_cap) equals `sugar_bias`
+        # (exactly, when the base map is symmetric — the default opposed landscape is). Positive → a
+        # sugar-richer map, negative → spice-richer. Non-integer scaling floats the capacities (and thus
+        # harvest), so it is an opt-in regime; at 0.0 the landscape is byte-identical. Requires exchange.
+        if not (isinstance(sugar_bias, (int, float)) and not isinstance(sugar_bias, bool)
+                and -1.0 < float(sugar_bias) < 1.0):
+            raise ValueError(f"sugar_bias must be a float in the open interval (-1, 1) (got {sugar_bias!r}).")
+        if sugar_bias != 0.0 and not self._exchange:
+            raise ValueError(
+                "sugar_bias != 0 requires exchange=True — the sugar/spice map balance is only defined "
+                "over the two-good landscape."
+            )
+        self._sugar_bias = float(sugar_bias)
         self._survival_rule = survival_rule
         self._trade_manager = None
         self._trade_budget = llm_budget
@@ -250,6 +265,11 @@ class SugarscapeModel(Model):
             # default landscape stays byte-identical (parity firewall).
             if self._separation:
                 self._apply_separation(width, height)
+            # Map-bias slider AFTER separation: separation is per-patch conserving (it preserves each
+            # patch's sugar+spice total), so applying the global scale last makes the reported balance
+            # equal `sugar_bias` regardless of the separation setting.
+            if self._sugar_bias != 0.0:
+                self._apply_sugar_bias(width, height)
             self._market = Market(self.grid)
             # Trade decision backend (D2 reservation-price lever) — EITHER-OR: `nn` | `llm`. Both ride ONE
             # CapabilityManager (grant/budget/revoke/telemetry). `nn` self-provisions a frozen sklearn
@@ -519,6 +539,37 @@ class SugarscapeModel(Model):
                         self.field.set_capacity(cell, p + move, "spice")
                 # s == p (on the dividing line): no preferred side, left unchanged.
 
+    def _apply_sugar_bias(self, width: int, height: int) -> None:
+        """Bias the whole map toward sugar or spice (CONSTRUCTION-ONLY). Scale every patch's sugar
+        capacity by ``(1 + sugar_bias)`` and spice capacity by ``(1 - sugar_bias)`` so the global balance
+        metric equals ``sugar_bias`` (see `sugar_spice_balance`). rng-free and per-patch independent, so
+        it never perturbs the agent draw order; guarded upstream at ``sugar_bias == 0`` so the default
+        landscape is byte-identical. Capacities become non-integer — sugar is a real-valued good in the
+        exchange tier, and spice already is — so harvest of both goods is float under a non-zero bias."""
+        b = self._sugar_bias
+        for x in range(width):
+            for y in range(height):
+                cell = (x, y)
+                s = self.field.capacity_at(cell, "sugar")
+                p = self.field.capacity_at(cell, "spice")
+                self.field.set_capacity(cell, s * (1.0 + b), "sugar")
+                self.field.set_capacity(cell, p * (1.0 - b), "spice")
+
+    def sugar_spice_balance(self) -> float:
+        """The map's global sugar/spice balance: ``(Σsugar_cap − Σspice_cap)/(Σsugar_cap + Σspice_cap)``
+        over all patches — 0.0 balanced, → +1 sugar-only, → −1 spice-only. This is the "slider value":
+        it equals the `sugar_bias` constructor argument whenever the base map is symmetric
+        (Σsugar_cap == Σspice_cap, true for the default opposed landscape). Returns 0.0 for a single-good
+        model (no spice)."""
+        if not self._exchange:
+            return 0.0
+        s = sum(self.field.capacity_at((x, y), "sugar")
+                for x in range(self.grid.width) for y in range(self.grid.height))
+        p = sum(self.field.capacity_at((x, y), "spice")
+                for x in range(self.grid.width) for y in range(self.grid.height))
+        total = s + p
+        return (s - p) / total if total else 0.0
+
     def _reap(self) -> None:
         dead = [a for a in self.agents if not a.alive]
         for a in dead:
@@ -634,8 +685,13 @@ class SugarscapeModel(Model):
             rng = parent.cap("rng")                 # ALL child-creation draws from the parent's stream
             birth_cell = empties[0] if len(empties) == 1 else rng.choice(empties)
             crit = parent.reproduction_criteria()
-            gift = {g: crit[g] / 2.0 for g in parent.good}          # child gets half each criterion
-            gift["sugar"] = int(gift["sugar"])                      # sugar is integer (conserved exactly)
+            # FLOAT-SUGAR fix (price-convergence remediation): the child receives the EXACT half of each
+            # reproduction criterion, sugar included. The former `int(gift["sugar"])` floored the sugar
+            # gift, systematically short-changing the child's sugar (spice was never floored) — a raw
+            # integer-sugar asymmetry that biased the reproduction-Optimizer market price below 1. Sugar
+            # is now a real-valued good in the exchange tier, symmetric with spice; conservation stays
+            # exact (the parent is debited the same float). Only the reproduction path is affected.
+            gift = {g: crit[g] / 2.0 for g in parent.good}          # child gets exactly half each criterion
             for g in parent.good:                                   # parent-debited transfer (Invariant I)
                 parent.good[g] -= gift[g]
             parent.sugar = parent.good["sugar"]

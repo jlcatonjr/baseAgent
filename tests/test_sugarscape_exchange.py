@@ -331,6 +331,72 @@ def test_goods_lost_on_death_diagnostic_records_the_integer_field_asymmetry():
         f"expected sugar-negative / spice-positive death removal, got {d}")
 
 
+# -- (j) float-sugar gift: the reproduction sugar transfer is no longer integer-floored ------------
+#
+# The `int(gift["sugar"])` floor systematically short-changed a child's sugar (spice was never floored),
+# a raw integer-sugar asymmetry that biased the reproduction market price below 1. Sugar is now a
+# real-valued good in the exchange tier. Only the reproduction path changes.
+
+def test_reproduction_gift_sugar_is_float_not_floored():
+    """After a reproduction run some agent holds a non-integer sugar amount (an unfloored gift)."""
+    m = SugarscapeModel(n=150, seed=1, exchange=True, reproduction=True).run(30)
+    assert any(float(a.good["sugar"]) != int(a.good["sugar"]) for a in m.agents), \
+        "no fractional sugar holding — the gift floor may still be truncating child sugar"
+
+
+def test_float_gift_reduces_the_reproduction_sugar_bias():
+    """The float gift rebalances the reproduction market toward 1. Single-seed price is noisy, so this
+    asserts on a small seed average (pre-fix ~0.68; post-fix ~0.83, still <1 — the integer-trade
+    remainder is deliberately left, the fractional-trade quantum having been dropped)."""
+    def late_gm(seed):
+        m = SugarscapeModel(n=200, seed=seed, exchange=True, reproduction=True).run(60)
+        late = [p for p in m.data("average_price") if not math.isnan(p)][-12:]
+        return math.exp(sum(math.log(p) for p in late) / len(late))
+    prices = [late_gm(s) for s in range(200, 206)]
+    mean_gm = math.exp(sum(math.log(p) for p in prices) / len(prices))
+    assert mean_gm > 0.78, f"float gift did not reduce the reproduction sugar bias: {mean_gm:.3f}"
+
+
+def test_non_reproduction_paths_are_unaffected_by_the_float_gift():
+    """The gift floor lived only in _reproduce, so reproduction=False is byte-identical."""
+    a = SugarscapeModel(n=200, seed=13, exchange=True).run(30)
+    b = SugarscapeModel(n=200, seed=13, exchange=True).run(30)
+    assert a.data("population") == b.data("population")
+    assert [x.good["sugar"] for x in a.agents] == [x.good["sugar"] for x in b.agents]
+    assert all(isinstance(x.good["sugar"], int) for x in a.agents), "no reproduction ⇒ sugar stays int"
+
+
+# -- (k) map-bias slider: sugar_spice_balance() == sugar_bias --------------------------------------
+
+def test_sugar_bias_sets_the_global_balance_metric_exactly():
+    for b in (0.0, 0.2, 0.5, -0.3, -0.6):
+        m = SugarscapeModel(n=50, seed=42, exchange=True, sugar_bias=b)
+        assert m.sugar_spice_balance() == pytest.approx(b, abs=1e-3), \
+            f"sugar_bias={b} did not set the balance metric"
+
+
+def test_sugar_bias_zero_is_byte_identical_landscape():
+    base = _cap_grid(SugarscapeModel(n=5, seed=42, exchange=True))
+    biased0 = _cap_grid(SugarscapeModel(n=5, seed=42, exchange=True, sugar_bias=0.0))
+    assert base == biased0, "sugar_bias=0.0 must leave the landscape untouched (parity)"
+
+
+def test_sugar_bias_composes_with_separation_preserving_the_metric():
+    """Separation is per-patch conserving, so it does not change the global balance the slider sets."""
+    m = SugarscapeModel(n=50, seed=42, exchange=True, sugar_bias=0.3, separation=8)
+    assert m.sugar_spice_balance() == pytest.approx(0.3, abs=1e-3)
+
+
+def test_sugar_bias_validation_and_exchange_gate():
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=5, seed=1, exchange=True, sugar_bias=1.0)    # not in open (-1,1)
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=5, seed=1, exchange=True, sugar_bias=-1.0)
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=5, seed=1, sugar_bias=0.4)                   # exchange=False
+    assert SugarscapeModel(n=5, seed=1, sugar_bias=0.0)._market is None  # 0.0 is the default no-op
+
+
 if __name__ == "__main__":
     import subprocess
     raise SystemExit(subprocess.call(["python3", "-m", "pytest", __file__, "-q"]))

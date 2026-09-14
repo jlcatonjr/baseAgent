@@ -160,7 +160,10 @@ def test_elitist_is_deterministic_and_distinct_from_off():
     e2 = _repro(7, directed_mutation="elitist").run(30)
     off = _repro(7).run(30)
     assert e1.data("population") == e2.data("population")           # deterministic
-    assert [round(x.theta, 4) for x in e1.agents][:6] != [round(x.theta, 4) for x in off.agents][:6]
+    # Elitist directed mutation nudges CHILD thetas toward the fittest parent, so its effect shows in
+    # the population theta distribution (the first few agents are gen-0 survivors whose thetas are
+    # unnudged, so a head-slice is a fragile comparison — use the whole population).
+    assert [round(x.theta, 4) for x in e1.agents] != [round(x.theta, 4) for x in off.agents]
 
 
 def test_elitist_target_uses_children_not_wealth_deterministic_tiebreak():
