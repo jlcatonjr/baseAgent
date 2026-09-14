@@ -60,7 +60,8 @@ class SugarscapeModel(Model):
                  directed_mutation: str = "off", mutation_controller: object = None,
                  mutation_budget: Optional[int] = None,
                  policy: bool = False, policy_controller: object = None,
-                 policy_budget: Optional[int] = None, decision_recorder: object = None) -> None:
+                 policy_budget: Optional[int] = None, decision_recorder: object = None,
+                 agentic_harness: bool = False, harness_prob: float = 0.0) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
 
@@ -95,6 +96,17 @@ class SugarscapeModel(Model):
                 "over the two-good landscape."
             )
         self._sugar_bias = float(sugar_bias)
+        # MINIMAL AGENT HARNESS (opt-in, default OFF). `agentic_harness` is the master switch; when off,
+        # `harness_prob` must be 0, every agent's `uses_harness` is False, and it can never be inherited
+        # True (validate/assign/inherit enforce all three). When on, `harness_prob` is the per-agent
+        # probability of using a harness; a harness agent makes the SAME decision via `minimal_decide`
+        # (byte-identical placebo). Membership is drawn from a dedicated ("harness", id) substream so a
+        # minimal harness never perturbs the main/genome draws (parity + placebo). See augment/harness.py.
+        from augment.harness import validate_harness  # lazy: plain path need not import
+        validate_harness(agentic_harness, harness_prob)
+        self._agentic_harness = bool(agentic_harness)
+        self._harness_prob = float(harness_prob)
+        self.harness_decisions = 0     # cumulative living harness-agent activations (telemetry)
         self._survival_rule = survival_rule
         self._trade_manager = None
         self._trade_budget = llm_budget
@@ -358,6 +370,9 @@ class SugarscapeModel(Model):
             if self._herding:
                 self.collect("herder_share", lambda m: (
                     sum(1 for a in m.agents if a.herder) / len(m.agents)) if m.agents else 0.0)
+            if self._agentic_harness:
+                self.collect("harness_share", lambda m: (
+                    sum(1 for a in m.agents if a.uses_harness) / len(m.agents)) if m.agents else 0.0)
             return
 
         for i in range(n):
@@ -368,6 +383,7 @@ class SugarscapeModel(Model):
             cls = (llm_agent_cls or LLMSugarAgent) if is_llm else SugarAgent
             # construct, place (view is bound to position), then endow the scoped view (+ model if LLM).
             a = cls(aid=i, vision=vision, metabolism=metabolism, sugar=sugar, endowment=Endowment())
+            self._assign_harness(a, i)   # off-sequence draw; no-op (False, no draw) when the switch is off
             self.grid.place(a, cells[i])
             caps = dict(
                 sugar=SugarView(self.grid, self.field, a, vision),
@@ -381,6 +397,9 @@ class SugarscapeModel(Model):
 
         self.collect("population", lambda m: len(m.agents))
         self.collect("total_sugar", lambda m: sum(ag.sugar for ag in m.agents))
+        if self._agentic_harness:
+            self.collect("harness_share", lambda m: (
+                sum(1 for a in m.agents if a.uses_harness) / len(m.agents)) if m.agents else 0.0)
 
     def _build_two_good_agents(self, n, cells, vision_max, metabolism_max, spice_metabolism_max,
                                sugar_min, sugar_max, spice_min, spice_max) -> None:
@@ -437,6 +456,7 @@ class SugarscapeModel(Model):
                                       endowment=Endowment(), theta=theta, mut_rate=mut_rate,
                                       gamma=gamma, delta=delta,   # latent for Optimizers (breed_mutation)
                                       herder=herder, herd_metric=herd_metric)
+            self._assign_harness(a, i)   # off-sequence draw; no-op when the switch is off
             self.grid.place(a, cells[i])
             caps = dict(
                 resource=ResourceView(self.grid, self.field, a, vision),
@@ -468,6 +488,14 @@ class SugarscapeModel(Model):
         if b == "basic" or b == 1:
             return True
         return self.rng.random() < float(b)
+
+    def _assign_harness(self, agent, aid) -> None:
+        """Set a gen-0 agent's minimal-harness membership from a DEDICATED `("harness", aid)` substream —
+        off the main/genome streams, so enabling a minimal harness never perturbs any other draw (parity
+        + placebo). A no-op that returns False WITHOUT drawing when the master switch is off."""
+        from augment.harness import assign_uses_harness  # lazy: plain path never imports it
+        agent.uses_harness = assign_uses_harness(
+            self._agentic_harness, self._harness_prob, self.rng_substream(("harness", aid)))
 
     def _build_landscape(self, width: int, height: int) -> None:
         peaks = ((round(0.70 * width), round(0.30 * height)),
@@ -589,6 +617,14 @@ class SugarscapeModel(Model):
     def step(self) -> None:
         self.field.grow()                          # Rule G
         self.scheduler.step(self.agents, self.rng)  # Rule M (per agent: move + harvest)
+        if self._agentic_harness:
+            # Telemetry only: tally the living harness agents that just acted (one movement decision each,
+            # routed through minimal_decide). Pure observation — never affects a decision or the rng.
+            # Exact on the RULE path (every living agent's movement `_choose` goes through `_harnessed`).
+            # The harness and LLM tiers are not designed to be combined; if `llm_agents` were also set, an
+            # `LLMSugarAgent`'s movement bypasses the harness seam, so a harness-flagged LLM agent would be
+            # over-counted here — a gate to resolve before ever unifying the two "who decides" axes.
+            self.harness_decisions += sum(1 for a in self.agents if a.alive and a.uses_harness)
         if self._exchange:
             # Trade tier: each augmented agent decides its reservation markup ONCE (from own state + the
             # PUBLIC previous-period price), then Rule T (trade), then metabolism/death — trade BEFORE
@@ -702,6 +738,16 @@ class SugarscapeModel(Model):
             # Basic: theta/gamma/delta/r). `self._herding` gates the extra Boolean-inheritance draws.
             child = parent.make_child(child_aid, gift, rng, self._herding, self._breed_mutation,
                                       self._r_scale)
+            if self._agentic_harness:
+                # Heritable minimal-harness membership. CRITICAL (audit): drawn from a DEDICATED
+                # `("harness", child_aid)` substream, NOT the parent's `rng` — mutating on the parent
+                # stream would shift its birth-cell / future movement draws and break the placebo
+                # (minimal-harness-on must equal off). `make_child` itself draws nothing for the harness.
+                # Clamped False (no draw) when the switch is off, so it can never be inherited True then.
+                from augment.harness import inherit_uses_harness
+                child.uses_harness = inherit_uses_harness(
+                    self._agentic_harness, parent.uses_harness, child.mut_rate,
+                    self.rng_substream(("harness", child_aid)))
             if self._param_controller is not None:
                 self._apply_param_controller(child)   # S3: model-owned one-shot, AFTER make_child
             if self._directed_mutation != "off":

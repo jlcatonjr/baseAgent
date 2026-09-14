@@ -118,12 +118,18 @@ class SchellingAgent(Agent):
     move) and ``rng`` (private randomness). No model back-reference, no whole-grid handle.
     """
 
-    __slots__ = ("kind", "threshold")
+    # `uses_harness` (base slot, inherited by the LLM subclass): the per-agent MINIMAL-HARNESS membership
+    # flag. False unless the model runs with `agentic_harness=True`; then the model assigns it at
+    # construction from a dedicated off-sequence substream. When True the agent picks its relocation
+    # TARGET via `augment.harness.minimal_decide` (the SAME random-empty-cell rule) — byte-identical
+    # placebo. Not heritable (Schelling has no reproduction). Meaningful on PLAIN agents only.
+    __slots__ = ("kind", "threshold", "uses_harness")
 
     def __init__(self, aid, kind: int, threshold: float, endowment=None) -> None:
         super().__init__(aid=aid, endowment=endowment)
         self.kind = kind            # public: the ONLY field a neighbour census may read
         self.threshold = threshold
+        self.uses_harness = False   # model overrides after construction when agentic_harness is on
 
     def happy(self) -> bool:
         """Content iff the same-kind fraction of occupied neighbours meets the threshold.
@@ -137,13 +143,24 @@ class SchellingAgent(Agent):
         return (same / total) >= self.threshold
 
     def step(self) -> None:
-        """One activation: if unhappy, move to a random nearby empty cell (if any exists)."""
+        """One activation: if unhappy, move to a random nearby empty cell (if any exists).
+
+        MINIMAL HARNESS (the once-per-step, sole-rng-consumer relocation-target seam): the "unhappy ⇒
+        relocate" rule stays model-owned; only the TARGET choice is the agent's decision, routed through
+        `minimal_decide` when `uses_harness` (the SAME `rng.choice(empties)` — byte-identical placebo),
+        matching the existing LLM target-choice seam."""
         if self.happy():
             return
         census = self.cap("census")
         empties = census.empty_cells()
         if empties:
-            census.move_to(self.cap("rng").choice(empties))
+            rng = self.cap("rng")
+            rule = lambda: rng.choice(empties)   # noqa: E731 - sole rng consumer of this decision
+            if self.uses_harness:
+                from augment.harness import minimal_decide   # lazy: plain path never imports it
+                census.move_to(minimal_decide(rule))
+            else:
+                census.move_to(rule())
 
 
 class LLMSchellingAgent(SchellingAgent):
@@ -209,10 +226,20 @@ class SchellingModel(Model):
         backend: object = None,
         llm_budget=None,
         llm_agent_cls: object = None,
+        agentic_harness: bool = False,
+        harness_prob: float = 0.0,
     ) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
         self.threshold = threshold
+        # MINIMAL AGENT HARNESS (opt-in, default OFF) — see augment/harness.py + SchellingAgent.step.
+        # Master switch off ⇒ prob must be 0, every uses_harness False (no draw). Membership is drawn
+        # from a dedicated ("harness", i) substream so a minimal harness never perturbs the main rng
+        # (parity + placebo). Not heritable (no reproduction); meaningful on plain agents only.
+        from augment.harness import validate_harness  # lazy
+        validate_harness(agentic_harness, harness_prob)
+        self._agentic_harness = bool(agentic_harness)
+        self._harness_prob = float(harness_prob)
 
         # LLM tier — OPT-IN, default OFF (see SugarscapeModel for the rationale). Fail-closed: a set
         # `llm_agents` with no injected backend refuses rather than silently running plain (H4).
@@ -240,6 +267,10 @@ class SchellingModel(Model):
             is_llm = self._select_llm(llm_agents)
             cls = (llm_agent_cls or LLMSchellingAgent) if is_llm else SchellingAgent
             agent = cls(aid=i, kind=kind, threshold=threshold)
+            if self._agentic_harness:                        # off-sequence draw (no-op when switch off)
+                from augment.harness import assign_uses_harness
+                agent.uses_harness = assign_uses_harness(
+                    self._agentic_harness, self._harness_prob, self.rng_substream(("harness", i)))
             self.grid.place(agent, cells[i])                 # place first — census binds to position
             locale = self.grid.locale_for(agent, radius=radius, moore=True)
             # POLA endowment: a narrow neighbour census (NOT the raw locale) + a private RNG stream
@@ -260,6 +291,12 @@ class SchellingModel(Model):
         # fraction of occupied neighbours across the population (the segregation index).
         self.collect("segregation", lambda m: m.mean_same_kind_fraction())
         self.collect("unhappy", lambda m: m.count_unhappy())
+        if self._agentic_harness:
+            # Membership share over the fixed population (Schelling removes no agents) — the slider's
+            # observable. No per-decision counter: the relocation seam is conditional (happy agents skip
+            # it), so a firing count would need a marker; harness_share is the exact, primary telemetry.
+            self.collect("harness_share", lambda m: (
+                sum(1 for a in m.agents if a.uses_harness) / len(m.agents)) if m.agents else 0.0)
 
     # -- model-owned observation (authority root; not exposed to agents) -------------------------
     def mean_same_kind_fraction(self) -> float:

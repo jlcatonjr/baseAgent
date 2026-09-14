@@ -168,7 +168,12 @@ class ZITrader(Agent):
     surplus from it. Authority comes solely from the endowed `market` handle + `rng` stream.
     """
 
-    __slots__ = ("role", "valuation", "active", "surplus")
+    # `uses_harness` (base slot, inherited by LLMTrader): per-agent MINIMAL-HARNESS membership. False
+    # unless the model runs with `agentic_harness=True`; then assigned at construction from a dedicated
+    # off-sequence substream. When True the trader draws its no-loss quote price via
+    # `augment.harness.minimal_decide` (the SAME rng draw — byte-identical placebo). Not heritable (no
+    # reproduction). Meaningful on plain ZI traders only.
+    __slots__ = ("role", "valuation", "active", "surplus", "uses_harness")
 
     def __init__(self, aid: object, role: str, valuation: int) -> None:
         super().__init__(aid)
@@ -176,6 +181,7 @@ class ZITrader(Agent):
         self.valuation = valuation      # PRIVATE: buyer value or seller cost
         self.active = True              # holds an untraded unit this period
         self.surplus = 0               # realized this period
+        self.uses_harness = False       # model overrides after construction when agentic_harness is on
 
     def reset_period(self) -> None:
         self.active = True
@@ -193,18 +199,30 @@ class ZITrader(Agent):
             self._settle(fill)
             return
 
-        # ZI-C: post a RANDOM price inside the no-loss budget constraint.
+        # ZI-C: post a RANDOM price inside the no-loss budget constraint. MINIMAL HARNESS (the
+        # once-per-posting-step, sole-rng-consumer quote seam): the no-loss RANGE stays model/market
+        # owned; only the price draw is the agent's decision, routed through `minimal_decide` when
+        # `uses_harness` — the SAME `rng.randint`, byte-identical placebo (matches the LLM `request_value`
+        # seam). A filled/inactive trader returns above and never fires the seam.
         if self.role == "buyer":
             # bid ~ Uniform[1, value]; a ZI-C buyer never bids above its redemption value.
-            price = rng.randint(1, self.valuation)
-            result = market.post_bid(price)
+            rule = lambda: rng.randint(1, self.valuation)                 # noqa: E731
+            result = market.post_bid(self._harness_price(rule))
         else:
             # ask ~ Uniform[cost, ceiling]; a ZI-C seller never asks below its cost.
-            price = rng.randint(self.valuation, market.ceiling())
-            result = market.post_ask(price)
+            rule = lambda: rng.randint(self.valuation, market.ceiling())  # noqa: E731
+            result = market.post_ask(self._harness_price(rule))
 
         if result is not None:          # my own order crossed and executed immediately
             self._settle(result)
+
+    def _harness_price(self, rule):
+        """Route the quote-price draw through the minimal harness when this trader uses one — the SAME
+        `rule()` (a `rng.randint` in the no-loss range), byte-identical placebo, sole rng consumer."""
+        if self.uses_harness:
+            from augment.harness import minimal_decide   # lazy: plain path never imports it
+            return minimal_decide(rule)
+        return rule()
 
     def _settle(self, price: int) -> None:
         self.surplus = (self.valuation - price) if self.role == "buyer" else (price - self.valuation)
@@ -310,10 +328,19 @@ class ZIMarketModel(Model):
 
     def __init__(self, seed: int = 0, ceiling: int = 200,
                  llm_agents: object = False, backend: object = None, llm_budget=None,
-                 llm_agent_cls: object = None) -> None:
+                 llm_agent_cls: object = None,
+                 agentic_harness: bool = False, harness_prob: float = 0.0) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         values, costs = make_schedule()
         self.ceiling = ceiling
+        # MINIMAL AGENT HARNESS (opt-in, default OFF) — see augment/harness.py + ZITrader.step. Master
+        # switch off ⇒ prob must be 0, every uses_harness False (no draw). Membership drawn from a
+        # dedicated ("harness", aid) substream so a minimal harness never perturbs the main rng (parity +
+        # placebo). Not heritable (no reproduction). `harness_share()` reports the fixed-population share.
+        from augment.harness import validate_harness  # lazy
+        validate_harness(agentic_harness, harness_prob)
+        self._agentic_harness = bool(agentic_harness)
+        self._harness_prob = float(harness_prob)
         self.market = Market(ceiling=ceiling)             # the model owns the order book
         self.ce_price, self.ce_quantity, self.max_surplus = competitive_equilibrium(values, costs)
 
@@ -354,6 +381,10 @@ class ZIMarketModel(Model):
         is_llm = self._select_llm(self._llm_agents)
         cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader
         trader = cls(aid=aid, role=role, valuation=valuation)
+        if self._agentic_harness:                          # off-sequence draw; no-op when switch off
+            from augment.harness import assign_uses_harness
+            trader.uses_harness = assign_uses_harness(
+                self._agentic_harness, self._harness_prob, self.rng_substream(("harness", aid)))
         # POLA endowment: ONLY a market handle (bound to this trader) + a private RNG substream
         # (+ a mediated model handle for LLM traders — their ONLY added authority).
         caps = dict(
@@ -364,6 +395,12 @@ class ZIMarketModel(Model):
             caps["model"] = self._manager.grant(aid, budget=self._llm_budget)
         trader.endowment = Endowment(**caps)
         self.add(trader)
+
+    def harness_share(self) -> float:
+        """Share of the fixed trader population that uses a minimal harness (the slider's observable;
+        0.0 when the master switch is off). No per-decision counter: the quote seam is conditional (a
+        filled/inactive trader skips it), so membership share is the exact, primary telemetry."""
+        return (sum(1 for a in self.agents if a.uses_harness) / len(self.agents)) if self.agents else 0.0
 
     def fallback_rate(self) -> float:
         total = self.llm_decisions + self.fallback_decisions

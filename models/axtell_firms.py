@@ -289,12 +289,18 @@ class AxtellAgent(Agent):
     `choose_alternative`. Ties (within `utility_tolerance`) are broken by a private random draw.
     """
 
-    __slots__ = ("theta", "params")
+    # `uses_harness` (base slot, inherited by LLMFirmAgent): per-agent MINIMAL-HARNESS membership. False
+    # unless the model runs with `agentic_harness=True`; then assigned at construction from a dedicated
+    # off-sequence substream. When True the agent breaks the argmax-welfare tie via
+    # `augment.harness.minimal_decide` (the SAME `rng.randint` draw — byte-identical placebo). Not
+    # heritable (θ is fixed; no reproduction). Meaningful on plain agents only.
+    __slots__ = ("theta", "params", "uses_harness")
 
     def __init__(self, aid: int, theta: float, params: ModelParams) -> None:
         super().__init__(aid)
         self.theta = theta
         self.params = params
+        self.uses_harness = False   # model overrides after construction when agentic_harness is on
 
     def step(self) -> None:
         view: FirmView = self.cap("firm")
@@ -310,7 +316,15 @@ class AxtellAgent(Agent):
 
         max_welfare = max(w for _, _, w in alternatives)
         tied = [alt for alt in alternatives if max_welfare - alt[2] <= p.utility_tolerance]
-        tie_break = rng.randint(0, len(tied) - 1)          # private draw; ties are astronomically rare
+        # MINIMAL HARNESS (the once-per-activation, sole-rng-consumer tie-break seam): the argmax-welfare
+        # enumeration stays the rule; only the tie-break draw is the agent's decision, routed through
+        # `minimal_decide` when `uses_harness` — the SAME `rng.randint`, byte-identical placebo.
+        rule = lambda: rng.randint(0, len(tied) - 1)   # noqa: E731 - private tie-break draw
+        if self.uses_harness:
+            from augment.harness import minimal_decide  # lazy: plain path never imports it
+            tie_break = minimal_decide(rule)
+        else:
+            tie_break = rule()
         candidate, effort, _ = tied[tie_break]
         view.commit(candidate, effort)
 
@@ -378,10 +392,20 @@ class AxtellModel(Model):
     def __init__(self, seed: int = 0, params: ModelParams | None = None,
                  config: ModelConfig | None = None,
                  llm_agents: object = False, backend: object = None, llm_budget=None,
-                 llm_agent_cls: object = None) -> None:
+                 llm_agent_cls: object = None,
+                 agentic_harness: bool = False, harness_prob: float = 0.0) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.params = params if params is not None else ModelParams()
         self.config = config if config is not None else ModelConfig()
+        # MINIMAL AGENT HARNESS (opt-in, default OFF) — see augment/harness.py + AxtellAgent.step. Master
+        # switch off ⇒ prob must be 0, every uses_harness False (no draw). Membership drawn from a
+        # dedicated ("harness", aid) substream — off the MAIN activation rng — so a minimal harness never
+        # perturbs the event sequence (the exact-pathwise-recovery gate holds at default AND under a
+        # minimal harness). Not heritable (θ fixed; no reproduction). `harness_share()` is the observable.
+        from augment.harness import validate_harness  # lazy
+        validate_harness(agentic_harness, harness_prob)
+        self._agentic_harness = bool(agentic_harness)
+        self._harness_prob = float(harness_prob)
 
         # LLM tier — OPT-IN, default OFF (shared shape with SchellingModel / ZIMarketModel /
         # SugarscapeModel). FIRM-CHOICE-ONLY: an LLM agent's migration target is a mediated pick over
@@ -423,6 +447,10 @@ class AxtellModel(Model):
             is_llm = self._select_llm(llm_agents)
             cls = (llm_agent_cls or LLMFirmAgent) if is_llm else AxtellAgent
             agent = cls(aid, records[aid].theta, self.params)
+            if self._agentic_harness:                        # off-sequence draw; no-op when switch off
+                from augment.harness import assign_uses_harness
+                agent.uses_harness = assign_uses_harness(
+                    self._agentic_harness, self._harness_prob, self.rng_substream(("harness", aid)))
             caps = dict(
                 firm=FirmView(self.registry, aid),
                 rng=self.rng_substream(aid),
@@ -432,6 +460,12 @@ class AxtellModel(Model):
             agent.endowment = self.endow(**caps)
             self.add(agent)
         self._by_id = {a.aid: a for a in self.agents}
+
+    def harness_share(self) -> float:
+        """Share of the fixed agent population that uses a minimal harness (the slider's observable; 0.0
+        when the master switch is off). No per-activation counter here — `harness_share` is the exact,
+        primary telemetry, and the population is fixed (no reproduction)."""
+        return (sum(1 for a in self.agents if a.uses_harness) / len(self.agents)) if self.agents else 0.0
 
     # -- LLM tier plumbing (shared shape with SchellingModel / ZIMarketModel) ---------------------
     def _select_llm(self, llm_agents: object) -> bool:

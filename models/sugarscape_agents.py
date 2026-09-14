@@ -218,7 +218,12 @@ class SugarAgent(Agent):
     no `SugarField`, no LLM. Death (sugar < 0) is signalled by clearing ``alive``; the model reaps.
     """
 
-    __slots__ = ("vision", "metabolism", "sugar", "alive")
+    # `uses_harness` (base slot, inherited by every subclass): the per-agent MINIMAL-HARNESS membership
+    # flag. False for the whole population unless the model runs with `agentic_harness=True`; then the
+    # model assigns it (init) / inherits it (reproduction) from a dedicated off-sequence substream. When
+    # True the agent makes its decision via `augment.harness.minimal_decide` — the SAME rule, so the run
+    # is byte-identical (placebo). Never mutated to True while the master switch is off.
+    __slots__ = ("vision", "metabolism", "sugar", "alive", "uses_harness")
 
     def __init__(self, aid: object, vision: int, metabolism: int, sugar: int,
                  endowment: Endowment) -> None:
@@ -227,6 +232,7 @@ class SugarAgent(Agent):
         self.metabolism = metabolism
         self.sugar = sugar
         self.alive = True
+        self.uses_harness = False   # model overrides after construction when agentic_harness is on
 
     def step(self) -> None:
         if not self.alive:
@@ -254,8 +260,25 @@ class SugarAgent(Agent):
 
         Random tie-break (the agent's seeded rng substream, consulted ONLY on ties) keeps the population
         symmetric around the peaks while staying reproducible.
+
+        MINIMAL HARNESS (the once-per-tick, sole-rng-consumer movement seam): when `uses_harness`, the
+        agent makes the SAME Rule-M decision *through* `minimal_decide` — a distinct, exercised code path
+        that is byte-identical to the direct rule (the placebo/control). A future non-minimal harness
+        replaces the `minimal_decide` dispatch on this branch.
         """
-        return rule_m_choice(candidates, self.cap("rng"))
+        rng = self.cap("rng")
+        return self._harnessed(lambda: rule_m_choice(candidates, rng))
+
+    def _harnessed(self, rule):
+        """Route a once-per-tick decision through the minimal harness when this agent uses one — a
+        distinct, exercised code path that is BYTE-IDENTICAL to the direct rule (the placebo). `rule` is a
+        zero-arg callable closed over the agent's scoped inputs + its rng, invoked exactly once so it is
+        the sole consumer of that decision's rng. Shared by every breed's `_choose` so the harness seam
+        lives in one place. Plain (no-harness) agents never import `augment`."""
+        if self.uses_harness:
+            from augment.harness import minimal_decide   # lazy: plain (no-harness) path never imports it
+            return minimal_decide(rule)
+        return rule()
 
 
 # ----------------------------------------------------------------------------------------------
@@ -423,7 +446,10 @@ class TwoGoodSugarAgent(SugarAgent):
         best_w = max(w for w, _d, _c in scored)
         nearest = min(d for w, d, _c in scored if w == best_w)
         winners = [c for w, d, c in scored if w == best_w and d == nearest]
-        return winners[0] if len(winners) == 1 else self.cap("rng").choice(winners)
+        # The rng (tie-break) is consumed only inside the closure, so the harness seam is the sole
+        # consumer of this decision's rng (byte-identical placebo when uses_harness).
+        return self._harnessed(
+            lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
 
     # -- valuation + trade quote (computed from OWN state only — POLA) ------------------------------
     def mrs(self) -> float:
@@ -631,7 +657,8 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
         best_v = max(v for v, _d, _c in scored)
         nearest = min(d for v, d, _c in scored if v == best_v)
         winners = [c for v, d, c in scored if v == best_v and d == nearest]
-        return winners[0] if len(winners) == 1 else self.cap("rng").choice(winners)
+        return self._harnessed(
+            lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
 
     # -- mixed-market trade seams (Basic values by gamma) ------------------------------------------
     def sugar_reservation(self) -> float:
@@ -726,7 +753,8 @@ class PolicyTwoGoodAgent(TwoGoodSugarAgent):
         best = max(v for v, _d, _c in scored)
         nearest = min(d for v, d, _c in scored if v == best)
         winners = [c for v, d, c in scored if v == best and d == nearest]
-        return winners[0] if len(winners) == 1 else self.cap("rng").choice(winners)
+        return self._harnessed(
+            lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
 
     def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False,
                    r_scale: float = 1.0):
