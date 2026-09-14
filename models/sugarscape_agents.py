@@ -21,7 +21,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from baseagent import Agent, Capability, Endowment, Grid
 from models.sugarscape_genetics import (  # noqa: E402
     mutate_continuous, mutate_boolean, draw_mut_rate, inherit_theta, mutate_weight, score_candidate,
-    POLICY_FEATURES,
+    POLICY_FEATURES, GAMMA_MIN, GAMMA_MAX,
 )
 
 
@@ -66,6 +66,11 @@ class SugarField:
 
     def sugar_at(self, cell: tuple[int, int], good: str = "sugar") -> int:
         return self.value[good].get(cell, 0)
+
+    def capacity_at(self, cell: tuple[int, int], good: str = "sugar") -> int:
+        """The fixed per-cell CAPACITY of `good` (0 where unset). Public read complement to
+        `set_capacity` — lets the model reshape the landscape without reaching into `_cap`."""
+        return self._cap[good].get(cell, 0)
 
     def harvest(self, cell: tuple[int, int], good: str = "sugar") -> int:
         """Remove and return ALL of `good` at a cell (rule M's collection step)."""
@@ -653,17 +658,27 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
 
     def reservation_check(self) -> None:
         """End-of-period preference adjustment (paper Eqs. 9–10): nudge `gamma` by
-        `delta * ln((spice/sugar) / R_r)`, where `R_r = init_endow_spice / init_endow_sugar` (theta
-        cancels out of the ratio). No-op when a holding is non-positive (ratio undefined)."""
+        `min(1, delta) * ln((spice/sugar) / R_r)`, where `R_r = init_endow_spice / init_endow_sugar`
+        (theta cancels out of the ratio). No-op when a holding is non-positive (ratio undefined).
+
+        Two stability bounds keep the `1/gamma` reservation price convergent (without them the Basic /
+        canonical-DGA market prices collapse far below 1 — see the price-convergence remediation):
+          1. The effective step is `min(1.0, delta)`. `delta` is documented as the *fraction* of the
+             full adjustment, so a drawn value > 1 is an over-correction that makes the update diverge;
+             capping it at 1 makes each period a contraction toward `R_r`. The stored heritable `delta`
+             is unchanged (only its effect is bounded).
+          2. `gamma` is clamped to the symmetric [`GAMMA_MIN`, `GAMMA_MAX`] = [0.5, 2] log-range (its own
+             draw range). Step 1 alone is insufficient — gamma still drifts to the `1e-6` floor and the
+             price stays ~0.3 — so this deliberate stability bound is required. It trades some adaptive
+             range for convergence (a wider bound measurably worsens both), per the operator's priority."""
         s, t = self.good["sugar"], self.good["spice"]
         if s <= 0 or t <= 0:
             return
         rr = self.init_endow["spice"] / self.init_endow["sugar"] if self.init_endow["sugar"] else 0.0
         if rr <= 0:
             return
-        self.gamma += self.delta * math.log((t / s) / rr)
-        if self.gamma <= 0:
-            self.gamma = 1e-6
+        self.gamma += min(1.0, self.delta) * math.log((t / s) / rr)
+        self.gamma = max(GAMMA_MIN, min(GAMMA_MAX, self.gamma))
 
     # -- crossover / inheritance (Basic carries the full heritable genome) --------------------------
     #: the Basic breed can crossover-copy its full heritable genome (base `apply_crossover` loops these).

@@ -27,7 +27,7 @@ from baseagent import CapabilityError
 from baseagent.model import RNGStream
 from models.sugarscape import (
     SugarscapeModel, TwoGoodSugarAgent, BasicTwoGoodAgent,
-    draw_gamma, draw_delta, mutate_boolean,
+    draw_gamma, draw_delta, mutate_boolean, GAMMA_MIN, GAMMA_MAX,
 )
 
 SEED = 42
@@ -157,6 +157,35 @@ def test_reservation_check_theta_cancels():
     b = BasicTwoGoodAgent(aid=1, theta=4.9, **kw)
     a.reservation_check(); b.reservation_check()
     assert a.gamma == pytest.approx(b.gamma)
+
+
+# -- (d') gamma stability bounds (price-convergence remediation, 2026-W38) --------------------------
+# reservation_check caps the effective step at min(1, delta) and clamps gamma to [0.5, 2]. Without these
+# the 1/gamma reservation price of the Basic / canonical-DGA market collapses far below 1.
+
+def test_reservation_check_caps_delta_over_one():
+    """A delta > 1 (an over-correction) uses an effective step of 1.0, not delta — a contraction."""
+    a = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
+                          sugar=10, spice=12, endowment=None, gamma=1.0, delta=1.8,
+                          init_endow={"sugar": 10, "spice": 10})
+    # R_r = 1; ratio = 12/10 = 1.2; effective step = min(1, 1.8) = 1.0 → Δγ = 1.0 * ln(1.2).
+    a.reservation_check()
+    assert a.gamma == pytest.approx(1.0 + math.log(1.2))     # NOT 1.0 + 1.8*ln(1.2)
+    assert a.delta == 1.8, "the stored heritable delta is unchanged; only its per-period effect is bounded"
+
+
+def test_reservation_check_clamps_gamma_to_symmetric_range():
+    """gamma cannot leave [0.5, 2] after an update — the deliberate stability bound (both directions)."""
+    hi = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
+                           sugar=1, spice=100, endowment=None, gamma=1.9, delta=1.0,
+                           init_endow={"sugar": 10, "spice": 1})   # ratio 100 >> R_r → big +Δγ
+    hi.reservation_check()
+    assert hi.gamma == GAMMA_MAX, "a large upward nudge is clamped at the ceiling 2.0"
+    lo = BasicTwoGoodAgent(aid=1, vision=1, metabolism_sugar=1, metabolism_spice=1,
+                           sugar=100, spice=1, endowment=None, gamma=0.6, delta=1.0,
+                           init_endow={"sugar": 1, "spice": 10})   # ratio 0.01 << R_r → big -Δγ
+    lo.reservation_check()
+    assert lo.gamma == GAMMA_MIN, "a large downward nudge is clamped at the floor 0.5"
 
 
 # -- (e) herding / crossover ----------------------------------------------------------------------

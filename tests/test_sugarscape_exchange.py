@@ -20,7 +20,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from baseagent import CapabilityError
 from models.sugarscape import (
     SugarscapeModel, SugarAgent, TwoGoodSugarAgent, SugarView, ResourceView,
-    Market, cobb_douglas_welfare, gini,
+    Market, cobb_douglas_welfare, gini, GAMMA_MIN, GAMMA_MAX,
 )
 
 SEED = 42
@@ -181,6 +181,154 @@ def test_trade_backend_selection_is_either_or():
 def test_exchange_not_combined_with_single_good_llm_movement_in_stage_a():
     with pytest.raises(NotImplementedError):
         SugarscapeModel(n=5, exchange=True, llm_agents=True)
+
+
+# -- (h) landscape SEPARATION knob: push each patch toward its locally-dominant good ---------------
+#
+# The dividing line is the per-patch zero contour of D = sugar_cap - spice_cap. `separation=k` trades up
+# to k units from the minority good into the majority good (1:1, conserving the patch total); the donor
+# is clamped to its stock (edge rule); D==0 patches are left mixed. Tests assert on the CAPACITY split,
+# not on population parity (at high k more patches go single-good, so population legitimately changes).
+
+def _cap_grid(m):
+    """{(x, y): (sugar_cap, spice_cap)} over the whole field."""
+    return {(x, y): (m.field.capacity_at((x, y), "sugar"), m.field.capacity_at((x, y), "spice"))
+            for x in range(m.field.width) for y in range(m.field.height)}
+
+
+def test_separation_zero_is_a_no_op_and_leaves_mixed_patches():
+    """separation=0 must skip the transform: mixed patches (both goods > 0) still exist."""
+    g = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True, separation=0))
+    assert any(s > 0 and p > 0 for s, p in g.values()), "default landscape has mixed sugar+spice patches"
+
+
+def test_separation_conserves_each_patch_total():
+    base = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True))
+    for k in (1, 2, 4, 8):
+        g = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True, separation=k))
+        for cell, (s0, p0) in base.items():
+            s, p = g[cell]
+            assert s + p == s0 + p0, f"patch {cell} total not conserved at k={k}"
+            assert s >= 0 and p >= 0, f"patch {cell} drove a capacity negative at k={k}"
+
+
+def test_separation_never_reduces_the_dominant_good():
+    """A sugar-side patch (D>0) never loses sugar; a spice-side patch (D<0) never loses spice."""
+    base = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True))
+    g = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True, separation=8))
+    for cell, (s0, p0) in base.items():
+        s, p = g[cell]
+        if s0 > p0:
+            assert s >= s0 and p <= p0, f"sugar-side patch {cell} moved the wrong way"
+        elif p0 > s0:
+            assert p >= p0 and s <= s0, f"spice-side patch {cell} moved the wrong way"
+        else:
+            assert (s, p) == (s0, p0), f"on-line patch {cell} (D==0) should be unchanged"
+
+
+def test_separation_is_monotone_in_k():
+    """Total minority-good capacity (sum of the smaller good per patch) is non-increasing in k."""
+    def minority_total(k):
+        g = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True, separation=k))
+        return sum(min(s, p) for s, p in g.values())
+    totals = [minority_total(k) for k in (0, 1, 2, 4, 8)]
+    assert all(b <= a for a, b in zip(totals, totals[1:])), f"minority total not monotone: {totals}"
+    assert totals[-1] < totals[0], "large separation must strictly reduce the mixed minority"
+
+
+def test_separation_edge_patch_cannot_compensate():
+    """A patch with 0 of the minority good is on an edge and is left unchanged at every k."""
+    base = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True))
+    edge = [c for c, (s, p) in base.items() if (s > 0 and p == 0) or (p > 0 and s == 0)]
+    assert edge, "the opposed landscape has single-good edge patches"
+    g = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True, separation=8))
+    for c in edge:
+        assert g[c] == base[c], f"edge patch {c} changed despite no minority good to trade"
+
+
+def test_full_separation_at_k_ge_four_leaves_only_the_seam_mixed():
+    """k>=4 (>= max ring cap) fully separates every patch except the D==0 diagonal seam."""
+    base = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True))
+    g = _cap_grid(SugarscapeModel(n=5, seed=SEED, exchange=True, separation=4))
+    for cell, (s, p) in g.items():
+        s0, p0 = base[cell]
+        assert min(s, p) == 0 or s0 == p0, f"patch {cell} still mixed but was not on the seam"
+
+
+def test_separation_requires_exchange_and_a_valid_value():
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=5, seed=SEED, separation=4)                       # exchange=False
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=5, seed=SEED, exchange=True, separation=-1)       # negative
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=5, seed=SEED, exchange=True, separation=True)     # bool is not a count
+    # separation=0 with exchange=False is fine (it is the default no-op).
+    assert SugarscapeModel(n=5, seed=SEED, separation=0)._market is None
+
+
+def test_separation_run_is_deterministic():
+    a = SugarscapeModel(n=200, seed=13, exchange=True, separation=6).run(30)
+    b = SugarscapeModel(n=200, seed=13, exchange=True, separation=6).run(30)
+    assert a.data("population") == b.data("population")
+    assert [x.good["sugar"] for x in a.agents] == [x.good["sugar"] for x in b.agents]
+
+
+# -- (i) price convergence: the Basic/canonical market must price NEAR 1 (gamma-stability remediation) --
+#
+# Before the gamma-stability fix the canonical DGA market (Basic breed + reproduction + herding) priced
+# ~0.23 — a numerical collapse from unbounded gamma dynamics (delta>1 over-correcting, gamma floor-
+# pinning). The fix (min(1,delta) step + gamma clamp to [0.5,2]) restores it to ~0.9-1.0. These gates
+# would FAIL on the pre-fix code and pass after it.
+
+def _late_geo_price(m, k=15):
+    ap = [p for p in m.data("average_price") if not math.isnan(p) and p > 0]
+    late = ap[-k:] if len(ap) >= k else ap
+    return math.exp(sum(math.log(x) for x in late) / len(late)) if late else float("nan")
+
+
+def test_canonical_dga_price_converges_near_one():
+    """Canonical config (basic + reproduction + herding) must price in a band around 1, several seeds."""
+    prices = []
+    for seed in range(200, 206):
+        m = SugarscapeModel(n=300, seed=seed, exchange=True, reproduction=True,
+                            breeds="basic", herding=True).run(80)
+        prices.append(_late_geo_price(m))
+    mean_p = math.exp(sum(math.log(p) for p in prices) / len(prices))
+    # Pre-fix this sat ~0.23; require it well above that and bracketing 1 (E&A residual dispersion kept).
+    assert 0.6 < mean_p < 1.5, f"canonical late price did not converge near 1: {mean_p:.3f}"
+
+
+def test_basic_only_price_converges_near_one():
+    prices = [_late_geo_price(SugarscapeModel(n=300, seed=s, exchange=True, reproduction=True,
+                                              breeds="basic").run(80)) for s in range(200, 206)]
+    mean_p = math.exp(sum(math.log(p) for p in prices) / len(prices))
+    assert 0.6 < mean_p < 1.6, f"basic-only late price did not converge near 1: {mean_p:.3f}"
+
+
+def test_gamma_distribution_stays_healthy_no_floor_pinning():
+    """After a canonical run the Basic gamma distribution is centred near 1 and does NOT collapse to the
+    old 1e-6 floor. The clamp acts at reservation_check; a freshly-born/inherited child may transiently
+    sit outside [0.5, 2] before its first qualifying check, so we assert the DISTRIBUTION is stable
+    (geometric mean near 1, no floor-pinning), which is what keeps the 1/gamma price convergent."""
+    m = SugarscapeModel(n=300, seed=201, exchange=True, reproduction=True,
+                        breeds="basic", herding=True).run(60)
+    gammas = [a.gamma for a in m.agents if getattr(a, "breed", None) == "basic"]
+    assert gammas, "canonical run has living Basics"
+    geo = math.exp(sum(math.log(g) for g in gammas) / len(gammas))
+    assert GAMMA_MIN <= geo <= GAMMA_MAX, f"gamma geometric mean drifted out of [0.5,2]: {geo:.3f}"
+    assert min(gammas) > 1e-3, "no agent is pinned at the old 1e-6 floor (the pre-fix collapse signature)"
+    # The reservation-check clamp keeps the bulk in-band even amid high birth turnover.
+    within = sum(1 for g in gammas if GAMMA_MIN - 1e-9 <= g <= GAMMA_MAX + 1e-9)
+    assert within / len(gammas) > 0.6, f"too few gammas in the stability band: {within}/{len(gammas)}"
+
+
+def test_goods_lost_on_death_diagnostic_records_the_integer_field_asymmetry():
+    """The reproduction-Optimizer residual (priced <1) is DOCUMENTED via a death-goods diagnostic: dead
+    agents carry out net-negative sugar and net-positive spice — the emergent integer-field signature."""
+    m = SugarscapeModel(n=300, seed=200, exchange=True, reproduction=True).run(80)
+    d = m.goods_lost_on_death
+    assert d["sugar"] < 0 < d["spice"], (
+        f"expected sugar-negative / spice-positive death removal, got {d}")
 
 
 if __name__ == "__main__":

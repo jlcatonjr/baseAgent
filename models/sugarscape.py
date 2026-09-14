@@ -21,6 +21,7 @@ from baseagent import Endowment, Grid, Model, RandomActivation
 from models.sugarscape_genetics import (  # noqa: E402,F401
     mutate_continuous, mutate_boolean, draw_mut_rate, draw_theta, draw_gamma, draw_delta, inherit_theta,
     draw_weights, mutate_weight, score_candidate, POLICY_FEATURES, THETA_MIN, THETA_MAX,
+    GAMMA_MIN, GAMMA_MAX,
 )
 # Agent/environment/market layer (extracted; re-exported so `from models.sugarscape import …` is stable).
 from models.sugarscape_agents import (  # noqa: F401
@@ -48,7 +49,7 @@ class SugarscapeModel(Model):
                  sugar_min: int = 5, sugar_max: int = 25, seed: int = 0,
                  llm_agents: object = False, backend: object = None,
                  llm_budget: Optional[int] = None, llm_agent_cls: object = None,
-                 exchange: bool = False, decisions: str = "rule",
+                 exchange: bool = False, decisions: str = "rule", separation: int = 0,
                  spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
                  survival_rule: str = "either", reproduction: bool = False,
                  breeds: object = "optimizer", herding: bool = False,
@@ -68,11 +69,25 @@ class SugarscapeModel(Model):
         # touched. Stage A supports `decisions="rule"` only; `nn`/`llm` trade backends are Stage B.
         self._exchange = bool(exchange)
         self._decisions = decisions
+        # LANDSCAPE SEPARATION (opt-in, default 0). A pure landscape knob: it reshapes patch capacities
+        # only, so it is valid for EVERY trade backend (rule/nn/llm) — gated on exchange=True ONLY (a
+        # single good has no second good and no sugar/spice dividing line). Fail-closed on a bad value.
+        if not (isinstance(separation, int) and not isinstance(separation, bool) and separation >= 0):
+            raise ValueError(f"separation must be a non-negative int (got {separation!r}).")
+        if separation > 0 and not self._exchange:
+            raise ValueError(
+                "separation>0 requires exchange=True — the sugar/spice dividing line is only defined "
+                "over the two-good landscape."
+            )
+        self._separation = separation
         self._survival_rule = survival_rule
         self._trade_manager = None
         self._trade_budget = llm_budget
         self.trade_backend_decisions = 0     # trade-tier H4 telemetry (backend decided a reservation)
         self.trade_fallback_decisions = 0    # reservation decisions that fell back to the rule MRS
+        # Price-convergence diagnostic: cumulative goods carried out of the world by reaped agents. Runs
+        # sugar-negative / spice-positive under the integer-field death asymmetry (see `_reap`).
+        self.goods_lost_on_death = {"sugar": 0.0, "spice": 0.0}
         # DISTRIBUTED-GA tier (Stage C1) — OPT-IN, default OFF. When off, no genome is drawn and no
         # reproduction phase runs, so the exchange-only path is byte-identical (parity firewall). It is
         # meaningful only with two goods, so it REQUIRES exchange=True; and a dynamically-born child
@@ -229,6 +244,12 @@ class SugarscapeModel(Model):
                 )
             self.field = SugarField(width, height, growback=growback, goods=("sugar", "spice"))
             self._build_two_good_landscape(width, height)
+            # LANDSCAPE SEPARATION knob (opt-in, default 0 = no-op). Pushes each patch toward its
+            # locally-dominant good, spatially separating sugar and spice. Applied to CAPACITY here at
+            # construction (before agents), so growback maintains it; the 0 guard skips the call so the
+            # default landscape stays byte-identical (parity firewall).
+            if self._separation:
+                self._apply_separation(width, height)
             self._market = Market(self.grid)
             # Trade decision backend (D2 reservation-price lever) — EITHER-OR: `nn` | `llm`. Both ride ONE
             # CapabilityManager (grant/budget/revoke/telemetry). `nn` self-provisions a frozen sklearn
@@ -463,9 +484,53 @@ class SugarscapeModel(Model):
                                 break
                     self.field.set_capacity((x, y), cap, good)
 
+    def _apply_separation(self, width: int, height: int) -> None:
+        """Increase the spatial separation of sugar and spice by pushing every patch toward its
+        locally-dominant good. CONSTRUCTION-ONLY (writes capacity, which `set_capacity` also mirrors
+        into value — a resource injection if ever called mid-run).
+
+        The dividing line is the per-patch zero contour of ``D = sugar_cap - spice_cap``: ``D>0`` is the
+        sugar side, ``D<0`` the spice side, ``D==0`` on the line. For each patch we TRADE up to
+        ``self._separation`` units from the minority good into the majority good — a 1:1 swap that
+        CONSERVES the patch's total (sugar+spice). The donor is clamped to its own stock, so a patch
+        whose minority good is already 0 cannot compensate (the "edge" rule: no negative capacity). On
+        the line (``D==0``) there is no preferred direction, so the patch is left mixed — at every
+        separation value — which is why full separation is near-total, not total (a thin diagonal seam
+        of ``sugar_cap==spice_cap`` persists on the default map).
+
+        rng-free and per-patch independent, so it cannot perturb the agent draw order or determinism;
+        ``self._separation == 0`` is guarded upstream (this never runs), so the default map is
+        byte-identical (parity firewall)."""
+        k = self._separation
+        for x in range(width):
+            for y in range(height):
+                cell = (x, y)
+                s = self.field.capacity_at(cell, "sugar")     # read BOTH originals before writing either
+                p = self.field.capacity_at(cell, "spice")     # (no recompute aliasing)
+                if s > p:                                      # sugar side: donate spice -> sugar
+                    move = min(k, p)
+                    if move:
+                        self.field.set_capacity(cell, s + move, "sugar")
+                        self.field.set_capacity(cell, p - move, "spice")
+                elif p > s:                                    # spice side: donate sugar -> spice
+                    move = min(k, s)
+                    if move:
+                        self.field.set_capacity(cell, s - move, "sugar")
+                        self.field.set_capacity(cell, p + move, "spice")
+                # s == p (on the dividing line): no preferred side, left unchanged.
+
     def _reap(self) -> None:
         dead = [a for a in self.agents if not a.alive]
         for a in dead:
+            # Price-convergence diagnostic (two-good only): tally the goods each dead agent carries out
+            # of the world. Under the integer-sugar / float-spice asymmetry + Leontief ("either") death,
+            # agents die disproportionately of sugar-starvation while holding positive spice, so this
+            # sum runs sugar-negative / spice-positive — the observable signature of the emergent
+            # integer-field selection that biases the reproduction-Optimizer price below 1. See the
+            # 2026-W38 price-convergence remediation plan; it is a KNOWN, conserved artifact, not a bug.
+            if self._exchange and hasattr(a, "good"):
+                self.goods_lost_on_death["sugar"] += a.good["sugar"]
+                self.goods_lost_on_death["spice"] += a.good["spice"]
             self.grid.remove(a)
         if dead:
             self.agents = [a for a in self.agents if a.alive]
@@ -834,5 +899,5 @@ __all__ = [
     # re-exported pure operators
     "mutate_continuous", "mutate_boolean", "draw_mut_rate", "draw_theta", "draw_gamma", "draw_delta",
     "inherit_theta", "draw_weights", "mutate_weight", "score_candidate", "POLICY_FEATURES",
-    "THETA_MIN", "THETA_MAX",
+    "THETA_MIN", "THETA_MAX", "GAMMA_MIN", "GAMMA_MAX",
 ]

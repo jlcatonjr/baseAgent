@@ -62,16 +62,31 @@ def draw_theta(rng) -> float:
     return math.exp(rng.random() * (math.log(THETA_MAX) - math.log(THETA_MIN)) + math.log(THETA_MIN))
 
 
+GAMMA_MIN = 0.5        # Basic reservation-ratio bounds (paper Table 4: ln gamma ~ U(ln 1/2, ln 2)).
+GAMMA_MAX = 2.0        # Single source for the initial draw AND the end-of-period stability clamp
+#                        (`reservation_check`): the gamma dynamics diverge without a ceiling (a `delta`
+#                        drawn > 1 over-corrects and pins gamma at the floor), collapsing the `1/gamma`
+#                        price far below 1. Clamping the adaptive gamma to this symmetric log-range is a
+#                        deliberate stability bound — it trades some preference-adaptation range for the
+#                        price convergence the operator prioritises (a wider bound measurably worsens
+#                        convergence). See `BasicTwoGoodAgent.reservation_check`.
+
+
 def draw_gamma(rng) -> float:
     """Draw an initial Basic reservation ratio `gamma` with `ln(gamma) ~ U(ln 0.5, ln 2)` (paper
     Table 4): the agent's preferred spice:sugar (paper: water:sugar) holding ratio."""
-    return math.exp(rng.random() * (math.log(2.0) - math.log(0.5)) + math.log(0.5))
+    return math.exp(rng.random() * (math.log(GAMMA_MAX) - math.log(GAMMA_MIN)) + math.log(GAMMA_MIN))
 
 
 def draw_delta(rng) -> float:
     """Draw an initial Basic preference-change rate `delta` with `ln(delta) ~ U(ln 0.5, ln 2)` (paper
-    Table 4): the fraction of the full adjustment toward the reproduction ratio taken each period."""
-    return math.exp(rng.random() * (math.log(2.0) - math.log(0.5)) + math.log(0.5))
+    Table 4): the fraction of the full adjustment toward the reproduction ratio taken each period.
+
+    NOTE: `delta` is documented as a *fraction* of the full adjustment, so a value > 1 is an
+    over-correction. `reservation_check` therefore caps the *effective* step at `min(1.0, delta)`; the
+    stored/heritable `delta` keeps its drawn value (parity of the genome), only its per-period effect is
+    bounded to a contraction toward the target ratio."""
+    return math.exp(rng.random() * (math.log(GAMMA_MAX) - math.log(GAMMA_MIN)) + math.log(GAMMA_MIN))
 
 
 def inherit_theta(parent_theta: float, child_r: float, rng) -> float:
