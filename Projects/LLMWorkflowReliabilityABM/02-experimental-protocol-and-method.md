@@ -76,7 +76,11 @@ Every LLM-touched decision is classified, by the **applied** action, into exactl
   fail-open → projected/no-op.
 
 Bins (ii) and (iii) both read as "non-follow" yet have **opposite** aggregate effects; a single
-follow-rate cannot attribute deviation, so the three bins are always reported separately per seam.
+follow-rate cannot attribute deviation, so the three bins are always reported separately per seam. This
+per-decision rule-consistency metric is the in-simulation analog of the instruction/rule-following
+benchmarks that score response-level compliance with stated instructions or domain rules (Zhou et al.
+2023; Yao et al. 2024); the novelty here is measuring it *inside a running ABM decision workflow* against
+a deterministic optimal action, with a byte-identical placebo control.
 
 ### 4.2 Rule-consistency
 - **Deterministic seams** (single-good Rule-M, exchange Cobb-Douglas, Axtell argmax): the bin-(i) rate,
@@ -172,3 +176,5 @@ Full records with source links are in `references/bibliography.bib`. Works cited
 - Benjamini, Yoav, and Yosef Hochberg. 1995. "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing." *Journal of the Royal Statistical Society: Series B* 57 (1): 289–300. https://doi.org/10.1111/j.2517-6161.1995.tb02031.x
 - Gode, Dhananjay K., and Shyam Sunder. 1993. "Allocative Efficiency of Markets with Zero-Intelligence Traders." *Journal of Political Economy* 101 (1): 119–137. https://doi.org/10.1086/261868
 - Schelling, Thomas C. 1971. "Dynamic Models of Segregation." *Journal of Mathematical Sociology* 1 (2): 143–186. https://doi.org/10.1080/0022250X.1971.9989794
+- Yao, Shunyu, Noah Shinn, Pedram Razavi, and Karthik Narasimhan. 2024. "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains." arXiv:2406.12045. https://arxiv.org/abs/2406.12045
+- Zhou, Jeffrey, et al. 2023. "Instruction-Following Evaluation for Large Language Models." arXiv:2311.07911. https://arxiv.org/abs/2311.07911

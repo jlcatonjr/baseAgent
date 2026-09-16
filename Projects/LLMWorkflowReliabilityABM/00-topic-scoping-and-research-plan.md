@@ -38,7 +38,10 @@ built to produce (Schelling 1971; Epstein and Axtell 1996) may reflect the LLM's
 rather than the *modeled mechanism*. Establishing when LLMs do and do not follow a prescribed agent
 workflow is thus a prerequisite for trusting LLM-ABM results — and, symmetrically, a clean, mechanism-rich
 testbed for the wider question of LLM **workflow reliability** that coding and autonomous-agent research
-studies on messier real-world tasks (Jimenez et al. 2023; Liu et al. 2023; Mialon et al. 2023).
+studies on messier real-world tasks (Jimenez et al. 2023; Liu et al. 2023; Mialon et al. 2023). The most
+directly comparable *measurements* are the instruction/rule-following benchmarks — standardized
+instruction-following (Zhou et al. 2023) and agents "follow[ing] domain-specific rules" (Yao et al. 2024)
+— and the emerging question of how reliable LLM-driven *simulations* actually are (Huang et al. 2024).
 
 ## 3. Research questions
 
@@ -110,6 +113,7 @@ Full bibliographic records with source links are in `references/bibliography.bib
 - Dziri, Nouha, et al. 2023. "Faith and Fate: Limits of Transformers on Compositionality." NeurIPS 2023 / arXiv:2305.18654. https://arxiv.org/abs/2305.18654
 - Epstein, Joshua M., and Robert L. Axtell. 1996. *Growing Artificial Societies: Social Science from the Bottom Up*. MIT Press. https://direct.mit.edu/books/monograph/2503/Growing-Artificial-SocietiesSocial-Science-from
 - Horton, John J., Apostolos Filippas, and Benjamin S. Manning. 2023. "Large Language Models as Simulated Economic Agents: What Can We Learn from Homo Silicus?" NBER WP 31122. https://doi.org/10.3386/w31122
+- Huang, Yue, et al. 2024. "Social Science Meets LLMs: How Reliable Are Large Language Models in Social Simulations?" arXiv:2410.23426. https://arxiv.org/abs/2410.23426
 - Jimenez, Carlos E., et al. 2023. "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?" arXiv:2310.06770. https://arxiv.org/abs/2310.06770
 - Li, Nian, et al. 2023. "EconAgent: Large Language Model-Empowered Agents for Simulating Macroeconomic Activities." arXiv:2310.10436. https://arxiv.org/abs/2310.10436
 - Liu, Xiao, et al. 2023. "AgentBench: Evaluating LLMs as Agents." arXiv:2308.03688. https://arxiv.org/abs/2308.03688
@@ -117,5 +121,7 @@ Full bibliographic records with source links are in `references/bibliography.bib
 - Park, Joon Sung, et al. 2023. "Generative Agents: Interactive Simulacra of Human Behavior." UIST 2023. https://doi.org/10.1145/3586183.3606763
 - Piao, Jinghua, et al. 2025. "AgentSociety: Large-Scale Simulation of LLM-Driven Generative Agents." arXiv:2502.08691. https://arxiv.org/abs/2502.08691
 - Schelling, Thomas C. 1971. "Dynamic Models of Segregation." *Journal of Mathematical Sociology* 1 (2): 143–186. https://doi.org/10.1080/0022250X.1971.9989794
+- Yao, Shunyu, Noah Shinn, Pedram Razavi, and Karthik Narasimhan. 2024. "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains." arXiv:2406.12045. https://arxiv.org/abs/2406.12045
+- Zhou, Jeffrey, et al. 2023. "Instruction-Following Evaluation for Large Language Models." arXiv:2311.07911. https://arxiv.org/abs/2311.07911
 - Schick, Timo, et al. 2023. "Toolformer: Language Models Can Teach Themselves to Use Tools." NeurIPS 2023 / arXiv:2302.04761. https://arxiv.org/abs/2302.04761
 - Xie, Jian, et al. 2024. "TravelPlanner: A Benchmark for Real-World Planning with Language Agents." arXiv:2402.01622. https://arxiv.org/abs/2402.01622

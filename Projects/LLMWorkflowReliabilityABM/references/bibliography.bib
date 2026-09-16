@@ -423,3 +423,83 @@
              match). The false-discovery-rate correction used to control multiplicity across the
              protocol's exploratory (ABM x tier x condition) grid.}
 }
+
+% ==================================================================================================
+% 5. INSTRUCTION / RULE-FOLLOWING & AGENT-RELIABILITY MEASUREMENT (the closest published analogs to
+%    this project's per-decision rule-following measurement) — added 2026-09-16
+% ==================================================================================================
+
+@misc{zhou2023ifeval,
+  author        = {Zhou, Jeffrey and Lu, Tianjian and Mishra, Swaroop and Brahma, Siddhartha and Basu, Sujoy and Luan, Yi and Zhou, Denny and Hou, Le},
+  title         = {Instruction-Following Evaluation for Large Language Models},
+  year          = {2023},
+  eprint        = {2311.07911},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2311.07911},
+  note          = {PREPRINT (IFEval). ARXIV-VERIFIED 2026-09-16 (no venue in arXiv comment/journal_ref;
+                   none asserted). Abstract: instruction-following is "one core capability" of LLMs but
+                   its evaluation is "not standardized"; proposes a standardized instruction-following
+                   evaluation. The canonical measurement of rule/instruction-following COMPLIANCE — the
+                   response-level analog of this project's per-decision rule-consistency.}
+}
+
+@misc{qin2024infobench,
+  author        = {Qin, Yiwei and Song, Kaiqiang and Hu, Yebowen and Yao, Wenlin and Cho, Sangwoo and Wang, Xiaoyang and Wu, Xuansheng and Liu, Fei and Liu, Pengfei and Yu, Dong},
+  title         = {{InFoBench}: Evaluating Instruction Following Ability in Large Language Models},
+  year          = {2024},
+  eprint        = {2401.03601},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2401.03601},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16 (no venue asserted). Abstract: introduces the
+                   "Decomposed Requirements Following Ratio (DRFR)", a metric that breaks a complex
+                   instruction into simpler criteria to analyze compliance — methodologically kindred to
+                   this project's decomposition of a rule into legality + optimal-selection.}
+}
+
+@misc{jiang2023followbench,
+  author        = {Jiang, Yuxin and Wang, Yufei and Zeng, Xingshan and Zhong, Wanjun and Li, Liangyou and Mi, Fei and Shang, Lifeng and Jiang, Xin and Liu, Qun and Wang, Wei},
+  title         = {{FollowBench}: A Multi-level Fine-grained Constraints Following Benchmark for Large Language Models},
+  year          = {2023},
+  eprint        = {2310.20410},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2310.20410},
+  note          = {PRIMARY (ACL 2024, main; arXiv comment "ACL 2024 main camera-ready"). ARXIV-VERIFIED
+                   2026-09-16. Abstract: existing benchmarks evaluate response QUALITY rather than
+                   "whether the response follows constraints stated in the instruction"; measures
+                   multi-level constraint-following — the analog of this project's no-loss / optimality
+                   constraints.}
+}
+
+@misc{yao2024taubench,
+  author        = {Yao, Shunyu and Shinn, Noah and Razavi, Pedram and Narasimhan, Karthik},
+  title         = {{$\tau$-bench}: A Benchmark for Tool-Agent-User Interaction in Real-World Domains},
+  year          = {2024},
+  eprint        = {2406.12045},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2406.12045},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16 (no venue asserted). Abstract: existing benchmarks
+                   do not test agents' "ability to follow domain-specific rules"; emulates dynamic
+                   user-agent conversations under domain-specific rules. The closest published framing of
+                   agent RULE-following reliability in the retrieved abstract. (This benchmark is also
+                   known for a repeated-trial reliability metric, but that detail was NOT in the retrieved
+                   abstract and is not asserted here — pending full-text read.)}
+}
+
+@misc{huang2024socialsim,
+  author        = {Huang, Yue and Yuan, Zhengqing and Zhou, Yujun and Guo, Kehan and Wang, Xiangqi and Zhuang, Haomin and Sun, Weixiang and Sun, Lichao and Wang, Jindong and Ye, Yanfang and Zhang, Xiangliang},
+  title         = {Social Science Meets {LLMs}: How Reliable Are Large Language Models in Social Simulations?},
+  year          = {2024},
+  eprint        = {2410.23426},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2410.23426},
+  note          = {PREPRINT. ARXIV-VERIFIED 2026-09-16 (no venue asserted). Abstract: LLMs are
+                   "increasingly employed for simulations" (role-playing agents, computational social
+                   science) but "the reliability of these simulations is under-explored"; directly
+                   investigates that reliability — the closest published analog on this project's
+                   Stream-2 / RQ3 (aggregate-simulation reliability) side.}
+}

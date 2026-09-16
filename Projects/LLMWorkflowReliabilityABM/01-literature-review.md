@@ -88,6 +88,22 @@ mechanism: if a rule's arithmetic is delegated to a deterministic tool and the m
 over pre-computed values, the model is used where it is reliable (selection) and not where it is not
 (calculation).
 
+### 2.5 Measuring rule/instruction-following directly (the closest published analog)
+
+A distinct benchmark line measures, quantitatively, whether a model *executes a given instruction or
+rule* — the response-level cousin of this project's per-decision rule-consistency. IFEval frames
+instruction-following as "one core capability" of LLMs whose evaluation "is not standardized," and
+supplies a standardized instruction-following evaluation (Zhou et al. 2023). InFoBench decomposes complex
+instructions into simpler checkable criteria via a "Decomposed Requirements Following Ratio" (Qin et al.
+2024) — methodologically kindred to decomposing an ABM rule into legality plus optimal-selection.
+FollowBench, published at ACL 2024, measures whether a response follows the *constraints stated in an
+instruction* rather than mere response quality (Jiang et al. 2023), the analog of the no-loss /
+optimality constraints in the ABM seams. Closest to the *agent* setting, τ-bench targets what "existing benchmarks do not test
+… ability to follow domain-specific rules," scoring an agent operating under domain-specific rules in
+user-agent interaction (Yao et al. 2024). These are the most directly comparable published *measurements*
+to the present study, and they measure rule/constraint-following on free-text instructions or dialogue —
+NOT the execution of a modeler's decision rule inside a running simulation, which §4 develops as the gap.
+
 ## 3. Stream 2 — LLMs as agents inside agent-based and social simulations
 
 ### 3.1 The substitution of generative agents for hand-coded rules
@@ -115,14 +131,20 @@ simulated. Xie, C., et al. (2024) ask the validity question in its bare form —
 Agents Simulate Human Trust Behavior?" — and investigate whether LLM agents reproduce a specific,
 elemental behavior rather than merely something plausible. Törnberg et al. (2023) use LLM-agent social
 media to compare feed algorithms, an applied setting where the simulator's fidelity directly conditions
-the policy conclusion. Across these, the field's own reliability concern is about *behavioral validity*
-(does the agent behave like the target?), which is adjacent to but not the same as *workflow-execution
-fidelity* (did the agent execute the modeler's prescribed rule?).
+the policy conclusion. Most directly, Huang et al. (2024) note that LLMs are "increasingly employed for
+simulations" while "the reliability of these simulations is under-explored," and set out to measure that
+reliability — the nearest published counterpart to this project's aggregate-consequence question (RQ3).
+Across these, the field's own reliability concern is about *behavioral validity* (does the agent behave
+like the target?), which is adjacent to but not the same as *workflow-execution fidelity* (did the agent
+execute the modeler's prescribed rule?).
 
 ## 4. Synthesis and the gap this project fills
 
 Stream 1 supplies failure modes and a named remedy but tests them on open-ended tasks where the "correct"
-action is expensive to define; Stream 2 supplies the ABM setting and a validity concern but measures
+action is expensive to define; the instruction/rule-following benchmarks of §2.5 (Zhou et al. 2023; Qin
+et al. 2024; Jiang et al. 2023; Yao et al. 2024) measure rule/constraint compliance directly, but on
+free-text instructions or dialogue, not on the execution of a modeler's decision rule inside a running
+simulation. Stream 2 supplies the ABM setting and a reliability concern (Huang et al. 2024) but measures
 whether agents *behave plausibly*, not whether they *execute a given rule faithfully*, and typically
 lacks a placebo control that is byte-identical to the fixed-rule model. Neither stream isolates the
 variable this project foregrounds: **the decomposition of the rule's computation between the model and a
@@ -138,7 +160,7 @@ externally-attested claim that *LLMs are unreliable calculators but capable sele
   asserted ONLY where confirmed this session — via a CrossRef DOI (e.g., Toolformer, Faith-and-Fate,
   Tree-of-Thoughts, Generative Agents, Social Simulacra, Argyle, Jin, Xie-C./trust, Horton) or the arXiv
   `comment` field (e.g., ICLR-2023 for Self-Consistency and ReAct; NeurIPS-2023 for Valmeekam; ICLR-2024
-  for SWE-bench, AgentBench, Huang; ICML-2024 for TravelPlanner; ICML-2023 for Aher). Where neither
+  for SWE-bench, AgentBench, Huang (2023); ICML-2024 for TravelPlanner; ICML-2023 for Aher). Where neither
   confirmed a venue (Wei-CoT, GAIA), the work is cited as an arXiv preprint with NO venue asserted.
 - **Abstract-level grounding.** Claims tied to sources for which only title-level metadata was retrieved
   (no abstract) — ReAct, Reflexion, Tree-of-Thoughts, Self-Consistency (Wang et al. 2022), TravelPlanner,
@@ -160,6 +182,8 @@ Full records with source links are in `references/bibliography.bib`. Works cited
 - Gode, Dhananjay K., and Shyam Sunder. 1993. "Allocative Efficiency of Markets with Zero-Intelligence Traders." *Journal of Political Economy* 101 (1): 119–137. https://doi.org/10.1086/261868
 - Horton, John J., Apostolos Filippas, and Benjamin S. Manning. 2023. "Large Language Models as Simulated Economic Agents." NBER WP 31122. https://doi.org/10.3386/w31122
 - Huang, Jie, et al. 2023. "Large Language Models Cannot Self-Correct Reasoning Yet." arXiv:2310.01798. https://arxiv.org/abs/2310.01798
+- Huang, Yue, et al. 2024. "Social Science Meets LLMs: How Reliable Are Large Language Models in Social Simulations?" arXiv:2410.23426. https://arxiv.org/abs/2410.23426
+- Jiang, Yuxin, et al. 2023. "FollowBench: A Multi-level Fine-grained Constraints Following Benchmark for Large Language Models." ACL 2024 / arXiv:2310.20410. https://arxiv.org/abs/2310.20410
 - Jimenez, Carlos E., et al. 2023. "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?" arXiv:2310.06770. https://arxiv.org/abs/2310.06770
 - Jin, Mingyu, et al. 2024. "The Impact of Reasoning Step Length on Large Language Models." Findings of ACL 2024. https://doi.org/10.18653/v1/2024.findings-acl.108
 - Li, Nian, et al. 2023. "EconAgent: Large Language Model-Empowered Agents for Simulating Macroeconomic Activities." arXiv:2310.10436. https://arxiv.org/abs/2310.10436
@@ -168,6 +192,7 @@ Full records with source links are in `references/bibliography.bib`. Works cited
 - Park, Joon Sung, et al. 2022. "Social Simulacra: Creating Populated Prototypes for Social Computing Systems." UIST 2022. https://doi.org/10.1145/3526113.3545616
 - Park, Joon Sung, et al. 2023. "Generative Agents: Interactive Simulacra of Human Behavior." UIST 2023. https://doi.org/10.1145/3586183.3606763
 - Piao, Jinghua, et al. 2025. "AgentSociety: Large-Scale Simulation of LLM-Driven Generative Agents." arXiv:2502.08691. https://arxiv.org/abs/2502.08691
+- Qin, Yiwei, et al. 2024. "InFoBench: Evaluating Instruction Following Ability in Large Language Models." arXiv:2401.03601. https://arxiv.org/abs/2401.03601
 - Schelling, Thomas C. 1971. "Dynamic Models of Segregation." *Journal of Mathematical Sociology* 1 (2): 143–186. https://doi.org/10.1080/0022250X.1971.9989794
 - Schick, Timo, et al. 2023. "Toolformer: Language Models Can Teach Themselves to Use Tools." NeurIPS 2023 / arXiv:2302.04761. https://arxiv.org/abs/2302.04761
 - Shinn, Noah, et al. 2023. "Reflexion: Language Agents with Verbal Reinforcement Learning." NeurIPS 2023 / arXiv:2303.11366. https://arxiv.org/abs/2303.11366
@@ -179,3 +204,5 @@ Full records with source links are in `references/bibliography.bib`. Works cited
 - Xie, Jian, et al. 2024. "TravelPlanner: A Benchmark for Real-World Planning with Language Agents." arXiv:2402.01622. https://arxiv.org/abs/2402.01622
 - Yao, Shunyu, et al. 2022. "ReAct: Synergizing Reasoning and Acting in Language Models." arXiv:2210.03629. https://arxiv.org/abs/2210.03629
 - Yao, Shunyu, et al. 2023. "Tree of Thoughts: Deliberate Problem Solving with Large Language Models." NeurIPS 2023 / arXiv:2305.10601. https://arxiv.org/abs/2305.10601
+- Yao, Shunyu, Noah Shinn, Pedram Razavi, and Karthik Narasimhan. 2024. "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains." arXiv:2406.12045. https://arxiv.org/abs/2406.12045
+- Zhou, Jeffrey, et al. 2023. "Instruction-Following Evaluation for Large Language Models." arXiv:2311.07911. https://arxiv.org/abs/2311.07911
