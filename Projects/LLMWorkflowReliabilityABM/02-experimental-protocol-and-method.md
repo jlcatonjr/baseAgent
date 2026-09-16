@@ -170,6 +170,46 @@ rule under the no-tool condition ≈ 15–40% (near the ~15% baseline of that sc
 once a tool pre-computed the welfare. Reported here strictly as internal, preliminary, provider-specific,
 and non-authoritative; the confirmatory protocol above supersedes it and must run on held-out settings.
 
+## 10. Process diagrams (per-experiment directed graphs)
+
+Each planned experiment is a distinct active path through **one shared instrument pipeline**. The
+four diagrams below use an **identical baseline skeleton** — the same eight stages at the same
+coordinates — so the differences between experiments are read directly off the figure: an arm or
+metric drawn **solid/colored is active** in that experiment, **dashed grey is present-but-inactive**,
+green marks the **C0 parity anchor**, amber marks the experiment's **primary contrast / prediction**,
+and the top-right badge gives the **sampling mode** (SHADOW vs IN-LOOP). Source: `figures/experiment_graphs.py`
+(authoritative generator; run it to regenerate the SVGs).
+
+**Figure 0 — Baseline structure (the shared skeleton).** Defines the eight stages every experiment
+reuses and the visual encoding legend; all arms/metrics shown neutral.
+
+![Baseline structure — shared experiment skeleton](figures/experiment-00-baseline-structure.svg)
+
+**Figure 1 — RQ1 reliability profile (SHADOW).** Active arms C0 + C1 (LLM computes); fail-closed
+only; all three bins reported; metrics = membership (vs per-context null) + distributional (KS/χ²)
+for stochastic seams; predictions P2, P5.
+
+![RQ1 — reliability profile](figures/experiment-rq1-reliability-profile.svg)
+
+**Figure 2 — RQ2 tool decomposition (SHADOW).** Active arms C1 / C1′ / C2; the amber endpoint is the
+format-controlled **C1′→C2** contrast (the clean tool test), with C1→C2 reported separately as the
+joint arithmetic+format effect; metric = membership; prediction P3.
+
+![RQ2 — tool decomposition](figures/experiment-rq2-tool-decomposition.svg)
+
+**Figure 3 — RQ3 aggregate consequence (IN-LOOP).** The structural change is the **in-loop feedback
+edge** (next tick) and the **dual fallback** (fail-closed ▸ fail-open, both amber). Active arms C0 +
+C1; the read-out shifts to bins (ii)+(iii) and the **aggregate deviation** metric; attribution is the
+**bin-(ii) share** (not follow-rate), with fallback-rate covariate and nested CIs. In-loop is
+restricted to the **wired seams** (the arithmetic exchange Cobb-Douglas seam has no wired in-loop
+agent — §2); predictions P1, P4.
+
+![RQ3 — aggregate consequence](figures/experiment-rq3-aggregate-consequence.svg)
+
+> These are high-level *process* views, not results: every endpoint marked with a Pₓ tag is a
+> **pre-registered prediction** (§7), and the tool-decomposition recovery is the **hypothesis under
+> test**, not an established finding — the internal pilot (§9) is a non-authoritative prior only.
+
 ## References
 Full records with source links are in `references/bibliography.bib`. Works cited:
 
