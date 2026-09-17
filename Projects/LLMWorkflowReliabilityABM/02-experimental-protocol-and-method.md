@@ -172,37 +172,47 @@ and non-authoritative; the confirmatory protocol above supersedes it and must ru
 
 ## 10. Process diagrams (per-experiment directed graphs)
 
-Each planned experiment is a distinct active path through **one shared instrument pipeline**. The
-four diagrams below use an **identical baseline skeleton** — the same eight stages at the same
-coordinates — so the differences between experiments are read directly off the figure: an arm or
-metric drawn **solid/colored is active** in that experiment, **dashed grey is present-but-inactive**,
-green marks the **C0 parity anchor**, amber marks the experiment's **primary contrast / prediction**,
-and the top-right badge gives the **sampling mode** (SHADOW vs IN-LOOP). Source: `figures/experiment_graphs.py`
-(authoritative generator; run it to regenerate the SVGs).
+The three planned experiments do **not** share one identical pipeline, and drawing them as if they
+did is misleading: **RQ1 and RQ2 are *shadow*** studies (harvest real contexts → query the LLM →
+score the answer against the rule; nothing is executed, so there is **no fallback and no feedback
+loop**), whereas **RQ3 is *in-loop*** (each decision is executed in a running simulation, which is
+what gives it the S4 validity gate, the fail-closed/fail-open fallback, and the next-tick feedback
+loop). The diagrams below are therefore drawn as a **family that builds from the simplest case** —
+each graph self-contained, every box a concrete step — rather than one skeleton with toggled parts.
+Cohesion comes from a **shared visual grammar** used in all four: indigo = an LLM step, green = a
+deterministic rule step (**C0**, the comparison reference and parity anchor), teal = a tool step,
+parallelogram = a data artifact, diamond = a decision, and the three outcome **bins** (i green / ii
+amber / iii red). Amber marks each experiment's **primary contrast / prediction**. Source:
+`figures/experiment_graphs.py` (authoritative generator; run it to regenerate the SVGs).
 
-**Figure 0 — Baseline structure (the shared skeleton).** Defines the eight stages every experiment
-reuses and the visual encoding legend; all arms/metrics shown neutral.
+**Figure 0 — Experiment family map.** How the studies relate: RQ1 and RQ2 are siblings off a shared
+**shadow measurement primitive** (harvest → query → classify); RQ3 is the **in-loop extension** that
+adds execution, fallback, and feedback. Suggested reading order is RQ1 → RQ2 → RQ3.
 
-![Baseline structure — shared experiment skeleton](figures/experiment-00-baseline-structure.svg)
+![Experiment family — how the three studies relate](figures/experiment-00-map.svg)
 
-**Figure 1 — RQ1 reliability profile (SHADOW).** Active arms C0 + C1 (LLM computes); fail-closed
-only; all three bins reported; metrics = membership (vs per-context null) + distributional (KS/χ²)
-for stochastic seams; predictions P2, P5.
+**Figure 1 — RQ1 reliability profile (SHADOW), the simplest case.** Run under the pure rule → harvest
+contexts → ask the LLM to apply the rule (condition C1, model computes) → classify the answer against
+the rule's optimal set (C0) into the three bins → reliability profile: bin-(i) rate vs the per-context
+null (deterministic seams) or KS/χ² vs uniform (stochastic seams). Predictions P2, P5. No fallback,
+no loop — nothing is executed.
 
 ![RQ1 — reliability profile](figures/experiment-rq1-reliability-profile.svg)
 
-**Figure 2 — RQ2 tool decomposition (SHADOW).** Active arms C1 / C1′ / C2; the amber endpoint is the
-format-controlled **C1′→C2** contrast (the clean tool test), with C1→C2 reported separately as the
-joint arithmetic+format effect; metric = membership; prediction P3.
+**Figure 2 — RQ2 tool decomposition (SHADOW) = RQ1 + a condition fan.** The same shadow flow, but the
+LLM query fans into the three conditions C1 / C1′ / C2 over the same harvested contexts. The amber
+endpoint is the format-controlled **C1′→C2** contrast (the clean tool test); the **C1→C2** gap is
+reported separately as the joint arithmetic+format effect. Prediction P3.
 
 ![RQ2 — tool decomposition](figures/experiment-rq2-tool-decomposition.svg)
 
-**Figure 3 — RQ3 aggregate consequence (IN-LOOP).** The structural change is the **in-loop feedback
-edge** (next tick) and the **dual fallback** (fail-closed ▸ fail-open, both amber). Active arms C0 +
-C1; the read-out shifts to bins (ii)+(iii) and the **aggregate deviation** metric; attribution is the
-**bin-(ii) share** (not follow-rate), with fallback-rate covariate and nested CIs. In-loop is
-restricted to the **wired seams** (the arithmetic exchange Cobb-Douglas seam has no wired in-loop
-agent — §2); predictions P1, P4.
+**Figure 3 — RQ3 aggregate consequence (IN-LOOP), the distinct case.** The LLM now *drives* the
+agents: observe → decide → **S4 gate `legal?`** → (illegal/refused ⇒ **fail-closed** apply-the-rule
+*or* **fail-open** no-op/nearest-legal) → apply → **next-tick feedback loop**. The emergent series is
+compared to the C0 (no-harness) series, and the deviation is **regressed on the bin-(ii) share** (not
+follow-rate), with a fallback-rate covariate and nested CIs. In-loop runs the **wired seams only**
+(single-good Rule-M, Schelling, ZI, Axtell); the exchange/arithmetic Cobb-Douglas seam has no wired
+in-loop agent and stays shadow-only (§2). Predictions P1, P4.
 
 ![RQ3 — aggregate consequence](figures/experiment-rq3-aggregate-consequence.svg)
 

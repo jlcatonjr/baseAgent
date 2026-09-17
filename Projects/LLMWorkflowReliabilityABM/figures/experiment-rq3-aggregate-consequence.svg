@@ -1,87 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 980" width="1200" height="980" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif">
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#4b5563"/></marker><marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#d0d0d6"/></marker><marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#d69e2e"/></marker></defs>
-<rect x="0" y="0" width="1200" height="980" fill="#ffffff"/>
-<text x="90" y="34" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" font-weight="800" fill="#0f172a">RQ3 — Aggregate consequence</text>
-<text x="90" y="55" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#475569">Unreliable execution → deviation from the fixed-rule baseline; attributed to failure vs policy</text>
-<rect x="946" y="24" width="220" height="34" rx="17" fill="#fef3c7" stroke="#d69e2e" stroke-width="1.8"/><text x="1056.0" y="46" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#713f12">IN-LOOP drive</text>
-<rect x="90" y="76" width="1020" height="52" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="1.6" stroke-dasharray="none"/>
-<text x="600.0" y="95" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">①  SEED-CONTROLLED ABM RUN</text>
-<text x="600.0" y="110.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#0f172a">IN-LOOP drives 4 WIRED seams (Sugarscape single-good · Schelling · ZI · Axtell) — Sugarscape EXCHANGE = shadow-only (§2) · seed s · temp=0</text>
-<rect x="90" y="150" width="1020" height="52" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="1.6" stroke-dasharray="none"/>
-<text x="600.0" y="169" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">②  DECISION SEAM  →  context x</text>
-<text x="600.0" y="184.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#0f172a">once-per-tick seam · in-loop wired: comparison/argmax (Rule-M, Axtell) ▸ stochastic (Schelling, ZI) · arithmetic (Cobb-Douglas) = SHADOW-only, no</text>
-<text x="600.0" y="197.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#0f172a">wired agent (§2)</text>
-<path d="M 600.0 128 L 600.0 150" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<text x="90" y="232" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#475569">CONDITIONS</text><text x="240" y="232" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#475569">the manipulation — arms active in THIS experiment are solid/colored; dashed-grey = present but inactive</text>
-<rect x="90" y="246" width="234" height="70" rx="9" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="2" stroke-dasharray="none"/>
-<text x="207.0" y="265" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#064e3b">C0 · PLACEBO</text>
-<text x="207.0" y="280" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#064e3b">rule in code (minimal_decide) —</text>
-<text x="207.0" y="292.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#064e3b">byte-identical to no-harness</text>
-<path d="M 207.0 202 L 207.0 246" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<path d="M 207.0 316 L 207.0 330" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<rect x="352" y="246" width="234" height="70" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="2" stroke-dasharray="none"/>
-<text x="469.0" y="265" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e1b4b">C1 · NO-TOOL</text>
-<text x="469.0" y="280" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#1e1b4b">LLM handed the rule; COMPUTES any</text>
-<text x="469.0" y="292.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#1e1b4b">arithmetic itself</text>
-<path d="M 469.0 202 L 469.0 246" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<path d="M 469.0 316 L 469.0 330" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<rect x="614" y="246" width="234" height="70" rx="9" fill="#f4f4f5" stroke="#d0d0d6" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="731.0" y="265" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#a1a1aa">C1' · FORMAT CTRL</text>
-<text x="731.0" y="280" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">pre-computed TABLE layout, leaves</text>
-<text x="731.0" y="292.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">ONE arithmetic step to the model</text>
-<path d="M 731.0 202 L 731.0 246" fill="none" stroke="#d0d0d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
-<path d="M 731.0 316 L 731.0 330" fill="none" stroke="#d0d0d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
-<rect x="876" y="246" width="234" height="70" rx="9" fill="#f4f4f5" stroke="#d0d0d6" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="993.0" y="265" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#a1a1aa">C2 · WITH-TOOL</text>
-<text x="993.0" y="280" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">tool pre-computes quantities; LLM</text>
-<text x="993.0" y="292.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">only SELECTS (collapses to argmax</text>
-<text x="993.0" y="305.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">task)</text>
-<path d="M 993.0 202 L 993.0 246" fill="none" stroke="#d0d0d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
-<path d="M 993.0 316 L 993.0 330" fill="none" stroke="#d0d0d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
-<rect x="90" y="330" width="1020" height="56" rx="9" fill="#f8fafc" stroke="#64748b" stroke-width="1.6" stroke-dasharray="none"/>
-<text x="600.0" y="349" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#0f172a">③  VALIDITY GATE + FALLBACK  ·  S4 tags RAN → MOVED → WHY</text>
-<text x="600.0" y="364.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#0f172a">fallback sub-factor: fail-CLOSED (illegal→fallback to rule, 0 deviation) ▸ fail-OPEN (illegal→marked no-op / nearest-legal projection)</text>
-<rect x="98" y="392" width="118" height="22" rx="11" fill="#fef3c7" stroke="#d69e2e" stroke-width="1.4" stroke-dasharray="none"/><text x="157" y="407" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#713f12">fail-closed</text>
-<rect x="224" y="392" width="118" height="22" rx="11" fill="#fef3c7" stroke="#d69e2e" stroke-width="1.4" stroke-dasharray="none"/><text x="283" y="407" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#713f12">fail-open</text>
-<path d="M 600.0 386 L 600.0 430" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<text x="90" y="446" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#475569">④ ATTRIBUTION</text><text x="240" y="446" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#475569">every LLM-touched decision → exactly one bin (by the APPLIED action)</text>
-<rect x="90" y="460" width="326" height="64" rx="9" fill="#f4f4f5" stroke="#d0d0d6" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="253.0" y="479" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#a1a1aa">(i) FOLLOW</text>
-<text x="253.0" y="494" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">model-decided ∧ in the rule's optimal set</text>
-<rect x="437" y="460" width="326" height="64" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="2" stroke-dasharray="none"/>
-<text x="600.0" y="479" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e1b4b">(ii) LEGAL-SUBOPTIMAL</text>
-<text x="600.0" y="494" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#1e1b4b">model-decided ∧ legal ¬optimal — sole</text>
-<text x="600.0" y="506.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#1e1b4b">fail-closed deviation source</text>
-<rect x="784" y="460" width="326" height="64" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="2" stroke-dasharray="none"/>
-<text x="947.0" y="479" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e1b4b">(iii) ILLEGAL / REFUSED</text>
-<text x="947.0" y="494" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#1e1b4b">fail-closed → fallback (0 dev) · fail-open →</text>
-<text x="947.0" y="506.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#1e1b4b">no-op / projected</text>
-<path d="M 600.0 430 L 600.0 460" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<text x="90" y="556" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#475569">⑤ METRICS</text><text x="240" y="556" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#475569">rule-consistency &amp; aggregate read-outs — active metric(s) for this experiment are solid</text>
-<rect x="90" y="570" width="326" height="64" rx="9" fill="#f4f4f5" stroke="#d0d0d6" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="253.0" y="589" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#a1a1aa">MEMBERSHIP rule-consistency</text>
-<text x="253.0" y="604" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">bin-(i) rate vs per-context null (optimal-set</text>
-<text x="253.0" y="616.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">÷ legal-set size)</text>
-<path d="M 253.0 524 L 253.0 570" fill="none" stroke="#d0d0d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
-<rect x="437" y="570" width="326" height="64" rx="9" fill="#f4f4f5" stroke="#d0d0d6" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="600.0" y="589" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#a1a1aa">DISTRIBUTIONAL</text>
-<text x="600.0" y="604" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">KS / χ² of LLM choice distribution vs rule's</text>
-<text x="600.0" y="616.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#a1a1aa">uniform (stochastic seams)</text>
-<path d="M 600.0 524 L 600.0 570" fill="none" stroke="#d0d0d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
-<rect x="784" y="570" width="326" height="64" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="2" stroke-dasharray="none"/>
-<text x="947.0" y="589" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e1b4b">AGGREGATE deviation</text>
-<text x="947.0" y="604" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#1e1b4b">distance of emergent series from C0 (native</text>
-<text x="947.0" y="616.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#1e1b4b">signal per ABM)</text>
-<path d="M 947.0 524 L 947.0 570" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<rect x="90" y="664" width="1020" height="62" rx="9" fill="#fef3c7" stroke="#d69e2e" stroke-width="2.4" stroke-dasharray="none"/>
-<text x="600.0" y="683" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#713f12">Aggregate deviation vs C0  +  attribution regression on bin-(ii) share</text>
-<text x="600.0" y="698.5" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#713f12">fail-open − fail-closed gap · fallback-rate covariate · nested CIs (seed × LLM) · wired seams only</text>
-<path d="M 253.0 634 L 600.0 664" fill="none" stroke="#d0d0d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
-<path d="M 600.0 634 L 600.0 664" fill="none" stroke="#d0d0d6" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrowg)"/>
-<path d="M 947.0 634 L 600.0 664" fill="none" stroke="#4b5563" stroke-width="2" stroke-dasharray="none" marker-end="url(#arrow)"/>
-<text x="90" y="754" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#713f12">Pre-registered predictions:  <tspan font-weight="400" fill="#475569">P1 (parity)   P4 (bin-(ii) drives deviation; fail-open ≫ fail-closed)</tspan></text>
-<rect x="90" y="768" width="16" height="16" rx="4" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.6"/>
-<text x="114" y="780" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" fill="#064e3b">C0 ≡ no-harness — parity gate (P1) anchors zero deviation; C0 present in every experiment.</text>
-<path d="M 90 560 C 34 560 34 176 90 176" fill="none" stroke="#d69e2e" stroke-width="2.4" stroke-dasharray="none" marker-end="url(#arrowA)"/>
-<text x="30" y="368" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#713f12" transform="rotate(-90 30 368)">next tick — IN-LOOP feedback</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 852" width="1020" height="852" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#475569"/></marker><marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#c07d10"/></marker></defs><rect x="0" y="0" width="1020" height="852" fill="#ffffff"/>
+<text x="40" y="34" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" font-weight="800" fill="#0f172a">RQ3 — Aggregate consequence  (the in-loop extension)</text><text x="40" y="55" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#475569">Now the LLM DRIVES the agents. Execute each decision, let errors propagate, measure the emergent deviation.</text>
+<rect x="799.6" y="24" width="180.4" height="34" rx="17" fill="#fef3c7" stroke="#d69e2e" stroke-width="1.8"/><text x="889.8000000000001" y="46" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#713f12">IN-LOOP — runs the sim</text>
+<rect x="250" y="78" width="520" height="56" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.7"/>
+<text x="510.0" y="98" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#0f172a">① Instantiate the ABM with LLM-driven agents at the WIRED seams</text>
+<text x="510.0" y="112.8" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.8" fill="#0f172a">single-good Rule-M · Schelling · ZI · Axtell — exchange / arithmetic (Cobb-Douglas) is NOT wired →</text>
+<text x="510.0" y="125.2" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.8" fill="#0f172a">shadow-only (§2)</text>
+<path d="M 510 134 L 510 158" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="70" y="158" width="880" height="262" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="7 5"/><rect x="84" y="147" width="398.2" height="22" rx="11" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/><text x="283.1" y="162" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#475569">per tick · per agent  (repeats until the period boundary)</text>
+<path d="M 133 190 L 360 190 L 347 240 L 120 240 Z" fill="#eef2f7" stroke="#64748b" stroke-width="1.6"/>
+<text x="240.0" y="210" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">② Observe context x</text>
+<text x="240.0" y="224.4" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.4" fill="#0f172a">the agent's scoped view</text>
+<rect x="120" y="268" width="240" height="54" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.7"/>
+<rect x="323.4" y="275" width="28.6" height="16" rx="8" fill="#3b4cca" opacity="0.14"/><text x="337.7" y="287" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#3b4cca">LLM</text>
+<text x="240.0" y="288" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#1e1b4b">③ LLM decides</text>
+<text x="240.0" y="302.4" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.4" fill="#1e1b4b">condition C1 — applies the seam's</text>
+<text x="240.0" y="314.4" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.4" fill="#1e1b4b">rule</text>
+<path d="M 470 249.0 L 534.0 295 L 470 341.0 L 406.0 295 Z" fill="#fef3c7" stroke="#d69e2e" stroke-width="2"/><text x="470" y="299" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#713f12">legal?</text>
+<rect x="120" y="350" width="240" height="48" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.7"/>
+<text x="240.0" y="378.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">④ Apply action → world updates</text>
+<rect x="640" y="250" width="300" height="46" rx="9" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.7"/>
+<rect x="866.2" y="257" width="65.80000000000001" height="16" rx="8" fill="#0f9d6e" opacity="0.14"/><text x="899.1" y="269" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#0f9d6e">rule · C0</text>
+<text x="790.0" y="270" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#064e3b">fail-CLOSED → apply the rule</text>
+<text x="790.0" y="284.2" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.2" fill="#064e3b">correct action · 0 deviation (masks the error)</text>
+<rect x="640" y="312" width="300" height="46" rx="9" fill="#fef3c7" stroke="#d69e2e" stroke-width="2.4"/>
+<text x="790.0" y="332" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#713f12">fail-OPEN → no-op / nearest-legal</text>
+<text x="790.0" y="346.2" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.2" fill="#713f12">the execution error is allowed to propagate</text>
+<path d="M 240 240 L 240 268" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 360 295 L 406 295" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 470 341 L 470 374" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="473.0" y="349" width="26" height="15" rx="4" fill="#ffffff" opacity="0.9"/><text x="486" y="360" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#475569">yes</text>
+<path d="M 470 374 L 360 374" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 534 270 L 640 273" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="535.0" y="251" width="110" height="15" rx="4" fill="#ffffff" opacity="0.9"/><text x="590" y="262" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#475569">illegal / refused</text>
+<path d="M 534 320 L 640 335" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 790 296 L 790 342.0 L 360 342.0 L 360 388" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M 120 374 C 70 374 70 215 120 215" fill="none" stroke="#c07d10" stroke-width="2.4" marker-end="url(#arrowA)"/>
+<text x="66" y="300" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#713f12" transform="rotate(-90 66 300)">next tick — feedback</text>
+<text x="642" y="384" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.8" fill="#475569">each executed action → bin (i / ii / iii);</text>
+<text x="642" y="398" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.8" fill="#475569">(ii) always deviates; (iii) only under fail-open.</text>
+<path d="M 263 452 L 770 452 L 757 500 L 250 500 Z" fill="#eef2f7" stroke="#64748b" stroke-width="1.6"/>
+<text x="510.0" y="472" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#0f172a">⑤ Emergent series (each ABM's native signal)</text>
+<text x="510.0" y="486.6" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#0f172a">segregation · efficiency / price · firm-size · carrying capacity</text>
+<rect x="250" y="524" width="520" height="48" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.7"/>
+<text x="510.0" y="544" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#0f172a">⑥ Aggregate deviation vs the C0 series</text>
+<text x="510.0" y="558.6" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#0f172a">C0 = no-harness trajectory (parity anchor, P1) — anchors zero</text>
+<rect x="180" y="596" width="660" height="66" rx="9" fill="#fef3c7" stroke="#d69e2e" stroke-width="2.4"/>
+<text x="510.0" y="616" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#713f12">⑦ Attribution — regress the deviation on the bin-(ii) share</text>
+<text x="510.0" y="630.8" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.8" fill="#713f12">fallback-rate covariate · fail-open − fail-closed gap (how much the guard masks) · nested CIs</text>
+<text x="510.0" y="643.1999999999999" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.8" fill="#713f12">(sim seed × LLM sampling)</text>
+<path d="M 510 420 L 510 452" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 510 500 L 510 524" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 510 572 L 510 596" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="40" y="700" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#713f12">Pre-registered predictions:  <tspan font-weight="400" fill="#475569">P1 (C0 ≡ no-harness, byte-identical)   ·   P4 (the bin-(ii) share drives deviation; fail-open ≫ fail-closed)</tspan></text>
+<rect x="40" y="715" width="15" height="15" rx="4" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.5"/><text x="63" y="726" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.3" fill="#064e3b">C0 = no-harness trajectory — the parity anchor (P1) and the zero of deviation.</text>
+<rect x="688" y="720" width="318" height="118" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="702" y="740" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#0f172a">Visual grammar (same in every graph)</text>
+<rect x="702" y="749" width="15" height="14" rx="3" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.6"/><text x="723" y="760" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#475569">LLM step</text>
+<rect x="858" y="749" width="15" height="14" rx="3" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.6"/><text x="879" y="760" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#475569">deterministic rule (C0)</text>
+<rect x="702" y="773" width="15" height="14" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/><text x="723" y="784" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#475569">tool (pre-computes)</text>
+<rect x="858" y="773" width="15" height="14" rx="3" fill="#eef2f7" stroke="#64748b" stroke-width="1.6"/><text x="879" y="784" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#475569">data artifact</text>
+<rect x="702" y="797" width="15" height="14" rx="3" fill="#fef3c7" stroke="#d69e2e" stroke-width="1.6"/><text x="723" y="808" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#475569">primary contrast / prediction</text>
+<rect x="858" y="797" width="15" height="14" rx="3" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.6"/><text x="879" y="808" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#475569">outcome bin (i/ii/iii)</text>
 </svg>
