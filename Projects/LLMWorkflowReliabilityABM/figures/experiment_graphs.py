@@ -283,10 +283,10 @@ def g_map():
                   "same contexts, vary the condition C1 / C1′ / C2 → does offloading arithmetic to a "
                   "tool recover bin-(i)? (contrast C1′→C2).", "proc", tsize=12.5, ssize=9.6, maxc=40))
     # arrows
-    P.append(edge(510, 130, 340, 168, kind="solid"))          # run -> shadow primitive
-    P.append(edge(560, 130, 720, 168, kind="solid"))          # run -> in-loop
-    P.append(edge(205, 318, 205, 356, "instantiate"))         # primitive -> RQ1
-    P.append(edge(360, 318, 475, 356, "instantiate"))         # primitive -> RQ2
+    P.append(edge(450, 130, 480, 168, kind="solid"))          # run -> shadow frame top (clear of the pill)
+    P.append(edge(600, 130, 920, 168, kind="solid"))          # run -> in-loop frame top (clear of the pill)
+    P.append(edge(205, 318, 205, 356, "instantiate"))         # primitive -> RQ1 (vertical)
+    P.append(edge(475, 318, 475, 356, "instantiate"))         # primitive -> RQ2 (vertical)
     # reading guide + legend
     P.append(f'<text x="40" y="486" {FONT} font-size="11.5" font-weight="700" fill="{COL["sub"]}">'
              f'Reading order:  <tspan font-weight="400">RQ1 (simplest)  →  RQ2 (adds the C1/C1′/C2 fan)  →  '
@@ -352,32 +352,33 @@ def g_rq2():
     P.append(node(cx-180, 78, 360, 50, "① Seed-controlled ABM run — pure rule", "5 ABMs · seed s · temp=0", "proc", maxc=52))
     P.append(node(cx-180, 150, 360, 52, "② Harvest decision contexts {x}", "real seam snapshots (shared across all conditions)", "data", maxc=50))
     P.append(edge(cx, 128, cx, 150))
-    P.append(f'<text x="{cx}" y="228" text-anchor="middle" {FONT} font-size="11.5" '
-             f'font-weight="700" fill="{COL["sub"]}">③ Ask the LLM under each condition — same contexts, same rule</text>')
-    # three conditions
+    # step-3 bar (a real node, so the fan connects to an object instead of crossing a floating label)
+    P.append(node(40, 216, 900, 32, "③ Ask the LLM under each condition — same harvested contexts, same rule", "", "proc", tsize=11.5))
+    P.append(edge(cx, 202, cx, 216))
+    # three conditions — orthogonal vertical drops from the bar (no diagonal fan across the label)
     cw = 280
     xs = [40, 350, 660]
+    centers = [x + cw/2 for x in xs]
     conds = [
         ("C1 · model COMPUTES", "handed the rule; computes the arithmetic itself", "llm"),
         ("C1′ · TABLE + 1 step", "pre-computed table layout, but leaves ONE arithmetic step (format control)", "llm"),
         ("C2 · tool → SELECT", "a tool pre-computes the quantities; the model only selects (argmax)", "tool"),
     ]
-    for x, (t, s, k) in zip(xs, conds):
-        P.append(node(x, 242, cw, 62, t, s, k, tsize=12, ssize=9.5, maxc=42))
-        P.append(edge(cx, 202, x+cw/2, 242, kind="solid"))
-        P.append(node(x, 330, cw, 44, "④ classify → bin-(i) rate", "scored vs the rule's optimal set (C0)", "proc", tsize=11, ssize=9.2, maxc=44))
-        P.append(edge(x+cw/2, 304, x+cw/2, 330))
-    # contrast endpoint
-    P.append(node(cx-330, 430, 660, 74, "⑤ Primary contrast   C1′ → C2   (clean, format-controlled tool test)",
+    for x, c, (t, s, k) in zip(xs, centers, conds):
+        P.append(node(x, 270, cw, 62, t, s, k, tsize=12, ssize=9.5, maxc=42))
+        P.append(edge(c, 248, c, 270))                          # bar -> condition (vertical)
+        P.append(node(x, 358, cw, 44, "④ classify → bin-(i) rate", "scored vs the rule's optimal set (C0)", "proc", tsize=11, ssize=9.2, maxc=44))
+        P.append(edge(c, 332, c, 358))                          # condition -> classify (vertical)
+    # contrast endpoint — condition columns already sit above it, so drop straight verticals in
+    P.append(node(cx-330, 456, 660, 74, "⑤ Primary contrast   C1′ → C2   (clean, format-controlled tool test)",
                   "measures whether SELECTION is a reliable primitive once arithmetic is offloaded · "
                   "the C1 → C2 gap is reported separately as the JOINT arithmetic + format effect", "amber",
                   tsize=12.5, ssize=9.8, maxc=92))
-    P.append(elbow(xs[0]+cw/2, 374, cx-140, 430))
-    P.append(elbow(xs[1]+cw/2, 374, cx, 430, kind="amber"))
-    P.append(elbow(xs[2]+cw/2, 374, cx+140, 430))
-    P.append(preds_line(40, 544, "P3 (large bin-(i) recovery on the arithmetic rule; ≈ 0 change on comparison rules)"))
-    P.append(c0_note(40, 570))
-    P.append(legend(646, 606))
+    for i, c in enumerate(centers):
+        P.append(edge(c, 402, c, 456, kind="amber" if i == 1 else "solid"))  # classify -> contrast (vertical)
+    P.append(preds_line(40, 572, "P3 (large bin-(i) recovery on the arithmetic rule; ≈ 0 change on comparison rules)"))
+    P.append(c0_note(40, 598))
+    P.append(legend(646, 620))
     P.append("</svg>")
     return "\n".join(p for p in P if p)
 
@@ -386,8 +387,7 @@ def g_rq2():
 #  GRAPH 3 — RQ3 aggregate consequence (in-loop extension)
 # ==============================================================================================
 def g_rq3():
-    W, H = 1020, 852
-    cx = 300
+    W, H = 1020, 920
     P = [svg_open(W, H),
          header("RQ3 — Aggregate consequence  (the in-loop extension)",
                 "Now the LLM DRIVES the agents. Execute each decision, let errors propagate, measure the emergent deviation."),
@@ -395,45 +395,50 @@ def g_rq3():
     P.append(node(250, 78, 520, 56, "① Instantiate the ABM with LLM-driven agents at the WIRED seams",
                   "single-good Rule-M · Schelling · ZI · Axtell  —  exchange / arithmetic (Cobb-Douglas) is NOT wired → shadow-only (§2)",
                   "proc", ssize=9.8, maxc=104))
-    P.append(edge(510, 134, 510, 158))
     # loop frame
-    P.append(frame(70, 158, 880, 262, "per tick · per agent  (repeats until the period boundary)"))
-    P.append(node(120, 190, 240, 50, "② Observe context x", "the agent's scoped view", "data", tsize=12, ssize=9.4, maxc=34))
-    P.append(node(120, 268, 240, 54, "③ LLM decides", "condition C1 — applies the seam's rule", "llm", tsize=12, ssize=9.4, maxc=34))
-    P.append(diamond(470, 295, 128, 92, "legal?"))
-    P.append(node(120, 350, 240, 48, "④ Apply action → world updates", "", "proc", tsize=11.5, maxc=34))
-    # fallback arms
-    P.append(node(640, 250, 300, 46, "fail-CLOSED → apply the rule", "correct action · 0 deviation (masks the error)", "rule", tsize=11, ssize=9.2, maxc=46))
-    P.append(node(640, 312, 300, 46, "fail-OPEN → no-op / nearest-legal", "the execution error is allowed to propagate", "amber", tsize=11, ssize=9.2, maxc=46))
-    # edges within loop
-    P.append(edge(240, 240, 240, 268))                      # observe -> decide
-    P.append(edge(360, 295, 406, 295))                      # decide -> diamond
-    P.append(edge(470, 341, 470, 374, "yes", lx=486, ly=360))
-    P.append(edge(470, 374, 360, 374))                      # yes -> apply (into right side of apply box)
-    P.append(edge(534, 270, 640, 273, "illegal / refused", lx=590, ly=262))  # no -> fallback arms
-    P.append(edge(534, 320, 640, 335))
-    P.append(elbow(790, 296, 360, 388, kind="solid"))       # fallback -> apply (both arms resolve to an applied action)
-    # feedback loop apply -> observe
-    P.append(f'<path d="M 120 374 C 70 374 70 215 120 215" fill="none" stroke="{COL["amber_edge"]}" '
+    P.append(frame(60, 168, 940, 352, "per tick · per agent  (repeats until the period boundary)"))
+    # nodes: Observe & Decide on the left spine; diamond centered; fallback stack on the right;
+    #        Apply directly BELOW the diamond so `yes` is a clean vertical.
+    P.append(node(110, 196, 230, 50, "② Observe context x", "the agent's scoped view", "data", tsize=12, ssize=9.4, maxc=34))
+    P.append(node(110, 278, 230, 54, "③ LLM decides", "condition C1 — applies the seam's rule", "llm", tsize=12, ssize=9.4, maxc=34))
+    P.append(diamond(470, 305, 124, 88, "legal?"))
+    P.append(node(630, 252, 310, 46, "fail-CLOSED → apply the rule", "correct action · 0 deviation (masks the error)", "rule", tsize=11, ssize=9.2, maxc=46))
+    P.append(node(630, 316, 310, 46, "fail-OPEN → no-op / nearest-legal", "the execution error is allowed to propagate", "amber", tsize=11, ssize=9.2, maxc=46))
+    P.append(node(350, 444, 240, 52, "④ Apply action → world updates", "", "proc", tsize=11.5, maxc=34))
+    # ① -> Observe: orthogonal elbow that clears the frame pill (drops in, then left into Observe)
+    P.append(f'<path d="M 510 134 L 510 188 L 225 188 L 225 196" fill="none" stroke="{COL["edge"]}" '
+             f'stroke-width="1.8" marker-end="url(#arrow)"/>')
+    # in-loop edges (all orthogonal; nothing crosses the diamond or the yes-line)
+    P.append(edge(225, 246, 225, 278))                       # observe -> decide
+    P.append(edge(340, 305, 408, 305))                       # decide -> diamond (left vertex)
+    P.append(edge(470, 349, 470, 444, "yes · legal", lx=512, ly=402))   # diamond bottom -> apply top (clean vertical)
+    P.append(edge(532, 305, 630, 275))                       # no -> fail-closed
+    P.append(edge(532, 305, 630, 339))                       # no -> fail-open
+    P.append(f'<text x="560" y="296" {FONT} font-size="10" fill="{COL["edge"]}">illegal / refused</text>')
+    # fallback arms return via a shared right-hand channel into Apply's RIGHT edge (never crosses diamond/yes)
+    P.append(f'<path d="M 940 275 L 975 275 L 975 470 L 590 470" fill="none" stroke="{COL["edge"]}" '
+             f'stroke-width="1.8" marker-end="url(#arrow)"/>')
+    P.append(f'<path d="M 940 339 L 975 339 L 975 470" fill="none" stroke="{COL["edge"]}" stroke-width="1.8"/>')
+    # feedback loop: Apply left -> far-left gutter -> up -> Observe left
+    P.append(f'<path d="M 350 470 L 40 470 L 40 221 L 110 221" fill="none" stroke="{COL["amber_edge"]}" '
              f'stroke-width="2.4" marker-end="url(#arrowA)"/>')
-    P.append(f'<text x="66" y="300" text-anchor="middle" {FONT} font-size="10.5" font-weight="700" '
-             f'fill="{COL["amber_t"]}" transform="rotate(-90 66 300)">next tick — feedback</text>')
-    # bin annotation (wrapped to stay inside the frame)
-    bx = 642
-    P.append(f'<text x="{bx}" y="384" {FONT} font-size="9.8" fill="{COL["sub"]}">each executed action → bin (i / ii / iii);</text>')
-    P.append(f'<text x="{bx}" y="398" {FONT} font-size="9.8" fill="{COL["sub"]}">(ii) always deviates; (iii) only under fail-open.</text>')
+    P.append(f'<text x="52" y="345" text-anchor="middle" {FONT} font-size="10.5" font-weight="700" '
+             f'fill="{COL["amber_t"]}" transform="rotate(-90 52 345)">next tick — feedback</text>')
+    # bin annotation (below the fallback stack, inside the frame, clear of the return channel)
+    P.append(f'<text x="630" y="392" {FONT} font-size="9.8" fill="{COL["sub"]}">each executed action → bin (i / ii / iii);</text>')
+    P.append(f'<text x="630" y="406" {FONT} font-size="9.8" fill="{COL["sub"]}">(ii) always deviates; (iii) only under fail-open.</text>')
     # after loop
-    P.append(node(250, 452, 520, 48, "⑤ Emergent series (each ABM's native signal)", "segregation · efficiency / price · firm-size · carrying capacity", "data", ssize=9.6, maxc=98))
-    P.append(node(250, 524, 520, 48, "⑥ Aggregate deviation vs the C0 series", "C0 = no-harness trajectory (parity anchor, P1) — anchors zero", "proc", ssize=9.6, maxc=98))
-    P.append(node(180, 596, 660, 66, "⑦ Attribution — regress the deviation on the bin-(ii) share",
+    P.append(node(250, 550, 520, 48, "⑤ Emergent series (each ABM's native signal)", "segregation · efficiency / price · firm-size · carrying capacity", "data", ssize=9.6, maxc=98))
+    P.append(node(250, 622, 520, 48, "⑥ Aggregate deviation vs the C0 series", "C0 = no-harness trajectory (parity anchor, P1) — anchors zero", "proc", ssize=9.6, maxc=98))
+    P.append(node(180, 694, 660, 66, "⑦ Attribution — regress the deviation on the bin-(ii) share",
                   "fallback-rate covariate · fail-open − fail-closed gap (how much the guard masks) · nested CIs (sim seed × LLM sampling)",
                   "amber", ssize=9.8, maxc=96))
-    P.append(edge(510, 420, 510, 452))
-    P.append(edge(510, 500, 510, 524))
-    P.append(edge(510, 572, 510, 596))
-    P.append(preds_line(40, 700, "P1 (C0 ≡ no-harness, byte-identical)   ·   P4 (the bin-(ii) share drives deviation; fail-open ≫ fail-closed)"))
-    P.append(c0_note(40, 726, "C0 = no-harness trajectory — the parity anchor (P1) and the zero of deviation."))
-    P.append(legend(688, 720))
+    P.append(edge(510, 520, 510, 550))                       # loop exit -> emergent series
+    P.append(edge(510, 598, 510, 622))
+    P.append(edge(510, 670, 510, 694))
+    P.append(preds_line(40, 786, "P1 (C0 ≡ no-harness, byte-identical)   ·   P4 (the bin-(ii) share drives deviation; fail-open ≫ fail-closed)"))
+    P.append(c0_note(40, 812, "C0 = no-harness trajectory — the parity anchor (P1) and the zero of deviation."))
+    P.append(legend(688, 784))
     P.append("</svg>")
     return "\n".join(p for p in P if p)
 
