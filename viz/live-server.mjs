@@ -66,7 +66,7 @@ function sseHeaders(res) {
     "Connection": "keep-alive", "Access-Control-Allow-Origin": "*", "X-Accel-Buffering": "no" });
 }
 
-const server = createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   const url = new URL(req.url, `http://localhost:${PORT}`);
 
   // ---- live execution stream ------------------------------------------------------------------
@@ -113,9 +113,12 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": MIME[extname(file)] || "application/octet-stream" });
     res.end(body);
   } catch { res.writeHead(404).end("not found"); }
-});
+}
 
-// Loopback only: this spawns unsandboxed native processes, so it must never be reachable off-host.
-server.listen(PORT, "127.0.0.1", () => {
-  console.log(`baseAgent live server on http://localhost:${PORT}/viz/  (native models run LIVE, unsandboxed)`);
-});
+// Start the server only when run directly (so the handler can be imported for tests without binding a
+// port). Loopback only: this spawns unsandboxed native processes, so it must never be reachable off-host.
+if (import.meta.url === `file://${process.argv[1]}`) {
+  createServer(handleRequest).listen(PORT, "127.0.0.1", () => {
+    console.log(`baseAgent live server on http://localhost:${PORT}/viz/  (native models run LIVE, unsandboxed)`);
+  });
+}

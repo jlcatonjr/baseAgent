@@ -423,10 +423,11 @@ function liveNativeEngine(p, lang, model, label) {
   if (p.breedsFrac != null && p.breedsFrac !== "") q.set("basicFrac", String(+p.breedsFrac));
   let src = null, metaObj = null, ended = false, errMsg = null;
   const queue = [];            // frames received but not yet shown
-  let shown = null;            // last frame handed to the loop
+  let shown = null;            // last raw frame handed to the loop
   let emaUs = null;            // EMA of dt_us for a stable ticks/sec readout
-  const withTiming = (f) => {
-    if (typeof f.dt_us === "number" && f.dt_us > 0) emaUs = emaUs == null ? f.dt_us : emaUs * 0.8 + f.dt_us * 0.2;
+  // fmt() formats a raw NDJSON frame into a render delta and folds in the timing readouts — PURE (no
+  // side effect), so it is safe to call for a peek. The EMA is updated only when a frame is CONSUMED.
+  const fmt = (f) => {
     const s = { ...(f.scalars || {}) };
     if (f.dt_us != null) s["compute_µs/tick"] = f.dt_us;
     if (emaUs) s["ticks/sec"] = Math.round(1e6 / emaUs);
@@ -440,28 +441,51 @@ function liveNativeEngine(p, lang, model, label) {
       if (src) { try { src.close(); } catch { /* ignore */ } }
       metaObj = null; ended = false; errMsg = null; shown = null; emaUs = null; queue.length = 0;
       return new Promise((resolve, reject) => {
-        let settled = false;
-        const to = setTimeout(() => { if (!settled) { settled = true; reject(new Error(
-          `live backend not reachable — start it with:  node viz/live-server.mjs  then open the viz from that server (http://localhost:8777/viz/)`)); } }, 4000);
+        let settled = false, opened = false;
+        // stop the native run + prevent EventSource's automatic reconnect (which would re-spawn the
+        // process). Called when the stream finishes ("done"/"end"), errors, or is torn down on re-run.
+        const finish = () => { if (src) { try { src.close(); } catch { /* ignore */ } src = null; } };
+        const settle = (fn, v) => { if (!settled) { settled = true; fn(v); } };
+        // REACHABILITY vs SLOW-START are different: a connection that never opens = backend down (reject
+        // fast); a connection that opened but is slow to emit meta = the process is just starting (e.g.
+        // Julia's JIT — wait, don't reject). So only the pre-open timeout rejects.
+        const to = setTimeout(() => { if (!opened) { finish(); settle(reject, new Error(
+          `live backend not reachable on this origin — start it with:  node viz/live-server.mjs  and open the viz from it (http://localhost:8777/viz/), not a file:// page`)); } }, 5000);
         src = new EventSource("/live?" + q.toString());
+        src.onopen = () => { opened = true; clearTimeout(to); };                          // backend reachable
         src.onmessage = (ev) => {
           let o; try { o = JSON.parse(ev.data); } catch { return; }
-          if (o.kind === "meta") { metaObj = o; if (!settled) { settled = true; clearTimeout(to); resolve(); } }
-          else if (o.kind === "frame") { queue.push(o); }
-          else if (o.kind === "done") { ended = true; }
-          else if (o.kind === "error") { errMsg = o.message || `exit ${o.code}`; ended = true; if (!settled) { settled = true; clearTimeout(to); reject(new Error(errMsg)); } }
+          if (o.kind === "meta") { metaObj = o; settle(resolve); }                        // enough to render
+          else if (o.kind === "frame") { queue.push(o); if (!settled) settle(resolve); }  // meta was omitted (non-spatial) — resolve on the first frame
+          else if (o.kind === "done") { ended = true; finish(); settle(resolve); }         // run complete — no reconnect
+          else if (o.kind === "error") { errMsg = o.message || `exit ${o.code}`; ended = true; finish(); settle(reject, new Error(errMsg)); }
         };
-        src.onerror = () => { if (!settled) { settled = true; clearTimeout(to); reject(new Error(
-          `live backend not reachable at /live — start it with:  node viz/live-server.mjs`)); } ended = true; };
+        src.addEventListener("end", () => { ended = true; finish(); });                    // server closed the stream
+        src.onerror = () => {
+          // Not opened yet → the backend is unreachable (reject). Opened but no meta yet → the process
+          // died before producing output (reject with a hint). Already streaming → the stream ended:
+          // mark done and CLOSE so EventSource does not auto-reconnect and re-spawn the process.
+          if (!opened) { finish(); settle(reject, new Error(
+            `live backend not reachable on this origin — start it with:  node viz/live-server.mjs`)); }
+          else { ended = true; finish(); settle(reject, new Error(
+            `the ${lang} ${model} process ended before producing output — check that its binary is built (see the server console)`)); }
+        };
       });
     },
-    snapshot() { const f = queue.length ? queue[0] : (shown || { t: 0, scalars: {} }); return withTiming(f); },
+    snapshot() { return fmt(queue.length ? queue[0] : (shown || { t: 0, scalars: {} })); },   // peek, no EMA update
     advance() {
       if (errMsg) throw new Error(errMsg);
-      if (queue.length) { shown = queue.shift(); return { ...withTiming(shown), done: ended && queue.length === 0 && false }; }
-      if (ended) return { ...(shown ? withTiming(shown) : { t: 0, scalars: {} }), done: true };
+      if (queue.length) {                                          // consume one computed frame
+        shown = queue.shift();
+        if (typeof shown.dt_us === "number" && shown.dt_us > 0) emaUs = emaUs == null ? shown.dt_us : emaUs * 0.8 + shown.dt_us * 0.2;
+        return { ...fmt(shown), done: false };                     // more may follow
+      }
+      if (ended) return { ...fmt(shown || { t: 0, scalars: {} }), done: true };
       return { stall: true };   // computing — no new frame yet; the loop waits without ending
     },
+    // Close the stream (and, via the backend's req-close handler, kill the native process) when this
+    // engine is discarded — otherwise switching model/language/params would orphan running processes.
+    dispose() { if (src) { try { src.close(); } catch { /* ignore */ } src = null; } },
   };
 }
 // Trace-replay engine: renders a PREBUILT `baseagent-trace/v1` document from another language port
@@ -1014,6 +1038,7 @@ async function reset() {
     evolveBreed: $("dga-evolve-breed").checked,
     split: $("dga-split").checked };
   if (!spec) { $("err").textContent = "no engine for this model/language pair"; engine = null; return; }
+  if (engine && engine.dispose) { try { engine.dispose(); } catch { /* ignore */ } }   // close a prior live stream / kill its process
   try {
     engine = spec.engine(params);
     meta = engine.meta();
