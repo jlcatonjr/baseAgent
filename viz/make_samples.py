@@ -107,7 +107,8 @@ def make_sugarscape(seed: int = 42, steps: int = 60) -> Trace:
 
 
 # --------------------------------------------------------------------------------------------------
-def make_dga(seed: int = 42, steps: int = 100) -> Trace:
+def make_dga(seed: int = 42, steps: int = 100, *, n: int = 250,
+             landscape: str = "peaks", breeds: object = "basic") -> Trace:
     """Two-good Sugarscape-with-exchange = distributed genetic algorithm (Johnson, Caton, Miljkovic &
     Rayamajhee). Canonical zero-spend base DGA: exchange + reproduction + herding, rule decisions, the
     BASIC breed (so mean_r / basic_share / mean_gamma are meaningful — the Hayekian mutation-rate
@@ -115,13 +116,18 @@ def make_dga(seed: int = 42, steps: int = 100) -> Trace:
     so the viewer can colour sugar (amber) vs spice (violet) distinctly and no agent renders on visibly
     empty land. Two-good economics is also told through the series (price, Gini, TFP, mean_r, capital,
     births).
+
+    `landscape="split"` (with breeds="evolve" and a large `n`) produces the supply-chain map: the two
+    mountains sit ON the SW->NE divide, so both goods are locally reachable and the population survives
+    under the single fixed Leontief rule. This is the Python instance of the split view shown live in
+    the viewer's endojs engine.
     Non-finite scalars (e.g. average_price before the first trade) are emitted as JSON null, never NaN.
     """
     from models.sugarscape import SugarscapeModel, gini
 
-    m = SugarscapeModel(n=250, width=50, height=50, seed=seed,
+    m = SugarscapeModel(n=n, width=50, height=50, seed=seed,
                         exchange=True, reproduction=True, herding=True,
-                        decisions="rule", breeds="basic")
+                        decisions="rule", breeds=breeds, landscape=landscape)
 
     def combined_level(cell) -> int:
         return int(m.field.value["sugar"].get(cell, 0)) + int(m.field.value["spice"].get(cell, 0))
@@ -221,6 +227,13 @@ def make_zi(seed: int = 42, periods: int = 25) -> Trace:
     return tr
 
 
+def make_dga_split(seed: int = 42, steps: int = 100) -> Trace:
+    """The Python instance of the SUPPLY-CHAIN SPLIT view (viewer's `python-dga-split` column). Large
+    start (n=2000, so enough agents cross the divide), GA-determined breed, split landscape with the two
+    mountains ON the SW->NE line, single fixed Leontief survival. Mirrors the native `--split` runs."""
+    return make_dga(seed, steps, n=2000, landscape="split", breeds="evolve")
+
+
 # --------------------------------------------------------------------------------------------------
 def main() -> None:
     SAMPLES.mkdir(parents=True, exist_ok=True)
@@ -229,6 +242,7 @@ def main() -> None:
         "sugarscape": make_sugarscape,
         "zi_traders": make_zi,
         "dga": make_dga,
+        "dga-split": make_dga_split,
     }
     for name, build in builders.items():
         tr = build()

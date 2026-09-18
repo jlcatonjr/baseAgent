@@ -391,23 +391,40 @@ function axtell({ seed = 42, n = 400 } = {}) {
 // (RNG differs from the C/Python ports — SplitMix64/SHA-512 vs mulberry32 — so a run never numerically
 // matches; only its emergent bands do. Fidelity rests on the RNG-free primitives above, which
 // viz/check_dga_native.mjs pins against the real Python modules.)
-function dga({ width = 50, height = 50, seed = 42, n = 250 } = {}) {
+function dga({ width = 50, height = 50, seed = 42, n = 250, split = false } = {}) {
   const W = width, H = height, CROSSOVER = 0.5, MAX_UNITS = 50, GROWBACK = 1;
   const rng = mulberry32(seed >>> 0);            // model/setup stream (landscape shuffle, market/herd draws)
   const wrap = (v, m) => ((v % m) + m) % m;
   const key = (x, y) => x + "," + y;
 
-  // Two-good landscape: sugar peaks NE/SW, spice peaks NW/SE (anti-correlated), same concentric RINGS.
   const capS = new Int16Array(W * H), valS = new Int16Array(W * H);
   const capT = new Int16Array(W * H), valT = new Int16Array(W * H);
   const RINGS = [[6, 4], [12, 3], [18, 2], [24, 1]];
-  const sugarPeaks = [[Math.round(0.70 * W), Math.round(0.30 * H)], [Math.round(0.30 * W), Math.round(0.70 * H)]];
-  const spicePeaks = [[Math.round(0.30 * W), Math.round(0.30 * H)], [Math.round(0.70 * W), Math.round(0.70 * H)]];
-  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
-    let cs = 0, ct = 0;
-    for (const [px, py] of sugarPeaks) { const d = Math.hypot(x - px, y - py); for (const [r, rc] of RINGS) if (d <= r) { if (rc > cs) cs = rc; break; } }
-    for (const [px, py] of spicePeaks) { const d = Math.hypot(x - px, y - py); for (const [r, rc] of RINGS) if (d <= r) { if (rc > ct) ct = rc; break; } }
-    const k = y * W + x; capS[k] = cs; valS[k] = cs; capT[k] = ct; valT[k] = ct;   // sites begin fully grown
+  const ringCap = (x, y, peaks) => { let c = 0; for (const [px, py] of peaks) { const d = Math.hypot(x - px, y - py); for (const [r, rc] of RINGS) if (d <= r) { if (rc > c) c = rc; break; } } return c; };
+  if (split) {
+    // SUPPLY-CHAIN SPLIT map (mirrors SugarscapeModel._build_split_landscape). The field is cut along the
+    // SW->NE anti-diagonal (sx+sy==1), but the two mountains sit ON that line — SW quadrant (0.3w,0.7h)
+    // and NE quadrant (0.7w,0.3h) — so it bisects each: the NW face yields SUGAR, the SE face (incl. the
+    // line) yields SPICE. Both goods sit within a step or two of every hilltop (no needless die-offs). Each
+    // patch's cap is the STRONGER of the two mountains (max over both), and every patch yields at most one
+    // good (the supply chain). Only the far valleys off the line are empty.
+    const hills = [[Math.round(0.30 * W), Math.round(0.70 * H)], [Math.round(0.70 * W), Math.round(0.30 * H)]];
+    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
+      const r = ringCap(x, y, hills);
+      const nw = ((x + 0.5) / W + (y + 0.5) / H) < 1.0;   // NW face of the ridge -> sugar; else spice
+      const k = y * W + x;
+      capS[k] = nw ? r : 0; valS[k] = capS[k];
+      capT[k] = nw ? 0 : r; valT[k] = capT[k];            // sites begin fully grown
+    }
+  } else {
+    // Two-good landscape: sugar peaks NE/SW, spice peaks NW/SE (anti-correlated), same concentric RINGS.
+    const sugarPeaks = [[Math.round(0.70 * W), Math.round(0.30 * H)], [Math.round(0.30 * W), Math.round(0.70 * H)]];
+    const spicePeaks = [[Math.round(0.30 * W), Math.round(0.30 * H)], [Math.round(0.70 * W), Math.round(0.70 * H)]];
+    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
+      const k = y * W + x;
+      capS[k] = ringCap(x, y, sugarPeaks); valS[k] = capS[k];
+      capT[k] = ringCap(x, y, spicePeaks); valT[k] = capT[k];   // sites begin fully grown
+    }
   }
 
   // distributed-GA genome draws (VERBATIM from dga.c draw_*): log-uniform theta/gamma/delta; r = 1/u, u∈[2,50].
