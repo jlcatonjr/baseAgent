@@ -382,13 +382,7 @@ class TwoGoodSugarAgent(SugarAgent):
                  # design. Inert (defaults) unless drawn by the model.
                  "gamma", "delta",
                  # herding / crossover tier (Stage C2) — inert unless the model runs with herding=True.
-                 "herder", "herd_metric", "best_partner",
-                 # SURVIVAL-RULE genome (2026-W38). `subsist`=True → the agent lives as long as it holds
-                 # EITHER good (dies only if BOTH deplete); False → Leontief (dies if EITHER good depletes).
-                 # A heritable/mutable/selected strategy under survival_rule="evolve" (variety -> the GA
-                 # discovers the viable rule, e.g. subsistence on the split supply-chain map). Default False
-                 # (Leontief) preserves the parity firewall.
-                 "subsist")
+                 "herder", "herd_metric", "best_partner")
 
     #: breed label used by telemetry and the mixed-market seams; overridden by BasicTwoGoodAgent.
     breed = "optimizer"
@@ -396,7 +390,7 @@ class TwoGoodSugarAgent(SugarAgent):
     def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment,
                  theta: float = 0.0, mut_rate: float = 0.0,
                  init_endow: Optional[dict] = None, gamma: float = 1.0, delta: float = 0.0,
-                 herder: bool = False, herd_metric: str = "wealth", subsist: bool = False) -> None:
+                 herder: bool = False, herd_metric: str = "wealth") -> None:
         # `vision` + `sugar`/`alive` come from SugarAgent; `metabolism` (int) kept as sugar metabolism so
         # inherited helpers stay valid, and `good`/`metabolism2` carry the two-good state.
         super().__init__(aid=aid, vision=vision, metabolism=metabolism_sugar, sugar=sugar,
@@ -427,7 +421,6 @@ class TwoGoodSugarAgent(SugarAgent):
         self.herder = herder
         self.herd_metric = herd_metric      # "wealth" | "children"
         self.best_partner = None
-        self.subsist = subsist              # survival-rule genome: True = subsist on one good (see slots)
 
     # -- movement (welfare-maximizing generalization of Rule M) -------------------------------------
     def step(self) -> None:
@@ -511,19 +504,15 @@ class TwoGoodSugarAgent(SugarAgent):
         self.decide_reason = choice.reason
         self._markup = 1.0 + scale * choice.value
 
-    def pay_metabolism(self, survival_rule: object = None) -> None:
-        """Pay metabolism in both goods, then apply the survival rule. The rule is PER-AGENT: `self.subsist`
-        (a heritable/mutable/selected genome trait) decides — True ⇒ subsistence (die only if BOTH goods
-        deplete), False ⇒ Leontief (die if EITHER depletes). `survival_rule` may be passed to OVERRIDE the
-        agent's trait ("either"/"and") — used by direct unit tests and by the fixed-rule model modes; the
-        model's `survival_rule="evolve"` path passes None so each agent uses its own evolved `subsist`."""
+    def pay_metabolism(self) -> None:
+        """Pay metabolism in both goods, then apply the survival rule. The rule is a single, fixed
+        LEONTIEF rule: the agent needs BOTH goods continuously, so it dies if EITHER good depletes
+        (goes below zero). Two goods are strict complements for survival — there is no subsistence
+        (single-good) tolerance."""
         self.good["sugar"] -= self.metabolism2["sugar"]
         self.good["spice"] -= self.metabolism2["spice"]
         self.sugar = self.good["sugar"]   # keep the inherited `sugar` mirror in sync (telemetry/gini)
-        subsist = self.subsist if survival_rule is None else (survival_rule in ("and", "both"))
-        starved = (self.good["sugar"] < 0 and self.good["spice"] < 0) if subsist \
-            else (self.good["sugar"] < 0 or self.good["spice"] < 0)
-        if starved:
+        if self.good["sugar"] < 0 or self.good["spice"] < 0:   # Leontief: die if EITHER good depletes
             self.alive = False
 
     # -- distributed-GA reproduction predicate (computed from OWN state only — POLA) ----------------
@@ -595,7 +584,7 @@ class TwoGoodSugarAgent(SugarAgent):
         return mutate_boolean(self.herder, child_r, rng), self._mutate_metric(child_r, rng)
 
     def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False,
-                   r_scale: float = 1.0, survival_evolve: bool = False):
+                   r_scale: float = 1.0):
         """Construct this agent's asexual child — the single, breed-agnostic reproduction seam for BOTH
         breeds (Stage C3 unified it). The genome is ONE thing carried by every agent (theta, gamma, delta,
         r); `breed` is a Boolean selecting the active valuation, mutable at rate r (paper p.10).
@@ -622,9 +611,6 @@ class TwoGoodSugarAgent(SugarAgent):
             child_gamma = mutate_continuous(self.gamma, eff_r, rng)
             child_delta = mutate_continuous(self.delta, eff_r, rng)
         child_herder, child_metric = self._inherit_herding_flags(child_r, rng, herding)
-        # SURVIVAL-RULE inheritance: gated on `survival_evolve` so an extra draw appears ONLY when the rule
-        # is evolving (parity when off). When on, the child's `subsist` mutate_boolean-flips at child_r.
-        child_subsist = (mutate_boolean(self.subsist, child_r, rng) if survival_evolve else self.subsist)
         cls = BasicTwoGoodAgent if child_is_basic else TwoGoodSugarAgent
         return cls(
             aid=child_aid, vision=self.vision,
@@ -632,7 +618,6 @@ class TwoGoodSugarAgent(SugarAgent):
             sugar=gift["sugar"], spice=gift["spice"], endowment=Endowment(),
             theta=child_theta, mut_rate=child_r, init_endow=dict(gift),
             gamma=child_gamma, delta=child_delta, herder=child_herder, herd_metric=child_metric,
-            subsist=child_subsist,
         )
 
     def _mutate_metric(self, r: float, rng) -> str:
@@ -772,12 +757,11 @@ class PolicyTwoGoodAgent(TwoGoodSugarAgent):
     def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment,
                  theta: float = 0.0, mut_rate: float = 0.0, init_endow: Optional[dict] = None,
                  gamma: float = 1.0, delta: float = 0.0, herder: bool = False,
-                 herd_metric: str = "wealth", weights: Optional[list] = None,
-                 subsist: bool = False) -> None:
+                 herd_metric: str = "wealth", weights: Optional[list] = None) -> None:
         super().__init__(aid=aid, vision=vision, metabolism_sugar=metabolism_sugar,
                          metabolism_spice=metabolism_spice, sugar=sugar, spice=spice,
                          endowment=endowment, theta=theta, mut_rate=mut_rate, init_endow=init_endow,
-                         gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric, subsist=subsist)
+                         gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric)
         self.weights = list(weights) if weights is not None else [0.0 for _ in POLICY_FEATURES]
 
     def _choose(self, candidates):
@@ -793,21 +777,20 @@ class PolicyTwoGoodAgent(TwoGoodSugarAgent):
             lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
 
     def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False,
-                   r_scale: float = 1.0, survival_evolve: bool = False):
+                   r_scale: float = 1.0):
         """A Policy child inherits theta (r fresh, like the Optimizer) AND the weight genome, mutated
         per-weight at the child's rate. Breed does not flip here (S2 is its own tier); draw order:
-        child_r → theta → weights → herding flags → (survival_evolve) subsist flip."""
+        child_r → theta → weights → herding flags."""
         child_r = draw_mut_rate(rng)
         child_theta = inherit_theta(self.theta, child_r * r_scale, rng)
         child_weights = [mutate_weight(w, child_r * r_scale, rng) for w in self.weights]
         child_herder, child_metric = self._inherit_herding_flags(child_r, rng, herding)
-        child_subsist = (mutate_boolean(self.subsist, child_r, rng) if survival_evolve else self.subsist)
         return PolicyTwoGoodAgent(
             aid=child_aid, vision=self.vision,
             metabolism_sugar=self.metabolism2["sugar"], metabolism_spice=self.metabolism2["spice"],
             sugar=gift["sugar"], spice=gift["spice"], endowment=Endowment(),
             theta=child_theta, mut_rate=child_r, init_endow=dict(gift),
-            herder=child_herder, herd_metric=child_metric, weights=child_weights, subsist=child_subsist,
+            herder=child_herder, herd_metric=child_metric, weights=child_weights,
         )
 
 

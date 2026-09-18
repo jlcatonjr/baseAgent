@@ -131,11 +131,6 @@ struct DgaAgent {
     bool has_best;                 /* best_partner snapshot present? */
     uint64_t best_aid; double best_fitness;
     double bp_theta, bp_gamma, bp_delta, bp_mut_rate; bool bp_herder; int bp_herd_metric;
-    /* SURVIVAL-RULE genome (mirrors sugarscape_agents.TwoGoodSugarAgent.subsist). subsist=true → the
-     * agent dies only if BOTH goods deplete; false → Leontief (dies if EITHER depletes). Heritable /
-     * mutable / selected under the model's survival_evolve flag (--split). Default false preserves the
-     * canonical parity firewall (no draw, no behaviour change). */
-    bool subsist;
     /* scoped-view backing refs + private rng (POLA: used only for own site/vision + own draws) */
     Grid *grid; Field *field; ba_rng *rng;
     bool traded;                   /* per-tick market flag (mirrors Python's traded set) */
@@ -262,14 +257,13 @@ static void reservation_check(DgaAgent *a) {
     (void)a;
 }
 
-/* -- metabolism / death (PER-AGENT survival rule via `subsist`; mirrors TwoGoodSugarAgent.pay_metabolism)
- * subsist=false → Leontief "either" (die if EITHER good goes negative — the canonical default);
- * subsist=true  → subsistence "and" (die only if BOTH goods go negative). ---------------------- */
+/* -- metabolism / death (SINGLE FIXED LEONTIEF survival rule; mirrors TwoGoodSugarAgent.pay_metabolism)
+ * Die if EITHER good depletes: the two goods are strict survival complements (Leontief), and there is
+ * NO subsistence tolerance. There is no per-agent survival GA — the rule is unconditional. ---------- */
 static void pay_metabolism(DgaAgent *a) {
     a->good_sugar -= a->m_sugar;
     a->good_spice -= a->m_spice;
-    bool starved = a->subsist ? (a->good_sugar < 0 && a->good_spice < 0.0)
-                              : (a->good_sugar < 0 || a->good_spice < 0.0);
+    bool starved = (a->good_sugar < 0 || a->good_spice < 0.0);
     if (starved) a->base.alive = false;
 }
 
@@ -331,7 +325,6 @@ typedef struct {
     double crossover_rate;
     long births; uint64_t next_aid;
     long ticks;
-    bool survival_evolve;    /* survival_rule="evolve": seed subsist 50/50 + mutate at births (--split) */
 } Model;
 
 /* substream namespaces so genome / movement / herd keys never collide (RNG differs from Python;
@@ -419,10 +412,8 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
     m->grid = grid_new(w, h); m->field = field_new(w, h, growback);
     m->mkt.max_units = 50; m->mkt.period_price = NAN;
     m->crossover_rate = crossover_rate; m->next_aid = n;
-    /* --split: supply-chain split map + GA-determined survival rule (subsist seeded 50/50, mutated at
-     * births). Canonical (split=false): the opposed two-good peaks + fixed Leontief survival (subsist
-     * stays false for every gen-0 agent, no extra draw), so the canonical run is byte-identical. */
-    m->survival_evolve = split;
+    /* --split: the supply-chain split landscape ONLY (no survival GA). Canonical (split=false) uses the
+     * opposed two-good peaks. Survival is the single fixed Leontief rule in both cases. */
     if (split) build_split_landscape(m, w, h);
     else       build_two_good_landscape(m, w, h);
 
@@ -459,11 +450,6 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
         a->delta = draw_delta(sub);
         a->herder = ba_rng_next(sub) < 0.5;                  /* herding=True: initial herder mix */
         a->herd_metric = (ba_rng_next(sub) < 0.5) ? 1 : 0;
-        /* survival_rule="evolve": seed subsist ~50/50 for VARIETY (the GA then discovers the viable rule).
-         * Drawn from the genome substream in the SAME position Python draws it — AFTER the other genome
-         * draws (mirrors _build_two_good_agents). Canonical (survival_evolve=false): NO draw, subsist
-         * stays false (calloc), so the canonical draw order and trajectory are unchanged. */
-        if (m->survival_evolve) a->subsist = ba_rng_next(sub) < 0.5;
         ba_rng_free(sub);
         int cell = cells[i]; a->x = cell / h; a->y = cell % h;    /* inverse of x*h+y */
         m->grid->occ[a->y * w + a->x] = a;
@@ -595,18 +581,13 @@ static void model_reproduce(Model *m) {
         bool child_herder = mutate_boolean(p->herder, child_r, rng);
         bool metric_flip = mutate_boolean(p->herd_metric == 1, child_r, rng);
         int child_metric = metric_flip ? 1 : 0;
-        /* SURVIVAL-RULE inheritance (mirrors make_child's survival_evolve branch). When survival is
-         * evolving (--split), the child's subsist mutate_boolean-flips at child_r — placed as the LAST
-         * genome draw so the canonical draw order is unchanged; else it inherits the parent's subsist
-         * with NO draw (canonical: parent subsist is false, so the child stays false). */
-        bool child_subsist = m->survival_evolve ? mutate_boolean(p->subsist, child_r, rng) : p->subsist;
 
         DgaAgent *c = agent_new(m, child_aid, child_is_basic ? BREED_BASIC : BREED_OPTIMIZER);
         c->vision = p->vision; c->m_sugar = p->m_sugar; c->m_spice = p->m_spice;
         c->good_sugar = gift_sugar; c->good_spice = gift_spice;
         c->init_sugar = (double)gift_sugar; c->init_spice = gift_spice;
         c->theta = child_theta; c->mut_rate = child_r; c->gamma = child_gamma; c->delta = child_delta;
-        c->herder = child_herder; c->herd_metric = child_metric; c->subsist = child_subsist;
+        c->herder = child_herder; c->herd_metric = child_metric;
         c->x = bc % m->grid->w; c->y = bc / m->grid->w;
         m->grid->occ[bc] = c;
         pop_push(m, c);                          /* NB: may realloc m->pop; p is a heap ptr, still valid */
@@ -668,21 +649,19 @@ static void emit_frame(Model *m, ba_trace *tr, int t) {
     size_t pop = m->n;
     double *wealth = malloc((pop ? pop : 1) * sizeof(double));
     double sum_theta = 0, sum_r = 0, sum_gamma_basic = 0, y_total = 0;
-    long n_basic = 0, n_herder = 0, n_subsist = 0;
+    long n_basic = 0, n_herder = 0;
     for (size_t i = 0; i < pop; ++i) {
         DgaAgent *a = m->pop[i];
         wealth[i] = (double)a->good_sugar + a->good_spice;
         sum_theta += a->theta; sum_r += a->mut_rate; y_total += wealth[i];
         if (a->breed == BREED_BASIC) { n_basic++; sum_gamma_basic += a->gamma; }
         if (a->herder) n_herder++;
-        if (a->subsist) n_subsist++;
     }
     double gini_wealth = dbl_gini(wealth, pop); free(wealth);
     double tfp = pop ? y_total / pop : 0.0;
     double mean_r = pop ? sum_r / pop : 0.0;
     double mean_theta = pop ? sum_theta / pop : 0.0;
     double basic_share = pop ? (double)n_basic / pop : 0.0;
-    double subsist_share = pop ? (double)n_subsist / pop : 0.0;
     double mean_gamma = n_basic ? sum_gamma_basic / n_basic : 0.0;
     double herder_share = pop ? (double)n_herder / pop : 0.0;
 
@@ -696,8 +675,6 @@ static void emit_frame(Model *m, ba_trace *tr, int t) {
     ba_trace_frame_scalar(tr, "mean_theta", mean_theta);
     ba_trace_frame_scalar(tr, "births", (double)m->births);
     ba_trace_frame_scalar(tr, "basic_share", basic_share);
-    if (m->survival_evolve)   /* only in --split (survival-evolve) mode → canonical trace byte-identical */
-        ba_trace_frame_scalar(tr, "subsist_share", subsist_share);  /* fraction living with subsist=true */
     ba_trace_frame_scalar(tr, "mean_gamma", mean_gamma);
     ba_trace_frame_scalar(tr, "herder_share", herder_share);
     ba_trace_end_frame(tr);
@@ -717,7 +694,7 @@ static int run_emit(const char *out_path, bool split) {
     for (int t = 1; t <= STEPS; ++t) { model_step(m); emit_frame(m, tr, t); }
 
     int wrc = ba_trace_write(tr, out_path);
-    printf("== DGA (C)%s ==\n", split ? " [--split: supply-chain map + GA survival rule]" : "");
+    printf("== DGA (C)%s ==\n", split ? " [--split: supply-chain split map]" : "");
     printf("grid=%dx%d start=%d final=%zu births=%ld steps=%d\n", W, H, N, m->n, m->births, STEPS);
     printf("trace: %s (%s)\n", out_path, wrc == 0 ? "written" : "WRITE FAILED");
     ba_trace_free(tr); model_free(m);
@@ -819,8 +796,8 @@ static int run_selftest(void) {
 /* ============================================================================================ */
 int main(int argc, char **argv) {
     if (argc >= 2 && strcmp(argv[1], "--selftest") == 0) return run_selftest();
-    /* OPT-IN `--split [output_path]`: supply-chain split map + GA-determined survival rule. Without the
-     * flag the canonical run is unchanged (byte-identical trajectory + emitted metrics). */
+    /* OPT-IN `--split [output_path]`: supply-chain split map. Without the flag the canonical run is
+     * unchanged (byte-identical trajectory + emitted metrics). Survival is the single fixed Leontief rule. */
     if (argc >= 2 && strcmp(argv[1], "--split") == 0) {
         const char *out = (argc >= 3) ? argv[2] : "viz/samples/c-dga-split.trace.json";
         return run_emit(out, true);

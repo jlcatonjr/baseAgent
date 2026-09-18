@@ -156,11 +156,6 @@ mutable struct DgaAgent
     field::Union{Nothing,Field}
     rng::Union{Nothing,RNGStream}
     traded::Bool
-    # SURVIVAL-RULE genome (GA-DETERMINED per-agent trait). true ⇒ subsistence (die only if BOTH goods
-    # deplete); false ⇒ Leontief (die if EITHER depletes — the canonical `pay_metabolism!` rule). Seeded
-    # ~50/50 in --split mode, mutated at each birth, pruned by selection; false (fixed) in the canonical
-    # run so it never draws and stays byte-identical. Mirrors sugarscape_agents.py `subsist`.
-    subsist::Bool
 end
 
 """Bare agent with defaults (fields set by the model / self-test after)."""
@@ -168,7 +163,7 @@ function DgaAgent(; aid::Int = 0, breed::Symbol = :basic)
     DgaAgent(aid, true, breed, 0, 0, 0, 0, 0.0, 0, 0,
              0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0,
              false, 0, false, 0, 0.0, 0.0, 0.0, 0.0, 0.0, false, 0,
-             nothing, nothing, nothing, false, false)
+             nothing, nothing, nothing, false)
 end
 
 # -- valuation (computed from OWN state only) -----------------------------------------------------
@@ -295,16 +290,13 @@ function reservation_check!(a::DgaAgent)
     return nothing
 end
 
-# -- metabolism / death (PER-AGENT survival rule via `a.subsist`) ---------------------------------
-# `a.subsist=false` (canonical) ⇒ Leontief: die if EITHER good depletes — byte-identical to the old
-# fixed "either" rule. `a.subsist=true` (--split, GA-seeded/evolved) ⇒ subsistence: die only if BOTH
-# goods deplete, so an agent stranded on a single-good supply-chain half can persist on that good.
+# -- metabolism / death (single fixed LEONTIEF rule) ----------------------------------------------
+# Survival is unconditional Leontief: die if EITHER good depletes below zero. Strict survival
+# complements — no subsistence tolerance, no per-agent survival trait.
 function pay_metabolism!(a::DgaAgent)
     a.good_sugar -= a.m_sugar
     a.good_spice -= a.m_spice
-    starved = a.subsist ? (a.good_sugar < 0 && a.good_spice < 0.0) :
-                          (a.good_sugar < 0 || a.good_spice < 0.0)
-    starved && (a.alive = false)
+    (a.good_sugar < 0 || a.good_spice < 0.0) && (a.alive = false)
 end
 
 # =================================================================================================
@@ -367,7 +359,6 @@ mutable struct Model
     births::Int
     next_aid::Int
     ticks::Int
-    survival_evolve::Bool     # --split only: survival rule is a GA-determined per-agent `subsist` trait
 end
 
 function build_two_good_landscape!(m::Model, w::Int, h::Int)
@@ -462,11 +453,10 @@ end
 function model_new(; n::Int, w::Int, h::Int, growback::Int, vision_max::Int, metab_max::Int,
                    spice_metab_max::Int, sugar_min::Int, sugar_max::Int, spice_min::Int,
                    spice_max::Int, crossover_rate::Float64, seed::Int,
-                   split::Bool = false, survival_evolve::Bool = false)
+                   split::Bool = false)
     grid = Grid(w, h)
     field = Field(w, h, growback)
-    m = Model(grid, field, 50, NaN, DgaAgent[], rng_from_seed(seed), seed, crossover_rate, 0, n, 0,
-              survival_evolve)
+    m = Model(grid, field, 50, NaN, DgaAgent[], rng_from_seed(seed), seed, crossover_rate, 0, n, 0)
     # LANDSCAPE (opt-in --split): the SW->NE diagonal single-good split, else the canonical opposed
     # peak-pairs. Both are rng-free, so the split never perturbs the agent draw order (parity firewall).
     if split
@@ -506,13 +496,6 @@ function model_new(; n::Int, w::Int, h::Int, growback::Int, vision_max::Int, met
         a.delta = draw_delta(sub)
         a.herder = rand01(sub) < 0.5                     # herding=True: initial herder mix
         a.herd_metric = (rand01(sub) < 0.5) ? 1 : 0
-        # SURVIVAL-RULE genome: GA-determined only in --split, seeded ~50/50 for variety. Drawn from the
-        # SAME genome substream, AFTER herder/herd_metric — the exact position Python uses (survival_evolve
-        # is Python's last genome draw, after herding, before policy weights which this port omits). In the
-        # canonical run survival_evolve=false ⇒ NO draw, subsist stays false (Leontief) ⇒ byte-identical.
-        if survival_evolve
-            a.subsist = rand01(sub) < 0.5
-        end
         cell = cells[i + 1]
         a.x = cell ÷ h                                   # inverse of x*h+y
         a.y = cell % h
@@ -656,17 +639,13 @@ function model_reproduce!(m::Model)
         child_herder = mutate_boolean(p.herder, child_r, rng)
         metric_flip = mutate_boolean(p.herd_metric == 1, child_r, rng)
         child_metric = metric_flip ? 1 : 0
-        # SURVIVAL-RULE inheritance: the LAST genome draw, gated on survival_evolve (mirrors
-        # make_child's `survival_evolve` branch). When evolving, the child's subsist mutate_boolean-flips
-        # at child_r; else a plain inherit with NO draw ⇒ canonical draw order untouched (parity).
-        child_subsist = m.survival_evolve ? mutate_boolean(p.subsist, child_r, rng) : p.subsist
 
         c = agent_new(m, child_aid, child_is_basic ? :basic : :optimizer)
         c.vision = p.vision; c.m_sugar = p.m_sugar; c.m_spice = p.m_spice
         c.good_sugar = gift_sugar; c.good_spice = gift_spice
         c.init_sugar = Float64(gift_sugar); c.init_spice = gift_spice
         c.theta = child_theta; c.mut_rate = child_r; c.gamma = child_gamma; c.delta = child_delta
-        c.herder = child_herder; c.herd_metric = child_metric; c.subsist = child_subsist
+        c.herder = child_herder; c.herd_metric = child_metric
         # bc is a 1-based occ index: bc-1 == y*w + x
         flat = bc - 1
         c.x = flat % m.grid.w
@@ -736,7 +715,7 @@ function emit_frame!(m::Model, tr::Trace, t::Int)
     pop = length(m.pop)
     wealth = Float64[]
     sum_theta = 0.0; sum_r = 0.0; sum_gamma_basic = 0.0; y_total = 0.0
-    n_basic = 0; n_herder = 0; n_subsist = 0
+    n_basic = 0; n_herder = 0
     for a in m.pop
         wl = Float64(a.good_sugar) + a.good_spice
         push!(wealth, wl)
@@ -745,7 +724,6 @@ function emit_frame!(m::Model, tr::Trace, t::Int)
             n_basic += 1; sum_gamma_basic += a.gamma
         end
         a.herder && (n_herder += 1)
-        a.subsist && (n_subsist += 1)
     end
     gini_wealth = dbl_gini(wealth)
     tfp = pop > 0 ? y_total / pop : 0.0
@@ -754,7 +732,6 @@ function emit_frame!(m::Model, tr::Trace, t::Int)
     basic_share = pop > 0 ? n_basic / pop : 0.0
     mean_gamma = n_basic > 0 ? sum_gamma_basic / n_basic : 0.0
     herder_share = pop > 0 ? n_herder / pop : 0.0
-    subsist_share = pop > 0 ? n_subsist / pop : 0.0
 
     # order mirrors make_samples.make_dga's scalar dict
     scalars = ["population" => Float64(pop),
@@ -768,21 +745,18 @@ function emit_frame!(m::Model, tr::Trace, t::Int)
                "basic_share" => basic_share,
                "mean_gamma" => mean_gamma,
                "herder_share" => herder_share]
-    # subsist_share is emitted ONLY when survival is evolving (--split), so the canonical trace keeps its
-    # 11-scalar shape and stays byte-identical for the parity checker. In --split it is the 12th metric.
-    m.survival_evolve && push!(scalars, "subsist_share" => subsist_share)
     add_frame!(tr, TraceFrame(t; cells = cells, agents = agents, scalars = scalars))
 end
 
 function run_emit(out_path::AbstractString; split::Bool = false)
     N = split ? 2000 : 250; W, H, STEPS = 50, 50, 100   # --split uses a large start (supply chain)
     SEED = 42
-    # --split is OPT-IN: it swaps in the supply-chain landscape AND turns the survival rule into a
-    # GA-determined per-agent trait (survival_evolve). breeds already "evolve" in the canonical config.
-    # Without it every argument below is exactly the canonical run ⇒ byte-identical trace (parity).
+    # --split is OPT-IN: it swaps in the supply-chain split landscape ONLY (no survival GA). breeds
+    # already "evolve" in the canonical config. Without it every argument below is exactly the canonical
+    # run ⇒ byte-identical trace (parity).
     m = model_new(; n = N, w = W, h = H, growback = 1, vision_max = 6, metab_max = 4,
                   spice_metab_max = 4, sugar_min = 5, sugar_max = 25, spice_min = 5, spice_max = 25,
-                  crossover_rate = 0.5, seed = SEED, split = split, survival_evolve = split)
+                  crossover_rate = 0.5, seed = SEED, split = split)
     tr = Trace("dga"; seed = SEED, grid = (W, H), cell_kind = "scalar")   # NO legend (DA2)
 
     emit_frame!(m, tr, 0)
@@ -792,13 +766,8 @@ function run_emit(out_path::AbstractString; split::Bool = false)
     end
 
     save_trace(String(out_path), tr)
-    println("== DGA (Julia)$(split ? " [--split supply-chain + survival-evolve]" : "") ==")
+    println("== DGA (Julia)$(split ? " [--split supply-chain split map]" : "") ==")
     println("grid=$(W)x$(H) start=$(N) final=$(length(m.pop)) births=$(m.births) steps=$(STEPS)")
-    if split
-        ns = count(a -> a.subsist, m.pop)
-        share = isempty(m.pop) ? 0.0 : ns / length(m.pop)
-        println("final subsist_share=$(round(share; digits = 4)) ($(ns)/$(length(m.pop)))")
-    end
     println("trace: $(out_path) (written)")
     return 0
 end

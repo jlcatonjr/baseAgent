@@ -53,7 +53,7 @@ class SugarscapeModel(Model):
                  exchange: bool = False, decisions: str = "rule", separation: int = 0,
                  sugar_bias: float = 0.0, landscape: str = "peaks",
                  spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
-                 survival_rule: str = "either", reproduction: bool = False,
+                 reproduction: bool = False,
                  breeds: object = "optimizer", herding: bool = False,
                  crossover_rate: float = 0.5, breed_mutation: bool = False,
                  operator_controller: object = None, controller_period: int = 10,
@@ -137,20 +137,9 @@ class SugarscapeModel(Model):
         self._agentic_harness = bool(agentic_harness)
         self._harness_prob = float(harness_prob)
         self.harness_decisions = 0     # cumulative living harness-agent activations (telemetry)
-        # SURVIVAL RULE. "either" (Leontief, default) | "and" (subsist on one good) | "evolve" (the rule
-        # is a GA-DETERMINED per-agent trait `subsist`: gen-0 seeded ~50/50, mutated at each birth, pruned
-        # by selection — so on a supply-chain map the GA DISCOVERS the viable rule from variety rather than
-        # the operator pinning it). "evolve" requires reproduction (the rule evolves at births).
-        if survival_rule not in ("either", "and", "both", "evolve"):
-            raise ValueError(
-                f"survival_rule must be 'either' | 'and'/'both' | 'evolve' (got {survival_rule!r}).")
-        self._survival_rule = survival_rule
-        self._survival_evolve = (survival_rule == "evolve")
-        if self._survival_evolve and not bool(reproduction):
-            raise ValueError(
-                "survival_rule='evolve' requires reproduction=True — the per-agent survival rule is a GA "
-                "trait realized/mutated at births."
-            )
+        # SURVIVAL RULE. A single, fixed LEONTIEF rule: an agent needs BOTH goods continuously and dies
+        # if EITHER good depletes (see TwoGoodSugarAgent.pay_metabolism). Two goods are strict survival
+        # complements — there is no subsistence (single-good) tolerance and no per-agent variation.
         self._trade_manager = None
         self._trade_budget = llm_budget
         self.trade_backend_decisions = 0     # trade-tier H4 telemetry (backend decided a reservation)
@@ -478,7 +467,6 @@ class SugarscapeModel(Model):
             theta = mut_rate = delta = 0.0
             gamma = 1.0
             herder, herd_metric = False, "wealth"
-            subsist = (self._survival_rule in ("and", "both"))  # fixed-mode default; "evolve" draws below
             # Genome is drawn only when a GA/heuristic/herding/breed-mutation tier is active; with all off
             # the exchange path draws nothing extra (parity). Draws come from a DISTINCT ("genome", i)
             # substream so they never correlate with the agent's movement rng and never touch model rng.
@@ -498,25 +486,22 @@ class SugarscapeModel(Model):
                     herd_metric = "children" if sub.random() < 0.5 else "wealth"
                 if self._policy:                      # S2: initial movement-policy weight genome
                     weights = draw_weights(sub)
-                if self._survival_evolve:             # GA-determined survival rule: seed ~50/50 (variety)
-                    subsist = sub.random() < 0.5
             if self._policy:
                 a = PolicyTwoGoodAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                        metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                        endowment=Endowment(), theta=theta, mut_rate=mut_rate,
-                                       herder=herder, herd_metric=herd_metric, weights=weights, subsist=subsist)
+                                       herder=herder, herd_metric=herd_metric, weights=weights)
             elif is_basic:
                 a = BasicTwoGoodAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                       metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                       endowment=Endowment(), theta=theta, mut_rate=mut_rate,
-                                      gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric,
-                                      subsist=subsist)
+                                      gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric)
             else:
                 a = TwoGoodSugarAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                       metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                       endowment=Endowment(), theta=theta, mut_rate=mut_rate,
                                       gamma=gamma, delta=delta,   # latent for Optimizers (breed_mutation)
-                                      herder=herder, herd_metric=herd_metric, subsist=subsist)
+                                      herder=herder, herd_metric=herd_metric)
             self._assign_harness(a, i)   # off-sequence draw; no-op when the switch is off
             self.grid.place(a, cells[i])
             caps = dict(
@@ -761,7 +746,7 @@ class SugarscapeModel(Model):
                         a.reservation_check()
             for a in self.agents:
                 if a.alive:
-                    a.pay_metabolism()   # per-agent: uses the agent's own `subsist` (set by mode / evolved)
+                    a.pay_metabolism()   # fixed Leontief rule: die if EITHER good depletes
         if self._manager is not None:
             # H4 telemetry: tally who decided this tick (once per acting LLM agent), then reset the marker.
             for a in self.agents:
@@ -845,7 +830,7 @@ class SugarscapeModel(Model):
             # traits its breed carries (Optimizer: theta only, r fresh — byte-identical to Stage C1;
             # Basic: theta/gamma/delta/r). `self._herding` gates the extra Boolean-inheritance draws.
             child = parent.make_child(child_aid, gift, rng, self._herding, self._breed_mutation,
-                                      self._r_scale, survival_evolve=self._survival_evolve)
+                                      self._r_scale)
             if self._agentic_harness:
                 # Heritable minimal-harness membership. CRITICAL (audit): drawn from a DEDICATED
                 # `("harness", child_aid)` substream, NOT the parent's `rng` — mutating on the parent

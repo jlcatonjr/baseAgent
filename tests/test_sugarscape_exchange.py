@@ -145,24 +145,26 @@ def test_exchange_is_deterministic():
     assert [x.good["sugar"] for x in a.agents] == [x.good["sugar"] for x in b.agents]
 
 
-# -- (f) two-good survival: death when EITHER good < 0 (Leontief default) --------------------------
+# -- (f) two-good survival: single fixed LEONTIEF rule — death when EITHER good < 0 ----------------
 
-def test_two_good_survival_rule_either():
+def test_two_good_survival_is_leontief():
+    """The ONLY survival rule: two goods are strict complements, so an agent dies if EITHER good
+    depletes — even when the other is abundant. There is no subsistence (single-good) tolerance."""
     m = SugarscapeModel(n=1, seed=1, exchange=True)
     a = m.agents[0]
     a.metabolism2 = {"sugar": 5, "spice": 5}
     a.good = {"sugar": 100, "spice": 2}   # spice-starved though sugar-rich
-    a.pay_metabolism("either")
+    a.pay_metabolism()
     assert not a.alive, "death when EITHER good goes negative (Leontief survival)"
 
 
-def test_two_good_survival_rule_both_is_optional():
-    m = SugarscapeModel(n=1, seed=1, exchange=True, survival_rule="both")
+def test_two_good_survival_rich_in_both_survives():
+    m = SugarscapeModel(n=1, seed=1, exchange=True)
     a = m.agents[0]
     a.metabolism2 = {"sugar": 5, "spice": 5}
-    a.good = {"sugar": 100, "spice": 2}
-    a.pay_metabolism("both")
-    assert a.alive, "with survival_rule='both', one good going negative does not kill"
+    a.good = {"sugar": 100, "spice": 100}
+    a.pay_metabolism()
+    assert a.alive, "an agent that keeps BOTH goods non-negative survives"
 
 
 # -- (g) Stage-B backends fail closed -------------------------------------------------------------
@@ -468,32 +470,27 @@ def test_breeds_evolve_requires_reproduction():
         SugarscapeModel(n=10, seed=1, exchange=True, breeds="evolve")   # no reproduction
 
 
-# -- (k) survival_rule="evolve": the GA DISCOVERS the viable survival rule on the split map ----------
+# -- (k) split supply-chain map runs under the SINGLE Leontief rule (no survival GA) -----------------
 
-def test_survival_rule_evolve_ga_selects_subsistence_on_split_map():
-    """On the split supply-chain map (single-good regions) the Leontief rule (die if EITHER good depletes)
-    is fatal — you can harvest only one good locally. With survival_rule='evolve' the rule is a per-agent
-    GA trait `subsist`: gen-0 is seeded ~50/50, and SELECTION drives the surviving `subsist`-share UP (the
-    GA discovers subsistence) while the population PERSISTS instead of collapsing. Operator thesis: variety
-    + mutation + selection makes the map function; the operator does not pin the rule."""
+def test_split_map_persists_under_leontief():
+    """The split supply-chain map runs under the one fixed Leontief rule (die if EITHER good depletes).
+    Because the two mountains sit ON the SW->NE divide, both goods are within a step or two of every
+    hilltop, so a strict-complement (Leontief) population PERSISTS rather than collapsing — no per-agent
+    survival GA is needed to make the map function."""
     m = SugarscapeModel(n=2000, seed=1, exchange=True, reproduction=True, breeds="evolve", herding=True,
-                        landscape="split", survival_rule="evolve")
-    s0 = sum(1 for a in m.agents if a.subsist) / len(m.agents)
-    assert 0.4 < s0 < 0.6, f"gen-0 survival rule seeded ~50/50 (got {s0:.2f})"
+                        landscape="split")
     m.run(60)
     ag = list(m.agents)
-    assert len(ag) > 30, f"population PERSISTS (supply-chain economy), not collapse (got {len(ag)})"
-    sF = sum(1 for a in ag if a.subsist) / len(ag)
-    assert sF > 0.85, f"selection drove the surviving subsist-share UP (GA discovered subsistence): {sF:.2f}"
+    assert len(ag) > 30, f"population PERSISTS on the split map under Leontief (got {len(ag)})"
 
 
-def test_survival_rule_evolve_requires_reproduction_and_validates():
-    with pytest.raises(ValueError):
-        SugarscapeModel(n=10, seed=1, exchange=True, survival_rule="evolve")   # no reproduction
-    with pytest.raises(ValueError):
-        SugarscapeModel(n=10, seed=1, exchange=True, survival_rule="nonsense")
-    # "both" remains a valid alias for "and" (subsist on one good).
-    assert SugarscapeModel(n=5, seed=1, exchange=True, survival_rule="both") is not None
+def test_survival_rule_kwarg_is_gone():
+    """`survival_rule` was removed — there is one fixed Leontief rule and no knob to select another."""
+    with pytest.raises(TypeError):
+        SugarscapeModel(n=5, seed=1, exchange=True, survival_rule="both")
+    # agents no longer carry a `subsist` survival-rule trait
+    m = SugarscapeModel(n=1, seed=1, exchange=True)
+    assert not hasattr(m.agents[0], "subsist")
 
 
 if __name__ == "__main__":
