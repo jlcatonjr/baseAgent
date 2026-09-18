@@ -27,6 +27,24 @@ handing it scoped DOM functions.
 | `check_render.mjs` | validates every render computation against saved traces — `node viz/check_render.mjs` |
 | `make_samples.py` | (re)generates the Python reference sample traces below |
 | `samples/*.trace.json` | reference traces from the ports (Python/C/C++/Rust/Julia/Endo.js); the live viewer exports the same format |
+| `live-server.mjs` | **local backend** — serves the viz AND runs the native implementations LIVE as OS processes (the "native" tier). `node viz/live-server.mjs`, then open `http://localhost:8777/viz/`. Binds loopback only; spawns unsandboxed processes, so run it only on a trusted machine. |
+| `stream_model.py` | Python `--stream` entrypoint the backend spawns — runs a model tick-by-tick, emitting one `baseagent-stream/v1` NDJSON frame per tick (with per-tick compute time) |
+
+## Running native models live (speed comparison)
+
+The native columns (Python / C / C++ / Rust / Julia) run the real implementation **live** as an OS
+process so you can compare per-implementation execution speed. This needs the local backend:
+
+```bash
+node viz/live-server.mjs          # serves the viz + spawns native binaries; loopback :8777
+# then open http://localhost:8777/viz/  (NOT a file:// URL)
+```
+
+Each native binary/script has a `--stream` mode emitting `baseagent-stream/v1` (one NDJSON frame per
+tick, tagged with its own `dt_us` compute time); the backend relays them over Server-Sent Events and
+the viewer shows a live `ticks/sec` readout. **Security:** the backend runs unsandboxed OS processes
+with browser-supplied argv (validated to numbers/enums) — it is a local-dev tool, loopback only, for a
+trusted machine; it is not a production server.
 
 ## The three models (each exercises a different render mode)
 

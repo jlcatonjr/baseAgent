@@ -349,7 +349,42 @@ function run_simulation(; seed::Int = 0, periods::Int = 40, n_max::Int = 1000,
             seed = seed, n_max = n_max, periods = periods)
 end
 
+# -------------------------------------------------------------------------------------------------
+# --stream live-execution mode (ADDITIVE — see viz/stream_model.py, the working Python reference).
+# Non-spatial: one frame per PERIOD, scalars only. Prints NDJSON (one compact JSON object per line,
+# flushed) and NOTHING else on stdout. Without --stream the script behaves exactly as before.
+# -------------------------------------------------------------------------------------------------
+_sval(name) = (i = findfirst(==(name), ARGS); (i === nothing || i == length(ARGS)) ? nothing : ARGS[i + 1])
+_sint(name, default) = (v = _sval(name); v === nothing ? default : parse(Int, v))
+_jnum(x::Integer) = string(x)
+_jnum(x::Real) = isfinite(x) ? string(x) : "null"
+_emitln(s) = (println(s); flush(stdout))
+
+function run_stream_axtell()
+    seed = _sint("--seed", 42)
+    steps = _sint("--steps", 40)
+    n_max = _sint("--n", 1000)
+    m = AxtellModel(seed = seed, params = ModelParams(n_max = n_max))
+    _emitln("{\"kind\":\"meta\",\"model\":\"axtell\",\"cell_kind\":\"categorical\"}")
+    scalars() = begin
+        sizes = firm_sizes(m); nf = max(length(sizes), 1)
+        "{\"n_firms\":$(length(sizes)),\"mean_firm_size\":$(_jnum(m.params.n_max / nf))," *
+        "\"largest_firm_size\":$(largest_firm_size(m)),\"mean_effort\":$(_jnum(mean_effort(m)))," *
+        "\"free_rider_share\":$(_jnum(free_rider_share(m)))," *
+        "\"total_output\":$(_jnum(sum(values(firm_outputs(m)); init = 0.0)))}"
+    end
+    total = 0
+    _emitln("{\"kind\":\"frame\",\"t\":0,\"dt_us\":0,\"scalars\":$(scalars())}")
+    for t in 1:steps
+        t0 = time_ns(); run_period!(m); dt = Int((time_ns() - t0) ÷ 1000); total += dt
+        _emitln("{\"kind\":\"frame\",\"t\":$t,\"dt_us\":$dt,\"scalars\":$(scalars())}")
+    end
+    _emitln("{\"kind\":\"done\",\"ticks\":$steps,\"total_us\":$total}")
+    return 0
+end
+
 function main()
+    "--stream" in ARGS && return run_stream_axtell()
     r = run_simulation(seed = 0, periods = 40, n_max = 1000)
     path = joinpath(@__DIR__, "..", "out", "axtell_firms.trace.json")
     save_trace(path, r.trace)

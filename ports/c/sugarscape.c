@@ -23,7 +23,9 @@
 #include "core/ba_trace.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
+#include <time.h>
 
 /* ============================================================================================
  * Model-owned world: occupancy grid + a per-cell sugar field (capacity + current sugar).
@@ -240,8 +242,89 @@ static void sugar_free(SugarModel *m) {
     ba_rng_free(m->model_rng); free(m);
 }
 
+/* ============================================================================================
+ * --stream live-execution mode — one compact NDJSON object per line to stdout, nothing else, flushed
+ * per line. Re-emits the SAME numbers as the trace (cells = sugar heatmap, agents = markers) plus the
+ * population / total-sugar / gini scalars the reference streams, frame-by-frame with model-step time.
+ * Purely additive: the non-stream default path below is unchanged.
+ * ============================================================================================ */
+static long long s_now_us(void) {
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
+}
+static void s_num(double v) {   /* JSON number: NaN/inf -> null; integral -> no decimal (as ba_trace) */
+    if (isnan(v) || isinf(v)) { fputs("null", stdout); return; }
+    if (v == floor(v) && fabs(v) < 9.0e15) printf("%lld", (long long)v);
+    else printf("%.6g", v);
+}
+static const char *s_val(int argc, char **argv, const char *f) {
+    for (int i = 1; i + 1 < argc; ++i) if (strcmp(argv[i], f) == 0) return argv[i + 1];
+    return NULL;
+}
+
+static int sugar_stream(int argc, char **argv) {
+    const int W = 50, H = 50;
+    long seed = 42; int steps = 120, n = 400;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))  seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps"))) steps = atoi(v);
+    if ((v = s_val(argc, argv, "--n")))     n = atoi(v);
+
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    SugarModel *m = sugar_new(n, W, H, 1, 6, 4, 5, 25, (uint64_t)seed);
+
+    int maxcap = 1;
+    for (int i = 0; i < W * H; ++i) if (m->field->cap[i] > maxcap) maxcap = m->field->cap[i];
+    printf("{\"kind\":\"meta\",\"model\":\"sugarscape\",\"grid\":{\"width\":%d,\"height\":%d},"
+           "\"cell_kind\":\"scalar\",\"legend\":{\"max\":[\"sugar\",\"%d\"]}}\n", W, H, maxcap);
+
+    long long total = 0;
+    for (int t = 0; t <= steps; ++t) {
+        long long dt = 0;
+        if (t > 0) {
+            long long t0 = s_now_us();
+            sugar_step_tick(m);
+            dt = s_now_us() - t0; total += dt;
+        }
+        long total_sugar = 0;
+        int *wealth = malloc((m->n ? m->n : 1) * sizeof(int));
+        for (size_t i = 0; i < m->n; ++i) {
+            int s = ((SugarAgent *)m->pop[i])->sugar;
+            wealth[i] = s; total_sugar += s;
+        }
+        double g = gini(wealth, m->n);
+        free(wealth);
+
+        printf("{\"kind\":\"frame\",\"t\":%d,\"dt_us\":%lld,\"cells\":[", t, dt);
+        int first = 1;
+        for (int y = 0; y < m->field->h; ++y)
+            for (int x = 0; x < m->field->w; ++x) {
+                int s = m->field->sugar[y * m->field->w + x];
+                if (s > 0) { printf("%s[%d,%d,%d]", first ? "" : ",", x, y, s); first = 0; }
+            }
+        printf("],\"agents\":[");
+        for (size_t i = 0; i < m->n; ++i) {
+            SugarAgent *a = (SugarAgent *)m->pop[i];
+            printf("%s[%d,%d]", i ? "," : "", a->x, a->y);
+        }
+        printf("],\"scalars\":{\"population\":");
+        s_num((double)m->n);
+        printf(",\"total_sugar_held\":");
+        s_num((double)total_sugar);
+        printf(",\"gini\":");
+        s_num(g);
+        printf("}}\n");
+    }
+    printf("{\"kind\":\"done\",\"ticks\":%d,\"total_us\":%lld}\n", steps, total);
+    sugar_free(m);
+    return 0;
+}
+
 /* ============================================================================================ */
-int main(void) {
+int main(int argc, char **argv) {
+    for (int i = 1; i < argc; ++i)
+        if (strcmp(argv[i], "--stream") == 0) return sugar_stream(argc, argv);
+
     const int N = 400, W = 50, H = 50, STEPS = 120;
     const long SEED = 42;
     SugarModel *m = sugar_new(N, W, H, 1, 6, 4, 5, 25, SEED);

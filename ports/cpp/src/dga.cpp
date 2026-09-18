@@ -37,18 +37,35 @@
 //
 // Build (OPERATOR-OOB — clang++ present; mirror ports/cpp/src/sugarscape.cpp, NOT CMake):
 //   clang++ -std=c++17 -O2 -Wall -Wextra -I ports/cpp/include ports/cpp/src/dga.cpp -o <build>/dga
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <vector>
 
 #include "baseagent/trace.hpp"
 
+using baseagent::json_num;
 using baseagent::Trace;
 using baseagent::TraceCell;
 using baseagent::TraceFrame;
+
+// -- live-stream (--stream) NDJSON helpers (additive; used only in --stream mode) -----------------
+namespace {
+inline void stream_emit(const std::string& line) {
+  std::fputs(line.c_str(), stdout);
+  std::fputc('\n', stdout);
+  std::fflush(stdout);
+}
+inline long long stream_now_us() {
+  return std::chrono::duration_cast<std::chrono::microseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+}  // namespace
 
 // =================================================================================================
 // RNG — SplitMix64, translated verbatim from ports/c/core/ba_core.c so the emitted run reproduces the
@@ -877,8 +894,121 @@ static int run_selftest() {
 }
 
 // =================================================================================================
+// --stream — live NDJSON execution mode (feeds the viz "live native" tier). One frame per tick; each
+// frame re-emits the SAME 11 metrics + cell packing as emit_frame (the trace path), plus dt_us = the
+// model step's own microseconds. Non-finite scalars (e.g. average_price before a trade) serialize as
+// JSON null via json_num. Additive — model_new/model_step/emit_frame are untouched.
+// =================================================================================================
+static void stream_frame(Model *m, int t, long long dt) {
+  std::string line = "{\"kind\":\"frame\",\"t\":" + std::to_string(t) +
+                     ",\"dt_us\":" + std::to_string(dt) + ",\"cells\":[";
+  int w = m->field->w, h = m->field->h;
+  bool first = true;
+  for (int y = 0; y < h; ++y)
+    for (int x = 0; x < w; ++x) {
+      int idx = y * w + x, s = m->field->val_s[idx], p = m->field->val_t[idx];
+      if (s + p > 0) {  // spice < 1000 => packed sugar*1000+spice
+        if (!first) line += ",";
+        first = false;
+        line += "[" + std::to_string(x) + "," + std::to_string(y) + "," +
+                std::to_string(s * 1000 + p) + "]";
+      }
+    }
+  line += "],\"agents\":[";
+  first = true;
+  for (DgaAgent *a : m->pop) {
+    if (!first) line += ",";
+    first = false;
+    line += "[" + std::to_string(a->x) + "," + std::to_string(a->y) + "]";
+  }
+
+  // the 11 DGA metrics — identical computation to emit_frame (re-emit the same numbers).
+  std::size_t pop = m->pop.size();
+  std::vector<double> wealth; wealth.reserve(pop);
+  double sum_theta = 0, sum_r = 0, sum_gamma_basic = 0, y_total = 0;
+  long n_basic = 0, n_herder = 0;
+  for (std::size_t i = 0; i < pop; ++i) {
+    DgaAgent *a = m->pop[i];
+    double wl = static_cast<double>(a->good_sugar) + a->good_spice;
+    wealth.push_back(wl);
+    sum_theta += a->theta; sum_r += a->mut_rate; y_total += wl;
+    if (a->breed == BREED_BASIC) { n_basic++; sum_gamma_basic += a->gamma; }
+    if (a->herder) n_herder++;
+  }
+  double gini_wealth = dbl_gini(wealth);
+  double tfp = pop ? y_total / pop : 0.0;
+  double mean_r = pop ? sum_r / pop : 0.0;
+  double mean_theta = pop ? sum_theta / pop : 0.0;
+  double basic_share = pop ? static_cast<double>(n_basic) / pop : 0.0;
+  double mean_gamma = n_basic ? sum_gamma_basic / n_basic : 0.0;
+  double herder_share = pop ? static_cast<double>(n_herder) / pop : 0.0;
+
+  line += "],\"scalars\":{\"population\":" + std::to_string(pop) +
+          ",\"average_price\":" + json_num(m->mkt.period_price) +   // NaN => null
+          ",\"gini_wealth\":" + json_num(gini_wealth) +
+          ",\"tfp\":" + json_num(tfp) +
+          ",\"capital\":" + std::to_string(pop) +
+          ",\"mean_r\":" + json_num(mean_r) +
+          ",\"mean_theta\":" + json_num(mean_theta) +
+          ",\"births\":" + std::to_string(m->births) +
+          ",\"basic_share\":" + json_num(basic_share) +
+          ",\"mean_gamma\":" + json_num(mean_gamma) +
+          ",\"herder_share\":" + json_num(herder_share) + "}}";
+  stream_emit(line);
+}
+
+static int run_stream(int argc, char **argv) {
+  std::uint64_t seed = 42;
+  int steps = 100;   // Python run_dga default (a.steps or 100)
+  int n = -1;        // resolved from --split below when unset
+  double crossover = 0.5;
+  bool split = false, basic = false, evolve = false;
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--split") split = true;
+    else if (a == "--basic") basic = true;
+    else if (a == "--evolve-breed") evolve = true;
+    else if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) steps = std::atoi(argv[++i]);
+    else if (a == "--n" && i + 1 < argc) n = std::atoi(argv[++i]);
+    else if (a == "--crossover" && i + 1 < argc) crossover = std::atof(argv[++i]);
+    else if (a == "--basic-frac" && i + 1 < argc) ++i;  // accepted; no C++ scalar-frac equivalent
+    // any other token (incl. --stream, unknown flags) is ignored
+  }
+  // Breed: evolve (GA-determined) is the default, matching the C++ emit run; --evolve-breed forces it;
+  // --basic selects the all-Basic breed. (Python's run_dga defaults to breeds="basic"; the native
+  // binary instead mirrors its own emit default so the live tier matches the trace it is compared to.)
+  bool use_basic = basic && !evolve;
+  int N = (n > 0) ? n : (split ? 2000 : 250);
+
+  Model *m = model_new(N, 50, 50, 1, /*vision*/6, /*metab*/4, /*spice_metab*/4,
+                       /*sugar*/5, 25, /*spice*/5, 25, crossover, seed,
+                       /*split_landscape*/split, /*basic*/use_basic);
+  stream_emit("{\"kind\":\"meta\",\"model\":\"dga\",\"grid\":{\"width\":50,\"height\":50},"
+              "\"cell_kind\":\"scalar\",\"legend\":{\"max\":[\"sugar+spice\",\"4\"]}}");
+  long long total = 0;
+  stream_frame(m, 0, 0);
+  int last = 0;
+  for (int t = 1; t <= steps; ++t) {
+    long long t0 = stream_now_us();
+    model_step(m);
+    long long dt = stream_now_us() - t0;
+    total += dt;
+    last = t;
+    stream_frame(m, t, dt);
+    if (m->pop.empty()) break;   // stop_on_empty (mirrors Python run_dga)
+  }
+  stream_emit("{\"kind\":\"done\",\"ticks\":" + std::to_string(last) +
+              ",\"total_us\":" + std::to_string(total) + "}");
+  model_free(m);
+  return 0;
+}
+
+// =================================================================================================
 int main(int argc, char **argv) {
   if (argc >= 2 && std::strcmp(argv[1], "--selftest") == 0) return run_selftest();
+  for (int i = 1; i < argc; ++i)
+    if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
   // OPT-IN flags, order-independent: `--split` (supply-chain map) and `--basic` (breeds="basic",
   // all-Basic breed instead of the evolve default). Both combinable. The FIRST non-flag argv is an
   // explicit output path. With NEITHER flag the canonical run (evolve, peaks) is byte-identical to

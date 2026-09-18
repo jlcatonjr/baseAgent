@@ -48,6 +48,8 @@
 
 use std::env;
 use std::fs;
+use std::io::Write;
+use std::time::Instant;
 
 use baseagent::trace::Frame;
 use baseagent::{Rng, Trace};
@@ -1309,10 +1311,130 @@ fn run_selftest() -> i32 {
     0
 }
 
+// =================================================================================================
+// --stream — LIVE per-tick NDJSON to stdout (the "live native" viz tier). One compact JSON object per
+// line, each flushed; NOTHING else on stdout. Additive: the default / --split / --basic / --selftest
+// paths are byte-for-byte unchanged. The per-frame numbers come from `emit_frame` (the same
+// computation the trace uses), so a live frame and a recorded frame agree exactly. Non-finite scalars
+// (e.g. average_price before any trade) are OMITTED, never emitted bare — mirrors stream_model.run_dga.
+// =================================================================================================
+/// Value of a named flag: `--name value` or `--name=value`; None if absent.
+fn opt_val<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    let eq = format!("{name}=");
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == name {
+            return args.get(i + 1).map(|s| s.as_str());
+        }
+        if let Some(rest) = args[i].strip_prefix(&eq) {
+            return Some(rest);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn write_dga_stream_frame(out: &mut impl Write, m: &Model, t: u64, dt_us: u64) {
+    let frame = emit_frame(m, t); // same computation as the recorded trace
+    let mut cells = String::from("[");
+    for (i, (x, y, v)) in frame.cells.iter().enumerate() {
+        if i > 0 {
+            cells.push(',');
+        }
+        cells.push_str(&format!("[{},{},{}]", x, y, *v as i64)); // packed sugar*1000+spice (integer)
+    }
+    cells.push(']');
+    let mut agents = String::from("[");
+    for (i, (x, y)) in frame.agents.iter().enumerate() {
+        if i > 0 {
+            agents.push(',');
+        }
+        agents.push_str(&format!("[{},{}]", x, y));
+    }
+    agents.push(']');
+    let mut sc = String::from("{");
+    let mut first = true;
+    for (name, v) in frame.scalars.iter() {
+        if !v.is_finite() {
+            continue; // OMIT NaN/non-finite (never emit bare NaN)
+        }
+        if !first {
+            sc.push(',');
+        }
+        first = false;
+        sc.push_str(&format!("\"{name}\":{v}"));
+    }
+    sc.push('}');
+    writeln!(
+        out,
+        "{{\"kind\":\"frame\",\"t\":{t},\"dt_us\":{dt_us},\"cells\":{cells},\"agents\":{agents},\"scalars\":{sc}}}"
+    )
+    .unwrap();
+    out.flush().unwrap();
+}
+
+fn run_stream(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let split = args.iter().any(|a| a == "--split");
+    let basic_flag = args.iter().any(|a| a == "--basic");
+    let evolve = args.iter().any(|a| a == "--evolve-breed");
+    let basic_frac: Option<f64> = opt_val(args, "--basic-frac").and_then(|s| s.parse().ok());
+    let crossover: f64 = opt_val(args, "--crossover").and_then(|s| s.parse().ok()).unwrap_or(0.5);
+    let n: usize =
+        opt_val(args, "--n").and_then(|s| s.parse().ok()).unwrap_or(if split { 2000 } else { 250 });
+    let steps: u64 = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(100);
+
+    // Breed mode: the Rust model supports evolve (GA-determined) or all-Basic. Map the CLI:
+    // --evolve-breed forces evolve; --basic-frac >= 1 (or --basic) forces all-Basic; else evolve.
+    let basic_mode = if evolve {
+        false
+    } else if let Some(f) = basic_frac {
+        f >= 1.0
+    } else {
+        basic_flag
+    };
+
+    const W: i64 = 50;
+    const H: i64 = 50;
+    let mut m = Model::new(
+        n, W, H, 1, 6, 4, 4, 5, 25, 5, 25, crossover, seed, split, basic_mode,
+    );
+
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+    writeln!(
+        out,
+        "{{\"kind\":\"meta\",\"model\":\"dga\",\"grid\":{{\"width\":{W},\"height\":{H}}},\"cell_kind\":\"scalar\",\"legend\":{{\"max\":[\"sugar+spice\",\"4\"]}}}}"
+    )
+    .unwrap();
+    out.flush().unwrap();
+
+    write_dga_stream_frame(&mut out, &m, 0, 0);
+    let mut total: u64 = 0;
+    let mut last_t: u64 = 0;
+    for t in 1..=steps {
+        let t0 = Instant::now();
+        m.step();
+        let dt = t0.elapsed().as_micros() as u64;
+        total += dt;
+        write_dga_stream_frame(&mut out, &m, t, dt);
+        last_t = t;
+        if m.live_count() == 0 {
+            break; // extinct — stop the live run
+        }
+    }
+    writeln!(out, "{{\"kind\":\"done\",\"ticks\":{last_t},\"total_us\":{total}}}").unwrap();
+    out.flush().unwrap();
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() >= 2 && args[1] == "--selftest" {
         std::process::exit(run_selftest());
+    }
+    if args.iter().any(|a| a == "--stream") {
+        run_stream(&args);
+        return;
     }
     // OPT-IN flags, accepted in any order: --split (supply-chain split map) and --basic (breeds="basic",
     // all-Basic breed variant). The CANONICAL run (no flags = evolve, peaks) and the --split (evolve,

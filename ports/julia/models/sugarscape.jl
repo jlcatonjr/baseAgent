@@ -277,7 +277,62 @@ function run_sugarscape(; steps::Int = 150, kwargs...)
     return m, tr, population
 end
 
+# -------------------------------------------------------------------------------------------------
+# --stream live-execution mode (ADDITIVE — see viz/stream_model.py, the working Python reference).
+# Prints NDJSON (one compact JSON object per line, flushed) and NOTHING else on stdout; the viz
+# "live native" tier relays it as SSE. Without --stream the script behaves exactly as before.
+# -------------------------------------------------------------------------------------------------
+_sval(name) = (i = findfirst(==(name), ARGS); (i === nothing || i == length(ARGS)) ? nothing : ARGS[i + 1])
+_sint(name, default) = (v = _sval(name); v === nothing ? default : parse(Int, v))
+_jnum(x::Integer) = string(x)
+_jnum(x::Real) = isfinite(x) ? string(x) : "null"
+_emitln(s) = (println(s); flush(stdout))
+
+function run_stream_sugarscape()
+    seed = _sint("--seed", 42)
+    steps = _sint("--steps", 60)
+    n = _sint("--n", 400)
+    m = SugarscapeModel(n = n, width = 50, height = 50, seed = seed)
+    maxcap = isempty(m.field.capacity) ? 1 : maximum(values(m.field.capacity))
+    maxcap == 0 && (maxcap = 1)
+    _emitln("{\"kind\":\"meta\",\"model\":\"sugarscape\",\"grid\":{\"width\":$(m.grid.width),\"height\":$(m.grid.height)}," *
+            "\"cell_kind\":\"scalar\",\"legend\":{\"max\":[\"sugar\",\"$(maxcap)\"]}}")
+    frame(t, dt) = begin
+        io = IOBuffer(); print(io, "[")
+        first = true
+        for ((x, y), s) in m.field.sugar
+            s > 0 || continue
+            first || print(io, ","); first = false
+            print(io, "[", x, ",", y, ",", s, "]")
+        end
+        print(io, "]"); cells = String(take!(io))
+        ao = IOBuffer(); print(ao, "[")
+        first = true
+        for a in m.agents
+            (x, y) = position_of(m.grid, a)
+            first || print(ao, ","); first = false
+            print(ao, "[", x, ",", y, "]")
+        end
+        print(ao, "]"); agents = String(take!(ao))
+        wealth = [a.sugar for a in m.agents]
+        _emitln("{\"kind\":\"frame\",\"t\":$t,\"dt_us\":$dt,\"cells\":$cells,\"agents\":$agents," *
+                "\"scalars\":{\"population\":$(length(m.agents))," *
+                "\"total_sugar_held\":$(sum(wealth; init = 0)),\"gini\":$(_jnum(gini(wealth)))}}")
+    end
+    total = 0
+    frame(0, 0)
+    local t
+    for outer t in 1:steps
+        t0 = time_ns(); step!(m); dt = Int((time_ns() - t0) ÷ 1000); total += dt
+        frame(t, dt)
+        isempty(m.agents) && break
+    end
+    _emitln("{\"kind\":\"done\",\"ticks\":$t,\"total_us\":$total}")
+    return 0
+end
+
 function main()
+    "--stream" in ARGS && return run_stream_sugarscape()
     m, tr, population = run_sugarscape(steps = 150, n = 400, seed = 42)
     path = joinpath(@__DIR__, "..", "out", "sugarscape.trace.json")
     save_trace(path, tr)

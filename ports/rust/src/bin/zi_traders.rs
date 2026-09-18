@@ -24,7 +24,9 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::rc::Rc;
+use std::time::Instant;
 
 use baseagent::{Agent, Capability, RandomActivation, Rng, Scheduler, Trace};
 use baseagent::trace::Event;
@@ -413,8 +415,102 @@ fn build_trace(seed: u64, r: &SimResult) -> Trace {
     trace
 }
 
+// =================================================================================================
+// --stream — LIVE per-PERIOD NDJSON to stdout (the "live native" viz tier). One compact JSON object
+// per line, each flushed; NOTHING else on stdout. Additive: the default path is unchanged. Mirrors
+// viz/stream_model.py's run_zi: one frame per PERIOD, one trade event per fill (global tick `t`).
+// =================================================================================================
+/// Value of a named flag: `--name value` or `--name=value`; None if absent.
+fn opt_val<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    let eq = format!("{name}=");
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == name {
+            return args.get(i + 1).map(|s| s.as_str());
+        }
+        if let Some(rest) = args[i].strip_prefix(&eq) {
+            return Some(rest);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn run_stream(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let periods: usize = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(25);
+
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+
+    let mut model = ZIMarketModel::new(seed, 200);
+    writeln!(out, "{{\"kind\":\"meta\",\"model\":\"zi\",\"cell_kind\":\"categorical\"}}").unwrap();
+    out.flush().unwrap();
+
+    let mut total: u64 = 0;
+    let mut gt: u64 = 0;
+    for k in 0..periods {
+        let t0 = Instant::now();
+        model.market.borrow_mut().reset_period();
+        for tr in model.traders.iter_mut() {
+            tr.reset_period();
+        }
+        let mut prices: Vec<i64> = Vec::new();
+        let mut evts = String::from("[");
+        let mut efirst = true;
+        let mut stale = 0;
+        for _tick in 0..200 {
+            let before = model.market.borrow().transactions.len();
+            let order = model.sched.order(model.traders.len(), &mut model.rng);
+            for i in order {
+                model.traders[i].step();
+            }
+            gt += 1;
+            {
+                let mkt = model.market.borrow();
+                for &price in &mkt.transactions[before..] {
+                    if !efirst {
+                        evts.push(',');
+                    }
+                    efirst = false;
+                    evts.push_str(&format!("{{\"t\":{gt},\"kind\":\"trade\",\"price\":{price}}}"));
+                    prices.push(price);
+                }
+                if mkt.transactions.len() == before {
+                    stale += 1;
+                    if stale >= 8 && mkt.best_bid.is_none() && mkt.best_ask.is_none() {
+                        break;
+                    }
+                } else {
+                    stale = 0;
+                }
+            }
+        }
+        evts.push(']');
+        let dt = t0.elapsed().as_micros() as u64;
+        total += dt;
+        let mean_p = if prices.is_empty() {
+            "null".to_string()
+        } else {
+            format!("{}", prices.iter().sum::<i64>() as f64 / prices.len() as f64)
+        };
+        writeln!(
+            out,
+            "{{\"kind\":\"frame\",\"t\":{k},\"dt_us\":{dt},\"events\":{evts},\"scalars\":{{\"ce_price\":{},\"mean_price_per_period\":{mean_p}}}}}",
+            model.ce_price
+        )
+        .unwrap();
+        out.flush().unwrap();
+    }
+    writeln!(out, "{{\"kind\":\"done\",\"ticks\":{periods},\"total_us\":{total}}}").unwrap();
+    out.flush().unwrap();
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.iter().any(|a| a == "--stream") {
+        return run_stream(&args);
+    }
     let out = args.get(1).cloned().unwrap_or_else(|| "zi_traders.trace.json".to_string());
     let seed: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
     let periods: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(25);

@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <time.h>
 
 /* ============================================================================================
  * Parameters (Schuler Params.jl). Base case: a=1,b=1,beta=2, nu=2, e0=0.5.
@@ -301,8 +302,71 @@ static void axtell_free(AxtellModel *m) {
     free(m->rngs); free(m->pop); ba_rng_free(m->model_rng); free(m);
 }
 
+/* ============================================================================================
+ * --stream live-execution mode — one compact NDJSON object per line to stdout, nothing else, flushed
+ * per line. Axtell is period-based: one "frame" per PERIOD carrying the same six scalars the trace
+ * computes (n_firms, mean_firm_size, largest_firm_size, mean_effort, free_rider_share, total_output),
+ * frame-by-frame with the model-period wall time. Purely additive: the non-stream path below is
+ * unchanged (including its positional argv[1..3] contract, since --stream short-circuits before it).
+ * ============================================================================================ */
+static long long s_now_us(void) {
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
+}
+static void s_num(double v) {   /* JSON number: NaN/inf -> null; integral -> no decimal (as ba_trace) */
+    if (isnan(v) || isinf(v)) { fputs("null", stdout); return; }
+    if (v == floor(v) && fabs(v) < 9.0e15) printf("%lld", (long long)v);
+    else printf("%.6g", v);
+}
+static const char *s_val(int argc, char **argv, const char *f) {
+    for (int i = 1; i + 1 < argc; ++i) if (strcmp(argv[i], f) == 0) return argv[i + 1];
+    return NULL;
+}
+
+static void axtell_stream_frame(AxtellModel *m, int n_max, int t, long long dt) {
+    int nf = axtell_firm_count(m);
+    double mfs = (double)n_max / (double)(nf ? nf : 1);
+    printf("{\"kind\":\"frame\",\"t\":%d,\"dt_us\":%lld,\"scalars\":{\"n_firms\":", t, dt);
+    s_num((double)nf);
+    printf(",\"mean_firm_size\":");        s_num(mfs);
+    printf(",\"largest_firm_size\":");     s_num((double)axtell_largest_firm(m));
+    printf(",\"mean_effort\":");           s_num(axtell_mean_effort(m));
+    printf(",\"free_rider_share\":");      s_num(axtell_free_rider_share(m));
+    printf(",\"total_output\":");          s_num(axtell_total_output(m));
+    printf("}}\n");
+}
+
+static int axtell_stream(int argc, char **argv) {
+    long seed = 0; int n_max = 1000, periods = 40;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))  seed = atol(v);
+    if ((v = s_val(argc, argv, "--n")))     n_max = atoi(v);
+    if ((v = s_val(argc, argv, "--steps"))) periods = atoi(v);
+
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    Params p = base_params(n_max);
+    AxtellModel *m = axtell_new((uint64_t)seed, p);
+
+    printf("{\"kind\":\"meta\",\"model\":\"axtell\",\"cell_kind\":\"categorical\"}\n");
+
+    long long total = 0;
+    axtell_stream_frame(m, n_max, 0, 0);
+    for (int t = 1; t <= periods; ++t) {
+        long long t0 = s_now_us();
+        axtell_run_period(m);
+        long long dt = s_now_us() - t0; total += dt;
+        axtell_stream_frame(m, n_max, t, dt);
+    }
+    printf("{\"kind\":\"done\",\"ticks\":%d,\"total_us\":%lld}\n", periods, total);
+    axtell_free(m);
+    return 0;
+}
+
 /* ============================================================================================ */
 int main(int argc, char **argv) {
+    for (int i = 1; i < argc; ++i)
+        if (strcmp(argv[i], "--stream") == 0) return axtell_stream(argc, argv);
+
     const uint64_t SEED = 0;
     int n_max = (argc > 1) ? atoi(argv[1]) : 1000;
     int periods = (argc > 2) ? atoi(argv[2]) : 40;

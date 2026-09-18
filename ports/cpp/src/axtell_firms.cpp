@@ -35,8 +35,11 @@
 //   clang++ -std=c++17 -O2 -I ports/cpp/include ports/cpp/src/axtell_firms.cpp -o axtell_firms
 //   ./axtell_firms axtell_firms.trace.json
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <map>
 #include <memory>
 #include <set>
@@ -46,6 +49,20 @@
 #include "baseagent/baseagent.hpp"
 
 using namespace baseagent;
+
+// -- live-stream (--stream) NDJSON helpers (additive; used only in --stream mode) -----------------
+namespace {
+inline void stream_emit(const std::string& line) {
+  std::fputs(line.c_str(), stdout);
+  std::fputc('\n', stdout);
+  std::fflush(stdout);
+}
+inline long long stream_now_us() {
+  return std::chrono::duration_cast<std::chrono::microseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+}  // namespace
 
 // =================================================================================================
 // Parameters (mirror Schuler Params.jl). The nine feature flags (Config.jl) are all OFF = exact Axtell.
@@ -319,7 +336,38 @@ class AxtellModel : public Model {
   const Params& params() const { return params_; }
   Trace& trace() { return trace_; }
 
+  // -- live-execution stream (--stream): one frame per PERIOD; dt_us = run_period() only, plus a
+  // t=0 baseline frame (dt 0). Mirrors viz/stream_model.py run_axtell. Additive — trace_ untouched.
+  void stream(int steps) {
+    stream_emit("{\"kind\":\"meta\",\"model\":\"axtell\",\"cell_kind\":\"categorical\"}");
+    long long total = 0;
+    stream_frame(0, 0);
+    for (int t = 1; t <= steps; ++t) {
+      long long t0 = stream_now_us();
+      run_period();
+      long long dt = stream_now_us() - t0;
+      total += dt;
+      stream_frame(t, dt);
+    }
+    stream_emit("{\"kind\":\"done\",\"ticks\":" + std::to_string(steps) +
+                ",\"total_us\":" + std::to_string(total) + "}");
+  }
+
  private:
+  void stream_frame(long t, long long dt) {
+    auto sizes = firm_sizes();
+    std::size_t nf = sizes.empty() ? 1 : sizes.size();  // guard div-by-zero (mirrors Python `or 1`)
+    std::string line = "{\"kind\":\"frame\",\"t\":" + std::to_string(t) +
+                       ",\"dt_us\":" + std::to_string(dt) + ",\"scalars\":{\"n_firms\":" +
+                       std::to_string(sizes.size()) + ",\"mean_firm_size\":" +
+                       json_num(static_cast<double>(params_.n_max) / static_cast<double>(nf)) +
+                       ",\"largest_firm_size\":" + std::to_string(largest_firm_size()) +
+                       ",\"mean_effort\":" + json_num(mean_effort()) + ",\"free_rider_share\":" +
+                       json_num(free_rider_share()) + ",\"total_output\":" +
+                       json_num(total_output()) + "}}";
+    stream_emit(line);
+  }
+
   Params params_;
   std::unique_ptr<FirmRegistry> registry_;
   std::map<int, Agent*> by_id_;
@@ -328,7 +376,29 @@ class AxtellModel : public Model {
 };
 
 // =================================================================================================
+// --stream: live NDJSON execution mode (feeds the viz "live native" tier). Accepts --seed/--n/--steps;
+// unknown flags are ignored. Additive — the default run below is unchanged.
+static int run_stream(int argc, char** argv) {
+  std::uint64_t seed = 42;  // Python stream_model.py default seed
+  int steps = 40;           // Python run_axtell default (a.steps or 40)
+  int n = 1000;             // Python default (a.n or 1000)
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) steps = std::atoi(argv[++i]);
+    else if (a == "--n" && i + 1 < argc) n = std::atoi(argv[++i]);
+    // any other token (incl. --stream, unknown flags) is ignored
+  }
+  Params params; params.n_max = n;
+  AxtellModel m(seed, params);
+  m.stream(steps);
+  return 0;
+}
+
 int main(int argc, char** argv) {
+  for (int i = 1; i < argc; ++i)
+    if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
+
   const std::string out = (argc > 1) ? argv[1] : "axtell_firms.trace.json";
   const int periods = 40;
   const int n_max = 1000;

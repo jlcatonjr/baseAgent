@@ -190,14 +190,17 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
 </div><!-- /#tab-viewer -->
 
 <div id="tab-modes" hidden>
-  <h2>Execution modes — <span class="cm trace">trace</span> · <span class="cm live">live</span> · <span class="cm wasm">wasm</span></h2>
-  <p class="sub">Every model/language pair in the Viewer is driven by exactly one of these three <b>modes</b>.
-  (The <span class="cm wasm">wasm</span> mode has several substrates — AOT components in C / C++ / Rust,
-  the Endo.js <b>JS-in-wasm</b> component, and the Julia scalar-ABI component with a WasmGC fallback —
-  but they are one mode.) Toggle one or a combination below; the explanation reads <b>from the core
-  outward</b> (L0 → L4), showing how the selected modes are the same at the core and where they diverge.</p>
+  <h2>Execution modes — <span class="cm trace">native</span> · <span class="cm live">live</span> · <span class="cm wasm">wasm</span></h2>
+  <p class="sub">Every model/language pair in the Viewer is driven by exactly one of these three <b>modes</b>,
+  and all three now run the model <b>LIVE</b> — they differ in WHERE it runs and under what confinement.
+  <span class="cm trace">native</span> runs the real implementation as an unsandboxed OS process via the
+  local backend (Layer C, <b>insecure</b>) so per-implementation SPEED is comparable; <span class="cm live">live</span>
+  runs in-browser under SES (Layer A); <span class="cm wasm">wasm</span> runs in-browser in a wasm sandbox
+  (Layer B — several substrates, but one mode). Toggle one or a combination below; the explanation reads
+  <b>from the core outward</b> (L0 → L4), showing how the selected modes are the same at the core and where they diverge.
+  <br><b>Running native live requires the backend:</b> <code>node viz/live-server.mjs</code>, then open the viz from it (<code>http://localhost:8777/viz/</code>).</p>
   <div class="mode-toggles">
-    <label id="lab-trace"><input type="checkbox" id="m-trace" checked> <span class="cm trace">trace</span></label>
+    <label id="lab-native"><input type="checkbox" id="m-native" checked> <span class="cm trace">native</span></label>
     <label id="lab-live"><input type="checkbox" id="m-live"> <span class="cm live">live</span></label>
     <label id="lab-wasm"><input type="checkbox" id="m-wasm"> <span class="cm wasm">wasm</span></label>
   </div>
@@ -402,6 +405,63 @@ function axtellEngine(p) {
     reset() { m = new AxtellModel({ seed, params: { ...axtellDefaults(), nMax: n } }); t = 0; },
     snapshot: () => ({ t, scalars: scal() }),
     advance() { m.runPeriod(); t += 1; return { t, scalars: scal(), done: t >= MAX_PERIODS }; },
+  };
+}
+// LIVE-NATIVE engine: runs a native implementation (Python / C / C++ / Rust / Julia) as a REAL OS
+// PROCESS via the local backend (viz/live-server.mjs) and renders its frames AS THEY ARE COMPUTED —
+// the "insecure" (unsandboxed) live tier. Frames arrive over Server-Sent Events at the process's OWN
+// compute rate, so a slow implementation visibly crawls while a fast one flies; each frame carries the
+// implementation's per-tick compute time (dt_us), surfaced as `compute_µs/tick` and `ticks/sec` so the
+// SLOWDOWN BETWEEN IMPLEMENTATIONS is directly comparable, independent of network/render. Requires the
+// backend running (node viz/live-server.mjs); if it is not reachable, reset() reports how to start it.
+function liveNativeEngine(p, lang, model, label) {
+  const q = new URLSearchParams({ lang, model, seed: String(+p.seed || 0) });
+  if (p.param != null && p.param !== "") q.set(model === "schelling" ? "threshold" : "n", String(+p.param));
+  if (p.split) q.set("split", "1");
+  if (p.evolveBreed) q.set("evolveBreed", "1");
+  if (p.crossoverRate != null && p.crossoverRate !== "") q.set("crossover", String(+p.crossoverRate));
+  if (p.breedsFrac != null && p.breedsFrac !== "") q.set("basicFrac", String(+p.breedsFrac));
+  let src = null, metaObj = null, ended = false, errMsg = null;
+  const queue = [];            // frames received but not yet shown
+  let shown = null;            // last frame handed to the loop
+  let emaUs = null;            // EMA of dt_us for a stable ticks/sec readout
+  const withTiming = (f) => {
+    if (typeof f.dt_us === "number" && f.dt_us > 0) emaUs = emaUs == null ? f.dt_us : emaUs * 0.8 + f.dt_us * 0.2;
+    const s = { ...(f.scalars || {}) };
+    if (f.dt_us != null) s["compute_µs/tick"] = f.dt_us;
+    if (emaUs) s["ticks/sec"] = Math.round(1e6 / emaUs);
+    return { t: f.t, cells: f.cells, agents: f.agents, scalars: s, events: f.events };
+  };
+  return {
+    meta: () => ({ model: (metaObj && metaObj.model) || model, cell_kind: (metaObj && metaObj.cell_kind) || "categorical",
+      ...(metaObj && metaObj.grid ? { grid: metaObj.grid } : {}),
+      ...(metaObj && metaObj.legend ? { legend: metaObj.legend } : {}) }),
+    reset() {
+      if (src) { try { src.close(); } catch { /* ignore */ } }
+      metaObj = null; ended = false; errMsg = null; shown = null; emaUs = null; queue.length = 0;
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const to = setTimeout(() => { if (!settled) { settled = true; reject(new Error(
+          `live backend not reachable — start it with:  node viz/live-server.mjs  then open the viz from that server (http://localhost:8777/viz/)`)); } }, 4000);
+        src = new EventSource("/live?" + q.toString());
+        src.onmessage = (ev) => {
+          let o; try { o = JSON.parse(ev.data); } catch { return; }
+          if (o.kind === "meta") { metaObj = o; if (!settled) { settled = true; clearTimeout(to); resolve(); } }
+          else if (o.kind === "frame") { queue.push(o); }
+          else if (o.kind === "done") { ended = true; }
+          else if (o.kind === "error") { errMsg = o.message || `exit ${o.code}`; ended = true; if (!settled) { settled = true; clearTimeout(to); reject(new Error(errMsg)); } }
+        };
+        src.onerror = () => { if (!settled) { settled = true; clearTimeout(to); reject(new Error(
+          `live backend not reachable at /live — start it with:  node viz/live-server.mjs`)); } ended = true; };
+      });
+    },
+    snapshot() { const f = queue.length ? queue[0] : (shown || { t: 0, scalars: {} }); return withTiming(f); },
+    advance() {
+      if (errMsg) throw new Error(errMsg);
+      if (queue.length) { shown = queue.shift(); return { ...withTiming(shown), done: ended && queue.length === 0 && false }; }
+      if (ended) return { ...(shown ? withTiming(shown) : { t: 0, scalars: {} }), done: true };
+      return { stall: true };   // computing — no new frame yet; the loop waits without ending
+    },
   };
 }
 // Trace-replay engine: renders a PREBUILT `baseagent-trace/v1` document from another language port
@@ -615,8 +675,8 @@ const MODELS = [
   { id: "dga",        label: "Sugarscape + Exchange (DGA)" },
 ];
 const LANGS = {
-  endojs: "Endo.js (live)", python: "Python (trace)", c: "C (trace)", cpp: "C++ (trace)",
-  rust: "Rust (trace)", julia: "Julia (trace)",
+  endojs: "Endo.js (live)", python: "Python (live)", c: "C (live)", cpp: "C++ (live)",
+  rust: "Rust (live)", julia: "Julia (live)",
   "c-wasm": "C (wasm component, live)", "cpp-wasm": "C++ (wasm component, live)", "rust-wasm": "Rust (wasm component, live)",
   "julia-wasm": "Julia (wasm component, live)",   // Route W genuine component (scalar ABI); J1b WasmGC fallback
   // Endo.js as a JS-IN-WASM component: the SAME generic confined actuator, but the guest is JS
@@ -628,15 +688,18 @@ const LANGS = {
 };
 const live = (key, param) => ({ engine: ENGINES[key], param });
 const jwasm = (kind, param) => ({ engine: (p) => juliaWasmEngine(p, kind), param });   // Route W component → J1b fallback
-const trc  = (file, label) => ({ engine: (p) => traceReplayEngine(p, "samples/" + file, label), param: null });
-// DGA trace cells honour BOTH discrete toggles by swapping the reference fixture over the 2x2 matrix
-// {peaks,split} x {evolve,basic}: split -> "-split", GA-breed OFF -> "-basic" (absence of "-basic" is
-// the GA-breed/evolve run). So EVERY language instance reflects split AND GA breed, not just endojs.
-const trcDga = (lang, label) => ({
-  engine: (p) => traceReplayEngine(p,
-    "samples/" + lang + "-dga" + (p.split ? "-split" : "") + (p.evolveBreed ? "" : "-basic") + ".trace.json", label),
-  param: null,
-});
+// Native columns now run LIVE via the local backend (viz/live-server.mjs) instead of replaying a
+// pre-built trace — so per-implementation execution speed is comparable. `trc(file, label)` parses the
+// (lang, model) out of the old trace filename and routes to liveNativeEngine; the DGA toggles ride the
+// live query string (split / evolveBreed / crossover / % basic), so no fixture swapping is needed.
+const trc = (file, label) => {
+  const m = file.match(/^([a-z]+)-(.+)\.trace\.json$/);
+  const lang = m[1];
+  let model = m[2];
+  if (model.startsWith("zi")) model = "zi";           // c-zi / cpp-zi_traders / python-zi_traders -> zi
+  return { engine: (p) => liveNativeEngine(p, lang, model, label), param: null };
+};
+const trcDga = (lang, label) => ({ engine: (p) => liveNativeEngine(p, lang, "dga", label), param: null });
 const MATRIX = {
   schelling: {
     endojs: live("schelling", TOL),
@@ -994,7 +1057,7 @@ function refreshMs() {
   return f >= 1 ? Infinity : f === 0 ? 0 : Math.round(LONGEST_REFRESH_MS * f * f);
 }
 function advanceOnce() {                     // advance + record ONE tick; render happens once per frame
-  try { const delta = engine.advance(); record(delta); return delta; }
+  try { const delta = engine.advance(); if (delta && delta.stall) return delta; record(delta); return delta; }
   catch (err) { $("err").textContent = "step failed: " + err.message; return null; }
 }
 function frameLoop(ts) {
@@ -1003,10 +1066,10 @@ function frameLoop(ts) {
   const mspt = msPerTick(), t0 = performance.now();
   let delta = null, ended = false;
   if (mspt === 0) {                          // unlimited: fill the frame's time budget
-    while (performance.now() - t0 < FRAME_BUDGET_MS) { const r = advanceOnce(); if (!r) { ended = true; break; } delta = r; if (r.done) { ended = true; break; } }
+    while (performance.now() - t0 < FRAME_BUDGET_MS) { const r = advanceOnce(); if (!r) { ended = true; break; } if (r.stall) break; delta = r; if (r.done) { ended = true; break; } }
   } else {                                   // paced: run whatever fits the elapsed time (and the budget)
     acc += dt;
-    while (acc >= mspt && performance.now() - t0 < FRAME_BUDGET_MS) { const r = advanceOnce(); if (!r) { ended = true; break; } delta = r; acc -= mspt; if (r.done) { ended = true; break; } }
+    while (acc >= mspt && performance.now() - t0 < FRAME_BUDGET_MS) { const r = advanceOnce(); if (!r) { ended = true; break; } if (r.stall) { acc = 0; break; } delta = r; acc -= mspt; if (r.done) { ended = true; break; } }
   }
   if (delta) lastDelta = delta;              // remember latest state even when not drawing
   const rms = refreshMs();
@@ -1044,13 +1107,12 @@ function syncSchellingPanel() {
   const isSchEndo = $("model").value === "schelling" && $("language").value === "endojs";
   $("schelling-panel").hidden = !isSchEndo;
 }
-// DGA panels. The CONTINUOUS knobs (crossover / % basic) reshape the live model, so they show only for
-// LIVE columns — endojs and any *-wasm component. The DISCRETE toggles (GA breed / split map) apply to
-// EVERY DGA column: live columns rebuild the model; native trace columns replay the matching pre-built
-// run (<lang>-dga[-split][-basic].json). A DGA language is "live" iff it is endojs or ends in -wasm.
+// DGA panels. Every DGA column now runs the model LIVE — endojs and *-wasm in-browser, and the native
+// columns (Python / C / C++ / Rust / Julia) as real processes via the backend — so ALL of them honour the
+// continuous knobs (crossover / % basic) and the discrete toggles (GA breed / split map), threaded either
+// into the constructor (in-browser) or the live query string (native). So the panels show for any DGA column.
 function dgaColumnIsLive() {
-  const l = $("language").value;
-  return l === "endojs" || l.endsWith("-wasm");
+  return true;
 }
 function syncDgaPanel() {
   const isDga = $("model").value === "dga";
@@ -1108,42 +1170,42 @@ window.addEventListener("error", (e) => { $("err").textContent = "load error: " 
 // Copy is sourced from docs/viz-execution-modes-report.md (§2/§3/§4), accuracy-audited, so the tab
 // and the report cannot drift. Rendering is compositional: walk L0→L4 (core first), and at each
 // layer show a row per SELECTED mode. All 7 non-empty combinations are coherent by construction.
-const MODE_ORDER = ["trace", "live", "wasm"];
+const MODE_ORDER = ["native", "live", "wasm"];
 const LAYERS = [
   { id: "L0", title: "L0 · Core — the model",
     what: "The language-neutral agent + step() + POLA capability contract (wit/baseagent-abm.wit). IDENTICAL across all three modes — one model, many executions." },
   { id: "L1", title: "L1 · Execution — who runs step(), where, when",
-    what: "The first layer where the modes differ." },
+    what: "The first layer where the modes differ. All three now run LIVE; they differ in WHERE and under WHAT confinement." },
   { id: "L2", title: "L2 · Confinement — what stops the agent reaching past its endowment",
-    what: "The layer that most distinguishes live from wasm, and that trace relocates in time." },
-  { id: "L3", title: "L3 · Data — the baseagent-trace/v1 contract",
-    what: "The shared outer layer: live/wasm RECORD into it, trace REPLAYS from it; one D3 template renders all three identically." },
+    what: "The confinement spectrum: native is Layer C (OS process, unsandboxed), live is Layer A (SES in-process), wasm is Layer B (the wasm sandbox)." },
+  { id: "L3", title: "L3 · Data — the shared frame contract",
+    what: "The shared outer layer: native STREAMS baseagent-stream/v1 (NDJSON, one frame per tick) from the backend; live/wasm build the SAME frames in-browser; one D3 template renders all three identically." },
   { id: "L4", title: "L4 · Interaction — what you see & do",
     what: "The outermost layer." },
 ];
 const CELL = {
-  L0: { trace: "Identical — the same model semantics.", live: "Identical — the same model semantics.", wasm: "Identical — the same model semantics." },
-  L1: { trace: "Already ran, offline, as a native process; the viewer runs nothing (it advances a cursor over recorded frames).",
+  L0: { native: "Identical — the same model semantics.", live: "Identical — the same model semantics.", wasm: "Identical — the same model semantics." },
+  L1: { native: "Runs NOW as a real native OS process (Python / C / C++ / Rust / Julia), spawned by the local backend (viz/live-server.mjs); frames stream back as they are computed. This is the tier for comparing per-implementation SPEED — a fast native binary flies, a slow interpreter crawls, and each frame carries the process's own per-tick compute time (dt_us → the ticks/sec readout).",
         live: "Runs now, in the browser's own JS engine, one activation at a time (through the Endo.js/SES realm) — distinct from the endojs-wasm column, which runs the same guest JS INSIDE a wasm-hosted engine.",
         wasm: "Runs now — the agent decision runs inside the jco-transpiled component (executed as WebAssembly for the AOT C/C++/Rust guests; for the endojs-wasm column the guest JS is INTERPRETED by a wasm-compiled JS engine — see below); the JS host drives the model policy. (The julia-wasm variant is also a genuine jco component, over a scalar-decomposed world; if only the Route-J1b WasmGC guest is built it falls back to that — same movement actuation, no jco component. The endojs-wasm variant is JS-IN-WASM: the guest is JS interpreted by a StarlingMonkey JS engine that is itself compiled to wasm — the string/resource WIT world is real like C/C++/Rust; the honest difference from the AOT columns is interpret-in-wasm vs compiled-to-wasm.)" },
-  L2: { trace: "No view-time boundary — nothing computes while you watch. The boundary that mattered was the native language's Route-C trust (discipline + OS) at RECORD time.",
+  L2: { native: "Layer C — the model runs as an ordinary, UNSANDBOXED OS process. There is no in-browser boundary at all: the trust is the operating system + the fact that you launched a local backend you control. This is the deliberately INSECURE tier — it exists so the real native binaries can run at full speed for the comparison. Run the backend only on a machine you trust; it binds to loopback (127.0.0.1) and spawns processes with browser-supplied argv (validated to numbers/enums).",
         live: "Layer A — SES lockdown()/harden() freezes intrinsics and makes each capability a tamper-proof ocap: a real in-process runtime boundary. Degrades to discipline-only if SES fails to lock.",
         wasm: "Layer B — the guest can never name the model backend (it is in no import), so mediation holds for every column. But 'the import surface itself closes ALL egress' is true only for the C/C++ components (no wasi:*); the Rust and endojs-wasm components additionally import WASI (endojs-wasm even imports wasi:http — NETWORK), whose egress is closed in-session only by the host's inert/throwing WASI stubs — or, in production, an operator WASI policy (Layer C) — NOT by the import surface (wasm/boundary-evidence.md). Confinement is behaviour-validated under node/V8 in-session (the browser render is operator-run, same ceiling as the other wasm columns). The STRUCTURAL component-boundary guarantee is shown under wasmtime 48 for the real C component (boundary-evidence.md); the other columns inherit that ceiling but have not themselves been run under wasmtime. The julia-wasm variant is a genuine Layer-B component too (Route W, wasm/julia/FEASIBILITY.md §7), with one honest difference: its WIT world is SCALAR-decomposed (opcode+int args as s32, prices as f64), where C/C++/Rust use the string/resource world — hand-rolling the string/resource Canonical ABI in Julia is the remaining gap. FALLBACK: if only the Route-J1b WasmGC guest is built, julia-wasm degrades to that — a WasmGC guest under a trusted JS host (sandbox + host shim), NOT this WIT component-boundary/wasmtime tier." },
-  L3: { trace: "Replays a baseagent-trace/v1 document. The shipped fixtures are frozen NATIVE runs (Python/C/C++/Rust/Julia).",
-        live: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it).",
-        wasm: "Records a baseagent-trace/v1 as it runs (⤓ trace downloads it)." },
-  L4: { trace: "Deterministic playback — reproducible; you inspect WHAT happened, computed elsewhere.",
+  L3: { native: "STREAMS baseagent-stream/v1 — the backend relays one NDJSON frame per tick over Server-Sent Events as the native process computes it, each tagged with dt_us. The frame shape (cells / agents / scalars / events) is the same the model's trace emit produces.",
+        live: "Builds the SAME frames in-browser as it runs (⤓ trace downloads a baseagent-trace/v1 of the run).",
+        wasm: "Builds the SAME frames in-browser as it runs (⤓ trace downloads a baseagent-trace/v1 of the run)." },
+  L4: { native: "LIVE at native speed — you watch the real binary run and read its ticks/sec, so you can compare the slowdown between implementations directly. Needs the local backend running (node viz/live-server.mjs).",
         live: "Interactive — change a parameter (e.g. Schelling tolerance) and watch the trajectory respond.",
         wasm: "Interactive + sandboxed (behaviour-validated under node/V8 in-session — browser render operator-run; structural boundary shown under wasmtime for the C component, inherited-as-ceiling by the others) — the live Route-W demo; needs the built .wasm artifacts to instantiate." },
 };
 const SYNTH = {
-  "trace": "One model, executed elsewhere, watched as data. The core is identical; nothing computes here; no view-time boundary; pure replay of the shared schema. Use it to compare languages — a Python trace and a Rust trace of the same model render in the same panel because the core (L0) and the data contract (L3) are shared.",
-  "live": "One model, executing here in JS inside the SES Layer-A boundary. Core identical; compute is now; confinement is a real in-process runtime boundary; it records a trace as it goes; you can steer it live.",
-  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same live compute as 'live', but confinement is the wasm-sandbox boundary — behaviour-validated under node/V8 in-session (browser render operator-run), with the structural guarantee shown under wasmtime for the C component and inherited-as-ceiling by the rest; it needs the built artifacts. Substrates within this ONE mode: AOT C/C++/Rust (the C/C++ import surface itself closes egress; Rust also imports WASI, closed by host stub / Layer C); the endojs-wasm JS-in-wasm component (full string/resource ABI, guest JS interpreted by a wasm-compiled engine, and it imports WASI incl. network — closed by host stub / Layer C); and the julia-wasm variant, a genuine Layer-B component over a scalar-decomposed WIT world (vs the string/resource world), falling back to the Route-J1b WasmGC guest (sandbox + host shim, not this WIT-component tier) if only that is built.",
-  "trace,live": "The record↔replay pair: the same model, once frozen from an offline native run and once running live in JS. Everything at the core (L0) is identical; only execution (L1: past-native vs now-JS) and confinement (L2: record-time Route-C vs live Layer-A) differ; the data contract (L3) is the bridge.",
-  "trace,wasm": "The same pairing, with the live side confined by the wasm sandbox instead of Layer A: a recorded native run vs a live wasm-sandboxed run of one core model (a jco component — including julia-wasm's Route-W scalar-ABI component, or its Route-J1b WasmGC guest fallback).",
-  "live,wasm": "The purest confinement comparison: identical live compute of one core model, held by Layer A (SES, in-process) vs Layer B (the wasm sandbox — behaviour-validated under node/V8 in-session, with the structural boundary shown under wasmtime for the C component). Core and execution are essentially the same; the whole lesson is at L2 — two different, real boundaries around the same behaviour.",
-  "trace,live,wasm": "The full picture: one core model (L0), three executions (L1), placed on the confinement spectrum data-only → Layer A → Layer B (L2), all meeting at one data contract (L3). The framework's thesis in one screen — portability and confinement are properties of the boundary and the data schema, not of any one language or run.",
+  "native": "One model, run as a REAL native OS process (Python / C / C++ / Rust / Julia) via the local backend and streamed live — the unsandboxed Layer-C 'insecure' tier. It exists to compare per-implementation SPEED: watch the model run at each language's true pace and read its ticks/sec (from the process's own dt_us). Needs `node viz/live-server.mjs` running.",
+  "live": "One model, executing here in JS inside the SES Layer-A boundary. Core identical; compute is now, in-browser; confinement is a real in-process runtime boundary; it records a trace as it goes; you can steer it live.",
+  "wasm": "One model, executing here with the agent decision in a Layer-B wasm component. Same in-browser live compute as 'live', but confinement is the wasm-sandbox boundary — behaviour-validated under node/V8 in-session (browser render operator-run), with the structural guarantee shown under wasmtime for the C component and inherited-as-ceiling by the rest; it needs the built artifacts. Substrates within this ONE mode: AOT C/C++/Rust (the C/C++ import surface itself closes egress; Rust also imports WASI, closed by host stub / Layer C); the endojs-wasm JS-in-wasm component (full string/resource ABI, guest JS interpreted by a wasm-compiled engine, and it imports WASI incl. network — closed by host stub / Layer C); and the julia-wasm variant, a genuine Layer-B component over a scalar-decomposed WIT world (vs the string/resource world), falling back to the Route-J1b WasmGC guest (sandbox + host shim, not this WIT-component tier) if only that is built.",
+  "native,live": "The two extremes of the confinement spectrum, both live: the SAME core model run as an unsandboxed native OS process (Layer C, at full native speed) vs run in-browser inside the SES Layer-A boundary. Core (L0) identical; execution (L1: native process vs in-browser JS) and confinement (L2: Layer C vs Layer A) differ; the frame contract (L3) is the bridge.",
+  "native,wasm": "The unsandboxed native process (Layer C, streamed for speed comparison) vs the in-browser wasm-sandboxed run (Layer B) of one core model — the loosest and a strict confinement, both live over the shared frame contract.",
+  "live,wasm": "The purest in-browser confinement comparison: identical live compute of one core model, held by Layer A (SES, in-process) vs Layer B (the wasm sandbox — behaviour-validated under node/V8 in-session, with the structural boundary shown under wasmtime for the C component). Core and execution are essentially the same; the whole lesson is at L2 — two different, real boundaries around the same behaviour.",
+  "native,live,wasm": "The full picture: one core model (L0), three LIVE executions (L1), placed across the whole confinement spectrum Layer C (unsandboxed native process) → Layer A (SES, in-process) → Layer B (the wasm sandbox) at L2, all meeting at one frame contract (L3). The framework's thesis in one screen — portability and confinement are properties of the boundary and the data schema, not of any one language or run; the native tier additionally lets you compare each implementation's speed.",
 };
 function selectedModes() { return MODE_ORDER.filter((m) => $("m-" + m).checked); }
 function esc(s) { return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }

@@ -23,7 +23,9 @@
 use std::cell::RefCell;
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::rc::Rc;
+use std::time::Instant;
 
 use baseagent::space::Locale;
 use baseagent::{Agent, Grid, RandomActivation, Rng, Scheduler, Trace};
@@ -199,9 +201,82 @@ impl SchellingModel {
     }
 }
 
+// =================================================================================================
+// --stream — LIVE per-tick NDJSON to stdout (the "live native" viz tier). One compact JSON object per
+// line, each flushed; NOTHING else on stdout. Additive: the default (no --stream) path is unchanged.
+// Field names/shapes mirror viz/stream_model.py's run_schelling.
+// =================================================================================================
+/// Value of a named flag: `--name value` or `--name=value`; None if absent.
+fn opt_val<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    let eq = format!("{name}=");
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == name {
+            return args.get(i + 1).map(|s| s.as_str());
+        }
+        if let Some(rest) = args[i].strip_prefix(&eq) {
+            return Some(rest);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn write_schelling_frame(out: &mut impl Write, m: &SchellingModel, t: u64, dt_us: u64) {
+    let mut cells = String::from("[");
+    for (i, ((x, y), tag)) in m.grid.borrow().occupied().into_iter().enumerate() {
+        if i > 0 {
+            cells.push(',');
+        }
+        cells.push_str(&format!("[{},{},{}]", x, y, tag + 1));
+    }
+    cells.push(']');
+    let seg = m.mean_same_kind_fraction();
+    let unhappy = m.count_unhappy();
+    writeln!(
+        out,
+        "{{\"kind\":\"frame\",\"t\":{t},\"dt_us\":{dt_us},\"cells\":{cells},\"scalars\":{{\"segregation\":{seg},\"unhappy\":{unhappy}}}}}"
+    )
+    .unwrap();
+    out.flush().unwrap();
+}
+
+fn run_stream(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let steps: usize = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(60);
+    let threshold: f64 = opt_val(args, "--threshold").and_then(|s| s.parse().ok()).unwrap_or(0.55);
+
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+
+    let mut model = SchellingModel::new(30, 30, 0.80, 0.5, threshold, 1, 6, seed);
+    writeln!(
+        out,
+        "{{\"kind\":\"meta\",\"model\":\"schelling\",\"grid\":{{\"width\":{},\"height\":{}}},\"cell_kind\":\"categorical\",\"legend\":{{\"0\":[\"empty\",\"#eeeeee\"],\"1\":[\"type A\",\"#1f77b4\"],\"2\":[\"type B\",\"#d62728\"]}}}}",
+        model.width, model.height
+    )
+    .unwrap();
+    out.flush().unwrap();
+
+    write_schelling_frame(&mut out, &model, 0, 0);
+    let mut total: u64 = 0;
+    for t in 1..=steps {
+        let t0 = Instant::now();
+        model.step();
+        let dt = t0.elapsed().as_micros() as u64;
+        total += dt;
+        write_schelling_frame(&mut out, &model, t as u64, dt);
+    }
+    writeln!(out, "{{\"kind\":\"done\",\"ticks\":{steps},\"total_us\":{total}}}").unwrap();
+    out.flush().unwrap();
+}
+
 fn main() {
     // Optional args: <out_path> <seed> <steps>
     let args: Vec<String> = env::args().collect();
+    if args.iter().any(|a| a == "--stream") {
+        return run_stream(&args);
+    }
     let out = args.get(1).cloned().unwrap_or_else(|| "schelling.trace.json".to_string());
     let seed: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(42);
     let steps: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(60);

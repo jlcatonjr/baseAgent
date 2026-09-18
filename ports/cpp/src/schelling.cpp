@@ -24,7 +24,10 @@
 // Build (OPERATOR-OOB — clang++ present but xcrun cache write is sandbox-blocked in-session):
 //   clang++ -std=c++17 -O2 -I ports/cpp/include ports/cpp/src/schelling.cpp -o schelling
 //   ./schelling schelling.trace.json
+#include <chrono>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <string>
 #include <vector>
@@ -32,6 +35,20 @@
 #include "baseagent/baseagent.hpp"
 
 using namespace baseagent;
+
+// -- live-stream (--stream) NDJSON helpers (additive; used only in --stream mode) -----------------
+namespace {
+inline void stream_emit(const std::string& line) {
+  std::fputs(line.c_str(), stdout);
+  std::fputc('\n', stdout);
+  std::fflush(stdout);
+}
+inline long long stream_now_us() {
+  return std::chrono::duration_cast<std::chrono::microseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+}  // namespace
 
 // -------------------------------------------------------------------------------------------------
 class SchellingAgent : public Agent {
@@ -139,7 +156,45 @@ class SchellingModel : public Model {
     return n;
   }
 
+  // -- live-execution stream (--stream): NDJSON, one frame per tick, dt_us = the model step only ----
+  // Additive: it uses only the segregation dynamics (Model::step, no trace snapshot) and never touches
+  // trace_. The non-stream run (main) is unaffected.
+  void stream(int steps) {
+    stream_emit("{\"kind\":\"meta\",\"model\":\"schelling\",\"grid\":{\"width\":" +
+                std::to_string(grid_.width()) + ",\"height\":" + std::to_string(grid_.height()) +
+                "},\"cell_kind\":\"categorical\",\"legend\":{\"0\":[\"empty\",\"#eeeeee\"],"
+                "\"1\":[\"type A\",\"#1f77b4\"],\"2\":[\"type B\",\"#d62728\"]}}");
+    long long total = 0;
+    stream_frame(0, 0);
+    for (int t = 1; t <= steps; ++t) {
+      long long t0 = stream_now_us();
+      Model::step();  // segregation dynamics + model metrics only — NO trace snapshot
+      long long dt = stream_now_us() - t0;
+      total += dt;
+      stream_frame(t, dt);
+    }
+    stream_emit("{\"kind\":\"done\",\"ticks\":" + std::to_string(steps) +
+                ",\"total_us\":" + std::to_string(total) + "}");
+  }
+
  private:
+  void stream_frame(long t, long long dt) {
+    std::string line = "{\"kind\":\"frame\",\"t\":" + std::to_string(t) +
+                       ",\"dt_us\":" + std::to_string(dt) + ",\"cells\":[";
+    bool first = true;
+    for (auto& up : agents_) {
+      Cell pos = grid_.position_of(up.get());
+      int kind = static_cast<SchellingAgent*>(up.get())->kind();
+      if (!first) line += ",";
+      first = false;
+      line += "[" + std::to_string(pos.x) + "," + std::to_string(pos.y) + "," +
+              std::to_string(kind + 1) + "]";
+    }
+    line += "],\"scalars\":{\"segregation\":" + json_num(mean_same_kind_fraction()) +
+            ",\"unhappy\":" + json_num(static_cast<double>(count_unhappy())) + "}}";
+    stream_emit(line);
+  }
+
   void snapshot() {
     TraceFrame f;
     f.t = ticks_;
@@ -158,7 +213,30 @@ class SchellingModel : public Model {
 };
 
 // -------------------------------------------------------------------------------------------------
+// --stream: live NDJSON execution mode (feeds the viz "live native" tier). Accepts --seed/--n/--steps
+// and --threshold; unknown flags are ignored. Additive — the default run below is unchanged.
+static int run_stream(int argc, char** argv) {
+  std::uint64_t seed = 42;
+  int steps = 60;  // Python stream_model.py default for schelling
+  double threshold = 0.55;
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) steps = std::atoi(argv[++i]);
+    else if (a == "--threshold" && i + 1 < argc) threshold = std::atof(argv[++i]);
+    else if (a == "--n" && i + 1 < argc) ++i;  // accepted; Schelling population is fixed by density
+    // any other token (incl. --stream, unknown flags) is ignored
+  }
+  SchellingModel m(/*width=*/30, /*height=*/30, /*density=*/0.80, /*minority_share=*/0.5,
+                   /*threshold=*/threshold, /*radius=*/1, /*move_radius=*/6, seed);
+  m.stream(steps);
+  return 0;
+}
+
 int main(int argc, char** argv) {
+  for (int i = 1; i < argc; ++i)
+    if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
+
   const std::string out = (argc > 1) ? argv[1] : "schelling.trace.json";
   SchellingModel m(/*width=*/30, /*height=*/30, /*density=*/0.80, /*minority_share=*/0.5,
                    /*threshold=*/0.55, /*radius=*/1, /*move_radius=*/6, /*seed=*/42);

@@ -46,6 +46,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <time.h>
 
 /* ============================================================================================
  * Distributed-GA operator library (VERBATIM from models/sugarscape_genetics.py). `rng.random()` is
@@ -846,9 +847,126 @@ static int run_selftest(void) {
     return 0;
 }
 
+/* ============================================================================================
+ * --stream live-execution mode — one compact NDJSON object per line to stdout, nothing else, flushed
+ * per line. Re-emits the SAME per-frame numbers as emit_frame (cells = sugar*1000+spice, agents =
+ * [x,y], the 11 DGA scalars) frame-by-frame with the model-step wall time; a non-finite scalar is
+ * OMITTED (never a bare NaN token), exactly as the reference streams it. Purely additive: run_emit,
+ * the --split/--basic default paths and --selftest are all untouched and byte-identical.
+ * ============================================================================================ */
+static long long s_now_us(void) {
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
+}
+static void s_num(double v) {   /* JSON number: integral -> no decimal (as ba_trace); callers pre-check finiteness */
+    if (v == floor(v) && fabs(v) < 9.0e15) printf("%lld", (long long)v);
+    else printf("%.6g", v);
+}
+static int s_scalar(int first, const char *name, double v) {  /* omit non-finite; else emit, managing commas */
+    if (isnan(v) || isinf(v)) return first;
+    printf("%s\"%s\":", first ? "" : ",", name);
+    s_num(v);
+    return 0;
+}
+static int s_has(int argc, char **argv, const char *f) {
+    for (int i = 1; i < argc; ++i) if (strcmp(argv[i], f) == 0) return 1;
+    return 0;
+}
+static const char *s_val(int argc, char **argv, const char *f) {
+    for (int i = 1; i + 1 < argc; ++i) if (strcmp(argv[i], f) == 0) return argv[i + 1];
+    return NULL;
+}
+
+static void dga_stream_frame(Model *m, int t, long long dt) {
+    int w = m->field->w, h = m->field->h;
+    printf("{\"kind\":\"frame\",\"t\":%d,\"dt_us\":%lld,\"cells\":[", t, dt);
+    int first = 1;
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            int idx = y * w + x, s = m->field->val_s[idx], p = m->field->val_t[idx];
+            if (s + p > 0) { printf("%s[%d,%d,%d]", first ? "" : ",", x, y, s * 1000 + p); first = 0; }
+        }
+    printf("],\"agents\":[");
+    for (size_t i = 0; i < m->n; ++i) printf("%s[%d,%d]", i ? "," : "", m->pop[i]->x, m->pop[i]->y);
+    printf("],\"scalars\":{");
+
+    size_t pop = m->n;
+    double *wealth = malloc((pop ? pop : 1) * sizeof(double));
+    double sum_theta = 0, sum_r = 0, sum_gamma_basic = 0, y_total = 0;
+    long n_basic = 0, n_herder = 0;
+    for (size_t i = 0; i < pop; ++i) {
+        DgaAgent *a = m->pop[i];
+        wealth[i] = (double)a->good_sugar + a->good_spice;
+        sum_theta += a->theta; sum_r += a->mut_rate; y_total += wealth[i];
+        if (a->breed == BREED_BASIC) { n_basic++; sum_gamma_basic += a->gamma; }
+        if (a->herder) n_herder++;
+    }
+    double gini_wealth = dbl_gini(wealth, pop); free(wealth);
+    double tfp = pop ? y_total / pop : 0.0;
+    double mean_r = pop ? sum_r / pop : 0.0;
+    double mean_theta = pop ? sum_theta / pop : 0.0;
+    double basic_share = pop ? (double)n_basic / pop : 0.0;
+    double mean_gamma = n_basic ? sum_gamma_basic / n_basic : 0.0;
+    double herder_share = pop ? (double)n_herder / pop : 0.0;
+
+    int fst = 1;   /* order mirrors emit_frame's scalar order */
+    fst = s_scalar(fst, "population", (double)pop);
+    fst = s_scalar(fst, "average_price", m->mkt.period_price);   /* NaN before/without a trade -> omitted */
+    fst = s_scalar(fst, "gini_wealth", gini_wealth);
+    fst = s_scalar(fst, "tfp", tfp);
+    fst = s_scalar(fst, "capital", (double)pop);
+    fst = s_scalar(fst, "mean_r", mean_r);
+    fst = s_scalar(fst, "mean_theta", mean_theta);
+    fst = s_scalar(fst, "births", (double)m->births);
+    fst = s_scalar(fst, "basic_share", basic_share);
+    fst = s_scalar(fst, "mean_gamma", mean_gamma);
+    fst = s_scalar(fst, "herder_share", herder_share);
+    (void)fst;
+    printf("}}\n");
+}
+
+static int dga_stream(int argc, char **argv) {
+    const int W = 50, H = 50;
+    long seed = 42; int steps = 100;
+    int split = s_has(argc, argv, "--split");
+    int basic = s_has(argc, argv, "--basic");
+    if (s_has(argc, argv, "--evolve-breed")) basic = 0;   /* explicit evolve overrides --basic */
+    double crossover = 0.5;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))      seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps")))     steps = atoi(v);
+    if ((v = s_val(argc, argv, "--crossover"))) crossover = atof(v);
+    /* --basic-frac is accepted but unused: the C model has no fractional-breed path (basic vs evolve only). */
+    int n = split ? 2000 : 250;
+    if ((v = s_val(argc, argv, "--n")))         n = atoi(v);
+
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    Model *m = model_new(n, W, H, 1, /*vision*/6, /*metab*/4, /*spice_metab*/4,
+                         /*sugar*/5, 25, /*spice*/5, 25, crossover, (uint64_t)seed, split, basic);
+
+    printf("{\"kind\":\"meta\",\"model\":\"dga\",\"grid\":{\"width\":%d,\"height\":%d},"
+           "\"cell_kind\":\"scalar\",\"legend\":{\"max\":[\"sugar+spice\",\"4\"]}}\n", W, H);
+
+    long long total = 0; int done_t = 0;
+    dga_stream_frame(m, 0, 0);
+    for (int t = 1; t <= steps; ++t) {
+        long long t0 = s_now_us();
+        model_step(m);
+        long long dt = s_now_us() - t0; total += dt;
+        dga_stream_frame(m, t, dt);
+        done_t = t;
+        if (m->n == 0) break;
+    }
+    printf("{\"kind\":\"done\",\"ticks\":%d,\"total_us\":%lld}\n", done_t, total);
+    model_free(m);
+    return 0;
+}
+
 /* ============================================================================================ */
 int main(int argc, char **argv) {
     if (argc >= 2 && strcmp(argv[1], "--selftest") == 0) return run_selftest();
+    for (int i = 1; i < argc; ++i)
+        if (strcmp(argv[i], "--stream") == 0) return dga_stream(argc, argv);
     /* OPT-IN flags, combinable in any order:
      *   --split   supply-chain split map (else the canonical opposed two-good peaks)
      *   --basic   all-Basic breed (else the default breeds="evolve" mixed+GA breed)

@@ -25,7 +25,9 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::rc::Rc;
+use std::time::Instant;
 
 use baseagent::space::Cell;
 use baseagent::{Agent, Capability, Grid, RandomActivation, Rng, Scheduler, Trace};
@@ -363,8 +365,109 @@ fn gini(values: &[f64]) -> f64 {
     (2.0 * cum) / (n as f64 * total) - (n as f64 + 1.0) / n as f64
 }
 
+// =================================================================================================
+// --stream — LIVE per-tick NDJSON to stdout (the "live native" viz tier). One compact JSON object per
+// line, each flushed; NOTHING else on stdout. Additive: the default (no --stream) path is unchanged.
+// Field names/shapes mirror viz/stream_model.py's run_sugarscape (scalars = the record() computation).
+// =================================================================================================
+/// Value of a named flag: `--name value` or `--name=value`; None if absent.
+fn opt_val<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    let eq = format!("{name}=");
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == name {
+            return args.get(i + 1).map(|s| s.as_str());
+        }
+        if let Some(rest) = args[i].strip_prefix(&eq) {
+            return Some(rest);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn write_sugarscape_frame(out: &mut impl Write, m: &SugarscapeModel, t: u64, dt_us: u64) {
+    // cells: sugar level > 0, iterated deterministically over the grid.
+    let mut cells = String::from("[");
+    {
+        let f = m.field.borrow();
+        let mut first = true;
+        for y in 0..m.height {
+            for x in 0..m.width {
+                let s = f.sugar_at((x, y));
+                if s > 0 {
+                    if !first {
+                        cells.push(',');
+                    }
+                    first = false;
+                    cells.push_str(&format!("[{},{},{}]", x, y, s));
+                }
+            }
+        }
+    }
+    cells.push(']');
+    // agents overlay
+    let mut agents = String::from("[");
+    {
+        let g = m.grid.borrow();
+        for (i, a) in m.agents.iter().enumerate() {
+            let (x, y) = g.position_of(a.view.id);
+            if i > 0 {
+                agents.push(',');
+            }
+            agents.push_str(&format!("[{},{}]", x, y));
+        }
+    }
+    agents.push(']');
+    // scalars: the record() computation (wealth = sugar clamped at 0).
+    let wealth: Vec<f64> = m.agents.iter().map(|a| a.sugar.max(0) as f64).collect();
+    let population = m.agents.len();
+    let total_sugar_held: f64 = wealth.iter().sum();
+    let gv = gini(&wealth);
+    writeln!(
+        out,
+        "{{\"kind\":\"frame\",\"t\":{t},\"dt_us\":{dt_us},\"cells\":{cells},\"agents\":{agents},\"scalars\":{{\"population\":{population},\"total_sugar_held\":{total_sugar_held},\"gini\":{gv}}}}}"
+    )
+    .unwrap();
+    out.flush().unwrap();
+}
+
+fn run_stream(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let n: usize = opt_val(args, "--n").and_then(|s| s.parse().ok()).unwrap_or(400);
+    let steps: usize = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(60);
+
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+
+    let mut model = SugarscapeModel::new(n, 50, 50, 1, 6, 4, 5, 25, seed);
+    let maxcap = model.field.borrow().capacity.values().copied().max().unwrap_or(1).max(1);
+    writeln!(
+        out,
+        "{{\"kind\":\"meta\",\"model\":\"sugarscape\",\"grid\":{{\"width\":{},\"height\":{}}},\"cell_kind\":\"scalar\",\"legend\":{{\"max\":[\"sugar\",\"{}\"]}}}}",
+        model.width, model.height, maxcap
+    )
+    .unwrap();
+    out.flush().unwrap();
+
+    write_sugarscape_frame(&mut out, &model, 0, 0);
+    let mut total: u64 = 0;
+    for t in 1..=steps {
+        let t0 = Instant::now();
+        model.step();
+        let dt = t0.elapsed().as_micros() as u64;
+        total += dt;
+        write_sugarscape_frame(&mut out, &model, t as u64, dt);
+    }
+    writeln!(out, "{{\"kind\":\"done\",\"ticks\":{steps},\"total_us\":{total}}}").unwrap();
+    out.flush().unwrap();
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.iter().any(|a| a == "--stream") {
+        return run_stream(&args);
+    }
     let out = args.get(1).cloned().unwrap_or_else(|| "sugarscape.trace.json".to_string());
     let seed: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(42);
     let steps: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(150);

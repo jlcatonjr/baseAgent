@@ -28,16 +28,34 @@
 //   clang++ -std=c++17 -O2 -I ports/cpp/include ports/cpp/src/zi_traders.cpp -o zi_traders
 //   ./zi_traders zi_traders.trace.json
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "baseagent/baseagent.hpp"
 
 using namespace baseagent;
+
+// -- live-stream (--stream) NDJSON helpers (additive; used only in --stream mode) -----------------
+namespace {
+inline void stream_emit(const std::string& line) {
+  std::fputs(line.c_str(), stdout);
+  std::fputc('\n', stdout);
+  std::fflush(stdout);
+}
+inline long long stream_now_us() {
+  return std::chrono::duration_cast<std::chrono::microseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+}  // namespace
 
 // -------------------------------------------------------------------------------------------------
 // The market institution (order book) — owned by the MODEL, never handed to an agent directly.
@@ -219,7 +237,8 @@ class ZIMarketModel : public Model {
 
   /// Run one trading period until the market goes quiet (no trade for `quiescence` ticks with an
   /// empty book). Returns the transaction prices in order; logs each trade as a trace event.
-  std::vector<int> run_period(int max_ticks = 200, int quiescence = 8) {
+  std::vector<int> run_period(int max_ticks = 200, int quiescence = 8,
+                              std::vector<std::pair<long, int>>* stream_sink = nullptr) {
     market_.reset_period();
     for (auto& up : agents_) static_cast<ZITrader*>(up.get())->reset_period();
     int stale = 0;
@@ -232,6 +251,7 @@ class ZIMarketModel : public Model {
         TraceEvent e; e.t = cumulative_tick_; e.kind = "trade";
         e.fields.push_back({"price", static_cast<double>(tx[j])});
         trace_.add_event(std::move(e));
+        if (stream_sink) stream_sink->push_back({cumulative_tick_, tx[j]});  // --stream: per-trade tick+price
       }
       if (tx.size() == before) {
         if (++stale >= quiescence && market_.book_empty()) break;
@@ -246,6 +266,38 @@ class ZIMarketModel : public Model {
     double s = 0;
     for (auto& up : agents_) s += static_cast<ZITrader*>(up.get())->surplus();
     return s;
+  }
+
+  // -- live-execution stream (--stream): one frame per PERIOD; dt_us = the period's market run only.
+  // Mirrors viz/stream_model.py run_zi. Additive — trace_ is untouched by the emit path (run_period
+  // still logs its trade events as before, harmlessly).
+  void stream(int periods) {
+    stream_emit("{\"kind\":\"meta\",\"model\":\"zi\",\"cell_kind\":\"categorical\"}");
+    long long total = 0;
+    for (int k = 0; k < periods; ++k) {
+      std::vector<std::pair<long, int>> trades;  // (global_tick, price) for each trade this period
+      long long t0 = stream_now_us();
+      run_period(200, 8, &trades);
+      long long dt = stream_now_us() - t0;
+      total += dt;
+
+      std::string line = "{\"kind\":\"frame\",\"t\":" + std::to_string(k) +
+                         ",\"dt_us\":" + std::to_string(dt) + ",\"events\":[";
+      long sum = 0;
+      for (std::size_t j = 0; j < trades.size(); ++j) {
+        if (j) line += ",";
+        line += "{\"t\":" + std::to_string(trades[j].first) + ",\"kind\":\"trade\",\"price\":" +
+                json_num(static_cast<double>(trades[j].second)) + "}";
+        sum += trades[j].second;
+      }
+      line += "],\"scalars\":{\"ce_price\":" + json_num(ce_price()) + ",\"mean_price_per_period\":" +
+              (trades.empty() ? std::string("null")
+                              : json_num(static_cast<double>(sum) / trades.size())) +
+              "}}";
+      stream_emit(line);
+    }
+    stream_emit("{\"kind\":\"done\",\"ticks\":" + std::to_string(periods) +
+                ",\"total_us\":" + std::to_string(total) + "}");
   }
 
   Trace& trace() { return trace_; }
@@ -270,7 +322,27 @@ class ZIMarketModel : public Model {
 };
 
 // -------------------------------------------------------------------------------------------------
+// --stream: live NDJSON execution mode (feeds the viz "live native" tier). Accepts --seed/--n/--steps;
+// unknown flags are ignored. Additive — the default run below is unchanged.
+static int run_stream(int argc, char** argv) {
+  std::uint64_t seed = 42;  // Python stream_model.py default seed
+  int periods = 25;         // Python run_zi default (a.steps or 25)
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) periods = std::atoi(argv[++i]);
+    else if (a == "--n" && i + 1 < argc) ++i;  // accepted; the ZI schedule is fixed
+    // any other token (incl. --stream, unknown flags) is ignored
+  }
+  ZIMarketModel m(seed);
+  m.stream(periods);
+  return 0;
+}
+
 int main(int argc, char** argv) {
+  for (int i = 1; i < argc; ++i)
+    if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
+
   const std::string out = (argc > 1) ? argv[1] : "zi_traders.trace.json";
   const int periods = 25;
   ZIMarketModel m(/*seed=*/0);

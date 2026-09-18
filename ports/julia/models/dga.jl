@@ -929,7 +929,115 @@ function run_selftest()
 end
 
 # =================================================================================================
+# --stream live-execution mode (ADDITIVE — see viz/stream_model.py, the working Python reference).
+# Re-emits the SAME numbers emit_frame! computes, as NDJSON (one compact JSON object per line,
+# flushed); NOTHING else on stdout. Non-finite scalars are OMITTED (never a bare NaN). Without
+# --stream the script's canonical trace-emit / --split / --basic paths are byte-for-byte unchanged.
+#
+# Breed mapping (the Julia model carries only a bool `basic`: all-Basic vs GA-determined "evolve";
+# it has no fractional or all-Optimizer breed like the Python oracle). Mirroring run_dga in
+# stream_model.py as closely as that allows: --evolve-breed ⇒ evolve; no breed flag ⇒ all-Basic
+# (the Python default); --basic / --basic-frac>=1 ⇒ all-Basic; --basic-frac<1 ⇒ evolve (mixed,
+# the closest representable of a partial/optimizer fraction).
+# =================================================================================================
+_sval(name) = (i = findfirst(==(name), ARGS); (i === nothing || i == length(ARGS)) ? nothing : ARGS[i + 1])
+_sint(name, default) = (v = _sval(name); v === nothing ? default : parse(Int, v))
+_emitln(s) = (println(s); flush(stdout))
+
+function stream_frame_dga(m::Model, t::Int, dt::Int)
+    w = m.field.w; h = m.field.h
+    io = IOBuffer(); print(io, "[")
+    first = true
+    for y in 0:h-1, x in 0:w-1
+        idx = gidx(w, x, y)
+        s = m.field.val_s[idx]; p = m.field.val_t[idx]
+        (s + p > 0) || continue
+        first || print(io, ","); first = false
+        print(io, "[", x, ",", y, ",", s * 1000 + p, "]")
+    end
+    print(io, "]"); cells = String(take!(io))
+
+    ao = IOBuffer(); print(ao, "[")
+    first = true
+    for a in m.pop
+        first || print(ao, ","); first = false
+        print(ao, "[", a.x, ",", a.y, "]")
+    end
+    print(ao, "]"); agents = String(take!(ao))
+
+    pop = length(m.pop)
+    wealth = Float64[]
+    sum_theta = 0.0; sum_r = 0.0; sum_gamma_basic = 0.0; y_total = 0.0
+    n_basic = 0; n_herder = 0
+    for a in m.pop
+        wl = Float64(a.good_sugar) + a.good_spice
+        push!(wealth, wl)
+        sum_theta += a.theta; sum_r += a.mut_rate; y_total += wl
+        if a.breed == :basic
+            n_basic += 1; sum_gamma_basic += a.gamma
+        end
+        a.herder && (n_herder += 1)
+    end
+    gini_wealth = dbl_gini(wealth)
+    tfp = pop > 0 ? y_total / pop : 0.0
+    mean_r = pop > 0 ? sum_r / pop : 0.0
+    mean_theta = pop > 0 ? sum_theta / pop : 0.0
+    basic_share = pop > 0 ? n_basic / pop : 0.0
+    mean_gamma = n_basic > 0 ? sum_gamma_basic / n_basic : 0.0
+    herder_share = pop > 0 ? n_herder / pop : 0.0
+
+    pairs = ["population" => Float64(pop), "average_price" => m.period_price,
+             "gini_wealth" => gini_wealth, "tfp" => tfp, "capital" => Float64(pop),
+             "mean_r" => mean_r, "mean_theta" => mean_theta, "births" => Float64(m.births),
+             "basic_share" => basic_share, "mean_gamma" => mean_gamma,
+             "herder_share" => herder_share]
+    so = IOBuffer(); print(so, "{")
+    first = true
+    for (k, v) in pairs
+        isfinite(v) || continue                       # OMIT non-finite (never a bare NaN)
+        first || print(so, ","); first = false
+        print(so, "\"", k, "\":", v)
+    end
+    print(so, "}"); scalars = String(take!(so))
+    _emitln("{\"kind\":\"frame\",\"t\":$t,\"dt_us\":$dt,\"cells\":$cells,\"agents\":$agents,\"scalars\":$scalars}")
+end
+
+function run_stream_dga()
+    seed = _sint("--seed", 42)
+    split = "--split" in ARGS
+    steps = _sint("--steps", 100)
+    n = _sint("--n", split ? 2000 : 250)
+    crossover = (v = _sval("--crossover"); v === nothing ? 0.5 : parse(Float64, v))
+    bf = _sval("--basic-frac")
+    basic = if "--evolve-breed" in ARGS
+        false
+    elseif "--basic" in ARGS
+        true
+    elseif bf === nothing
+        true
+    else
+        parse(Float64, bf) >= 1
+    end
+    m = model_new(; n = n, w = 50, h = 50, growback = 1, vision_max = 6, metab_max = 4,
+                  spice_metab_max = 4, sugar_min = 5, sugar_max = 25, spice_min = 5, spice_max = 25,
+                  crossover_rate = crossover, seed = seed, split = split, basic = basic)
+    _emitln("{\"kind\":\"meta\",\"model\":\"dga\",\"grid\":{\"width\":50,\"height\":50}," *
+            "\"cell_kind\":\"scalar\",\"legend\":{\"max\":[\"sugar+spice\",\"4\"]}}")
+    total = 0
+    stream_frame_dga(m, 0, 0)
+    local t
+    for outer t in 1:steps
+        t0 = time_ns(); model_step!(m); dt = Int((time_ns() - t0) ÷ 1000); total += dt
+        stream_frame_dga(m, t, dt)
+        isempty(m.pop) && break
+    end
+    _emitln("{\"kind\":\"done\",\"ticks\":$t,\"total_us\":$total}")
+    return 0
+end
+
+# =================================================================================================
 function main()
+    "--stream" in ARGS && return run_stream_dga()
     if length(ARGS) >= 1 && ARGS[1] == "--selftest"
         return run_selftest()
     end

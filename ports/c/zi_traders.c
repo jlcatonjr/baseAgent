@@ -21,7 +21,9 @@
 #include "core/ba_trace.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <math.h>
+#include <time.h>
 
 /* ============================================================================================
  * The market institution (order book) — owned by the MODEL, never handed to an agent directly.
@@ -210,8 +212,84 @@ static void zi_free(ZIModel *m) {
     ba_rng_free(m->model_rng); free(m);
 }
 
+/* ============================================================================================
+ * --stream live-execution mode — one compact NDJSON object per line to stdout, nothing else, flushed
+ * per line. ZI is period-based: one "frame" per PERIOD carrying that period's trade events (with the
+ * running global tick) and the ce_price / mean_price_per_period scalars — mirroring the trace producer
+ * and the Python reference. Purely additive: the non-stream default path below is unchanged.
+ * Model id is "zi" (the zi_traders binary), per the stream protocol.
+ * ============================================================================================ */
+static long long s_now_us(void) {
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
+}
+static void s_num(double v) {   /* JSON number: NaN/inf -> null; integral -> no decimal (as ba_trace) */
+    if (isnan(v) || isinf(v)) { fputs("null", stdout); return; }
+    if (v == floor(v) && fabs(v) < 9.0e15) printf("%lld", (long long)v);
+    else printf("%.6g", v);
+}
+static const char *s_val(int argc, char **argv, const char *f) {
+    for (int i = 1; i + 1 < argc; ++i) if (strcmp(argv[i], f) == 0) return argv[i + 1];
+    return NULL;
+}
+
+static int zi_stream(int argc, char **argv) {
+    const int CEILING = 200, MAX_TICKS = 200, QUIESCENCE = 8;
+    long seed = 0; int periods = 25;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))  seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps"))) periods = atoi(v);
+    /* --n is accepted but unused: the ZI schedule is fixed at NBUY+NSELL traders (mirrors the reference). */
+
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    ZIModel *m = zi_new((uint64_t)seed, CEILING);
+
+    printf("{\"kind\":\"meta\",\"model\":\"zi\",\"cell_kind\":\"categorical\"}\n");
+
+    long long total = 0; long gt = 0;
+    for (int k = 0; k < periods; ++k) {
+        long long t0 = s_now_us();
+        market_reset(m->market);
+        for (int i = 0; i < m->n; ++i) { m->traders[i].active = 1; m->traders[i].surplus = 0; }
+        int cap = 64, ne = 0;
+        long *ev_t = malloc(cap * sizeof(long)); int *ev_p = malloc(cap * sizeof(int));
+        long period_price_sum = 0; int period_trades = 0, stale = 0;
+        for (int tk = 0; tk < MAX_TICKS; ++tk) {
+            int before = m->market->ntrans;
+            ba_sched_random_step(m->pop, m->n, m->model_rng); gt++;
+            for (int j = before; j < m->market->ntrans; ++j) {
+                int pr = m->market->transactions[j];
+                if (ne == cap) { cap *= 2; ev_t = realloc(ev_t, cap * sizeof(long)); ev_p = realloc(ev_p, cap * sizeof(int)); }
+                ev_t[ne] = gt; ev_p[ne] = pr; ne++;
+                period_price_sum += pr; period_trades++;
+            }
+            if (m->market->ntrans == before) {
+                if (++stale >= QUIESCENCE && m->market->best_bid_idx < 0 && m->market->best_ask_idx < 0) break;
+            } else stale = 0;
+        }
+        long long dt = s_now_us() - t0; total += dt;
+
+        printf("{\"kind\":\"frame\",\"t\":%d,\"dt_us\":%lld,\"events\":[", k, dt);
+        for (int j = 0; j < ne; ++j)
+            printf("%s{\"t\":%ld,\"kind\":\"trade\",\"price\":%d}", j ? "," : "", ev_t[j], ev_p[j]);
+        printf("],\"scalars\":{\"ce_price\":");
+        s_num(m->ce_price);
+        printf(",\"mean_price_per_period\":");
+        if (period_trades) s_num((double)period_price_sum / period_trades);
+        else               fputs("null", stdout);
+        printf("}}\n");
+        free(ev_t); free(ev_p);
+    }
+    printf("{\"kind\":\"done\",\"ticks\":%d,\"total_us\":%lld}\n", periods, total);
+    zi_free(m);
+    return 0;
+}
+
 /* ============================================================================================ */
-int main(void) {
+int main(int argc, char **argv) {
+    for (int i = 1; i < argc; ++i)
+        if (strcmp(argv[i], "--stream") == 0) return zi_stream(argc, argv);
+
     const long SEED = 0; const int PERIODS = 25, CEILING = 200;
     ZIModel *m = zi_new(SEED, CEILING);
 

@@ -24,6 +24,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
+#include <time.h>
 
 /* ============================================================================================
  * The world the MODEL owns: a toroidal single-occupancy grid (never handed to an agent).
@@ -227,8 +229,72 @@ static void schelling_free(SchellingModel *m) {
     grid_free(m->grid); ba_rng_free(m->model_rng); free(m);
 }
 
+/* ============================================================================================
+ * --stream live-execution mode — one compact NDJSON object per line to stdout, nothing else, flushed
+ * per line. Re-emits the SAME per-tick numbers as the trace (cells = every agent's kind; scalars =
+ * segregation + unhappy) but frame-by-frame with the model-step wall time. Purely additive: the
+ * non-stream default path below is unchanged.
+ * ============================================================================================ */
+static long long s_now_us(void) {
+    struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000000LL + ts.tv_nsec / 1000;
+}
+static void s_num(double v) {   /* JSON number: NaN/inf -> null; integral -> no decimal (as ba_trace) */
+    if (isnan(v) || isinf(v)) { fputs("null", stdout); return; }
+    if (v == floor(v) && fabs(v) < 9.0e15) printf("%lld", (long long)v);
+    else printf("%.6g", v);
+}
+static const char *s_val(int argc, char **argv, const char *f) {
+    for (int i = 1; i + 1 < argc; ++i) if (strcmp(argv[i], f) == 0) return argv[i + 1];
+    return NULL;
+}
+
+static int schelling_stream(int argc, char **argv) {
+    const int W = 30, H = 30, RADIUS = 1, MOVE_R = 6;
+    const double DENSITY = 0.80, MINORITY = 0.5;
+    long seed = 42; int steps = 40; double threshold = 0.50;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))      seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps")))     steps = atoi(v);
+    if ((v = s_val(argc, argv, "--threshold"))) threshold = atof(v);
+    /* --n is accepted but unused: the Schelling population is density-derived (mirrors the reference). */
+
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    SchellingModel *m = schelling_new(W, H, DENSITY, MINORITY, threshold, RADIUS, MOVE_R, (uint64_t)seed);
+
+    printf("{\"kind\":\"meta\",\"model\":\"schelling\",\"grid\":{\"width\":%d,\"height\":%d},"
+           "\"cell_kind\":\"categorical\",\"legend\":{\"0\":[\"empty\",\"#eeeeee\"],"
+           "\"1\":[\"type A\",\"#1f77b4\"],\"2\":[\"type B\",\"#d62728\"]}}\n", W, H);
+
+    long long total = 0;
+    for (int t = 0; t <= steps; ++t) {
+        long long dt = 0;
+        if (t > 0) {
+            long long t0 = s_now_us();
+            ba_sched_random_step(m->pop, m->n, m->model_rng);
+            dt = s_now_us() - t0; total += dt;
+        }
+        double seg = segregation_index(m);
+        int unhappy = count_unhappy(m);
+        printf("{\"kind\":\"frame\",\"t\":%d,\"dt_us\":%lld,\"cells\":[", t, dt);
+        for (size_t i = 0; i < m->n; ++i)
+            printf("%s[%d,%d,%d]", i ? "," : "", m->agents[i].x, m->agents[i].y, m->agents[i].kind);
+        printf("],\"scalars\":{\"segregation\":");
+        s_num(seg);
+        printf(",\"unhappy\":");
+        s_num((double)unhappy);
+        printf("}}\n");
+    }
+    printf("{\"kind\":\"done\",\"ticks\":%d,\"total_us\":%lld}\n", steps, total);
+    schelling_free(m);
+    return 0;
+}
+
 /* ============================================================================================ */
-int main(void) {
+int main(int argc, char **argv) {
+    for (int i = 1; i < argc; ++i)
+        if (strcmp(argv[i], "--stream") == 0) return schelling_stream(argc, argv);
+
     const int W = 30, H = 30, STEPS = 40, RADIUS = 1, MOVE_R = 6;
     const double DENSITY = 0.80, MINORITY = 0.5, THRESHOLD = 0.50;
     const long SEED = 42;

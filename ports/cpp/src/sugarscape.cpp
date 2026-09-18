@@ -25,8 +25,11 @@
 //   clang++ -std=c++17 -O2 -I ports/cpp/include ports/cpp/src/sugarscape.cpp -o sugarscape
 //   ./sugarscape sugarscape.trace.json
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <limits>
 #include <memory>
 #include <string>
@@ -37,6 +40,20 @@
 #include "baseagent/baseagent.hpp"
 
 using namespace baseagent;
+
+// -- live-stream (--stream) NDJSON helpers (additive; used only in --stream mode) -----------------
+namespace {
+inline void stream_emit(const std::string& line) {
+  std::fputs(line.c_str(), stdout);
+  std::fputc('\n', stdout);
+  std::fflush(stdout);
+}
+inline long long stream_now_us() {
+  return std::chrono::duration_cast<std::chrono::microseconds>(
+             std::chrono::steady_clock::now().time_since_epoch())
+      .count();
+}
+}  // namespace
 
 // -------------------------------------------------------------------------------------------------
 // The environment the MODEL owns (never handed to an agent): a per-cell sugar value grid.
@@ -65,6 +82,11 @@ class SugarField {
       int& s = sugar_[kv.first];
       if (s < kv.second) s = std::min(kv.second, s + growback_);
     }
+  }
+  int max_capacity() const {  // for the --stream legend (mirrors Python's max(capacity.values()))
+    int m = 0;
+    for (const auto& kv : capacity_) m = std::max(m, kv.second);
+    return m;
   }
 
  private:
@@ -211,12 +233,37 @@ class SugarscapeModel : public Model {
   ~SugarscapeModel() override { clear_agents(); }  // borrowers die before grid_/field_
 
   void step() override {
+    advance();
+    if (ticks_ % 2 == 0) snapshot();     // subsample frames to bound trace size
+  }
+
+  // The simulation step WITHOUT the trace snapshot — factored out so --stream can time it alone.
+  // step() = advance() + snapshot; the non-stream run is byte-for-byte unchanged.
+  void advance() {
     field_.grow();                       // Rule G
     scheduler_->step(agents_, rng_);     // Rule M (per agent)
     reap();                              // remove the starved
     ++ticks_;
     record();
-    if (ticks_ % 2 == 0) snapshot();     // subsample frames to bound trace size
+  }
+
+  // -- live-execution stream (--stream): NDJSON, one frame per tick, dt_us = advance() only ---------
+  void stream(int steps) {
+    stream_emit("{\"kind\":\"meta\",\"model\":\"sugarscape\",\"grid\":{\"width\":" +
+                std::to_string(grid_.width()) + ",\"height\":" + std::to_string(grid_.height()) +
+                "},\"cell_kind\":\"scalar\",\"legend\":{\"max\":[\"sugar\",\"" +
+                std::to_string(field_.max_capacity() ? field_.max_capacity() : 1) + "\"]}}");
+    long long total = 0;
+    stream_frame(0, 0);
+    for (int t = 1; t <= steps; ++t) {
+      long long t0 = stream_now_us();
+      advance();
+      long long dt = stream_now_us() - t0;
+      total += dt;
+      stream_frame(t, dt);
+    }
+    stream_emit("{\"kind\":\"done\",\"ticks\":" + std::to_string(steps) +
+                ",\"total_us\":" + std::to_string(total) + "}");
   }
 
   Trace& trace() { return trace_; }
@@ -265,6 +312,34 @@ class SugarscapeModel : public Model {
     agents_.swap(survivors);
   }
 
+  void stream_frame(long t, long long dt) {
+    std::string line = "{\"kind\":\"frame\",\"t\":" + std::to_string(t) +
+                       ",\"dt_us\":" + std::to_string(dt) + ",\"cells\":[";
+    bool first = true;
+    for (int x = 0; x < grid_.width(); ++x)
+      for (int y = 0; y < grid_.height(); ++y) {
+        int s = field_.sugar_at(Cell{x, y});
+        if (s > 0) {
+          if (!first) line += ",";
+          first = false;
+          line += "[" + std::to_string(x) + "," + std::to_string(y) + "," + std::to_string(s) + "]";
+        }
+      }
+    line += "],\"agents\":[";
+    first = true;
+    for (auto& up : agents_) {
+      Cell pos = grid_.position_of(up.get());
+      if (!first) line += ",";
+      first = false;
+      line += "[" + std::to_string(pos.x) + "," + std::to_string(pos.y) + "]";
+    }
+    std::vector<double> w = surviving_wealth();
+    line += "],\"scalars\":{\"population\":" + std::to_string(agents_.size()) +
+            ",\"total_sugar_held\":" + json_num(static_cast<double>(total_sugar())) +
+            ",\"gini\":" + json_num(gini(w)) + "}}";
+    stream_emit(line);
+  }
+
   void snapshot() {
     TraceFrame f;
     f.t = ticks_;
@@ -292,7 +367,29 @@ class SugarscapeModel : public Model {
 constexpr int SugarscapeModel::RINGS[4][2];
 
 // -------------------------------------------------------------------------------------------------
+// --stream: live NDJSON execution mode (feeds the viz "live native" tier). Accepts --seed/--n/--steps;
+// unknown flags are ignored. Additive — the default run below is unchanged.
+static int run_stream(int argc, char** argv) {
+  std::uint64_t seed = 42;
+  int steps = 60;  // Python stream_model.py default for sugarscape
+  int n = 400;
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) steps = std::atoi(argv[++i]);
+    else if (a == "--n" && i + 1 < argc) n = std::atoi(argv[++i]);
+    // any other token (incl. --stream, unknown flags) is ignored
+  }
+  SugarscapeModel m(n, /*width=*/50, /*height=*/50, /*growback=*/1, /*vision_max=*/6,
+                    /*metabolism_max=*/4, /*sugar_min=*/5, /*sugar_max=*/25, seed);
+  m.stream(steps);
+  return 0;
+}
+
 int main(int argc, char** argv) {
+  for (int i = 1; i < argc; ++i)
+    if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
+
   const std::string out = (argc > 1) ? argv[1] : "sugarscape.trace.json";
   SugarscapeModel m(/*n=*/400, /*width=*/50, /*height=*/50, /*growback=*/1, /*vision_max=*/6,
                     /*metabolism_max=*/4, /*sugar_min=*/5, /*sugar_max=*/25, /*seed=*/42);

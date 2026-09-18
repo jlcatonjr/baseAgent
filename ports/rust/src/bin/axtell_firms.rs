@@ -24,7 +24,9 @@
 use std::cell::RefCell;
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::rc::Rc;
+use std::time::Instant;
 
 use baseagent::{Agent, Rng, Trace};
 
@@ -327,8 +329,73 @@ struct Snapshot {
     total_output: f64,
 }
 
+// =================================================================================================
+// --stream — LIVE per-PERIOD NDJSON to stdout (the "live native" viz tier). One compact JSON object
+// per line, each flushed; NOTHING else on stdout. Additive: the default path is unchanged. Mirrors
+// viz/stream_model.py's run_axtell (non-spatial: scalars only, one frame per reporting period).
+// =================================================================================================
+/// Value of a named flag: `--name value` or `--name=value`; None if absent.
+fn opt_val<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
+    let eq = format!("{name}=");
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == name {
+            return args.get(i + 1).map(|s| s.as_str());
+        }
+        if let Some(rest) = args[i].strip_prefix(&eq) {
+            return Some(rest);
+        }
+        i += 1;
+    }
+    None
+}
+
+fn write_axtell_frame(out: &mut impl Write, m: &AxtellModel, t: u64, dt_us: u64) {
+    let n_firms = m.firm_count();
+    let mean_firm_size = m.params.n_max as f64 / n_firms.max(1) as f64;
+    let largest = m.largest_firm_size();
+    let mean_effort = m.mean_effort();
+    let free_rider = m.free_rider_share();
+    let total_output = m.total_output();
+    writeln!(
+        out,
+        "{{\"kind\":\"frame\",\"t\":{t},\"dt_us\":{dt_us},\"scalars\":{{\"n_firms\":{n_firms},\"mean_firm_size\":{mean_firm_size},\"largest_firm_size\":{largest},\"mean_effort\":{mean_effort},\"free_rider_share\":{free_rider},\"total_output\":{total_output}}}}}"
+    )
+    .unwrap();
+    out.flush().unwrap();
+}
+
+fn run_stream(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let n_max: usize = opt_val(args, "--n").and_then(|s| s.parse().ok()).unwrap_or(1000);
+    let periods: usize = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(40);
+
+    let stdout = std::io::stdout();
+    let mut out = stdout.lock();
+
+    let mut model = AxtellModel::new(seed, base_params(n_max));
+    writeln!(out, "{{\"kind\":\"meta\",\"model\":\"axtell\",\"cell_kind\":\"categorical\"}}").unwrap();
+    out.flush().unwrap();
+
+    write_axtell_frame(&mut out, &model, 0, 0);
+    let mut total: u64 = 0;
+    for t in 1..=periods {
+        let t0 = Instant::now();
+        model.run_period();
+        let dt = t0.elapsed().as_micros() as u64;
+        total += dt;
+        write_axtell_frame(&mut out, &model, t as u64, dt);
+    }
+    writeln!(out, "{{\"kind\":\"done\",\"ticks\":{periods},\"total_us\":{total}}}").unwrap();
+    out.flush().unwrap();
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.iter().any(|a| a == "--stream") {
+        run_stream(&args);
+        return;
+    }
     let out = args.get(1).cloned().unwrap_or_else(|| "axtell_firms.trace.json".to_string());
     let seed: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(0);
     let periods: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(40);

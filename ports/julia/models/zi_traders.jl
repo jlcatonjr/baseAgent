@@ -292,7 +292,62 @@ function run_simulation(; seed::Int = 0, periods::Int = 25)
             trades_per_period_mean = sum(length(p) for p in period_prices) / periods)
 end
 
+# -------------------------------------------------------------------------------------------------
+# --stream live-execution mode (ADDITIVE — see viz/stream_model.py, the working Python reference).
+# Non-spatial: one frame per PERIOD, carrying that period's trade events (global tick) + scalars.
+# Prints NDJSON (one compact JSON object per line, flushed) and NOTHING else on stdout. The period
+# loop is inlined (mirroring run_period!) so each trade can be tagged with its global tick.
+# -------------------------------------------------------------------------------------------------
+_sval(name) = (i = findfirst(==(name), ARGS); (i === nothing || i == length(ARGS)) ? nothing : ARGS[i + 1])
+_sint(name, default) = (v = _sval(name); v === nothing ? default : parse(Int, v))
+_emitln(s) = (println(s); flush(stdout))
+
+function run_stream_zi()
+    seed = _sint("--seed", 42)
+    periods = _sint("--steps", 25)
+    m = ZIMarketModel(seed = seed)
+    _emitln("{\"kind\":\"meta\",\"model\":\"zi\",\"cell_kind\":\"categorical\"}")
+    total = 0
+    gt = 0
+    for k in 0:periods-1
+        t0 = time_ns()
+        reset_period!(m.market)
+        for a in m.agents
+            reset_trader!(a)
+        end
+        io = IOBuffer(); print(io, "[")
+        first = true
+        prices = Int[]
+        stale = 0
+        for _tick in 1:200
+            before = length(m.market.transactions)
+            schedule_step!(m.sched, m.agents, m.rng); m.ticks += 1; gt += 1
+            for price in m.market.transactions[before+1:end]
+                first || print(io, ","); first = false
+                print(io, "{\"t\":", gt, ",\"kind\":\"trade\",\"price\":", price, "}")
+                push!(prices, price)
+            end
+            if length(m.market.transactions) == before
+                stale += 1
+                if stale >= 8 && m.market.best_bid === nothing && m.market.best_ask === nothing
+                    break
+                end
+            else
+                stale = 0
+            end
+        end
+        print(io, "]"); evts = String(take!(io))
+        dt = Int((time_ns() - t0) ÷ 1000); total += dt
+        mean_p = isempty(prices) ? "null" : string(sum(prices) / length(prices))
+        _emitln("{\"kind\":\"frame\",\"t\":$k,\"dt_us\":$dt,\"events\":$evts," *
+                "\"scalars\":{\"ce_price\":$(m.ce_price),\"mean_price_per_period\":$mean_p}}")
+    end
+    _emitln("{\"kind\":\"done\",\"ticks\":$periods,\"total_us\":$total}")
+    return 0
+end
+
 function main()
+    "--stream" in ARGS && return run_stream_zi()
     r = run_simulation(seed = 0, periods = 25)
     path = joinpath(@__DIR__, "..", "out", "zi_traders.trace.json")
     save_trace(path, r.trace)

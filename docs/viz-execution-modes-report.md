@@ -1,8 +1,20 @@
-# Report — Execution modes in the baseAgent viewer: trace · live · wasm
+# Report — Execution modes in the baseAgent viewer: native · live · wasm
+
+> **Update (native-live).** The former **trace** tier is now **native**: the native implementations
+> (Python / C / C++ / Rust / Julia) run **LIVE** as real OS processes via a local backend
+> (`viz/live-server.mjs`) instead of replaying pre-recorded traces, so per-implementation **speed**
+> can be compared. All three tiers now run the model live; they differ by confinement layer —
+> **native** = Layer C (unsandboxed OS process, "insecure"), **live** = Layer A (SES, in-browser),
+> **wasm** = Layer B (wasm sandbox, in-browser). Each native binary/script gains a `--stream` mode
+> that emits one NDJSON frame per tick (`baseagent-stream/v1`) tagged with its own compute time
+> (`dt_us` → the viewer's ticks/sec readout); the backend relays these over Server-Sent Events, and
+> the viewer's `liveNativeEngine` renders them at the process's native pace. To use it:
+> `node viz/live-server.mjs`, then open `http://localhost:8777/viz/`. Sections below still describe the
+> layered model; read "trace" as the frozen-replay ancestor of today's live "native" tier.
 
 **Purpose.** Organize the three ways the baseAgent viewer (`viz/index.html`) can drive a model —
-**trace**, **live**, and **wasm** — and the effect of any *combination* of them, worked **from the
-core outward**. This report is both (a) the accuracy-audited explanation and (b) the design spec and
+**native** (was trace), **live**, and **wasm** — and the effect of any *combination* of them, worked
+**from the core outward**. This report is both (a) the accuracy-audited explanation and (b) the design spec and
 copy source for the "Execution modes" tab. Every claim is grounded in the actual engine code in
 `viz/index.html` and the framework's confinement vocabulary (`Projects/CapabilityArchitecture/03`,
 `08`; `ports/README.md`).
