@@ -482,9 +482,14 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
     let scored;
     if (a.breed === BREED_OPTIMIZER) {                  // Optimizer: prospective Cobb-Douglas welfare
       scored = cands.map((c) => cobbDouglasWelfare(a.good_sugar + c[2], a.good_spice + c[3], a.m_sugar, a.m_spice));
-    } else {                                            // Basic: gamma-weighted holdings
-      const g = a.gamma > 0 ? a.gamma : 1e-6;
-      scored = cands.map((c) => ((a.good_sugar + c[2]) / g) + ((a.good_spice + c[3]) * g));
+    } else {                                            // Basic: DEFICIENCY-SEEKING gamma-weighted CES
+      // V = (a*(s+cs)^rho + b*(t+ct)^rho)^(1/rho), a=1/(1+g), b=g/(1+g), rho=0.6 (elasticity 2.5). The
+      // mild concavity pulls a satiated Basic back toward the divide instead of plowing to the patch
+      // margin (which strands + collapses the split map under Leontief). Replaces the linear Eq. 8; the
+      // rho=0.6 middle keeps the mean_r self-regulation the full Cobb-Douglas would weaken. Mirrors
+      // BasicTwoGoodAgent._choose in models/sugarscape_agents.py (MOVE_RHO).
+      const g = a.gamma > 0 ? a.gamma : 1e-6, aw = 1 / (1 + g), bw = g / (1 + g), rho = 0.6;
+      scored = cands.map((c) => (aw * ((a.good_sugar + c[2]) ** rho) + bw * ((a.good_spice + c[3]) ** rho)) ** (1 / rho));
     }
     let best = -Infinity; for (const s of scored) if (s > best) best = s;
     let minDist = Infinity; for (let j = 0; j < cands.length; j++) if (scored[j] === best && cands[j][4] < minDist) minDist = cands[j][4];

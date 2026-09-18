@@ -230,14 +230,19 @@ static bool dga_move_step(ba_agent *self) {
     DgaAgent *a = (DgaAgent *)self;
     Cand cand[64];
     int n = view_look(a, cand, 64);
-    /* score each candidate; Optimizer by Cobb-Douglas prospective welfare, Basic by gamma-weighted
-     * holdings ((s+cs)/g + (t+ct)*g). Ties → nearest → the agent's own seeded rng. */
+    /* score each candidate; Optimizer by Cobb-Douglas prospective welfare, Basic by a gamma-weighted
+     * CES (rho=0.6, elasticity 2.5) that is deficiency-seeking — pulls a satiated agent back toward
+     * the divide instead of plowing to the patch margin; deliberately replaces linear Eq. 8.
+     * Ties → nearest → the agent's own seeded rng. */
     double scored[64]; int i;
     if (a->breed == BREED_BASIC) {
         double g = a->gamma > 0.0 ? a->gamma : 1e-6;
-        for (i = 0; i < n; ++i)
-            scored[i] = ((double)(a->good_sugar + cand[i].sugar) / g)
-                      + ((a->good_spice + cand[i].spice) * g);
+        double aw = 1.0 / (1.0 + g), bw = g / (1.0 + g), rho = 0.6;   /* CES, sigma=2.5 */
+        for (i = 0; i < n; ++i) {
+            double x = (double)(a->good_sugar + cand[i].sugar);
+            double y = (double)(a->good_spice + cand[i].spice);
+            scored[i] = pow(aw * pow(x, rho) + bw * pow(y, rho), 1.0 / rho);
+        }
     } else {
         for (i = 0; i < n; ++i)
             scored[i] = cobb_douglas_welfare((double)a->good_sugar + cand[i].sugar,

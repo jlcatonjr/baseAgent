@@ -622,14 +622,20 @@ impl Model {
             }
         }
 
-        // score each candidate; Basic by gamma-weighted holdings, Optimizer by Cobb-Douglas welfare.
+        // score each candidate; Basic by a calibrated gamma-weighted CES (deficiency-seeking,
+        // rho=0.6 => sigma=2.5), Optimizer by Cobb-Douglas welfare. The CES replaces the paper's
+        // linear Eq. 8: linear scoring plowed Basic agents to the patch margin and collapsed the
+        // split map; the concave CES seeks the deficient good while preserving mean_r
+        // self-regulation (weights aw,bw track gamma exactly as the linear form did).
         let n = cand.len();
         let mut scored = vec![0.0_f64; n];
         if breed == Breed::Basic {
             let g = if gamma > 0.0 { gamma } else { 1e-6 };
+            let (aw, bw, rho) = (1.0 / (1.0 + g), g / (1.0 + g), 0.6_f64); // CES, sigma=2.5
             for k in 0..n {
-                scored[k] = ((good_sugar + cand[k].2) as f64) / g
-                    + (good_spice + cand[k].3 as f64) * g;
+                let x = (good_sugar + cand[k].2) as f64;
+                let y = good_spice + cand[k].3 as f64;
+                scored[k] = (aw * x.powf(rho) + bw * y.powf(rho)).powf(1.0 / rho);
             }
         } else {
             for k in 0..n {

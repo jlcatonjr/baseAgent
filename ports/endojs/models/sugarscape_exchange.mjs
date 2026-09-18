@@ -130,6 +130,18 @@ export function cobbDouglasWelfare(sugar, spice, mSugar, mSpice) {
   return ws ** (mSugar / mt) * wt ** (mSpice / mt);
 }
 
+// Basic-breed movement CES substitution parameter. The Basic ranks sites by a gamma-weighted CES of
+// prospective holdings, elasticity sigma = 1/(1-rho): rho=1 is the paper's linear/perfect-substitutes
+// Eq. 8 (no diminishing returns -> plows into single-good territory and strands on the patch margin,
+// collapsing the split map under Leontief); rho->0 is Cobb-Douglas (fully deficiency-seeking, but the
+// resulting low death rate weakens the mean_r self-regulation signature). rho=0.6 (sigma=2.5, strong-
+// but-imperfect substitutes) is the calibrated middle: it eliminates the margin-stranding and keeps the
+// split map viable WHILE preserving mean_r self-regulation (validated: 0 stranded + mean_r down on 5/5
+// seeds). A DELIBERATE, calibrated replacement for the linear Eq. 8; the Optimizer already moves by a
+// (metabolism-weighted) Cobb-Douglas, so both breeds are deficiency-seeking.
+const MOVE_RHO = 0.6;
+
+
 // ------------------------------------------------------------------------------------------------
 // The Optimizer breed: holds two goods, moves by Cobb-Douglas welfare, values by MRS. Its `step` does
 // movement + harvest ONLY; the model applies the market phase and metabolism/death after. Mirrors
@@ -317,13 +329,22 @@ export class BasicTwoGoodAgent extends TwoGoodSugarAgent {
   static breed = "basic";
   static _CROSSOVER_KEYS = ["theta", "gamma", "delta", "mutRate", "herder", "herdMetric"];
 
-  // -- movement: gamma-weighted site valuation (paper Eq. 8) -------------------------------------
+  // -- movement: DEFICIENCY-SEEKING gamma-weighted CES site valuation (see MOVE_RHO) -------------
+  // The Basic ranks visible sites by a gamma-weighted CES of prospective holdings,
+  //   V = ( a*(s+cs)^rho + b*(t+ct)^rho )^(1/rho),   a=1/(1+g), b=g/(1+g),   rho = MOVE_RHO = 0.6.
+  // The mild concavity (elasticity 2.5) gives diminishing returns, so a Basic already rich in one good is
+  // pulled toward the OTHER good — back toward the divide where it can trade — instead of plowing into
+  // single-good territory and stranding on the sparse patch margin (where, under the fixed Leontief rule,
+  // it starves of the good it lacks and the split map collapses). rho=0.6 is calibrated to eliminate the
+  // stranding while KEEPING the mean_r self-regulation signature (see MOVE_RHO). This deliberately replaces
+  // the paper's linear Eq. 8; the Optimizer already moves by a Cobb-Douglas, so both breeds now diminish.
   _choose(candidates) {
     const g = this.gamma > 0 ? this.gamma : 1e-6;
     const s = this.good.sugar;
     const t = this.good.spice;
+    const a = 1 / (1 + g), b = g / (1 + g);   // gamma-weighted CES: peaks at spice/sugar == gamma
     const scored = candidates.map(([cell, cs, ct, dist]) =>
-      [((s + cs) / g) + ((t + ct) * g), dist, cell]);
+      [(a * ((s + cs) ** MOVE_RHO) + b * ((t + ct) ** MOVE_RHO)) ** (1 / MOVE_RHO), dist, cell]);
     let bestV = -Infinity;
     for (const sc of scored) if (sc[0] > bestV) bestV = sc[0];
     let nearest = Infinity;

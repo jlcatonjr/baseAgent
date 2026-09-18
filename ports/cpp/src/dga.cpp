@@ -275,10 +275,16 @@ static bool dga_move_step(DgaAgent *a) {
   int n = view_look(a, cand, 64);
   double scored[64]; int i;
   if (a->breed == BREED_BASIC) {
+    // Calibrated gamma-weighted CES (rho=0.6, sigma=2.5), deficiency-seeking: replaces the paper's
+    // linear Eq. 8. The linear form plows the agent to the patch margin and collapses the split map;
+    // the CES curvature keeps mean_r self-regulation while steering toward the scarcer good.
     double g = a->gamma > 0.0 ? a->gamma : 1e-6;
-    for (i = 0; i < n; ++i)
-      scored[i] = (static_cast<double>(a->good_sugar + cand[i].sugar) / g)
-                + ((a->good_spice + cand[i].spice) * g);
+    double aw = 1.0 / (1.0 + g), bw = g / (1.0 + g), rho = 0.6;
+    for (i = 0; i < n; ++i) {
+      double x = static_cast<double>(a->good_sugar + cand[i].sugar);
+      double y = static_cast<double>(a->good_spice + cand[i].spice);
+      scored[i] = std::pow(aw * std::pow(x, rho) + bw * std::pow(y, rho), 1.0 / rho);
+    }
   } else {
     for (i = 0; i < n; ++i)
       scored[i] = cobb_douglas_welfare(static_cast<double>(a->good_sugar) + cand[i].sugar,

@@ -349,6 +349,13 @@ class LLMSugarAgent(SugarAgent):
 # MODEL-MEDIATED (Invariant I): see `SugarscapeModel._reproduce`. Requires exchange=True and
 # decisions="rule".
 # ==============================================================================================
+# Basic-breed movement CES substitution parameter (elasticity sigma = 1/(1-MOVE_RHO)). 1.0 is the paper's
+# linear Eq. 8 (strands at the patch margin, collapsing the split map under Leontief); ->0 is Cobb-Douglas
+# (fixes stranding but weakens mean_r self-regulation). 0.6 (sigma=2.5) is calibrated to eliminate the
+# stranding WHILE preserving mean_r self-regulation. See BasicTwoGoodAgent._choose.
+MOVE_RHO = 0.6
+
+
 def cobb_douglas_welfare(sugar: float, spice: float, m_sugar: int, m_spice: int) -> float:
     """Cobb-Douglas welfare `W = ws^(m_s/m_T) * wt^(m_t/m_T)`, where `w_g = holding_g / metabolism_g`.
 
@@ -645,15 +652,24 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
     __slots__ = ()
     breed = "basic"
 
-    # -- movement: gamma-weighted site valuation (paper Eq. 8) --------------------------------------
+    # -- movement: DEFICIENCY-SEEKING gamma-weighted CES site valuation (see MOVE_RHO) -------------
     def _choose(self, candidates):
-        """Value each visible site by a gamma-weighted sum of prospective holdings — sugar weighted by
-        `1/gamma`, spice by `gamma`, so a spice-preferring agent (gamma>1) favours spice-rich sites
-        (paper Eq. 8, rendered as a scalar for site ranking). Ties → nearest → rng, as the Optimizer."""
+        """Value each visible site by a gamma-weighted CES of prospective holdings —
+        ``V = (a*(s+cs)**rho + b*(t+ct)**rho)**(1/rho)`` with ``a=1/(1+g)``, ``b=g/(1+g)`` and
+        ``rho = MOVE_RHO = 0.6`` (elasticity of substitution 2.5; V peaks when spice/sugar == g). The mild
+        concavity gives diminishing returns, so a Basic already rich in one good is pulled toward the OTHER
+        — back toward the divide where it can trade — instead of plowing into single-good territory and
+        STRANDING on the sparse patch margin, where under the fixed Leontief rule it starves of the good it
+        lacks (that plow collapsed the split supply-chain map). ``rho=0.6`` is CALIBRATED to eliminate the
+        stranding while PRESERVING the mean_r self-regulation signature (a lower rho / full Cobb-Douglas
+        removes too much death-driven selection and weakens it). This DELIBERATELY replaces the paper's
+        linear Eq. 8 site valuation; the Optimizer already moves by a (metabolism-weighted) Cobb-Douglas,
+        so both breeds are now deficiency-seeking. Ties → nearest → rng, as the Optimizer."""
         g = self.gamma if self.gamma > 0 else 1e-6
+        a, b = 1.0 / (1.0 + g), g / (1.0 + g)
         s, t = self.good["sugar"], self.good["spice"]
         scored = [
-            (((s + cs) / g) + ((t + ct) * g), dist, cell)
+            ((a * ((s + cs) ** MOVE_RHO) + b * ((t + ct) ** MOVE_RHO)) ** (1.0 / MOVE_RHO), dist, cell)
             for (cell, cs, ct, dist) in candidates
         ]
         best_v = max(v for v, _d, _c in scored)

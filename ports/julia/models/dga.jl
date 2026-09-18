@@ -263,9 +263,16 @@ function dga_move_step!(a::DgaAgent)
     n = length(cand)
     scored = Vector{Float64}(undef, n)
     if a.breed == :basic
+        # Basic movement valuation: calibrated gamma-weighted CES (rho=0.6, sigma=2.5),
+        # deficiency-seeking — replaces the paper's linear Eq. 8. The CES curvature makes a
+        # candidate patch more attractive as the agent's holding of that good is scarcer,
+        # so Basic agents balance sugar/spice instead of plowing to the patch margin
+        # (fixes the split-map collapse) while mean_r self-regulation is preserved.
         g = a.gamma > 0.0 ? a.gamma : 1e-6
+        aw = 1.0 / (1.0 + g); bw = g / (1.0 + g); rho = 0.6   # CES, sigma=2.5
         @inbounds for i in 1:n
-            scored[i] = ((a.good_sugar + cand[i][3]) / g) + ((a.good_spice + cand[i][4]) * g)
+            x = Float64(a.good_sugar + cand[i][3]); y = Float64(a.good_spice + cand[i][4])
+            scored[i] = (aw * x^rho + bw * y^rho)^(1.0 / rho)
         end
     else
         @inbounds for i in 1:n
