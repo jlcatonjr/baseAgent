@@ -44,8 +44,18 @@ export function reservationMrs(a) {
   return v > 1e-6 ? v : 1e-6;
 }
 // Direction indicator: reservation price for sugar in spice (higher ⇒ more eager to buy sugar).
+// Basic: HOLDINGS-SENSITIVE (spice/sugar)/gamma — analogous to the Optimizer's MRS with the target
+// ratio gamma in place of the metabolism ratio. It varies within the retrade loop, so Basic trades
+// SELF-LIMIT at the target instead of running to depletion (fixes the whipsaw the old constant
+// 1/gamma caused). Matches sugar_reservation() in models/sugarscape_agents.py / the endojs port.
 export function sugarReservation(a) {
-  if (a.breed === BREED_BASIC) return a.gamma > 0 ? 1.0 / a.gamma : Infinity;
+  if (a.breed === BREED_BASIC) {
+    const s = a.good_sugar, t = a.good_spice;
+    if (s <= 0) return Infinity;                 // out of sugar — maximal willingness to buy it
+    if (t <= 0) return 1e-6;                      // out of spice — nothing to pay
+    const g = a.gamma > 0 ? a.gamma : 1e-6;
+    return (t / s) / g;
+  }
   return reservationMrs(a);
 }
 // Per-breed satiation stop. Optimizer: none. Basic: refuse a unit that would cross its gamma target.
@@ -80,15 +90,12 @@ export function tradePair(a, b, maxUnits, sink) {
   }
   return did;
 }
-// End-of-period Basic preference adjustment (reservation_check, paper Eqs. 9–10 log-nudge). Mutates a.gamma.
-export function reservationCheck(a) {
-  const s = a.good_sugar, t = a.good_spice;
-  if (s <= 0 || t <= 0) return;
-  const rr = a.init_sugar ? (a.init_spice / a.init_sugar) : 0.0;
-  if (rr <= 0) return;
-  a.gamma += a.delta * Math.log((t / s) / rr);
-  if (a.gamma <= 0) a.gamma = 1e-6;
-}
+// reservation_check: NO-OP by design. gamma is DETERMINED BY COMPETITION via the distributed GA
+// (heritable/mutable/herded/selected), not by any hand-coded within-life update. The former per-period
+// gamma-nudge (paper Eqs. 9–10) was removed — with the Basic whipsaw fixed in sugarReservation, a
+// GA-only gamma is stable and clamp-free. Kept (not deleted) so the export/call site stays uniform.
+// See models/sugarscape_agents.py::reservation_check and the DGA audit doc §5i.
+export function reservationCheck(_a) { /* intentionally no-op */ }
 // Distributed-GA mutation operators (VERBATIM from models/sugarscape_genetics.py / dga.c).
 function mutateContinuous(value, r, rng) {
   if (r <= 0.0 || value <= 0.0) return value;
@@ -504,7 +511,7 @@ function dga({ width = 50, height = 50, seed = 42, n = 250 } = {}) {
       }
     }
   };
-  const payMetabolism = () => {                         // survival_rule = "either"
+  const payMetabolism = () => {                         // single fixed LEONTIEF rule: die if EITHER good depletes
     for (const a of agents) if (a.alive) { a.good_sugar -= a.m_sugar; a.good_spice -= a.m_spice; if (a.good_sugar < 0 || a.good_spice < 0) a.alive = false; }
   };
   const reap = () => {                                  // remove the starved (clears their cells first)
@@ -544,10 +551,10 @@ function dga({ width = 50, height = 50, seed = 42, n = 250 } = {}) {
       p.n_children += 1; births += 1;
     }
   };
-  const afterAll = () => {   // C step order: M+harvest (done) → T → herd → Basic Δγ → metabolism → reap → reproduce
+  const afterAll = () => {   // C step order: M+harvest (done) → T → herd → Basic Δγ (no-op) → metabolism → reap → reproduce
     marketRun();
     modelHerd();
-    for (const a of agents) if (a.alive) reservationCheck(a);
+    for (const a of agents) if (a.alive && a.breed === BREED_BASIC) reservationCheck(a);  // no-op (gamma is GA-determined)
     payMetabolism();
     reap();
     modelReproduce();
