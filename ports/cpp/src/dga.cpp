@@ -133,6 +133,7 @@ struct DgaAgent {
   int x, y;
   // distributed-GA genome
   double theta, mut_rate, gamma, delta;
+  bool subsist;                  // survival-rule genome: true => subsist (die only if BOTH goods deplete)
   double init_sugar, init_spice; // init_endow (frozen epsilon per good)
   long n_children;
   // herding / crossover
@@ -298,11 +299,16 @@ static void reservation_check(DgaAgent *a) {
   (void)a;
 }
 
-// -- metabolism / death (survival_rule = "either") -----------------------------------------------
+// -- metabolism / death — PER-AGENT survival rule (a->subsist). subsist=true => die only if BOTH goods
+// deplete (subsistence on one good, the split-map supply chain); subsist=false => Leontief (die if
+// EITHER depletes, the canonical rule). Mirrors Python TwoGoodSugarAgent.pay_metabolism (survival_rule
+// None => uses own evolved subsist). Canonical run seeds subsist=false everywhere => identical behavior.
 static void pay_metabolism(DgaAgent *a) {
   a->good_sugar -= a->m_sugar;
   a->good_spice -= a->m_spice;
-  if (a->good_sugar < 0 || a->good_spice < 0.0) a->alive = false;
+  bool starved = a->subsist ? (a->good_sugar < 0 && a->good_spice < 0.0)
+                            : (a->good_sugar < 0 || a->good_spice < 0.0);
+  if (starved) a->alive = false;
 }
 
 // =================================================================================================
@@ -354,6 +360,7 @@ struct Model {
   std::vector<DgaAgent *> pop;      // growable live population
   Rng *model_rng; std::uint64_t seed;
   double crossover_rate;
+  bool survival_evolve;            // survival rule is a GA-determined per-agent trait (split mode only)
   long births; std::uint64_t next_aid;
   long ticks;
 };
@@ -385,6 +392,33 @@ static void build_two_good_landscape(Model *m, int w, int h) {
     }
 }
 
+// SUPPLY-CHAIN split map (OPT-IN, --split). The field is cut along the SW->NE diagonal into two
+// SINGLE-good triangles: a SUGAR mountain (peak (0.30w,0.70h)) fills the sy>sx triangle with spice 0,
+// a SPICE mountain (peak (0.70w,0.30h)) fills the sy<sx triangle with sugar 0, and the sy==sx seam is
+// empty for both. Cut on the NORMALIZED diagonal (patch centers (y+0.5)/h vs (x+0.5)/w). Ring bands are
+// reused from build_two_good_landscape. rng-free and per-patch independent (no draw-order effect).
+// VERBATIM from SugarscapeModel._build_split_landscape (models/sugarscape.py).
+static void build_split_landscape(Model *m, int w, int h) {
+  const int rings[4][2] = { {6,4}, {12,3}, {18,2}, {24,1} };
+  const int sugar_peak[2] = { static_cast<int>(std::lround(0.30 * w)), static_cast<int>(std::lround(0.70 * h)) };
+  const int spice_peak[2] = { static_cast<int>(std::lround(0.70 * w)), static_cast<int>(std::lround(0.30 * h)) };
+  for (int x = 0; x < w; ++x)
+    for (int y = 0; y < h; ++y) {
+      double sy = (y + 0.5) / h, sx = (x + 0.5) / w;
+      int cs = 0, ct = 0;
+      if (sy > sx) {                                        // sugar-only triangle (NW of the diagonal)
+        double dx = x - sugar_peak[0], dy = y - sugar_peak[1], dd = std::sqrt(dx*dx + dy*dy);
+        for (int r = 0; r < 4; ++r) if (dd <= rings[r][0]) { cs = rings[r][1]; break; }
+      } else if (sy < sx) {                                 // spice-only triangle (SE of the diagonal)
+        double dx = x - spice_peak[0], dy = y - spice_peak[1], dd = std::sqrt(dx*dx + dy*dy);
+        for (int r = 0; r < 4; ++r) if (dd <= rings[r][0]) { ct = rings[r][1]; break; }
+      }                                                     // sy==sx seam: both goods 0
+      int idx = y * w + x;
+      m->field->cap_s[idx] = cs; m->field->val_s[idx] = cs;    // sites begin fully grown
+      m->field->cap_t[idx] = ct; m->field->val_t[idx] = ct;
+    }
+}
+
 static DgaAgent *agent_new(Model *m, std::uint64_t aid, Breed breed) {
   DgaAgent *a = new DgaAgent{};   // zero-init (mirrors the C calloc)
   a->aid = aid; a->alive = true;
@@ -396,7 +430,8 @@ static DgaAgent *agent_new(Model *m, std::uint64_t aid, Breed breed) {
 
 static Model *model_new(int n, int w, int h, int growback, int vision_max, int metab_max,
                         int spice_metab_max, int sugar_min, int sugar_max, int spice_min,
-                        int spice_max, double crossover_rate, std::uint64_t seed) {
+                        int spice_max, double crossover_rate, std::uint64_t seed,
+                        bool split_landscape, bool survival_evolve) {
   Model *m = new Model{};
   m->seed = seed; m->model_rng = rng_new(seed);
   m->grid = new Grid{ w, h, std::vector<DgaAgent *>(static_cast<std::size_t>(w) * h, nullptr) };
@@ -405,7 +440,9 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
                         std::vector<int>(nn, 0), std::vector<int>(nn, 0) };
   m->mkt.max_units = 50; m->mkt.period_price = NAN;
   m->crossover_rate = crossover_rate; m->next_aid = n;
-  build_two_good_landscape(m, w, h);
+  m->survival_evolve = survival_evolve;
+  if (split_landscape) build_split_landscape(m, w, h);    // --split supply-chain map
+  else build_two_good_landscape(m, w, h);                 // canonical two-peak map (byte-identical)
 
   // cells = [(x,y) for x in range(w) for y in range(h)]; model_rng.shuffle(cells)
   std::size_t ncells = static_cast<std::size_t>(w) * h;
@@ -437,6 +474,10 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
     a->delta = draw_delta(sub);
     a->herder = rng_next(sub) < 0.5;                  // herding=True: initial herder mix
     a->herd_metric = (rng_next(sub) < 0.5) ? 1 : 0;
+    // SURVIVAL-RULE genome (survival_evolve, --split only): seed subsist ~50/50 for variety. This draw
+    // is the LAST in the genome substream, mirroring Python _build_two_good_agents order. When OFF
+    // (canonical) subsist stays false (zero-init) with NO draw => byte-identical canonical run.
+    if (survival_evolve) a->subsist = rng_next(sub) < 0.5;
     rng_free(sub);
     int cell = cells[i]; a->x = cell / h; a->y = cell % h;    // inverse of x*h+y
     m->grid->occ[a->y * w + a->x] = a;
@@ -568,6 +609,9 @@ static void model_reproduce(Model *m) {
     bool child_herder = mutate_boolean(p->herder, child_r, rng);
     bool metric_flip = mutate_boolean(p->herd_metric == 1, child_r, rng);
     int child_metric = metric_flip ? 1 : 0;
+    // SURVIVAL-RULE inheritance (LAST genome draw): when survival is evolving (--split) the child's
+    // subsist mutate_boolean-flips at child_r; otherwise inherit with NO draw (canonical parity).
+    bool child_subsist = m->survival_evolve ? mutate_boolean(p->subsist, child_r, rng) : p->subsist;
 
     Breed child_breed = child_is_basic ? BREED_BASIC : BREED_OPTIMIZER;
     DgaAgent *c = agent_new(m, child_aid, child_breed);
@@ -575,7 +619,7 @@ static void model_reproduce(Model *m) {
     c->good_sugar = gift_sugar; c->good_spice = gift_spice;
     c->init_sugar = static_cast<double>(gift_sugar); c->init_spice = gift_spice;
     c->theta = child_theta; c->mut_rate = child_r; c->gamma = child_gamma; c->delta = child_delta;
-    c->herder = child_herder; c->herd_metric = child_metric;
+    c->herder = child_herder; c->herd_metric = child_metric; c->subsist = child_subsist;
     c->x = bc % m->grid->w; c->y = bc / m->grid->w;
     m->grid->occ[bc] = c;
     m->pop.push_back(c);
@@ -636,7 +680,7 @@ static void emit_frame(Model *m, Trace &tr, int t) {
   std::size_t pop = m->pop.size();
   std::vector<double> wealth; wealth.reserve(pop);
   double sum_theta = 0, sum_r = 0, sum_gamma_basic = 0, y_total = 0;
-  long n_basic = 0, n_herder = 0;
+  long n_basic = 0, n_herder = 0, n_subsist = 0;
   for (std::size_t i = 0; i < pop; ++i) {
     DgaAgent *a = m->pop[i];
     double wl = static_cast<double>(a->good_sugar) + a->good_spice;
@@ -644,6 +688,7 @@ static void emit_frame(Model *m, Trace &tr, int t) {
     sum_theta += a->theta; sum_r += a->mut_rate; y_total += wl;
     if (a->breed == BREED_BASIC) { n_basic++; sum_gamma_basic += a->gamma; }
     if (a->herder) n_herder++;
+    if (a->subsist) n_subsist++;
   }
   double gini_wealth = dbl_gini(wealth);
   double tfp = pop ? y_total / pop : 0.0;
@@ -652,6 +697,7 @@ static void emit_frame(Model *m, Trace &tr, int t) {
   double basic_share = pop ? static_cast<double>(n_basic) / pop : 0.0;
   double mean_gamma = n_basic ? sum_gamma_basic / n_basic : 0.0;
   double herder_share = pop ? static_cast<double>(n_herder) / pop : 0.0;
+  double subsist_share = pop ? static_cast<double>(n_subsist) / pop : 0.0;
 
   // order mirrors make_samples.make_dga's scalar dict
   f.scalars.push_back({ "population", static_cast<double>(pop) });
@@ -665,14 +711,20 @@ static void emit_frame(Model *m, Trace &tr, int t) {
   f.scalars.push_back({ "basic_share", basic_share });
   f.scalars.push_back({ "mean_gamma", mean_gamma });
   f.scalars.push_back({ "herder_share", herder_share });
+  // subsist_share: emitted ONLY when survival is evolving (--split). Withheld from the canonical run so
+  // its trace stays byte-identical (the 11-scalar set unchanged) for the parity checker.
+  if (m->survival_evolve) f.scalars.push_back({ "subsist_share", subsist_share });
   tr.add_frame(std::move(f));
 }
 
-static int run_emit(const std::string &out_path) {
-  const int N = 250, W = 50, H = 50, STEPS = 100;
+static int run_emit(const std::string &out_path, bool split) {
+  const int N = split ? 2000 : 250, W = 50, H = 50, STEPS = 100;   // --split uses a large start (supply chain)
   const std::uint64_t SEED = 42;
+  // --split: supply-chain map + GA-determined survival rule (breeds already evolve in the canonical
+  // config). Without it, canonical run is unchanged (split_landscape=false, survival_evolve=false).
   Model *m = model_new(N, W, H, 1, /*vision*/6, /*metab*/4, /*spice_metab*/4,
-                       /*sugar*/5, 25, /*spice*/5, 25, /*crossover*/0.5, SEED);
+                       /*sugar*/5, 25, /*spice*/5, 25, /*crossover*/0.5, SEED,
+                       /*split_landscape*/split, /*survival_evolve*/split);
   Trace tr("dga");
   tr.set_seed(static_cast<std::int64_t>(SEED));
   tr.set_grid(W, H);
@@ -682,7 +734,7 @@ static int run_emit(const std::string &out_path) {
   for (int t = 1; t <= STEPS; ++t) { model_step(m); emit_frame(m, tr, t); }
 
   bool okw = tr.write(out_path);
-  std::printf("== DGA (C++) ==\n");
+  std::printf("== DGA (C++)%s ==\n", split ? " [--split]" : "");
   std::printf("grid=%dx%d start=%d final=%zu births=%ld steps=%d\n",
               W, H, N, m->pop.size(), m->births, STEPS);
   std::printf("trace: %s (%s)\n", out_path.c_str(), okw ? "written" : "WRITE FAILED");
@@ -786,6 +838,11 @@ static int run_selftest() {
 // =================================================================================================
 int main(int argc, char **argv) {
   if (argc >= 2 && std::strcmp(argv[1], "--selftest") == 0) return run_selftest();
+  // OPT-IN split mode: `dga --split [output_path]`. The canonical run (no --split) is unchanged.
+  if (argc >= 2 && std::strcmp(argv[1], "--split") == 0) {
+    const std::string out = (argc >= 3) ? argv[2] : "viz/samples/cpp-dga-split.trace.json";
+    return run_emit(out, /*split*/true);
+  }
   const std::string out = (argc >= 2) ? argv[1] : "viz/samples/cpp-dga.trace.json";
-  return run_emit(out);
+  return run_emit(out, /*split*/false);
 }

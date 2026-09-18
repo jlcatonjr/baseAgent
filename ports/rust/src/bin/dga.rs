@@ -250,6 +250,10 @@ struct DgaAgent {
     init_sugar: f64,
     init_spice: f64,
     n_children: i64,
+    // survival-rule genome (2026-W38): true → subsist (die only if BOTH goods deplete); false →
+    // Leontief (die if EITHER depletes). Default false (Leontief) preserves the canonical parity
+    // firewall; GA-determined only in --split mode (survival_evolve). Mirrors sugarscape_agents.py.
+    subsist: bool,
     // herding / crossover
     herder: bool,
     herd_metric: i32, // 0 = wealth, 1 = children
@@ -343,6 +347,9 @@ struct Model {
     ticks: i64,
     max_units: i64,
     period_price: f64,
+    // opt-in --split mode: split supply-chain landscape + GA-determined per-agent survival rule.
+    // false = canonical (byte-identical). Mirrors SugarscapeModel survival_rule="evolve"+landscape="split".
+    survival_evolve: bool,
 }
 
 impl Model {
@@ -366,6 +373,7 @@ impl Model {
         spice_max: i64,
         crossover_rate: f64,
         seed: u64,
+        split: bool,
     ) -> Self {
         let ncells = (w * h) as usize;
         let mut m = Model {
@@ -386,8 +394,16 @@ impl Model {
             ticks: 0,
             max_units: 50,
             period_price: f64::NAN,
+            survival_evolve: split, // --split evolves the per-agent survival rule (parity: false = canonical)
         };
-        m.build_two_good_landscape();
+        // --split cuts the map along the SW->NE diagonal into two single-good regions (supply chain);
+        // canonical keeps the interleaved opposed peak-pairs. Landscape choice is rng-free (no draw-order
+        // effect), so it never perturbs parity.
+        if split {
+            m.build_split_landscape();
+        } else {
+            m.build_two_good_landscape();
+        }
 
         // cells = [(x,y) for x in range(w) for y in range(h)]; model_rng.shuffle(cells). Stored flat
         // as x*h + y (x-major), matching dga.c so x = cell/h, y = cell%h.
@@ -417,6 +433,10 @@ impl Model {
             let delta = draw_delta(&mut sub);
             let herder = sub.next_f64() < 0.5; // herding=True: initial herder mix
             let herd_metric = if sub.next_f64() < 0.5 { 1 } else { 0 };
+            // GA-determined survival rule: seed ~50/50 (variety) so competition + mutation + selection can
+            // discover the viable rule. Drawn from the SAME ("genome", i) substream Python uses, in the same
+            // position (AFTER the herding flags), gated on --split so canonical draws nothing extra (parity).
+            let subsist = if split { sub.next_f64() < 0.5 } else { false };
 
             let cell = cells[i];
             let x = cell / h;
@@ -439,6 +459,7 @@ impl Model {
                 init_sugar: sugar as f64,
                 init_spice: spice as f64,
                 n_children: 0,
+                subsist,
                 herder,
                 herd_metric,
                 has_best: false,
@@ -501,6 +522,48 @@ impl Model {
                         }
                     }
                 }
+                let idx = (y * w + x) as usize;
+                self.cap_s[idx] = cs;
+                self.val_s[idx] = cs; // sites begin fully grown
+                self.cap_t[idx] = ct;
+                self.val_t[idx] = ct;
+            }
+        }
+    }
+
+    /// SUPPLY-CHAIN map (--split): cut the field along the SW->NE diagonal into two SINGLE-GOOD regions.
+    /// A SUGAR mountain (peak (round(0.30w), round(0.70h))) fills the `sy>sx` triangle, a SPICE mountain
+    /// (peak (round(0.70w), round(0.30h))) the `sy<sx` triangle, each from the SAME concentric ring bands
+    /// as `build_two_good_landscape`; every good is 0 on the far side, and the `sy==sx` seam is empty for
+    /// both. Split by the NORMALIZED diagonal (patch centres `(y+0.5)/h` vs `(x+0.5)/w`). rng-free /
+    /// per-patch independent. VERBATIM from SugarscapeModel._build_split_landscape.
+    fn build_split_landscape(&mut self) {
+        let (w, h) = (self.w, self.h);
+        let rings: [(f64, i64); 4] = [(6.0, 4), (12.0, 3), (18.0, 2), (24.0, 1)];
+        let sugar_peak = ((0.30 * w as f64).round() as i64, (0.70 * h as f64).round() as i64);
+        let spice_peak = ((0.70 * w as f64).round() as i64, (0.30 * h as f64).round() as i64);
+        let ring_cap = |x: i64, y: i64, peak: (i64, i64)| -> i64 {
+            let dx = (x - peak.0) as f64;
+            let dy = (y - peak.1) as f64;
+            let dd = (dx * dx + dy * dy).sqrt();
+            for &(radius, cap) in &rings {
+                if dd <= radius {
+                    return cap;
+                }
+            }
+            0
+        };
+        for x in 0..w {
+            for y in 0..h {
+                let sy = (y as f64 + 0.5) / h as f64;
+                let sx = (x as f64 + 0.5) / w as f64;
+                let (cs, ct) = if sy > sx {
+                    (ring_cap(x, y, sugar_peak), 0) // sugar-only triangle
+                } else if sy < sx {
+                    (0, ring_cap(x, y, spice_peak)) // spice-only triangle
+                } else {
+                    (0, 0) // sy==sx seam: empty for both
+                };
                 let idx = (y * w + x) as usize;
                 self.cap_s[idx] = cs;
                 self.val_s[idx] = cs; // sites begin fully grown
@@ -762,12 +825,19 @@ impl Model {
         // NO-OP: gamma is GA-determined; no within-life update, no clamp (audit §5i).
     }
 
-    /// metabolism / death (survival_rule = "either").
+    /// metabolism / death. The survival rule is PER-AGENT (`subsist`): true ⇒ subsistence (die only if
+    /// BOTH goods deplete), false ⇒ Leontief (die if EITHER depletes — the canonical rule). Mirrors
+    /// TwoGoodSugarAgent.pay_metabolism reading its own evolved `subsist`.
     fn pay_metabolism(&mut self, i: usize) {
         let a = &mut self.agents[i];
         a.good_sugar -= a.m_sugar;
         a.good_spice -= a.m_spice as f64;
-        if a.good_sugar < 0 || a.good_spice < 0.0 {
+        let starved = if a.subsist {
+            a.good_sugar < 0 && a.good_spice < 0.0
+        } else {
+            a.good_sugar < 0 || a.good_spice < 0.0
+        };
+        if starved {
             a.alive = false;
         }
     }
@@ -826,6 +896,8 @@ impl Model {
             let p_delta = self.agents[i].delta;
             let p_herder = self.agents[i].herder;
             let p_metric = self.agents[i].herd_metric;
+            let p_subsist = self.agents[i].subsist;
+            let survival_evolve = self.survival_evolve;
 
             let bc;
             let child_is_basic;
@@ -835,6 +907,7 @@ impl Model {
             let child_delta;
             let child_herder;
             let child_metric;
+            let child_subsist;
             {
                 let rng = &mut self.agents[i].rng;
                 bc = if empties.len() == 1 {
@@ -865,6 +938,15 @@ impl Model {
                 child_herder = mutate_boolean(p_herder, child_r, rng);
                 let metric_flip = mutate_boolean(p_metric == 1, child_r, rng);
                 child_metric = if metric_flip { 1 } else { 0 };
+                // SURVIVAL-RULE inheritance (LAST genome draw): when the rule is evolving (--split), the
+                // child's subsist mutate_boolean-flips at child_r; else a plain inherit with NO draw
+                // (canonical parity — the draw sequence is unchanged). Mirrors make_child (child_r, not
+                // parent's rate). survival_evolve is false in the canonical run.
+                child_subsist = if survival_evolve {
+                    mutate_boolean(p_subsist, child_r, rng)
+                } else {
+                    p_subsist
+                };
             }
             let child_breed = if child_is_basic { Breed::Basic } else { Breed::Optimizer };
 
@@ -896,6 +978,7 @@ impl Model {
                 init_sugar: gift_sugar as f64,
                 init_spice: gift_spice,
                 n_children: 0,
+                subsist: child_subsist,
                 herder: child_herder,
                 herd_metric: child_metric,
                 has_best: false,
@@ -999,6 +1082,7 @@ fn emit_frame(m: &Model, t: u64) -> Frame {
     let mut y_total = 0.0;
     let mut n_basic: i64 = 0;
     let mut n_herder: i64 = 0;
+    let mut n_subsist: i64 = 0;
     for a in m.agents.iter().filter(|a| a.alive) {
         let wlth = a.good_sugar as f64 + a.good_spice;
         wealth.push(wlth);
@@ -1011,6 +1095,9 @@ fn emit_frame(m: &Model, t: u64) -> Frame {
         }
         if a.herder {
             n_herder += 1;
+        }
+        if a.subsist {
+            n_subsist += 1;
         }
     }
     let gini_wealth = gini(&wealth);
@@ -1034,18 +1121,24 @@ fn emit_frame(m: &Model, t: u64) -> Frame {
     frame.scalars.push(("basic_share".into(), basic_share));
     frame.scalars.push(("mean_gamma".into(), mean_gamma));
     frame.scalars.push(("herder_share".into(), herder_share));
+    // --split ONLY: share of the living population running the subsistence survival rule (GA-evolving).
+    // Gated on survival_evolve so the CANONICAL trace stays byte-identical (no extra scalar) for parity.
+    if m.survival_evolve {
+        let subsist_share = if pop > 0 { n_subsist as f64 / popf } else { 0.0 };
+        frame.scalars.push(("subsist_share".into(), subsist_share));
+    }
     frame
 }
 
-fn run_emit(out_path: &str) -> i32 {
-    const N: usize = 250;
+fn run_emit(out_path: &str, split: bool) -> i32 {
+    let n: usize = if split { 2000 } else { 250 }; // --split uses a large start (supply chain)
     const W: i64 = 50;
     const H: i64 = 50;
     const STEPS: u64 = 100;
     const SEED: u64 = 42;
     let mut m = Model::new(
-        N, W, H, 1, /*vision*/ 6, /*metab*/ 4, /*spice_metab*/ 4, /*sugar*/ 5, 25,
-        /*spice*/ 5, 25, /*crossover*/ 0.5, SEED,
+        n, W, H, 1, /*vision*/ 6, /*metab*/ 4, /*spice_metab*/ 4, /*sugar*/ 5, 25,
+        /*spice*/ 5, 25, /*crossover*/ 0.5, SEED, split,
     );
 
     let mut trace = Trace::new("dga").seed(SEED).grid(W, H).cell_kind("scalar");
@@ -1057,12 +1150,12 @@ fn run_emit(out_path: &str) -> i32 {
 
     let json = trace.to_json();
     let wrc = fs::write(out_path, json);
-    println!("== DGA (Rust) ==");
+    println!("== DGA (Rust){} ==", if split { " --split" } else { "" });
     println!(
         "grid={}x{} start={} final={} births={} steps={}",
         W,
         H,
-        N,
+        n,
         m.live_count(),
         m.births,
         STEPS
@@ -1202,6 +1295,12 @@ fn main() {
     if args.len() >= 2 && args[1] == "--selftest" {
         std::process::exit(run_selftest());
     }
+    // OPT-IN --split mode: split supply-chain landscape + GA-determined survival rule. The CANONICAL run
+    // (no --split) is byte-identical to before. Usage: `dga --split [output_path]`.
+    if args.len() >= 2 && args[1] == "--split" {
+        let out = args.get(2).cloned().unwrap_or_else(|| "viz/samples/rust-dga-split.trace.json".to_string());
+        std::process::exit(run_emit(&out, true));
+    }
     let out = args.get(1).cloned().unwrap_or_else(|| "viz/samples/rust-dga.trace.json".to_string());
-    std::process::exit(run_emit(&out));
+    std::process::exit(run_emit(&out, false));
 }

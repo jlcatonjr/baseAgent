@@ -141,7 +141,7 @@ export class TwoGoodSugarAgent extends Agent {
   constructor(aid, {
     vision, metabolismSugar, metabolismSpice, sugar, spice, endowment,
     theta = 0.0, mutRate = 0.0, initEndow = null, gamma = 1.0, delta = 0.0,
-    herder = false, herdMetric = "wealth",
+    herder = false, herdMetric = "wealth", subsist = false,
   }) {
     super(aid, endowment);
     this.vision = vision;
@@ -163,6 +163,10 @@ export class TwoGoodSugarAgent extends Agent {
     this.herder = herder;
     this.herdMetric = herdMetric; // "wealth" | "children"
     this.bestPartner = null;
+    // SURVIVAL-RULE genome (survival_rule="evolve"): true ⇒ subsistence (die only if BOTH goods
+    // deplete); false ⇒ Leontief (die if EITHER depletes). Heritable/mutable/selected; default false
+    // (Leontief) preserves the parity firewall. Mirrors TwoGoodSugarAgent.subsist in the Python source.
+    this.subsist = subsist;
   }
 
   get breed() {
@@ -219,13 +223,21 @@ export class TwoGoodSugarAgent extends Agent {
     this._markup = 1.0;
   }
 
-  payMetabolism(survivalRule = "either") {
+  payMetabolism(survivalRule = null) {
+    // The rule is PER-AGENT: `this.subsist` (a heritable/mutable/selected genome trait) decides —
+    // true ⇒ subsistence (die only if BOTH goods deplete), false ⇒ Leontief (die if EITHER depletes).
+    // `survivalRule` may be passed to OVERRIDE the agent's trait ("and"/"both" ⇒ subsist) — used by
+    // the fixed-rule model modes and direct tests; the "evolve" path passes null so each agent uses
+    // its own evolved `subsist`. Mirrors TwoGoodSugarAgent.pay_metabolism in the Python source.
     this.good.sugar -= this.metabolism2.sugar;
     this.good.spice -= this.metabolism2.spice;
     this.sugar = this.good.sugar; // keep the inherited mirror in sync
-    const starved = survivalRule === "either"
-      ? (this.good.sugar < 0 || this.good.spice < 0)
-      : (this.good.sugar < 0 && this.good.spice < 0);
+    const subsist = survivalRule == null
+      ? this.subsist
+      : (survivalRule === "and" || survivalRule === "both");
+    const starved = subsist
+      ? (this.good.sugar < 0 && this.good.spice < 0)
+      : (this.good.sugar < 0 || this.good.spice < 0);
     if (starved) this.alive = false;
   }
 
@@ -282,7 +294,7 @@ export class TwoGoodSugarAgent extends Agent {
 
   /** Construct this agent's asexual child — the breed-agnostic reproduction seam for BOTH breeds.
    *  breedMutation / rScale kept at the Python defaults (false / 1.0) for the canonical config. */
-  makeChild(childAid, gift, rng, herding, breedMutation = false, rScale = 1.0) {
+  makeChild(childAid, gift, rng, herding, breedMutation = false, rScale = 1.0, survivalEvolve = false) {
     let childIsBasic = this.breed === "basic";
     if (breedMutation) childIsBasic = mutateBoolean(childIsBasic, this.mutRate, rng);
     // child_r: a Basic child inherits+mutates the parent's r; an Optimizer child draws fresh.
@@ -296,6 +308,9 @@ export class TwoGoodSugarAgent extends Agent {
       childDelta = mutateContinuous(this.delta, effR, rng);
     }
     const [childHerder, childMetric] = this._inheritHerdingFlags(childR, rng, herding);
+    // SURVIVAL-RULE inheritance: gated on `survivalEvolve` so an extra draw appears ONLY when the rule
+    // is evolving (parity when off). When on, the child's `subsist` mutate_boolean-flips at child_r.
+    const childSubsist = survivalEvolve ? mutateBoolean(this.subsist, childR, rng) : this.subsist;
     const Cls = childIsBasic ? BasicTwoGoodAgent : TwoGoodSugarAgent;
     return new Cls(childAid, {
       vision: this.vision,
@@ -303,6 +318,7 @@ export class TwoGoodSugarAgent extends Agent {
       sugar: gift.sugar, spice: gift.spice, endowment: undefined,
       theta: childTheta, mutRate: childR, initEndow: { ...gift },
       gamma: childGamma, delta: childDelta, herder: childHerder, herdMetric: childMetric,
+      subsist: childSubsist,
     });
   }
 }
@@ -457,7 +473,7 @@ export class SugarscapeExchangeModel extends Model {
     seed = 0,
     // canonical config (plan D2)
     reproduction = true, herding = true, breeds = "basic",
-    crossoverRate = 0.5, survivalRule = "either",
+    crossoverRate = 0.5, survivalRule = "either", landscape = "peaks",
   } = {}) {
     super(seed, new RandomActivation());
     this.grid = new Grid(width, height, true);
@@ -471,13 +487,39 @@ export class SugarscapeExchangeModel extends Model {
     this._breedEvolve = (breeds === "evolve");
     this._breedMutation = this._breedEvolve;
     this._crossoverRate = crossoverRate;
+    // SURVIVAL RULE. "either" (Leontief, default) | "and"/"both" (subsist on one good) | "evolve" (the
+    // rule is a GA-DETERMINED per-agent trait `subsist`: gen-0 seeded ~50/50, mutated at each birth,
+    // pruned by selection — so on the supply-chain split map the GA DISCOVERS the viable rule from
+    // variety rather than the operator pinning it). "evolve" requires reproduction. Mirrors sugarscape.py.
+    if (!["either", "and", "both", "evolve"].includes(survivalRule)) {
+      throw new Error(`survivalRule must be 'either' | 'and'/'both' | 'evolve' (got ${survivalRule})`);
+    }
     this._survivalRule = survivalRule;
+    this._survivalEvolve = (survivalRule === "evolve");
+    if (this._survivalEvolve && !this._reproduction) {
+      throw new Error("survivalRule='evolve' requires reproduction=true — the per-agent survival rule "
+        + "is a GA trait realized/mutated at births.");
+    }
+    // LANDSCAPE MODE (opt-in). "peaks" (default) = two OPPOSED peak-pairs (sugar NE/SW, spice NW/SE),
+    // both goods reachable in most regions. "split" = the map is CUT ALONG THE SW->NE DIAGONAL into two
+    // single-good regions (a sugar mountain in the sy>sx triangle, a spice mountain in sy<sx, each good
+    // ZERO on the far side) — a genuine supply chain. split is a two-good map, so requires exchange
+    // (always true here). Mirrors sugarscape.py.
+    if (!["peaks", "split"].includes(landscape)) {
+      throw new Error(`landscape must be 'peaks' | 'split' (got ${landscape})`);
+    }
+    this._landscape = landscape;
     this._hasBasic = this._breedEvolve || !(breeds === "optimizer" || breeds === 0);
     this._nextAid = n; // monotonic child-id counter → collision-free rng substream keys
     this.births = 0;
 
     this.field = new SugarField(width, height, growback, ["sugar", "spice"]);
-    this._buildTwoGoodLandscape(width, height);
+    if (this._landscape === "split") {
+      // SW->NE diagonal split: sugar-only sy>sx triangle, spice-only sy<sx triangle (supply chain).
+      this._buildSplitLandscape(width, height);
+    } else {
+      this._buildTwoGoodLandscape(width, height);
+    }
     this._market = new Market(this.grid);
 
     const cells = [];
@@ -517,6 +559,12 @@ export class SugarscapeExchangeModel extends Model {
       this.collect("herder_share", (m) => (m.agents.length
         ? m.agents.filter((a) => a.herder).length / m.agents.length : 0.0));
     }
+    if (this._survivalEvolve) {
+      // Survival-rule telemetry: fraction of living agents whose evolved `subsist` is true (the GA's
+      // discovery of subsistence on the supply-chain map). Registered only under survivalRule="evolve".
+      this.collect("subsist_share", (m) => (m.agents.length
+        ? m.agents.filter((a) => a.subsist).length / m.agents.length : 0.0));
+    }
   }
 
   _selectBasic() {
@@ -542,6 +590,8 @@ export class SugarscapeExchangeModel extends Model {
       let delta = 0.0;
       let herder = false;
       let herdMetric = "wealth";
+      // fixed-mode default: subsist under "and"/"both"; "evolve" draws ~50/50 below (variety).
+      let subsist = (this._survivalRule === "and" || this._survivalRule === "both");
       if (this._reproduction || this._hasBasic || this._herding) {
         // Distinct ("genome", i) substream — never correlates with the movement rng or the model rng.
         const sub = this.rngSubstream(`genome:${i}`);
@@ -555,11 +605,14 @@ export class SugarscapeExchangeModel extends Model {
           herder = sub.random() < 0.5;
           herdMetric = sub.random() < 0.5 ? "children" : "wealth";
         }
+        // GA-determined survival rule: seed ~50/50. Drawn AFTER the herding draws to preserve the
+        // existing genome-substream draw order (parity when survivalRule != "evolve").
+        if (this._survivalEvolve) subsist = sub.random() < 0.5;
       }
       const Cls = isBasic ? BasicTwoGoodAgent : TwoGoodSugarAgent;
       const a = new Cls(i, {
         vision, metabolismSugar: mSugar, metabolismSpice: mSpice, sugar, spice, endowment: undefined,
-        theta, mutRate, gamma, delta, herder, herdMetric,
+        theta, mutRate, gamma, delta, herder, herdMetric, subsist,
       });
       this.grid.place(a, cells[i]);
       a.endowment = this.endow({
@@ -593,6 +646,41 @@ export class SugarscapeExchangeModel extends Model {
     }
   }
 
+  /** SUPPLY-CHAIN map: the field is cut along the SW->NE diagonal into two SINGLE-GOOD regions. A SUGAR
+   *  mountain (peak at (0.30w, 0.70h)) lives in the sy>sx triangle and a SPICE mountain (peak at
+   *  (0.70w, 0.30h)) in the sy<sx triangle, each built from the same concentric RINGS. Each good is ZERO
+   *  on the far side of the diagonal (and the sy==sx seam is empty for both), so a patch yields at most
+   *  ONE good — a genuine, geographically-forced supply chain. The split is by the NORMALIZED diagonal
+   *  (patch centers (y+0.5)/h vs (x+0.5)/w) so it is correct for non-square grids too. RNG-free and
+   *  per-patch independent. Mirrors _build_split_landscape in sugarscape.py. */
+  _buildSplitLandscape(width, height) {
+    const sugarPeak = [Math.round(0.30 * width), Math.round(0.70 * height)]; // in the sy>sx triangle
+    const spicePeak = [Math.round(0.70 * width), Math.round(0.30 * height)]; // in the sy<sx triangle
+    const ringCap = (x, y, peak) => {
+      const d = Math.sqrt((x - peak[0]) ** 2 + (y - peak[1]) ** 2);
+      for (const [radius, cap] of SugarscapeExchangeModel.RINGS) {
+        if (d <= radius) return cap;
+      }
+      return 0;
+    };
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        const sy = (y + 0.5) / height;
+        const sx = (x + 0.5) / width;
+        if (sy > sx) { // sugar-only triangle
+          this.field.setCapacity(x, y, ringCap(x, y, sugarPeak), "sugar");
+          this.field.setCapacity(x, y, 0, "spice");
+        } else if (sy < sx) { // spice-only triangle
+          this.field.setCapacity(x, y, 0, "sugar");
+          this.field.setCapacity(x, y, ringCap(x, y, spicePeak), "spice");
+        } else { // sy==sx seam: empty for both goods
+          this.field.setCapacity(x, y, 0, "sugar");
+          this.field.setCapacity(x, y, 0, "spice");
+        }
+      }
+    }
+  }
+
   _reap() {
     const dead = this.agents.filter((a) => !a.alive);
     if (dead.length) {
@@ -612,7 +700,7 @@ export class SugarscapeExchangeModel extends Model {
         if (a.alive && a.breed === "basic") a.reservationCheck();
       }
     }
-    for (const a of this.agents) if (a.alive) a.payMetabolism(this._survivalRule);
+    for (const a of this.agents) if (a.alive) a.payMetabolism(); // per-agent: uses the agent's own `subsist`
     this._reap(); // remove the starved FIRST so cells freed by death are available birth cells
     if (this._reproduction) this._reproduce();
     this.ticks += 1;
@@ -636,7 +724,8 @@ export class SugarscapeExchangeModel extends Model {
       parent.sugar = parent.good.sugar;
       const childAid = this._nextAid;
       this._nextAid += 1;
-      const child = parent.makeChild(childAid, gift, rng, this._herding, this._breedMutation, 1.0);
+      const child = parent.makeChild(childAid, gift, rng, this._herding, this._breedMutation, 1.0,
+        this._survivalEvolve);
       this.grid.place(child, birthCell);
       child.endowment = this.endow({
         resource: makeResourceView(this.grid, this.field, child, parent.vision),
