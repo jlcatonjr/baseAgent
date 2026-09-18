@@ -598,40 +598,40 @@ class SugarscapeModel(Model):
                     self.field.set_capacity((x, y), cap, good)
 
     def _build_split_landscape(self, width: int, height: int) -> None:
-        """SUPPLY-CHAIN map: the 50x50 field is cut along the SW->NE diagonal into two SINGLE-GOOD regions.
+        """SUPPLY-CHAIN map: the field is cut along the SW->NE diagonal into two SINGLE-GOOD regions.
 
-        The classic w/o-exchange map's two peaks — (0.3w, 0.7h) and (0.7w, 0.3h) — already sit symmetric
-        across the diagonal `y==x`, so "one peak per half" is exact: a SUGAR mountain lives in the `y>x`
-        triangle and a SPICE mountain in the `y<x` triangle, each built from the same concentric `_RINGS`
-        as the single-good map. Each good is ZERO on the far side of the diagonal (and the `y==x` seam is
-        empty for both), so a patch yields at most ONE good. An agent can therefore harvest only sugar OR
-        only spice locally and must cross the divide — or trade at the border with an agent from the other
-        region — to consume both goods: a genuine, geographically-forced supply chain. The split is by the
-        NORMALIZED diagonal (patch centers `(y+0.5)/h` vs `(x+0.5)/w`) so it is correct for non-square
-        grids too. rng-free and per-patch independent (no draw-order/determinism effect)."""
-        sugar_peak = (round(0.30 * width), round(0.70 * height))   # in the y>x triangle
-        spice_peak = (round(0.70 * width), round(0.30 * height))   # in the y<x triangle
+        The dividing line runs from the SW corner (bottom-left) to the NE corner (top-right) — the
+        ANTI-diagonal `sx + sy == 1` on normalized patch centers `sx=(x+0.5)/w`, `sy=(y+0.5)/h` (with the
+        viewer's y-DOWN screen convention, this renders bottom-left → top-right). It separates the NW half
+        (`sx+sy < 1`, a SUGAR mountain peaked at (0.3w, 0.3h)) from the SE half (`sx+sy >= 1`, a SPICE
+        mountain peaked at (0.7w, 0.7h)) — each peak sits at its half's centroid, each good ZERO on the
+        far side, so a patch yields at most ONE good and an agent must cross the divide (or trade at the
+        border) to hold both: a geographically-forced supply chain. EVERY patch is assigned to a side (the
+        `sx+sy == 1` line goes to the spice half) — there is NO empty seam. Correct for non-square grids.
+        rng-free and per-patch independent (no draw-order/determinism effect)."""
+        sugar_peak = (round(0.30 * width), round(0.30 * height))   # centroid of the NW (sx+sy<1) half
+        spice_peak = (round(0.70 * width), round(0.70 * height))   # centroid of the SE (sx+sy>=1) half
 
         def ring_cap(x: int, y: int, peak) -> int:
+            """Capacity for a half's good: a concentric ring around the half's peak, with a BASE of 1 so
+            EVERY patch in the half yields its good (no empty valleys — the SW->NE border is productive
+            edge-to-edge). 1 in the valleys, up to 4 at the peak core."""
             px, py = peak
             d = ((x - px) ** 2 + (y - py) ** 2) ** 0.5
             for radius, cap in self._RINGS:
                 if d <= radius:
                     return cap
-            return 0
+            return 1
 
         for x in range(width):
             for y in range(height):
-                sy, sx = (y + 0.5) / height, (x + 0.5) / width
-                if sy > sx:                                   # sugar-only triangle (NW of the diagonal)
+                sx, sy = (x + 0.5) / width, (y + 0.5) / height
+                if sx + sy < 1.0:                             # NW half (SW->NE line divides it from SE)
                     self.field.set_capacity((x, y), ring_cap(x, y, sugar_peak), "sugar")
                     self.field.set_capacity((x, y), 0, "spice")
-                elif sy < sx:                                 # spice-only triangle (SE of the diagonal)
+                else:                                         # SE half incl. the line itself (no empty seam)
                     self.field.set_capacity((x, y), 0, "sugar")
                     self.field.set_capacity((x, y), ring_cap(x, y, spice_peak), "spice")
-                else:                                         # y==x seam: empty for both goods
-                    self.field.set_capacity((x, y), 0, "sugar")
-                    self.field.set_capacity((x, y), 0, "spice")
 
     def _apply_separation(self, width: int, height: int) -> None:
         """Increase the spatial separation of sugar and spice by pushing every patch toward its

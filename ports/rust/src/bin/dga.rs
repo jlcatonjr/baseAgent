@@ -531,17 +531,19 @@ impl Model {
         }
     }
 
-    /// SUPPLY-CHAIN map (--split): cut the field along the SW->NE diagonal into two SINGLE-GOOD regions.
-    /// A SUGAR mountain (peak (round(0.30w), round(0.70h))) fills the `sy>sx` triangle, a SPICE mountain
-    /// (peak (round(0.70w), round(0.30h))) the `sy<sx` triangle, each from the SAME concentric ring bands
-    /// as `build_two_good_landscape`; every good is 0 on the far side, and the `sy==sx` seam is empty for
-    /// both. Split by the NORMALIZED diagonal (patch centres `(y+0.5)/h` vs `(x+0.5)/w`). rng-free /
-    /// per-patch independent. VERBATIM from SugarscapeModel._build_split_landscape.
+    /// SUPPLY-CHAIN map (--split): cut the field along the SW->NE anti-diagonal (`sx+sy==1`, bottom-left
+    /// to top-right in the viewer's y-DOWN frame) into two SINGLE-GOOD regions. A SUGAR mountain (peak
+    /// (round(0.30w), round(0.30h)), NW centroid) fills the `sx+sy<1` half; a SPICE mountain (peak
+    /// (round(0.70w), round(0.70h)), SE centroid) fills the `sx+sy>=1` half — INCLUDING the line itself, so
+    /// there is NO empty seam. Ring bands are the SAME as `build_two_good_landscape` but with a BASE of 1
+    /// beyond radius 24, so EVERY patch in a half yields its good (no empty valleys — the SW->NE border is
+    /// productive edge-to-edge). Split by the NORMALIZED diagonal (patch centres `(y+0.5)/h`, `(x+0.5)/w`).
+    /// rng-free / per-patch independent. VERBATIM from SugarscapeModel._build_split_landscape.
     fn build_split_landscape(&mut self) {
         let (w, h) = (self.w, self.h);
         let rings: [(f64, i64); 4] = [(6.0, 4), (12.0, 3), (18.0, 2), (24.0, 1)];
-        let sugar_peak = ((0.30 * w as f64).round() as i64, (0.70 * h as f64).round() as i64);
-        let spice_peak = ((0.70 * w as f64).round() as i64, (0.30 * h as f64).round() as i64);
+        let sugar_peak = ((0.30 * w as f64).round() as i64, (0.30 * h as f64).round() as i64);
+        let spice_peak = ((0.70 * w as f64).round() as i64, (0.70 * h as f64).round() as i64);
         let ring_cap = |x: i64, y: i64, peak: (i64, i64)| -> i64 {
             let dx = (x - peak.0) as f64;
             let dy = (y - peak.1) as f64;
@@ -551,18 +553,16 @@ impl Model {
                     return cap;
                 }
             }
-            0
+            1 // base cap: no empty valleys, the whole half yields its good
         };
         for x in 0..w {
             for y in 0..h {
                 let sy = (y as f64 + 0.5) / h as f64;
                 let sx = (x as f64 + 0.5) / w as f64;
-                let (cs, ct) = if sy > sx {
-                    (ring_cap(x, y, sugar_peak), 0) // sugar-only triangle
-                } else if sy < sx {
-                    (0, ring_cap(x, y, spice_peak)) // spice-only triangle
+                let (cs, ct) = if sx + sy < 1.0 {
+                    (ring_cap(x, y, sugar_peak), 0) // NW half: sugar-only, spice 0
                 } else {
-                    (0, 0) // sy==sx seam: empty for both
+                    (0, ring_cap(x, y, spice_peak)) // SE half (incl. line): spice-only, sugar 0
                 };
                 let idx = (y * w + x) as usize;
                 self.cap_s[idx] = cs;

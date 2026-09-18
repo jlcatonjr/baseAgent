@@ -654,28 +654,30 @@ export class SugarscapeExchangeModel extends Model {
    *  (patch centers (y+0.5)/h vs (x+0.5)/w) so it is correct for non-square grids too. RNG-free and
    *  per-patch independent. Mirrors _build_split_landscape in sugarscape.py. */
   _buildSplitLandscape(width, height) {
-    const sugarPeak = [Math.round(0.30 * width), Math.round(0.70 * height)]; // in the sy>sx triangle
-    const spicePeak = [Math.round(0.70 * width), Math.round(0.30 * height)]; // in the sy<sx triangle
+    // SW->NE dividing line = the ANTI-diagonal sx+sy==1 (viewer y-DOWN ⇒ bottom-left → top-right).
+    // Sugar in the NW half (sx+sy<1, peak at its centroid 0.3w,0.3h); spice in the SE half incl. the line
+    // (sx+sy>=1, peak 0.7w,0.7h). Every patch is assigned to a side — NO empty seam.
+    const sugarPeak = [Math.round(0.30 * width), Math.round(0.30 * height)];
+    const spicePeak = [Math.round(0.70 * width), Math.round(0.70 * height)];
+    // Base of 1 so EVERY patch in a half yields its good (no empty valleys — the SW->NE border is
+    // productive edge-to-edge). 1 in the valleys, up to 4 at the peak core.
     const ringCap = (x, y, peak) => {
       const d = Math.sqrt((x - peak[0]) ** 2 + (y - peak[1]) ** 2);
       for (const [radius, cap] of SugarscapeExchangeModel.RINGS) {
         if (d <= radius) return cap;
       }
-      return 0;
+      return 1;
     };
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
-        const sy = (y + 0.5) / height;
         const sx = (x + 0.5) / width;
-        if (sy > sx) { // sugar-only triangle
+        const sy = (y + 0.5) / height;
+        if (sx + sy < 1.0) { // NW (sugar) half
           this.field.setCapacity(x, y, ringCap(x, y, sugarPeak), "sugar");
           this.field.setCapacity(x, y, 0, "spice");
-        } else if (sy < sx) { // spice-only triangle
+        } else { // SE (spice) half, including the SW->NE line itself (no empty seam)
           this.field.setCapacity(x, y, 0, "sugar");
           this.field.setCapacity(x, y, ringCap(x, y, spicePeak), "spice");
-        } else { // sy==sx seam: empty for both goods
-          this.field.setCapacity(x, y, 0, "sugar");
-          this.field.setCapacity(x, y, 0, "spice");
         }
       }
     }

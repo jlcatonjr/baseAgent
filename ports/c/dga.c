@@ -368,27 +368,29 @@ static void build_two_good_landscape(Model *m, int w, int h) {
 }
 
 /* SUPPLY-CHAIN split map (VERBATIM from SugarscapeModel._build_split_landscape). The field is cut along
- * the SW->NE diagonal into two SINGLE-GOOD regions: a sugar mountain in the sy>sx triangle, a spice
- * mountain in the sy<sx triangle, each good ZERO on the far side, the sy==sx seam empty for both. Peaks:
- * sugar (lround(0.30w), lround(0.70h)) sits in sy>sx; spice (lround(0.70w), lround(0.30h)) in sy<sx.
- * Ring bands are the SAME concentric rings as build_two_good_landscape. rng-free / per-patch independent
- * (no draw-order effect); normalized split (sy=(y+0.5)/h vs sx=(x+0.5)/w) so it is correct off-square. */
+ * the SW->NE anti-diagonal (sx+sy==1, bottom-left to top-right in the viewer's y-DOWN frame) into two
+ * SINGLE-GOOD regions: a sugar mountain in the NW half (sx+sy<1), a spice mountain in the SE half
+ * (sx+sy>=1, INCLUDING the line itself so there is NO empty seam). Peaks: sugar (lround(0.30w),
+ * lround(0.30h)) at the NW centroid; spice (lround(0.70w), lround(0.70h)) at the SE centroid. Ring bands
+ * are the SAME concentric rings as build_two_good_landscape, but with a BASE of 1 beyond radius 24 so
+ * EVERY patch in a half yields its good (no empty valleys — the SW->NE border is productive edge-to-edge).
+ * rng-free / per-patch independent (no draw-order effect); normalized split (sy=(y+0.5)/h, sx=(x+0.5)/w)
+ * so it is correct off-square. */
 static int split_ring_cap(int x, int y, int px, int py) {
     const int rings[4][2] = { {6,4}, {12,3}, {18,2}, {24,1} };
     double dx = x - px, dy = y - py, dd = sqrt(dx*dx + dy*dy);
     for (int r = 0; r < 4; ++r) if (dd <= rings[r][0]) return rings[r][1];
-    return 0;
+    return 1;   /* base cap: no empty valleys, the whole half yields its good */
 }
 static void build_split_landscape(Model *m, int w, int h) {
-    const int sug_px = (int)lround(0.30 * w), sug_py = (int)lround(0.70 * h);   /* in the sy>sx triangle */
-    const int spi_px = (int)lround(0.70 * w), spi_py = (int)lround(0.30 * h);   /* in the sy<sx triangle */
+    const int sug_px = (int)lround(0.30 * w), sug_py = (int)lround(0.30 * h);   /* NW-half centroid */
+    const int spi_px = (int)lround(0.70 * w), spi_py = (int)lround(0.70 * h);   /* SE-half centroid */
     for (int x = 0; x < w; ++x)
         for (int y = 0; y < h; ++y) {
             double sy = (y + 0.5) / h, sx = (x + 0.5) / w;
             int cs = 0, ct = 0;
-            if (sy > sx)      cs = split_ring_cap(x, y, sug_px, sug_py);   /* sugar-only, spice 0 */
-            else if (sy < sx) ct = split_ring_cap(x, y, spi_px, spi_py);   /* spice-only, sugar 0 */
-            /* sy == sx seam: both 0 */
+            if (sx + sy < 1.0) cs = split_ring_cap(x, y, sug_px, sug_py);   /* NW: sugar-only, spice 0 */
+            else               ct = split_ring_cap(x, y, spi_px, spi_py);   /* SE (incl. line): spice-only, sugar 0 */
             int idx = y * w + x;
             m->field->cap_s[idx] = cs; m->field->val_s[idx] = cs;   /* sites begin fully grown */
             m->field->cap_t[idx] = ct; m->field->val_t[idx] = ct;

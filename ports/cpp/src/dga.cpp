@@ -392,27 +392,29 @@ static void build_two_good_landscape(Model *m, int w, int h) {
     }
 }
 
-// SUPPLY-CHAIN split map (OPT-IN, --split). The field is cut along the SW->NE diagonal into two
-// SINGLE-good triangles: a SUGAR mountain (peak (0.30w,0.70h)) fills the sy>sx triangle with spice 0,
-// a SPICE mountain (peak (0.70w,0.30h)) fills the sy<sx triangle with sugar 0, and the sy==sx seam is
-// empty for both. Cut on the NORMALIZED diagonal (patch centers (y+0.5)/h vs (x+0.5)/w). Ring bands are
-// reused from build_two_good_landscape. rng-free and per-patch independent (no draw-order effect).
-// VERBATIM from SugarscapeModel._build_split_landscape (models/sugarscape.py).
+// SUPPLY-CHAIN split map (OPT-IN, --split). The field is cut along the SW->NE anti-diagonal (sx+sy==1,
+// bottom-left to top-right in the viewer's y-DOWN frame) into two SINGLE-good regions: a SUGAR mountain
+// (peak (0.30w,0.30h), NW centroid) fills the sx+sy<1 half with spice 0; a SPICE mountain (peak
+// (0.70w,0.70h), SE centroid) fills the sx+sy>=1 half — INCLUDING the line itself, so there is NO empty
+// seam — with sugar 0. Ring bands are reused from build_two_good_landscape but with a BASE of 1 beyond
+// radius 24, so EVERY patch in a half yields its good (no empty valleys — the SW->NE border is productive
+// edge-to-edge). Cut on the NORMALIZED diagonal (patch centers (y+0.5)/h, (x+0.5)/w). rng-free and
+// per-patch independent (no draw-order effect). VERBATIM from SugarscapeModel._build_split_landscape.
 static void build_split_landscape(Model *m, int w, int h) {
   const int rings[4][2] = { {6,4}, {12,3}, {18,2}, {24,1} };
-  const int sugar_peak[2] = { static_cast<int>(std::lround(0.30 * w)), static_cast<int>(std::lround(0.70 * h)) };
-  const int spice_peak[2] = { static_cast<int>(std::lround(0.70 * w)), static_cast<int>(std::lround(0.30 * h)) };
+  const int sugar_peak[2] = { static_cast<int>(std::lround(0.30 * w)), static_cast<int>(std::lround(0.30 * h)) };
+  const int spice_peak[2] = { static_cast<int>(std::lround(0.70 * w)), static_cast<int>(std::lround(0.70 * h)) };
   for (int x = 0; x < w; ++x)
     for (int y = 0; y < h; ++y) {
       double sy = (y + 0.5) / h, sx = (x + 0.5) / w;
       int cs = 0, ct = 0;
-      if (sy > sx) {                                        // sugar-only triangle (NW of the diagonal)
+      if (sx + sy < 1.0) {                                  // NW half: sugar-only, spice 0
         double dx = x - sugar_peak[0], dy = y - sugar_peak[1], dd = std::sqrt(dx*dx + dy*dy);
-        for (int r = 0; r < 4; ++r) if (dd <= rings[r][0]) { cs = rings[r][1]; break; }
-      } else if (sy < sx) {                                 // spice-only triangle (SE of the diagonal)
+        cs = 1; for (int r = 0; r < 4; ++r) if (dd <= rings[r][0]) { cs = rings[r][1]; break; }
+      } else {                                              // SE half (incl. line): spice-only, sugar 0
         double dx = x - spice_peak[0], dy = y - spice_peak[1], dd = std::sqrt(dx*dx + dy*dy);
-        for (int r = 0; r < 4; ++r) if (dd <= rings[r][0]) { ct = rings[r][1]; break; }
-      }                                                     // sy==sx seam: both goods 0
+        ct = 1; for (int r = 0; r < 4; ++r) if (dd <= rings[r][0]) { ct = rings[r][1]; break; }
+      }
       int idx = y * w + x;
       m->field->cap_s[idx] = cs; m->field->val_s[idx] = cs;    // sites begin fully grown
       m->field->cap_t[idx] = ct; m->field->val_t[idx] = ct;
