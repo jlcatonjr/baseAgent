@@ -223,7 +223,7 @@ herd_fitness(a::DgaAgent)::Float64 = a.herd_metric == 1 ? Float64(a.n_children) 
 const DIRS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 """Candidate set: own site (dist 0) + every UNOCCUPIED visible axis site, as (x, y, sugar, spice, dist)."""
-function view_look(a::DgaAgent)::Vector{NTuple{5,Int}}
+function view_look(a::DgaAgent, bounded::Bool = false)::Vector{NTuple{5,Int}}
     g = a.grid::Grid
     f = a.field::Field
     cx, cy = a.x, a.y
@@ -231,8 +231,17 @@ function view_look(a::DgaAgent)::Vector{NTuple{5,Int}}
     out = NTuple{5,Int}[(cx, cy, f.val_s[idx], f.val_t[idx], 0)]
     for d in 1:a.vision
         for (ddx, ddy) in DIRS
-            nx = wrap(cx + ddx * d, g.w)
-            ny = wrap(cy + ddy * d, g.h)
+            rx = cx + ddx * d
+            ry = cy + ddy * d
+            local nx, ny
+            if bounded
+                # BOUNDED (--split): a candidate whose RAW coord is off-grid is SKIPPED, not wrapped.
+                (rx < 0 || rx >= g.w || ry < 0 || ry >= g.h) && continue
+                nx = rx; ny = ry
+            else
+                nx = wrap(rx, g.w)                                    # toroidal (default/peaks) — unchanged
+                ny = wrap(ry, g.h)
+            end
             (nx == cx && ny == cy) && continue
             g.occ[gidx(g.w, nx, ny)] === nothing || continue     # occupied sites excluded
             j = gidx(f.w, nx, ny)
@@ -258,8 +267,8 @@ end
 # =================================================================================================
 # Movement — the welfare/gamma-weighted generalization of Rule M, then harvest. NO metabolism here.
 # =================================================================================================
-function dga_move_step!(a::DgaAgent)
-    cand = view_look(a)
+function dga_move_step!(a::DgaAgent, bounded::Bool = false)
+    cand = view_look(a, bounded)
     n = length(cand)
     scored = Vector{Float64}(undef, n)
     if a.breed == :basic
@@ -346,11 +355,19 @@ function trade_pair!(a::DgaAgent, b::DgaAgent, max_units::Int)
 end
 
 """von-Neumann trade neighbours (living, untraded, not self)."""
-function mkt_neighbours(g::Grid, a::DgaAgent)::Vector{DgaAgent}
+function mkt_neighbours(g::Grid, a::DgaAgent, bounded::Bool = false)::Vector{DgaAgent}
     out = DgaAgent[]
     for (dx, dy) in DIRS
-        nx = wrap(a.x + dx, g.w)
-        ny = wrap(a.y + dy, g.h)
+        rx = a.x + dx
+        ry = a.y + dy
+        local nx, ny
+        if bounded
+            (rx < 0 || rx >= g.w || ry < 0 || ry >= g.h) && continue   # BOUNDED — skip off-grid
+            nx = rx; ny = ry
+        else
+            nx = wrap(rx, g.w)                                          # toroidal — unchanged
+            ny = wrap(ry, g.h)
+        end
         occ = g.occ[gidx(g.w, nx, ny)]
         if occ !== nothing && (occ::DgaAgent).alive && occ !== a && !(occ::DgaAgent).traded
             push!(out, occ::DgaAgent)
@@ -375,6 +392,7 @@ mutable struct Model
     next_aid::Int
     ticks::Int
     breed_evolve::Bool        # true = GA-determined breed (evolve, default); false = all-Basic (--basic)
+    bounded::Bool             # true = split map is BOUNDED (non-toroidal): raw off-grid neighbour/candidate cells are SKIPPED, not wrapped (kills the diagonal edge-seam teleport). Set = split; default/peaks stay toroidal.
 end
 
 function build_two_good_landscape!(m::Model, w::Int, h::Int)
@@ -472,7 +490,7 @@ function model_new(; n::Int, w::Int, h::Int, growback::Int, vision_max::Int, met
                    split::Bool = false, basic::Bool = false)
     grid = Grid(w, h)
     field = Field(w, h, growback)
-    m = Model(grid, field, 50, NaN, DgaAgent[], rng_from_seed(seed), seed, crossover_rate, 0, n, 0, !basic)
+    m = Model(grid, field, 50, NaN, DgaAgent[], rng_from_seed(seed), seed, crossover_rate, 0, n, 0, !basic, split)
     # LANDSCAPE (opt-in --split): the SW->NE diagonal single-good split, else the canonical opposed
     # peak-pairs. Both are rng-free, so the split never perturbs the agent draw order (parity firewall).
     if split
@@ -535,7 +553,7 @@ function market_run!(m::Model)
     all_prices = Float64[]
     for a in order
         (!a.alive || a.traded) && continue
-        partners = mkt_neighbours(m.grid, a)
+        partners = mkt_neighbours(m.grid, a, m.bounded)
         np = length(partners)
         np == 0 && continue
         b = (np == 1) ? partners[1] : partners[int_below(m.model_rng, np) + 1]
@@ -581,8 +599,16 @@ function model_herd!(m::Model)
             end
         end
         for (dx, dy) in DIRS
-            nx = wrap(hh.x + dx, m.grid.w)
-            ny = wrap(hh.y + dy, m.grid.h)
+            rx = hh.x + dx
+            ry = hh.y + dy
+            local nx, ny
+            if m.bounded
+                (rx < 0 || rx >= m.grid.w || ry < 0 || ry >= m.grid.h) && continue   # BOUNDED — skip off-grid
+                nx = rx; ny = ry
+            else
+                nx = wrap(rx, m.grid.w)                                               # toroidal — unchanged
+                ny = wrap(ry, m.grid.h)
+            end
             occ = m.grid.occ[gidx(m.grid.w, nx, ny)]
             (occ === nothing || occ === hh || !(occ::DgaAgent).alive) && continue
             f = herd_fitness(occ::DgaAgent)
@@ -627,8 +653,16 @@ function model_reproduce!(m::Model)
         (Float64(p.good_sugar) > crit_s && p.good_spice > crit_t) || continue   # can_reproduce
         ex = Int[]
         for (dx, dy) in DIRS
-            nx = wrap(p.x + dx, m.grid.w)
-            ny = wrap(p.y + dy, m.grid.h)
+            rx = p.x + dx
+            ry = p.y + dy
+            local nx, ny
+            if m.bounded
+                (rx < 0 || rx >= m.grid.w || ry < 0 || ry >= m.grid.h) && continue   # BOUNDED — skip off-grid
+                nx = rx; ny = ry
+            else
+                nx = wrap(rx, m.grid.w)                                               # toroidal — unchanged
+                ny = wrap(ry, m.grid.h)
+            end
             m.grid.occ[gidx(m.grid.w, nx, ny)] === nothing && push!(ex, gidx(m.grid.w, nx, ny))
         end
         isempty(ex) && continue                   # no room this tick
@@ -684,7 +718,7 @@ function model_step!(m::Model)
     order = copy(m.pop)                                    # Rule M (move + harvest), shuffled copy
     shuffle_inplace!(m.model_rng, order)
     for a in order
-        a.alive && dga_move_step!(a)
+        a.alive && dga_move_step!(a, m.bounded)
     end
     market_run!(m)                                         # Rule T
     model_herd!(m)                                         # crossover = herding

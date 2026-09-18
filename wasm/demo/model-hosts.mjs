@@ -399,6 +399,11 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
   const W = width, H = height, CROSSOVER = crossoverRate, MAX_UNITS = 50, GROWBACK = 1;
   const rng = mulberry32(seed >>> 0);            // model/setup stream (landscape shuffle, market/herd draws)
   const wrap = (v, m) => ((v % m) + m) % m;
+  // The SPLIT supply-chain map is BOUNDED, not toroidal: on the DIAGONAL SW->NE divide a torus wrap
+  // forms a 2nd, unintended sugar<->spice seam along the edges (edge agents teleport across it). `nb`
+  // returns -1 for an out-of-bounds neighbour when bounded (caller skips it); peaks stays toroidal.
+  const bounded = split;
+  const nb = (v, dv, m) => { const r = v + dv; return bounded ? (r >= 0 && r < m ? r : -1) : ((r % m) + m) % m; };
   const key = (x, y) => x + "," + y;
 
   const capS = new Int16Array(W * H), valS = new Int16Array(W * H);
@@ -474,7 +479,8 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
     const a = agents[i];
     const cands = [[a.x, a.y, valS[a.y * W + a.x], valT[a.y * W + a.x], 0]];
     for (let d = 1; d <= a.vision; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
-      const nx = wrap(a.x + dx, W), ny = wrap(a.y + dy, H);
+      const nx = nb(a.x, dx, W), ny = nb(a.y, dy, H);
+      if (nx < 0 || ny < 0) continue;                   // bounded: out-of-bounds neighbour excluded
       if (nx === a.x && ny === a.y) continue;
       if (occ.has(key(nx, ny))) continue;               // occupied sites excluded
       cands.push([nx, ny, valS[ny * W + nx], valT[ny * W + nx], d]);
@@ -521,7 +527,7 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
     for (const a of order) {
       if (!a.alive || a.traded) continue;
       const partners = [];
-      for (const [dx, dy] of vonN) { const o = occ.get(key(wrap(a.x + dx, W), wrap(a.y + dy, H))); if (o && o.alive && o !== a && !o.traded) partners.push(o); }
+      for (const [dx, dy] of vonN) { const nx = nb(a.x, dx, W), ny = nb(a.y, dy, H); if (nx < 0 || ny < 0) continue; const o = occ.get(key(nx, ny)); if (o && o.alive && o !== a && !o.traded) partners.push(o); }
       if (!partners.length) continue;
       const b = partners.length === 1 ? partners[0] : partners[Math.floor(rng() * partners.length)];
       if (tradePair(a, b, MAX_UNITS, (p) => prices.push(p))) { a.traded = true; b.traded = true; }
@@ -536,7 +542,7 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
     for (const h of agents) {
       if (!h.alive || !h.herder) continue;
       if (h.has_best) { const live = findByAid(h.best_aid); if (!live || live === h) h.has_best = false; else snapBest(h, live); }
-      for (const [dx, dy] of vonN) { const o = occ.get(key(wrap(h.x + dx, W), wrap(h.y + dy, H))); if (!o || o === h || !o.alive) continue; const f = herdFitness(o); if (!h.has_best || f > h.best_fitness) snapBest(h, o); }
+      for (const [dx, dy] of vonN) { const nx = nb(h.x, dx, W), ny = nb(h.y, dy, H); if (nx < 0 || ny < 0) continue; const o = occ.get(key(nx, ny)); if (!o || o === h || !o.alive) continue; const f = herdFitness(o); if (!h.has_best || f > h.best_fitness) snapBest(h, o); }
       if (h.has_best) { const bp = h.bp;
         if (rng() < CROSSOVER) h.theta = bp.theta;
         if (rng() < CROSSOVER) h.gamma = bp.gamma;
@@ -561,7 +567,7 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
       const critS = p.theta * p.init_sugar, critT = p.theta * p.init_spice;
       if (!(p.good_sugar > critS && p.good_spice > critT)) continue;   // can_reproduce
       const ex = [];
-      for (const [dx, dy] of vonN) { const nx = wrap(p.x + dx, W), ny = wrap(p.y + dy, H); if (!occ.has(key(nx, ny))) ex.push([nx, ny]); }
+      for (const [dx, dy] of vonN) { const nx = nb(p.x, dx, W), ny = nb(p.y, dy, H); if (nx < 0 || ny < 0) continue; if (!occ.has(key(nx, ny))) ex.push([nx, ny]); }
       if (!ex.length) continue;
       const pr = p.rng;                                 // ALL child-creation draws from the parent's stream
       const [bx, by] = ex.length === 1 ? ex[0] : ex[Math.floor(pr() * ex.length)];

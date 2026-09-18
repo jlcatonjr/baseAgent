@@ -481,7 +481,12 @@ export class SugarscapeExchangeModel extends Model {
     crossoverRate = 0.5, landscape = "peaks",
   } = {}) {
     super(seed, new RandomActivation());
-    this.grid = new Grid(width, height, true);
+    // The SPLIT supply-chain map is BOUNDED, not toroidal: a torus wraps the map edges, and on the
+    // DIAGONAL SW->NE divide that wrap forms a SECOND, unintended sugar<->spice seam along the edges —
+    // edge agents then teleport across it (~1% of moves, all edge agents), the "up-left / down-right"
+    // bias. A supply chain must be crossed at the divide, not wrapped around, so split turns the torus
+    // off. The peaks map is torus-symmetric (classic Sugarscape) and stays toroidal.
+    this.grid = new Grid(width, height, landscape !== "split");
     this._width = width;
     this._height = height;
     this._reproduction = !!reproduction;

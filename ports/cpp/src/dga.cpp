@@ -239,7 +239,7 @@ static double inherit_theta(double parent_theta, double child_r, Rng *rng) {
 // =================================================================================================
 struct Cand { int x, y, sugar, spice, dist; };
 
-static int view_look(const DgaAgent *a, Cand *out, int max) {
+static int view_look(const DgaAgent *a, Cand *out, int max, bool bounded) {
   int n = 0, cx = a->x, cy = a->y;
   const Grid *g = a->grid; const Field *f = a->field;
   int idx = cy * f->w + cx;
@@ -247,7 +247,14 @@ static int view_look(const DgaAgent *a, Cand *out, int max) {
   static const int dirs[4][2] = { {1,0},{-1,0},{0,1},{0,-1} };
   for (int d = 1; d <= a->vision && n < max; ++d)
     for (int k = 0; k < 4 && n < max; ++k) {
-      int nx = wrap(cx + dirs[k][0] * d, g->w), ny = wrap(cy + dirs[k][1] * d, g->h);
+      int nx, ny;
+      if (bounded) {                                             // --split: bounded (non-toroidal)
+        int rx = cx + dirs[k][0] * d, ry = cy + dirs[k][1] * d;  // RAW, un-wrapped coordinate
+        if (rx < 0 || rx >= g->w || ry < 0 || ry >= g->h) continue;  // off-map -> skip, no candidate
+        nx = rx; ny = ry;
+      } else {                                                   // default/peaks: toroidal (byte-identical)
+        nx = wrap(cx + dirs[k][0] * d, g->w); ny = wrap(cy + dirs[k][1] * d, g->h);
+      }
       if (nx == cx && ny == cy) continue;
       if (g->occ[ny * g->w + nx] != nullptr) continue;         // occupied sites excluded
       int j = ny * f->w + nx;
@@ -270,9 +277,9 @@ static void view_harvest_both(DgaAgent *a) {
 // =================================================================================================
 // Movement — welfare/gamma-weighted generalization of Rule M, then harvest. NO metabolism here.
 // =================================================================================================
-static bool dga_move_step(DgaAgent *a) {
+static bool dga_move_step(DgaAgent *a, bool bounded) {
   Cand cand[64];
-  int n = view_look(a, cand, 64);
+  int n = view_look(a, cand, 64, bounded);
   double scored[64]; int i;
   if (a->breed == BREED_BASIC) {
     // Calibrated gamma-weighted CES (rho=0.6, sigma=2.5), deficiency-seeking: replaces the paper's
@@ -350,11 +357,18 @@ static bool trade_pair(DgaAgent *a, DgaAgent *b, int max_units, void (*sink)(voi
 static void sink_market(void *ctx, double p) { static_cast<Market *>(ctx)->prices.push_back(p); }
 
 // von-Neumann trade neighbours (living, untraded, not self).
-static int mkt_neighbours(Grid *g, DgaAgent *a, DgaAgent **out) {
+static int mkt_neighbours(Grid *g, DgaAgent *a, DgaAgent **out, bool bounded) {
   static const int dirs[4][2] = { {1,0},{-1,0},{0,1},{0,-1} };
   int n = 0;
   for (int k = 0; k < 4; ++k) {
-    int nx = wrap(a->x + dirs[k][0], g->w), ny = wrap(a->y + dirs[k][1], g->h);
+    int nx, ny;
+    if (bounded) {                                          // --split: bounded (non-toroidal)
+      int rx = a->x + dirs[k][0], ry = a->y + dirs[k][1];   // RAW, un-wrapped coordinate
+      if (rx < 0 || rx >= g->w || ry < 0 || ry >= g->h) continue;  // off-map -> skip neighbour
+      nx = rx; ny = ry;
+    } else {                                                // default/peaks: toroidal (byte-identical)
+      nx = wrap(a->x + dirs[k][0], g->w); ny = wrap(a->y + dirs[k][1], g->h);
+    }
     DgaAgent *occ = g->occ[ny * g->w + nx];
     if (occ && occ->alive && occ != a && !occ->traded) out[n++] = occ;
   }
@@ -372,6 +386,7 @@ struct Model {
   long births; std::uint64_t next_aid;
   long ticks;
   bool breed_evolve;               // true = breeds="evolve" (GA-determined); false = breeds="basic" (all-Basic, --basic)
+  bool bounded;                    // true = --split map is BOUNDED (non-toroidal); false = default/peaks torus
 };
 
 // substream namespaces so genome / movement / herd keys never collide.
@@ -451,6 +466,7 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
   Model *m = new Model{};
   m->seed = seed; m->model_rng = rng_new(seed);
   m->breed_evolve = !basic;   // --basic => breeds="basic" (all-Basic, no breed draws); default => "evolve"
+  m->bounded = split_landscape;  // --split map is bounded (non-toroidal); default/peaks stays toroidal
   m->grid = new Grid{ w, h, std::vector<DgaAgent *>(static_cast<std::size_t>(w) * h, nullptr) };
   std::size_t nn = static_cast<std::size_t>(w) * h;
   m->field = new Field{ w, h, growback, std::vector<int>(nn, 0), std::vector<int>(nn, 0),
@@ -513,7 +529,7 @@ static void market_run(Model *m) {
   for (std::size_t i = 0; i < order.size(); ++i) {
     DgaAgent *a = order[i];
     if (!a->alive || a->traded) continue;
-    int np = mkt_neighbours(m->grid, a, partners);
+    int np = mkt_neighbours(m->grid, a, partners, m->bounded);
     if (np == 0) continue;
     DgaAgent *b = (np == 1) ? partners[0] : partners[rng_int_below(m->model_rng, static_cast<std::uint32_t>(np))];
     if (trade_pair(a, b, mk->max_units, sink_market, mk)) { a->traded = true; b->traded = true; }
@@ -547,7 +563,14 @@ static void model_herd(Model *m) {
       else snapshot_best(h, live);
     }
     for (int k = 0; k < 4; ++k) {
-      int nx = wrap(h->x + dirs[k][0], m->grid->w), ny = wrap(h->y + dirs[k][1], m->grid->h);
+      int nx, ny;
+      if (m->bounded) {                                          // --split: bounded (non-toroidal)
+        int rx = h->x + dirs[k][0], ry = h->y + dirs[k][1];      // RAW, un-wrapped coordinate
+        if (rx < 0 || rx >= m->grid->w || ry < 0 || ry >= m->grid->h) continue;  // off-map -> skip
+        nx = rx; ny = ry;
+      } else {                                                   // default/peaks: toroidal (byte-identical)
+        nx = wrap(h->x + dirs[k][0], m->grid->w); ny = wrap(h->y + dirs[k][1], m->grid->h);
+      }
       DgaAgent *occ = m->grid->occ[ny * m->grid->w + nx];
       if (occ == nullptr || occ == h || !occ->alive) continue;
       double f = herd_fitness(occ);
@@ -594,7 +617,14 @@ static void model_reproduce(Model *m) {
     if (!(static_cast<double>(p->good_sugar) > crit_s && p->good_spice > crit_t)) continue;  // can_reproduce
     int ex[4]; int ne = 0;
     for (int k = 0; k < 4; ++k) {
-      int nx = wrap(p->x + dirs[k][0], m->grid->w), ny = wrap(p->y + dirs[k][1], m->grid->h);
+      int nx, ny;
+      if (m->bounded) {                                          // --split: bounded (non-toroidal)
+        int rx = p->x + dirs[k][0], ry = p->y + dirs[k][1];      // RAW, un-wrapped coordinate
+        if (rx < 0 || rx >= m->grid->w || ry < 0 || ry >= m->grid->h) continue;  // off-map -> skip
+        nx = rx; ny = ry;
+      } else {                                                   // default/peaks: toroidal (byte-identical)
+        nx = wrap(p->x + dirs[k][0], m->grid->w); ny = wrap(p->y + dirs[k][1], m->grid->h);
+      }
       if (m->grid->occ[ny * m->grid->w + nx] == nullptr) ex[ne++] = ny * m->grid->w + nx;
     }
     if (ne == 0) continue;                     // no room this tick
@@ -649,7 +679,7 @@ static void model_step(Model *m) {
   // Rule M (move + harvest): shuffle a scratch copy in model rng, then activate each living agent.
   std::vector<DgaAgent *> order = m->pop;
   ba_shuffle(order, m->model_rng);
-  for (DgaAgent *a : order) if (a->alive) a->alive = dga_move_step(a);
+  for (DgaAgent *a : order) if (a->alive) a->alive = dga_move_step(a, m->bounded);
   market_run(m);                                          // Rule T
   model_herd(m);                                          // crossover = herding
   for (DgaAgent *a : m->pop) if (a->alive) reservation_check(a);   // no-op (gamma is GA-determined; kept for step-order parity)

@@ -64,7 +64,12 @@ class SugarscapeModel(Model):
                  policy_budget: Optional[int] = None, decision_recorder: object = None,
                  agentic_harness: bool = False, harness_prob: float = 0.0) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
-        self.grid = Grid(width, height, torus=True)
+        # The SPLIT supply-chain map is BOUNDED, not toroidal. A torus wraps the map edges, and on the
+        # DIAGONAL SW->NE divide that wrap forms a SECOND, unintended sugar<->spice seam along the edges,
+        # so edge agents teleport across it (~1% of moves, all edge agents) — the "up-left / down-right"
+        # bias. A supply chain must be crossed at the divide, not wrapped around, so split turns the torus
+        # off. The peaks map is torus-symmetric (classic Sugarscape) and stays toroidal.
+        self.grid = Grid(width, height, torus=(landscape != "split"))
         # Agent-heterogeneity floors. Vision ~ U[vision_min, vision_max], metabolism ~ U[metab_min,
         # metab_max] per good. Defaults (min=1) preserve the classic heterogeneous Epstein-Axtell setup.
         # Set min==max for a HOMOGENEOUS population (e.g. vision_min=vision_max=1, metab_min=metab_max=2),

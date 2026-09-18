@@ -351,6 +351,7 @@ struct Model {
     max_units: i64,
     period_price: f64,
     breed_evolve: bool, // true = breeds="evolve" (GA-determined breed); false = breeds="basic" (all Basic)
+    bounded: bool, // --split map is BOUNDED (non-toroidal): out-of-range neighbour/candidate cells are skipped, not wrapped
 }
 
 impl Model {
@@ -397,6 +398,7 @@ impl Model {
             max_units: 50,
             period_price: f64::NAN,
             breed_evolve: !basic,
+            bounded: split, // --split cuts a DIAGONAL divide; wrapping it forms a spurious edge seam, so make it non-toroidal
         };
         // --split cuts the map along the SW->NE diagonal into two single-good regions (supply chain);
         // canonical keeps the interleaved opposed peak-pairs. Landscape choice is rng-free (no draw-order
@@ -599,6 +601,7 @@ impl Model {
         let good_spice = self.agents[i].good_spice;
         let m_sugar = self.agents[i].m_sugar;
         let m_spice = self.agents[i].m_spice;
+        let bounded = self.bounded;
 
         // view_look: own site (dist 0) + every UNOCCUPIED visible site along N/S/E/W out to vision.
         // (cell_x, cell_y, sugar, spice, dist)
@@ -608,8 +611,13 @@ impl Model {
             cand.push((cx, cy, self.val_s[oidx], self.val_t[oidx], 0));
             for d in 1..=vision {
                 for &(dx, dy) in &DIRS {
-                    let nx = wrap(cx + dx * d, self.w);
-                    let ny = wrap(cy + dy * d, self.h);
+                    let rx = cx + dx * d;
+                    let ry = cy + dy * d;
+                    if bounded && (rx < 0 || rx >= self.w || ry < 0 || ry >= self.h) {
+                        continue; // BOUNDED (--split): off-map cell skipped, not wrapped
+                    }
+                    let nx = wrap(rx, self.w);
+                    let ny = wrap(ry, self.h);
                     if nx == cx && ny == cy {
                         continue;
                     }
@@ -701,6 +709,7 @@ impl Model {
         let mut order: Vec<usize> =
             (0..self.agents.len()).filter(|&i| self.agents[i].alive).collect();
         self.model_rng.shuffle(&mut order);
+        let bounded = self.bounded;
 
         for oi in 0..order.len() {
             let a = order[oi];
@@ -711,8 +720,13 @@ impl Model {
             let mut partners: Vec<usize> = Vec::new();
             let (ax, ay) = (self.agents[a].x, self.agents[a].y);
             for &(dx, dy) in &DIRS {
-                let nx = wrap(ax + dx, self.w);
-                let ny = wrap(ay + dy, self.h);
+                let rx = ax + dx;
+                let ry = ay + dy;
+                if bounded && (rx < 0 || rx >= self.w || ry < 0 || ry >= self.h) {
+                    continue; // BOUNDED (--split): off-map neighbour skipped, not wrapped
+                }
+                let nx = wrap(rx, self.w);
+                let ny = wrap(ry, self.h);
                 let o = self.occ[self.idx(nx, ny)];
                 if o >= 0 {
                     let j = o as usize;
@@ -756,6 +770,7 @@ impl Model {
 
     /// Crossover phase (= herding) — model-mediated. VERBATIM from SugarscapeModel._herd.
     fn model_herd(&mut self) {
+        let bounded = self.bounded;
         for hi in 0..self.agents.len() {
             if !self.agents[hi].alive || !self.agents[hi].herder {
                 continue;
@@ -773,8 +788,13 @@ impl Model {
             }
             let (hx, hy) = (self.agents[hi].x, self.agents[hi].y);
             for &(dx, dy) in &DIRS {
-                let nx = wrap(hx + dx, self.w);
-                let ny = wrap(hy + dy, self.h);
+                let rx = hx + dx;
+                let ry = hy + dy;
+                if bounded && (rx < 0 || rx >= self.w || ry < 0 || ry >= self.h) {
+                    continue; // BOUNDED (--split): off-map neighbour skipped, not wrapped
+                }
+                let nx = wrap(rx, self.w);
+                let ny = wrap(ry, self.h);
                 let o = self.occ[self.idx(nx, ny)];
                 if o < 0 {
                     continue;
@@ -863,6 +883,7 @@ impl Model {
     /// Distributed-GA reproduction — model-mediated. VERBATIM from SugarscapeModel._reproduce.
     fn model_reproduce(&mut self) {
         let snap = self.agents.len(); // snapshot — children appended but do not act
+        let bounded = self.bounded;
         for i in 0..snap {
             if !self.agents[i].alive || self.agents[i].theta <= 0.0 {
                 continue;
@@ -878,8 +899,13 @@ impl Model {
             let (px, py) = (self.agents[i].x, self.agents[i].y);
             let mut empties: Vec<i64> = Vec::new();
             for &(dx, dy) in &DIRS {
-                let nx = wrap(px + dx, self.w);
-                let ny = wrap(py + dy, self.h);
+                let rx = px + dx;
+                let ry = py + dy;
+                if bounded && (rx < 0 || rx >= self.w || ry < 0 || ry >= self.h) {
+                    continue; // BOUNDED (--split): off-map empty-cell candidate skipped, not wrapped
+                }
+                let nx = wrap(rx, self.w);
+                let ny = wrap(ry, self.h);
                 let cell = self.idx(nx, ny);
                 if self.occ[cell] < 0 {
                     empties.push(cell as i64);

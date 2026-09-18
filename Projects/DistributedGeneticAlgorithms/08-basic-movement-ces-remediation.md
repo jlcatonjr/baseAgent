@@ -72,3 +72,27 @@ project's other evidence-driven deviations (GA-determined gamma, the `reservatio
 single Leontief survival rule). It changes the emitted traces for every configuration, so the
 parity firewall's byte-identical baseline was intentionally reset and all fixtures regenerated; the
 deterministic `--selftest` primitives (trade/reservation) are untouched and still match Python.
+
+---
+
+## Follow-up — the NW/SE directional bias was the TORUS
+
+After the CES fix, a **small proportion** of agents still showed an up-left (NW) / down-right (SE)
+bias, building up along the mineable margins. Instrumentation found the cause: the grid was a
+**torus**, and ~**1.0% of moves** (67 of 6831 over 60 ticks, **every one an edge agent**) were
+wrap-arounds across the map.
+
+A torus is topologically incompatible with a **diagonal** SW→NE divide: the divide cannot close on
+a torus, so the sugar (NW) and spice (SE) regions acquire a *second, unintended seam* along the map
+edges, and edge agents teleport across it — the NW/SE bias.
+
+**Fix:** the split supply-chain map is now **bounded** (non-toroidal) — a supply chain is crossed at
+the divide, not wrapped around the edge. Neighbour/candidate cells whose raw coordinate falls outside
+the grid are skipped (not wrapped) in movement, market matching, herding, and reproduction. The
+**peaks map stays toroidal** (classic Sugarscape, torus-symmetric). Applied to all six
+implementations + the wasm host.
+
+**Result:** wrap moves → **0**; the NW/SE bias is eliminated and the margin buildup roughly halves
+(7%→3%, the remainder being ordinary foraging). Parity: the peaks (canonical + `--basic`) fixtures
+are **byte-identical** (only the `--split` path changed); only the split fixtures were regenerated.
+`check_dga` and all four `check_dga_native` still PASS.

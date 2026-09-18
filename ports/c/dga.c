@@ -140,6 +140,7 @@ struct DgaAgent {
     /* scoped-view backing refs + private rng (POLA: used only for own site/vision + own draws) */
     Grid *grid; Field *field; ba_rng *rng;
     bool traded;                   /* per-tick market flag (mirrors Python's traded set) */
+    bool bounded;                  /* true ⇒ non-toroidal (split map): out-of-bounds neighbours SKIPPED */
 };
 
 /* -- valuation (computed from OWN state only) ------------------------------------------------- */
@@ -201,7 +202,14 @@ static int view_look(const DgaAgent *a, Cand *out, int max) {
     static const int dirs[4][2] = { {1,0},{-1,0},{0,1},{0,-1} };
     for (int d = 1; d <= a->vision && n < max; ++d)
         for (int k = 0; k < 4 && n < max; ++k) {
-            int nx = wrap(cx + dirs[k][0] * d, g->w), ny = wrap(cy + dirs[k][1] * d, g->h);
+            int nx, ny;
+            if (a->bounded) {                                    /* split: non-toroidal — skip, don't wrap */
+                int rx = cx + dirs[k][0] * d, ry = cy + dirs[k][1] * d;
+                if (rx < 0 || rx >= g->w || ry < 0 || ry >= g->h) continue;  /* out of bounds → no candidate */
+                nx = rx; ny = ry;
+            } else {
+                nx = wrap(cx + dirs[k][0] * d, g->w); ny = wrap(cy + dirs[k][1] * d, g->h);
+            }
             if (nx == cx && ny == cy) continue;
             if (g->occ[ny * g->w + nx] != NULL) continue;        /* occupied sites excluded */
             int j = ny * f->w + nx;
@@ -319,7 +327,14 @@ static int mkt_neighbours(Grid *g, DgaAgent *a, DgaAgent **out) {
     static const int dirs[4][2] = { {1,0},{-1,0},{0,1},{0,-1} };
     int n = 0;
     for (int k = 0; k < 4; ++k) {
-        int nx = wrap(a->x + dirs[k][0], g->w), ny = wrap(a->y + dirs[k][1], g->h);
+        int nx, ny;
+        if (a->bounded) {                                        /* split: non-toroidal — skip, don't wrap */
+            int rx = a->x + dirs[k][0], ry = a->y + dirs[k][1];
+            if (rx < 0 || rx >= g->w || ry < 0 || ry >= g->h) continue;
+            nx = rx; ny = ry;
+        } else {
+            nx = wrap(a->x + dirs[k][0], g->w); ny = wrap(a->y + dirs[k][1], g->h);
+        }
         DgaAgent *occ = g->occ[ny * g->w + nx];
         if (occ && occ->base.alive && occ != a && !occ->traded) out[n++] = occ;
     }
@@ -337,6 +352,7 @@ typedef struct {
     long births; uint64_t next_aid;
     long ticks;
     bool breed_evolve;   /* true = breeds="evolve" (default, mixed+GA); false = breeds="basic" (--basic, all Basic) */
+    bool bounded;        /* true ⇒ split supply-chain map is NON-toroidal (edges not wrapped); false ⇒ toroidal peaks */
 } Model;
 
 /* substream namespaces so genome / movement / herd keys never collide (RNG differs from Python;
@@ -411,6 +427,7 @@ static DgaAgent *agent_new(Model *m, uint64_t aid, Breed breed) {
     DgaAgent *a = calloc(1, sizeof(*a));
     a->base.aid = aid; a->base.alive = true; a->base.step = dga_move_step; a->base.endowment = a;
     a->breed = breed; a->grid = m->grid; a->field = m->field;
+    a->bounded = m->bounded;   /* split ⇒ non-toroidal neighbourhood (set on the model before agents build) */
     a->rng = ba_rng_substream(m->seed, aid);   /* private movement/child-creation stream (POLA) */
     a->gamma = 1.0; a->herd_metric = 0;
     return a;
@@ -422,6 +439,7 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
     Model *m = calloc(1, sizeof(*m));
     m->seed = seed; m->model_rng = ba_rng_new(seed);
     m->breed_evolve = !basic;   /* --basic ⇒ all-Basic breed (no per-agent breed draws); default is evolve */
+    m->bounded = split;         /* the supply-chain split map is NON-toroidal; the peaks default stays toroidal */
     m->grid = grid_new(w, h); m->field = field_new(w, h, growback);
     m->mkt.max_units = 50; m->mkt.period_price = NAN;
     m->crossover_rate = crossover_rate; m->next_aid = n;
@@ -520,7 +538,14 @@ static void model_herd(Model *m) {
             else snapshot_best(h, live);
         }
         for (int k = 0; k < 4; ++k) {
-            int nx = wrap(h->x + dirs[k][0], m->grid->w), ny = wrap(h->y + dirs[k][1], m->grid->h);
+            int nx, ny;
+            if (m->bounded) {                                    /* split: non-toroidal — skip, don't wrap */
+                int rx = h->x + dirs[k][0], ry = h->y + dirs[k][1];
+                if (rx < 0 || rx >= m->grid->w || ry < 0 || ry >= m->grid->h) continue;
+                nx = rx; ny = ry;
+            } else {
+                nx = wrap(h->x + dirs[k][0], m->grid->w); ny = wrap(h->y + dirs[k][1], m->grid->h);
+            }
             DgaAgent *occ = m->grid->occ[ny * m->grid->w + nx];
             if (occ == NULL || occ == h || !occ->base.alive) continue;
             double f = herd_fitness(occ);
@@ -567,7 +592,14 @@ static void model_reproduce(Model *m) {
         if (!((double)p->good_sugar > crit_s && p->good_spice > crit_t)) continue;  /* can_reproduce */
         int ex[4]; int ne = 0;
         for (int k = 0; k < 4; ++k) {
-            int nx = wrap(p->x + dirs[k][0], m->grid->w), ny = wrap(p->y + dirs[k][1], m->grid->h);
+            int nx, ny;
+            if (m->bounded) {                                    /* split: non-toroidal — skip, don't wrap */
+                int rx = p->x + dirs[k][0], ry = p->y + dirs[k][1];
+                if (rx < 0 || rx >= m->grid->w || ry < 0 || ry >= m->grid->h) continue;
+                nx = rx; ny = ry;
+            } else {
+                nx = wrap(p->x + dirs[k][0], m->grid->w); ny = wrap(p->y + dirs[k][1], m->grid->h);
+            }
             if (m->grid->occ[ny * m->grid->w + nx] == NULL) ex[ne++] = ny * m->grid->w + nx;
         }
         if (ne == 0) continue;                   /* no room this tick */
