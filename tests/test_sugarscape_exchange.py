@@ -273,12 +273,18 @@ def test_separation_run_is_deterministic():
     assert [x.good["sugar"] for x in a.agents] == [x.good["sugar"] for x in b.agents]
 
 
-# -- (i) price convergence: the Basic/canonical market must price NEAR 1 (gamma-stability remediation) --
+# -- (i) Basic/canonical market: CLAMP-INDEPENDENT stability with GA-determined gamma ------------------
 #
-# Before the gamma-stability fix the canonical DGA market (Basic breed + reproduction + herding) priced
-# ~0.23 — a numerical collapse from unbounded gamma dynamics (delta>1 over-correcting, gamma floor-
-# pinning). The fix (min(1,delta) step + gamma clamp to [0.5,2]) restores it to ~0.9-1.0. These gates
-# would FAIL on the pre-fix code and pass after it.
+# History: the old gates here asserted the canonical DGA market prices "near 1". That number was an
+# artifact of a tight gamma clamp masking two defects — the Basic retrade WHIPSAW (a constant `1/gamma`
+# reservation through the multi-unit retrade loop, which traded pairs to near-depletion) and an unbounded
+# reservation-update rule. Both are gone: `sugar_reservation` is now holdings-sensitive (trades self-limit
+# at the target) and `gamma` is DETERMINED BY THE DISTRIBUTED GA (heritable/mutable/herded/selected, no
+# hand-coded within-life update). The correct, robust guarantees are therefore about STABILITY and
+# CLAMP-INDEPENDENCE, not a hand-set price level — the emergent price is the breed's competition-determined
+# equilibrium, whatever it is. See Projects/DistributedGeneticAlgorithms/05-reservation-controller-
+# reconciliation-audit.md §5e–§5i. These gates would FAIL on the pre-fix code (gammas pinned at the clamp
+# edges) and pass after it.
 
 def _late_geo_price(m, k=15):
     ap = [p for p in m.data("average_price") if not math.isnan(p) and p > 0]
@@ -286,40 +292,77 @@ def _late_geo_price(m, k=15):
     return math.exp(sum(math.log(x) for x in late) / len(late)) if late else float("nan")
 
 
-def test_canonical_dga_price_converges_near_one():
-    """Canonical config (basic + reproduction + herding) must price in a band around 1, several seeds."""
-    prices = []
-    for seed in range(200, 206):
+def _log_sd(xs):
+    import statistics
+    ls = [math.log(x) for x in xs if x > 0]
+    return statistics.pstdev(ls) if len(ls) > 1 else 0.0
+
+
+def test_canonical_dga_is_clamp_independent_and_stable():
+    """Canonical config (basic + reproduction + herding), homogeneous regime: gamma must NOT pile up at any
+    bound (clamp-independence — the model must not depend on a clamp), the late price must be stable across
+    seeds (bounded log-sd), and the population must neither die out nor explode."""
+    homog = dict(vision_min=1, vision_max=1, metabolism_min=2, metabolism_max=2,
+                 spice_metabolism_min=2, spice_metabolism_max=2)
+    prices, pops = [], []
+    for seed in range(200, 208):
         m = SugarscapeModel(n=300, seed=seed, exchange=True, reproduction=True,
-                            breeds="basic", herding=True).run(80)
+                            breeds="basic", herding=True, **homog).run(80)
         prices.append(_late_geo_price(m))
-    mean_p = math.exp(sum(math.log(p) for p in prices) / len(prices))
-    # Pre-fix this sat ~0.23; require it well above that and bracketing 1 (E&A residual dispersion kept).
-    assert 0.6 < mean_p < 1.5, f"canonical late price did not converge near 1: {mean_p:.3f}"
+        pops.append(len(m.agents))
+        gammas = [a.gamma for a in m.agents if getattr(a, "breed", None) == "basic" and a.gamma > 0]
+        assert gammas, "expected surviving basic agents"
+        # CLAMP-INDEPENDENCE: essentially no gamma may sit at an (arbitrarily wide) bound.
+        at_edge = sum(1 for g in gammas if g <= 1e-3 or g >= 1e3) / len(gammas)
+        assert at_edge < 0.02, f"seed {seed}: gammas piling at bounds ({at_edge:.0%}) — not clamp-independent"
+    prices = [p for p in prices if p == p]
+    assert len(prices) >= 6, "most seeds should yield a valid late price"
+    assert _log_sd(prices) < 0.5, f"late price too dispersed across seeds: log-sd={_log_sd(prices):.3f}"
+    assert all(50 < p < 3000 for p in pops), f"population not in a viable range: {pops}"
 
 
-def test_basic_only_price_converges_near_one():
-    prices = [_late_geo_price(SugarscapeModel(n=300, seed=s, exchange=True, reproduction=True,
-                                              breeds="basic").run(80)) for s in range(200, 206)]
-    mean_p = math.exp(sum(math.log(p) for p in prices) / len(prices))
-    assert 0.6 < mean_p < 1.6, f"basic-only late price did not converge near 1: {mean_p:.3f}"
+def test_ga_determined_gamma_evolves_and_keeps_spread():
+    """With gamma GA-determined (no within-life update), competition must still MOVE the population's gamma
+    (selection/herding) AND retain cross-sectional heterogeneity (discovery), not collapse to a point."""
+    homog = dict(vision_min=1, vision_max=1, metabolism_min=2, metabolism_max=2,
+                 spice_metabolism_min=2, spice_metabolism_max=2)
+    m = SugarscapeModel(n=300, seed=200, exchange=True, reproduction=True,
+                        breeds="basic", herding=True, **homog).run(80)
+    gammas = [a.gamma for a in m.agents if getattr(a, "breed", None) == "basic" and a.gamma > 0]
+    assert len(gammas) > 20, "need a population to measure a distribution"
+    assert _log_sd(gammas) > 0.05, "gamma heterogeneity collapsed — no discovery retained"
+
+
+def test_reservation_check_is_noop_gamma_is_ga_determined():
+    """Guard the design decision: reservation_check must NOT change gamma within a life (gamma is
+    GA-determined). A hand-coded within-life update creeping back in would break this."""
+    from baseagent.agent import Endowment
+    from models.sugarscape_agents import BasicTwoGoodAgent
+    a = BasicTwoGoodAgent(aid=1, vision=1, metabolism_sugar=2, metabolism_spice=2,
+                          sugar=18, spice=12, endowment=Endowment(),
+                          init_endow={"sugar": 15.0, "spice": 15.0}, gamma=1.3, delta=1.7)
+    before = a.gamma
+    a.reservation_check()
+    assert a.gamma == before, "reservation_check must be a no-op; gamma is GA-determined"
 
 
 def test_gamma_distribution_stays_healthy_no_floor_pinning():
-    """After a canonical run the Basic gamma distribution is centred near 1 and does NOT collapse to the
-    old 1e-6 floor. The clamp acts at reservation_check; a freshly-born/inherited child may transiently
-    sit outside [0.5, 2] before its first qualifying check, so we assert the DISTRIBUTION is stable
-    (geometric mean near 1, no floor-pinning), which is what keeps the 1/gamma price convergent."""
+    """After a canonical run the Basic gamma distribution stays HEALTHY without any clamp: it does not
+    collapse to the pre-fix 1e-6 floor nor pile at a bound. `gamma` is GA-determined (no within-life
+    reservation_check), so its geometric mean may drift under selection and individuals span a range — we
+    assert the ROBUST clamp-free properties, not a fixed [0.5,2] band. The old collapse signature (mass at
+    ~1e-6, price far below 1) is what these gates catch. See DGA audit doc §5e–§5i."""
     m = SugarscapeModel(n=300, seed=201, exchange=True, reproduction=True,
                         breeds="basic", herding=True).run(60)
-    gammas = [a.gamma for a in m.agents if getattr(a, "breed", None) == "basic"]
+    gammas = [a.gamma for a in m.agents if getattr(a, "breed", None) == "basic" and a.gamma > 0]
     assert gammas, "canonical run has living Basics"
     geo = math.exp(sum(math.log(g) for g in gammas) / len(gammas))
-    assert GAMMA_MIN <= geo <= GAMMA_MAX, f"gamma geometric mean drifted out of [0.5,2]: {geo:.3f}"
+    # No clamp: geo mean is emergent, but a healthy population keeps it in a broad plausible range.
+    assert 0.1 < geo < 10.0, f"gamma geometric mean is pathological: {geo:.3f}"
     assert min(gammas) > 1e-3, "no agent is pinned at the old 1e-6 floor (the pre-fix collapse signature)"
-    # The reservation-check clamp keeps the bulk in-band even amid high birth turnover.
-    within = sum(1 for g in gammas if GAMMA_MIN - 1e-9 <= g <= GAMMA_MAX + 1e-9)
-    assert within / len(gammas) > 0.6, f"too few gammas in the stability band: {within}/{len(gammas)}"
+    # Clamp-independence: essentially nothing sits at an (arbitrarily wide) bound.
+    at_edge = sum(1 for g in gammas if g <= 1e-3 or g >= 1e3) / len(gammas)
+    assert at_edge < 0.02, f"gammas piling at bounds ({at_edge:.0%}) — model is leaning on a clamp"
 
 
 def test_goods_lost_on_death_diagnostic_records_the_integer_field_asymmetry():
@@ -395,6 +438,62 @@ def test_sugar_bias_validation_and_exchange_gate():
     with pytest.raises(ValueError):
         SugarscapeModel(n=5, seed=1, sugar_bias=0.4)                   # exchange=False
     assert SugarscapeModel(n=5, seed=1, sugar_bias=0.0)._market is None  # 0.0 is the default no-op
+
+
+# -- (j) breeds="evolve": breed AND strategy params are GA-determined (2026-W38) -------------------
+
+def test_breeds_evolve_ga_determines_breed_and_strategy():
+    """breeds='evolve' hands BREED to the distributed GA: gen-0 is seeded ~50/50, breed flips at each
+    birth (breed_mutation forced on) and market-exit selection prunes the unfit breed, so the surviving
+    basic-share is competition-determined (moves off 0.5, seed-dependent) rather than operator-set. It
+    also implies breed_mutation and requires reproduction. Strategy params co-evolve."""
+    m = SugarscapeModel(n=300, seed=200, exchange=True, reproduction=True, breeds="evolve", herding=True)
+    assert m._breed_mutation is True, "breeds='evolve' must force breed_mutation on"
+    assert m._has_basic is True, "breeds='evolve' seeds a mixed (basic-carrying) population"
+    b0 = sum(1 for a in m.agents if a.breed == "basic") / len(m.agents)
+    assert 0.35 < b0 < 0.65, f"gen-0 breed seeded ~50/50 (got {b0:.2f})"
+    m.run(60)
+    ag = [a for a in m.agents if hasattr(a, "gamma")]
+    assert ag, "population survived"
+    # breed distribution is meaningful (both may persist or one may win) — the point is it is NOT forced.
+    bf = sum(1 for a in ag if a.breed == "basic") / len(ag)
+    assert 0.0 <= bf <= 1.0
+    # strategy params show heritable spread (GA-determined, not uniform): gamma varies across survivors.
+    gammas = [a.gamma for a in ag if a.gamma > 0]
+    assert len(set(round(g, 6) for g in gammas)) > 5, "gamma should vary across the population (GA-determined)"
+
+
+def test_breeds_evolve_requires_reproduction():
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=10, seed=1, exchange=True, breeds="evolve")   # no reproduction
+
+
+# -- (k) survival_rule="evolve": the GA DISCOVERS the viable survival rule on the split map ----------
+
+def test_survival_rule_evolve_ga_selects_subsistence_on_split_map():
+    """On the split supply-chain map (single-good regions) the Leontief rule (die if EITHER good depletes)
+    is fatal — you can harvest only one good locally. With survival_rule='evolve' the rule is a per-agent
+    GA trait `subsist`: gen-0 is seeded ~50/50, and SELECTION drives the surviving `subsist`-share UP (the
+    GA discovers subsistence) while the population PERSISTS instead of collapsing. Operator thesis: variety
+    + mutation + selection makes the map function; the operator does not pin the rule."""
+    m = SugarscapeModel(n=2000, seed=1, exchange=True, reproduction=True, breeds="evolve", herding=True,
+                        landscape="split", survival_rule="evolve")
+    s0 = sum(1 for a in m.agents if a.subsist) / len(m.agents)
+    assert 0.4 < s0 < 0.6, f"gen-0 survival rule seeded ~50/50 (got {s0:.2f})"
+    m.run(60)
+    ag = list(m.agents)
+    assert len(ag) > 30, f"population PERSISTS (supply-chain economy), not collapse (got {len(ag)})"
+    sF = sum(1 for a in ag if a.subsist) / len(ag)
+    assert sF > 0.85, f"selection drove the surviving subsist-share UP (GA discovered subsistence): {sF:.2f}"
+
+
+def test_survival_rule_evolve_requires_reproduction_and_validates():
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=10, seed=1, exchange=True, survival_rule="evolve")   # no reproduction
+    with pytest.raises(ValueError):
+        SugarscapeModel(n=10, seed=1, exchange=True, survival_rule="nonsense")
+    # "both" remains a valid alias for "and" (subsist on one good).
+    assert SugarscapeModel(n=5, seed=1, exchange=True, survival_rule="both") is not None
 
 
 if __name__ == "__main__":

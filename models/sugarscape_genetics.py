@@ -62,14 +62,13 @@ def draw_theta(rng) -> float:
     return math.exp(rng.random() * (math.log(THETA_MAX) - math.log(THETA_MIN)) + math.log(THETA_MIN))
 
 
-GAMMA_MIN = 0.5        # Basic reservation-ratio bounds (paper Table 4: ln gamma ~ U(ln 1/2, ln 2)).
-GAMMA_MAX = 2.0        # Single source for the initial draw AND the end-of-period stability clamp
-#                        (`reservation_check`): the gamma dynamics diverge without a ceiling (a `delta`
-#                        drawn > 1 over-corrects and pins gamma at the floor), collapsing the `1/gamma`
-#                        price far below 1. Clamping the adaptive gamma to this symmetric log-range is a
-#                        deliberate stability bound — it trades some preference-adaptation range for the
-#                        price convergence the operator prioritises (a wider bound measurably worsens
-#                        convergence). See `BasicTwoGoodAgent.reservation_check`.
+GAMMA_MIN = 0.5        # Basic reservation-ratio INITIAL-DRAW range (paper Table 4: ln gamma ~
+GAMMA_MAX = 2.0        # U(ln 1/2, ln 2); the same range seeds `draw_delta`). This bounds ONLY the initial
+#                        draw. `gamma` is NOT clamped anywhere after birth — it is a GA-determined trait
+#                        (heritable/mutable/herded/selected), and there is deliberately NO end-of-period
+#                        adaptive clamp: a correct model must not depend on one (see the DGA audit doc §5i).
+#                        There is no `GAMMA_CLAMP_*` constant — the earlier adaptive clamp was removed when
+#                        `BasicTwoGoodAgent.reservation_check` became a no-op.
 
 
 def draw_gamma(rng) -> float:
@@ -79,13 +78,11 @@ def draw_gamma(rng) -> float:
 
 
 def draw_delta(rng) -> float:
-    """Draw an initial Basic preference-change rate `delta` with `ln(delta) ~ U(ln 0.5, ln 2)` (paper
-    Table 4): the fraction of the full adjustment toward the reproduction ratio taken each period.
-
-    NOTE: `delta` is documented as a *fraction* of the full adjustment, so a value > 1 is an
-    over-correction. `reservation_check` therefore caps the *effective* step at `min(1.0, delta)`; the
-    stored/heritable `delta` keeps its drawn value (parity of the genome), only its per-period effect is
-    bounded to a contraction toward the target ratio."""
+    """Draw a Basic `delta` with `ln(delta) ~ U(ln 0.5, ln 2)` (paper Table 4). Historically `delta` was
+    the per-period preference-change rate consumed by `reservation_check`. That within-life adjustment was
+    removed (`reservation_check` is now a no-op; `gamma` is GA-determined — see the DGA audit doc §5i), so
+    `delta` is retained ONLY as a heritable/mutable genome slot (drawn, inherited, herded) for genome
+    parity and any future use; it no longer drives a within-life gamma update."""
     return math.exp(rng.random() * (math.log(GAMMA_MAX) - math.log(GAMMA_MIN)) + math.log(GAMMA_MIN))
 
 

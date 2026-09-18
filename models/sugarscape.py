@@ -46,11 +46,12 @@ class SugarscapeModel(Model):
 
     def __init__(self, n: int = 400, width: int = 50, height: int = 50, growback: int = 1,
                  vision_max: int = 6, metabolism_max: int = 4,
+                 vision_min: int = 1, metabolism_min: int = 1, spice_metabolism_min: int = 1,
                  sugar_min: int = 5, sugar_max: int = 25, seed: int = 0,
                  llm_agents: object = False, backend: object = None,
                  llm_budget: Optional[int] = None, llm_agent_cls: object = None,
                  exchange: bool = False, decisions: str = "rule", separation: int = 0,
-                 sugar_bias: float = 0.0,
+                 sugar_bias: float = 0.0, landscape: str = "peaks",
                  spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
                  survival_rule: str = "either", reproduction: bool = False,
                  breeds: object = "optimizer", herding: bool = False,
@@ -64,6 +65,13 @@ class SugarscapeModel(Model):
                  agentic_harness: bool = False, harness_prob: float = 0.0) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         self.grid = Grid(width, height, torus=True)
+        # Agent-heterogeneity floors. Vision ~ U[vision_min, vision_max], metabolism ~ U[metab_min,
+        # metab_max] per good. Defaults (min=1) preserve the classic heterogeneous Epstein-Axtell setup.
+        # Set min==max for a HOMOGENEOUS population (e.g. vision_min=vision_max=1, metab_min=metab_max=2),
+        # the regime under which the authors' reference market prices near unity (see DGA audit doc §7).
+        self._vision_min = int(vision_min)
+        self._metabolism_min = int(metabolism_min)
+        self._spice_metabolism_min = int(spice_metabolism_min)
 
         # EXCHANGE tier — OPT-IN, default OFF. When off, the construction below is the LITERAL single-good
         # path (byte-identical, adversarial C2 parity firewall). When on, a two-good landscape + market are
@@ -81,7 +89,29 @@ class SugarscapeModel(Model):
                 "separation>0 requires exchange=True — the sugar/spice dividing line is only defined "
                 "over the two-good landscape."
             )
+        # LANDSCAPE MODE guards.
+        if landscape not in ("peaks", "split"):
+            raise ValueError(f"landscape must be 'peaks' | 'split' (got {landscape!r}).")
+        if landscape == "split" and not self._exchange:
+            raise ValueError(
+                "landscape='split' requires exchange=True — it is a two-good (sugar/spice) split map."
+            )
+        if landscape == "split" and separation > 0:
+            raise ValueError(
+                "landscape='split' and separation>0 are alternative separation mechanisms; the split map "
+                "is already a hard single-good-per-region cut, so `separation` (a contour nudge on the "
+                "'peaks' map) does not apply. Use one or the other."
+            )
         self._separation = separation
+        # LANDSCAPE MODE (opt-in). "peaks" (default) = the interleaved opposed peak-pairs (sugar NE/SW,
+        # spice NW/SE) — both goods reachable within most regions; supply-chain pressure is soft and the
+        # `separation` knob sharpens it along a contour. "split" = the map is CUT ALONG THE SW->NE DIAGONAL
+        # into two single-good regions: a sugar mountain in the y>x triangle, a spice mountain in the y<x
+        # triangle, each good ZERO on the other side. Every agent can harvest only ONE good locally and
+        # must cross the divide (or trade at the border) to consume both — a genuine supply chain. This is
+        # the classic w/o-exchange two-peak map split in half (one peak per half), an explicit, harder
+        # separation than any `separation` value on the "peaks" map.
+        self._landscape = landscape
         # MAP-BIAS SLIDER (opt-in, default 0.0 = balanced). Scales patch capacities so the GLOBAL
         # balance metric (Σsugar_cap − Σspice_cap)/(Σsugar_cap + Σspice_cap) equals `sugar_bias`
         # (exactly, when the base map is symmetric — the default opposed landscape is). Positive → a
@@ -107,7 +137,20 @@ class SugarscapeModel(Model):
         self._agentic_harness = bool(agentic_harness)
         self._harness_prob = float(harness_prob)
         self.harness_decisions = 0     # cumulative living harness-agent activations (telemetry)
+        # SURVIVAL RULE. "either" (Leontief, default) | "and" (subsist on one good) | "evolve" (the rule
+        # is a GA-DETERMINED per-agent trait `subsist`: gen-0 seeded ~50/50, mutated at each birth, pruned
+        # by selection — so on a supply-chain map the GA DISCOVERS the viable rule from variety rather than
+        # the operator pinning it). "evolve" requires reproduction (the rule evolves at births).
+        if survival_rule not in ("either", "and", "both", "evolve"):
+            raise ValueError(
+                f"survival_rule must be 'either' | 'and'/'both' | 'evolve' (got {survival_rule!r}).")
         self._survival_rule = survival_rule
+        self._survival_evolve = (survival_rule == "evolve")
+        if self._survival_evolve and not bool(reproduction):
+            raise ValueError(
+                "survival_rule='evolve' requires reproduction=True — the per-agent survival rule is a GA "
+                "trait realized/mutated at births."
+            )
         self._trade_manager = None
         self._trade_budget = llm_budget
         self.trade_backend_decisions = 0     # trade-tier H4 telemetry (backend decided a reservation)
@@ -125,17 +168,26 @@ class SugarscapeModel(Model):
         self.births = 0
         # HEURISTIC-BREED + HERDING tier (Stage C2) — OPT-IN, default OFF. `breeds`: "optimizer" (all
         # Optimizer, byte-identical to C1) | "basic" (all Basic) | a fraction in (0,1] = share Basic
-        # (rng-selected). `herding` enables the crossover operator (fittest-partner trait copy at
-        # `crossover_rate`). Both are meaningful only with the two-good market and the rule valuation, so
-        # they REQUIRE exchange=True + decisions="rule". `breed_mutation` (Stage C3) lets a child flip
-        # breed at its mutation rate (paper p.10); with it OFF, breed is fixed at construction and evolves
-        # only via reproduction/selection (byte-identical to C2). When ON, every agent draws a full latent
-        # genome (Optimizers too) so a flip inherits gamma/delta rather than re-drawing.
+        # (rng-selected) | "evolve" (breed is GA-DETERMINED — see below). `herding` enables the crossover
+        # operator (fittest-partner trait copy at `crossover_rate`). Both are meaningful only with the
+        # two-good market and the rule valuation, so they REQUIRE exchange=True + decisions="rule".
+        # `breed_mutation` (Stage C3) lets a child flip breed at its mutation rate (paper p.10); with it
+        # OFF, breed is fixed at construction and evolves only via reproduction/selection. When ON, every
+        # agent draws a full latent genome (Optimizers too) so a flip inherits gamma/delta.
+        #
+        # `breeds="evolve"` (2026-W38): BREED is DETERMINED BY THE DISTRIBUTED GA, not the operator — the
+        # gen-0 population is seeded MIXED (per-agent Bernoulli), breed flips at each birth (breed_mutation
+        # forced on), and market-exit selection prunes the unfit breed. So which strategy type persists is
+        # discovered by competition + survival + mutation, exactly like every scalar genome trait. Pair
+        # with `herding=True` to also GA-determine the herder strategy and crossover-spread the scalar
+        # traits; then breed AND all related parameters (theta, gamma, delta, mut_rate, herder,
+        # herd_metric) are GA-determined. Requires reproduction=True (a new breed is realized only at birth).
+        self._breed_evolve = (breeds == "evolve")
         self._breeds = breeds
         self._herding = bool(herding)
         self._crossover_rate = float(crossover_rate)
-        self._breed_mutation = bool(breed_mutation)
-        self._has_basic = not (breeds == "optimizer" or breeds == 0)
+        self._breed_mutation = bool(breed_mutation) or self._breed_evolve
+        self._has_basic = self._breed_evolve or not (breeds == "optimizer" or breeds == 0)
         if self._reproduction:
             if not self._exchange:
                 raise ValueError(
@@ -150,10 +202,10 @@ class SugarscapeModel(Model):
                 )
         # Fail-closed validation of the C2 knobs (consistent with the other constructor guards): breeds
         # must be a known label or a fraction in [0,1]; crossover_rate a probability in [0,1].
-        if not (breeds in ("optimizer", "basic") or (isinstance(breeds, (int, float))
+        if not (breeds in ("optimizer", "basic", "evolve") or (isinstance(breeds, (int, float))
                                                      and 0.0 <= float(breeds) <= 1.0)):
             raise ValueError(
-                f"breeds must be 'optimizer' | 'basic' | a fraction in [0,1] (got {breeds!r})."
+                f"breeds must be 'optimizer' | 'basic' | 'evolve' | a fraction in [0,1] (got {breeds!r})."
             )
         if not (0.0 <= self._crossover_rate <= 1.0):
             raise ValueError(
@@ -161,8 +213,9 @@ class SugarscapeModel(Model):
             )
         if self._breed_mutation and not self._reproduction:
             raise ValueError(
-                "breed_mutation=True requires reproduction=True — breed flips are applied at "
-                "reproduction (there is no other point at which a new breed is realized)."
+                ("breeds='evolve'" if self._breed_evolve else "breed_mutation=True")
+                + " requires reproduction=True — breed flips are applied at reproduction (there is no "
+                "other point at which a new breed is realized)."
             )
         if (self._has_basic or self._herding or self._breed_mutation):
             if not self._exchange or decisions != "rule":
@@ -270,11 +323,15 @@ class SugarscapeModel(Model):
                     "exchange tier's own decision backend is selected via `decisions`."
                 )
             self.field = SugarField(width, height, growback=growback, goods=("sugar", "spice"))
-            self._build_two_good_landscape(width, height)
+            if self._landscape == "split":
+                # SW->NE diagonal split: sugar-only y>x triangle, spice-only y<x triangle (supply chain).
+                self._build_split_landscape(width, height)
+            else:
+                self._build_two_good_landscape(width, height)
             # LANDSCAPE SEPARATION knob (opt-in, default 0 = no-op). Pushes each patch toward its
             # locally-dominant good, spatially separating sugar and spice. Applied to CAPACITY here at
             # construction (before agents), so growback maintains it; the 0 guard skips the call so the
-            # default landscape stays byte-identical (parity firewall).
+            # default landscape stays byte-identical (parity firewall). (Guarded off under "split".)
             if self._separation:
                 self._apply_separation(width, height)
             # Map-bias slider AFTER separation: separation is per-patch conserving (it preserves each
@@ -376,8 +433,8 @@ class SugarscapeModel(Model):
             return
 
         for i in range(n):
-            vision = self.rng.randint(1, vision_max)
-            metabolism = self.rng.randint(1, metabolism_max)
+            vision = self.rng.randint(self._vision_min, vision_max)
+            metabolism = self.rng.randint(self._metabolism_min, metabolism_max)
             sugar = self.rng.randint(sugar_min, sugar_max)
             is_llm = self._select_llm(llm_agents)
             cls = (llm_agent_cls or LLMSugarAgent) if is_llm else SugarAgent
@@ -412,15 +469,16 @@ class SugarscapeModel(Model):
         The genome draws use each agent's OWN private substream (POLA + cross-process reproducibility),
         not the shared model rng, so they cannot perturb the model-rng sequence either."""
         for i in range(n):
-            vision = self.rng.randint(1, vision_max)
-            m_sugar = self.rng.randint(1, metabolism_max)
-            m_spice = self.rng.randint(1, spice_metabolism_max)
+            vision = self.rng.randint(self._vision_min, vision_max)
+            m_sugar = self.rng.randint(self._metabolism_min, metabolism_max)
+            m_spice = self.rng.randint(self._spice_metabolism_min, spice_metabolism_max)
             sugar = self.rng.randint(sugar_min, sugar_max)
             spice = self.rng.randint(spice_min, spice_max)
             is_basic = self._select_basic()          # no model-rng draw unless breeds is a fraction
             theta = mut_rate = delta = 0.0
             gamma = 1.0
             herder, herd_metric = False, "wealth"
+            subsist = (self._survival_rule in ("and", "both"))  # fixed-mode default; "evolve" draws below
             # Genome is drawn only when a GA/heuristic/herding/breed-mutation tier is active; with all off
             # the exchange path draws nothing extra (parity). Draws come from a DISTINCT ("genome", i)
             # substream so they never correlate with the agent's movement rng and never touch model rng.
@@ -440,22 +498,25 @@ class SugarscapeModel(Model):
                     herd_metric = "children" if sub.random() < 0.5 else "wealth"
                 if self._policy:                      # S2: initial movement-policy weight genome
                     weights = draw_weights(sub)
+                if self._survival_evolve:             # GA-determined survival rule: seed ~50/50 (variety)
+                    subsist = sub.random() < 0.5
             if self._policy:
                 a = PolicyTwoGoodAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                        metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                        endowment=Endowment(), theta=theta, mut_rate=mut_rate,
-                                       herder=herder, herd_metric=herd_metric, weights=weights)
+                                       herder=herder, herd_metric=herd_metric, weights=weights, subsist=subsist)
             elif is_basic:
                 a = BasicTwoGoodAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                       metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                       endowment=Endowment(), theta=theta, mut_rate=mut_rate,
-                                      gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric)
+                                      gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric,
+                                      subsist=subsist)
             else:
                 a = TwoGoodSugarAgent(aid=i, vision=vision, metabolism_sugar=m_sugar,
                                       metabolism_spice=m_spice, sugar=sugar, spice=spice,
                                       endowment=Endowment(), theta=theta, mut_rate=mut_rate,
                                       gamma=gamma, delta=delta,   # latent for Optimizers (breed_mutation)
-                                      herder=herder, herd_metric=herd_metric)
+                                      herder=herder, herd_metric=herd_metric, subsist=subsist)
             self._assign_harness(a, i)   # off-sequence draw; no-op when the switch is off
             self.grid.place(a, cells[i])
             caps = dict(
@@ -480,9 +541,13 @@ class SugarscapeModel(Model):
         return self.rng.random() < float(llm_agents)
 
     def _select_basic(self) -> bool:
-        """Per-agent breed selection (mirrors `_select_llm`). `breeds="optimizer"`/0 → no draw (byte-
-        identical); `"basic"`/1 → all Basic (no draw); a fraction in (0,1) → a model-rng Bernoulli draw."""
+        """Per-agent gen-0 breed selection (mirrors `_select_llm`). `breeds="optimizer"`/0 → no draw (byte-
+        identical); `"basic"`/1 → all Basic (no draw); a fraction in (0,1) → a model-rng Bernoulli draw;
+        `"evolve"` → GA-determined breed, seeded 50/50 per agent (Bernoulli 0.5) so competition + mutation +
+        selection can take over from a mixed start."""
         b = self._breeds
+        if b == "evolve":
+            return self.rng.random() < 0.5
         if b == "optimizer" or b == 0:
             return False
         if b == "basic" or b == 1:
@@ -531,6 +596,42 @@ class SugarscapeModel(Model):
                                 cap = max(cap, ring_cap)
                                 break
                     self.field.set_capacity((x, y), cap, good)
+
+    def _build_split_landscape(self, width: int, height: int) -> None:
+        """SUPPLY-CHAIN map: the 50x50 field is cut along the SW->NE diagonal into two SINGLE-GOOD regions.
+
+        The classic w/o-exchange map's two peaks — (0.3w, 0.7h) and (0.7w, 0.3h) — already sit symmetric
+        across the diagonal `y==x`, so "one peak per half" is exact: a SUGAR mountain lives in the `y>x`
+        triangle and a SPICE mountain in the `y<x` triangle, each built from the same concentric `_RINGS`
+        as the single-good map. Each good is ZERO on the far side of the diagonal (and the `y==x` seam is
+        empty for both), so a patch yields at most ONE good. An agent can therefore harvest only sugar OR
+        only spice locally and must cross the divide — or trade at the border with an agent from the other
+        region — to consume both goods: a genuine, geographically-forced supply chain. The split is by the
+        NORMALIZED diagonal (patch centers `(y+0.5)/h` vs `(x+0.5)/w`) so it is correct for non-square
+        grids too. rng-free and per-patch independent (no draw-order/determinism effect)."""
+        sugar_peak = (round(0.30 * width), round(0.70 * height))   # in the y>x triangle
+        spice_peak = (round(0.70 * width), round(0.30 * height))   # in the y<x triangle
+
+        def ring_cap(x: int, y: int, peak) -> int:
+            px, py = peak
+            d = ((x - px) ** 2 + (y - py) ** 2) ** 0.5
+            for radius, cap in self._RINGS:
+                if d <= radius:
+                    return cap
+            return 0
+
+        for x in range(width):
+            for y in range(height):
+                sy, sx = (y + 0.5) / height, (x + 0.5) / width
+                if sy > sx:                                   # sugar-only triangle (NW of the diagonal)
+                    self.field.set_capacity((x, y), ring_cap(x, y, sugar_peak), "sugar")
+                    self.field.set_capacity((x, y), 0, "spice")
+                elif sy < sx:                                 # spice-only triangle (SE of the diagonal)
+                    self.field.set_capacity((x, y), 0, "sugar")
+                    self.field.set_capacity((x, y), ring_cap(x, y, spice_peak), "spice")
+                else:                                         # y==x seam: empty for both goods
+                    self.field.set_capacity((x, y), 0, "sugar")
+                    self.field.set_capacity((x, y), 0, "spice")
 
     def _apply_separation(self, width: int, height: int) -> None:
         """Increase the spatial separation of sugar and spice by pushing every patch toward its
@@ -653,7 +754,7 @@ class SugarscapeModel(Model):
                         a.reservation_check()
             for a in self.agents:
                 if a.alive:
-                    a.pay_metabolism(self._survival_rule)
+                    a.pay_metabolism()   # per-agent: uses the agent's own `subsist` (set by mode / evolved)
         if self._manager is not None:
             # H4 telemetry: tally who decided this tick (once per acting LLM agent), then reset the marker.
             for a in self.agents:
@@ -737,7 +838,7 @@ class SugarscapeModel(Model):
             # traits its breed carries (Optimizer: theta only, r fresh — byte-identical to Stage C1;
             # Basic: theta/gamma/delta/r). `self._herding` gates the extra Boolean-inheritance draws.
             child = parent.make_child(child_aid, gift, rng, self._herding, self._breed_mutation,
-                                      self._r_scale)
+                                      self._r_scale, survival_evolve=self._survival_evolve)
             if self._agentic_harness:
                 # Heritable minimal-harness membership. CRITICAL (audit): drawn from a DEDICATED
                 # `("harness", child_aid)` substream, NOT the parent's `rng` — mutating on the parent

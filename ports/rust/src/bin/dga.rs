@@ -12,9 +12,13 @@
 //! deterministic primitives, which are RNG-free and MUST match Python exactly).
 //!
 //! CANONICAL CONFIG (plan tmp/by-week/2026-W37/dga-all-languages.plan.md, DA1/DA9): exchange +
-//! reproduction + herding, decisions="rule", breeds="basic". decisions="rule" ⇒ every reservation
-//! markup stays 1.0. The whole shipped run is the BASIC breed; the Optimizer primitives are
-//! implemented for the deterministic self-test only.
+//! reproduction + herding, decisions="rule", breeds="evolve". decisions="rule" ⇒ every reservation
+//! markup stays 1.0. BREED is GA-DETERMINED (mirrors Python breeds="evolve"): the gen-0 population is
+//! seeded MIXED (per-agent Bernoulli 0.5), breed flips at each birth (breed_mutation forced on) via a
+//! gated mutate_boolean, and market-exit selection prunes the unfit breed — so which strategy type
+//! persists is decided by the distributed GA, not hardcoded. Both breeds carry the full genome
+//! (Optimizers hold gamma/delta latently); the Optimizer valuation is exercised in the live run as
+//! well as the deterministic self-test.
 //!
 //! Borrow-checker translation notes (vs the C pointer model):
 //!   - C keeps a growable population of heap pointers and an occupancy grid of pointers. Rust cannot
@@ -149,7 +153,16 @@ impl Side {
     /// DIRECTION indicator: reservation price for sugar in spice (higher ⇒ more eager to buy sugar).
     fn sugar_reservation(&self) -> f64 {
         if self.breed == Breed::Basic {
-            return if self.gamma > 0.0 { 1.0 / self.gamma } else { f64::INFINITY };
+            // holdings-sensitive reservation (spice/sugar)/gamma so trades self-limit at the
+            // target (fixes the Basic retrade whipsaw; see
+            // Projects/DistributedGeneticAlgorithms/05-reservation-controller-reconciliation-audit.md §5e).
+            if self.good_sugar <= 0 {
+                return f64::INFINITY;
+            } else if self.good_spice <= 0.0 {
+                return 1e-6;
+            }
+            let g = if self.gamma > 0.0 { self.gamma } else { 1e-6 };
+            return (self.good_spice / self.good_sugar as f64) / g;
         }
         self.reservation_mrs()
     }
@@ -387,11 +400,20 @@ impl Model {
             let m_spice = m.model_rng.randint(1, spice_metab_max);
             let sugar = m.model_rng.randint(sugar_min, sugar_max);
             let spice = m.model_rng.randint(spice_min, spice_max);
+            // breeds="evolve": BREED is GA-determined, seeded MIXED 50/50 per agent (_select_basic's
+            // `rng.random() < 0.5`). This is a MODEL-RNG draw and, mirroring Python's draw order, comes
+            // AFTER the vision/metab/holdings draws and BEFORE the genome substream (mutate_boolean at
+            // reproduction + market-exit selection take over from this mixed start).
+            let is_basic = m.model_rng.next_f64() < 0.5;
+            let breed = if is_basic { Breed::Basic } else { Breed::Optimizer };
             // genome from a DISTINCT ("genome", i) substream (never correlates with movement/model rng).
+            // breed_mutation is forced ON under "evolve", so the FULL genome is drawn for EVERY agent
+            // (both breeds): theta, mut_rate, THEN gamma, delta (Optimizers carry gamma/delta LATENTLY so
+            // a child that flips to Basic inherits accumulated values), THEN the herding flags.
             let mut sub = Rng::substream(seed, GENOME_NS + i as u64);
             let theta = draw_theta(&mut sub);
             let mut_rate = draw_mut_rate(&mut sub);
-            let gamma = draw_gamma(&mut sub); // Basic USES gamma/delta
+            let gamma = draw_gamma(&mut sub); // both breeds draw gamma/delta (latent for Optimizers)
             let delta = draw_delta(&mut sub);
             let herder = sub.next_f64() < 0.5; // herding=True: initial herder mix
             let herd_metric = if sub.next_f64() < 0.5 { 1 } else { 0 };
@@ -402,7 +424,7 @@ impl Model {
             let agent = DgaAgent {
                 aid: i as u64,
                 alive: true,
-                breed: Breed::Basic, // breeds="basic": _select_basic() always true, draws no model rng
+                breed, // breeds="evolve": GA-determined breed from the mixed 50/50 gen-0 draw above
                 vision,
                 m_sugar,
                 m_spice,
@@ -735,22 +757,9 @@ impl Model {
         h.bp_herd_metric = s.herd_metric;
     }
 
-    /// end-of-period preference adjustment (Basic, paper Eqs. 9–10).
-    fn reservation_check(&mut self, i: usize) {
-        let a = &mut self.agents[i];
-        let s = a.good_sugar as f64;
-        let t = a.good_spice;
-        if s <= 0.0 || t <= 0.0 {
-            return;
-        }
-        let rr = if a.init_sugar != 0.0 { a.init_spice / a.init_sugar } else { 0.0 };
-        if rr <= 0.0 {
-            return;
-        }
-        a.gamma += a.delta * ((t / s) / rr).ln();
-        if a.gamma <= 0.0 {
-            a.gamma = 1e-6;
-        }
+    /// reservation_check is a NO-OP (gamma is GA-determined; audit §5i).
+    fn reservation_check(&mut self, _i: usize) {
+        // NO-OP: gamma is GA-determined; no within-life update, no clamp (audit §5i).
     }
 
     /// metabolism / death (survival_rule = "either").
@@ -811,6 +820,7 @@ impl Model {
             let vision = self.agents[i].vision;
             let m_sugar = self.agents[i].m_sugar;
             let m_spice = self.agents[i].m_spice;
+            let p_breed = self.agents[i].breed;
             let p_mut_rate = self.agents[i].mut_rate;
             let p_gamma = self.agents[i].gamma;
             let p_delta = self.agents[i].delta;
@@ -818,6 +828,7 @@ impl Model {
             let p_metric = self.agents[i].herd_metric;
 
             let bc;
+            let child_is_basic;
             let child_r;
             let child_theta;
             let child_gamma;
@@ -831,15 +842,31 @@ impl Model {
                 } else {
                     empties[rng.int_below(empties.len() as u32) as usize]
                 };
-                child_r = mutate_continuous(p_mut_rate, p_mut_rate, rng);
+                // make_child with breed flip ON (breed_mutation forced under "evolve"). Draw ORDER
+                // mirrors Python make_child EXACTLY: gated breed-flip FIRST, then child_r, theta,
+                // gamma/delta ONLY IF the child is Basic (else carry parent's latent values — no draw),
+                // then herding flags. Perturbing this order would break internal determinism.
+                child_is_basic = mutate_boolean(p_breed == Breed::Basic, p_mut_rate, rng);
+                child_r = if child_is_basic {
+                    mutate_continuous(p_mut_rate, p_mut_rate, rng)
+                } else {
+                    draw_mut_rate(rng)
+                };
                 let eff_r = child_r;
                 child_theta = inherit_theta(theta, eff_r, rng);
-                child_gamma = mutate_continuous(p_gamma, eff_r, rng);
-                child_delta = mutate_continuous(p_delta, eff_r, rng);
+                if child_is_basic {
+                    child_gamma = mutate_continuous(p_gamma, eff_r, rng);
+                    child_delta = mutate_continuous(p_delta, eff_r, rng);
+                } else {
+                    // Optimizer child carries the parent's (possibly latent) gamma/delta — no draw.
+                    child_gamma = p_gamma;
+                    child_delta = p_delta;
+                }
                 child_herder = mutate_boolean(p_herder, child_r, rng);
                 let metric_flip = mutate_boolean(p_metric == 1, child_r, rng);
                 child_metric = if metric_flip { 1 } else { 0 };
             }
+            let child_breed = if child_is_basic { Breed::Basic } else { Breed::Optimizer };
 
             // gift = crit/2; sugar int()-truncated (toward zero, crit_s >= 0); parent-debited.
             let gift_sugar = (crit_s / 2.0) as i64; // `as i64` truncates toward zero == C (long)
@@ -854,7 +881,7 @@ impl Model {
             let child = DgaAgent {
                 aid: child_aid,
                 alive: true,
-                breed: Breed::Basic,
+                breed: child_breed, // breed flip ON: child's breed is the (possibly flipped) GA value
                 vision,
                 m_sugar,
                 m_spice,
@@ -906,7 +933,7 @@ impl Model {
         self.model_herd(); // crossover = herding
         for i in 0..self.agents.len() {
             if self.agents[i].alive {
-                self.reservation_check(i); // Basic end-of-period Δγ
+                self.reservation_check(i); // no-op (gamma is GA-determined; kept for step-order parity)
             }
         }
         for i in 0..self.agents.len() {
@@ -1114,7 +1141,7 @@ fn run_selftest() -> i32 {
             jbool(did), jnum(price0), a.good_sugar, jnum(a.good_spice), b.good_sugar, jnum(b.good_spice)
         ));
     }
-    // 5 BASIC settlement with 1/gamma reservation + would_cross_target satiation stop
+    // 5 BASIC settlement (holdings-sensitive (spice/sugar)/gamma reservation + would_cross_target; result unchanged)
     {
         let mut a = mkbasic(5, 20.0, 0.5);
         let mut b = mkbasic(20, 5.0, 2.0);
@@ -1125,17 +1152,12 @@ fn run_selftest() -> i32 {
             jbool(did), px.len(), a.good_sugar, jnum(a.good_spice), b.good_sugar, jnum(b.good_spice)
         ));
     }
-    // 6 reservation_check gamma-nudge (gamma=1, delta=0.5, good={10,20}, init={10,8})
+    // 6 reservation_check is a NO-OP: gamma is GA-determined; no within-life update, no clamp
+    // (audit §5i). For the scratch agent with gamma=1.0, gamma_after must equal gamma_before.
     {
-        // RNG-free; compute directly like dga.c's reservation_check on a scratch agent.
-        let good_sugar = 10.0_f64;
-        let good_spice = 20.0_f64;
-        let delta = 0.5_f64;
-        let init_sugar = 10.0_f64;
-        let init_spice = 8.0_f64;
+        // RNG-free; mirror reservation_check's no-op on a scratch agent.
         let before = 1.0_f64;
-        let rr = init_spice / init_sugar;
-        let after = before + delta * ((good_spice / good_sugar) / rr).ln();
+        let after = before; // no-op
         out.push_str(&format!(
             "  \"reservation_check\": {{\"gamma_before\": {}, \"gamma_after\": {}}},\n",
             jnum(before), jnum(after)

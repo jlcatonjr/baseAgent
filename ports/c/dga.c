@@ -5,17 +5,20 @@
  *
  * SOURCE OF RECORD: the economics is VERBATIM from models/sugarscape_agents.py — two-good SugarField,
  * ResourceView (two-good look/harvest), the Cobb-Douglas welfare / MRS Optimizer valuation, the BASIC
- * heuristic breed (gamma/delta reservation `1/gamma`, `would_cross_target` satiation, `reservation_check`
- * gamma-nudge), the model-owned Market (`_trade_pair`: retrade unit-by-unit, geometric-mean price,
+ * heuristic breed (holdings-sensitive reservation `(spice/sugar)/gamma`, `would_cross_target` satiation;
+ * gamma is GA-DETERMINED — `reservation_check` is a no-op, no within-life update, no clamp; audit §5e/§5i),
+ * the model-owned Market (`_trade_pair`: retrade unit-by-unit, geometric-mean price,
  * mutual-benefit gate `vs<price<vb`, per-breed satiation stop), reproduction (`reproduction_criteria`,
  * gift = crit/2 with int() sugar truncation + parent debit, `make_child`), and `apply_crossover`
  * (herding). Orchestration (landscape peaks, step() order, the 11 collectors) is verbatim from
  * models/sugarscape.py (two-good path).
  *
  * CANONICAL CONFIG (plan tmp/by-week/2026-W37/dga-all-languages.plan.md, DA1/DA9): exchange +
- * reproduction + herding, decisions="rule", breeds="basic". decisions="rule" ⇒ no trade backend ⇒
- * every reservation markup stays 1.0. The whole shipped run is the BASIC breed; the Optimizer
- * primitives are implemented for the deterministic self-test only.
+ * reproduction + herding, decisions="rule", breeds="evolve". decisions="rule" ⇒ no trade backend ⇒
+ * every reservation markup stays 1.0. BREED is GA-DETERMINED (mirrors Python breeds="evolve"):
+ * gen-0 is seeded MIXED (~50/50 per-agent Bernoulli), breed FLIPS at each birth at the parent's
+ * mutation rate (make_child, breed_mutation ON), and market-exit SELECTION prunes. So both breeds —
+ * Basic (holdings gamma) and Optimizer (Cobb-Douglas MRS) — run live; both valuation paths ship.
  *
  * FIDELITY, NOT bit-exactness (DA4): cross-language RNG differs (SplitMix64 here vs Python SHA-512), so
  * an emitted run never numerically matches Python — only its emergent bands do. Fidelity rests on the
@@ -154,8 +157,15 @@ static double reservation_mrs(const DgaAgent *a) { /* markup fixed at 1.0 (decis
 }
 /* DIRECTION indicator: reservation price for sugar in spice (higher ⇒ more eager to buy sugar). */
 static double sugar_reservation(const DgaAgent *a) {
-    if (a->breed == BREED_BASIC)
-        return a->gamma > 0.0 ? 1.0 / a->gamma : INFINITY;
+    if (a->breed == BREED_BASIC) {
+        /* Holdings-sensitive (spice/sugar)/gamma so trades self-limit at the target — fixes the
+         * Basic retrade whipsaw. See Projects/DistributedGeneticAlgorithms/
+         * 05-reservation-controller-reconciliation-audit.md §5e. */
+        if (a->good_sugar <= 0) return INFINITY;   /* out of sugar — maximal willingness to buy */
+        if (a->good_spice <= 0.0) return 1e-6;     /* out of spice — nothing to pay */
+        double g = a->gamma > 0.0 ? a->gamma : 1e-6;
+        return (a->good_spice / (double)a->good_sugar) / g;
+    }
     return reservation_mrs(a);
 }
 /* Per-breed satiation STOP. Optimizer: none (false). Basic: refuse a unit crossing its gamma. */
@@ -239,14 +249,12 @@ static bool dga_move_step(ba_agent *self) {
     return true;
 }
 
-/* -- end-of-period preference adjustment (Basic, paper Eqs. 9–10) ------------------------------ */
+/* -- reservation_check is a NO-OP (gamma is GA-determined; audit §5i) ------------------------------ */
 static void reservation_check(DgaAgent *a) {
-    double s = (double)a->good_sugar, t = a->good_spice;
-    if (s <= 0.0 || t <= 0.0) return;
-    double rr = a->init_sugar ? (a->init_spice / a->init_sugar) : 0.0;
-    if (rr <= 0.0) return;
-    a->gamma += a->delta * log((t / s) / rr);
-    if (a->gamma <= 0.0) a->gamma = 1e-6;
+    /* NO-OP: gamma is DETERMINED BY THE GA (heritable/mutable/herded/selected), no hand-coded
+     * within-life update, no clamp (audit §5i). Kept as a function (with its call site in the
+     * step loop) so the step order is unchanged. */
+    (void)a;
 }
 
 /* -- metabolism / death (survival_rule = "either") -------------------------------------------- */
@@ -383,16 +391,21 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
         int m_spice = ba_rng_int_in(m->model_rng, 1, spice_metab_max);
         int sugar   = ba_rng_int_in(m->model_rng, sugar_min, sugar_max);
         int spice   = ba_rng_int_in(m->model_rng, spice_min, spice_max);
-        /* breeds="basic": _select_basic() is always true and draws no model rng. */
-        DgaAgent *a = agent_new(m, (uint64_t)i, BREED_BASIC);
+        /* breeds="evolve": _select_basic() = MODEL-rng Bernoulli(0.5) — the mixed gen-0 seed the GA
+         * then evolves via breed-flip at reproduction + market-exit selection. Draw ORDER mirrors
+         * Python _build_two_good_agents: this draw follows the spice draw, before the genome substream. */
+        bool is_basic = ba_rng_next(m->model_rng) < 0.5;
+        DgaAgent *a = agent_new(m, (uint64_t)i, is_basic ? BREED_BASIC : BREED_OPTIMIZER);
         a->vision = vision; a->m_sugar = m_sugar; a->m_spice = m_spice;
         a->good_sugar = sugar; a->good_spice = (double)spice;
         a->init_sugar = (double)sugar; a->init_spice = (double)spice;
-        /* genome from a DISTINCT ("genome", i) substream (never correlates with movement/model rng). */
+        /* genome from a DISTINCT ("genome", i) substream (never correlates with movement/model rng).
+         * Draw the FULL genome for EVERY agent regardless of breed: an Optimizer carries gamma/delta
+         * LATENT so a later flip to Basic inherits accumulated values (breed_mutation ON with evolve). */
         ba_rng *sub = ba_rng_substream(m->seed, GENOME_NS + (uint64_t)i);
         a->theta = draw_theta(sub);
         a->mut_rate = draw_mut_rate(sub);
-        a->gamma = draw_gamma(sub);          /* Basic USES gamma/delta */
+        a->gamma = draw_gamma(sub);          /* both breeds draw gamma/delta (Optimizer latent) */
         a->delta = draw_delta(sub);
         a->herder = ba_rng_next(sub) < 0.5;                  /* herding=True: initial herder mix */
         a->herd_metric = (ba_rng_next(sub) < 0.5) ? 1 : 0;
@@ -509,18 +522,26 @@ static void model_reproduce(Model *m) {
         double gift_spice = crit_t / 2.0;
         p->good_sugar -= gift_sugar; p->good_spice -= gift_spice;
         uint64_t child_aid = m->next_aid++;
-        /* make_child (Basic parent, breed_mutation off, r_scale 1.0): child_r inherits+mutates r;
-         * theta/gamma/delta inherit+mutate at eff_r; herding flags Boolean-mutate. Draw order exact. */
-        double child_r = mutate_continuous(p->mut_rate, p->mut_rate, rng);
+        /* make_child (breeds="evolve" ⇒ breed_mutation ON, r_scale 1.0). Draw ORDER EXACT vs
+         * TwoGoodSugarAgent.make_child: (1) gated breed-flip Boolean FIRST (mutate_boolean consumes rng),
+         * (2) child_r — a Basic child inherits+mutates r, an Optimizer child draws fresh, (3) theta at
+         * eff_r, (4) gamma/delta ONLY if the child is Basic (an Optimizer child inherits the parent's
+         * latent values with NO draw), (5) herding flags Boolean-mutate last. */
+        bool child_is_basic = mutate_boolean(p->breed == BREED_BASIC, p->mut_rate, rng);
+        double child_r = child_is_basic ? mutate_continuous(p->mut_rate, p->mut_rate, rng)
+                                        : draw_mut_rate(rng);
         double eff_r = child_r;
         double child_theta = inherit_theta(p->theta, eff_r, rng);
-        double child_gamma = mutate_continuous(p->gamma, eff_r, rng);
-        double child_delta = mutate_continuous(p->delta, eff_r, rng);
+        double child_gamma = p->gamma, child_delta = p->delta;   /* inherit parent's (latent) by default */
+        if (child_is_basic) {
+            child_gamma = mutate_continuous(p->gamma, eff_r, rng);
+            child_delta = mutate_continuous(p->delta, eff_r, rng);
+        }
         bool child_herder = mutate_boolean(p->herder, child_r, rng);
         bool metric_flip = mutate_boolean(p->herd_metric == 1, child_r, rng);
         int child_metric = metric_flip ? 1 : 0;
 
-        DgaAgent *c = agent_new(m, child_aid, BREED_BASIC);
+        DgaAgent *c = agent_new(m, child_aid, child_is_basic ? BREED_BASIC : BREED_OPTIMIZER);
         c->vision = p->vision; c->m_sugar = p->m_sugar; c->m_spice = p->m_spice;
         c->good_sugar = gift_sugar; c->good_spice = gift_spice;
         c->init_sugar = (double)gift_sugar; c->init_spice = gift_spice;
@@ -689,7 +710,7 @@ static int run_selftest(void) {
                "\"a_sugar\": %ld, \"a_spice\": %.17g, \"b_sugar\": %ld, \"b_spice\": %.17g},\n",
                did ? "true" : "false", npx ? px[0] : NAN, A.good_sugar, A.good_spice, B.good_sugar, B.good_spice);
     }
-    /* 5 BASIC settlement with 1/gamma reservation + would_cross_target satiation stop */
+    /* 5 BASIC settlement (holdings-sensitive (spice/sugar)/gamma reservation + would_cross_target; result unchanged) */
     {
         DgaAgent A = mkbasic(5, 20, 0.5), B = mkbasic(20, 5, 2.0);
         double px[64]; int npx = 0; struct { double *a; int *n; } sc = { px, &npx };
@@ -698,7 +719,7 @@ static int run_selftest(void) {
                "\"a_sugar\": %ld, \"a_spice\": %.17g, \"b_sugar\": %ld, \"b_spice\": %.17g},\n",
                did ? "true" : "false", npx, A.good_sugar, A.good_spice, B.good_sugar, B.good_spice);
     }
-    /* 6 reservation_check gamma-nudge (gamma=1, delta=0.5, good={10,20}, init={10,8}) */
+    /* 6 reservation_check NO-OP (gamma GA-determined; gamma_after == gamma_before == 1.0) */
     {
         DgaAgent b = mkbasic(10, 20, 1.0);
         b.delta = 0.5; b.init_sugar = 10; b.init_spice = 8;

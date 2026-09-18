@@ -95,9 +95,12 @@ ok(close(st.reservation_mrs_10_5_2_3, 0.33333333333333337, TIGHT),
   ok(s.b_sugar === 24 && close(s.b_spice, 5.264911064067352, TIGHT), `ASY: seller B == {24, 5.264911064067352} (got ${s.b_sugar}, ${s.b_spice})`);
 }
 
-// --- 5. BASIC settlement (1/gamma reservation + would_cross_target satiation) — the SHIPPED breed --
+// --- 5. BASIC settlement (holdings-sensitive (spice/sugar)/gamma reservation + would_cross_target) --
+//     Reservation form changed to holdings-sensitive (2026-W38); this case's result is UNCHANGED because
+//     the would_cross_target satiation stop dominates it (still 11 units, same final holdings).
 // python3.12 -c "import sys;sys.path.insert(0,'.');from models.sugarscape_agents import BasicTwoGoodAgent as B,Market;from models.sugarscape import Grid;from baseagent import Endowment;A=B(1,1,1,1,5,20,Endowment(),gamma=0.5);Bb=B(2,1,1,1,20,5,Endowment(),gamma=2.0);m=Market(Grid(5,5,torus=True));d=m._trade_pair(A,Bb);print(d,len(m.period_prices),A.good,Bb.good)"
-//   -> A(gamma 0.5 ⇒ 1/gamma 2.0, sugar-buyer); B(gamma 2.0 ⇒ 1/gamma 0.5, seller); price sqrt(2*0.5)=1.0 each
+//   -> A(reservation (20/5)/0.5=8.0, sugar-buyer); B(reservation (5/20)/2.0=0.125, seller); would_cross_target
+//      stops both at 11 units (same final holdings as the pre-fix 1/gamma form — the satiation stop dominates)
 //   -> True 11 {'sugar': 16, 'spice': 9.0} {'sugar': 9, 'spice': 16.0}   (satiation stops both at 11 units)
 {
   const s = st.basic;
@@ -107,13 +110,16 @@ ok(close(st.reservation_mrs_10_5_2_3, 0.33333333333333337, TIGHT),
   ok(s.b_sugar === 9 && close(s.b_spice, 16.0, TIGHT), `BASIC: seller B == {9, 16} (got ${s.b_sugar}, ${s.b_spice})`);
 }
 
-// --- 6. reservation_check gamma-nudge (Basic, Eqs. 9–10 log-nudge) -------------------------------
+// --- 6. reservation_check is a NO-OP (gamma is GA-determined, 2026-W38; DGA audit doc §5i) --------
+// The former per-period gamma-nudge was removed: `gamma` is now determined by competition via the
+// distributed GA (heritable/mutable/herded/selected), not a hand-coded within-life rule. So
+// reservation_check must leave gamma unchanged.
 // python3.12 -c "import sys;sys.path.insert(0,'.');from models.sugarscape_agents import BasicTwoGoodAgent as B;from baseagent import Endowment;b=B(3,1,1,1,10,20,Endowment(),gamma=1.0,delta=0.5,init_endow={'sugar':10,'spice':8});b.reservation_check();print(repr(b.gamma))"
-//   -> gamma 1.0 + 0.5*ln((20/10)/(8/10)) = 1.4581453659370776    (log ⇒ LIB tolerance)
+//   -> 1.0    (no-op)
 {
   const s = st.reservation_check;
   ok(close(s.gamma_before, 1.0, TIGHT), `reservation_check: gamma_before == 1.0 (got ${s.gamma_before})`);
-  ok(close(s.gamma_after, 1.4581453659370776, LIB), `reservation_check: gamma_after == 1.4581453659370776 (got ${s.gamma_after})`);
+  ok(close(s.gamma_after, 1.0, TIGHT), `reservation_check: gamma_after == 1.0 no-op (got ${s.gamma_after})`);
 }
 
 // --- 7. reproduction gift-split (gift=crit/2, int() sugar truncation, parent debit) ---------------

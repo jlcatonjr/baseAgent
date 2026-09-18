@@ -309,8 +309,9 @@ export class TwoGoodSugarAgent extends Agent {
 
 // ------------------------------------------------------------------------------------------------
 // The Basic heuristic breed: a scalar reservation ratio gamma (preferred spice:sugar) + change rate
-// delta. Moves by a gamma-weighted valuation, trades by 1/gamma direction with a satiation stop, and
-// nudges gamma each period toward its reproduction-criteria ratio. Mirrors BasicTwoGoodAgent.
+// delta. Moves by a gamma-weighted valuation, trades by a HOLDINGS-SENSITIVE (spice/sugar)/gamma
+// reservation (self-limiting) with a satiation stop. gamma is GA-DETERMINED — reservationCheck is a
+// no-op (no within-life nudge, no clamp; audit §5e/§5i). Mirrors BasicTwoGoodAgent.
 // ------------------------------------------------------------------------------------------------
 export class BasicTwoGoodAgent extends TwoGoodSugarAgent {
   static breed = "basic";
@@ -333,7 +334,15 @@ export class BasicTwoGoodAgent extends TwoGoodSugarAgent {
 
   // -- mixed-market trade seams (Basic values by gamma) ------------------------------------------
   sugarReservation() {
-    return this.gamma > 0 ? 1.0 / this.gamma : Infinity;
+    // HOLDINGS-SENSITIVE reservation price for sugar (analogous to the Optimizer's MRS, with gamma the
+    // preference target): (spice/sugar)/gamma. Varies within the retrade loop so trades SELF-LIMIT at the
+    // target instead of running to depletion — fixes the Basic whipsaw (see DGA audit doc §5e).
+    const s = this.good.sugar;
+    const t = this.good.spice;
+    if (s <= 0) return Infinity;   // out of sugar — maximal willingness to buy it
+    if (t <= 0) return 1e-6;       // out of spice — nothing to pay
+    const g = this.gamma > 0 ? this.gamma : 1e-6;
+    return (t / s) / g;
   }
 
   wouldCrossTarget(afterSugar, afterSpice) {
@@ -345,13 +354,9 @@ export class BasicTwoGoodAgent extends TwoGoodSugarAgent {
   }
 
   reservationCheck() {
-    const s = this.good.sugar;
-    const t = this.good.spice;
-    if (s <= 0 || t <= 0) return;
-    const rr = this.initEndow.sugar ? this.initEndow.spice / this.initEndow.sugar : 0.0;
-    if (rr <= 0) return;
-    this.gamma += this.delta * Math.log((t / s) / rr);
-    if (this.gamma <= 0) this.gamma = 1e-6;
+    // NO-OP: gamma is DETERMINED BY COMPETITION via the distributed GA (heritable/mutable/herded/
+    // selected), not by a hand-coded within-life update. The former per-period gamma-nudge was removed;
+    // there is no clamp. See DGA audit doc §5i. Kept (not deleted) so the step-loop call site is uniform.
   }
 
   traitSnapshot() {
@@ -461,9 +466,13 @@ export class SugarscapeExchangeModel extends Model {
     this._reproduction = !!reproduction;
     this._herding = !!herding;
     this._breeds = breeds;
+    // breeds="evolve": BREED is GA-DETERMINED (seed ~50/50, flip at each birth, selection prunes) —
+    // mirrors the Python breeds="evolve" mode. Implies breed mutation + a mixed (basic-carrying) start.
+    this._breedEvolve = (breeds === "evolve");
+    this._breedMutation = this._breedEvolve;
     this._crossoverRate = crossoverRate;
     this._survivalRule = survivalRule;
-    this._hasBasic = !(breeds === "optimizer" || breeds === 0);
+    this._hasBasic = this._breedEvolve || !(breeds === "optimizer" || breeds === 0);
     this._nextAid = n; // monotonic child-id counter → collision-free rng substream keys
     this.births = 0;
 
@@ -512,6 +521,7 @@ export class SugarscapeExchangeModel extends Model {
 
   _selectBasic() {
     const b = this._breeds;
+    if (b === "evolve") return this.rng.random() < 0.5;   // GA-determined breed: seed ~50/50
     if (b === "optimizer" || b === 0) return false;
     if (b === "basic" || b === 1) return true;
     return this.rng.random() < b;
@@ -537,7 +547,7 @@ export class SugarscapeExchangeModel extends Model {
         const sub = this.rngSubstream(`genome:${i}`);
         theta = drawTheta(sub);
         mutRate = drawMutRate(sub);
-        if (isBasic) { // (breed_mutation off ⇒ Optimizers draw no gamma/delta)
+        if (isBasic || this._breedMutation) { // breed can flip ⇒ Optimizers draw LATENT gamma/delta too
           gamma = drawGamma(sub);
           delta = drawDelta(sub);
         }
@@ -626,7 +636,7 @@ export class SugarscapeExchangeModel extends Model {
       parent.sugar = parent.good.sugar;
       const childAid = this._nextAid;
       this._nextAid += 1;
-      const child = parent.makeChild(childAid, gift, rng, this._herding, false, 1.0);
+      const child = parent.makeChild(childAid, gift, rng, this._herding, this._breedMutation, 1.0);
       this.grid.place(child, birthCell);
       child.endowment = this.endow({
         resource: makeResourceView(this.grid, this.field, child, parent.vision),

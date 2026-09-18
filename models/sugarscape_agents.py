@@ -21,7 +21,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from baseagent import Agent, Capability, Endowment, Grid
 from models.sugarscape_genetics import (  # noqa: E402
     mutate_continuous, mutate_boolean, draw_mut_rate, inherit_theta, mutate_weight, score_candidate,
-    POLICY_FEATURES, GAMMA_MIN, GAMMA_MAX,
+    POLICY_FEATURES,
 )
 
 
@@ -382,7 +382,13 @@ class TwoGoodSugarAgent(SugarAgent):
                  # design. Inert (defaults) unless drawn by the model.
                  "gamma", "delta",
                  # herding / crossover tier (Stage C2) — inert unless the model runs with herding=True.
-                 "herder", "herd_metric", "best_partner")
+                 "herder", "herd_metric", "best_partner",
+                 # SURVIVAL-RULE genome (2026-W38). `subsist`=True → the agent lives as long as it holds
+                 # EITHER good (dies only if BOTH deplete); False → Leontief (dies if EITHER good depletes).
+                 # A heritable/mutable/selected strategy under survival_rule="evolve" (variety -> the GA
+                 # discovers the viable rule, e.g. subsistence on the split supply-chain map). Default False
+                 # (Leontief) preserves the parity firewall.
+                 "subsist")
 
     #: breed label used by telemetry and the mixed-market seams; overridden by BasicTwoGoodAgent.
     breed = "optimizer"
@@ -390,7 +396,7 @@ class TwoGoodSugarAgent(SugarAgent):
     def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment,
                  theta: float = 0.0, mut_rate: float = 0.0,
                  init_endow: Optional[dict] = None, gamma: float = 1.0, delta: float = 0.0,
-                 herder: bool = False, herd_metric: str = "wealth") -> None:
+                 herder: bool = False, herd_metric: str = "wealth", subsist: bool = False) -> None:
         # `vision` + `sugar`/`alive` come from SugarAgent; `metabolism` (int) kept as sugar metabolism so
         # inherited helpers stay valid, and `good`/`metabolism2` carry the two-good state.
         super().__init__(aid=aid, vision=vision, metabolism=metabolism_sugar, sugar=sugar,
@@ -421,6 +427,7 @@ class TwoGoodSugarAgent(SugarAgent):
         self.herder = herder
         self.herd_metric = herd_metric      # "wealth" | "children"
         self.best_partner = None
+        self.subsist = subsist              # survival-rule genome: True = subsist on one good (see slots)
 
     # -- movement (welfare-maximizing generalization of Rule M) -------------------------------------
     def step(self) -> None:
@@ -504,12 +511,18 @@ class TwoGoodSugarAgent(SugarAgent):
         self.decide_reason = choice.reason
         self._markup = 1.0 + scale * choice.value
 
-    def pay_metabolism(self, survival_rule: str = "either") -> None:
+    def pay_metabolism(self, survival_rule: object = None) -> None:
+        """Pay metabolism in both goods, then apply the survival rule. The rule is PER-AGENT: `self.subsist`
+        (a heritable/mutable/selected genome trait) decides — True ⇒ subsistence (die only if BOTH goods
+        deplete), False ⇒ Leontief (die if EITHER depletes). `survival_rule` may be passed to OVERRIDE the
+        agent's trait ("either"/"and") — used by direct unit tests and by the fixed-rule model modes; the
+        model's `survival_rule="evolve"` path passes None so each agent uses its own evolved `subsist`."""
         self.good["sugar"] -= self.metabolism2["sugar"]
         self.good["spice"] -= self.metabolism2["spice"]
         self.sugar = self.good["sugar"]   # keep the inherited `sugar` mirror in sync (telemetry/gini)
-        starved = (self.good["sugar"] < 0 or self.good["spice"] < 0) if survival_rule == "either" \
-            else (self.good["sugar"] < 0 and self.good["spice"] < 0)
+        subsist = self.subsist if survival_rule is None else (survival_rule in ("and", "both"))
+        starved = (self.good["sugar"] < 0 and self.good["spice"] < 0) if subsist \
+            else (self.good["sugar"] < 0 or self.good["spice"] < 0)
         if starved:
             self.alive = False
 
@@ -582,7 +595,7 @@ class TwoGoodSugarAgent(SugarAgent):
         return mutate_boolean(self.herder, child_r, rng), self._mutate_metric(child_r, rng)
 
     def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False,
-                   r_scale: float = 1.0):
+                   r_scale: float = 1.0, survival_evolve: bool = False):
         """Construct this agent's asexual child — the single, breed-agnostic reproduction seam for BOTH
         breeds (Stage C3 unified it). The genome is ONE thing carried by every agent (theta, gamma, delta,
         r); `breed` is a Boolean selecting the active valuation, mutable at rate r (paper p.10).
@@ -609,6 +622,9 @@ class TwoGoodSugarAgent(SugarAgent):
             child_gamma = mutate_continuous(self.gamma, eff_r, rng)
             child_delta = mutate_continuous(self.delta, eff_r, rng)
         child_herder, child_metric = self._inherit_herding_flags(child_r, rng, herding)
+        # SURVIVAL-RULE inheritance: gated on `survival_evolve` so an extra draw appears ONLY when the rule
+        # is evolving (parity when off). When on, the child's `subsist` mutate_boolean-flips at child_r.
+        child_subsist = (mutate_boolean(self.subsist, child_r, rng) if survival_evolve else self.subsist)
         cls = BasicTwoGoodAgent if child_is_basic else TwoGoodSugarAgent
         return cls(
             aid=child_aid, vision=self.vision,
@@ -616,6 +632,7 @@ class TwoGoodSugarAgent(SugarAgent):
             sugar=gift["sugar"], spice=gift["spice"], endowment=Endowment(),
             theta=child_theta, mut_rate=child_r, init_endow=dict(gift),
             gamma=child_gamma, delta=child_delta, herder=child_herder, herd_metric=child_metric,
+            subsist=child_subsist,
         )
 
     def _mutate_metric(self, r: float, rng) -> str:
@@ -662,9 +679,26 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
 
     # -- mixed-market trade seams (Basic values by gamma) ------------------------------------------
     def sugar_reservation(self) -> float:
-        """Direction indicator = `1/gamma` (inverse of the target ratio), so 'buyer = higher reservation'
-        points a low-gamma agent — one wanting more sugar — to BUY sugar (paper's inverse-of-MRS form)."""
-        return 1.0 / self.gamma if self.gamma > 0 else float("inf")
+        """HOLDINGS-SENSITIVE reservation price for sugar (in spice), analogous to the Optimizer's MRS but
+        with the heritable target ratio `gamma` in place of the metabolism ratio:
+
+            sugar_reservation = (spice / sugar) / gamma
+
+        It equals 1 exactly when the agent already holds its target ratio (`spice/sugar == gamma`), is > 1
+        when spice-rich (eager to buy sugar), and DECREASES as the agent accumulates sugar — so inside the
+        Market retrade loop it converges and CROSSES the partner's reservation, self-limiting the trade at
+        the mutually-beneficial point. This fixes the Basic-breed whipsaw: the previous constant `1/gamma`
+        did not vary within the loop, so a pair traded unit-after-unit to near-depletion (the geometric-mean
+        price never moved), which drove `gamma` to the clamp bounds. See
+        `Projects/DistributedGeneticAlgorithms/05-reservation-controller-reconciliation-audit.md` §5e.
+        (Higher reservation ⇒ buyer of sugar, consistent with the Market's `higher = buyer` convention.)"""
+        s, t = self.good["sugar"], self.good["spice"]
+        if s <= 0:
+            return float("inf")            # out of sugar — maximal willingness to buy it
+        if t <= 0:
+            return 1e-6                     # out of spice — nothing to pay, minimal reservation
+        g = self.gamma if self.gamma > 0 else 1e-6
+        return (t / s) / g
 
     def would_cross_target(self, after_sugar: float, after_spice: float) -> bool:
         """Stop before a unit would push the agent's goods ratio `spice/sugar` across its own `gamma`
@@ -684,28 +718,29 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
         return (before - self.gamma) * (after - self.gamma) < 0
 
     def reservation_check(self) -> None:
-        """End-of-period preference adjustment (paper Eqs. 9–10): nudge `gamma` by
-        `min(1, delta) * ln((spice/sugar) / R_r)`, where `R_r = init_endow_spice / init_endow_sugar`
-        (theta cancels out of the ratio). No-op when a holding is non-positive (ratio undefined).
+        """NO-OP by design: `gamma` is DETERMINED BY COMPETITION via the distributed GA, not by any
+        hand-coded within-life update (operator decision, 2026-W38; see
+        `Projects/DistributedGeneticAlgorithms/05-reservation-controller-reconciliation-audit.md` §5i).
 
-        Two stability bounds keep the `1/gamma` reservation price convergent (without them the Basic /
-        canonical-DGA market prices collapse far below 1 — see the price-convergence remediation):
-          1. The effective step is `min(1.0, delta)`. `delta` is documented as the *fraction* of the
-             full adjustment, so a drawn value > 1 is an over-correction that makes the update diverge;
-             capping it at 1 makes each period a contraction toward `R_r`. The stored heritable `delta`
-             is unchanged (only its effect is bounded).
-          2. `gamma` is clamped to the symmetric [`GAMMA_MIN`, `GAMMA_MAX`] = [0.5, 2] log-range (its own
-             draw range). Step 1 alone is insufficient — gamma still drifts to the `1e-6` floor and the
-             price stays ~0.3 — so this deliberate stability bound is required. It trades some adaptive
-             range for convergence (a wider bound measurably worsens both), per the operator's priority."""
-        s, t = self.good["sugar"], self.good["spice"]
-        if s <= 0 or t <= 0:
-            return
-        rr = self.init_endow["spice"] / self.init_endow["sugar"] if self.init_endow["sugar"] else 0.0
-        if rr <= 0:
-            return
-        self.gamma += min(1.0, self.delta) * math.log((t / s) / rr)
-        self.gamma = max(GAMMA_MIN, min(GAMMA_MAX, self.gamma))
+        Rationale. `gamma` is the agent's preferred spice:sugar holding ratio, and it is a **heritable,
+        mutable trait** of the market-as-distributed-GA: it is drawn at construction, inherited (with
+        mutation) at reproduction, copied from fitter neighbours by herding (crossover), and pruned by
+        market-exit selection. So which `gamma` values persist is decided by **competition and survival** —
+        agents whose target ratio the economy rewards accumulate wealth, reproduce, and spread it; the rest
+        die out. This is strictly better than imposing an arbitrary deterministic `gamma` update: the
+        equilibrium reservation-target distribution (and hence the emergent price) is discovered by the GA
+        rather than assumed.
+
+        History. Earlier versions ran a per-period deterministic adjustment here (a transcription of the
+        authors' `checkReservation`, later a convergent-toward-`R_r` variant). Both were removed: the
+        authors' multiplicative form has no restoring force at holdings-equilibrium and wound `gamma` to the
+        clamp bounds (its price "convergence" was a log-symmetric-clamp artifact), and any hand-coded rule
+        is an arbitrary imposition the GA should make instead. With the Basic retrade WHIPSAW fixed in
+        `sugar_reservation` (holdings-sensitive, so trades self-limit at the target), a GA-only `gamma` is
+        STABLE, tight, and clamp-free (validated: sd(log price) ≈ 0.10, 0 % of gammas at any bound, `gamma`
+        gmean drifts under selection while retaining cross-sectional spread). The method is kept (not
+        deleted) so the model's per-period call site and the ports stay uniform; it simply does nothing."""
+        return
 
     # -- crossover / inheritance (Basic carries the full heritable genome) --------------------------
     #: the Basic breed can crossover-copy its full heritable genome (base `apply_crossover` loops these).
@@ -737,11 +772,12 @@ class PolicyTwoGoodAgent(TwoGoodSugarAgent):
     def __init__(self, aid, vision, metabolism_sugar, metabolism_spice, sugar, spice, endowment,
                  theta: float = 0.0, mut_rate: float = 0.0, init_endow: Optional[dict] = None,
                  gamma: float = 1.0, delta: float = 0.0, herder: bool = False,
-                 herd_metric: str = "wealth", weights: Optional[list] = None) -> None:
+                 herd_metric: str = "wealth", weights: Optional[list] = None,
+                 subsist: bool = False) -> None:
         super().__init__(aid=aid, vision=vision, metabolism_sugar=metabolism_sugar,
                          metabolism_spice=metabolism_spice, sugar=sugar, spice=spice,
                          endowment=endowment, theta=theta, mut_rate=mut_rate, init_endow=init_endow,
-                         gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric)
+                         gamma=gamma, delta=delta, herder=herder, herd_metric=herd_metric, subsist=subsist)
         self.weights = list(weights) if weights is not None else [0.0 for _ in POLICY_FEATURES]
 
     def _choose(self, candidates):
@@ -757,20 +793,21 @@ class PolicyTwoGoodAgent(TwoGoodSugarAgent):
             lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
 
     def make_child(self, child_aid, gift: dict, rng, herding: bool, breed_mutation: bool = False,
-                   r_scale: float = 1.0):
+                   r_scale: float = 1.0, survival_evolve: bool = False):
         """A Policy child inherits theta (r fresh, like the Optimizer) AND the weight genome, mutated
         per-weight at the child's rate. Breed does not flip here (S2 is its own tier); draw order:
-        child_r → theta → weights → herding flags."""
+        child_r → theta → weights → herding flags → (survival_evolve) subsist flip."""
         child_r = draw_mut_rate(rng)
         child_theta = inherit_theta(self.theta, child_r * r_scale, rng)
         child_weights = [mutate_weight(w, child_r * r_scale, rng) for w in self.weights]
         child_herder, child_metric = self._inherit_herding_flags(child_r, rng, herding)
+        child_subsist = (mutate_boolean(self.subsist, child_r, rng) if survival_evolve else self.subsist)
         return PolicyTwoGoodAgent(
             aid=child_aid, vision=self.vision,
             metabolism_sugar=self.metabolism2["sugar"], metabolism_spice=self.metabolism2["spice"],
             sugar=gift["sugar"], spice=gift["spice"], endowment=Endowment(),
             theta=child_theta, mut_rate=child_r, init_endow=dict(gift),
-            herder=child_herder, herd_metric=child_metric, weights=child_weights,
+            herder=child_herder, herd_metric=child_metric, weights=child_weights, subsist=child_subsist,
         )
 
 

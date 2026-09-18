@@ -1,14 +1,15 @@
 """Acceptance gates for the Sugarscape Stage C2 tier: the Basic heuristic breed + herding (crossover).
 
 Completes the market-as-distributed-GA (Johnson, Caton, Miljkovic & Rayamajhee): C1 gave mutation +
-selection on the Optimizer breed; C2 adds the paper's Basic breed (reservation ratio γ, preference-
-change δ, γ-based movement/trade, end-of-period reservation check) and the CROSSOVER operator (=
-herding: copy the fittest partner's traits at rate k, model-mediated).
+selection on the Optimizer breed; C2 adds the paper's Basic breed (reservation ratio γ, γ-based
+movement/trade) and the CROSSOVER operator (= herding: copy the fittest partner's traits at rate k,
+model-mediated). NOTE (2026-W38): `γ` is now DETERMINED BY THE GA (heritable/mutable/herded/selected) —
+`reservation_check` is a no-op, there is no within-life γ update and no clamp (DGA audit doc §5i).
 
 Proves: (a) parity — `breeds="optimizer"` + herding off is byte-identical to C1; (b) determinism
 (population + genome) for Basic, mixed, and herding runs; (c) Basic trade — γ direction is correct
 (ratio moves TOWARD γ, not away — a reversal conserves goods so conservation alone can't catch it),
-goods conserved, price = √(γγ)/√(γ·MRS); (d) the reservation check moves γ toward R_r by a δ-fraction;
+goods conserved, price = √(γγ)/√(γ·MRS); (d) `reservation_check` is a no-op (γ is GA-determined);
 (e) herding/crossover copies a fitter partner's trait and is model-mediated (no agent mutates another);
 (f) POLA — a Basic child endowment is scoped; (g) mixed-breed populations run; (h) misconfig guards.
 """
@@ -139,53 +140,25 @@ def test_zero_sugar_basic_can_buy_sugar():
 
 # -- (d) reservation check ------------------------------------------------------------------------
 
-def test_reservation_check_nudges_gamma_by_delta_fraction():
-    a = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                          sugar=10, spice=20, endowment=None, gamma=1.0, delta=0.5,
-                          init_endow={"sugar": 10, "spice": 10})
-    # R_r = 10/10 = 1; ratio = 20/10 = 2; Δγ = 0.5 * ln(2/1)
-    before = a.gamma
-    a.reservation_check()
-    assert a.gamma == pytest.approx(before + 0.5 * math.log(2.0))
+# -- (d') gamma is GA-determined: reservation_check is a NO-OP (2026-W38 decision) ------------------
+# The former per-period deterministic reservation adjustment (nudge-by-delta, delta cap, gamma clamp to
+# [0.5,2]) was removed. `gamma` is now determined by COMPETITION via the distributed GA — a heritable,
+# mutable, herdable, selection-pruned trait — not by any hand-coded within-life rule. See
+# Projects/DistributedGeneticAlgorithms/05-reservation-controller-reconciliation-audit.md §5e–§5i.
+# (The whipsaw that the old clamp masked is fixed in `sugar_reservation`, now holdings-sensitive.)
 
-
-def test_reservation_check_theta_cancels():
-    # Two agents identical but for theta must compute the SAME R_r target (theta cancels).
-    kw = dict(vision=1, metabolism_sugar=1, metabolism_spice=1, sugar=10, spice=20, endowment=None,
-              gamma=1.0, delta=0.5, init_endow={"sugar": 8, "spice": 4})
-    a = BasicTwoGoodAgent(aid=0, theta=1.3, **kw)
-    b = BasicTwoGoodAgent(aid=1, theta=4.9, **kw)
-    a.reservation_check(); b.reservation_check()
-    assert a.gamma == pytest.approx(b.gamma)
-
-
-# -- (d') gamma stability bounds (price-convergence remediation, 2026-W38) --------------------------
-# reservation_check caps the effective step at min(1, delta) and clamps gamma to [0.5, 2]. Without these
-# the 1/gamma reservation price of the Basic / canonical-DGA market collapses far below 1.
-
-def test_reservation_check_caps_delta_over_one():
-    """A delta > 1 (an over-correction) uses an effective step of 1.0, not delta — a contraction."""
-    a = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                          sugar=10, spice=12, endowment=None, gamma=1.0, delta=1.8,
-                          init_endow={"sugar": 10, "spice": 10})
-    # R_r = 1; ratio = 12/10 = 1.2; effective step = min(1, 1.8) = 1.0 → Δγ = 1.0 * ln(1.2).
-    a.reservation_check()
-    assert a.gamma == pytest.approx(1.0 + math.log(1.2))     # NOT 1.0 + 1.8*ln(1.2)
-    assert a.delta == 1.8, "the stored heritable delta is unchanged; only its per-period effect is bounded"
-
-
-def test_reservation_check_clamps_gamma_to_symmetric_range():
-    """gamma cannot leave [0.5, 2] after an update — the deliberate stability bound (both directions)."""
-    hi = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                           sugar=1, spice=100, endowment=None, gamma=1.9, delta=1.0,
-                           init_endow={"sugar": 10, "spice": 1})   # ratio 100 >> R_r → big +Δγ
-    hi.reservation_check()
-    assert hi.gamma == GAMMA_MAX, "a large upward nudge is clamped at the ceiling 2.0"
-    lo = BasicTwoGoodAgent(aid=1, vision=1, metabolism_sugar=1, metabolism_spice=1,
-                           sugar=100, spice=1, endowment=None, gamma=0.6, delta=1.0,
-                           init_endow={"sugar": 1, "spice": 10})   # ratio 0.01 << R_r → big -Δγ
-    lo.reservation_check()
-    assert lo.gamma == GAMMA_MIN, "a large downward nudge is clamped at the floor 0.5"
+def test_reservation_check_is_a_noop_gamma_is_ga_determined():
+    """reservation_check must NOT change gamma within a life, for ANY holdings/delta — gamma is
+    GA-determined. A hand-coded within-life update creeping back would break this."""
+    for gamma, delta, sugar, spice in [(1.0, 0.5, 10, 20), (1.0, 1.8, 10, 12),
+                                       (1.9, 1.0, 1, 100), (0.6, 1.0, 100, 1)]:
+        a = BasicTwoGoodAgent(aid=0, vision=1, metabolism_sugar=1, metabolism_spice=1,
+                              sugar=sugar, spice=spice, endowment=None, gamma=gamma, delta=delta,
+                              init_endow={"sugar": 10, "spice": 10})
+        before = a.gamma
+        a.reservation_check()
+        assert a.gamma == before, f"reservation_check changed gamma ({before} -> {a.gamma})"
+        assert a.delta == delta, "stored heritable delta is untouched"
 
 
 # -- (e) herding / crossover ----------------------------------------------------------------------
