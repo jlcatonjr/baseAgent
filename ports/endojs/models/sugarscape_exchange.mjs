@@ -655,29 +655,35 @@ export class SugarscapeExchangeModel extends Model {
    *  per-patch independent. Mirrors _build_split_landscape in sugarscape.py. */
   _buildSplitLandscape(width, height) {
     // SW->NE dividing line = the ANTI-diagonal sx+sy==1 (viewer y-DOWN ⇒ bottom-left → top-right).
-    // Sugar in the NW half (sx+sy<1, peak at its centroid 0.3w,0.3h); spice in the SE half incl. the line
-    // (sx+sy>=1, peak 0.7w,0.7h). Every patch is assigned to a side — NO empty seam.
-    const sugarPeak = [Math.round(0.30 * width), Math.round(0.30 * height)];
-    const spicePeak = [Math.round(0.70 * width), Math.round(0.70 * height)];
-    // Base of 1 so EVERY patch in a half yields its good (no empty valleys — the SW->NE border is
-    // productive edge-to-edge). 1 in the valleys, up to 4 at the peak core.
+    // The two mountains sit ON that line — SW quadrant (0.3w,0.7h) and NE quadrant (0.7w,0.3h) — so the
+    // line runs through the MIDDLE of each, bisecting it: its NW face (sx+sy<1) yields SUGAR, its SE face
+    // (sx+sy>=1, incl. the line) yields SPICE. Both goods therefore sit within a step or two of every
+    // hilltop, so an agent living on a mountain reaches sugar AND spice locally — no forced long migration,
+    // no unnecessary die-offs — yet each patch still yields at most ONE good (supply chain preserved).
+    const hillSW = [Math.round(0.30 * width), Math.round(0.70 * height)];
+    const hillNE = [Math.round(0.70 * width), Math.round(0.30 * height)];
     const ringCap = (x, y, peak) => {
       const d = Math.sqrt((x - peak[0]) ** 2 + (y - peak[1]) ** 2);
       for (const [radius, cap] of SugarscapeExchangeModel.RINGS) {
         if (d <= radius) return cap;
       }
-      return 1;
+      return 0;
     };
+    // Elevation = the stronger of the two mountains, so each hill feeds whichever good its patch's side of
+    // the line calls for — both goods peak at both hilltops. The line runs through the peaks, so it is the
+    // richest ground (no empty seam); only the far valleys off the line are empty.
+    const hillCap = (x, y) => Math.max(ringCap(x, y, hillSW), ringCap(x, y, hillNE));
     for (let x = 0; x < width; x++) {
       for (let y = 0; y < height; y++) {
         const sx = (x + 0.5) / width;
         const sy = (y + 0.5) / height;
-        if (sx + sy < 1.0) { // NW (sugar) half
-          this.field.setCapacity(x, y, ringCap(x, y, sugarPeak), "sugar");
+        const r = hillCap(x, y);
+        if (sx + sy < 1.0) { // NW face of the ridge -> sugar
+          this.field.setCapacity(x, y, r, "sugar");
           this.field.setCapacity(x, y, 0, "spice");
-        } else { // SE (spice) half, including the SW->NE line itself (no empty seam)
+        } else { // SE face incl. the line itself -> spice
           this.field.setCapacity(x, y, 0, "sugar");
-          this.field.setCapacity(x, y, ringCap(x, y, spicePeak), "spice");
+          this.field.setCapacity(x, y, r, "spice");
         }
       }
     }

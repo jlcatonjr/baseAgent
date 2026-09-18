@@ -532,18 +532,21 @@ impl Model {
     }
 
     /// SUPPLY-CHAIN map (--split): cut the field along the SW->NE anti-diagonal (`sx+sy==1`, bottom-left
-    /// to top-right in the viewer's y-DOWN frame) into two SINGLE-GOOD regions. A SUGAR mountain (peak
-    /// (round(0.30w), round(0.30h)), NW centroid) fills the `sx+sy<1` half; a SPICE mountain (peak
-    /// (round(0.70w), round(0.70h)), SE centroid) fills the `sx+sy>=1` half — INCLUDING the line itself, so
-    /// there is NO empty seam. Ring bands are the SAME as `build_two_good_landscape` but with a BASE of 1
-    /// beyond radius 24, so EVERY patch in a half yields its good (no empty valleys — the SW->NE border is
-    /// productive edge-to-edge). Split by the NORMALIZED diagonal (patch centres `(y+0.5)/h`, `(x+0.5)/w`).
-    /// rng-free / per-patch independent. VERBATIM from SugarscapeModel._build_split_landscape.
+    /// to top-right in the viewer's y-DOWN frame), but the two mountains sit ON that line — SW quadrant
+    /// (round(0.30w), round(0.70h)) and NE quadrant (round(0.70w), round(0.30h)) — so the line runs through
+    /// the MIDDLE of each, bisecting it: its NW face (`sx+sy<1`) yields SUGAR, its SE face (`sx+sy>=1`,
+    /// INCLUDING the line itself) yields SPICE. Both goods thus sit within a step or two of every hilltop,
+    /// so an agent on a mountain reaches sugar AND spice locally — no forced long migration, no unnecessary
+    /// die-offs — yet each patch still yields at most ONE good (supply chain kept). Each patch's cap is the
+    /// STRONGER of the two mountains (max over both peaks); the line runs through the peaks, so it is the
+    /// richest ground (no empty seam), and only the far valleys off the line are empty. Ring bands are the
+    /// SAME as `build_two_good_landscape`. Split by the NORMALIZED diagonal (patch centres `(y+0.5)/h`,
+    /// `(x+0.5)/w`). rng-free / per-patch independent. VERBATIM from SugarscapeModel._build_split_landscape.
     fn build_split_landscape(&mut self) {
         let (w, h) = (self.w, self.h);
         let rings: [(f64, i64); 4] = [(6.0, 4), (12.0, 3), (18.0, 2), (24.0, 1)];
-        let sugar_peak = ((0.30 * w as f64).round() as i64, (0.30 * h as f64).round() as i64);
-        let spice_peak = ((0.70 * w as f64).round() as i64, (0.70 * h as f64).round() as i64);
+        let hill_sw = ((0.30 * w as f64).round() as i64, (0.70 * h as f64).round() as i64);
+        let hill_ne = ((0.70 * w as f64).round() as i64, (0.30 * h as f64).round() as i64);
         let ring_cap = |x: i64, y: i64, peak: (i64, i64)| -> i64 {
             let dx = (x - peak.0) as f64;
             let dy = (y - peak.1) as f64;
@@ -553,16 +556,18 @@ impl Model {
                     return cap;
                 }
             }
-            1 // base cap: no empty valleys, the whole half yields its good
+            0
         };
         for x in 0..w {
             for y in 0..h {
                 let sy = (y as f64 + 0.5) / h as f64;
                 let sx = (x as f64 + 0.5) / w as f64;
+                // elevation = stronger of the two mountains, so both hills feed both goods
+                let r = ring_cap(x, y, hill_sw).max(ring_cap(x, y, hill_ne));
                 let (cs, ct) = if sx + sy < 1.0 {
-                    (ring_cap(x, y, sugar_peak), 0) // NW half: sugar-only, spice 0
+                    (r, 0) // NW face of the ridge -> sugar
                 } else {
-                    (0, ring_cap(x, y, spice_peak)) // SE half (incl. line): spice-only, sugar 0
+                    (0, r) // SE face incl. the line -> spice
                 };
                 let idx = (y * w + x) as usize;
                 self.cap_s[idx] = cs;

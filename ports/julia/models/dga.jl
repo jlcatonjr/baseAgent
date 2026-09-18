@@ -405,40 +405,44 @@ function build_two_good_landscape!(m::Model, w::Int, h::Int)
 end
 
 """SUPPLY-CHAIN map (--split): the field is cut along the SW->NE anti-diagonal (`sx+sy==1`, bottom-left
-to top-right in the viewer's y-DOWN frame) into two SINGLE-GOOD regions.
+to top-right in the viewer's y-DOWN frame), but the two mountains sit ON that line so it runs through
+the MIDDLE of each.
 
-Translated from SugarscapeModel._build_split_landscape. A SUGAR mountain fills the NW half (`sx+sy<1`,
-peak (round(0.30w), round(0.30h)) at its centroid); a SPICE mountain fills the SE half (`sx+sy>=1`,
-peak (round(0.70w), round(0.70h))) — INCLUDING the line itself, so there is NO empty seam. Each is built
-from the SAME concentric `rings` as `build_two_good_landscape!`, but with a BASE of 1 beyond radius 24,
-so EVERY patch in a half yields its good (no empty valleys — the SW->NE border is productive edge-to-edge).
-The split is by the NORMALIZED diagonal — patch centers `sy=(y+0.5)/h`, `sx=(x+0.5)/w` — so it is correct
-for non-square grids too. A patch yields at most ONE good, so an agent harvests only sugar OR only spice
-locally and must cross the divide (or trade at the border) to consume both — a genuine, geographically-
-forced supply chain. rng-free + per-patch independent (no draw-order/determinism effect)."""
+Translated from SugarscapeModel._build_split_landscape. Two mountains sit at the SW quadrant
+(round(0.30w), round(0.70h)) and the NE quadrant (round(0.70w), round(0.30h)) — both ON the line. The
+line bisects each: its NW face (`sx+sy<1`) yields SUGAR, its SE face (`sx+sy>=1`, INCLUDING the line
+itself) yields SPICE. Both goods thus sit within a step or two of every hilltop, so an agent on a mountain
+reaches sugar AND spice locally — no forced long migration, no unnecessary die-offs — yet each patch still
+yields at most ONE good (supply chain kept). Each patch's cap is the STRONGER of the two mountains (max
+over both peaks); the line runs through the peaks, so it is the richest ground (no empty seam), and only
+the far valleys off the line are empty. Ring bands are the SAME concentric `rings` as
+`build_two_good_landscape!`. The split is by the NORMALIZED diagonal — patch centers `sy=(y+0.5)/h`,
+`sx=(x+0.5)/w` — so it is correct for non-square grids too. rng-free + per-patch independent (no
+draw-order/determinism effect)."""
 function build_split_landscape!(m::Model, w::Int, h::Int)
     rings = ((6, 4), (12, 3), (18, 2), (24, 1))
-    sugar_peak = (round(Int, 0.30 * w), round(Int, 0.30 * h))   # NW-half centroid
-    spice_peak = (round(Int, 0.70 * w), round(Int, 0.70 * h))   # SE-half centroid
+    hill_sw = (round(Int, 0.30 * w), round(Int, 0.70 * h))   # SW quadrant, ON the line
+    hill_ne = (round(Int, 0.70 * w), round(Int, 0.30 * h))   # NE quadrant, ON the line
     function ring_cap(x::Int, y::Int, peak::Tuple{Int,Int})::Int
         px, py = peak
         dd = sqrt(Float64((x - px)^2 + (y - py)^2))
         for (radius, cap) in rings
             dd <= radius && return cap
         end
-        return 1   # base cap: no empty valleys, the whole half yields its good
+        return 0
     end
     f = m.field
     for x in 0:w-1, y in 0:h-1
         idx = gidx(w, x, y)
         sy = (y + 0.5) / h
         sx = (x + 0.5) / w
+        r = max(ring_cap(x, y, hill_sw), ring_cap(x, y, hill_ne))   # elevation = stronger mountain
         cs = 0
         ct = 0
-        if sx + sy < 1.0                             # NW half: sugar-only, spice 0
-            cs = ring_cap(x, y, sugar_peak)
-        else                                         # SE half (incl. line): spice-only, sugar 0
-            ct = ring_cap(x, y, spice_peak)
+        if sx + sy < 1.0                             # NW face of the ridge -> sugar
+            cs = r
+        else                                         # SE face incl. the line -> spice
+            ct = r
         end
         f.cap_s[idx] = cs; f.val_s[idx] = cs         # sites begin fully grown
         f.cap_t[idx] = ct; f.val_t[idx] = ct

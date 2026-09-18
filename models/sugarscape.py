@@ -598,40 +598,47 @@ class SugarscapeModel(Model):
                     self.field.set_capacity((x, y), cap, good)
 
     def _build_split_landscape(self, width: int, height: int) -> None:
-        """SUPPLY-CHAIN map: the field is cut along the SW->NE diagonal into two SINGLE-GOOD regions.
+        """SUPPLY-CHAIN map: the field is cut along the SW->NE diagonal, but the two mountains sit ON that
+        line so it runs through the MIDDLE of each — bisecting them into a sugar face and a spice face.
 
         The dividing line runs from the SW corner (bottom-left) to the NE corner (top-right) — the
         ANTI-diagonal `sx + sy == 1` on normalized patch centers `sx=(x+0.5)/w`, `sy=(y+0.5)/h` (with the
-        viewer's y-DOWN screen convention, this renders bottom-left → top-right). It separates the NW half
-        (`sx+sy < 1`, a SUGAR mountain peaked at (0.3w, 0.3h)) from the SE half (`sx+sy >= 1`, a SPICE
-        mountain peaked at (0.7w, 0.7h)) — each peak sits at its half's centroid, each good ZERO on the
-        far side, so a patch yields at most ONE good and an agent must cross the divide (or trade at the
-        border) to hold both: a geographically-forced supply chain. EVERY patch is assigned to a side (the
-        `sx+sy == 1` line goes to the spice half) — there is NO empty seam. Correct for non-square grids.
-        rng-free and per-patch independent (no draw-order/determinism effect)."""
-        sugar_peak = (round(0.30 * width), round(0.30 * height))   # centroid of the NW (sx+sy<1) half
-        spice_peak = (round(0.70 * width), round(0.70 * height))   # centroid of the SE (sx+sy>=1) half
+        viewer's y-DOWN screen convention, this renders bottom-left → top-right). Two mountains sit at the
+        SW quadrant (0.3w, 0.7h) and the NE quadrant (0.7w, 0.3h) — both ON the line (sx+sy==1). The line
+        bisects each: its NW face (`sx+sy < 1`) yields SUGAR, its SE face (`sx+sy >= 1`, incl. the line
+        itself) yields SPICE, so BOTH goods sit within a step or two of every hilltop. An agent living on a
+        mountain reaches sugar AND spice locally — no forced long migration, so no UNNECESSARY die-offs —
+        yet a patch still yields at most ONE good, preserving the geographically-forced supply chain (cross
+        the ridge, or trade across it, to hold both). Each patch's cap is the STRONGER of the two mountains
+        (max over both peaks), so both hills feed both goods symmetrically. EVERY patch is assigned to a
+        side — there is NO empty seam; the line runs through the peaks, so the border is the richest ground.
+        Correct for non-square grids. rng-free and per-patch independent (no draw-order/determinism effect)."""
+        hill_sw = (round(0.30 * width), round(0.70 * height))   # SW quadrant, ON the SW->NE line
+        hill_ne = (round(0.70 * width), round(0.30 * height))   # NE quadrant, ON the SW->NE line
 
         def ring_cap(x: int, y: int, peak) -> int:
-            """Capacity for a half's good: a concentric ring around the half's peak, with a BASE of 1 so
-            EVERY patch in the half yields its good (no empty valleys — the SW->NE border is productive
-            edge-to-edge). 1 in the valleys, up to 4 at the peak core."""
             px, py = peak
             d = ((x - px) ** 2 + (y - py) ** 2) ** 0.5
             for radius, cap in self._RINGS:
                 if d <= radius:
                     return cap
-            return 1
+            return 0
+
+        def hill_cap(x: int, y: int) -> int:
+            """Elevation at (x,y): the stronger of the two mountains, so each hill feeds the good on
+            whichever side of the line the patch falls — both goods peak at both hilltops."""
+            return max(ring_cap(x, y, hill_sw), ring_cap(x, y, hill_ne))
 
         for x in range(width):
             for y in range(height):
                 sx, sy = (x + 0.5) / width, (y + 0.5) / height
-                if sx + sy < 1.0:                             # NW half (SW->NE line divides it from SE)
-                    self.field.set_capacity((x, y), ring_cap(x, y, sugar_peak), "sugar")
+                r = hill_cap(x, y)
+                if sx + sy < 1.0:                             # NW face of the ridge -> sugar
+                    self.field.set_capacity((x, y), r, "sugar")
                     self.field.set_capacity((x, y), 0, "spice")
-                else:                                         # SE half incl. the line itself (no empty seam)
+                else:                                         # SE face incl. the line itself -> spice
                     self.field.set_capacity((x, y), 0, "sugar")
-                    self.field.set_capacity((x, y), ring_cap(x, y, spice_peak), "spice")
+                    self.field.set_capacity((x, y), r, "spice")
 
     def _apply_separation(self, width: int, height: int) -> None:
         """Increase the spatial separation of sugar and spice by pushing every patch toward its

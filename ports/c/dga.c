@@ -368,29 +368,34 @@ static void build_two_good_landscape(Model *m, int w, int h) {
 }
 
 /* SUPPLY-CHAIN split map (VERBATIM from SugarscapeModel._build_split_landscape). The field is cut along
- * the SW->NE anti-diagonal (sx+sy==1, bottom-left to top-right in the viewer's y-DOWN frame) into two
- * SINGLE-GOOD regions: a sugar mountain in the NW half (sx+sy<1), a spice mountain in the SE half
- * (sx+sy>=1, INCLUDING the line itself so there is NO empty seam). Peaks: sugar (lround(0.30w),
- * lround(0.30h)) at the NW centroid; spice (lround(0.70w), lround(0.70h)) at the SE centroid. Ring bands
- * are the SAME concentric rings as build_two_good_landscape, but with a BASE of 1 beyond radius 24 so
- * EVERY patch in a half yields its good (no empty valleys — the SW->NE border is productive edge-to-edge).
+ * the SW->NE anti-diagonal (sx+sy==1, bottom-left to top-right in the viewer's y-DOWN frame), but the two
+ * mountains sit ON that line — SW quadrant (lround(0.30w), lround(0.70h)) and NE quadrant (lround(0.70w),
+ * lround(0.30h)) — so the line runs through the MIDDLE of each, bisecting it: its NW face (sx+sy<1) yields
+ * SUGAR, its SE face (sx+sy>=1, INCLUDING the line itself) yields SPICE. Both goods thus sit within a step
+ * or two of every hilltop, so an agent on a mountain reaches sugar AND spice locally — no forced long
+ * migration, no unnecessary die-offs — yet each patch still yields at most ONE good (supply chain kept).
+ * Each patch's cap is the STRONGER of the two mountains (max over both peaks), so both hills feed both
+ * goods; the line runs through the peaks, so it is the richest ground (no empty seam), and only the far
+ * valleys off the line are empty. Ring bands are the SAME concentric rings as build_two_good_landscape.
  * rng-free / per-patch independent (no draw-order effect); normalized split (sy=(y+0.5)/h, sx=(x+0.5)/w)
  * so it is correct off-square. */
 static int split_ring_cap(int x, int y, int px, int py) {
     const int rings[4][2] = { {6,4}, {12,3}, {18,2}, {24,1} };
     double dx = x - px, dy = y - py, dd = sqrt(dx*dx + dy*dy);
     for (int r = 0; r < 4; ++r) if (dd <= rings[r][0]) return rings[r][1];
-    return 1;   /* base cap: no empty valleys, the whole half yields its good */
+    return 0;
 }
 static void build_split_landscape(Model *m, int w, int h) {
-    const int sug_px = (int)lround(0.30 * w), sug_py = (int)lround(0.30 * h);   /* NW-half centroid */
-    const int spi_px = (int)lround(0.70 * w), spi_py = (int)lround(0.70 * h);   /* SE-half centroid */
+    const int sw_px = (int)lround(0.30 * w), sw_py = (int)lround(0.70 * h);   /* SW quadrant, ON the line */
+    const int ne_px = (int)lround(0.70 * w), ne_py = (int)lround(0.30 * h);   /* NE quadrant, ON the line */
     for (int x = 0; x < w; ++x)
         for (int y = 0; y < h; ++y) {
             double sy = (y + 0.5) / h, sx = (x + 0.5) / w;
+            int a = split_ring_cap(x, y, sw_px, sw_py), b = split_ring_cap(x, y, ne_px, ne_py);
+            int r = a > b ? a : b;   /* elevation = stronger mountain (both feed both goods) */
             int cs = 0, ct = 0;
-            if (sx + sy < 1.0) cs = split_ring_cap(x, y, sug_px, sug_py);   /* NW: sugar-only, spice 0 */
-            else               ct = split_ring_cap(x, y, spi_px, spi_py);   /* SE (incl. line): spice-only, sugar 0 */
+            if (sx + sy < 1.0) cs = r;   /* NW face of the ridge -> sugar, spice 0 */
+            else               ct = r;   /* SE face incl. the line -> spice, sugar 0 */
             int idx = y * w + x;
             m->field->cap_s[idx] = cs; m->field->val_s[idx] = cs;   /* sites begin fully grown */
             m->field->cap_t[idx] = ct; m->field->val_t[idx] = ct;
