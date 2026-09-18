@@ -29,10 +29,16 @@
  * through a scoped two-good view (own position + vision) + its own rng substream. In C this is
  * discipline, not a runtime boundary (ba_core.h §"honest ceiling").
  *
- * Two modes:
- *   dga [output_path]   emit the canonical run (n=250, 50x50, seed 42, 100 steps) as
- *                       baseagent-trace/v1 → output_path (default viz/samples/c-dga.trace.json).
- *   dga --selftest      print the deterministic primitive values as JSON (RNG-free), for the driver.
+ * Modes / flags (--split and --basic combine in any order; a lone non-flag arg is the output path):
+ *   dga [output_path]        emit the canonical run (n=250, 50x50, seed 42, 100 steps) as
+ *                            baseagent-trace/v1 → output_path (default viz/samples/c-dga.trace.json).
+ *   dga --split              supply-chain split landscape (n=2000) instead of the two-good peaks.
+ *   dga --basic              all-Basic breed (breeds="basic") instead of the default evolve breed
+ *                            (breeds="evolve", mixed gen-0 + GA breed-flip). Purely additive/gated:
+ *                            the evolve/peaks default draw stream is byte-identical with or without it.
+ *   dga --selftest           print the deterministic primitive values as JSON (RNG-free), for the driver.
+ * The emit matrix is {peaks,split} x {evolve,basic}; default paths encode the active flags, e.g.
+ * viz/samples/c-dga-split-basic.trace.json.
  */
 #include "core/ba_core.h"
 #include "core/ba_trace.h"
@@ -325,6 +331,7 @@ typedef struct {
     double crossover_rate;
     long births; uint64_t next_aid;
     long ticks;
+    bool breed_evolve;   /* true = breeds="evolve" (default, mixed+GA); false = breeds="basic" (--basic, all Basic) */
 } Model;
 
 /* substream namespaces so genome / movement / herd keys never collide (RNG differs from Python;
@@ -406,9 +413,10 @@ static DgaAgent *agent_new(Model *m, uint64_t aid, Breed breed) {
 
 static Model *model_new(int n, int w, int h, int growback, int vision_max, int metab_max,
                         int spice_metab_max, int sugar_min, int sugar_max, int spice_min,
-                        int spice_max, double crossover_rate, uint64_t seed, bool split) {
+                        int spice_max, double crossover_rate, uint64_t seed, bool split, bool basic) {
     Model *m = calloc(1, sizeof(*m));
     m->seed = seed; m->model_rng = ba_rng_new(seed);
+    m->breed_evolve = !basic;   /* --basic ⇒ all-Basic breed (no per-agent breed draws); default is evolve */
     m->grid = grid_new(w, h); m->field = field_new(w, h, growback);
     m->mkt.max_units = 50; m->mkt.period_price = NAN;
     m->crossover_rate = crossover_rate; m->next_aid = n;
@@ -434,8 +442,10 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
         int spice   = ba_rng_int_in(m->model_rng, spice_min, spice_max);
         /* breeds="evolve": _select_basic() = MODEL-rng Bernoulli(0.5) — the mixed gen-0 seed the GA
          * then evolves via breed-flip at reproduction + market-exit selection. Draw ORDER mirrors
-         * Python _build_two_good_agents: this draw follows the spice draw, before the genome substream. */
-        bool is_basic = ba_rng_next(m->model_rng) < 0.5;
+         * Python _build_two_good_agents: this draw follows the spice draw, before the genome substream.
+         * breeds="basic" (--basic): _select_basic() returns True with NO rng draw ⇒ the ternary
+         * short-circuits and the model stream is left untouched relative to the evolve default. */
+        bool is_basic = m->breed_evolve ? (ba_rng_next(m->model_rng) < 0.5) : true;
         DgaAgent *a = agent_new(m, (uint64_t)i, is_basic ? BREED_BASIC : BREED_OPTIMIZER);
         a->vision = vision; a->m_sugar = m_sugar; a->m_spice = m_spice;
         a->good_sugar = sugar; a->good_spice = (double)spice;
@@ -568,7 +578,9 @@ static void model_reproduce(Model *m) {
          * (2) child_r — a Basic child inherits+mutates r, an Optimizer child draws fresh, (3) theta at
          * eff_r, (4) gamma/delta ONLY if the child is Basic (an Optimizer child inherits the parent's
          * latent values with NO draw), (5) herding flags Boolean-mutate last. */
-        bool child_is_basic = mutate_boolean(p->breed == BREED_BASIC, p->mut_rate, rng);
+        /* breeds="basic" (--basic): the child stays Basic with NO breed-flip draw (ternary short-circuits,
+         * parent rng stream untouched); breeds="evolve" (default) keeps the exact gated flip draw. */
+        bool child_is_basic = m->breed_evolve ? mutate_boolean(p->breed == BREED_BASIC, p->mut_rate, rng) : true;
         double child_r = child_is_basic ? mutate_continuous(p->mut_rate, p->mut_rate, rng)
                                         : draw_mut_rate(rng);
         double eff_r = child_r;
@@ -680,11 +692,14 @@ static void emit_frame(Model *m, ba_trace *tr, int t) {
     ba_trace_end_frame(tr);
 }
 
-static int run_emit(const char *out_path, bool split) {
+/* Emit one run. `split` selects the landscape (peaks vs supply-chain split); `basic` selects the
+ * breed mode (default evolve = mixed+GA breed; --basic = all-Basic, no per-agent breed draws). The
+ * four combinations {peaks,split} x {evolve,basic} are the 2x2 emit matrix. */
+static int run_emit(const char *out_path, bool split, bool basic) {
     const int N = split ? 2000 : 250, W = 50, H = 50, STEPS = 100;   /* --split uses a large start (supply chain) */
     const uint64_t SEED = 42;
     Model *m = model_new(N, W, H, 1, /*vision*/6, /*metab*/4, /*spice_metab*/4,
-                         /*sugar*/5, 25, /*spice*/5, 25, /*crossover*/0.5, SEED, split);
+                         /*sugar*/5, 25, /*spice*/5, 25, /*crossover*/0.5, SEED, split, basic);
     ba_trace *tr = ba_trace_new("dga");
     ba_trace_set_seed(tr, (long)SEED);
     ba_trace_set_grid(tr, W, H);
@@ -694,7 +709,8 @@ static int run_emit(const char *out_path, bool split) {
     for (int t = 1; t <= STEPS; ++t) { model_step(m); emit_frame(m, tr, t); }
 
     int wrc = ba_trace_write(tr, out_path);
-    printf("== DGA (C)%s ==\n", split ? " [--split: supply-chain split map]" : "");
+    printf("== DGA (C)%s%s ==\n", split ? " [--split: supply-chain split map]" : "",
+           basic ? " [--basic: all-Basic breed]" : "");
     printf("grid=%dx%d start=%d final=%zu births=%ld steps=%d\n", W, H, N, m->n, m->births, STEPS);
     printf("trace: %s (%s)\n", out_path, wrc == 0 ? "written" : "WRITE FAILED");
     ba_trace_free(tr); model_free(m);
@@ -796,12 +812,23 @@ static int run_selftest(void) {
 /* ============================================================================================ */
 int main(int argc, char **argv) {
     if (argc >= 2 && strcmp(argv[1], "--selftest") == 0) return run_selftest();
-    /* OPT-IN `--split [output_path]`: supply-chain split map. Without the flag the canonical run is
-     * unchanged (byte-identical trajectory + emitted metrics). Survival is the single fixed Leontief rule. */
-    if (argc >= 2 && strcmp(argv[1], "--split") == 0) {
-        const char *out = (argc >= 3) ? argv[2] : "viz/samples/c-dga-split.trace.json";
-        return run_emit(out, true);
+    /* OPT-IN flags, combinable in any order:
+     *   --split   supply-chain split map (else the canonical opposed two-good peaks)
+     *   --basic   all-Basic breed (else the default breeds="evolve" mixed+GA breed)
+     * Neither flag ⇒ the canonical run, byte-identical trajectory + emitted metrics. Both flags are
+     * purely additive and gated; the evolve/peaks default draw stream is untouched. A single non-flag
+     * argv is the optional output path; the default path encodes the active flags. */
+    bool split = false, basic = false; const char *out = NULL;
+    for (int i = 1; i < argc; ++i) {
+        if      (strcmp(argv[i], "--split") == 0) split = true;
+        else if (strcmp(argv[i], "--basic") == 0) basic = true;
+        else if (out == NULL)                     out = argv[i];
     }
-    const char *out = (argc >= 2) ? argv[1] : "viz/samples/c-dga.trace.json";
-    return run_emit(out, false);
+    char default_out[128];
+    if (out == NULL) {
+        snprintf(default_out, sizeof default_out, "viz/samples/c-dga%s%s.trace.json",
+                 split ? "-split" : "", basic ? "-basic" : "");
+        out = default_out;
+    }
+    return run_emit(out, split, basic);
 }

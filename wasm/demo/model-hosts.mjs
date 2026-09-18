@@ -391,8 +391,12 @@ function axtell({ seed = 42, n = 400 } = {}) {
 // (RNG differs from the C/Python ports — SplitMix64/SHA-512 vs mulberry32 — so a run never numerically
 // matches; only its emergent bands do. Fidelity rests on the RNG-free primitives above, which
 // viz/check_dga_native.mjs pins against the real Python modules.)
-function dga({ width = 50, height = 50, seed = 42, n = 250, split = false } = {}) {
-  const W = width, H = height, CROSSOVER = 0.5, MAX_UNITS = 50, GROWBACK = 1;
+function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
+              crossoverRate = 0.5, breedsFrac = 1, evolveBreed = false } = {}) {
+  // crossoverRate (herding copy prob), breedsFrac (% basic at gen-0), evolveBreed (GA-determined breed:
+  // seed ~50/50, flip at each birth) now mirror the endojs live engine, so the wasm-live columns honour
+  // the same DGA controls. Default (breedsFrac=1, evolveBreed=false, crossoverRate=0.5) is unchanged.
+  const W = width, H = height, CROSSOVER = crossoverRate, MAX_UNITS = 50, GROWBACK = 1;
   const rng = mulberry32(seed >>> 0);            // model/setup stream (landscape shuffle, market/herd draws)
   const wrap = (v, m) => ((v % m) + m) % m;
   const key = (x, y) => x + "," + y;
@@ -436,10 +440,15 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false } = {}
   const scells = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) scells.push([x, y]); shuffle(scells, rng);
   const agents = [], occ = new Map();
   let nextAid = n, births = 0;
+  // Gen-0 breed (mirrors _select_basic): evolveBreed → GA-determined, seed ~50/50; else Bernoulli on the
+  // basic fraction. Guarded so the default (breedsFrac>=1, no evolve) draws NO extra rng → default run
+  // stays exactly as before.
+  const selectBasic = () => evolveBreed ? (rng() < 0.5) : (breedsFrac >= 1 ? true : (rng() < breedsFrac));
   for (let i = 0; i < n; i++) {
     const [x, y] = scells[i];
+    const isBasic0 = selectBasic();
     const a = {
-      aid: i, breed: BREED_BASIC, alive: true, x, y,
+      aid: i, breed: isBasic0 ? BREED_BASIC : BREED_OPTIMIZER, alive: true, x, y,
       vision: 1 + Math.floor(rng() * 6), m_sugar: 1 + Math.floor(rng() * 4), m_spice: 1 + Math.floor(rng() * 4),
       good_sugar: 5 + Math.floor(rng() * 21), good_spice: 5 + Math.floor(rng() * 21),   // int_in(5,25)
       init_sugar: 0, init_spice: 0,
@@ -458,9 +467,9 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false } = {}
     census: () => [0, 0], emptyNear: () => [],
     moveTo(i, c) { const a = agents[i]; occ.delete(key(a.x, a.y)); a.x = c.x; a.y = c.y; occ.set(key(c.x, c.y), a); } };
 
-  // policy(i) = Rule-M generalization: score reachable sites by the Basic gamma-weighted holdings
-  //   (s+cs)/g + (t+ct)*g, take MAX → NEAREST → the agent's own rng tie-break. (breeds="basic" ⇒ the
-  //   Optimizer Cobb-Douglas branch of dga.c's dga_move_step is never taken here.) Harvest is afterStep.
+  // policy(i) = Rule-M generalization: score reachable sites, take MAX → NEAREST → the agent's own rng
+  //   tie-break. Per breed (as in dga_move_step): OPTIMIZER scores prospective Cobb-Douglas welfare;
+  //   BASIC scores gamma-weighted holdings (s+cs)/g + (t+ct)*g. Harvest is afterStep.
   const policy = (i) => {
     const a = agents[i];
     const cands = [[a.x, a.y, valS[a.y * W + a.x], valT[a.y * W + a.x], 0]];
@@ -470,8 +479,13 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false } = {}
       if (occ.has(key(nx, ny))) continue;               // occupied sites excluded
       cands.push([nx, ny, valS[ny * W + nx], valT[ny * W + nx], d]);
     }
-    const g = a.gamma > 0 ? a.gamma : 1e-6;
-    const scored = cands.map((c) => ((a.good_sugar + c[2]) / g) + ((a.good_spice + c[3]) * g));
+    let scored;
+    if (a.breed === BREED_OPTIMIZER) {                  // Optimizer: prospective Cobb-Douglas welfare
+      scored = cands.map((c) => cobbDouglasWelfare(a.good_sugar + c[2], a.good_spice + c[3], a.m_sugar, a.m_spice));
+    } else {                                            // Basic: gamma-weighted holdings
+      const g = a.gamma > 0 ? a.gamma : 1e-6;
+      scored = cands.map((c) => ((a.good_sugar + c[2]) / g) + ((a.good_spice + c[3]) * g));
+    }
     let best = -Infinity; for (const s of scored) if (s > best) best = s;
     let minDist = Infinity; for (let j = 0; j < cands.length; j++) if (scored[j] === best && cands[j][4] < minDist) minDist = cands[j][4];
     const win = []; for (let j = 0; j < cands.length; j++) if (scored[j] === best && cands[j][4] === minDist) win.push(j);
@@ -550,14 +564,22 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false } = {}
       const giftT = critT / 2.0;
       p.good_sugar -= giftS; p.good_spice -= giftT;
       const childAid = nextAid++;
+      // breed flip FIRST (only when evolving), mirroring make_child's draw order. Default (no evolve):
+      // childIsBasic = parent's breed with NO extra draw, so the default reproduction stream is unchanged.
+      let childIsBasic = (p.breed === BREED_BASIC);
+      if (evolveBreed) childIsBasic = mutateBoolean(childIsBasic, p.mut_rate, pr);
       const childR = mutateContinuous(p.mut_rate, p.mut_rate, pr);
       const effR = childR;
       const childTheta = mutateContinuous(p.theta, effR, pr);
-      const childGamma = mutateContinuous(p.gamma, effR, pr);
-      const childDelta = mutateContinuous(p.delta, effR, pr);
+      // gamma/delta: a Basic child mutates them; an Optimizer child inherits them LATENT (no draw).
+      let childGamma = p.gamma, childDelta = p.delta;
+      if (childIsBasic) {
+        childGamma = mutateContinuous(p.gamma, effR, pr);
+        childDelta = mutateContinuous(p.delta, effR, pr);
+      }
       const childHerder = mutateBoolean(p.herder, childR, pr);
       const metricFlip = mutateBoolean(p.herd_metric === 1, childR, pr);
-      const c = { aid: childAid, breed: BREED_BASIC, alive: true, x: bx, y: by,
+      const c = { aid: childAid, breed: childIsBasic ? BREED_BASIC : BREED_OPTIMIZER, alive: true, x: bx, y: by,
         vision: p.vision, m_sugar: p.m_sugar, m_spice: p.m_spice,
         good_sugar: giftS, good_spice: giftT, init_sugar: giftS, init_spice: giftT,
         theta: childTheta, mut_rate: childR, gamma: childGamma, delta: childDelta,

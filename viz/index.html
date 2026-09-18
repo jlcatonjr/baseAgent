@@ -137,18 +137,18 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
     <label>% vacant <input type="range" id="sch-vacant" step="0.01" min="0" max="0.9" value="0.2"><span id="sch-vacant-val" class="sub">0.20</span></label>
     <span class="sub">period <b id="sch-period">0</b></span>
   </span>
-  <!-- DGA "Round 2"-style init-only knobs (endojs LIVE only): crossover (herding) rate + basic-breed
-       fraction + GA breed. Mutation scale is controller-driven (out of scope), so it is not exposed.
-       (Trace/wasm columns replay a pre-built native run, so these init knobs don't apply to them.) -->
+  <!-- Continuous DGA init knobs — LIVE columns only (endojs + *-wasm): crossover (herding) rate and
+       basic-breed fraction. A trace column replays a frozen run, so a continuous value can't be honoured
+       there. Mutation scale is controller-driven (out of scope), so it is not exposed. -->
   <span id="dga-panel" hidden>
     <label>crossover <input type="range" id="dga-cross" step="0.05" min="0" max="1" value="0.5"><span id="dga-cross-val" class="sub">0.50</span></label>
     <label>% basic <input type="range" id="dga-basic" step="0.1" min="0" max="1" value="1"><span id="dga-basic-val" class="sub">1.0</span></label>
-    <label title="Breed determined by the distributed GA (mixed start, mutation, selection) — overrides % basic"><input type="checkbox" id="dga-evolve-breed"> GA breed</label>
   </span>
-  <!-- The split-map toggle applies to EVERY DGA instance (all languages): endojs/wasm rebuild the
-       supply-chain landscape live, and the native trace columns replay their <lang>-dga-split run. -->
+  <!-- Discrete DGA toggles — EVERY column (all languages). Live columns (endojs/*-wasm) rebuild the
+       model; native trace columns replay the matching pre-built run: <lang>-dga[-split][-basic].json. -->
   <span id="dga-split-panel" hidden>
-    <label title="Split the map on the SW→NE diagonal into single-good regions — a supply chain. The two hills sit ON the divide so both goods are locally reachable; agents survive under the fixed Leontief rule. Applies to every language instance (native columns replay their -split run). Start with agents≈2000."><input type="checkbox" id="dga-split"> split map</label>
+    <label title="Breed determined by the distributed GA (mixed ~50/50 start, mutation at birth, market-exit selection) — overrides % basic. Live columns evolve it; native trace columns replay their GA-breed (evolve) run vs. their all-basic run."><input type="checkbox" id="dga-evolve-breed"> GA breed</label>
+    <label title="Split the map on the SW→NE diagonal into single-good regions — a supply chain. The two hills sit ON the divide so both goods are locally reachable; agents survive under the fixed Leontief rule. Live columns rebuild it; native trace columns replay their -split run. Start with agents≈2000."><input type="checkbox" id="dga-split"> split map</label>
   </span>
   <label>seed <input type="number" id="seed" step="1" value="42"></label>
   <button id="play" class="primary">▶ play</button>
@@ -463,9 +463,12 @@ const PARAM_BUILDERS = Object.assign(Object.create(null), {
   schelling: (seed, v) => ({ seed, threshold: num(v, 0.55) }),
   sugarscape: (seed, v) => ({ seed, n: num(v, 400) }),
   axtell: (seed, v) => ({ seed, n: num(v, 400) }),
-  // two-good DGA wasm host (guest actuates movement); `split` honours the "split map" checkbox so the
-  // wasm-live instances build the supply-chain map (hills on the SW->NE divide) like the endojs engine.
-  dga: (seed, v, p) => ({ seed, n: num(v, 250), split: !!(p && p.split) }),
+  // two-good DGA wasm host (guest actuates movement). split / crossoverRate / breedsFrac / evolveBreed
+  // all honour the DGA controls so the wasm-live instances match the endojs live engine.
+  dga: (seed, v, p) => ({ seed, n: num(v, 250), split: !!(p && p.split),
+    crossoverRate: p && p.crossoverRate != null && p.crossoverRate !== "" ? +p.crossoverRate : 0.5,
+    breedsFrac: p && p.breedsFrac != null && p.breedsFrac !== "" ? +p.breedsFrac : 1,
+    evolveBreed: !!(p && p.evolveBreed) }),
 });
 function paramsFor(kind, p) {
   const seed = +p.seed || 0;
@@ -626,11 +629,12 @@ const LANGS = {
 const live = (key, param) => ({ engine: ENGINES[key], param });
 const jwasm = (kind, param) => ({ engine: (p) => juliaWasmEngine(p, kind), param });   // Route W component → J1b fallback
 const trc  = (file, label) => ({ engine: (p) => traceReplayEngine(p, "samples/" + file, label), param: null });
-// DGA trace cells honour the "split map" checkbox: with it ON they replay the native <lang>-dga-split
-// run (supply-chain map, hills on the SW->NE divide); OFF they replay the canonical <lang>-dga run.
-// So EVERY language instance reflects the split, not just the endojs live engine.
+// DGA trace cells honour BOTH discrete toggles by swapping the reference fixture over the 2x2 matrix
+// {peaks,split} x {evolve,basic}: split -> "-split", GA-breed OFF -> "-basic" (absence of "-basic" is
+// the GA-breed/evolve run). So EVERY language instance reflects split AND GA breed, not just endojs.
 const trcDga = (lang, label) => ({
-  engine: (p) => traceReplayEngine(p, "samples/" + lang + "-dga" + (p.split ? "-split" : "") + ".trace.json", label),
+  engine: (p) => traceReplayEngine(p,
+    "samples/" + lang + "-dga" + (p.split ? "-split" : "") + (p.evolveBreed ? "" : "-basic") + ".trace.json", label),
   param: null,
 });
 const MATRIX = {
@@ -1040,13 +1044,17 @@ function syncSchellingPanel() {
   const isSchEndo = $("model").value === "schelling" && $("language").value === "endojs";
   $("schelling-panel").hidden = !isSchEndo;
 }
-// DGA panels. The init-only knobs (crossover / % basic / GA breed) reshape the LIVE model, so they show
-// only for the (dga, endojs) pair. The split-map toggle applies to EVERY DGA instance — endojs/wasm
-// rebuild the split landscape live and the native trace columns replay their -split run — so it shows
-// for the DGA model in ANY language.
+// DGA panels. The CONTINUOUS knobs (crossover / % basic) reshape the live model, so they show only for
+// LIVE columns — endojs and any *-wasm component. The DISCRETE toggles (GA breed / split map) apply to
+// EVERY DGA column: live columns rebuild the model; native trace columns replay the matching pre-built
+// run (<lang>-dga[-split][-basic].json). A DGA language is "live" iff it is endojs or ends in -wasm.
+function dgaColumnIsLive() {
+  const l = $("language").value;
+  return l === "endojs" || l.endsWith("-wasm");
+}
 function syncDgaPanel() {
   const isDga = $("model").value === "dga";
-  $("dga-panel").hidden = !(isDga && $("language").value === "endojs");
+  $("dga-panel").hidden = !(isDga && dgaColumnIsLive());
   $("dga-split-panel").hidden = !isDga;
 }
 

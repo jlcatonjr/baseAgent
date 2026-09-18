@@ -33,10 +33,17 @@
 //!     structs.
 //!
 //! Two modes:
-//!   dga [output_path]   emit the canonical run (n=250, 50x50, seed 42, 100 steps) as
-//!                       baseagent-trace/v1 → output_path (default viz/samples/rust-dga.trace.json).
-//!                       The path is resolved from argv (DA5: the driver passes an absolute path — no
-//!                       dependence on cwd).
+//!   dga [--split] [--basic] [output_path]
+//!                       emit a run (n=250, or 2000 under --split; 50x50, seed 42, 100 steps) as
+//!                       baseagent-trace/v1 → output_path. The flags select the 2x2 breed×landscape
+//!                       matrix {peaks,split} × {evolve,basic} (mirrors Python breeds="evolve"/"basic"):
+//!                       --split cuts the map into the supply-chain landscape; --basic seeds and keeps
+//!                       every agent the Basic breed (no GA breed evolution). Flags combine in any order.
+//!                       Default path viz/samples/rust-dga + (--split → -split) + (--basic → -basic) +
+//!                       .trace.json. The DEFAULT (no flags = evolve, peaks) and the --split (evolve,
+//!                       split) traces are BYTE-IDENTICAL to before: --basic is additive and gated, and
+//!                       never perturbs the evolve draw path. The path is resolved from argv (DA5: the
+//!                       driver passes an absolute path — no dependence on cwd).
 //!   dga --selftest      print the deterministic primitive values as JSON (RNG-free), for the driver.
 
 use std::env;
@@ -343,6 +350,7 @@ struct Model {
     ticks: i64,
     max_units: i64,
     period_price: f64,
+    breed_evolve: bool, // true = breeds="evolve" (GA-determined breed); false = breeds="basic" (all Basic)
 }
 
 impl Model {
@@ -367,6 +375,7 @@ impl Model {
         crossover_rate: f64,
         seed: u64,
         split: bool,
+        basic: bool,
     ) -> Self {
         let ncells = (w * h) as usize;
         let mut m = Model {
@@ -387,6 +396,7 @@ impl Model {
             ticks: 0,
             max_units: 50,
             period_price: f64::NAN,
+            breed_evolve: !basic,
         };
         // --split cuts the map along the SW->NE diagonal into two single-good regions (supply chain);
         // canonical keeps the interleaved opposed peak-pairs. Landscape choice is rng-free (no draw-order
@@ -412,7 +422,9 @@ impl Model {
             // `rng.random() < 0.5`). This is a MODEL-RNG draw and, mirroring Python's draw order, comes
             // AFTER the vision/metab/holdings draws and BEFORE the genome substream (mutate_boolean at
             // reproduction + market-exit selection take over from this mixed start).
-            let is_basic = m.model_rng.next_f64() < 0.5;
+            // breeds="basic" (--basic) seeds every gen-0 agent Basic and MUST NOT draw — Rust's `if` is
+            // lazy, so the evolve branch performs exactly the same model-rng draw as before (parity kept).
+            let is_basic = if m.breed_evolve { m.model_rng.next_f64() < 0.5 } else { true };
             let breed = if is_basic { Breed::Basic } else { Breed::Optimizer };
             // genome from a DISTINCT ("genome", i) substream (never correlates with movement/model rng).
             // breed_mutation is forced ON under "evolve", so the FULL genome is drawn for EVERY agent
@@ -883,6 +895,7 @@ impl Model {
             let p_delta = self.agents[i].delta;
             let p_herder = self.agents[i].herder;
             let p_metric = self.agents[i].herd_metric;
+            let breed_evolve = self.breed_evolve; // captured before the &mut rng borrow below
 
             let bc;
             let child_is_basic;
@@ -903,7 +916,13 @@ impl Model {
                 // mirrors Python make_child EXACTLY: gated breed-flip FIRST, then child_r, theta,
                 // gamma/delta ONLY IF the child is Basic (else carry parent's latent values — no draw),
                 // then herding flags. Perturbing this order would break internal determinism.
-                child_is_basic = mutate_boolean(p_breed == Breed::Basic, p_mut_rate, rng);
+                // breeds="evolve": gated breed-flip draw (parity path — unchanged). breeds="basic":
+                // every child stays Basic, no draw (Rust `if` is lazy — the evolve stream is untouched).
+                child_is_basic = if breed_evolve {
+                    mutate_boolean(p_breed == Breed::Basic, p_mut_rate, rng)
+                } else {
+                    true
+                };
                 child_r = if child_is_basic {
                     mutate_continuous(p_mut_rate, p_mut_rate, rng)
                 } else {
@@ -1094,7 +1113,7 @@ fn emit_frame(m: &Model, t: u64) -> Frame {
     frame
 }
 
-fn run_emit(out_path: &str, split: bool) -> i32 {
+fn run_emit(out_path: &str, split: bool, basic: bool) -> i32 {
     let n: usize = if split { 2000 } else { 250 }; // --split uses a large start (supply chain)
     const W: i64 = 50;
     const H: i64 = 50;
@@ -1102,7 +1121,7 @@ fn run_emit(out_path: &str, split: bool) -> i32 {
     const SEED: u64 = 42;
     let mut m = Model::new(
         n, W, H, 1, /*vision*/ 6, /*metab*/ 4, /*spice_metab*/ 4, /*sugar*/ 5, 25,
-        /*spice*/ 5, 25, /*crossover*/ 0.5, SEED, split,
+        /*spice*/ 5, 25, /*crossover*/ 0.5, SEED, split, basic,
     );
 
     let mut trace = Trace::new("dga").seed(SEED).grid(W, H).cell_kind("scalar");
@@ -1114,7 +1133,11 @@ fn run_emit(out_path: &str, split: bool) -> i32 {
 
     let json = trace.to_json();
     let wrc = fs::write(out_path, json);
-    println!("== DGA (Rust){} ==", if split { " --split" } else { "" });
+    println!(
+        "== DGA (Rust){}{} ==",
+        if split { " --split" } else { "" },
+        if basic { " --basic" } else { "" }
+    );
     println!(
         "grid={}x{} start={} final={} births={} steps={}",
         W,
@@ -1259,12 +1282,34 @@ fn main() {
     if args.len() >= 2 && args[1] == "--selftest" {
         std::process::exit(run_selftest());
     }
-    // OPT-IN --split mode: supply-chain split map. The CANONICAL run
-    // (no --split) is byte-identical to before. Usage: `dga --split [output_path]`.
-    if args.len() >= 2 && args[1] == "--split" {
-        let out = args.get(2).cloned().unwrap_or_else(|| "viz/samples/rust-dga-split.trace.json".to_string());
-        std::process::exit(run_emit(&out, true));
+    // OPT-IN flags, accepted in any order: --split (supply-chain split map) and --basic (breeds="basic",
+    // all-Basic breed variant). The CANONICAL run (no flags = evolve, peaks) and the --split (evolve,
+    // split) run stay BYTE-IDENTICAL to before; --basic is additive and gated on the evolve breed path.
+    // The 2x2 matrix is {peaks,split} x {evolve,basic}. Usage: `dga [--split] [--basic] [output_path]`.
+    let mut split = false;
+    let mut basic = false;
+    let mut out: Option<String> = None;
+    for a in args.iter().skip(1) {
+        match a.as_str() {
+            "--split" => split = true,
+            "--basic" => basic = true,
+            other => {
+                if out.is_none() {
+                    out = Some(other.to_string());
+                }
+            }
+        }
     }
-    let out = args.get(1).cloned().unwrap_or_else(|| "viz/samples/rust-dga.trace.json".to_string());
-    std::process::exit(run_emit(&out, false));
+    let out = out.unwrap_or_else(|| {
+        let mut p = String::from("viz/samples/rust-dga");
+        if split {
+            p.push_str("-split");
+        }
+        if basic {
+            p.push_str("-basic");
+        }
+        p.push_str(".trace.json");
+        p
+    });
+    std::process::exit(run_emit(&out, split, basic));
 }

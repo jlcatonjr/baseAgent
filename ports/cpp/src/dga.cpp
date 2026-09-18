@@ -24,8 +24,14 @@
 // which viz/check_dga_native.mjs asserts against the real Python modules.
 //
 // Two modes:
-//   dga [output_path]   emit the canonical run (n=250, 50x50, seed 42, 100 steps) as
-//                       baseagent-trace/v1 -> output_path (default viz/samples/cpp-dga.trace.json).
+//   dga [--split] [--basic] [output_path]
+//                       emit a run (n=250 default / 2000 with --split, 50x50, seed 42, 100 steps) as
+//                       baseagent-trace/v1 -> output_path. BREED MODE: the default is breeds="evolve"
+//                       (GA-determined breed); --basic switches to breeds="basic" (all-Basic breed),
+//                       mirroring the Python model's breeds="basic" vs "evolve". --basic is purely
+//                       additive and gated (breed_evolve): the evolve draw path is untouched, so the
+//                       default and --split runs stay BYTE-IDENTICAL. --split/--basic combine in any
+//                       order. Default output path: viz/samples/cpp-dga[-split][-basic].trace.json.
 //                       The path is resolved from argv (DA5) — NOT relative to cwd.
 //   dga --selftest      print the deterministic primitive values as JSON (RNG-free), for the driver.
 //
@@ -359,6 +365,7 @@ struct Model {
   double crossover_rate;
   long births; std::uint64_t next_aid;
   long ticks;
+  bool breed_evolve;               // true = breeds="evolve" (GA-determined); false = breeds="basic" (all-Basic, --basic)
 };
 
 // substream namespaces so genome / movement / herd keys never collide.
@@ -434,9 +441,10 @@ static DgaAgent *agent_new(Model *m, std::uint64_t aid, Breed breed) {
 static Model *model_new(int n, int w, int h, int growback, int vision_max, int metab_max,
                         int spice_metab_max, int sugar_min, int sugar_max, int spice_min,
                         int spice_max, double crossover_rate, std::uint64_t seed,
-                        bool split_landscape) {
+                        bool split_landscape, bool basic) {
   Model *m = new Model{};
   m->seed = seed; m->model_rng = rng_new(seed);
+  m->breed_evolve = !basic;   // --basic => breeds="basic" (all-Basic, no breed draws); default => "evolve"
   m->grid = new Grid{ w, h, std::vector<DgaAgent *>(static_cast<std::size_t>(w) * h, nullptr) };
   std::size_t nn = static_cast<std::size_t>(w) * h;
   m->field = new Field{ w, h, growback, std::vector<int>(nn, 0), std::vector<int>(nn, 0),
@@ -461,7 +469,9 @@ static Model *model_new(int n, int w, int h, int growback, int vision_max, int m
     // breeds="evolve": _select_basic() draws a model-rng Bernoulli(0.5) per agent, seeding a MIXED
     // gen-0 so competition + mutation + selection can take over from there. This model-rng draw comes
     // AFTER the five int draws above, mirroring Python's _build_two_good_agents order exactly.
-    bool is_basic = rng_next(m->model_rng) < 0.5;
+    // breeds="basic" (--basic): every gen-0 agent is Basic and the Bernoulli is NOT drawn — the C++
+    // ?: short-circuits, so the evolve (default) branch draws bit-for-bit as before (parity preserved).
+    bool is_basic = m->breed_evolve ? (rng_next(m->model_rng) < 0.5) : true;
     DgaAgent *a = agent_new(m, static_cast<std::uint64_t>(i), is_basic ? BREED_BASIC : BREED_OPTIMIZER);
     a->vision = vision; a->m_sugar = m_sugar; a->m_spice = m_spice;
     a->good_sugar = sugar; a->good_spice = static_cast<double>(spice);
@@ -594,7 +604,11 @@ static void model_reproduce(Model *m) {
     // child, draw fresh for an Optimizer child — then (3) theta, then (4) gamma/delta ONLY for a Basic
     // child (an Optimizer child carries the parent's latent gamma/delta with NO draw), then (5) the
     // herding flags. The child is built with the FLIPPED breed, not hardcoded Basic.
-    bool child_is_basic = mutate_boolean(p->breed == BREED_BASIC, p->mut_rate, rng);  // gated flip draw
+    // breeds="evolve": gated breed-flip draw (breed_mutation ON). breeds="basic" (--basic): the child
+    // is always Basic and NO flip is drawn — the ?: short-circuits, so the evolve branch consumes the
+    // parent's rng exactly as before (parity preserved).
+    bool child_is_basic = m->breed_evolve ? mutate_boolean(p->breed == BREED_BASIC, p->mut_rate, rng)
+                                          : true;  // gated flip draw (evolve only)
     double child_r = child_is_basic ? mutate_continuous(p->mut_rate, p->mut_rate, rng)
                                     : draw_mut_rate(rng);
     double eff_r = child_r;
@@ -707,14 +721,15 @@ static void emit_frame(Model *m, Trace &tr, int t) {
   tr.add_frame(std::move(f));
 }
 
-static int run_emit(const std::string &out_path, bool split) {
+static int run_emit(const std::string &out_path, bool split, bool basic) {
   const int N = split ? 2000 : 250, W = 50, H = 50, STEPS = 100;   // --split uses a large start (supply chain)
   const std::uint64_t SEED = 42;
-  // --split: supply-chain split map (breeds already evolve in the canonical config). Without it, the
-  // canonical run is unchanged (split_landscape=false).
+  // --split: supply-chain split map. --basic: breeds="basic" (all-Basic breed instead of the evolve
+  // default). Both are opt-in and combinable; neither flag leaves the canonical (evolve, peaks) run
+  // unchanged (split_landscape=false, basic=false => byte-identical trajectory + metrics).
   Model *m = model_new(N, W, H, 1, /*vision*/6, /*metab*/4, /*spice_metab*/4,
                        /*sugar*/5, 25, /*spice*/5, 25, /*crossover*/0.5, SEED,
-                       /*split_landscape*/split);
+                       /*split_landscape*/split, /*basic*/basic);
   Trace tr("dga");
   tr.set_seed(static_cast<std::int64_t>(SEED));
   tr.set_grid(W, H);
@@ -724,7 +739,7 @@ static int run_emit(const std::string &out_path, bool split) {
   for (int t = 1; t <= STEPS; ++t) { model_step(m); emit_frame(m, tr, t); }
 
   bool okw = tr.write(out_path);
-  std::printf("== DGA (C++)%s ==\n", split ? " [--split]" : "");
+  std::printf("== DGA (C++)%s%s ==\n", split ? " [--split]" : "", basic ? " [--basic: breeds=basic]" : "");
   std::printf("grid=%dx%d start=%d final=%zu births=%ld steps=%d\n",
               W, H, N, m->pop.size(), m->births, STEPS);
   std::printf("trace: %s (%s)\n", out_path.c_str(), okw ? "written" : "WRITE FAILED");
@@ -828,11 +843,21 @@ static int run_selftest() {
 // =================================================================================================
 int main(int argc, char **argv) {
   if (argc >= 2 && std::strcmp(argv[1], "--selftest") == 0) return run_selftest();
-  // OPT-IN split mode: `dga --split [output_path]`. The canonical run (no --split) is unchanged.
-  if (argc >= 2 && std::strcmp(argv[1], "--split") == 0) {
-    const std::string out = (argc >= 3) ? argv[2] : "viz/samples/cpp-dga-split.trace.json";
-    return run_emit(out, /*split*/true);
+  // OPT-IN flags, order-independent: `--split` (supply-chain map) and `--basic` (breeds="basic",
+  // all-Basic breed instead of the evolve default). Both combinable. The FIRST non-flag argv is an
+  // explicit output path. With NEITHER flag the canonical run (evolve, peaks) is byte-identical to
+  // before; --basic never touches the evolve draw path (it is gated by breed_evolve, ?: short-circuits).
+  bool split = false, basic = false;
+  std::string out;
+  bool have_out = false;
+  for (int i = 1; i < argc; ++i) {
+    if (std::strcmp(argv[i], "--split") == 0) split = true;
+    else if (std::strcmp(argv[i], "--basic") == 0) basic = true;
+    else if (!have_out) { out = argv[i]; have_out = true; }
   }
-  const std::string out = (argc >= 2) ? argv[1] : "viz/samples/cpp-dga.trace.json";
-  return run_emit(out, /*split*/false);
+  if (!have_out) {
+    out = std::string("viz/samples/cpp-dga") + (split ? "-split" : "") + (basic ? "-basic" : "")
+        + ".trace.json";
+  }
+  return run_emit(out, split, basic);
 }

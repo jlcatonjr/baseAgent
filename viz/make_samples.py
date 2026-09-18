@@ -227,11 +227,21 @@ def make_zi(seed: int = 42, periods: int = 25) -> Trace:
     return tr
 
 
-def make_dga_split(seed: int = 42, steps: int = 100) -> Trace:
-    """The Python instance of the SUPPLY-CHAIN SPLIT view (viewer's `python-dga-split` column). Large
-    start (n=2000, so enough agents cross the divide), GA-determined breed, split landscape with the two
-    mountains ON the SW->NE line, single fixed Leontief survival. Mirrors the native `--split` runs."""
-    return make_dga(seed, steps, n=2000, landscape="split", breeds="evolve")
+# The DGA fixture matrix (mirrors the viewer's two discrete toggles and the native binaries' flags):
+#   {peaks, split} x {evolve, basic}. Filename convention: python-dga[-split][-basic].trace.json, where
+#   the bare name is the GA-breed (evolve) run and "-basic" is the all-Basic run. Peaks use n=250 (the
+#   live default); split uses n=2000 (enough agents cross the divide). All run the single Leontief rule.
+_DGA_MATRIX = {
+    "dga":              dict(n=250,  landscape="peaks", breeds="evolve"),  # GA breed on,  no split
+    "dga-basic":        dict(n=250,  landscape="peaks", breeds="basic"),   # GA breed off, no split
+    "dga-split":        dict(n=2000, landscape="split", breeds="evolve"),  # GA breed on,  split
+    "dga-split-basic":  dict(n=2000, landscape="split", breeds="basic"),   # GA breed off, split
+}
+
+
+def make_dga_variant(name: str):
+    cfg = _DGA_MATRIX[name]
+    return lambda seed=42, steps=100: make_dga(seed, steps, **cfg)
 
 
 # --------------------------------------------------------------------------------------------------
@@ -241,8 +251,7 @@ def main() -> None:
         "schelling": make_schelling,
         "sugarscape": make_sugarscape,
         "zi_traders": make_zi,
-        "dga": make_dga,
-        "dga-split": make_dga_split,
+        **{name: make_dga_variant(name) for name in _DGA_MATRIX},
     }
     for name, build in builders.items():
         tr = build()

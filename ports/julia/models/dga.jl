@@ -32,8 +32,16 @@ through its own position + vision + a private rng substream. In Julia this is di
 boundary (Route-C only; see ports/julia/README.md).
 
 Two modes:
-  dga [output_path]   emit the canonical run (n=250, 50x50, seed 42, 100 steps) as baseagent-trace/v1
-                      → output_path (default repo-root viz/samples/julia-dga.trace.json).
+  dga [--split] [--basic] [output_path]
+                      emit a run (50x50, seed 42, 100 steps) as baseagent-trace/v1 → output_path.
+                      The two OPT-IN flags select one of a 2x2 matrix {peaks,split} x {evolve,basic}:
+                        --split  supply-chain split landscape (n=2000), else canonical peaks (n=250).
+                        --basic  breeds="basic" — every agent is the Basic heuristic breed and breed
+                                 never evolves; else breeds="evolve" (default) — breed is GA-determined
+                                 (gen-0 Bernoulli mix + per-birth breed-flip mutation + market-exit).
+                      Flags combine in any order; the default fixture path gains a "-split"/"-basic"
+                      suffix per active flag (default repo-root viz/samples/julia-dga.trace.json).
+                      With NEITHER flag the run is byte-identical to the canonical fixture (parity).
   dga --selftest      print the deterministic primitive values as JSON (RNG-free), for the driver.
 """
 
@@ -359,6 +367,7 @@ mutable struct Model
     births::Int
     next_aid::Int
     ticks::Int
+    breed_evolve::Bool        # true = GA-determined breed (evolve, default); false = all-Basic (--basic)
 end
 
 function build_two_good_landscape!(m::Model, w::Int, h::Int)
@@ -453,10 +462,10 @@ end
 function model_new(; n::Int, w::Int, h::Int, growback::Int, vision_max::Int, metab_max::Int,
                    spice_metab_max::Int, sugar_min::Int, sugar_max::Int, spice_min::Int,
                    spice_max::Int, crossover_rate::Float64, seed::Int,
-                   split::Bool = false)
+                   split::Bool = false, basic::Bool = false)
     grid = Grid(w, h)
     field = Field(w, h, growback)
-    m = Model(grid, field, 50, NaN, DgaAgent[], rng_from_seed(seed), seed, crossover_rate, 0, n, 0)
+    m = Model(grid, field, 50, NaN, DgaAgent[], rng_from_seed(seed), seed, crossover_rate, 0, n, 0, !basic)
     # LANDSCAPE (opt-in --split): the SW->NE diagonal single-good split, else the canonical opposed
     # peak-pairs. Both are rng-free, so the split never perturbs the agent draw order (parity firewall).
     if split
@@ -476,11 +485,13 @@ function model_new(; n::Int, w::Int, h::Int, growback::Int, vision_max::Int, met
         m_spice = randint(m.model_rng, 1, spice_metab_max)
         sugar   = randint(m.model_rng, sugar_min, sugar_max)
         spice   = randint(m.model_rng, spice_min, spice_max)
-        # breeds="evolve": BREED is GA-DETERMINED. gen-0 is seeded MIXED via a per-agent model-rng
-        # Bernoulli (mirrors sugarscape.py _select_basic() "evolve" → self.rng.random() < 0.5), drawn
-        # HERE — after the five randints, before the genome substream — to match Python's per-agent
-        # draw order. Competition + breed-flip mutation + market-exit selection take over from there.
-        is_basic = rand01(m.model_rng) < 0.5
+        # breeds="evolve" (default): BREED is GA-DETERMINED. gen-0 is seeded MIXED via a per-agent
+        # model-rng Bernoulli (mirrors sugarscape.py _select_basic() "evolve" → self.rng.random() <
+        # 0.5), drawn HERE — after the five randints, before the genome substream — to match Python's
+        # per-agent draw order. Competition + breed-flip mutation + market-exit selection take over.
+        # breeds="basic" (--basic): every gen-0 agent is Basic and NO model-rng Bernoulli is drawn
+        # (the ternary short-circuits, so the basic branch never perturbs the model-rng draw order).
+        is_basic = m.breed_evolve ? (rand01(m.model_rng) < 0.5) : true
         a = agent_new(m, i, is_basic ? :basic : :optimizer)
         a.vision = vision; a.m_sugar = m_sugar; a.m_spice = m_spice
         a.good_sugar = sugar; a.good_spice = Float64(spice)
@@ -627,7 +638,10 @@ function model_reproduce!(m::Model)
         # mut_rate; (2) child_r — a Basic child inherits+mutates r, an Optimizer child draws fresh;
         # (3) theta; (4) gamma/delta ONLY when the child is Basic (an Optimizer child carries latent,
         # no draw); (5) herder; (6) herd_metric.
-        child_is_basic = mutate_boolean(p.breed == :basic, p.mut_rate, rng)   # breed-flip draw FIRST
+        # evolve (default): breed FLIPS at the parent's mut_rate. basic (--basic): child is always
+        # Basic and NO flip draw fires (ternary short-circuits — keeps the parent-stream draw order
+        # of the evolve path byte-identical, since --basic children stay Basic anyway).
+        child_is_basic = m.breed_evolve ? mutate_boolean(p.breed == :basic, p.mut_rate, rng) : true
         child_r = child_is_basic ? mutate_continuous(p.mut_rate, p.mut_rate, rng) : draw_mut_rate(rng)
         eff_r = child_r
         child_theta = inherit_theta(p.theta, eff_r, rng)
@@ -748,15 +762,17 @@ function emit_frame!(m::Model, tr::Trace, t::Int)
     add_frame!(tr, TraceFrame(t; cells = cells, agents = agents, scalars = scalars))
 end
 
-function run_emit(out_path::AbstractString; split::Bool = false)
+function run_emit(out_path::AbstractString; split::Bool = false, basic::Bool = false)
     N = split ? 2000 : 250; W, H, STEPS = 50, 50, 100   # --split uses a large start (supply chain)
     SEED = 42
     # --split is OPT-IN: it swaps in the supply-chain split landscape ONLY (no survival GA). breeds
-    # already "evolve" in the canonical config. Without it every argument below is exactly the canonical
-    # run ⇒ byte-identical trace (parity).
+    # already "evolve" in the canonical config. Without --split OR --basic every argument below is
+    # exactly the canonical run ⇒ byte-identical trace (parity).
+    # --basic is OPT-IN and orthogonal: it sets breeds="basic" (every agent Basic, no breed evolution),
+    # gated so the evolve draw path is untouched when off (parity firewall — see model_new/reproduce).
     m = model_new(; n = N, w = W, h = H, growback = 1, vision_max = 6, metab_max = 4,
                   spice_metab_max = 4, sugar_min = 5, sugar_max = 25, spice_min = 5, spice_max = 25,
-                  crossover_rate = 0.5, seed = SEED, split = split)
+                  crossover_rate = 0.5, seed = SEED, split = split, basic = basic)
     tr = Trace("dga"; seed = SEED, grid = (W, H), cell_kind = "scalar")   # NO legend (DA2)
 
     emit_frame!(m, tr, 0)
@@ -766,7 +782,8 @@ function run_emit(out_path::AbstractString; split::Bool = false)
     end
 
     save_trace(String(out_path), tr)
-    println("== DGA (Julia)$(split ? " [--split supply-chain split map]" : "") ==")
+    breedtag = basic ? " [--basic all-Basic breed]" : " [evolve breed]"
+    println("== DGA (Julia)$(split ? " [--split supply-chain split map]" : "")$(breedtag) ==")
     println("grid=$(W)x$(H) start=$(N) final=$(length(m.pop)) births=$(m.births) steps=$(STEPS)")
     println("trace: $(out_path) (written)")
     return 0
@@ -875,20 +892,24 @@ function main()
     if length(ARGS) >= 1 && ARGS[1] == "--selftest"
         return run_selftest()
     end
-    # --split is OPT-IN and consumed here; the remaining positional arg (if any) is still [output_path],
-    # so `dga.sh --split` and `dga.sh --split path` both work, and the canonical `dga.sh [path]` is
-    # untouched. dga.sh forwards all args verbatim, so no shell change is required.
-    args = ARGS
+    # --split and --basic are OPT-IN flags, consumed here in ANY order; the remaining positional arg
+    # (if any) is still [output_path]. So `dga.sh --split`, `dga.sh --basic`, `dga.sh --split --basic`,
+    # `dga.sh --basic --split path`, and the canonical `dga.sh [path]` all work. dga.sh forwards all
+    # args verbatim, so no shell change is required. Neither flag when absent perturbs anything (parity).
+    args = collect(ARGS)
     split = false
-    if length(args) >= 1 && args[1] == "--split"
-        split = true
+    basic = false
+    while length(args) >= 1 && (args[1] == "--split" || args[1] == "--basic")
+        args[1] == "--split" && (split = true)
+        args[1] == "--basic" && (basic = true)
         args = args[2:end]
     end
-    # --split defaults to a SPLIT-specific path so it never clobbers the canonical parity fixture.
-    fixture = split ? "julia-dga-split.trace.json" : "julia-dga.trace.json"
+    # Each flag adds a suffix so a run never clobbers another variant's fixture (2x2: peaks/split ×
+    # evolve/basic). Path is still built via joinpath off the script dir, exactly as before.
+    fixture = "julia-dga" * (split ? "-split" : "") * (basic ? "-basic" : "") * ".trace.json"
     default_out = joinpath(@__DIR__, "..", "..", "..", "viz", "samples", fixture)
     out = length(args) >= 1 ? args[1] : default_out
-    return run_emit(out; split = split)
+    return run_emit(out; split = split, basic = basic)
 end
 
 abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()
