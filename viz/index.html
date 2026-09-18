@@ -142,6 +142,9 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
   <span id="dga-panel" hidden>
     <label>crossover <input type="range" id="dga-cross" step="0.05" min="0" max="1" value="0.5"><span id="dga-cross-val" class="sub">0.50</span></label>
     <label>% basic <input type="range" id="dga-basic" step="0.1" min="0" max="1" value="1"><span id="dga-basic-val" class="sub">1.0</span></label>
+    <label title="Breed determined by the distributed GA (mixed start, mutation, selection) — overrides % basic"><input type="checkbox" id="dga-evolve-breed"> GA breed</label>
+    <label title="Survival rule is a GA-determined per-agent trait (subsist vs Leontief)"><input type="checkbox" id="dga-evolve-survival"> GA survival</label>
+    <label title="Split the map on the SW→NE diagonal into single-good regions — a supply chain. Pair with 'GA survival' and set agents≈2000, or the single-good regions starve the population."><input type="checkbox" id="dga-split"> split map</label>
   </span>
   <label>seed <input type="number" id="seed" step="1" value="42"></label>
   <button id="play" class="primary">▶ play</button>
@@ -311,7 +314,11 @@ function dgaEngine(p) {
   const width = +p.width || 50, height = +p.height || 50, n = +p.param || 250, seed = +p.seed || 0;
   const crossoverRate = (p.crossoverRate != null && p.crossoverRate !== "") ? +p.crossoverRate : 0.5;
   const bf = (p.breedsFrac != null && p.breedsFrac !== "") ? +p.breedsFrac : 1;   // fraction Basic
-  const breeds = bf >= 1 ? "basic" : (bf <= 0 ? "optimizer" : bf);
+  // GA-determination toggles (mirror the Python model): breeds="evolve", survival_rule="evolve",
+  // landscape="split". When "GA breed" is on it OVERRIDES the % basic slider (breed is GA-determined).
+  const breeds = p.evolveBreed ? "evolve" : (bf >= 1 ? "basic" : (bf <= 0 ? "optimizer" : bf));
+  const survivalRule = p.evolveSurvival ? "evolve" : "either";
+  const landscape = p.split ? "split" : "peaks";
   let m;
   const fin = (v) => (v == null || Number.isNaN(v)) ? null : v;                    // non-finite -> null (D3)
   const dv = (name) => { try { const s = m.data(name); return s && s.length ? fin(s.at(-1)) : null; } catch { return null; } };
@@ -332,12 +339,13 @@ function dgaEngine(p) {
   const scal = () => ({ population: m.agents.length, average_price: dv("average_price"),
     gini_wealth: gini(m.agents.map((a) => a.good.sugar + a.good.spice)),           // D8: two-good wealth
     tfp: dv("tfp"), capital: dv("capital"), mean_r: dv("mean_r"), births: dv("births"),
-    basic_share: dv("basic_share"), mean_gamma: dv("mean_gamma"), herder_share: dv("herder_share") });
+    basic_share: dv("basic_share"), mean_gamma: dv("mean_gamma"), herder_share: dv("herder_share"),
+    subsist_share: dv("subsist_share") });
   return {
     meta: () => ({ model: "dga", grid: { width, height }, cell_kind: "scalar",
       legend: { max: { label: "sugar+spice", color: "8" } } }),
     reset() { m = new SugarscapeExchangeModel({ n, width, height, seed, breeds, crossoverRate,
-      reproduction: true, herding: true }); m.recordBaseline(); },
+      reproduction: true, herding: true, landscape, survivalRule }); m.recordBaseline(); },
     snapshot: () => ({ t: m.ticks, cells: packedCells(), agents: agentsOverlay(), scalars: scal() }),
     advance() { m.step(); return { t: m.ticks, cells: packedCells(), agents: agentsOverlay(),
       scalars: scal(), done: m.agents.length === 0 }; },   // evolves/grows; stop only if the population dies
@@ -923,7 +931,9 @@ async function reset() {
   const spec = currentSpec();
   const params = { seed: $("seed").value, param: $("param").value,
     numTypes: $("sch-numTypes").value, percentVacant: $("sch-vacant").value,
-    crossoverRate: $("dga-cross").value, breedsFrac: $("dga-basic").value };
+    crossoverRate: $("dga-cross").value, breedsFrac: $("dga-basic").value,
+    evolveBreed: $("dga-evolve-breed").checked, evolveSurvival: $("dga-evolve-survival").checked,
+    split: $("dga-split").checked };
   if (!spec) { $("err").textContent = "no engine for this model/language pair"; engine = null; return; }
   try {
     engine = spec.engine(params);
@@ -1057,6 +1067,9 @@ $("sch-vacant").oninput = () => { $("sch-vacant-val").textContent = (+$("sch-vac
 // a change re-inits; the readouts track the sliders live.
 $("dga-cross").onchange = reset;
 $("dga-basic").onchange = reset;
+$("dga-evolve-breed").onchange = reset;   // GA-determination toggles reshape the model → re-init
+$("dga-evolve-survival").onchange = reset;
+$("dga-split").onchange = reset;
 $("dga-cross").oninput = () => { $("dga-cross-val").textContent = (+$("dga-cross").value).toFixed(2); };
 $("dga-basic").oninput = () => { $("dga-basic-val").textContent = (+$("dga-basic").value).toFixed(1); };
 // Apply a parameter change LIVE (no reset). Engines that support a live param (Schelling tolerance)
