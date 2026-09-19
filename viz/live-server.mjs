@@ -51,6 +51,7 @@ function streamArgs(q) {
   const num = (k, flag) => { const v = q.get(k); if (v != null && v !== "" && Number.isFinite(+v)) out.push(flag, String(+v)); };
   num("seed", "--seed"); num("n", "--n"); num("steps", "--steps");
   num("crossover", "--crossover"); num("basicFrac", "--basic-frac"); num("threshold", "--threshold");
+  num("numTypes", "--num-types"); num("pctVacant", "--pct-vacant");   // Schelling N-type + vacancy parity
   if (q.get("split") === "1") out.push("--split");
   if (q.get("basic") === "1") out.push("--basic");
   if (q.get("evolveBreed") === "1") out.push("--evolve-breed");
@@ -82,11 +83,18 @@ export async function handleRequest(req, res) {
     catch (e) { res.write(`data: ${JSON.stringify({ kind: "error", message: String(e) })}\n\n`); res.end(); return; }
     res.write(`event: hello\ndata: ${JSON.stringify({ lang, model, cmd: cmd.replace(ROOT, "."), argv })}\n\n`);
     let buf = "";
+    // Backpressure: uncapped ("continuous") native runs can compute frames faster than the SSE
+    // socket drains (a fast C run especially). When res.write() reports the socket buffer is full,
+    // PAUSE the child's stdout so the OS pipe throttles the process, and RESUME on "drain". This
+    // bounds Node's memory on an unbounded run; the child is still SIGKILLed on client disconnect.
     child.stdout.on("data", (chunk) => {
       buf += chunk;
       let nl; while ((nl = buf.indexOf("\n")) >= 0) {
         const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
-        if (line) res.write(`data: ${line}\n\n`);   // one NDJSON line -> one SSE event
+        if (line && !res.write(`data: ${line}\n\n`)) {   // one NDJSON line -> one SSE event
+          child.stdout.pause();
+          res.once("drain", () => { try { child.stdout.resume(); } catch { /* child gone */ } });
+        }
       }
     });
     let errbuf = "";

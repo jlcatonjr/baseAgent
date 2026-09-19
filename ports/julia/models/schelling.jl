@@ -112,7 +112,7 @@ mutable struct SchellingModel
 end
 
 function SchellingModel(; width::Int = 30, height::Int = 30, density::Float64 = 0.80,
-                        minority_share::Float64 = 0.5, threshold::Float64 = 0.55,
+                        minority_share::Float64 = 0.5, num_types::Int = 2, threshold::Float64 = 0.55,
                         radius::Int = 1, move_radius::Int = 6, seed::Int = 0)
     rng = rng_from_seed(seed)
     grid = Grid(width, height; torus = true)
@@ -123,7 +123,7 @@ function SchellingModel(; width::Int = 30, height::Int = 30, density::Float64 = 
 
     agents = SchellingAgent[]
     for i in 0:n_agents-1
-        kind = i < n_minority ? 0 : 1
+        kind = num_types == 2 ? (i < n_minority ? 0 : 1) : (i % num_types)
         a = SchellingAgent(i, kind, threshold)
         place!(grid, a, cells[i + 1])                       # place first — census binds to position
         locale = locale_for(grid, a; radius = radius, moore = true)
@@ -202,6 +202,7 @@ end
 # -------------------------------------------------------------------------------------------------
 _sval(name) = (i = findfirst(==(name), ARGS); (i === nothing || i == length(ARGS)) ? nothing : ARGS[i + 1])
 _sint(name, default) = (v = _sval(name); v === nothing ? default : parse(Int, v))
+_sfloat(name, default) = (v = _sval(name); v === nothing ? default : parse(Float64, v))
 _jnum(x::Integer) = string(x)
 _jnum(x::Real) = isfinite(x) ? string(x) : "null"
 _emitln(s) = (println(s); flush(stdout))
@@ -209,12 +210,23 @@ _emitln(s) = (println(s); flush(stdout))
 function run_stream_schelling()
     seed = _sint("--seed", 42)
     steps = _sint("--steps", 60)
+    num_types = clamp(_sint("--num-types", 2), 2, 10)
+    pct_vacant = clamp(_sfloat("--pct-vacant", 0.2), 0.0, 0.9)
+    density = 1.0 - pct_vacant
     thr = _sval("--threshold")
-    m = thr === nothing ? SchellingModel(width = 30, height = 30, seed = seed) :
-        SchellingModel(width = 30, height = 30, seed = seed, threshold = parse(Float64, thr))
+    m = thr === nothing ?
+        SchellingModel(width = 30, height = 30, seed = seed, num_types = num_types, density = density) :
+        SchellingModel(width = 30, height = 30, seed = seed, num_types = num_types, density = density,
+                       threshold = parse(Float64, thr))
+    lio = IOBuffer(); print(lio, "{\"0\":[\"empty\",\"#1a1d26\"]")
+    for k in 1:num_types
+        hue = round(Int, (k - 1) / num_types * 360)
+        print(lio, ",\"", k, "\":[\"type ", k - 1, "\",\"hsl(", hue, ",70%,50%)\"]")
+    end
+    print(lio, "}"); legend = String(take!(lio))
     _emitln("{\"kind\":\"meta\",\"model\":\"schelling\",\"grid\":{\"width\":$(m.grid.width),\"height\":$(m.grid.height)}," *
             "\"cell_kind\":\"categorical\"," *
-            "\"legend\":{\"0\":[\"empty\",\"#eeeeee\"],\"1\":[\"type A\",\"#1f77b4\"],\"2\":[\"type B\",\"#d62728\"]}}")
+            "\"legend\":$legend}")
     frame(t, dt) = begin
         io = IOBuffer(); print(io, "[")
         first = true
@@ -230,11 +242,17 @@ function run_stream_schelling()
     end
     total = 0
     frame(0, 0)
+    ticks = steps
     for t in 1:steps
         t0 = time_ns(); step!(m); dt = Int((time_ns() - t0) ÷ 1000); total += dt
         frame(t, dt)
+        unhappy = count_unhappy(m)
+        if t > 3 && unhappy == 0
+            ticks = t
+            break
+        end
     end
-    _emitln("{\"kind\":\"done\",\"ticks\":$steps,\"total_us\":$total}")
+    _emitln("{\"kind\":\"done\",\"ticks\":$ticks,\"total_us\":$total}")
     return 0
 end
 

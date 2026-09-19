@@ -37,18 +37,33 @@ def _now_us() -> int:
 
 
 # -- spatial models: one grid frame per tick ------------------------------------------------------
+def _schelling_legend(num_types: int) -> dict:
+    """HSL legend matching schellingLegend() in ports/endojs/models/schelling.mjs: key 0 = empty,
+    keys 1..num_types are the 0-based types coloured hsl(((k-1)/n)*360, 70%, 50%)."""
+    n = max(2, min(10, int(num_types)))
+    legend = {"0": ["empty", "#1a1d26"]}
+    for k in range(1, n + 1):
+        legend[str(k)] = [f"type {k - 1}", f"hsl({round((k - 1) / n * 360)},70%,50%)"]
+    return legend
+
+
 def run_schelling(a) -> None:
     from models.schelling import SchellingModel
-    m = SchellingModel(width=30, height=30, seed=a.seed)
+    num_types = max(2, min(10, int(a.num_types if a.num_types is not None else 2)))
+    pct_vacant = a.pct_vacant if a.pct_vacant is not None else 0.2
+    density = max(0.0, min(1.0, 1.0 - pct_vacant))
+    threshold = a.threshold if a.threshold is not None else 0.55
+    m = SchellingModel(width=30, height=30, seed=a.seed, num_types=num_types, density=density, threshold=threshold)
     _emit({"kind": "meta", "model": "schelling", "grid": {"width": m.grid.width, "height": m.grid.height},
-           "cell_kind": "categorical",
-           "legend": {"0": ["empty", "#eeeeee"], "1": ["type A", "#1f77b4"], "2": ["type B", "#d62728"]}})
+           "cell_kind": "categorical", "legend": _schelling_legend(num_types)})
 
     def frame(t, dt):
         cells = [[*m.grid.position_of(ag), ag.kind + 1] for ag in m.agents]
         _emit({"kind": "frame", "t": t, "dt_us": dt, "cells": cells,
                "scalars": {"segregation": m.mean_same_kind_fraction(), "unhappy": m.count_unhappy()}})
-    _drive(m, a.steps or 60, frame)
+    # Quiescence: stop once no agent is unhappy (t>3), mirroring the in-browser engine, so the run
+    # ends at convergence instead of grinding out identical frames to the large --steps ceiling.
+    _drive(m, a.steps or 60, frame, should_stop=lambda t: t > 3 and m.count_unhappy() == 0)
 
 
 def run_sugarscape(a) -> None:
@@ -100,9 +115,10 @@ def run_dga(a) -> None:
     _drive(m, a.steps or 100, frame, stop_on_empty=True)
 
 
-def _drive(m, steps, frame, stop_on_empty=False):
+def _drive(m, steps, frame, stop_on_empty=False, should_stop=None):
     total = 0
     frame(0, 0)
+    t = 0
     for t in range(1, steps + 1):
         t0 = _now_us()
         m.step()
@@ -110,6 +126,8 @@ def _drive(m, steps, frame, stop_on_empty=False):
         total += dt
         frame(t, dt)
         if stop_on_empty and len(m.agents) == 0:
+            break
+        if should_stop is not None and should_stop(t):   # quiescence (e.g. schelling unhappy==0)
             break
     _emit({"kind": "done", "ticks": t, "total_us": total})
 
@@ -178,6 +196,8 @@ def main() -> None:
     ap.add_argument("--crossover", type=float, default=None)
     ap.add_argument("--basic-frac", dest="basic_frac", type=float, default=None)
     ap.add_argument("--threshold", type=float, default=None)
+    ap.add_argument("--num-types", dest="num_types", type=int, default=None)
+    ap.add_argument("--pct-vacant", dest="pct_vacant", type=float, default=None)
     ap.add_argument("--split", action="store_true")
     ap.add_argument("--basic", action="store_true")
     ap.add_argument("--evolve-breed", dest="evolve_breed", action="store_true")

@@ -77,6 +77,7 @@ struct SchellingModel {
     seed: u64,
     width: i64,
     height: i64,
+    num_types: u32,
     seg: Vec<f64>,
     unhappy: Vec<f64>,
 }
@@ -88,11 +89,16 @@ impl SchellingModel {
         height: i64,
         density: f64,
         minority_share: f64,
+        num_types: u32,
         threshold: f64,
         radius: i64,
         move_radius: i64,
         seed: u64,
     ) -> Self {
+        // numTypes generalizes the classic 2-kind model to N kinds (viz "Round 2" spec). Clamped to
+        // [2, 10]; the two-kind default preserves the exact original minorityShare partition so
+        // existing samples/tests are unchanged. Mirrors schelling.mjs:85.
+        let num_types = num_types.clamp(2, 10);
         let grid = Rc::new(RefCell::new(Grid::new(width, height, true)));
         let mut rng = Rng::new(seed);
 
@@ -105,7 +111,11 @@ impl SchellingModel {
 
         let mut agents = Vec::with_capacity(n_agents);
         for i in 0..n_agents {
-            let kind: u32 = if i < n_minority { 0 } else { 1 };
+            // 2-kind: keep the original minorityShare split (bit-for-bit backward compatible).
+            // N-kind (num_types > 2): assign evenly across kinds over the shuffled cells. Mirrors
+            // schelling.mjs:96.
+            let kind: u32 =
+                if num_types == 2 { if i < n_minority { 0 } else { 1 } } else { i as u32 % num_types };
             grid.borrow_mut().place(i, kind, cells[i]); // place first — locale binds to position
             let locale = Locale::new(Rc::clone(&grid), i, kind, radius, move_radius, true);
             agents.push(SchellingAgent {
@@ -124,6 +134,7 @@ impl SchellingModel {
             seed,
             width,
             height,
+            num_types,
             seg: Vec::new(),
             unhappy: Vec::new(),
         }
@@ -245,29 +256,53 @@ fn run_stream(args: &[String]) {
     let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
     let steps: usize = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(60);
     let threshold: f64 = opt_val(args, "--threshold").and_then(|s| s.parse().ok()).unwrap_or(0.55);
+    // N-type + %-vacant parity with the endo.js live engine (schelling.mjs). num_types clamped to
+    // [2, 10]; pct_vacant clamped to [0.0, 0.9]; density = 1 - pct_vacant.
+    let num_types: u32 =
+        opt_val(args, "--num-types").and_then(|s| s.parse().ok()).unwrap_or(2).clamp(2, 10);
+    let pct_vacant: f64 =
+        opt_val(args, "--pct-vacant").and_then(|s| s.parse().ok()).unwrap_or(0.2_f64).clamp(0.0, 0.9);
+    let density = 1.0 - pct_vacant;
 
     let stdout = std::io::stdout();
     let mut out = stdout.lock();
 
-    let mut model = SchellingModel::new(30, 30, 0.80, 0.5, threshold, 1, 6, seed);
+    let mut model = SchellingModel::new(30, 30, density, 0.5, num_types, threshold, 1, 6, seed);
+
+    // HSL categorical legend mirroring schellingLegend() (schelling.mjs:187): key 0 = empty (dark),
+    // keys 1..=num_types = 0-based types coloured hsl(round((k-1)/num_types*360),70%,50%).
+    let mut legend = String::from("{\"0\":[\"empty\",\"#1a1d26\"]");
+    for k in 1..=model.num_types {
+        let hue = ((k - 1) as f64 / model.num_types as f64 * 360.0).round() as i64;
+        legend.push_str(&format!(",\"{}\":[\"type {}\",\"hsl({},70%,50%)\"]", k, k - 1, hue));
+    }
+    legend.push('}');
+
     writeln!(
         out,
-        "{{\"kind\":\"meta\",\"model\":\"schelling\",\"grid\":{{\"width\":{},\"height\":{}}},\"cell_kind\":\"categorical\",\"legend\":{{\"0\":[\"empty\",\"#eeeeee\"],\"1\":[\"type A\",\"#1f77b4\"],\"2\":[\"type B\",\"#d62728\"]}}}}",
-        model.width, model.height
+        "{{\"kind\":\"meta\",\"model\":\"schelling\",\"grid\":{{\"width\":{},\"height\":{}}},\"cell_kind\":\"categorical\",\"legend\":{}}}",
+        model.width, model.height, legend
     )
     .unwrap();
     out.flush().unwrap();
 
     write_schelling_frame(&mut out, &model, 0, 0);
     let mut total: u64 = 0;
+    let mut ticks: u64 = steps as u64;
     for t in 1..=steps {
         let t0 = Instant::now();
         model.step();
         let dt = t0.elapsed().as_micros() as u64;
         total += dt;
         write_schelling_frame(&mut out, &model, t as u64, dt);
+        // Real convergence stop: once nobody is unhappy the configuration is quiescent. The final
+        // frame above is already emitted; record the actual tick count and stop early.
+        if t > 3 && model.count_unhappy() == 0 {
+            ticks = t as u64;
+            break;
+        }
     }
-    writeln!(out, "{{\"kind\":\"done\",\"ticks\":{steps},\"total_us\":{total}}}").unwrap();
+    writeln!(out, "{{\"kind\":\"done\",\"ticks\":{ticks},\"total_us\":{total}}}").unwrap();
     out.flush().unwrap();
 }
 
@@ -281,7 +316,7 @@ fn main() {
     let seed: u64 = args.get(2).and_then(|s| s.parse().ok()).unwrap_or(42);
     let steps: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(60);
 
-    let mut model = SchellingModel::new(30, 30, 0.80, 0.5, 0.55, 1, 6, seed);
+    let mut model = SchellingModel::new(30, 30, 0.80, 0.5, 2, 0.55, 1, 6, seed);
     let trace = model.run(steps, 3);
 
     let seg0 = model.seg.first().copied().unwrap_or(0.0);

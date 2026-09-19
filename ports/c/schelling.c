@@ -176,7 +176,9 @@ static int count_unhappy(SchellingModel *m) {
 }
 
 static SchellingModel *schelling_new(int w, int h, double density, double minority_share,
-                                     double threshold, int radius, int move_radius, uint64_t seed) {
+                                     int num_types, double threshold, int radius, int move_radius,
+                                     uint64_t seed) {
+    int nt = num_types; if (nt < 2) nt = 2; if (nt > 10) nt = 10;  /* clamp to [2,10] */
     SchellingModel *m = (SchellingModel *)calloc(1, sizeof(*m));
     m->seed = seed;
     m->model_rng = ba_rng_new(seed);
@@ -206,7 +208,10 @@ static SchellingModel *schelling_new(int w, int h, double density, double minori
         int cx = cell % w, cy = cell / w;
         SchellingAgent *a = &m->agents[i];
         a->base.aid = i; a->base.alive = true; a->base.step = schelling_step;
-        a->kind = (i < nminority) ? 1 : 2;   /* legend uses 1/2 (0 reserved for "empty") */
+        /* Mirror endo.js: 2-kind keeps the minorityShare split; N-kind spreads evenly (i%nt).
+         * Stored 1-based (kind0+1) so values are 1..num_types (0 reserved for "empty"). */
+        int kind0 = (nt == 2) ? ((i < nminority) ? 0 : 1) : (int)(i % (size_t)nt);
+        a->kind = kind0 + 1;
         a->threshold = threshold;
         a->x = cx; a->y = cy;
         m->grid->occ[cy * w + cx] = &a->base;
@@ -251,22 +256,34 @@ static const char *s_val(int argc, char **argv, const char *f) {
 
 static int schelling_stream(int argc, char **argv) {
     const int W = 30, H = 30, RADIUS = 1, MOVE_R = 6;
-    const double DENSITY = 0.80, MINORITY = 0.5;
+    const double MINORITY = 0.5;
     long seed = 42; int steps = 40; double threshold = 0.50;
+    int num_types = 2; double pct_vacant = 0.2;
     const char *v;
-    if ((v = s_val(argc, argv, "--seed")))      seed = atol(v);
-    if ((v = s_val(argc, argv, "--steps")))     steps = atoi(v);
-    if ((v = s_val(argc, argv, "--threshold"))) threshold = atof(v);
+    if ((v = s_val(argc, argv, "--seed")))       seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps")))      steps = atoi(v);
+    if ((v = s_val(argc, argv, "--threshold")))  threshold = atof(v);
+    if ((v = s_val(argc, argv, "--num-types")))  num_types = atoi(v);
+    if ((v = s_val(argc, argv, "--pct-vacant"))) pct_vacant = atof(v);
+    if (num_types < 2) num_types = 2; if (num_types > 10) num_types = 10;   /* clamp [2,10]   */
+    if (pct_vacant < 0.0) pct_vacant = 0.0; if (pct_vacant > 0.9) pct_vacant = 0.9; /* [0,0.9] */
+    double density = 1.0 - pct_vacant;
     /* --n is accepted but unused: the Schelling population is density-derived (mirrors the reference). */
 
     setvbuf(stdout, NULL, _IOLBF, 0);
-    SchellingModel *m = schelling_new(W, H, DENSITY, MINORITY, threshold, RADIUS, MOVE_R, (uint64_t)seed);
+    SchellingModel *m = schelling_new(W, H, density, MINORITY, num_types, threshold, RADIUS, MOVE_R, (uint64_t)seed);
 
+    /* Categorical HSL legend mirroring schellingLegend(): key 0 = empty; keys 1..num_types are the
+     * 0-based types coloured hsl(round((k-1)/num_types*360),70%,50%). Built dynamically for all N. */
     printf("{\"kind\":\"meta\",\"model\":\"schelling\",\"grid\":{\"width\":%d,\"height\":%d},"
-           "\"cell_kind\":\"categorical\",\"legend\":{\"0\":[\"empty\",\"#eeeeee\"],"
-           "\"1\":[\"type A\",\"#1f77b4\"],\"2\":[\"type B\",\"#d62728\"]}}\n", W, H);
+           "\"cell_kind\":\"categorical\",\"legend\":{\"0\":[\"empty\",\"#1a1d26\"]", W, H);
+    for (int k = 1; k <= num_types; ++k)
+        printf(",\"%d\":[\"type %d\",\"hsl(%d,70%%,50%%)\"]",
+               k, k - 1, (int)lround((double)(k - 1) / num_types * 360.0));
+    printf("}}\n");
 
     long long total = 0;
+    int last_t = steps;
     for (int t = 0; t <= steps; ++t) {
         long long dt = 0;
         if (t > 0) {
@@ -284,8 +301,11 @@ static int schelling_stream(int argc, char **argv) {
         printf(",\"unhappy\":");
         s_num((double)unhappy);
         printf("}}\n");
+        /* Quiescence stop: once no agent is unhappy the run has converged (mirrors the browser
+         * engine). Guard t>3 so the first noisy ticks never trigger an instant stop. */
+        if (t > 3 && unhappy == 0) { last_t = t; break; }
     }
-    printf("{\"kind\":\"done\",\"ticks\":%d,\"total_us\":%lld}\n", steps, total);
+    printf("{\"kind\":\"done\",\"ticks\":%d,\"total_us\":%lld}\n", last_t, total);
     schelling_free(m);
     return 0;
 }
@@ -299,7 +319,7 @@ int main(int argc, char **argv) {
     const double DENSITY = 0.80, MINORITY = 0.5, THRESHOLD = 0.50;
     const long SEED = 42;
 
-    SchellingModel *m = schelling_new(W, H, DENSITY, MINORITY, THRESHOLD, RADIUS, MOVE_R, SEED);
+    SchellingModel *m = schelling_new(W, H, DENSITY, MINORITY, 2, THRESHOLD, RADIUS, MOVE_R, SEED);
 
     ba_trace *tr = ba_trace_new("schelling");
     ba_trace_set_seed(tr, SEED);

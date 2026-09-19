@@ -130,8 +130,9 @@ path (closure capture, no runtime boundary) and still runs.">SES: …</span>
     <select id="language"><!-- populated per selected model from MATRIX --></select>
   </label>
   <label id="param-wrap">threshold <input type="number" id="param" step="0.05" min="0" max="1" value="0.55"></label>
-  <!-- Schelling "Round 2" live params (endojs only): number of types + vacancy. Tolerance reuses
-       #param above; playback reuses play/step/reset + speed; grid size is out of scope this pass. -->
+  <!-- Schelling "Round 2" live params (ALL Schelling columns): number of types + vacancy — threaded
+       to endojs/wasm hosts directly and to the native binaries via --num-types / --pct-vacant.
+       Tolerance reuses #param above; playback reuses play/step/reset + speed; grid size is out of scope. -->
   <span id="schelling-panel" hidden>
     <label>types <input type="number" id="sch-numTypes" step="1" min="2" max="10" value="2"></label>
     <label>% vacant <input type="range" id="sch-vacant" step="0.01" min="0" max="0.9" value="0.2"><span id="sch-vacant-val" class="sub">0.20</span></label>
@@ -269,8 +270,9 @@ function gini(xs) {
 // A wasm-compiled engine implements the SAME interface (operator-OOB to build); nothing else changes.
 function schellingEngine(p) {
   const width = +p.width || 30, height = +p.height || 30, threshold = +p.param || 0.55, seed = +p.seed || 0;
-  // "Round 2" spec: numTypes (2..10) and percentVacant are live-editable (endojs only). percentVacant
-  // maps to the model's density knob (density = 1 - percentVacant); default 0.2 vacant ⇒ density 0.8.
+  // "Round 2" spec: numTypes (2..10) and percentVacant are init knobs (this is the endojs engine; the
+  // same knobs are honoured by the wasm hosts and the native binaries). percentVacant maps to the
+  // model's density knob (density = 1 - percentVacant); default 0.2 vacant ⇒ density 0.8.
   const numTypes = Math.max(2, Math.min(10, Math.round(+p.numTypes || 2)));
   const percentVacant = (p.percentVacant != null && p.percentVacant !== "") ? +p.percentVacant : 0.2;
   const density = Math.max(0, Math.min(1, 1 - percentVacant));
@@ -417,11 +419,22 @@ function axtellEngine(p) {
 function liveNativeEngine(p, lang, model, label) {
   const q = new URLSearchParams({ lang, model, seed: String(+p.seed || 0) });
   if (p.param != null && p.param !== "") q.set(model === "schelling" ? "threshold" : "n", String(+p.param));
+  // Uncapped run: send a very large step ceiling so a native column runs CONTINUOUSLY (like the
+  // in-browser engines) instead of stopping at its trace-mode default (~100). Each native binary
+  // still stops early at its own quiescence (schelling unhappy==0) or extinction (dga), and the
+  // backend SIGKILLs the child the moment this stream/engine is torn down — so "continuous" here
+  // means "until convergence or the user switches", never a runaway process.
+  q.set("steps", "1000000");
+  if (model === "schelling") {
+    if (p.numTypes != null && p.numTypes !== "") q.set("numTypes", String(+p.numTypes));
+    if (p.percentVacant != null && p.percentVacant !== "") q.set("pctVacant", String(+p.percentVacant));
+  }
   if (p.split) q.set("split", "1");
   if (p.evolveBreed) q.set("evolveBreed", "1");
   if (p.crossoverRate != null && p.crossoverRate !== "") q.set("crossover", String(+p.crossoverRate));
   if (p.breedsFrac != null && p.breedsFrac !== "") q.set("basicFrac", String(+p.breedsFrac));
   let src = null, metaObj = null, ended = false, errMsg = null;
+  const QUEUE_CAP = 2000;      // max buffered-but-unshown frames before dropping oldest (memory bound)
   const queue = [];            // frames received but not yet shown
   let shown = null;            // last raw frame handed to the loop
   let emaUs = null;            // EMA of dt_us for a stable ticks/sec readout
@@ -456,7 +469,15 @@ function liveNativeEngine(p, lang, model, label) {
         src.onmessage = (ev) => {
           let o; try { o = JSON.parse(ev.data); } catch { return; }
           if (o.kind === "meta") { metaObj = o; settle(resolve); }                        // enough to render
-          else if (o.kind === "frame") { queue.push(o); if (!settled) settle(resolve); }  // meta was omitted (non-spatial) — resolve on the first frame
+          else if (o.kind === "frame") {                                                   // meta was omitted (non-spatial) — resolve on the first frame
+            queue.push(o);
+            // Bound browser memory on a continuous run: if the renderer falls behind (frames arrive
+            // faster than the rAF loop consumes them), drop the OLDEST unshown frames. ticks/sec stays
+            // representative (it is an EMA of each consumed frame's own dt_us); the downloaded trace
+            // then reflects the frames actually rendered (it may skip frames during a fast catch-up).
+            if (queue.length > QUEUE_CAP) queue.splice(0, queue.length - QUEUE_CAP);
+            if (!settled) settle(resolve);
+          }
           else if (o.kind === "done") { ended = true; finish(); settle(resolve); }         // run complete — no reconnect
           else if (o.kind === "error") { errMsg = o.message || `exit ${o.code}`; ended = true; finish(); settle(reject, new Error(errMsg)); }
         };
@@ -544,7 +565,11 @@ function traceReplayEngine(p, file, modelName) {
 // a non-model key can't hit an inherited Object member and skip that default.
 const num = (v, dflt) => (v != null && v !== "" ? +v : dflt);
 const PARAM_BUILDERS = Object.assign(Object.create(null), {
-  schelling: (seed, v) => ({ seed, threshold: num(v, 0.55) }),
+  // Schelling wasm host: honour numTypes + percentVacant (→ density) so the wasm-component columns
+  // have the same N-type/vacancy parity as the endojs live engine and the native binaries.
+  schelling: (seed, v, p) => ({ seed, threshold: num(v, 0.55),
+    numTypes: Math.max(2, Math.min(10, Math.round((p && +p.numTypes) || 2))),
+    density: Math.max(0, Math.min(1, 1 - ((p && p.percentVacant != null && p.percentVacant !== "") ? +p.percentVacant : 0.2))) }),
   sugarscape: (seed, v) => ({ seed, n: num(v, 400) }),
   axtell: (seed, v) => ({ seed, n: num(v, 400) }),
   // two-good DGA wasm host (guest actuates movement). split / crossoverRate / breedsFrac / evolveBreed
@@ -1124,13 +1149,13 @@ function syncParam() {
   wrap.style.display = ""; wrap.childNodes[0].nodeValue = cfg[0] + " ";
   const p = $("param"); p.value = cfg[1]; p.step = cfg[2]; p.min = cfg[3]; p.max = cfg[4];
 }
-// The Schelling "Round 2" panel (numTypes + percentVacant) is meaningful ONLY for the endojs live
-// engine: the wasm Schelling guests are fixed 2-kind (PARAM_BUILDERS.schelling passes only seed +
-// threshold) and a replayed trace is fixed data. So the panel is gated on the exact (model, language)
-// pair rather than an abstract "live" notion, and hidden everywhere else so it never shows dead controls.
+// The Schelling "Round 2" panel (numTypes + percentVacant) is now available for EVERY Schelling
+// column: the endojs live engine, the native columns (Python / C / C++ / Rust / Julia — threaded to
+// the binaries via --num-types / --pct-vacant on the live query string), and the wasm-component
+// columns (createWorld("schelling") seeds N kinds at the chosen density). So it shows for any
+// Schelling model selection, matching the full-option-parity requirement.
 function syncSchellingPanel() {
-  const isSchEndo = $("model").value === "schelling" && $("language").value === "endojs";
-  $("schelling-panel").hidden = !isSchEndo;
+  $("schelling-panel").hidden = $("model").value !== "schelling";
 }
 // DGA panels. Every DGA column now runs the model LIVE — endojs and *-wasm in-browser, and the native
 // columns (Python / C / C++ / Rust / Julia) as real processes via the backend — so ALL of them honour the

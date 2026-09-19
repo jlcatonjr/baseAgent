@@ -46,6 +46,15 @@ the viewer shows a live `ticks/sec` readout. **Security:** the backend runs unsa
 with browser-supplied argv (validated to numbers/enums) — it is a local-dev tool, loopback only, for a
 trusted machine; it is not a production server.
 
+**Continuous runs.** Native columns run continuously — like the in-browser engines — rather than
+stopping at a fixed ~100-tick trace default. The viewer sends a large step ceiling; each binary stops
+early at its own quiescence (Schelling once no agent is unhappy; the DGA on extinction) or when you
+switch model/language/params (which SIGKILLs the child). Two memory bounds keep an unbounded fast run
+safe: the backend applies SSE backpressure (it pauses the child's stdout when the socket buffer is
+full and resumes on drain), and the viewer caps its unshown-frame queue (dropping the oldest frames if
+the renderer falls behind — the `ticks/sec` readout stays representative as an EMA of each frame's own
+`dt_us`).
+
 ## The three models (each exercises a different render mode)
 
 | Model | render | live behaviour you watch |
@@ -80,13 +89,17 @@ server rooted at the repo; if absent, the viewer shows a "build the artifacts" m
   Schelling, dragging the tolerance mid-run re-tunes every agent's comfort threshold live (in both the
   Endo.js and C/C++/Rust engines); init-only params (e.g. Sugarscape agent count) take effect on the next
   reset. Nothing re-inits the model on a parameter change.
-- **Schelling panel (Endo.js live only)** — following the "Round 2" tutorial spec
-  (`viz/docs/schelling-round2-reference.md`), selecting **Schelling + Endo.js (live)** reveals two extra
-  init-only knobs: **types** (`numTypes` 2–10) and **% vacant** (`percentVacant`), plus a **period**
-  readout. `numTypes>2` colours the grid by `hsl(((type)/numTypes)*360,70%,50%)` with a legend built to
-  match. These are hidden for every other model/language pair — the WASM Schelling guests are fixed
-  2-kind and a replayed trace is fixed data, so the panel would otherwise show dead controls. Tolerance
-  still uses the shared threshold input; play/step/reset and speed are the shared controls.
+- **Schelling panel (ALL Schelling columns)** — following the "Round 2" tutorial spec
+  (`viz/docs/schelling-round2-reference.md`), selecting **Schelling** (in any language) reveals two
+  extra init-only knobs: **types** (`numTypes` 2–10) and **% vacant** (`percentVacant`), plus a
+  **period** readout. `numTypes>2` colours the grid by `hsl(((type)/numTypes)*360,70%,50%)` with a
+  legend built to match — and the 2-type default now uses that same HSL pair (red/cyan) across every
+  column. The controls are threaded to each engine: the endojs live model and the wasm-component hosts
+  build an N-kind population at the chosen density directly; the native columns pass `--num-types` /
+  `--pct-vacant` to the binaries (which build N kinds and emit the matching HSL legend in `--stream`
+  mode). Tolerance still uses the shared threshold input; play/step/reset and speed are the shared
+  controls. The canonical (non-`--stream`) trace fixtures keep the classic 2-kind palette, so
+  `check_render.mjs` is unaffected; `check_stream.mjs` guards the live `--stream` data contract.
 - **DGA panel (Endo.js live only)** — selecting **Sugarscape + Exchange (DGA) + Endo.js (live)** reveals
   two init-only knobs: **crossover** (herding rate) and **% basic** (fraction of the Basic breed). The
   grid colours each cell by **blending amber (sugar) ↔ violet (spice)** in proportion to the two goods

@@ -88,8 +88,9 @@ class SchellingModel : public Model {
  public:
   SchellingModel(int width = 30, int height = 30, double density = 0.80,
                  double minority_share = 0.5, double threshold = 0.55, int radius = 1,
-                 int move_radius = 6, std::uint64_t seed = 42)
-      : Model(seed), grid_(width, height, /*torus=*/true), trace_("schelling") {
+                 int move_radius = 6, std::uint64_t seed = 42, int num_types = 2)
+      : Model(seed), grid_(width, height, /*torus=*/true), trace_("schelling"),
+        num_types_(num_types < 2 ? 2 : (num_types > 10 ? 10 : num_types)) {
     trace_.set_seed(static_cast<std::int64_t>(seed)).set_grid(width, height).set_cell_kind("categorical");
     trace_.add_legend(0, "empty", "#eeeeee").add_legend(1, "type A", "#1f77b4")
           .add_legend(2, "type B", "#d62728");
@@ -104,7 +105,7 @@ class SchellingModel : public Model {
     int n_minority = static_cast<int>(n_agents * minority_share + 0.5);
 
     for (int i = 0; i < n_agents; ++i) {
-      int kind = (i < n_minority) ? 0 : 1;
+      int kind = (num_types_ == 2) ? ((i < n_minority) ? 0 : 1) : (i % num_types_);
       auto agent = std::make_unique<SchellingAgent>(static_cast<std::uint64_t>(i), kind, threshold,
                                                     move_radius);
       Agent* raw = agent.get();
@@ -160,11 +161,20 @@ class SchellingModel : public Model {
   // Additive: it uses only the segregation dynamics (Model::step, no trace snapshot) and never touches
   // trace_. The non-stream run (main) is unaffected.
   void stream(int steps) {
+    // HSL categorical legend for N types (mirrors endojs schellingLegend): 0=empty (dark),
+    // keys 1..num_types_ = 0-based "type <k-1>" coloured hsl(round((k-1)/num_types_*360),70%,50%).
+    std::string legend = "{\"0\":[\"empty\",\"#1a1d26\"]";
+    for (int k = 1; k <= num_types_; ++k) {
+      int hue = static_cast<int>(static_cast<double>(k - 1) / num_types_ * 360.0 + 0.5);
+      legend += ",\"" + std::to_string(k) + "\":[\"type " + std::to_string(k - 1) +
+                "\",\"hsl(" + std::to_string(hue) + ",70%,50%)\"]";
+    }
+    legend += "}";
     stream_emit("{\"kind\":\"meta\",\"model\":\"schelling\",\"grid\":{\"width\":" +
                 std::to_string(grid_.width()) + ",\"height\":" + std::to_string(grid_.height()) +
-                "},\"cell_kind\":\"categorical\",\"legend\":{\"0\":[\"empty\",\"#eeeeee\"],"
-                "\"1\":[\"type A\",\"#1f77b4\"],\"2\":[\"type B\",\"#d62728\"]}}");
+                "},\"cell_kind\":\"categorical\",\"legend\":" + legend + "}");
     long long total = 0;
+    int last_t = 0;
     stream_frame(0, 0);
     for (int t = 1; t <= steps; ++t) {
       long long t0 = stream_now_us();
@@ -172,8 +182,10 @@ class SchellingModel : public Model {
       long long dt = stream_now_us() - t0;
       total += dt;
       stream_frame(t, dt);
+      last_t = t;
+      if (t > 3 && count_unhappy() == 0) break;  // quiescence: emit final frame, then stop
     }
-    stream_emit("{\"kind\":\"done\",\"ticks\":" + std::to_string(steps) +
+    stream_emit("{\"kind\":\"done\",\"ticks\":" + std::to_string(last_t) +
                 ",\"total_us\":" + std::to_string(total) + "}");
   }
 
@@ -210,6 +222,7 @@ class SchellingModel : public Model {
 
   Grid grid_;
   Trace trace_;
+  int num_types_;
 };
 
 // -------------------------------------------------------------------------------------------------
@@ -219,16 +232,25 @@ static int run_stream(int argc, char** argv) {
   std::uint64_t seed = 42;
   int steps = 60;  // Python stream_model.py default for schelling
   double threshold = 0.55;
+  int num_types = 2;       // N-type generalization (viz "Round 2"); clamped [2,10]
+  double pct_vacant = 0.2; // fraction of empty cells; clamped [0,0.9]; density = 1 - pct_vacant
   for (int i = 1; i < argc; ++i) {
     std::string a = argv[i];
     if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
     else if (a == "--steps" && i + 1 < argc) steps = std::atoi(argv[++i]);
     else if (a == "--threshold" && i + 1 < argc) threshold = std::atof(argv[++i]);
+    else if (a == "--num-types" && i + 1 < argc) num_types = std::atoi(argv[++i]);
+    else if (a == "--pct-vacant" && i + 1 < argc) pct_vacant = std::atof(argv[++i]);
     else if (a == "--n" && i + 1 < argc) ++i;  // accepted; Schelling population is fixed by density
     // any other token (incl. --stream, unknown flags) is ignored
   }
-  SchellingModel m(/*width=*/30, /*height=*/30, /*density=*/0.80, /*minority_share=*/0.5,
-                   /*threshold=*/threshold, /*radius=*/1, /*move_radius=*/6, seed);
+  if (num_types < 2) num_types = 2;
+  else if (num_types > 10) num_types = 10;
+  if (pct_vacant < 0.0) pct_vacant = 0.0;
+  else if (pct_vacant > 0.9) pct_vacant = 0.9;
+  double density = 1.0 - pct_vacant;
+  SchellingModel m(/*width=*/30, /*height=*/30, /*density=*/density, /*minority_share=*/0.5,
+                   /*threshold=*/threshold, /*radius=*/1, /*move_radius=*/6, seed, num_types);
   m.stream(steps);
   return 0;
 }

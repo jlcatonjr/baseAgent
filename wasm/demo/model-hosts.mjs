@@ -170,11 +170,20 @@ function makeImports(ctx, agents, world, policy) {
 }
 
 // ================================================================================================
-function schelling({ width = 30, height = 30, seed = 42, density = 0.80, threshold = 0.55 } = {}) {
+function schelling({ width = 30, height = 30, seed = 42, density = 0.80, threshold = 0.55, numTypes = 2 } = {}) {
   const W = width, H = height, rng = mulberry32(seed >>> 0);
+  const nTypes = Math.max(2, Math.min(10, Math.round(numTypes)));
   const cells = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) cells.push([x, y]); shuffle(cells, rng);
   const n = Math.round(W * H * density), agents = [], occ = new Map();
-  for (let i = 0; i < n; i++) { const [x, y] = cells[i]; agents.push({ kind: i < n / 2 ? 0 : 1, x, y, rng: mulberry32((seed ^ (i * 2654435761)) >>> 0) }); occ.set(x + "," + y, i); }
+  // Kind assignment mirrors the endojs port (ports/endojs/models/schelling.mjs): 2-kind uses the
+  // classic 50/50 minority split; N-kind (>2) assigns evenly across kinds over the shuffled cells.
+  const nMinority = Math.round(n / 2);
+  for (let i = 0; i < n; i++) { const [x, y] = cells[i];
+    const kind = nTypes === 2 ? (i < nMinority ? 0 : 1) : (i % nTypes);
+    agents.push({ kind, x, y, rng: mulberry32((seed ^ (i * 2654435761)) >>> 0) }); occ.set(x + "," + y, i); }
+  // HSL legend matching schellingLegend(numTypes): key 0 = empty; keys 1..nTypes = the 0-based types.
+  const legend = { 0: { label: "empty", color: "#1a1d26" } };
+  for (let k = 1; k <= nTypes; k++) legend[k] = { label: `type ${k - 1}`, color: `hsl(${Math.round(((k - 1) / nTypes) * 360)},70%,50%)` };
   const ctx = { cur: 0, backendCalls: 0, params: { threshold } };
   const wrap = (v, m) => ((v % m) + m) % m;
   const world = { W, H,
@@ -191,7 +200,7 @@ function schelling({ width = 30, height = 30, seed = 42, density = 0.80, thresho
   };
   const segregation = () => { let sum = 0, c = 0; for (const a of agents) { const [s, o] = world.census(a); if (s + o) { sum += s / (s + o); c++; } } return round(c ? sum / c : 0); };
   return spatial({ kind: "schelling", W, H, agents, ctx, world, policy, seed,
-    scalars: () => ({ segregation: segregation() }), legend: KIND_LEGEND });
+    scalars: () => ({ segregation: segregation() }), legend });
 }
 
 // ================================================================================================

@@ -219,6 +219,7 @@ class SchellingModel(Model):
         density: float = 0.80,
         minority_share: float = 0.5,
         threshold: float = 0.55,
+        num_types: int = 2,
         radius: int = 1,
         move_radius: int = 6,
         seed: int = 0,
@@ -261,9 +262,14 @@ class SchellingModel(Model):
         self.rng.shuffle(cells)
         n_agents = int(round(width * height * density))
         n_minority = int(round(n_agents * minority_share))
+        # num_types generalizes the classic 2-kind model to N kinds (viz "Round 2" spec). The N-kind
+        # branch assigns kinds evenly over the shuffled cells (i % num_types); the 2-kind branch keeps
+        # the exact minority/majority split, so num_types=2 (the default) is bit-identical to before
+        # and the canonical python-schelling.trace.json is unchanged. Mirrors ports/endojs/models/schelling.mjs.
+        self.num_types = max(2, min(10, int(num_types)))
 
         for i in range(n_agents):
-            kind = 0 if i < n_minority else 1
+            kind = (0 if i < n_minority else 1) if self.num_types == 2 else (i % self.num_types)
             is_llm = self._select_llm(llm_agents)
             cls = (llm_agent_cls or LLMSchellingAgent) if is_llm else SchellingAgent
             agent = cls(aid=i, kind=kind, threshold=threshold)
