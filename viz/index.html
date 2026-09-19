@@ -286,7 +286,7 @@ function schellingEngine(p) {
     snapshot: () => ({ t: m.ticks, cells: m.occupiedCells(), scalars: scal() }),
     advance() { m.step(); return { t: m.ticks, cells: m.occupiedCells(), scalars: scal(),
       done: m.ticks > 3 && m.data("unhappy").at(-1) === 0 }; },
-    setParam(v) { if (m) { for (const a of m.agents) a.threshold = v; m.threshold = v; } },  // live tolerance
+    setParam(v) { if (m) { for (const a of m.agents) a.threshold = v; m.threshold = v; return true; } return false; },  // live tolerance
   };
 }
 function sugarscapeEngine(p) {
@@ -602,7 +602,7 @@ function wasmEngine(p, kind, lang, base) {
       // engines never set it, so this is a safe generalization of the spatial quiescence check.
       return { t, cells: d.cells, agents: d.agents, scalars: d.scalars, events: d.events,
         done: d.done || (world.spatial && d.moved === 0 && t > 3) }; },
-    setParam(v) { if (world && world.ctx.params && kind === "schelling") world.ctx.params.threshold = v; },  // live tolerance
+    setParam(v) { if (world && world.ctx.params && kind === "schelling") { world.ctx.params.threshold = v; return true; } return false; },  // live tolerance (schelling only); other kinds are init-only
   };
 }
 // The Julia wasm engine — prefers the GENUINE Component-Model component (Route W, Layer-B), and falls
@@ -741,14 +741,19 @@ const jwasm = (kind, param) => ({ engine: (p) => juliaWasmEngine(p, kind), param
 // pre-built trace — so per-implementation execution speed is comparable. `trc(file, label)` parses the
 // (lang, model) out of the old trace filename and routes to liveNativeEngine; the DGA toggles ride the
 // live query string (split / evolveBreed / crossover / % basic), so no fixture swapping is needed.
+// Because they run live, the native columns take the SAME #param widget as their endojs/wasm peers
+// (Schelling tolerance, Sugarscape/Axtell/DGA agent count) — the param rides the query string and is
+// applied on (re)spawn. A frozen trace couldn't honour a live param, which is why these were null before.
+const NATIVE_PARAM = Object.assign(Object.create(null), {
+  schelling: TOL, sugarscape: NAG, zi: null, axtell: NAX, dga: DGA_N });
 const trc = (file, label) => {
   const m = file.match(/^([a-z]+)-(.+)\.trace\.json$/);
   const lang = m[1];
   let model = m[2];
   if (model.startsWith("zi")) model = "zi";           // c-zi / cpp-zi_traders / python-zi_traders -> zi
-  return { engine: (p) => liveNativeEngine(p, lang, model, label), param: null };
+  return { engine: (p) => liveNativeEngine(p, lang, model, label), param: NATIVE_PARAM[model] };
 };
-const trcDga = (lang, label) => ({ engine: (p) => liveNativeEngine(p, lang, "dga", label), param: null });
+const trcDga = (lang, label) => ({ engine: (p) => liveNativeEngine(p, lang, "dga", label), param: DGA_N });
 const MATRIX = {
   schelling: {
     endojs: live("schelling", TOL),
@@ -1225,6 +1230,12 @@ $("dga-basic").oninput = () => { $("dga-basic-val").textContent = (+$("dga-basic
 // implement setParam; others (e.g. Sugarscape agent count, an init-only param) update the input value
 // which the NEXT reset picks up — neither path re-inits mid-run.
 $("param").oninput = () => { if (engine && engine.setParam) engine.setParam(+$("param").value); };
+// On COMMIT, re-init unless the engine APPLIED the change live. setParam returns true only when it
+// actually tuned a running model (Schelling tolerance on endojs/wasm); for every init-only param — a
+// native OS process (can't be re-tuned mid-run), an agent count, a wasm non-Schelling model — it
+// returns false (or is absent), so we reset() and the new value takes effect. This makes the #param
+// widget meaningful for EVERY model/language instance, not just the endojs live-tunable ones.
+$("param").onchange = () => { if (!(engine && engine.setParam && engine.setParam(+$("param").value))) reset(); };
 $("download").onclick = downloadTrace;
 window.addEventListener("error", (e) => { $("err").textContent = "load error: " + e.message +
   " — serve from the repo root so ../ports modules resolve."; });
