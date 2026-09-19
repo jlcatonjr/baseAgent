@@ -855,6 +855,18 @@ function sizeCanvas() {
   canvas.width = meta.grid.width * cellPx;
   canvas.height = meta.grid.height * cellPx;
 }
+// Two legend formats reach the renderer: the in-browser engines emit OBJECT entries
+// ({ label, color }), while the native binaries and the saved trace files use the trace-schema
+// ARRAY form ([label, color]). Normalize every entry to the object form on ingest so the categorical
+// cell colour (meta.legend[k].color), the scalar vmax (meta.legend.max.color), the legend swatches,
+// and the hover tooltip all read `.color`/`.label` uniformly — otherwise array entries make `.color`
+// undefined and every categorical cell falls back to the "#888" grey (the "black-and-white live map").
+function normalizeLegend(legend) {
+  if (!legend || typeof legend !== "object") return legend;
+  const out = {};
+  for (const [k, v] of Object.entries(legend)) out[k] = Array.isArray(v) ? { label: v[0], color: v[1] } : v;
+  return out;
+}
 function scalarRamp(cells) {
   const vmax = (meta.legend && meta.legend.max && +meta.legend.max.color) ||
                d3.max(cells, (c) => c[2]) || 1;
@@ -1084,6 +1096,7 @@ async function reset() {
   // (sugarscape/schelling) stay mis-classified as non-spatial and never render — the "no updates on
   // language switch" bug. Idempotent for the live/wasm engines (their meta is stable).
   meta = engine.meta();
+  if (meta && meta.legend) meta.legend = normalizeLegend(meta.legend);   // accept [label,color] AND {label,color}
   sizeCanvas(); drawLegend();
   const first = engine.snapshot(); record(first); render(first);
   $("meta").textContent = `model=${meta.model}${meta.grid ? ` · ${meta.grid.width}×${meta.grid.height}` : ""} · seed=${params.seed}`;
