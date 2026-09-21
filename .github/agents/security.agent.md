@@ -74,11 +74,11 @@ Use the generated reference `references/security-vulnerability-watch.reference.m
 ### Current Threat Intelligence Snapshot
 
 <!-- AGENTTEAMS:BEGIN threat_intelligence v=1 -->
-Generated at: `2026-09-08T14:20:22Z`
+Generated at: `2026-09-14T14:39:39Z`
 
 **Sources:**
 
-- CISA KEV: ok (catalog 2026.09.04, items 1695) — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+- CISA KEV: ok (catalog 2026.09.11, items 1709) — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 - MITRE CVE: metadata_only — https://cveawg.mitre.org/api/cve/
 - FIRST EPSS: ok (items 15) — https://api.first.org/data/v1/epss
 - NVD (NIST): ok (items 5) — https://services.nvd.nist.gov/rest/json/cves/2.0
@@ -91,21 +91,21 @@ Generated at: `2026-09-08T14:20:22Z`
 
 **Current major vulnerabilities:**
 
-- `CVE-2026-85046` | Google Chromium V8 | Google Chromium V8 Type Confusion Vulnerability | added 2026-09-04 | EPSS 0.011620000, percentile 0.651520000 | CVSS 8.8 HIGH
-- `CVE-2026-59822` | BerriAI LiteLLM | BerriAI LiteLLM Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.008700000, percentile 0.564650000 | CVSS 8.2 HIGH
-- `CVE-2026-48710` | Kludex Starlette | Kludex Starlette HTTP Request/Response Smuggling Vulnerability | added 2026-09-02 | EPSS 0.362570000, percentile 0.983750000 | CVSS 6.5 MEDIUM
-- `CVE-2026-49869` | Kestra Kestra OSS | Kestra OSS OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.019170000, percentile 0.785140000 | CVSS 10.0 CRITICAL
-- `CVE-2026-82329` | JFrog Artifactory | JFrog Artifactory Improper Authentication Vulnerability | added 2026-09-02 | EPSS 0.076660000, percentile 0.941870000 | CVSS 9.8 CRITICAL
-- `CVE-2026-9586` | Sangoma Switchvox | Sangoma Switchvox SQL Injection Vulnerability | added 2026-09-02 | EPSS 0.118450000, percentile 0.958120000
-- `CVE-2026-83548` | SonicWall SMA1000 Appliances | SonicWall SMA1000 Appliances Server-Side Request Forgery Vulnerability | added 2026-09-02 | EPSS 0.007100000, percentile 0.512200000
-- `CVE-2026-83549` | SonicWall SMA1000 Appliances | SonicWall SMA1000 Appliances OS Command Injection Vulnerability | added 2026-09-02 | EPSS 0.016250000, percentile 0.745670000
-- `CVE-2026-82078` | PaperCut NG/MF | PaperCut NG/MF Unsafe Reflection Vulnerability | added 2026-08-31 | EPSS 0.016910000, percentile 0.755670000
-- `CVE-2026-81578` | PaperCut NG/MF | PaperCut NG/MF Missing Authentication for Critical Function Vulnerability | added 2026-08-31 | EPSS 0.016170000, percentile 0.744370000
-- `CVE-2023-49105` | ownCloud ownCloud | ownCloud Improper Authentication Vulnerability | added 2026-08-27 | EPSS 0.432050000, percentile 0.986350000
-- `CVE-2026-53362` | Linux Kernel | Linux Kernel Unspecified Vulnerability | added 2026-08-27 | EPSS 0.005100000, percentile 0.416950000
-- `CVE-2026-66384` | JFrog Artifactory | JFrog Artifactory Improper Limitation of a Pathname to a Restricted Directory Vulnerability | added 2026-08-27 | EPSS 0.005790000, percentile 0.455540000
-- `CVE-2021-23758` | Ajax.NET Professional Ajax.NET Professional | Ajax.NET Professional Deserialization of Untrusted Data Vulnerability | added 2026-08-26 | EPSS 0.836330000, percentile 0.996680000
-- `CVE-2015-3246` | Red Hat Libuser | Red Hat Libuser Race Condition Vulnerability | added 2026-08-26 | EPSS 0.087990000, percentile 0.948290000
+- `CVE-2026-84869` | ConnectWise ScreenConnect | ConnectWise ScreenConnect Improper Privilege Management and Missing Authorization Vulnerability | added 2026-09-11 | EPSS 0.006910000, percentile 0.508680000 | CVSS 9.9 CRITICAL
+- `CVE-2026-42016` | JFrog Artifactory | JFrog Artifactory Incorrect Authorization Vulnerability | added 2026-09-11 | EPSS 0.008860000, percentile 0.572710000 | CVSS 8.1 HIGH
+- `CVE-2026-42018` | JFrog Artifactory | JFrog Artifactory Improper Authentication Vulnerability | added 2026-09-11 | EPSS 0.009200000, percentile 0.583220000 | CVSS 7.5 HIGH
+- `CVE-2026-85706` | GitLab Community Edition and Enterprise Edition | GitLab Community Edition and Enterprise Edition Path Traversal Vulnerability | added 2026-09-11 | EPSS 0.111150000, percentile 0.956840000 | CVSS 10.0 CRITICAL
+- `CVE-2026-86060` | MikroTik RouterOS | MikroTik RouterOS Improper Neutralization of Argument Delimiters in a Command Vulnerability | added 2026-09-10 | EPSS 0.010200000, percentile 0.614600000 | CVSS 9.8 CRITICAL
+- `CVE-2026-67277` | MikroTik RouterOS | MikroTik RouterOS Missing Authentication for Critical Function Vulnerability | added 2026-09-10 | EPSS 0.008560000, percentile 0.563570000
+- `CVE-2026-19490` | Citrix NetScaler | Citrix NetScaler Authentication Bypass Using an Alternate Path or Channel Vulnerability | added 2026-09-09 | EPSS 0.055970000, percentile 0.924610000
+- `CVE-2025-25249` | Fortinet Multiple Products | Fortinet Multiple Products Heap-based Buffer Overflow Vulnerability | added 2026-09-09 | EPSS 0.024030000, percentile 0.831260000
+- `CVE-2026-87491` | Google Chromium V8 | Google Chromium V8 Out of Bounds Write Vulnerability | added 2026-09-09 | EPSS 0.008590000, percentile 0.564640000
+- `CVE-2026-20079` | Cisco Secure Firewall Management Center (FMC) and Security Cloud Control (SCC) Firewall Management | Cisco Firewall Management Center Authentication Bypass Using an Alternate Path or Channel Vulnerability | added 2026-09-09 | EPSS 0.757520000, percentile 0.994930000
+- `CVE-2026-75650` | Adobe Commerce and Magento | Adobe Commerce and Magento Improper Neutralization of Special Elements Used in a Template Engine Vulnerability | added 2026-09-08 | EPSS 0.021480000, percentile 0.810910000
+- `CVE-2026-81963` | Microsoft Windows | Microsoft Windows Link Following Vulnerability | added 2026-09-08 | EPSS 0.006310000, percentile 0.483090000
+- `CVE-2026-86218` | N-able N-central | N-able N-central Static Code Injection Vulnerability | added 2026-09-08 | EPSS 0.007440000, percentile 0.527580000
+- `CVE-2026-85880` | Microsoft Windows | Microsoft Windows Heap-Based Buffer Overflow Vulnerability | added 2026-09-08 | EPSS 0.005720000, percentile 0.455360000
+- `CVE-2026-85046` | Google Chromium V8 | Google Chromium V8 Type Confusion Vulnerability | added 2026-09-04 | EPSS 0.012600000, percentile 0.679470000
 
 **Prevention and mitigation playbook:**
 

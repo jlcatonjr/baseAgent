@@ -1,5 +1,7 @@
 {
-  "schema_version": "1.2",
+  "schema_version": "1.5",
+  "agentteams_version": "1.0.0rc7",
+  "generated_at": "2026-09-14T14:40:16.830763+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -561,13 +563,12 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "b49985742f074430",
+  "manifest_fingerprint": "014efb092282da3c",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "security.agent.md": "43bbb640aec5a5db",
-    "work-summarizer.agent.md": "995a7241943b7385",
-    "references/security-vulnerability-watch.reference.md": "d2946d52c4fc9256",
-    "references/security-vulnerability-watch.json": "194e7e8b1e9efe77",
+    "security.agent.md": "62c269efedb12c1d",
+    "references/security-vulnerability-watch.reference.md": "e796c9e990ed85c6",
+    "references/security-vulnerability-watch.json": "37f033c4c09ecaa7",
     "references/pipeline-graph.md": "21cf25a0e05cb69c",
     "references/pipeline-graph.svg": "ba31ddc1caeaec2c",
     "orchestrator.agent.md": "136aa1e4296f129e",
@@ -580,7 +581,8 @@
     "agent-updater.agent.md": "edef717dfbc97709",
     "agent-refactor.agent.md": "f4890cbc86443f9e",
     "repo-liaison.agent.md": "d2cef0b870c5733a",
-    "git-operations.agent.md": "8db662664c32f254",
+    "git-operations.agent.md": "7bc49a729ddc67c9",
+    "work-summarizer.agent.md": "995a7241943b7385",
     "primary-producer.agent.md": "aed1c4fc4bcb3137",
     "quality-auditor.agent.md": "b9f954c558b1c72a",
     "cohesion-repairer.agent.md": "25ee40e659b7411c",
@@ -635,15 +637,6 @@
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Security review is complete. Return to the orchestrator with findings.\"\n    send: false",
       "user-invocable": "false"
-    },
-    "work-summarizer.agent.md": {
-      "name": "Work Summarizer \u2014 ResearchTeam",
-      "description": "\"Synthesizes daily, weekly, and monthly work summaries from canonical plan artifacts and git evidence for ResearchTeam; supports append-first daily capture, legacy tmp/ fallback, and required adversarial/conflict audits\"",
-      "tools": "['read', 'search', 'execute', 'edit', 'agent']",
-      "agents": "['technical-validator', 'adversarial', 'conflict-auditor']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Verify Summary Accuracy\n    agent: technical-validator\n    prompt: \"Work summary drafted. Verify factual claims (paths, hashes, counts) against on-disk state and git history.\"\n    send: false\n  - label: Run Adversarial Audit\n    agent: adversarial\n    prompt: \"Work summary drafted. Run a presupposition and cascade-risk audit before finalization.\"\n    send: false\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Work summary drafted. Run a consistency audit against authority sources.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Work summary reporting complete. See workSummaries/.\"\n    send: false",
-      "user-invocable": "true"
     },
     "orchestrator.agent.md": {
       "name": "Orchestrator \u2014 ResearchTeam",
@@ -735,6 +728,15 @@
       "tools": "['read', 'execute', 'search']",
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Git operation is complete. Return to orchestrator with outcome summary.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"A git operation includes force-push, destructive history rewrite, or sensitive content exposure risk. Review before proceeding.\"\n    send: false\n  - label: Conflict Resolution\n    agent: conflict-resolution\n    prompt: \"A merge or rebase conflict requires ACCEPT/REJECT/REVISE decisions beyond simple line merges.\"\n    send: false\n  - label: Update Agent Docs\n    agent: agent-updater\n    prompt: \"Tracked repository content changed. Run repository change census and docs/API impact evaluation before closeout.\"\n    send: false",
+      "user-invocable": "true"
+    },
+    "work-summarizer.agent.md": {
+      "name": "Work Summarizer \u2014 ResearchTeam",
+      "description": "\"Synthesizes daily, weekly, and monthly work summaries from canonical plan artifacts and git evidence for ResearchTeam; supports append-first daily capture, legacy tmp/ fallback, and required adversarial/conflict audits\"",
+      "tools": "['read', 'search', 'execute', 'edit', 'agent']",
+      "agents": "['technical-validator', 'adversarial', 'conflict-auditor']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Verify Summary Accuracy\n    agent: technical-validator\n    prompt: \"Work summary drafted. Verify factual claims (paths, hashes, counts) against on-disk state and git history.\"\n    send: false\n  - label: Run Adversarial Audit\n    agent: adversarial\n    prompt: \"Work summary drafted. Run a presupposition and cascade-risk audit before finalization.\"\n    send: false\n  - label: Run Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Work summary drafted. Run a consistency audit against authority sources.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Work summary reporting complete. See workSummaries/.\"\n    send: false",
       "user-invocable": "true"
     },
     "primary-producer.agent.md": {
