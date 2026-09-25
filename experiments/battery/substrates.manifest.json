@@ -1,0 +1,143 @@
+{
+  "schema": "baseagent-substrate-matrix/v1",
+  "description": "The substrate matrix for the multi-language / multi-compilation ABM battery. Each cell is a substrate that realizes the two shared contracts: wit/baseagent-abm.wit (interface: step + capabilities + model-access LLM import) and viz/trace-schema.md (baseagent-trace/v1 data spine). Axes: language x compilation. Tiers: 'deterministic' (rule policy, zero-LLM) and 'augmented' (mediated LLM seam, tool/no-tool). The augmented tier is where the paid battery runs; deterministic is the cross-port equivalence tier. Status is the design-time expectation; substrate_matrix.mjs verifies each cell live at run time.",
+  "tiers": {
+    "deterministic": "rule policy; no backend; emits baseagent-trace/v1. The cross-port/-compiler equivalence tier.",
+    "augmented": "per-agent decision routed through a mediated model-access seam with an injected backend and toolMode in {tool,notool}; fail-closed to the rule. The paid-battery tier."
+  },
+  "drivers": {
+    "python-inproc": "experiments/battery/run_inloop.py drives models/*.py in-process (real augmented battery today; deterministic via --stub).",
+    "node-wasm-host": "wasm/demo/model-hosts.mjs owns the model policy and the mediated Model.ask seam; instantiates a jco-transpiled WASM guest and injects backend + toolMode. Proven by wasm/demo/llm-seam-check.mjs.",
+    "native-stream": "ports/<lang> native binary emitting baseagent-trace/v1 (deterministic). Route-C.",
+    "native-augmented-ffi": "PLANNED: a Route-C model-access adapter \u2014 the native binary requests each decision from a host over stdio and fails closed to the rule. Not built."
+  },
+  "substrates": [
+    {
+      "id": "python-native",
+      "language": "python",
+      "compilation": "native",
+      "driver": "python-inproc",
+      "artifact": "experiments/battery/run_inloop.py",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "The reference augmented battery (all paid results to date). tool/no-tool + tuning live here."
+    },
+    {
+      "id": "python-wasm",
+      "language": "python",
+      "compilation": "wasm",
+      "driver": "node-wasm-host",
+      "artifact": "wasm/wasm-artifacts/python-augmented-transpiled",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "componentize-py multi-core engine component; needs the FULL WASI import set (buildWasiImports({full:true}) \u2014 authority-stripped preview2-shim, network denied). Wired 2026-09-23; GREEN in substrate_matrix.mjs."
+    },
+    {
+      "id": "c-native",
+      "language": "c",
+      "compilation": "native",
+      "driver": "native-stream",
+      "artifact": "ports/c/build/{seam}",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "Route-C augmented seam BUILT for ALL 4 models (schelling/sugarscape/zi/dga) via shared ports/c/core/ba_augmented.h (+ pick_range for the ZI price). AUG-GREEN 2026-09-23; deterministic parity preserved (len==1 RNG fast-path kept)."
+    },
+    {
+      "id": "c-wasm",
+      "language": "c",
+      "compilation": "wasm",
+      "driver": "node-wasm-host",
+      "artifact": "wasm/wasm-artifacts/ccpp-augmented-transpiled",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "ccpp guest bundles C and C++; in LANGS as 'ccpp'."
+    },
+    {
+      "id": "cpp-native",
+      "language": "cpp",
+      "compilation": "native",
+      "driver": "native-stream",
+      "artifact": "ports/cpp/build/{seam}",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "Route-C augmented seam BUILT for ALL 4 models via shared ports/cpp/include/baseagent/augmented.hpp. AUG-GREEN 2026-09-23; cpp-dga pop==c-dga pop (cross-lang agreement)."
+    },
+    {
+      "id": "cpp-wasm",
+      "language": "cpp",
+      "compilation": "wasm",
+      "driver": "node-wasm-host",
+      "artifact": "wasm/wasm-artifacts/cxx-augmented-transpiled",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "cxx guest (separate C++ transpile); ccpp also serves C++."
+    },
+    {
+      "id": "rust-native",
+      "language": "rust",
+      "compilation": "native",
+      "driver": "native-stream",
+      "artifact": "ports/rust/target/release/{seam}",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "Route-C augmented seam BUILT for ALL 4 models (mod ba_augmented per bin). AUG-GREEN 2026-09-23; byte-identical determinism parity verified (git-stash compare); rust==julia on schelling/sugarscape."
+    },
+    {
+      "id": "rust-wasm",
+      "language": "rust",
+      "compilation": "wasm",
+      "driver": "node-wasm-host",
+      "artifact": "wasm/wasm-artifacts/rust-augmented-transpiled",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "in LANGS as 'rust'."
+    },
+    {
+      "id": "julia-native",
+      "language": "julia",
+      "compilation": "native",
+      "driver": "native-stream",
+      "artifact": "ports/julia/models/{seam}.jl",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "Route-C augmented seam BUILT for ALL 4 models (ba_augmented_* per model; interpreted). AUG-GREEN 2026-09-23; byte-identical parity verified."
+    },
+    {
+      "id": "julia-wasm",
+      "language": "julia",
+      "compilation": "wasm",
+      "driver": "node-wasm-host",
+      "artifact": "wasm/wasm-artifacts/julia-dga-augmented-transpiled",
+      "deterministic": "dga-only",
+      "augmented": "ready",
+      "notes": "FULL Julia DGA compiled to WASM as a MODEL-AGNOSTIC scalar-ABI actuator (dispatches move/bid/ask/die/stay). Drives ALL 4 seams via experiments/battery/julia_wasm_host.mjs (the model-hosts policy computes each decision; the guest actuates; backend injected on model.ask) \u2014 NO new WASM build. AUG-GREEN 2026-09-23 all seams (zi even reaches mean_price near CE under the rule policy). Only the DGA guest is compiled, but its actuator is seam-agnostic; a full julia MODEL-in-wasm (vs actuator) is blocked by the Julia string/resource ABI gap and covered by julia-native."
+    },
+    {
+      "id": "endojs-native",
+      "language": "endojs",
+      "compilation": "native",
+      "driver": "node-inproc",
+      "artifact": "ports/endojs/run.mjs",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "JS in-process under node; Route-C augmented seam BUILT for ALL 4 seams (schelling/sugarscape/zi + dga via the sugarscape_exchange two-good model) through ports/endojs/core/augmented.mjs + the augmented.mjs entry (stdio ASK/idx via readSync). AUG-GREEN 2026-09-23; deterministic run.mjs ASSERTs still PASS."
+    },
+    {
+      "id": "endojs-wasm",
+      "language": "endojs",
+      "compilation": "wasm",
+      "driver": "node-wasm-host",
+      "artifact": "wasm/wasm-artifacts/endojs-augmented-transpiled",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "notes": "Endo.js/SES canonical augmented guest; in LANGS as 'endojs'."
+    }
+  ],
+  "seams": [
+    "schelling",
+    "sugarscape",
+    "zi",
+    "dga"
+  ],
+  "cheapest_seam_hint": "schelling \u2014 fewest LLM calls/cell and simplest decision; the intended first paid 50-sim/setting battery seam."
+}

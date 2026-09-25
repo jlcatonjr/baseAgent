@@ -203,6 +203,16 @@ def rule_m_choice(candidates: list[tuple[tuple[int, int], int, int]], rng: objec
     return winners[0] if len(winners) == 1 else rng.choice(winners)
 
 
+def rule_m_optimal(candidates: list[tuple[tuple[int, int], int, int]]) -> set:
+    """The Rule-M OPTIMAL cell set (most sugar, nearest among those) — RNG-FREE: it is exactly the
+    `winners` of `rule_m_choice` BEFORE the random tie-break. The accuracy seam asks whether an LLM pick
+    lies in this set ("did it choose optimally"), so measuring agreement never draws from the agent rng
+    and cannot perturb the run's determinism."""
+    max_sugar = max(sugar for _, sugar, _ in candidates)
+    min_dist = min(dist for _, sugar, dist in candidates if sugar == max_sugar)
+    return {cell for cell, sugar, dist in candidates if sugar == max_sugar and dist == min_dist}
+
+
 # The DATA-ONLY prompt encoding + strict index parse are the SHARED, model-agnostic choice protocol
 # (`augment/llm_choice.py`), so Sugarscape/Schelling/ZI-traders all request LLM choices the same way.
 # Sugarscape only supplies a per-option `describe` (sugar+distance, NO model params) + the Rule-M default.
@@ -296,13 +306,14 @@ class LLMSugarAgent(SugarAgent):
     fail-closed default decided this step (telemetry for the H4 "did the LLM actually run" detector).
     """
 
-    __slots__ = ("decided_by", "decide_reason")
+    __slots__ = ("decided_by", "decide_reason", "agreed")
 
     def __init__(self, aid, vision, metabolism, sugar, endowment) -> None:
         super().__init__(aid=aid, vision=vision, metabolism=metabolism, sugar=sugar,
                          endowment=endowment)
         self.decided_by: Optional[str] = None
         self.decide_reason: Optional[str] = None
+        self.agreed: Optional[bool] = None   # per-tick accuracy marker: LLM pick ∈ Rule-M optimal set
 
     def _choose(self, candidates: list[tuple[tuple[int, int], int, int]]) -> tuple[int, int]:
         # Use the shared, model-agnostic choice protocol. It is mediated, validated, and fail-closed: the
@@ -326,6 +337,9 @@ class LLMSugarAgent(SugarAgent):
         )
         self.decided_by = choice.decided_by
         self.decide_reason = choice.reason
+        # Accuracy (agreement with the rule): did the LLM pick land in the RNG-free Rule-M optimal set?
+        # Only scored on the LLM path; a fallback leaves it None (excluded from the accuracy denominator).
+        self.agreed = (choice.value[0] in rule_m_optimal(candidates)) if choice.decided_by == "llm" else None
         return choice.value[0]   # the (cell, sugar, distance) candidate's cell
 
 
@@ -381,6 +395,9 @@ class TwoGoodSugarAgent(SugarAgent):
     """
 
     __slots__ = ("good", "metabolism2", "decided_by", "decide_reason", "_markup",
+                 # tool/no-tool ablation on the NUMERIC markup: _markup_tool ∈ {None,"notool","tool"};
+                 # tool_called records whether the LLM elected to invoke the calculator this tick.
+                 "_markup_tool", "tool_called",
                  # distributed-GA tier (Stage C1) — inert unless the model runs with reproduction=True.
                  "theta", "mut_rate", "init_endow", "n_children",
                  # heuristic-breed genome (Stage C2). Carried by BOTH breeds so it survives a breed flip
@@ -389,7 +406,11 @@ class TwoGoodSugarAgent(SugarAgent):
                  # design. Inert (defaults) unless drawn by the model.
                  "gamma", "delta",
                  # herding / crossover tier (Stage C2) — inert unless the model runs with herding=True.
-                 "herder", "herd_metric", "best_partner")
+                 "herder", "herd_metric", "best_partner",
+                 # Config-2 GA-evolved LLM sampling genome (temperature/top_p/…) + its (provider, model)
+                 # key. Both None on the rule path (parity); the MODEL sets them post-construction for an
+                 # LLM-movement agent, and mutates a child's copy from a DEDICATED substream at birth.
+                 "llm_params", "llm_pm")
 
     #: breed label used by telemetry and the mixed-market seams; overridden by BasicTwoGoodAgent.
     breed = "optimizer"
@@ -428,8 +449,44 @@ class TwoGoodSugarAgent(SugarAgent):
         self.herder = herder
         self.herd_metric = herd_metric      # "wealth" | "children"
         self.best_partner = None
+        # Config-2 LLM-movement genome (see slots). None ⇒ pure-rule movement (parity). The model assigns
+        # `llm_params` (a draw_genome/mutate_genome dict) + `llm_pm=(provider, model)` only for agents it
+        # grants a `model` cap; the sampling recipe itself rides the cap (bound by the model at grant).
+        self.llm_params = None
+        self.llm_pm = None
 
     # -- movement (welfare-maximizing generalization of Rule M) -------------------------------------
+
+    def _llm_or_rule_choice(self, candidates, rule_cell_fn):
+        """Shared Config-2 per-agent LLM-movement wrapper for EVERY two-good breed. Holds no model cap ⇒
+        call the breed's own deterministic `rule_cell_fn()` (returns the winning cell) and return it —
+        byte-identical to the pre-LLM path (parity firewall). Holds a `model` cap ⇒ delegate the pick to
+        the mediated, fail-closed `request_choice` seam: the LLM picks a candidate INDEX; ANY invalid or
+        refused answer degrades to `rule_cell_fn()` (the breed rule). The agent's GA-evolved sampling
+        recipe rides its cap (bound by the model at grant), so no LLM params are handled here — the
+        `describe` payload is DATA only (own prospective holdings + distance), never model params."""
+        # LLM movement fires ONLY for an agent the model gave a MOVEMENT cap (Config-2): `llm_pm` is set
+        # exclusively by `_mint_movement_cap`. A `model` cap alone is NOT sufficient — under a `decisions`
+        # trade tier the agent holds a `model` cap for the reservation markup, and that cap must never be
+        # spent on movement (it would double the per-agent calls and corrupt the trade-only seam).
+        if self.llm_pm is None or "model" not in self.endowment.names():
+            return rule_cell_fn()
+        from augment.llm_choice import request_choice   # lazy: rule path never pulls augment
+
+        def _default():
+            # Return the breed rule's cell wrapped as an OPTION (candidate tuple) so `choice.value[0]`
+            # is the cell on BOTH the LLM and the fallback path (mirrors LLMSugarAgent).
+            cell = rule_cell_fn()
+            return next(c for c in candidates if c[0] == cell)
+
+        choice = request_choice(
+            self.cap("model"), candidates,
+            describe=lambda cand: f"sugar={cand[1]} spice={cand[2]} distance={cand[3]}",   # DATA only
+            default=_default,
+        )
+        self.decided_by = choice.decided_by
+        self.decide_reason = choice.reason
+        return choice.value[0]   # the (cell, cs, ct, dist) candidate's cell
     def step(self) -> None:
         if not self.alive:
             return
@@ -443,20 +500,26 @@ class TwoGoodSugarAgent(SugarAgent):
         self.good["spice"] += h["spice"]
 
     def _choose(self, candidates):
-        """Pick the visible candidate maximizing prospective Cobb-Douglas welfare; ties → nearest → rng."""
+        """Pick the visible candidate maximizing prospective Cobb-Douglas welfare; ties → nearest → rng.
+        Under Config-2 (agent holds a `model` cap) the pick is delegated to the LLM via
+        `_llm_or_rule_choice`, fail-closed to this rule."""
         ms, mt_ = self.metabolism2["sugar"], self.metabolism2["spice"]
         s, t = self.good["sugar"], self.good["spice"]
-        scored = [
-            (cobb_douglas_welfare(s + cs, t + ct, ms, mt_), dist, cell)
-            for (cell, cs, ct, dist) in candidates
-        ]
-        best_w = max(w for w, _d, _c in scored)
-        nearest = min(d for w, d, _c in scored if w == best_w)
-        winners = [c for w, d, c in scored if w == best_w and d == nearest]
-        # The rng (tie-break) is consumed only inside the closure, so the harness seam is the sole
-        # consumer of this decision's rng (byte-identical placebo when uses_harness).
-        return self._harnessed(
-            lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
+
+        def _rule():
+            scored = [
+                (cobb_douglas_welfare(s + cs, t + ct, ms, mt_), dist, cell)
+                for (cell, cs, ct, dist) in candidates
+            ]
+            best_w = max(w for w, _d, _c in scored)
+            nearest = min(d for w, d, _c in scored if w == best_w)
+            winners = [c for w, d, c in scored if w == best_w and d == nearest]
+            # The rng (tie-break) is consumed only inside the closure, so the harness seam is the sole
+            # consumer of this decision's rng (byte-identical placebo when uses_harness).
+            return self._harnessed(
+                lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
+
+        return self._llm_or_rule_choice(candidates, _rule)
 
     # -- valuation + trade quote (computed from OWN state only — POLA) ------------------------------
     def mrs(self) -> float:
@@ -500,6 +563,43 @@ class TwoGoodSugarAgent(SugarAgent):
         from augment.backends.sklearn_markup_backend import encode_features
         price = public_price if math.isfinite(public_price) else 1.0
         steps, scale = 5, 0.05
+        mode = getattr(self, "_markup_tool", None)
+        # TOOL / NO-TOOL ablation (numeric decision only). Both ablation modes give RAW holdings WITHOUT
+        # the pre-computed reservation MRS, so the agent must derive it — in "tool" mode the LLM MAY elect
+        # to call a calculator that returns it; in "notool" mode it must compute it itself. `mode is None`
+        # keeps the original behaviour (MRS handed in via encode_features) byte-identical (parity firewall).
+        if mode in ("tool", "notool"):
+            ms, mt_ = self.metabolism2["sugar"], self.metabolism2["spice"]
+            raw = ("You set a reservation price for trading sugar against spice. "
+                   f"Holdings: sugar={self.good['sugar']}, spice={self.good['spice']}; "
+                   f"metabolism sugar={ms}, spice={mt_}; public price={price:.3f}. "
+                   f"Reply with an integer markup in [-{steps}, {steps}] (negative shades down, positive up).")
+            if mode == "tool":
+                from augment.llm_choice import request_value_with_tool
+                # TWO parameterless calculators the LLM MAY elect to call (its only power is WHICH, if any):
+                #   • compute_wta_wtp  — the optimal WTA/WTP valuation (raw MRS = spice-per-sugar);
+                #   • price_schedule   — the INCREMENTAL PRICE-CHANGE RULE applied: the reservation price
+                #     each candidate markup step in [-steps, steps] would yield (mrs * (1 + scale*step)).
+                # Both are deterministic over the agent's OWN holdings/metabolism only (no LLM-supplied args).
+                def _schedule():
+                    b = self.mrs()
+                    return {str(k): round(b * (1.0 + scale * k), 6) for k in range(-steps, steps + 1)}
+                choice, called = request_value_with_tool(
+                    self.cap("model"), -steps, steps, default=lambda: 0, context=raw, clamp=True,
+                    tools=[
+                        {"name": "compute_wta_wtp", "fn": lambda: round(self.mrs(), 6),
+                         "description": "Return your exact reservation MRS (WTA/WTP, spice-per-sugar) from your holdings and metabolism."},
+                        {"name": "price_schedule", "fn": _schedule,
+                         "description": "Return the reservation price each markup step in [-5,5] would set (the incremental price-change rule applied to your MRS)."},
+                    ])
+                self.tool_called = called
+            else:
+                choice = request_value(self.cap("model"), -steps, steps, default=lambda: 0, context=raw, clamp=True)
+                self.tool_called = False
+            self.decided_by = choice.decided_by
+            self.decide_reason = choice.reason
+            self._markup = 1.0 + scale * choice.value
+            return
         ctx = (
             "You set a reservation price for trading sugar against spice. Reply with an integer markup "
             f"in [-{steps}, {steps}]: negative shades your price down, positive up (each step ~{scale:.0%}). "
@@ -668,15 +768,20 @@ class BasicTwoGoodAgent(TwoGoodSugarAgent):
         g = self.gamma if self.gamma > 0 else 1e-6
         a, b = 1.0 / (1.0 + g), g / (1.0 + g)
         s, t = self.good["sugar"], self.good["spice"]
-        scored = [
-            ((a * ((s + cs) ** MOVE_RHO) + b * ((t + ct) ** MOVE_RHO)) ** (1.0 / MOVE_RHO), dist, cell)
-            for (cell, cs, ct, dist) in candidates
-        ]
-        best_v = max(v for v, _d, _c in scored)
-        nearest = min(d for v, d, _c in scored if v == best_v)
-        winners = [c for v, d, c in scored if v == best_v and d == nearest]
-        return self._harnessed(
-            lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
+
+        def _rule():
+            scored = [
+                ((a * ((s + cs) ** MOVE_RHO) + b * ((t + ct) ** MOVE_RHO)) ** (1.0 / MOVE_RHO), dist, cell)
+                for (cell, cs, ct, dist) in candidates
+            ]
+            best_v = max(v for v, _d, _c in scored)
+            nearest = min(d for v, d, _c in scored if v == best_v)
+            winners = [c for v, d, c in scored if v == best_v and d == nearest]
+            return self._harnessed(
+                lambda: winners[0] if len(winners) == 1 else self.cap("rng").choice(winners))
+
+        # Config-2: LLM movement (fail-closed to this breed-specific CES rule) when a model cap is held.
+        return self._llm_or_rule_choice(candidates, _rule)
 
     # -- mixed-market trade seams (Basic values by gamma) ------------------------------------------
     def sugar_reservation(self) -> float:

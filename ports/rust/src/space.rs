@@ -213,6 +213,16 @@ impl Locale {
         g.empty_cells_at(g.position_of(self.id), self.move_radius, self.moore)
     }
 
+    /// Same-kind fraction the owner would see AT an arbitrary `cell` (the option value the rich augmented
+    /// prompt lists; mirrors the WASM host's fracAt and ports/c/schelling.c::frac_at). Uses this locale's
+    /// census radius + own tag. Empty neighbourhood → 1.0 (content), matching the host convention.
+    pub fn frac_at(&self, cell: Cell) -> f64 {
+        let g = self.grid.borrow();
+        let (same, other) = g.census_at(cell, self.own_tag, self.radius, self.moore);
+        let total = same + other;
+        if total == 0 { 1.0 } else { same as f64 / total as f64 }
+    }
+
     /// WIT `move-to`. Requires `&mut self`: relocating mutates shared world state, so the borrow
     /// checker serializes it through this single owner (the endowment discipline, mechanically).
     pub fn move_to(&mut self, cell: Cell) {

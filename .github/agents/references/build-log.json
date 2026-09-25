@@ -1,7 +1,7 @@
 {
   "schema_version": "1.5",
   "agentteams_version": "1.0.0rc7",
-  "generated_at": "2026-09-14T14:40:16.830763+00:00",
+  "generated_at": "2026-09-21T14:20:41.795079+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -87,7 +87,7 @@
     "universal/skill-generation.reference.template.md": "47bcf76ed8f69a80",
     "universal/external-retrieval-quality-gate.reference.template.md": "3922b0a2e99e75a3",
     "workstream-expert.template.md": "19e099ff5eaf447b",
-    "copilot-instructions.template.md": "f4245fbac12ae89a",
+    "copilot-instructions.template.md": "2bf0a18258bdf1ce",
     "builder/team-builder-copilot-vscode.template.md": "49cf6f735fc90e06"
   },
   "output_files_map": [
@@ -563,14 +563,15 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "014efb092282da3c",
+  "manifest_fingerprint": "ab85fe837a1e2e21",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "security.agent.md": "62c269efedb12c1d",
-    "references/security-vulnerability-watch.reference.md": "e796c9e990ed85c6",
-    "references/security-vulnerability-watch.json": "37f033c4c09ecaa7",
+    "security.agent.md": "1d1046a70f5e216d",
+    "references/security-vulnerability-watch.reference.md": "12d5c35cc79f7479",
+    "references/security-vulnerability-watch.json": "e7190229efe21a52",
     "references/pipeline-graph.md": "21cf25a0e05cb69c",
     "references/pipeline-graph.svg": "ba31ddc1caeaec2c",
+    "../../sandbox/confine-run.sh": "97ca07d8b2534d9e",
     "orchestrator.agent.md": "136aa1e4296f129e",
     "navigator.agent.md": "bf4639e8c17672a6",
     "code-hygiene.agent.md": "13ba39f51f2df586",

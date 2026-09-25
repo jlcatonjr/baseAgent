@@ -26,7 +26,7 @@ import shape directly, but they **cannot** directly satisfy a `wit-bindgen` / `c
 module**, which expects the Canonical ABI. That mismatch is exactly why validation has two levels (W7).
 
 **Two componentize-js binding rules the Endo.js guest surfaced — both isolated with 2-line repros and
-fixed** (`development/G-validation-evidence.md`):
+fixed** (`Projects/CapabilityArchitecture/development/G-validation-evidence.md`):
 
 1. **Versioned import specifiers.** componentize-js 0.22 matches the guest's JS import module to the WIT
    world import **by exact string**, so a `@0.1.0` package needs the version *in the JS specifier*:
@@ -50,7 +50,7 @@ fixed** (`development/G-validation-evidence.md`):
 operator's toolchain (rustc 1.98, cargo-component 0.21.1, wasm-tools 1.220, wit-bindgen 0.61.1, wasi-sdk
 24, jco 1.32) built each; each **world-binds** (`wasm-tools validate`) and passes **live conformance**
 (`step()→bool`; all four caps called via the Canonical ABI; `ask()` mediated; backend unreachable)
-(`development/G-validation-evidence.md`, Route-W table).
+(`Projects/CapabilityArchitecture/development/G-validation-evidence.md`, Route-W table).
 
 | Guest | Endowment realized as | Import surface beyond the 4 caps | Boundary claim |
 |---|---|---|---|

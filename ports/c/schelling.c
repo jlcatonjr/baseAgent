@@ -21,6 +21,7 @@
  */
 #include "core/ba_core.h"
 #include "core/ba_trace.h"
+#include "core/ba_augmented.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -94,6 +95,22 @@ static int census_empty_cells(NeighbourCensus *c, int *out /*pairs x,y*/, int ma
     return n;
 }
 
+/* Same-kind fraction the owner would see AT an arbitrary cell (cx,cy) — the option value the rich prompt
+ * lists (mirrors the WASM host's fracAt). Empty neighbourhood → 1.0 (content), matching the host. */
+static double frac_at(NeighbourCensus *c, int cx, int cy) {
+    Grid *g = c->grid; int same = 0, other = 0;
+    for (int dy = -c->radius; dy <= c->radius; ++dy)
+        for (int dx = -c->radius; dx <= c->radius; ++dx) {
+            if (dx == 0 && dy == 0) continue;
+            int nx = wrap(cx + dx, g->w), ny = wrap(cy + dy, g->h);
+            ba_agent *o = g->occ[ny * g->w + nx];
+            if (!o) continue;
+            if (((SchellingAgent *)o)->kind == c->owner->kind) same++; else other++;
+        }
+    int t = same + other;
+    return t ? (double)same / t : 1.0;
+}
+
 static void census_move_to(NeighbourCensus *c, int nx, int ny) {
     Grid *g = c->grid;
     SchellingAgent *a = c->owner;
@@ -123,10 +140,22 @@ static bool schelling_step(ba_agent *self) {
     SchellingEndow *e = (SchellingEndow *)self->endowment;
     if (schelling_happy(a, e->census)) return true;
     int empties[2 * 512];
-    int n = census_empty_cells(e->census, empties, 512);
+    /* UNIFORM DECISION (matches the WASM host): options = {0: STAY, 1..n: move to one of up to 8 nearby
+     * empty cells}, each labelled with its pre-computed same-kind fraction. The rich prompt is built
+     * host-side from the emitted fractions. */
+    int empties_cap = census_empty_cells(e->census, empties, 8);   /* cap 8 to match the WASM host */
+    int n = empties_cap;
     if (n > 0) {
-        uint32_t pick = ba_rng_int_below(e->rng, (uint32_t)n);
-        census_move_to(e->census, empties[2 * pick], empties[2 * pick + 1]);
+        double ctx[9];                                             /* option 0 = STAY, 1..n = moves */
+        { int s, o; census_counts(e->census, &s, &o); int t = s + o; ctx[0] = t ? (double)s / t : 1.0; }
+        for (int k = 0; k < n; ++k) ctx[k + 1] = frac_at(e->census, empties[2 * k], empties[2 * k + 1]);
+        /* PARITY: the deterministic rule moves to a RANDOM empty (never stays) — draw it exactly as before
+         * (ba_rng_int_below over n) and map to option index 1..n. The augmented seam may override to any
+         * of the n+1 options (incl. STAY), fail-closed to this rule when the host is absent. */
+        int rule_idx = 1 + (int)ba_rng_int_below(e->rng, (uint32_t)n);
+        int pick = ba_augmented_pick_ctx(n + 1, rule_idx, ctx);
+        if (pick > 0) census_move_to(e->census, empties[2 * (pick - 1)], empties[2 * (pick - 1) + 1]);
+        /* pick == 0 → STAY (no move) */
     }
     return true; /* Schelling agents never die */
 }
@@ -311,9 +340,47 @@ static int schelling_stream(int argc, char **argv) {
 }
 
 /* ============================================================================================ */
+/* AUGMENTED mode (native-LLM seam): route each move decision through the host over stdio, fail-closed to
+ * the rule. Clean stdout: only the "ASK <n>" lines (from ba_augmented_pick during the step) and one final
+ * "END seg0=.. segF=.." metrics line — no human summary — so the host driver parses stdout unambiguously.
+ * The trace still goes to a FILE (untouched stdout channel). */
+static int schelling_augmented(int argc, char **argv) {
+    const int W = 30, H = 30, RADIUS = 1, MOVE_R = 6;
+    const double MINORITY = 0.5;
+    long seed = 42; int steps = 40; double threshold = 0.55;   /* 0.55 to match the WASM host + other ports */
+    int num_types = 2; double pct_vacant = 0.2;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))       seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps")))      steps = atoi(v);
+    if ((v = s_val(argc, argv, "--threshold")))  threshold = atof(v);
+    if ((v = s_val(argc, argv, "--num-types")))  num_types = atoi(v);
+    if ((v = s_val(argc, argv, "--pct-vacant"))) pct_vacant = atof(v);
+    if (num_types < 2) num_types = 2; if (num_types > 10) num_types = 10;
+    if (pct_vacant < 0.0) pct_vacant = 0.0; if (pct_vacant > 0.9) pct_vacant = 0.9;
+    double density = 1.0 - pct_vacant;
+
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    ba_augmented_set(1);                                  /* arm the stdio decision seam */
+    SchellingModel *m = schelling_new(W, H, density, MINORITY, num_types, threshold, RADIUS, MOVE_R, (uint64_t)seed);
+    double seg0 = segregation_index(m);
+    double seg = seg0;
+    for (int t = 1; t <= steps; ++t) {
+        ba_sched_random_step(m->pop, m->n, m->model_rng);
+        seg = segregation_index(m);
+        int unhappy = count_unhappy(m);
+        if (t > 3 && unhappy == 0) break;                 /* quiescence stop (mirrors stream) */
+    }
+    printf("END seg0=%.6f segF=%.6f\n", seg0, seg);       /* the one metrics line */
+    fflush(stdout);
+    schelling_free(m);
+    return 0;
+}
+
 int main(int argc, char **argv) {
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i) {
+        if (strcmp(argv[i], "--augmented") == 0) return schelling_augmented(argc, argv);
         if (strcmp(argv[i], "--stream") == 0) return schelling_stream(argc, argv);
+    }
 
     const int W = 30, H = 30, STEPS = 40, RADIUS = 1, MOVE_R = 6;
     const double DENSITY = 0.80, MINORITY = 0.5, THRESHOLD = 0.50;

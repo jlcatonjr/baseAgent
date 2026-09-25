@@ -32,6 +32,40 @@ T = TypeVar("T")
 _INT_RE = re.compile(r"-?\d{1,9}")
 _ANSWER_CAP = 256  # scan at most this many chars of any answer, regardless of its size (anti-DoS)
 
+# v1-strict UNIFIED index rule (parser unification — report #12 / plan parser-fix-test-first).
+# Same CORE RULE as native_augmented_host.mjs::parseIndexStrict and wasm/demo/model-hosts.mjs (canonical
+# fixtures: experiments/battery/tests/parse_index_ref.mjs, 24/24 JS==python). `_strict_int` returns the
+# int WITHOUT the range check (parse_index/parse_int_in_range apply [lo,hi]); the JS parseIndexStrict
+# folds the range check in. This REPLACES the old "first integer anywhere in 256 chars" scan, which
+# harvested the digit from a "## Step 1:" preamble.
+_STRICT_TOK = re.compile(r"^-?\d+$")
+_STRICT_THINK = re.compile(r"<think(?:ing)?>.*?</think(?:ing)?>", re.I | re.S)
+_STRICT_FENCE = re.compile(r"```[a-zA-Z]*\n?")
+_STRICT_INPUT_CAP = 8192  # bound the strip/scan regardless of completion size (anti-DoS)
+
+
+def _strict_int(answer: str) -> Optional[int]:
+    """Single-authority strict extractor. Strip a <think>/fence block; accept only if the whole trimmed
+    reply is a whole-token integer, or its first whitespace-delimited token is (``^-?\\d+$`` — NOT a
+    prefix match). Rejects prose preambles (``## Step 1:``) and ambiguous tokens (``1.``, ``1e3``,
+    ``[0]``). Returns the int (range-unchecked) or None."""
+    if not answer:
+        return None
+    s = str(answer)[:_STRICT_INPUT_CAP]
+    s = _STRICT_THINK.sub("", s, count=1)
+    s = _STRICT_FENCE.sub("", s).replace("```", "")
+    s = s.strip()
+    if not s:
+        return None
+    if _STRICT_TOK.match(s):
+        tok = s
+    else:
+        first = re.split(r"\s+", s)[0]
+        if not _STRICT_TOK.match(first):
+            return None
+        tok = first
+    return int(tok)
+
 
 @dataclass(frozen=True)
 class Choice:
@@ -54,28 +88,26 @@ class Choice:
 
 
 def parse_index(answer: str, n: int) -> Optional[int]:
-    """Total, length-bounded parse of a discrete choice: FIRST integer in a strict index `[0, n)` or None.
+    """Total, length-bounded parse of a discrete choice: the STRICT integer index in `[0, n)` or None.
 
-    No prose interpretation, no unbounded scan, no ReDoS. Any hostile/empty/garbage answer → None.
+    v1-strict (parser unification): the whole trimmed reply, or its first whitespace token, must be a
+    whole integer (``_strict_int``). No prose interpretation, no first-int-anywhere scan, no ReDoS. Any
+    hostile/empty/garbage/preamble answer → None.
     """
     if not answer or n <= 0:
         return None
-    m = _INT_RE.search(answer[:_ANSWER_CAP])
-    if m is None:
-        return None
-    idx = int(m.group())
-    return idx if 0 <= idx < n else None
+    idx = _strict_int(answer)
+    return idx if (idx is not None and 0 <= idx < n) else None
 
 
 def parse_int_in_range(answer: str, lo: int, hi: int) -> Optional[int]:
-    """Total, length-bounded parse of a scalar choice: FIRST integer within `[lo, hi]`, else None."""
+    """Total, length-bounded parse of a scalar choice: the STRICT integer within `[lo, hi]`, else None.
+
+    v1-strict (parser unification), matching ``parse_index``."""
     if not answer or lo > hi:
         return None
-    m = _INT_RE.search(answer[:_ANSWER_CAP])
-    if m is None:
-        return None
-    v = int(m.group())
-    return v if lo <= v <= hi else None
+    v = _strict_int(answer)
+    return v if (v is not None and lo <= v <= hi) else None
 
 
 def encode_choices(options: Sequence[T], describe: Callable[[T], str]) -> str:
@@ -122,21 +154,28 @@ def _record(recorder: Optional[Callable[["Choice", str], None]], choice: "Choice
 def request_choice(
     model_cap: object,
     options: Sequence[T],
-    describe: Callable[[T], str],
+    describe: Optional[Callable[[T], str]] = None,
     *,
     default: Callable[[], T],
+    prompt: Optional[str] = None,
     recorder: Optional[Callable[["Choice", str], None]] = None,
 ) -> Choice:
     """Ask the LLM to pick ONE of `options` by index; fail-closed to `default()` on any failure.
 
     `default` is a zero-arg callable returning a legal option (e.g. the model's deterministic rule). The
     returned `Choice.value` is always a member of `options` (either the LLM's valid pick or the default).
-    `recorder` (optional) is an observability side-channel — see `_record` (it cannot affect the result).
+    `prompt` (optional) OVERRIDES the encoded body with an exact string — used to emit a prompt that is
+    byte-identical across substrates (the shared cross-language rich/minimal builder); when given,
+    `describe` is unused. `recorder` (optional) is an observability side-channel — see `_record` (it
+    cannot affect the result).
     """
     if not options:
         raise ValueError("request_choice needs a non-empty option set")
+    if prompt is None and describe is None:
+        raise ValueError("request_choice needs either `describe` or an explicit `prompt`")
+    body = prompt if prompt is not None else encode_choices(options, describe)
     try:
-        result = model_cap.ask(encode_choices(options, describe))
+        result = model_cap.ask(body)
         answer = result.unwrap_or("")
         idx = parse_index(answer, len(options))
     except Exception:  # noqa: BLE001 - fail-closed by design; never propagate an agent's LLM error
@@ -152,6 +191,95 @@ def request_choice(
     ch = Choice(default(), None, "default", _mediated_reason(result) or "unparseable-or-refused")
     _record(recorder, ch, answer)
     return ch
+
+
+def request_value_with_tool(
+    model_cap: object,
+    lo: int,
+    hi: int,
+    *,
+    default: Callable[[], int],
+    tool_name: str = "",
+    tool_description: str = "",
+    tool_fn: Optional[Callable[[], object]] = None,
+    tools: "Optional[list[dict]]" = None,
+    context: str = "",
+    clamp: bool = False,
+    recorder: Optional[Callable[["Choice", str], None]] = None,
+) -> "tuple[Choice, bool]":
+    """Like `request_value`, but OFFERS the LLM one or more parameterless calculator tools it MAY elect to
+    call (each a deterministic function over the AGENT'S OWN state). Returns `(Choice, tool_called)` where
+    `tool_called` is True iff the LLM invoked ANY offered tool.
+
+    Two calling forms:
+      • single tool  — pass `tool_name` / `tool_description` / `tool_fn` (back-compatible);
+      • several tools — pass `tools=[{"name","description","fn"}, ...]` (e.g. a WTA/WTP calculator AND an
+        incremental-price-change calculator). The two forms may not be mixed.
+
+    POLA / fail-closed: the executor validates the requested tool NAME against the OFFERED set (an
+    ungranted or malformed call raises → the whole decision degrades to `default()`), and every tool takes
+    NO LLM-supplied arguments, so the model's only power is *which of the offered tools to call, if any*,
+    never *what to compute over*. Any backend/tool failure, or a backend without function-calling, degrades
+    to `default()` exactly like `request_value`. Tools are exposed only if the cap supports `ask_tool`;
+    otherwise this falls back to a plain `request_value`."""
+    if lo > hi:
+        raise ValueError(f"request_value_with_tool needs lo<=hi (got {lo}>{hi})")
+    # Normalize both calling forms to one name→fn map, preserving offer order for the prompt.
+    if tools is not None:
+        if tool_fn is not None:
+            raise ValueError("pass either a single tool (tool_name/tool_fn) or tools=[...], not both")
+        offered = [(str(t["name"]), str(t.get("description", "")), t["fn"]) for t in tools]
+    elif tool_fn is not None:
+        offered = [(tool_name, tool_description, tool_fn)]
+    else:
+        raise ValueError("request_value_with_tool needs tool_fn or tools=[...]")
+    if not offered:
+        raise ValueError("request_value_with_tool needs at least one tool")
+    fn_map = {name: fn for (name, _desc, fn) in offered}
+    if len(fn_map) != len(offered):
+        raise ValueError("offered tools must have distinct names")
+    names = [name for (name, _desc, _fn) in offered]
+    if not hasattr(model_cap, "ask_tool"):                     # backend/cap without tool support → plain path
+        return request_value(model_cap, lo, hi, default=default, context=context, clamp=clamp,
+                             recorder=recorder), False
+    _tool_list = ", ".join(f"`{n}`" for n in names)
+    _verb = "these calculators" if len(names) > 1 else "this calculator"
+    prompt = ((f"{context}\nYou may call {_tool_list} to compute {_verb}, or answer directly. "
+               f"Reply with ONLY a single integer between {lo} and {hi} (inclusive).")
+              if context else
+              f"You may call {_tool_list}. Reply with ONLY a single integer between {lo} and {hi} (inclusive).")
+    spec = [{"type": "function", "function": {
+        "name": name, "description": desc,
+        "parameters": {"type": "object", "properties": {}, "required": []}}}
+        for (name, desc, _fn) in offered]
+    state = {"called": False}
+
+    def _exec(name, _args):
+        if name not in fn_map:                                # POLA gate: only offered tools, no injection
+            raise ValueError(f"ungranted tool call: {name!r}")
+        state["called"] = True
+        return fn_map[name]()                                 # deterministic, over the agent's own state only
+
+    try:
+        result = model_cap.ask_tool(prompt, spec, _exec)
+        answer = result.unwrap_or("")
+        v = parse_int_in_range(answer, lo, hi)
+        clamped = False
+        if v is None and clamp:
+            raw = _INT_RE.search((answer or "")[:_ANSWER_CAP])
+            if raw is not None:
+                v = min(hi, max(lo, int(raw.group()))); clamped = True
+    except Exception:  # noqa: BLE001 - fail-closed by design (bad tool-call, backend error, no support)
+        ch = Choice(default(), None, "default", "exception")
+        _record(recorder, ch, "")
+        return ch, state["called"]
+    if v is not None:
+        ch = Choice(v, None, "llm", "clamped" if clamped else "ok")
+        _record(recorder, ch, answer)
+        return ch, state["called"]
+    ch = Choice(default(), None, "default", _mediated_reason(result) or "out-of-range")
+    _record(recorder, ch, answer)
+    return ch, state["called"]
 
 
 def tally_decisions(agents) -> tuple[int, int]:
@@ -171,6 +299,21 @@ def tally_decisions(agents) -> tuple[int, int]:
         if dec is not None:
             a.decided_by = None
     return llm, fallback
+
+
+def tally_agreement(agents) -> int:
+    """Count and RESET the per-agent `agreed` marker: True when THIS tick's LLM pick fell in the rule's
+    optimal (argmax) set — the RNG-free "accuracy = agreement with the rule" signal. Only LLM decisions
+    set it (fallbacks leave it None and are skipped, so the denominator for accuracy is the LLM count).
+    A separate tally from `tally_decisions` so the H4 detector's (llm, fallback) contract is unchanged."""
+    agree = 0
+    for a in agents:
+        ag = getattr(a, "agreed", None)
+        if ag:
+            agree += 1
+        if ag is not None:
+            a.agreed = None
+    return agree
 
 
 def request_value(

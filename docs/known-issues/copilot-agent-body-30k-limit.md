@@ -17,8 +17,8 @@ over-limit body; the other surfaces baseAgent actually uses are unaffected.
 
 | Agent | Body chars | Over 30k? |
 |---|---|---|
-| `.github/agents/orchestrator.agent.md` | ~51,833 | yes |
-| `.github/agents/security.agent.md` | ~47,880 | yes |
+| `.github/agents/orchestrator.agent.md` | ~69,900 | yes |
+| `.github/agents/security.agent.md` | ~50,400 | yes |
 
 > These counts are larger than the figures in the original generation warning
 > (`orchestrator` 47,787; `security` 45,101) because both files have grown since. Both remain

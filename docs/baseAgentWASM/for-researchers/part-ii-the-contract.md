@@ -17,9 +17,12 @@ is a single file, [`wit/baseagent-abm.wit`](../../../wit/baseagent-abm.wit) (pac
 in C, Rust, or JavaScript — compiles against. Think of it as the complete list of doors in the
 building and, for each door, exactly what lies behind it.
 
-The contract declares **four capability interfaces** — `locale` (where the agent is and what
+The contract declares **five capability interfaces** — `locale` (where the agent is and what
 it can sense/do there), `rng` (a private random stream), `market` (post orders, read best
-quotes), and `model-access` (ask the language model) — and composes them into **two worlds**.
+quotes), `firm` (Axtell firm formation), and `model-access` (ask the language model) — composed into
+**three worlds** (`plain-agent`, `firm-agent`, `augmented-agent`). The WASM tier builds two of them:
+the four-interface `plain-agent` and its `model-access`-augmented sibling (`firm`/`firm-agent` are
+declared but not built for WASM).
 A *world* is simply the exact set of powers a component is allowed to hold. The `plain-agent`
 world holds `locale` + `rng` + `market`; the `augmented-agent` world is **the same base plus
 one added import**, `model-access`. Both export one function, `step() -> bool` (returns "still

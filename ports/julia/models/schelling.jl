@@ -31,6 +31,41 @@ Layer C only. See `ports/julia/README.md`.
 include(joinpath(@__DIR__, "..", "src", "BaseAgent.jl"))
 using .BaseAgent
 import .BaseAgent: step!, move_to!, empty_cells   # capability-interface methods we extend
+using Printf: @sprintf                            # %.4f option-context formatting (rich augmented prompt)
+
+# Route-C AUGMENTED decision seam (native-LLM mediation over stdio). Mirrors ports/c/core/ba_augmented.h
+# and the WASM model-access seam: when `--augmented` is set, each discrete choice is mediated by a host
+# (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule on any error. Inert otherwise. Indices are
+# 0-based on the wire (matching int_below), converted to Julia's 1-based indexing at the call site.
+const _BA_AUG = Ref(false)
+ba_augmented_set(on::Bool) = (_BA_AUG[] = on)
+function ba_augmented_pick(n::Int, rule::Int)::Int
+    (!_BA_AUG[] || n <= 0) && return rule
+    println("ASK $n"); flush(stdout)
+    line = readline(stdin)
+    isempty(line) && return rule                       # EOF -> fail closed
+    v = tryparse(Int, strip(line))
+    (v === nothing || v < 0 || v >= n) && return rule  # -1 / out-of-range / bad -> fail closed
+    return v
+end
+
+"""Rich-context variant: emit "ASK <n> <ctx0> <ctx1> ... <ctx_{n-1}>" so the HOST can build a prompt
+listing each option with its pre-computed value (schelling same-kind fraction), IDENTICAL to the WASM
+host's rich prompt. The host still replies a single index; fail-closed to the rule. `ctx` has `n`
+doubles (one per option). Mirrors ports/c/core/ba_augmented.h::ba_augmented_pick_ctx."""
+function ba_augmented_pick_ctx(n::Int, rule::Int, ctx::Vector{Float64})::Int
+    (!_BA_AUG[] || n <= 0) && return rule
+    print("ASK $n")
+    for v in ctx
+        print(@sprintf(" %.4f", v))
+    end
+    println(); flush(stdout)
+    line = readline(stdin)
+    isempty(line) && return rule                       # EOF -> fail closed
+    v = tryparse(Int, strip(line))
+    (v === nothing || v < 0 || v >= n) && return rule  # -1 / out-of-range / bad -> fail closed
+    return v
+end
 
 # -------------------------------------------------------------------------------------------------
 # The POLA-faithful capability: answer the agent's two questions, expose no neighbours.
@@ -64,6 +99,23 @@ end
 empty_cells(c::NeighbourCensus) = empty_cells(c.locale, c.move_radius)
 move_to!(c::NeighbourCensus, cell::Tuple{Int,Int}) = move_to!(c.locale, cell)
 
+"""Same-kind fraction the owner would see AT an arbitrary `cell` (the option value the rich augmented
+prompt lists; mirrors the WASM host's fracAt and ports/c/schelling.c::frac_at). Censuses the neighbours
+of `cell` at the locale's radius through the trusted, model-side capability (reads only `.kind`). Empty
+neighbourhood → 1.0 (content), matching the host convention."""
+function frac_at(c::NeighbourCensus, cell::Tuple{Int,Int})::Float64
+    same = 0
+    total = 0
+    for nb in neighbourhood(c.locale.grid, cell; radius = c.locale.radius, moore = c.locale.moore)
+        occ = occupant(c.locale.grid, nb)
+        if occ !== nothing
+            total += 1
+            occ.kind == c.own_kind && (same += 1)
+        end
+    end
+    return total > 0 ? same / total : 1.0
+end
+
 # -------------------------------------------------------------------------------------------------
 # The plain (NO-LLM) agent: relocate when too few same-kind neighbours. POLA-endowed only.
 # -------------------------------------------------------------------------------------------------
@@ -91,8 +143,26 @@ function step!(a::SchellingAgent)::Bool
     if !happy(a)
         census = cap(a, :census)
         empties = empty_cells(census)
-        if !isempty(empties)
-            move_to!(census, choice(cap(a, :rng), empties))
+        length(empties) > 8 && (empties = empties[1:8])   # cap 8 to match the WASM host
+        n = length(empties)
+        if n > 0
+            # UNIFORM DECISION (matches the WASM host): options = {wire 0: STAY, wire 1..n: move to one of
+            # up to 8 nearby empty cells}, each labelled with its pre-computed same-kind fraction. The rich
+            # prompt is built host-side from the emitted fractions.
+            ctx = Vector{Float64}(undef, n + 1)
+            same, other = same_other_counts(census)       # wire 0 = STAY: the agent's current fraction
+            total = same + other
+            ctx[1] = total > 0 ? same / total : 1.0
+            for k in 1:n
+                ctx[k + 1] = frac_at(census, empties[k])
+            end
+            # PARITY: the rule moves to a RANDOM empty (never stays) — draw int_below(n) exactly as before
+            # and map to wire option index 1..n. The augmented seam may override to any of the n+1 options
+            # (incl. STAY = wire 0), fail-closed to this rule when the host is absent. Wire 1..n -> Julia
+            # 1-based empties[pick]; wire 0 -> STAY (no move).
+            rule_idx = 1 + int_below(cap(a, :rng), n)     # wire index in 1..n
+            pick = ba_augmented_pick_ctx(n + 1, rule_idx, ctx)
+            pick > 0 && move_to!(census, empties[pick])
         end
     end
     return true   # plain Schelling agents never die
@@ -256,7 +326,19 @@ function run_stream_schelling()
     return 0
 end
 
+# AUGMENTED mode: run with the stdio decision seam armed; clean stdout (only "ASK <n>" lines + one final
+# "END seg0=.. segF=.." metrics line — no human summary), so the host driver parses it unambiguously.
+function run_augmented_schelling()
+    seed = _sint("--seed", 42); steps = _sint("--steps", 40)
+    ba_augmented_set(true)
+    m, tr, seg, unhappy = run_schelling(steps = steps, seed = seed)
+    println("END seg0=$(round(seg[1], digits=6)) segF=$(round(seg[end], digits=6))")
+    flush(stdout)
+    return 0
+end
+
 function main()
+    "--augmented" in ARGS && return run_augmented_schelling()
     "--stream" in ARGS && return run_stream_schelling()
     m, tr, seg, unhappy = run_schelling(steps = 60, seed = 42)
     path = joinpath(@__DIR__, "..", "out", "schelling.trace.json")

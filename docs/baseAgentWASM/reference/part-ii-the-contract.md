@@ -7,8 +7,11 @@ Everything in the WASM tier binds one file: [`wit/baseagent-abm.wit`](../../../w
 (`package baseagent:abm@0.1.0`). It is the **language-neutral contract** every Route-W guest — Rust, C,
 Endo.js — compiles against, and it is the single place the agent's authority surface is declared.
 
-**Four capability interfaces, two worlds.** The WIT declares `locale`, `rng`, `market`, and
-`model-access`, and composes them into two **worlds**:
+**Five capability interfaces, three worlds — the WASM tier builds two of them.** The WIT declares
+`locale`, `rng`, `market`, `firm`, and `model-access`, composed into three **worlds** (`plain-agent`,
+`firm-agent`, `augmented-agent`). The `firm`/`firm-agent` pair (Axtell firm formation) is declared but
+not built for the WASM tier; the two WASM-relevant worlds are the four-interface `plain-agent` and its
+`model-access`-augmented sibling:
 
 ```wit
 world plain-agent {                    world augmented-agent {

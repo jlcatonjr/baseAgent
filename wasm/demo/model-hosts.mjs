@@ -116,10 +116,43 @@ export const _dgaInternals = { BREED_OPTIMIZER, BREED_BASIC, cobbDouglasWelfare,
 // map so a crafted kind ("toString", "constructor", …) can't resolve an inherited Object member —
 // it stays a clean "unknown model" throw, exactly as the former if-chain behaved.
 const WORLDS = Object.assign(Object.create(null), { schelling, sugarscape, zi, axtell, dga, compute });
+// v1-strict UNIFIED index parser — IDENTICAL rule to native_augmented_host.mjs::parseIndexStrict and
+// augment/llm_choice.py (canonical fixtures: experiments/battery/tests/parse_index_ref.mjs, 24/24).
+// Inlined (D4) to keep this module browser-safe (no cross-dir import). Returns "" on reject | "<idx>".
+// This REPLACES the old first-int-anywhere regex that harvested the digit from "## Step 1:" preambles.
+export function parseIndexStrict(raw, n) {
+  if (raw == null) return "";
+  let s = String(raw);
+  if (s === "") return "";
+  s = s.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/i, "");
+  s = s.replace(/```[a-zA-Z]*\n?/g, "").replace(/```/g, "");
+  s = s.trim();
+  if (s === "") return "";
+  const TOK = /^-?\d+$/;
+  let tok;
+  if (TOK.test(s)) tok = s;
+  else { const first = s.split(/\s+/)[0]; if (TOK.test(first)) tok = first; else return ""; }
+  const idx = parseInt(tok, 10);
+  if (!Number.isInteger(idx) || idx < 0 || idx >= n) return "";
+  return String(idx);
+}
+
 export function createWorld(kind, params = {}) {
   const build = WORLDS[kind];
   if (!build) throw new Error("unknown model: " + kind);
-  return build(params);
+  const w = build(params);
+  // NODE-DRIVER-ONLY LLM injection. The browser viewer never passes `backend`, so it keeps the
+  // deterministic policy. `backend` is a ModelBackend {answer(prompt)->string}; `toolMode` ∈ {tool,notool}
+  // (pre-compute vs compute-yourself ablation); `promptMode` ∈ {rich,minimal} is the cross-substrate
+  // uniformity axis (rich = the pre-computed-fraction prompt every port mirrors; minimal = bare count).
+  if (params.backend) {
+    w.ctx.backend = params.backend;
+    w.ctx.toolMode = params.toolMode || "tool";
+    w.ctx.promptMode = params.promptMode || "rich";
+    w.ctx.capture = !!params.capture;        // opt-in raw-completion capture (text only; see ask())
+    w.ctx.captures = [];
+  }
+  return w;
 }
 
 // A benchmark world (see wasm/bench/bench-compute.mjs): the policy hands every agent a `y N` action,
@@ -161,7 +194,33 @@ function makeImports(ctx, agents, world, policy) {
     bestAsk() { return world.market ? world.market.bestAsk() : undefined; }
     myFill() { return undefined; }
   }
-  class Model { ask() { ctx.backendCalls++; return policy(ctx.cur); } }  // the MODEL POLICY (mediated)
+  // The mediated model-access seam. Default (browser + any run with no injected backend) returns the
+  // deterministic MODEL POLICY, byte-identical to before. When the NODE DRIVER injects `ctx.backend`
+  // (a ModelBackend with answer(prompt)->string) AND the model provides `ctx.decide`, the seam routes
+  // the decision through the backend: build a prompt (tool vs no-tool), parse the index with the unified
+  // v1-strict rule (parseIndexStrict — whole-token integer, matching native/python; NOT the old
+  // first-int-anywhere regex), select the candidate, and fail CLOSED to the rule on any parse/range/
+  // backend failure. Nothing here imports node built-ins or does
+  // egress — the backend is injected, so this module stays browser-safe (browser never sets ctx.backend).
+  class Model {
+    ask() {
+      ctx.backendCalls++;
+      const rule = policy(ctx.cur);
+      if (!ctx.backend || typeof ctx.decide !== "function") return rule;
+      let d;
+      try { d = ctx.decide(ctx.cur, rule, ctx.toolMode || "tool", ctx.promptMode || "rich"); } catch { return rule; }
+      if (!d || !Array.isArray(d.candidates) || !d.candidates.length) return rule;
+      ctx.llmCalls = (ctx.llmCalls || 0) + 1;
+      let raw;
+      try { raw = ctx.backend.answer(d.prompt); } catch { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
+      const nOpt = d.candidates.length;
+      if (ctx.capture) (ctx.captures = ctx.captures || []).push({ raw: String(raw == null ? "" : raw).slice(0, 512), n: nOpt });
+      const p = parseIndexStrict(raw, nOpt);           // v1-strict (was first-int-anywhere regex)
+      if (p === "") { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
+      ctx.llmAccepted = (ctx.llmAccepted || 0) + 1;
+      return d.candidates[parseInt(p, 10)];
+    }
+  }
   return { ...wasiImports,
     "baseagent:abm/locale": { View, getView: () => new View() },
     "baseagent:abm/rng": { StreamHandle, getStream: () => new StreamHandle() },
@@ -197,6 +256,34 @@ function schelling({ width = 30, height = 30, seed = 42, density = 0.80, thresho
     const e = world.emptyNear(a); if (!e.length) return "s";
     const pick = e[Math.floor(a.rng() * e.length)];
     return `m ${pick.x} ${pick.y}`;
+  };
+  // LLM decision seam (used only when the node driver injects a backend; browser stays on policy()).
+  // Candidates = STAY + up to 8 nearest empty cells. tool mode (C2) PRE-COMPUTES each cell's same-kind
+  // fraction (model only selects the argmax); no-tool mode (C1) hands raw neighbour counts + the
+  // threshold and asks the model to COMPUTE the maximizer. Faithful to the Schelling relocation rule.
+  ctx.decide = (i, ruleAction, toolMode, promptMode = "rich") => {
+    const a = agents[i], [s, o] = world.census(a), tot = s + o;
+    const empties = world.emptyNear(a).slice(0, 8);
+    const candidates = ["s", ...empties.map((c) => `m ${c.x} ${c.y}`)];
+    const fracAt = (cell) => { const [ss, oo] = world.census({ kind: a.kind, x: cell.x, y: cell.y }); const t = ss + oo; return t ? ss / t : 1; };
+    let prompt;
+    if (promptMode === "minimal") {
+      // Cross-substrate MINIMAL prompt — byte-identical to buildSchellingPrompt(...,"minimal") in
+      // experiments/battery/native_augmented_host.mjs and models/schelling.py::build_schelling_prompt.
+      const n = candidates.length;
+      prompt = `Choose one of ${n} legal options; reply ONLY an integer index in [0,${n - 1}].`;
+    } else if (toolMode === "notool") {
+      prompt = `Schelling agent kind=${a.kind}, threshold=${ctx.params.threshold}. Current same/other=${s}/${o}. `
+        + `Options:\n0: STAY\n`
+        + empties.map((c, k) => `${k + 1}: move to (${c.x},${c.y})`).join("\n")
+        + `\nCompute the same-kind fraction each option yields and reply with ONLY the index that maximizes it.`;
+    } else {
+      // Cross-substrate RICH prompt (the canonical origin every native/endojs/python port mirrors).
+      prompt = `Pick the option with the highest same-kind fraction (pre-computed). Reply with ONLY the integer index.\n`
+        + `0: STAY (fraction ${tot ? (s / tot).toFixed(2) : "1.00"})\n`
+        + empties.map((c, k) => `${k + 1}: move (fraction ${fracAt(c).toFixed(2)})`).join("\n");
+    }
+    return { prompt, candidates, ruleIndex: candidates.indexOf(ruleAction) };
   };
   const segregation = () => { let sum = 0, c = 0; for (const a of agents) { const [s, o] = world.census(a); if (s + o) { sum += s / (s + o); c++; } } return round(c ? sum / c : 0); };
   return spatial({ kind: "schelling", W, H, agents, ctx, world, policy, seed,

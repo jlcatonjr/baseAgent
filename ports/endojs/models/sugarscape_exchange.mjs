@@ -22,6 +22,7 @@
 // independence holds.
 
 import { Agent, Model, Grid, RandomActivation, maybeHarden } from "../core/index.mjs";
+import * as augmented from "../core/augmented.mjs";   // Route-C native-LLM decision seam (inert unless armed)
 import {
   mutateContinuous, mutateBoolean, drawMutRate, drawTheta, drawGamma, drawDelta, inheritTheta,
   THETA_MIN, THETA_MAX,
@@ -206,7 +207,8 @@ export class TwoGoodSugarAgent extends Agent {
     let nearest = Infinity;
     for (const sc of scored) if (sc[0] === bestW && sc[1] < nearest) nearest = sc[1];
     const winners = scored.filter((sc) => sc[0] === bestW && sc[1] === nearest).map((sc) => sc[2]);
-    return winners.length === 1 ? winners[0] : this.cap("rng").choice(winners);
+    { const wi = winners.length === 1 ? 0 : this.cap("rng").intBelow(winners.length);   // PARITY + augment seam
+      return winners[augmented.pick(winners.length, wi)]; }
   }
 
   // -- valuation (computed from OWN state only) --------------------------------------------------
@@ -350,7 +352,8 @@ export class BasicTwoGoodAgent extends TwoGoodSugarAgent {
     let nearest = Infinity;
     for (const sc of scored) if (sc[0] === bestV && sc[1] < nearest) nearest = sc[1];
     const winners = scored.filter((sc) => sc[0] === bestV && sc[1] === nearest).map((sc) => sc[2]);
-    return winners.length === 1 ? winners[0] : this.cap("rng").choice(winners);
+    { const wi = winners.length === 1 ? 0 : this.cap("rng").intBelow(winners.length);   // PARITY + augment seam
+      return winners[augmented.pick(winners.length, wi)]; }
   }
 
   // -- mixed-market trade seams (Basic values by gamma) ------------------------------------------

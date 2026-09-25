@@ -40,6 +40,7 @@
 #include <vector>
 
 #include "baseagent/baseagent.hpp"
+#include "baseagent/augmented.hpp"   // Route-C native-LLM decision seam
 
 using namespace baseagent;
 
@@ -164,10 +165,12 @@ class ZITrader : public Agent {
     // ZI-C: post a RANDOM price inside the no-loss budget constraint.
     std::optional<int> result;
     if (is_buyer_) {
-      int price = rng.randint(1, valuation_);                 // buyer never bids above its value
+      int rule_price = rng.randint(1, valuation_);            // PARITY: draw the rule price first
+      int price = ba_augmented::pick_range(1, valuation_, rule_price);
       result = market.post_bid(price);
     } else {
-      int price = rng.randint(valuation_, market.ceiling());  // seller never asks below its cost
+      int rule_price = rng.randint(valuation_, market.ceiling());
+      int price = ba_augmented::pick_range(valuation_, market.ceiling(), rule_price);
       result = market.post_ask(price);
     }
     if (result) settle(*result);  // my own order crossed and executed immediately
@@ -339,9 +342,37 @@ static int run_stream(int argc, char** argv) {
   return 0;
 }
 
+// AUGMENTED mode: mirrors the per-period loop but SILENT — only "ASK <n>" (bid/ask price seam) + one
+// final "END ce_price=.. mean_price=.. efficiency=.. trades=.." line.
+static int run_augmented(int argc, char** argv) {
+  std::uint64_t seed = 0; int periods = 25;
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) periods = std::atoi(argv[++i]);
+  }
+  ba_augmented::set(true);
+  ZIMarketModel m(seed);
+  std::vector<int> all_prices; double realized = 0;
+  for (int p = 0; p < periods; ++p) {
+    std::vector<int> prices = m.run_period();
+    realized += m.period_surplus();
+    for (int px : prices) all_prices.push_back(px);
+  }
+  double eff = realized / (double(m.max_surplus()) * periods);
+  double mean_all = 0; for (int px : all_prices) mean_all += px;
+  mean_all = all_prices.empty() ? 0.0 : mean_all / all_prices.size();
+  std::printf("END ce_price=%.6f mean_price=%.6f efficiency=%.6f trades=%d\n",
+              m.ce_price(), mean_all, eff, (int)all_prices.size());
+  std::fflush(stdout);
+  return 0;
+}
+
 int main(int argc, char** argv) {
-  for (int i = 1; i < argc; ++i)
+  for (int i = 1; i < argc; ++i) {
+    if (std::strcmp(argv[i], "--augmented") == 0) return run_augmented(argc, argv);
     if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
+  }
 
   const std::string out = (argc > 1) ? argv[1] : "zi_traders.trace.json";
   const int periods = 25;

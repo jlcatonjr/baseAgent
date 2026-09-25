@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-09-08T14:21:01.073421+00:00",
+  "generated_at": "2026-09-21T14:20:46.195345+00:00",
   "source_framework": "copilot-vscode",
   "target_framework": "claude",
   "source_dir": ".github/agents",
@@ -55,7 +55,7 @@
     },
     {
       "path": "agents/git-operations.agent.md",
-      "sha256": "8db662664c32f254dcab7a6856ddb167f1fbb5cfddf5d97e001698c6336c3af2"
+      "sha256": "7bc49a729ddc67c9ae088c3c1415776982aff2d1b01fd11d3bcd4670aad2ccb8"
     },
     {
       "path": "agents/interpretation-advisor.agent.md",
@@ -123,7 +123,7 @@
     },
     {
       "path": "agents/security.agent.md",
-      "sha256": "43bbb640aec5a5db8cb35a101eaed2676f05c04b9605a3008da412511c7a843e"
+      "sha256": "1d1046a70f5e216d3235b331838287a1ea41a6f3801bf5522d29a90505511ba6"
     },
     {
       "path": "agents/style-guardian.agent.md",

@@ -104,6 +104,15 @@ class ParamDescriptor:
 # (`augment/live_goose.py`, `augment/backends/*`). Only sampling fields the provider actually accepts are
 # listed, and each is `egress_safe=True` (they are all in the allowlist). Anything else is simply absent.
 # --------------------------------------------------------------------------------------------------
+# OpenRouter continuous, cliff-free sampling set, shared by every keyed OpenRouter model. `top_k` is
+# omitted (see note below): OpenRouter's top_k=0 "disabled" cliff breaks smooth integer mutation.
+_OPENROUTER_CONTINUOUS: Tuple[ParamDescriptor, ...] = (
+    ParamDescriptor("temperature", "continuous", 0.0, 2.0, 0.8, log=False, egress_safe=True),
+    ParamDescriptor("top_p", "continuous", 0.0, 1.0, 0.9, log=False, egress_safe=True),
+    ParamDescriptor("frequency_penalty", "continuous", -2.0, 2.0, 0.0, log=False, egress_safe=True),
+    ParamDescriptor("presence_penalty", "continuous", -2.0, 2.0, 0.0, log=False, egress_safe=True),
+)
+
 MUTATABLE_LLM_PARAMS: Dict[Tuple[str, str], Tuple[ParamDescriptor, ...]] = {
     # Local Ollama on loopback — the POLA-preferred, smallest-egress default (no credential).
     ("ollama", "qwen3:8b"): (
@@ -117,12 +126,16 @@ MUTATABLE_LLM_PARAMS: Dict[Tuple[str, str], Tuple[ParamDescriptor, ...]] = {
     # treats top_k=0 as "disabled", so 0 and 1 are a semantic cliff (off vs near-greedy) that the smooth
     # integer mutation would cross as if they were neighbours, and top_k support varies by underlying model.
     # Keeping the mutatable set to params with continuous, cliff-free semantics avoids that trap.
-    ("openrouter", "qwen/qwen3.8-flash"): (
-        ParamDescriptor("temperature", "continuous", 0.0, 2.0, 0.8, log=False, egress_safe=True),
-        ParamDescriptor("top_p", "continuous", 0.0, 1.0, 0.9, log=False, egress_safe=True),
-        ParamDescriptor("frequency_penalty", "continuous", -2.0, 2.0, 0.0, log=False, egress_safe=True),
-        ParamDescriptor("presence_penalty", "continuous", -2.0, 2.0, 0.0, log=False, egress_safe=True),
-    ),
+    ("openrouter", "qwen/qwen3.8-flash"): _OPENROUTER_CONTINUOUS,
+    # DGA in-loop battery models (Config 2: the distributed GA evolves these sampling params toward the
+    # best workflow-following values). Same continuous, cliff-free set — top_k omitted for the reason
+    # above. Any model NOT listed here draws an empty genome (mutation disabled, fail-closed), so an
+    # unregistered model runs at provider defaults and the GA simply has nothing to evolve for it.
+    ("openrouter", "mistralai/mistral-nemo"): _OPENROUTER_CONTINUOUS,
+    ("openrouter", "google/gemma-2-9b-it"): _OPENROUTER_CONTINUOUS,
+    ("openrouter", "qwen/qwen-2.5-7b-instruct"): _OPENROUTER_CONTINUOUS,
+    ("openrouter", "meta-llama/llama-3.1-8b-instruct"): _OPENROUTER_CONTINUOUS,
+    ("openrouter", "deepseek/deepseek-chat"): _OPENROUTER_CONTINUOUS,
 }
 
 

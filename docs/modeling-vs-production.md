@@ -11,7 +11,7 @@ the other.
 | **What POLA buys you** | clean structure, no hidden couplings, reproducibility | actual containment of an adversarial agent |
 | **Enforcement needed** | **none** — discipline/compiler is enough for trusted code | the **runtime boundary** (SES / WASM / OS) — nothing less |
 | **The pieces** | `baseagent/` · `models/` · `ports/` · `viz/` | `augment/` · `serve/` · `wasm/` · **+ the OS/runtime boundary** |
-| **Status** | ✅ built, validated (`pytest tests/` → 59 passed) | ✅ logic tier + app tier built; 🔨 **runtime boundary operator-OOB**; ⛔ two permanent residuals |
+| **Status** | ✅ built, validated (`pytest tests/`) | ✅ logic tier + app tier built; 🔨 **runtime boundary operator-OOB**; ⛔ two permanent residuals |
 | **Safe to deploy against a hostile agent?** | n/a (agents are trusted) | **not as-is** — see below |
 
 ## Modeling medium — the safe, finished use

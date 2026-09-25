@@ -704,7 +704,7 @@ limactl shell baseagent-vm -- bash -c '
 limactl shell baseagent-vm -- bash -c '
   cd ~/baseAgent
   source ~/venv/bin/activate
-  python3 -m scripts.supply_chain_pins verify \
+  python3 -m scripts.supply_chain_pins \
       serve/deploy/supply-chain-pins.goose-backend.json
 '
 ```

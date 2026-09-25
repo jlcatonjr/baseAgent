@@ -181,6 +181,39 @@ impl ZITrader {
     }
 }
 
+/// Route-C AUGMENTED decision seam (native-LLM mediation over stdio). Mirrors ports/c/core/ba_augmented.h
+/// and the WASM model-access seam: when `--augmented` is set, each discrete choice is mediated by a host
+/// (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule on any error. Inert (zero cost) otherwise.
+mod ba_augmented {
+    use std::io::{self, BufRead, Write};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static ON: AtomicBool = AtomicBool::new(false);
+    pub fn set(on: bool) { ON.store(on, Ordering::Relaxed); }
+    /// Chosen index in [0,n): the host's pick when augmented + valid, else `rule` (fail-closed).
+    pub fn pick(n: usize, rule: usize) -> usize {
+        if !ON.load(Ordering::Relaxed) || n == 0 { return rule; }
+        println!("ASK {n}");
+        io::stdout().flush().ok();
+        let mut line = String::new();
+        if io::stdin().lock().read_line(&mut line).unwrap_or(0) == 0 { return rule; }
+        match line.trim().parse::<i64>() {
+            Ok(v) if v >= 0 && (v as usize) < n => v as usize,
+            _ => rule, // -1 / out-of-range / unparseable -> fail closed
+        }
+    }
+    /// Map a rule PRICE in the inclusive range [lo,hi] to the index protocol: the choice space is the
+    /// hi-lo+1 admissible prices, the rule's index is `value-lo`. Returns the host's chosen price (or
+    /// the rule price, fail-closed). Parity: when inert, returns exactly `value`.
+    pub fn pick_range(lo: i64, hi: i64, value: i64) -> i64 {
+        if hi < lo { return value; }
+        let n = (hi - lo + 1) as usize;
+        let mut idx = value - lo;
+        if idx < 0 { idx = 0; }
+        if idx as usize >= n { idx = n as i64 - 1; }
+        lo + pick(n, idx as usize) as i64
+    }
+}
+
 impl Agent for ZITrader {
     fn step(&mut self) -> bool {
         if !self.active {
@@ -193,14 +226,19 @@ impl Agent for ZITrader {
         }
         // ZI-C: post a RANDOM price inside the no-loss budget constraint.
         let result = match self.role {
-            // bid ~ Uniform[1, value]; a ZI-C buyer never bids above its redemption value.
+            // bid ~ Uniform[1, value]; a ZI-C buyer never bids above its redemption value. PARITY: draw
+            // the rule price exactly as before, then route it through the augmented seam (fail-closed to
+            // the rule price; the seam consumes no rng).
             Role::Buyer => {
-                let price = self.rng.randint(1, self.valuation);
+                let rule_price = self.rng.randint(1, self.valuation);
+                let price = ba_augmented::pick_range(1, self.valuation, rule_price);
                 self.market.post_bid(price)
             }
             // ask ~ Uniform[cost, ceiling]; a ZI-C seller never asks below its cost.
             Role::Seller => {
-                let price = self.rng.randint(self.valuation, self.market.ceiling());
+                let ceiling = self.market.ceiling();
+                let rule_price = self.rng.randint(self.valuation, ceiling);
+                let price = ba_augmented::pick_range(self.valuation, ceiling, rule_price);
                 self.market.post_ask(price)
             }
         };
@@ -506,8 +544,27 @@ fn run_stream(args: &[String]) {
     out.flush().unwrap();
 }
 
+/// AUGMENTED mode: run the simulation with the stdio decision seam armed; clean stdout (only "ASK <n>"
+/// lines and a final "END ce_price=.. mean_price=.. efficiency=.. trades=.." metrics line — no human
+/// summary), so the host driver parses it unambiguously. The trace is not emitted here.
+fn run_augmented(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let periods: usize = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(25);
+    ba_augmented::set(true);
+    let (r, _) = run_simulation(seed, periods);
+    // Normalize non-finite means (zero trades under a degenerate stub) to 0 so the END line always parses.
+    let mean_price = if r.mean_price_all.is_finite() { r.mean_price_all } else { 0.0 };
+    println!(
+        "END ce_price={:.6} mean_price={:.6} efficiency={:.6} trades={:.6}",
+        r.ce_price, mean_price, r.efficiency, r.trades_per_period_mean
+    );
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.iter().any(|a| a == "--augmented") {
+        return run_augmented(&args);
+    }
     if args.iter().any(|a| a == "--stream") {
         return run_stream(&args);
     }

@@ -14,7 +14,7 @@ Everything in the WASM tier binds one file: [`../../../wit/baseagent-abm.wit`](.
 (`package baseagent:abm@0.1.0`). It is the **language-neutral contract** every Route-W guest (Rust, C,
 Endo.js) compiles against. Read it before you write anything.
 
-**Four interfaces, two worlds.** The augmented world is the plain world **plus one import**:
+**Five interfaces, three worlds (the WASM tier builds two).** The WIT declares `locale`, `rng`, `market`, `firm`, `model-access` and three worlds (`plain-agent`, `firm-agent`, `augmented-agent`); `firm`/`firm-agent` aren't built for WASM. The augmented world is the plain world **plus one import**:
 
 ```wit
 world plain-agent {                    world augmented-agent {

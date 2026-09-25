@@ -119,6 +119,28 @@ impl SugarView {
     }
 }
 
+/// Route-C AUGMENTED decision seam (native-LLM mediation over stdio). Mirrors ports/c/core/ba_augmented.h
+/// and the WASM model-access seam: when `--augmented` is set, each discrete choice is mediated by a host
+/// (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule on any error. Inert (zero cost) otherwise.
+mod ba_augmented {
+    use std::io::{self, BufRead, Write};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static ON: AtomicBool = AtomicBool::new(false);
+    pub fn set(on: bool) { ON.store(on, Ordering::Relaxed); }
+    /// Chosen index in [0,n): the host's pick when augmented + valid, else `rule` (fail-closed).
+    pub fn pick(n: usize, rule: usize) -> usize {
+        if !ON.load(Ordering::Relaxed) || n == 0 { return rule; }
+        println!("ASK {n}");
+        io::stdout().flush().ok();
+        let mut line = String::new();
+        if io::stdin().lock().read_line(&mut line).unwrap_or(0) == 0 { return rule; }
+        match line.trim().parse::<i64>() {
+            Ok(v) if v >= 0 && (v as usize) < n => v as usize,
+            _ => rule, // -1 / out-of-range / unparseable -> fail closed
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------
 // The plain agent (no LLM): state + rule-M step, acting ONLY through its owned SugarView.
 // ---------------------------------------------------------------------------------------------
@@ -156,10 +178,16 @@ impl Agent for SugarAgent {
             .filter(|&&(_, s, d)| s == max_sugar && d == min_dist)
             .map(|&(cell, _, _)| cell)
             .collect();
+        // PARITY: keep the len==1 fast path (which drew NO rng, as `choice` was never called), so the
+        // non-augmented RNG stream is unchanged. When there is a real tie, draw the rule index exactly as
+        // `choice` did (int_below over the winners Vec), then let the augmented seam override it
+        // (fail-closed to the rule when the host is absent). The seam consumes no rng, so parity holds.
         let best_cell = if winners.len() == 1 {
             winners[0]
         } else {
-            *self.rng.choice(&winners).unwrap()
+            let rule = self.rng.int_below(winners.len() as u32) as usize;
+            let idx = ba_augmented::pick(winners.len(), rule);
+            winners[idx]
         };
 
         if best_cell != self.view.here() {
@@ -463,8 +491,26 @@ fn run_stream(args: &[String]) {
     out.flush().unwrap();
 }
 
+/// AUGMENTED mode: run the model with the stdio decision seam armed; clean stdout (only "ASK <n>" lines
+/// and a final "END population=.. gini=.." metrics line — no human summary), so the host driver parses
+/// it unambiguously. The trace is not emitted here.
+fn run_augmented(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let steps: usize = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(40);
+    let n: usize = opt_val(args, "--n").and_then(|s| s.parse().ok()).unwrap_or(400);
+    ba_augmented::set(true);
+    let mut model = SugarscapeModel::new(n, 50, 50, 1, 6, 4, 5, 25, seed);
+    let _ = model.run(steps, 5);
+    let population = model.population.last().copied().unwrap_or(0.0) as usize;
+    let gini_final = model.gini_series.last().copied().unwrap_or(0.0);
+    println!("END population={population} gini={gini_final:.6}");
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.iter().any(|a| a == "--augmented") {
+        return run_augmented(&args);
+    }
     if args.iter().any(|a| a == "--stream") {
         return run_stream(&args);
     }

@@ -50,6 +50,32 @@ using .BaseAgent
 import .BaseAgent: RNGStream, rng_from_seed, rng_substream, rand01, int_below, randint,
                    shuffle_inplace!
 
+# Route-C AUGMENTED decision seam (native-LLM mediation over stdio). Mirrors ports/c/core/ba_augmented.h
+# and the WASM model-access seam: when `--augmented` is set, each discrete choice is mediated by a host
+# (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule on any error. Inert otherwise. Indices are
+# 0-based on the wire (matching int_below), converted to Julia's 1-based indexing at the call site.
+const _BA_AUG = Ref(false)
+ba_augmented_set(on::Bool) = (_BA_AUG[] = on)
+function ba_augmented_pick(n::Int, rule::Int)::Int
+    (!_BA_AUG[] || n <= 0) && return rule
+    println("ASK $n"); flush(stdout)
+    line = readline(stdin)
+    isempty(line) && return rule                       # EOF -> fail closed
+    v = tryparse(Int, strip(line))
+    (v === nothing || v < 0 || v >= n) && return rule  # -1 / out-of-range / bad -> fail closed
+    return v
+end
+# Map a rule VALUE in the inclusive range [lo,hi] to the index protocol (choice space hi-lo+1, rule index
+# value-lo). Returns the host's chosen value, else the rule value (parity: inert => returns `value`).
+function ba_augmented_pick_range(lo::Int, hi::Int, value::Int)::Int
+    hi < lo && return value
+    n = hi - lo + 1
+    idx = value - lo
+    idx < 0 && (idx = 0)
+    idx >= n && (idx = n - 1)
+    return lo + ba_augmented_pick(n, idx)
+end
+
 # substream namespaces so genome / movement / herd keys never collide (mirrors dga.c). RNG differs
 # from Python; only within-run independence + the key STRUCTURE matter.
 const GENOME_NS = 0x4000000000000000
@@ -302,7 +328,12 @@ function dga_move_step!(a::DgaAgent, bounded::Bool = false)
         (scored[i] == best && cand[i][5] == min_dist) && push!(win, i)
     end
     nw = length(win)
-    pick = cand[win[nw == 1 ? 1 : (int_below(a.rng::RNGStream, nw) + 1)]]
+    # PARITY: keep the nw==1 fast path (which drew NO rng); on a real tie draw the rule winner exactly as
+    # before. `rule_idx` is a 1-based index into ALL n candidates; the augmented seam may route to any of
+    # them (fail-closed to the rule; the seam consumes no rng). 0-based wire <-> 1-based Julia.
+    rule_idx = win[nw == 1 ? 1 : (int_below(a.rng::RNGStream, nw) + 1)]
+    idx = ba_augmented_pick(n, rule_idx - 1)
+    pick = cand[idx + 1]
     (pick[1] != a.x || pick[2] != a.y) && view_move!(a, pick[1], pick[2])
     view_harvest_both!(a)
     return true
@@ -1036,7 +1067,29 @@ function run_stream_dga()
 end
 
 # =================================================================================================
+# AUGMENTED mode: run the model with the stdio decision seam armed; clean stdout (only "ASK <n>" lines +
+# one final "END population=.." metrics line — no human summary). Takes --split like the stream/emit paths.
+function run_augmented_dga()
+    seed = _sint("--seed", 42)
+    split = "--split" in ARGS
+    steps = _sint("--steps", 100)
+    n = _sint("--n", split ? 2000 : 250)
+    ba_augmented_set(true)
+    m = model_new(; n = n, w = 50, h = 50, growback = 1, vision_max = 6, metab_max = 4,
+                  spice_metab_max = 4, sugar_min = 5, sugar_max = 25, spice_min = 5, spice_max = 25,
+                  crossover_rate = 0.5, seed = seed, split = split, basic = false)
+    local t
+    for outer t in 1:steps
+        model_step!(m)
+        isempty(m.pop) && break
+    end
+    println("END population=$(length(m.pop))")
+    flush(stdout)
+    return 0
+end
+
 function main()
+    "--augmented" in ARGS && return run_augmented_dga()
     "--stream" in ARGS && return run_stream_dga()
     if length(ARGS) >= 1 && ARGS[1] == "--selftest"
         return run_selftest()

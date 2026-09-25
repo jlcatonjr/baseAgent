@@ -167,6 +167,19 @@ class LocaleView : public Capability {
     return out;
   }
 
+  /// Same-kind fraction the owner would see AT an arbitrary cell `cell` (the option value the rich
+  /// augmented prompt lists; mirrors the WASM host's fracAt and ports/c/schelling.c::frac_at). Uses
+  /// this locale's census radius. Empty neighbourhood → 1.0 (content), matching the host convention.
+  double frac_at(const Cell& cell, int my_tag) const {
+    int same = 0, other = 0;
+    for (const Cell& c : grid_->neighbourhood(cell, radius_, moore_)) {
+      auto tag = grid_->tag_at(c);
+      if (tag) { if (*tag == my_tag) ++same; else ++other; }
+    }
+    int t = same + other;
+    return t ? static_cast<double>(same) / t : 1.0;
+  }
+
   void move_to(const Cell& cell) { grid_->move(agent_, cell); }
 
  private:

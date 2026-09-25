@@ -16,15 +16,15 @@ Status legend: ✅ implemented & validated · ⚙ design/proposal · 🔨 build-
 | W2 | Metalanguage vs facilitator | doc 04 §0–3 (§2.1–2.5, §3.1–3.5); `wit/baseagent-abm.wit` header | ✅ |
 | W3 | The WIT contract | `wit/baseagent-abm.wit` (full); `wasm/README.md`; doc 08 §2 | ✅ |
 | W4 | POLA in WASM | doc 04 §2.3–2.5; `wit/baseagent-abm.wit`; doc 01 §4; `augment/manager.py`; doc 03 §4 | ✅ logic / ✅ boundary |
-| W5 | The binding model | `wasm/README.md`; `development/G-validation-evidence.md` (versioned specifier + lazy construction); doc 04 §2.3 | ✅ |
-| W6 | The language guests | `development/G-validation-evidence.md` (Route-W table + §F3); `wasm/boundary-evidence.md`; `wasm/{rust,ccpp,endojs}/`; doc 08 | ✅ C, Rust, Endo.js |
-| W7 | Two-level validation | `wasm/README.md`; doc 16 §0; `development/G-validation-evidence.md` | ✅ |
+| W5 | The binding model | `wasm/README.md`; `Projects/CapabilityArchitecture/development/G-validation-evidence.md` (versioned specifier + lazy construction); doc 04 §2.3 | ✅ |
+| W6 | The language guests | `Projects/CapabilityArchitecture/development/G-validation-evidence.md` (Route-W table + §F3); `wasm/boundary-evidence.md`; `wasm/{rust,ccpp,endojs}/`; doc 08 | ✅ C, Rust, Endo.js |
+| W7 | Two-level validation | `wasm/README.md`; doc 16 §0; `Projects/CapabilityArchitecture/development/G-validation-evidence.md` | ✅ |
 | W8 | Host + harness | `wasm/README.md`; `wasm/host/host.mjs`; `wasm/harness/*.mjs`; `wasm/boundary-evidence.md` | ✅ |
 | W9 | The wasm sandbox boundary | doc 04 §2.1–2.2, §5; `wasm/ccpp/containment-probe.c`; `wasm/boundary-evidence.md` | ✅ |
-| W10 | SES/ENDO.js + irreducibly-necessary | doc 05 (§F1–F6); `development/G-validation-evidence.md` (**§F3 AFFIRMED; RB1 PASS 2026-08-30**); `serve/deploy/denyprobe/` (`denyprobe-verdict.json`); `wasm/endojs/{entry,probe-entry,deny-probe}.mjs`; `wasm/boundary-evidence.md`; `ports/endojs/core/harden.mjs` | ✅ (deny-side shown in-component; ⛔ T6/host-TCB) |
+| W10 | SES/ENDO.js + irreducibly-necessary | doc 05 (§F1–F6); `Projects/CapabilityArchitecture/development/G-validation-evidence.md` (**§F3 AFFIRMED; RB1 PASS 2026-08-30**); `serve/deploy/denyprobe/` (`denyprobe-verdict.json`); `wasm/endojs/{entry,probe-entry,deny-probe}.mjs`; `wasm/boundary-evidence.md`; `ports/endojs/core/harden.mjs` | ✅ (deny-side shown in-component; ⛔ T6/host-TCB) |
 | W11 | Import surface, accurately | `wasm/boundary-evidence.md`; `wasm/harness/wasi-stub.mjs` | ✅ (C clean / rust+endo host-WASI-contingent) |
 | W12 | Resource vs authority confinement | `wasm/boundary-evidence.md`; `serve/deploy/{component-host,wt-limits,linux-e2e}/`; production-readiness report §5–6 | ✅ demonstrated / 🔨 ops plane |
-| W13 | Runtime-boundary evidence + ceilings | `wasm/boundary-evidence.md`; `development/G-validation-evidence.md` (RB1); `docs/specs/{t6-bounding,host-tcb-hardening}.spec.md`; `docs/residuals-register.md`; `scripts/check_no_closed_residual.py` | ✅ demonstrated / ⛔ T6, host-TCB |
+| W13 | Runtime-boundary evidence + ceilings | `wasm/boundary-evidence.md`; `Projects/CapabilityArchitecture/development/G-validation-evidence.md` (RB1); `docs/specs/{t6-bounding,host-tcb-hardening}.spec.md`; `docs/residuals-register.md`; `scripts/check_no_closed_residual.py` | ✅ demonstrated / ⛔ T6, host-TCB |
 | W14 | What it costs (measured) | `wasm/bench/README.md`; `wasm/bench/bench.mjs`; `wasm/bench/bench-compute.mjs` | ✅ |
 | W15 | Seeing it run / reproduce | `wasm/README.md`; `wasm/scripts/run-all.sh`; `wasm/{ccpp,rust,endojs}/BUILD.md`; `wasm/bench/README.md` | ✅ in-session logic / 🔨 build OOB |
 | W16 | Glossary | all prior sections; `wit/baseagent-abm.wit`; docs 04, 05 | ✅ |
@@ -42,7 +42,7 @@ Status legend: ✅ implemented & validated · ⚙ design/proposal · 🔨 build-
 | 10 | Handle equivalence | W6 — handle semantics across languages |
 | 12 | XS / wasm-SES engine investigation | W10 — SES-native engine alternatives |
 | 16 | wasm-baseline metaplan | W7, W15 — the two-level validation model, Track-G |
-| — | `development/G-validation-evidence.md` | W5, W6, W7, W10 — Route-W validation; §F3 AFFIRMED; **RB1 PASS** |
+| — | `Projects/CapabilityArchitecture/development/G-validation-evidence.md` | W5, W6, W7, W10 — Route-W validation; §F3 AFFIRMED; **RB1 PASS** |
 
 ## Measured evidence
 
@@ -55,7 +55,7 @@ the honest note that absolute nanoseconds vary by host while the ratios are stru
 
 - **§F3 AFFIRMED** — SES-hardened Endo.js componentizes to a ~14 MB StarlingMonkey component,
   world-binding-validates, runs live and mediated; `lockdown()` runs in Wizer pre-init without trapping.
-  `development/G-validation-evidence.md` ("§F3 VERDICT — AFFIRMED").
+  `Projects/CapabilityArchitecture/development/G-validation-evidence.md` ("§F3 VERDICT — AFFIRMED").
 - **RB1 in-wasm deny-probe = PASS** — P1/P2/P3 all DENY *in-component*. Verdict
   `serve/deploy/denyprobe/denyprobe-verdict.json` (`ran_in_session:false`, macOS build host); transcript
   `serve/deploy/transcripts/local/2026-08-30-rb1-denyprobe-inwasm-mac.txt`; harness

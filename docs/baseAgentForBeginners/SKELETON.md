@@ -79,7 +79,7 @@
    prices converge to the **competitive equilibrium (~105)** at high allocative efficiency (~0.95).
 4. The three **validate the core in-session** and each reproduces its **textbook emergent result** —
    evidence the POLA structure does not distort the science. (The full suite — core + the three models
-   + the augmentation and caveat layers — is **46 `pytest` tests, all passing**, run this session.
+   + the augmentation and caveat layers — is the **46-test modeling-core subset, all passing** (a bare `pytest tests/` now collects the whole ~600+ repo suite, not just these 46), run this session.
    Seed-42 reference figures: Schelling 0.50 → 0.91 (unhappy 407 → 0); Sugarscape 400 → 235, Gini 0.363;
    ZI efficiency 0.95, price → CE 105. A stale "21 passed" was corrected to 46 across `baseagent/README.md`,
    `ports/README.md`, and doc 15 this session.)
@@ -370,9 +370,10 @@ accessor, caveat, confinement, blast radius, Route-C / Route-W.
    not a network boundary** (it bounds T6 only once the OS layer forces sole egress through it); and the
    two residuals have handoff **specs** (`docs/specs/t6-bounding.spec.md`,
    `docs/specs/host-tcb-hardening.spec.md`). The enforcing proxy/secrets/gateway/telemetry themselves
-   stay 🔨 operator-OOB — **no production is stood up in-session.** The full repo suite is now
+   stay 🔨 operator-OOB — **no production is stood up in-session.** The handbook-scoped suite is
    **71 `pytest` passing** (46 modeling core + 25 app-tier/production reference: 13 `serve/` + 5 egress
-   + 7 never-closed guard).
+   + 7 never-closed guard); a bare `pytest tests/` now collects the whole repo (~600+ tests across all
+   tiers), of which these 71 are the handbook subset.
 **Source.** `production-readiness-report.md` §5–6.2; `serve/`; `serve/deploy/operational-plane.md`;
 `serve/deploy/egress_reference.py`; `docs/specs/`; `wasm/boundary-evidence.md`; doc 16; doc 03 §4.C.
 **Dial.** R Full · D Full · S Light · E Skip.

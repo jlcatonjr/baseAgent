@@ -88,6 +88,21 @@ export function makeLocaleView(grid, agent, radius, moore) {
     /** Neighbour OBJECTS — a WIDE authority; the Schelling census narrows this to counts. */
     neighbours: (r) => neighbourCells(r).map((c) => grid.occupant(c)).filter((o) => o !== null),
     emptyCells: (r) => neighbourCells(r).filter((c) => grid.occupant(c) === null),
+    /**
+     * Same-kind fraction the owner (of kind `ownKind`) would see AT an arbitrary `cell` — the option
+     * value the rich augmented prompt lists (mirrors the WASM host's fracAt, ports/c/schelling.c::frac_at,
+     * and the C++/Rust/Julia ports). Only the resulting fraction crosses out; neighbour objects do not
+     * (kinds are read internally through the captured grid). Empty neighbourhood → 1.0 (content), matching
+     * the host convention.
+     */
+    fracAt: (cell, ownKind) => {
+      let same = 0, total = 0;
+      for (const c of grid.neighbourhood(cell, radius, moore)) {
+        const occ = grid.occupant(c);
+        if (occ !== null) { total += 1; if (occ.kind === ownKind) same += 1; }
+      }
+      return total ? same / total : 1.0;
+    },
     moveTo: (cell) => grid.move(agent, cell),
   });
 }

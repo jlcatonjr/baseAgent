@@ -47,6 +47,7 @@
 #include <vector>
 
 #include "baseagent/trace.hpp"
+#include "baseagent/augmented.hpp"   // Route-C native-LLM decision seam
 
 using baseagent::json_num;
 using baseagent::Trace;
@@ -320,7 +321,10 @@ static bool dga_move_step(DgaAgent *a, bool bounded) {
   for (i = 0; i < n; ++i) if (scored[i] == best && cand[i].dist < min_dist) min_dist = cand[i].dist;
   int win[64], nw = 0;
   for (i = 0; i < n; ++i) if (scored[i] == best && cand[i].dist == min_dist) win[nw++] = i;
-  Cand pick = cand[win[nw == 1 ? 0 : static_cast<int>(rng_int_below(a->rng, static_cast<std::uint32_t>(nw)))]];
+  // PARITY: draw the rule's argmax-then-nearest-then-rng winner index, then let the augmented seam
+  // OVERRIDE the choice over ALL n visible candidates (fail-closed to the rule).
+  int rule_idx = win[nw == 1 ? 0 : static_cast<int>(rng_int_below(a->rng, static_cast<std::uint32_t>(nw)))];
+  Cand pick = cand[ba_augmented::pick(n, rule_idx)];
   if (pick.x != a->x || pick.y != a->y) view_move(a, pick.x, pick.y);
   view_harvest_both(a);
   return true;
@@ -1004,11 +1008,39 @@ static int run_stream(int argc, char **argv) {
   return 0;
 }
 
+// AUGMENTED mode: mirrors run_stream but SILENT — only "ASK <n>" (movement seam; trade stays rule) + one
+// final "END population=.." line.
+static int run_augmented(int argc, char **argv) {
+  std::uint64_t seed = 42; int steps = 100; int n = -1; double crossover = 0.5;
+  bool split = false, basic = false, evolve = false;
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--split") split = true;
+    else if (a == "--basic") basic = true;
+    else if (a == "--evolve-breed") evolve = true;
+    else if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) steps = std::atoi(argv[++i]);
+    else if (a == "--n" && i + 1 < argc) n = std::atoi(argv[++i]);
+    else if (a == "--crossover" && i + 1 < argc) crossover = std::atof(argv[++i]);
+  }
+  bool use_basic = basic && !evolve;
+  int N = (n > 0) ? n : (split ? 2000 : 250);
+  ba_augmented::set(true);
+  Model *m = model_new(N, 50, 50, 1, 6, 4, 4, 5, 25, 5, 25, crossover, seed, split, use_basic);
+  for (int t = 1; t <= steps; ++t) { model_step(m); if (m->pop.empty()) break; }
+  std::printf("END population=%zu\n", m->pop.size());
+  std::fflush(stdout);
+  model_free(m);
+  return 0;
+}
+
 // =================================================================================================
 int main(int argc, char **argv) {
   if (argc >= 2 && std::strcmp(argv[1], "--selftest") == 0) return run_selftest();
-  for (int i = 1; i < argc; ++i)
+  for (int i = 1; i < argc; ++i) {
+    if (std::strcmp(argv[i], "--augmented") == 0) return run_augmented(argc, argv);
     if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
+  }
   // OPT-IN flags, order-independent: `--split` (supply-chain map) and `--basic` (breeds="basic",
   // all-Basic breed instead of the evolve default). Both combinable. The FIRST non-flag argv is an
   // explicit output path. With NEITHER flag the canonical run (evolve, peaks) is byte-identical to

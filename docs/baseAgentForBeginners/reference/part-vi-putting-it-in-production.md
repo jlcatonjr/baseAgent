@@ -170,9 +170,10 @@ allow-lists one endpoint and applies DLP + rate + size (5 acceptance gates,
 boundary**: in-process an agent bypasses it exactly as `serve/`'s reflection bypass shows, and it *bounds*
 T6 only once the OS layer (Layer C) forces the agent's sole egress through the proxy that enforces it. The
 enforcing proxy, the secrets broker, the gateway, and telemetry themselves stay 🔨 **operator-OOB** — the
-blueprint indexes them, it does not stand them up. **No production is stood up in-session.** (The full repo
-suite is now **71 `pytest` passing**: 46 modeling core + 25 app-tier/production reference — 13 `serve/`,
-5 egress, 7 never-closed guard.)
+blueprint indexes them, it does not stand them up. **No production is stood up in-session.** (The
+handbook-scoped suite is **71 `pytest` passing**: 46 modeling core + 25 app-tier/production reference —
+13 `serve/`, 5 egress, 7 never-closed guard. A bare `pytest tests/` now collects the whole repo, ~600+
+tests across all tiers; these 71 are the handbook subset.)
 
 **Bottom line:** every security tier is now **demonstrated and composed on real Linux** — the hard,
 easy-to-botch decisions are right and shown working — and the operational plane above it now has a

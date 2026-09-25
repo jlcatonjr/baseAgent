@@ -17,7 +17,7 @@ The whole integration surface is one method (`augment/manager.py`):
 
 ```python
 class ModelBackend(Protocol):
-    def answer(self, prompt: str) -> str: ...
+    def answer(self, prompt: str, *, sampling: object = None) -> str: ...
 ```
 
 The `CapabilityManager` is the **SOLE holder** of the backend. An agent never receives it — an agent

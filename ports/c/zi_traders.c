@@ -19,6 +19,7 @@
  */
 #include "core/ba_core.h"
 #include "core/ba_trace.h"
+#include "core/ba_augmented.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -114,10 +115,14 @@ static bool zi_step(ba_agent *self) {
 
     int result;
     if (t->role == 0) {                          /* buyer: bid ~ U[1, value] */
-        int price = ba_rng_int_in(rng, 1, t->valuation);
+        /* PARITY: draw the rule price (keeps the RNG stream), then let the augmented seam override the
+         * PRICE over the same domain (fail-closed to the rule price). */
+        int rule_price = ba_rng_int_in(rng, 1, t->valuation);
+        int price = ba_augmented_pick_range(1, t->valuation, rule_price);
         result = mh_post_bid(mkt, price);
     } else {                                     /* seller: ask ~ U[cost, ceiling] */
-        int price = ba_rng_int_in(rng, t->valuation, mh_ceiling(mkt));
+        int rule_price = ba_rng_int_in(rng, t->valuation, mh_ceiling(mkt));
+        int price = ba_augmented_pick_range(t->valuation, mh_ceiling(mkt), rule_price);
         result = mh_post_ask(mkt, price);
     }
     if (result >= 0) zi_settle(t, result);       /* my own order crossed immediately */
@@ -286,9 +291,43 @@ static int zi_stream(int argc, char **argv) {
 }
 
 /* ============================================================================================ */
+/* AUGMENTED mode (native-LLM seam): mirrors zi_stream but runs SILENT — only "ASK <n>" lines (from the
+ * bid/ask price seam) and one final "END ce_price=.. mean_price=.. trades=.." metrics line. */
+static int zi_augmented(int argc, char **argv) {
+    const int CEILING = 200, MAX_TICKS = 200, QUIESCENCE = 8;
+    long seed = 0; int periods = 25;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))  seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps"))) periods = atoi(v);
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    ba_augmented_set(1);
+    ZIModel *m = zi_new((uint64_t)seed, CEILING);
+    long all_price_sum = 0; int all_trades = 0;
+    for (int k = 0; k < periods; ++k) {
+        market_reset(m->market);
+        for (int i = 0; i < m->n; ++i) { m->traders[i].active = 1; m->traders[i].surplus = 0; }
+        int stale = 0;
+        for (int tk = 0; tk < MAX_TICKS; ++tk) {
+            int before = m->market->ntrans;
+            ba_sched_random_step(m->pop, m->n, m->model_rng);
+            for (int j = before; j < m->market->ntrans; ++j) { all_price_sum += m->market->transactions[j]; all_trades++; }
+            if (m->market->ntrans == before) {
+                if (++stale >= QUIESCENCE && m->market->best_bid_idx < 0 && m->market->best_ask_idx < 0) break;
+            } else stale = 0;
+        }
+    }
+    double mean_price = all_trades ? (double)all_price_sum / all_trades : 0.0;
+    printf("END ce_price=%.6f mean_price=%.6f trades=%d\n", m->ce_price, mean_price, all_trades);
+    fflush(stdout);
+    zi_free(m);
+    return 0;
+}
+
 int main(int argc, char **argv) {
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i) {
+        if (strcmp(argv[i], "--augmented") == 0) return zi_augmented(argc, argv);
         if (strcmp(argv[i], "--stream") == 0) return zi_stream(argc, argv);
+    }
 
     const long SEED = 0; const int PERIODS = 25, CEILING = 200;
     ZIModel *m = zi_new(SEED, CEILING);

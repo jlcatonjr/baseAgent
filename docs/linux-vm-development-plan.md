@@ -343,7 +343,7 @@ The Linux pin manifest already exists (`serve/deploy/supply-chain-pins.goose-bac
 VM, verify the pins against the VM's installed artifacts:
 
 ```bash
-python3 -m scripts.supply_chain_pins verify serve/deploy/supply-chain-pins.goose-backend.json
+python3 -m scripts.supply_chain_pins serve/deploy/supply-chain-pins.goose-backend.json
 ```
 
 If the VM has different binary versions (e.g., Goose 1.48 vs Mac's 1.37), update the Linux pins with

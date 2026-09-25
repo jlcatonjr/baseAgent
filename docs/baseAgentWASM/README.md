@@ -57,7 +57,7 @@ SKELETON.md  ──▶  reference/   for-developers/   for-researchers/   for-ev
 ## For maintainers
 
 Every claim is marked ✅/⚙/🔨/⛔ and carries a source — no fabricated facts or numbers (benchmark figures
-come from `wasm/bench/` runs; the SES-in-wasm claims from `development/G-validation-evidence.md` and
+come from `wasm/bench/` runs; the SES-in-wasm claims from `Projects/CapabilityArchitecture/development/G-validation-evidence.md` and
 `serve/deploy/denyprobe/`). The two permanent residuals — **T6** (LLM-endpoint exfiltration, bounded)
 and **host-as-TCB** — must never be called "closed"; `scripts/check_no_closed_residual.py` enforces
 that. Edit via the skeleton; keep `check-skeleton.py` green.

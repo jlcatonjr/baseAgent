@@ -92,10 +92,11 @@ the trust boundary / TCB graph (adversary, guest, host, backend, egress, residua
 ### W3 — The WIT capability contract  ✅
 **Canonical facts.**
 1. `wit/baseagent-abm.wit` (`package baseagent:abm@0.1.0`) is the **language-neutral contract** every
-   Route-W guest binds. It declares four capability **interfaces** — `locale`, `rng`, `market`,
-   `model-access` — and two **worlds**: `plain-agent` (imports `locale`+`rng`+`market`) and
-   `augmented-agent` (**the same base + one added import**, `model-access`). Both export
-   `step: func() -> bool` (returns still-alive).
+   Route-W guest binds. It declares five capability **interfaces** — `locale`, `rng`, `market`,
+   `firm`, `model-access` — and three **worlds** (`plain-agent`, `firm-agent`, `augmented-agent`); the
+   `firm`/`firm-agent` pair is declared but not built for WASM. The two WASM-relevant worlds are
+   `plain-agent` (imports `locale`+`rng`+`market`) and `augmented-agent` (**the same base + one added
+   import**, `model-access`). Both export `step: func() -> bool` (returns still-alive).
 2. Each capability is a **`resource`** — an **unforgeable, host-owned handle** the guest can name only
    through the interface: `locale.view` (`here`/`census`/`empty-cells`/`resource-at`/`move-to`),
    `rng.stream-handle` (`next`/`int-below`), `market.handle` (`post-bid`/`post-ask`/`best-*`/`my-fill`),
@@ -159,7 +160,7 @@ the trust boundary / TCB graph (adversary, guest, host, backend, egress, residua
    **lazy guest construction** — imported functions may **not** be called during Wizer pre-init, so the
    guest is built on the **first `step()`** (runtime), not at module top level.
 **Source.** `wasm/README.md` ("two-level validation model", "How a guest binds");
-`development/G-validation-evidence.md` (the two fixes); doc 04 §2.3 (Canonical ABI).
+`Projects/CapabilityArchitecture/development/G-validation-evidence.md` (the two fixes); doc 04 §2.3 (Canonical ABI).
 **Dial.** R Full · D Full · S Light · E Skip.
 
 ### W6 — The language guests (C, Rust, Endo.js/SES; + Julia/Route-C)  ✅
@@ -181,7 +182,7 @@ the trust boundary / TCB graph (adversary, guest, host, backend, egress, residua
 5. **Julia / Route-C** — Julia is the numeric-hot-loop port (discipline + trust), **Route-C only, no
    native wasm component**. Route-C (native + OS sandbox) is now **unblocked as a future option** —
    *earned* by the Rust + C Route-W baselines per operator directive, not before.
-**Source.** `development/G-validation-evidence.md` (Route-W table; §F3); `wasm/boundary-evidence.md`
+**Source.** `Projects/CapabilityArchitecture/development/G-validation-evidence.md` (Route-W table; §F3); `wasm/boundary-evidence.md`
 (import-surface table); `wasm/rust/`, `wasm/ccpp/`, `wasm/endojs/`; doc 08.
 **Dial.** R Full · D Full · S Core · E Light.
 
@@ -202,7 +203,7 @@ the trust boundary / TCB graph (adversary, guest, host, backend, egress, residua
    the split precisely: `wasm-tools` proves the component satisfies the world; `jco`→`node` proves it
    runs, mediates, and confines *behaviourally*; the guest's *isolation* is the **sandbox's** job (V8
    in-session, **wasmtime in production**), which the harness **trusts**, not tests.
-**Source.** `wasm/README.md` ("two-level validation model"); doc 16 §0; `development/G-validation-evidence.md`.
+**Source.** `wasm/README.md` ("two-level validation model"); doc 16 §0; `Projects/CapabilityArchitecture/development/G-validation-evidence.md`.
 **Dial.** R Full · D Full · S Light · E Skip.
 
 ### W8 — The host and the conformance harness  ✅
@@ -286,7 +287,7 @@ the trust boundary / TCB graph (adversary, guest, host, backend, egress, residua
    artifact** (trusted-authored); for an adversarially-authored guest in **any** language, egress is
    closed by **Layer-C host policy** (refusing to satisfy the extra import), not by the language. State
    the C boundary as clean *for that artifact*, never as a language guarantee.
-**Source.** doc 05 (§F1–F6, esp. §F3); `development/G-validation-evidence.md` (§F3 AFFIRMED; RB1 PASS);
+**Source.** doc 05 (§F1–F6, esp. §F3); `Projects/CapabilityArchitecture/development/G-validation-evidence.md` (§F3 AFFIRMED; RB1 PASS);
 `serve/deploy/denyprobe/` (README, `denyprobe-verdict.json`, `run-denyprobe.sh`);
 `wasm/endojs/{entry,probe-entry,deny-probe}.mjs`; `wasm/boundary-evidence.md` (C = cleanest surface);
 `ports/endojs/core/harden.mjs`.
@@ -353,7 +354,7 @@ the trust boundary / TCB graph (adversary, guest, host, backend, egress, residua
    sibling-read-excluded + network-default-denied-to-one-endpoint — **not** "cannot exfiltrate." A CI
    lint (`scripts/check_no_closed_residual.py`) fails the build if any prose calls T6 or host-TCB
    "closed/eliminated/resolved."
-**Source.** `wasm/boundary-evidence.md` (whole); `development/G-validation-evidence.md` (RB1);
+**Source.** `wasm/boundary-evidence.md` (whole); `Projects/CapabilityArchitecture/development/G-validation-evidence.md` (RB1);
 `serve/deploy/component-host/`; `docs/specs/{t6-bounding,host-tcb-hardening}.spec.md`;
 `docs/residuals-register.md`; `scripts/check_no_closed_residual.py`.
 **Dial.** R Full · D Full · S Core · E Light.
@@ -410,7 +411,7 @@ host-as-TCB.
 tree (`README.md`, `boundary-evidence.md`, `host/`, `harness/`, `ccpp/`, `rust/`, `endojs/`, `bench/`,
 `scripts/`, `wasm-artifacts/`); `Projects/CapabilityArchitecture/` docs 04 (metalanguage), 05 (SES–wasm),
 08 (language ports), 10 (handle equivalence), 12 (XS/wasm-SES), 16 (wasm-baseline metaplan), 03
-(architecture spec / threat model); `development/G-validation-evidence.md`; `serve/deploy/`
+(architecture spec / threat model); `Projects/CapabilityArchitecture/development/G-validation-evidence.md`; `serve/deploy/`
 (`component-host/`, `wt-limits/`, `linux-e2e/`, `denyprobe/`); `docs/specs/`
 (`t6-bounding`, `host-tcb-hardening`); and the companion handbook `../baseAgentForBeginners/` for
 non-WASM foundations.

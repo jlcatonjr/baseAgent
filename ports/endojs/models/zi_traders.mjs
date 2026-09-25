@@ -13,6 +13,7 @@
 // in the core. The market records only prices + which agents filled — it never learns any valuation.
 
 import { Agent, Model, RandomActivation, maybeHarden } from "../core/index.mjs";
+import * as augmented from "../core/augmented.mjs";   // Route-C native-LLM decision seam (inert unless armed)
 
 /** A continuous double auction order book (single outstanding bid + ask). Owned by the model. */
 class Market {
@@ -102,11 +103,14 @@ export class ZITrader extends Agent {
     }
     let result;
     if (this.role === "buyer") {
-      // bid ~ U[1, value]; a ZI-C buyer never bids above its redemption value.
-      result = market.postBid(rng.randint(1, this.valuation));
+      // bid ~ U[1, value]; a ZI-C buyer never bids above its redemption value. PARITY: draw the rule
+      // price first, then let the augmented seam override the PRICE over the same domain (fail-closed).
+      const rulePrice = rng.randint(1, this.valuation);
+      result = market.postBid(augmented.pickRange(1, this.valuation, rulePrice));
     } else {
       // ask ~ U[cost, ceiling]; a ZI-C seller never asks below its cost.
-      result = market.postAsk(rng.randint(this.valuation, market.ceiling()));
+      const rulePrice = rng.randint(this.valuation, market.ceiling());
+      result = market.postAsk(augmented.pickRange(this.valuation, market.ceiling(), rulePrice));
     }
     if (result !== null) this._settle(result); // my own order crossed immediately
   }

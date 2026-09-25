@@ -160,8 +160,8 @@ silently.
 > file the diff preview is computed against the fenced region only, so derived lines never render as
 > spurious deletions; and a pre-fence derived `.gitignore` is never silently wiped — under `--yes`
 > it is kept-and-warned, and interactively it is surfaced as a full diff (which *does* show the
-> would-be losses) requiring explicit approval before any replacement. See `docs/gitignore-preservation-handoff.md` and
-> `researchteam/_update_cmd.py` (`_reconcile_fenced`). The hazard below still applies to every
+> would-be losses) requiring explicit approval before any replacement. See
+> `researchteam/_update_cmd.py` (`_reconcile_fenced`) and `.gitignore`. The hazard below still applies to every
 > *other* managed file, and the discipline rules remain the durable belt.
 
 `.gitignore` was historically the dangerous case: the failure mode is not a lost edit but *lost

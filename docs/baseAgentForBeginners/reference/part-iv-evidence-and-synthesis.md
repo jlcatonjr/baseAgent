@@ -54,7 +54,7 @@ python3 -m http.server        # from the repo root
 ```
 
 You can also feel Part III's cost trade directly: `node wasm/bench/bench.mjs` prints the table in S7 on
-your own machine, and `pytest tests/` (46 tests) runs the whole reference core in ~2 seconds.
+your own machine; the modeling-core subset — `pytest tests/test_core.py tests/test_schelling.py tests/test_sugarscape.py tests/test_zi_traders.py tests/test_augment.py tests/test_augment_edge.py tests/test_caveat.py` (46 tests) — runs in ~2 seconds. (A bare `pytest tests/` now collects the whole repo suite, ~600+ tests across app/production tiers, not just these 46.)
 
 ## How each layer promotes security {#S9}
 

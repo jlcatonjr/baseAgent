@@ -84,6 +84,12 @@ serve/deploy/denyprobe/denyprobe-verdict.json
 scratchpad/
 *.cred
 
+# OpenRouter run-key stores (selectable per-run key; NEVER commit a key file) — scripts/run_battery.sh
+*.run-key
+openrouter-run-key
+.researchteam-key*
+
+
 # operator-local deploy config (contains per-site values; never commit)
 serve/deploy/deploy.env
 

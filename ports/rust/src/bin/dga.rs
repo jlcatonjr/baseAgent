@@ -320,6 +320,28 @@ fn snap_of(a: &DgaAgent) -> BestSnap {
     }
 }
 
+/// Route-C AUGMENTED decision seam (native-LLM mediation over stdio). Mirrors ports/c/core/ba_augmented.h
+/// and the WASM model-access seam: when `--augmented` is set, each discrete choice is mediated by a host
+/// (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule on any error. Inert (zero cost) otherwise.
+mod ba_augmented {
+    use std::io::{self, BufRead, Write};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static ON: AtomicBool = AtomicBool::new(false);
+    pub fn set(on: bool) { ON.store(on, Ordering::Relaxed); }
+    /// Chosen index in [0,n): the host's pick when augmented + valid, else `rule` (fail-closed).
+    pub fn pick(n: usize, rule: usize) -> usize {
+        if !ON.load(Ordering::Relaxed) || n == 0 { return rule; }
+        println!("ASK {n}");
+        io::stdout().flush().ok();
+        let mut line = String::new();
+        if io::stdin().lock().read_line(&mut line).unwrap_or(0) == 0 { return rule; }
+        match line.trim().parse::<i64>() {
+            Ok(v) if v >= 0 && (v as usize) < n => v as usize,
+            _ => rule, // -1 / out-of-range / unparseable -> fail closed
+        }
+    }
+}
+
 // =================================================================================================
 // Model / authority root.
 // =================================================================================================
@@ -675,13 +697,18 @@ impl Model {
                 win.push(k);
             }
         }
-        // Ties → the agent's own seeded rng.
-        let pick = if win.len() == 1 {
-            cand[win[0]]
+        // Ties → the agent's own seeded rng. PARITY: keep the len==1 fast path (which drew NO rng), so
+        // the non-augmented stream is unchanged; on a real tie draw the rule winner exactly as before.
+        // `rule_idx` is an index into ALL n candidates; the augmented seam may route to any of them
+        // (fail-closed to the rule; the seam consumes no rng).
+        let rule_idx = if win.len() == 1 {
+            win[0]
         } else {
             let r = self.agents[i].rng.int_below(win.len() as u32) as usize;
-            cand[win[r]]
+            win[r]
         };
+        let idx = ba_augmented::pick(n, rule_idx);
+        let pick = cand[idx];
 
         if pick.0 != cx || pick.1 != cy {
             let old = self.idx(cx, cy);
@@ -1427,10 +1454,36 @@ fn run_stream(args: &[String]) {
     out.flush().unwrap();
 }
 
+/// AUGMENTED mode: run the model with the stdio decision seam armed; clean stdout (only "ASK <n>" lines
+/// and a final "END population=.." metrics line — no human summary), so the host driver parses it
+/// unambiguously. Takes `--split` (large supply-chain start) like the stream/emit paths. No trace.
+fn run_augmented(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let split = args.iter().any(|a| a == "--split");
+    let n: usize =
+        opt_val(args, "--n").and_then(|s| s.parse().ok()).unwrap_or(if split { 2000 } else { 250 });
+    let steps: u64 = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(100);
+    ba_augmented::set(true);
+    const W: i64 = 50;
+    const H: i64 = 50;
+    let mut m = Model::new(n, W, H, 1, 6, 4, 4, 5, 25, 5, 25, 0.5, seed, split, false);
+    for _ in 1..=steps {
+        m.step();
+        if m.live_count() == 0 {
+            break;
+        }
+    }
+    println!("END population={}", m.live_count());
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() >= 2 && args[1] == "--selftest" {
         std::process::exit(run_selftest());
+    }
+    if args.iter().any(|a| a == "--augmented") {
+        run_augmented(&args);
+        return;
     }
     if args.iter().any(|a| a == "--stream") {
         run_stream(&args);

@@ -33,6 +33,7 @@
 #include <vector>
 
 #include "baseagent/baseagent.hpp"
+#include "baseagent/augmented.hpp"   // Route-C native-LLM decision seam (shared across the C++ models)
 
 using namespace baseagent;
 
@@ -71,8 +72,22 @@ class SchellingAgent : public Agent {
     if (happy()) return true;
     LocaleView& locale = cap<LocaleView>("locale");
     std::vector<Cell> empties = locale.empty_cells(move_radius_);  // nearby only (POLA-positive)
-    if (!empties.empty()) {
-      locale.move_to(cap<RNGStream>("rng").choice(empties));
+    if (empties.size() > 8) empties.resize(8);                     // cap 8 to match the WASM host
+    int n = static_cast<int>(empties.size());
+    if (n > 0) {
+      // UNIFORM DECISION (matches the WASM host): options = {0: STAY, 1..n: move to one of up to 8 nearby
+      // empty cells}, each labelled with its pre-computed same-kind fraction. The rich prompt is built
+      // host-side from the emitted fractions.
+      std::vector<double> ctx(n + 1);
+      { auto counts = locale.census(kind_); int t = counts.first + counts.second;   // option 0 = STAY
+        ctx[0] = t ? static_cast<double>(counts.first) / t : 1.0; }
+      for (int k = 0; k < n; ++k) ctx[k + 1] = locale.frac_at(empties[k], kind_);
+      // PARITY: the rule moves to a RANDOM empty (never stays) — draw int_below(n) exactly as before and
+      // map to option index 1..n. The augmented seam may override to any of the n+1 options (incl. STAY),
+      // fail-closed to this rule when the host is absent.
+      int rule_idx = 1 + static_cast<int>(cap<RNGStream>("rng").int_below(static_cast<std::uint32_t>(n)));
+      int pick = ba_augmented::pick_ctx(n + 1, rule_idx, ctx.data());
+      if (pick > 0) locale.move_to(empties[pick - 1]);            // pick == 0 → STAY (no move)
     }
     return true;
   }
@@ -255,9 +270,32 @@ static int run_stream(int argc, char** argv) {
   return 0;
 }
 
+// AUGMENTED mode: run with the stdio decision seam armed; clean stdout (only "ASK <n>" lines + one final
+// "END seg0=.. segF=.." metrics line — no human summary), so the host driver parses it unambiguously.
+static int run_augmented(int argc, char** argv) {
+  std::uint64_t seed = 42; int steps = 40; double threshold = 0.55;
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) steps = std::atoi(argv[++i]);
+    else if (a == "--threshold" && i + 1 < argc) threshold = std::atof(argv[++i]);
+  }
+  ba_augmented::set(true);
+  SchellingModel m(/*width=*/30, /*height=*/30, /*density=*/0.80, /*minority_share=*/0.5,
+                   /*threshold=*/threshold, /*radius=*/1, /*move_radius=*/6, seed);
+  double seg0 = m.data("segregation").empty() ? m.mean_same_kind_fraction() : m.data("segregation")[0];
+  m.run(steps);
+  const auto& seg = m.data("segregation");
+  std::printf("END seg0=%.6f segF=%.6f\n", seg0, seg.empty() ? seg0 : seg.back());
+  std::fflush(stdout);
+  return 0;
+}
+
 int main(int argc, char** argv) {
-  for (int i = 1; i < argc; ++i)
+  for (int i = 1; i < argc; ++i) {
+    if (std::strcmp(argv[i], "--augmented") == 0) return run_augmented(argc, argv);
     if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
+  }
 
   const std::string out = (argc > 1) ? argv[1] : "schelling.trace.json";
   SchellingModel m(/*width=*/30, /*height=*/30, /*density=*/0.80, /*minority_share=*/0.5,

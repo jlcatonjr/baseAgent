@@ -54,14 +54,73 @@ impl SchellingAgent {
     }
 }
 
+/// Route-C AUGMENTED decision seam (native-LLM mediation over stdio). Mirrors ports/c/core/ba_augmented.h
+/// and the WASM model-access seam: when `--augmented` is set, each discrete choice is mediated by a host
+/// (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule on any error. Inert (zero cost) otherwise.
+mod ba_augmented {
+    use std::io::{self, BufRead, Write};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static ON: AtomicBool = AtomicBool::new(false);
+    pub fn set(on: bool) { ON.store(on, Ordering::Relaxed); }
+    /// Chosen index in [0,n): the host's pick when augmented + valid, else `rule` (fail-closed).
+    pub fn pick(n: usize, rule: usize) -> usize {
+        if !ON.load(Ordering::Relaxed) || n == 0 { return rule; }
+        println!("ASK {n}");
+        io::stdout().flush().ok();
+        let mut line = String::new();
+        if io::stdin().lock().read_line(&mut line).unwrap_or(0) == 0 { return rule; }
+        match line.trim().parse::<i64>() {
+            Ok(v) if v >= 0 && (v as usize) < n => v as usize,
+            _ => rule, // -1 / out-of-range / unparseable -> fail closed
+        }
+    }
+
+    /// Rich-context variant: emit "ASK <n> <ctx0> <ctx1> ... <ctx_{n-1}>" so the HOST can build a prompt
+    /// listing each option with its pre-computed value (schelling same-kind fraction), IDENTICAL to the
+    /// WASM host's rich prompt. The host still replies a single index; fail-closed to the rule. `ctx` has
+    /// `n` doubles (one per option). Mirrors ports/c/core/ba_augmented.h::ba_augmented_pick_ctx.
+    pub fn pick_ctx(n: usize, rule: usize, ctx: &[f64]) -> usize {
+        if !ON.load(Ordering::Relaxed) || n == 0 { return rule; }
+        let mut line = format!("ASK {n}");
+        for v in ctx { line.push_str(&format!(" {v:.4}")); }
+        println!("{line}");
+        io::stdout().flush().ok();
+        let mut resp = String::new();
+        if io::stdin().lock().read_line(&mut resp).unwrap_or(0) == 0 { return rule; }
+        match resp.trim().parse::<i64>() {
+            Ok(v) if v >= 0 && (v as usize) < n => v as usize,
+            _ => rule, // -1 / out-of-range / unparseable -> fail closed
+        }
+    }
+}
+
 impl Agent for SchellingAgent {
     fn step(&mut self) -> bool {
         if self.happy() {
             return true;
         }
-        let empties = self.locale.empty_cells();
-        if let Some(&target) = self.rng.choice(&empties) {
-            self.locale.move_to(target);
+        let mut empties = self.locale.empty_cells();
+        empties.truncate(8); // cap 8 to match the WASM host
+        let n = empties.len();
+        if n > 0 {
+            // UNIFORM DECISION (matches the WASM host): options = {0: STAY, 1..n: move to one of up to 8
+            // nearby empty cells}, each labelled with its pre-computed same-kind fraction. The rich prompt
+            // is built host-side from the emitted fractions.
+            let mut ctx = Vec::with_capacity(n + 1);
+            let (same, other) = self.locale.census(); // option 0 = STAY: the agent's current fraction
+            let total = same + other;
+            ctx.push(if total == 0 { 1.0 } else { same as f64 / total as f64 });
+            for &c in &empties {
+                ctx.push(self.locale.frac_at(c));
+            }
+            // PARITY: the rule moves to a RANDOM empty (never stays) — draw int_below(n) exactly as before
+            // and map to option index 1..=n. The augmented seam may override to any of the n+1 options
+            // (incl. STAY), fail-closed to this rule when the host is absent.
+            let rule_idx = 1 + self.rng.int_below(n as u32) as usize;
+            let pick = ba_augmented::pick_ctx(n + 1, rule_idx, &ctx);
+            if pick > 0 {
+                self.locale.move_to(empties[pick - 1]); // pick == 0 → STAY (no move)
+            }
         }
         true // Schelling agents never die
     }
@@ -306,9 +365,27 @@ fn run_stream(args: &[String]) {
     out.flush().unwrap();
 }
 
+/// AUGMENTED mode: run the model with the stdio decision seam armed; clean stdout (only "ASK <n>" lines
+/// and a final "END seg0=.. segF=.." metrics line — no human summary), so the host driver parses it
+/// unambiguously. The trace is not emitted here.
+fn run_augmented(args: &[String]) {
+    let seed: u64 = opt_val(args, "--seed").and_then(|s| s.parse().ok()).unwrap_or(42);
+    let steps: usize = opt_val(args, "--steps").and_then(|s| s.parse().ok()).unwrap_or(40);
+    let threshold: f64 = opt_val(args, "--threshold").and_then(|s| s.parse().ok()).unwrap_or(0.55);
+    ba_augmented::set(true);
+    let mut model = SchellingModel::new(30, 30, 0.80, 0.5, 2, threshold, 1, 6, seed);
+    let _ = model.run(steps, 3);
+    let seg0 = model.seg.first().copied().unwrap_or(0.0);
+    let segf = model.seg.last().copied().unwrap_or(0.0);
+    println!("END seg0={seg0:.6} segF={segf:.6}");
+}
+
 fn main() {
     // Optional args: <out_path> <seed> <steps>
     let args: Vec<String> = env::args().collect();
+    if args.iter().any(|a| a == "--augmented") {
+        return run_augmented(&args);
+    }
     if args.iter().any(|a| a == "--stream") {
         return run_stream(&args);
     }

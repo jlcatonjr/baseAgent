@@ -9,7 +9,7 @@
 Ubuntu × Py 3.11/3.12). Design: `agentteams/references/plans/code-api-vector-index.plan.md`.
 
 > **You do not need to copy any agentteams code.** researchteam consumes agentteams as the optional
-> `update` extra (`pyproject.toml`: `update = ["agentteams @ git+…/agentteams"]`). The feature arrives by
+> `update` extra (declared in the UPSTREAM `researchteam` `pyproject.toml`: `update = ["agentteams @ git+…/agentteams"]`; this derived repo has none). The feature arrives by
 > **refreshing that dependency**; the work here is (a) surfacing the new CLI/skill and (b) reconciling it
 > with researchteam's own **literature library**, which is a domain sibling of this feature.
 

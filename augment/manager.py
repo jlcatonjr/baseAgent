@@ -85,9 +85,14 @@ class Ask:
 
 class ModelBackend(Protocol):
     """The real completion engine (an LLM, a Goose harness, a stub). The manager is its SOLE holder;
-    it is never handed to an agent. May raise to simulate an unavailable backend."""
+    it is never handed to an agent. May raise to simulate an unavailable backend.
 
-    def answer(self, prompt: str) -> str: ...
+    A backend MAY additionally accept a keyword-only `sampling` dict (an egress_safe llm_params recipe:
+    temperature/top_p/…) which the manager forwards ONLY when an agent's handle carries one. Backends
+    that ignore it stay byte-identical; the manager never passes `sampling` unless it is truthy, so a
+    legacy `answer(prompt)` signature keeps working on every pre-existing path."""
+
+    def answer(self, prompt: str, *, sampling: object = None) -> str: ...
 
 
 # -- the attenuated capability an augmented agent actually holds ------------------------------------
@@ -99,25 +104,53 @@ class ModelAccess(Capability):
     act on another agent's behalf (confused-deputy safety). It is the ONLY new thing an augmented
     agent's endowment gains over a plain agent's (doc 01 §4)."""
 
-    __slots__ = ("_manager", "_agent_id", "_caveats", "_token_id")
+    __slots__ = ("_manager", "_agent_id", "_caveats", "_token_id", "_sampling")
 
     def __init__(self, manager: "CapabilityManager", agent_id: object,
-                 caveats: CaveatSet = NO_CAVEATS, token_id: object = None) -> None:
+                 caveats: CaveatSet = NO_CAVEATS, token_id: object = None,
+                 sampling: object = None) -> None:
         self._manager = manager
         self._agent_id = agent_id
         self._caveats = caveats
         self._token_id = token_id
+        # `_sampling`: an OPTIONAL, immutable per-agent sampling profile (e.g. the GA-evolved
+        # `llm_params.to_call_kwargs` genome — temperature/top_p/…). It is INERT DATA the handle carries
+        # to the backend; it confers no authority and cannot widen the grant (the backend still only ever
+        # runs behind the same verify-before-trust checks). `None` ⇒ the pre-existing call is made
+        # byte-identically (parity firewall). The allowlist guarantee lives upstream in `llm_params`
+        # (egress_safe fields only); the manager treats it as opaque and never inspects it.
+        self._sampling = sampling
 
     def ask(self, prompt: str) -> Ask:
         # Every call re-enters the manager — the sole mediation path. The handle decides nothing.
-        return self._manager._ask(self._agent_id, prompt, self._caveats, self._token_id)
+        return self._manager._ask(self._agent_id, prompt, self._caveats, self._token_id, self._sampling)
+
+    def ask_tool(self, prompt: str, tools: object, tool_exec: object) -> Ask:
+        """Like `ask`, but offers the LLM `tools` it MAY elect to call; accepted calls run through
+        `tool_exec` (the caller's name-validating, own-state-only executor). Same single mediation path
+        (`_ask` verify-before-trust); the handle decides nothing. A backend without function-calling
+        support simply errors and the call fails closed like any other."""
+        return self._manager._ask(self._agent_id, prompt, self._caveats, self._token_id,
+                                  self._sampling, tools=tools, tool_exec=tool_exec)
 
     def attenuate(self, *more: Caveat) -> "ModelAccess":
         """Delegation-by-attenuation (macaroon/Biscuit lineage): return a STRICTLY NARROWER handle —
-        same agent + token, caveats = this handle's plus `more`. Monotonic: you can only add
+        same agent + token + sampling, caveats = this handle's plus `more`. Monotonic: you can only add
         restrictions, never lift them, so handing this on can never widen authority."""
         return ModelAccess(self._manager, self._agent_id,
-                           self._caveats.attenuate(*more), self._token_id)
+                           self._caveats.attenuate(*more), self._token_id, self._sampling)
+
+    def delegate_child(self, child_id: object, *, budget: int, token_id: object = None,
+                       more_caveats: "tuple[Caveat, ...]" = ()) -> "ModelAccess":
+        """Hand a conserved slice of THIS handle's authority down to a NEW agent id (birth-time
+        inheritance). The child cap carries this handle's caveats (optionally attenuated further by
+        `more_caveats`, monotonic) and the same sampling profile; its budget is carved out of THIS
+        agent's remaining budget by the manager (parent-debited — the population's aggregate authority is
+        conserved). `token_id` gives the child its own revocation handle. The manager (TCB) performs the
+        debit + mint + audit; this handle only NAMES what it already holds — it cannot widen or self-mint."""
+        caveats = self._caveats.attenuate(*more_caveats) if more_caveats else self._caveats
+        return self._manager.delegate(self._agent_id, child_id, budget=budget,
+                                      caveats=caveats, token_id=token_id, sampling=self._sampling)
 
 
 # -- the enforcement site ---------------------------------------------------------------------------
@@ -129,7 +162,7 @@ class CapabilityManager:
     (revocation set + per-agent budget + call accounting); the handles hold none."""
 
     __slots__ = ("_backend", "_default_budget", "_revoked", "_budget", "_calls", "_denied",
-                 "_denied_kind", "_revoked_tokens", "_tick")
+                 "_denied_kind", "_revoked_tokens", "_tick", "_derivations")
 
     def __init__(self, backend: ModelBackend, *, default_budget: int | None = None) -> None:
         self._backend = backend
@@ -143,6 +176,7 @@ class CapabilityManager:
                                          # revoked / refused. Sum equals `_denied` by construction.
         self._revoked_tokens: set = set()  # token ids revoked (call-time, Track D revocation set)
         self._tick: int = 0              # model clock, for time caveats (expires_after_tick)
+        self._derivations: list = []     # birth-time delegation audit trail (parent->child budget carve)
 
     # -- clock (model sets it each step; time-based caveats read it) --------------------------------
     def set_tick(self, tick: int) -> None:
@@ -150,15 +184,56 @@ class CapabilityManager:
 
     # -- granting (the augmentation seam) ----------------------------------------------------------
     def grant(self, agent_id: object, *, budget: int | None = None,
-              caveats: CaveatSet = NO_CAVEATS, token_id: object = None) -> ModelAccess:
+              caveats: CaveatSet = NO_CAVEATS, token_id: object = None,
+              sampling: object = None) -> ModelAccess:
         """Mint the `model` capability for one agent, optionally with a call budget, an attenuation
-        `caveats` set (Track D), and a `token_id` for call-time revocation. This is what an augmented
-        agent's `endowment.augmented(model=...)` receives; the agent can `.attenuate(...)` it further
-        before delegating (never wider)."""
+        `caveats` set (Track D), a `token_id` for call-time revocation, and an inert per-agent
+        `sampling` profile (the GA-evolved llm_params recipe; see `ModelAccess._sampling`). This is what
+        an augmented agent's `endowment.augmented(model=...)` receives; the agent can `.attenuate(...)`
+        it further before delegating (never wider). `sampling=None` is the parity default."""
         b = budget if budget is not None else self._default_budget
         if b is not None:
             self._budget[agent_id] = b
-        return ModelAccess(self, agent_id, caveats, token_id)
+        return ModelAccess(self, agent_id, caveats, token_id, sampling)
+
+    def delegate(self, parent_id: object, child_id: object, *, budget: int,
+                 caveats: CaveatSet = NO_CAVEATS, token_id: object = None,
+                 sampling: object = None) -> ModelAccess:
+        """Parent-DEBITED capability delegation (birth-time hand-down). Carve `budget` calls out of the
+        parent's REMAINING budget and mint a child cap of that size — so the aggregate authority across a
+        reproducing population is bounded by the initial grant (a birth SPLITS authority, it never expands
+        it). This is what dissolves the @security HALT on "runtime agents minting NEW LLM-trade
+        privileges through breeding": nothing new is minted, existing authority is divided.
+
+        Fail-closed (@security gap 1): an UNBUDGETED (unlimited) parent cannot delegate — conservation is
+        vacuous without a finite pool. `budget` is clamped to what the parent actually holds (a parent
+        cannot give more than it has); an exhausted parent yields a 0-budget child whose every call
+        fail-closes to the rule. The child inherits the caller-supplied `caveats` (the parent handle's own,
+        attenuated — monotonic) and its own `token_id` for independent revocation. Every derivation is
+        recorded in the manager's runtime audit trail (@security gap 3 — NOT the governance decisions log).
+
+        The MANAGER (TCB) performs the debit + mint + record; the agent never self-grants (Invariant I)."""
+        if parent_id not in self._budget:
+            raise ValueError(
+                f"cannot delegate from an unbudgeted (unlimited) parent {parent_id!r} — capability "
+                "inheritance requires a FINITE parent budget so the aggregate stays conserved "
+                "(fail-closed; @security gap 1)."
+            )
+        if budget is None or int(budget) < 0:
+            raise ValueError(f"delegate needs a non-negative finite budget (got {budget!r}).")
+        k = min(int(budget), self._budget[parent_id])       # a parent cannot give more than it holds
+        self._budget[parent_id] -= k                        # parent-debited transfer (conservation)
+        child = self.grant(child_id, budget=k, caveats=caveats, token_id=token_id, sampling=sampling)
+        self._derivations.append({                          # runtime audit trail (gap 3)
+            "parent": parent_id, "child": child_id, "budget": k, "token_id": token_id,
+            "tick": self._tick,
+        })
+        return child
+
+    def derivations(self) -> "list[dict]":
+        """The birth-time delegation audit trail (parent→child, budget carved, token, tick). Model-side
+        observability; a read-only copy so callers cannot mutate the manager's record."""
+        return [dict(d) for d in self._derivations]
 
     def revoke_token(self, token_id: object) -> None:
         """Revoke a specific delegated token id (Track D revocation set) — read on every call."""
@@ -174,7 +249,8 @@ class CapabilityManager:
 
     # -- the sole mediation path -------------------------------------------------------------------
     def _ask(self, agent_id: object, prompt: str,
-             caveats: CaveatSet = NO_CAVEATS, token_id: object = None) -> Ask:
+             caveats: CaveatSet = NO_CAVEATS, token_id: object = None,
+             sampling: object = None, tools: object = None, tool_exec: object = None) -> Ask:
         """Complete mediation: check revocation (agent + token), budget, THEN caveats, THEN (and only
         then) call the backend.
 
@@ -197,9 +273,24 @@ class CapabilityManager:
             if not decision.ok:
                 self._deny(agent_id, "refused")
                 return Ask.err(AskError(AskError.REFUSED, decision.reason))
-        # 4. now trust the backend (attributed to this agent_id)
+        # 4. now trust the backend (attributed to this agent_id). The per-agent `sampling` profile
+        # reaches the provider ONLY here — after revocation, budget, and caveat checks have all passed
+        # (verify-before-trust; @security S-1 cond a). A FRESH per-call copy is handed down so no shared
+        # or persistent recipe can be mutated across calls (S-1 cond b). `sampling` falsy ⇒ the call is
+        # byte-identical to the pre-S-1 path (parity firewall); a backend that does not accept the kwarg
+        # never sees it.
         try:
-            value = self._backend.answer(prompt)
+            if tools is not None:
+                # LLM-elected tool use: the backend offers `tools` and may call one; `tool_exec` (the
+                # caller's mediated, name-validating, own-state-only executor) runs any accepted call.
+                # Gated by the SAME verify-before-trust above; tool execution never bypasses this path.
+                value, _tool_called = self._backend.answer_with_tools(
+                    prompt, tools=tools, tool_exec=tool_exec,
+                    sampling=(dict(sampling) if sampling else None))
+            elif sampling:
+                value = self._backend.answer(prompt, sampling=dict(sampling))
+            else:
+                value = self._backend.answer(prompt)
         except Exception as exc:  # fail closed — a broken backend never leaks into agent logic
             self._deny(agent_id, AskError.BACKEND_UNAVAILABLE)  # BILLED — reached the provider, then failed
             return Ask.err(AskError(AskError.BACKEND_UNAVAILABLE, type(exc).__name__))

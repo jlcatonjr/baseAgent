@@ -50,6 +50,7 @@ class SugarscapeModel(Model):
                  sugar_min: int = 5, sugar_max: int = 25, seed: int = 0,
                  llm_agents: object = False, backend: object = None,
                  llm_budget: Optional[int] = None, llm_agent_cls: object = None,
+                 llm_provider: Optional[str] = None, llm_model: Optional[str] = None,
                  exchange: bool = False, decisions: str = "rule", separation: int = 0,
                  sugar_bias: float = 0.0, landscape: str = "peaks",
                  spice_metabolism_max: int = 4, spice_min: int = 5, spice_max: int = 25,
@@ -84,6 +85,14 @@ class SugarscapeModel(Model):
         # touched. Stage A supports `decisions="rule"` only; `nn`/`llm` trade backends are Stage B.
         self._exchange = bool(exchange)
         self._decisions = decisions
+        # Config-2 per-agent LLM MOVEMENT over the two-good exchange (the DGA). Keyed (provider, model)
+        # for the GA-evolved `llm_params` sampling genome; None ⇒ the genome is empty (mutation disabled,
+        # provider defaults). `_llm_movement_2g` is set True below only when gate 3 is legitimately relaxed
+        # (exchange + llm_agents + decisions='rule', non-policy) — trade stays the breed rule, satisfying
+        # @security's HALT on per-agent LLM trade for the evolve breed.
+        self._llm_provider = llm_provider
+        self._llm_model = llm_model
+        self._llm_movement_2g = False
         # LANDSCAPE SEPARATION (opt-in, default 0). A pure landscape knob: it reshapes patch capacities
         # only, so it is valid for EVERY trade backend (rule/nn/llm) — gated on exchange=True ONLY (a
         # single good has no second good and no sugar/spice dividing line). Fail-closed on a bad value.
@@ -147,6 +156,7 @@ class SugarscapeModel(Model):
         # complements — there is no subsistence (single-good) tolerance and no per-agent variation.
         self._trade_manager = None
         self._trade_budget = llm_budget
+        self._llm_budget = llm_budget        # per-agent movement-cap budget (Config-2), incl. born children
         self.trade_backend_decisions = 0     # trade-tier H4 telemetry (backend decided a reservation)
         self.trade_fallback_decisions = 0    # reservation decisions that fell back to the rule MRS
         # Price-convergence diagnostic: cumulative goods carried out of the world by reaped agents. Runs
@@ -188,11 +198,24 @@ class SugarscapeModel(Model):
                     "reproduction=True requires exchange=True — the distributed-GA tier is two-good "
                     "(reservation/reproduction criteria are defined over sugar+spice)."
                 )
-            if decisions != "rule":
+            # reproduction + LLM trade is ENABLED via birth-time capability INHERITANCE (@security
+            # REVISE->CLEAR 2026-09-23): a born child receives a parent-DEBITED, conserved, revocable
+            # trade cap delegated by the MODEL (`_delegate_trade_cap` -> `CapabilityManager.delegate`),
+            # not a freshly minted grant — so the population's aggregate LLM-trade authority stays bounded
+            # by the initial grant. This dissolves the old HALT ("agents silently minting NEW privileges
+            # through breeding") rather than overriding it, so no waiver is required.
+            if decisions == "llm":
+                if llm_budget is None:                    # @security gap 1: conservation needs a finite pool
+                    raise ValueError(
+                        "reproduction=True with decisions='llm' requires a FINITE per-agent llm_budget — "
+                        "birth-time capability inheritance conserves a bounded budget across births; an "
+                        "unbounded budget makes conservation vacuous (fail-closed; @security gap 1)."
+                    )
+            elif decisions != "rule":
                 raise ValueError(
-                    "reproduction=True requires decisions='rule' (Stage C1) — a born child would need a "
-                    "trade backend capability, contradicting scoped-endowment POLA. nn/llm reproduction "
-                    "is a deferred seam."
+                    "reproduction=True supports decisions in {'rule','llm'} — 'rule' (Stage C1) or 'llm' "
+                    "(capability inheritance, budget-bounded). 'nn' reproduction is still a deferred seam "
+                    "(no delegation path reviewed for the frozen-policy trade tier)."
                 )
         # Fail-closed validation of the C2 knobs (consistent with the other constructor guards): breeds
         # must be a known label or a fraction in [0,1]; crossover_rate a probability in [0,1].
@@ -312,10 +335,21 @@ class SugarscapeModel(Model):
             if decisions not in ("rule", "nn", "llm"):
                 raise ValueError(f"decisions must be 'rule' | 'nn' | 'llm' (got {decisions!r}).")
             if llm_agents:
-                raise NotImplementedError(
-                    "exchange=True with llm_agents (single-good LLM movement) is not combined here; the "
-                    "exchange tier's own decision backend is selected via `decisions`."
-                )
+                # Config-2 (@security S-1/S-2 COND-PASS): per-agent LLM MOVEMENT over the two-good
+                # exchange IS supported — but ONLY when trade stays the breed rule (decisions='rule')
+                # and the policy tier is off. Trade-LLM for the evolve breed is @security HALT (d): the
+                # Basic/evolve breed values by gamma-CES and never consults the MRS markup, so an LLM
+                # trade seam there is incoherent. Any other combination stays refused (fail-closed).
+                if decisions != "rule":
+                    raise NotImplementedError(
+                        "exchange=True with llm_agents requires decisions='rule' — per-agent LLM TRADE "
+                        "is not combined with LLM movement here (@security HALT d for the evolve breed)."
+                    )
+                if self._policy or policy_controller is not None:
+                    raise NotImplementedError(
+                        "exchange=True with llm_agents is not combined with the policy tier."
+                    )
+                self._llm_movement_2g = True
             self.field = SugarField(width, height, growback=growback, goods=("sugar", "spice"))
             if self._landscape == "split":
                 # SW->NE diagonal split: sugar-only y>x triangle, spice-only y<x triangle (supply chain).
@@ -373,6 +407,7 @@ class SugarscapeModel(Model):
             self._manager = None
         self.llm_decisions = 0        # H4 telemetry: LLM-decided agent-steps over the run
         self.fallback_decisions = 0   # agent-steps that fell back to the deterministic Rule-M default
+        self.agree_decisions = 0      # LLM-decided steps whose pick was in the Rule-M optimal set (accuracy)
 
         cells = [(x, y) for x in range(width) for y in range(height)]
         self.rng.shuffle(cells)
@@ -518,8 +553,44 @@ class SugarscapeModel(Model):
                 # revocable). Its use is confined to the reservation-price (D2) markup; the model still
                 # owns matching + settlement (Invariant I).
                 caps["model"] = self._trade_manager.grant(i, budget=self._trade_budget)
+            elif self._llm_movement_2g:
+                # Config-2 per-agent LLM MOVEMENT: a budget-bounded, revocable movement `model` cap
+                # carrying the agent's GA-evolved sampling recipe. gen-0 genome = provider defaults
+                # (draw_genome consumes NO rng, so parity holds); divergence begins at reproduction.
+                from augment.llm_params import draw_genome
+                genome = draw_genome(self._llm_provider, self._llm_model)
+                caps["model"] = self._mint_movement_cap(a, i, genome)
             a.endowment = Endowment(**caps)
             self.add(a)
+
+    def _mint_movement_cap(self, agent, aid, genome):
+        """Config-2: bind the agent's GA-evolved `llm_params` genome and mint its budget-bounded,
+        REVOCABLE movement `model` cap (via the model-owned manager), carrying the derived egress_safe
+        sampling recipe (`to_call_kwargs`). The MODEL owns the manager; the agent holds only the
+        attenuated handle (POLA). Unknown provider/model ⇒ empty genome ⇒ `sampling=None` (provider
+        defaults, parity). Returns the ModelAccess to place in the agent's endowment."""
+        from augment.llm_params import to_call_kwargs
+        provider, model = self._llm_provider, self._llm_model
+        agent.llm_params = dict(genome)
+        agent.llm_pm = (provider, model)
+        sampling = to_call_kwargs(provider, model, genome) if (provider and model) else None
+        return self._manager.grant(aid, budget=self._llm_budget, sampling=(sampling or None))
+
+    def _delegate_trade_cap(self, parent, child_aid):
+        """Birth-time trade-capability INHERITANCE (@security-cleared 2026-09-23). Carve HALF the parent's
+        REMAINING trade budget for the child and mint a conserved, revocable trade `model` cap through the
+        manager (parent-debited — aggregate authority bounded by the initial grant). Mirrors the goods
+        gift (parent gives half of each reproduction criterion): deep lineages attenuate geometrically and
+        fail-close to the pure rule once a lineage's budget is exhausted. The MODEL owns the manager; the
+        child holds only the delegated, attenuated handle (POLA). Returns None (child trades by rule) if
+        the parent is somehow unbudgeted — a guard-should-prevent case handled defensively, never raising
+        mid-reproduction. This is the SOLE birth-time trade mint (no fresh-budget `grant` for children)."""
+        rem = self._trade_manager.remaining_budget(parent.aid)
+        if rem is None:
+            return None                                   # unbudgeted parent (guard prevents) -> rule tier
+        k = rem // 2                                       # half the remaining, like the goods gift (>=0)
+        parent_handle = parent.cap("model")                # the parent's own trade ModelAccess handle
+        return parent_handle.delegate_child(child_aid, budget=k, token_id=("trade", child_aid))
 
     def _select_llm(self, llm_agents: object) -> bool:
         """Per-agent LLM selection. `False`/0 → no draw (plain rng stream preserved, byte-identical);
@@ -708,6 +779,11 @@ class SugarscapeModel(Model):
             if self._exchange and hasattr(a, "good"):
                 self.goods_lost_on_death["sugar"] += a.good["sugar"]
                 self.goods_lost_on_death["spice"] += a.good["spice"]
+            # Config-2 (@security S-2 cond b): withdraw the dead agent's movement authority immediately,
+            # fail-closed — a reaped agent id can never reach the backend again, and its per-agent budget
+            # is released. Revocation is idempotent + harmless for an agent that never held a movement cap.
+            if self._llm_movement_2g and self._manager is not None:
+                self._manager.revoke(a.aid)
             self.grid.remove(a)
         if dead:
             self.agents = [a for a in self.agents if a.alive]
@@ -754,13 +830,20 @@ class SugarscapeModel(Model):
                     a.pay_metabolism()   # fixed Leontief rule: die if EITHER good depletes
         if self._manager is not None:
             # H4 telemetry: tally who decided this tick (once per acting LLM agent), then reset the marker.
+            # Single-good LLM movement (LLMSugarAgent) AND Config-2 two-good LLM movement both mark
+            # `decided_by` in their `_choose`; the latter's marker can ONLY come from movement here, since
+            # trade stays the rule (decisions='rule' ⇒ no trade manager, decide_markup never runs).
             for a in self.agents:
-                if isinstance(a, LLMSugarAgent) and a.decided_by is not None:
+                if a.decided_by is not None and (isinstance(a, LLMSugarAgent) or self._llm_movement_2g):
                     if a.decided_by == "llm":
                         self.llm_decisions += 1
+                        if getattr(a, "agreed", None):   # accuracy: pick ∈ Rule-M optimal set (single-good only)
+                            self.agree_decisions += 1
                     else:
                         self.fallback_decisions += 1
                     a.decided_by = None
+                    if getattr(a, "agreed", None) is not None:
+                        a.agreed = None
         if self._operator_controller is not None and self.ticks % self._controller_period == 0:
             self._control_operators()  # S10: population-level mutation-scale meta-controller
         self._reap()                   # remove the starved FIRST, so cells freed by death this tick
@@ -856,10 +939,34 @@ class SugarscapeModel(Model):
             # POLA: the child reaches the world ONLY through a scoped ResourceView + its own private rng
             # substream (keyed on its unique id) — the same endowment the model mints for gen-0 agents,
             # and no more. It never holds the field, the grid, the model, or a trade capability.
-            child.endowment = Endowment(
+            child_caps = dict(
                 resource=ResourceView(self.grid, self.field, child, parent.vision),
                 rng=self.rng_substream(child_aid),
             )
+            if self._llm_movement_2g and self._manager is not None:
+                # Config-2 (@security S-2): the GA evolves the LLM sampling params. The child INHERITS +
+                # MUTATES the parent's genome at rate `child.mut_rate`, drawn from a DEDICATED
+                # ("llm_params", child_aid) substream — NOT the parent's rng (cond d: parent-stream draws
+                # would shift its movement/birth-cell sequence and break parity). Then a fresh, budget-
+                # bounded, REVOCABLE movement cap is minted carrying the child's evolved recipe. Market-
+                # exit selection (`_reap`) prunes unfit genomes, so the population converges toward the
+                # best workflow-following sampling parameters.
+                from augment.llm_params import mutate_genome
+                child_genome = mutate_genome(
+                    self._llm_provider, self._llm_model, parent.llm_params or {},
+                    child.mut_rate, self.rng_substream(("llm_params", child_aid)))
+                child_caps["model"] = self._mint_movement_cap(child, child_aid, child_genome)
+            elif self._trade_manager is not None and self._decisions == "llm":
+                # LLM TRADE + reproduction: DELEGATE a parent-DEBITED, conserved, revocable trade `model`
+                # cap to the child (@security REVISE->CLEAR 2026-09-23 — capability inheritance). Mirrors
+                # the movement mint above, but the child's budget is carved out of the parent's remaining
+                # budget, so the population's aggregate LLM-trade authority stays bounded by the initial
+                # grant (a birth SPLITS authority, never mints new). The MODEL mints via the manager
+                # (Invariant I); this is the SOLE birth-time trade-mint path (@security gap 2).
+                child_cap = self._delegate_trade_cap(parent, child_aid)
+                if child_cap is not None:
+                    child_caps["model"] = child_cap
+            child.endowment = Endowment(**child_caps)
             self.add(child)
             parent.n_children += 1
             self.births += 1

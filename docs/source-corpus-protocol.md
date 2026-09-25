@@ -42,13 +42,15 @@ Under `Projects/<project>/references/corpus/` (user-owned; the researchteam gene
 - `corpus-vector-manifest.json` — embedder id/dim, chunking params, counts, `chunks_sha256`, ceiling.
 - `chunks.jsonl` — the page-anchor map: one row/chunk `{chunk_id, bibkey, page_start, page_end,
   char_start, char_end, n_words, text_sha256, quality?, quality_band?}` — **anchors + hashes only, NO
-  body text** (regenerated on every re-embed). Committed because it carries page spans + `text_sha256`,
-  never source text — mirroring how surface #4 commits term counts, not text. (In baseAgent, per
-  `docs/retrieval-surfaces.md`, this is the committed anchor layer.)
+  body text** (regenerated on every re-embed). Although it is anchors-only, in baseAgent it is
+  **gitignored by the upstream-managed `.gitignore`** (`**/references/corpus/chunks.jsonl`), alongside
+  the bulky text/vectors; the committed, durable layer is the **manifests** (which carry `chunks_sha256`
+  so a stale/absent chunk map is still detectable). Do not commit `chunks.jsonl` in a derived repo — the
+  managed `.gitignore` re-ignores it on the next `researchteam update`.
 - `../bibliography.bib` + `../bibliography-verification-report.md` + `../bibliography-signoff-worksheet.md`
-  — the reconciled citations. The intermediate `bibliography.draft.bib` seed
-  (`build_bibliography_draft.py`) is removed once promoted; the script remains for re-seeding a project
-  that hasn't reconciled its bibliography yet.
+  — the reconciled citations. (A `bibliography.draft.bib` seed convention is described elsewhere, but
+  no `scripts/build_bibliography_draft.py` ships in this repo; seed drafts manually or via the upstream
+  toolchain until such a script exists.)
 
 **Gitignored (bulky/high-churn, machine-local, regenerable):**
 - `text/<bibkey>.jsonl` — page-segmented extracted body text (`{bibkey, page, text, chars, method, ocr_conf?}`).
@@ -89,7 +91,7 @@ and hashes, mirroring how surface #4 commits relevance summaries + raw term coun
    - page-aware word windows (default 200 words, 30 overlap), each chunk mapped back to its page span.
    - embed with the local offline model; write committed `chunks.jsonl` + gitignored texts/vectors.
 5. **Query (Phase 4)** — `python3 scripts/query_source_corpus.py <project> "<q>" -k 8 [--hybrid]`
-   or `bash scripts/claude_researchteam_bridge.sh corpus-query <project> "<q>"`.
+   via `python3 scripts/query_source_corpus.py <project> "<q>"` (there is no `corpus-query` bridge subcommand).
    - dense cosine top-k with page anchors; `--hybrid` fuses a stdlib TF-IDF lexical pass via RRF.
 6. **Gate (Phase 5)** — `bash scripts/check_source_corpus_integrity.sh <project>`. Blocking defects:
    stale chunks vs manifest, orphan chunk bibkeys, misaligned vector index, missing ceiling banner.
@@ -111,5 +113,5 @@ No network is used at query time or in the extract path; the only fetch is the o
 | #4 literature library | agent **relevance summaries** (why a cited source matters) | "what did the team read about X, and why relevant?" |
 | **#5 source corpus** | source **body text**, page-anchored | "where in the actual sources is a passage about X?" |
 
-Surface #5 feeds `@referee` (see `docs/referee-protocol.md`): the internal retrieval leg. It complements,
+Surface #5 is the internal retrieval leg for citation/claim work. It complements,
 never replaces, surface #4 — and neither is evidence until a human/agent verifies the underlying source.

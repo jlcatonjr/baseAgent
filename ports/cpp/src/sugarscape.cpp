@@ -38,6 +38,7 @@
 #include <vector>
 
 #include "baseagent/baseagent.hpp"
+#include "baseagent/augmented.hpp"   // Route-C native-LLM decision seam
 
 using namespace baseagent;
 
@@ -168,7 +169,12 @@ class SugarAgent : public Agent {
     std::vector<Cell> winners;  // candidates tying on BOTH max sugar and min distance
     for (const Sighting& s : cands)
       if (s.sugar == max_sugar && s.dist == min_dist) winners.push_back(s.cell);
-    Cell best = winners.size() == 1 ? winners[0] : rng.choice(winners);
+    // PARITY: draw the rule's winner (argmax-sugar, nearest, rng tiebreak), then let the augmented seam
+    // OVERRIDE the choice over ALL visible candidates (fail-closed to the rule).
+    Cell rule_best = winners.size() == 1 ? winners[0] : rng.choice(winners);
+    int rule_idx = 0;
+    for (std::size_t i = 0; i < cands.size(); ++i) if (cands[i].cell == rule_best) { rule_idx = static_cast<int>(i); break; }
+    Cell best = cands[ba_augmented::pick(static_cast<int>(cands.size()), rule_idx)].cell;
 
     if (!(best == view.here())) view.move_to(best);
     sugar_ += view.harvest();
@@ -386,9 +392,31 @@ static int run_stream(int argc, char** argv) {
   return 0;
 }
 
+// AUGMENTED mode: mirrors run_stream but runs SILENT — only "ASK <n>" lines + one final
+// "END population=.. gini=.." metrics line.
+static int run_augmented(int argc, char** argv) {
+  std::uint64_t seed = 42; int steps = 60, n = 400;
+  for (int i = 1; i < argc; ++i) {
+    std::string a = argv[i];
+    if (a == "--seed" && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10);
+    else if (a == "--steps" && i + 1 < argc) steps = std::atoi(argv[++i]);
+    else if (a == "--n" && i + 1 < argc) n = std::atoi(argv[++i]);
+  }
+  ba_augmented::set(true);
+  SugarscapeModel m(n, 50, 50, 1, 6, 4, 5, 25, seed);
+  m.run(steps);
+  const auto& pop = m.data("population");
+  double g = gini(m.surviving_wealth());
+  std::printf("END population=%d gini=%.6f\n", (int)pop.back(), g);
+  std::fflush(stdout);
+  return 0;
+}
+
 int main(int argc, char** argv) {
-  for (int i = 1; i < argc; ++i)
+  for (int i = 1; i < argc; ++i) {
+    if (std::strcmp(argv[i], "--augmented") == 0) return run_augmented(argc, argv);
     if (std::strcmp(argv[i], "--stream") == 0) return run_stream(argc, argv);
+  }
 
   const std::string out = (argc > 1) ? argv[1] : "sugarscape.trace.json";
   SugarscapeModel m(/*n=*/400, /*width=*/50, /*height=*/50, /*growback=*/1, /*vision_max=*/6,

@@ -180,9 +180,27 @@ def test_trade_backend_selection_is_either_or():
         SugarscapeModel(n=5, exchange=True, decisions="both")  # 'both' is not an option
 
 
-def test_exchange_not_combined_with_single_good_llm_movement_in_stage_a():
-    with pytest.raises(NotImplementedError):
+def test_exchange_llm_movement_config2_contract():
+    """Config-2 (@security S-1/S-2 COND-PASS) opened per-agent LLM MOVEMENT over the two-good exchange,
+    but ONLY when trade stays the breed rule. The gate now encodes that contract."""
+
+    class _Stub:
+        def answer(self, prompt, *, sampling=None):
+            return "0"
+
+    # Fail-closed: llm_agents without a backend still refuses (cannot masquerade as plain).
+    with pytest.raises(ValueError):
         SugarscapeModel(n=5, exchange=True, llm_agents=True)
+    # LLM movement is NOT combined with an LLM/NN TRADE tier (@security HALT d for the evolve breed).
+    with pytest.raises(NotImplementedError):
+        SugarscapeModel(n=5, exchange=True, llm_agents=True, decisions="llm", backend=_Stub())
+    # Nor with the policy tier.
+    with pytest.raises(NotImplementedError):
+        SugarscapeModel(n=5, exchange=True, llm_agents=True, decisions="rule", policy=True,
+                        reproduction=True, backend=_Stub())
+    # The supported combination constructs: exchange + llm_agents + decisions='rule' + backend.
+    m = SugarscapeModel(n=5, seed=SEED, exchange=True, llm_agents=True, decisions="rule", backend=_Stub())
+    assert m._llm_movement_2g is True
 
 
 # -- (h) landscape SEPARATION knob: push each patch toward its locally-dominant good ---------------

@@ -27,6 +27,32 @@ include(joinpath(@__DIR__, "..", "src", "BaseAgent.jl"))
 using .BaseAgent
 import .BaseAgent: step!, move_to!, here      # capability-interface methods we extend
 
+# Route-C AUGMENTED decision seam (native-LLM mediation over stdio). Mirrors ports/c/core/ba_augmented.h
+# and the WASM model-access seam: when `--augmented` is set, each discrete choice is mediated by a host
+# (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule on any error. Inert otherwise. Indices are
+# 0-based on the wire (matching int_below), converted to Julia's 1-based indexing at the call site.
+const _BA_AUG = Ref(false)
+ba_augmented_set(on::Bool) = (_BA_AUG[] = on)
+function ba_augmented_pick(n::Int, rule::Int)::Int
+    (!_BA_AUG[] || n <= 0) && return rule
+    println("ASK $n"); flush(stdout)
+    line = readline(stdin)
+    isempty(line) && return rule                       # EOF -> fail closed
+    v = tryparse(Int, strip(line))
+    (v === nothing || v < 0 || v >= n) && return rule  # -1 / out-of-range / bad -> fail closed
+    return v
+end
+# Map a rule VALUE in the inclusive range [lo,hi] to the index protocol (choice space hi-lo+1, rule index
+# value-lo). Returns the host's chosen value, else the rule value (parity: inert => returns `value`).
+function ba_augmented_pick_range(lo::Int, hi::Int, value::Int)::Int
+    hi < lo && return value
+    n = hi - lo + 1
+    idx = value - lo
+    idx < 0 && (idx = 0)
+    idx >= n && (idx = n - 1)
+    return lo + ba_augmented_pick(n, idx)
+end
+
 const Cell = Tuple{Int,Int}
 
 # -------------------------------------------------------------------------------------------------
@@ -144,7 +170,16 @@ function step!(a::SugarAgent)::Bool
     max_sugar = maximum(c[2] for c in candidates)
     min_dist = minimum(c[3] for c in candidates if c[2] == max_sugar)
     winners = [c[1] for c in candidates if c[2] == max_sugar && c[3] == min_dist]
-    best_cell = length(winners) == 1 ? winners[1] : choice(cap(a, :rng), winners)
+    # PARITY: keep the len==1 fast path (which drew NO rng, as `choice` was never called). On a real tie
+    # draw the rule index exactly as `choice` did (int_below over the winners), then let the augmented seam
+    # override it (fail-closed to the rule; the seam consumes no rng). 0-based wire index -> 1-based Julia.
+    best_cell = if length(winners) == 1
+        winners[1]
+    else
+        rule = int_below(cap(a, :rng), length(winners))
+        idx = ba_augmented_pick(length(winners), rule)
+        winners[idx + 1]
+    end
 
     best_cell != here(v) && move_to!(v, best_cell)
     a.sugar += harvest!(v)          # harvest all sugar at the destination ...
@@ -331,7 +366,20 @@ function run_stream_sugarscape()
     return 0
 end
 
+# AUGMENTED mode: run with the stdio decision seam armed; clean stdout (only "ASK <n>" lines + one final
+# "END population=.. gini=.." metrics line — no human summary), so the host driver parses it unambiguously.
+function run_augmented_sugarscape()
+    seed = _sint("--seed", 42); steps = _sint("--steps", 40); n = _sint("--n", 400)
+    ba_augmented_set(true)
+    m, tr, population = run_sugarscape(steps = steps, n = n, seed = seed)
+    wealth = [a.sugar for a in m.agents]
+    println("END population=$(Int(population[end])) gini=$(round(gini(wealth), digits=6))")
+    flush(stdout)
+    return 0
+end
+
 function main()
+    "--augmented" in ARGS && return run_augmented_sugarscape()
     "--stream" in ARGS && return run_stream_sugarscape()
     m, tr, population = run_sugarscape(steps = 150, n = 400, seed = 42)
     path = joinpath(@__DIR__, "..", "out", "sugarscape.trace.json")

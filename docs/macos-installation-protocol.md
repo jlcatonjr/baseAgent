@@ -405,32 +405,43 @@ The manifest contains four pinned entries:
 
 | Entry | Description | Pinned Value |
 |-------|-------------|-------------|
-| `goose-binary` | Goose CLI binary (Homebrew) | SHA-256: `172a82829808953b6a2d1f7a895769370f4797229b6482a194a0c07641ecc1a9` |
+| `goose` | Goose CLI binary (Homebrew) | SHA-256: `172a82829808953b6a2d1f7a895769370f4797229b6482a194a0c07641ecc1a9` |
 | `goose-recipe-bundle` | baseAgent Goose recipe bundle | SHA-256: `475044bd3868cf973593ecb4db95747facdae68806372962882c973a2de62fda` |
-| `ollama-runtime` | Ollama binary | SHA-256 digest of installed `ollama` binary |
-| `model-reference` | qwen3:8b model | SHA-256 digest of model manifest |
+| `ollama` | Ollama binary | SHA-256 digest of installed `ollama` binary |
+| `model` | qwen3:8b model | SHA-256 digest of model manifest |
 
 ### 6.3 Verify Pins Programmatically
 
+**Schema-validate** a (strict-schema) manifest with the module CLI — positional `<manifest>`, no
+`verify` subcommand:
+
 ```bash
-python3 -c "
-from serve.deploy.supply_chain_verifier import load_manifest, verify_pins
-manifest = load_manifest('serve/deploy/supply-chain-pins.goose-backend.mac.json')
-results = verify_pins(manifest)
-for r in results:
-    print(f'{r.name}: {\"PASS\" if r.verified else \"FAIL\"} (expected={r.expected[:16]}..., actual={r.actual[:16] if r.actual else \"MISSING\"}...)')
-"
+python3 -m scripts.supply_chain_pins serve/deploy/supply-chain-pins.goose-backend.json
 ```
 
-**Expected output:**
-```
-goose-binary: PASS (expected=172a82829808953b..., actual=172a82829808953b...)
-goose-recipe-bundle: PASS (expected=475044bd3868cf97..., actual=475044bd3868cf97...)
-ollama-runtime: PASS (expected=..., actual=...)
-model-reference: PASS (expected=..., actual=...)
+**Digest verification is programmatic and fail-closed.** The real API is
+`verify_pins(manifest, resolver, *, present_keys=None) -> AttestationRecord` — you pass a `resolver`
+that maps each pin to the digest actually installed on this host; `verify_pins` **RAISES
+`PinVerificationError` on any mismatch, missing, or unpinned-but-present dependency**, and on success
+returns a single **UNSIGNED** `AttestationRecord` (a description of what was checked — NOT per-pin
+PASS/FAIL objects, and NOT a cryptographic attestation). Sketch:
+
+```python
+from scripts.supply_chain_pins import load_manifest, verify_pins, PinVerificationError
+manifest = load_manifest('serve/deploy/supply-chain-pins.goose-backend.json')
+try:
+    record = verify_pins(manifest, my_host_digest_resolver)   # resolver: name -> installed sha256
+    print("ALL PINS VERIFIED:", [e["name"] for e in record.verified])
+except PinVerificationError as e:
+    print("PIN MISMATCH — do not proceed:", e)                # supply-chain tamper / version drift
 ```
 
-> **If any pin is FAIL:** Do not proceed. Reinstall the failing component and re-verify. A pin mismatch indicates supply-chain tampering or version drift.
+> Note: the hand-maintained `…goose-backend.mac.json` uses a looser schema (its `ollama`/`model`
+> entries omit `source`/`sha256`), so `load_manifest` — which enforces the strict schema — will not
+> load it directly. For the macOS components, verify the `goose`/`ollama`/`model` digests against the
+> pinned values in §6.2 using the manual step in §6.4.
+
+> **If any pin fails:** Do not proceed. Reinstall the failing component and re-verify. A pin mismatch indicates supply-chain tampering or version drift.
 
 ### 6.4 Manual Goose Binary Verification
 
@@ -464,7 +475,7 @@ GV1 (Governance Version 1) enforces decision-signing using an HMAC key. On macOS
 ```bash
 # Generate a 32-byte random key and store in Keychain
 KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
-security add-generic-password -a "$USER" -s "baseAgent-gv1-signing-key" -w "$KEY" -U
+security add-generic-password -a "$USER" -s "baseagent-decision-key" -w "$KEY" -U
 # Clear the key from shell history
 unset KEY
 history -d $(history 1)
@@ -475,7 +486,7 @@ history -d $(history 1)
 ### 7.3 Verify the Key is Stored
 
 ```bash
-security find-generic-password -a "$USER" -s "baseAgent-gv1-signing-key" -w
+security find-generic-password -a "$USER" -s "baseagent-decision-key" -w
 ```
 
 **Expected output:** A 64-character hex string (the signing key).
@@ -503,20 +514,25 @@ governed
 
 ### 7.5 Run the GV1 Verification Script
 
+The script REQUIRES `AGENTTEAMS_DECISION_SIGNING_KEY` in the environment (inject it per-command from
+Keychain service `baseagent-decision-key`); with no key it prints a notice and exits 2.
+
 ```bash
-python3 scripts/verify_decision_signing.py
+AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-decision-key -w)" \
+  python3 scripts/verify_decision_signing.py
 ```
 
-**Expected output:**
+**Expected output** (7 fail-closed checks, each `[ok  ]`):
 ```
-GV1 Decision-Signing Verification
-==================================
-Key custody: Keychain ............ PASS
-Marker file: signing-governed.marker .... PASS
-HMAC round-trip .................. PASS
-Fail-closed enforcement .......... PASS
+  [ok  ] enforce_decision_signing switch reads TRUE
+  [ok  ] a correctly-signed authorizing row CLEARS
+  [ok  ] an unsigned row is REFUSED (signing active)
+  [ok  ] a wrong-signature row is REFUSED
+  [ok  ] a non-roster author is REFUSED (no self-clear)
+  [ok  ] switch ON + signing inactive REFUSES an unsigned row
+  [ok  ] switch OFF falls back to author-only (switch confirmed to gate)
 
-Result: ALL CHECKS PASSED
+  ALL CHECKS PASSED (7/7)
 ```
 
 > **If any check fails:** The verification script provides diagnostic output. Common issues:
@@ -624,10 +640,10 @@ The `.claude/settings.json` file contains a `sandbox` block that denies writes t
 
 ```
 denyWrite:
-  - augment/agent-privilege.json
-  - augment/roster.json
-  - augment/ledger.json
-  - serve/deploy/control-plane/
+  - references/agent-privilege.json
+  - .claude/hooks/constitutional-gate.py
+  - references/security-approvers.txt
+  - references/security-decisions.log.csv
 ```
 
 > **Critical lesson (2026-08-27 incident):** An unconfined raw terminal ran Seatbelt escape-test probes, which wrote to `agent-privilege.json`, `roster.json`, and `ledger.json`. The operator restored from backup. **Always run escape tests through the confined Claude Code Bash tool, never through a raw terminal.**
@@ -776,13 +792,13 @@ ollama run qwen3:8b "hello"
 
 **Fix:**
 1. Open **Keychain Access** app
-2. Search for `baseAgent-gv1-signing-key`
+2. Search for `baseagent-decision-key`
 3. Right-click → "Get Info" → "Access" tab
 4. Add your terminal app (e.g., Terminal, iTerm2, or the process running tests) and set to "Always Allow"
 
 Alternatively, re-store the key:
 ```bash
-security add-generic-password -a "$USER" -s "baseAgent-gv1-signing-key" -w "$KEY" -U
+security add-generic-password -a "$USER" -s "baseagent-decision-key" -w "$KEY" -U
 ```
 
 ### 11.7 Python Import Errors
@@ -836,12 +852,12 @@ conda install pytest pytest-timeout
 **Fix:**
 ```bash
 # Restore from git (if committed)
-git checkout -- augment/agent-privilege.json augment/roster.json augment/ledger.json
+git checkout -- references/agent-privilege.json references/security-approvers.txt references/security-decisions.log.csv
 
 # Or restore from backup if available
-cp backup/agent-privilege.json augment/agent-privilege.json
-cp backup/roster.json augment/roster.json
-cp backup/ledger.json augment/ledger.json
+cp backup/agent-privilege.json references/agent-privilege.json
+cp backup/security-approvers.txt references/security-approvers.txt
+cp backup/security-decisions.log.csv references/security-decisions.log.csv
 ```
 
 **Prevention:** Always run escape tests through the confined Claude Code Bash tool, never through a raw terminal. See `docs/runbooks/os-enforced-confinement-macos.md`.
@@ -962,7 +978,7 @@ shasum -a 256 "$(which goose)"
 
 # Full programmatic verification
 python3 -c "
-from serve.deploy.supply_chain_verifier import load_manifest, verify_pins
+from scripts.supply_chain_pins import load_manifest, verify_pins
 m = load_manifest('serve/deploy/supply-chain-pins.goose-backend.mac.json')
 for r in verify_pins(m):
     print(f'{r.name}: {\"PASS\" if r.verified else \"FAIL\"}')
@@ -973,7 +989,7 @@ for r in verify_pins(m):
 ```bash
 # Store key in Keychain
 KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
-security add-generic-password -a "$USER" -s "baseAgent-gv1-signing-key" -w "$KEY" -U
+security add-generic-password -a "$USER" -s "baseagent-decision-key" -w "$KEY" -U
 unset KEY
 
 # Activate enforcement

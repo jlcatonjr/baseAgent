@@ -115,7 +115,7 @@ contract [`wit/baseagent-abm.wit`](../../../wit/baseagent-abm.wit) and the
 `Projects/CapabilityArchitecture/` (doc 04 on WASM-as-metalanguage, doc 05 on SES–WASM, doc 08
 on the language ports); the freshest validation records — §F3 AFFIRMED and the RB1 deny-probe
 PASS — are in
-[`development/G-validation-evidence.md`](../../../Projects/CapabilityArchitecture/development/G-validation-evidence.md)
+[`Projects/CapabilityArchitecture/development/G-validation-evidence.md`](../../../Projects/CapabilityArchitecture/development/G-validation-evidence.md)
 and [`serve/deploy/denyprobe/`](../../../serve/deploy/denyprobe/); the two permanent residuals
 are tracked in [`docs/residuals-register.md`](../../../docs/residuals-register.md). For the
 non-WASM foundations (the agent model, endowment, the canonical models), see the companion

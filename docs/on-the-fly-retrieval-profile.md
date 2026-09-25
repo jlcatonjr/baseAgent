@@ -90,8 +90,8 @@ This profile has two halves; only the first is a real, present implementation as
 — do not read the second as also shipped.
 
 - **Allowlist + tiering (real, present):** `agentteams.research.reputable` (installed via `pip
-  install agentteams[research]`, or this repo's own `research` optional-dependency group — see
-  `pyproject.toml`) — a `ReputableSourceAllowlist` built from a data-driven `AllowlistConfig`
+  install agentteams[research]`, declared in the upstream `researchteam`/`agentteams` package — this
+  derived repo has no `pyproject.toml` of its own) — a `ReputableSourceAllowlist` built from a data-driven `AllowlistConfig`
   (tier/type per domain, optional path-scoping, topic-keyword routing), with a public `tier_of
   (url)` and an honest-empty `reputable_sources(...) → []`. Generalized from the pattern originally
   built in LingoFriend `b6579ad` (`knowledge/reputable.py`) — that commit is this pattern's

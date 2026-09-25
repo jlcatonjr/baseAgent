@@ -17,6 +17,7 @@
 // No model back-reference, no whole-grid handle. Capabilities flow strictly downward from the model.
 
 import { Agent, Model, Grid, RandomActivation, maybeHarden } from "../core/index.mjs";
+import * as augmented from "../core/augmented.mjs";   // Route-C native-LLM decision seam (inert unless armed)
 
 /**
  * A POLA-faithful capability: answer the Schelling agent's two questions, expose no neighbours.
@@ -36,6 +37,9 @@ function makeNeighbourCensus(locale, ownKind, moveRadius) {
       return [same, other];
     },
     emptyCells: () => locale.emptyCells(moveRadius),
+    /** Same-kind fraction the owner would see AT `cell` (the rich augmented option value). ownKind stays
+     *  captured here; the locale reads neighbour kinds internally and returns only the fraction. */
+    fracAt: (cell) => locale.fracAt(cell, ownKind),
     moveTo: (cell) => locale.moveTo(cell),
   });
 }
@@ -57,8 +61,23 @@ export class SchellingAgent extends Agent {
   step() {
     if (this.happy()) return;
     const census = this.cap("census");
-    const empties = census.emptyCells();
-    if (empties.length) census.moveTo(this.cap("rng").choice(empties));
+    let empties = census.emptyCells();
+    if (empties.length > 8) empties = empties.slice(0, 8);   // cap 8 to match the WASM host
+    const n = empties.length;
+    if (n > 0) {
+      // UNIFORM DECISION (matches the WASM host and the C/C++/Rust/Julia ports): options =
+      // {wire 0: STAY, wire 1..n: move to one of up to 8 nearby empty cells}, each labelled with its
+      // pre-computed same-kind fraction. The rich prompt is built host-side from the emitted fractions.
+      const [same, other] = census.sameOtherCounts();
+      const t = same + other;
+      const ctx = [t ? same / t : 1.0, ...empties.map((c) => census.fracAt(c))];  // option 0 = STAY
+      // PARITY: the rule moves to a RANDOM empty (never stays) — draw intBelow(n) exactly as before and
+      // map to wire index 1..n. The augmented seam may override to any of the n+1 options (incl. STAY),
+      // fail-closed to this rule when the host is absent.
+      const rule = 1 + this.cap("rng").intBelow(n);
+      const pick = augmented.pickCtx(n + 1, rule, ctx);
+      if (pick > 0) census.moveTo(empties[pick - 1]);         // pick === 0 → STAY (no move)
+    }
   }
 }
 

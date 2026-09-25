@@ -15,6 +15,7 @@
 // privately in the view's closure. endowment.names() === ["sugar","rng"] (rng added for the rule-M random tie-break).
 
 import { Agent, Model, Grid, RandomActivation, maybeHarden } from "../core/index.mjs";
+import * as augmented from "../core/augmented.mjs";   // Route-C native-LLM decision seam (inert unless armed)
 
 /** A grid of sugar values with a fixed per-cell capacity and a growback rule (model-owned). */
 class SugarField {
@@ -108,7 +109,10 @@ export class SugarAgent extends Agent {
     let minDist = Infinity;
     for (const c of candidates) if (c[1] === maxSugar && c[2] < minDist) minDist = c[2];
     const winners = candidates.filter((c) => c[1] === maxSugar && c[2] === minDist);
-    const bestCell = (winners.length === 1 ? winners[0] : rng.choice(winners))[0];
+    // PARITY: draw the rule winner index exactly as choice() would (intBelow only when >1 winner), then
+    // let the augmented seam override the choice over the winners (fail-closed to the rule).
+    const wi = winners.length === 1 ? 0 : rng.intBelow(winners.length);
+    const bestCell = winners[augmented.pick(winners.length, wi)][0];
     const [hx, hy] = view.here();
     if (bestCell[0] !== hx || bestCell[1] !== hy) view.moveTo(bestCell);
     this.sugar += view.harvest();

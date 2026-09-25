@@ -42,6 +42,7 @@
  */
 #include "core/ba_core.h"
 #include "core/ba_trace.h"
+#include "core/ba_augmented.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -263,7 +264,11 @@ static bool dga_move_step(ba_agent *self) {
     for (i = 0; i < n; ++i) if (scored[i] == best && cand[i].dist < min_dist) min_dist = cand[i].dist;
     int win[64], nw = 0;
     for (i = 0; i < n; ++i) if (scored[i] == best && cand[i].dist == min_dist) win[nw++] = i;
-    Cand pick = cand[win[nw == 1 ? 0 : (int)ba_rng_int_below(a->rng, (uint32_t)nw)]];
+    /* PARITY: the rule's pick is the argmax-then-nearest-then-rng winner (an index into cand[0..n)); draw
+     * it exactly as before, then let the augmented seam OVERRIDE the choice over ALL n visible candidates
+     * (fail-closed to the rule when the host is absent). */
+    int rule_idx = win[nw == 1 ? 0 : (int)ba_rng_int_below(a->rng, (uint32_t)nw)];
+    Cand pick = cand[ba_augmented_pick(n, rule_idx)];
     if (pick.x != a->x || pick.y != a->y) view_move(a, pick.x, pick.y);
     view_harvest_both(a);
     return true;
@@ -962,11 +967,39 @@ static int dga_stream(int argc, char **argv) {
     return 0;
 }
 
+/* AUGMENTED mode (native-LLM seam): mirrors dga_stream but runs SILENT — only "ASK <n>" lines (from the
+ * movement seam; trade stays rule) and one final "END population=.." metrics line. */
+static int dga_augmented(int argc, char **argv) {
+    const int W = 50, H = 50;
+    long seed = 42; int steps = 100;
+    int split = s_has(argc, argv, "--split");
+    int basic = s_has(argc, argv, "--basic");
+    if (s_has(argc, argv, "--evolve-breed")) basic = 0;
+    double crossover = 0.5;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))      seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps")))     steps = atoi(v);
+    if ((v = s_val(argc, argv, "--crossover"))) crossover = atof(v);
+    int n = split ? 2000 : 250;
+    if ((v = s_val(argc, argv, "--n")))         n = atoi(v);
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    ba_augmented_set(1);
+    Model *m = model_new(n, W, H, 1, /*vision*/6, /*metab*/4, /*spice_metab*/4,
+                         /*sugar*/5, 25, /*spice*/5, 25, crossover, (uint64_t)seed, split, basic);
+    for (int t = 1; t <= steps; ++t) { model_step(m); if (m->n == 0) break; }
+    printf("END population=%zu\n", m->n);
+    fflush(stdout);
+    model_free(m);
+    return 0;
+}
+
 /* ============================================================================================ */
 int main(int argc, char **argv) {
     if (argc >= 2 && strcmp(argv[1], "--selftest") == 0) return run_selftest();
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i) {
+        if (strcmp(argv[i], "--augmented") == 0) return dga_augmented(argc, argv);
         if (strcmp(argv[i], "--stream") == 0) return dga_stream(argc, argv);
+    }
     /* OPT-IN flags, combinable in any order:
      *   --split   supply-chain split map (else the canonical opposed two-good peaks)
      *   --basic   all-Basic breed (else the default breeds="evolve" mixed+GA breed)

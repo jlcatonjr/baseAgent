@@ -34,10 +34,34 @@ leak ledger" at the bottom of this file. Run: ``python3 tests/test_schelling.py`
 """
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+
+
+# A sentinel option meaning "do not relocate this tick" (wire index 0 = STAY). Kept module-level so the
+# LLM agent can test identity against the chosen option.
+_STAY = object()
+
+
+def build_schelling_prompt(n: int, fracs, mode: str = "rich") -> str:
+    """The SHARED cross-substrate Schelling decision prompt — byte-identical (modulo float formatting) to
+    experiments/battery/native_augmented_host.mjs::buildSchellingPrompt and the WASM host, so the LLM sees
+    the same prompt regardless of language. `fracs` are the per-option same-kind fractions (option 0 =
+    STAY). `mode` "rich" (default) lists each option with its pre-computed fraction; "minimal" gives only
+    the count."""
+    if mode == "minimal" or not fracs:
+        return f"Choose one of {n} legal options; reply ONLY an integer index in [0,{n - 1}]."
+    opts = [
+        (f"{k}: STAY (fraction {f:.2f})" if k == 0 else f"{k}: move (fraction {f:.2f})")
+        for k, f in enumerate(fracs)
+    ]
+    return (
+        "Pick the option with the highest same-kind fraction (pre-computed). "
+        "Reply with ONLY the integer index.\n" + "\n".join(opts)
+    )
 
 from baseagent import Agent, Capability, Grid, Model, RandomActivation  # noqa: E402
 
@@ -181,23 +205,45 @@ class LLMSchellingAgent(SchellingAgent):
         self.decide_reason = None
 
     def step(self) -> None:
-        self.decided_by = None          # no decision unless we actually relocate this tick
+        self.decided_by = None          # no decision unless we actually invoke the LLM this tick
         if self.happy():
             return
         census = self.cap("census")
         empties = census.empty_cells()
         if not empties:
             return
-        census.move_to(self._choose_move(empties))
+        target = self._choose_move()
+        if target is not _STAY:                              # wire index 0 = STAY (no relocation)
+            census.move_to(target)
 
-    def _choose_move(self, empties):
+    def _choose_move(self):
+        """UNIFORM DECISION (matches the WASM host and the C/C++/Rust/Julia/endojs ports): options =
+        {index 0: STAY, index 1..n: move to one of up to 8 nearby empty cells}, each labelled with its
+        pre-computed same-kind fraction, presented via the shared cross-substrate prompt. The rule moves
+        to a RANDOM empty (never stays); the LLM may override to any option (incl. STAY), fail-closed to
+        the rule."""
         from augment.llm_choice import request_choice
+        census = self.cap("census")
         rng = self.cap("rng")
+        cands = census.candidate_social_counts()             # [(cell, same, other), ...]
+        if len(cands) > 8:
+            cands = cands[:8]                                # cap 8 to match the WASM host
+        move_cells = [c for (c, _s, _o) in cands]
+        # Option 0 = STAY: the same-kind fraction the agent sees where it stands now.
+        cur_same, cur_other = census.same_other_counts()
+        cur_total = cur_same + cur_other
+        fracs = [cur_same / cur_total if cur_total else 1.0]
+        for (_cell, same, other) in cands:                   # options 1..n = prospective fractions
+            total = same + other
+            fracs.append(same / total if total else 1.0)
+        options = [_STAY] + move_cells                       # index into `options` == wire index
+        mode = os.environ.get("BATTERY_PROMPT_MODE", "rich")
+        prompt = build_schelling_prompt(len(options), fracs, mode)
         choice = request_choice(
             self.cap("model"),
-            empties,
-            describe=lambda cell: f"empty cell at {cell}",   # a legal move target — no model params
-            default=lambda: rng.choice(empties),             # fail-closed to the random Schelling move
+            options,
+            default=lambda: rng.choice(move_cells),          # rule: random empty (never STAY)
+            prompt=prompt,
         )
         self.decided_by = choice.decided_by
         self.decide_reason = choice.reason

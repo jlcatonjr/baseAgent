@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 728 1098" width="728" height="1098" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><polygon points="0,0 10,5 0,10" fill="#475569"/></marker></defs><rect x="0" y="0" width="728" height="1098" fill="#ffffff"/>
+<text x="40" y="36" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="20" font-weight="800" fill="#0f172a">Schelling — base workflow (no LLM)</text><text x="40" y="58" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12" fill="#475569">per tick: activate agents (random) → satisfaction test → relocate-by-rule → record</text>
+<path d="M 524.0 174 L 524.0 228" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 524.0 294 L 524.0 348" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 524.0 414 L 524.0 441.0 L 204.0 441.0 L 204.0 468" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<text x="364.0" y="436.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#475569">no · unhappy</text>
+<path d="M 524.0 414 L 524.0 828" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="490.0" y="610.0" width="68" height="15" rx="4" fill="#ffffff" opacity="0.92"/><text x="524.0" y="621.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="10" fill="#475569">yes · stay</text>
+<path d="M 204.0 534 L 204.0 588" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 204.0 654 L 204.0 708" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<path d="M 204.0 774 L 204.0 801.0 L 524.0 801.0 L 524.0 828" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="none" marker-end="url(#arrow)"/>
+<rect x="384.0" y="108" width="280" height="66" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.7"/>
+<text x="524.0" y="139.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#334155">for each agent</text>
+<text x="524.0" y="156.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#334155">random activation order</text>
+<rect x="384.0" y="228" width="280" height="66" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.7"/>
+<text x="524.0" y="259.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">count same / other neighbours</text>
+<text x="524.0" y="276.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#0f172a">NeighbourCensus.same_other_counts</text>
+<path d="M 524.0 345.0 L 664.0 381.0 L 524.0 417.0 L 384.0 381.0 Z" fill="#fef3c7" stroke="#d69e2e" stroke-width="2"/>
+<text x="524.0" y="385.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#713f12">% same ≥ threshold?</text>
+<text x="524.0" y="430.0" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.2" fill="#475569">isolated ⇒ content</text>
+<rect x="64.0" y="468" width="280" height="66" rx="9" fill="#ffffff" stroke="#64748b" stroke-width="1.7"/>
+<text x="204.0" y="499.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">list empty cells ≤ move_radius</text>
+<text x="204.0" y="516.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#0f172a">NeighbourCensus.empty_cells</text>
+<rect x="64.0" y="588" width="280" height="66" rx="9" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.7"/>
+<text x="204.0" y="619.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#064e3b">pick random empty cell</text>
+<text x="204.0" y="636.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#064e3b">rng.choice — LLM-replaceable seam</text>
+<rect x="64.0" y="708" width="280" height="66" rx="9" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.7"/>
+<text x="204.0" y="739.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#1e1b4b">relocate</text>
+<text x="204.0" y="756.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#1e1b4b">move_to(cell)</text>
+<rect x="384.0" y="828" width="280" height="66" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.7"/>
+<text x="524.0" y="859.75" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#134e4a">record segregation, unhappy</text>
+<text x="524.0" y="876.25" text-anchor="middle" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.6" fill="#134e4a">after full sweep</text>
+<rect x="162.0" y="958" width="404" height="96" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1"/>
+<text x="178.0" y="979" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="700" fill="#0f172a">Visual grammar (same in every graph)</text>
+<rect x="178.0" y="989" width="15" height="14" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/><text x="199.0" y="1000" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">perceive world</text>
+<rect x="376.0" y="989" width="15" height="14" rx="3" fill="#ecfdf5" stroke="#0f9d6e" stroke-width="1.6"/><text x="397.0" y="1000" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">decide · rule (LLM-replaceable seam)</text>
+<rect x="178.0" y="1009" width="15" height="14" rx="3" fill="#eef2ff" stroke="#3b4cca" stroke-width="1.6"/><text x="199.0" y="1020" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">act on world</text>
+<rect x="376.0" y="1009" width="15" height="14" rx="3" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/><text x="397.0" y="1020" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">update / record metric</text>
+<rect x="178.0" y="1029" width="15" height="14" rx="3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/><text x="199.0" y="1040" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">per-agent / period loop</text>
+<rect x="376.0" y="1029" width="15" height="14" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/><text x="397.0" y="1040" font-family="-apple-system,BusinessSans,Segoe UI,Helvetica,Arial,sans-serif" font-size="9.3" fill="#475569">◇ diamond = decision branch</text>
+</svg>

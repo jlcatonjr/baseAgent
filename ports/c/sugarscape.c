@@ -21,6 +21,7 @@
  */
 #include "core/ba_core.h"
 #include "core/ba_trace.h"
+#include "core/ba_augmented.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -123,7 +124,10 @@ static bool sugar_step(ba_agent *self) {
     int win[64], nw = 0;
     for (int i = 0; i < n; ++i)
         if (cand[i].sugar == max_sugar && cand[i].dist == min_dist) win[nw++] = i;
-    Candidate best = cand[win[nw == 1 ? 0 : (int)ba_rng_int_below(e->rng, (uint32_t)nw)]];
+    /* PARITY: draw the rule's winner index (argmax-sugar, nearest, rng tiebreak), then let the augmented
+     * seam OVERRIDE the choice over ALL n visible candidates (fail-closed to the rule). */
+    int rule_idx = win[nw == 1 ? 0 : (int)ba_rng_int_below(e->rng, (uint32_t)nw)];
+    Candidate best = cand[ba_augmented_pick(n, rule_idx)];
     if (best.x != a->x || best.y != a->y) view_move(view, best.x, best.y);
     a->sugar += view_harvest(view);
     a->sugar -= a->metabolism;
@@ -320,10 +324,35 @@ static int sugar_stream(int argc, char **argv) {
     return 0;
 }
 
+/* AUGMENTED mode (native-LLM seam): mirrors sugar_stream setup but runs SILENT — only "ASK <n>" lines
+ * (from the movement seam) and one final "END population=.. gini=.." metrics line. */
+static int sugar_augmented(int argc, char **argv) {
+    const int W = 50, H = 50;
+    long seed = 42; int steps = 120, n = 400;
+    const char *v;
+    if ((v = s_val(argc, argv, "--seed")))  seed = atol(v);
+    if ((v = s_val(argc, argv, "--steps"))) steps = atoi(v);
+    if ((v = s_val(argc, argv, "--n")))     n = atoi(v);
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    ba_augmented_set(1);
+    SugarModel *m = sugar_new(n, W, H, 1, 6, 4, 5, 25, (uint64_t)seed);
+    for (int t = 1; t <= steps; ++t) sugar_step_tick(m);
+    int *wealth = malloc((m->n ? m->n : 1) * sizeof(int));
+    for (size_t i = 0; i < m->n; ++i) wealth[i] = ((SugarAgent *)m->pop[i])->sugar;
+    double g = gini(wealth, m->n);
+    free(wealth);
+    printf("END population=%zu gini=%.6f\n", m->n, g);
+    fflush(stdout);
+    sugar_free(m);
+    return 0;
+}
+
 /* ============================================================================================ */
 int main(int argc, char **argv) {
-    for (int i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i) {
+        if (strcmp(argv[i], "--augmented") == 0) return sugar_augmented(argc, argv);
         if (strcmp(argv[i], "--stream") == 0) return sugar_stream(argc, argv);
+    }
 
     const int N = 400, W = 50, H = 50, STEPS = 120;
     const long SEED = 42;

@@ -31,6 +31,32 @@ include(joinpath(@__DIR__, "..", "src", "BaseAgent.jl"))
 using .BaseAgent
 import .BaseAgent: step!            # the only capability-interface method we extend
 
+# Route-C AUGMENTED decision seam (native-LLM mediation over stdio). Mirrors ports/c/core/ba_augmented.h
+# and the WASM model-access seam: when `--augmented` is set, each discrete choice is mediated by a host
+# (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule on any error. Inert otherwise. Indices are
+# 0-based on the wire (matching int_below), converted to Julia's 1-based indexing at the call site.
+const _BA_AUG = Ref(false)
+ba_augmented_set(on::Bool) = (_BA_AUG[] = on)
+function ba_augmented_pick(n::Int, rule::Int)::Int
+    (!_BA_AUG[] || n <= 0) && return rule
+    println("ASK $n"); flush(stdout)
+    line = readline(stdin)
+    isempty(line) && return rule                       # EOF -> fail closed
+    v = tryparse(Int, strip(line))
+    (v === nothing || v < 0 || v >= n) && return rule  # -1 / out-of-range / bad -> fail closed
+    return v
+end
+# Map a rule PRICE in the inclusive range [lo,hi] to the index protocol (choice space hi-lo+1, rule index
+# value-lo). Returns the host's chosen price, else the rule price (parity: inert => returns `value`).
+function ba_augmented_pick_range(lo::Int, hi::Int, value::Int)::Int
+    hi < lo && return value
+    n = hi - lo + 1
+    idx = value - lo
+    idx < 0 && (idx = 0)
+    idx >= n && (idx = n - 1)
+    return lo + ba_augmented_pick(n, idx)
+end
+
 # -------------------------------------------------------------------------------------------------
 # The market institution (order book) — owned by the MODEL, never handed to an agent directly.
 # -------------------------------------------------------------------------------------------------
@@ -151,12 +177,16 @@ function step!(a::ZITrader)::Bool
         return false
     end
 
-    # ZI-C: post a RANDOM price inside the no-loss budget constraint.
+    # ZI-C: post a RANDOM price inside the no-loss budget constraint. PARITY: draw the rule price exactly
+    # as before, then route it through the augmented seam (fail-closed to the rule price; consumes no rng).
     if a.role === :buyer
-        price = randint(rng, 1, a.valuation)             # buyer never bids above its value
+        rule_price = randint(rng, 1, a.valuation)         # buyer never bids above its value
+        price = ba_augmented_pick_range(1, a.valuation, rule_price)
         result = post_bid!(market, price)
     else
-        price = randint(rng, a.valuation, ceiling(market))  # seller never asks below its cost
+        ceil = ceiling(market)
+        rule_price = randint(rng, a.valuation, ceil)      # seller never asks below its cost
+        price = ba_augmented_pick_range(a.valuation, ceil, rule_price)
         result = post_ask!(market, price)
     end
     if result !== nothing                                # my own order crossed and executed now
@@ -346,7 +376,22 @@ function run_stream_zi()
     return 0
 end
 
+# AUGMENTED mode: run with the stdio decision seam armed; clean stdout (only "ASK <n>" lines + one final
+# "END ce_price=.. mean_price=.. efficiency=.. trades=.." metrics line), so the host driver parses it.
+function run_augmented_zi()
+    seed = _sint("--seed", 42); periods = _sint("--steps", 25)
+    ba_augmented_set(true)
+    r = run_simulation(seed = seed, periods = periods)
+    # Normalize non-finite mean (zero trades under a degenerate stub) to 0 so the END line always parses.
+    mean_price = isfinite(r.mean_price_all) ? r.mean_price_all : 0.0
+    println("END ce_price=$(round(r.ce_price, digits=6)) mean_price=$(round(mean_price, digits=6)) " *
+            "efficiency=$(round(r.efficiency, digits=6)) trades=$(round(r.trades_per_period_mean, digits=6))")
+    flush(stdout)
+    return 0
+end
+
 function main()
+    "--augmented" in ARGS && return run_augmented_zi()
     "--stream" in ARGS && return run_stream_zi()
     r = run_simulation(seed = 0, periods = 25)
     path = joinpath(@__DIR__, "..", "out", "zi_traders.trace.json")
