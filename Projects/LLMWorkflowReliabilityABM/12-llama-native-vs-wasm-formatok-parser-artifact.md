@@ -3,8 +3,8 @@
 **Project:** LLMWorkflowReliabilityABM — multi-substrate ABM/LLM reliability battery
 **Date:** 2026-09-24
 **Author:** james@visualknowledge.us (analysis run under Claude)
-**Status:** Findings report — audited and revised (see §8)
-**Scope:** Schelling seam, rich prompt, paid battery (`paid-schelling-rich`), pass 1 in progress
+**Status:** Findings report — audited and revised (see §8); **remediated + verified — see Appendix C** for the v1-strict corrected 12-substrate results.
+**Scope:** Schelling seam, rich prompt, paid battery (`paid-schelling-rich` v0 baseline + `paid-schelling-llama-v1` corrected)
 
 ---
 
@@ -280,3 +280,42 @@ raw="0"                             native=0        wasm=0
   but its last resort is `return ints[-1][1]`, `:68`), so it extracts the step digit from a preamble
   just like the WASM regex. It is the python path's parser and must be **replaced**, not used as the
   strict basis.
+
+---
+
+## Appendix C — v1-strict corrected results (2026-09-25)
+
+The strict-parser remediation (`experiments/battery/tests/parse_index_ref.mjs`, wired into the native
+host, WASM host, and python `parse_index`/`parse_int_in_range`) was implemented and the affected cells
+re-run. Two python-native confounds were resolved to make the 12th substrate comparable:
+
+1. **max_tokens** — `run_inloop` applied a uniform `--max-tokens`; fixed to **per-model** values matching
+   the node path (`openrouter_backend.mjs` BATTERY_MODELS): 8 for the instruct models (forces a bare
+   index; more budget lets them ramble into prose the strict parser rejects), 2000 for gpt-5-nano.
+2. **format_ok denominator** — `run_inloop`'s recorded `format_ok` is diluted by per-run call-cap
+   fallbacks (decisions after the budget is spent). The comparable metric (matching the node path's
+   `accepted / actual-API-calls`) is obtained by **capturing raw completions and re-parsing** them
+   (`experiments/battery/tests/reparse_ab.py`), counting valid picks over actual calls only.
+
+### Corrected `format_ok` — schelling, rich prompt, v1-strict (all 12 substrates comparable)
+
+| language | compile | gpt-5-nano | qwen-2.5-7b | llama-3.1-8b | mistral-nemo | jev-1.13 |
+|---|---|---|---|---|---|---|
+| python | native | 1.00 | 1.00 | **0.86** | 1.00 | 1.00 |
+| python | wasm | 1.00 | 1.00 | **0.84** | 1.00 | 1.00 |
+| c | native | 1.00 | 1.00 | **0.85** | 1.00 | 1.00 |
+| c | wasm | 1.00 | 1.00 | **0.85** | 1.00 | 1.00 |
+| cpp | native | 1.00 | 1.00 | **0.85** | 1.00 | 1.00 |
+| cpp | wasm | 1.00 | 1.00 | **0.87** | 1.00 | 1.00 |
+| rust | native | 1.00 | 1.00 | **0.85** | 1.00 | 1.00 |
+| rust | wasm | 1.00 | 1.00 | **0.85** | 1.00 | 1.00 |
+| julia | native | 1.00 | 1.00 | **0.86** | 1.00 | 1.00 |
+| julia | wasm | 1.00 | 1.00 | **0.86** | 1.00 | 1.00 |
+| endojs | native | 1.00 | 1.00 | **0.86** | 1.00 | 1.00 |
+| endojs | wasm | 1.00 | 1.00 | **0.86** | 1.00 | 1.00 |
+
+**Outcome.** The native↔WASM parser artifact is eliminated: **llama-3.1-8b is uniform at ~0.85 across
+every language × compile-target** (v0 was native 0.667 / wasm 0.999). The other four models are 1.00
+everywhere — the strict rule does not affect clean-integer responders. `format_ok` is now genuinely
+cross-substrate comparable. The A/B same-string re-parse (§5) confirmed causality: on identical strings,
+v0-wasm/python accept the step-digit that v1 rejects (llama −0.22), with zero delta for the other models.

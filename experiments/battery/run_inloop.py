@@ -27,15 +27,19 @@ from datetime import datetime, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 
+# Per-model `max_tokens`: MATCHES the node path (experiments/battery/openrouter_backend.mjs BATTERY_MODELS)
+# so python-native is apples-to-apples with the compiled/WASM substrates — instruct models get 8 (forces a
+# bare integer index; more budget lets them ramble into prose the strict parser rejects), gpt-5-nano is a
+# reasoning model needing 2000. When set, it OVERRIDES the --max-tokens flag; models without it fall back.
 DEFAULT_MODELS = [
-    {"slug": "openai/gpt-5-nano", "pp": 0.05, "cp": 0.40, "tier": "low"},
+    {"slug": "openai/gpt-5-nano", "pp": 0.05, "cp": 0.40, "tier": "low", "max_tokens": 2000},
     {"slug": "openai/gpt-5-mini", "pp": 0.25, "cp": 2.00, "tier": "mid"},
     {"slug": "anthropic/claude-haiku-4.5", "pp": 1.00, "cp": 5.00, "tier": "low"},
     {"slug": "anthropic/claude-sonnet-5", "pp": 2.00, "cp": 10.00, "tier": "mid"},
     {"slug": "qwen/qwen3.8-flash", "pp": 0.15, "cp": 0.47, "tier": "mid"},
-    {"slug": "qwen/qwen-2.5-7b-instruct", "pp": 0.10, "cp": 0.20, "tier": "low"},
-    {"slug": "meta-llama/llama-3.1-8b-instruct", "pp": 0.05, "cp": 0.08, "tier": "low"},
-    {"slug": "mistralai/mistral-nemo", "pp": 0.02, "cp": 0.04, "tier": "low"},
+    {"slug": "qwen/qwen-2.5-7b-instruct", "pp": 0.10, "cp": 0.20, "tier": "low", "max_tokens": 8},
+    {"slug": "meta-llama/llama-3.1-8b-instruct", "pp": 0.05, "cp": 0.08, "tier": "low", "max_tokens": 8},
+    {"slug": "mistralai/mistral-nemo", "pp": 0.02, "cp": 0.04, "tier": "low", "max_tokens": 8},
     {"slug": "google/gemma-2-27b-it", "pp": 0.65, "cp": 0.65, "tier": "mid"},
     {"slug": "deepseek/deepseek-chat", "pp": 0.32, "cp": 0.89, "tier": "mid"},
     # TypeSafe Jev-1.13 — a STRUCTURED-DECISION model (not chat): routed to JevDecisionsBackend via
@@ -433,7 +437,7 @@ def main(argv=None):
         bk = (StubBackend(maxcalls=a.budget) if a.stub
               else JevDecisionsBackend(m["slug"], budget, key, maxcalls=a.budget) if m.get("decisions")
               else OpenRouterBackend(m["slug"], m["pp"], m["cp"], budget, key,
-                                     maxcalls=a.budget, max_tokens=a.max_tokens,
+                                     maxcalls=a.budget, max_tokens=(m.get("max_tokens") or a.max_tokens),
                                      fixed_sampling=tuned.get(m["slug"]), capture=a.capture))
         try:
             llm = SEAMS[seam](bk, seed, a.budget)
