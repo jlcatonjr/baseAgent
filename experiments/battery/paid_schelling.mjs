@@ -20,6 +20,7 @@ const CAP = +flag("cap", 35), TICKS = +flag("ticks", 40);
 // whole battery runs one prompt regime. Run a "minimal" pass to a SEPARATE --out dir for the comparison arm.
 const PROMPT_MODE = flag("prompt-mode", "rich");
 const CAPTURE = process.argv.includes("--capture");   // opt-in raw-completion capture (A/B re-parse)
+const SEAM = flag("seam", "schelling");               // schelling | sugarscape | zi | dga
 const ALL_SUBS = ["python-wasm","c-wasm","cpp-wasm","rust-wasm","endojs-wasm","julia-wasm",
                   "c-native","cpp-native","rust-native","julia-native","endojs-native"];
 const ALL_MODELS = ["gpt-5-nano","qwen-2.5-7b","llama-3.1-8b","mistral-nemo","jev-1.13"];
@@ -56,7 +57,7 @@ function runCell(cell) {
   return new Promise((res) => {
     const args = ["experiments/battery/paid_cell.mjs", "--substrate", cell.s, "--model", cell.m,
       "--seed", String(cell.seed), "--ticks", String(TICKS), "--percell", String(PERCELL), "--cap", String(CAP),
-      "--prompt-mode", PROMPT_MODE, ...(CAPTURE ? ["--capture"] : [])];
+      "--prompt-mode", PROMPT_MODE, "--seam", SEAM, ...(CAPTURE ? ["--capture"] : [])];
     const ch = spawn("node", args, { cwd: resolve(HERE, "..", ".."), encoding: "utf8" });
     let out = "";
     ch.stdout.on("data", (d) => { out += d; });

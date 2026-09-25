@@ -137,6 +137,20 @@ export function parseIndexStrict(raw, n) {
   return String(idx);
 }
 
+// Build a decide() for seams whose native ports emit a plain "ASK n" (no per-option features) — the
+// prompt is the bare-count (minimal) form, identical on native and WASM (rich == minimal for the seam).
+// `candsFor(i)` returns the ordered candidate ACTION strings the guest actuates; ruleIndex locates the
+// rule's action. Matches native_augmented_host + buildSchellingPrompt(n, [], mode).
+function seamDecideMinimal(candsFor) {
+  return (i, ruleAction) => {
+    const candidates = candsFor(i);
+    if (!candidates || !candidates.length) return null;
+    const n = candidates.length;
+    return { prompt: `Choose one of ${n} legal options; reply ONLY an integer index in [0,${n - 1}].`,
+             candidates, ruleIndex: candidates.indexOf(ruleAction) };
+  };
+}
+
 export function createWorld(kind, params = {}) {
   const build = WORLDS[kind];
   if (!build) throw new Error("unknown model: " + kind);
@@ -324,6 +338,19 @@ function sugarscape({ width = 50, height = 50, seed = 42, n = 400 } = {}) {
     const w = winners.length === 1 ? winners[0] : winners[Math.floor(a.rng() * winners.length)];
     return (w[0] === a.x && w[1] === a.y) ? "s" : `m ${w[0]} ${w[1]}`;
   };
+  // LLM decision seam (node driver only). Candidates = own cell (STAY) + unoccupied visible cardinal
+  // sites out to vision — the SAME set policy() scores (Rule M). PARITY: the native sugarscape ports
+  // emit a plain "ASK n" (no per-option features), so the prompt is the bare-count form on both paths
+  // (rich == minimal for this seam). Guest actuates the chosen "s"/"m x y" string.
+  ctx.decide = seamDecideMinimal((i) => {
+    const a = agents[i];
+    const acts = ["s"];
+    for (let d = 1; d <= a.vision; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
+      const x = wrap(a.x + dx, W), y = wrap(a.y + dy, H);
+      if (!occ.has(x + "," + y)) acts.push(`m ${x} ${y}`);
+    }
+    return acts;
+  });
   const growback = () => { for (let k = 0; k < cap.length; k++) if (sugar[k] < cap[k]) sugar[k]++; };
   const afterStep = (i) => { const a = agents[i]; if (!a.alive) return; const k = a.y * W + a.x; a.sugar += sugar[k]; sugar[k] = 0; a.sugar -= a.metabolism; if (a.sugar < 0) { a.alive = false; occ.delete(a.x + "," + a.y); } };
   const gini = () => { const xs = agents.filter((a) => a.alive).map((a) => a.sugar).sort((p, q) => p - q); const N = xs.length, t = xs.reduce((p, q) => p + q, 0); if (!N || !t) return 0; let cu = 0; for (let j = 0; j < N; j++) cu += (j + 1) * xs[j]; return round(2 * cu / (N * t) - (N + 1) / N); };
@@ -358,6 +385,15 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
     if (a.role === "buyer") { const p = Math.max(1, Math.round(1 + a.rng() * (a.val - 1))); return `b ${p}`; }
     const p = Math.min(ceiling, Math.round(a.val + a.rng() * (ceiling - a.val))); return `a ${p}`;
   };
+  // LLM decision seam (node driver only) — a PRICE choice over the no-loss range (buyer [1,val],
+  // seller [val,ceiling]), index-based to mirror the native ba_augmented_pick_range. Plain "ASK n"
+  // (rich == minimal). Guest actuates the chosen "b p"/"a p" string.
+  ctx.decide = seamDecideMinimal((i) => {
+    const a = agents[i], acts = [];
+    if (a.role === "buyer") { for (let p = 1; p <= a.val; p++) acts.push(`b ${p}`); }
+    else { for (let p = a.val; p <= ceiling; p++) acts.push(`a ${p}`); }
+    return acts;
+  });
   const mean = (arr) => (arr.length ? arr.reduce((p, q) => p + q, 0) / arr.length : NaN);
   return {
     kind: "zi", spatial: false, agents, ctx, imports: makeImports(ctx, agents, world, policy),
@@ -599,6 +635,18 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
     const p = cands[win.length === 1 ? win[0] : win[Math.floor(a.rng() * win.length)]];
     return (p[0] === a.x && p[1] === a.y) ? "s" : `m ${p[0]} ${p[1]}`;
   };
+  // LLM decision seam (node driver only) — movement, same candidate set as policy(). Plain "ASK n"
+  // parity with the native dga ports, so rich == minimal.
+  ctx.decide = seamDecideMinimal((i) => {
+    const a = agents[i];
+    const acts = ["s"];
+    for (let d = 1; d <= a.vision; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
+      const nx = nb(a.x, dx, W), ny = nb(a.y, dy, H);
+      if (nx < 0 || ny < 0 || (nx === a.x && ny === a.y) || occ.has(key(nx, ny))) continue;
+      acts.push(`m ${nx} ${ny}`);
+    }
+    return acts;
+  });
 
   const growback = () => {                              // Rule G — both goods regrow toward capacity
     for (let k = 0; k < capS.length; k++) {

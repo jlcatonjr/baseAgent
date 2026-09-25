@@ -14,6 +14,9 @@ const ROOT = resolve(HERE, "..", "..");
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
 const SUB = flag("substrate"), MODELKEY = flag("model"), SEED = +flag("seed", 0);
 const TICKS = +flag("ticks", 40), PERCELL = +flag("percell", 400), CAP = +flag("cap", 30);
+const SEAM = flag("seam", "schelling");   // schelling | sugarscape | zi | dga (node path)
+// primary headline metric per seam, from the driver's generic metrics/scalars dict (best-effort).
+const primaryMetric = (o) => o ? (o.segF ?? o.segregation ?? o.population ?? o.mean_price ?? o.ce_price ?? o.gini ?? Object.values(o)[0]) : null;
 // Cross-substrate prompt uniformity axis: "rich" (default — pre-computed same-kind fractions, what every
 // port emits) or "minimal" (bare legal-option count). Threaded to every node-side host below.
 const PROMPT_MODE = flag("prompt-mode", "rich");
@@ -41,17 +44,17 @@ try {
     result = await runWasm(WASM_DIR[SUB]);
   } else if (SUB === "julia-wasm") {
     const { runJuliaWasm } = await import(pathToFileURL(resolve(HERE, "julia_wasm_host.mjs")).href);
-    const r = await runJuliaWasm("schelling", SEED, TICKS, backend, { promptMode: PROMPT_MODE });
-    result = { metric: r.scalars.segregation, calls: r.backendCalls, accepted: r.llmAccepted };
+    const r = await runJuliaWasm(SEAM, SEED, TICKS, backend, { promptMode: PROMPT_MODE });
+    result = { metric: primaryMetric(r.scalars), calls: r.backendCalls, accepted: r.llmAccepted, agree: r.agree };
   } else {   // native compiled + endojs-native — stdio-mediated
     const na = await import(pathToFileURL(resolve(HERE, "native_augmented_host.mjs")).href);
-    const reg = (na.NATIVE_AUGMENTED[SUB] || {}).schelling;
-    if (!reg) throw new Error("no native-augmented schelling for " + SUB);
+    const reg = (na.NATIVE_AUGMENTED[SUB] || {})[SEAM];
+    if (!reg) throw new Error(`no native-augmented ${SEAM} for ${SUB}`);
     const cmdIsPath = reg.cmd.includes("/");
     const cmd = cmdIsPath ? resolve(ROOT, reg.cmd) : reg.cmd;
     const pre = reg.pre.map((p) => (p.includes("/") ? resolve(ROOT, p) : p));
     const r = await na.runNativeAugmented(cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], backend, { promptMode: PROMPT_MODE, capture: CAPTURE });
-    result = { metric: (r.metrics && r.metrics.segF), calls: r.asks, accepted: r.accepted, captures: r.captures };
+    result = { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures, agree: r.agree };
   }
 } catch (e) { result = { error: String(e).slice(0, 120) }; }
 
@@ -69,9 +72,9 @@ if (SUB && format_ok !== null) {
     : (SEAM_OF() === "sugarscape" && result.agree != null && acc > 0) ? +(result.agree / acc).toFixed(4)
     : null;
 }
-function SEAM_OF() { return "schelling"; }   // this battery is schelling; extend when other seams run
+function SEAM_OF() { return SEAM; }
 console.log(JSON.stringify({
-  substrate: SUB, model: MODELKEY, seed: SEED, prompt_mode: PROMPT_MODE, parser_version: "v1-strict",
+  substrate: SUB, model: MODELKEY, seed: SEED, seam: SEAM, prompt_mode: PROMPT_MODE, parser_version: "v1-strict",
   metric: result.metric ?? null, calls: result.calls ?? 0, accepted: acc,
   llm_calls: llmc, cost: +ledger.spent.toFixed(8), denied: ledger.denied,
   format_ok, reliability: format_ok, accuracy,
@@ -85,7 +88,7 @@ async function runWasm(dir) {
   let WASI = {};
   try { const w = await import(pathToFileURL(resolve(ROOT, "wasm/harness/wasi-stub.mjs")).href);
         WASI = (await w.buildWasiImports({ full: true })).imports; } catch { WASI = {}; }
-  const world = host.createWorld("schelling", { seed: SEED, backend, toolMode: "tool", promptMode: PROMPT_MODE, capture: CAPTURE });
+  const world = host.createWorld(SEAM, { seed: SEED, backend, toolMode: "tool", promptMode: PROMPT_MODE, capture: CAPTURE });
   const d = resolve(ROOT, dir);
   const js = readdirSync(d).find((f) => f.endsWith(".js") && !f.endsWith(".d.ts"));
   const mod = await import(pathToFileURL(resolve(d, js)).href);
@@ -94,5 +97,5 @@ async function runWasm(dir) {
   let last;
   for (let t = 1; t <= TICKS; t++) last = world.tick(() => inst.step());
   const c = world.ctx;
-  return { metric: last ? last.scalars.segregation : null, calls: c.backendCalls || 0, accepted: c.llmAccepted || 0, captures: c.captures };
+  return { metric: last ? primaryMetric(last.scalars) : null, calls: c.backendCalls || 0, accepted: c.llmAccepted || 0, captures: c.captures };
 }
