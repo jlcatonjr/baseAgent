@@ -22,3 +22,19 @@ screen (the original slugs were never committed) and were **operator-confirmed**
 **Before any spend:** verify the two OpenAI slugs against OpenRouter's `/api/v1/models` (as was done for
 `qwen/qwen3.8-flash`); substitute the nearest served tier if a slug is not live. Keys are injected per-call from
 operator custody (`OPENROUTER_API_KEY`), never stored.
+
+## Context windows (for the context-bloat metric)
+
+Sourced from OpenRouter `/api/v1/models/{slug}/endpoints` `context_length` on 2026-09-28 (do not hardcode
+guesses; refresh from the endpoint). Used for `context_fraction = prompt_tokens / contextWindow`
+(experiments/battery/openrouter_backend.mjs::BATTERY_MODELS; report #15).
+
+| Battery model | context window (tokens) |
+|---|---:|
+| `openai/gpt-5-nano` | 400,000 |
+| `qwen/qwen-2.5-7b-instruct` | 32,768 |
+| `meta-llama/llama-3.1-8b-instruct` | 131,072 |
+| `mistralai/mistral-nemo` | 131,072 |
+| `typesafe/jev-1.13` | n/a (structured decisions endpoint — no chat window) |
+
+qwen (32k) is the tightest window and the natural canary for input-size regressions.
