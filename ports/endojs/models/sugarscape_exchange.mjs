@@ -207,8 +207,15 @@ export class TwoGoodSugarAgent extends Agent {
     let nearest = Infinity;
     for (const sc of scored) if (sc[0] === bestW && sc[1] < nearest) nearest = sc[1];
     const winners = scored.filter((sc) => sc[0] === bestW && sc[1] === nearest).map((sc) => sc[2]);
-    { const wi = winners.length === 1 ? 0 : this.cap("rng").intBelow(winners.length);   // PARITY + augment seam
-      return winners[augmented.pick(winners.length, wi)]; }
+    // PARITY: draw the rule's optimal-tie winner exactly as before (keeps the rng stream). NODE-UP: the
+    // LLM then chooses among ALL candidates (described with sugar/spice/distance), byte-identical to the
+    // python-native describe; fail-closed to the rule cell.
+    const ruleCell = winners[winners.length === 1 ? 0 : this.cap("rng").intBelow(winners.length)];
+    const ruleIdx = candidates.findIndex(([cell]) => cell[0] === ruleCell[0] && cell[1] === ruleCell[1]);
+    const feats = [];
+    for (const [, cs, ct, dist] of candidates) feats.push(cs, ct, dist);
+    const idx = augmented.pickDesc(candidates.length, ruleIdx < 0 ? 0 : ruleIdx, "dgadesc", feats);
+    return candidates[idx][0];
   }
 
   // -- valuation (computed from OWN state only) --------------------------------------------------
@@ -352,8 +359,14 @@ export class BasicTwoGoodAgent extends TwoGoodSugarAgent {
     let nearest = Infinity;
     for (const sc of scored) if (sc[0] === bestV && sc[1] < nearest) nearest = sc[1];
     const winners = scored.filter((sc) => sc[0] === bestV && sc[1] === nearest).map((sc) => sc[2]);
-    { const wi = winners.length === 1 ? 0 : this.cap("rng").intBelow(winners.length);   // PARITY + augment seam
-      return winners[augmented.pick(winners.length, wi)]; }
+    // PARITY: draw the rule's optimal-tie winner (keeps the rng stream). NODE-UP: the LLM then chooses
+    // among ALL candidates (described sugar/spice/distance), byte-identical to python; fail-closed.
+    const ruleCell = winners[winners.length === 1 ? 0 : this.cap("rng").intBelow(winners.length)];
+    const ruleIdx = candidates.findIndex(([cell]) => cell[0] === ruleCell[0] && cell[1] === ruleCell[1]);
+    const feats = [];
+    for (const [, cs, ct, dist] of candidates) feats.push(cs, ct, dist);
+    const idx = augmented.pickDesc(candidates.length, ruleIdx < 0 ? 0 : ruleIdx, "dgadesc", feats);
+    return candidates[idx][0];
   }
 
   // -- mixed-market trade seams (Basic values by gamma) ------------------------------------------

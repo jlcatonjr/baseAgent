@@ -64,5 +64,19 @@ namespace ba_augmented {
     if (end == buf || v < 0 || v >= n) return rule_value;
     return lo + static_cast<int>(v);
   }
+
+  // NODE-UP described-index seam (dga/sugarscape): emit "ASK <n> <tag> <f...>" with `nf` int features
+  // per option so the HOST builds python's encode_choices prompt; replies an index. Fail-closed.
+  inline int pick_desc(int n, int rule_idx, const char* tag, const int* feats, int nf) {
+    if (!flag() || n <= 0) return rule_idx;
+    std::printf("ASK %d %s", n, tag);
+    for (int i = 0; i < n * nf; ++i) std::printf(" %d", feats[i]);
+    std::printf("\n"); std::fflush(stdout);
+    char buf[64];
+    if (!std::fgets(buf, sizeof buf, stdin)) return rule_idx;
+    char* end = nullptr; long v = std::strtol(buf, &end, 10);
+    if (end == buf || v < 0 || v >= n) return rule_idx;
+    return static_cast<int>(v);
+  }
 }
 #endif // BASEAGENT_AUGMENTED_HPP

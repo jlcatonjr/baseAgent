@@ -90,4 +90,21 @@ static int ba_augmented_pick_zi(const char *role, int lo, int hi, int bid, int a
     return lo + (int)v;
 }
 
+/* NODE-UP described-index seam (dga/sugarscape): emit "ASK <n> <tag> <f...>" with `nf` int features per
+ * option (dga: sugar/spice/distance, nf=3; sugarscape: sugar/distance, nf=2) so the HOST builds the SAME
+ * encode_choices prompt python does. `feats` is a flat n*nf int array in option order. Replies an index
+ * in [0,n); fail-closed to `rule_idx`. Mirrors pick_desc across the endojs/Julia/C++/Rust ports. */
+static int ba_augmented_pick_desc(int n, int rule_idx, const char *tag, const int *feats, int nf) {
+    if (!BA_AUGMENTED || n <= 0) return rule_idx;
+    printf("ASK %d %s", n, tag);
+    for (int i = 0; i < n * nf; ++i) printf(" %d", feats[i]);
+    printf("\n"); fflush(stdout);
+    char buf[64];
+    if (!fgets(buf, sizeof buf, stdin)) return rule_idx;
+    char *end = NULL;
+    long v = strtol(buf, &end, 10);
+    if (end == buf || v < 0 || v >= n) return rule_idx;
+    return (int)v;
+}
+
 #endif /* BA_AUGMENTED_H */

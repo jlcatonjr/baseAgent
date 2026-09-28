@@ -75,6 +75,19 @@ function ba_augmented_pick_range(lo::Int, hi::Int, value::Int)::Int
     idx >= n && (idx = n - 1)
     return lo + ba_augmented_pick(n, idx)
 end
+# NODE-UP described-index seam (dga/sugarscape): emit "ASK <n> <tag> <f...>" with the flat feature list
+# so the HOST builds python's encode_choices prompt; replies a 0-based index. Fail-closed to `rule`.
+function ba_augmented_pick_desc(n::Int, rule::Int, tag::String, feats::Vector{Int})::Int
+    (!_BA_AUG[] || n <= 0) && return rule
+    print("ASK $n $tag")
+    for v in feats; print(" $v"); end
+    println(); flush(stdout)
+    line = readline(stdin)
+    isempty(line) && return rule
+    v = tryparse(Int, strip(line))
+    (v === nothing || v < 0 || v >= n) && return rule
+    return v
+end
 
 # substream namespaces so genome / movement / herd keys never collide (mirrors dga.c). RNG differs
 # from Python; only within-run independence + the key STRUCTURE matter.
@@ -332,7 +345,10 @@ function dga_move_step!(a::DgaAgent, bounded::Bool = false)
     # before. `rule_idx` is a 1-based index into ALL n candidates; the augmented seam may route to any of
     # them (fail-closed to the rule; the seam consumes no rng). 0-based wire <-> 1-based Julia.
     rule_idx = win[nw == 1 ? 1 : (int_below(a.rng::RNGStream, nw) + 1)]
-    idx = ba_augmented_pick(n, rule_idx - 1)
+    # NODE-UP: emit each option's sugar/spice/distance so the host builds python's described-index prompt.
+    feats = Int[]
+    for c in cand; push!(feats, c[3], c[4], c[5]); end
+    idx = ba_augmented_pick_desc(n, rule_idx - 1, "dgadesc", feats)
     pick = cand[idx + 1]
     (pick[1] != a.x || pick[2] != a.y) && view_move!(a, pick[1], pick[2])
     view_harvest_both!(a)

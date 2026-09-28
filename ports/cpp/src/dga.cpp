@@ -324,7 +324,10 @@ static bool dga_move_step(DgaAgent *a, bool bounded) {
   // PARITY: draw the rule's argmax-then-nearest-then-rng winner index, then let the augmented seam
   // OVERRIDE the choice over ALL n visible candidates (fail-closed to the rule).
   int rule_idx = win[nw == 1 ? 0 : static_cast<int>(rng_int_below(a->rng, static_cast<std::uint32_t>(nw)))];
-  Cand pick = cand[ba_augmented::pick(n, rule_idx)];
+  // NODE-UP: emit each option's sugar/spice/distance so the host builds python's described-index prompt.
+  int feats[64 * 3];
+  for (i = 0; i < n; ++i) { feats[i * 3] = cand[i].sugar; feats[i * 3 + 1] = cand[i].spice; feats[i * 3 + 2] = cand[i].dist; }
+  Cand pick = cand[ba_augmented::pick_desc(n, rule_idx, "dgadesc", feats, 3)];
   if (pick.x != a->x || pick.y != a->y) view_move(a, pick.x, pick.y);
   view_harvest_both(a);
   return true;

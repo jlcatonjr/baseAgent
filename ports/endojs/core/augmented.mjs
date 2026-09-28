@@ -73,3 +73,17 @@ export function pickZi(role, lo, hi, bid, ask, ceiling, ruleValue) {
   const v = parseInt(line.trim(), 10);
   return (Number.isFinite(v) && v >= 0 && v < n) ? lo + v : ruleValue;
 }
+
+// NODE-UP described-index seam (dga/sugarscape): emit "ASK <n> <tag> <f...>" with the flat feature list
+// so the HOST builds python's encode_choices prompt; replies a 0-based index. Fail-closed to `rule`.
+// Mirrors ba_augmented_pick_desc across the C/C++/Rust/Julia ports.
+export function pickDesc(n, rule, tag, feats) {
+  if (!ON || n <= 0) return rule;
+  let line = `ASK ${n} ${tag}`;
+  for (const v of feats) line += ` ${v}`;
+  process.stdout.write(line + "\n");
+  const resp = readLineSync();
+  if (!resp) return rule;
+  const v = parseInt(resp.trim(), 10);
+  return (Number.isFinite(v) && v >= 0 && v < n) ? v : rule;
+}

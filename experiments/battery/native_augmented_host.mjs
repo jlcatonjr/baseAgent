@@ -98,9 +98,14 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
         //   the market state so the host builds the SAME role-framed price prompt python does; the LLM
         //   replies a raw price in [lo,hi], parsed strictly and returned to the guest as index = price-lo
         //   (the guest computes price = lo + idx, so its actuation is unchanged).
+        // "ASK <n> dgadesc <s0> <sp0> <d0> ..." / "ASK <n> sugdesc <s0> <d0> ..." — NODE-UP described-index
+        //   seams: the guest emits each option's DATA features so the host builds the SAME encode_choices
+        //   prompt python does (augment.llm_choice.encode_choices), and the LLM replies an index.
         const parts = line.trim().split(/\s+/);
         const n = parseInt(parts[1], 10) || 0;
-        const isZi = parts[2] === "zi";
+        const tag = parts[2];
+        const isZi = tag === "zi";
+        const isDesc = tag === "dgadesc" || tag === "sugdesc";
         let idx = -1;
         let rawAns = "";
         // FAIL-CLOSED: any backend error (per-cell/global cap, curl failure, bad JSON) degrades this
@@ -114,6 +119,17 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
             prompt = `You are a ${role} in a continuous double auction. Public state: `
               + `best bid=${q(bid)}, best ask=${q(ask)}, ceiling=${ceiling}.\n`
               + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+          } else if (isDesc) {
+            const feats = parts.slice(3).map(Number);        // per-option feature values, flat
+            const nf = tag === "dgadesc" ? 3 : 2;            // dga: sugar/spice/distance; sugarscape: sugar/distance
+            const lines = ["Choose ONE option. Reply with ONLY the integer index of your choice.", "index: description"];
+            for (let k = 0; k < n; k++) {
+              const b = k * nf;
+              lines.push(nf === 3
+                ? `${k}: sugar=${feats[b]} spice=${feats[b + 1]} distance=${feats[b + 2]}`
+                : `${k}: sugar=${feats[b]} distance=${feats[b + 1]}`);
+            }
+            prompt = lines.join("\n");
           } else {
             const fracs = parts.slice(2).map(Number).filter((x) => Number.isFinite(x));
             prompt = buildSchellingPrompt(n, fracs, promptMode);
@@ -123,7 +139,7 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
             const v = parseIntInRangeStrict(rawAns, lo, hi);
             if (v != null) { idx = v - lo; out.accepted++; } else out.fallbacks++;
           } else {
-            const p = parseIndexStrict(rawAns, n);        // v1-strict (was parseInt-leading)
+            const p = parseIndexStrict(rawAns, n);        // v1-strict (index seam: schelling + described)
             if (p !== "") { idx = parseInt(p, 10); out.accepted++; }
             else out.fallbacks++;                          // -1 => binary uses the rule (fail-closed)
           }

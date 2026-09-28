@@ -268,7 +268,10 @@ static bool dga_move_step(ba_agent *self) {
      * it exactly as before, then let the augmented seam OVERRIDE the choice over ALL n visible candidates
      * (fail-closed to the rule when the host is absent). */
     int rule_idx = win[nw == 1 ? 0 : (int)ba_rng_int_below(a->rng, (uint32_t)nw)];
-    Cand pick = cand[ba_augmented_pick(n, rule_idx)];
+    /* NODE-UP: emit each option's sugar/spice/distance so the host builds python's described-index prompt. */
+    int feats[64 * 3];
+    for (i = 0; i < n; ++i) { feats[i * 3] = cand[i].sugar; feats[i * 3 + 1] = cand[i].spice; feats[i * 3 + 2] = cand[i].dist; }
+    Cand pick = cand[ba_augmented_pick_desc(n, rule_idx, "dgadesc", feats, 3)];
     if (pick.x != a->x || pick.y != a->y) view_move(a, pick.x, pick.y);
     view_harvest_both(a);
     return true;

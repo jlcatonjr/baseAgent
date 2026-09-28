@@ -340,6 +340,21 @@ mod ba_augmented {
             _ => rule, // -1 / out-of-range / unparseable -> fail closed
         }
     }
+    /// NODE-UP described-index seam (dga/sugarscape): emit "ASK <n> <tag> <f...>" with the flat feature
+    /// list so the HOST builds python's encode_choices prompt; replies an index. Fail-closed to `rule`.
+    pub fn pick_desc(n: usize, rule: usize, tag: &str, feats: &[i64]) -> usize {
+        if !ON.load(Ordering::Relaxed) || n == 0 { return rule; }
+        let mut line = format!("ASK {n} {tag}");
+        for v in feats { line.push_str(&format!(" {v}")); }
+        println!("{line}");
+        io::stdout().flush().ok();
+        let mut resp = String::new();
+        if io::stdin().lock().read_line(&mut resp).unwrap_or(0) == 0 { return rule; }
+        match resp.trim().parse::<i64>() {
+            Ok(v) if v >= 0 && (v as usize) < n => v as usize,
+            _ => rule,
+        }
+    }
 }
 
 // =================================================================================================
@@ -707,7 +722,10 @@ impl Model {
             let r = self.agents[i].rng.int_below(win.len() as u32) as usize;
             win[r]
         };
-        let idx = ba_augmented::pick(n, rule_idx);
+        // NODE-UP: emit each option's sugar/spice/distance so the host builds python's described-index prompt.
+        let mut feats: Vec<i64> = Vec::with_capacity(n * 3);
+        for k in 0..n { feats.push(cand[k].2); feats.push(cand[k].3); feats.push(cand[k].4); }
+        let idx = ba_augmented::pick_desc(n, rule_idx, "dgadesc", &feats);
         let pick = cand[idx];
 
         if pick.0 != cx || pick.1 != cy {

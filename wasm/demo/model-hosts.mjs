@@ -171,6 +171,21 @@ function seamDecideMinimal(candsFor) {
   };
 }
 
+// NODE-UP described-index decide (sugarscape / dga): the LLM sees each option's DATA-only features and
+// picks an index — byte-identical to python augment.llm_choice.encode_choices + the seam's `describe`.
+// `itemsFor(i)` returns ordered { action, desc } (desc = the exact python describe string). The index
+// protocol is unchanged; only the prompt gains the described option list.
+function seamDecideDescribed(itemsFor) {
+  return (i, ruleAction) => {
+    const items = itemsFor(i);
+    if (!items || !items.length) return null;
+    const candidates = items.map((it) => it.action);
+    const lines = ["Choose ONE option. Reply with ONLY the integer index of your choice.", "index: description"];
+    items.forEach((it, k) => lines.push(`${k}: ${it.desc}`));
+    return { prompt: lines.join("\n"), candidates, ruleIndex: candidates.indexOf(ruleAction) };
+  };
+}
+
 export function createWorld(kind, params = {}) {
   const build = WORLDS[kind];
   if (!build) throw new Error("unknown model: " + kind);
@@ -677,17 +692,18 @@ function dga({ width = 50, height = 50, seed = 42, n = 250, split = false,
     const p = cands[win.length === 1 ? win[0] : win[Math.floor(a.rng() * win.length)]];
     return (p[0] === a.x && p[1] === a.y) ? "s" : `m ${p[0]} ${p[1]}`;
   };
-  // LLM decision seam (node driver only) — movement, same candidate set as policy(). Plain "ASK n"
-  // parity with the native dga ports, so rich == minimal.
-  ctx.decide = seamDecideMinimal((i) => {
+  // LLM decision seam (node driver only) — movement, same candidate set as policy(). NODE-UP: the LLM
+  // sees each option's sugar/spice/distance (DATA only), byte-identical to the python-native describe
+  // (models/sugarscape_agents.py two-good: f"sugar={s} spice={t} distance={d}").
+  ctx.decide = seamDecideDescribed((i) => {
     const a = agents[i];
-    const acts = ["s"];
+    const items = [{ action: "s", desc: `sugar=${valS[a.y * W + a.x]} spice=${valT[a.y * W + a.x]} distance=0` }];
     for (let d = 1; d <= a.vision; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
       const nx = nb(a.x, dx, W), ny = nb(a.y, dy, H);
       if (nx < 0 || ny < 0 || (nx === a.x && ny === a.y) || occ.has(key(nx, ny))) continue;
-      acts.push(`m ${nx} ${ny}`);
+      items.push({ action: `m ${nx} ${ny}`, desc: `sugar=${valS[ny * W + nx]} spice=${valT[ny * W + nx]} distance=${d}` });
     }
-    return acts;
+    return items;
   });
 
   const growback = () => {                              // Rule G — both goods regrow toward capacity
