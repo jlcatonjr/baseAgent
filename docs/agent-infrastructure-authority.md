@@ -18,9 +18,10 @@ The following paths are authoritative for active agent infrastructure:
 
 The paths below are archival/legacy and must not be treated as active infrastructure source-of-truth:
 
+- `.github/agents/.github/**`
 - `.github/agents/.agentteams-backups/**`
 
-This tree is retained for forensic comparison and rollback history only.
+These trees are retained for forensic comparison and rollback history only.
 
 ## Operational Rules
 

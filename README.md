@@ -1,171 +1,54 @@
-# ResearchTeam
+# baseAgent
 
-Conduct rigorous, source-grounded scholarly research with agent-based workflows and robust update safety.
+Design and build baseAgent: a generalized, POLA-enforcing agent-based-modeling (ABM) framework whose language-neutral template ports to C, Rust, C++, Python, Julia, and hardened JavaScript (Endo.js/SES). Every agent and object is treated as an object-capability holder that receives only strictly-attributed authority, minimal by default: privileges such as a scoped, attenuated file-write are granted explicitly and confined to the relevant filesystem domain, and an agent that calls the model never inherits the model's authority (confused-deputy-safe). Every agent is FIRST a standard object-oriented agent-based-modeling object (state and behavior, scheduled by the model, like NetLogo, MASON, MESA, Repast, Agents.jl); LLM access and an agentic Goose harness are OPTIONAL, POLA-governed CAPABILITIES an agent may be endowed with -- an augmentation of the agent class, never the base. A plain agent runs native and fast with no LLM or adversarial-confinement overhead; per-agent confinement of a potentially adversarial LLM-augmented agent is a first-class requirement for the augmented case only. The framework is therefore SECURE (confinement and the caveat machinery engage only where the LLM/harness capability is held), HIGHLY EFFICIENT (plain agents pay no per-agent LLM/adversarial-confinement cost, given their interactions stay off the mediated boundary -- the common ABM case of many cheap agents), and FLEXIBLE (capabilities are a la carte; a single model mixes plain and LLM-augmented agents freely, and augmentation itself is attenuable and revocable). The project carries a heavy scholarly-research element: rigorous, source-grounded literature reviews on (1) agent-based computation, (2) agent-based modeling frameworks (NetLogo, MASON, MESA, Repast, Agents.jl, FLAME, Helipad, and peers), and (3) security — agentic security, the Principle of Least Authority, and the object-capability model — feeding an architecture-and-capability specification and reference implementations (an Endo.js managed-ocap baseline and a C bare-metal port). Deliverables span verified research reports and software specifications and implementations; all scholarly claims must be grounded in peer-reviewed or primary computer-science sources and cited, and every privilege example must obey POLA.
 
-## What is ResearchTeam?
+## Deliverables
 
-ResearchTeam is a pip-installable framework for producing well-structured research reports with verified citations, using agent-based workflows. All claims are grounded in peer-reviewed or reputable scholarly sources, with Chicago-style citations. Once installed, a derived project can receive infrastructure updates automatically — without touching user research content.
+- Markdown research reports (literature reviews and architecture specification)
+- BibTeX bibliography
+- Object-capability / POLA architecture and capability-model specification
+- Reference implementations (Endo.js baseline, C port) and a generalized multi-language template
+- Executive summary
 
-## Installation
+- **Output format:** Markdown with Chicago citations; source code with module documentation
+- **Primary output directory:** `Projects/`
 
-```bash
-pip install git+https://github.com/jlcatonjr/researchteam.git
-```
-
-## Quick Start
-
-### New project (recommended)
-
-```bash
-researchteam init my-research-project
-cd my-research-project
-```
-
-`init` scaffolds a complete project directory, runs `git init`, and makes an initial commit. Edit `brief.json` to describe your project before running any agents.
-
-### Existing clone
-
-```bash
-git clone https://github.com/jlcatonjr/researchteam.git my-research-project
-cd my-research-project
-```
-
-Then follow the onboarding steps in `CLAUDE.md` or `.github/copilot-instructions.md`.
-
-## CLI Reference
-
-| Command | Description |
-|---|---|
-| `researchteam init [name]` | Scaffold a new project from the upstream template |
-| `researchteam update` | Sync layer-2 files from upstream, then run agentteams update |
-| `researchteam update --layer2-only` | Sync layer-2 files only; skip agentteams |
-| `researchteam update --dry-run` | Preview changes without writing files |
-| `researchteam update --yes` | Apply all changes without interactive prompts (for CI) |
-| `researchteam status` | Show marker info and CLI version |
-| `researchteam --version` | Print CLI version |
-
-### `init` options
-
-```
-researchteam init [name] [--ref REF] [--remote URL]
-```
-
-- `name` — directory to create (defaults to current directory if empty)
-- `--ref` — upstream git ref to scaffold from (default: `main`)
-- `--remote` — git remote URL to set as `origin` after init
-
-### `update` options
-
-```
-researchteam update [--yes] [--dry-run] [--layer2-only] [--ref REF]
-```
-
-- `--yes / -y` — skip interactive confirmation; required in CI
-- `--dry-run` — show what would change without writing files
-- `--layer2-only` — only sync layer-2 files; skip `agentteams --update --merge`
-- `--ref` — override the upstream ref (default: value in `.researchteam` marker)
-
-## Update Architecture
-
-ResearchTeam infrastructure is split into two independently updatable layers:
-
-| Layer | What it covers | Update mechanism |
-|---|---|---|
-| **Layer-1** (agentteams-managed) | `.github/agents/`, `copilot-instructions.md` | `agentteams --update --merge` |
-| **Layer-2** (researchteam-managed) | `CLAUDE.md`, `docs/`, `scripts/`, `.claude/`, `README.md` | `researchteam update --layer2-only` |
-
-**User-owned files** (`brief.json`, `Projects/`, `references/`) are never touched by either update layer.
-
-`researchteam update` (without `--layer2-only`) runs both layers in sequence.
-
-### Derived-repo CI
-
-Projects created with `researchteam init` receive a `.github/workflows/agentteams-sync.yml` that runs both layers automatically on a weekly schedule and on `workflow_dispatch`. The CI:
-
-1. Installs the `researchteam` CLI and runs `researchteam update --layer2-only --yes`
-2. Installs the `agentteams` CLI and runs `agentteams --update --merge --yes`
-3. Validates changed paths and fence integrity
-4. Optionally opens a PR with the combined diff (manual runs with `open_pr=true`)
-
-## Directory Structure
+## Repository layout
 
 | Path | Purpose |
 |---|---|
-| `Projects/` | Primary research deliverables (active) |
-| `reports/` | Optional deliverables path (create if needed) |
-| `references/` | Registry, plans, and shared references |
-| `tmp/by-week/` | Weekly plan and steps artifacts |
-| `.github/agents/` | Agent infrastructure and governance |
-| `.github/agents/references/` | Shared reference data for agents |
-| `.claude/` | Claude-specific templates and checklists |
-| `scripts/` | Helper scripts (bridge, validation) |
-| `docs/` | Policy and bridge documentation |
-| `researchteam/` | Installable CLI package (upstream repo only) |
+| `Projects/` | Primary deliverables authored by this project |
+| `Projects/` | Working project deliverables (active) |
+| `references/` | Bibliography, registries, and shared references |
+| `.github/agents/` | Agent team infrastructure (generated from `brief.json`) |
+| `.claude/` | Claude bridge templates and checklists |
+| `docs/` | Project + framework documentation |
+| `tmp/by-week/` | Weekly plan and step artifacts |
 
-## Agent Workflows and Orchestrator
+## Working with the agent team
 
-### Orchestrator Agent
-The orchestrator agent is the entry point for all agent-based workflows. It coordinates requests, enforces constitutional rules, and ensures every multi-file session closes with a consistency check. **Do not bypass the orchestrator or invoke agents directly, except for the Team Builder bootstrap flow.**
+- **Claude users:** start from [`CLAUDE.md`](CLAUDE.md).
+- **Copilot / agentteams users:** start from [`.github/copilot-instructions.md`](.github/copilot-instructions.md).
 
-### Agent Roles
-- **Orchestrator:** Coordinates all agent operations and workflow routing.
-- **Domain Agents:** Specialized for research, writing, validation, reference management, and more. See `.github/copilot-instructions.md` for the full agent team list and roles.
-- **Note on topology:** `.github/agents/references/pipeline-graph.md` is auto-generated from `build_team.py`. Agents declared in `copilot-instructions.md` but not yet wired into `build_team.py` (e.g., `@work-summarizer`, `@git-operations`) will not appear in the graph until the build system is updated.
-- **Claude vs. Copilot/agentteams:**
-  - *Claude users* use the bridge in `CLAUDE.md` and `.claude/README.md`.
-  - *Copilot/agentteams users* follow `.github/copilot-instructions.md` and use `.github/agents/`.
+The agent team is generated from [`brief.json`](brief.json). Edit `brief.json` to describe this
+project, then regenerate the team (see below). Do not hand-edit files under `.github/agents/**` —
+they are generated and the next sync discards manual edits.
 
-### Fenced Regions
-Fenced regions are blocks managed by agents. **Do not edit inside fenced regions manually.** User-authored content outside these regions is preserved during updates.
+## Keeping the team in sync with the brief
 
-## Onboarding and Safety Checklist
+This repository was scaffolded with the **researchteam** framework and receives infrastructure
+updates without touching your research content.
 
-1. **Install:** `pip install git+https://github.com/jlcatonjr/researchteam.git`
-2. **Initialize:** `researchteam init my-project` (or clone directly)
-3. **Edit `brief.json`** with your project name and goal.
-4. **Choose your workflow:** Claude (`CLAUDE.md`) or Copilot/agentteams (`.github/copilot-instructions.md`).
-5. **Run validation:** `bash scripts/validate_agentteams_update.sh` before and after infrastructure updates.
-6. **Keep infrastructure current:** run `researchteam update` periodically or let the CI workflow handle it.
-7. **Backup your work:** keep copies of `Projects/` and `brief.json` outside the repo.
-8. **Never edit inside fenced regions or agent files manually.**
+- `researchteam update` — sync framework files from upstream and merge agent infrastructure.
+- `researchteam materialize` — **re-render** the agent team from `brief.json` after you change
+  the project's identity or domain (a plain `update` deliberately preserves enriched bodies and
+  will not re-brand them).
+- `researchteam personalize` — regenerate this `README.md` and `CLAUDE.md`'s project header from
+  `brief.json`.
 
-## Updating Infrastructure
+Full command reference, installation, the two-layer update model, and CI details live in
+[`docs/researchteam-framework.md`](docs/researchteam-framework.md).
 
-```bash
-# Interactive (shows diff for each changed file)
-researchteam update
-
-# Non-interactive (for scripts/CI)
-researchteam update --yes
-
-# Preview only
-researchteam update --dry-run
-```
-
-See `docs/agentteams-update-policy.md` and `scripts/validate_agentteams_update.sh` for update safety rules.
-
-## Key Docs
-
-- `CLAUDE.md` — Claude user bridge and workflow
-- `.claude/README.md` — Claude templates/checklists
-- `.github/copilot-instructions.md` — Copilot/agent governance
-- `.github/agents/references/pipeline-graph.md` — Agent team topology (auto-generated)
-- `docs/agentteams-update-policy.md` — Update/merge policy
-- `docs/agent-infrastructure-authority.md` — Path authority map
-
-## FAQ
-
-- **Is this a pip package?**
-  - Yes. `pip install git+https://github.com/jlcatonjr/researchteam.git` gives you the `researchteam` CLI for `init` and `update`.
-- **Will `researchteam update` overwrite my research?**
-  - No. `brief.json`, `Projects/`, and `references/` are user-owned and never touched. Only layer-2 infrastructure files (docs, scripts, `.claude/`) are synced.
-- **What are fenced regions?**
-  - Agent-managed blocks delimited by `AGENTTEAMS:BEGIN/END` comments. Do not edit inside them.
-- **Where do I start?**
-  - `pip install git+https://github.com/jlcatonjr/researchteam.git`, then `researchteam init my-project`.
-- **What if something goes wrong?**
-  - Review logs and validation output, restore from backup if needed, and see `docs/agent-infrastructure-authority.md` for recovery steps.
-
----
-
-For more, see the `docs/` folder and in-repo help scripts.
+`brief.json`, `Projects/`, and `references/` are user-owned and are never overwritten by an
+update.
+<!-- researchteam:generated sha256=19cab85a35c67275659129ec805029097f4f5dfee191c07bd16847685321da66 — regenerate with `researchteam personalize`; edits to generated regions are overwritten -->

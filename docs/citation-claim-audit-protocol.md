@@ -108,7 +108,7 @@ weaken the [honest ceiling](#the-honest-ceiling-read-this-first--it-is-binding):
 escalates candidates*, it does not *prove*.
 
 **Precision on what's real, as of this writing:** `agentteams.research.verify` (installed via `pip
-install agentteams[research]`, declared upstream in the `researchteam`/`agentteams` package — not in this derived repo) ships the
+install agentteams[research]`, or this repo's own `research` optional-dependency group) ships the
 reusable **claim-verification primitives** this pattern is built on — `extract_claims()`,
 `audit_claims(claims, evidence_by_claim, chat_fn, lens)` (per-claim survival checking against a
 lens-selected critique, with a deterministic, non-LLM `_supported_by_evidence(correction, claim,

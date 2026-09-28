@@ -19,10 +19,10 @@ anchor.
 | # | Surface | Content it indexes | Query | Storage |
 |---|---------|--------------------|-------|---------|
 | 1 | **Memory-index** (agentteams) | durable **prose** — work summaries, CHANGELOG, durable plans | `agentteams --query-index` · `/recall` | gitignored/local |
-| 2 | **Code index** (agentteams) | **code + external APIs** — repo `local-script`s, the `api-module`s they import, `api-doc`s | `agentteams --query-code` · `/code-recall` · `bash scripts/claude_researchteam_bridge.sh code-query` | **gitignored cache** `.github/agents/references/code-index/` (never committed) |
+| 2 | **Code index** (agentteams) | **code + external APIs** — repo `local-script`s, the `api-module`s they import, `api-doc`s | `agentteams --query-code` · `/code-recall` · `bash scripts/claude_researchteam_bridge.sh code-query` | **gitignored cache** `references/code-index/` (never committed) |
 | 3 | **Project retrieval-integrator** | a project-level validation contract (e.g. `mode: relational-metadata` against project data tables) | project-defined | project-defined |
-| 4 | **Literature library** (researchteam) | research **sources / agent relevance summaries** — "why is this source relevant" (stdlib TF-IDF, lexical) | `bash scripts/claude_researchteam_bridge.sh library-query` · `query_literature_library.py` | **committed base index** `Projects/<project>/references/library/*.jsonl` + gitignored corpus/vectors |
-| 5 | **Source corpus** (researchteam) | source **body text**, page-anchored — "where in the actual sources is a passage about X" (real local dense embedder) | `python3 scripts/query_source_corpus.py` (no bridge subcommand) | **committed manifests** (`corpus-extract`/`vector-manifest.json`); `references/corpus/chunks.jsonl` + text/vectors are gitignored (upstream `.gitignore` policy) and regenerated on re-embed |
+| 4 | **Literature library** (researchteam) | research **sources / agent relevance summaries** — "why is this source relevant" (stdlib TF-IDF, lexical) | `bash scripts/claude_researchteam_bridge.sh library-query` · `query_literature_library.py` | **committed base index** `references/library/*.jsonl` + gitignored corpus/vectors |
+| 5 | **Source corpus** (researchteam) | source **body text**, page-anchored — "where in the actual sources is a passage about X" (real local dense embedder) | `bash scripts/claude_researchteam_bridge.sh corpus-query` · `query_source_corpus.py` | **committed anchors** `references/corpus/chunks.jsonl` + manifests; gitignored text/vectors |
 
 ## Which surface for which question
 
@@ -33,7 +33,7 @@ anchor.
 - "What sources did the team read about topic X, and why were they relevant?" → **literature library**
   (`library-query`).
 - "Where in the actual source *text* is a passage about X (to quote / referee against)?" → **source
-  corpus** (`query_source_corpus.py`), page-anchored.
+  corpus** (`corpus-query`), page-anchored.
 
 Surfaces **#2 (code)** and **#4 (literature)** are the two most easily confused because both are stdlib
 TF-IDF. They cover **disjoint** corpora and answer different questions: #2 indexes the *code and APIs that
@@ -90,11 +90,9 @@ the spec below; the reference implementation lives in a sibling researchReposito
 - **Per-chunk `text_sha256` + a manifest `chunks_sha256`.** Each chunk row carries a `text_sha256` over its
   body text (reconstruct→hash traceability); the committed vector manifest carries a `chunks_sha256` over
   the whole chunk map, so a stale index is detectable. (The reference uses these exact field names.)
-- **Committed manifests, gitignored bulk + anchors.** Commit the compact, durable manifest layer
-  (embedder id/dim, chunking params, counts, `chunks_sha256`). The page-anchor map
+- **Committed anchors, gitignored bulk.** Commit the compact, durable layer — the page-anchor map
   (`references/corpus/chunks.jsonl`: `{chunk_id, bibkey, page_start, page_end, char_start, char_end,
-  n_words, text_sha256, …}`) is anchors-only but is **gitignored by the upstream-managed `.gitignore`**
-  (regenerated on re-embed; verify via the committed `chunks_sha256` manifest, not by committing it).
+  n_words, text_sha256, …}`) plus manifests (embedder id/dim, chunking params, counts, `chunks_sha256`).
   Gitignore the bulky/regenerable/copyright-sensitive layer (extracted body text, chunk snippet text,
   `vectors/*.npy`). This mirrors how surface #4 commits relevance summaries + term counts, never source text.
 - **An integrity gate.** A `check_source_corpus_integrity.sh`-style check blocks on stale chunks vs manifest,

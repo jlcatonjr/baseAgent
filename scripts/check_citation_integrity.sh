@@ -56,7 +56,7 @@ ROOT_DIR="${RT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 ADVISORY="${CITATION_INTEGRITY_ADVISORY:-0}"
 target="${1:-}"
 
-WORK="$(mktemp -d "${RT_CITINT_TMP:-${TMPDIR:-/tmp}}/rt-citint.XXXXXX" 2>/dev/null || mktemp -d 2>/dev/null || mktemp -d -t rt-citint)"
+WORK="$(mktemp -d 2>/dev/null || mktemp -d -t rt-citint)"
 trap 'rm -rf "$WORK"' EXIT
 
 # ---------------------------------------------------------------------------

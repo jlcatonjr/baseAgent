@@ -86,7 +86,7 @@ this protocol is that formalization and generalization, not a new invention.
 ## Reference implementation
 
 `agentteams.research.news` (merged `agentteams` PR #59, commit `e631cc9`, part of the same
-`agentteams[research]` extra (declared upstream in `researchteam`/`agentteams`, installed into this derived repo's environment):
+`agentteams[research]` optional-dependency group this repo already depends on):
 `is_news_source(source) -> bool` and `perspective_attribution(source, published_at) -> str` — the
 shared attribution-string formatter this protocol's "Reported"/"Contested" framing is presented
 through. A `PerspectiveKind` type alias (`"reported"` / `"contested"`) exports the same two-label
