@@ -99,3 +99,8 @@ serve/deploy/transcripts/live/
 # per-port model run outputs (the committed samples live under viz/samples/)
 ports/*/*.trace.json
 ports/rust/Cargo.lock
+
+# Operator-owned Claude Code config — machine-local sandbox/hook wiring, never committed
+# (SB-F1, 2026-W40: was git-tracked contrary to its own comment; untracked and ignored).
+.claude/settings.json
+.claude/settings.local.json
