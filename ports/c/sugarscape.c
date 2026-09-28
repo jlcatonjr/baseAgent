@@ -127,7 +127,10 @@ static bool sugar_step(ba_agent *self) {
     /* PARITY: draw the rule's winner index (argmax-sugar, nearest, rng tiebreak), then let the augmented
      * seam OVERRIDE the choice over ALL n visible candidates (fail-closed to the rule). */
     int rule_idx = win[nw == 1 ? 0 : (int)ba_rng_int_below(e->rng, (uint32_t)nw)];
-    Candidate best = cand[ba_augmented_pick(n, rule_idx)];
+    /* NODE-UP: emit each option's sugar/distance so the host builds python's described-index prompt. */
+    int feats[64 * 2];
+    for (int i = 0; i < n; ++i) { feats[i * 2] = cand[i].sugar; feats[i * 2 + 1] = cand[i].dist; }
+    Candidate best = cand[ba_augmented_pick_desc(n, rule_idx, "sugdesc", feats, 2)];
     if (best.x != a->x || best.y != a->y) view_move(view, best.x, best.y);
     a->sugar += view_harvest(view);
     a->sugar -= a->metabolism;

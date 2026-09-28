@@ -139,6 +139,21 @@ mod ba_augmented {
             _ => rule, // -1 / out-of-range / unparseable -> fail closed
         }
     }
+    /// NODE-UP described-index seam: emit "ASK <n> <tag> <f...>" so the HOST builds python's
+    /// encode_choices prompt; replies an index. Fail-closed to `rule`.
+    pub fn pick_desc(n: usize, rule: usize, tag: &str, feats: &[i64]) -> usize {
+        if !ON.load(Ordering::Relaxed) || n == 0 { return rule; }
+        let mut line = format!("ASK {n} {tag}");
+        for v in feats { line.push_str(&format!(" {v}")); }
+        println!("{line}");
+        io::stdout().flush().ok();
+        let mut resp = String::new();
+        if io::stdin().lock().read_line(&mut resp).unwrap_or(0) == 0 { return rule; }
+        match resp.trim().parse::<i64>() {
+            Ok(v) if v >= 0 && (v as usize) < n => v as usize,
+            _ => rule,
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -182,13 +197,14 @@ impl Agent for SugarAgent {
         // non-augmented RNG stream is unchanged. When there is a real tie, draw the rule index exactly as
         // `choice` did (int_below over the winners Vec), then let the augmented seam override it
         // (fail-closed to the rule when the host is absent). The seam consumes no rng, so parity holds.
-        let best_cell = if winners.len() == 1 {
-            winners[0]
-        } else {
-            let rule = self.rng.int_below(winners.len() as u32) as usize;
-            let idx = ba_augmented::pick(winners.len(), rule);
-            winners[idx]
-        };
+        // PARITY: draw the rule cell (no rng on the len==1 fast path). NODE-UP: the LLM then chooses among
+        // ALL candidates (described sugar/distance), byte-identical to python; fail-closed to the rule.
+        let rule_cell = if winners.len() == 1 { winners[0] } else { winners[self.rng.int_below(winners.len() as u32) as usize] };
+        let rule_idx = candidates.iter().position(|&(c, _, _)| c == rule_cell).unwrap_or(0);
+        let mut feats: Vec<i64> = Vec::with_capacity(candidates.len() * 2);
+        for &(_, s, d) in &candidates { feats.push(s); feats.push(d); }
+        let idx = ba_augmented::pick_desc(candidates.len(), rule_idx, "sugdesc", &feats);
+        let best_cell = candidates[idx].0;
 
         if best_cell != self.view.here() {
             self.view.move_to(best_cell);

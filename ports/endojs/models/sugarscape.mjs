@@ -111,8 +111,14 @@ export class SugarAgent extends Agent {
     const winners = candidates.filter((c) => c[1] === maxSugar && c[2] === minDist);
     // PARITY: draw the rule winner index exactly as choice() would (intBelow only when >1 winner), then
     // let the augmented seam override the choice over the winners (fail-closed to the rule).
-    const wi = winners.length === 1 ? 0 : rng.intBelow(winners.length);
-    const bestCell = winners[augmented.pick(winners.length, wi)][0];
+    // PARITY: draw the rule winner (no rng on the len==1 fast path). NODE-UP: the LLM then chooses among
+    // ALL candidates (described sugar/distance), byte-identical to python; fail-closed to the rule.
+    const ruleCand = winners[winners.length === 1 ? 0 : rng.intBelow(winners.length)];
+    const ruleIdx = candidates.findIndex((c) => c[0][0] === ruleCand[0][0] && c[0][1] === ruleCand[0][1]);
+    const feats = [];
+    for (const c of candidates) feats.push(c[1], c[2]);
+    const idx = augmented.pickDesc(candidates.length, ruleIdx < 0 ? 0 : ruleIdx, "sugdesc", feats);
+    const bestCell = candidates[idx][0];
     const [hx, hy] = view.here();
     if (bestCell[0] !== hx || bestCell[1] !== hy) view.moveTo(bestCell);
     this.sugar += view.harvest();

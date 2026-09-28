@@ -389,17 +389,17 @@ function sugarscape({ width = 50, height = 50, seed = 42, n = 400 } = {}) {
     return (w[0] === a.x && w[1] === a.y) ? "s" : `m ${w[0]} ${w[1]}`;
   };
   // LLM decision seam (node driver only). Candidates = own cell (STAY) + unoccupied visible cardinal
-  // sites out to vision — the SAME set policy() scores (Rule M). PARITY: the native sugarscape ports
-  // emit a plain "ASK n" (no per-option features), so the prompt is the bare-count form on both paths
-  // (rich == minimal for this seam). Guest actuates the chosen "s"/"m x y" string.
-  ctx.decide = seamDecideMinimal((i) => {
+  // sites out to vision — the SAME set policy() scores (Rule M). NODE-UP: the LLM sees each option's
+  // sugar/distance (DATA only), byte-identical to the python-native describe (models/sugarscape_agents.py
+  // one-good: f"sugar={s} distance={d}"). Guest actuates the chosen "s"/"m x y" string.
+  ctx.decide = seamDecideDescribed((i) => {
     const a = agents[i];
-    const acts = ["s"];
+    const items = [{ action: "s", desc: `sugar=${sugarAt(a.x, a.y)} distance=0` }];
     for (let d = 1; d <= a.vision; d++) for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
       const x = wrap(a.x + dx, W), y = wrap(a.y + dy, H);
-      if (!occ.has(x + "," + y)) acts.push(`m ${x} ${y}`);
+      if (!occ.has(x + "," + y)) items.push({ action: `m ${x} ${y}`, desc: `sugar=${sugarAt(x, y)} distance=${d}` });
     }
-    return acts;
+    return items;
   });
   const growback = () => { for (let k = 0; k < cap.length; k++) if (sugar[k] < cap[k]) sugar[k]++; };
   const afterStep = (i) => { const a = agents[i]; if (!a.alive) return; const k = a.y * W + a.x; a.sugar += sugar[k]; sugar[k] = 0; a.sugar -= a.metabolism; if (a.sugar < 0) { a.alive = false; occ.delete(a.x + "," + a.y); } };

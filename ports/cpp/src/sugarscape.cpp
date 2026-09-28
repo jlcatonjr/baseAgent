@@ -174,7 +174,10 @@ class SugarAgent : public Agent {
     Cell rule_best = winners.size() == 1 ? winners[0] : rng.choice(winners);
     int rule_idx = 0;
     for (std::size_t i = 0; i < cands.size(); ++i) if (cands[i].cell == rule_best) { rule_idx = static_cast<int>(i); break; }
-    Cell best = cands[ba_augmented::pick(static_cast<int>(cands.size()), rule_idx)].cell;
+    // NODE-UP: emit each option's sugar/distance so the host builds python's described-index prompt.
+    std::vector<int> feats; feats.reserve(cands.size() * 2);
+    for (const Sighting& s : cands) { feats.push_back(s.sugar); feats.push_back(s.dist); }
+    Cell best = cands[ba_augmented::pick_desc(static_cast<int>(cands.size()), rule_idx, "sugdesc", feats.data(), 2)].cell;
 
     if (!(best == view.here())) view.move_to(best);
     sugar_ += view.harvest();

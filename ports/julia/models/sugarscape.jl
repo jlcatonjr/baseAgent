@@ -52,6 +52,19 @@ function ba_augmented_pick_range(lo::Int, hi::Int, value::Int)::Int
     idx >= n && (idx = n - 1)
     return lo + ba_augmented_pick(n, idx)
 end
+# NODE-UP described-index seam: emit "ASK <n> <tag> <f...>" so the HOST builds python's encode_choices
+# prompt; replies a 0-based index. Fail-closed to `rule`.
+function ba_augmented_pick_desc(n::Int, rule::Int, tag::String, feats::Vector{Int})::Int
+    (!_BA_AUG[] || n <= 0) && return rule
+    print("ASK $n $tag")
+    for v in feats; print(" $v"); end
+    println(); flush(stdout)
+    line = readline(stdin)
+    isempty(line) && return rule
+    v = tryparse(Int, strip(line))
+    (v === nothing || v < 0 || v >= n) && return rule
+    return v
+end
 
 const Cell = Tuple{Int,Int}
 
@@ -173,13 +186,14 @@ function step!(a::SugarAgent)::Bool
     # PARITY: keep the len==1 fast path (which drew NO rng, as `choice` was never called). On a real tie
     # draw the rule index exactly as `choice` did (int_below over the winners), then let the augmented seam
     # override it (fail-closed to the rule; the seam consumes no rng). 0-based wire index -> 1-based Julia.
-    best_cell = if length(winners) == 1
-        winners[1]
-    else
-        rule = int_below(cap(a, :rng), length(winners))
-        idx = ba_augmented_pick(length(winners), rule)
-        winners[idx + 1]
-    end
+    # PARITY: draw the rule cell (no rng on the len==1 fast path). NODE-UP: the LLM then chooses among ALL
+    # candidates (described sugar/distance), byte-identical to python; fail-closed to the rule.
+    rule_cell = length(winners) == 1 ? winners[1] : winners[int_below(cap(a, :rng), length(winners)) + 1]
+    rule_idx = findfirst(c -> c[1] == rule_cell, candidates) - 1   # 0-based wire
+    feats = Int[]
+    for c in candidates; push!(feats, c[2], c[3]); end
+    idx = ba_augmented_pick_desc(length(candidates), rule_idx, "sugdesc", feats)
+    best_cell = candidates[idx + 1][1]
 
     best_cell != here(v) && move_to!(v, best_cell)
     a.sugar += harvest!(v)          # harvest all sugar at the destination ...
