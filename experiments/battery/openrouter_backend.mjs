@@ -73,7 +73,11 @@ function postJSON(url, body, timeoutSec = 40) {   // fail-fast: a stalled call -
 }
 
 // A chat model: answer(prompt) -> completion text. ppM/cpM = $/million prompt/completion tokens.
-export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temperature = 0.7 } = {}) {
+// temperature DEFAULT is 0 (deterministic) — battery policy: temp 0 everywhere EXCEPT where an
+// evolutionary seam's GA selects sampling. The node path has no LLM-sampling genome (its DGA genome
+// evolves ABM biology, not sampling), so all node cells are temp 0; only python-native DGA evolves
+// `temperature` via augment/llm_params. A caller may still override via opts for a deliberate sweep.
+export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temperature = 0 } = {}) {
   return {
     slug,
     answer(prompt) {   // SYNCHRONOUS + TOTAL (never throws) — see mediate()
@@ -132,5 +136,5 @@ export const BATTERY_MODELS = [
 
 export function makeBackend(m, ledger, opts = {}) {
   return m.jev ? makeJevBackend(m.slug, m.ppM, ledger, opts)
-               : makeChatBackend(m.slug, m.ppM, m.cpM, ledger, { maxTokens: m.maxTokens || 8, ...opts });
+               : makeChatBackend(m.slug, m.ppM, m.cpM, ledger, { maxTokens: m.maxTokens || 8, temperature: 0, ...opts });
 }
