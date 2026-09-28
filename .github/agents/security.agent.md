@@ -74,13 +74,13 @@ Use the generated reference `references/security-vulnerability-watch.reference.m
 ### Current Threat Intelligence Snapshot
 
 <!-- AGENTTEAMS:BEGIN threat_intelligence v=1 -->
-Generated at: `2026-09-21T14:20:03Z`
+Generated at: `2026-09-28T03:08:48Z`
 
 **Sources:**
 
-- CISA KEV: ok (catalog 2026.09.18, items 1716) — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+- CISA KEV: ok (catalog 2026.09.27, items 1728) — https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
 - MITRE CVE: metadata_only — https://cveawg.mitre.org/api/cve/
-- FIRST EPSS: ok (items 15) — https://api.first.org/data/v1/epss
+- FIRST EPSS: ok (items 13) — https://api.first.org/data/v1/epss
 - NVD (NIST): ok (items 5) — https://services.nvd.nist.gov/rest/json/cves/2.0
 - OSV.dev: skipped — https://api.osv.dev/v1/querybatch
 - OWASP LLM Top 10: static — https://owasp.org/www-project-top-10-for-large-language-model-applications/
@@ -91,21 +91,21 @@ Generated at: `2026-09-21T14:20:03Z`
 
 **Current major vulnerabilities:**
 
-- `CVE-2025-39964` | Linux Kernel | Linux Kernel Race Condition Vulnerability | added 2026-09-18 | EPSS 0.007900000, percentile 0.547180000 | CVSS 7.8 HIGH
-- `CVE-2026-53266` | Linux Kernel | Linux Kernel Out-of-Bounds Write Vulnerability | added 2026-09-18 | EPSS 0.002760000, percentile 0.202240000 | CVSS 8.8 HIGH
-- `CVE-2025-39682` | Linux Kernel | Linux Kernel Improper Check for Unusual or Exceptional Conditions Vulnerability | added 2026-09-18 | EPSS 0.012000000, percentile 0.667980000 | CVSS 9.8 CRITICAL
-- `CVE-2026-58704` | Google Pixel | Google Pixel Improper Authorization Vulnerability | added 2026-09-16 | EPSS 0.002070000, percentile 0.111610000 | CVSS 8.8 HIGH
-- `CVE-2026-76460` | Cisco Identity Services Engine | Cisco Identity Services Engine Incorrect Use of Privileged APIs Vulnerability | added 2026-09-16 | EPSS 0.007840000, percentile 0.545290000 | CVSS 10.0 CRITICAL
-- `CVE-2026-87886` | Acronis Backup | Acronis Backup Incorrect Default Permissions Vulnerability | added 2026-09-16 | EPSS 0.002540000, percentile 0.173300000
-- `CVE-2026-76461` | Cisco Secure Email Gateway | Cisco Secure Email Gateway SQL Injection Vulnerability | added 2026-09-14 | EPSS 0.020090000, percentile 0.799730000
-- `CVE-2026-84869` | ConnectWise ScreenConnect | ConnectWise ScreenConnect Improper Privilege Management and Missing Authorization Vulnerability | added 2026-09-11 | EPSS 0.006910000, percentile 0.513630000
-- `CVE-2026-42016` | JFrog Artifactory | JFrog Artifactory Incorrect Authorization Vulnerability | added 2026-09-11 | EPSS 0.090580000, percentile 0.950480000
-- `CVE-2026-42018` | JFrog Artifactory | JFrog Artifactory Improper Authentication Vulnerability | added 2026-09-11 | EPSS 0.110380000, percentile 0.957070000
-- `CVE-2026-85706` | GitLab Community Edition and Enterprise Edition | GitLab Community Edition and Enterprise Edition Path Traversal Vulnerability | added 2026-09-11 | EPSS 0.145630000, percentile 0.964850000
-- `CVE-2026-86060` | MikroTik RouterOS | MikroTik RouterOS Improper Neutralization of Argument Delimiters in a Command Vulnerability | added 2026-09-10 | EPSS 0.010570000, percentile 0.629740000
-- `CVE-2026-67277` | MikroTik RouterOS | MikroTik RouterOS Missing Authentication for Critical Function Vulnerability | added 2026-09-10 | EPSS 0.008690000, percentile 0.572070000
-- `CVE-2026-19490` | Citrix NetScaler | Citrix NetScaler Authentication Bypass Using an Alternate Path or Channel Vulnerability | added 2026-09-09 | EPSS 0.055970000, percentile 0.925460000
-- `CVE-2025-25249` | Fortinet Multiple Products | Fortinet Multiple Products Heap-based Buffer Overflow Vulnerability | added 2026-09-09 | EPSS 0.024030000, percentile 0.833060000
+- `CVE-2026-88772` | Citrix NetScaler | Citrix NetScaler Improper Restriction of Operations within the Bounds of a Memory Buffer Vulnerability | added 2026-09-27 | CVSS 9.5 CRITICAL
+- `CVE-2026-88771` | Citrix NetScaler | Citrix NetScaler Improper Input Validation Vulnerability | added 2026-09-27 | CVSS 9.5 CRITICAL
+- `CVE-2026-67279` | MikroTik RouterOS | Mikrotik RouterOS Improper Enforcement of Behavioral Workflow Vulnerability | added 2026-09-25 | EPSS 0.010270000, percentile 0.621940000 | CVSS 6.5 MEDIUM
+- `CVE-2026-65660` | Microsoft SharePoint | Microsoft SharePoint Code Injection Vulnerability | added 2026-09-25 | EPSS 0.021010000, percentile 0.809690000 | CVSS 8.8 HIGH
+- `CVE-2026-87902` | WordPress Core | WordPress Core Remote File Inclusion Vulnerability | added 2026-09-25 | EPSS 0.181660000, percentile 0.971120000 | CVSS 8.1 HIGH
+- `CVE-2026-5430` | WSO2 Multiple Products | WSO2 Multiple Products Path Traversal Vulnerability | added 2026-09-24 | EPSS 0.005880000, percentile 0.459810000
+- `CVE-2026-71362` | Adobe Commerce and Magento | Adobe Commerce and Magento Incorrect Authorization Vulnerability | added 2026-09-24 | EPSS 0.875070000, percentile 0.997540000
+- `CVE-2026-93952` | Arista VeloCloud Orchestrator | Arista VeloCloud Orchestrator Improper Input Validation Vulnerability | added 2026-09-22 | EPSS 0.010620000, percentile 0.632140000
+- `CVE-2026-94127` | F5 BIG-IP APM | F5 BIG-IP APM Heap-based Buffer Overflow Vulnerability | added 2026-09-22 | EPSS 0.022260000, percentile 0.820350000
+- `CVE-2026-93616` | Check Point Multiple Products | Check Point Multiple Products Path Traversal Vulnerability | added 2026-09-22 | EPSS 0.196540000, percentile 0.973090000
+- `CVE-2026-85102` | Check Point Multiple Products | Check Point Multiple Products Improper Certificate Validation Vulnerability | added 2026-09-22 | EPSS 0.009880000, percentile 0.609820000
+- `CVE-2026-7273` | Zyxel GS1900 Series Switches | Zyxel GS1900 Series Switches Stack-Based Buffer Overflow Vulnerability | added 2026-09-21 | EPSS 0.025010000, percentile 0.840810000
+- `CVE-2025-39964` | Linux Kernel | Linux Kernel Race Condition Vulnerability | added 2026-09-18 | EPSS 0.009960000, percentile 0.611970000
+- `CVE-2026-53266` | Linux Kernel | Linux Kernel Out-of-Bounds Write Vulnerability | added 2026-09-18 | EPSS 0.006450000, percentile 0.488740000
+- `CVE-2025-39682` | Linux Kernel | Linux Kernel Improper Check for Unusual or Exceptional Conditions Vulnerability | added 2026-09-18 | EPSS 0.028800000, percentile 0.863160000
 
 **Prevention and mitigation playbook:**
 

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.5",
   "agentteams_version": "1.0.0rc7",
-  "generated_at": "2026-09-21T14:20:41.795079+00:00",
+  "generated_at": "2026-09-28T03:09:25.392321+00:00",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
   "project_type": "mixed",
@@ -9,19 +9,14 @@
     "primary-producer",
     "quality-auditor",
     "cohesion-repairer",
-    "style-guardian",
     "technical-validator",
     "format-converter",
     "reference-manager",
     "output-compiler",
     "visual-designer",
-    "content-enricher",
     "interpretation-advisor",
-    "tool-doc-researcher",
-    "module-doc-author",
-    "module-doc-validator",
-    "post-production-auditor",
-    "research-analyst"
+    "research-analyst",
+    "tool-doc-researcher"
   ],
   "components": [
     "topic-scoping",
@@ -31,7 +26,7 @@
     "conclusion"
   ],
   "files_written": [],
-  "manual_required": 15,
+  "manual_required": 10,
   "template_hashes": {
     "universal/orchestrator.template.md": "196627c365aaa637",
     "universal/navigator.template.md": "3d28148430bddfdf",
@@ -49,18 +44,13 @@
     "domain/primary-producer.template.md": "278ed220891ba707",
     "domain/quality-auditor.template.md": "c8df2f8b36126534",
     "domain/cohesion-repairer.template.md": "30f6320e49652bcf",
-    "domain/style-guardian.template.md": "29bc5caff016e764",
     "domain/technical-validator.template.md": "8622b3ab16751f42",
     "domain/format-converter.template.md": "c63fb3473e7c3fb0",
     "domain/reference-manager.template.md": "299f437acd33eff9",
     "domain/output-compiler.template.md": "7ec6b1533cae4aaf",
     "domain/visual-designer.template.md": "c639dcf21cfabf63",
-    "domain/content-enricher.template.md": "25b7c467ae7a8978",
-    "domain/tool-doc-researcher.template.md": "15f20cf961998666",
-    "domain/module-doc-author.template.md": "6a0ca2a88611ce2c",
-    "domain/module-doc-validator.template.md": "8ed35f7c6faf5d90",
-    "domain/post-production-auditor.template.md": "b03ba06eb95f2c00",
     "domain/research-analyst.template.md": "3ba77092723ab23f",
+    "domain/tool-doc-researcher.template.md": "15f20cf961998666",
     "domain/tool-cli.doc.template.md": "5de8d88bee6138bb",
     "domain/tool-reference.template.md": "5ce5638b7094cc86",
     "domain/code-hygiene-rules-reference.template.md": "891dd19f0d09cea0",
@@ -88,7 +78,8 @@
     "universal/external-retrieval-quality-gate.reference.template.md": "3922b0a2e99e75a3",
     "workstream-expert.template.md": "19e099ff5eaf447b",
     "copilot-instructions.template.md": "2bf0a18258bdf1ce",
-    "builder/team-builder-copilot-vscode.template.md": "49cf6f735fc90e06"
+    "builder/team-builder-copilot-vscode.template.md": "49cf6f735fc90e06",
+    "domain/content-enricher.template.md": "25b7c467ae7a8978"
   },
   "output_files_map": [
     {
@@ -188,12 +179,6 @@
       "component_slug": null
     },
     {
-      "path": "style-guardian.agent.md",
-      "template": "domain/style-guardian.template.md",
-      "type": "agent",
-      "component_slug": null
-    },
-    {
       "path": "technical-validator.agent.md",
       "template": "domain/technical-validator.template.md",
       "type": "agent",
@@ -224,44 +209,20 @@
       "component_slug": null
     },
     {
-      "path": "content-enricher.agent.md",
-      "template": "domain/content-enricher.template.md",
-      "type": "agent",
-      "component_slug": null
-    },
-    {
       "path": "interpretation-advisor.agent.md",
       "template": "domain/interpretation-advisor.template.md",
       "type": "agent",
       "component_slug": null
     },
     {
-      "path": "tool-doc-researcher.agent.md",
-      "template": "domain/tool-doc-researcher.template.md",
-      "type": "agent",
-      "component_slug": null
-    },
-    {
-      "path": "module-doc-author.agent.md",
-      "template": "domain/module-doc-author.template.md",
-      "type": "agent",
-      "component_slug": null
-    },
-    {
-      "path": "module-doc-validator.agent.md",
-      "template": "domain/module-doc-validator.template.md",
-      "type": "agent",
-      "component_slug": null
-    },
-    {
-      "path": "post-production-auditor.agent.md",
-      "template": "domain/post-production-auditor.template.md",
-      "type": "agent",
-      "component_slug": null
-    },
-    {
       "path": "research-analyst.agent.md",
       "template": "domain/research-analyst.template.md",
+      "type": "agent",
+      "component_slug": null
+    },
+    {
+      "path": "tool-doc-researcher.agent.md",
+      "template": "domain/tool-doc-researcher.template.md",
       "type": "agent",
       "component_slug": null
     },
@@ -531,19 +492,14 @@
     "primary-producer",
     "quality-auditor",
     "cohesion-repairer",
-    "style-guardian",
     "technical-validator",
     "format-converter",
     "reference-manager",
     "output-compiler",
     "visual-designer",
-    "content-enricher",
     "interpretation-advisor",
-    "tool-doc-researcher",
-    "module-doc-author",
-    "module-doc-validator",
-    "post-production-auditor",
     "research-analyst",
+    "tool-doc-researcher",
     "topic-scoping-expert",
     "literature-review-expert",
     "main-analysis-expert",
@@ -563,15 +519,16 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "ab85fe837a1e2e21",
+  "manifest_fingerprint": "25b5f2c44238a83c",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "security.agent.md": "1d1046a70f5e216d",
-    "references/security-vulnerability-watch.reference.md": "12d5c35cc79f7479",
-    "references/security-vulnerability-watch.json": "e7190229efe21a52",
-    "references/pipeline-graph.md": "21cf25a0e05cb69c",
-    "references/pipeline-graph.svg": "ba31ddc1caeaec2c",
-    "../../sandbox/confine-run.sh": "97ca07d8b2534d9e",
+    "security.agent.md": "1a8a43aeaff75aa0",
+    "references/security-vulnerability-watch.reference.md": "87d76505000b8ea0",
+    "references/security-vulnerability-watch.json": "803404355aa017dc",
+    "references/pipeline-graph.md": "a3d9387f2cdbcd88",
+    "references/pipeline-graph.svg": "abbdd5f213781fa4",
+    "../../sandbox/confine-run.sh": "92867e5e0a074afe",
+    "../../.vscode/tasks.json": "2c061c036dea4c9e",
     "orchestrator.agent.md": "136aa1e4296f129e",
     "navigator.agent.md": "bf4639e8c17672a6",
     "code-hygiene.agent.md": "13ba39f51f2df586",
@@ -587,18 +544,13 @@
     "primary-producer.agent.md": "aed1c4fc4bcb3137",
     "quality-auditor.agent.md": "b9f954c558b1c72a",
     "cohesion-repairer.agent.md": "25ee40e659b7411c",
-    "style-guardian.agent.md": "93b74474f5d1f2b9",
     "technical-validator.agent.md": "a8886efbd5238555",
     "format-converter.agent.md": "d207c65fe468dcbc",
     "reference-manager.agent.md": "13e119ce1f6a073f",
     "output-compiler.agent.md": "ec026df9ddd15cbd",
     "visual-designer.agent.md": "69a924b23497c5e0",
-    "content-enricher.agent.md": "f41b56525416201d",
-    "tool-doc-researcher.agent.md": "47137a4d5178e2a1",
-    "module-doc-author.agent.md": "c1bfe5da60ae134e",
-    "module-doc-validator.agent.md": "c99e6fe6e0cc9343",
-    "post-production-auditor.agent.md": "b78d42d86a222bb1",
     "research-analyst.agent.md": "2b48554bdc784678",
+    "tool-doc-researcher.agent.md": "47137a4d5178e2a1",
     "references/ref-pandoc-reference.md": "cd01d6fd696343f4",
     "references/ref-bibtex-reference.md": "1579b6fb438fcdae",
     "references/code-hygiene-rules.reference.md": "7a1405db4718ca55",
@@ -620,6 +572,7 @@
     "../copilot-instructions.md": "8395c46946c07616",
     "team-builder.agent.md": "9a669a657b7afbd9",
     "SETUP-REQUIRED.md": "c4ed35dd445bdfe4",
+    "content-enricher.agent.md": "f41b56525416201d",
     "references/ref-endo-ses-hardened-javascript-reference.md": "7f69dd7cf78a807f",
     "references/work-summary-spec.reference.md": "96232231a1f7c6be",
     "references/work-summary-tooling.reference.md": "f3656972717153a9",
@@ -767,15 +720,6 @@
       "handoffs": "\n  - label: Style Audit After Repairs\n    agent: style-guardian\n    prompt: \"Cohesion repairs complete. Run style audit on edited sections.\"\n    send: false\n  - label: Quality Re-Check\n    agent: quality-auditor\n    prompt: \"Cohesion repairs applied. Re-check repaired sections.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Cohesion repairs complete.\"\n    send: false",
       "user-invocable": "false"
     },
-    "style-guardian.agent.md": {
-      "name": "Style Guardian \u2014 baseAgent",
-      "description": "\"Enforces voice and style fidelity in baseAgent deliverables using calibrated voice samples; sole arbiter of style deviation rulings\"",
-      "user-invocable": "false",
-      "tools": "['read', 'edit', 'search']",
-      "agents": "['primary-producer']",
-      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
-      "handoffs": "\n  - label: Route Style Corrections\n    agent: primary-producer\n    prompt: \"Style audit findings attached. Please correct style deviations.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Style audit complete.\"\n    send: false"
-    },
     "technical-validator.agent.md": {
       "name": "Technical Validator \u2014 ResearchTeam",
       "description": "\"Read-only audit agent that verifies technical and factual accuracy in ResearchTeam \u2014 every claim must map to verifiable evidence from authority sources or on-disk artifacts\"",
@@ -821,13 +765,13 @@
       "handoffs": "\n  - label: Convert Figure Format\n    agent: format-converter\n    prompt: \"Diagram is ready for format conversion.\"\n    send: false\n  - label: Quality Check Figure\n    agent: quality-auditor\n    prompt: \"New or revised figure ready for quality check.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Visual design work complete.\"\n    send: false",
       "user-invocable": "false"
     },
-    "content-enricher.agent.md": {
-      "name": "Content Enricher \u2014 ResearchTeam",
-      "description": "\"Fills in default template placeholders and underdeveloped sections in generated agent files for ResearchTeam using the project's source materials\"",
-      "tools": "['read', 'edit', 'search']",
-      "agents": "['primary-producer', 'technical-validator']",
-      "model": "[\"auto\"]",
-      "handoffs": "\n  - label: Validate Enriched Content\n    agent: technical-validator\n    prompt: \"Content enrichment complete. Verify that filled-in values are technically accurate against project source files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Content enrichment complete. All auto-fillable placeholders have been resolved.\"\n    send: false",
+    "research-analyst.agent.md": {
+      "name": "Research Analyst \u2014 ResearchTeam",
+      "description": "\"Orchestrates the optional agentteams[research] runtime library in ResearchTeam \u2014 web search, reputable-source rating, and dual-lens claim verification\"",
+      "tools": "['read', 'edit', 'search', 'execute']",
+      "agents": "['technical-validator', 'adversarial', 'conflict-auditor']",
+      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
+      "handoffs": "\n  - label: Technical Validation\n    agent: technical-validator\n    prompt: \"Verify factual claims this research produced against the cited evidence.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge the assumptions behind a research finding or a 'survived' verdict.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Research task complete.\"\n    send: false",
       "user-invocable": "true"
     },
     "tool-doc-researcher.agent.md": {
@@ -837,42 +781,6 @@
       "model": "[\"auto\"]",
       "handoffs": "\n  - label: Update Brief and Generated Docs\n    agent: agent-updater\n    prompt: \"Tool documentation research complete. Populate findings into project brief and affected agent files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Tool documentation research complete.\"\n    send: false",
       "user-invocable": "false"
-    },
-    "module-doc-author.agent.md": {
-      "name": "Module Doc Author \u2014 baseAgent",
-      "description": "\"Drafts and revises pip-compatible module documentation for baseAgent \u2014 pyproject.toml, API reference, CLI reference, CHANGELOG, and doc site configuration\"",
-      "user-invocable": "false",
-      "tools": "['read', 'edit', 'search']",
-      "agents": "['module-doc-validator', 'conflict-auditor']",
-      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
-      "handoffs": "\n  - label: Validate Documentation Accuracy\n    agent: module-doc-validator\n    prompt: \"Documentation draft complete. Verify source-docs parity and coverage.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Documentation updated. Run consistency check across README, CHANGELOG, and pyproject.toml.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Module documentation production is complete.\"\n    send: false"
-    },
-    "module-doc-validator.agent.md": {
-      "name": "Module Doc Validator \u2014 baseAgent",
-      "description": "\"Read-only audit agent that verifies documentation-source parity for baseAgent \u2014 detects undocumented API, stale entries, version mismatches, and produces change-impact reports\"",
-      "user-invocable": "false",
-      "tools": "['read', 'search']",
-      "agents": "['module-doc-author', 'conflict-auditor']",
-      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
-      "handoffs": "\n  - label: Route Corrections to Module Doc Author\n    agent: module-doc-author\n    prompt: \"Documentation parity findings attached. Please correct flagged coverage gaps and stale entries.\"\n    send: false\n  - label: Log Conflict\n    agent: conflict-auditor\n    prompt: \"Cross-document inconsistency detected. Logging and routing.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Module documentation validation complete. See findings.\"\n    send: false"
-    },
-    "post-production-auditor.agent.md": {
-      "name": "Post-Production Auditor \u2014 baseAgent",
-      "description": "\"Outcome-verification specialist for baseAgent: validates claimed completed work against source-of-truth state using risk-tiered sampling and evidence-backed verdicts\"",
-      "user-invocable": "false",
-      "tools": "['read', 'search', 'execute']",
-      "agents": "['orchestrator', 'adversarial', 'conflict-auditor', 'technical-validator', 'security']",
-      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
-      "handoffs": "\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Post-production audit is complete. Review verdict, defects, and remediation requirements.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge assumptions in audit design, sampling logic, and closure decision.\"\n    send: false\n  - label: Conflict Audit\n    agent: conflict-auditor\n    prompt: \"Verify audit findings and closure claims are consistent with authority files and plan artifacts.\"\n    send: false\n  - label: Technical Validation\n    agent: technical-validator\n    prompt: \"Verify source-of-truth query logic, counts, and evidence linkage used in this audit.\"\n    send: false\n  - label: Security Review\n    agent: security\n    prompt: \"A follow-up remediation requires destructive mutation. Review and clear before execution.\"\n    send: false"
-    },
-    "research-analyst.agent.md": {
-      "name": "Research Analyst \u2014 ResearchTeam",
-      "description": "\"Orchestrates the optional agentteams[research] runtime library in ResearchTeam \u2014 web search, reputable-source rating, and dual-lens claim verification\"",
-      "tools": "['read', 'edit', 'search', 'execute']",
-      "agents": "['technical-validator', 'adversarial', 'conflict-auditor']",
-      "model": "[\"Claude Sonnet 4.6 (copilot)\"]",
-      "handoffs": "\n  - label: Technical Validation\n    agent: technical-validator\n    prompt: \"Verify factual claims this research produced against the cited evidence.\"\n    send: false\n  - label: Adversarial Review\n    agent: adversarial\n    prompt: \"Challenge the assumptions behind a research finding or a 'survived' verdict.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Research task complete.\"\n    send: false",
-      "user-invocable": "true"
     },
     "topic-scoping-expert.agent.md": {
       "name": "\"Topic Scoping and Research Plan Expert \u2014 ResearchTeam\"",
@@ -924,6 +832,15 @@
       "description": "\"Interactively constructs a complete agent team for a new or existing VS Code Copilot project by conducting an intake interview and invoking the build_team pipeline\"",
       "tools": "['read', 'edit', 'search', 'execute', 'todo']",
       "model": "[\"auto\"]",
+      "user-invocable": "true"
+    },
+    "content-enricher.agent.md": {
+      "name": "Content Enricher \u2014 ResearchTeam",
+      "description": "\"Fills in default template placeholders and underdeveloped sections in generated agent files for ResearchTeam using the project's source materials\"",
+      "tools": "['read', 'edit', 'search']",
+      "agents": "['primary-producer', 'technical-validator']",
+      "model": "[\"auto\"]",
+      "handoffs": "\n  - label: Validate Enriched Content\n    agent: technical-validator\n    prompt: \"Content enrichment complete. Verify that filled-in values are technically accurate against project source files.\"\n    send: false\n  - label: Return to Orchestrator\n    agent: orchestrator\n    prompt: \"Content enrichment complete. All auto-fillable placeholders have been resolved.\"\n    send: false",
       "user-invocable": "true"
     }
   }

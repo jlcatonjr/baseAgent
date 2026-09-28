@@ -110,6 +110,18 @@
       "detail": "AGENTTEAMS"
     },
     {
+      "label": "script: run_battery",
+      "type": "shell",
+      "command": "bash scripts/run_battery.sh",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
       "label": "script: validate_agentteams_update",
       "type": "shell",
       "command": "bash scripts/validate_agentteams_update.sh",
