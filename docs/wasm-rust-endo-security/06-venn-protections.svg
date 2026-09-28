@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="960" height="700" fill="#ffffff"/>
+  <text x="480" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1a1a1a">What Rust + WASM and Endo.js + WASM Protect Against</text>
+  <text x="480" y="64" text-anchor="middle" font-size="13" fill="#555">Overlap = shared protections · outside both circles = shared blind spots</text>
+
+  <rect x="25" y="85" width="910" height="585" rx="12" fill="none" stroke="#aaaaaa" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="42" y="108" font-size="12" font-style="italic" fill="#777">THREAT UNIVERSE — everything that can go wrong</text>
+
+  <circle cx="360" cy="370" r="235" fill="#E8A87C" fill-opacity="0.45" stroke="#B85C2B" stroke-width="2.5"/>
+  <circle cx="600" cy="370" r="235" fill="#7CB4E8" fill-opacity="0.45" stroke="#2B6FB8" stroke-width="2.5"/>
+
+  <text x="240" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#8a3d15">Rust + WASM</text>
+  <text x="720" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#1b4f8a">Endo.js + WASM</text>
+
+  <!-- Rust-only -->
+  <text x="243" y="312" text-anchor="middle" font-size="13" font-weight="700" fill="#7a3410">ONLY Rust + WASM</text>
+  <text x="243" y="338" text-anchor="middle" font-size="12" fill="#222">No memory-corruption</text>
+  <text x="243" y="356" text-anchor="middle" font-size="12" fill="#222">class (compile-time)</text>
+  <text x="243" y="380" text-anchor="middle" font-size="12" fill="#222">No §F3 in-engine doubt</text>
+  <text x="243" y="404" text-anchor="middle" font-size="12" fill="#222">Low cost (~12×)</text>
+
+  <!-- Both -->
+  <text x="480" y="292" text-anchor="middle" font-size="13" font-weight="700" fill="#333333">BOTH</text>
+  <text x="480" y="316" text-anchor="middle" font-size="11.5" fill="#1a1a1a">WASM host↔guest isolation</text>
+  <text x="480" y="338" text-anchor="middle" font-size="11.5" fill="#1a1a1a">WIT link-time least authority</text>
+  <text x="480" y="360" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Data ≠ authority (C-4)</text>
+  <text x="480" y="382" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Memory-safe vs hostile data</text>
+  <text x="480" y="404" text-anchor="middle" font-size="11.5" fill="#1a1a1a">Mediated LLM access</text>
+
+  <!-- Endo-only -->
+  <text x="717" y="312" text-anchor="middle" font-size="13" font-weight="700" fill="#14406e">ONLY Endo.js + WASM</text>
+  <text x="717" y="338" text-anchor="middle" font-size="12" fill="#222">Confines untrusted</text>
+  <text x="717" y="356" text-anchor="middle" font-size="12" fill="#222">CODE run live in-guest</text>
+  <text x="717" y="380" text-anchor="middle" font-size="12" fill="#222">Closes JS prototype-</text>
+  <text x="717" y="398" text-anchor="middle" font-size="12" fill="#222">pollution / ambient vectors</text>
+
+  <!-- Neither -->
+  <text x="480" y="632" text-anchor="middle" font-size="13" font-weight="700" fill="#a11212">NEITHER — shared blind spots (need runtime limits, egress proxy, OS sandbox, review):</text>
+  <text x="480" y="654" text-anchor="middle" font-size="11.5" fill="#333">egress misuse (T6) · resource / DoS · host-as-TCB &amp; runtime bugs · side channels · logic bugs · supply chain</text>
+</svg>
