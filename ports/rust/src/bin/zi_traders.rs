@@ -212,6 +212,22 @@ mod ba_augmented {
         if idx as usize >= n { idx = n as i64 - 1; }
         lo + pick(n, idx as usize) as i64
     }
+    /// NODE-UP zi conformity: emit "ASK <n> zi <role> <lo> <hi> <bid> <ask> <ceiling>" so the HOST builds
+    /// the SAME role-framed price prompt python does (models/zi_traders.py::_choose_price); the host
+    /// replies index = price-lo, so this returns the chosen PRICE. `bid`/`ask` are -1 when no standing
+    /// order (host renders "None"). Fail-closed to `value`. Mirrors pickZi across the C/C++/Julia/endojs ports.
+    pub fn pick_zi(role: &str, lo: i64, hi: i64, bid: i64, ask: i64, ceiling: i64, value: i64) -> i64 {
+        if !ON.load(Ordering::Relaxed) || hi < lo { return value; }
+        let n = (hi - lo + 1) as usize;
+        println!("ASK {n} zi {role} {lo} {hi} {bid} {ask} {ceiling}");
+        io::stdout().flush().ok();
+        let mut line = String::new();
+        if io::stdin().lock().read_line(&mut line).unwrap_or(0) == 0 { return value; }
+        match line.trim().parse::<i64>() {
+            Ok(v) if v >= 0 && (v as usize) < n => lo + v,
+            _ => value,
+        }
+    }
 }
 
 impl Agent for ZITrader {
@@ -231,14 +247,17 @@ impl Agent for ZITrader {
             // the rule price; the seam consumes no rng).
             Role::Buyer => {
                 let rule_price = self.rng.randint(1, self.valuation);
-                let price = ba_augmented::pick_range(1, self.valuation, rule_price);
+                // NODE-UP zi conformity: pass market state so the host builds python's role-framed prompt.
+                let (bidq, askq) = (self.market.best_bid().unwrap_or(-1), self.market.best_ask().unwrap_or(-1));
+                let price = ba_augmented::pick_zi("buyer", 1, self.valuation, bidq, askq, self.market.ceiling(), rule_price);
                 self.market.post_bid(price)
             }
             // ask ~ Uniform[cost, ceiling]; a ZI-C seller never asks below its cost.
             Role::Seller => {
                 let ceiling = self.market.ceiling();
                 let rule_price = self.rng.randint(self.valuation, ceiling);
-                let price = ba_augmented::pick_range(self.valuation, ceiling, rule_price);
+                let (bidq, askq) = (self.market.best_bid().unwrap_or(-1), self.market.best_ask().unwrap_or(-1));
+                let price = ba_augmented::pick_zi("seller", self.valuation, ceiling, bidq, askq, ceiling, rule_price);
                 self.market.post_ask(price)
             }
         };

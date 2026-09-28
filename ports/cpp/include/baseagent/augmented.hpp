@@ -48,5 +48,21 @@ namespace ba_augmented {
     if (rule_idx >= n) rule_idx = n - 1;
     return lo + pick(n, rule_idx);
   }
+
+  // NODE-UP zi conformity: emit "ASK <n> zi <role> <lo> <hi> <bid> <ask> <ceiling>" so the HOST builds
+  // the SAME role-framed price prompt python does (models/zi_traders.py::_choose_price); the host replies
+  // index = price-lo, so this returns the chosen PRICE. `bid`/`ask` are -1 when no standing order (host
+  // renders "None"). Fail-closed to `rule_value`. Mirrors pickZi across the endojs/Julia/C/Rust ports.
+  inline int pick_zi(const char* role, int lo, int hi, int bid, int ask, int ceiling, int rule_value) {
+    if (!flag() || hi < lo) return rule_value;
+    int n = hi - lo + 1;
+    std::printf("ASK %d zi %s %d %d %d %d %d\n", n, role, lo, hi, bid, ask, ceiling);
+    std::fflush(stdout);
+    char buf[64];
+    if (!std::fgets(buf, sizeof buf, stdin)) return rule_value;
+    char* end = nullptr; long v = std::strtol(buf, &end, 10);
+    if (end == buf || v < 0 || v >= n) return rule_value;
+    return lo + static_cast<int>(v);
+  }
 }
 #endif // BASEAGENT_AUGMENTED_HPP

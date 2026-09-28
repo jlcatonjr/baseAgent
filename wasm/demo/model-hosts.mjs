@@ -137,6 +137,26 @@ export function parseIndexStrict(raw, n) {
   return String(idx);
 }
 
+// v1-strict integer-in-[lo,hi] parser (the zi PRICE seam) — SAME token rule as parseIndexStrict but
+// range-checked to [lo,hi] inclusive, mirroring python augment.llm_choice.parse_int_in_range. Returns
+// the integer, or null on any parse/range failure (caller fails closed to the rule). Value seam only.
+export function parseIntInRangeStrict(raw, lo, hi) {
+  if (raw == null) return null;
+  let s = String(raw);
+  if (s === "") return null;
+  s = s.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/i, "");
+  s = s.replace(/```[a-zA-Z]*\n?/g, "").replace(/```/g, "");
+  s = s.trim();
+  if (s === "") return null;
+  const TOK = /^-?\d+$/;
+  let tok;
+  if (TOK.test(s)) tok = s;
+  else { const first = s.split(/\s+/)[0]; if (TOK.test(first)) tok = first; else return null; }
+  const v = parseInt(tok, 10);
+  if (!Number.isInteger(v) || v < lo || v > hi) return null;
+  return v;
+}
+
 // Build a decide() for seams whose native ports emit a plain "ASK n" (no per-option features) — the
 // prompt is the bare-count (minimal) form, identical on native and WASM (rich == minimal for the seam).
 // `candsFor(i)` returns the ordered candidate ACTION strings the guest actuates; ruleIndex locates the
@@ -223,7 +243,22 @@ function makeImports(ctx, agents, world, policy) {
       if (!ctx.backend || typeof ctx.decide !== "function") return rule;
       let d;
       try { d = ctx.decide(ctx.cur, rule, ctx.toolMode || "tool", ctx.promptMode || "rich"); } catch { return rule; }
-      if (!d || !Array.isArray(d.candidates) || !d.candidates.length) return rule;
+      if (!d) return rule;
+      // VALUE seam (zi price): d = { prompt, valueRange:[lo,hi], actionFor(v), ruleAction }. The LLM
+      // replies a RAW integer in [lo,hi] (node-parity with python's request_value role-framed prompt),
+      // parsed strictly and mapped to the action; fail CLOSED to the rule on any parse/range failure.
+      if (d.valueRange) {
+        const [lo, hi] = d.valueRange;
+        ctx.llmCalls = (ctx.llmCalls || 0) + 1;
+        let vraw;
+        try { vraw = ctx.backend.answer(d.prompt); } catch { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
+        if (ctx.capture) (ctx.captures = ctx.captures || []).push({ raw: String(vraw == null ? "" : vraw).slice(0, 512), n: hi - lo + 1, lo, hi });
+        const v = parseIntInRangeStrict(vraw, lo, hi);
+        if (v == null) { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
+        ctx.llmAccepted = (ctx.llmAccepted || 0) + 1;
+        return d.actionFor(v);
+      }
+      if (!Array.isArray(d.candidates) || !d.candidates.length) return rule;
       ctx.llmCalls = (ctx.llmCalls || 0) + 1;
       let raw;
       try { raw = ctx.backend.answer(d.prompt); } catch { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
@@ -385,15 +420,22 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
     if (a.role === "buyer") { const p = Math.max(1, Math.round(1 + a.rng() * (a.val - 1))); return `b ${p}`; }
     const p = Math.min(ceiling, Math.round(a.val + a.rng() * (ceiling - a.val))); return `a ${p}`;
   };
-  // LLM decision seam (node driver only) — a PRICE choice over the no-loss range (buyer [1,val],
-  // seller [val,ceiling]), index-based to mirror the native ba_augmented_pick_range. Plain "ASK n"
-  // (rich == minimal). Guest actuates the chosen "b p"/"a p" string.
-  ctx.decide = seamDecideMinimal((i) => {
-    const a = agents[i], acts = [];
-    if (a.role === "buyer") { for (let p = 1; p <= a.val; p++) acts.push(`b ${p}`); }
-    else { for (let p = a.val; p <= ceiling; p++) acts.push(`a ${p}`); }
-    return acts;
-  });
+  // LLM decision seam (node driver only) — NODE-UP CONFORMITY: the LLM sees the real market state and
+  // names a PRICE in the no-loss range (buyer [1,val], seller [val,ceiling]), byte-identical to the
+  // python-native prompt (models/zi_traders.py::_choose_price + augment.llm_choice.request_value). The
+  // answer is a raw integer price (value seam), mapped to the "b p"/"a p" action; fail-closed to ZI-C.
+  const fmtQ = (x) => (x === undefined || x === null ? "None" : String(x));
+  ctx.decide = (i, ruleAction) => {
+    const a = agents[i];
+    const lo = a.role === "buyer" ? 1 : a.val;
+    const hi = a.role === "buyer" ? a.val : ceiling;
+    const side = a.role === "buyer" ? "b" : "a";
+    const prompt =
+      `You are a ${a.role} in a continuous double auction. Public state: `
+      + `best bid=${fmtQ(market.bestBid())}, best ask=${fmtQ(market.bestAsk())}, ceiling=${ceiling}.\n`
+      + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+    return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction };
+  };
   const mean = (arr) => (arr.length ? arr.reduce((p, q) => p + q, 0) / arr.length : NaN);
   return {
     kind: "zi", spatial: false, agents, ctx, imports: makeImports(ctx, agents, world, policy),

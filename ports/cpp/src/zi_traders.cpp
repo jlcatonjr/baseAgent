@@ -164,13 +164,15 @@ class ZITrader : public Agent {
 
     // ZI-C: post a RANDOM price inside the no-loss budget constraint.
     std::optional<int> result;
+    // NODE-UP zi conformity: pass the market state so the host builds python's role-framed price prompt.
+    int bidq = market.best_bid().value_or(-1), askq = market.best_ask().value_or(-1);  // -1 => host "None"
     if (is_buyer_) {
       int rule_price = rng.randint(1, valuation_);            // PARITY: draw the rule price first
-      int price = ba_augmented::pick_range(1, valuation_, rule_price);
+      int price = ba_augmented::pick_zi("buyer", 1, valuation_, bidq, askq, market.ceiling(), rule_price);
       result = market.post_bid(price);
     } else {
       int rule_price = rng.randint(valuation_, market.ceiling());
-      int price = ba_augmented::pick_range(valuation_, market.ceiling(), rule_price);
+      int price = ba_augmented::pick_zi("seller", valuation_, market.ceiling(), bidq, askq, market.ceiling(), rule_price);
       result = market.post_ask(price);
     }
     if (result) settle(*result);  // my own order crossed and executed immediately

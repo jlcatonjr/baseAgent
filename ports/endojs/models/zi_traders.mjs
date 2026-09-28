@@ -102,15 +102,18 @@ export class ZITrader extends Agent {
       return;
     }
     let result;
+    // NODE-UP zi conformity: pass the market state so the host builds python's role-framed price prompt.
+    const q = (x) => (x === null || x === undefined ? -1 : x);   // -1 => host renders "None"
+    const bid = q(market.bestBid()), ask = q(market.bestAsk()), ceil = market.ceiling();
     if (this.role === "buyer") {
       // bid ~ U[1, value]; a ZI-C buyer never bids above its redemption value. PARITY: draw the rule
       // price first, then let the augmented seam override the PRICE over the same domain (fail-closed).
       const rulePrice = rng.randint(1, this.valuation);
-      result = market.postBid(augmented.pickRange(1, this.valuation, rulePrice));
+      result = market.postBid(augmented.pickZi("buyer", 1, this.valuation, bid, ask, ceil, rulePrice));
     } else {
       // ask ~ U[cost, ceiling]; a ZI-C seller never asks below its cost.
       const rulePrice = rng.randint(this.valuation, market.ceiling());
-      result = market.postAsk(augmented.pickRange(this.valuation, market.ceiling(), rulePrice));
+      result = market.postAsk(augmented.pickZi("seller", this.valuation, ceil, bid, ask, ceil, rulePrice));
     }
     if (result !== null) this._settle(result); // my own order crossed immediately
   }

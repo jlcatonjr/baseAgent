@@ -58,3 +58,18 @@ export function pickRange(lo, hi, ruleValue) {
   if (idx < 0) idx = 0; if (idx >= n) idx = n - 1;
   return lo + pick(n, idx);
 }
+
+// NODE-UP zi conformity: numeric PRICE decision WITH market context. Emits
+// "ASK <n> zi <role> <lo> <hi> <bid> <ask> <ceiling>" so the HOST builds the SAME role-framed price
+// prompt python does (models/zi_traders.py::_choose_price); the host replies index = price-lo, so this
+// returns the chosen PRICE. bid/ask are -1 when there is no standing order (host renders "None").
+// Fail-closed to `ruleValue`. Mirrors ba_augmented_pick_zi in the C/C++/Rust/Julia ports.
+export function pickZi(role, lo, hi, bid, ask, ceiling, ruleValue) {
+  if (!ON || hi < lo) return ruleValue;
+  const n = hi - lo + 1;
+  process.stdout.write(`ASK ${n} zi ${role} ${lo} ${hi} ${bid} ${ask} ${ceiling}\n`);
+  const line = readLineSync();
+  if (!line) return ruleValue;
+  const v = parseInt(line.trim(), 10);
+  return (Number.isFinite(v) && v >= 0 && v < n) ? lo + v : ruleValue;
+}

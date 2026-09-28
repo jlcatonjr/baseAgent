@@ -57,6 +57,21 @@ function ba_augmented_pick_range(lo::Int, hi::Int, value::Int)::Int
     return lo + ba_augmented_pick(n, idx)
 end
 
+# NODE-UP zi conformity: emit "ASK <n> zi <role> <lo> <hi> <bid> <ask> <ceiling>" so the HOST builds the
+# SAME role-framed price prompt python does (models/zi_traders.py::_choose_price); the host replies
+# index = price-lo, so this returns the chosen PRICE. bid/ask are -1 when no standing order (host renders
+# "None"). Fail-closed to `value`. Mirrors ba_augmented_pick_zi across the C/C++/Rust/endojs ports.
+function ba_augmented_pick_zi(role::String, lo::Int, hi::Int, bid::Int, ask::Int, ceil::Int, value::Int)::Int
+    (!_BA_AUG[] || hi < lo) && return value
+    n = hi - lo + 1
+    println("ASK $n zi $role $lo $hi $bid $ask $ceil"); flush(stdout)
+    line = readline(stdin)
+    isempty(line) && return value
+    v = tryparse(Int, strip(line))
+    (v === nothing || v < 0 || v >= n) && return value
+    return lo + v
+end
+
 # -------------------------------------------------------------------------------------------------
 # The market institution (order book) — owned by the MODEL, never handed to an agent directly.
 # -------------------------------------------------------------------------------------------------
@@ -179,14 +194,16 @@ function step!(a::ZITrader)::Bool
 
     # ZI-C: post a RANDOM price inside the no-loss budget constraint. PARITY: draw the rule price exactly
     # as before, then route it through the augmented seam (fail-closed to the rule price; consumes no rng).
+    # NODE-UP zi conformity: pass the market state so the host builds python's role-framed price prompt.
+    bidq = something(best_bid(market), -1); askq = something(best_ask(market), -1)   # -1 => host "None"
     if a.role === :buyer
         rule_price = randint(rng, 1, a.valuation)         # buyer never bids above its value
-        price = ba_augmented_pick_range(1, a.valuation, rule_price)
+        price = ba_augmented_pick_zi("buyer", 1, a.valuation, bidq, askq, ceiling(market), rule_price)
         result = post_bid!(market, price)
     else
         ceil = ceiling(market)
         rule_price = randint(rng, a.valuation, ceil)      # seller never asks below its cost
-        price = ba_augmented_pick_range(a.valuation, ceil, rule_price)
+        price = ba_augmented_pick_zi("seller", a.valuation, ceil, bidq, askq, ceil, rule_price)
         result = post_ask!(market, price)
     end
     if result !== nothing                                # my own order crossed and executed now

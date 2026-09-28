@@ -86,6 +86,8 @@ typedef struct { Market *market; int idx; } MarketHandle;
 static int  mh_post_bid(MarketHandle *h, int price) { return market_submit_bid(h->market, h->idx, price); }
 static int  mh_post_ask(MarketHandle *h, int price) { return market_submit_ask(h->market, h->idx, price); }
 static int  mh_ceiling(MarketHandle *h)             { return h->market->ceiling; }
+static int  mh_best_bid(MarketHandle *h)            { return h->market->best_bid_idx < 0 ? -1 : h->market->best_bid_price; }
+static int  mh_best_ask(MarketHandle *h)            { return h->market->best_ask_idx < 0 ? -1 : h->market->best_ask_price; }
 static int  mh_my_fill(MarketHandle *h)             { return h->market->filled[h->idx] ? h->market->fill_price[h->idx] : -1; }
 
 /* ============================================================================================
@@ -114,15 +116,17 @@ static bool zi_step(ba_agent *self) {
     if (fill >= 0) { zi_settle(t, fill); return true; }
 
     int result;
+    /* NODE-UP zi conformity: pass the market state so the host builds python's role-framed price prompt. */
+    int bidq = mh_best_bid(mkt), askq = mh_best_ask(mkt);   /* -1 => host renders "None" */
     if (t->role == 0) {                          /* buyer: bid ~ U[1, value] */
         /* PARITY: draw the rule price (keeps the RNG stream), then let the augmented seam override the
          * PRICE over the same domain (fail-closed to the rule price). */
         int rule_price = ba_rng_int_in(rng, 1, t->valuation);
-        int price = ba_augmented_pick_range(1, t->valuation, rule_price);
+        int price = ba_augmented_pick_zi("buyer", 1, t->valuation, bidq, askq, mh_ceiling(mkt), rule_price);
         result = mh_post_bid(mkt, price);
     } else {                                     /* seller: ask ~ U[cost, ceiling] */
         int rule_price = ba_rng_int_in(rng, t->valuation, mh_ceiling(mkt));
-        int price = ba_augmented_pick_range(t->valuation, mh_ceiling(mkt), rule_price);
+        int price = ba_augmented_pick_zi("seller", t->valuation, mh_ceiling(mkt), bidq, askq, mh_ceiling(mkt), rule_price);
         result = mh_post_ask(mkt, price);
     }
     if (result >= 0) zi_settle(t, result);       /* my own order crossed immediately */

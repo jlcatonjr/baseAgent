@@ -65,6 +65,26 @@ export function parseIndexStrict(raw, n) {
   return String(idx);
 }
 
+// v1-strict integer-in-[lo,hi] parser (the zi PRICE seam) — SAME token rule as parseIndexStrict, range
+// [lo,hi] inclusive; mirrors wasm/demo/model-hosts.mjs::parseIntInRangeStrict and python
+// augment.llm_choice.parse_int_in_range. Returns the integer or null (caller fails closed).
+export function parseIntInRangeStrict(raw, lo, hi) {
+  if (raw == null) return null;
+  let s = String(raw);
+  if (s === "") return null;
+  s = s.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/i, "");
+  s = s.replace(/```[a-zA-Z]*\n?/g, "").replace(/```/g, "");
+  s = s.trim();
+  if (s === "") return null;
+  const TOK = /^-?\d+$/;
+  let tok;
+  if (TOK.test(s)) tok = s;
+  else { const first = s.split(/\s+/)[0]; if (TOK.test(first)) tok = first; else return null; }
+  const v = parseInt(tok, 10);
+  if (!Number.isInteger(v) || v < lo || v > hi) return null;
+  return v;
+}
+
 export function runNativeAugmented(bin, args, backend, { toolMode = "tool", promptMode = "rich", capture = false } = {}) {
   return new Promise((res, rej) => {
     const child = spawn(bin, [...args, "--augmented"], { stdio: ["pipe", "pipe", "inherit"] });
@@ -73,19 +93,40 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
     rl.on("line", (line) => {
       if (line.startsWith("ASK ")) {
         out.asks++;
-        // "ASK <n> [f0 f1 ...]" — n options + optional per-option context (same-kind fractions).
+        // "ASK <n> [f0 f1 ...]"  — n options + optional per-option context (same-kind fractions).
+        // "ASK <n> zi <role> <lo> <hi> <bid> <ask> <ceiling>" — NODE-UP zi price seam: the guest emits
+        //   the market state so the host builds the SAME role-framed price prompt python does; the LLM
+        //   replies a raw price in [lo,hi], parsed strictly and returned to the guest as index = price-lo
+        //   (the guest computes price = lo + idx, so its actuation is unchanged).
         const parts = line.trim().split(/\s+/);
         const n = parseInt(parts[1], 10) || 0;
-        const fracs = parts.slice(2).map(Number).filter((x) => Number.isFinite(x));
+        const isZi = parts[2] === "zi";
         let idx = -1;
         let rawAns = "";
         // FAIL-CLOSED: any backend error (per-cell/global cap, curl failure, bad JSON) degrades this
         // decision to the rule (-1) — never crash the mediation loop (mirrors the WASM host's try/catch).
         try {
-          rawAns = String(backend.answer(buildSchellingPrompt(n, fracs, promptMode), { toolMode }) ?? "");
-          const p = parseIndexStrict(rawAns, n);        // v1-strict (was parseInt-leading)
-          if (p !== "") { idx = parseInt(p, 10); out.accepted++; }
-          else out.fallbacks++;                          // -1 => binary uses the rule (fail-closed)
+          let prompt, lo = 0, hi = 0;
+          if (isZi) {
+            const role = parts[3]; lo = +parts[4]; hi = +parts[5];
+            const bid = +parts[6], ask = +parts[7], ceiling = +parts[8];
+            const q = (x) => (x < 0 ? "None" : String(x));   // guest emits -1 for None (no standing bid/ask)
+            prompt = `You are a ${role} in a continuous double auction. Public state: `
+              + `best bid=${q(bid)}, best ask=${q(ask)}, ceiling=${ceiling}.\n`
+              + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+          } else {
+            const fracs = parts.slice(2).map(Number).filter((x) => Number.isFinite(x));
+            prompt = buildSchellingPrompt(n, fracs, promptMode);
+          }
+          rawAns = String(backend.answer(prompt, { toolMode }) ?? "");
+          if (isZi) {
+            const v = parseIntInRangeStrict(rawAns, lo, hi);
+            if (v != null) { idx = v - lo; out.accepted++; } else out.fallbacks++;
+          } else {
+            const p = parseIndexStrict(rawAns, n);        // v1-strict (was parseInt-leading)
+            if (p !== "") { idx = parseInt(p, 10); out.accepted++; }
+            else out.fallbacks++;                          // -1 => binary uses the rule (fail-closed)
+          }
         } catch { idx = -1; out.fallbacks++; }
         if (capture) out.captures.push({ raw: rawAns.slice(0, 512), n });  // text only, never headers/key
         child.stdin.write(idx + "\n");
