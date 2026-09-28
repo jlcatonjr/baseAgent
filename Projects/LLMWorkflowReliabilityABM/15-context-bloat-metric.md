@@ -47,15 +47,24 @@ battery uses). Median `prompt_tokens` and `context_fraction`:
 
 ## 3. Future tracking (implemented, automatic, zero extra API cost)
 
-`usage.prompt_tokens` is already returned on every call (it drives cost). We now also:
-- collect it per cell in the ledger (`openrouter_backend.mjs`: `ledger.ptoks`, `note(cost, ptok)`),
-- stamp `prompt_tokens_mean/_max/_p95/_n`, `context_window`, and `context_fraction_mean/_max` on every
-  result row (`paid_cell.mjs`),
-- derive `context_fraction` from the row's tokens and the model's `contextWindow` (so a window correction
-  re-derives cleanly).
+`usage.prompt_tokens` AND `usage.completion_tokens` are already returned on every call (they drive cost).
+We now also persist **full token accounting per model** (input + output), which was previously *not*
+recorded — only the combined `cost` was stored, so per-model token counts were not recoverable:
+- collect both per cell in the ledger (`openrouter_backend.mjs`: `ledger.ptoks` / `ledger.ctoks`,
+  `note(cost, ptok, ctok)`); same for the python path (`run_inloop.py` backend `ptoks`/`ctoks`),
+- stamp on every result row (both `paid_cell.mjs` and the python rec):
+  `prompt_tokens_mean/_max/_p95/_n`, `prompt_tokens_sum`, `completion_tokens_sum/_mean/_max`,
+  `total_tokens`, `context_window`, `context_fraction_mean/_max`,
+- derive `context_fraction` and per-model totals downstream (sum `total_tokens` over a model's cells).
 
-This is regime-agnostic and runs for every future cell with no extra calls. Verified live: informed zi on
-llama-native reads mean 55t / max 77t → `context_fraction` 0.042% / 0.059%, matching the backfill.
+Regime-agnostic, every future cell, no extra API calls. Verified live: llama-native zi cell → prompt
+1,395t / completion 156t / total 1,551t over 25 calls; completion_max=8 (instruct cap), context_fraction
+mean 0.043%. gpt-5-nano (reasoning, max_tokens 2000) will dominate *output* tokens per model; instruct
+models stay tiny (≤8 completion tokens/call).
+
+**Backfill of output tokens for past cells** is derivable where needed: `completion_tokens ≈
+(cost·1e6 − prompt_tokens·ppM) / cpM` from the stored `cost` and backfilled `prompt_tokens` — but going
+forward it is recorded natively, so this is only for pre-2026-09-28 rows.
 
 ## 4. Integration into the evaluation framework
 
