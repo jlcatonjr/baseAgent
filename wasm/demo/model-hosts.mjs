@@ -199,6 +199,7 @@ export function createWorld(kind, params = {}) {
     w.ctx.toolMode = params.toolMode || "tool";
     w.ctx.promptMode = params.promptMode || "rich";
     w.ctx.capture = !!params.capture;        // opt-in raw-completion capture (text only; see ask())
+    w.ctx.contentless = !!params.contentless; // CONTENTLESS regime: force the bare-count prompt (see ask())
     w.ctx.captures = [];
   }
   return w;
@@ -275,9 +276,14 @@ function makeImports(ctx, agents, world, policy) {
       }
       if (!Array.isArray(d.candidates) || !d.candidates.length) return rule;
       ctx.llmCalls = (ctx.llmCalls || 0) + 1;
-      let raw;
-      try { raw = ctx.backend.answer(d.prompt); } catch { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
       const nOpt = d.candidates.length;
+      // CONTENTLESS regime: override the described prompt with the bare-count form (uniform format-ability
+      // reference); the candidate set + index actuation are unchanged. Value seams (zi) are unaffected.
+      const askPrompt = ctx.contentless
+        ? `Choose one of ${nOpt} legal options; reply ONLY an integer index in [0,${nOpt - 1}].`
+        : d.prompt;
+      let raw;
+      try { raw = ctx.backend.answer(askPrompt); } catch { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
       if (ctx.capture) (ctx.captures = ctx.captures || []).push({ raw: String(raw == null ? "" : raw).slice(0, 512), n: nOpt });
       const p = parseIndexStrict(raw, nOpt);           // v1-strict (was first-int-anywhere regex)
       if (p === "") { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }

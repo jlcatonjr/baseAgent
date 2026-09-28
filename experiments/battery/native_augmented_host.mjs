@@ -85,7 +85,7 @@ export function parseIntInRangeStrict(raw, lo, hi) {
   return v;
 }
 
-export function runNativeAugmented(bin, args, backend, { toolMode = "tool", promptMode = "rich", capture = false } = {}) {
+export function runNativeAugmented(bin, args, backend, { toolMode = "tool", promptMode = "rich", capture = false, contentless = false } = {}) {
   return new Promise((res, rej) => {
     const child = spawn(bin, [...args, "--augmented"], { stdio: ["pipe", "pipe", "inherit"] });
     const rl = createInterface({ input: child.stdout });
@@ -119,6 +119,10 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
             prompt = `You are a ${role} in a continuous double auction. Public state: `
               + `best bid=${q(bid)}, best ask=${q(ask)}, ceiling=${ceiling}.\n`
               + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+          } else if (isDesc && contentless) {
+            // CONTENTLESS regime: ignore the emitted features, emit the bare-count prompt (uniform
+            // format-ability reference). The guest still receives an index and actuates unchanged.
+            prompt = buildSchellingPrompt(n, [], "minimal");
           } else if (isDesc) {
             const feats = parts.slice(3).map(Number);        // per-option feature values, flat
             const nf = tag === "dgadesc" ? 3 : 2;            // dga: sugar/spice/distance; sugarscape: sugar/distance

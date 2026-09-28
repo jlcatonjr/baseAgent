@@ -23,6 +23,11 @@ const PROMPT_MODE = flag("prompt-mode", "rich");
 // Opt-in raw-completion capture (text + option count n) for the offline same-string A/B re-parse.
 // Text only — never headers/key. Emitted in the result JSON's `captures` field when set.
 const CAPTURE = process.argv.includes("--capture");
+// Prompt-content regime (report #14): default "informed" (node-up described/role-framed prompt, matching
+// python-native). "--contentless" forces the bare-count "Choose one of N legal options" prompt — the
+// uniform format-ability reference. Stamped as `prompt_regime` on every result row for traceability.
+const CONTENTLESS = process.argv.includes("--contentless");
+const PROMPT_REGIME = CONTENTLESS ? "contentless" : "informed";
 
 const WASM_DIR = {   // transpiled guest bundles (jco) for the string-ABI WASM guests
   "python-wasm": "wasm/wasm-artifacts/python-augmented-transpiled",
@@ -53,7 +58,7 @@ try {
     const cmdIsPath = reg.cmd.includes("/");
     const cmd = cmdIsPath ? resolve(ROOT, reg.cmd) : reg.cmd;
     const pre = reg.pre.map((p) => (p.includes("/") ? resolve(ROOT, p) : p));
-    const r = await na.runNativeAugmented(cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], backend, { promptMode: PROMPT_MODE, capture: CAPTURE });
+    const r = await na.runNativeAugmented(cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
     result = { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures, agree: r.agree };
   }
 } catch (e) { result = { error: String(e).slice(0, 120) }; }
@@ -74,7 +79,7 @@ if (SUB && format_ok !== null) {
 }
 function SEAM_OF() { return SEAM; }
 console.log(JSON.stringify({
-  substrate: SUB, model: MODELKEY, seed: SEED, seam: SEAM, prompt_mode: PROMPT_MODE, parser_version: "v1-strict",
+  substrate: SUB, model: MODELKEY, seed: SEED, seam: SEAM, prompt_mode: PROMPT_MODE, prompt_regime: PROMPT_REGIME, parser_version: "v1-strict",
   metric: result.metric ?? null, calls: result.calls ?? 0, accepted: acc,
   llm_calls: llmc, cost: +ledger.spent.toFixed(8), denied: ledger.denied,
   format_ok, reliability: format_ok, accuracy,
@@ -88,7 +93,7 @@ async function runWasm(dir) {
   let WASI = {};
   try { const w = await import(pathToFileURL(resolve(ROOT, "wasm/harness/wasi-stub.mjs")).href);
         WASI = (await w.buildWasiImports({ full: true })).imports; } catch { WASI = {}; }
-  const world = host.createWorld(SEAM, { seed: SEED, backend, toolMode: "tool", promptMode: PROMPT_MODE, capture: CAPTURE });
+  const world = host.createWorld(SEAM, { seed: SEED, backend, toolMode: "tool", promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
   const d = resolve(ROOT, dir);
   const js = readdirSync(d).find((f) => f.endsWith(".js") && !f.endsWith(".d.ts"));
   const mod = await import(pathToFileURL(resolve(d, js)).href);
