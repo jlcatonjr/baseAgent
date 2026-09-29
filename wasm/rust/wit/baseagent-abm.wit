@@ -68,6 +68,32 @@ interface market {
     get-handle: func() -> handle;                     // accessor (B4): host mints the bound handle
 }
 
+/// A firm-formation capability (the Axtell-firms pattern; attenuated organizational authority).
+/// An agent sees the firms it may JOIN — its own and its ν fixed friendship-neighbours' — as
+/// aggregates (COUNTS not objects: others' total effort + resulting size), may found a fresh
+/// singleton, and commits its chosen (effort, firm). It never holds the firm registry, another
+/// agent object, or a neighbour's private preference θ (the Schelling census pattern, applied to
+/// firms). The MODEL owns the registry and mints one bound `firm-view` per agent.
+interface firm {
+    /// A firm the owner may occupy. `startup` marks the fresh singleton option (a not-yet-existing
+    /// firm id the model will allocate on commit).
+    record firm-candidate { firm-id: u64, startup: bool }
+    /// Aggregate conditions at a candidate, per Axtell candidate_conditions: the total effort of the
+    /// OTHER members (excluding the owner) and the firm size the owner would face there.
+    record conditions { others-effort: f64, size: u32 }
+    resource firm-view {
+        /// The owner's current firm + each distinct neighbour firm + one fresh startup.
+        candidate-firms: func() -> list<firm-candidate>;
+        /// Aggregates for a candidate (counts, not member objects) — startup ⇒ (0, 1).
+        conditions-at: func(c: firm-candidate) -> conditions;
+        /// Commit the chosen effort in the chosen firm (allocates the id if `c.startup`).
+        commit: func(c: firm-candidate, effort: f64);
+    }
+    /// Accessor (B4): the host mints THIS agent's firm-view bound to its identity. Without it the
+    /// guest importing the interface has no way to obtain a handle, so the world is not instantiable.
+    get-firm-view: func() -> firm-view;
+}
+
 /// The AUGMENTATION capability (doc 01 §4): "ask the model". Adversarial — an agent holding this is
 /// pulled into the confined tier (Tracks C/D). Unforgeable handle, never the model object (S3).
 interface model-access {
@@ -87,6 +113,15 @@ world plain-agent {
     import locale;
     import rng;
     import market;
+    export step: func() -> bool;                      // returns still-alive
+}
+
+/// A PLAIN firm-forming agent (the Axtell-firms world): the base + the `firm` capability + private
+/// `rng` (activation tie-break). No `locale`/`market` (Axtell is a network, not a grid or exchange),
+/// and no `model-access` (plain tier). The augmented/confined tier is deliberately not built here.
+world firm-agent {
+    import firm;
+    import rng;
     export step: func() -> bool;                      // returns still-alive
 }
 
