@@ -1,0 +1,78 @@
+{
+ "reps": 200,
+ "settings": "analysis defaults (B = 9999)",
+ "rows": [
+  {
+   "world": "symmetric",
+   "n": 60,
+   "samples": 200,
+   "equivalent": 200,
+   "median_tipping_share": 0.014006551202711898,
+   "median_probability_unseen": 0.428984666677527,
+   "share_labelled_approximate": 1.0
+  },
+  {
+   "world": "symmetric",
+   "n": 120,
+   "samples": 200,
+   "equivalent": 200,
+   "median_tipping_share": 0.016008374307317066,
+   "median_probability_unseen": 0.14420110366746203,
+   "share_labelled_approximate": 1.0
+  },
+  {
+   "world": "symmetric",
+   "n": 240,
+   "samples": 200,
+   "equivalent": 200,
+   "median_tipping_share": 0.017124670722563948,
+   "median_probability_unseen": 0.015835231665861926,
+   "share_labelled_approximate": 0.0
+  },
+  {
+   "world": "symmetric",
+   "n": 400,
+   "samples": 200,
+   "equivalent": 200,
+   "median_tipping_share": 0.017977229855805164,
+   "median_probability_unseen": 0.0007057165209288106,
+   "share_labelled_approximate": 0.0
+  },
+  {
+   "world": "steep",
+   "n": 70,
+   "samples": 200,
+   "equivalent": 167,
+   "median_tipping_share": 0.007838730779882931,
+   "median_probability_unseen": 0.5764463188402918,
+   "share_labelled_approximate": 1.0
+  },
+  {
+   "world": "steep",
+   "n": 140,
+   "samples": 200,
+   "equivalent": 200,
+   "median_tipping_share": 0.012092791954450902,
+   "median_probability_unseen": 0.18207978706158082,
+   "share_labelled_approximate": 0.99
+  },
+  {
+   "world": "steep",
+   "n": 280,
+   "samples": 200,
+   "equivalent": 200,
+   "median_tipping_share": 0.01523934071076675,
+   "median_probability_unseen": 0.013571229913724375,
+   "share_labelled_approximate": 0.055
+  },
+  {
+   "world": "steep",
+   "n": 400,
+   "samples": 200,
+   "equivalent": 200,
+   "median_tipping_share": 0.015920745827674485,
+   "median_probability_unseen": 0.0016295244222045754,
+   "share_labelled_approximate": 0.0
+  }
+ ]
+}

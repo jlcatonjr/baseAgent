@@ -1,0 +1,174 @@
+{
+ "compared": 1574,
+ "largest_difference_other_measures": 0.0,
+ "resid_feasible_v5_v6": {
+  "lopsided|GD|Q5": [
+   0,
+   0
+  ],
+  "lopsided|GD|Qnone": [
+   0,
+   0
+  ],
+  "lopsided|TAKE|Q5": [
+   0,
+   0
+  ],
+  "lopsided|TAKE|Qnone": [
+   0.040799999999999996,
+   0.040799999999999996
+  ],
+  "lopsided|ZI-C|Q5": [
+   0,
+   0
+  ],
+  "lopsided|ZI-C|Qnone": [
+   1.5744,
+   1.5752
+  ],
+  "lopsided|ZI-U|Q5": [
+   0,
+   0
+  ],
+  "lopsided|ZI-U|Qnone": [
+   0,
+   0
+  ],
+  "lopsided|ZIP-posted|Q5": [
+   0,
+   0
+  ],
+  "lopsided|ZIP-posted|Qnone": [
+   45.8964,
+   45.9468
+  ],
+  "lopsided|ZIP-tuned|Q5": [
+   0,
+   0
+  ],
+  "lopsided|ZIP-tuned|Qnone": [
+   33.5962,
+   33.643
+  ],
+  "lopsided|ZIP|Q5": [
+   0,
+   0
+  ],
+  "lopsided|ZIP|Qnone": [
+   35.8978,
+   35.9416
+  ],
+  "steep|GD|Q5": [
+   0,
+   0
+  ],
+  "steep|GD|Qnone": [
+   0,
+   0
+  ],
+  "steep|TAKE|Q5": [
+   0.002,
+   0.002
+  ],
+  "steep|TAKE|Qnone": [
+   0.0068,
+   0.0068
+  ],
+  "steep|ZI-C|Q5": [
+   0.114,
+   0.114
+  ],
+  "steep|ZI-C|Qnone": [
+   0.1466,
+   0.1466
+  ],
+  "steep|ZI-U|Q5": [
+   0,
+   0
+  ],
+  "steep|ZI-U|Qnone": [
+   0,
+   0
+  ],
+  "steep|ZIP-posted|Q5": [
+   25.646,
+   25.646
+  ],
+  "steep|ZIP-posted|Qnone": [
+   25.5482,
+   25.5482
+  ],
+  "steep|ZIP-tuned|Q5": [
+   4.018,
+   4.018
+  ],
+  "steep|ZIP-tuned|Qnone": [
+   4.3222,
+   4.3222
+  ],
+  "steep|ZIP|Q5": [
+   18.32,
+   18.32
+  ],
+  "steep|ZIP|Qnone": [
+   18.4866,
+   18.4866
+  ],
+  "symmetric|GD|Q5": [
+   0,
+   0
+  ],
+  "symmetric|GD|Qnone": [
+   0,
+   0
+  ],
+  "symmetric|TAKE|Q5": [
+   0,
+   0
+  ],
+  "symmetric|TAKE|Qnone": [
+   0.0332,
+   0.0332
+  ],
+  "symmetric|ZI-C|Q5": [
+   0,
+   0
+  ],
+  "symmetric|ZI-C|Qnone": [
+   0.63,
+   0.6312
+  ],
+  "symmetric|ZI-U|Q5": [
+   0,
+   0
+  ],
+  "symmetric|ZI-U|Qnone": [
+   0,
+   0
+  ],
+  "symmetric|ZIP-posted|Q5": [
+   1.1764,
+   1.1764
+  ],
+  "symmetric|ZIP-posted|Qnone": [
+   47.0566,
+   47.2238
+  ],
+  "symmetric|ZIP-tuned|Q5": [
+   0,
+   0
+  ],
+  "symmetric|ZIP-tuned|Qnone": [
+   12.423,
+   12.4502
+  ],
+  "symmetric|ZIP|Q5": [
+   0.4444,
+   0.4444
+  ],
+  "symmetric|ZIP|Qnone": [
+   35.434,
+   35.5908
+  ]
+ }
+}

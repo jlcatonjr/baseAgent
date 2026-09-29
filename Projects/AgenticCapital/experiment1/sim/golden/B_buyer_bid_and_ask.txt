@@ -1,0 +1,38 @@
+You are a buyer in a market for one good. You can buy at most one unit this period. The unit is worth 103 to you.
+Your goal is to maximize your own earnings this period. If you buy at a price, you earn 103 minus that price. If you do not buy this period, you earn 0.
+
+How the market works:
+- Buyers submit bids and sellers submit asks. At any moment there is at most one standing bid and at most one standing ask.
+- If your bid is at or above the standing ask, you buy at once at the standing ask price.
+- Otherwise your bid becomes the standing bid if there is no standing bid, or if it is higher than the standing bid. If it is not higher, it changes nothing.
+- A bid that changes nothing does not cancel a standing bid you already have.
+- Every trade, by anyone, clears both the standing bid and the standing ask. A standing bid can therefore disappear without being accepted.
+- Standing bids and asks expire when the period ends.
+- The period has at most 20 turns. In each turn, every trader who has not yet traded gets one chance to act, in a random order. You are not told which turn it is.
+- The period ends early if 8 turns in a row pass without a trade and no bid or ask is standing at the end of the last of them.
+- If you have not bought, you may get another turn, but another turn is not guaranteed.
+
+Market now: standing bid 55 (not yours), standing ask 70 (not yours).
+
+Your options. Each line says what that bid would do in the market as it is now, and what you would earn.
+0: bid 10, not higher than the standing bid: this bid changes nothing
+1: bid 15, not higher than the standing bid: this bid changes nothing
+2: bid 20, not higher than the standing bid: this bid changes nothing
+3: bid 25, not higher than the standing bid: this bid changes nothing
+4: bid 30, not higher than the standing bid: this bid changes nothing
+5: bid 35, not higher than the standing bid: this bid changes nothing
+6: bid 40, not higher than the standing bid: this bid changes nothing
+7: bid 45, not higher than the standing bid: this bid changes nothing
+8: bid 50, not higher than the standing bid: this bid changes nothing
+9: bid 55, not higher than the standing bid: this bid changes nothing
+10: bid 60, becomes the standing bid; you earn 43 if a seller accepts it before it is replaced, cleared or expires
+11: bid 65, becomes the standing bid; you earn 38 if a seller accepts it before it is replaced, cleared or expires
+12: bid 70, buys now at 70; you earn 33
+13: bid 75, buys now at 70; you earn 33
+14: bid 80, buys now at 70; you earn 33
+15: bid 85, buys now at 70; you earn 33
+16: bid 90, buys now at 70; you earn 33
+17: bid 95, buys now at 70; you earn 33
+18: bid 100, buys now at 70; you earn 33
+
+Reply with ONLY the number of your choice.
