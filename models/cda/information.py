@@ -32,10 +32,10 @@ quote "yours" / "not yours"); it is not part of Smith's design and is labelled s
 `render_information(views)` turns a mapping of these views into prompt text, and `InformedLLMTrader` is an LLM
 trader (a `models.zi_traders.LLMTrader` subclass) whose `_choose_price` appends that text to the handle-based
 context, so the treatment actually reaches a model. With no views its prompt is byte-identical to
-`LLMTrader`'s. NOTE: P4's `CDAMarketModel` builds only `ZITrader` / `CDATrader` and has no LLM-trader parameter,
-so `InformedLLMTrader` cannot yet be placed in a `CDAMarketModel` without a `model.py` change (reported in P3's
-hand-back, not made here); it can be composed by hand (as the tests do) or used with
-`ZIMarketModel(llm_agent_cls=InformedLLMTrader)`, where it holds no views and behaves as `LLMTrader`.
+`LLMTrader`'s. Use it as `CDAMarketModel(llm_agents=True, backend=..., llm_agent_cls=InformedLLMTrader,
+information=...)`: the model grants the mediated `model` handle, then calls `mint`, so the views sit beside it
+in the same endowment. (With `ZIMarketModel(llm_agent_cls=InformedLLMTrader)` it holds no views and behaves as
+`LLMTrader`.)
 
 Institutions: the history is read from the public event log, which the ``"harness"`` and ``"kevin_cda"``
 institutions publish; the ``"call"`` market clears outside `submit_bid` / `submit_ask`, publishes no events, so

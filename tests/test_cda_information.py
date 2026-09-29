@@ -9,6 +9,7 @@ through private attributes, and a real boundary is the WASM or SES tier.
 """
 import dataclasses
 import inspect
+import re
 
 import pytest
 
@@ -301,3 +302,117 @@ def test_golden_prompt_prefix_is_llm_trader_context():
     assert p.startswith("You are a buyer in a continuous double auction. Public state: "
                         "best bid=None, best ask=None, ceiling=200.\nPublic trade history: no trades yet.")
     assert p.endswith("Reply with ONLY a single integer between 1 and 150 (inclusive).")
+
+
+# -- end to end: InformedLLMTrader inside CDAMarketModel's LLM tier -----------------------------------------
+_BETWEEN = re.compile(r"between (-?\d+) and (-?\d+) \(inclusive\)")
+_BASE = re.compile(r"^You are a (buyer|seller) in a continuous double auction\. Public state: best bid=\S+, "
+                   r"best ask=\S+, ceiling=\d+\.$")
+_PREFIXES = {
+    "schedule_named": "Complete information, all values and costs by trader: ",
+    "schedule_aggregate": "Complete information, market demand steps (values, highest first): ",
+    "trades": "Public trade history",
+    "shouts": "Recent public shouts",
+    "own": "The standing quote on your side is ",
+}
+_EXPECTED = {
+    "private": {"trades", "shouts", "own"},
+    "complete:aggregate": {"schedule_aggregate", "trades", "shouts", "own"},
+    "complete:named": {"schedule_named", "trades", "shouts", "own"},
+}
+
+
+class TruthfulBackend:
+    """Answers the no-loss bound (a buyer bids its value, a seller asks its cost): always legal, and it trades,
+    so history accumulates. Records every prompt."""
+
+    def __init__(self):
+        self.prompts = []
+
+    def answer(self, prompt: str) -> str:
+        self.prompts.append(prompt)
+        lo, hi = map(int, _BETWEEN.search(prompt).groups())
+        return str(hi if prompt.startswith("You are a buyer") else lo)
+
+
+class RefusingBackend(TruthfulBackend):
+    def answer(self, prompt: str) -> str:
+        self.prompts.append(prompt)
+        return "I refuse to trade."
+
+
+def _prompt_sections(prompt):
+    """The set of view sections in a prompt; fails on any line that is not base context, a known view, or
+    the reply instruction (i.e. nothing extra reaches the model)."""
+    lines = prompt.split("\n")
+    assert _BASE.match(lines[0]), lines[0]
+    assert _BETWEEN.search(lines[-1]) and lines[-1].startswith("Reply with ONLY a single integer")
+    found = set()
+    for line in lines[1:-1]:
+        keys = [k for k, pre in _PREFIXES.items() if line.startswith(pre)]
+        assert len(keys) == 1, f"unexpected prompt line: {line!r}"
+        found.add(keys[0])
+    return found
+
+
+def _no_loss(m):
+    val = {a.aid: a.valuation for a in m.agents}
+    for tr in m.market.trades:
+        assert val[tr["seller"]] <= tr["price"] <= val[tr["buyer"]]
+
+
+@pytest.mark.parametrize("institution", ["harness", "kevin_cda"])
+@pytest.mark.parametrize("treatment", ["private", "complete:aggregate", "complete:named"])
+def test_e2e_informed_llm_traders_in_cda_model(institution, treatment):
+    backend = TruthfulBackend()
+    m = CDAMarketModel(institution=institution, information=treatment, seed=11, llm_agents=True,
+                       backend=backend, llm_agent_cls=InformedLLMTrader)
+    assert all(isinstance(a, InformedLLMTrader) for a in m.agents)
+    assert all(set(a.endowment.names()) >= {"market", "rng", "model"} for a in m.agents)
+    m.run(2)
+    m.assert_llm_ran()
+    assert backend.prompts
+    assert m.llm_decisions == len(backend.prompts) and m.fallback_decisions == 0   # every decision mediated
+    assert all(_prompt_sections(p) == _EXPECTED[treatment] for p in backend.prompts)  # the views, nothing extra
+    joined = "\n".join(backend.prompts)
+    if treatment == "complete:named":
+        assert f"buyer 0: {m.values[0]}" in joined
+    else:
+        assert "by trader" not in joined and "buyer 0:" not in joined
+    if treatment != "complete:aggregate":
+        assert "demand steps" not in joined
+    if treatment == "private":
+        assert "Complete information" not in joined
+    assert any(r["prices"] for r in m.period_records)
+    assert any("prices by period): period 0:" in p for p in backend.prompts)          # history reached the model
+    _no_loss(m)
+    assert m.metadata()["information"] == treatment
+
+
+@pytest.mark.parametrize("institution", ["harness", "kevin_cda"])
+def test_e2e_none_treatment_prompts_carry_no_views(institution):
+    backend = TruthfulBackend()
+    m = CDAMarketModel(institution=institution, information="none", seed=11, llm_agents=True,
+                       backend=backend, llm_agent_cls=InformedLLMTrader)
+    m.run(1)
+    assert backend.prompts and all(_prompt_sections(p) == set() for p in backend.prompts)
+
+
+@pytest.mark.parametrize("institution", ["harness", "kevin_cda"])
+def test_e2e_refused_ask_fails_closed(institution):
+    # (a) the backend refuses in words -> unparseable -> the ZI default price inside the no-loss range.
+    backend = RefusingBackend()
+    m = CDAMarketModel(institution=institution, information="complete:named", seed=11, llm_agents=True,
+                       backend=backend, llm_agent_cls=InformedLLMTrader)
+    m.run(2)
+    assert backend.prompts and m.llm_decisions == 0 and m.fallback_decisions == len(backend.prompts)
+    with pytest.raises(AssertionError):
+        m.assert_llm_ran()
+    _no_loss(m)
+    # (b) the manager refuses (zero budget) -> the backend is never reached; every decision falls back.
+    backend = TruthfulBackend()
+    m = CDAMarketModel(institution=institution, information="complete:named", seed=11, llm_agents=True,
+                       backend=backend, llm_agent_cls=InformedLLMTrader, llm_budget=0)
+    m.run(2)
+    assert backend.prompts == [] and m.llm_decisions == 0 and m.fallback_decisions > 0
+    _no_loss(m)
