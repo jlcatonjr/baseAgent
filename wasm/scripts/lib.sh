@@ -13,7 +13,17 @@ ART="$WASM_DIR/wasm-artifacts"
 # cause of the first run's "cargo ABSENT" + instant rust/ccpp failure.)
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 case ":$PATH:" in *":$HOME/.cargo/bin:"*) ;; *) [ -d "$HOME/.cargo/bin" ] && PATH="$HOME/.cargo/bin:$PATH";; esac
-export PATH
+# The npm tools (jco, componentize-js) are installed into a USER-OWNED prefix, never a system one
+# (00-install-toolchain.sh: `npm install -g --prefix "$NPM_PREFIX"`); put its bin dir on PATH too.
+: "${NPM_PREFIX:=$HOME/.local}"
+case ":$PATH:" in *":$NPM_PREFIX/bin:"*) ;; *) [ -d "$NPM_PREFIX/bin" ] && PATH="$NPM_PREFIX/bin:$PATH";; esac
+export PATH NPM_PREFIX
+
+# Single source of truth for the user-owned toolchain paths (no /opt, no sudo). Every build-*.sh and
+# the installer read these; override by exporting WASI_SDK / ADAPTER before running a script.
+: "${WASI_SDK:=$HOME/.local/wasi-sdk}"                                           # wasi-sdk 24.0 root
+: "${ADAPTER:=$HOME/.local/share/wasm/wasi_snapshot_preview1.reactor.wasm}"      # wasmtime v26.0.0 reactor adapter
+export WASI_SDK ADAPTER
 
 c_reset=$'\033[0m'; c_ok=$'\033[32m'; c_warn=$'\033[33m'; c_err=$'\033[31m'; c_dim=$'\033[2m'
 log()  { printf '%s==>%s %s\n' "$c_dim" "$c_reset" "$*"; }

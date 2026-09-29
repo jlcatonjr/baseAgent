@@ -5,8 +5,7 @@
 # valid, contained Route-W component. Needs wasi-sdk. Run after 00-install-toolchain.sh.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-: "${WASI_SDK:=/opt/wasi-sdk}"
-: "${ADAPTER:=/opt/wasm/wasi_snapshot_preview1.reactor.wasm}"
+# WASI_SDK / ADAPTER defaults ($HOME/.local/...) come from lib.sh — one source of truth.
 [ -x "$WASI_SDK/bin/clang++" ] || die "wasi-sdk clang++ not at \$WASI_SDK ($WASI_SDK) — run 00-install-toolchain.sh or set WASI_SDK"
 [ -f "$ADAPTER" ] || die "WASI reactor adapter not at \$ADAPTER ($ADAPTER) — set ADAPTER=..."
 need wasm-tools; need jco; need node

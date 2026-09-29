@@ -38,8 +38,8 @@ Notes on the pins:
 
 Set once:
 ```bash
-export WASI_SDK=/opt/wasi-sdk                     # wasi-sdk 24.0 install root
-export ADAPTER=/opt/wasm/wasi_snapshot_preview1.reactor.wasm   # wasmtime v26.0.0 reactor adapter
+export WASI_SDK="$HOME/.local/wasi-sdk"          # wasi-sdk 24.0 install root (user-owned; no /opt)
+export ADAPTER="$HOME/.local/share/wasm/wasi_snapshot_preview1.reactor.wasm"   # wasmtime v26.0.0 reactor adapter
 export OUT=../wasm-artifacts                      # main-owned drop-zone (README naming)
 mkdir -p "$OUT" src/generated
 ```

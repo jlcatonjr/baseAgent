@@ -33,7 +33,7 @@ REPO_ROOT="$(cd "$HERE/../.." && pwd)"
 CDIR="$REPO_ROOT/wasm/julia/component"
 ART="$REPO_ROOT/wasm/wasm-artifacts"
 JULIA="${JULIA:-julia}"
-WASI_SDK="${WASI_SDK:-/opt/wasi-sdk}"
+WASI_SDK="${WASI_SDK:-$HOME/.local/wasi-sdk}"   # same user-owned default as lib.sh (no /opt)
 say() { printf '==> %s\n' "$*"; }
 need() { command -v "$1" >/dev/null 2>&1 || { echo "missing tool: $1"; exit 2; }; }
 
