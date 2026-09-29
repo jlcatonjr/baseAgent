@@ -7,8 +7,11 @@ repository. So the two sides never share a process:
 1. **Setup.** In a scratch directory outside any git repository: `git archive <rev> Projects/AgenticCapital/
    experiment1` (Kevin's code, config and results, read-only), and `git archive 7cc1600 baseagent augment models`
    extracted as `experiment1/baseAgent` — a non-git copy of the pinned harness, so Kevin's `_harness_head()`
-   returns None (fixture mode). The setup asserts fixture mode (`CODE_ID['harness_head'] is None`) and that the
-   copied harness files hash to the same values as this repository's (no silent drift).
+   returns None (fixture mode). The setup asserts fixture mode (`CODE_ID['harness_head'] is None`) and checks for
+   drift in the pinned harness files that `models/cda` actually imports (`DRIFT_CHECKED`: `models/zi_traders.py`
+   and `baseagent/{agent,capability,model,scheduler}.py`, established from the import graph of `models.cda` under
+   every institution). The `augment/*` files among Kevin's nine pins are not imported by `models/cda`, so they are
+   not drift-checked: P2 changes `augment/manager.py` on purpose, and Kevin's side always runs the 7cc1600 copy.
 2. **Kevin's side.** A subprocess run in the scratch directory constructs `Run(world, arm, Q, seed)` for every
    cell and seed and writes its quote lifecycle, trades, scheduler orders, per-period efficiency and final wealth
    to JSON.
@@ -17,14 +20,23 @@ repository. So the two sides never share a process:
 4. **Compare.** Draw-level parity: identical quotes (qid, period, trader, side, price, status, execution price),
    trades, scheduler orders, per-period efficiency and wealth, run by run. For any arm that is not identical the
    statistical fallback compares our mean efficiency over the evaluation seeds with Kevin's `controls_v8.json`
-   cell (`world|arm|Q`, mean and descriptive 95% half-width).
+   cell (`world|arm|Q`, mean and descriptive 95% half-width), for uncapped and capped (Q=5) cells. Kevin's own
+   per-run checks (`violations`) must total zero, or the check fails.
+
+What parity shows, and what it does not. Identity means our port is faithful to Kevin's code, draw for draw; it is
+evidence about the port, not about the correctness of Kevin's strategies or their fidelity to the published ones.
+The arms are not equally informative: ZIP, ZIP-posted, ZIP-tuned and GD are **informative** (their learning is
+re-implemented here, event-driven through `ShoutFeed`, with random draws interleaved with quotes), while ZI-C, ZI-U
+and TAKE are **weak** (they mostly exercise the shared harness `Market`, scheduler and RNG code). Only
+`institution="kevin_cda"` is compared; the `harness` institution is covered by the golden test against
+`ZIMarketModel` and the `call` institution by rule tests against a brute-force reference, not by this check.
 
 Usage:
     python experiments/harness/cda_parity_check.py [--seeds N] [--first SEED] [--scratch DIR] [--stat-seeds N]
                                                   [--arms ZI-C,ZIP] [--worlds symmetric] [--out report.json]
 
 Exit status 0 when every arm reached draw-level parity (or, for an arm that did not, the statistical check
-passed), 1 otherwise. Kevin's files are only read.
+passed) and Kevin's violations total zero, 1 otherwise. Kevin's files are only read.
 """
 from __future__ import annotations
 
@@ -44,10 +56,18 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 EXP1 = "Projects/AgenticCapital/experiment1"
 HARNESS_REV = "7cc1600"
 HARNESS_DIRS = ("baseagent", "augment", "models")
-HARNESS_FILES = ("models/zi_traders.py", "augment/llm_choice.py", "augment/manager.py", "augment/caveat.py",
-                 "augment/harness.py", "baseagent/agent.py", "baseagent/capability.py", "baseagent/model.py",
+KEVIN_COMMIT = "84042e9"
+# Of Kevin's nine pinned harness files, the ones models/cda imports (drift between these and 7cc1600 would make the
+# comparison meaningless). augment/* is not imported by models/cda.
+DRIFT_CHECKED = ("models/zi_traders.py", "baseagent/agent.py", "baseagent/capability.py", "baseagent/model.py",
                  "baseagent/scheduler.py")
 ARMS = ("ZI-C", "ZI-U", "TAKE", "ZIP", "ZIP-posted", "ZIP-tuned", "GD")
+INFORMATIVE_ARMS = ("ZIP", "ZIP-posted", "ZIP-tuned", "GD")
+WEAK_ARMS = ("ZI-C", "ZI-U", "TAKE")
+SCOPE_NOTE = ("Parity shows faithfulness of models/cda (institution kevin_cda) to Kevin's code, not correctness of "
+              "the strategies. Informative arms: ZIP, ZIP-posted, ZIP-tuned, GD (re-implemented learning, interleaved "
+              "draws). Weak arms: ZI-C, ZI-U, TAKE (mostly shared harness/scheduler code). The harness and call "
+              "institutions are not covered by this check.")
 WORLDS = ("symmetric", "steep", "lopsided")
 FLOAT_TOL = 1e-9
 
@@ -125,7 +145,7 @@ def _archive_extract(rev: str, paths, dest: pathlib.Path, strip: str = "") -> No
                 m.name = m.name[len(strip):].lstrip("/")
                 if not m.name:
                     continue
-            tar.extract(m, dest)
+            tar.extract(m, dest, filter="data")
 
 
 def setup_scratch(scratch: pathlib.Path, rev: str = "HEAD") -> pathlib.Path:
@@ -143,8 +163,8 @@ def setup_scratch(scratch: pathlib.Path, rev: str = "HEAD") -> pathlib.Path:
         ba.mkdir(parents=True, exist_ok=True)
         _archive_extract(HARNESS_REV, list(HARNESS_DIRS), ba)
     (exp / "_parity_kevin_runner.py").write_text(KEVIN_RUNNER)
-    # The harness Kevin runs must be byte-identical to the one we import.
-    for f in HARNESS_FILES:
+    # The harness files models/cda imports must be byte-identical to the ones Kevin's side runs.
+    for f in DRIFT_CHECKED:
         if _sha((ba / f).read_bytes()) != _sha((REPO / f).read_bytes()):
             raise SystemExit(f"harness drift: {f} at {HARNESS_REV} differs from this repository's copy")
     return exp
@@ -166,9 +186,14 @@ def _cells(worlds, arms, Qs, seeds):
 def compare(kevin: dict, ours: dict) -> dict:
     """Per arm: runs compared, runs identical, and the first difference seen."""
     res: dict = {}
+    if len(kevin["runs"]) != len(ours["runs"]):
+        raise RuntimeError(f"run counts differ: Kevin {len(kevin['runs'])}, ours {len(ours['runs'])}")
     for k, o in zip(kevin["runs"], ours["runs"]):
-        assert (k["world"], k["arm"], k["Q"], k["seed"]) == (o["world"], o["arm"], o["Q"], o["seed"])
-        r = res.setdefault(k["arm"], {"runs": 0, "identical": 0, "first_diff": None, "violations": 0})
+        kc, oc = (k["world"], k["arm"], k["Q"], k["seed"]), (o["world"], o["arm"], o["Q"], o["seed"])
+        if kc != oc:
+            raise RuntimeError(f"cell order differs: {kc} vs {oc}")
+        r = res.setdefault(k["arm"], {"class": "informative" if k["arm"] in INFORMATIVE_ARMS else "weak",
+                                      "runs": 0, "identical": 0, "first_diff": None, "violations": 0})
         r["runs"] += 1
         r["violations"] += sum(k.get("violations", {}).values())
         diff = [f for f in ("orders", "quotes", "trades", "eff", "stops", "wealth") if k[f] != o[f]]
@@ -238,28 +263,35 @@ def main(argv=None) -> int:
     if args.stat_seeds or need_stat:
         n = args.stat_seeds or 200
         s_arms = arms if args.stat_seeds else need_stat
-        s_cells = [[w, a, None, s] for a in s_arms for w in worlds for s in range(args.first, args.first + n)]
+        s_cells = _cells(worlds, s_arms, Qs, range(args.first, args.first + n))
         ours_s = _run_side([sys.executable, str(ours_runner), str(REPO), str(cfg_path)],
                            REPO, s_cells, scratch, "ours_stat", lite=True)
         controls = json.loads((exp / "results" / "controls_v8.json").read_text())
         stat = statistical(controls, ours_s)
 
-    report = {"scratch": str(scratch), "kevin_fixture_mode": fixture, "harness_rev": HARNESS_REV,
-              "seeds": [seeds[0], seeds[-1]], "worlds": worlds, "Q": Qs, "draw_level": draw, "statistical": stat}
-    ok = fixture
+    kevin_sim = exp / "sim" / "ac_sim.py"
+    violations = sum(r["violations"] for r in draw.values())
+    report = {"scope": SCOPE_NOTE, "kevin_commit": KEVIN_COMMIT, "kevin_ac_sim_sha256": _sha(kevin_sim.read_bytes()),
+              "harness_rev": HARNESS_REV, "drift_checked": list(DRIFT_CHECKED), "kevin_fixture_mode": fixture,
+              "institution": "kevin_cda", "seeds": [seeds[0], seeds[-1]], "seeds_per_cell": len(seeds),
+              "worlds": worlds, "Q": Qs,
+              "arm_classes": {"informative": list(INFORMATIVE_ARMS), "weak": list(WEAK_ARMS)},
+              "kevin_violations_total": violations, "draw_level": draw, "statistical": stat}
+    ok = fixture and violations == 0
     for a, r in draw.items():
         parity = r["identical"] == r["runs"]
         if not parity:
             cells_a = {k: v for k, v in (stat or {}).items() if k.split("|")[1] == a}
             parity = bool(cells_a) and all(v["within"] for v in cells_a.values())
         ok = ok and parity
-        print(f"{a:11s} draw-level identical {r['identical']:4d}/{r['runs']:<4d}"
+        print(f"{a:11s} [{r['class']:11s}] draw-level identical {r['identical']:4d}/{r['runs']:<4d}"
               f"  kevin violations {r['violations']}  first diff {r['first_diff']}")
     if stat:
         for k, v in stat.items():
             print(f"  stat {k:28s} ours {v['ours']:.6f}  kevin {v['kevin']}  |diff| {v.get('abs_diff')}"
                   f"  within {v['within']}")
-    print(f"Kevin fixture mode (harness HEAD None): {fixture}")
+    print(f"Kevin fixture mode (harness HEAD None): {fixture}   Kevin violations total: {violations}")
+    print(SCOPE_NOTE)
     print("PARITY", "PASS" if ok else "FAIL")
     if args.out:
         pathlib.Path(args.out).write_text(json.dumps(report, indent=1))
