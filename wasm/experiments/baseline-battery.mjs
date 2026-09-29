@@ -344,13 +344,14 @@ async function runCompare(dir) {
 
 // ── entry ────────────────────────────────────────────────────────────────────────────────────────────
 const ci = ARGV.indexOf("--compare");
+const VCS = vcsProvenance();   // captured BEFORE the battery rewrites its own baseline files
 const failures = runBattery();
 if (ci > -1) {
   const dirs = (ARGV[ci + 1] && !ARGV[ci + 1].startsWith("--") ? ARGV[ci + 1] : "wasm/wasm-artifacts/ccpp-augmented-transpiled").split(",");
   const reports = [];
   for (const d of dirs) reports.push(await runCompare(d));
   const cp = resolve(argOf("--compare-out") || resolve(OUT, "cross-guest-compare.json"));
-  const vcs = vcsProvenance();
+  const vcs = VCS;
   const caveat = "Identity shows faithful ACTUATION of the host-owned policy: guests draw no randomness and ask once per "
     + "step, so any guest that parses the action and calls the right capability reproduces the host's trajectory. It "
     + "is not evidence about language behavior, and the series digest is not sensitive to the guest's version (the "
