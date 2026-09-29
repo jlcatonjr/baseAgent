@@ -98,7 +98,7 @@ const BATTERY = [
   // 200 ticks); one call tick = one period.
   {
     model: "cda", params: { strategy: "ZIP" }, ticks: 1000, seeds: [0, 1, 7],
-    // bare `cda` is ZIP only; ZI-C (and ZI-U, TAKE) actuation is covered by `cda-mix` below.
+    note: "bare cda is ZIP only; ZI-C (with ZI-U and TAKE) actuation identity is covered by cda-mix",
     bands: ({ final, rejected }) => [
       ["host refused no post (rejectedPosts 0)", rejected === 0],
       ["at least 4 periods completed", final.period >= 4],
@@ -361,7 +361,8 @@ if (ci > -1) {
   // one guest keeps the historical single-report shape (plus provenance); several guests are written as { guests: [...] }
   const doc = reports.length === 1 ? { ...reports[0], ...prov }
     : { generated: new Date().toISOString(), ...prov,
-        entries: SELECTED.map((e) => ({ name: nameOf(e), world: e.model, params: e.params, ticks: e.ticks })), guests: reports };
+        entries: SELECTED.map((e) => ({ name: nameOf(e), world: e.model, params: e.params, ticks: e.ticks,
+          ...(e.note ? { note: e.note } : {}) })), guests: reports };
   writeFileSync(cp, JSON.stringify(doc, null, 2));
   console.log(`   persisted -> ${cp}`);
 }
