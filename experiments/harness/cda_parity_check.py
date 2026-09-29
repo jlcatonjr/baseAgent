@@ -49,6 +49,7 @@ HARNESS_FILES = ("models/zi_traders.py", "augment/llm_choice.py", "augment/manag
                  "baseagent/scheduler.py")
 ARMS = ("ZI-C", "ZI-U", "TAKE", "ZIP", "ZIP-posted", "ZIP-tuned", "GD")
 WORLDS = ("symmetric", "steep", "lopsided")
+FLOAT_TOL = 1e-9
 
 # ---------------------------------------------------------------------------------------------
 # Kevin's side (runs inside the scratch copy; its own interpreter process)
@@ -193,9 +194,11 @@ def statistical(controls: dict, ours: dict) -> dict:
         e = cell["summary"]["eff"]
         # Two independent means: compare against the combined half-width (Kevin's CI and ours, same seed count).
         ours_hw = 1.96 * st.stdev(effs) / len(effs) ** 0.5 if len(effs) > 1 else 0.0
-        hw = (e["desc_ci95"] ** 2 + ours_hw ** 2) ** 0.5
-        out[f"{w}|{a}|{q}"] = {"ours": mean, "kevin": e["mean"], "kevin_ci95": e["desc_ci95"], "n_ours": len(effs),
-                               "n_kevin": e["n"], "within": abs(mean - e["mean"]) <= hw}
+        # FLOAT_TOL absorbs summation-order rounding when a cell has zero spread (e.g. ZI-U in some worlds).
+        hw = (e["desc_ci95"] ** 2 + ours_hw ** 2) ** 0.5 + FLOAT_TOL
+        out[f"{w}|{a}|{q}"] = {"ours": mean, "kevin": e["mean"], "abs_diff": abs(mean - e["mean"]),
+                               "kevin_ci95": e["desc_ci95"], "n_ours": len(effs), "n_kevin": e["n"],
+                               "within": abs(mean - e["mean"]) <= hw}
     return out
 
 
@@ -254,7 +257,8 @@ def main(argv=None) -> int:
               f"  kevin violations {r['violations']}  first diff {r['first_diff']}")
     if stat:
         for k, v in stat.items():
-            print(f"  stat {k:28s} ours {v['ours']:.4f}  kevin {v['kevin']}  within {v['within']}")
+            print(f"  stat {k:28s} ours {v['ours']:.6f}  kevin {v['kevin']}  |diff| {v.get('abs_diff')}"
+                  f"  within {v['within']}")
     print(f"Kevin fixture mode (harness HEAD None): {fixture}")
     print("PARITY", "PASS" if ok else "FAIL")
     if args.out:
