@@ -33,6 +33,11 @@ npm install --save-exact @bytecodealliance/jco@1.4.0 \
 # wasm-tools: cargo install --version 1.201.0 wasm-tools   (or the matching release binary)
 ```
 
+> **Superseded pins (2026-09-29):** the table above records the original in-session versions. The
+> scripted path now uses `ses` **1.15.0** exactly, locked with integrity hashes in `wasm/endojs/package-lock.json`
+> and installed by `build-endojs.sh` via `npm ci --ignore-scripts`; jco/componentize-js pins live in
+> `wasm/scripts/00-install-toolchain.sh`.
+
 > `entry.mjs` does `import "ses"` — componentize-js **bundles** ses into the component, so `lockdown()`
 > runs inside StarlingMonkey at instantiation. If the bundler cannot resolve the bare specifier, point
 > it at `ses`'s ESM entry (`node_modules/ses/dist/ses.mjs`).

@@ -7,9 +7,9 @@ rust/src/bindings.rs           # cargo-component generated bindings
 wasm-artifacts/*
 !wasm-artifacts/README.md
 
-# JS bundling deps for componentize (ses + esbuild), installed by build-endojs.sh
+# JS bundling deps for componentize (ses), installed by build-endojs.sh via `npm ci`.
+# endojs/package-lock.json is COMMITTED (not ignored): it pins the ses tree with integrity hashes.
 endojs/node_modules/
-endojs/package-lock.json
 
 # Python guest: componentize-py's transient G0 bindings probe + any generated bindings/caches
 python/.bindings-probe/
