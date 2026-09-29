@@ -68,6 +68,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `tool-pandoc` | tool_specialist | No | read, edit, execute, search |
 | `topic-scoping-expert` | workstream_expert | No | read, search, agent |
 | `visual-designer` | domain | No | read, edit, execute, search |
+| `wasm-wat-expert` | workstream_expert | No | read, search, edit, runCommands |
 | `work-summarizer` | domain | Yes | read, search, execute, edit, agent |
 
 ---
@@ -76,7 +77,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 
 | Agent | Receives from | Hands off to |
 | --- | --- | --- |
-| `adversarial` | `agent-updater`, `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `topic-scoping-expert`, `work-summarizer` | `conflict-auditor`, `orchestrator` |
+| `adversarial` | `agent-updater`, `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `topic-scoping-expert`, `wasm-wat-expert`, `work-summarizer` | `conflict-auditor`, `orchestrator` |
 | `agent-refactor` | `agent-updater`, `code-hygiene`, `orchestrator` | `conflict-auditor`, `orchestrator` |
 | `agent-updater` | `conflict-auditor`, `conflict-resolution`, `git-operations`, `orchestrator`, `tool-doc-researcher` | `adversarial`, `agent-refactor`, `conflict-auditor`, `orchestrator` |
 | `architecture-specification-expert` | — | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
@@ -96,23 +97,24 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
 | `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
 | `output-compiler` | `format-converter`, `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
 | `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
 | `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor`, `style-guardian` |
 | `quality-auditor` | `cohesion-repairer`, `format-converter`, `orchestrator`, `primary-producer`, `visual-designer` | `cohesion-repairer`, `orchestrator`, `primary-producer`, `style-guardian` |
-| `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert` | `conflict-auditor`, `orchestrator` |
+| `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert`, `wasm-wat-expert` | `conflict-auditor`, `orchestrator` |
 | `repo-liaison` | `orchestrator` | `conflict-auditor`, `orchestrator`, `security` |
 | `research-analyst` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 | `retrieval-integrator` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 | `security` | `code-hygiene`, `git-operations`, `orchestrator`, `post-production-auditor`, `repo-liaison`, `tool-pandoc` | `orchestrator` |
 | `style-guardian` | `cohesion-repairer`, `orchestrator`, `primary-producer`, `quality-auditor` | `orchestrator`, `primary-producer` |
 | `team-builder` | — | — |
-| `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `lean-informalization`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `work-summarizer` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
+| `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `lean-informalization`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `wasm-wat-expert`, `work-summarizer` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `tool-doc-researcher` | `orchestrator` | `agent-updater`, `orchestrator` |
 | `tool-pandoc` | `orchestrator` | `orchestrator`, `security`, `technical-validator` |
 | `topic-scoping-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `visual-designer` | `orchestrator` | `format-converter`, `orchestrator`, `quality-auditor` |
+| `wasm-wat-expert` | — | `adversarial`, `orchestrator`, `reference-manager`, `technical-validator` |
 | `work-summarizer` | `orchestrator` | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 
 ---
@@ -203,6 +205,8 @@ flowchart LR
     class topic_scoping_expert workstream_expert
     visual_designer["Visual Designer"]
     class visual_designer domain
+    wasm_wat_expert["WASM/WAT Expert"]
+    class wasm_wat_expert workstream_expert
     work_summarizer["Work Summarizer"]
     class work_summarizer domain
     adversarial -->|"Audit for Conflicts"| conflict_auditor
@@ -427,6 +431,10 @@ flowchart LR
     visual_designer -->|"Quality Check Figure"| quality_auditor
     visual_designer -.-> format_converter
     visual_designer -.-> quality_auditor
+    wasm_wat_expert -->|"Challenge a performance / partitioning presupposition"| adversarial
+    wasm_wat_expert -->|"Return to Orchestrator"| orchestrator
+    wasm_wat_expert -->|"Verify / add external citations"| reference_manager
+    wasm_wat_expert -->|"Verify numbers/quotes against on-disk artifacts"| technical_validator
     work_summarizer -->|"Run Adversarial Audit"| adversarial
     work_summarizer -->|"Run Conflict Audit"| conflict_auditor
     work_summarizer -->|"Return to Orchestrator"| orchestrator
@@ -478,6 +486,7 @@ digraph "baseAgent Agent Team" {
     "tool-pandoc" [label="CLI Tool Specialist", fillcolor="#ffe8e8"];
     "topic-scoping-expert" [label="Topic Scoping and Research Plan Expert", fillcolor="#fff8e8"];
     "visual-designer" [label="Visual Designer", fillcolor="#e8ffe8"];
+    "wasm-wat-expert" [label="WASM/WAT Expert", fillcolor="#fff8e8"];
     "work-summarizer" [label="Work Summarizer", fillcolor="#e8ffe8"];
     "adversarial" -> "conflict-auditor" [style=solid, label="Audit for Conflicts"];
     "adversarial" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
@@ -622,6 +631,10 @@ digraph "baseAgent Agent Team" {
     "visual-designer" -> "format-converter" [style=solid, label="Convert Figure Format"];
     "visual-designer" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "visual-designer" -> "quality-auditor" [style=solid, label="Quality Check Figure"];
+    "wasm-wat-expert" -> "adversarial" [style=solid, label="Challenge a performance / partitioning presupposition"];
+    "wasm-wat-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "wasm-wat-expert" -> "reference-manager" [style=solid, label="Verify / add external citations"];
+    "wasm-wat-expert" -> "technical-validator" [style=solid, label="Verify numbers/quotes against on-disk artifacts"];
     "work-summarizer" -> "adversarial" [style=solid, label="Run Adversarial Audit"];
     "work-summarizer" -> "conflict-auditor" [style=solid, label="Run Conflict Audit"];
     "work-summarizer" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
@@ -1011,6 +1024,17 @@ digraph "baseAgent Agent Team" {
         "edit",
         "execute",
         "search"
+      ]
+    },
+    "wasm-wat-expert": {
+      "display_name": "WASM/WAT Expert",
+      "agent_type": "workstream_expert",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "edit",
+        "runCommands"
       ]
     },
     "work-summarizer": {
@@ -2360,6 +2384,30 @@ digraph "baseAgent Agent Team" {
       "label": null
     },
     {
+      "source": "wasm-wat-expert",
+      "target": "adversarial",
+      "edge_type": "handoff",
+      "label": "Challenge a performance / partitioning presupposition"
+    },
+    {
+      "source": "wasm-wat-expert",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "wasm-wat-expert",
+      "target": "reference-manager",
+      "edge_type": "handoff",
+      "label": "Verify / add external citations"
+    },
+    {
+      "source": "wasm-wat-expert",
+      "target": "technical-validator",
+      "edge_type": "handoff",
+      "label": "Verify numbers/quotes against on-disk artifacts"
+    },
+    {
       "source": "work-summarizer",
       "target": "adversarial",
       "edge_type": "handoff",
@@ -2618,6 +2666,12 @@ digraph "baseAgent Agent Team" {
       "format-converter",
       "orchestrator",
       "quality-auditor"
+    ],
+    "wasm-wat-expert": [
+      "adversarial",
+      "orchestrator",
+      "reference-manager",
+      "technical-validator"
     ],
     "work-summarizer": [
       "adversarial",
