@@ -1,0 +1,186 @@
+{
+ "actual_spend_usd_from_usage_cost": 0.000222486,
+ "cap_usd": 0.4,
+ "chat_effective_settings": {
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "headers": {
+   "X-OpenRouter-Metadata": "enabled"
+  },
+  "module_sha256": "f445aabe43ae9be429020a2ef0c9c35fdb7125e30420d422539bcb416ea18877",
+  "request": {
+   "max_tokens": 8,
+   "model": "meta-llama/llama-3.1-8b-instruct",
+   "provider": {
+    "allow_fallbacks": false,
+    "order": [
+     "deepinfra/fp8"
+    ],
+    "require_parameters": true
+   },
+   "temperature": 0.0
+  },
+  "snapshot_fetched_at": "2026-09-29T16:24:07Z"
+ },
+ "chat_profile": {
+  "max_tokens": 8,
+  "provider": "deepinfra/fp8",
+  "slug": "meta-llama/llama-3.1-8b-instruct",
+  "temperature": 0.0
+ },
+ "failures": [],
+ "jev_profile": {
+  "jev_instruction": "Choose the option that maximizes your earnings this period.",
+  "max_tokens": null,
+  "provider": "typesafe",
+  "slug": "typesafe/jev-1.13",
+  "temperature": null
+ },
+ "ledger_committed_usd": 0.00038582600000000003,
+ "receipts": [
+  {
+   "completion_tokens": 8,
+   "cost": 1.57e-05,
+   "generation_id": "gen-1790701811-DQA8tHguH0Uzw5onYWqD",
+   "kind": "chat",
+   "model": "meta-llama/llama-3.1-8b-instruct",
+   "prompt_tokens": 769,
+   "provider": "DeepInfra",
+   "provider_requested": "deepinfra/fp8",
+   "reasoning_tokens": 0,
+   "reply": "13\n\nYou would buy now at ",
+   "request_bytes": 3195
+  },
+  {
+   "completion_tokens": 2,
+   "cost": 1.514e-05,
+   "generation_id": "gen-1790701812-xtm3amiiDEFXubaW9H8V",
+   "kind": "chat",
+   "model": "meta-llama/llama-3.1-8b-instruct",
+   "prompt_tokens": 753,
+   "provider": "DeepInfra",
+   "provider_requested": "deepinfra/fp8",
+   "reasoning_tokens": 0,
+   "reply": "5",
+   "request_bytes": 3135
+  },
+  {
+   "completion_tokens": 2,
+   "cost": 1.596e-05,
+   "generation_id": "gen-1790701813-XUTAg2fJzgQpqDspl7JK",
+   "kind": "chat",
+   "model": "meta-llama/llama-3.1-8b-instruct",
+   "prompt_tokens": 794,
+   "provider": "DeepInfra",
+   "provider_requested": "deepinfra/fp8",
+   "reasoning_tokens": 0,
+   "reply": "12",
+   "request_bytes": 3460
+  },
+  {
+   "error": "{\"message\": \"No endpoints found for meta-llama/llama-3.1-8b-instruct. Every candidate endpoint was removed during routing: Filter by Fallback removed deepinfra/fp8, novita/fp8, groq, cloudflare/fp8, coreweave/bf16.\", \"code\": 404, \"metadata\": {\"routing_funnel\": [{\"step\": \"Initial Endpoints\", \"endpoin",
+   "http_status": 404,
+   "kind": "negative",
+   "pin": "together",
+   "served": null
+  },
+  {
+   "completion_tokens": 159,
+   "confidence": 0.72,
+   "cost": 6.3126e-05,
+   "distribution": {
+    "0": 0.74,
+    "1": 0.01,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0.03,
+    "18": 0.18000000000000002,
+    "2": 0.01,
+    "3": 0,
+    "4": 0.01,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0.02,
+    "9": 0
+   },
+   "draw": "0",
+   "generation_id": "gen-dec-1790701815-Gi1x7YJ01bFC7am5DRzl",
+   "kind": "jev",
+   "model": "typesafe/jev-1.13-20260917",
+   "prompt_tokens": 1503,
+   "provider": "TypeSafe",
+   "provider_requested": "typesafe",
+   "reply": "0",
+   "request_bytes": 3545
+  },
+  {
+   "completion_tokens": 136,
+   "confidence": 0.59,
+   "cost": 5.733e-05,
+   "distribution": {
+    "0": 0.28,
+    "1": 0.01,
+    "10": 0.01,
+    "11": 0.01,
+    "12": 0.01,
+    "13": 0.01,
+    "14": 0.01,
+    "15": 0.61,
+    "2": 0,
+    "3": 0.01,
+    "4": 0.01,
+    "5": 0.01,
+    "6": 0,
+    "7": 0.01,
+    "8": 0.01,
+    "9": 0
+   },
+   "draw": "15",
+   "generation_id": "gen-dec-1790701816-0xXVe105FjFS6ZQRzOIA",
+   "kind": "jev",
+   "model": "typesafe/jev-1.13-20260917",
+   "prompt_tokens": 1365,
+   "provider": "TypeSafe",
+   "provider_requested": "typesafe",
+   "reply": "15",
+   "request_bytes": 3260
+  },
+  {
+   "completion_tokens": 127,
+   "confidence": 0.69,
+   "cost": 5.523e-05,
+   "distribution": {
+    "0": 0.71,
+    "1": 0.01,
+    "10": 0.01,
+    "11": 0,
+    "12": 0.01,
+    "13": 0.04,
+    "14": 0.18,
+    "2": 0.01,
+    "3": 0.01,
+    "4": 0.01,
+    "5": 0,
+    "6": 0.01,
+    "7": 0,
+    "8": 0,
+    "9": 0
+   },
+   "draw": "0",
+   "generation_id": "gen-dec-1790701816-aJNzMciLOXTQfVa3N3gF",
+   "kind": "jev",
+   "model": "typesafe/jev-1.13-20260917",
+   "prompt_tokens": 1315,
+   "provider": "TypeSafe",
+   "provider_requested": "typesafe",
+   "reply": "0",
+   "request_bytes": 3157
+  }
+ ],
+ "when": "2026-09-29T17:10:16Z"
+}
