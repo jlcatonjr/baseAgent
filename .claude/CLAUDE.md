@@ -251,3 +251,39 @@ confinement claim and never fabricates a build or benchmark result (builds are o
   `@wasm-wat-expert`. It hands off to `@technical-validator` (verify quoted numbers/quotes vs disk),
   `@reference-manager` (new spec/tooling citations), `@adversarial` (challenge a perf/partitioning
   presupposition), and back to `@orchestrator` for close-out.
+
+### Domain agent: `@ztree-expert` (adopted bespoke agent)
+
+`@ztree-expert` is **baseAgent's z-Tree (Zurich Toolbox for Readymade Experiments) specialist**. It
+explains and debugs z-Tree treatments and translates them into baseAgent models in C, C++, Rust,
+Python, Julia, JS, and Endo.js/SES. Prime directive: *the manual decides semantics; the record
+decides departures*.
+- It pins every z-Tree behaviour to the 4.1 manual (`[ZT §x.y]`) or marks it `[UNSPECIFIED]`.
+- It preserves record-by-record evaluation, or records each departure in the translation record.
+- It maps human subjects to POLA-endowed agents: the screens bound the information set, and the
+  input items and checkers define the action set.
+- It never carries z-Tree's ambient authorities (External Program, Table Loader/Dumper, Connector)
+  into a model.
+- It never fabricates a build or conformance result.
+
+- **Runtime files:** `.claude/agents/ztree-expert.md` (Claude) and
+  `.github/agents/ztree-expert.agent.md` (canonical copilot). Authoritative long-form contract:
+  `Projects/ZTreeTranslation/agent-docs/ztree-expert-agent.md`.
+- **Membership:** a **bespoke adopted orphan**, with the same status as `@wasm-wat-expert`. Its files
+  are preserved, never regenerated, and `brief.json` is unchanged. The Codex TOML
+  (`.codex/agents/ztree-expert.toml`) is **not** hand-written. It appears when agentteams next
+  regenerates `.codex/agents` from `.github/agents` (an operator step).
+- **Expertise corpus:**
+  - `Projects/ZTreeTranslation/01-ztree-platform-reference.md`
+  - `02-translation-guide.md`
+  - `03-worked-translations.md`
+  - `examples/`: the semantics kernel; public goods in 7 targets; the contracts-table double auction.
+- **`@orchestrator` routing:** send any z-Tree question, any treatment explanation or debugging task,
+  any request to port or replicate a z-Tree experiment, and any audit of a z-Tree-derived model to
+  `@ztree-expert`. It hands off to:
+  - `@technical-validator`: identifiers, pins, and outputs vs disk;
+  - `@reference-manager`: citations;
+  - `@adversarial`: translation presuppositions;
+  - `@security`: any authority beyond the guide's §6 defaults;
+  - `@wasm-wat-expert`: runtime confinement of augmented subjects;
+  - `@orchestrator`: close-out.
