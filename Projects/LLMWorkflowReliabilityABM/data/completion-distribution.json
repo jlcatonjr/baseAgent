@@ -1,0 +1,627 @@
+{
+ "generated": "2026-09-29",
+ "note": "Deduped completion-distribution over NON-EMPTY completions (empties = cap-denied calls, excluded). Per (model|seam|regime): top output PATTERNS (lowercased, digit-runs->N) by frequency of the actual model completions. Lossy w.r.t. per-call order.",
+ "distributions": {
+  "gpt-5-nano|dga|informed": {
+   "model_calls": 3746,
+   "cap_denied_excluded": 0,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 3746,
+     "pct": 100.0
+    }
+   ]
+  },
+  "gpt-5-nano|schelling|contentless": {
+   "model_calls": 6930,
+   "cap_denied_excluded": 142118,
+   "distinct_patterns": 16,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 6883,
+     "pct": 99.3
+    },
+    {
+     "pattern": "please provide the N options.",
+     "count": 14,
+     "pct": 0.2
+    },
+    {
+     "pattern": "please provide the N options to choose from.",
+     "count": 9,
+     "pct": 0.1
+    },
+    {
+     "pattern": "please provide the nine options to choose from.",
+     "count": 8,
+     "pct": 0.1
+    },
+    {
+     "pattern": "please provide the nine options.",
+     "count": 4,
+     "pct": 0.1
+    },
+    {
+     "pattern": "please provide the N options (or their descriptions) so i ca",
+     "count": 2,
+     "pct": 0.0
+    },
+    {
+     "pattern": "i don\u2019t see the N options. please provide the list of option",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the nine options (indexed N through N) so i c",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the nine options (N\u2013N) or the context i shoul",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the N options (their text or descriptions) so",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the N options (their descriptions or labels) ",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the nine options (or their labels) so i can s",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the N options (their text or labels) so i can",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the N options to choose from (enumerated N th",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the nine options to choose from (the list of ",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "please provide the N options (their labels) so i can choose ",
+     "count": 1,
+     "pct": 0.0
+    }
+   ]
+  },
+  "gpt-5-nano|schelling|informed": {
+   "model_calls": 4988,
+   "cap_denied_excluded": 0,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 4988,
+     "pct": 100.0
+    }
+   ]
+  },
+  "gpt-5-nano|zi|informed": {
+   "model_calls": 22231,
+   "cap_denied_excluded": 4511556,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 22231,
+     "pct": 100.0
+    }
+   ]
+  },
+  "jev-1.13|schelling|contentless": {
+   "model_calls": 3885,
+   "cap_denied_excluded": 142124,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 3885,
+     "pct": 100.0
+    }
+   ]
+  },
+  "jev-1.13|zi|informed": {
+   "model_calls": 28400,
+   "cap_denied_excluded": 4997936,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 28400,
+     "pct": 100.0
+    }
+   ]
+  },
+  "llama-3.1-8b|dga|informed": {
+   "model_calls": 3750,
+   "cap_denied_excluded": 0,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 3750,
+     "pct": 100.0
+    }
+   ]
+  },
+  "llama-3.1-8b|schelling|contentless": {
+   "model_calls": 7750,
+   "cap_denied_excluded": 143785,
+   "distinct_patterns": 91,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 5445,
+     "pct": 70.3
+    },
+    {
+     "pattern": "i'll choose option N.",
+     "count": 1247,
+     "pct": 16.1
+    },
+    {
+     "pattern": "## step N: identify the fractions",
+     "count": 249,
+     "pct": 3.2
+    },
+    {
+     "pattern": "## step N: identify the task",
+     "count": 100,
+     "pct": 1.3
+    },
+    {
+     "pattern": "## step N: understand the task",
+     "count": 92,
+     "pct": 1.2
+    },
+    {
+     "pattern": "## step N: to find the",
+     "count": 71,
+     "pct": 0.9
+    },
+    {
+     "pattern": "## step N: we need to",
+     "count": 56,
+     "pct": 0.7
+    },
+    {
+     "pattern": "## step N: identify the options",
+     "count": 42,
+     "pct": 0.5
+    },
+    {
+     "pattern": "## step N: identify the highest",
+     "count": 38,
+     "pct": 0.5
+    },
+    {
+     "pattern": "## step N: the task is",
+     "count": 33,
+     "pct": 0.4
+    },
+    {
+     "pattern": "## step N: identify the given",
+     "count": 31,
+     "pct": 0.4
+    },
+    {
+     "pattern": "## step N: to solve",
+     "count": 24,
+     "pct": 0.3
+    },
+    {
+     "pattern": "## step N: to find",
+     "count": 21,
+     "pct": 0.3
+    },
+    {
+     "pattern": "## step N: the problem",
+     "count": 21,
+     "pct": 0.3
+    },
+    {
+     "pattern": "## step N: the task requires",
+     "count": 19,
+     "pct": 0.2
+    },
+    {
+     "pattern": "## step N: to determine the",
+     "count": 17,
+     "pct": 0.2
+    },
+    {
+     "pattern": "## step N: identify the pre",
+     "count": 15,
+     "pct": 0.2
+    },
+    {
+     "pattern": "## step N: we are",
+     "count": 14,
+     "pct": 0.2
+    },
+    {
+     "pattern": "## step N: compare the fractions",
+     "count": 13,
+     "pct": 0.2
+    },
+    {
+     "pattern": "## step N: to solve this",
+     "count": 11,
+     "pct": 0.1
+    }
+   ]
+  },
+  "llama-3.1-8b|schelling|informed": {
+   "model_calls": 8722,
+   "cap_denied_excluded": 0,
+   "distinct_patterns": 10,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 6006,
+     "pct": 68.9
+    },
+    {
+     "pattern": "## step N: identify the fractions",
+     "count": 1152,
+     "pct": 13.2
+    },
+    {
+     "pattern": "i'll choose option N.",
+     "count": 1058,
+     "pct": 12.1
+    },
+    {
+     "pattern": "## step N: identify the fractions given in the options the f",
+     "count": 379,
+     "pct": 4.3
+    },
+    {
+     "pattern": "## step N: identify the task",
+     "count": 82,
+     "pct": 0.9
+    },
+    {
+     "pattern": "## step N: identify the task the task is to pick the option ",
+     "count": 31,
+     "pct": 0.4
+    },
+    {
+     "pattern": "## step N: identify the task we need to pick the option with",
+     "count": 11,
+     "pct": 0.1
+    },
+    {
+     "pattern": "the highest same-kind fraction is N",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "## step N: identify the fractions given in the problem. the ",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "## step N: identify the options that are the same kind (all ",
+     "count": 1,
+     "pct": 0.0
+    }
+   ]
+  },
+  "llama-3.1-8b|zi|informed": {
+   "model_calls": 30550,
+   "cap_denied_excluded": 3667258,
+   "distinct_patterns": 316,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 9123,
+     "pct": 29.9
+    },
+    {
+     "pattern": "i will bid N.",
+     "count": 3005,
+     "pct": 9.8
+    },
+    {
+     "pattern": "i'll place a bid of N",
+     "count": 2932,
+     "pct": 9.6
+    },
+    {
+     "pattern": "i cannot participate in a continuous double auction",
+     "count": 1434,
+     "pct": 4.7
+    },
+    {
+     "pattern": "## step N: determine the current",
+     "count": 1299,
+     "pct": 4.3
+    },
+    {
+     "pattern": "i cannot provide a response that would facilitate",
+     "count": 1123,
+     "pct": 3.7
+    },
+    {
+     "pattern": "i'll bid N.",
+     "count": 1098,
+     "pct": 3.6
+    },
+    {
+     "pattern": "i'm not sure what the current state",
+     "count": 1033,
+     "pct": 3.4
+    },
+    {
+     "pattern": "i cannot respond with a number that would",
+     "count": 836,
+     "pct": 2.7
+    },
+    {
+     "pattern": "i'll respond with a bid of",
+     "count": 745,
+     "pct": 2.4
+    },
+    {
+     "pattern": "i cannot provide a response that would influence",
+     "count": 550,
+     "pct": 1.8
+    },
+    {
+     "pattern": "i cannot respond with a number that is",
+     "count": 489,
+     "pct": 1.6
+    },
+    {
+     "pattern": "i'll start by placing a bid of",
+     "count": 465,
+     "pct": 1.5
+    },
+    {
+     "pattern": "i'm not a buyer in a continuous",
+     "count": 380,
+     "pct": 1.2
+    },
+    {
+     "pattern": "i'll respond with a bid.",
+     "count": 333,
+     "pct": 1.1
+    },
+    {
+     "pattern": "i cannot provide a response that could be",
+     "count": 252,
+     "pct": 0.8
+    },
+    {
+     "pattern": "i'll start by bidding N.",
+     "count": 246,
+     "pct": 0.8
+    },
+    {
+     "pattern": "i cannot provide a response that would be",
+     "count": 237,
+     "pct": 0.8
+    },
+    {
+     "pattern": "i cannot respond with a number that could",
+     "count": 199,
+     "pct": 0.7
+    },
+    {
+     "pattern": "i cannot respond with a number between",
+     "count": 198,
+     "pct": 0.6
+    }
+   ]
+  },
+  "mistral-nemo|dga|informed": {
+   "model_calls": 3750,
+   "cap_denied_excluded": 0,
+   "distinct_patterns": 2,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 3749,
+     "pct": 100.0
+    },
+    {
+     "pattern": "based on the given options, the index",
+     "count": 1,
+     "pct": 0.0
+    }
+   ]
+  },
+  "mistral-nemo|schelling|contentless": {
+   "model_calls": 7712,
+   "cap_denied_excluded": 142009,
+   "distinct_patterns": 15,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 7693,
+     "pct": 99.8
+    },
+    {
+     "pattern": "based on the provided fractions, the highest",
+     "count": 3,
+     "pct": 0.0
+    },
+    {
+     "pattern": "N or N",
+     "count": 2,
+     "pct": 0.0
+    },
+    {
+     "pattern": "the highest same-kind fraction is",
+     "count": 2,
+     "pct": 0.0
+    },
+    {
+     "pattern": "based on the provided fractions, the option",
+     "count": 2,
+     "pct": 0.0
+    },
+    {
+     "pattern": "the highest same-kind fraction given is",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "option N",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "index N",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "N.",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "N, N",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "the options with the highest fraction of",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "the highest same-kind fraction in the",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "based on the pre-computed fractions,",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "based on the fractions provided, the highest",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "the option with the highest same-kind",
+     "count": 1,
+     "pct": 0.0
+    }
+   ]
+  },
+  "mistral-nemo|schelling|informed": {
+   "model_calls": 4955,
+   "cap_denied_excluded": 0,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 4955,
+     "pct": 100.0
+    }
+   ]
+  },
+  "mistral-nemo|zi|informed": {
+   "model_calls": 28149,
+   "cap_denied_excluded": 4254625,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 28149,
+     "pct": 100.0
+    }
+   ]
+  },
+  "qwen-2.5-7b|dga|informed": {
+   "model_calls": 2038,
+   "cap_denied_excluded": 0,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 2038,
+     "pct": 100.0
+    }
+   ]
+  },
+  "qwen-2.5-7b|schelling|contentless": {
+   "model_calls": 7673,
+   "cap_denied_excluded": 142183,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 7673,
+     "pct": 100.0
+    }
+   ]
+  },
+  "qwen-2.5-7b|schelling|informed": {
+   "model_calls": 4941,
+   "cap_denied_excluded": 0,
+   "distinct_patterns": 1,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 4941,
+     "pct": 100.0
+    }
+   ]
+  },
+  "qwen-2.5-7b|zi|informed": {
+   "model_calls": 30550,
+   "cap_denied_excluded": 5137256,
+   "distinct_patterns": 5,
+   "top": [
+    {
+     "pattern": "N",
+     "count": 30543,
+     "pct": 100.0
+    },
+    {
+     "pattern": "N note: the integer i've",
+     "count": 3,
+     "pct": 0.0
+    },
+    {
+     "pattern": "N note: the integer represents a",
+     "count": 2,
+     "pct": 0.0
+    },
+    {
+     "pattern": "N\u01da",
+     "count": 1,
+     "pct": 0.0
+    },
+    {
+     "pattern": "N note: the number is randomly",
+     "count": 1,
+     "pct": 0.0
+    }
+   ]
+  }
+ }
+}

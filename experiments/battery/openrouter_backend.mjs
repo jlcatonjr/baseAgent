@@ -29,9 +29,12 @@ function readKey() {
 // observability so a run that silently degrades to the rule is visible, not hidden (mirrors run_inloop's
 // CapabilityManager denial accounting).
 export function makeLedger({ capUSD = 30, perCellCap = 400 } = {}) {
-  return { capUSD, perCellCap, spent: 0, calls: 0, denied: 0, deniedKind: {}, cell: { calls: 0 },
-           startCell() { this.cell = { calls: 0 }; },
-           note(cost) { this.spent += cost; this.calls++; this.cell.calls++; },
+  return { capUSD, perCellCap, spent: 0, calls: 0, denied: 0, deniedKind: {}, cell: { calls: 0 }, ptoks: [], ctoks: [],
+           startCell() { this.cell = { calls: 0 }; this.ptoks = []; this.ctoks = []; },
+           // ptok/ctok = usage.prompt_tokens / completion_tokens for this call. Collected per cell for the
+           // context-bloat metric (input) AND full token accounting per model (input+output). Both are
+           // already fetched for cost — persisting them is free. context_fraction/totals derived downstream.
+           note(cost, ptok, ctok) { this.spent += cost; this.calls++; this.cell.calls++; if (ptok) this.ptoks.push(ptok); if (ctok) this.ctoks.push(ctok); },
            deny(kind) { this.denied++; this.deniedKind[kind] = (this.deniedKind[kind] || 0) + 1; },
            tripped() { return this.spent >= this.capUSD; } };
 }
@@ -46,8 +49,8 @@ function mediate(ledger, callFn) {
   if (ledger.tripped()) { ledger.deny("global-cap"); return ""; }
   if (ledger.cell.calls >= ledger.perCellCap) { ledger.deny("per-cell-cap"); return ""; }
   try {
-    const { text, cost } = callFn();
-    ledger.note(cost);
+    const { text, cost, promptTokens, completionTokens } = callFn();
+    ledger.note(cost, promptTokens, completionTokens);
     return text;
   } catch (e) {
     ledger.deny(/timeout|curl|HTTP|abort/i.test(String(e)) ? "backend-unavailable" : "error");
@@ -89,7 +92,7 @@ export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temper
         const u = j.usage || {};
         const cost = ((u.prompt_tokens || 0) * ppM + (u.completion_tokens || 0) * cpM) / 1e6;
         const text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
-        return { text, cost };
+        return { text, cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0 };
       });
     },
   };
@@ -115,7 +118,7 @@ export function makeJevBackend(slug, ppM, ledger, { timeoutMs = 40000 } = {}) {
         const u = j.usage || {};
         const cost = ((u.prompt_tokens || 0) * ppM) / 1e6;   // jev completion is free (cp=0)
         const ans = j.answers && j.answers.choice;
-        return { text: ans && (ans.choice != null) ? String(ans.choice) : "", cost };
+        return { text: ans && (ans.choice != null) ? String(ans.choice) : "", cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0 };
       });
     },
   };
@@ -126,12 +129,15 @@ export function makeJevBackend(slug, ppM, ledger, { timeoutMs = 40000 } = {}) {
 // REASONING model — its reasoning tokens count against max_tokens, so it needs ~300 to emit anything
 // (at 8 it returns "" with finish_reason=length → all rule-fallback; measured usage ~169 tokens, so 300
 // is headroom, not extra cost).
+// contextWindow: max context length in tokens, sourced from OpenRouter /models `context_length`
+// (2026-09-28). Used for context_fraction = prompt_tokens / contextWindow (context-bloat metric).
+// jev is a structured decisions endpoint with no chat context window → null (context_fraction N/A).
 export const BATTERY_MODELS = [
-  { key: "gpt-5-nano",   slug: "openai/gpt-5-nano",               ppM: 0.05, cpM: 0.40, jev: false, maxTokens: 2000 },
-  { key: "qwen-2.5-7b",  slug: "qwen/qwen-2.5-7b-instruct",       ppM: 0.10, cpM: 0.20, jev: false, maxTokens: 8 },
-  { key: "llama-3.1-8b", slug: "meta-llama/llama-3.1-8b-instruct", ppM: 0.05, cpM: 0.08, jev: false, maxTokens: 8 },
-  { key: "mistral-nemo", slug: "mistralai/mistral-nemo",          ppM: 0.02, cpM: 0.04, jev: false, maxTokens: 8 },
-  { key: "jev-1.13",     slug: "typesafe/jev-1.13",               ppM: 0.042, cpM: 0.0, jev: true },
+  { key: "gpt-5-nano",   slug: "openai/gpt-5-nano",               ppM: 0.05, cpM: 0.40, jev: false, maxTokens: 2000, contextWindow: 400000 },
+  { key: "qwen-2.5-7b",  slug: "qwen/qwen-2.5-7b-instruct",       ppM: 0.10, cpM: 0.20, jev: false, maxTokens: 8, contextWindow: 32768 },
+  { key: "llama-3.1-8b", slug: "meta-llama/llama-3.1-8b-instruct", ppM: 0.05, cpM: 0.08, jev: false, maxTokens: 8, contextWindow: 131072 },
+  { key: "mistral-nemo", slug: "mistralai/mistral-nemo",          ppM: 0.02, cpM: 0.04, jev: false, maxTokens: 8, contextWindow: 131072 },
+  { key: "jev-1.13",     slug: "typesafe/jev-1.13",               ppM: 0.042, cpM: 0.0, jev: true, contextWindow: null },
 ];
 
 export function makeBackend(m, ledger, opts = {}) {

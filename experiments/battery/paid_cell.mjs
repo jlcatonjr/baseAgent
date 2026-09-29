@@ -78,11 +78,30 @@ if (SUB && format_ok !== null) {
     : null;
 }
 function SEAM_OF() { return SEAM; }
+// Context-bloat metric: input-token stats for this cell (from usage.prompt_tokens, collected in the
+// ledger). context_fraction = prompt_tokens / model contextWindow. jev has no chat window -> null.
+const pt = ledger.ptoks || [], ct = ledger.ctoks || [];
+const ptSorted = [...pt].sort((a, b) => a - b);
+const ptMean = pt.length ? +(pt.reduce((a, b) => a + b, 0) / pt.length).toFixed(1) : null;
+const ptMax = pt.length ? ptSorted[ptSorted.length - 1] : null;
+const ptP95 = pt.length ? ptSorted[Math.min(pt.length - 1, Math.floor(0.95 * (pt.length - 1)))] : null;
+const cw = model.contextWindow || null;
+// Full token accounting per model (input+output). Sums enable per-model totals across the battery.
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const ptSum = sum(pt), ctSum = sum(ct);
+const ctMean = ct.length ? +(ctSum / ct.length).toFixed(1) : null;
+const ctMax = ct.length ? Math.max(...ct) : null;
 console.log(JSON.stringify({
   substrate: SUB, model: MODELKEY, seed: SEED, seam: SEAM, prompt_mode: PROMPT_MODE, prompt_regime: PROMPT_REGIME, parser_version: "v1-strict",
   metric: result.metric ?? null, calls: result.calls ?? 0, accepted: acc,
   llm_calls: llmc, cost: +ledger.spent.toFixed(8), denied: ledger.denied,
   format_ok, reliability: format_ok, accuracy,
+  prompt_tokens_mean: ptMean, prompt_tokens_max: ptMax, prompt_tokens_p95: ptP95, prompt_tokens_n: pt.length,
+  prompt_tokens_sum: ptSum, completion_tokens_sum: ctSum, completion_tokens_mean: ctMean, completion_tokens_max: ctMax,
+  total_tokens: ptSum + ctSum,
+  context_window: cw,
+  context_fraction_mean: (ptMean != null && cw) ? +(ptMean / cw).toFixed(6) : null,
+  context_fraction_max: (ptMax != null && cw) ? +(ptMax / cw).toFixed(6) : null,
   error: result.error || null,
   ...(CAPTURE && result.captures ? { captures: result.captures } : {}),
 }));

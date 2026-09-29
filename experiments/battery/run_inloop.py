@@ -47,6 +47,13 @@ DEFAULT_MODELS = [
     {"slug": "typesafe/jev-1.13", "pp": 0.042, "cp": 0.0, "tier": "low", "decisions": True},
 ]
 
+# Context windows (tokens) sourced from OpenRouter /models context_length (2026-09-28; see MODELS.md).
+# Used for context_fraction = prompt_tokens / context_window. Absent slug -> None (fraction N/A).
+CONTEXT_WINDOWS = {
+    "openai/gpt-5-nano": 400000, "qwen/qwen-2.5-7b-instruct": 32768,
+    "meta-llama/llama-3.1-8b-instruct": 131072, "mistralai/mistral-nemo": 131072,
+}
+
 # ---- reasoning/decimal-safe extraction (return a bare integer string the agent's parser will accept) ----
 _INT = re.compile(r"(?<![\d.])-?\d{1,9}(?!\.?\d)")
 _CUE = re.compile(r"(?i)\b(answer|index|reply|choose|chosen|pick|select|option)\b|:")
@@ -97,6 +104,8 @@ class OpenRouterBackend:
         # the prompt offline. Bounded slices keep memory/output small.
         self.capture_on = capture
         self.captures = []
+        # per-cell token accounting (input+output); usage is already fetched for cost — persisting is free.
+        self.ptoks = []; self.ctoks = []
     def answer(self, prompt: str, *, sampling=None) -> str:
         with self.budget.lock:
             if self.budget.spent >= self.budget.cap:
@@ -130,6 +139,7 @@ class OpenRouterBackend:
         if "error" in d:
             raise RuntimeError(str(d["error"])[:80])
         c = d["choices"][0]; u = d.get("usage", {})
+        self.ptoks.append(u.get("prompt_tokens", 0) or 0); self.ctoks.append(u.get("completion_tokens", 0) or 0)
         cost = (u.get("prompt_tokens", 0) * self.pp + u.get("completion_tokens", 0) * self.cp) / 1e6
         with self.budget.lock:
             self.budget.spent += cost; self.budget.calls += 1
@@ -176,6 +186,7 @@ class OpenRouterBackend:
             if "error" in d:
                 raise RuntimeError(str(d["error"])[:80])
             u = d.get("usage", {})
+            self.ptoks.append(u.get("prompt_tokens", 0) or 0); self.ctoks.append(u.get("completion_tokens", 0) or 0)
             with self.budget.lock:
                 self.budget.spent += (u.get("prompt_tokens", 0) * self.pp + u.get("completion_tokens", 0) * self.cp) / 1e6
                 self.budget.calls += 1
@@ -443,6 +454,11 @@ def main(argv=None):
             llm = SEAMS[seam](bk, seed, a.budget)
         except Exception as e:
             return {"model": m["slug"], "seam": seam, "seed": seed, "error": "llm:" + str(e)[:80]}
+        # token accounting (input+output) for this cell + context-bloat fraction (report #15)
+        _pt = getattr(bk, "ptoks", []) or []; _ct = getattr(bk, "ctoks", []) or []
+        _cw = CONTEXT_WINDOWS.get(m["slug"])
+        _ptmean = round(sum(_pt) / len(_pt), 1) if _pt else None
+        _ptmax = max(_pt) if _pt else None
         rec = {"model": m["slug"], "seam": seam, "seed": seed, "metric": mk,
                "baseline": base[mk], "llm_run": llm[mk], "deviation": round(llm[mk] - base[mk], 4),
                "llm_decisions": llm.get("llm", 0),
@@ -450,6 +466,11 @@ def main(argv=None):
                "format_ok": llm.get("format_ok"), "reliability": llm.get("reliability"),
                "accuracy": llm.get("accuracy"), "fallback_decisions": llm.get("fallback", 0),
                "parser_version": "v1-strict",
+               "prompt_tokens_sum": sum(_pt), "completion_tokens_sum": sum(_ct), "total_tokens": sum(_pt) + sum(_ct),
+               "prompt_tokens_mean": _ptmean, "prompt_tokens_max": _ptmax, "prompt_tokens_n": len(_pt),
+               "context_window": _cw,
+               "context_fraction_mean": round(_ptmean / _cw, 6) if (_ptmean and _cw) else None,
+               "context_fraction_max": round(_ptmax / _cw, 6) if (_ptmax and _cw) else None,
                "base_full": base, "llm_full": llm}
         if a.capture and getattr(bk, "captures", None):
             rec["captures"] = bk.captures            # (prompt, raw) per decision; n derived offline
