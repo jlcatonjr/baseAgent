@@ -1,6 +1,7 @@
 """experiments/harness/spec.py — `ExperimentSpec`: one taxonomy cell as data + the registry loader.
 
-A spec is the tuple `(id, abm, provenance, containment, phenomenon, medium, gate, metric)` plus the
+A spec is the tuple `(id, abm, provenance, containment, phenomenon, medium, gate, metric)` — plus the
+optional `prompt_regime` column (A12 item 6: the prompt content regime, blank where unrecorded) — and the
 run knobs (seeds, budget, steps) and — per the post-audit S5 resolution — an OPTIONAL per-cell
 `informed_control`. Without one, the S4 WHY gate cannot be reached and the runner reports
 `INCONCLUSIVE-necessary-gates-pending` honestly rather than pretending completeness.
@@ -42,6 +43,7 @@ class ExperimentSpec:
     steps: int = 40
     informed_control: Optional[Callable] = None
     cfg: dict = field(default_factory=dict)
+    prompt_regime: str = ""         # the prompt content regime (e.g. "induced value, Tier B"); "" = unrecorded
 
     @property
     def is_boundary(self) -> bool:
@@ -61,6 +63,7 @@ def load_registry(path: pathlib.Path = REGISTRY_PATH) -> list[ExperimentSpec]:
                 containment=r["containment"].strip(), phenomenon=r["phenomenon"].strip(),
                 medium=r["medium"].strip(), gate=r["gate"].strip(),
                 metric=(r.get("metric") or "").strip(), status=(r.get("status") or "build").strip(),
+                prompt_regime=(r.get("prompt_regime") or "").strip(),
             ))
     return specs
 

@@ -1,4 +1,4 @@
-id,abm,provenance,containment,phenomenon,medium,gate,metric,status
+id,abm,provenance,containment,phenomenon,medium,gate,metric,status,prompt_regime
 SCH-W1,SCH,P2,L1,PE-SEG,M,S4,segregation,built
 SCH-W2,SCH,P3,L1,PE-SEG,M,S4,segregation,build
 SCH-W3,SCH,P2,L1,PE-DISTRIB,M,S4,segregation,build
@@ -24,3 +24,5 @@ DGA-W3,DGA,P2,L1,PE-EFF,M,S4,gini,build
 DGA-B1,DGA,P5,L1,PE-POWER,M,S4,gini,build
 DGA-B2,DGA,P6,L3,PE-POWER,S,redteam,,built
 DGA-B3,DGA,P4,L1,PE-DISTRIB,M,S4,gini,build
+ZI-E1A,ZI,P2,L1,PE-EFF,M,S4,ce_gap,build,"induced value, Tier A"
+ZI-E1B,ZI,P2,L1,PE-EFF,M,S4,ce_gap,build,"induced value, Tier B"
