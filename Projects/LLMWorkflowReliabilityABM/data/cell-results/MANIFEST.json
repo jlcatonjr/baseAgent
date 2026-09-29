@@ -1,6 +1,6 @@
 {
  "generated": "2026-09-29",
- "note": "per-run cell RESULTS (captures stripped); source runs.jsonl are gitignored (capture-heavy, GBs). One JSONL per battery run; each line = one cell.",
+ "note": "per-run cell RESULTS (captures stripped); one JSONL per run, each line=one cell.",
  "runs": [
   {
    "run": "paid-schelling-pilot",
@@ -11,6 +11,11 @@
    "run": "paid-schelling-rich",
    "cells": 1940,
    "bytes": 400141
+  },
+  {
+   "run": "paid-zi-nodeup",
+   "cells": 740,
+   "bytes": 399365
   },
   {
    "run": "paid-zi-v1",
@@ -26,11 +31,6 @@
    "run": "paid-schelling-clean-minimal-v1",
    "cells": 1100,
    "bytes": 306353
-  },
-  {
-   "run": "paid-zi-nodeup",
-   "cells": 354,
-   "bytes": 160499
   },
   {
    "run": "paid-schelling-python",
@@ -86,6 +86,11 @@
    "run": "paid-sugarscape-v1",
    "cells": 134,
    "bytes": 37142
+  },
+  {
+   "run": "paid-dga-nodeup",
+   "cells": 48,
+   "bytes": 28970
   },
   {
    "run": "paid-schelling-llama-v1-python",
