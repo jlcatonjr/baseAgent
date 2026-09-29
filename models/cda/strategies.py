@@ -60,6 +60,13 @@ def grid_menu(lo, hi, low: int, step: int) -> list[int]:
 # ---------------------------------------------------------------------------------------------
 # The trader
 # ---------------------------------------------------------------------------------------------
+def settle(trader, price) -> None:
+    """Book one unit for any harness-derived trader (`CDATrader`, the harness `ZITrader`, `LLMTrader` or a subclass
+    such as P3's informed trader). The single place in `models/cda` that reaches `ZITrader._settle`; the model never
+    calls the private method itself."""
+    trader._settle(price)
+
+
 class CDATrader(ZITrader):
     """A harness `ZITrader` whose quote comes from a `strategy`, over a model-granted private menu.
 
@@ -84,14 +91,18 @@ class CDATrader(ZITrader):
         market = self.cap("market")
         fill = market.my_fill()
         if fill is not None:
-            self._settle(fill)
+            self.settle(fill)
             return
         price = self.decide()
         if price is None:
             return
         result = market.post_bid(price) if self.role == "buyer" else market.post_ask(price)
         if result is not None:
-            self._settle(result)
+            self.settle(result)
+
+    def settle(self, price) -> None:
+        """Book one unit at `price` (public wrapper over the harness's `ZITrader._settle`)."""
+        settle(self, price)
 
     def decide(self):
         """This trader's quote now (no submission). Used by `step` and by the call institution."""
@@ -138,7 +149,9 @@ class ZIU(ZIC):
 
 
 class Take(ZIC):
-    """TAKE (Kevin's `policy_take`): take a strictly profitable standing quote, else a ZI-C menu draw."""
+    """TAKE (Kevin's `policy_take`): take a strictly profitable standing quote, else a ZI-C menu draw.
+
+    Under the `call` institution the book is always empty, so TAKE falls back to ZI-C on every quote."""
 
     name = "TAKE"
 

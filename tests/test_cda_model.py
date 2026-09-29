@@ -76,22 +76,6 @@ def test_endowments_are_minimal():
         zip_trader.cap("feed").subscribe(lambda ev: None)     # one listener per grant
 
 
-def test_information_hook_contract():
-    CDAMarketModel(information="none")
-    with pytest.raises(NotImplementedError):
-        CDAMarketModel(information="private")
-    with pytest.raises(ValueError):
-        CDAMarketModel(information="bogus")
-
-
-def test_information_hook_is_called_per_trader(monkeypatch):
-    import models.cda.information as info
-    seen = []
-    monkeypatch.setattr(info, "mint", lambda model, trader, treatment: seen.append((trader.aid, treatment)) or {})
-    m = CDAMarketModel(information="none")
-    assert seen == [(a.aid, "none") for a in m.agents]
-
-
 def test_institution_validation():
     with pytest.raises(NotImplementedError):
         CDAMarketModel(institution="posted_offer")
@@ -156,3 +140,87 @@ def test_trace_is_baseagent_trace_v1_with_information_metadata():
     assert len(doc["frames"]) == 3 and "efficiency" in doc["series"]
     assert sum(1 for e in doc["events"] if e["kind"] == "trade") == sum(r["trades"] for r in m.period_records)
     json.dumps(doc)
+
+
+def test_shoutfeed_recent_returns_public_events_oldest_first():
+    m = kevin("ZIP", seed=0)
+    feed = m.agents[0].cap("feed")
+    assert feed.recent() == ()
+    m.run(1)
+    allev = feed.recent()
+    assert allev == tuple(m.market.events) and len(allev) > 3
+    assert feed.recent(3) == allev[-3:]
+    assert feed.recent(0) == ()
+    assert [e.seq for e in allev] == list(range(len(allev)))
+
+
+def test_late_bookings_recorded_per_period():
+    m = kevin("ZI-C", seed=3)
+    m.run(5)
+    assert sum(r["late_bookings"] for r in m.period_records) == m.late_bookings
+    assert m.last_call is None
+
+
+@pytest.mark.parametrize("k", ["1/2", "1/3"])
+def test_call_market_records_and_trace_round_trip_json(k):
+    from fractions import Fraction
+    m = CDAMarketModel((SYM["values"], SYM["costs"]), institution="call", seed=2, c_min=10, v_max=110,
+                       k=Fraction(k))
+    m.run(4)
+    assert m.last_call is not None and isinstance(m.last_call.price, Fraction)
+    for doc in (m.period_records, m.trace().to_dict()):
+        assert json.loads(json.dumps(doc)) == doc
+    for r in m.period_records:
+        assert all(type(p) in (int, float) for p in r["prices"]) and type(r["gains"]) in (int, float)
+
+
+# ---------------------------------------------------------------------------------------------
+# Information hook contract (independent of whichever information.py is installed: P4 stub or P3)
+# ---------------------------------------------------------------------------------------------
+class _Probe:
+    """A stand-in capability a recorder mint grants."""
+
+
+def _recorder(monkeypatch, grant):
+    import models.cda.information as info
+    calls = []
+
+    def mint(model, trader, treatment):
+        calls.append((model, trader, treatment, model.rng.getstate(), trader.cap("rng")._rng.getstate()))
+        return grant(trader)
+
+    monkeypatch.setattr(info, "mint", mint)
+    return calls
+
+
+@pytest.mark.parametrize("treatment", ["none", "private", "complete:aggregate", "complete:named", "anything-else"])
+def test_hook_called_once_per_trader_with_treatment_verbatim(monkeypatch, treatment):
+    calls = _recorder(monkeypatch, lambda trader: {"probe": _Probe()})
+    m = kevin(["ZI-C"] * 15 + ["ZIP"] * 15, seed=5, information=treatment)
+    assert [c[1] for c in calls] == m.agents                       # once per trader, construction order
+    assert all(c[0] is m and c[2] == treatment for c in calls)      # (model, trader, treatment), string unchanged
+    for t in m.agents:
+        assert isinstance(t.cap("probe"), _Probe)                   # whatever mint returns is attached
+    m.run(1)
+    assert m.trace().to_dict()["metadata"]["information"] == treatment
+
+
+def test_hook_attaches_nothing_extra_when_mint_returns_empty(monkeypatch):
+    _recorder(monkeypatch, lambda trader: {})
+    m = kevin("ZIP", seed=5, information="none")
+    assert all(t.endowment.names() == ("feed", "market", "rng") for t in m.agents)
+
+
+def test_hook_makes_no_random_draws(monkeypatch):
+    """Granting (or not granting) through the hook leaves every RNG stream untouched: outcomes are identical."""
+    def outcome(grant):
+        calls = _recorder(monkeypatch, grant)
+        m = kevin(["ZIP"] * 15 + ["GD"] * 15, seed=8, information="private")
+        import random
+        for model, trader, _, mstate, tstate in calls:          # no draw precedes the hook at construction
+            assert mstate == random.Random(8).getstate()
+            assert tstate == model.rng_substream(trader.aid)._rng.getstate()
+        m.run(3)
+        return [(q["aid"], q["price"], q["status"]) for q in m.market.quotes], m.rng.getstate()
+
+    assert outcome(lambda t: {}) == outcome(lambda t: {"probe": _Probe()})

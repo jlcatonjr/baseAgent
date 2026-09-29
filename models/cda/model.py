@@ -24,6 +24,21 @@ Information hook (composition sentence shared by the metaplan, P3 and P4): P4 st
 treatment)`; P3 owns `information.py` only and never edits `model.py`. The treatment is recorded in the trace
 metadata.
 
+LLM tier (opt-in, default OFF; mirrors `ZIMarketModel`). With `llm_agents` set (True, 1, or a fraction for a
+Bernoulli draw per trader from the model RNG) and an injected `backend`, selected traders are built as
+`llm_agent_cls` (default the harness's `LLMTrader`; P3 passes its informed trader here, P4 does not import it) and
+endowed with a mediated model handle `CapabilityManager(backend).grant(aid, budget=llm_budget)` — their only added
+authority. `llm_agents` without a backend fails closed. With `llm_agents` off, selection makes no RNG draw, so
+golden and parity results are unchanged. LLM traders use `LLMTrader`'s own no-loss ranges (`[1, value]` /
+`[cost, ceiling]`; `ceiling = v_max` under kevin_cda), not Kevin's grid menus, and the `call` institution refuses
+them (they have no sealed-quote method). The CDA period drivers tally `decided_by` each tick
+(`llm_decisions`, `fallback_decisions`, `assert_llm_ran()`), as `ZIMarketModel.run_period` does.
+
+Numbers. Under the call market the uniform price is an exact `Fraction` (e.g. k = 1/2 gives half-integers), so
+`trader.surplus`, `model.wealth` and `model.last_call` hold exact `Fraction`s. At the output boundary —
+`run_period()`'s return value, `period_records` and `trace()` — every number is converted to a JSON-plain `int`
+(when integral) or `float` (`plain_number`).
+
 Trace: `trace()` returns a `baseagent-trace/v1` document (`baseagent/trace.py`) with one frame per period
 (efficiency, trades, mean price), one event per trade, and a `metadata` block (institution, information treatment,
 strategy mix, Q, k, source attribution).
@@ -39,13 +54,23 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from baseagent import Endowment, Model, RandomActivation  # noqa: E402
 from baseagent.trace import Trace  # noqa: E402
-from models.zi_traders import MarketHandle, ZITrader, competitive_equilibrium, make_schedule  # noqa: E402
+from models.zi_traders import (LLMTrader, MarketHandle, ZITrader, competitive_equilibrium,  # noqa: E402
+                               make_schedule)
 
 from models.cda import information as _information  # noqa: E402  (P3 replaces the module; looked up at call)
 from models.cda.capabilities import ShoutFeed  # noqa: E402
 from models.cda.institutions import DEFERRED_INSTITUTIONS, INSTITUTIONS, clear_call  # noqa: E402
 from models.cda.market import ObservedMarket  # noqa: E402
-from models.cda.strategies import STRATEGY_NAMES, CDATrader, grid_menu, make_strategy  # noqa: E402
+from models.cda.strategies import STRATEGY_NAMES, CDATrader, grid_menu, make_strategy, settle  # noqa: E402
+
+def plain_number(x):
+    """JSON-plain form of a model number: `Fraction`/`int` -> `int` when integral, else `float`; None stays None."""
+    if x is None or isinstance(x, (bool, int, float)):
+        return x
+    if isinstance(x, Fraction) and x.denominator == 1:
+        return int(x)
+    return float(x)
+
 
 SOURCE = ("Kevin Vallier, Projects/AgenticCapital/experiment1/sim/ac_sim.py (commit 84042e9), ported in "
           "models/cda/ (P4)")
@@ -84,6 +109,7 @@ class CDAMarketModel(Model):
     Q: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.
     k, price_pair: call-market price weight and marginal pair (see `clear_call`).
     initial_wealth: starting wealth per trader for the cumulative wealth ledger.
+    llm_agents, backend, llm_budget, llm_agent_cls: the opt-in LLM tier (see the module docstring).
     """
 
     def __init__(self, schedule=None, *, institution: str = "harness", strategies="ZI-C",
@@ -91,7 +117,8 @@ class CDAMarketModel(Model):
                  ceiling: int | None = None, c_min: int | None = None, v_max: int | None = None,
                  grid_low: int | None = None, grid_step: int = 5, turns: int = 20, quiescence: int = 8,
                  max_ticks: int = 200, Q: int | None = None, k=Fraction(1, 2), price_pair: str = "breakeven",
-                 initial_wealth=0) -> None:
+                 initial_wealth=0, llm_agents: object = False, backend: object = None, llm_budget=None,
+                 llm_agent_cls: object = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         if institution in DEFERRED_INSTITUTIONS:
             raise NotImplementedError(f"institution {institution!r} is deferred (P4 plan §3)")
@@ -123,10 +150,26 @@ class CDAMarketModel(Model):
         self.strategy_names = names
         self._strategy_params = strategy_params or {}
 
+        # LLM tier — OPT-IN, default OFF. Fail closed if set without an injected backend (as ZIMarketModel).
+        self._llm_agents, self._llm_budget, self._llm_agent_cls = llm_agents, llm_budget, llm_agent_cls
+        if llm_agents and backend is None:
+            raise ValueError("llm_agents is set but no backend was injected — refusing to run plain while claiming "
+                             "LLM (fail-closed). Pass a backend (e.g. a scripted test backend).")
+        if llm_agents and institution == "call":
+            raise ValueError("LLM traders are not defined for the call market (no sealed-quote method)")
+        if backend is not None:
+            from augment.manager import CapabilityManager  # lazy: the plain model never imports augment
+            self._manager = CapabilityManager(backend)
+        else:
+            self._manager = None
+        self.llm_decisions = 0
+        self.fallback_decisions = 0
+
         self.period = -1
         self.period_records: list[dict] = []
         self.turn_orders: list[tuple] = []           # (period, turn, [aid, ...]) — model-side record
-        self.late_bookings = 0
+        self.late_bookings = 0                       # cumulative end-of-period bookings (kevin_cda)
+        self.last_call = None                        # CallResult of the latest call-market period
         self.initial_wealth = initial_wealth
         roles = [("buyer", v) for v in self.values] + [("seller", c) for c in self.costs]
         for aid, ((role, val), sname) in enumerate(zip(roles, names)):
@@ -146,9 +189,21 @@ class CDAMarketModel(Model):
             return list(range(lo, hi + 1))
         return grid_menu(lo, hi, self.grid_low, self.grid_step)
 
+    def _select_llm(self) -> bool:
+        """False/0 -> no draw (the model RNG stream is untouched); True/1 -> all LLM; a fraction -> Bernoulli."""
+        llm = self._llm_agents
+        if llm is False or llm is None or llm == 0:
+            return False
+        if llm is True or llm == 1:
+            return True
+        return self.rng.random() < float(llm)
+
     def _make_trader(self, aid: int, role: str, valuation: int, sname: str) -> None:
         strategy = None
-        if self.institution == "harness" and sname == "ZI-C":
+        is_llm = self._select_llm()
+        if is_llm:
+            trader = (self._llm_agent_cls or LLMTrader)(aid=aid, role=role, valuation=valuation)
+        elif self.institution == "harness" and sname == "ZI-C":
             trader = ZITrader(aid=aid, role=role, valuation=valuation)       # the harness trader itself
         else:
             strategy = make_strategy(sname, self._strategy_params.get(sname))
@@ -158,6 +213,8 @@ class CDAMarketModel(Model):
         caps = dict(market=MarketHandle(self.market, trader), rng=self.rng_substream(aid))
         if strategy is not None and strategy.needs_feed:
             caps["feed"] = ShoutFeed(self.market)
+        if is_llm:
+            caps["model"] = self._manager.grant(aid, budget=self._llm_budget)   # the only added authority
         trader.endowment = Endowment(**caps)
         extra = _information.mint(self, trader, self.information)         # the information hook (P3)
         if extra:
@@ -170,6 +227,7 @@ class CDAMarketModel(Model):
     def run_period(self) -> list:
         """Run one period under the model's institution; return its transaction prices."""
         self.period += 1
+        late0 = self.late_bookings
         if self.institution == "harness":
             prices, stop, ticks = self._period_harness()
         elif self.institution == "kevin_cda":
@@ -179,9 +237,11 @@ class CDAMarketModel(Model):
         gains = sum(a.surplus for a in self.agents)
         for a in self.agents:
             self.wealth[a.aid] += a.surplus
+        prices = [plain_number(p) for p in prices]
         self.period_records.append(dict(
-            period=self.period, trades=len(prices), prices=list(prices), gains=gains,
-            efficiency=(gains / self.max_surplus) if self.max_surplus else None, stop=stop, ticks=ticks))
+            period=self.period, trades=len(prices), prices=prices, gains=plain_number(gains),
+            efficiency=plain_number(gains / self.max_surplus) if self.max_surplus else None, stop=stop, ticks=ticks,
+            late_bookings=self.late_bookings - late0))
         return list(prices)
 
     def run(self, periods: int) -> list[dict]:
@@ -200,6 +260,7 @@ class CDAMarketModel(Model):
             mk.set_clock(self.period, t)
             before = len(mk.transactions)
             self.scheduler.step(self.agents, self.rng)
+            self._tally_llm()
             self.ticks += 1
             ticks += 1
             if len(mk.transactions) == before:
@@ -231,6 +292,7 @@ class CDAMarketModel(Model):
                 if self.Q is not None and len(mk.transactions) >= self.Q:
                     hit_cap = True
                     break
+            self._tally_llm()
             self.ticks += 1
             ticks += 1
             if hit_cap:
@@ -248,12 +310,15 @@ class CDAMarketModel(Model):
         for a in self.agents:                    # settlement rule: book every outstanding fill
             f = mk.fill_for(a)
             if f is not None and a.active:
-                a._settle(f)
+                settle(a, f)
                 self.late_bookings += 1
         return list(mk.transactions), stop, ticks
 
     def _period_call(self):
-        """One sealed quote per trader (population order), then one uniform-price clearing."""
+        """One sealed quote per trader (population order), then one uniform-price clearing.
+
+        The book is empty in a sealed-bid call, so TAKE never finds a standing quote and falls back to its ZI-C
+        menu draw (TAKE under `call` behaves as ZI-C). ZIP and GD are refused at construction."""
         self.market.reset_period()
         for a in self.agents:
             a.reset_period()
@@ -265,10 +330,28 @@ class CDAMarketModel(Model):
             (bids if a.role == "buyer" else asks).append((price, idx))
         res = clear_call(bids, asks, Q=self.Q, k=self.k, price_pair=self.price_pair)
         for idx in res.buyers + res.sellers:
-            self.agents[idx]._settle(res.price)
+            settle(self.agents[idx], res.price)
         self.ticks += 1
         self.last_call = res
         return [res.price] * res.cleared, "cleared", 1
+
+    # -- LLM tier telemetry (as ZIMarketModel) ----------------------------------------------------
+    def _tally_llm(self) -> None:
+        if self._manager is not None:
+            from augment.llm_choice import tally_decisions
+            n_llm, n_fb = tally_decisions(self.agents)
+            self.llm_decisions += n_llm
+            self.fallback_decisions += n_fb
+
+    def fallback_rate(self) -> float:
+        total = self.llm_decisions + self.fallback_decisions
+        return (self.fallback_decisions / total) if total else 0.0
+
+    def assert_llm_ran(self) -> None:
+        """H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices."""
+        if self._manager is not None and self.llm_decisions == 0:
+            raise AssertionError("no LLM decisions occurred though llm_agents is set — the LLM tier silently fell "
+                                 "back to the ZI random price (check the injected backend)")
 
     # -- outputs -----------------------------------------------------------------------------------
     def efficiency(self) -> float | None:
@@ -278,6 +361,7 @@ class CDAMarketModel(Model):
 
     def metadata(self) -> dict:
         return dict(institution=self.institution, information=self.information,
+                    llm_agents=self._llm_agents if isinstance(self._llm_agents, (bool, int, float)) else True,
                     strategies=dict(Counter(self.strategy_names)), Q=self.Q,
                     k=str(self.k) if self.institution == "call" else None,
                     price_pair=self.price_pair if self.institution == "call" else None,
