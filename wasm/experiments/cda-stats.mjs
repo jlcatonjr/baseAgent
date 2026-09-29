@@ -15,6 +15,7 @@ const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1
 const fx = JSON.parse(readFileSync(flag("fixture", "experiments/harness/fixtures/cda_symmetric_schedule.json"), "utf8"));
 if (fx.institution !== "harness") throw new Error("cda-stats: only the harness institution is mirrored in the cda world");
 const STRATEGY = flag("strategy", "ZI-C"), SEEDS = +flag("seeds", 30), PERIODS = +flag("periods", 10);
+const RECORDS = process.argv.includes("--records");
 const mean = (xs) => (xs.length ? xs.reduce((p, q) => p + q, 0) / xs.length : null);
 
 const perSeed = [];
@@ -29,7 +30,9 @@ for (let seed = 0; seed < SEEDS; seed++) {
   if (world.rejectedPosts() !== 0) throw new Error(`seed ${seed}: the host refused ${world.rejectedPosts()} posts`);
   const prices = recs.flatMap((r) => r.prices);
   perSeed.push({ seed, efficiency: mean(recs.map((r) => r.efficiency)), mean_price: mean(prices),
-    trades: prices.length, asks: world.ctx.backendCalls });
+    trades: prices.length, asks: world.ctx.backendCalls,
+    // --records: the full per-period records, for the draw-level parity check (wasm_cda_draw_parity.py)
+    ...(RECORDS ? { records: recs.map((r) => ({ period: r.period, prices: r.prices, efficiency: r.efficiency, stop: r.stop, ticks: r.ticks })) } : {}) });
 }
 console.log(JSON.stringify({ side: "js", engine: "wasm/demo/model-hosts.mjs cda world + wasm/endojs/guest.mjs makeGuest (node)",
   strategy: STRATEGY, periods: PERIODS, per_seed: perSeed }));

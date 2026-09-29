@@ -158,6 +158,16 @@ export function parseIntInRangeStrict(raw, lo, hi) {
   return v;
 }
 
+// The double-auction PRICE prompt (value seam) shared by `zi` and `cda` — byte-identical to the python-native
+// prompt (models/zi_traders.py LLMTrader._choose_price context + augment.llm_choice.request_value's range line).
+// `bestBid`/`bestAsk` are the public book (undefined/null print as Python's "None").
+export function auctionPricePrompt(role, bestBid, bestAsk, ceiling, lo, hi) {
+  const fmtQ = (x) => (x === undefined || x === null ? "None" : String(x));
+  return `You are a ${role} in a continuous double auction. Public state: `
+    + `best bid=${fmtQ(bestBid)}, best ask=${fmtQ(bestAsk)}, ceiling=${ceiling}.\n`
+    + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+}
+
 // Build a decide() for seams whose native ports emit a plain "ASK n" (no per-option features) — the
 // prompt is the bare-count (minimal) form, identical on native and WASM (rich == minimal for the seam).
 // `candsFor(i)` returns the ordered candidate ACTION strings the guest actuates; ruleIndex locates the
@@ -446,16 +456,12 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
   // names a PRICE in the no-loss range (buyer [1,val], seller [val,ceiling]), byte-identical to the
   // python-native prompt (models/zi_traders.py::_choose_price + augment.llm_choice.request_value). The
   // answer is a raw integer price (value seam), mapped to the "b p"/"a p" action; fail-closed to ZI-C.
-  const fmtQ = (x) => (x === undefined || x === null ? "None" : String(x));
   ctx.decide = (i, ruleAction) => {
     const a = agents[i];
     const lo = a.role === "buyer" ? 1 : a.val;
     const hi = a.role === "buyer" ? a.val : ceiling;
     const side = a.role === "buyer" ? "b" : "a";
-    const prompt =
-      `You are a ${a.role} in a continuous double auction. Public state: `
-      + `best bid=${fmtQ(market.bestBid())}, best ask=${fmtQ(market.bestAsk())}, ceiling=${ceiling}.\n`
-      + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+    const prompt = auctionPricePrompt(a.role, market.bestBid(), market.bestAsk(), ceiling, lo, hi);
     return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction };
   };
   const mean = (arr) => (arr.length ? arr.reduce((p, q) => p + q, 0) / arr.length : NaN);
@@ -515,7 +521,10 @@ export function gridMenu(lo, hi, low, step) {
 }
 // models/cda/institutions.clear_call (breakeven prefix, Q truncation, k-price on the UNTRUNCATED marginal pair,
 // owners carried through the sort, population-order ties). bids/asks: [price, owner]. k: a number in [0,1].
+// Only the default price_pair="breakeven" (Lean `pstar`) is ported; P4's price_pair="cleared" is not.
 export function clearCall(bids, asks, { Q = null, k = 0.5 } = {}) {
+  if (!(k >= 0 && k <= 1)) throw new Error("k must lie in [0, 1]");
+  if (Q !== null && Q !== undefined && !(Number.isInteger(Q) && Q >= 0)) throw new Error("Q must be None or an integer >= 0");
   const b = [...bids].sort((x, y) => (y[0] - x[0]) || (x[1] - y[1]));
   const a = [...asks].sort((x, y) => (x[0] - y[0]) || (x[1] - y[1]));
   let mStar = 0;
@@ -663,17 +672,17 @@ function cdaWorld({ seed = 0, strategy = "ZI-C", values, costs, ceiling = 200, q
   // LLM value seam (node driver only; default OFF). Mirrors models/zi_traders.LLMTrader: the price is asked over
   // the model-owned NO-LOSS range [1,v] / [c,ceiling] with the same public-state prompt as `zi`; an out-of-range
   // or unparsable answer fails closed to the strategy's own quote. Turns that do not quote make no call.
-  const fmtQ = (x) => (x === undefined || x === null ? "None" : String(x));
+  // Declared difference from P4's LLMTrader: here the rule quote is drawn BEFORE the ask (the host computes the
+  // rule, then consults the backend), whereas LLMTrader draws its ZI-C fallback only when the answer fails. So an
+  // accepted answer still consumes the trader's rule draw. The paid seam is restricted to ZI-C traders
+  // (experiments/battery/wasm_cell.mjs), the only strategy whose fallback matches LLMTrader's.
   const ctx = { cur: 0, backendCalls: 0, params: {} };
   ctx.decide = (i, ruleAction) => {
     if (typeof ruleAction !== "string" || !/^[ba] /.test(ruleAction)) return null;
     const a = agents[i];
     const lo = a.role === "buyer" ? 1 : a.val, hi = a.role === "buyer" ? a.val : ceiling;
     const side = a.role === "buyer" ? "b" : "a";
-    const prompt =
-      `You are a ${a.role} in a continuous double auction. Public state: `
-      + `best bid=${fmtQ(market.bestBid())}, best ask=${fmtQ(market.bestAsk())}, ceiling=${ceiling}.\n`
-      + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+    const prompt = auctionPricePrompt(a.role, market.bestBid(), market.bestAsk(), ceiling, lo, hi);
     return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction };
   };
 

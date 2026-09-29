@@ -76,9 +76,14 @@ def main() -> None:
             jv = [r[metric] for r in js if r[metric] is not None]
             rows.append({"strategy": s, "metric": metric, "python": summarize(pv), "js": summarize(jv),
                          "difference_js_minus_python": round(statistics.fmean(jv) - statistics.fmean(pv), 6)})
+    commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() or None
     doc = {
         "schema": "baseagent-evidence/v1",
         "what": "P5 step 6: Python models/cda vs the JS wasm `cda` host world, side by side (reported, not asserted)",
+        "commit": commit,
+        "scope": "cda world, harness institution, strategies ZI-C and ZIP only (not cda-mix, not call)",
+        "primary_evidence": "experiments/harness/evidence/wasm_cda_draw_parity_2026-09-29.json (draw-level equality "
+                            "with the JS streams injected into Python); this file is the secondary, in-distribution view",
         "fixture": str(FIXTURE.relative_to(ROOT)),
         "institution": "harness", "seeds": list(range(a.seeds)), "periods_per_seed": a.periods,
         "per_seed_statistic": {"efficiency": "mean of the per-period efficiency over the periods",

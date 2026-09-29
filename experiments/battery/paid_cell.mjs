@@ -4,7 +4,7 @@
 //
 // Usage: node paid_cell.mjs --substrate c-wasm --model mistral-nemo --seed 3 [--ticks 40] [--percell 400] [--cap 30]
 //
-// cda seam (P5, WASM substrates only): --seam cda [--strategy ZI-C|ZI-U|TAKE|ZIP|mix]. One cda tick = one activation
+// cda seam (P5, WASM substrates only): --seam cda [--strategy ZI-C] (ZI-C only; any other strategy is refused). One cda tick = one activation
 // round (40 traders; each active trader's quote is one value-seam call). The A12/P2 backend opt-ins are exposed as
 // flags (defaults leave every existing cell unchanged): --provider <slug> (pin one upstream provider, fallbacks off),
 // --temperature-null (omit temperature), --metadata (X-OpenRouter-Metadata receipts: served provider, response model,
@@ -12,7 +12,7 @@
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeLedger, makeBackend, BATTERY_MODELS } from "./openrouter_backend.mjs";
-import { runWasmCell } from "./wasm_cell.mjs";
+import { runWasmCell, assertCdaSeamStrategy } from "./wasm_cell.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -21,6 +21,11 @@ const SUB = flag("substrate"), MODELKEY = flag("model"), SEED = +flag("seed", 0)
 const TICKS = +flag("ticks", 40), PERCELL = +flag("percell", 400), CAP = +flag("cap", 30);
 const SEAM = flag("seam", "schelling");   // schelling | sugarscape | zi | dga (node path) | cda (WASM substrates)
 const STRATEGY = flag("strategy", "ZI-C"); // cda only
+// The cda LLM seam is ZI-C only (see wasm_cell.mjs assertCdaSeamStrategy): refuse anything else before any call.
+if (SEAM === "cda") {
+  try { assertCdaSeamStrategy(STRATEGY); }
+  catch (e) { console.log(JSON.stringify({ seam: SEAM, strategy: STRATEGY, error: String(e.message), calls: 0, cost: 0 })); process.exit(2); }
+}
 // primary headline metric per seam, from the driver's generic metrics/scalars dict (best-effort). cda: the mean
 // per-period efficiency so far (null until a period completes).
 const primaryMetric = (o) => !o ? null : ("mean_efficiency" in o) ? o.mean_efficiency

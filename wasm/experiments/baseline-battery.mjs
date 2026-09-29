@@ -8,11 +8,12 @@
 // model's known EMERGENT result. That is the BASELINE: a faithful-actuation correctness anchor against
 // which a future real agentic/LLM policy — or another language's guest — is compared.
 //
-// WHY makeGuest, NOT the wasm: the transpiled component (`wasm/wasm-artifacts/endojs-augmented-transpiled/`)
-// is stale and rebuilding it is operator-OOB (no jco/componentize-js in-session; doc 16 §0). `entry.mjs`
-// ships this SAME `makeGuest`, so validating the source under node is the honest in-session gate (Level-1
-// spirit); `maybeHarden` is identity here — this is NOT the SES/wasm boundary (that is `deny-probe.mjs`
-// + the operator's in-wasm run).
+// WHY makeGuest as the reference side: `entry.mjs` ships this SAME `makeGuest`, so running the source under
+// node is the Level-1 gate and needs no toolchain; `maybeHarden` is identity here — this is NOT the SES/wasm
+// boundary (that is `deny-probe.mjs` + the in-wasm run). The built components (C, C++, Rust, Endo.js under
+// `wasm/wasm-artifacts/*-augmented-transpiled/`, git-ignored) are compared against it with `--compare`; each
+// report records the sha256 of the compared bytes (a component is only as current as its last build — the
+// report states which bytes were run, never that they are current).
 //
 // NEUTRALITY INVARIANTS asserted every run (doc-plan §4): the emergent trajectory is host-computed and
 // actuator-neutral IFF the guest (a) parses correctly, (b) calls the right capability, (c) NEVER draws
@@ -23,7 +24,8 @@
 //   node wasm/experiments/baseline-battery.mjs --compare <dir>       # + diff vs a transpiled wasm guest
 //   node wasm/experiments/baseline-battery.mjs --only cda,cda-mix,call --compare <dir1>,<dir2> --compare-out <file>
 //        --only limits the battery (and the compare) to the named entries, so the other baselines are not rewritten;
-//        --compare takes a comma list of transpiled guest dirs; --compare-out overrides the report path.
+//        --compare takes a comma list of transpiled guest dirs; --compare-out overrides the report path;
+//        --build-status "<text>" records how the compared components were built (stated, not inferred).
 //
 // Follow-up (out of scope here): point `--compare` (or a guest-factory swap) at the Rust/C/Python/Julia
 // guests to confirm every language actuates the models identically. See ./README.md.
@@ -31,7 +33,8 @@
 import { createWorld } from "../demo/model-hosts.mjs";
 import { makeGuest } from "../endojs/guest.mjs";
 import { createHash } from "node:crypto";
-import { writeFileSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { writeFileSync, mkdirSync, readdirSync, readFileSync, statSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -95,7 +98,9 @@ const BATTERY = [
   // 200 ticks); one call tick = one period.
   {
     model: "cda", params: { strategy: "ZIP" }, ticks: 1000, seeds: [0, 1, 7],
-    bands: ({ final }) => [
+    // bare `cda` is ZIP only; ZI-C (and ZI-U, TAKE) actuation is covered by `cda-mix` below.
+    bands: ({ final, rejected }) => [
+      ["host refused no post (rejectedPosts 0)", rejected === 0],
       ["at least 4 periods completed", final.period >= 4],
       ["ZIP efficiency high (mean over periods > 0.75)", final.mean_efficiency > 0.75],
       ["CE price is the schedule constant (105)", final.ce_price === 105],
@@ -104,7 +109,8 @@ const BATTERY = [
   {
     name: "cda-mix", model: "cda", params: { strategy: "mix" }, ticks: 1000, seeds: [0, 1, 7],
     // ZI-C, ZI-U, TAKE, ZIP cycled over traders: ZI-U's unconstrained quotes admit loss-making trades.
-    bands: ({ final }) => [
+    bands: ({ final, rejected }) => [
+      ["host refused no post (rejectedPosts 0)", rejected === 0],
       ["at least 4 periods completed", final.period >= 4],
       ["mixed efficiency below the all-ZI-C level (< 0.95)", final.mean_efficiency < 0.95],
       ["some surplus is realized (> 0.2)", final.mean_efficiency > 0.2],
@@ -113,7 +119,8 @@ const BATTERY = [
   {
     model: "call", params: { strategy: "ZI-C" }, ticks: 20, seeds: [0, 1, 7],
     // one sealed ZI-C quote per trader per period, cleared at the breakeven prefix (P4 call institution)
-    bands: ({ series, final }) => [
+    bands: ({ series, final, rejected }) => [
+      ["host refused no post (rejectedPosts 0)", rejected === 0],
       ["20 periods cleared", final.period === 20],
       ["every period clears at or below the CE quantity (m* <= 10)", series.m_star.slice(1).every((m) => m <= 10)],
       ["surplus realized (mean efficiency in (0.2, 0.8))", final.mean_efficiency > 0.2 && final.mean_efficiency < 0.8],
@@ -175,7 +182,8 @@ function runOne(model, params, ticks, { withTrace = false } = {}) {
     if (!trace.frames.length) delete trace.frames;
     if (!trace.events.length) delete trace.events;
   }
-  return { series, final: last.scalars, asks: world.ctx.backendCalls, steps, rngDraws, trace };
+  return { series, final: last.scalars, asks: world.ctx.backendCalls, steps, rngDraws, trace,
+           rejected: typeof world.rejectedPosts === "function" ? world.rejectedPosts() : null };
 }
 
 const digest = (obj) => createHash("sha256").update(JSON.stringify(obj)).digest("hex").slice(0, 16);
@@ -209,7 +217,7 @@ function runBattery() {
       if (!invAsk) { console.log(`   FAIL  seed ${seed}: asks(${r.asks}) != steps(${r.steps}) (must be exactly one ask/step)`); failures++; }
 
       // emergent bands
-      const results = bands({ series: r.series, final: r.final });
+      const results = bands({ series: r.series, final: r.final, rejected: r.rejected });
       for (const [name, pass] of results) {
         console.log(`   ${pass ? "PASS" : "FAIL"}  seed ${seed}: ${name}`);
         if (!pass) failures++;
@@ -275,11 +283,33 @@ async function runWasmSeries(makeInst, model, params, ticks) {
   return series;
 }
 
+// Provenance of a compared guest: sha256 + size + mtime of every .wasm in the transpiled dir and of the
+// component it was transpiled from (<name>.component.wasm next to the dir), so a report names the exact bytes.
+const REPO = resolve(HERE, "../..");
+const sha256File = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
+function artifactProvenance(dir) {
+  const abs = resolve(dir), out = [];
+  const add = (p) => { const st = statSync(p); out.push({ path: p.startsWith(REPO + "/") ? p.slice(REPO.length + 1) : p,
+    sha256: sha256File(p), bytes: st.size, mtime: st.mtime.toISOString() }); };
+  for (const f of readdirSync(abs).filter((f) => f.endsWith(".wasm")).sort()) add(resolve(abs, f));
+  const comp = abs.replace(/-transpiled$/, ".component.wasm");
+  if (comp !== abs && existsSync(comp)) add(comp);
+  return out;
+}
+// The code the run was made from: HEAD and whether tracked files differed from it.
+function vcsProvenance() {
+  const run = (...a) => execFileSync("git", ["-C", REPO, ...a], { encoding: "utf8" }).trim();
+  try { return { commit: run("rev-parse", "HEAD"), tracked_changes: run("status", "--porcelain", "--untracked-files=no") !== "" }; }
+  catch { return { commit: null, tracked_changes: null }; }
+}
+
 async function runCompare(dir) {
   console.log(`\n== actuator-neutrality: endojs-guest vs wasm guest @ ${dir} ==`);
   const report = { generated: new Date().toISOString(), endojs_side: "makeGuest source (node; maybeHarden=identity)",
-    wasm_dir: dir, note: "endojs digests here are the makeGuest-source run, NOT the (stale) transpiled endojs component; each model uses its representative seed.",
-    per_model: [] };
+    wasm_dir: dir, note: "endojs digests here are the makeGuest-source run in node; the wasm side is the transpiled component "
+      + "in wasm_dir, identified by the sha256 digests in `artifacts` (build time = mtime). Each model uses its representative seed.",
+    artifacts: [], per_model: [] };
+  try { report.artifacts = artifactProvenance(dir); } catch (e) { report.artifacts_error = String(e.message); }
   let makeInst;
   try { makeInst = await loadWasmGuest(dir); }
   catch (e) {
@@ -320,8 +350,18 @@ if (ci > -1) {
   const reports = [];
   for (const d of dirs) reports.push(await runCompare(d));
   const cp = resolve(argOf("--compare-out") || resolve(OUT, "cross-guest-compare.json"));
-  // one guest keeps the historical single-report shape; several guests are written as { guests: [...] }
-  writeFileSync(cp, JSON.stringify(reports.length === 1 ? reports[0] : { generated: new Date().toISOString(), guests: reports }, null, 2));
+  const vcs = vcsProvenance();
+  const caveat = "Identity shows faithful ACTUATION of the host-owned policy: guests draw no randomness and ask once per "
+    + "step, so any guest that parses the action and calls the right capability reproduces the host's trajectory. It "
+    + "is not evidence about language behavior, and the series digest is not sensitive to the guest's version (the "
+    + "artifact sha256s identify which bytes were run).";
+  const buildStatus = argOf("--build-status");      // free text: how/when the compared components were built (stated)
+  const prov = { commit: vcs.commit, tracked_changes: vcs.tracked_changes, caveat, ...(buildStatus ? { build_status: buildStatus } : {}) };
+  // one guest keeps the historical single-report shape (plus provenance); several guests are written as { guests: [...] }
+  const doc = reports.length === 1 ? { ...reports[0], ...prov }
+    : { generated: new Date().toISOString(), ...prov,
+        entries: SELECTED.map((e) => ({ name: nameOf(e), world: e.model, params: e.params, ticks: e.ticks })), guests: reports };
+  writeFileSync(cp, JSON.stringify(doc, null, 2));
   console.log(`   persisted -> ${cp}`);
 }
 process.exit(failures === 0 ? 0 : 1);

@@ -7,12 +7,13 @@
 // no-backend run; (2) a valid in-range stub drives the actuation (accepted == calls, and the host books what
 // the LLM chose); (3) a stub that stops answering after N calls (per-cell cap exhaustion) degrades after N;
 // (4) the call world has no LLM seam; (5) the host refuses out-of-range / unsolicited posts (a hostile guest
-// cannot bid above its value). Runs with the Endo.js makeGuest source always, and with every rebuilt
+// cannot bid above its value — for no-loss traders; a ZI-U trader's bid bound is the ceiling instead);
+// (6) the seam refuses any strategy but ZI-C (P4's LLMTrader has a ZI-C fallback and no ZIP feed). Runs with the Endo.js makeGuest source always, and with every rebuilt
 // component that is present locally (C, C++, Rust, Endo.js). Run: node experiments/battery/test_cda_failclosed.mjs
 import { existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runWasmCell } from "./wasm_cell.mjs";
+import { runWasmCell, assertCdaSeamStrategy } from "./wasm_cell.mjs";
 import { createWorld } from "../../wasm/demo/model-hosts.mjs";
 import { makeGuest } from "../../wasm/endojs/guest.mjs";
 
@@ -35,7 +36,7 @@ for (const [name, dir] of [["ccpp", "wasm/wasm-artifacts/ccpp-augmented-transpil
 }
 
 const run = (g, backend, extra = {}) => runWasmCell({ ...g, seam: "cda", seed: SEED, ticks: TICKS, backend,
-  worldOpts: { strategy: "mix", ...extra } });
+  worldOpts: { strategy: "ZI-C", ...extra } });
 const trajectory = (world) => JSON.stringify({ r: world.records(), p: world.allPrices() });
 
 for (const [gname, g] of guests) {
@@ -92,9 +93,28 @@ for (const [gname, g] of guests) {
   const act = w.imports["baseagent:abm/model-access"].getModel().ask("act 0 0");
   const buyer19 = 19;                                    // buyer 19 has value 10
   w.ctx.cur = buyer19; w.imports["baseagent:abm/model-access"].getModel().ask("act 0 0");
-  h.postBid(11);                                         // above its value: refused
+  h.postBid(11);                                         // above its value (ZI-C, no-loss): refused
   ok(/^b \d+$/.test(act) && w.rejectedPosts() === 2 && w.snapshot().scalars.period === 0,
-     "cda host refuses an unsolicited post and a bid above the trader's value");
+     "cda host refuses an unsolicited post and a bid above a no-loss trader's value");
+}
+
+// 6. the LLM cda seam is ZI-C only: every other strategy is refused before any backend call
+{
+  let calls = 0;
+  const counting = { answer: () => { calls++; return "1"; } };
+  for (const s of ["ZI-U", "TAKE", "ZIP", "mix"]) {
+    let refused = false;
+    try { await runWasmCell({ instantiate: (im) => makeGuest(im), seam: "cda", seed: 1, ticks: 1, backend: counting,
+                              worldOpts: { strategy: s } }); }
+    catch (e) { refused = /ZI-C only/.test(String(e)); }
+    ok(refused, `seam cda refuses --strategy ${s}`);
+  }
+  ok(calls === 0, "no backend call was made by a refused strategy");
+  let zic = true; try { assertCdaSeamStrategy("ZI-C"); assertCdaSeamStrategy(undefined); } catch { zic = false; }
+  ok(zic, "seam cda accepts ZI-C (and the ZI-C default)");
+  // without a backend the world still runs any strategy (plain, no seam)
+  const plain = await runWasmCell({ instantiate: (im) => makeGuest(im), seam: "cda", seed: 1, ticks: 2, worldOpts: { strategy: "mix" } });
+  ok(plain.world.ctx.backendCalls > 0 && plain.world.ctx.llmCalls === undefined, "no-backend cda runs a mixed population");
 }
 
 console.log(`\nCDA FAIL-CLOSED: ${pass} passed, ${fail} failed`);

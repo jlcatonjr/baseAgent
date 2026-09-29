@@ -18,10 +18,19 @@ export async function loadComponent(dir) {
   return (imports) => mod.instantiate(getCore, imports);
 }
 
+// The LLM cda seam is defined for ZI-C traders only: P4's LLMTrader falls back to a (lazy) ZI-C draw and holds no
+// ZIP feed, so an LLM price over a ZI-U / TAKE / ZIP / mixed population would be a hybrid with no Python
+// counterpart. Throws (fail closed, before any backend call) for any other strategy.
+export function assertCdaSeamStrategy(strategy) {
+  const s = strategy ?? "ZI-C";
+  if (s !== "ZI-C") throw new Error(`seam cda with a backend is defined for --strategy ZI-C only (got ${JSON.stringify(s)})`);
+}
+
 // Run `ticks` ticks of `seam` with `backend`. `dir` is a transpiled component dir; `instantiate` (optional)
 // replaces it with any `(imports) => instance` factory (e.g. the Endo.js makeGuest source, for tests).
 // `worldOpts` are passed through to createWorld (promptMode, capture, contentless, strategy, ...).
 export async function runWasmCell({ dir, instantiate, seam, seed, ticks, backend, worldOpts = {} }) {
+  if (seam === "cda" && backend) assertCdaSeamStrategy(worldOpts.strategy);
   const host = await import(pathToFileURL(resolve(ROOT, "wasm/demo/model-hosts.mjs")).href);
   let WASI = {};
   try { const w = await import(pathToFileURL(resolve(ROOT, "wasm/harness/wasi-stub.mjs")).href);

@@ -37,10 +37,21 @@ Exit code is non-zero if any assertion or invariant fails.
 
 `schelling`/`sugarscape`/`zi` bands are the `run.mjs` oracle's own assertions; `axtell`/`dga` have no
 `run.mjs` oracle, so their margins were widened from the first fixed-guest run. `cda`/`cda-mix`/`call` (P5) are
-the host worlds mirroring `models/cda` (P4); their Python↔JS side-by-side is
-`experiments/harness/evidence/wasm_cda_side_by_side_2026-09-29.json` and their cross-guest identity run is
-`experiments/harness/evidence/wasm_cda_identity_2026-09-29.json`. Use `--only cda,cda-mix,call` to rerun just
-these without rewriting the other baselines.
+the host worlds mirroring `models/cda` (P4); each also asserts the host refused no post (`rejectedPosts 0`).
+Bare `cda` is ZIP only; ZI-C (with ZI-U and TAKE) is covered by `cda-mix`. Use `--only cda,cda-mix,call` to rerun
+just these without rewriting the other baselines. P5 evidence (all under `experiments/harness/evidence/`):
+
+- **Draw-level parity (primary):** `wasm_cda_draw_parity_2026-09-29.json` — with the JS random streams injected
+  into `models/cda` through a test-only subclass (`experiments/harness/wasm_cda_draw_parity.py`), every period's
+  transaction prices, efficiency, stop and tick count are EQUAL on both sides for ZI-C, ZIP and the mix
+  (`tests/test_wasm_cda_draw_parity.py`).
+- **Side by side (secondary, in distribution):** `wasm_cda_side_by_side_2026-09-29.json` — covers `cda` ZI-C and
+  ZIP only (not `cda-mix`, not `call`), each side with its own random generator; reported, not asserted.
+- **Call clearing:** `tests/test_wasm_clear_call_parity.py` checks JS `clearCall` against Python `clear_call` on
+  random books (ties, Q < m*, k ∈ {0, 1/2, 1}). Only the default `price_pair="breakeven"` (the Lean pair) is
+  ported to JS; `price_pair="cleared"` is not.
+- **Cross-guest identity:** `wasm_cda_identity_2026-09-29.json` (with the compared artifacts' sha256).
+- **Live LLM cell:** `wasm_cda_live_cell_2026-09-29.json` (one ZI-C cell through the C component).
 
 ## How it works (and why the results mean what they do)
 
@@ -61,8 +72,11 @@ only on four guest invariants, two of which the runner asserts directly every ru
 
 `--compare` drives a transpiled wasm guest (e.g. ccpp) through the **same** host + seed and diffs the
 recorded series. A faithful guest is **byte-identical**; a stale/degenerate artifact yields a
-*documented divergence*, never a false pass. Current result: endojs-guest ≡ ccpp-guest, byte-identical
-on all five models.
+*documented divergence*, never a false pass. Current result: byte-identical on all eight entries — the
+original five against ccpp (`baselines/endojs/cross-guest-compare.json`, 2026-09-09) and the three P5 entries
+against the rebuilt ccpp, cxx, rust and endojs components (`wasm_cda_identity_2026-09-29.json`). Identity shows
+faithful actuation of the host's policy, not language behavior, and the digest is not sensitive to the guest's
+version (the P5 report records the compared artifacts' sha256).
 
 ## Honest ceilings
 
