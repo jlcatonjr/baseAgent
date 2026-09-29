@@ -31,6 +31,7 @@ are what make it unforgeable. That split is the whole point of the tier boundary
 """
 from __future__ import annotations
 
+import json
 from typing import Protocol
 
 from baseagent.capability import Capability
@@ -70,11 +71,7 @@ class Ask:
         self.is_ok = is_ok
         self.value = value
         self.error = error
-        # `meta` (A12 item 2): OPTIONAL, JSON-plain information ABOUT the call (tokens, latency, the served
-        # provider and model version, a decisions model's distribution). It is data, confers no authority,
-        # and is not part of the WIT `result<string, ask-error>` contract. `None` unless a backend returned
-        # a `Reply` (see `_ask` step 5); every pre-existing path leaves it `None`.
-        self.meta = None
+        self.meta = None  # A12: optional JSON-plain call metadata (data, no authority); see `_ask` step 4
 
     @classmethod
     def ok(cls, value: str, meta: "dict | None" = None) -> "Ask":
@@ -88,46 +85,6 @@ class Ask:
 
     def unwrap_or(self, default: str) -> str:
         return self.value if self.is_ok else default
-
-
-class Reply(str):
-    """A backend's completion text carrying call metadata (A12 item 2). A `str` subclass, so every consumer
-    that treats a reply as text keeps working; the manager unwraps it at the success site into a plain `str`
-    value plus a fresh JSON-plain `Ask.meta` dict. Backends that return a plain `str` are unaffected."""
-
-    __slots__ = ("meta",)
-
-    def __new__(cls, text: str, meta: "dict | None" = None) -> "Reply":
-        obj = super().__new__(cls, text)
-        obj.meta = meta
-        return obj
-
-
-class MetaError(TypeError):
-    """A `Reply.meta` that is not JSON-plain (str, int, finite float, bool, None, list, str-keyed dict)."""
-
-
-def json_plain(obj: object, _depth: int = 0) -> object:
-    """A fresh deep copy of `obj` restricted to JSON-plain values; anything else raises `MetaError`.
-    The copy shares nothing with the backend's object, so a backend cannot mutate a recorded receipt."""
-    if _depth > 32:
-        raise MetaError("meta nested too deeply")
-    if obj is None or isinstance(obj, bool) or type(obj) is int or type(obj) is str:
-        return obj
-    if type(obj) is float:
-        if obj != obj or obj in (float("inf"), float("-inf")):
-            raise MetaError("meta holds a non-finite float")
-        return obj
-    if type(obj) in (list, tuple):
-        return [json_plain(v, _depth + 1) for v in obj]
-    if type(obj) is dict:
-        out = {}
-        for k, v in obj.items():
-            if type(k) is not str:
-                raise MetaError("meta keys must be str")
-            out[k] = json_plain(v, _depth + 1)
-        return out
-    raise MetaError(f"meta holds a non-JSON-plain {type(obj).__name__}")
 
 
 class ModelBackend(Protocol):
@@ -338,13 +295,12 @@ class CapabilityManager:
                 value = self._backend.answer(prompt, sampling=dict(sampling))
             else:
                 value = self._backend.answer(prompt)
-            # A12 item 2: ONLY a `Reply` is unwrapped (into a plain str + a fresh JSON-plain meta dict);
-            # every other value passes through unchanged. Non-plain meta fails closed like a broken backend.
-            meta = None
-            if isinstance(value, Reply):
-                meta = json_plain(value.meta) if value.meta is not None else None
-                if meta is not None and type(meta) is not dict:
-                    raise MetaError("meta must be a dict")
+            meta = None  # A12: unwrap ONLY a str subclass carrying `.meta`; all other values pass unchanged
+            if isinstance(value, str) and type(value) is not str and hasattr(value, "meta"):
+                if value.meta is not None:
+                    meta = json.loads(json.dumps(value.meta, allow_nan=False))  # fresh, JSON-plain copy
+                    if type(meta) is not dict:
+                        raise TypeError("reply meta must be a dict")
                 value = str.__str__(value)
         except Exception as exc:  # fail closed — a broken backend never leaks into agent logic
             self._deny(agent_id, AskError.BACKEND_UNAVAILABLE)  # BILLED — reached the provider, then failed

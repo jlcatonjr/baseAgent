@@ -157,7 +157,7 @@ def test_chat_meta_through_the_manager():
     assert m["model"] == LLAMA and m["system_fingerprint"] == "fp_x"
     assert (m["prompt_tokens"], m["completion_tokens"], m["reasoning_tokens"]) == (120, 1, 0)
     assert m["cost"] == pytest.approx(2.44e-06) and m["generation_id"] == "gen-123"
-    assert isinstance(m["latency_ms"], int) and m["request_bytes"] > len(PROMPT)
+    assert "latency_ms" not in m and m["request_bytes"] > len(PROMPT)
     assert json.loads(json.dumps(m)) == m
     assert FAKE_KEY not in json.dumps(m) and "Authorization" not in json.dumps(m)
 
@@ -259,6 +259,16 @@ def test_jev_request_sends_the_whole_prompt_and_the_frozen_instruction():
     assert t.calls[0]["headers"] == {}
 
 
+def test_jev_effective_settings_are_exactly_what_is_sent():
+    be, t = jev()
+    be.answer(PROMPT)
+    sent = t.calls[0]["body"]
+    eff = be.effective_settings()["request"]
+    assert eff == {"model": sent["model"],
+                   "questions": {"choice": {k: v for k, v in sent["questions"]["choice"].items() if k != "criteria"}}}
+    assert set(sent) == {"model", "state", "questions"}
+
+
 def test_jev_meta_records_distribution_draw_and_input_billed_cost():
     be, _ = jev()
     r = CapabilityManager(be).grant("t").ask(PROMPT)
@@ -267,7 +277,7 @@ def test_jev_meta_records_distribution_draw_and_input_billed_cost():
     assert m["distribution"] == {"0": 0.1, "1": 0.2, "2": 0.7} and m["draw"] == "2" and m["confidence"] == 0.7
     assert m["provider"] == "TypeSafe" and m["model"] == "typesafe/jev-1.13-20260917"
     assert m["prompt_tokens"] == 300 and m["completion_tokens"] == 0 and m["cost"] == pytest.approx(1.26e-05)
-    assert m["provider_requested"] == "typesafe" and m["generation_id"] == "dec-9"
+    assert m["provider_requested"] == "typesafe" and m["generation_id"] == "dec-9" and "latency_ms" not in m
 
 
 @pytest.mark.parametrize("profile,why", [
@@ -294,3 +304,12 @@ def test_jev_missing_choice_is_an_error():
     be, _ = jev(reply={"answers": {}, "usage": {}})
     with pytest.raises(OR.BackendError):
         be.answer(PROMPT)
+
+
+def test_public_helpers_and_prices():
+    s = snap(pricing={"prompt": "0.00000002", "completion": "0.00000004"})
+    assert OR.endpoint_prices(s, "deepinfra/fp8") == pytest.approx((0.02, 0.04))
+    assert OR.pinned_endpoint(OR.snapshot_data(s), "deepinfra")["tag"] == "deepinfra/fp8"
+    assert OR.scrub(f"Bearer {FAKE_KEY} and {FAKE_KEY}", FAKE_KEY).count(FAKE_KEY) == 0
+    for name in ("parse_options", "served_provider", "endpoint_prices", "scrub"):
+        assert name in OR.__all__

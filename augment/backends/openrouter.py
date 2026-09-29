@@ -10,10 +10,13 @@ pinned endpoint before any call:
                      `state`, the fixed instruction sentence comes from the profile, the criteria are the
                      prompt's `N: description` option lines. The reply text is the returned choice key.
 
-Both return a `Reply` (a `str` subclass defined in `augment.manager`) whose `.meta` is information ABOUT the
-call — tokens, cost, latency, the served provider and model version, and for Jev the returned distribution.
-`CapabilityManager._ask` unwraps it into `Ask.value` (plain str) + `Ask.meta` (a fresh JSON-plain dict). The
-backend is reached only through the manager (the sole importer); `meta` confers no authority.
+Both return a `Reply` (a `str` subclass, `augment/backends/reply.py`) whose `.meta` is information ABOUT the
+call — tokens, cost, request size, the served provider and model version, and for Jev the returned
+distribution. `CapabilityManager._ask` unwraps it into `Ask.value` (plain str) + `Ask.meta` (a fresh, validated
+JSON-plain dict). In the harness the backend object is handed only to a `CapabilityManager`, which is then its
+sole holder (agents hold `ModelAccess` handles, never the backend); in Python that is discipline, not a runtime
+boundary (see `augment/manager.py`). `meta` confers no authority. Latency is NOT in `meta`: callers record it
+themselves, and a wall-clock value in `meta` would perturb a recorded trace hash.
 
 Key handling (@security): the key is an explicit argument or `OPENROUTER_API_KEY` from the environment,
 resolved when a call is made. It never appears in `repr`, in `meta`, in `effective_settings()`, or in an
@@ -35,13 +38,13 @@ import os
 import pathlib
 import re
 import subprocess
-import time
 from typing import Callable, Optional
 
-from augment.manager import Reply  # re-exported: the metadata-carrying reply type
+from augment.backends.reply import Reply  # re-exported: the metadata-carrying reply type
 
 __all__ = ["Reply", "ChatBackend", "JevBackend", "ProfileMismatch", "BackendError", "load_snapshot",
-           "curl_transport", "CHAT_URL", "DECISIONS_URL", "SNAPSHOT_DIR"]
+           "snapshot_data", "pinned_endpoint", "endpoint_prices", "served_provider", "scrub", "parse_options",
+           "curl_transport", "CHAT_URL", "DECISIONS_URL", "SNAPSHOT_DIR", "METADATA_HEADER"]
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
@@ -78,7 +81,7 @@ def load_snapshot(slug: str, directory: pathlib.Path = SNAPSHOT_DIR) -> dict:
     return json.loads(p.read_text())
 
 
-def _snapshot_data(snapshot: dict) -> dict:
+def snapshot_data(snapshot: dict) -> dict:
     data = snapshot.get("response", snapshot)
     data = data.get("data", data)
     if not isinstance(data, dict) or not isinstance(data.get("endpoints"), list):
@@ -86,7 +89,7 @@ def _snapshot_data(snapshot: dict) -> dict:
     return data
 
 
-def _pinned_endpoint(data: dict, pin: str) -> dict:
+def pinned_endpoint(data: dict, pin: str) -> dict:
     """The snapshot endpoint the pin names: an exact endpoint tag (`deepinfra/fp8`), or a bare provider slug
     that names exactly one endpoint."""
     eps = data["endpoints"]
@@ -104,11 +107,17 @@ def _pinned_endpoint(data: dict, pin: str) -> dict:
                           f"from {served}")
 
 
+def endpoint_prices(snapshot: dict, pin: str) -> "tuple[float, float]":
+    """(prompt, completion) USD per million tokens of the pinned endpoint in a frozen snapshot."""
+    p = pinned_endpoint(snapshot_data(snapshot), pin).get("pricing") or {}
+    return float(p.get("prompt", 0)) * 1e6, float(p.get("completion", 0)) * 1e6
+
+
 def _is_number(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
-def _scrub(text: str, key: Optional[str]) -> str:
+def scrub(text: str, key: Optional[str]) -> str:
     text = str(text)
     if key:
         text = text.replace(key, "***")
@@ -131,7 +140,7 @@ def curl_transport(url: str, body: bytes, headers: dict, key: Optional[str], tim
     cfg = f'header = "Authorization: Bearer {key}"\n'
     r = subprocess.run(argv, input=cfg, capture_output=True, text=True)
     if r.returncode != 0:
-        raise BackendError(f"curl exit {r.returncode}: {_scrub(r.stderr, key)[:160]}")
+        raise BackendError(f"curl exit {r.returncode}: {scrub(r.stderr, key)[:160]}")
     out, _, code = r.stdout.rpartition("\n")
     try:
         status = int(code)
@@ -195,17 +204,15 @@ class _Base:
     def _resolve_key(self) -> Optional[str]:
         return self._key if self._key is not None else os.environ.get("OPENROUTER_API_KEY")
 
-    def _post(self, body: dict) -> "tuple[dict, int, int]":
+    def _post(self, body: dict) -> "tuple[dict, int]":
         raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         key = self._resolve_key()
-        t0 = time.monotonic()
         try:
             status, out = self._transport(self.URL, raw, self._headers(), key, self._timeout)
         except BackendError as exc:
-            raise BackendError(_scrub(str(exc), key)) from None
+            raise BackendError(scrub(str(exc), key)) from None
         except Exception as exc:                           # noqa: BLE001  (transport failure → unavailable)
-            raise BackendError(f"transport {type(exc).__name__}: {_scrub(str(exc), key)[:160]}") from None
-        latency_ms = round(1000 * (time.monotonic() - t0))
+            raise BackendError(f"transport {type(exc).__name__}: {scrub(str(exc), key)[:160]}") from None
         try:
             d = json.loads(out.decode("utf-8") if isinstance(out, (bytes, bytearray)) else out)
         except (ValueError, UnicodeDecodeError):
@@ -216,20 +223,20 @@ class _Base:
             e = d.get("error")
             code = e.get("code") if isinstance(e, dict) else None
             msg = e.get("message") if isinstance(e, dict) else e
-            raise BackendError(_scrub(f"HTTP {status}: API error {code}: {msg}", key)[:300])
-        return d, latency_ms, len(raw)
+            raise BackendError(scrub(f"HTTP {status}: API error {code}: {msg}", key)[:300])
+        return d, len(raw)
 
     def answer(self, prompt: str, *, sampling: object = None) -> Reply:
         if sampling:
             # A handle's sampling profile could override the frozen profile; refused (fail-closed).
             raise ProfileMismatch("a per-handle sampling profile is refused: the frozen profile is authoritative")
         body = self._request(str(prompt))
-        d, latency_ms, nbytes = self._post(body)
-        return self._parse(d, latency_ms, nbytes)
+        d, nbytes = self._post(body)
+        return self._parse(d, nbytes)
 
 
 # ------------------------------------------------------------------------------------------ chat
-def _served_provider(d: dict) -> Optional[str]:
+def served_provider(d: dict) -> Optional[str]:
     """The provider that served the call, from `openrouter_metadata`: the last successful attempt, else the
     selected available endpoint, else the summary's `selected=`."""
     md = d.get("openrouter_metadata")
@@ -304,10 +311,10 @@ class ChatBackend(_Base):
         if s != want or ("temperature" in s) != (t is not None):
             raise ProfileMismatch(f"serialized request {s} differs from the profile {want}")
         # (b) profile vs frozen snapshot of the pinned endpoint
-        data = _snapshot_data(self._snapshot)
+        data = snapshot_data(self._snapshot)
         if data.get("id") not in (None, p["slug"]):
             raise ProfileMismatch(f"snapshot is for {data.get('id')!r}, profile names {p['slug']!r}")
-        ep = _pinned_endpoint(data, p["provider"])
+        ep = pinned_endpoint(data, p["provider"])
         sup = set(ep.get("supported_parameters") or [])
         if "max_tokens" not in sup:
             raise ProfileMismatch(f"{ep.get('tag')} does not accept max_tokens")
@@ -331,7 +338,7 @@ class ChatBackend(_Base):
         body["messages"] = [{"role": "user", "content": prompt}]
         return body
 
-    def _parse(self, d: dict, latency_ms: int, nbytes: int) -> Reply:
+    def _parse(self, d: dict, nbytes: int) -> Reply:
         try:
             msg = d["choices"][0]["message"]
         except (KeyError, IndexError, TypeError):
@@ -340,7 +347,7 @@ class ChatBackend(_Base):
         text = text if isinstance(text, str) else ""
         u = d.get("usage") if isinstance(d.get("usage"), dict) else {}
         det = u.get("completion_tokens_details") if isinstance(u.get("completion_tokens_details"), dict) else {}
-        meta = {"provider": _served_provider(d), "provider_requested": self._profile["provider"],
+        meta = {"provider": served_provider(d), "provider_requested": self._profile["provider"],
                 "model": d.get("model") if isinstance(d.get("model"), str) else None}
         _put(meta, "system_fingerprint", d.get("system_fingerprint") if isinstance(d.get("system_fingerprint"), str) else None)
         for k in ("prompt_tokens", "completion_tokens"):
@@ -349,7 +356,6 @@ class ChatBackend(_Base):
         _put(meta, "reasoning_tokens", rt if isinstance(rt, int) and not isinstance(rt, bool) else None)
         c = u.get("cost")
         _put(meta, "cost", float(c) if _is_number(c) else None)
-        meta["latency_ms"] = latency_ms
         meta["request_bytes"] = nbytes
         _put(meta, "generation_id", d.get("id") if isinstance(d.get("id"), str) else None)
         return Reply(text, meta)
@@ -381,9 +387,10 @@ class JevBackend(_Base):
     KEYS = JEV_PROFILE_KEYS
 
     def _serialize_settings(self) -> dict:
+        # exactly what `_request` sends besides the prompt-derived `state` and `criteria`
         p = self._profile
-        return {"model": p.get("slug"), "instructions": p.get("jev_instruction"), "question": "choice",
-                "type": "choice"}
+        return {"model": p.get("slug"),
+                "questions": {"choice": {"type": "choice", "instructions": p.get("jev_instruction")}}}
 
     def check_profile(self) -> dict:
         p = self._profile
@@ -394,27 +401,28 @@ class JevBackend(_Base):
             raise ProfileMismatch("profile 'jev_instruction' must be the fixed, non-empty instruction sentence")
         if not isinstance(p["provider"], str) or not p["provider"]:
             raise ProfileMismatch("profile 'provider' must name the upstream provider")
-        data = _snapshot_data(self._snapshot)
+        data = snapshot_data(self._snapshot)
         if data.get("id") not in (None, p["slug"]):
             raise ProfileMismatch(f"snapshot is for {data.get('id')!r}, profile names {p['slug']!r}")
-        ep = _pinned_endpoint(data, p["provider"])
-        sup = set(ep.get("supported_parameters") or [])
-        if p.get("temperature") is not None and "temperature" not in sup:
-            raise ProfileMismatch(f"{p['slug']} accepts no temperature: the profile must set None")
-        if p.get("max_tokens") is not None and "max_tokens" not in sup:
-            raise ProfileMismatch(f"{p['slug']} accepts no max_tokens: the profile must set None")
-        want = {"model": p["slug"], "instructions": p["jev_instruction"], "question": "choice", "type": "choice"}
+        pinned_endpoint(data, p["provider"])
+        # The decisions API takes no sampling or length settings and this backend never sends them, so a
+        # non-None value would be a frozen setting that is silently not applied: refused.
+        for k in ("temperature", "max_tokens"):
+            if p.get(k) is not None:
+                raise ProfileMismatch(f"{p['slug']} (decisions API) sends no {k}: the profile must set None")
+        want = {"model": p["slug"],
+                "questions": {"choice": {"type": "choice", "instructions": p["jev_instruction"]}}}
         if self._settings != want:
             raise ProfileMismatch(f"serialized request {self._settings} differs from the profile {want}")
         return self.effective_settings()
 
     def _request(self, prompt: str) -> dict:
-        s = self._settings
-        return {"model": s["model"], "state": prompt,
-                "questions": {"choice": {"type": "choice", "instructions": s["instructions"],
-                                         "criteria": parse_options(prompt)}}}
+        body = json.loads(json.dumps(self._settings))
+        body["state"] = prompt
+        body["questions"]["choice"]["criteria"] = parse_options(prompt)
+        return body
 
-    def _parse(self, d: dict, latency_ms: int, nbytes: int) -> Reply:
+    def _parse(self, d: dict, nbytes: int) -> Reply:
         ans = ((d.get("answers") or {}).get("choice")) if isinstance(d.get("answers"), dict) else None
         if not isinstance(ans, dict) or ans.get("choice") is None:
             raise BackendError("decisions response has no answers.choice.choice")
@@ -433,7 +441,6 @@ class JevBackend(_Base):
         meta["draw"] = choice
         conf = ans.get("confidence")
         _put(meta, "confidence", conf if _is_number(conf) else None)
-        meta["latency_ms"] = latency_ms
         meta["request_bytes"] = nbytes
         _put(meta, "generation_id", d.get("id") if isinstance(d.get("id"), str) else None)
         return Reply(choice, meta)
