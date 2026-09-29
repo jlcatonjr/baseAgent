@@ -1,9 +1,10 @@
 // wasm/demo/schelling-wasm.mjs — node driver for the wasm-component ABMs: runs a model (schelling /
-// sugarscape / zi) whose AGENT DECISION executes inside the confined C/Rust augmented-agent component,
+// sugarscape / zi / cda / call) whose AGENT DECISION executes inside the confined C/Rust augmented-agent component,
 // with the model policy + live params owned by the shared host (model-hosts.mjs). Shared code path
 // with the in-browser viewer. Emits a baseagent-trace/v1 trace for the D3 viewer.
 //
-//   node wasm/demo/schelling-wasm.mjs <transpiled-dir> [--model schelling|sugarscape|zi] [--threshold 0.55] [--ticks 40]
+//   node wasm/demo/schelling-wasm.mjs <transpiled-dir> [--model schelling|sugarscape|zi|cda|call] [--threshold 0.55] [--ticks 40]
+//        [--strategy ZI-C|ZI-U|TAKE|ZIP|mix]   (cda/call only; ZIP is refused by call; mix cycles the four over traders)
 import { resolve } from "node:path";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { readdirSync } from "node:fs";
@@ -13,9 +14,10 @@ import { createWorld } from "./model-hosts.mjs";
 const arg = process.argv[2] || "wasm/wasm-artifacts/ccpp-augmented-transpiled";
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
 const MODEL = flag("model", "schelling");
-const TICKS = +flag("ticks", MODEL === "zi" ? 1500 : 60);
+const DEFAULT_TICKS = { zi: 1500, cda: 1000, call: 10 };   // cda: one tick = one activation round; call: one tick = one period
+const TICKS = +flag("ticks", DEFAULT_TICKS[MODEL] ?? 60);
 const SEED = +flag("seed", 42);
-const params = { seed: SEED, threshold: +flag("threshold", 0.55), n: +flag("n", 400) };
+const params = { seed: SEED, threshold: +flag("threshold", 0.55), n: +flag("n", 400), strategy: flag("strategy", "ZI-C") };
 
 const world = createWorld(MODEL, params);
 
@@ -46,7 +48,7 @@ if (!trace.events.length) delete trace.events;
 const outPath = `viz/samples/${MODEL}-wasm.trace.json`;
 await mkdir("viz/samples", { recursive: true });
 await writeFile(outPath, JSON.stringify(trace));
-console.log(`model=${MODEL} lang=${arg.match(/(ccpp|rust)/)?.[1] || "?"} ticks=${TICKS}`);
+console.log(`model=${MODEL} lang=${arg.match(/(ccpp|cxx|rust|endojs|python)/)?.[1] || "?"} ticks=${TICKS}${MODEL === "cda" || MODEL === "call" ? ` strategy=${params.strategy}` : ""}`);
 for (const [k, v] of Object.entries(trace.series)) console.log(`  ${k}: ${v[0]} -> ${v[v.length - 1]}`);
 console.log(`  mediated model.ask() calls: ${world.ctx.backendCalls}${last && last.moved != null ? `; moved last tick: ${last.moved}` : ""}`);
 console.log(`  trace -> ${outPath}`);

@@ -1,0 +1,133 @@
+{
+  "generated": "2026-09-29T17:31:20.058Z",
+  "guests": [
+    {
+      "generated": "2026-09-29T17:29:51.992Z",
+      "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+      "wasm_dir": "wasm/wasm-artifacts/ccpp-augmented-transpiled",
+      "note": "endojs digests here are the makeGuest-source run, NOT the (stale) transpiled endojs component; each model uses its representative seed.",
+      "per_model": [
+        {
+          "model": "cda",
+          "seed": 0,
+          "endojs_digest": "705245a3d1156094",
+          "wasm_digest": "705245a3d1156094",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "cda-mix",
+          "seed": 0,
+          "endojs_digest": "900a9136c8c68910",
+          "wasm_digest": "900a9136c8c68910",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "call",
+          "seed": 0,
+          "endojs_digest": "e4ac469628f02052",
+          "wasm_digest": "e4ac469628f02052",
+          "identical": true,
+          "wasm_degenerate": false
+        }
+      ]
+    },
+    {
+      "generated": "2026-09-29T17:30:04.847Z",
+      "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+      "wasm_dir": "wasm/wasm-artifacts/cxx-augmented-transpiled",
+      "note": "endojs digests here are the makeGuest-source run, NOT the (stale) transpiled endojs component; each model uses its representative seed.",
+      "per_model": [
+        {
+          "model": "cda",
+          "seed": 0,
+          "endojs_digest": "705245a3d1156094",
+          "wasm_digest": "705245a3d1156094",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "cda-mix",
+          "seed": 0,
+          "endojs_digest": "900a9136c8c68910",
+          "wasm_digest": "900a9136c8c68910",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "call",
+          "seed": 0,
+          "endojs_digest": "e4ac469628f02052",
+          "wasm_digest": "e4ac469628f02052",
+          "identical": true,
+          "wasm_degenerate": false
+        }
+      ]
+    },
+    {
+      "generated": "2026-09-29T17:30:10.405Z",
+      "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+      "wasm_dir": "wasm/wasm-artifacts/rust-augmented-transpiled",
+      "note": "endojs digests here are the makeGuest-source run, NOT the (stale) transpiled endojs component; each model uses its representative seed.",
+      "per_model": [
+        {
+          "model": "cda",
+          "seed": 0,
+          "endojs_digest": "705245a3d1156094",
+          "wasm_digest": "705245a3d1156094",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "cda-mix",
+          "seed": 0,
+          "endojs_digest": "900a9136c8c68910",
+          "wasm_digest": "900a9136c8c68910",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "call",
+          "seed": 0,
+          "endojs_digest": "e4ac469628f02052",
+          "wasm_digest": "e4ac469628f02052",
+          "identical": true,
+          "wasm_degenerate": false
+        }
+      ]
+    },
+    {
+      "generated": "2026-09-29T17:30:16.110Z",
+      "endojs_side": "makeGuest source (node; maybeHarden=identity)",
+      "wasm_dir": "wasm/wasm-artifacts/endojs-augmented-transpiled",
+      "note": "endojs digests here are the makeGuest-source run, NOT the (stale) transpiled endojs component; each model uses its representative seed.",
+      "per_model": [
+        {
+          "model": "cda",
+          "seed": 0,
+          "endojs_digest": "705245a3d1156094",
+          "wasm_digest": "705245a3d1156094",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "cda-mix",
+          "seed": 0,
+          "endojs_digest": "900a9136c8c68910",
+          "wasm_digest": "900a9136c8c68910",
+          "identical": true,
+          "wasm_degenerate": false
+        },
+        {
+          "model": "call",
+          "seed": 0,
+          "endojs_digest": "e4ac469628f02052",
+          "wasm_digest": "e4ac469628f02052",
+          "identical": true,
+          "wasm_degenerate": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // wasm/experiments/baseline-battery.mjs — the AGENTIC-HARNESS BASELINE BATTERY (WASM-ENDO.js anchor).
 //
-// For each ABM (schelling / sugarscape / zi / axtell / dga), at a small SEED SET and fixed params, this
+// For each ABM (schelling / sugarscape / zi / axtell / dga / cda / cda-mix / call), at a small SEED SET and fixed params, this
 // drives the confined Endo.js/SES augmented-agent guest (`../endojs/guest.mjs` `makeGuest`) through the
 // shared Capability-Manager host (`../demo/model-hosts.mjs`) — the SAME "generic actuator ⇄ mediated
 // `model.ask`" pathway doc 01 §4 calls the AGENTIC HARNESS. The host owns the MODEL POLICY and answers
@@ -21,6 +21,9 @@
 //
 //   node wasm/experiments/baseline-battery.mjs                       # run the battery, write baselines
 //   node wasm/experiments/baseline-battery.mjs --compare <dir>       # + diff vs a transpiled wasm guest
+//   node wasm/experiments/baseline-battery.mjs --only cda,cda-mix,call --compare <dir1>,<dir2> --compare-out <file>
+//        --only limits the battery (and the compare) to the named entries, so the other baselines are not rewritten;
+//        --compare takes a comma list of transpiled guest dirs; --compare-out overrides the report path.
 //
 // Follow-up (out of scope here): point `--compare` (or a guest-factory swap) at the Rust/C/Python/Julia
 // guests to confirm every language actuates the models identically. See ./README.md.
@@ -86,6 +89,36 @@ const BATTERY = [
       ["consolidation: n_firms < agents", final.n_firms < 400],
     ],
   },
+  // cda / call (P5): host worlds mirroring models/cda (P4). Bands are observed-derived (first run, margins
+  // widened) and, for cda, sit inside the Python model's ranges (experiments/harness/evidence/
+  // wasm_cda_side_by_side_2026-09-29.json). One cda tick = one activation round (a period ends quiet or at
+  // 200 ticks); one call tick = one period.
+  {
+    model: "cda", params: { strategy: "ZIP" }, ticks: 1000, seeds: [0, 1, 7],
+    bands: ({ final }) => [
+      ["at least 4 periods completed", final.period >= 4],
+      ["ZIP efficiency high (mean over periods > 0.75)", final.mean_efficiency > 0.75],
+      ["CE price is the schedule constant (105)", final.ce_price === 105],
+    ],
+  },
+  {
+    name: "cda-mix", model: "cda", params: { strategy: "mix" }, ticks: 1000, seeds: [0, 1, 7],
+    // ZI-C, ZI-U, TAKE, ZIP cycled over traders: ZI-U's unconstrained quotes admit loss-making trades.
+    bands: ({ final }) => [
+      ["at least 4 periods completed", final.period >= 4],
+      ["mixed efficiency below the all-ZI-C level (< 0.95)", final.mean_efficiency < 0.95],
+      ["some surplus is realized (> 0.2)", final.mean_efficiency > 0.2],
+    ],
+  },
+  {
+    model: "call", params: { strategy: "ZI-C" }, ticks: 20, seeds: [0, 1, 7],
+    // one sealed ZI-C quote per trader per period, cleared at the breakeven prefix (P4 call institution)
+    bands: ({ series, final }) => [
+      ["20 periods cleared", final.period === 20],
+      ["every period clears at or below the CE quantity (m* <= 10)", series.m_star.slice(1).every((m) => m <= 10)],
+      ["surplus realized (mean efficiency in (0.2, 0.8))", final.mean_efficiency > 0.2 && final.mean_efficiency < 0.8],
+    ],
+  },
   {
     model: "dga", params: { n: 250 }, ticks: 200, seeds: [1, 7, 42],
     // dga is a DISTRIBUTED GENETIC ALGORITHM with reproduction — population GROWS (observed 250 -> ~1800).
@@ -146,6 +179,12 @@ function runOne(model, params, ticks, { withTrace = false } = {}) {
 }
 
 const digest = (obj) => createHash("sha256").update(JSON.stringify(obj)).digest("hex").slice(0, 16);
+const nameOf = (entry) => entry.name || entry.model;
+const ARGV = process.argv.slice(2);
+const argOf = (k) => { const i = ARGV.indexOf(k); return i > -1 ? ARGV[i + 1] : undefined; };
+const ONLY = argOf("--only") ? new Set(argOf("--only").split(",")) : null;
+const SELECTED = ONLY ? BATTERY.filter((e) => ONLY.has(nameOf(e))) : BATTERY;
+if (ONLY && SELECTED.length !== ONLY.size) { console.error(`--only: unknown entry in ${[...ONLY].join(",")}`); process.exit(2); }
 
 // ── main battery ─────────────────────────────────────────────────────────────────────────────────────
 function runBattery() {
@@ -153,8 +192,9 @@ function runBattery() {
   let failures = 0;
   const summary = [];
 
-  for (const { model, params, ticks, seeds, bands } of BATTERY) {
-    console.log(`\n== ${model}  (ticks ${ticks}, seeds [${seeds.join(", ")}]) ==`);
+  for (const entry of SELECTED) {
+    const { model, params, ticks, seeds, bands } = entry, name = nameOf(entry);
+    console.log(`\n== ${name}  (ticks ${ticks}, seeds [${seeds.join(", ")}]) ==`);
     const perSeed = [];
     const repSeed = seeds.includes(42) ? 42 : seeds[0];
 
@@ -181,26 +221,26 @@ function runBattery() {
       });
 
       if (r.trace) {
-        const tp = resolve(TRACES, `endojs-${model}.trace.json`);
+        const tp = resolve(TRACES, `endojs-${name}.trace.json`);
         writeFileSync(tp, JSON.stringify(r.trace));
         console.log(`   trace (seed ${seed}) -> ${tp}`);
       }
     }
 
     const manifest = {
-      model, engine: "endojs", pathway: "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
+      model: name, ...(name !== model ? { world: model } : {}), engine: "endojs", pathway: "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
       policy: "model's own endogenous decision (baseline; no LLM)",
       generated: new Date().toISOString(), params, ticks, seeds,
-      representative_trace: `traces/endojs-${model}.trace.json`,
+      representative_trace: `traces/endojs-${name}.trace.json`,
       neutrality_invariants: { rng_draws_zero: perSeed.every((s) => s.rng_draws === 0),
         one_ask_per_step: perSeed.every((s) => s.asks === s.steps) },
       per_seed: perSeed,
       all_pass: perSeed.every((s) => s.assertions.every((a) => a.pass)),
     };
-    const mp = resolve(OUT, `${model}.baseline.json`);
+    const mp = resolve(OUT, `${name}.baseline.json`);
     writeFileSync(mp, JSON.stringify(manifest, null, 2));
     console.log(`   manifest -> ${mp}`);
-    summary.push([model, manifest.all_pass && manifest.neutrality_invariants.rng_draws_zero && manifest.neutrality_invariants.one_ask_per_step]);
+    summary.push([name, manifest.all_pass && manifest.neutrality_invariants.rng_draws_zero && manifest.neutrality_invariants.one_ask_per_step]);
   }
 
   console.log("\n── battery summary ──");
@@ -245,11 +285,11 @@ async function runCompare(dir) {
   catch (e) {
     console.log(`   SKIP  cannot load wasm guest (${e.message}) — documented divergence, not a pass`);
     report.error = `cannot load wasm guest: ${e.message}`;
-    writeFileSync(resolve(OUT, "cross-guest-compare.json"), JSON.stringify(report, null, 2));
-    return;
+    return report;
   }
 
-  for (const { model, params, ticks, seeds } of BATTERY) {
+  for (const entry of SELECTED) {
+    const { model, params, ticks, seeds } = entry, name = nameOf(entry);
     const seed = seeds.includes(42) ? 42 : seeds[0];
     const p = { ...params, seed };
     const endo = runOne(model, p, ticks).series;
@@ -257,7 +297,7 @@ async function runCompare(dir) {
     let wasm;
     try { wasm = await runWasmSeries(makeInst, model, p, ticks); }
     catch (e) { console.log(`   ERR   ${model}: wasm run failed (${e.message})`);
-      report.per_model.push({ model, seed, endojs_digest: endoD, wasm_digest: null, identical: false, error: e.message }); continue; }
+      report.per_model.push({ model: name, seed, endojs_digest: endoD, wasm_digest: null, identical: false, error: e.message }); continue; }
 
     const wasmD = digest(wasm);
     const same = endoD === wasmD;
@@ -266,18 +306,22 @@ async function runCompare(dir) {
     const w = wasm[lead] || [];
     const degenerate = w.length > 1 && w.every((v) => v === w[0]);
     const verdict = same ? "IDENTICAL" : degenerate ? "DIVERGENT (wasm guest degenerate/stale — documented, not a pass)" : "DIVERGENT";
-    console.log(`   ${same ? "PASS " : "NOTE "} ${model.padEnd(11)} ${verdict}  (endojs ${endoD} / wasm ${wasmD})`);
-    report.per_model.push({ model, seed, endojs_digest: endoD, wasm_digest: wasmD, identical: same, wasm_degenerate: degenerate });
+    console.log(`   ${same ? "PASS " : "NOTE "} ${name.padEnd(11)} ${verdict}  (endojs ${endoD} / wasm ${wasmD})`);
+    report.per_model.push({ model: name, seed, endojs_digest: endoD, wasm_digest: wasmD, identical: same, wasm_degenerate: degenerate });
   }
-
-  const cp = resolve(OUT, "cross-guest-compare.json");
-  writeFileSync(cp, JSON.stringify(report, null, 2));
-  console.log(`   persisted -> ${cp}`);
+  return report;
 }
 
 // ── entry ────────────────────────────────────────────────────────────────────────────────────────────
-const argv = process.argv.slice(2);
-const ci = argv.indexOf("--compare");
+const ci = ARGV.indexOf("--compare");
 const failures = runBattery();
-if (ci > -1) await runCompare(argv[ci + 1] || "wasm/wasm-artifacts/ccpp-augmented-transpiled");
+if (ci > -1) {
+  const dirs = (ARGV[ci + 1] && !ARGV[ci + 1].startsWith("--") ? ARGV[ci + 1] : "wasm/wasm-artifacts/ccpp-augmented-transpiled").split(",");
+  const reports = [];
+  for (const d of dirs) reports.push(await runCompare(d));
+  const cp = resolve(argOf("--compare-out") || resolve(OUT, "cross-guest-compare.json"));
+  // one guest keeps the historical single-report shape; several guests are written as { guests: [...] }
+  writeFileSync(cp, JSON.stringify(reports.length === 1 ? reports[0] : { generated: new Date().toISOString(), guests: reports }, null, 2));
+  console.log(`   persisted -> ${cp}`);
+}
 process.exit(failures === 0 ? 0 : 1);
