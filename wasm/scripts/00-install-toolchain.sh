@@ -176,7 +176,9 @@ else
   # fails closed even when NPM_AUDIT_ACCEPT is set.
   if ( cd "$audit_dir" && npm audit --package-lock-only --audit-level=critical ); then
     ok "npm audit: no critical findings"
-  elif [ "${NPM_AUDIT_ACCEPT:-}" = "GHSA-mp2f-45pm-3cg9" ] && ( cd "$audit_dir" && npm audit --package-lock-only --json 2>/dev/null ) | node -e '
+  elif [ "${NPM_AUDIT_ACCEPT:-}" = "GHSA-mp2f-45pm-3cg9" ] \
+       && { ( cd "$audit_dir" && npm audit --package-lock-only --json 2>/dev/null > audit.json ) || true; } \
+       && node -e '
       const A=new Set(["GHSA-mp2f-45pm-3cg9","GHSA-h39j-r5qq-r9mm","GHSA-jwp9-9v96-94mx"]);
       const CHAIN=new Set(["decompress","@bytecodealliance/weval","@bytecodealliance/componentize-js","@bytecodealliance/jco"]);
       let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
@@ -194,7 +196,7 @@ else
         if (!v.decompress) bad.push("expected decompress finding absent - re-review the accepted set");
         if (bad.length) { console.error("  audit-accept REFUSED:\n   - "+bad.join("\n   - ")); process.exit(1); }
         console.error("  audit-accept: only the 3 accepted decompress advisories via @bytecodealliance/weval");
-      });'; then
+      });' < "$audit_dir/audit.json"; then   # file, not a pipe: npm audit exits non-zero on ANY finding and pipefail is on
     warn "npm audit: proceeding with the @security-accepted decompress advisories only (NPM_AUDIT_ACCEPT set; narrowed per C1)"
   else
     rm -rf "$audit_dir"
