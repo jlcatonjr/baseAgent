@@ -35,8 +35,8 @@ regressing the Copilot / Claude / Goose surfaces already in place?**
 ## 0. Summary
 
 1. **Codex now has real per-agent and per-procedure formats**: custom agents as TOML files in
-   `.codex/agents/<name>.toml`, and skills as `.agents/skills/<name>/SKILL.md`. agentteams' Codex adapter
-   predates or missed this and still emits flat `.agents/<slug>.md` files, which **Codex does not load**.
+   `.codex/agents/<name>.toml`, and skills as `.agents/skills/<name>/SKILL.md`. As of this audit (before the
+   Update at the end of this note), agentteams' Codex adapter predated or missed this and still emitted flat `.agents/<slug>.md` files, which **Codex does not load**. Fixed upstream in PR #66; see the Update.
 2. **Every agentteams path that emits a Codex team is currently defective** for baseAgent: native generation, interop,
    and the pinned multi-framework sync (§2–§3). The sync path would also regress existing surfaces.
 3. **agentteams' formatting-assurance architecture (the provider-adapter freshness loop) did not catch
@@ -45,7 +45,7 @@ regressing the Copilot / Claude / Goose surfaces already in place?**
    `AGENTS.override.md` over `AGENTS.md` in the same directory. baseAgent's root `AGENTS.md` is generated
    and shared with Goose, and its content is Goose-specific. A project-owned root `AGENTS.override.md`
    gives Codex correct instructions without touching the Goose surface (§5–§6).
-5. **The durable fix belongs in agentteams** (§7). Until it lands, the collaborator contributes by editing
+5. **The durable fix belongs in agentteams** (§7). Until the pinned-sync fixes land, the collaborator contributes by editing
    the canonical Copilot-format team in `.github/agents/`, which every other surface is generated from.
 
 ## 1. Verified Codex facts (2026-09-29)
@@ -131,9 +131,9 @@ drift **"—"**, last manually verified 2026-09-22. Three gaps follow:
 
 | Surface | Status now | After the agentteams fix |
 |---|---|---|
-| Root `AGENTS.override.md` (Codex entry) | **Shipped** by this project (§6) | Removed or replaced when agentteams emits a correct Codex surface (depends on which option of handoff item 2 upstream picks) |
+| Root `AGENTS.override.md` (Codex entry) | **Shipped** by this project (§6) | **Stays** (updated 2026-09-29): agentteams skips project-owned entry files, so it is re-pointed at the custom agents, not removed |
 | `references/bridges/copilot-vscode-to-generic/` (tool-neutral bridge: roster, entrypoint, quickstart, hash manifest) | **Generated** by agentteams (§3); the entry file points to it instead of copying the roster | Kept; refreshed with `--bridge-check` / `--bridge-merge` |
-| `.codex/agents/<name>.toml` (custom agents) | Not shipped — generation belongs in agentteams | Generated from the canonical team |
+| `.codex/agents/<name>.toml` (custom agents) | **Generated** 2026-09-29: 39 files from `.github/agents/` by agentteams' fixed Codex adapter (PR #66 @ `0e0aafd`, before it merged); `AGENTS.override.md` now points Codex at them | Regenerated from merged agentteams main |
 | `.agents/skills/<name>/SKILL.md` (e.g. recall, citation audit) | Not shipped | Optional, generated |
 | `.codex/config.toml` | Not shipped (POLA: no project-level config pushed into a collaborator's tool) | Optional; `[agents]` settings only, no provider keys (fact 8) |
 | Pinned sync with `codex` in the set | Not initialized (regressions, §3) | The contribution loop across all four tools |
@@ -156,7 +156,8 @@ hashes the 40 canonical sources so staleness is checkable. This is the agentteam
 integration.
 
 **A thin Codex entry file.** The project-owned root `AGENTS.override.md` (about 10 KB, well under the 32 KiB
-budget) points Codex at that bridge instead of copying the roster. It carries: who reads the file and why it
+budget) points Codex at that bridge instead of copying the roster, and (since the Update) at the generated custom
+agents in `.codex/agents/`. It carries: who reads the file and why it
 exists; a reconciliation stamp (the commit and bridge-manifest timestamp it was checked against) and a
 re-review trigger; the trust step, qualified as unverified in scope; the constitutional core quoted
 verbatim from `.claude/CLAUDE.md` and a summary of Rules 1–10; how to take on or delegate an agent's role
@@ -184,8 +185,9 @@ Codex watch in `format_spec.py` (§4).
 
 ## 8. Honest ceiling
 
-- The shipped entry file is **instructions**, not enforcement. It cannot make Codex load the specialist
-  agents; the collaborator reads the canonical files on demand until custom-agent TOML generation exists.
+- The shipped entry file is **instructions**, not enforcement. The specialist agents now load as Codex
+  custom agents (see the Update), but Codex does not enforce their stated tool limits, and `sandbox_mode` is
+  a default, not a ceiling.
 - Rows 4–6 of §1 rest partly on `main`-branch source and documentation that says the format "may evolve".
 - Nothing here was exercised in a live Codex session; the first real use by the collaborator is the test.
 - The entry file copies the constitutional core and summarizes the rules; that copy can drift. The
@@ -240,3 +242,13 @@ Audited on 2026-09-29 before commit:
   All seven resolve (HTTP 200) with the cited content confirmed.
 - **`@research-analyst`** verified which tools read `AGENTS.override.md` (§1 row 11).
 
+**Update, 2026-09-29 (later the same day).** agentteams implemented handoff item 1 and parts of items 2, 4
+and 6 in PR #66 (commit `0e0aafd`): custom agents as `.codex/agents/<name>.toml`, emitted by
+`--interop-from .github/agents --framework codex`. It also settled three open points against openai/codex
+`main`: `name` needs only to be non-empty; role files reject unknown keys; and discovery is recursive under
+`.codex/agents/`. baseAgent generated the 39 files after a `@security` CONDITIONAL PASS, with all seven
+conditions verified: the source commit, no symlinks, only `.codex/` added, `AGENTS.md` unchanged, every file
+parses with `tomllib`, keys limited to `name`, `description`, `sandbox_mode` and `developer_instructions`,
+and no scanner findings. Skills (`.agents/skills/`) and handoff items 3, 5, 8 and 9 remain open upstream. §8's
+first ceiling ("cannot make Codex load the specialist agents") no longer applies. The rest of §8 stands, and
+the custom agents have not yet been exercised in a live Codex session.

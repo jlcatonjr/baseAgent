@@ -99,3 +99,17 @@ delete the stopgap `AGENTS.override.md` or fold it into the emitted fenced file.
 with `codex` in the framework set so a Codex collaborator's edits reconcile into the canonical team. Until
 then, baseAgent uses the tool-neutral bridge (`--framework generic`, which writes no `AGENTS.md`) for its
 roster, and the stopgap points to it.
+
+## Status update (2026-09-29, later)
+
+- **Implemented** in agentteams PR #66 (commit `0e0aafd`, by the agentteams-d8 session):
+  - item 1 (custom-agent TOML);
+  - item 2 (option chosen: skip existing project-owned or shared `AGENTS.md`/`AGENTS.override.md` with a
+    notice; symlinked files are refused);
+  - item 4 (the duplicate H1);
+  - item 6 (the Codex watch);
+  - item 7 (reference rows X5–X7).
+- **baseAgent** generated the 39 `.codex/agents/*.toml` files. `AGENTS.override.md` **stays** as the Codex
+  entry point and now points at them; the "delete or fold" plan above is superseded.
+- **Still open:** item 3 (pinned-sync fidelity), item 5 (MCP approval values), item 8 (PyPI install line) and
+  item 9 (bridge memory-index path), plus skills.

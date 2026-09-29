@@ -98,3 +98,14 @@ Requirements:
 6. Log the response here as `…codex-custom-agents.RESPONSE.md` and in `adjacent-repos-coordination-log.csv`.
 
 Nothing in `.codex/` is hand-authored in baseAgent in the meantime.
+
+## Status (appended 2026-09-29)
+
+- **IMPLEMENTED** upstream in agentteams PR #66 (commit `0e0aafd`, not yet merged), by the agentteams-d8
+  session. The earlier "invisible to Codex" statement describes the state before this.
+- **baseAgent side:**
+  - step 1 (security clearance) is done: CONDITIONAL PASS, conditions 1–7 verified;
+  - steps 2–5 are done: 39 files generated, all parse, count checked, `AGENTS.override.md` re-pointed,
+    research note §5.2 updated;
+  - step 6 is done in the same commit: this status note, a `RESPONSE.md` and the log line.
+- **Pending:** regenerate from merged agentteams `main` once PR #66 merges.
