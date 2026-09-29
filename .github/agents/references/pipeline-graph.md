@@ -70,6 +70,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `visual-designer` | domain | No | read, edit, execute, search |
 | `wasm-wat-expert` | workstream_expert | No | read, search, edit, runCommands |
 | `work-summarizer` | domain | Yes | read, search, execute, edit, agent |
+| `ztree-expert` | workstream_expert | No | read, search, edit, runCommands |
 
 ---
 
@@ -77,7 +78,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 
 | Agent | Receives from | Hands off to |
 | --- | --- | --- |
-| `adversarial` | `agent-updater`, `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `topic-scoping-expert`, `wasm-wat-expert`, `work-summarizer` | `conflict-auditor`, `orchestrator` |
+| `adversarial` | `agent-updater`, `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `topic-scoping-expert`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `conflict-auditor`, `orchestrator` |
 | `agent-refactor` | `agent-updater`, `code-hygiene`, `orchestrator` | `conflict-auditor`, `orchestrator` |
 | `agent-updater` | `conflict-auditor`, `conflict-resolution`, `git-operations`, `orchestrator`, `tool-doc-researcher` | `adversarial`, `agent-refactor`, `conflict-auditor`, `orchestrator` |
 | `architecture-specification-expert` | — | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
@@ -97,25 +98,26 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
 | `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
 | `output-compiler` | `format-converter`, `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
 | `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
 | `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor`, `style-guardian` |
 | `quality-auditor` | `cohesion-repairer`, `format-converter`, `orchestrator`, `primary-producer`, `visual-designer` | `cohesion-repairer`, `orchestrator`, `primary-producer`, `style-guardian` |
-| `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert`, `wasm-wat-expert` | `conflict-auditor`, `orchestrator` |
+| `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert`, `wasm-wat-expert`, `ztree-expert` | `conflict-auditor`, `orchestrator` |
 | `repo-liaison` | `orchestrator` | `conflict-auditor`, `orchestrator`, `security` |
 | `research-analyst` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 | `retrieval-integrator` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
-| `security` | `code-hygiene`, `git-operations`, `orchestrator`, `post-production-auditor`, `repo-liaison`, `tool-pandoc` | `orchestrator` |
+| `security` | `code-hygiene`, `git-operations`, `orchestrator`, `post-production-auditor`, `repo-liaison`, `tool-pandoc`, `ztree-expert` | `orchestrator` |
 | `style-guardian` | `cohesion-repairer`, `orchestrator`, `primary-producer`, `quality-auditor` | `orchestrator`, `primary-producer` |
 | `team-builder` | — | — |
-| `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `lean-informalization`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `wasm-wat-expert`, `work-summarizer` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
+| `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `lean-informalization`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `tool-doc-researcher` | `orchestrator` | `agent-updater`, `orchestrator` |
 | `tool-pandoc` | `orchestrator` | `orchestrator`, `security`, `technical-validator` |
 | `topic-scoping-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `visual-designer` | `orchestrator` | `format-converter`, `orchestrator`, `quality-auditor` |
-| `wasm-wat-expert` | — | `adversarial`, `orchestrator`, `reference-manager`, `technical-validator` |
+| `wasm-wat-expert` | `ztree-expert` | `adversarial`, `orchestrator`, `reference-manager`, `technical-validator` |
 | `work-summarizer` | `orchestrator` | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
+| `ztree-expert` | — | `adversarial`, `orchestrator`, `reference-manager`, `security`, `technical-validator`, `wasm-wat-expert` |
 
 ---
 
@@ -209,6 +211,8 @@ flowchart LR
     class wasm_wat_expert workstream_expert
     work_summarizer["Work Summarizer"]
     class work_summarizer domain
+    ztree_expert["z-Tree Expert"]
+    class ztree_expert workstream_expert
     adversarial -->|"Audit for Conflicts"| conflict_auditor
     adversarial -->|"Return to Orchestrator"| orchestrator
     agent_refactor -->|"Run Conflict Audit"| conflict_auditor
@@ -442,6 +446,12 @@ flowchart LR
     work_summarizer -.-> adversarial
     work_summarizer -.-> conflict_auditor
     work_summarizer -.-> technical_validator
+    ztree_expert -->|"Challenge a translation presupposition"| adversarial
+    ztree_expert -->|"Return to Orchestrator"| orchestrator
+    ztree_expert -->|"Verify / add external citations"| reference_manager
+    ztree_expert -->|"Clear an authority-bearing feature"| security
+    ztree_expert -->|"Verify identifiers, manual pins, and run outputs against disk"| technical_validator
+    ztree_expert -->|"Runtime confinement of augmented subjects"| wasm_wat_expert
 ```
 
 ```dot
@@ -488,6 +498,7 @@ digraph "baseAgent Agent Team" {
     "visual-designer" [label="Visual Designer", fillcolor="#e8ffe8"];
     "wasm-wat-expert" [label="WASM/WAT Expert", fillcolor="#fff8e8"];
     "work-summarizer" [label="Work Summarizer", fillcolor="#e8ffe8"];
+    "ztree-expert" [label="z-Tree Expert", fillcolor="#fff8e8"];
     "adversarial" -> "conflict-auditor" [style=solid, label="Audit for Conflicts"];
     "adversarial" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "agent-refactor" -> "conflict-auditor" [style=solid, label="Run Conflict Audit"];
@@ -639,6 +650,12 @@ digraph "baseAgent Agent Team" {
     "work-summarizer" -> "conflict-auditor" [style=solid, label="Run Conflict Audit"];
     "work-summarizer" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "work-summarizer" -> "technical-validator" [style=solid, label="Verify Summary Accuracy"];
+    "ztree-expert" -> "adversarial" [style=solid, label="Challenge a translation presupposition"];
+    "ztree-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "ztree-expert" -> "reference-manager" [style=solid, label="Verify / add external citations"];
+    "ztree-expert" -> "security" [style=solid, label="Clear an authority-bearing feature"];
+    "ztree-expert" -> "technical-validator" [style=solid, label="Verify identifiers, manual pins, and run outputs against disk"];
+    "ztree-expert" -> "wasm-wat-expert" [style=solid, label="Runtime confinement of augmented subjects"];
 }
 ```
 
@@ -1047,6 +1064,17 @@ digraph "baseAgent Agent Team" {
         "execute",
         "edit",
         "agent"
+      ]
+    },
+    "ztree-expert": {
+      "display_name": "z-Tree Expert",
+      "agent_type": "workstream_expert",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "edit",
+        "runCommands"
       ]
     }
   },
@@ -2448,6 +2476,42 @@ digraph "baseAgent Agent Team" {
       "target": "technical-validator",
       "edge_type": "agents-list",
       "label": null
+    },
+    {
+      "source": "ztree-expert",
+      "target": "adversarial",
+      "edge_type": "handoff",
+      "label": "Challenge a translation presupposition"
+    },
+    {
+      "source": "ztree-expert",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "ztree-expert",
+      "target": "reference-manager",
+      "edge_type": "handoff",
+      "label": "Verify / add external citations"
+    },
+    {
+      "source": "ztree-expert",
+      "target": "security",
+      "edge_type": "handoff",
+      "label": "Clear an authority-bearing feature"
+    },
+    {
+      "source": "ztree-expert",
+      "target": "technical-validator",
+      "edge_type": "handoff",
+      "label": "Verify identifiers, manual pins, and run outputs against disk"
+    },
+    {
+      "source": "ztree-expert",
+      "target": "wasm-wat-expert",
+      "edge_type": "handoff",
+      "label": "Runtime confinement of augmented subjects"
     }
   ],
   "adjacency": {
@@ -2678,6 +2742,14 @@ digraph "baseAgent Agent Team" {
       "conflict-auditor",
       "orchestrator",
       "technical-validator"
+    ],
+    "ztree-expert": [
+      "adversarial",
+      "orchestrator",
+      "reference-manager",
+      "security",
+      "technical-validator",
+      "wasm-wat-expert"
     ]
   }
 }

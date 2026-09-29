@@ -1,0 +1,68 @@
+% Bibliography: ZTreeTranslation (agent documentation for working with z-Tree and for
+% translating z-Tree treatments into baseAgent's languages)
+%
+% Verification legend (see the note on each entry):
+%   VERIFIED = bibliographic record confirmed 2026-09-29 by the orchestrator, either against
+%              the CrossRef API (DOI records) or against the downloaded primary source
+%              (the z-Tree manual)
+%   UNVERIFIED = the claim or content named in the note has not been confirmed against the source body
+%
+% Per the researchteam fail-closed / anti-fabrication ceiling: a citation is navigation for a
+% human to confirm, NOT proof. A verified record confirms that the source exists and that its
+% metadata is correct. It does not confirm any particular reading of the source's content.
+%
+% z-Tree semantic claims in this project are pinned as [ZT §x.y] to the section numbers of
+% FischbacherBendrickSchmid2019zTreeManual (the primary authority for z-Tree semantics).
+
+% ---------------------------------------------------------------------------
+% z-Tree software and primary documentation
+% ---------------------------------------------------------------------------
+
+@article{Fischbacher2007zTree,
+  author       = {Fischbacher, Urs},
+  title        = {z-Tree: Zurich toolbox for ready-made economic experiments},
+  journal      = {Experimental Economics},
+  year         = {2007},
+  month        = jun,
+  volume       = {10},
+  number       = {2},
+  pages        = {171--178},
+  doi          = {10.1007/s10683-006-9159-4},
+  note         = {VERIFIED (CrossRef API, 2026-09-29). The canonical citation the z-Tree
+                  authors request for the software.}
+}
+
+@manual{FischbacherBendrickSchmid2019zTreeManual,
+  author       = {Fischbacher, Urs and Bendrick, Katharine and Schmid, Stefan},
+  title        = {z-Tree 4.1 Tutorial and Reference Manual},
+  organization = {University of Zurich, Department of Economics; Thurgau Institute of Economics at the University of Konstanz},
+  year         = {2019},
+  url          = {https://www.ztree.uzh.ch/static/doc/manual_v4.pdf},
+  urldate      = {2026-09-29},
+  note         = {VERIFIED (primary source downloaded 2026-09-29, HTTP 200, 230 pages, read in
+                  full by the orchestrator; PDF metadata Author = Urs Fischbacher, Katharine
+                  Bendrick, and Stefan Schmid). The PDF footer dates it 29.3.2019 and its
+                  metadata title is "z-Tree 4.1" (version history lists 4.1.0-1, 17.8.2018).
+                  This is the primary authority for every z-Tree semantic claim in the project;
+                  claims are pinned as [ZT §x.y] to its section numbers.}
+}
+
+% ---------------------------------------------------------------------------
+% Double-auction market literature (in-repo analogue)
+% ---------------------------------------------------------------------------
+
+@article{GodeSunder1993,
+  author       = {Gode, Dhananjay K. and Sunder, Shyam},
+  title        = {Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality},
+  journal      = {Journal of Political Economy},
+  year         = {1993},
+  month        = feb,
+  volume       = {101},
+  number       = {1},
+  pages        = {119--137},
+  doi          = {10.1086/261868},
+  note         = {VERIFIED (CrossRef API, 2026-09-29). Re-used from the AgenticCapital
+                  bibliography (Projects/AgenticCapital/references/bibliography.bib). Cited here
+                  because baseAgent's ZI-traders continuous double auction (models/zi_traders.py,
+                  models/cda) is the in-repo analogue of a z-Tree contracts-table double auction.}
+}
