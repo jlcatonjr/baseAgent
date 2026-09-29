@@ -115,7 +115,8 @@ export const _dgaInternals = { BREED_OPTIMIZER, BREED_BASIC, cobbDouglasWelfare,
 // viewer's MATRIX/ENGINES tables) rather than another branch in a dispatch chain. A NULL-prototype
 // map so a crafted kind ("toString", "constructor", …) can't resolve an inherited Object member —
 // it stays a clean "unknown model" throw, exactly as the former if-chain behaved.
-const WORLDS = Object.assign(Object.create(null), { schelling, sugarscape, zi, axtell, dga, compute });
+const WORLDS = Object.assign(Object.create(null), { schelling, sugarscape, zi, axtell, dga, compute,
+  cda: cdaWorld, call: callWorld });
 // v1-strict UNIFIED index parser — IDENTICAL rule to native_augmented_host.mjs::parseIndexStrict and
 // augment/llm_choice.py (canonical fixtures: experiments/battery/tests/parse_index_ref.mjs, 24/24).
 // Inlined (D4) to keep this module browser-safe (no cross-dir import). Returns "" on reject | "<idx>".
@@ -155,6 +156,16 @@ export function parseIntInRangeStrict(raw, lo, hi) {
   const v = parseInt(tok, 10);
   if (!Number.isInteger(v) || v < lo || v > hi) return null;
   return v;
+}
+
+// The double-auction PRICE prompt (value seam) shared by `zi` and `cda` — byte-identical to the python-native
+// prompt (models/zi_traders.py LLMTrader._choose_price context + augment.llm_choice.request_value's range line).
+// `bestBid`/`bestAsk` are the public book (undefined/null print as Python's "None").
+export function auctionPricePrompt(role, bestBid, bestAsk, ceiling, lo, hi) {
+  const fmtQ = (x) => (x === undefined || x === null ? "None" : String(x));
+  return `You are a ${role} in a continuous double auction. Public state: `
+    + `best bid=${fmtQ(bestBid)}, best ask=${fmtQ(bestAsk)}, ceiling=${ceiling}.\n`
+    + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
 }
 
 // Build a decide() for seams whose native ports emit a plain "ASK n" (no per-option features) — the
@@ -445,16 +456,12 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
   // names a PRICE in the no-loss range (buyer [1,val], seller [val,ceiling]), byte-identical to the
   // python-native prompt (models/zi_traders.py::_choose_price + augment.llm_choice.request_value). The
   // answer is a raw integer price (value seam), mapped to the "b p"/"a p" action; fail-closed to ZI-C.
-  const fmtQ = (x) => (x === undefined || x === null ? "None" : String(x));
   ctx.decide = (i, ruleAction) => {
     const a = agents[i];
     const lo = a.role === "buyer" ? 1 : a.val;
     const hi = a.role === "buyer" ? a.val : ceiling;
     const side = a.role === "buyer" ? "b" : "a";
-    const prompt =
-      `You are a ${a.role} in a continuous double auction. Public state: `
-      + `best bid=${fmtQ(market.bestBid())}, best ask=${fmtQ(market.bestAsk())}, ceiling=${ceiling}.\n`
-      + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+    const prompt = auctionPricePrompt(a.role, market.bestBid(), market.bestAsk(), ceiling, lo, hi);
     return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction };
   };
   const mean = (arr) => (arr.length ? arr.reduce((p, q) => p + q, 0) / arr.length : NaN);
@@ -470,6 +477,319 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
       return { t, events: events.splice(0), scalars: { ce_price: 105, mean_price: round(mean(allPrices)) } };
     },
     snapshot: () => ({ t, events: [], scalars: { ce_price: 105, mean_price: round(mean(allPrices)) } }),
+  };
+}
+
+// ================================================================================================
+// CDA + CALL (P5) — host worlds mirroring Kevin Vallier's market models as ported to Python in
+// models/cda (P4: model.py, market.py, strategies.py, institutions.py; Kevin's ac_sim.py, commit 84042e9).
+// Additive: `zi()` above is unchanged (it has no unit or efficiency accounting).
+//
+// As in every host world, the confined guest is a generic ACTUATOR: it asks `model.ask()` for an action
+// and posts the returned integer price through its market capability. ALL state lives here, host-side:
+// the order book, each trader's single unit and done-for-period flag, surplus and efficiency, and the ZIP
+// learners' margins (updated in the market.postBid/postAsk handlers on PUBLIC shout events). Prices are
+// integer ticks: the actuator protocol carries non-negative integers only (1 tick = 1 price unit of the
+// schedule). The JS RNG (mulberry32 streams) and the activation order differ from the Python model's, so
+// a run matches Python in distribution only, never draw for draw.
+//
+// Deferred (P5 plan): GD, posted offer, steep/lopsided schedules, the information treatment.
+export const CDA_STRATEGIES = ["ZI-C", "ZI-U", "TAKE", "ZIP"];
+// Kevin's `zip_published` parameters (models/cda/strategies.py ZIP_PUBLISHED; "BSE reference parameters [verify]").
+export const ZIP_PUBLISHED = { beta_lo: 0.1, beta_hi: 0.5, gamma_lo: 0.0, gamma_hi: 0.1, m_lo: 0.05, m_hi: 0.35, cr: 0.05, ca: 0.05 };
+// models/zi_traders.make_schedule(): buyer k value 200-10k, seller k cost 10+10k, k = 0..19 (CE 105, q* 10, surplus 1000).
+export function symmetricSchedule() {
+  const values = [], costs = [];
+  for (let k = 0; k < 20; k++) { values.push(200 - 10 * k); costs.push(10 + 10 * k); }
+  return { values, costs };
+}
+// models/zi_traders.competitive_equilibrium, verbatim: (CE price, CE quantity, max surplus).
+export function competitiveEquilibrium(values, costs) {
+  const dem = [...values].sort((a, b) => b - a), sup = [...costs].sort((a, b) => a - b);
+  let q = 0;
+  while (q < dem.length && q < sup.length && dem[q] >= sup[q]) q++;
+  let maxSurplus = 0; for (let k = 0; k < q; k++) maxSurplus += dem[k] - sup[k];
+  let lo = sup[q - 1], hi = dem[q - 1];
+  if (q < dem.length) lo = Math.max(lo, dem[q]);
+  if (q < sup.length) hi = Math.min(hi, sup[q]);
+  return { cePrice: (lo + hi) / 2, ceQuantity: q, maxSurplus };
+}
+// models/cda/strategies.grid_menu: grid points low + k*step inside [lo, hi].
+export function gridMenu(lo, hi, low, step) {
+  const out = []; for (let k = Math.ceil((lo - low) / step); k <= Math.floor((hi - low) / step); k++) out.push(low + k * step);
+  return out;
+}
+// models/cda/institutions.clear_call (breakeven prefix, Q truncation, k-price on the UNTRUNCATED marginal pair,
+// owners carried through the sort, population-order ties). bids/asks: [price, owner]. k: a number in [0,1].
+// Only the default price_pair="breakeven" (Lean `pstar`) is ported; P4's price_pair="cleared" is not.
+export function clearCall(bids, asks, { Q = null, k = 0.5 } = {}) {
+  if (!(k >= 0 && k <= 1)) throw new Error("k must lie in [0, 1]");
+  if (Q !== null && Q !== undefined && !(Number.isInteger(Q) && Q >= 0)) throw new Error("Q must be None or an integer >= 0");
+  const b = [...bids].sort((x, y) => (y[0] - x[0]) || (x[1] - y[1]));
+  const a = [...asks].sort((x, y) => (x[0] - y[0]) || (x[1] - y[1]));
+  let mStar = 0;
+  for (let j = 0; j < Math.min(b.length, a.length); j++) { if (a[j][0] <= b[j][0]) mStar++; else break; }
+  const m = Q == null ? mStar : Math.min(mStar, Q);
+  if (mStar === 0 || m === 0) return { mStar, cleared: 0, price: null, buyers: [], sellers: [] };
+  const price = k * b[mStar - 1][0] + (1 - k) * a[mStar - 1][0];
+  return { mStar, cleared: m, price, buyers: b.slice(0, m).map((o) => o[1]), sellers: a.slice(0, m).map((o) => o[1]) };
+}
+// One name for every trader, "mix" (the four strategies cycled over population order), or an explicit list.
+function strategyNames(strategy, n) {
+  if (Array.isArray(strategy)) { if (strategy.length !== n) throw new Error(`strategies: need ${n} names`); return strategy.slice(); }
+  if (strategy === "mix") return Array.from({ length: n }, (_, i) => CDA_STRATEGIES[i % CDA_STRATEGIES.length]);
+  return Array(n).fill(strategy);
+}
+// Traders in population order, buyers first (aid 0..nb-1), then sellers — as models/cda/model.py.
+function cdaTraders(values, costs, names, seed) {
+  const roles = [...values.map((v) => ["buyer", v]), ...costs.map((c) => ["seller", c])];
+  return roles.map(([role, val], aid) => {
+    const s = names[aid];
+    if (!CDA_STRATEGIES.includes(s)) throw new Error(`unknown or deferred strategy ${s}; expected one of ${CDA_STRATEGIES.join(", ")}`);
+    return { aid, role, val, strategy: s, x: 0, y: 0, active: true, surplus: 0,
+             rng: mulberry32((seed ^ ((aid + 1) * 2654435761)) >>> 0) };
+  });
+}
+const uniformInt = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+const meanOf = (xs) => (xs.length ? xs.reduce((p, q) => p + q, 0) / xs.length : null);
+
+// The cda world: the P4 `harness` institution (ZIMarketModel.run_period step for step): each tick every
+// trader is activated once in a random order; a trader holds ONE unit per period; a trader whose standing
+// quote was hit books the fill on its next turn and is then DONE for the period (inactive); a trader whose
+// own quote crosses books at once. A period ends after `quiescence` trade-less ticks with an empty book, or
+// after `maxTicks` ticks (no end-of-period booking, as the harness). Efficiency = realized surplus / the
+// schedule's maximum surplus, per period. One `tick` = one activation round.
+function cdaWorld({ seed = 0, strategy = "ZI-C", values, costs, ceiling = 200, quiescence = 8, maxTicks = 200,
+                    zipParams = ZIP_PUBLISHED, zipLearning = "latent" } = {}) {
+  if (!values || !costs) ({ values, costs } = symmetricSchedule());
+  if (!["latent", "posted"].includes(zipLearning)) throw new Error("zipLearning must be latent or posted");
+  const n = values.length + costs.length;
+  const agents = cdaTraders(values, costs, strategyNames(strategy, n), seed);
+  const { cePrice, ceQuantity, maxSurplus } = competitiveEquilibrium(values, costs);
+  const sched = mulberry32((seed ^ 0x5eedcda) >>> 0);   // activation-order stream (the model's, not a trader's)
+  // Legal range (models/cda/model.py _legal, harness institution): no-loss [1,v] / [c,ceiling]; ZI-U [1,ceiling].
+  for (const a of agents) a.legal = a.strategy === "ZI-U" ? [1, ceiling] : a.role === "buyer" ? [1, a.val] : [a.val, ceiling];
+  // ZIP initialization (strategies.ZIP.bind): margin, beta, gamma from the trader's own stream, in that order.
+  const P = zipParams;
+  for (const a of agents) if (a.strategy === "ZIP") {
+    const r = a.rng;
+    const mg = P.m_lo + (P.m_hi - P.m_lo) * r();
+    a.zip = { beta: P.beta_lo + (P.beta_hi - P.beta_lo) * r(), gamma: P.gamma_lo + (P.gamma_hi - P.gamma_lo) * r(), prev: 0 };
+    a.zip.margin = a.role === "buyer" ? -mg : mg;
+  }
+  const zipTraders = agents.filter((a) => a.strategy === "ZIP");   // subscription order = population order
+
+  const book = { bid: null, ask: null }, fills = new Map();
+  let transactions = [], stale = 0, pticks = 0, t = 0, pend = -1;
+  const records = [], allPrices = [], events = [];
+  let rejectedPosts = 0;
+
+  // ZIP pricing + learning (strategies.ZIP latent/posted/_alter/react, same branches and draw order).
+  const zipLatent = (a) => a.val * (1 + a.zip.margin);
+  const zipPosted = (a) => {                      // nearest integer tick in the legal range, ties to the lower
+    const [lo, hi] = a.legal, p = Math.min(Math.max(zipLatent(a), lo), hi);
+    const f = Math.floor(p), c = Math.ceil(p);
+    return (c - p) < (p - f) ? c : f;
+  };
+  const zipPrice = (a) => (zipLearning === "latent" ? zipLatent(a) : zipPosted(a));
+  const zipAlter = (a, target) => {
+    const z = a.zip, p = zipPrice(a);
+    const change = (1 - z.gamma) * z.beta * (target - p) + z.gamma * z.prev;
+    z.prev = change;
+    const nw = (p + change) / a.val - 1;
+    if (a.role === "buyer") { if (nw >= -1 && nw < 0) z.margin = nw; } else if (nw > 0) z.margin = nw;
+  };
+  const zipReact = (a, accepted, side, q) => {
+    const r = a.rng, cr = P.cr, ca = P.ca;
+    const up = (x) => x * (1 + cr * r()) + ca * r(), down = (x) => x * (1 - cr * r()) - ca * r();
+    const p = zipPrice(a), avail = a.active && !fills.has(a.aid);
+    if (a.role === "seller") {
+      if (accepted) { if (p <= q) zipAlter(a, up(q)); else if (side === "bid" && avail && p >= q) zipAlter(a, down(q)); }
+      else if (side === "ask" && avail && p >= q) zipAlter(a, down(q));
+    } else {
+      if (accepted) { if (p >= q) zipAlter(a, down(q)); else if (side === "ask" && avail && p <= q) zipAlter(a, up(q)); }
+      else if (side === "bid" && avail && p <= q) zipAlter(a, up(q));
+    }
+  };
+  // Public shout event: side of the new submission, its price, outcome, trade price. No identity, no valuation.
+  const publishShout = (side, price, outcome, tradePrice) => {
+    for (const a of zipTraders) {
+      if (outcome === "accepted") zipReact(a, true, side === "bid" ? "ask" : "bid", tradePrice);
+      else if (outcome === "standing") zipReact(a, false, side, price);
+    }
+  };
+  const settle = (a, price) => { a.surplus = a.role === "buyer" ? a.val - price : price - a.val; a.active = false; };
+  const execute = (buyerAid, sellerAid, price) => {
+    fills.set(buyerAid, price); fills.set(sellerAid, price);
+    transactions.push(price); allPrices.push(price); events.push({ t, kind: "trade", price });
+    book.bid = null; book.ask = null;
+  };
+  // The market capability's post handlers (models/zi_traders.Market.submit_bid/submit_ask, unchanged rule). The
+  // host accepts ONE post per activation, from the trader it just quoted for, at an integer price inside that
+  // trader's legal range; anything else is refused (a faithful guest never triggers this).
+  const accept = (i, p) => {
+    const a = agents[i];
+    if (pend !== i || !a || !a.active || !Number.isInteger(p) || p < a.legal[0] || p > a.legal[1]) { rejectedPosts++; return null; }
+    pend = -1; return a;
+  };
+  const market = {
+    postBid(i, p) {
+      const a = accept(i, p); if (!a || a.role !== "buyer") return;
+      if (book.ask !== null && p >= book.ask.p) {
+        const px = book.ask.p; execute(a.aid, book.ask.i, px); publishShout("bid", p, "accepted", px); settle(a, px); return;
+      }
+      if (book.bid === null || p > book.bid.p) { book.bid = { i: a.aid, p }; publishShout("bid", p, "standing"); }
+      else publishShout("bid", p, "rejected");
+    },
+    postAsk(i, p) {
+      const a = accept(i, p); if (!a || a.role !== "seller") return;
+      if (book.bid !== null && p <= book.bid.p) {
+        const px = book.bid.p; execute(book.bid.i, a.aid, px); publishShout("ask", p, "accepted", px); settle(a, px); return;
+      }
+      if (book.ask === null || p < book.ask.p) { book.ask = { i: a.aid, p }; publishShout("ask", p, "standing"); }
+      else publishShout("ask", p, "rejected");
+    },
+    bestBid() { return book.bid ? book.bid.p : undefined; }, bestAsk() { return book.ask ? book.ask.p : undefined; } };
+  const world = { W: 0, H: 0, census: () => [0, 0], emptyNear: () => [], moveTo: () => {}, market };
+
+  const quote = (a) => {
+    const [lo, hi] = a.legal;
+    if (a.strategy === "ZIP") return zipPosted(a);
+    if (a.strategy === "TAKE") {                   // take a strictly profitable standing quote, else ZI-C
+      if (a.role === "buyer" && book.ask !== null && book.ask.p < a.val) return book.ask.p;
+      if (a.role === "seller" && book.bid !== null && book.bid.p > a.val) return book.bid.p;
+    }
+    return uniformInt(a.rng, lo, hi);             // ZI-C / ZI-U: uniform over the integer menu of the legal range
+  };
+  // The turn (CDATrader.step / ZITrader.step): done -> stay; a standing quote was hit -> book it, stay; else quote.
+  const policy = (i) => {
+    const a = agents[i];
+    if (!a.active) return "s";
+    if (fills.has(a.aid)) { settle(a, fills.get(a.aid)); return "s"; }
+    pend = i;
+    return `${a.role === "buyer" ? "b" : "a"} ${quote(a)}`;
+  };
+  // LLM value seam (node driver only; default OFF). Mirrors models/zi_traders.LLMTrader: the price is asked over
+  // the model-owned NO-LOSS range [1,v] / [c,ceiling] with the same public-state prompt as `zi`; an out-of-range
+  // or unparsable answer fails closed to the strategy's own quote. Turns that do not quote make no call.
+  // Declared difference from P4's LLMTrader: here the rule quote is drawn BEFORE the ask (the host computes the
+  // rule, then consults the backend), whereas LLMTrader draws its ZI-C fallback only when the answer fails. So an
+  // accepted answer still consumes the trader's rule draw. The paid seam is restricted to ZI-C traders
+  // (experiments/battery/wasm_cell.mjs), the only strategy whose fallback matches LLMTrader's.
+  const ctx = { cur: 0, backendCalls: 0, params: {} };
+  ctx.decide = (i, ruleAction) => {
+    if (typeof ruleAction !== "string" || !/^[ba] /.test(ruleAction)) return null;
+    const a = agents[i];
+    const lo = a.role === "buyer" ? 1 : a.val, hi = a.role === "buyer" ? a.val : ceiling;
+    const side = a.role === "buyer" ? "b" : "a";
+    const prompt = auctionPricePrompt(a.role, market.bestBid(), market.bestAsk(), ceiling, lo, hi);
+    return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction };
+  };
+
+  const endPeriod = (stop) => {
+    const gains = agents.reduce((s, a) => s + a.surplus, 0);
+    records.push({ period: records.length, trades: transactions.length, prices: transactions.slice(),
+      gains, efficiency: maxSurplus ? gains / maxSurplus : null, stop, ticks: pticks });
+    book.bid = null; book.ask = null; fills.clear(); transactions = []; stale = 0; pticks = 0;
+    for (const a of agents) { a.active = true; a.surplus = 0; }
+  };
+  const scalars = () => {
+    const last = records[records.length - 1];
+    return { period: records.length, efficiency: last ? round(last.efficiency) : null,
+      mean_efficiency: records.length ? round(meanOf(records.map((r) => r.efficiency))) : null,
+      trades: last ? last.trades : null, mean_price: last && last.trades ? round(meanOf(last.prices)) : null,
+      ce_price: cePrice };
+  };
+  return {
+    kind: "cda", spatial: false, agents, ctx, imports: makeImports(ctx, agents, world, policy),
+    meta: () => ({ model: "cda", institution: "harness", cell_kind: "categorical", ce_price: cePrice,
+      ce_quantity: ceQuantity, max_surplus: maxSurplus, strategies: agents.map((a) => a.strategy) }),
+    records: () => records.map((r) => ({ ...r, prices: r.prices.slice() })),
+    allPrices: () => allPrices.slice(),
+    rejectedPosts: () => rejectedPosts,
+    snapshot: () => ({ t, events: [], scalars: scalars() }),
+    tick(stepFn) {
+      t++;
+      const before = transactions.length;
+      const order = agents.map((_, i) => i); shuffle(order, sched);
+      for (const i of order) { ctx.cur = i; stepFn(); pend = -1; }
+      pticks++;
+      if (transactions.length === before) {
+        stale++;
+        if (stale >= quiescence && book.bid === null && book.ask === null) endPeriod("quiet");
+        else if (pticks >= maxTicks) endPeriod("max_ticks");
+      } else { stale = 0; if (pticks >= maxTicks) endPeriod("max_ticks"); }
+      return { t, events: events.splice(0), scalars: scalars() };
+    },
+  };
+}
+
+// The call world: models/cda's `call` institution. One tick = one period: every trader submits ONE sealed quote
+// in POPULATION order (not shuffled), then the host clears the round at the round boundary (clearCall above) and
+// pays the owners: a cleared buyer earns v - p*, a cleared seller p* - c. Quotes lie on Kevin's price grid
+// (low = c_min, step 5) inside [c_min, v] / [c, v_max] (ZI-U: [c_min, v_max]); ZI-C/ZI-U draw a uniform menu
+// index; TAKE finds the sealed book empty and draws as ZI-C. ZIP (a CDA shout learner) is refused, as in P4.
+// p* may be a half tick (k = 1/2); it never crosses the actuator protocol — only the integer quotes do.
+function callWorld({ seed = 0, strategy = "ZI-C", values, costs, gridStep = 5, gridLow, Q = null, k = 0.5 } = {}) {
+  if (!values || !costs) ({ values, costs } = symmetricSchedule());
+  if (!(k >= 0 && k <= 1)) throw new Error("k must lie in [0, 1]");
+  const n = values.length + costs.length;
+  const names = strategyNames(strategy, n);
+  if (names.includes("ZIP")) throw new Error("strategy ZIP learns from CDA shout events and is not defined for the call market");
+  const agents = cdaTraders(values, costs, names, seed);
+  const cMin = Math.min(...costs), vMax = Math.max(...values), low = gridLow ?? cMin;
+  const { cePrice, maxSurplus } = competitiveEquilibrium(values, costs);
+  for (const a of agents) {
+    a.legal = a.strategy === "ZI-U" ? [cMin, vMax] : a.role === "buyer" ? [cMin, a.val] : [a.val, vMax];
+    a.menu = gridMenu(a.legal[0], a.legal[1], low, gridStep);
+    if (!a.menu.length) throw new Error(`trader ${a.aid}: empty price menu for legal range ${a.legal}`);
+  }
+  let bids = [], asks = [], pend = -1, t = 0, rejectedPosts = 0;
+  const records = [];
+  const accept = (i, p) => {
+    const a = agents[i];
+    if (pend !== i || !a || !a.menu.includes(p)) { rejectedPosts++; return null; }
+    pend = -1; return a;
+  };
+  const market = {
+    postBid(i, p) { const a = accept(i, p); if (a && a.role === "buyer") bids.push([p, a.aid]); },
+    postAsk(i, p) { const a = accept(i, p); if (a && a.role === "seller") asks.push([p, a.aid]); },
+    bestBid: () => undefined, bestAsk: () => undefined,   // sealed: the book is never visible
+  };
+  const world = { W: 0, H: 0, census: () => [0, 0], emptyNear: () => [], moveTo: () => {}, market };
+  const ctx = { cur: 0, backendCalls: 0, params: {} };   // no LLM seam: P4 refuses LLM traders in the call market
+  const policy = (i) => {
+    const a = agents[i];
+    pend = i;
+    return `${a.role === "buyer" ? "b" : "a"} ${a.menu[Math.floor(a.rng() * a.menu.length)]}`;
+  };
+  let last = null;
+  const scalars = () => ({ period: records.length, efficiency: last ? round(last.efficiency) : null,
+    mean_efficiency: records.length ? round(meanOf(records.map((r) => r.efficiency))) : null,
+    cleared: last ? last.cleared : null, m_star: last ? last.mStar : null,
+    price: last ? last.price : null, ce_price: cePrice });
+  return {
+    kind: "call", spatial: false, agents, ctx, imports: makeImports(ctx, agents, world, policy),
+    meta: () => ({ model: "call", institution: "call", cell_kind: "categorical", ce_price: cePrice, max_surplus: maxSurplus,
+      k, Q, grid: { low, step: gridStep }, strategies: agents.map((a) => a.strategy) }),
+    records: () => records.map((r) => ({ ...r })),
+    rejectedPosts: () => rejectedPosts,
+    snapshot: () => ({ t, events: [], scalars: scalars() }),
+    tick(stepFn) {
+      t++;
+      bids = []; asks = [];
+      for (const a of agents) { a.active = true; a.surplus = 0; }
+      for (let i = 0; i < agents.length; i++) { ctx.cur = i; stepFn(); pend = -1; }
+      const res = clearCall(bids, asks, { Q, k });
+      for (const aid of res.buyers) { const a = agents[aid]; a.surplus = a.val - res.price; a.active = false; }
+      for (const aid of res.sellers) { const a = agents[aid]; a.surplus = res.price - a.val; a.active = false; }
+      const gains = agents.reduce((s, a) => s + a.surplus, 0);
+      last = { period: records.length, cleared: res.cleared, mStar: res.mStar, price: res.price, gains,
+        efficiency: maxSurplus ? gains / maxSurplus : null };
+      records.push(last);
+      const events = res.cleared ? Array.from({ length: res.cleared }, () => ({ t, kind: "trade", price: res.price })) : [];
+      return { t, events, scalars: scalars() };
+    },
   };
 }
 

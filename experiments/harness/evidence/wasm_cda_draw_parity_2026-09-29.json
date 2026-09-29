@@ -1,0 +1,36 @@
+{
+ "schema": "baseagent-evidence/v1",
+ "what": "P5: draw-level parity, Python models/cda (harness) vs the JS wasm cda world, with the JS random streams injected into the Python model (test-only subclass; models/cda unchanged)",
+ "commit": "501f8b3e5ffe007f43ecd2fd690e54e17e134f5f",
+ "fixture": "experiments/harness/fixtures/cda_symmetric_schedule.json",
+ "compared": "per period: transaction prices (in order), efficiency, stop reason, tick count",
+ "js_side": "wasm/experiments/cda-stats.mjs --records (cda world + Endo.js makeGuest in node)",
+ "python_side": "experiments/harness/wasm_cda_draw_parity.py JSStreamsCDAModel",
+ "rows": [
+  {
+   "strategy": "ZI-C",
+   "seeds": 20,
+   "periods_per_seed": 5,
+   "trades_compared": 1121,
+   "identical_seeds": 20,
+   "mismatches": []
+  },
+  {
+   "strategy": "ZIP",
+   "seeds": 20,
+   "periods_per_seed": 5,
+   "trades_compared": 932,
+   "identical_seeds": 20,
+   "mismatches": []
+  },
+  {
+   "strategy": "mix",
+   "seeds": 20,
+   "periods_per_seed": 5,
+   "trades_compared": 1432,
+   "identical_seeds": 20,
+   "mismatches": []
+  }
+ ],
+ "all_identical": true
+}

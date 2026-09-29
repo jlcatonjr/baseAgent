@@ -20,6 +20,14 @@ and neither guest code nor the WIT contract changes.
 - **Integer price ticks:** the actuator protocol carries non-negative integers only (`\d+`, Rust `u32`); the host
   scales prices (1 tick = one price unit of the P4 schedule).
 - **Deferred:** GD, posted offer, steep/lopsided schedules, the information treatment, viewer entries.
+- **Not ported (declared):** the call market's `price_pair="cleared"` option. The JS `clearCall` prices only on the
+  default breakeven pair (Lean `pstar`, the untruncated marginal pair); `tests/test_wasm_clear_call_parity.py` checks
+  it against Python `clear_call`.
+- **LLM seam restricted to ZI-C:** `--seam cda` refuses every other strategy (P4's `LLMTrader` falls back to a lazy
+  ZI-C draw and has no ZIP feed, so other strategies would be a hybrid with no Python counterpart). Declared
+  difference that remains: the JS host draws the ZI-C rule quote before the ask, `LLMTrader` only on a failed answer.
+- **Follow-up (hygiene):** move the `cda`/`call` worlds out of `wasm/demo/model-hosts.mjs` into their own module
+  (needs `makeImports`/`mulberry32`/`shuffle` exported; deferred as not low-risk for this round).
 
 ## Steps
 
@@ -43,7 +51,11 @@ and neither guest code nor the WIT contract changes.
    per step); it shows faithful actuation, not language behavior, and does not apply to live-LLM runs.
 6. **Python↔JS comparison:** load one shared schedule fixture in both; report ZI-C and ZIP efficiency and mean
    price side by side over 30 seeds with 95% intervals. Reported, not asserted: the JS and Python random
-   generators and activation orders differ.
+   generators and activation orders differ. **Done, and superseded as the primary claim** by draw-level parity:
+   with the JS mulberry32 streams and Fisher–Yates shuffle injected into `models/cda` through a test-only subclass,
+   ZI-C, ZIP and the four-strategy mix match the JS `cda` world transaction for transaction
+   (`experiments/harness/wasm_cda_draw_parity.py`, `tests/test_wasm_cda_draw_parity.py`); the interval view stays
+   as the secondary, in-distribution evidence.
 7. **LLM seam, live, cheap:** after P2 merges, `paid_cell.mjs --seam cda --substrate <rebuilt component> --model <cheap slug> --cap 0.15 --percell 40 --ticks 1`
    with one cheap non-reasoning model through a real component; key loaded from `.env` into that process only;
    receipts record the served provider and model (P2); `@security` reviews the Node key path first. Fail-closed is proven offline with a stub backend
