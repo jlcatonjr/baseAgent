@@ -29,7 +29,10 @@ function readKey() {
 // observability so a run that silently degrades to the rule is visible, not hidden (mirrors run_inloop's
 // CapabilityManager denial accounting).
 export function makeLedger({ capUSD = 30, perCellCap = 400 } = {}) {
+  // receipts: filled ONLY by backends built with the opt-in `metadata: true` (served provider, model version,
+  // the API's reported usage.cost) — empty otherwise, so default runs are unchanged.
   return { capUSD, perCellCap, spent: 0, calls: 0, denied: 0, deniedKind: {}, cell: { calls: 0 }, ptoks: [], ctoks: [],
+           receipts: [],
            startCell() { this.cell = { calls: 0 }; this.ptoks = []; this.ctoks = []; },
            // ptok/ctok = usage.prompt_tokens / completion_tokens for this call. Collected per cell for the
            // context-bloat metric (input) AND full token accounting per model (input+output). Both are
@@ -49,8 +52,9 @@ function mediate(ledger, callFn) {
   if (ledger.tripped()) { ledger.deny("global-cap"); return ""; }
   if (ledger.cell.calls >= ledger.perCellCap) { ledger.deny("per-cell-cap"); return ""; }
   try {
-    const { text, cost, promptTokens, completionTokens } = callFn();
+    const { text, cost, promptTokens, completionTokens, receipt } = callFn();
     ledger.note(cost, promptTokens, completionTokens);
+    if (receipt) ledger.receipts.push(receipt);   // opt-in metadata only
     return text;
   } catch (e) {
     ledger.deny(/timeout|curl|HTTP|abort/i.test(String(e)) ? "backend-unavailable" : "error");
@@ -63,10 +67,13 @@ const KEY = readKey();
 // POST via curl — the sandbox routes egress through a filtering proxy that curl honors (node fetch does
 // not) and, per run_inloop.py's @security discipline, the KEY goes through a curl `--config -` on stdin
 // (NOT argv, so it never appears in ps/proctable); only the non-secret payload is on argv (-d).
-function postJSON(url, body, timeoutSec = 40) {   // fail-fast: a stalled call -> curl exits -> "" -> rule
+// `headers` (optional, NON-secret only, e.g. X-OpenRouter-Metadata) go on argv; the key never does.
+function postJSON(url, body, timeoutSec = 40, headers = {}) {   // fail-fast: a stalled call -> curl exits -> "" -> rule
   const cfg = `header = "Authorization: Bearer ${KEY}"\n`;
+  const extra = [];
+  for (const [k, v] of Object.entries(headers)) extra.push("-H", `${k}: ${v}`);
   const r = spawnSync("curl", ["-sS", "-m", String(timeoutSec), url,
-    "-H", "Content-Type: application/json", "--config", "-", "-d", JSON.stringify(body)],
+    "-H", "Content-Type: application/json", ...extra, "--config", "-", "-d", JSON.stringify(body)],
     { input: cfg, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`curl exit ${r.status}: ${(r.stderr || "").slice(0, 100)}`);
   let d;
@@ -75,24 +82,70 @@ function postJSON(url, body, timeoutSec = 40) {   // fail-fast: a stalled call -
   return d;
 }
 
+// The served provider from `openrouter_metadata` (requires the X-OpenRouter-Metadata: enabled header): the last
+// successful attempt, else the selected available endpoint, else the summary's `selected=`. Null if unknown.
+export function servedProvider(j) {
+  const md = j && j.openrouter_metadata;
+  if (!md || typeof md !== "object") return null;
+  const ok = (md.attempts || []).filter((a) => a && a.provider && (a.status === 200 || a.status == null));
+  if (ok.length) return String(ok[ok.length - 1].provider);
+  const sel = ((md.endpoints && md.endpoints.available) || []).filter((e) => e && e.selected && e.provider);
+  if (sel.length === 1) return String(sel[0].provider);
+  const m = /selected=([^,]+)/.exec(String(md.summary || ""));
+  return m ? m[1].trim() : null;
+}
+
+// Request body of a chat call. OPT-IN options (defaults leave the historical body byte-identical):
+//   provider: "<slug>"   pin one upstream provider, fallbacks off, parameters required;
+//   temperature: null    omit temperature (for a model/provider that fixes its sampling).
+export function chatBody(slug, prompt, { maxTokens = 64, temperature = 0, provider = null } = {}) {
+  const body = { model: slug };
+  if (temperature !== null && temperature !== undefined) body.temperature = temperature;
+  body.max_tokens = maxTokens;
+  body.usage = { include: true };
+  body.messages = [{ role: "user", content: prompt }];
+  if (provider) body.provider = { order: [provider], allow_fallbacks: false, require_parameters: true };
+  return body;
+}
+
+// Jev accounting (bug fix): the decisions API reports usage.{input_tokens, output_tokens, cost} — NOT the chat
+// keys — so the old reader recorded $0. Prefer the reported usage.cost; else input tokens x the prompt price.
+export function jevAccounting(j, ppM) {
+  const u = (j && j.usage) || {};
+  const promptTokens = u.input_tokens ?? u.prompt_tokens ?? 0;
+  const completionTokens = u.output_tokens ?? u.completion_tokens ?? 0;
+  const cost = (typeof u.cost === "number" && Number.isFinite(u.cost)) ? u.cost : (promptTokens * ppM) / 1e6;
+  return { cost, promptTokens, completionTokens };
+}
+
 // A chat model: answer(prompt) -> completion text. ppM/cpM = $/million prompt/completion tokens.
 // temperature DEFAULT is 0 (deterministic) — battery policy: temp 0 everywhere EXCEPT where an
 // evolutionary seam's GA selects sampling. The node path has no LLM-sampling genome (its DGA genome
 // evolves ABM biology, not sampling), so all node cells are temp 0; only python-native DGA evolves
 // `temperature` via augment/llm_params. A caller may still override via opts for a deliberate sweep.
-export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temperature = 0 } = {}) {
+// Opt-in (A12; defaults unchanged): `provider` (pin, fallbacks off), `temperature: null` (omit), `metadata: true`
+// (send X-OpenRouter-Metadata: enabled; charge the API's reported usage.cost when present; push a receipt with
+// the served provider, the response model and usage.cost onto ledger.receipts).
+export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temperature = 0, provider = null, metadata = false } = {}) {
   return {
     slug,
     answer(prompt) {   // SYNCHRONOUS + TOTAL (never throws) — see mediate()
       return mediate(ledger, () => {
-        const j = postJSON("https://openrouter.ai/api/v1/chat/completions", {
-          model: slug, temperature, max_tokens: maxTokens, usage: { include: true },
-          messages: [{ role: "user", content: prompt }],
-        });
+        const j = postJSON("https://openrouter.ai/api/v1/chat/completions",
+          chatBody(slug, prompt, { maxTokens, temperature, provider }), 40,
+          metadata ? { "X-OpenRouter-Metadata": "enabled" } : {});
         const u = j.usage || {};
-        const cost = ((u.prompt_tokens || 0) * ppM + (u.completion_tokens || 0) * cpM) / 1e6;
+        let cost = ((u.prompt_tokens || 0) * ppM + (u.completion_tokens || 0) * cpM) / 1e6;
         const text = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
-        return { text, cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0 };
+        let receipt = null;
+        if (metadata) {
+          const reported = (typeof u.cost === "number" && Number.isFinite(u.cost)) ? u.cost : null;
+          if (reported !== null) cost = reported;
+          receipt = { slug, provider_requested: provider, provider: servedProvider(j), model: j.model ?? null,
+                      cost: reported, prompt_tokens: u.prompt_tokens ?? null, completion_tokens: u.completion_tokens ?? null,
+                      generation_id: j.id ?? null };
+        }
+        return { text, cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, receipt };
       });
     },
   };
@@ -100,7 +153,10 @@ export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temper
 
 // jev: the decisions API. Parses the host's "N: description" option lines into a choice question and
 // POSTs /api/alpha/decisions; returns the chosen index as a string (the host extracts the integer).
-export function makeJevBackend(slug, ppM, ledger, { timeoutMs = 40000 } = {}) {
+// Opt-in (A12; defaults unchanged): `stateLimit` (default 4000 characters; null = send the whole prompt as the
+// state), `instructions` (default "Pick the best option index."), `metadata: true` (push a receipt with the
+// provider, the dated model and the distribution onto ledger.receipts).
+export function makeJevBackend(slug, ppM, ledger, { timeoutMs = 40000, stateLimit = 4000, instructions = "Pick the best option index.", metadata = false } = {}) {
   return {
     slug,
     answer(prompt) {   // SYNCHRONOUS + TOTAL (never throws) — see mediate()
@@ -111,14 +167,18 @@ export function makeJevBackend(slug, ppM, ledger, { timeoutMs = 40000 } = {}) {
           if (m) criteria[m[1]] = m[2];
         }
         if (!Object.keys(criteria).length) criteria["0"] = "default";
+        const state = (stateLimit === null || stateLimit === undefined) ? String(prompt) : String(prompt).slice(0, stateLimit);
         const j = postJSON("https://openrouter.ai/api/alpha/decisions", {
-          model: slug, state: String(prompt).slice(0, 4000),
-          questions: { choice: { type: "choice", instructions: "Pick the best option index.", criteria } },
+          model: slug, state,
+          questions: { choice: { type: "choice", instructions, criteria } },
         }, Math.round(timeoutMs / 1000));
-        const u = j.usage || {};
-        const cost = ((u.prompt_tokens || 0) * ppM) / 1e6;   // jev completion is free (cp=0)
+        const { cost, promptTokens, completionTokens } = jevAccounting(j, ppM);   // jev completion is free (cp=0)
         const ans = j.answers && j.answers.choice;
-        return { text: ans && (ans.choice != null) ? String(ans.choice) : "", cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0 };
+        const receipt = metadata ? { slug, provider: j.provider ?? null, model: j.model ?? null,
+                                     cost: (j.usage && typeof j.usage.cost === "number") ? j.usage.cost : null,
+                                     input_tokens: promptTokens, draw: ans ? (ans.choice ?? null) : null,
+                                     distribution: ans ? (ans.probabilities ?? null) : null, generation_id: j.id ?? null } : null;
+        return { text: ans && (ans.choice != null) ? String(ans.choice) : "", cost, promptTokens, completionTokens, receipt };
       });
     },
   };
