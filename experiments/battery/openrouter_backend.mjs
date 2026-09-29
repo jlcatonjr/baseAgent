@@ -1,11 +1,17 @@
 // openrouter_backend.mjs — node OpenRouter ModelBackend for the paid multi-substrate battery.
 //
+// Canonical harness backend: augment/backends/openrouter.py; this battery copy is frozen for reproducibility
+// (A12 added only opt-in options, the Jev cost fix and the pre-call spend reservation).
+//
 // Provides `answer(prompt) -> string` (the seam every host expects), for the 4 chat models via
 // /api/v1/chat/completions and jev via /api/alpha/decisions. Mirrors run_inloop.py's request shapes and
 // its @security discipline: the API key lives ONLY in the Authorization header (never on argv/proctable);
 // it is read once from .env (openrouter_API_KEY) and never echoed. EXACT cost from the API's usage
 // tokens x per-million prices. A shared LEDGER enforces a HARD global spend cap and a per-cell call cap —
-// fail-closed: once the cap is hit, `answer` throws and the caller degrades to the rule.
+// fail-closed: once the cap is hit, `answer` throws and the caller degrades to the rule. Each call first
+// RESERVES a conservative cost (prompt bytes + 64 as input tokens x the prompt price, plus maxTokens x the
+// completion price; Jev: the request bytes x the prompt price) and is refused if spent + unsettled + that
+// reservation would exceed capUSD.
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { resolve, dirname } from "node:path";
@@ -17,7 +23,7 @@ function readKey() {
   // .env line: openrouter_API_KEY=... (also accept OPENROUTER_API_KEY). Never logged.
   const env = readFileSync(resolve(ROOT, ".env"), "utf8");
   for (const line of env.split(/\r?\n/)) {
-    const m = line.match(/^\s*(openrouter_API_KEY|OPENROUTER_API_KEY)\s*=\s*(.+?)\s*$/);
+    const m = line.match(/^\s*(?:export\s+)?(openrouter_API_KEY|OPENROUTER_API_KEY)\s*=\s*(.+?)\s*$/);
     if (m) return m[2].replace(/^["']|["']$/g, "");
   }
   if (process.env.OPENROUTER_API_KEY) return process.env.OPENROUTER_API_KEY;
@@ -33,13 +39,17 @@ export function makeLedger({ capUSD = 30, perCellCap = 400 } = {}) {
   // the API's reported usage.cost) — empty otherwise, so default runs are unchanged.
   return { capUSD, perCellCap, spent: 0, calls: 0, denied: 0, deniedKind: {}, cell: { calls: 0 }, ptoks: [], ctoks: [],
            receipts: [],
+           // unsettled: reservations of calls that failed after being attempted (the provider may have billed
+           // them). Counted against capUSD with `spent`; `spent` itself stays the reported/priced actual cost.
+           unsettled: 0,
            startCell() { this.cell = { calls: 0 }; this.ptoks = []; this.ctoks = []; },
            // ptok/ctok = usage.prompt_tokens / completion_tokens for this call. Collected per cell for the
            // context-bloat metric (input) AND full token accounting per model (input+output). Both are
            // already fetched for cost — persisting them is free. context_fraction/totals derived downstream.
            note(cost, ptok, ctok) { this.spent += cost; this.calls++; this.cell.calls++; if (ptok) this.ptoks.push(ptok); if (ctok) this.ctoks.push(ctok); },
            deny(kind) { this.denied++; this.deniedKind[kind] = (this.deniedKind[kind] || 0) + 1; },
-           tripped() { return this.spent >= this.capUSD; } };
+           tripped() { return this.spent + this.unsettled >= this.capUSD; },
+           fits(reserveUSD) { return this.spent + this.unsettled + reserveUSD <= this.capUSD; } };
 }
 
 // THE FAIL-CLOSED MEDIATION CONTRACT (single point of truth).
@@ -48,18 +58,31 @@ export function makeLedger({ capUSD = 30, perCellCap = 400 } = {}) {
 // treats as "no valid answer -> use the rule". Callers therefore CANNOT crash the run by forgetting to
 // catch; the guarantee lives here, once, not scattered across each host's mediation loop. This mirrors the
 // python side's CapabilityManager._ask (verify-before-trust, fail-closed, denial accounting).
-function mediate(ledger, callFn) {
+// `reserveUSD` is the pre-call reservation (see reserveChat / reserveJev); a non-finite or negative one is refused.
+function mediate(ledger, reserveUSD, callFn) {
   if (ledger.tripped()) { ledger.deny("global-cap"); return ""; }
   if (ledger.cell.calls >= ledger.perCellCap) { ledger.deny("per-cell-cap"); return ""; }
+  if (!(Number.isFinite(reserveUSD) && reserveUSD >= 0)) { ledger.deny("no-price"); return ""; }
+  if (!ledger.fits(reserveUSD)) { ledger.deny("global-cap-reserve"); return ""; }
   try {
     const { text, cost, promptTokens, completionTokens, receipt } = callFn();
     ledger.note(cost, promptTokens, completionTokens);
     if (receipt) ledger.receipts.push(receipt);   // opt-in metadata only
     return text;
   } catch (e) {
+    ledger.unsettled += reserveUSD;               // attempted: the provider may have billed it
     ledger.deny(/timeout|curl|HTTP|abort/i.test(String(e)) ? "backend-unavailable" : "error");
     return "";
   }
+}
+
+// Pre-call reservations (USD). Bytes bound tokens from above; a missing price makes the reservation NaN → refused.
+export function reserveChat(body, ppM, cpM, maxTokens) {
+  const bytes = Buffer.byteLength(JSON.stringify(body), "utf8");
+  return ((bytes + 64) * Number(ppM) + Number(maxTokens) * Number(cpM)) / 1e6;
+}
+export function reserveJev(body, ppM) {
+  return (Buffer.byteLength(JSON.stringify(body), "utf8") * Number(ppM)) / 1e6;
 }
 
 const KEY = readKey();
@@ -130,9 +153,10 @@ export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temper
   return {
     slug,
     answer(prompt) {   // SYNCHRONOUS + TOTAL (never throws) — see mediate()
-      return mediate(ledger, () => {
-        const j = postJSON("https://openrouter.ai/api/v1/chat/completions",
-          chatBody(slug, prompt, { maxTokens, temperature, provider }), 40,
+      const body = chatBody(slug, prompt, { maxTokens, temperature, provider });
+      const reserve = (ppM > 0 && cpM > 0) ? reserveChat(body, ppM, cpM, maxTokens) : NaN;
+      return mediate(ledger, reserve, () => {
+        const j = postJSON("https://openrouter.ai/api/v1/chat/completions", body, 40,
           metadata ? { "X-OpenRouter-Metadata": "enabled" } : {});
         const u = j.usage || {};
         let cost = ((u.prompt_tokens || 0) * ppM + (u.completion_tokens || 0) * cpM) / 1e6;
@@ -160,18 +184,17 @@ export function makeJevBackend(slug, ppM, ledger, { timeoutMs = 40000, stateLimi
   return {
     slug,
     answer(prompt) {   // SYNCHRONOUS + TOTAL (never throws) — see mediate()
-      return mediate(ledger, () => {
-        const criteria = {};
-        for (const line of String(prompt).split(/\r?\n/)) {
-          const m = line.match(/^\s*(\d+)\s*[:.)]\s*(.+?)\s*$/);
-          if (m) criteria[m[1]] = m[2];
-        }
-        if (!Object.keys(criteria).length) criteria["0"] = "default";
-        const state = (stateLimit === null || stateLimit === undefined) ? String(prompt) : String(prompt).slice(0, stateLimit);
-        const j = postJSON("https://openrouter.ai/api/alpha/decisions", {
-          model: slug, state,
-          questions: { choice: { type: "choice", instructions, criteria } },
-        }, Math.round(timeoutMs / 1000));
+      const criteria = {};
+      for (const line of String(prompt).split(/\r?\n/)) {
+        const m = line.match(/^\s*(\d+)\s*[:.)]\s*(.+?)\s*$/);
+        if (m) criteria[m[1]] = m[2];
+      }
+      if (!Object.keys(criteria).length) criteria["0"] = "default";
+      const state = (stateLimit === null || stateLimit === undefined) ? String(prompt) : String(prompt).slice(0, stateLimit);
+      const body = { model: slug, state, questions: { choice: { type: "choice", instructions, criteria } } };
+      const reserve = ppM > 0 ? reserveJev(body, ppM) : NaN;
+      return mediate(ledger, reserve, () => {
+        const j = postJSON("https://openrouter.ai/api/alpha/decisions", body, Math.round(timeoutMs / 1000));
         const { cost, promptTokens, completionTokens } = jevAccounting(j, ppM);   // jev completion is free (cp=0)
         const ans = j.answers && j.answers.choice;
         const receipt = metadata ? { slug, provider: j.provider ?? null, model: j.model ?? null,

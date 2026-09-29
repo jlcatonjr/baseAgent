@@ -128,3 +128,48 @@ def test_key_never_on_argv(run):
     assert len(calls) == 4
     for c in calls:
         assert all(DUMMY_KEY not in a for a in c["argv"]) and DUMMY_KEY in c["stdin"]
+
+
+GUARD_DRIVER = textwrap.dedent("""\
+    import * as B from "./experiments/battery/openrouter_backend.mjs";
+    const out = {};
+    const P = "Pick.\\n0: bid 10\\n1: bid 15";
+    const llama = B.BATTERY_MODELS.find((m) => m.key === "llama-3.1-8b");
+    const jev = B.BATTERY_MODELS.find((m) => m.jev);
+    let L = B.makeLedger({ capUSD: 1e-9 });                       // below any reservation
+    out.tiny = [B.makeBackend(llama, L).answer(P), B.makeBackend(jev, L).answer(P), L.deniedKind, L.calls];
+    L = B.makeLedger();
+    out.noPrice = [B.makeChatBackend("x/y", 0, 0.1, L).answer(P), B.makeJevBackend("x/j", undefined, L).answer(P), L.deniedKind];
+    L = B.makeLedger();
+    const body = B.chatBody("m", P, { maxTokens: 8, temperature: 0 });
+    out.reserve = B.reserveChat(body, 0.05, 0.08, 8);
+    out.bytes = Buffer.byteLength(JSON.stringify(body), "utf8");
+    process.env.FAKE_CURL_FAIL = "1";
+    out.fail = [B.makeBackend(llama, L).answer(P), L.unsettled, L.spent, L.deniedKind];
+    console.log(JSON.stringify(out));
+""")
+
+
+def test_pre_call_reservation_guards_and_export_prefix(tmp_path):
+    tree = tmp_path / "tree"
+    (tree / "experiments" / "battery").mkdir(parents=True)
+    shutil.copy(MODULE, tree / "experiments" / "battery" / MODULE.name)
+    (tree / ".env").write_text(f"export OPENROUTER_API_KEY={DUMMY_KEY}\n")     # `export ` prefix accepted
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    curl = bindir / "curl"
+    curl.write_text(FAKE_CURL.format(py=sys.executable).replace(
+        "stdin = sys.stdin.read()", "stdin = sys.stdin.read()\nif os.environ.get('FAKE_CURL_FAIL'): sys.exit(28)"))
+    curl.chmod(curl.stat().st_mode | stat.S_IXUSR)
+    (tree / "driver.mjs").write_text(GUARD_DRIVER)
+    env = {"PATH": f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}", "FAKE_CURL_LOG": str(tmp_path / "curl.log"),
+           "HOME": str(tmp_path)}
+    r = subprocess.run(["node", "driver.mjs"], cwd=tree, env=env, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr               # the module imported: the `export ` key line was read
+    out = json.loads(r.stdout)
+    assert out["tiny"][:2] == ["", ""] and out["tiny"][2] == {"global-cap-reserve": 2} and out["tiny"][3] == 0
+    assert out["noPrice"][:2] == ["", ""] and out["noPrice"][2] == {"no-price": 2}
+    assert out["reserve"] == pytest.approx(((out["bytes"] + 64) * 0.05 + 8 * 0.08) / 1e6)
+    assert out["fail"][0] == "" and out["fail"][1] > 0 and out["fail"][2] == 0
+    assert out["fail"][3] == {"backend-unavailable": 1}
+    assert not (tmp_path / "curl.log").exists()      # refused calls never spawned curl; the failing one exited first
