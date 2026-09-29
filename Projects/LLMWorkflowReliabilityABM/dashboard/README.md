@@ -4,11 +4,18 @@
 dashboard for the LLM × substrate reliability battery. Open it directly in a browser.
 
 ## Views
-- **Reliability by regime** — per-model `format_ok` under the two prompt regimes (contentless vs
-  informed), per seam, with the llama content-sensitivity Δ (report #14).
-- **Heatmap** — per-substrate `format_ok`, substrate × model, with a contentless/informed toggle.
-- **Token usage** — `context_fraction = prompt_tokens / context_window` per prompt family × model, the
-  input-token table, and live cumulative token totals (report #15).
+- **Reliability by regime** (per-seam) — per-model `format_ok` under the two prompt regimes (contentless
+  vs informed·sub-type), with the llama content-sensitivity Δ (report #14).
+- **Prompt taxonomy** (cross-seam) — how the two regimes subdivide: contentless (one uniform form) and
+  the three informed sub-types (directive / neutral described-index; role-framed open value), each with
+  its example prompt, framing × answer × features attributes, the seams that use it, and the llama Δ.
+- **Heatmap** (per-seam) — per-substrate `format_ok`, substrate × model, with a contentless/informed toggle.
+- **Token usage** (cross-seam) — `context_fraction = prompt_tokens / context_window` per prompt family ×
+  model, the input-token table, and live cumulative token totals (report #15).
+
+The seam selector applies to the per-seam views (Reliability, Heatmap) and is hidden on the cross-seam
+views (Prompt taxonomy, Token usage). Seam badges: "both arms" (both regimes ≥1000 cells), "partial"
+(some cells), "contentless only", "pending".
 
 ## Data
 The HTML embeds its data inline, so it is standalone. The same aggregated data is committed alongside
