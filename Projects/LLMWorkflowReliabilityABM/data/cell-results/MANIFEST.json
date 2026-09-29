@@ -1,0 +1,126 @@
+{
+ "generated": "2026-09-29",
+ "note": "per-run cell RESULTS (captures stripped); source runs.jsonl are gitignored (capture-heavy, GBs). One JSONL per battery run; each line = one cell.",
+ "runs": [
+  {
+   "run": "paid-schelling-pilot",
+   "cells": 12576,
+   "bytes": 2508495
+  },
+  {
+   "run": "paid-schelling-rich",
+   "cells": 1940,
+   "bytes": 400141
+  },
+  {
+   "run": "paid-zi-v1",
+   "cells": 1375,
+   "bytes": 378383
+  },
+  {
+   "run": "paid-dga-v1",
+   "cells": 1375,
+   "bytes": 373785
+  },
+  {
+   "run": "paid-schelling-clean-minimal-v1",
+   "cells": 1100,
+   "bytes": 306353
+  },
+  {
+   "run": "paid-zi-nodeup",
+   "cells": 354,
+   "bytes": 160499
+  },
+  {
+   "run": "paid-schelling-python",
+   "cells": 329,
+   "bytes": 160465
+  },
+  {
+   "run": "paid-schelling-minimal",
+   "cells": 560,
+   "bytes": 131207
+  },
+  {
+   "run": "paid-schelling-llama-t0-minimal",
+   "cells": 275,
+   "bytes": 80768
+  },
+  {
+   "run": "paid-schelling-llama-t0-rich",
+   "cells": 275,
+   "bytes": 79749
+  },
+  {
+   "run": "paid-schelling-llama-v1-minimal",
+   "cells": 275,
+   "bytes": 75473
+  },
+  {
+   "run": "paid-schelling-llama-v1",
+   "cells": 275,
+   "bytes": 74482
+  },
+  {
+   "run": "paid-zi-v1-python",
+   "cells": 125,
+   "bytes": 67419
+  },
+  {
+   "run": "paid-dga-v1-python",
+   "cells": 125,
+   "bytes": 67062
+  },
+  {
+   "run": "paid-schelling-pynative-rich-v1",
+   "cells": 125,
+   "bytes": 64664
+  },
+  {
+   "run": "paid-schelling-pynative-minimal-v1",
+   "cells": 125,
+   "bytes": 64287
+  },
+  {
+   "run": "paid-sugarscape-v1",
+   "cells": 134,
+   "bytes": 37142
+  },
+  {
+   "run": "paid-schelling-llama-v1-python",
+   "cells": 25,
+   "bytes": 13202
+  },
+  {
+   "run": "paid-schelling-llama-v1-minimal-python",
+   "cells": 25,
+   "bytes": 13182
+  },
+  {
+   "run": "paid-schelling-testAB-python",
+   "cells": 25,
+   "bytes": 12607
+  },
+  {
+   "run": "paid-schelling-testAB",
+   "cells": 50,
+   "bytes": 11322
+  },
+  {
+   "run": "paid-schelling-pynative-v1",
+   "cells": 18,
+   "bytes": 9416
+  },
+  {
+   "run": "paid-schelling-pynative-v1cap",
+   "cells": 15,
+   "bytes": 7832
+  },
+  {
+   "run": "paid-schelling-clean-v1-python",
+   "cells": 1,
+   "bytes": 510
+  }
+ ]
+}
