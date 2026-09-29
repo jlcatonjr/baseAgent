@@ -6,8 +6,10 @@ from experiments.harness.spec import REGISTRY_PATH, get_spec, load_registry
 
 def test_prompt_regime_column_exists_and_is_blank_for_existing_rows():
     with open(REGISTRY_PATH, newline="") as f:
-        header = next(csv.reader(f))
+        rows = list(csv.reader(f))
+    header = rows[0]
     assert header[-1] == "prompt_regime"
+    assert all(len(r) == len(header) for r in rows if r), "every row is padded to the header width"
     specs = load_registry()
     assert all(s.prompt_regime == "" for s in specs if not s.id.startswith("ZI-E1"))
 
