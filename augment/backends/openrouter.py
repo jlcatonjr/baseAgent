@@ -226,6 +226,10 @@ class _Base:
             raise BackendError(scrub(f"HTTP {status}: API error {code}: {msg}", key)[:300])
         return d, len(raw)
 
+    def build_request(self, prompt: str) -> dict:
+        """The exact JSON body `answer(prompt)` would send (no key, no headers); for spend reservations."""
+        return self._request(str(prompt))
+
     def answer(self, prompt: str, *, sampling: object = None) -> Reply:
         if sampling:
             # A handle's sampling profile could override the frozen profile; refused (fail-closed).

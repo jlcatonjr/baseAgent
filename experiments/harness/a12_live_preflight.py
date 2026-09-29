@@ -20,8 +20,9 @@ What `--live` does
 
 Spend control (enforced in code BEFORE each call; cumulative across processes and runs of this script)
 ---------------------------------------------------------------------------------------------------------
-A ledger file (default `tmp/a12-preflight/ledger.jsonl`, gitignored) holds a `reserve` record before every call and
-a `settle` record after it. The committed spend is the sum of settled costs plus every unsettled reservation
+One FIXED ledger file (`tmp/a12-preflight/ledger.jsonl` under the repository root, gitignored; there is no option
+to point elsewhere, so the cap cannot be reset by choosing a fresh ledger) holds a `reserve` record before every
+call and a `settle` record after it. The committed spend is the sum of settled costs plus every unsettled reservation
 (a crash mid-call keeps its reservation). A call is refused if committed + its reservation would exceed the cap.
   * chat reservation = (request bytes + 64) x the prompt price + max_tokens x the completion price, where each price
     is the MAX of the frozen endpoint snapshot's price and Kevin Vallier's shipped price list
@@ -29,7 +30,9 @@ a `settle` record after it. The committed spend is the sum of settled costs plus
   * Jev reservation = the serialized request's bytes (>= its tokens) x Jev's input price — from Kevin's price list
     if it lists `typesafe/jev-1.13`, else from the frozen snapshot (Kevin's 2026-09-29 list carries only
     `typesafe/jev-router`, so the snapshot price is what applies today).
-Settlement uses the receipt's `usage.cost`; if absent, the reservation stands.
+A missing or zero price fails CLOSED (the run aborts before any call) rather than reserving $0.
+Settlement uses the receipt's `usage.cost`; if absent (including the negative call's error response), the
+reservation stands.
 """
 from __future__ import annotations
 
@@ -81,13 +84,6 @@ def read_env_key(env_path: pathlib.Path) -> str:
 
 
 # ------------------------------------------------------------------------------------------ prices
-def _snapshot_prices(slug: str, pin: str) -> tuple[float, float]:
-    data = OR._snapshot_data(OR.load_snapshot(slug))
-    ep = OR._pinned_endpoint(data, pin)
-    p = ep.get("pricing") or {}
-    return float(p.get("prompt", 0)) * 1e6, float(p.get("completion", 0)) * 1e6     # USD per million tokens
-
-
 def _kevin_prices(slug: str):
     try:
         d = json.loads(KEVIN_PRICES.read_text())
@@ -102,11 +98,23 @@ def _kevin_prices(slug: str):
     return None
 
 
-def prices(slug: str, pin: str) -> dict:
-    snap = _snapshot_prices(slug, pin)
+class PriceMissing(SystemExit):
+    """A required price is missing or zero: refuse to run rather than reserve $0."""
+
+
+def prices(slug: str, pin: str, *, need_completion: bool = True) -> dict:
+    """USD per million tokens; the MAX of the frozen snapshot and Kevin's price list. Fails closed on a missing or
+    zero prompt price, and on a missing or zero completion price when the call is completion-billed (chat)."""
+    try:
+        snap = OR.endpoint_prices(OR.load_snapshot(slug), pin)
+    except (OR.ProfileMismatch, ValueError, TypeError) as exc:
+        raise PriceMissing(f"ABORT: no usable snapshot price for {slug} @ {pin}: {exc}") from None
     kev = _kevin_prices(slug)
     pp = max(snap[0], kev[0]) if kev else snap[0]
     cp = max(snap[1], kev[1]) if kev else snap[1]
+    if not pp > 0 or (need_completion and not cp > 0):
+        raise PriceMissing(f"ABORT: missing or zero price for {slug} @ {pin} (prompt {pp}, completion {cp}); "
+                           "refusing to reserve $0")
     return {"prompt_usd_per_mtok": pp, "completion_usd_per_mtok": cp,
             "source": "max(snapshot, Kevin's price list)" if kev else "frozen snapshot (not in Kevin's list)"}
 
@@ -158,6 +166,16 @@ class Ledger:
             f.flush()
             return rid
 
+    def reserve_of(self, rid: str) -> float:
+        """The reservation recorded for `rid` (0.0 if none)."""
+        with self._locked() as f:
+            for ln in f.readlines():
+                if ln.strip():
+                    r = json.loads(ln)
+                    if r["j"] == "reserve" and r["id"] == rid:
+                        return r["usd"]
+        return 0.0
+
     def settle(self, rid: str, usd: float) -> None:
         with self._locked() as f:
             f.seek(0, 2)
@@ -197,18 +215,17 @@ def _chat_body(prompt: str, pin: str) -> bytes:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="A12 live preflight (hard cap $0.40). Dry run unless --live.")
     ap.add_argument("--live", action="store_true", help="make the paid calls (requires @security clearance, step 8a)")
-    ap.add_argument("--ledger", default=str(DEFAULT_LEDGER))
     ap.add_argument("--out", default=None, help="receipt summary JSON (default: next to the ledger)")
     a = ap.parse_args(argv)
 
-    chat_pr, jev_pr = prices(LLAMA, PIN), prices(JEV, "typesafe")
+    chat_pr, jev_pr = prices(LLAMA, PIN), prices(JEV, "typesafe", need_completion=False)   # Jev: input-billed
     chat_prompts, jev_prompts = kevin_prompts(N_CHAT, "B"), kevin_prompts(N_JEV, "A")
     worst = sum(_reserve_chat(len(_chat_body(p, PIN)), chat_pr, CHAT_PROFILE["max_tokens"]) for p in chat_prompts)
     worst += _reserve_chat(len(_chat_body(chat_prompts[0], NEGATIVE_PIN)), chat_pr, CHAT_PROFILE["max_tokens"])
     jev_be_dry = OR.JevBackend.from_profile(JEV_PROFILE, key="unused", transport=lambda *a: (0, b""))
-    worst += sum(len(json.dumps(jev_be_dry._request(p), ensure_ascii=False, separators=(",", ":")).encode())
+    worst += sum(len(json.dumps(jev_be_dry.build_request(p), ensure_ascii=False, separators=(",", ":")).encode())
                  * jev_pr["prompt_usd_per_mtok"] / 1e6 for p in jev_prompts)
-    ledger = Ledger(pathlib.Path(a.ledger), CAP_USD)
+    ledger = Ledger(DEFAULT_LEDGER, CAP_USD)
     print(f"plan: {N_CHAT} chat ({LLAMA} pinned {PIN}), 1 negative (pinned {NEGATIVE_PIN}), {N_JEV} Jev ({JEV})")
     print(f"prices: chat {chat_pr}; jev {jev_pr}")
     print(f"worst-case reservation this run: ${worst:.6f}; ledger committed so far: ${ledger.committed():.6f}; "
@@ -222,17 +239,17 @@ def main(argv=None) -> int:
 
     # chat, through the canonical mediated path
     chat_be = OR.ChatBackend.from_profile(CHAT_PROFILE, key=key)
-    served_name = OR._pinned_endpoint(OR._snapshot_data(OR.load_snapshot(LLAMA)), PIN).get("provider_name")
+    served_name = OR.pinned_endpoint(OR.snapshot_data(OR.load_snapshot(LLAMA)), PIN).get("provider_name")
     cap = CapabilityManager(chat_be).grant("a12-preflight")
     for i, p in enumerate(chat_prompts):
         rid = ledger.reserve(_reserve_chat(len(_chat_body(p, PIN)), chat_pr, CHAT_PROFILE["max_tokens"]), f"chat {i}")
         r = cap.ask(p)
         if not r.is_ok:
-            ledger.settle(rid, ledger_reserve_of(ledger, rid))
+            ledger.settle(rid, ledger.reserve_of(rid))
             failures.append(f"chat {i}: {r.error!r}")
             continue
         m = r.meta or {}
-        ledger.settle(rid, m["cost"] if "cost" in m else ledger_reserve_of(ledger, rid))
+        ledger.settle(rid, m["cost"] if "cost" in m else ledger.reserve_of(rid))
         ok = str(m.get("provider") or "").lower() == str(served_name).lower() and bool(m.get("model"))
         if not ok:
             failures.append(f"chat {i}: served provider {m.get('provider')!r} (pinned {PIN} = {served_name!r}), "
@@ -246,14 +263,14 @@ def main(argv=None) -> int:
         status, out = OR.curl_transport(OR.CHAT_URL, body, dict(OR.METADATA_HEADER), key, 60)
         d = json.loads(out.decode() or "{}")
     except (OR.BackendError, ValueError) as exc:
-        status, d = None, {"error": {"message": OR._scrub(str(exc), key)}}
+        status, d = None, {"error": {"message": OR.scrub(str(exc), key)}}
     u = d.get("usage") if isinstance(d.get("usage"), dict) else {}
-    ledger.settle(rid, float(u["cost"]) if isinstance(u.get("cost"), (int, float)) else 0.0 if d.get("error")
-                  else ledger_reserve_of(ledger, rid))
+    # settle at the reported cost; with none reported (the expected error response) the reservation stands
+    ledger.settle(rid, negative_settlement(u, ledger.reserve_of(rid)))
     err = d.get("error")
     neg = {"kind": "negative", "pin": NEGATIVE_PIN, "http_status": status,
-           "error": OR._scrub(json.dumps(err), key)[:300] if err else None,
-           "served": OR._served_provider(d) if not err else None}
+           "error": OR.scrub(json.dumps(err), key)[:300] if err else None,
+           "served": OR.served_provider(d) if not err else None}
     receipts.append(neg)
     if not err:
         failures.append(f"negative: the call pinned to {NEGATIVE_PIN} SUCCEEDED (served {neg['served']!r}) — "
@@ -263,15 +280,15 @@ def main(argv=None) -> int:
     jev_be = OR.JevBackend.from_profile(JEV_PROFILE, key=key)
     jcap = CapabilityManager(jev_be).grant("a12-preflight-jev")
     for i, p in enumerate(jev_prompts):
-        nbytes = len(json.dumps(jev_be._request(p), ensure_ascii=False, separators=(",", ":")).encode())
+        nbytes = len(json.dumps(jev_be.build_request(p), ensure_ascii=False, separators=(",", ":")).encode())
         rid = ledger.reserve(nbytes * jev_pr["prompt_usd_per_mtok"] / 1e6, f"jev {i}")
         r = jcap.ask(p)
         if not r.is_ok:
-            ledger.settle(rid, ledger_reserve_of(ledger, rid))
+            ledger.settle(rid, ledger.reserve_of(rid))
             failures.append(f"jev {i}: {r.error!r}")
             continue
         m = r.meta or {}
-        ledger.settle(rid, m["cost"] if "cost" in m else ledger_reserve_of(ledger, rid))
+        ledger.settle(rid, m["cost"] if "cost" in m else ledger.reserve_of(rid))
         if not isinstance(m.get("distribution"), (dict, list)) or m.get("draw") is None:
             failures.append(f"jev {i}: no distribution/draw recorded")
         receipts.append({"kind": "jev", "reply": r.value, **m})
@@ -282,8 +299,8 @@ def main(argv=None) -> int:
                "chat_profile": CHAT_PROFILE, "jev_profile": JEV_PROFILE,
                "chat_effective_settings": chat_be.effective_settings(), "receipts": receipts, "failures": failures}
     text = json.dumps(summary, indent=1, sort_keys=True)
-    assert key not in text
-    out_path = pathlib.Path(a.out) if a.out else pathlib.Path(a.ledger).with_name(
+    ensure_no_key(text, key)
+    out_path = pathlib.Path(a.out) if a.out else DEFAULT_LEDGER.with_name(
         f"receipts-{summary['when'].replace(':', '')}.json")
     out_path.write_text(text + "\n")
     print("receipts:")
@@ -303,14 +320,16 @@ def main(argv=None) -> int:
     return 0
 
 
-def ledger_reserve_of(ledger: Ledger, rid: str) -> float:
-    with ledger._locked() as f:
-        for ln in f.readlines():
-            if ln.strip():
-                r = json.loads(ln)
-                if r["j"] == "reserve" and r["id"] == rid:
-                    return r["usd"]
-    return 0.0
+def negative_settlement(usage: dict, reserved: float) -> float:
+    """The negative call settles at its reported `usage.cost`, else at its reservation (never at $0)."""
+    c = usage.get("cost") if isinstance(usage, dict) else None
+    return float(c) if isinstance(c, (int, float)) and not isinstance(c, bool) else reserved
+
+
+def ensure_no_key(text: str, key: str) -> None:
+    """Explicit (not `assert`, which -O strips): refuse to write anything that contains the key."""
+    if key and key in text:
+        raise SystemExit("ABORT: the receipt summary would contain the key; nothing written")
 
 
 if __name__ == "__main__":
