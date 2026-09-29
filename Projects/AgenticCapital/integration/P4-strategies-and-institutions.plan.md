@@ -1,6 +1,6 @@
 # P4 — Kevin's CDA, strategies and the call auction as reusable Python models
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p4-models` · **Status:** REVISED v2 (after `@adversarial` and
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p4-models` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial` and
   `@conflict-auditor`, 2026-09-29)
 - **Language:** Python (operator directive: Kevin's language). **`models/zi_traders.py` is not edited.**
 
@@ -22,7 +22,7 @@ which differs from `run_period` (grid, menus, turns, capacity stop, late-fill bo
 - `capabilities.py` — `ShoutFeed` capability: delivers public events to subscribed learners (ZIP, GD).
 - `model.py` — `CDAMarketModel(Model)`: its own `__init__` (no monkeypatching) that takes
   `schedule` (values, costs), `institution` (§3), `strategies` (a per-trader strategy mix), `information`
-  (P3 treatment, default `"none"`), `seed`; reuses `Market` pieces, `MarketHandle`, `ZITrader`,
+  (P3 treatment, default `"none"`), `seed`; **Composition (same sentence in metaplan, P3, P4):** P4 step 1 ships `CDAMarketModel(information="none")` with a hook that calls `models.cda.information.mint(model, trader, treatment)`; P3 owns `information.py` only and never edits `model.py`. P4 records the treatment in trace metadata; reuses `Market` pieces, `MarketHandle`, `ZITrader`,
   `competitive_equilibrium` and `RandomActivation` from `zi_traders.py`; ports `run_period`.
 - **Golden test:** with `institution="harness"`, the symmetric `make_schedule()`, all ZI-C and the same seed,
   transactions are byte-identical to `ZIMarketModel` (proves the port did not drift).
@@ -81,5 +81,5 @@ belief monotonicity on the grid; seeds reproducible.
 | 3 | Strategies ZI-U, TAKE, ZIP, GD | 1 |
 | 4 | Parity harness (draw-level, fallback statistical) | 2, 3, P1 |
 | 5 | `call` institution + rule tests | 1 |
-| 6 | Traces, registry rows (after P2), citations | 1–5, P2 |
+| 6 | Traces, registry rows (after P2 merged), citations via `@reference-manager` | 1–5, P2 |
 | 7 | `@code-hygiene`; merge | all |

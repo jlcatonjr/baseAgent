@@ -1,6 +1,6 @@
 # P6 — Close-out and hand-back
 
-- **Parent:** `00-metaplan.md` · **Status:** REVISED v2 · **Runs last.**
+- **Parent:** `00-metaplan.md` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) · **Runs last.**
 
 ## Steps
 

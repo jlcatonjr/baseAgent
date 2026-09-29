@@ -1,6 +1,6 @@
 # AgenticCapital integration — metaplan (coordination of plans P0–P6)
 
-- **Date:** 2026-09-29 · **Owner:** baseAgent orchestrator for James Caton (harness) · **Status:** REVISED v2
+- **Date:** 2026-09-29 · **Owner:** baseAgent orchestrator for James Caton (harness) · **Status:** REVISED v3 (second `@conflict-auditor` pass applied)
   (after four `@adversarial` reviews, a `@conflict-auditor` pass, two `@security` gate reviews and an OpenRouter
   docs check, 2026-09-29)
 - **Written for:** James Caton (harness), Kevin Vallier (simulation; GitHub `selfreferencing`), John Schuler
@@ -30,14 +30,17 @@
 | **P0** Decisions packet | Decisions only people can make, stated neutrally with a separate recommendation | `P0-decisions-packet.md` |
 | **P6** Close-out | Memo to Kevin and John (offers, not assignments), finalized P0, summary, final audit, merges | memo, summary |
 
+**Composition (same sentence in metaplan, P3, P4):** P4 step 1 ships `CDAMarketModel(information="none")` with a hook that calls `models.cda.information.mint(model, trader, treatment)`; P3 owns `information.py` only and never edits `model.py`.
+
 ## 3. Dependencies and order
 
 ```
 P1 ──────────────► P2 step 7 (compatibility)      P1 ──► P4 step 4 (parity; needs Kevin's code + controls)
-P2 step 5 (registry column) ──► P4 step 6, P3 step 5 (registry rows)
-P4 step 1 (model core) ──► P3 step 3 (wiring)  ──► P4/P3 merged ──► P5 steps 3–6 (host worlds)
+P2 merged (registry column) ──► P4 step 6, P3 step 5 (registry rows)
+P4 step 1 (model core) ──► P3 steps 3–5 (P3 branches from ac-p4-models; merges after P4) 
+P4 merged ──► P5 host worlds (P5 does not need P3: the information treatment is deferred there)
 P2 merged (Node receipts) ──► P5 step 7 (live cell)      P5 steps 1–2 (installer, rebuild): start now
-P0: drafted early, finalized after P3/P4         P6: last
+P0: drafted early, finalized after P2–P4         P6: after P0–P5
 ```
 
 Lanes: **P1 first** (small, unblocks two steps). Then **P2 and P4 in parallel**, with P3's view code in parallel
@@ -52,11 +55,14 @@ P3/P4.
 | `augment/backends/openrouter.py`, `augment/backends/snapshots/` | P2 | new |
 | `experiments/battery/openrouter_backend.mjs` | P2 | opt-in options + Jev cost fix only; P5 consumes |
 | `experiments/harness/registry.csv`, `spec.py` | P2 (column) → P3/P4 (rows) | rows rebase on P2 |
-| `models/cda/` (package) | P4; `models/cda/information.py` P3 | new |
+| `models/cda/` (package, incl. `model.py` and its trace output) | P4 | new; P3 never edits `model.py` |
+| `models/cda/information.py` | P3 | new; called through P4's hook |
+| `wasm/wasm-artifacts/` (rebuilt components; gitignored) and P5's offline fail-closed JS test | P5 | build outputs are not committed |
+| `experiments/harness/a12_live_preflight.py` | P2 | live preflight script (not under `scripts/`, which `researchteam update` manages) |
 | `wasm/demo/model-hosts.mjs`, driver flags, `wasm/experiments/baseline-battery.mjs`, `experiments/battery/paid_cell.mjs` | P5 | additive |
 | `wasm/scripts/00-install-toolchain.sh`, `wasm/scripts/build-endojs.sh`, `wasm/endojs/` lockfile | P5 | security fixes |
 | `pytest.ini`, `Projects/AgenticCapital/.gitignore` | P1 | `testpaths = tests`; ignore `experiment1/baseAgent/` |
-| `Projects/AgenticCapital/experiment1/**` | P1 (merge only) | read-only for everyone else; Kevin's pre-registered code |
+| Files added by Kevin's branches (`experiment1/**`, the Struski review and script, the Vernon Smith note) | P1 (merge only) | read-only for everyone else |
 | `Projects/AgenticCapital/references/bibliography.bib` | `@reference-manager` (for P3/P4) | created if absent |
 | `tests/test_*.py` for each plan | that plan | new files only |
 | `Projects/AgenticCapital/integration/**` | orchestrator; P2 writes `harness-a12-v1-repin.md` | |
@@ -68,9 +74,10 @@ P3/P4.
 - **Human decisions (P0):** not needed for implementation; needed before paid experiment runs.
 - **Security:** Kevin's merge — CONDITIONAL PASS, condition met (133 compressed files scanned, 0 hits), recorded;
   the history scan is part of P1. Toolchain installer — **HALT**, recorded; P5 patches it and requests
-  re-review before any install. Key handling — review of P2's Python backend and the Node path before live calls.
+  re-review before any install. Key handling — `@security` reviews P2's Python backend and the Node path **before** P2 step 8 and P5's live cell.
 - **Hygiene (Rule 2):** `@code-hygiene` on each code branch before merge.
-- **Spend:** enforced in code before each call, per process: P2 ≤ $0.40, P5 ≤ $0.15 (total ≤ $0.55 of the $1
+- **Spend:** enforced in code before each call, cumulative per plan across all its processes (chat and Jev):
+  P2 ≤ $0.40, P5 ≤ $0.15 (total ≤ $0.55 of the $1
   approved). Cheap non-reasoning models; key from `.env` read inside the process; actual spend reported.
 
 ## 6. Verification ladder

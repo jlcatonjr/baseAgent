@@ -1,6 +1,6 @@
 # P0 — Decisions packet (plan)
 
-- **Parent:** `00-metaplan.md` · **Status:** REVISED v2 · **Output:** `P0-decisions-packet.md`, finalized after
+- **Parent:** `00-metaplan.md` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) · **Output:** `P0-decisions-packet.md`, finalized after
   P2–P4 so its facts cite what was built.
 - Every decision is stated neutrally; recommendations sit in their own column and are labelled as such. None of
   these is presented as made.
@@ -16,7 +16,11 @@
 | Whether to adopt Kevin's `run_period` fixes (settlement, capacity stop, transition check) into the harness (A12 item 7) | Jim | §A12 item 7 |
 | Profile key names added by P2 (`reasoning`, `jev_instruction`) | Kevin, Jim | P2 |
 | Whether and when to re-pin to `harness-a12-v1` (changes `CODE_ID`; the pre-registration cites the config hash) | Kevin | P2 re-pin manifest |
-| Consent to, and attribution for, porting Kevin's unpublished strategies into `models/cda/` | Kevin | P4 |
+| Confirm the attribution and terms for P4's port of Kevin's strategies (P4 proceeds under Jim's directive with attribution; not a merge gate) | Kevin | P4 |
+| Offer: wire P3's views into Kevin's renderer (changes pre-registered `prompts.py` and golden prompts) | Kevin | P3, P6 |
+| Offer: point Experiment 1 at the in-repo harness instead of a nested clone | Kevin | P6 |
+| Add `augment/backends/openrouter.py` to `HARNESS_FILES` | Kevin | P2 re-pin manifest |
+| The exact `jev_instruction` sentence | Jim, Kevin | P2 |
 | Red-team round 6 questions (A13) | all | §A13 |
 | Public timestamp (OSF or arXiv) for priority on the entry/exit design | all | Struski review §9 |
 | Ratify capacity Q with rent c, σ and the price band; attribution fence; four drills | all | `HARNESS_ALIGNMENT.md` |

@@ -1,8 +1,9 @@
 # P5 — WebAssembly compatibility for Kevin's models (minimal, cheap)
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p5-wasm` · **Status:** REVISED v2 (after `@adversarial`,
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p5-wasm` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial`,
   `@conflict-auditor` and a `@security` HALT on the toolchain installer, 2026-09-29)
-- **Depends on:** P4 (semantics to mirror), P2 merged (Node backend receipts, for the live step).
+- **Depends on:** P4 merged (semantics to mirror; not P3 — the information treatment is deferred here), P2
+  merged (Node backend receipts, for the live step).
 
 ## Why it stays cheap
 
@@ -43,9 +44,9 @@ and neither guest code nor the WIT contract changes.
 6. **Python↔JS comparison:** load one shared schedule fixture in both; report ZI-C and ZIP efficiency and mean
    price side by side over 30 seeds with 95% intervals. Reported, not asserted: the JS and Python random
    generators and activation orders differ.
-7. **LLM seam, live, cheap:** after P2 merges, `paid_cell.mjs --seam cda --cap 0.15 --percell 40 --ticks 1`
+7. **LLM seam, live, cheap:** after P2 merges, `paid_cell.mjs --seam cda --substrate <rebuilt component> --model <cheap slug> --cap 0.15 --percell 40 --ticks 1`
    with one cheap non-reasoning model through a real component; key loaded from `.env` into that process only;
-   receipts record the served provider and model (P2). Fail-closed is proven offline with a stub backend
+   receipts record the served provider and model (P2); `@security` reviews the Node key path first. Fail-closed is proven offline with a stub backend
    (pattern: `experiments/battery/test_failclosed.mjs`), and live only via per-cell cap exhaustion.
 8. `@code-hygiene`; merge.
 

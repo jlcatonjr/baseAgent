@@ -1,6 +1,6 @@
 # P2 — Harness model access for Experiment 1 (Kevin's A12 items 1–6)
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p2-harness` · **Status:** REVISED v2 (after `@adversarial`,
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p2-harness` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial`,
   `@conflict-auditor` and an OpenRouter docs check, 2026-09-29)
 - **Requirements:** Experiment 1 spec Part A §A12 items 1–6, Part B §B1 items 2–4.
 
@@ -64,7 +64,8 @@
 4. **Registry:** `prompt_regime` column in `experiments/harness/registry.csv` (blank for existing rows), exposed
    by `spec.py`; rows for Experiment 1 Tier A and Tier B.
 5. **Guard test** `tests/test_harness_pin_guard.py` (internal hygiene): the eight pinned files other than
-   `augment/manager.py` are byte-identical to `7cc1600`. Also run on the P3 and P4 branches.
+   `augment/manager.py` are byte-identical to `7cc1600`. It exists once P2 merges; P3 and P4 run it after rebasing
+   onto that `main`.
 6. **Tag and re-pin manifest,** after the live preflight: annotated tag `harness-a12-v1`;
    `integration/harness-a12-v1-repin.md` with the full 40-character commit, the new sha256 of each pinned file,
    the re-pin procedure (check out detached at the tag, edit `harness.commit`, re-freeze before any screen or
@@ -81,8 +82,10 @@
   `main` after P1) with a `git archive` export of the `ac-p2-harness` head at `./baseAgent`. Kevin's real
   `MediatedClient` drives the new backend over a scripted transport; assert `meta` reaches the receipts, the
   cost and drift readers accept it, and replay equality holds.
-- **Live preflight (hard cap $0.40):** spend enforced in code before each call (reserve `max_tokens` × the
-  snapshot's listed price, refuse at the cap). One cheap non-reasoning open-weights model served by several
+- **Live preflight (hard cap $0.40, cumulative across chat and Jev):** spend enforced in code before each call —
+  chat: reserve `max_tokens` × the snapshot's listed prices plus the prompt; Jev (input-billed): reserve the
+  serialized request's tokens × Jev's input price from Kevin's shipped price list
+  (`experiment1/results/pricing/openrouter_models_20260929.json`) — and refuse at the cap. One cheap non-reasoning open-weights model served by several
   providers, pinned to one; a few calls; assert served provider = pinned, `model` recorded. One negative call
   pinned to a provider that does not serve the model must error (fallbacks off). A few Jev calls (input-only
   billing) with `distribution` recorded. The key is read from `.env` inside the Python process, not exported.
@@ -106,5 +109,6 @@ A12 item 7 (adopting Kevin's `run_period` fixes into the harness) is Jim's decis
 | 5 | Registry column + rows | — |
 | 6 | Guard test | 1 |
 | 7 | Compatibility test with Kevin's `MediatedClient` | 3, P1 |
-| 8 | Live preflight ($0.40 cap) | 3 |
-| 9 | Security + hygiene; merge; tag; re-pin manifest | all |
+| 8a | `@security` key-handling review (Python backend) | 3 |
+| 8 | Live preflight (`experiments/harness/a12_live_preflight.py`; $0.40 cumulative) | 3, 8a |
+| 9 | `@code-hygiene`; merge; tag; re-pin manifest | all |

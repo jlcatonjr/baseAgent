@@ -1,6 +1,6 @@
 # P3 — Hayek information treatment as capability grants
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p3-hayek` · **Status:** REVISED v2 (after `@adversarial` and
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p3-hayek` (branched from `ac-p4-models`) · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial` and
   `@conflict-auditor`, 2026-09-29)
 - **Source:** Vernon Smith program note §2 (Smith 1982, the Hayek hypothesis). Under private information the
   trader knows its own value, the standing quotes and the public history; under complete information "all
@@ -16,9 +16,9 @@
 
 ## Design (`models/cda/information.py`; composes with P4's `CDAMarketModel`)
 
-P4's model takes `information ∈ {"none", "private", "complete"}` and mints these capabilities per trader at
-construction, as endowments (`HARNESS_ALIGNMENT.md` §4). `"none"` mints nothing and must leave outcomes
-identical to the model without the parameter.
+**Composition (same sentence in metaplan, P3, P4):** P4 step 1 ships `CDAMarketModel(information="none")` with a hook that calls `models.cda.information.mint(model, trader, treatment)`; P3 owns `information.py` only and never edits `model.py`. Treatments: `information ∈ {"none", "private", "complete"}`; capabilities are minted per trader at
+construction, as endowments (`HARNESS_ALIGNMENT.md` §4). `"none"` mints nothing. The treatment is recorded in
+the model's trace metadata by P4's trace output.
 
 - `HistoryView` — the public record: trades so far (prices, by period) and, because every shout is public in an
   oral double auction, the public shout events from P4's `ShoutFeed`. `recent_trades(k)`, `recent_shouts(k)`,
@@ -53,7 +53,7 @@ which views exist and how their renderer can read them through grants.
 | # | Step | Depends |
 |---|---|---|
 | 1 | Verify Smith 1982 design via `@reference-manager` | — |
-| 2 | Views + `render_information` against plain `Market` fixtures (unit tests) | — |
-| 3 | Wire into `CDAMarketModel(information=…)`; `InformedLLMTrader` | P4 step 1 |
+| 2 | Trade history, `OwnQuoteView`, `render_information` against plain `Market` fixtures (unit tests) | — |
+| 3 | `ScheduleView` (content per step 1), shout history via P4's `ShoutFeed`, `mint()`; `InformedLLMTrader` | 1, P4 step 1 |
 | 4 | Placebo, manipulation and authority-surface tests | 3 |
-| 5 | Registry row, trace flag; `@code-hygiene`; merge | 4, P2 |
+| 5 | Registry row (after P2 merged); `@code-hygiene`; merge after P4 | 4, P2, P4 |
