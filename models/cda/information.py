@@ -1,26 +1,375 @@
-"""Information-treatment hook for `CDAMarketModel` — **minimal stub shipped by P4; P3 replaces this file.**
+"""Information treatments as capability grants (P3: the Hayek hypothesis, Smith 1982).
 
 Composition (same sentence in the metaplan, P3 and P4): P4 step 1 ships `CDAMarketModel(information="none")`
 with a hook that calls `models.cda.information.mint(model, trader, treatment)`; P3 owns `information.py` only and
-never edits `model.py`.
+never edits `model.py`. `mint` is called once per trader at construction, after the base endowment (market
+handle, RNG, optional ShoutFeed, and for LLM traders the mediated `model` handle) is granted, and returns the
+extra capabilities (name -> capability) the model adds with `Endowment.augmented`. It consumes **no random
+draws** (the placebo check in `tests/test_cda_information.py`).
 
-This stub defines the contract P3 must keep: `mint` is called once per trader at construction, after the trader's
-base endowment (market handle, RNG, optional ShoutFeed) is granted, and returns a mapping of extra capabilities
-(name -> capability) that the model adds to the trader's endowment. It must consume no random draws (P3's placebo
-check). Under `"none"` it grants nothing; the other treatments are P3's (`HistoryView`, `OwnQuoteView`,
-`ScheduleView`) and raise `NotImplementedError` here.
+Treatment grammar (the string passed as `CDAMarketModel(information=...)`; `TREATMENT_STRINGS` is the single
+source of the accepted values)::
+
+    treatment := "none" | arm | arm "+tierb"
+    arm       := "private" | "complete:aggregate" | "complete:named"
+
+* ``"none"`` — nothing is minted (the prompt is byte-identical to `LLMTrader`'s).
+* ``"private"`` (Smith's private-information arm) — `own_valuation` (`OwnValuationView`: the holder's own value
+  or cost) and `history` (`HistoryView`: **trades only**, prices by period). The standing bid and ask already
+  reach the trader through its `MarketHandle`.
+* ``"complete:aggregate"`` / ``"complete:named"`` — the private views plus `schedule` (`ScheduleView`) with the
+  stated content; under ``named`` the `own_valuation` view also reveals which trader id is the holder's. The
+  content choice travels **inside the treatment string** so that it reaches `mint` without any change to
+  `model.py`, and P4's trace metadata (`information=`) records it verbatim. A bare ``"complete"`` is an error:
+  what subjects saw under complete information in Smith (1982) is UNVERIFIED (the paper is closed-access; see
+  `Projects/AgenticCapital/integration/P3-smith1982-verification.md`), so the content must be chosen explicitly.
+* ``"<arm>+tierb"`` — the arm plus Kevin Vallier's **Tier-B** additions, which are not part of Smith's design:
+  `shouts` (`ShoutView`: every public shout, including rejected ones) and `own_quote` (`OwnQuoteView`: whether the
+  standing quote on the holder's side is its own; Kevin's prompt marks quotes "yours" / "not yours"). Keeping them
+  behind an explicit suffix keeps the none-vs-private contrast free of Tier-B confounds.
+
+`ScheduleView` content: ``"named"`` returns every trader's value or cost list tagged by trader id;
+``"aggregate"`` returns only the sorted demand and supply steps, with no identities. ``"aggregate"`` is
+implemented as a **narrowing** of ``"named"`` (`ScheduleView.narrow("aggregate")`); widening is refused. Units per
+trader and the number of periods are parameters of the view (`CDAMarketModel` holds one unit per trader).
+
+`render_information(views)` turns a mapping of these views into prompt text; the history caps `MAX_TRADES` and
+`MAX_SHOUTS` are stated in the rendered headers so they are visible in every prompt. `InformedLLMTrader` is an
+LLM trader whose `_choose_price` appends that text to the handle-based context. Use it as
+`CDAMarketModel(llm_agents=True, backend=..., llm_agent_cls=InformedLLMTrader, information=...)`. Minting a
+non-"none" treatment for a plain `LLMTrader` (which would never read the views) raises.
+
+Institutions: the history is read from the public event log, which the ``"harness"`` and ``"kevin_cda"``
+institutions publish; the ``"call"`` market publishes no events, so its histories are empty.
+
+Honest ceiling (as `baseagent/capability.py` states): in Python these views are discipline, not a runtime
+boundary. Each view's public methods return only public data or data about the holder itself; the underlying
+market and schedule remain reachable through private attributes. A real boundary is the WASM or SES tier.
 """
 from __future__ import annotations
 
-TREATMENTS = ("none", "private", "complete")
+import pathlib
+import sys
+from typing import Iterable, Mapping, Sequence
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+
+from baseagent import Capability  # noqa: E402
+
+from models.cda.capabilities import ShoutFeed  # noqa: E402
+from models.cda.market import ShoutEvent  # noqa: E402
+from models.zi_traders import LLMTrader  # noqa: E402
+
+#: `ScheduleView` contents. No default (the complete-information content is unverified).
+CONTENTS = ("aggregate", "named")
+#: Smith-design arms.
+ARMS = ("private",) + tuple(f"complete:{c}" for c in CONTENTS)
+#: Suffix that adds Kevin Vallier's Tier-B views (all public shouts, own-quote flag).
+TIERB = "+tierb"
+#: Every accepted treatment string (the single source).
+TREATMENT_STRINGS = ("none",) + ARMS + tuple(a + TIERB for a in ARMS)
+#: Endowment names the views are granted under (render order).
+VIEW_NAMES = ("own_valuation", "schedule", "history", "shouts", "own_quote")
+#: History caps shown in prompts (and stated in the rendered headers).
+MAX_TRADES = 20
+MAX_SHOUTS = 10
+
+
+# ------------------------------------------------------------------------------------------------
+# Views
+# ------------------------------------------------------------------------------------------------
+class OwnValuationView(Capability):
+    """The holder's own value (buyer) or cost (seller); under named content, also its trader id."""
+
+    __slots__ = ("_owner", "_reveal_id")
+
+    def __init__(self, owner, *, reveal_id: bool = False) -> None:
+        self._owner = owner
+        self._reveal_id = reveal_id
+
+    def role(self) -> str:
+        return self._owner.role
+
+    def valuation(self) -> int:
+        return self._owner.valuation
+
+    def trader_id(self):
+        """The holder's id in a named schedule, or None when the grant does not reveal it."""
+        return self._owner.aid if self._reveal_id else None
+
+
+class HistoryView(Capability):
+    """The public trade record: prices so far, by period (Smith's arms; no shouts, no identities).
+
+    Trades are the public ``shout`` events with outcome ``accepted`` (one per trade), read through a `ShoutFeed`
+    (read only; it never subscribes). The scan is incremental: only events published since the last call are
+    examined. The event log is never reset, so the history is retained across periods.
+    """
+
+    __slots__ = ("_feed", "_market", "_seen", "_trades")
+
+    def __init__(self, feed: ShoutFeed, market) -> None:
+        self._feed = feed
+        self._market = market          # read for the public clock and log length only
+        self._seen = 0
+        self._trades: list[tuple[int | None, int]] = []
+
+    def _all(self) -> list[tuple[int | None, int]]:
+        new = len(self._market.events) - self._seen
+        if new > 0:
+            for ev in self._feed.recent(new):
+                if ev.kind == "shout" and ev.outcome == "accepted":
+                    self._trades.append((ev.period, ev.trade_price))
+            self._seen += new
+        return self._trades
+
+    def recent_trades(self, k: int | None = None) -> tuple[tuple[int | None, int], ...]:
+        """The last `k` trades (all when k is None) as ``(period, price)``, oldest first."""
+        t = self._all()
+        return tuple(t if k is None else t[-k:] if k > 0 else ())
+
+    def trades_this_period(self) -> tuple[int, ...]:
+        """Prices of the trades in the current period (empty before the first period)."""
+        period = self._market.period
+        if period is None:
+            return ()
+        return tuple(p for per, p in self._all() if per == period)
+
+    def trades_by_period(self) -> dict[int | None, tuple[int, ...]]:
+        """All trade prices so far, grouped by period (a fresh dict; periods in order)."""
+        return group_by_period(self._all())
+
+
+class ShoutView(Capability):
+    """**Tier-B**: every public shout event (incl. rejected ones). No identity, no valuation."""
+
+    TIER = "B (Kevin Vallier's prompt; not in Smith 1982)"
+    __slots__ = ("_feed",)
+
+    def __init__(self, feed: ShoutFeed) -> None:
+        self._feed = feed
+
+    def recent_shouts(self, k: int | None = None) -> tuple[ShoutEvent, ...]:
+        """The last `k` public shout events (all when k is None), oldest first."""
+        return self._feed.recent(k)
+
+
+class OwnQuoteView(Capability):
+    """**Tier-B**: whether the standing quote on the holder's side of the book is the holder's own.
+
+    One bit about the holder itself and nothing about any other trader.
+    """
+
+    TIER = "B (Kevin Vallier's prompt; not in Smith 1982)"
+    __slots__ = ("_market", "_owner")
+
+    def __init__(self, market, owner) -> None:
+        self._market = market
+        self._owner = owner
+
+    def standing_quote_is_mine(self) -> bool:
+        book = self._market.best_bid if self._owner.role == "buyer" else self._market.best_ask
+        return book is not None and book[1].aid == self._owner.aid
+
+
+class ScheduleView(Capability):
+    """All values and costs (complete information). Minted only under ``"complete:<content>"``.
+
+    buyers / sellers: ``{trader_id: [unit values or costs, ...]}`` (any number of units per trader).
+    content: ``"named"`` (per-trader lists, tagged by trader id) or ``"aggregate"`` (sorted demand and supply
+        steps only). Required, no default.
+    periods: the number of periods the schedule is in force, or None when not stated.
+    """
+
+    __slots__ = ("_buyers", "_sellers", "_content", "_periods")
+
+    def __init__(self, buyers: Mapping[object, Sequence[int]], sellers: Mapping[object, Sequence[int]], *,
+                 content: str, periods: int | None = None) -> None:
+        if content not in CONTENTS:
+            raise ValueError(f"ScheduleView content must be one of {CONTENTS} (no default), got {content!r}")
+        self._buyers = {k: tuple(v) for k, v in buyers.items()}
+        self._sellers = {k: tuple(v) for k, v in sellers.items()}
+        self._content = content
+        self._periods = periods
+
+    @property
+    def content(self) -> str:
+        return self._content
+
+    @property
+    def periods(self) -> int | None:
+        return self._periods
+
+    def narrow(self, content: str) -> "ScheduleView":
+        """A view with the same schedule and narrower-or-equal content (named -> aggregate). Widening is refused."""
+        if content not in CONTENTS:
+            raise ValueError(f"unknown content {content!r}; expected one of {CONTENTS}")
+        if self._content == "aggregate" and content == "named":
+            raise PermissionError("cannot widen an aggregate ScheduleView to named")
+        return ScheduleView(self._buyers, self._sellers, content=content, periods=self._periods)
+
+    def demand(self) -> tuple[int, ...]:
+        """Demand steps: every buyer unit value, highest first (no identities)."""
+        return tuple(sorted((v for vs in self._buyers.values() for v in vs), reverse=True))
+
+    def supply(self) -> tuple[int, ...]:
+        """Supply steps: every seller unit cost, lowest first (no identities)."""
+        return tuple(sorted(c for cs in self._sellers.values() for c in cs))
+
+    def named(self) -> tuple[tuple[str, object, tuple[int, ...]], ...]:
+        """``(role, trader_id, units)`` for every trader, buyers first. Only under content ``"named"``."""
+        if self._content != "named":
+            raise PermissionError("this ScheduleView grants aggregate content only")
+        return (tuple(("buyer", k, v) for k, v in self._buyers.items())
+                + tuple(("seller", k, v) for k, v in self._sellers.items()))
+
+
+def group_by_period(trades: Iterable[tuple[object, int]]) -> dict:
+    """``[(period, price), ...]`` -> ``{period: (price, ...)}`` in first-seen period order."""
+    out: dict = {}
+    for per, p in trades:
+        out.setdefault(per, []).append(p)
+    return {per: tuple(ps) for per, ps in out.items()}
+
+
+# ------------------------------------------------------------------------------------------------
+# Minting
+# ------------------------------------------------------------------------------------------------
+def parse_treatment(treatment: str) -> tuple[str, str | None, bool]:
+    """``"none"`` -> ("none", None, False); ``"complete:named+tierb"`` -> ("complete", "named", True).
+
+    Strict: anything outside `TREATMENT_STRINGS` raises ValueError.
+    """
+    if treatment == "complete" or treatment == "complete" + TIERB:
+        raise ValueError(
+            "information treatment 'complete' needs an explicit ScheduleView content: 'complete:aggregate' or "
+            "'complete:named' (optionally with '+tierb'). What subjects saw under complete information is "
+            "unverified, so there is no default")
+    if not isinstance(treatment, str) or treatment not in TREATMENT_STRINGS:
+        raise ValueError(f"unknown information treatment {treatment!r}; expected one of {TREATMENT_STRINGS}")
+    tierb = treatment.endswith(TIERB)
+    arm = treatment[:-len(TIERB)] if tierb else treatment
+    base, _, content = arm.partition(":")
+    return base, (content or None), tierb
+
+
+def schedule_view(model, content: str) -> ScheduleView:
+    """The model's schedule as a `ScheduleView` (one unit per trader, ids as `CDAMarketModel` assigns them:
+    buyers ``0..nb-1`` then sellers; periods from `model.schedule_periods` when the model states it, else None).
+    ``"aggregate"`` is minted as a narrowing of ``"named"``."""
+    nb = len(model.values)
+    named = ScheduleView({k: [v] for k, v in enumerate(model.values)},
+                         {nb + k: [c] for k, c in enumerate(model.costs)},
+                         content="named", periods=getattr(model, "schedule_periods", None))
+    return named if content == "named" else named.narrow(content)
 
 
 def mint(model, trader, treatment: str) -> dict:
-    """Capabilities to add to `trader`'s endowment under `treatment` (stub: nothing under "none")."""
-    if treatment == "none":
+    """Capabilities to add to `trader`'s endowment under `treatment`. Consumes no random draws.
+
+    Raises TypeError when a non-"none" treatment is minted for an LLM trader that cannot read it (a plain
+    `LLMTrader`): the treatment would be granted but never reach the prompt (a silent null treatment).
+    """
+    base, content, tierb = parse_treatment(treatment)
+    if base == "none":
         return {}
-    if treatment in TREATMENTS:
-        raise NotImplementedError(
-            f"information treatment {treatment!r} is implemented by P3 (models/cda/information.py); "
-            "this P4 stub supports only 'none'")
-    raise ValueError(f"unknown information treatment {treatment!r}; expected one of {TREATMENTS}")
+    if isinstance(trader, LLMTrader) and not isinstance(trader, InformedLLMTrader):
+        raise TypeError(
+            f"information treatment {treatment!r} would be minted for {type(trader).__name__} {trader.aid}, "
+            "which never reads it (a silent null treatment); pass llm_agent_cls=InformedLLMTrader "
+            "(models.cda.information)")
+    caps = dict(own_valuation=OwnValuationView(trader, reveal_id=(content == "named")),
+                history=HistoryView(ShoutFeed(model.market), model.market))
+    if base == "complete":
+        caps["schedule"] = schedule_view(model, content)
+    if tierb:
+        caps["shouts"] = ShoutView(ShoutFeed(model.market))
+        caps["own_quote"] = OwnQuoteView(model.market, trader)
+    return caps
+
+
+# ------------------------------------------------------------------------------------------------
+# Rendering + the informed LLM trader
+# ------------------------------------------------------------------------------------------------
+def _join(xs) -> str:
+    return ", ".join(str(x) for x in xs)
+
+
+def _render_shout(ev: ShoutEvent) -> str:
+    what = "shout" if ev.kind == "shout" else "earlier"
+    tail = f" at {ev.trade_price}" if ev.outcome == "accepted" and ev.trade_price is not None else ""
+    return f"{what} {ev.side} {ev.price} {ev.outcome}{tail}"
+
+
+def render_information(views: Mapping[str, object]) -> str:
+    """Prompt text for the granted views (keys from `VIEW_NAMES`; others ignored). "" when none is granted."""
+    lines: list[str] = []
+    own = views.get("own_valuation")
+    if own is not None:
+        tid = own.trader_id()
+        if tid is not None:
+            lines.append(f"You are {own.role()} {tid} in the schedule below.")
+        lines.append(f"Your {'value' if own.role() == 'buyer' else 'cost'} is {own.valuation()}.")
+    sched = views.get("schedule")
+    if sched is not None:
+        if sched.content == "named":
+            parts = [f"{role} {tid}: {_join(units)}" for role, tid, units in sched.named()]
+            lines.append("Complete information, all values and costs by trader: " + "; ".join(parts) + ".")
+        else:
+            lines.append("Complete information, market demand steps (values, highest first): "
+                         f"{_join(sched.demand())}; supply steps (costs, lowest first): {_join(sched.supply())}.")
+        if sched.periods is not None:
+            lines.append(f"The schedule is in force for {sched.periods} periods.")
+    hist = views.get("history")
+    if hist is not None:
+        head = f"Public trade history (up to the last {MAX_TRADES} trades, prices by period)"
+        by = group_by_period(hist.recent_trades(MAX_TRADES))
+        lines.append(head + (": " + "; ".join(f"period {per}: {_join(ps)}" for per, ps in by.items()) + "."
+                             if by else ": no trades yet."))
+    shouts_view = views.get("shouts")
+    if shouts_view is not None:
+        head = f"Recent public shouts (up to the last {MAX_SHOUTS}, oldest first)"
+        shouts = shouts_view.recent_shouts(MAX_SHOUTS)
+        lines.append(head + (": " + "; ".join(_render_shout(ev) for ev in shouts) + "." if shouts
+                             else ": none yet."))
+    oq = views.get("own_quote")
+    if oq is not None:
+        lines.append("The standing quote on your side is "
+                     + ("yours." if oq.standing_quote_is_mine() else "not yours (or there is none)."))
+    return "\n".join(lines)
+
+
+class InformedLLMTrader(LLMTrader):
+    """An `LLMTrader` whose price prompt adds `render_information` of its granted information views.
+
+    It reads only the views in its own endowment (names in `VIEW_NAMES`); with none, its prompt is
+    byte-identical to `LLMTrader`'s. The price range, fail-closed default and `request_value` seam are unchanged.
+
+    `_choose_price` duplicates `LLMTrader._choose_price`'s context line (`models/zi_traders.py`, which P3 does not
+    edit); the duplication is guarded by the byte-identity test in `tests/test_cda_information.py`. A public
+    context hook on `LLMTrader` (so subclasses only append) is a follow-up.
+    """
+
+    __slots__ = ()
+
+    def information_views(self) -> dict:
+        return {n: self.cap(n) for n in VIEW_NAMES if self.endowment.has(n)}
+
+    def _choose_price(self, lo: int, hi: int, market) -> int:
+        from augment.llm_choice import request_value
+        rng = self.cap("rng")
+        context = (
+            f"You are a {self.role} in a continuous double auction. Public state: "
+            f"best bid={market.best_bid()}, best ask={market.best_ask()}, ceiling={market.ceiling()}."
+        )
+        info = render_information(self.information_views())
+        if info:
+            context = context + "\n" + info
+        choice = request_value(
+            self.cap("model"), lo, hi,
+            default=lambda: rng.randint(lo, hi),
+            context=context,
+        )
+        self.decided_by = choice.decided_by
+        self.decide_reason = choice.reason
+        return choice.value

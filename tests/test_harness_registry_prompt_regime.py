@@ -11,7 +11,7 @@ def test_prompt_regime_column_exists_and_is_blank_for_existing_rows():
     assert header[-1] == "prompt_regime"
     assert all(len(r) == len(header) for r in rows if r), "every row is padded to the header width"
     specs = load_registry()
-    assert all(s.prompt_regime == "" for s in specs if not s.id.startswith("ZI-E1"))
+    assert all(s.prompt_regime == "" for s in specs if not s.id.startswith(("ZI-E1", "CDA-E1H")))
 
 
 def test_experiment1_tier_rows():
