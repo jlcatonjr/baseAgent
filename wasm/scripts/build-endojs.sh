@@ -33,6 +33,12 @@ if [ "$have_ses" != "$SES_PIN" ]; then
   log "npm ci --ignore-scripts in wasm/endojs/ (lockfile-exact ses $SES_PIN; jco --bundle resolves 'ses' from here)"
   ( cd "$EJS" && npm ci --ignore-scripts ) || die "npm ci failed (is wasm/endojs/package-lock.json in sync with package.json?)"
 else ok "ses $SES_PIN present in wasm/endojs/node_modules"; fi
+# @security C2 (2026-09-29): NEVER pass --aot / --enable-aot, or set enableAot. componentize-js's AOT
+# path fetches and extracts a weval binary through `decompress`, which carries accepted-but-unfixed
+# path-traversal advisories (GHSA-mp2f-45pm-3cg9, GHSA-h39j-r5qq-r9mm, GHSA-jwp9-9v96-94mx).
+case " $* ${JCO_COMPONENTIZE_FLAGS:-} ${JCO_FLAGS:-} " in
+  *" --aot"*|*"--enable-aot"*|*enableAot*) die "AOT componentize is forbidden here (@security C2)";;
+esac
 log "componentize the SES agent with jco's built-in bundler (--bundle)"
 jco componentize "$EJS/entry.mjs" \
   --wit wit/baseagent-abm.wit --world-name augmented-agent \

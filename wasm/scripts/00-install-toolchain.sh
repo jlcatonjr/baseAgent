@@ -96,6 +96,7 @@ for p in "$WASI_SDK_ROOT" "$ADAPTER_PATH" "$NPM_PREFIX"; do
 done
 case "$WASI_SDK_ROOT" in /opt/*|/usr/*) die "WASI_SDK=$WASI_SDK_ROOT is a system path; use a user-owned one (default $HOME/.local/wasi-sdk)";; esac
 case "$ADAPTER_PATH"  in /opt/*|/usr/*) die "ADAPTER=$ADAPTER_PATH is a system path; use a user-owned one";; esac
+case "$NPM_PREFIX"    in /opt|/opt/*|/usr|/usr/*) die "NPM_PREFIX=$NPM_PREFIX is a system path; use a user-owned one (default $HOME/.local)";; esac   # @security C4
 
 sha256_of() {
   if have sha256sum; then sha256sum "$1" | cut -d' ' -f1
@@ -164,15 +165,37 @@ else
   # GHSA-jwp9-9v96-94mx — archive path traversal) arrives via componentize-js -> @bytecodealliance/weval,
   # which affects EVERY jco >= 1.18; there is no clean current version. weval fetches+extracts its binary
   # only for AOT (`--aot`) componentize, which these builds do not use. Accepting that is an operator
-  # decision: set NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9 to proceed with the critical finding recorded.
+  # decision (@security 2026-09-29: CONDITIONAL PASS, C1-C4): set NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9 to proceed;
+  # the acceptance is narrowed in code to exactly those three advisories on the decompress<-weval chain.
   audit_dir="$(mktemp -d)"
   ( cd "$audit_dir" && echo '{"name":"wasm-toolchain-audit","private":true}' > package.json \
       && npm install --package-lock-only --ignore-scripts --before="$NPM_BEFORE" --save-exact "${NPM_PKGS[@]}" >/dev/null ) \
     || { rm -rf "$audit_dir"; die "npm could not resolve the pinned set"; }
+  # @security C1: an acceptance covers EXACTLY the three decompress advisories, reached ONLY through
+  # decompress <- @bytecodealliance/weval. Any other critical finding (or decompress reached another way)
+  # fails closed even when NPM_AUDIT_ACCEPT is set.
   if ( cd "$audit_dir" && npm audit --package-lock-only --audit-level=critical ); then
     ok "npm audit: no critical findings"
-  elif [ "${NPM_AUDIT_ACCEPT:-}" = "GHSA-mp2f-45pm-3cg9" ]; then
-    warn "npm audit reported critical findings; proceeding ONLY because NPM_AUDIT_ACCEPT=$NPM_AUDIT_ACCEPT (operator-accepted)"
+  elif [ "${NPM_AUDIT_ACCEPT:-}" = "GHSA-mp2f-45pm-3cg9" ] && ( cd "$audit_dir" && npm audit --package-lock-only --json 2>/dev/null ) | node -e '
+      const A=new Set(["GHSA-mp2f-45pm-3cg9","GHSA-h39j-r5qq-r9mm","GHSA-jwp9-9v96-94mx"]);
+      const CHAIN=new Set(["decompress","@bytecodealliance/weval","@bytecodealliance/componentize-js","@bytecodealliance/jco"]);
+      let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
+        const v=(JSON.parse(s).vulnerabilities)||{}; const bad=[];
+        for (const [name,e] of Object.entries(v)) {
+          if (e.severity!=="critical") continue;
+          if (!CHAIN.has(name)) { bad.push(name+": not on the accepted decompress<-weval chain"); continue; }
+          for (const x of e.via||[]) {
+            if (typeof x==="string") { if (!CHAIN.has(x)) bad.push(name+" via "+x); continue; }
+            const id=((x.url||"").match(/GHSA-[a-z0-9-]+/)||[""])[0];
+            if (name!=="decompress" || !A.has(id)) bad.push(name+": advisory "+(id||x.title||"?")+" not accepted");
+          }
+          if (name==="decompress") for (const eff of e.effects||[]) if (eff!=="@bytecodealliance/weval") bad.push("decompress also required by "+eff);
+        }
+        if (!v.decompress) bad.push("expected decompress finding absent - re-review the accepted set");
+        if (bad.length) { console.error("  audit-accept REFUSED:\n   - "+bad.join("\n   - ")); process.exit(1); }
+        console.error("  audit-accept: only the 3 accepted decompress advisories via @bytecodealliance/weval");
+      });'; then
+    warn "npm audit: proceeding with the @security-accepted decompress advisories only (NPM_AUDIT_ACCEPT set; narrowed per C1)"
   else
     rm -rf "$audit_dir"
     die "npm audit found critical vulnerabilities in the pinned set (see above). Nothing installed.
