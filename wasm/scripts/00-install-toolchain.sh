@@ -64,9 +64,6 @@ wasi_sdk_sha256() {
   esac
 }
 
-WASI_SDK_ROOT="$WASI_SDK"
-ADAPTER_PATH="$ADAPTER"
-
 CHECK_ONLY=0; [ "${1:-}" = "--check" ] && CHECK_ONLY=1
 
 # --check: READ-ONLY and NETWORK-FREE — only runs `--version` on what is already installed and tests paths.
@@ -82,21 +79,35 @@ verify() {
   ver npm npm --version
   ver jco jco --version
   printf '  %-16s %s\n' "npm prefix" "$NPM_PREFIX"
-  printf '  %-16s %s\n' "wasi-sdk" "$( [ -x "$WASI_SDK_ROOT/bin/clang" ] && "$WASI_SDK_ROOT/bin/clang" --version | head -1 || echo "ABSENT ($WASI_SDK_ROOT)")"
-  printf '  %-16s %s\n' "wasi-adapter" "$( [ -f "$ADAPTER_PATH" ] && echo "$ADAPTER_PATH" || echo "ABSENT ($ADAPTER_PATH)")"
+  printf '  %-16s %s\n' "wasi-sdk" "$( [ -x "$WASI_SDK/bin/clang" ] && "$WASI_SDK/bin/clang" --version | head -1 || echo "ABSENT ($WASI_SDK)")"
+  printf '  %-16s %s\n' "wasi-adapter" "$( [ -f "$ADAPTER" ] && echo "$ADAPTER" || echo "ABSENT ($ADAPTER)")"
 }
 
 if [ "$CHECK_ONLY" = 1 ]; then verify; exit 0; fi
 
 # --- guards ---------------------------------------------------------------------------------------------
 [ "$(id -u)" -ne 0 ] || die "do not run this as root / via sudo — it installs only into your home directory"
-for p in "$WASI_SDK_ROOT" "$ADAPTER_PATH" "$NPM_PREFIX"; do
-  case "$p" in /*) ;; *) die "path '$p' must be absolute" ;; esac
-  [ "$p" != "/" ] || die "refusing to use / as an install path"
-done
-case "$WASI_SDK_ROOT" in /opt/*|/usr/*) die "WASI_SDK=$WASI_SDK_ROOT is a system path; use a user-owned one (default $HOME/.local/wasi-sdk)";; esac
-case "$ADAPTER_PATH"  in /opt/*|/usr/*) die "ADAPTER=$ADAPTER_PATH is a system path; use a user-owned one";; esac
-case "$NPM_PREFIX"    in /opt|/opt/*|/usr|/usr/*) die "NPM_PREFIX=$NPM_PREFIX is a system path; use a user-owned one (default $HOME/.local)";; esac   # @security C4
+# require_user_path NAME VALUE — absolute, not /, and not a system tree (/opt, /usr, or anything under
+# them). One helper for WASI_SDK, ADAPTER and NPM_PREFIX (@security C4 applied to all three).
+require_user_path() {
+  case "$2" in
+    /) die "refusing to use / as $1" ;;
+    /opt|/opt/*|/usr|/usr/*) die "$1=$2 is a system path; use a user-owned one under \$HOME" ;;
+    /*) ;;
+    *) die "$1='$2' must be an absolute path" ;;
+  esac
+}
+require_user_path WASI_SDK   "$WASI_SDK"
+require_user_path ADAPTER    "$ADAPTER"
+require_user_path NPM_PREFIX "$NPM_PREFIX"
+
+# Temp dirs are removed on exit — EXCEPT when a download fails verification, where the file is kept
+# for inspection (keep_die sets KEEP_TMP before exiting).
+TMP_DIRS=(); KEEP_TMP=0
+new_tmp() { local d; d="$(mktemp -d)"; TMP_DIRS+=("$d"); printf -v "$1" '%s' "$d"; }
+cleanup_tmp() { [ "$KEEP_TMP" = 1 ] && return 0; local d; for d in ${TMP_DIRS[@]+"${TMP_DIRS[@]}"}; do rm -rf "$d"; done; }
+trap cleanup_tmp EXIT
+keep_die() { KEEP_TMP=1; die "$@"; }
 
 sha256_of() {
   if have sha256sum; then sha256sum "$1" | cut -d' ' -f1
@@ -109,7 +120,7 @@ fetch_verified() {
   [ -n "$want" ] || die "no pinned SHA-256 for $url — refusing to download an unverified artifact"
   curl --proto '=https' --tlsv1.2 -fsSL "$url" -o "$dest" || die "download failed: $url"
   got="$(sha256_of "$dest")"
-  [ "$got" = "$want" ] || die "SHA-256 MISMATCH for $url
+  [ "$got" = "$want" ] || keep_die "SHA-256 MISMATCH for $url
    expected $want
    got      $got
    (file left at $dest for inspection; nothing was installed)"
@@ -120,7 +131,6 @@ OS="$(os_id)"; ARCH="$(arch_id)"
 log "installing for $OS/$ARCH into \$HOME only (Ctrl-C to abort)"
 
 # --- Rust (must pre-exist) + targets + pinned cargo tools -----------------------------------------------
-have cargo || { [ -f "$HOME/.cargo/env" ] && source "$HOME/.cargo/env"; }
 have rustc && have cargo && have rustup || die "install rustup first (https://rustup.rs), then re-run"
 ok "rust present ($(rustc --version))"
 
@@ -156,8 +166,16 @@ if [ -d "$HOME/.npm/_cacache" ] && find "$HOME/.npm/_cacache" -user 0 -print -qu
    Hand them back to yourself, then re-run WITHOUT sudo:  sudo chown -R $(id -u):$(id -g) $HOME/.npm"
 fi
 NPM_PKGS=("@bytecodealliance/jco@$JCO_VER" "@bytecodealliance/componentize-js@$COMPONENTIZE_JS_VER" "@bytecodealliance/preview2-shim@$PREVIEW2_SHIM_VER")
-if have jco && [ "$(jco --version 2>/dev/null)" = "$JCO_VER" ] && [ "$(command -v jco)" = "$NPM_PREFIX/bin/jco" ]; then
-  ok "jco $JCO_VER present in $NPM_PREFIX"
+# npm_installed PKG — the version of PKG installed globally under $NPM_PREFIX ("" if absent), read from
+# its package.json directly (no npm or network call).
+npm_installed() { node -p 'try{require(process.argv[1]).version}catch(e){""}' "$NPM_PREFIX/lib/node_modules/$1/package.json" 2>/dev/null || true; }
+npm_set_present() {
+  [ "$(npm_installed @bytecodealliance/jco)" = "$JCO_VER" ] \
+    && [ "$(npm_installed @bytecodealliance/componentize-js)" = "$COMPONENTIZE_JS_VER" ] \
+    && [ "$(npm_installed @bytecodealliance/preview2-shim)" = "$PREVIEW2_SHIM_VER" ]
+}
+if npm_set_present && [ "$(command -v jco)" = "$NPM_PREFIX/bin/jco" ]; then
+  ok "jco $JCO_VER + componentize-js $COMPONENTIZE_JS_VER + preview2-shim $PREVIEW2_SHIM_VER present in $NPM_PREFIX"
 else
   # NPM AUDIT (fail closed): resolve the exact tree these pins produce into a temp lockfile (metadata
   # only, --ignore-scripts, nothing executed) and audit it BEFORE installing anything.
@@ -167,10 +185,10 @@ else
   # only for AOT (`--aot`) componentize, which these builds do not use. Accepting that is an operator
   # decision (@security 2026-09-29: CONDITIONAL PASS, C1-C4): set NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9 to proceed;
   # the acceptance is narrowed in code to exactly those three advisories on the decompress<-weval chain.
-  audit_dir="$(mktemp -d)"
+  new_tmp audit_dir
   ( cd "$audit_dir" && echo '{"name":"wasm-toolchain-audit","private":true}' > package.json \
       && npm install --package-lock-only --ignore-scripts --before="$NPM_BEFORE" --save-exact "${NPM_PKGS[@]}" >/dev/null ) \
-    || { rm -rf "$audit_dir"; die "npm could not resolve the pinned set"; }
+    || die "npm could not resolve the pinned set"
   # @security C1: an acceptance covers EXACTLY the three decompress advisories, reached ONLY through
   # decompress <- @bytecodealliance/weval. Any other critical finding (or decompress reached another way)
   # fails closed even when NPM_AUDIT_ACCEPT is set.
@@ -178,33 +196,15 @@ else
     ok "npm audit: no critical findings"
   elif [ "${NPM_AUDIT_ACCEPT:-}" = "GHSA-mp2f-45pm-3cg9" ] \
        && { ( cd "$audit_dir" && npm audit --package-lock-only --json 2>/dev/null > audit.json ) || true; } \
-       && node -e '
-      const A=new Set(["GHSA-mp2f-45pm-3cg9","GHSA-h39j-r5qq-r9mm","GHSA-jwp9-9v96-94mx"]);
-      const CHAIN=new Set(["decompress","@bytecodealliance/weval","@bytecodealliance/componentize-js","@bytecodealliance/jco"]);
-      let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
-        const v=(JSON.parse(s).vulnerabilities)||{}; const bad=[];
-        for (const [name,e] of Object.entries(v)) {
-          if (e.severity!=="critical") continue;
-          if (!CHAIN.has(name)) { bad.push(name+": not on the accepted decompress<-weval chain"); continue; }
-          for (const x of e.via||[]) {
-            if (typeof x==="string") { if (!CHAIN.has(x)) bad.push(name+" via "+x); continue; }
-            const id=((x.url||"").match(/GHSA-[a-z0-9-]+/)||[""])[0];
-            if (name!=="decompress" || !A.has(id)) bad.push(name+": advisory "+(id||x.title||"?")+" not accepted");
-          }
-          if (name==="decompress") for (const eff of e.effects||[]) if (eff!=="@bytecodealliance/weval") bad.push("decompress also required by "+eff);
-        }
-        if (!v.decompress) bad.push("expected decompress finding absent - re-review the accepted set");
-        if (bad.length) { console.error("  audit-accept REFUSED:\n   - "+bad.join("\n   - ")); process.exit(1); }
-        console.error("  audit-accept: only the 3 accepted decompress advisories via @bytecodealliance/weval");
-      });' < "$audit_dir/audit.json"; then   # file, not a pipe: npm audit exits non-zero on ANY finding and pipefail is on
+       && node "$WASM_DIR/scripts/npm-audit-accept.mjs" < "$audit_dir/audit.json"; then
+    # ^ a saved file, not a pipe: npm audit exits non-zero on ANY finding and pipefail is on.
+    #   The accept set + chain rules live in npm-audit-accept.mjs (tested: tests/test_npm_audit_accept.py).
     warn "npm audit: proceeding with the @security-accepted decompress advisories only (NPM_AUDIT_ACCEPT set; narrowed per C1)"
   else
-    rm -rf "$audit_dir"
     die "npm audit found critical vulnerabilities in the pinned set (see above). Nothing installed.
    Review them (also: osv-scanner scan --lockfile <that package-lock.json>), then either bump the pins or
    accept explicitly with NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9."
   fi
-  rm -rf "$audit_dir"
   # --ignore-scripts: the resolved tree (252 packages at pin time) has NO package with an install /
   # preinstall / postinstall script (package-lock `hasInstallScript` is absent everywhere); native parts
   # (rolldown, oxc-parser, wizer, jco-node-fs) ship as prebuilt per-platform optionalDependencies, which
@@ -216,26 +216,26 @@ else
   case ":$PATH:" in *":$NPM_PREFIX/bin:"*) ;; *) PATH="$NPM_PREFIX/bin:$PATH"; export PATH;; esac
   hash -r
   [ "$(jco --version 2>/dev/null)" = "$JCO_VER" ] || die "jco $JCO_VER not on PATH after install (expected $NPM_PREFIX/bin/jco)"
+  npm_set_present || die "the pinned jco/componentize-js/preview2-shim set is not all installed under $NPM_PREFIX"
 fi
 
 # --- WASI reactor adapter (for the wasip1 + C/C++ component-new path) ---------------------------------
-if [ -f "$ADAPTER_PATH" ] && [ "$(sha256_of "$ADAPTER_PATH")" = "$ADAPTER_SHA256" ]; then
+if [ -f "$ADAPTER" ] && [ "$(sha256_of "$ADAPTER")" = "$ADAPTER_SHA256" ]; then
   ok "wasi adapter present + digest matches"
 else
-  [ ! -f "$ADAPTER_PATH" ] || warn "existing $ADAPTER_PATH does not match the pinned digest — replacing it"
+  [ ! -f "$ADAPTER" ] || warn "existing $ADAPTER does not match the pinned digest — replacing it"
   log "downloading WASI reactor adapter ($WASMTIME_ADAPTER_VER)"
-  tmp="$(mktemp -d)"
+  new_tmp tmp
   fetch_verified "https://github.com/bytecodealliance/wasmtime/releases/download/$WASMTIME_ADAPTER_VER/wasi_snapshot_preview1.reactor.wasm" \
     "$tmp/adapter.wasm" "$ADAPTER_SHA256"
-  wasm-tools validate "$tmp/adapter.wasm" || die "adapter failed wasm-tools validate (left in $tmp)"
-  mkdir -p "$(dirname "$ADAPTER_PATH")"
-  install -m 0644 "$tmp/adapter.wasm" "$ADAPTER_PATH"
-  rm -rf "$tmp"
-  ok "wasi adapter -> $ADAPTER_PATH (sha256 + wasm-tools validate passed)"
+  wasm-tools validate "$tmp/adapter.wasm" || keep_die "adapter failed wasm-tools validate (left in $tmp)"
+  mkdir -p "$(dirname "$ADAPTER")"
+  install -m 0644 "$tmp/adapter.wasm" "$ADAPTER"
+  ok "wasi adapter -> $ADAPTER (sha256 + wasm-tools validate passed)"
 fi
 
 # --- wasi-sdk (C/C++ guest) --------------------------------------------------------------------------
-if [ ! -x "$WASI_SDK_ROOT/bin/clang" ]; then
+if [ ! -x "$WASI_SDK/bin/clang" ]; then
   case "$OS" in
     darwin) sdk_asset="wasi-sdk-${WASI_SDK_VER}.0-${ARCH}-macos.tar.gz" ;;
     linux)  sdk_asset="wasi-sdk-${WASI_SDK_VER}.0-${ARCH}-linux.tar.gz" ;;
@@ -243,20 +243,19 @@ if [ ! -x "$WASI_SDK_ROOT/bin/clang" ]; then
   esac
   want="$(wasi_sdk_sha256 "$sdk_asset")"
   [ -n "$want" ] || die "no pinned digest for $sdk_asset ($OS/$ARCH) — install wasi-sdk $WASI_SDK_VER manually and set WASI_SDK"
-  tmp="$(mktemp -d)"
+  new_tmp tmp
   fetch_verified "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK_VER}/${sdk_asset}" "$tmp/sdk.tar.gz" "$want"
   mkdir -p "$tmp/x"
   tar --no-same-owner -xzf "$tmp/sdk.tar.gz" -C "$tmp/x"
   src="$(find "$tmp/x" -mindepth 1 -maxdepth 1 -type d -name 'wasi-sdk-*' | head -1)"
   # Never copy from an empty/nonexistent source (an empty $src would make the copy read from "/").
-  [ -n "$src" ] && [ -d "$src" ] && [ -x "$src/bin/clang" ] || die "wasi-sdk archive did not contain the expected wasi-sdk-*/bin/clang (left in $tmp)"
-  mkdir -p "$WASI_SDK_ROOT"
-  cp -R "$src"/. "$WASI_SDK_ROOT"/
-  rm -rf "$tmp"
-  ok "wasi-sdk -> $WASI_SDK_ROOT"
+  [ -n "$src" ] && [ -d "$src" ] && [ -x "$src/bin/clang" ] || keep_die "wasi-sdk archive did not contain the expected wasi-sdk-*/bin/clang (left in $tmp)"
+  mkdir -p "$WASI_SDK"
+  cp -R "$src"/. "$WASI_SDK"/
+  ok "wasi-sdk -> $WASI_SDK"
 else ok "wasi-sdk present"; fi
 
 echo; verify
 echo
-ok "toolchain ready. Next: bash wasm/scripts/run-all.sh   (or build-{rust,ccpp,endojs}.sh individually)"
-echo "   export WASI_SDK=$WASI_SDK_ROOT ADAPTER=$ADAPTER_PATH NPM_PREFIX=$NPM_PREFIX   # if you used non-default paths"
+ok "toolchain ready. Next: bash wasm/scripts/run-all.sh   (or build-{rust,ccpp,cxx,endojs}.sh individually)"
+echo "   export WASI_SDK=$WASI_SDK ADAPTER=$ADAPTER NPM_PREFIX=$NPM_PREFIX   # if you used non-default paths"
