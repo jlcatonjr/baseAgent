@@ -1,0 +1,35 @@
+// wasm_cell.mjs — drive ONE seam through a string-ABI WASM guest component (jco-transpiled) under the node host
+// (wasm/demo/model-hosts.mjs), with an injected ModelBackend. Split out of paid_cell.mjs so the same code path can
+// be exercised OFFLINE with a stub backend (test_cda_failclosed.mjs): this module imports no backend and reads no
+// key. The backend is closed over in the host (model-access seam); the guest never holds it.
+import { readFile } from "node:fs/promises";
+import { readdirSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+// Load a transpiled component dir as `(imports) => instance` (instance.step()).
+export async function loadComponent(dir) {
+  const d = resolve(ROOT, dir);
+  const js = readdirSync(d).find((f) => f.endsWith(".js") && !f.endsWith(".d.ts"));
+  const mod = await import(pathToFileURL(resolve(d, js)).href);
+  const getCore = (n) => readFile(resolve(d, n)).then((b) => WebAssembly.compile(b));
+  return (imports) => mod.instantiate(getCore, imports);
+}
+
+// Run `ticks` ticks of `seam` with `backend`. `dir` is a transpiled component dir; `instantiate` (optional)
+// replaces it with any `(imports) => instance` factory (e.g. the Endo.js makeGuest source, for tests).
+// `worldOpts` are passed through to createWorld (promptMode, capture, contentless, strategy, ...).
+export async function runWasmCell({ dir, instantiate, seam, seed, ticks, backend, worldOpts = {} }) {
+  const host = await import(pathToFileURL(resolve(ROOT, "wasm/demo/model-hosts.mjs")).href);
+  let WASI = {};
+  try { const w = await import(pathToFileURL(resolve(ROOT, "wasm/harness/wasi-stub.mjs")).href);
+        WASI = (await w.buildWasiImports({ full: true })).imports; } catch { WASI = {}; }
+  const world = host.createWorld(seam, { seed, backend, toolMode: "tool", ...worldOpts });
+  const make = instantiate || (await loadComponent(dir));
+  const inst = await make({ ...WASI, ...world.imports });
+  let last;
+  for (let t = 1; t <= ticks; t++) last = world.tick(() => inst.step());
+  return { world, last };
+}

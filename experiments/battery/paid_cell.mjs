@@ -3,20 +3,32 @@
 // OpenRouter calls are synchronous (curl). Hard per-cell call cap + a cap-USD guard keep a cell bounded.
 //
 // Usage: node paid_cell.mjs --substrate c-wasm --model mistral-nemo --seed 3 [--ticks 40] [--percell 400] [--cap 30]
-import { readFile } from "node:fs/promises";
-import { readdirSync, existsSync } from "node:fs";
+//
+// cda seam (P5, WASM substrates only): --seam cda [--strategy ZI-C|ZI-U|TAKE|ZIP|mix]. One cda tick = one activation
+// round (40 traders; each active trader's quote is one value-seam call). The A12/P2 backend opt-ins are exposed as
+// flags (defaults leave every existing cell unchanged): --provider <slug> (pin one upstream provider, fallbacks off),
+// --temperature-null (omit temperature), --metadata (X-OpenRouter-Metadata receipts: served provider, response model,
+// reported cost; emitted as `receipts`).
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeLedger, makeBackend, BATTERY_MODELS } from "./openrouter_backend.mjs";
+import { runWasmCell } from "./wasm_cell.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
 const SUB = flag("substrate"), MODELKEY = flag("model"), SEED = +flag("seed", 0);
 const TICKS = +flag("ticks", 40), PERCELL = +flag("percell", 400), CAP = +flag("cap", 30);
-const SEAM = flag("seam", "schelling");   // schelling | sugarscape | zi | dga (node path)
-// primary headline metric per seam, from the driver's generic metrics/scalars dict (best-effort).
-const primaryMetric = (o) => o ? (o.segF ?? o.segregation ?? o.population ?? o.mean_price ?? o.ce_price ?? o.gini ?? Object.values(o)[0]) : null;
+const SEAM = flag("seam", "schelling");   // schelling | sugarscape | zi | dga (node path) | cda (WASM substrates)
+const STRATEGY = flag("strategy", "ZI-C"); // cda only
+// primary headline metric per seam, from the driver's generic metrics/scalars dict (best-effort). cda: the mean
+// per-period efficiency so far (null until a period completes).
+const primaryMetric = (o) => !o ? null : ("mean_efficiency" in o) ? o.mean_efficiency
+  : (o.segF ?? o.segregation ?? o.population ?? o.mean_price ?? o.ce_price ?? o.gini ?? Object.values(o)[0]);
+// Backend opt-ins (A12/P2; absent = the historical request body).
+const PROVIDER = flag("provider", null);
+const TEMPERATURE_NULL = process.argv.includes("--temperature-null");
+const METADATA = process.argv.includes("--metadata");
 // Cross-substrate prompt uniformity axis: "rich" (default — pre-computed same-kind fractions, what every
 // port emits) or "minimal" (bare legal-option count). Threaded to every node-side host below.
 const PROMPT_MODE = flag("prompt-mode", "rich");
@@ -41,12 +53,16 @@ const model = BATTERY_MODELS.find((m) => m.key === MODELKEY);
 if (!model) { console.error("unknown model " + MODELKEY); process.exit(2); }
 const ledger = makeLedger({ capUSD: CAP, perCellCap: PERCELL });
 ledger.startCell();
-const backend = makeBackend(model, ledger);   // per-model maxTokens (gpt-5-nano=300 reasoning) from BATTERY_MODELS
+const backendOpts = { ...(PROVIDER ? { provider: PROVIDER } : {}), ...(TEMPERATURE_NULL ? { temperature: null } : {}),
+                      ...(METADATA ? { metadata: true } : {}) };
+const backend = makeBackend(model, ledger, backendOpts);   // per-model maxTokens from BATTERY_MODELS; opt-ins above
 
 let result;
 try {
   if (SUB in WASM_DIR) {
     result = await runWasm(WASM_DIR[SUB]);
+  } else if (SEAM === "cda") {
+    throw new Error(`seam cda runs on the WASM substrates only (${Object.keys(WASM_DIR).join(", ")})`);
   } else if (SUB === "julia-wasm") {
     const { runJuliaWasm } = await import(pathToFileURL(resolve(HERE, "julia_wasm_host.mjs")).href);
     const r = await runJuliaWasm(SEAM, SEED, TICKS, backend, { promptMode: PROMPT_MODE });
@@ -104,22 +120,16 @@ console.log(JSON.stringify({
   context_fraction_max: (ptMax != null && cw) ? +(ptMax / cw).toFixed(6) : null,
   error: result.error || null,
   ...(CAPTURE && result.captures ? { captures: result.captures } : {}),
+  ...(SEAM === "cda" ? { strategy: STRATEGY, fallbacks: result.fallbacks ?? 0, denied_kind: ledger.deniedKind } : {}),
+  ...(PROVIDER || TEMPERATURE_NULL || METADATA ? { provider_pin: PROVIDER, temperature: TEMPERATURE_NULL ? null : 0 } : {}),
+  ...(METADATA ? { receipts: ledger.receipts } : {}),
 }));
 
 // --- WASM (string-ABI guest via the node host) ---------------------------------------------------
-async function runWasm(dir) {
-  const host = await import(pathToFileURL(resolve(ROOT, "wasm/demo/model-hosts.mjs")).href);
-  let WASI = {};
-  try { const w = await import(pathToFileURL(resolve(ROOT, "wasm/harness/wasi-stub.mjs")).href);
-        WASI = (await w.buildWasiImports({ full: true })).imports; } catch { WASI = {}; }
-  const world = host.createWorld(SEAM, { seed: SEED, backend, toolMode: "tool", promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
-  const d = resolve(ROOT, dir);
-  const js = readdirSync(d).find((f) => f.endsWith(".js") && !f.endsWith(".d.ts"));
-  const mod = await import(pathToFileURL(resolve(d, js)).href);
-  const getCore = (n) => readFile(resolve(d, n)).then((b) => WebAssembly.compile(b));
-  const inst = await mod.instantiate(getCore, { ...WASI, ...world.imports });
-  let last;
-  for (let t = 1; t <= TICKS; t++) last = world.tick(() => inst.step());
+async function runWasm(dir) {   // the shared runner (wasm_cell.mjs) — same host, WASI stub and instantiation as before
+  const { world, last } = await runWasmCell({ dir, seam: SEAM, seed: SEED, ticks: TICKS, backend,
+    worldOpts: { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS, ...(SEAM === "cda" ? { strategy: STRATEGY } : {}) } });
   const c = world.ctx;
-  return { metric: last ? primaryMetric(last.scalars) : null, calls: c.backendCalls || 0, accepted: c.llmAccepted || 0, captures: c.captures };
+  return { metric: last ? primaryMetric(last.scalars) : null, calls: c.backendCalls || 0, accepted: c.llmAccepted || 0,
+           captures: c.captures, fallbacks: c.fallbacks || 0 };
 }

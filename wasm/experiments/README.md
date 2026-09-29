@@ -22,7 +22,7 @@ per-seed final scalars, series digest, assertions, neutrality invariants) and a 
 `baselines/endojs/traces/endojs-<model>.trace.json` (a `baseagent-trace/v1` the D3 viewer renders).
 Exit code is non-zero if any assertion or invariant fails.
 
-## Models & emergent bands (5)
+## Models & emergent bands (8)
 
 | model | horizon | emergent baseline asserted | band source |
 |---|---|---|---|
@@ -31,9 +31,16 @@ Exit code is non-zero if any assertion or invariant fails.
 | `zi` | 1500 | mean price converges to CE (\|mean−105\|<15) | `ports/endojs/run.mjs` |
 | `axtell` | 40 | right-skew firms (largest≥3×mean), free-riding | observed-derived |
 | `dga` | 200 | GA reproduction (pop grows), births, Gini>0.30 | observed-derived |
+| `cda` (ZIP) | 1000 | ≥4 periods, mean efficiency>0.75, CE 105 | observed-derived |
+| `cda-mix` | 1000 | ≥4 periods, efficiency in (0.2, 0.95) | observed-derived |
+| `call` (ZI-C) | 20 | 20 periods, m*≤10, efficiency in (0.2, 0.8) | observed-derived |
 
 `schelling`/`sugarscape`/`zi` bands are the `run.mjs` oracle's own assertions; `axtell`/`dga` have no
-`run.mjs` oracle, so their margins were widened from the first fixed-guest run.
+`run.mjs` oracle, so their margins were widened from the first fixed-guest run. `cda`/`cda-mix`/`call` (P5) are
+the host worlds mirroring `models/cda` (P4); their Python↔JS side-by-side is
+`experiments/harness/evidence/wasm_cda_side_by_side_2026-09-29.json` and their cross-guest identity run is
+`experiments/harness/evidence/wasm_cda_identity_2026-09-29.json`. Use `--only cda,cda-mix,call` to rerun just
+these without rewriting the other baselines.
 
 ## How it works (and why the results mean what they do)
 
