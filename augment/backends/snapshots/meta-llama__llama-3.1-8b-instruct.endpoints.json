@@ -1,0 +1,263 @@
+{
+ "fetched_at": "2026-09-29T16:24:07Z",
+ "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API.",
+ "response": {
+  "data": {
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "instruct_type": "llama3",
+    "modality": "text->text",
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "Llama3"
+   },
+   "created": 1721692800,
+   "description": "Meta's latest class of model (Llama 3.1) launched with a variety of sizes & flavors. This 8B instruct-tuned version is fast and efficient. It has demonstrated strong performance compared to...",
+   "endpoints": [
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 16384,
+     "max_prompt_tokens": null,
+     "model_id": "meta-llama/llama-3.1-8b-instruct",
+     "model_name": "Meta: Llama 3.1 8B Instruct",
+     "name": "DeepInfra | meta-llama/llama-3.1-8b-instruct",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000004",
+      "discount": 0,
+      "prompt": "0.00000002"
+     },
+     "provider_name": "DeepInfra",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "repetition_penalty",
+      "top_k",
+      "seed",
+      "min_p",
+      "logit_bias",
+      "response_format"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "deepinfra/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.68321631428005,
+     "uptime_last_30m": 99.74878851234178,
+     "uptime_last_5m": 99.42857142857143
+    },
+    {
+     "context_length": 16384,
+     "latency_last_30m": null,
+     "max_completion_tokens": 14745,
+     "max_prompt_tokens": null,
+     "model_id": "meta-llama/llama-3.1-8b-instruct",
+     "model_name": "Meta: Llama 3.1 8B Instruct",
+     "name": "Novita | meta-llama/llama-3.1-8b-instruct",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000005",
+      "discount": 0,
+      "prompt": "0.00000002"
+     },
+     "provider_name": "Novita",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "seed",
+      "top_k",
+      "repetition_penalty",
+      "response_format",
+      "logprobs",
+      "top_logprobs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "novita/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.40492373940171,
+     "uptime_last_30m": 99.26287223118673,
+     "uptime_last_5m": 99.82888432580424
+    },
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 117964,
+     "max_prompt_tokens": null,
+     "model_id": "meta-llama/llama-3.1-8b-instruct",
+     "model_name": "Meta: Llama 3.1 8B Instruct",
+     "name": "Groq | meta-llama/llama-3.1-8b-instruct",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000008",
+      "discount": 0,
+      "input_cache_read": "0.000000025",
+      "prompt": "0.00000005"
+     },
+     "provider_name": "Groq",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "seed",
+      "response_format",
+      "tools",
+      "tool_choice"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "groq",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.87114076280608,
+     "uptime_last_30m": 99.35246958569266,
+     "uptime_last_5m": 99.90715323752623
+    },
+    {
+     "context_length": 32000,
+     "latency_last_30m": null,
+     "max_completion_tokens": 28800,
+     "max_prompt_tokens": null,
+     "model_id": "meta-llama/llama-3.1-8b-instruct",
+     "model_name": "Meta: Llama 3.1 8B Instruct",
+     "name": "Cloudflare | meta-llama/llama-3.1-8b-instruct",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.000000287",
+      "discount": 0,
+      "prompt": "0.000000152"
+     },
+     "provider_name": "Cloudflare",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "top_k",
+      "seed",
+      "repetition_penalty",
+      "frequency_penalty",
+      "presence_penalty",
+      "min_p",
+      "stop",
+      "logit_bias",
+      "response_format"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "cloudflare/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 94.88329350028576,
+     "uptime_last_30m": 100,
+     "uptime_last_5m": 100
+    },
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 117964,
+     "max_prompt_tokens": null,
+     "model_id": "meta-llama/llama-3.1-8b-instruct",
+     "model_name": "Meta: Llama 3.1 8B Instruct",
+     "name": "CoreWeave | meta-llama/llama-3.1-8b-instruct",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000022",
+      "discount": 0,
+      "input_cache_read": "0.00000022",
+      "prompt": "0.00000022"
+     },
+     "provider_name": "CoreWeave",
+     "quantization": "bf16",
+     "status": 0,
+     "supported_parameters": [
+      "structured_outputs",
+      "response_format",
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "top_k",
+      "repetition_penalty",
+      "frequency_penalty",
+      "presence_penalty",
+      "stop",
+      "seed",
+      "tools",
+      "tool_choice",
+      "logprobs",
+      "top_logprobs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": false,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "coreweave/bf16",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.99745761634583,
+     "uptime_last_30m": 100,
+     "uptime_last_5m": 100
+    }
+   ],
+   "id": "meta-llama/llama-3.1-8b-instruct",
+   "name": "Meta: Llama 3.1 8B Instruct"
+  }
+ },
+ "slug": "meta-llama/llama-3.1-8b-instruct",
+ "source_url": "https://openrouter.ai/api/v1/models/meta-llama/llama-3.1-8b-instruct/endpoints"
+}

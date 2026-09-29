@@ -83,6 +83,7 @@ class Budget:
     def __init__(self, cap):
         self.cap = cap; self.spent = 0.0; self.calls = 0; self.lock = threading.Lock()
 
+# Canonical harness backends: augment/backends/openrouter.py; these battery copies are frozen for reproducibility.
 class OpenRouterBackend:
     """ModelBackend: answer(prompt)->str. Enforces BOTH a per-run call cap (`maxcalls`) and the GLOBAL USD
     cap; either exhausted => raise => the agent fails closed to the rule. `llm_budget` in the ABM is

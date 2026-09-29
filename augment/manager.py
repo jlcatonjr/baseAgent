@@ -31,6 +31,7 @@ are what make it unforgeable. That split is the whole point of the tier boundary
 """
 from __future__ import annotations
 
+import json
 from typing import Protocol
 
 from baseagent.capability import Capability
@@ -64,16 +65,19 @@ class Ask:
     `.is_ok`; read `.value` on success or `.error` on failure. `unwrap_or(default)` is the fail-safe
     accessor an agent typically uses so a refusal degrades to a default action, never a crash."""
 
-    __slots__ = ("is_ok", "value", "error")
+    __slots__ = ("is_ok", "value", "error", "meta")
 
     def __init__(self, is_ok: bool, value: str | None, error: AskError | None) -> None:
         self.is_ok = is_ok
         self.value = value
         self.error = error
+        self.meta = None  # A12: optional JSON-plain call metadata (data, no authority); see `_ask` step 4
 
     @classmethod
-    def ok(cls, value: str) -> "Ask":
-        return cls(True, value, None)
+    def ok(cls, value: str, meta: "dict | None" = None) -> "Ask":
+        a = cls(True, value, None)
+        a.meta = meta
+        return a
 
     @classmethod
     def err(cls, error: AskError) -> "Ask":
@@ -291,6 +295,13 @@ class CapabilityManager:
                 value = self._backend.answer(prompt, sampling=dict(sampling))
             else:
                 value = self._backend.answer(prompt)
+            meta = None  # A12: unwrap ONLY a str subclass carrying `.meta`; all other values pass unchanged
+            if isinstance(value, str) and type(value) is not str and hasattr(value, "meta"):
+                if value.meta is not None:
+                    meta = json.loads(json.dumps(value.meta, allow_nan=False))  # fresh, JSON-plain copy
+                    if type(meta) is not dict:
+                        raise TypeError("reply meta must be a dict")
+                value = str.__str__(value)
         except Exception as exc:  # fail closed — a broken backend never leaks into agent logic
             self._deny(agent_id, AskError.BACKEND_UNAVAILABLE)  # BILLED — reached the provider, then failed
             return Ask.err(AskError(AskError.BACKEND_UNAVAILABLE, type(exc).__name__))
@@ -298,7 +309,7 @@ class CapabilityManager:
         if agent_id in self._budget:
             self._budget[agent_id] -= 1
         self._calls[agent_id] = self._calls.get(agent_id, 0) + 1
-        return Ask.ok(value)
+        return Ask.ok(value, meta=meta)
 
     # -- accounting (model-side observability; not exposed to agents) ------------------------------
     def _deny(self, agent_id: object, kind: str) -> None:
