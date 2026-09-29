@@ -21,11 +21,26 @@ mkdir -p "$ART"
 # bare `import "ses"`. jco >= 1.11 has a BUILT-IN --bundle (Rolldown) that inlines ses + guest + core
 # AND keeps the WIT imports external + wired to the world — the correct integration. (An esbuild
 # pre-bundle instead mangled the WIT imports so componentize could not resolve them at Wizer eval.)
+# ses is pinned EXACTLY (1.15.0, npm 2026-02-26) in wasm/endojs/package.json and the whole tree
+# (ses + 3 @endo deps, with sha512 integrity) is locked in wasm/endojs/package-lock.json. `npm ci`
+# installs exactly that lockfile (fails if package.json and the lock disagree); `--ignore-scripts` is
+# safe because no package in the lock declares an install script (hasInstallScript absent), so nothing
+# from the registry executes at install time.
 EJS="$WASM_DIR/endojs"
-if [ ! -d "$EJS/node_modules/ses" ]; then
-  log "npm install ses in wasm/endojs/ (jco --bundle resolves the bare 'ses' import from here)"
-  ( cd "$EJS" && npm install ) || die "npm install failed"
-fi
+SES_PIN="$(node -p 'require(process.argv[1]).devDependencies.ses' "$EJS/package.json")"
+have_ses="$(node -p 'try{require(process.argv[1]).version}catch(e){""}' "$EJS/node_modules/ses/package.json" 2>/dev/null || true)"
+if [ "$have_ses" != "$SES_PIN" ]; then
+  log "npm ci --ignore-scripts in wasm/endojs/ (lockfile-exact ses $SES_PIN; jco --bundle resolves 'ses' from here)"
+  ( cd "$EJS" && npm ci --ignore-scripts ) || die "npm ci failed (is wasm/endojs/package-lock.json in sync with package.json?)"
+else ok "ses $SES_PIN present in wasm/endojs/node_modules"; fi
+# @security C2 (2026-09-29): NEVER pass --aot / --enable-aot, or set enableAot. componentize-js's AOT
+# path fetches and extracts a weval binary through `decompress`, which carries accepted-but-unfixed
+# path-traversal advisories (GHSA-mp2f-45pm-3cg9, GHSA-h39j-r5qq-r9mm, GHSA-jwp9-9v96-94mx).
+# Defense in depth: the componentize call below passes NO user flags today, so this guard cannot fire
+# on the current build; it exists so a future change that forwards "$@" / JCO_*_FLAGS stays AOT-free.
+case " $* ${JCO_COMPONENTIZE_FLAGS:-} ${JCO_FLAGS:-} " in
+  *" --aot"*|*"--enable-aot"*|*enableAot*) die "AOT componentize is forbidden here (@security C2)";;
+esac
 log "componentize the SES agent with jco's built-in bundler (--bundle)"
 jco componentize "$EJS/entry.mjs" \
   --wit wit/baseagent-abm.wit --world-name augmented-agent \

@@ -5,6 +5,6 @@
   "type": "module",
   "description": "SES-hardened Endo.js augmented-agent guest. Anchors `npm install ses` to THIS directory so jco's built-in --bundle resolves the bare `import \"ses\"` (without a package.json npm walks up into a parent node_modules).",
   "devDependencies": {
-    "ses": "^1.13.0"
+    "ses": "1.15.0"
   }
 }

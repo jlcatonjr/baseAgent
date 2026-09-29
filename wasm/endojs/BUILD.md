@@ -15,23 +15,27 @@ it is the operator's in-wasm `deny-probe` run below. **A refutation is a valid, 
 
 ## 0. Pinned toolchain
 
-Pin exactly (record the resolved versions in `development/G-validation-evidence.md`):
+Pin exactly (record the resolved versions in `development/G-validation-evidence.md`). The toolchain
+pins are installed by `wasm/scripts/00-install-toolchain.sh` (the authority); `ses` is pinned by this
+directory's `package.json` + committed `package-lock.json`:
 
 | Tool | Version (pin) | Role |
 |---|---|---|
-| Node.js | ≥ 20 LTS (validated on v23.7.0) | host runtime for jco/transpiled bundle |
-| `@bytecodealliance/jco` | `1.4.0` | `jco componentize` / `jco transpile` |
-| `@bytecodealliance/componentize-js` | `0.10.x` (matches jco 1.4) | JS → wasm Component (StarlingMonkey) |
-| `ses` | `1.5.0` | `lockdown()` / `harden()` (bundled into the component) |
-| `wasm-tools` | `1.201.0` | `wasm-tools validate` (world-binding check) |
+| Node.js | ≥ 20 LTS | host runtime for jco/transpiled bundle |
+| `@bytecodealliance/jco` | `1.34.0` | `jco componentize --bundle` / `jco transpile` |
+| `@bytecodealliance/componentize-js` | `0.22.0` (jco 1.34 declares `^0.22.0`) | JS → wasm Component (StarlingMonkey); resource-import support |
+| `@bytecodealliance/preview2-shim` | `0.25.0` | componentize-js's runtime WASI dependency |
+| `ses` | `1.15.0` exact, locked (sha512 integrity) in `package-lock.json` | `lockdown()` / `harden()` (bundled into the component) |
+| `wasm-tools` | `1.220.0` | `wasm-tools validate` (world-binding check) |
 
 ```bash
-npm init -y
-npm install --save-exact @bytecodealliance/jco@1.4.0 \
-                          @bytecodealliance/componentize-js@0.10.0 \
-                          ses@1.5.0
-# wasm-tools: cargo install --version 1.201.0 wasm-tools   (or the matching release binary)
+bash wasm/scripts/00-install-toolchain.sh --check        # read-only: installed vs pinned
+(cd wasm/endojs && npm ci --ignore-scripts)              # lockfile-exact ses; build-endojs.sh does this
 ```
+
+Never pass `--aot` / enable AOT to `jco componentize`: the AOT path downloads weval through
+`decompress` (accepted-but-unfixed advisories; see `wasm/scripts/README.md`), and `build-endojs.sh`
+refuses it.
 
 > `entry.mjs` does `import "ses"` — componentize-js **bundles** ses into the component, so `lockdown()`
 > runs inside StarlingMonkey at instantiation. If the bundler cannot resolve the bare specifier, point
