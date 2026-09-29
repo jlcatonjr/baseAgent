@@ -412,3 +412,55 @@
                   but on the wrong substrate. Resolves doc 05 §F4 UNVERIFIED-2 negatively; see also
                   https://github.com/phoddie/runmod/blob/master/wasmtools.md , https://www.moddable.com/agoric.}
 }
+
+% ---------------------------------------------------------------------------
+% WAT authoring & tooling (docs 17-18, 2026-09-29). Rated + claim-verified by
+% @research-analyst via the agentteams[research] reputable-source surface (real fetches,
+% manual content inspection). Cited by 18-wat-authoring-and-tooling-research.md.
+% ---------------------------------------------------------------------------
+
+@misc{WasmSpecTextFormat,
+  author       = {{WebAssembly Community Group}},
+  title        = {WebAssembly Specification, Release 3.0 --- Text Format and Vector Types},
+  howpublished = {webassembly.github.io/spec},
+  url          = {https://webassembly.github.io/spec/core/text/index.html},
+  note         = {PRIMARY/NORMATIVE (by content; editor Andreas Rossberg; dated 2026; (c) 2017--2025
+                  WebAssembly Community Group). Living/editor's 3.0 draft; the frozen W3C Recommendation
+                  snapshot is v2.0. WAT = textual S-expression rendering of the module's abstract syntax.
+                  Cite for the normative v128 vector type. Rated by @research-analyst 2026-09-29;
+                  github.io domain is the CG draft, not an allowlist hit.}
+}
+
+@misc{WABT,
+  author       = {{WebAssembly Community Group}},
+  title        = {WABT: The WebAssembly Binary Toolkit},
+  howpublished = {github.com/WebAssembly/wabt},
+  url          = {https://github.com/WebAssembly/wabt},
+  note         = {PRIMARY/DOCS. wat2wasm translates WAT->wasm; README verbatim: "Unlike Binaryen
+                  these tools do not aim to provide an optimization platform ... full fidelity ...
+                  1:1 round-trips with no changes to instructions." I.e. the assembler applies no
+                  optimization. Rated primary; claim SUPPORTED (@research-analyst 2026-09-29).}
+}
+
+@misc{Binaryen,
+  author       = {{WebAssembly Community Group}},
+  title        = {Binaryen: Optimizer and Compiler/Toolchain Library for WebAssembly},
+  howpublished = {github.com/WebAssembly/binaryen},
+  url          = {https://github.com/WebAssembly/binaryen},
+  note         = {PRIMARY/DOCS. wasm-opt is a wasm->wasm optimizer with many size/speed passes,
+                  "wasm minification," "powerful enough to be used as a compiler backend by itself."
+                  The negative comparison to LLVM-grade autovectorization used in doc 18 sec 1 is that
+                  note's inference, NOT stated on this page. Rated primary; claim SUPPORTED with
+                  soften-flag (@research-analyst 2026-09-29).}
+}
+
+@misc{WasmSIMD,
+  author       = {{WebAssembly Community Group}},
+  title        = {SIMD Proposal for WebAssembly (Fixed-Width 128-bit SIMD)},
+  howpublished = {github.com/WebAssembly/simd},
+  url          = {https://github.com/WebAssembly/simd},
+  note         = {PRIMARY/DOCS, repository ARCHIVED 2021-12-22. Proposal for 128-bit SIMD; feature
+                  since standardized into the core spec (cite WasmSpecTextFormat for the normative v128
+                  type). Cite this repo for historical provenance only. Rated primary; claim PARTIALLY
+                  supported --- "Phase 4"/"v128" not on the archived repo page (@research-analyst 2026-09-29).}
+}

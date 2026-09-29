@@ -225,3 +225,29 @@ faithfulness gates G1–G7; it does not narrate proof internals or run builds.
   companion-note, or informalization task to `@lean-informalization`. It hands off to
   `@technical-validator` (verify `[Lean: name]` tags vs on-disk declarations), `@reference-manager`
   (new citations), and back to `@orchestrator` for close-out.
+
+### Domain agent: `@wasm-wat-expert` (adopted bespoke agent)
+
+`@wasm-wat-expert` — **baseAgent's WebAssembly / WAT / WASI / Component-Model specialist for the
+Route-W boundary.** It advises on, analyses, authors, and audits the WIT capability contract, the
+core-module/component builds, the canonical-ABI seam, the confinement/mediation harness, the
+plain↔augmented and Layer-B↔Layer-C partition, and the boundary-tax-vs-in-guest-compute performance
+story. Prime directive: *the binary decides, not the source; the enforcer decides, not the claim* — it
+names the enforcing layer (structural / authority / sandbox / resource / policy) behind every
+confinement claim and never fabricates a build or benchmark result (builds are operator-OOB).
+
+- **Runtime files:** `.claude/agents/wasm-wat-expert.md` (Claude) and
+  `.github/agents/wasm-wat-expert.agent.md` (canonical copilot). Authoritative long-form contract:
+  `Projects/CapabilityArchitecture/agent-docs/wasm-wat-expert-agent.md`.
+- **Membership:** a **bespoke adopted orphan** (not an archetype), same status as
+  `@lean-informalization` — recognized as adoptable by `agentteams --adopt-orphans`, not yet folded
+  into the generated `@orchestrator` roster; its files are preserved, never regenerated. `brief.json`
+  is unchanged (protected; bespoke agents are adopted, not archetyped).
+- **Expertise corpus:** `wasm/` (bench, boundary-evidence, README, demo, scripts), `wit/baseagent-abm.wit`,
+  `ports/`, and CapabilityArchitecture docs 04, 05, 08, 11, 12, 16, 17, 18. Reference deliverables:
+  doc 17 (compile-to-Wasm assessment) and doc 18 (author-in-WAT research note).
+- **`@orchestrator` routing:** send any WebAssembly/WAT/WASI/Component-Model/WIT question, any Route-W
+  build/confinement/performance analysis, or any audit of a Wasm-related technical claim to
+  `@wasm-wat-expert`. It hands off to `@technical-validator` (verify quoted numbers/quotes vs disk),
+  `@reference-manager` (new spec/tooling citations), `@adversarial` (challenge a perf/partitioning
+  presupposition), and back to `@orchestrator` for close-out.
