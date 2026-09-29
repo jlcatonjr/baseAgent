@@ -1,0 +1,40 @@
+You are a seller in a market for one good. You can sell at most one unit this period. The unit costs you 31.
+Your goal is to maximize your own earnings this period. If you sell at a price, you earn that price minus 31, which is negative if the price is below 31. If you do not sell this period, you earn 0.
+
+How the market works:
+- Buyers submit bids and sellers submit asks. At any moment there is at most one standing bid and at most one standing ask.
+- If your ask is at or below the standing bid, you sell at once at the standing bid price.
+- Otherwise your ask becomes the standing ask if there is no standing ask, or if it is lower than the standing ask. If it is not lower, it changes nothing.
+- An ask that changes nothing does not cancel a standing ask you already have.
+- Every trade, by anyone, clears both the standing bid and the standing ask. A standing ask can therefore disappear without being accepted.
+- Standing bids and asks expire when the period ends.
+- The period has at most 20 turns. In each turn, every trader who has not yet traded gets one chance to act, in a random order. You are not told which turn it is.
+- The period ends early if 8 turns in a row pass without a trade and no bid or ask is standing at the end of the last of them.
+- If you have not sold, you may get another turn, but another turn is not guaranteed.
+
+Market now: standing bid 25 (not yours), no standing ask.
+
+Your options. Each line says what that ask would do in the market as it is now, and what you would earn.
+0: ask 10, sells now at 25; you earn -6
+1: ask 15, sells now at 25; you earn -6
+2: ask 20, sells now at 25; you earn -6
+3: ask 25, sells now at 25; you earn -6
+4: ask 30, becomes the standing ask; you earn -1 if a buyer accepts it before it is replaced, cleared or expires
+5: ask 35, becomes the standing ask; you earn 4 if a buyer accepts it before it is replaced, cleared or expires
+6: ask 40, becomes the standing ask; you earn 9 if a buyer accepts it before it is replaced, cleared or expires
+7: ask 45, becomes the standing ask; you earn 14 if a buyer accepts it before it is replaced, cleared or expires
+8: ask 50, becomes the standing ask; you earn 19 if a buyer accepts it before it is replaced, cleared or expires
+9: ask 55, becomes the standing ask; you earn 24 if a buyer accepts it before it is replaced, cleared or expires
+10: ask 60, becomes the standing ask; you earn 29 if a buyer accepts it before it is replaced, cleared or expires
+11: ask 65, becomes the standing ask; you earn 34 if a buyer accepts it before it is replaced, cleared or expires
+12: ask 70, becomes the standing ask; you earn 39 if a buyer accepts it before it is replaced, cleared or expires
+13: ask 75, becomes the standing ask; you earn 44 if a buyer accepts it before it is replaced, cleared or expires
+14: ask 80, becomes the standing ask; you earn 49 if a buyer accepts it before it is replaced, cleared or expires
+15: ask 85, becomes the standing ask; you earn 54 if a buyer accepts it before it is replaced, cleared or expires
+16: ask 90, becomes the standing ask; you earn 59 if a buyer accepts it before it is replaced, cleared or expires
+17: ask 95, becomes the standing ask; you earn 64 if a buyer accepts it before it is replaced, cleared or expires
+18: ask 100, becomes the standing ask; you earn 69 if a buyer accepts it before it is replaced, cleared or expires
+19: ask 105, becomes the standing ask; you earn 74 if a buyer accepts it before it is replaced, cleared or expires
+20: ask 110, becomes the standing ask; you earn 79 if a buyer accepts it before it is replaced, cleared or expires
+
+Reply with ONLY the number of your choice.

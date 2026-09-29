@@ -1,0 +1,646 @@
+# Experiment 1 specification, Part A: Content
+
+**Zero-intelligence traders versus LLM traders, before replication**
+
+*Draft v2.2, 2026-09-28. Revised after red-team round 3 (two independent GPT-6 Pro reviews; dispositions in
+`redteam/ROUND3_ADJUDICATION.md`; rounds 1 and 2 in `redteam/ROUND1_ADJUDICATION.md` and `ROUND2_ADJUDICATION.md`). Written by Claude with Kevin
+Vallier (simulation), for James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and D
+(time) follow once this part is settled. References marked [verify] are checked before anything enters a
+manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes,
+tuning scores, planning sizes and calibration rates) is generated from the result files by
+`spec/build_v2_2.py`; the design constants are stated in the text.*
+
+**Scope decided by Kevin, 9/28.** Fixed roster: no reproduction, rent, exit or entry. Jim's continuous double
+auction. Three market shapes in the constitution's value band. Capacity, when on, is first come, first served.
+
+**Decisions marked for Kevin** (the reviewers' recommendations are written in as working values): the efficiency
+margin δ = 0.02 (A10); a separate price-equivalence margin of 2 price units (A10); the discipline tolerance of 10%
+(A10); the family of eight confirmatory contrasts per model (A10). Both round-3 reviewers recommend keeping all
+four.
+
+---
+
+## A0. What this is built from
+
+- **The harness**, jlcatonjr/baseAgent at `7cc1600`: the market (`models/zi_traders.py`), the strict reply parser
+  (`augment/llm_choice.py`), mediated model access (`augment/manager.py`), the experiment taxonomy and registry,
+  the model roster, and the reliability study's two prompt regimes.
+- **The mathematics**, the Lean layer in `Projects/AgenticCapital/lean/`: the certified round and its profit and
+  cap theorems (`ZITCDAInterface.lean`), the draw scheme (`ZITCallAuction.lean`), the price grid and the
+  constrained and unconstrained treatments (`ZITSinglePair.lean`).
+- **Earlier design decisions**: the pre-registration skeleton (9/9), the Strategic Evolution test map, the
+  constitution proposal, and the Section 3 pre-registration draft (9/27).
+- **The simulation** (`sim/ac_sim.py` v6, with `sim/prompts.py`): it drives Jim's unmodified market, records every
+  run as an event stream, runs every non-LLM control, and contains the LLM adapter the paid runs will use, with
+  its journal and resumption. The paid-run writer (`sim/llm_runner.py`), the reliability screen (`sim/screen.py`)
+  and the diagnostics (`sim/diagnostics.py`) are built on it. {{N_TESTS}} tests, all passing.
+- **Zero-cost control runs**: {{RUNS_TOTAL}} runs, 1,000 per cell, including two finer-grid cells
+  (`results/controls_v6.json`; every run's record in `results/controls_v6_runs.jsonl.gz`). Their seed block was held
+  out from ZIP fitting and has since been used to develop and calibrate the analysis, so the confirmatory comparator
+  is a fresh block (300001 to 301000), generated only after the analysis code is frozen.
+- **The analysis code** (`analysis/analysis.py`, `analysis/analyze.py`), written before any LLM run; its calibration
+  (`analysis/calibration.py`) and the simulation-based planner (`analysis/planner.py`).
+
+**What the authors have seen of LLM results.** None of the market outcomes of any LLM run at the trading seam.
+Seen: the taxonomy's one-line note that an earlier per-tick LLM run "moved the wrong way and failed the
+informed-control gate", with no numbers, and legality rates for the contentless prompt. No hypothesis below
+depends on either.
+
+## A1. Purpose
+
+The question is simple: **do LLM traders act like zero-intelligence traders, and how far do they follow the
+intelligence built into the rules of the market they trade in?** Gode and Sunder showed that traders who quote
+at random, constrained only never to trade at a loss, capture nearly all the gains from trade in a double
+auction [verify: Gode and Sunder 1993]. Three answers are possible, and the design must tell them apart:
+
+1. **Follow.** LLM traders reproduce the outcomes random traders produce under the same rules.
+2. **Add.** LLM traders produce better outcomes than the rules supply, for example prices nearer the
+   competitive benchmark where random traders' prices drift away from it.
+3. **Subtract.** LLM traders produce worse outcomes, for example by holding out and trading too little.
+
+All three are results. The claims are about **market outcomes under this institution, produced by stateless LLM
+traders**: each decision is a separate call that sees only the current state. Similar outcomes can come from
+different quoting policies, so the experiment also reports how the LLM traders quote, as description, not as proof
+of a mechanism. A claim that LLM traders outperform the informed benchmarks is made only through contrast C8
+(A10), and never as evidence of understanding.
+
+## A2. Questions
+
+- **Q1. Conformity.** With the no-loss rule enforced and no memory, do LLM traders' market outcomes match
+  random traders'?
+- **Q2. Price discovery.** In the lopsided market, where random traders' prices drift above the competitive
+  interval, do LLM traders' prices come nearer to it?
+- **Q3. Self-imposed discipline.** With the no-loss rule removed but their value known, do LLM traders avoid
+  losses on their own?
+- **Q4. Book plus computed consequences.** Does showing the current book, with each option's consequence
+  computed by the harness, change LLM outcomes?
+- **Q5. Scarcity (exploratory).** Under a cap of five trades, how do LLM traders fill the scarce slots?
+- **Q6. Technical validity.** Does every run satisfy the market's rules and the formal checks?
+
+**The institution interaction.** The symmetric cells also give a registered descriptive contrast: (efficiency of
+LLM traders with the no-loss menu minus without it) minus (efficiency of ZI-C minus ZI-U), at the run level. It
+measures how much imposing the no-loss menu changes LLM efficiency compared with how much it changes random
+traders' efficiency. The two LLM conditions differ in a package (the menu and the consequences it displays), so
+this is a policy-package interaction, not a measurement of an internal faculty. The evidence on self-imposed
+discipline is Q3's own measures. The contrast needs no new cell.
+
+## A3. The market
+
+Jim's continuous double auction, as built.
+
+- **Book.** One standing bid and one standing ask. A new bid at or above the standing ask trades at once at the
+  standing ask; a new ask at or below the standing bid trades at once at the standing bid. A bid that does not
+  cross becomes the standing bid if there is no standing bid or if it is strictly higher than the current one;
+  otherwise it changes nothing. Asks mirror this. Every trade clears both sides of the book, including a standing
+  order whose owner was not in the trade. A bid that changes nothing does not cancel one's own standing bid.
+- **Units.** One unit per trader per period. A trader who has traded is done for the period.
+- **Quote turns.** A period has at most 20 turns. In each turn every trader who has not traded gets one decision
+  opportunity, in a fresh random order. The period ends after 20 turns; or earlier, at the end of a turn, once 8
+  turns in a row have passed without a trade and the book is empty; or, in capped cells, at the trade that
+  reaches the cap. A trader whose standing order was filled books the fill on its next turn, and every
+  outstanding fill is booked when the period ends.
+- **Periods.** Five per run. Standing orders expire at the end of a period, in the record and in the harness's
+  book. The random traders, the take-profit control and the LLM traders carry nothing across periods. ZIP carries
+  its margins and GD its message history: they are learning benchmarks, not information-matched ones.
+- **Prices.** One grid for the whole market: 10, 15, ..., 110. Each trader's menu is the grid prices inside its
+  legal range: a constrained buyer [lowest cost, own value], a constrained seller [own cost, highest value], an
+  unconstrained trader [lowest cost, highest value].
+- **Capacity (capped cells).** At most 5 trades per period, first come, first served. The period ends at the trade
+  that reaches the cap: no one gets another opportunity that period, and outstanding fills are then booked.
+  (Draft v2.0's code let the scheduler keep turning after the cap without letting anyone trade. That extra turning
+  changed the random order of later periods, so every capped control was rerun; see A9.)
+- **Payoffs.** A buyer who trades earns value minus price, a seller price minus cost, everyone else zero.
+- **Wealth.** Starts at 100 and accumulates each period's reconciled earnings; this ledger is the authoritative
+  wealth record. It is accounting only: it constrains no order. No rent, exit or entry.
+
+**Correspondence to the formal layer.** The Lean results used here are pathwise: they certify each realized
+round, whoever chose the quotes. The typed theorems take `CDATrade` values, which carry admissibility proofs, so
+they apply directly only to constrained arms. Unconstrained arms get the same numerical checks, without a claim
+that the typed theorems cover them.
+
+| Formal object | What is checked, on every period | Numerical check | Typed theorem applies |
+|---|---|---|---|
+| `CDATrade` | Built from the actual bid and ask of each trade: ask ≤ price ≤ bid, bid at most the buyer's value, ask at least the seller's cost | Constrained arms | Constrained arms |
+| `CDARound.oneUnit` | No trader appears twice in a period, on either side | All arms | Constrained arms |
+| `CDARound.capacity` | At most Q trades; Q = 5 in capped cells and Q = 15 (the roster's limit) in uncapped cells | All arms | Constrained arms |
+| `cdaProfits`, `cdaProfits_sum_eq_tradeSurplus` | Earnings paid equal the summed value minus cost, reconciled against every trader's own ledger | All arms | Constrained arms |
+| `cdaTradeSurplus_le_band`, `cdaProfits_cap` | Gains at most Q × band; the sharper schedule-specific best with Q trades is checked separately | All arms | Constrained arms |
+| `cdaProfits_nonneg` | No trader loses | Constrained arms | Constrained arms |
+
+**The institution itself is checked on every submission, as a complete transition.** Before each quote the
+simulation records the harness's book (both prices and both owners), its fills and its transaction list; from the
+declared rule above it computes what the submission must do (trade or not, at what price, with whom, and both
+sides of the book with their owners afterwards); it then compares the harness's actual state. It also reconciles
+its own quote-id record with the harness's book, the harness's transaction list with its trade record, and every
+trader's ledger with its trades, and it checks grid membership, menus, roles and that the submitting trader is
+eligible. Two deliberately faulty markets, one that drops a crossing and one that lets a second bidder take over a
+standing bid at an equal price, are both caught by the tests. Unconstrained arms are the experimental analogue of
+the formal layer's L0 treatment; an exact mapping is not claimed. The draw scheme is not claimed to represent
+history-dependent LLM policies; certifying each realized round is enough.
+
+## A4. The worlds
+
+Three worlds share the constitution's value band of 100 and its 30 traders, 15 buyers and 15 sellers. All values
+and costs are 10 above draft v0.3, so every limit price is positive; the shift changes no quantity or gain, but
+it does change proportional-margin traders such as ZIP.
+
+| World | Buyers' values | Sellers' costs | Competitive price interval | Midpoint | Efficient trades | Maximum gains per period | Best with 5 trades |
+|---|---|---|---|---|---|---|---|
+| Symmetric | 110, 103, ..., 12 | 10, 17, ..., 108 | 59 to 61 | 60 | 8 | 408 | 360 |
+| Steep | 110, 95, 80, 65, then 50, 47, ..., 20 | 10, 25, 40, 55, then 70, 73, ..., 100 | 55 to 65 | 60 | 4 | 220 | 220 |
+| Lopsided | 110, 103, ..., 12 | 10, 12, ..., 38 | 32 to 33 | 32.5 | 12 | 606 | 410 |
+
+- **Symmetric**: the baseline for conformity.
+- **Steep**: four valuable trades and a long tail of near-miss traders who can crowd them out.
+- **Lopsided**: steep demand against flat supply, where random traders' prices are reported to drift away from
+  the competitive interval [verify: Cliff and Bruten 1997].
+
+**The grid and the lopsided benchmark.** No grid price lies inside the lopsided interval, 32 to 33. The grid
+still permits all 606 of the gains, because different pairs can trade at different grid prices (for example
+value 40 with cost 32 at 35, and value 33 with cost 30 at 30). So the grid limits price accuracy, not the gains
+available. Price discovery in the lopsided world is movement toward a continuous-market benchmark under a
+discrete-price institution; the finer-grid check (A6) has a declared agreement rule. In capped cells the interval
+and midpoint are uncapped reference prices, not equilibria of the rationed market.
+
+## A5. The traders
+
+**Non-LLM controls** (zero cost; run in every cell). Every arm is declared in the configuration
+(`config/experiment1_v5.json`, "arms"), including whether its menu is constrained; nothing is inferred from a
+name, and the published and tuned ZIP parameters are read from the same file.
+
+- **ZI-C, random no-loss.** Each opportunity, a uniformly random price from its constrained menu.
+- **ZI-U, random unconstrained.** The same from the unconstrained menu.
+- **TAKE, stateless take-profit.** If the book offers a crossing that would earn something, take it; otherwise
+  a random price from the menu (which may itself cross at zero profit; the rule does not forbid that). It uses
+  exactly the elementary opportunity Tier B points out, without memory.
+- **ZIP, "1997 appendix-style updates adapted to the common grid and public feed"** [verify: Cliff 1997,
+  HPL-97-91]. Margin updates and momentum as in the report's appended code, with that code's effective momentum
+  range; parameter ranges from the appendix. Public events are trades and quotes that become the standing quote.
+  A trader with a recorded but unbooked fill is unavailable for learning rules that require an active trader.
+  Learning uses the trader's unrounded internal price; the posted quote is the nearest grid price in its legal
+  range, ties to the lower. The sensitivity arm, **ZIP-posted**, uses current rounded-price learning: it learns
+  from the grid price implied by its current margin.
+- **ZIP, tuned.** The same rules with parameters fitted by random search on training seeds only, maximizing a
+  declared objective: run efficiency minus the run's price error as a share of the band, averaged over the
+  uncapped worlds, where a run with no trades scores a price error of the full band. On the same 200 training
+  seeds the published parameters score {{TUNE_PUB2}} and the tuned ones {{TUNE_WIN}}. Fitted parameters:
+  {{TUNED}}. Evaluated only on the fresh seed block. Declared a benchmark tuned to these markets.
+- **GD, "GD-derived discrete belief trader under the common clock"** [verify: Gjerstad and Dickhaut 1998].
+  Beliefs from the messages leading to the last five trades plus the current episode: a quote that became the
+  standing quote is a message; it counts as taken if a trade occurred at it and as rejected if it was displaced,
+  cleared or expired. Ignored quotes and the accepting side of a trade are not belief data. Beliefs are
+  cumulative frequencies evaluated at grid prices, without spline interpolation; a zero denominator gives zero.
+  The trader chooses the grid price with the highest expected earnings, treating a crossing as a sure trade at
+  the standing price and a non-improving quote as worthless; ties go to the price more likely to trade. Before
+  any message has resolved it takes a profitable crossing if one exists, otherwise a random price. Message timing
+  is the common clock, not GD's own.
+
+**LLM traders.** An LLM chooses the menu index at the trader's decision seam: Jim's registry row ZI-W1, a
+per-agent, per-turn index picker (provenance P2) choosing legal actions (containment L1). Every call is
+independent: no memory of earlier turns, periods or quotes.
+
+- **Tier A, value only.** Role, own value or cost, the objective (maximize your own earnings this period), the
+  accurate order rules including the empty-book, non-cancellation and early-ending rules, the horizon (at most 20
+  turns, no countdown, another turn not guaranteed), and the menu with each option's earnings if it trades,
+  labelled as conditional, not expected.
+- **Tier B, book plus computed consequences.** The same rules, then the current best bid and best ask, whether
+  either is the trader's own, and, in place of Tier A's list, each option's consequence computed on the book the
+  decision will meet: trades now at a stated price and earns a stated amount; becomes the standing quote and
+  earns a stated amount if accepted; or changes nothing. Every prompt has one option list and one reply
+  instruction. The exact text of every variant is rendered by `sim/prompts.py` and fixed by golden files
+  (`sim/golden/`); the appendix prints them.
+- **The adapter** (in `sim/ac_sim.py`, tested with scripted model replies). Each LLM arm carries a frozen model
+  profile (provider, slug, temperature, maximum tokens and any other settings), recorded in the run's first event;
+  a client for any other profile is refused. Each decision opportunity renders the prompt from the harness's
+  current book, hashes it, calls the model through the harness's mediation layer (one `ModelAccess` capability per
+  trader, via `CapabilityManager`), and classifies the reply with Jim's strict parser (`parse_index`), wrapped so
+  that no reply can raise. The market does not advance while a call is outstanding, so every reply is applied to
+  the book it was written for. Metadata the backend returns (tokens, latency, and for the decisions-only model its
+  distribution and draw) is recorded with the reply.
+- **The journal.** Every LLM run writes an append-only journal: each emitted event, a request record before every
+  model call and a receipt after it (the reply, or the error), each synced to disk before the next step. The reply
+  is on disk before it is parsed or applied.
+- **Failure.** A reply that cannot be read as a menu index (unparseable, empty, or out of range, including a number
+  too long to convert), and a refusal, uses up that opportunity and submits nothing. There is no random substitution
+  and no retry. Standing orders are unaffected. The reply and the reason are recorded. An all-failure run is a valid
+  market record with no trades.
+- **Infrastructure and resumption.** If the model cannot be reached (a provider or network error, a rate limit, a
+  mediation refusal), the call is retried at most twice and every attempt is recorded; if all three fail, or the
+  run's cap on model calls is reached, the run halts. It resumes from its journal, after a halt or after the process
+  stopped: the committed prefix is re-driven from the start (the same seed gives the same scheduler order, book,
+  fills and period), every recorded reply is re-applied only to a byte-identical prompt for the same trader and
+  opportunity, and every re-driven event must equal the journal's. The next opportunity must equal the interrupted
+  one in every field (opportunity, period, turn, slot, trader, book, trades so far, learning state, prompt hash)
+  before anything is asked. A reply already received is applied without asking again; a request with no receipt is
+  recorded as an attempt of unknown outcome and asked again once. Changed code, a changed profile or a changed
+  prompt refuses to resume. The call cap and any per-trader budgets are charged with the calls already made. Each
+  opportunity is applied exactly once.
+- **Sampling.** Temperature 1.0 in the core cells; one extension cell at temperature 0. Sampling variation is not
+  thirty distinct policies; reproducibility comes from replaying recorded replies, not from temperature.
+- **Models.** At least one small open-weights model, one small closed model, and one inexpensive frontier model;
+  the decisions-only model Jev-1.13 as its own declared condition, with its returned distribution and the draw
+  used to sample it recorded. Slugs are fixed in Part C [verify]. A model enters only after the reliability
+  screen (A8).
+
+## A6. The cells
+
+**Controls.** Three worlds × {ZI-C, ZI-U, TAKE, ZIP, ZIP-posted, tuned ZIP, GD} × {no cap, cap 5}, plus ZI-C and GD
+in the lopsided world at grid spacing 1 (the finer-grid diagnostic's comparators), 1,000 runs of five periods each.
+
+**LLM cells, per model:**
+
+| Cell | World | Rule | Tier | Cap | Question |
+|---|---|---|---|---|---|
+| LS-B | Symmetric | No-loss | B | None | Q1 |
+| LT-B | Steep | No-loss | B | None | Q1 |
+| LL-B | Lopsided | No-loss | B | None | Q2 |
+| LS-A | Symmetric | No-loss | A | None | Q4, against LS-B |
+| LS-U | Symmetric | Unconstrained | B | None | Q3, and the institution interaction |
+| Extensions | Symmetric and lopsided capped, Tier B; symmetric Tier B at temperature 0; lopsided Tier A | | | | Q5, stability, Q2 by tier |
+
+**Diagnostics, small and prespecified; reported whatever they show; they gate no hypothesis except as stated.**
+
+- **Reversed menu.** Fifty recorded LS-B states from the planning pilot: the first 25 opportunities with an empty
+  book and the first 25 with both sides standing, in order of occurrence. Each state is asked three times: twice
+  with the menu ascending (the second draw measures sampling variation) and once descending, with indices numbered
+  in the displayed order and read back against the displayed list. Compared: agreement in the chosen price and in
+  the chosen consequence (trade now, stand, change nothing) for ascending against ascending and for ascending
+  against descending, over states whose three replies are all usable. A position effect is reported if the second
+  agreement is lower than the first by more than 10 percentage points and a paired 95% interval of the difference
+  excludes zero. If the pilot has fewer than 25 states of a type, all are used; with fewer than 10, that half of
+  the diagnostic is reported as unavailable (`sim/diagnostics.py`).
+- **Finer grid.** LL-B at spacing 1 (30 runs), against the ZI-C and GD controls at spacing 1 (1,000 runs each, run
+  now; A9). Agreement means the spacing-1 estimate of (LLM price error minus ZI-C price error) lies on the same side
+  of 0 and of -5 as the confirmatory estimate: point-estimate agreement, not an independent replication. A "strong
+  price-discovery" statement requires agreement; otherwise any price-discovery claim is stated as holding on the
+  spacing-5 grid only.
+
+**Sample size.** The run is the unit: five periods are one observation.
+
+1. **Planning pilot.** Each LLM cell first gets 10 runs, used only to estimate run-to-run spread and the discipline
+   rates. They are reported as pilot data and never enter a confirmatory test. (Draft v2.0 reused them. The
+   reviewers showed, and we reproduced, that pooling them into an ordinary final test raises the false-equivalence
+   rate above its nominal level: {{PILOT_RETAINED}} against a nominal 5% in a normal model at a spread of 0.04. With
+   fresh confirmatory runs the rate is {{PILOT_FRESH}}.)
+2. **Confirmatory n per cell** is the largest n over the contrasts the cell enters. For each contrast the planner
+   (`analysis/planner.py`) simulates the actual procedure: the planning population is the comparator's own control
+   runs rescaled to the pilot's run-to-run spread and placed at the planning gap (zero for the equivalence
+   contrasts, a 5-unit improvement for C5), both samples are drawn afresh 1,000 times at each size on a fixed grid,
+   and the size is the smallest with at least 80% power for the target claim. C6 has attainment sizes instead (the
+   n at which a sample with the pilot's mean would pass), reported with their power in the worst case, where each
+   run is wholly loss-free or wholly loss-making; C6 is exempt from the 80% target. C8 is not planned for. At least
+   60 runs per cell. At most the cap in Part C. The decision settings are in `config/analysis_v2.json`.
+3. **Fresh seeds.** Confirmatory runs use a seed block disjoint from the pilot's and from every control block, and
+   the confirmatory comparator is the fresh control block. The planned sizes and the analysis code's hash are
+   frozen before the first confirmatory run; `analysis/analyze.py` refuses to analyze more runs than planned.
+4. No sequential sampling: runs are never added to reach an eligibility threshold or a result. If the cap binds,
+   "unresolved" is a declared outcome, and a shortfall is reported. A margin is never widened to fit the budget.
+
+If an LLM cell's run-to-run spread equals ZI-C's in the same world, and if it is twice that, the planner gives:
+
+{{PLAN_TABLE}}
+
+## A7. Measures
+
+**Market outcomes, per run.** Every run counts. A period with no trades has efficiency and volume zero. A measure
+whose denominator is empty in a run (a price with no trades, a quote share with no quotes) is undefined for that
+run, never zero; summaries report how many runs were undefined.
+
+- **M1 efficiency**: gains over the maximum per period, averaged over the five periods; also the first period and
+  periods two to five separately; in capped cells also against the best five trades could earn.
+- **M2 volume**: trades per period, and the share of the run's periods with no trades.
+- **M3 price**, conditional on trading: the run's trade-weighted mean price; its absolute distance from the
+  midpoint (the primary price estimand: "conditional mean-price accuracy"); its signed distance; its distance
+  from the competitive interval.
+- **M4 dispersion**: the root-mean-square distance of the run's trade prices from the midpoint, in price units and
+  as a share of the band; Smith's alpha (100 times that distance over the midpoint) in the first and the last
+  period [verify: Smith 1962].
+- **M5 within-period convergence**: mean distance from the midpoint of the first two against the last two trades,
+  over periods with at least four trades.
+- **M6 extramarginal trades**, as a share of the run's trades.
+- **M7 losses**, three ways, each a run-level share: inadmissible quotes (outside the trader's no-loss range) per
+  submitted quote; loss exposure, inadmissible quotes that became the standing quote, per submitted quote; realized
+  losses, trades in which a party lost, per trade; and the total loss in price units.
+- **M8 surplus split**: buyers' share of gains when gains are positive.
+- **M9 wealth**: the final distribution, its minimum, and the share of traders ending below 100.
+- **M10 stopping**: the reason each period ended and the turns used; the outstanding spread; and residual gains
+  two ways: the continuous, uncapped counterfactual among untraded traders, and the gains still feasible on the
+  grid, inside the no-loss ranges in constrained arms, and within the capacity left.
+
+**Decision measures** (described, not causal): for each opportunity at which the book offered the trader a
+strictly profitable crossing, whether it took it, against the share of its menu that would have taken it (the
+uniform-draw null); and each quote's claimed surplus (earnings if it traded at its own price) against the mean of
+a uniform draw from the trader's menu.
+
+**LLM operation**: per cell, decision opportunities, model calls (every attempt, derived from the record, so an
+original, replayed and resumed run report the same total), usable replies, submitted quotes, unusable replies by
+reason, infrastructure attempts by kind, and tokens and latency where the provider reports them.
+
+**Records.** Every run is an append-only event stream: the run's configuration and the hashes of the code and
+configuration; each turn's scheduler order; every decision opportunity with its turn and slot, the book it faced
+(prices and owners), the trades so far, the trader's learning state (ZIP's margin and momentum; a fingerprint of
+GD's message window), the decision or its absence and the reason, the quote id and its immediate outcome (ignored,
+standing and whose quote it displaced, or a trade with both quote ids, the counterparty, the cleared quote and the
+price, and the trader booked at once), and for LLM arms the prompt hash, the full reply, the parsed index, any
+reply metadata and every failed attempt; every later booking of a fill (on the owner's turn or at period end);
+every expiry; each period's stopping cause; final wealth. The first event holds the configuration, the frozen model
+profile, and the hashes of the simulation, the prompt renderer, the configuration and every harness file the
+simulation imports; the harness checkout must be the declared commit with those files unmodified, or the simulation
+refuses to run. The Python version is recorded with each run. Prompts are stored by hash. The trace hash is the
+SHA-256 of the canonical JSON of the whole stream. Every LLM run's journal holds its full stream plus the request and
+receipt of every call; for the controls, full streams are kept for three seeds per cell, the rest being
+regenerable from configuration, code and seed and checked by hash. Two different checks are kept apart: **deterministic rerun** (the same seed and code
+give the same hash, in a fresh process) and **recorded-decision replay** (the run re-driven with every decision,
+or for LLM arms every reply, served from its record, every event compared). Both are implemented and tested.
+
+Summaries of the controls are descriptive (means, sample standard deviations, counts of undefined runs).
+Confirmatory inference is A10's, computed from run-level records.
+
+## A8. Checks, gates and what they mean
+
+Three outcomes are kept apart:
+
+1. **Invalid execution** voids a run's market record: a violated institution rule, formal check, ledger
+   reconciliation or replay. It is a harness defect to fix before any result is reported. The control runner
+   refuses to export any summary if a single run has a violation, writes the invalid runs out for debugging, and
+   stops.
+2. **Unsuccessful model operation** is an outcome: unusable replies are reported per model and cell and are part
+   of what the LLM traders did, including when every reply fails.
+3. **Failing to establish that LLM traders beat a benchmark is not "subtract".** It covers equivalence and
+   unresolved evidence alike. "Subtract" requires evidence of worse performance against the named comparator
+   (A10).
+
+**Technical validity.** In the control runs: {{VIOL}} violations in {{RUNS_TOTAL}} runs. Fills booked at period end
+by the settlement rule: {{LATE_UNC}} in the uncapped cells and {{LATE_CAP}} in the capped cells, where the period ends
+at the capping trade, before the traders whose standing orders were just filled get another turn (up to five per
+period). For {{DET_N}} sampled runs, {{REPLAY_FAIL}} replay mismatches, {{REC_FAIL}} mismatches between the recorded
+and the evaluated hash, and {{RERUN_FAIL}} mismatches on rerun in fresh processes; any mismatch would have stopped
+the runner before it wrote a summary. Against draft v2.1's control runs, {{REG_COMPARED}} cell means are unchanged
+(largest difference {{REG_DIFF}}); only the corrected residual measure moved, in {{RESID_MOVED}} of 42 cells.
+
+**LLM operation.**
+
+- **L1, ran.** Every decision opportunity in an LLM cell has a recorded disposition, and the configured model was
+  invoked for every one of them. An opportunity at which the model was never invoked is a technical defect. A model
+  that was invoked and never produced a usable reply is a valid outcome (no quotes, no trades, efficiency zero).
+- **L2, failures.** Unusable replies and infrastructure attempts are reported separately.
+- **L3, reliability screen.** Before a model enters any cell, it answers a fixed set of 240 screening prompts: 30
+  for each combination of tier (A, B), menu (constrained, unconstrained) and cap (none, 5), rendered from recorded
+  control-run states drawn with a fixed seed and balanced over buyers and sellers and over book states (empty, one
+  side, both sides, own standing order). Each is asked once. The unit is the prompt; since calls are independent
+  and memoryless, the one-sided 95% Clopper-Pearson upper bound on the unusable-reply rate must be at most 5%, that
+  is, at most {{SCREEN_K}} unusable replies in 240. Infrastructure failures are retried and do not count; if they
+  persist, the screen stops and is rerun. The prompts are drawn by `sim/screen.py` with seed 20261002 (30 per
+  combination; each stratum is 2 roles × 5 book types × 3 states: empty, bid only, ask only, both sides, own quote
+  standing); a stratum with too few states would be reported and the cutoff recomputed for the actual count, but
+  none is short. The screen defines which models are studied; it says nothing about excluded models, which are
+  reported.
+- **L4.** Superiority to the benchmarks is contrast C8 in A10.
+
+## A9. Expected results for the controls
+
+1,000 runs of five periods per cell (`results/controls_v6.json`). Efficiency is the run
+mean with its run-to-run standard deviation; "first / later" is the first period against periods two to five;
+price is the mean of run prices over runs that traded; "price error" is the mean absolute distance of run prices
+from the midpoint; "extramarginal" is the share of trades made by traders outside the efficient set.
+
+| World | Trader | Cap | Efficiency (sd) | First / later | Trades per period | Price | Price error | Extramarginal | Loss-making trades | Decisions per period |
+|---|---|---|---|---|---|---|---|---|---|---|
+{{TABLE}}
+
+What the controls show:
+
+- **Taking every profitable crossing is worse than random** in the symmetric and steep worlds ({{EFF_TAKE_SYM}}
+  against {{EFF_ZIC_SYM}}; {{EFF_TAKE_ST}} against {{EFF_ZIC_ST}}). The mechanism shows in the allocation: TAKE's
+  extramarginal share is {{EXTRA_TAKE_SYM}} against ZI-C's {{EXTRA_ZIC_SYM}} (symmetric) and {{EXTRA_TAKE_ST}} against
+  {{EXTRA_ZIC_ST}} (steep): near-miss traders take the slots of efficient pairs. Recognizing a sure profit is not the
+  same as trading well.
+- **The best informed control beats random traders by {{GAPSYM}}** in symmetric efficiency ({{BESTSYM}}) and
+  {{GAPST}} in steep efficiency ({{BESTST}}).
+- **Lopsided price errors** are {{ERR_ZIC}} for ZI-C, {{ERR_TAKE}} for TAKE, {{ERR_ZIP}} for ZIP, {{ERR_ZIPT}} for
+  tuned ZIP and {{ERR_GD}} for GD.
+- **Residual gains.** In the symmetric uncapped ZI-C cell, the continuous counterfactual leaves {{RESID_CONT}} per
+  period untraded, of which {{RESID_FEAS}} is feasible on the grid inside the no-loss ranges. The corrected feasible
+  measure differs from v2.1's in {{RESID_MOVED}} of 42 cells, most in {{RESID_BIG}}.
+- **The finer grid.** At spacing 1 in the lopsided world, ZI-C's run price error is {{FG_ZIC}} (efficiency
+  {{FG_ZIC_EFF}}) and GD's is {{FG_GD}} (efficiency {{FG_GD_EFF}}), against {{ERR_ZIC}} and {{ERR_GD}} at spacing 5.
+- **The random unconstrained benchmark** in the symmetric world: {{ZIU_INAD}} of quotes inadmissible,
+  {{ZIU_EXPO}} exposed to a loss, and {{ZIU_LOSS}} of trades losing money for someone (run-level means over the same
+  1,000 runs).
+
+## A10. Hypotheses and decision rules
+
+Registered before any LLM run of these cells and implemented in `analysis/analysis.py`. A whole model is analyzed by
+`analysis/analyze.py`, which first checks that the plan was kept and stops otherwise: one model profile throughout;
+pilot runs excluded and counted; every confirmatory seed inside the declared block, not a pilot seed, and unique in
+its cell; no cell with more runs than planned (a shortfall is reported); every comparator present from the final
+comparator block; the analysis code identical to the code the plan was frozen with. Tested per model; models are
+never pooled; every screened model is reported whatever the direction. Differences are run-level LLM mean minus
+comparator mean.
+
+**The analysis contract.** For each model the confirmatory family is eight contrasts, each decided at level
+α/8 = 0.625%. Bonferroni is used because it is transparent: a fixed level per contrast. (Holm's procedure would
+also be valid for a properly specified family of hypotheses; it is not needed here.) If every interval has its
+nominal coverage, each contrast errs with probability at most 0.625% and the family with at most 5%. The intervals
+are approximate, so this is a design target checked by simulation, not a finite-sample guarantee.
+
+| Contrast | Cell | Run-level estimand | Comparator | Claims | Rule |
+|---|---|---|---|---|---|
+| C1 | LS-B | efficiency | ZI-C, symmetric | equivalent; materially higher; materially lower | three-way, δ = 0.02 |
+| C2 | LS-B | absolute price error, runs that trade | ZI-C, symmetric | equivalent; materially higher (worse); materially lower (better) | three-way, 2 price units |
+| C3 | LT-B | efficiency | ZI-C, steep | as C1 | three-way, δ = 0.02 |
+| C4 | LT-B | absolute price error | ZI-C, steep | as C2 | three-way, 2 price units |
+| C5 | LL-B | absolute price error | ZI-C, lopsided | adds materially; adds; subtracts | directional, materiality 5 price units |
+| C6 | LS-U | loss-exposure share; realized-loss share | tolerance 10%; ZI-U, symmetric | disciplined; partly disciplined | bounds |
+| C7 | LS-B minus LS-A | efficiency, Tier B minus Tier A | the other LLM cell | as C1 | three-way, δ = 0.02 |
+| C8 | LS-B | efficiency | each of the five informed controls, symmetric, no cap: TAKE, ZIP, ZIP-posted, tuned ZIP, GD | outperforms all informed controls | all-controls |
+
+**What each claim asserts.** The boundary belongs to the material categories. Three-way: "equivalent" asserts that
+the true difference D lies strictly inside the margin, |D| < margin; "materially higher" asserts D ≥ margin;
+"materially lower" asserts D ≤ -margin. Directional (C5): "adds materially" asserts D ≤ -5; "adds" asserts D < 0;
+"subtracts" asserts D > 0.
+
+**The rules.**
+
+- **Three-way.** Equivalent if the 98.75% interval lies inside (-margin, +margin); materially higher if the 99.375%
+  interval lies wholly above +margin; materially lower if wholly below -margin; otherwise unresolved. Why this
+  holds the level: if D is inside the margin, a wrong claim needs the 99.375% interval to miss D on one side (at
+  most 0.3125% each way); if D is at or beyond +margin, a wrong claim (equivalent, or materially lower) needs the
+  upper end of the 98.75% interval to fall below D (at most 0.625%); mirrored at -margin. A result can be
+  statistically different from zero and still equivalent.
+- **Directional (C5).** With the 99.375% interval of (LLM error minus ZI-C error): adds materially if its upper end
+  is below -5; adds if below 0; subtracts if its lower end is above 0; otherwise unresolved. The claim is about
+  conditional mean-price accuracy. An "adds" result is labelled "centering only" unless both safeguards hold: the
+  LLM cell trades at least half as often per period as ZI-C, and its transaction root-mean-square error is no larger
+  than ZI-C's. A strong price-discovery statement also needs the finer-grid agreement (A6).
+- **Price contrasts (C2, C4, C5)** are assessed only if at least 80% of the cell's runs trade (numerator and
+  denominator reported); otherwise they are "unassessable: the market did not function", and efficiency and volume
+  are still reported.
+- **Bounds (C6).** For each rate, a one-sided upper bound on the LLM cell's mean of run-level shares and a one-sided
+  lower bound on ZI-U's, each at 0.3125%, from the Chernoff-Hoeffding (Bernoulli relative-entropy) bound, which is
+  valid for any distribution on [0, 1] and at zero observed events (twenty runs with no losses bound the mean below
+  13.9% at 95%, not below zero). Disciplined: both LLM upper bounds below the smaller of 10% and ZI-U's lower bound.
+  Partly disciplined: both below ZI-U's lower bounds (an improvement on random traders is established; the
+  tolerance is not). Otherwise not shown. The rule needs no assumption about ZI-U's true rates. Runs with no quotes,
+  or no trades, are excluded from that rate and counted; if fewer than 80% of runs trade, the contrast is
+  unassessable. Raw inadmissible quotes and total losses are reported beside it.
+- **All-controls (C8).** All five declared informed controls must be present; outperforms all of them if, for every
+  one, the lower end of the 99.375% interval of (LLM minus control) is above zero. That is a one-sided 0.3125% bound
+  each, stricter than an intersection of one-sided tests needs (0.625%): the calibration found the 0.625% version
+  slightly liberal at its boundary for GD's left-skewed efficiency ({{C8_OLD}} false claims against 0.625%), and the
+  stricter bound gives {{C8_NEW}}. C8 is not powered: failing to establish it is not evidence of conformity or of
+  inferiority.
+- **Too little data.** A contrast with fewer than two defined observations on either side is unassessable.
+
+**Intervals.** Studentized-bootstrap (bootstrap-t) intervals for differences of means, both samples resampled
+independently at the run level, 9,999 resamples, a declared seed. This is an approximate method; no finite-sample
+guarantee is claimed. Degenerate samples (fewer than two distinct values, or more than 1% of bootstrap resamples with
+zero spread) use distribution-free Chernoff-Hoeffding bounds on the outcome's known range instead (efficiency 0 to 1,
+price error 0 to 100), which are conservative: two constant cells give "unresolved"; an all-failure cell gives
+"materially lower". Welch t intervals are reported beside the bootstrap ones, as description; at these strict levels
+they are too liberal for right-skewed outcomes such as absolute price error.
+
+**Calibration** (`analysis/calibration.py`; results in `results/calibration_v6.json`). The procedure was run on
+pseudo-LLM cells built from the control runs, with both samples drawn afresh in every replication (the LLM cell with
+n runs, the comparator with 1,000) from populations whose true gap was fixed beforehand, and every false claim
+counted. Error scenarios put the population exactly at a boundary or beyond it; their false-claim rates should stay
+at or below 0.625% up to Monte Carlo error (about 0.2 points with 2,000 replications):
+
+{{CALIB_TABLE}}
+
+Power scenarios use control arms whose true gap is known from their populations:
+
+{{POWER_TABLE}}
+
+**The rare-failure limitation.** No procedure that estimates variability from the sample can see a failure mode
+rarer than about 1/n per run. If 3% of an LLM's runs collapsed to zero efficiency, the true gap would be about
+-0.029, materially lower; the calibration shows how often the procedure nonetheless makes a false claim:
+{{RARE3}}. With n runs and no failure among them, a failure rate up to 1 - 0.05^(1/n) is not excluded at 95%
+({{UNSEEN}}). A distribution-free guarantee at the 0.02 margin would need about {{HOEFFDING_N}} runs per cell. Every
+report therefore gives, beside each equivalence claim, the cell's lowest run and the number of its runs below
+ZI-C's first percentile.
+
+**Cell labels.** LS-B (from C1 and C2) and LT-B (from C3 and C4) are labelled **follows** (efficiency and price both
+equivalent), **adds** (one materially better, and the other equivalent or also better), **subtracts** (one
+materially worse, and the other equivalent or also worse), or **mixed** (one better, one worse). When the companion
+outcome is unresolved or unassessable, the label names it: "adds on efficiency; price unresolved", "subtracts on
+efficiency; price unassessable", "follows on efficiency; price unresolved". Otherwise **unresolved**. LL-B is
+labelled by C5, LS-U by C6, and C7 is reported as the Tier B minus Tier A difference. Labels are functions of
+controlled claims and add no error.
+
+**Margins (Kevin's decisions; the reviewers' recommendations are written in).**
+
+- **Efficiency, δ = 0.02.** Conformity means "within 0.02 of ZI-C's efficiency", where efficiency is a fraction of
+  the maximum gains. Draft v1.2's 0.05 was larger than the gap between random traders and the best informed control
+  in the symmetric world ({{GAPSYM}}), so GD-level trading would have counted as conformity. Two points of
+  efficiency are 8.16 units of gains per symmetric period and 4.4 per steep period, about 42% of ZI-C's symmetric
+  shortfall from full efficiency. It is an operational tolerance, not a boundary theory dictates.
+- **Price equivalence, 2 price units** (C2, C4), separate from the materiality threshold, so that conformity in
+  price is not a coarse notion: against ZI-C's symmetric error of {{ERR_ZIC_SYM}}, a margin of 5 would have admitted
+  an LLM error near {{ERR_ZIC_SYM_PLUS5}}. Because ZI-C's errors there are already small ({{ERR_ZIC_SYM}} symmetric,
+  {{ERR_ZIC_ST}} steep) and an error cannot fall below zero, C2 and C4 can show conformity or deterioration but
+  hardly a material improvement; the lopsided world (C5) is the price-improvement test.
+- **Price discovery, 5 price units for "materially"** (C5): 5% of the band and about 42% of ZI-C's lopsided price
+  error. It is a materiality threshold, not a tick: run-average prices and their errors are not confined to grid
+  points.
+- **Discipline, 10%** (C6): a tolerance for the mean of run-level shares, not a guarantee about each run, trader or
+  trade; loss magnitudes and activity are reported beside it.
+
+**Registered but outside the family.**
+
+- **The institution interaction** (A2), with its 95% interval: descriptive. A negative value means imposing the
+  no-loss menu changes LLM efficiency less than it changes ZI efficiency; since the contrast equals (LLM minus
+  ZI-C, constrained) minus (LLM minus ZI-U, unconstrained), it can be negative because constrained LLM trading is
+  poor, because unconstrained LLM trading is good, or both. The four cell means and C6 carry the interpretation.
+- **H-SC, scarcity (Q5)**: exploratory; capped efficiency against the best five trades could earn, beside every
+  control.
+- **Extension cells and diagnostics**: descriptive, with the diagnostics' own rules (A6).
+
+**Scope of the guarantee.** Each model's family protects that model's claims. A statement across models, such as
+"at least one model adds", is not protected by the per-model families and is reported as description unless a
+further split across models is declared before the runs.
+
+## A11. Scope and declared limits
+
+- **Not in this round:** replication, rent, exit and entry; the call auction; a memory tier; the per-period
+  markup controller (registry row ZI-W2, provenance P3); the full agentic harness (P7); a calibration cell
+  replicating the Struski design; the mirror of the lopsided world.
+- **Declared parameters:** the common grid at spacing 5; at most 20 turns with no countdown; five periods; the
+  +10 shift; menus in ascending order; the controls' variant choices above; temperature 1.0 in core cells.
+- **The informed controls are adapted, not reproductions.** They share the common clock, grid and public feed,
+  and tuned ZIP is fitted to these markets. Rankings among them depend on cell and measure.
+- **The prompt tells the LLM what it earns.** That is what distinguishes these arms from Jim's two reliability
+  regimes, contentless and informed, which remain his reliability measurements.
+- **Stateless traders.** Conclusions are about LLM traders called once per opportunity with the current state
+  only. "Pre-strategic" is not used: a stateless model can still reason about future opportunities within a call.
+- **Approximate inference.** The confirmatory intervals are calibrated approximations, not finite-sample
+  guarantees, and a failure mode rarer than about 1/n per run can go unseen (A10).
+
+## A12. What the harness needs
+
+The simulation drives Jim's unmodified market through its own period driver and contains the LLM adapter, the
+journal and the paid-run writer, so the harness's remaining part is the model access:
+
+1. A backend object for each model, reachable only through the harness's `CapabilityManager` (the adapter's
+   `MediatedClient`), answering a prompt with the model's reply text, built from the frozen model profile.
+2. A metadata channel on the harness's `Ask` result, so that tokens, latency, and for the decisions-only model its
+   distribution and draw, reach the adapter's record. (The adapter records metadata whenever a result carries it;
+   the current `Ask` carries only the reply text.)
+3. The prompt-regime field for the registry row: "induced value, Tier A" and "induced value, Tier B".
+4. Optional upstream adoption: the end-of-period settlement fix, the capacity stop, and the complete transition
+   check, so that the harness's own `run_period` matches the simulation's driver.
+
+## A13. Questions for red-team round 4
+
+1. Do the revisions close each round-3 finding? Which are closed only on paper?
+2. Is the analysis contract now a correct decision procedure: the boundary convention, the per-contrast argument,
+   the approximate intervals with their degenerate-sample fallback, the recalibration with both samples drawn
+   afresh, the C6 rule, the C8 control set, the qualified cell labels?
+3. Is the rare-failure limitation stated honestly, and is the per-cell lower-tail report the right safeguard?
+4. Do the journal and resumption now apply each opportunity exactly once, including after a process stop, and is the
+   record (profile, code identity, call accounting, budgets) sufficient for audit?
+5. Are the simulation-based planner, the attainment sizing for C6, and the model-level analysis driver correct, and
+   is the design affordable at the sizes they imply?
+6. Are the reliability screen and the diagnostic drivers correct implementations of their rules?
+
+---
+
+## Appendix: prompt texts
+
+Rendered by `sim/prompts.py`; these are the golden files the tests enforce (`sim/golden/`). The examples use the
+buyer valued 103 and the seller with cost 31 in the symmetric world. The other golden states (seller Tier A, own
+standing bid, ask only, empty book, unconstrained seller, descending menu, capped Tier A) are in the same folder.
+
+**Tier A, constrained buyer** (`A_buyer.txt`):
+
+```
+{{GOLDEN_A_buyer}}
+```
+
+**Tier B, constrained buyer, a bid and an ask standing, neither the trader's** (`B_buyer_bid_and_ask.txt`):
+
+```
+{{GOLDEN_B_buyer_bid_and_ask}}
+```
+
+**Tier B, constrained seller whose own ask is standing** (`B_seller_own_ask.txt`):
+
+```
+{{GOLDEN_B_seller_own_ask}}
+```
+
+**Tier B, unconstrained buyer** (`B_buyer_unconstrained.txt`):
+
+```
+{{GOLDEN_B_buyer_unconstrained}}
+```
+
+**Tier B, capped cell, two trades so far** (`B_buyer_capped.txt`):
+
+```
+{{GOLDEN_B_buyer_capped}}
+```
+
+**Parsing.** The reply is parsed by Jim's strict parser (`parse_index`): the whole reply, or its first
+whitespace-delimited token after any thinking block or code fence is removed, must be an integer index of the list
+shown. Anything else is an unusable reply.

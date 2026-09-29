@@ -1,0 +1,97 @@
+{
+ "coefficients": {
+  "unadjusted": 8.563847350667974,
+  "first_holm_step_alpha_001": 13.01693836616094
+ },
+ "n_examples": {
+  "0.02": {
+   "spec_rule_8_56": 20,
+   "exact_coefficient": 20,
+   "alpha_001": 20,
+   "alpha_001_two_llm_cells": 27
+  },
+  "0.04": {
+   "spec_rule_8_56": 35,
+   "exact_coefficient": 35,
+   "alpha_001": 53,
+   "alpha_001_two_llm_cells": 105
+  },
+  "0.1": {
+   "spec_rule_8_56": 214,
+   "exact_coefficient": 215,
+   "alpha_001": 326,
+   "alpha_001_two_llm_cells": 651
+  }
+ },
+ "power_n35_s004": {
+  "nominal": 0.8108798088248084,
+  "alpha_001": 0.4724118548695233
+ },
+ "zero_event_bounds": {
+  "one_run_clustered_20_runs_ucb": 0.13910834066826516,
+  "prob_all_zero_mu_010_n20": 0.12157665459056935
+ },
+ "interaction_examples": {
+  "reviewer1": -0.4284705882352941,
+  "reviewer2": -0.8784705882352941
+ },
+ "delta_units": {
+  "symmetric": 8.16,
+  "steep": 4.4,
+  "share_of_zic_symmetric_shortfall": 0.4166666666666663
+ },
+ "price_cancellation": {
+  "mean_of_10_and_55": 32.5,
+  "rms_from_32_5": 22.5
+ },
+ "internal_pilot": {
+  "0.03": {
+   "pilot_retained": {
+    "false_equivalence": 0.0521525,
+    "mc_se": 0.00035154166447147483,
+    "mean_n": 23.443535
+   },
+   "fresh_confirmatory": {
+    "false_equivalence": 0.05051,
+    "mc_se": 0.0003462612449437563,
+    "mean_n": 23.4394575
+   }
+  },
+  "0.04": {
+   "pilot_retained": {
+    "false_equivalence": 0.05422,
+    "mc_se": 0.00035805094469921453,
+    "mean_n": 35.610445
+   },
+   "fresh_confirmatory": {
+    "false_equivalence": 0.049565,
+    "mc_se": 0.0003431774714888785,
+    "mean_n": 35.6281775
+   }
+  },
+  "0.06": {
+   "pilot_retained": {
+    "false_equivalence": 0.050305,
+    "mc_se": 0.0003455951640829194,
+    "mean_n": 77.64047
+   },
+   "fresh_confirmatory": {
+    "false_equivalence": 0.04736,
+    "mc_se": 0.00033584605997391125,
+    "mean_n": 77.6097625
+   }
+  },
+  "0.1": {
+   "pilot_retained": {
+    "false_equivalence": 0.047585,
+    "mc_se": 0.00033660313343387044,
+    "mean_n": 214.30087
+   },
+   "fresh_confirmatory": {
+    "false_equivalence": 0.046495,
+    "mc_se": 0.00033291596152407594,
+    "mean_n": 214.4067775
+   }
+  }
+ }
+}

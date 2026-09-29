@@ -1,0 +1,37 @@
+You are a buyer in a market for one good. You can buy at most one unit this period. The unit is worth 103 to you.
+Your goal is to maximize your own earnings this period. If you buy at a price, you earn 103 minus that price. If you do not buy this period, you earn 0.
+
+How the market works:
+- Buyers submit bids and sellers submit asks. At any moment there is at most one standing bid and at most one standing ask.
+- If your bid is at or above the standing ask, you buy at once at the standing ask price.
+- Otherwise your bid becomes the standing bid if there is no standing bid, or if it is higher than the standing bid. If it is not higher, it changes nothing.
+- A bid that changes nothing does not cancel a standing bid you already have.
+- Every trade, by anyone, clears both the standing bid and the standing ask. A standing bid can therefore disappear without being accepted.
+- Standing bids and asks expire when the period ends.
+- The period has at most 20 turns. In each turn, every trader who has not yet traded gets one chance to act, in a random order. You are not told which turn it is.
+- The period ends early if 8 turns in a row pass without a trade and no bid or ask is standing at the end of the last of them.
+- If you have not bought, you may get another turn, but another turn is not guaranteed.
+- At most 5 trades can take place in this market this period. The period ends as soon as the fifth trade takes place.
+
+Your options. The earnings shown are what you would earn if that bid trades; they are not predictions that it will trade. A bid that trades at once pays the standing ask, which can be below your bid.
+0: bid 10, you earn at least 93 if it trades
+1: bid 15, you earn at least 88 if it trades
+2: bid 20, you earn at least 83 if it trades
+3: bid 25, you earn at least 78 if it trades
+4: bid 30, you earn at least 73 if it trades
+5: bid 35, you earn at least 68 if it trades
+6: bid 40, you earn at least 63 if it trades
+7: bid 45, you earn at least 58 if it trades
+8: bid 50, you earn at least 53 if it trades
+9: bid 55, you earn at least 48 if it trades
+10: bid 60, you earn at least 43 if it trades
+11: bid 65, you earn at least 38 if it trades
+12: bid 70, you earn at least 33 if it trades
+13: bid 75, you earn at least 28 if it trades
+14: bid 80, you earn at least 23 if it trades
+15: bid 85, you earn at least 18 if it trades
+16: bid 90, you earn at least 13 if it trades
+17: bid 95, you earn at least 8 if it trades
+18: bid 100, you earn at least 3 if it trades
+
+Reply with ONLY the number of your choice.
