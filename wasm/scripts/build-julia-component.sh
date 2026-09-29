@@ -33,7 +33,10 @@ REPO_ROOT="$(cd "$HERE/../.." && pwd)"
 CDIR="$REPO_ROOT/wasm/julia/component"
 ART="$REPO_ROOT/wasm/wasm-artifacts"
 JULIA="${JULIA:-julia}"
-WASI_SDK="${WASI_SDK:-$HOME/.local/wasi-sdk}"   # same user-owned default as lib.sh (no /opt)
+# WASI_SDK default ($HOME/.local/wasi-sdk) + ~/.cargo/bin and $NPM_PREFIX/bin on PATH come from lib.sh —
+# the one source of truth shared with the installer and the other build-*.sh. (This script's own
+# say/need below intentionally keep its exit-2 "missing tool" convention.)
+source "$HERE/lib.sh"
 say() { printf '==> %s\n' "$*"; }
 need() { command -v "$1" >/dev/null 2>&1 || { echo "missing tool: $1"; exit 2; }; }
 

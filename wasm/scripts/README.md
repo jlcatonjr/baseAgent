@@ -49,6 +49,17 @@ export NPM_PREFIX="$HOME/.local"                                               #
 - **`jco` transpile shape:** the harness targets the `--instantiation` form (so `host.mjs` supplies the
   four imports). If a bundle exports `step` directly, re-transpile with `--instantiation async` — the
   scripts already pass that flag; the note is for manual runs.
+- **npm audit gate (`NPM_AUDIT_ACCEPT`).** Before installing jco/componentize-js/preview2-shim, the
+  installer resolves the exact pinned tree into a temp lockfile and runs `npm audit`; a critical finding
+  stops the install. Every jco ≥ 1.18 currently pulls `decompress` (via componentize-js →
+  `@bytecodealliance/weval`) with three advisories: **GHSA-mp2f-45pm-3cg9** (critical),
+  **GHSA-h39j-r5qq-r9mm**, **GHSA-jwp9-9v96-94mx** (archive path traversal / arbitrary write). `@security`
+  accepted these (2026-09-29, conditional pass) because weval downloads and extracts its binary only for
+  AOT componentize (`--aot`), which these builds never use and `build-endojs.sh` refuses. To proceed,
+  set `NPM_AUDIT_ACCEPT=GHSA-mp2f-45pm-3cg9`. The acceptance is **narrowed in code**
+  (`npm-audit-accept.mjs`, tested by `tests/test_npm_audit_accept.py`): it passes only if every critical
+  finding is one of exactly those three advisories on the decompress ← weval chain; any other critical
+  finding, or decompress required by anything besides weval, still fails closed.
 - **No sudo, no /opt.** Everything installs under `$HOME` (`~/.cargo`, `~/.local`). The installer
   verifies hard-coded SHA-256 digests for the wasi-sdk tarball and the reactor adapter and fails
   closed on a mismatch or an unsupported OS/arch (install manually and set `WASI_SDK`).

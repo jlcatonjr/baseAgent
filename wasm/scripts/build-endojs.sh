@@ -36,6 +36,8 @@ else ok "ses $SES_PIN present in wasm/endojs/node_modules"; fi
 # @security C2 (2026-09-29): NEVER pass --aot / --enable-aot, or set enableAot. componentize-js's AOT
 # path fetches and extracts a weval binary through `decompress`, which carries accepted-but-unfixed
 # path-traversal advisories (GHSA-mp2f-45pm-3cg9, GHSA-h39j-r5qq-r9mm, GHSA-jwp9-9v96-94mx).
+# Defense in depth: the componentize call below passes NO user flags today, so this guard cannot fire
+# on the current build; it exists so a future change that forwards "$@" / JCO_*_FLAGS stays AOT-free.
 case " $* ${JCO_COMPONENTIZE_FLAGS:-} ${JCO_FLAGS:-} " in
   *" --aot"*|*"--enable-aot"*|*enableAot*) die "AOT componentize is forbidden here (@security C2)";;
 esac

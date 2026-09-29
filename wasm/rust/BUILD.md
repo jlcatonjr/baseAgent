@@ -26,22 +26,26 @@ capabilities). Only the harness proves axis 2. Do not let a passing build stand 
 ## 1. Versions — PIN ALL FOUR TOGETHER (audit O4)
 
 cargo-component, wit-bindgen, wasm-tools, and jco co-evolve; a mismatch is the usual cause of
-"accessor does not bind" or "validate rejects the component". Known-good EXAMPLE set (verify against
-what you actually install; re-pin as a set, do not mix eras):
+"accessor does not bind" or "validate rejects the component". The pinned set below is what
+`wasm/scripts/00-install-toolchain.sh` installs (the authority; this block mirrors it — re-pin as a
+set, do not mix eras):
 
 ```
-cargo-component  0.13.2      # bundles wit-bindgen 0.24.x
-wit-bindgen-rt   0.24.0      # MUST match cargo-component's bundled generator (Cargo.toml pins =0.24.0)
-wasm-tools       1.208.x     # `wasm-tools validate` = the world-binding check (NOT node)
-jco              1.4.x       # transpile component -> JS+core for node
-wasi adapter     wasmtime v21 wasi_snapshot_preview1.reactor.wasm   # ONLY for the wasip1 path (§3B)
+cargo-component  0.21.1      # exact, --locked; knows the wasm32-wasip1/wasip2 target names
+wit-bindgen-rt   0.24.0      # Cargo.toml pins =0.24.0 (runtime shim for the generated bindings)
+wasm-tools       1.220.0     # `wasm-tools validate` = the world-binding check (NOT node)
+jco              1.34.0      # transpile component -> JS+core for node (with componentize-js 0.22.0, preview2-shim 0.25.0)
+wasi adapter     wasmtime v26.0.0 wasi_snapshot_preview1.reactor.wasm   # ONLY for the wasip1 path (§3B); sha256-pinned
 ```
 
 ```bash
-cargo install cargo-component --version 0.13.2 --locked
-cargo install wasm-tools --version 1.208.1 --locked
-npm install -g @bytecodealliance/jco@1.4.0        # or: npx jco
-rustup target add wasm32-wasip2   # newer path (§3A);  OR  wasm32-wasip1 for §3B
+bash wasm/scripts/00-install-toolchain.sh --check   # read-only: shows what is installed vs pinned
+# the installer runs (user-owned paths, no sudo):
+#   cargo install cargo-component --version 0.21.1 --locked
+#   cargo install wasm-tools --version 1.220.0 --locked
+#   npm install -g --prefix "$HOME/.local" --ignore-scripts --before=2026-09-15 \
+#     @bytecodealliance/jco@1.34.0 @bytecodealliance/componentize-js@0.22.0 @bytecodealliance/preview2-shim@0.25.0
+rustup target add wasm32-wasip2 wasm32-wasip1   # wasip2 primary (§3A), wasip1 fallback (§3B)
 ```
 
 If your cargo-component differs, two things commonly move: (a) the `export!` macro form — newer is

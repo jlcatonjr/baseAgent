@@ -40,9 +40,9 @@ package = "baseagent:rust-augmented"
 path = "wit"
 world = "augmented-agent"
 # NO-COPY ALTERNATIVE (audit B2 — bind the main-owned source of truth directly instead of a copy):
-#   path = "../../../wit"
+#   path = "../../wit"
 #   world = "augmented-agent"
-# Use one or the other. If you keep the copy, it MUST stay byte-identical to ../../../wit (the guest
+# Use one or the other. If you keep the copy, it MUST stay byte-identical to ../../wit (the guest
 # does not fork the contract). See BUILD.md §WIT and wit/baseagent-abm.wit's header.
 
 # cargo-component maps WIT interfaces to generated Rust module paths here if defaults need overriding.
