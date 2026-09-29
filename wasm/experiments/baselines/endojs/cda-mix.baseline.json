@@ -4,7 +4,7 @@
   "engine": "endojs",
   "pathway": "augmented-agent guest ⇄ mediated model.ask (agentic harness)",
   "policy": "model's own endogenous decision (baseline; no LLM)",
-  "generated": "2026-09-29T17:29:51.981Z",
+  "generated": "2026-09-29T17:49:30.678Z",
   "params": {
     "strategy": "mix"
   },
@@ -37,6 +37,10 @@
       "series_digest": "900a9136c8c68910",
       "assertions": [
         {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
+        {
           "name": "at least 4 periods completed",
           "pass": true
         },
@@ -67,6 +71,10 @@
       "series_digest": "91c6b5d13abd8f9e",
       "assertions": [
         {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
+        {
           "name": "at least 4 periods completed",
           "pass": true
         },
@@ -96,6 +104,10 @@
       "rng_draws": 0,
       "series_digest": "eb4d13e41264ecdb",
       "assertions": [
+        {
+          "name": "host refused no post (rejectedPosts 0)",
+          "pass": true
+        },
         {
           "name": "at least 4 periods completed",
           "pass": true

@@ -1,6 +1,9 @@
 {
  "schema": "baseagent-evidence/v1",
  "what": "P5 step 6: Python models/cda vs the JS wasm `cda` host world, side by side (reported, not asserted)",
+ "commit": "501f8b3e5ffe007f43ecd2fd690e54e17e134f5f",
+ "scope": "cda world, harness institution, strategies ZI-C and ZIP only (not cda-mix, not call)",
+ "primary_evidence": "experiments/harness/evidence/wasm_cda_draw_parity_2026-09-29.json (draw-level equality with the JS streams injected into Python); this file is the secondary, in-distribution view",
  "fixture": "experiments/harness/fixtures/cda_symmetric_schedule.json",
  "institution": "harness",
  "seeds": [
