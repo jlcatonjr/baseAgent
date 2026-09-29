@@ -1,7 +1,8 @@
 """P3 — Hayek information treatments as capability grants (`models/cda/information.py`).
 
-Placebo (no perturbation), manipulation check (scripted backend), authority surface, history retention and
-golden prompt fragments. Zero spend: the backend is a scripted stub.
+Treatment grammar, placebo (no perturbation), manipulation check (scripted backend), authority surface, history
+retention, golden prompt fragments, the silent-null-treatment guard, and end-to-end runs of `InformedLLMTrader`
+inside `CDAMarketModel`'s LLM tier. Zero spend: every backend is a scripted stub.
 
 Honest ceiling: Python confinement is discipline, not a runtime boundary (`baseagent/capability.py`). The
 authority-surface test checks what the views' PUBLIC methods return; the market and schedule stay reachable
@@ -16,13 +17,14 @@ import pytest
 from augment.manager import CapabilityManager
 from baseagent import Endowment
 from models.cda import information as info
-from models.cda.information import (HistoryView, InformedLLMTrader, OwnQuoteView, ScheduleView, mint,
+from models.cda.information import (MAX_SHOUTS, MAX_TRADES, TREATMENT_STRINGS, HistoryView, InformedLLMTrader,
+                                    OwnQuoteView, OwnValuationView, ScheduleView, ShoutView, mint,
                                     parse_treatment, render_information)
 from models.cda.market import ObservedMarket, ShoutEvent
 from models.cda.model import CDAMarketModel
 from models.zi_traders import LLMTrader, MarketHandle
 
-TREATMENTS = ("none", "private", "complete:aggregate", "complete:named")
+SMITH = ("none", "private", "complete:aggregate", "complete:named")
 
 
 class ScriptedBackend:
@@ -38,8 +40,9 @@ class ScriptedBackend:
 
 
 def _informed(model, treatment, *, role="buyer", valuation=150, aid=10_000, backend=None):
-    """Compose an InformedLLMTrader over `model`'s market by hand, exactly as the model's hook would (the
-    model has no LLM-trader parameter yet; see the P3 hand-back)."""
+    """A single InformedLLMTrader over `model`'s market, endowed as `CDAMarketModel._make_trader` would endow it
+    (market handle, RNG substream, mediated model handle, then `mint`), but NOT added to the model, so a unit test
+    can call `_choose_price` once against a market with known history."""
     backend = backend or ScriptedBackend()
     t = InformedLLMTrader(aid=aid, role=role, valuation=valuation)
     t.endowment = Endowment(market=MarketHandle(model.market, t), rng=model.rng_substream(aid),
@@ -50,40 +53,74 @@ def _informed(model, treatment, *, role="buyer", valuation=150, aid=10_000, back
     return t, backend
 
 
-# -- treatment parsing ----------------------------------------------------------------------------
-def test_treatment_strings_and_no_default_content():
-    assert parse_treatment("none") == ("none", None)
-    assert parse_treatment("private") == ("private", None)
-    assert parse_treatment("complete:named") == ("complete", "named")
-    assert parse_treatment("complete:aggregate") == ("complete", "aggregate")
-    for bad in ("complete", "complete:", "complete:curves", "bogus", "private:named"):
+class _T:
+    def __init__(self, aid, role, valuation=0):
+        self.aid, self.role, self.valuation = aid, role, valuation
+
+
+# -- treatment grammar ----------------------------------------------------------------------------
+def test_treatment_grammar_is_strict():
+    assert TREATMENT_STRINGS == ("none", "private", "complete:aggregate", "complete:named", "private+tierb",
+                                 "complete:aggregate+tierb", "complete:named+tierb")
+    assert parse_treatment("none") == ("none", None, False)
+    assert parse_treatment("private") == ("private", None, False)
+    assert parse_treatment("complete:named") == ("complete", "named", False)
+    assert parse_treatment("complete:aggregate+tierb") == ("complete", "aggregate", True)
+    assert parse_treatment("private+tierb") == ("private", None, True)
+    for bad in ("complete", "complete+tierb", "complete:", "complete:curves", "bogus", "private:named",
+                "none+tierb", "private+TierB", "private+tierb+tierb", " private", None):
         with pytest.raises(ValueError):
             parse_treatment(bad)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError) as e:
         CDAMarketModel(information="complete")          # no content choice -> error (no default)
+    assert "unverified" in str(e.value) and "Smith" not in str(e.value)
     with pytest.raises(ValueError):
         ScheduleView({0: [1]}, {1: [1]}, content=None)
     with pytest.raises(TypeError):
         ScheduleView({0: [1]}, {1: [1]})                 # content is required
 
 
+_GRANTS = {
+    "none": set(),
+    "private": {"own_valuation", "history"},
+    "complete:aggregate": {"own_valuation", "history", "schedule"},
+    "complete:named": {"own_valuation", "history", "schedule"},
+}
+
+
 def test_mint_grants_per_treatment():
-    for t, names in [("none", set()), ("private", {"history", "own_quote"}),
-                     ("complete:aggregate", {"history", "own_quote", "schedule"}),
-                     ("complete:named", {"history", "own_quote", "schedule"})]:
+    for t in TREATMENT_STRINGS:
+        arm, tierb = (t[:-len("+tierb")], True) if t.endswith("+tierb") else (t, False)
+        names = _GRANTS[arm] | ({"shouts", "own_quote"} if tierb else set())
         m = CDAMarketModel(information=t, seed=1)
         for a in m.agents:
-            assert set(a.endowment.names()) - {"market", "rng", "feed"} == names
+            assert set(a.endowment.names()) - {"market", "rng", "feed"} == names, t
         assert m.metadata()["information"] == t           # the trace records the treatment verbatim
-        if t.startswith("complete"):
-            assert m.agents[0].cap("schedule").content == t.split(":")[1]
+        if "complete" in t:
+            assert m.agents[0].cap("schedule").content == arm.split(":")[1]
+            assert m.agents[0].cap("own_valuation").trader_id() == (0 if arm == "complete:named" else None)
+
+
+# -- the silent-null-treatment guard -----------------------------------------------------------------------
+@pytest.mark.parametrize("treatment", [t for t in TREATMENT_STRINGS if t != "none"])
+def test_plain_llm_trader_with_a_treatment_raises(treatment):
+    with pytest.raises(TypeError, match="InformedLLMTrader"):
+        CDAMarketModel(information=treatment, llm_agents=True, backend=ScriptedBackend())   # default LLMTrader
+    plain = LLMTrader(aid=0, role="buyer", valuation=100)
+    with pytest.raises(TypeError):
+        mint(CDAMarketModel(seed=0), plain, treatment)
+
+
+def test_plain_llm_trader_under_none_is_fine():
+    m = CDAMarketModel(information="none", llm_agents=True, backend=ScriptedBackend())
+    assert all(type(a) is LLMTrader for a in m.agents)
 
 
 # -- placebo / no perturbation ----------------------------------------------------------------------
 @pytest.mark.parametrize("institution", ["harness", "kevin_cda"])
 def test_placebo_zic_outcomes_identical_across_treatments(institution):
     runs = []
-    for t in TREATMENTS:
+    for t in TREATMENT_STRINGS:
         m = CDAMarketModel(information=t, institution=institution, seed=7)
         m.run(4)
         runs.append(([dict(r) for r in m.period_records], dict(m.wealth), list(m.market.events)))
@@ -92,7 +129,7 @@ def test_placebo_zic_outcomes_identical_across_treatments(institution):
 
 def test_placebo_with_learners():
     runs = []
-    for t in TREATMENTS:
+    for t in TREATMENT_STRINGS:
         m = CDAMarketModel(information=t, institution="kevin_cda", strategies="ZIP", seed=3)
         m.run(3)
         runs.append([dict(r) for r in m.period_records])
@@ -101,9 +138,11 @@ def test_placebo_with_learners():
 
 # -- history retention --------------------------------------------------------------------------------
 def test_history_retained_across_periods_and_matches_trades():
-    m = CDAMarketModel(information="private", seed=5)
-    m.run(3)
+    m = CDAMarketModel(information="private+tierb", seed=5)
     h = m.agents[0].cap("history")
+    m.run(1)
+    h.recent_trades()                                   # scan part of the log, then continue (incremental cache)
+    m.run(2)
     by = h.trades_by_period()
     assert list(by) == [r["period"] for r in m.period_records if r["prices"]]
     for r in m.period_records:
@@ -112,24 +151,23 @@ def test_history_retained_across_periods_and_matches_trades():
     assert [p for _, p in h.recent_trades()] == [tr["price"] for tr in m.market.trades]
     assert h.recent_trades(2) == h.recent_trades()[-2:]
     assert h.recent_trades(0) == ()
-    assert h.recent_shouts() == tuple(m.market.events)
-    assert h.recent_shouts(3) == tuple(m.market.events[-3:])
+    fresh = HistoryView(info.ShoutFeed(m.market), m.market)
+    assert fresh.recent_trades() == h.recent_trades()   # the cache agrees with a one-shot scan
+    s = m.agents[0].cap("shouts")
+    assert s.recent_shouts() == tuple(m.market.events)
+    assert s.recent_shouts(3) == tuple(m.market.events[-3:])
 
 
 def test_history_empty_before_first_period():
-    m = CDAMarketModel(information="private", seed=5)
-    h = m.agents[0].cap("history")
-    assert h.recent_trades() == () and h.recent_shouts() == () and h.trades_this_period() == ()
+    m = CDAMarketModel(information="private+tierb", seed=5)
+    a = m.agents[0]
+    assert a.cap("history").recent_trades() == () and a.cap("history").trades_this_period() == ()
+    assert a.cap("shouts").recent_shouts() == ()
 
 
 def test_own_quote_view():
     mk = ObservedMarket(ceiling=200)
-
-    class T:
-        def __init__(self, aid, role):
-            self.aid, self.role = aid, role
-
-    b1, b2, s1 = T(0, "buyer"), T(1, "buyer"), T(2, "seller")
+    b1, b2, s1 = _T(0, "buyer"), _T(1, "buyer"), _T(2, "seller")
     v1, v2, vs = OwnQuoteView(mk, b1), OwnQuoteView(mk, b2), OwnQuoteView(mk, s1)
     assert not v1.standing_quote_is_mine()
     mk.submit_bid(b1, 50)
@@ -138,7 +176,7 @@ def test_own_quote_view():
     assert not v1.standing_quote_is_mine() and v2.standing_quote_is_mine()
     mk.submit_ask(s1, 90)
     assert vs.standing_quote_is_mine()
-    assert "B-parity" in OwnQuoteView.TIER
+    assert OwnQuoteView.TIER.startswith("B") and ShoutView.TIER.startswith("B")
 
 
 # -- ScheduleView content ----------------------------------------------------------------------------
@@ -164,7 +202,7 @@ def test_complete_schedule_is_the_models_schedule():
         ("seller", nb + k, (c,)) for k, c in enumerate(m.costs))
 
 
-# -- authority surface under "private" -----------------------------------------------------------------
+# -- authority surface under "private" (and its Tier-B variant) ------------------------------------------
 _FORBIDDEN_FIELDS = {"aid", "owner", "buyer", "seller", "value", "values", "cost", "costs", "valuation"}
 
 
@@ -192,30 +230,40 @@ def _leaves(x):
         raise AssertionError(f"view returned a non-data object {type(x).__name__}: {x!r}")
 
 
-def test_authority_surface_private_returns_no_other_valuation():
-    """Under "private" the public methods of every granted view return only public data: prices, periods,
-    public shout records (no identity, no valuation field) and one bit about the holder. No ScheduleView."""
-    m = CDAMarketModel(information="private", seed=2)
+@pytest.mark.parametrize("treatment", ["private", "private+tierb"])
+def test_authority_surface_private_returns_no_other_valuation(treatment):
+    """Under "private" the public methods of every granted view return only public data (prices, periods,
+    public shout records with no identity or valuation field) or data about the holder itself (its own value,
+    one own-quote bit). No ScheduleView, and no trader id."""
+    m = CDAMarketModel(information=treatment, seed=2)
     m.run(2)
+    expected = {"own_valuation", "history"} | ({"shouts", "own_quote"} if "tierb" in treatment else set())
     for a in m.agents:
         extra = {n: a.cap(n) for n in info.VIEW_NAMES if a.endowment.has(n)}
-        assert set(extra) == {"history", "own_quote"}
-        assert set(_public_methods(extra["history"])) == {
-            "recent_trades", "recent_shouts", "trades_this_period", "trades_by_period"}
-        assert set(_public_methods(extra["own_quote"])) == {"standing_quote_is_mine"}
-        for cap in extra.values():
-            for name in _public_methods(cap):
-                list(_leaves(getattr(cap, name)()))
-        assert isinstance(extra["own_quote"].standing_quote_is_mine(), bool)
+        assert set(extra) == expected
+        assert set(_public_methods(extra["history"])) == {"recent_trades", "trades_this_period",
+                                                          "trades_by_period"}
+        own = extra["own_valuation"]
+        assert set(_public_methods(own)) == {"role", "valuation", "trader_id"}
+        assert (own.role(), own.valuation(), own.trader_id()) == (a.role, a.valuation, None)
+        if "own_quote" in extra:
+            assert set(_public_methods(extra["own_quote"])) == {"standing_quote_is_mine"}
+            assert isinstance(extra["own_quote"].standing_quote_is_mine(), bool)
+            assert set(_public_methods(extra["shouts"])) == {"recent_shouts"}
+        for name, cap in extra.items():
+            if name == "own_valuation":
+                continue
+            for meth in _public_methods(cap):
+                list(_leaves(getattr(cap, meth)()))
 
 
 def test_private_views_depend_only_on_public_events():
     """The history a trader sees is a function of the public event log alone: same log -> same view."""
-    m = CDAMarketModel(information="private", seed=9)
+    m = CDAMarketModel(information="private+tierb", seed=9)
     m.run(2)
-    views = [a.cap("history") for a in m.agents]
-    first = (views[0].recent_trades(), views[0].recent_shouts(), views[0].trades_by_period())
-    assert all((v.recent_trades(), v.recent_shouts(), v.trades_by_period()) == first for v in views)
+    got = [(a.cap("history").recent_trades(), a.cap("history").trades_by_period(),
+            a.cap("shouts").recent_shouts()) for a in m.agents]
+    assert all(g == got[0] for g in got)
 
 
 # -- manipulation check ---------------------------------------------------------------------------------
@@ -229,16 +277,19 @@ def _prompt_for(treatment):
     return m, backend.prompts[0]
 
 
-def test_manipulation_check_schedule_and_history_reach_the_prompt():
-    prompts = {t: _prompt_for(t) for t in TREATMENTS}
-    for t, (m, p) in prompts.items():
-        has_sched = "Complete information" in p
-        has_hist = "Public trade history" in p and "Recent public shouts" in p
-        assert has_sched == t.startswith("complete"), t
-        assert has_hist == (t != "none"), t
-        assert ("by trader" in p) == (t == "complete:named"), t
-        assert ("demand steps" in p) == (t == "complete:aggregate"), t
-        assert m.market.trades                             # there was history to show
+@pytest.mark.parametrize("treatment", TREATMENT_STRINGS)
+def test_manipulation_check_views_reach_the_prompt(treatment):
+    m, p = _prompt_for(treatment)
+    assert m.market.trades                                   # there was history to show
+    tierb = treatment.endswith("+tierb")
+    assert ("Complete information" in p) == ("complete" in treatment)
+    assert ("Public trade history" in p) == (treatment != "none")
+    assert ("Your value is 150." in p) == (treatment != "none")
+    assert ("by trader" in p) == ("complete:named" in treatment)
+    assert ("You are buyer 10000 in the schedule below." in p) == ("complete:named" in treatment)
+    assert ("demand steps" in p) == ("complete:aggregate" in treatment)
+    assert ("Recent public shouts" in p) == tierb            # Tier-B only
+    assert ("The standing quote on your side" in p) == tierb
 
 
 def test_none_prompt_is_byte_identical_to_llm_trader():
@@ -258,29 +309,27 @@ def test_none_prompt_is_byte_identical_to_llm_trader():
 def _golden_market():
     """A tiny hand-driven market: one trade in period 0, one standing bid (the holder's) in period 1."""
     mk = ObservedMarket(ceiling=200)
-
-    class T:
-        def __init__(self, aid, role):
-            self.aid, self.role = aid, role
-
-    b, s = T(0, "buyer"), T(1, "seller")
+    b, s = _T(0, "buyer", 120), _T(1, "seller", 40)
     mk.set_clock(0, 0)
     mk.submit_bid(b, 90)
     mk.submit_ask(s, 80)          # trades at 90
     mk.reset_period()
     mk.set_clock(1, 0)
     mk.submit_bid(b, 70)
-    return mk, b
+    return mk, b, s
 
 
 def test_golden_fragments():
-    mk, b = _golden_market()
-    views = dict(history=HistoryView(info.ShoutFeed(mk), mk), own_quote=OwnQuoteView(mk, b))
+    mk, b, s = _golden_market()
     assert render_information({}) == ""
-    assert render_information(views) == (
-        "Public trade history (last 1 trades, prices by period): period 0: 90.\n"
-        "Recent public shouts (last 4, oldest first): shout bid 90 standing; earlier bid 90 accepted at 90; "
-        "shout ask 80 accepted at 90; shout bid 70 standing.\n"
+    assert render_information(dict(own_valuation=OwnValuationView(b), history=HistoryView(info.ShoutFeed(mk), mk))) == (
+        "Your value is 120.\n"
+        f"Public trade history (up to the last {MAX_TRADES} trades, prices by period): period 0: 90.")
+    assert render_information(dict(own_valuation=OwnValuationView(s, reveal_id=True))) == (
+        "You are seller 1 in the schedule below.\nYour cost is 40.")
+    assert render_information(dict(shouts=ShoutView(info.ShoutFeed(mk)), own_quote=OwnQuoteView(mk, b))) == (
+        f"Recent public shouts (up to the last {MAX_SHOUTS}, oldest first): shout bid 90 standing; earlier bid 90 "
+        "accepted at 90; shout ask 80 accepted at 90; shout bid 70 standing.\n"
         "The standing quote on your side is yours.")
     named = ScheduleView({0: [200]}, {1: [10]}, content="named")
     assert render_information({"schedule": named}) == (
@@ -290,18 +339,32 @@ def test_golden_fragments():
         "Complete information, market demand steps (values, highest first): 200, 150; supply steps "
         "(costs, lowest first): 10.\nThe schedule is in force for 5 periods.")
     empty = ObservedMarket(ceiling=200)
-    assert render_information({"history": HistoryView(info.ShoutFeed(empty), empty)}) == (
-        "Public trade history: no trades yet.\nRecent public shouts: none yet.")
+    assert render_information({"history": HistoryView(info.ShoutFeed(empty), empty),
+                               "shouts": ShoutView(info.ShoutFeed(empty))}) == (
+        f"Public trade history (up to the last {MAX_TRADES} trades, prices by period): no trades yet.\n"
+        f"Recent public shouts (up to the last {MAX_SHOUTS}, oldest first): none yet.")
+
+
+def test_history_cap_applies():
+    mk = ObservedMarket(ceiling=200)
+    b, s = _T(0, "buyer"), _T(1, "seller")
+    for i in range(MAX_TRADES + 5):
+        mk.set_clock(i, 0)
+        mk.submit_bid(b, 100)
+        mk.submit_ask(s, 100)
+    text = render_information({"history": HistoryView(info.ShoutFeed(mk), mk)})
+    assert text.count("period ") == MAX_TRADES and "period 0:" not in text and f"period {MAX_TRADES + 4}:" in text
 
 
 def test_golden_prompt_prefix_is_llm_trader_context():
     m = CDAMarketModel(information="private", seed=4)
     t, backend = _informed(m, "private")
     t._choose_price(1, t.valuation, t.cap("market"))
-    p = backend.prompts[0]
-    assert p.startswith("You are a buyer in a continuous double auction. Public state: "
-                        "best bid=None, best ask=None, ceiling=200.\nPublic trade history: no trades yet.")
-    assert p.endswith("Reply with ONLY a single integer between 1 and 150 (inclusive).")
+    assert backend.prompts[0] == (
+        "You are a buyer in a continuous double auction. Public state: best bid=None, best ask=None, ceiling=200.\n"
+        "Your value is 150.\n"
+        f"Public trade history (up to the last {MAX_TRADES} trades, prices by period): no trades yet.\n"
+        "Reply with ONLY a single integer between 1 and 150 (inclusive).")
 
 
 # -- end to end: InformedLLMTrader inside CDAMarketModel's LLM tier -----------------------------------------
@@ -309,17 +372,26 @@ _BETWEEN = re.compile(r"between (-?\d+) and (-?\d+) \(inclusive\)")
 _BASE = re.compile(r"^You are a (buyer|seller) in a continuous double auction\. Public state: best bid=\S+, "
                    r"best ask=\S+, ceiling=\d+\.$")
 _PREFIXES = {
-    "schedule_named": "Complete information, all values and costs by trader: ",
-    "schedule_aggregate": "Complete information, market demand steps (values, highest first): ",
-    "trades": "Public trade history",
-    "shouts": "Recent public shouts",
-    "own": "The standing quote on your side is ",
+    "own_id": ("You are buyer ", "You are seller "),
+    "own_value": ("Your value is ", "Your cost is "),
+    "schedule_named": ("Complete information, all values and costs by trader: ",),
+    "schedule_aggregate": ("Complete information, market demand steps (values, highest first): ",),
+    "trades": (f"Public trade history (up to the last {MAX_TRADES} trades",),
+    "shouts": (f"Recent public shouts (up to the last {MAX_SHOUTS},",),
+    "own_quote": ("The standing quote on your side is ",),
 }
-_EXPECTED = {
-    "private": {"trades", "shouts", "own"},
-    "complete:aggregate": {"schedule_aggregate", "trades", "shouts", "own"},
-    "complete:named": {"schedule_named", "trades", "shouts", "own"},
+_SECTIONS = {
+    "none": set(),
+    "private": {"own_value", "trades"},
+    "complete:aggregate": {"own_value", "schedule_aggregate", "trades"},
+    "complete:named": {"own_id", "own_value", "schedule_named", "trades"},
 }
+
+
+def _expected_sections(treatment):
+    if treatment.endswith("+tierb"):
+        return _SECTIONS[treatment[:-len("+tierb")]] | {"shouts", "own_quote"}
+    return _SECTIONS[treatment]
 
 
 class TruthfulBackend:
@@ -355,6 +427,18 @@ def _prompt_sections(prompt):
     return found
 
 
+def _check_own_statement(prompt, named):
+    """The stated own value/cost is the holder's no-loss bound; under named, the stated id owns it."""
+    lo, hi = map(int, _BETWEEN.search(prompt).groups())
+    buyer = prompt.startswith("You are a buyer")
+    v = int(re.search(r"^Your (?:value|cost) is (\d+)\.$", prompt, re.M).group(1))
+    assert v == (hi if buyer else lo)
+    if named:
+        role, tid = re.search(r"^You are (buyer|seller) (\d+) in the schedule below\.$", prompt, re.M).groups()
+        assert role == ("buyer" if buyer else "seller")
+        assert f"{role} {tid}: {v}" in prompt
+
+
 def _no_loss(m):
     val = {a.aid: a.valuation for a in m.agents}
     for tr in m.market.trades:
@@ -362,7 +446,7 @@ def _no_loss(m):
 
 
 @pytest.mark.parametrize("institution", ["harness", "kevin_cda"])
-@pytest.mark.parametrize("treatment", ["private", "complete:aggregate", "complete:named"])
+@pytest.mark.parametrize("treatment", [t for t in TREATMENT_STRINGS if t != "none"])
 def test_e2e_informed_llm_traders_in_cda_model(institution, treatment):
     backend = TruthfulBackend()
     m = CDAMarketModel(institution=institution, information=treatment, seed=11, llm_agents=True,
@@ -373,16 +457,15 @@ def test_e2e_informed_llm_traders_in_cda_model(institution, treatment):
     m.assert_llm_ran()
     assert backend.prompts
     assert m.llm_decisions == len(backend.prompts) and m.fallback_decisions == 0   # every decision mediated
-    assert all(_prompt_sections(p) == _EXPECTED[treatment] for p in backend.prompts)  # the views, nothing extra
+    want = _expected_sections(treatment)
+    for p in backend.prompts:
+        assert _prompt_sections(p) == want                                         # the views, nothing extra
+        _check_own_statement(p, named="complete:named" in treatment)
     joined = "\n".join(backend.prompts)
-    if treatment == "complete:named":
+    if "complete:named" in treatment:
         assert f"buyer 0: {m.values[0]}" in joined
     else:
         assert "by trader" not in joined and "buyer 0:" not in joined
-    if treatment != "complete:aggregate":
-        assert "demand steps" not in joined
-    if treatment == "private":
-        assert "Complete information" not in joined
     assert any(r["prices"] for r in m.period_records)
     assert any("prices by period): period 0:" in p for p in backend.prompts)          # history reached the model
     _no_loss(m)
