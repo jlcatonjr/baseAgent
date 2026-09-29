@@ -1,0 +1,141 @@
+{
+ "schema": "baseagent-evidence/v1",
+ "what": "P5 step 6: Python models/cda vs the JS wasm `cda` host world, side by side (reported, not asserted)",
+ "fixture": "experiments/harness/fixtures/cda_symmetric_schedule.json",
+ "institution": "harness",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29
+ ],
+ "periods_per_seed": 10,
+ "per_seed_statistic": {
+  "efficiency": "mean of the per-period efficiency over the periods",
+  "mean_price": "mean of every transaction price over the periods"
+ },
+ "interval": "mean +/- t(0.975, n-1) * sd / sqrt(n) across seeds",
+ "python_side": "models.cda.model.CDAMarketModel(institution='harness'); random.Random substreams; RandomActivation",
+ "js_side": "wasm/demo/model-hosts.mjs cda world driven by wasm/endojs/guest.mjs makeGuest in node (wasm/experiments/cda-stats.mjs); mulberry32 streams; a separate activation-order stream",
+ "caveat": "The random generators and activation orders differ, so the sides agree in distribution only. Differences are reported, not tested.",
+ "rows": [
+  {
+   "strategy": "ZI-C",
+   "metric": "efficiency",
+   "python": {
+    "n": 30,
+    "mean": 0.9624,
+    "sd": 0.008088,
+    "ci95": [
+     0.95938,
+     0.96542
+    ]
+   },
+   "js": {
+    "n": 30,
+    "mean": 0.964133,
+    "sd": 0.009051,
+    "ci95": [
+     0.960754,
+     0.967513
+    ]
+   },
+   "difference_js_minus_python": 0.001733
+  },
+  {
+   "strategy": "ZI-C",
+   "metric": "mean_price",
+   "python": {
+    "n": 30,
+    "mean": 104.082466,
+    "sd": 2.015576,
+    "ci95": [
+     103.329838,
+     104.835095
+    ]
+   },
+   "js": {
+    "n": 30,
+    "mean": 103.849889,
+    "sd": 2.195953,
+    "ci95": [
+     103.029907,
+     104.669871
+    ]
+   },
+   "difference_js_minus_python": -0.232577
+  },
+  {
+   "strategy": "ZIP",
+   "metric": "efficiency",
+   "python": {
+    "n": 30,
+    "mean": 0.909567,
+    "sd": 0.042898,
+    "ci95": [
+     0.893548,
+     0.925585
+    ]
+   },
+   "js": {
+    "n": 30,
+    "mean": 0.913067,
+    "sd": 0.061905,
+    "ci95": [
+     0.889951,
+     0.936183
+    ]
+   },
+   "difference_js_minus_python": 0.0035
+  },
+  {
+   "strategy": "ZIP",
+   "metric": "mean_price",
+   "python": {
+    "n": 30,
+    "mean": 97.194667,
+    "sd": 5.92205,
+    "ci95": [
+     94.983337,
+     99.405997
+    ]
+   },
+   "js": {
+    "n": 30,
+    "mean": 99.186123,
+    "sd": 9.095006,
+    "ci95": [
+     95.789992,
+     102.582254
+    ]
+   },
+   "difference_js_minus_python": 1.991456
+  }
+ ]
+}
