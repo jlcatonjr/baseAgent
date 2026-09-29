@@ -1,0 +1,694 @@
+{
+ "level": 0.00625,
+ "bootstrap_resamples": 1999,
+ "draws": "2,000; 4,000 at the price-error boundaries; 2,000 for C8",
+ "comparator_runs": 1000,
+ "scenarios": [
+  {
+   "name": "C1 symmetric efficiency, gap +0.02",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff",
+    "gap": 0.02
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.004,
+     "materially higher": 0.0035,
+     "unresolved": 0.9925,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.006,
+     "materially higher": 0.002,
+     "unresolved": 0.992,
+     "draws": 2000
+    },
+    "240": {
+     "FALSE": 0.008,
+     "materially higher": 0.005,
+     "unresolved": 0.987,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 symmetric efficiency, gap -0.02",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff",
+    "gap": -0.02
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.0075,
+     "materially lower": 0.0035,
+     "unresolved": 0.989,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.006,
+     "materially lower": 0.002,
+     "unresolved": 0.992,
+     "draws": 2000
+    },
+    "240": {
+     "FALSE": 0.007,
+     "materially lower": 0.004,
+     "unresolved": 0.989,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 symmetric efficiency, gap 0 (directions false)",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff",
+    "gap": 0.0
+   },
+   "by_n": {
+    "60": {
+     "equivalent": 1.0,
+     "draws": 2000
+    },
+    "120": {
+     "equivalent": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 symmetric efficiency, gap +0.02, spread x2",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff",
+    "gap": 0.02,
+    "scale": 2.0
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.007,
+     "materially higher": 0.003,
+     "unresolved": 0.99,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.0065,
+     "materially higher": 0.0045,
+     "unresolved": 0.989,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 symmetric efficiency, gap +0.02, spread x3",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff",
+    "gap": 0.02,
+    "scale": 3.0
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.0025,
+     "materially higher": 0.0025,
+     "unresolved": 0.995,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.004,
+     "materially higher": 0.003,
+     "unresolved": 0.993,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C3 steep efficiency, gap +0.02",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "steep",
+    "m": "eff",
+    "gap": 0.02
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.005,
+     "materially higher": 0.003,
+     "unresolved": 0.992,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.0055,
+     "materially higher": 0.004,
+     "unresolved": 0.9905,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C3 steep efficiency, gap -0.02",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "steep",
+    "m": "eff",
+    "gap": -0.02
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.008,
+     "materially lower": 0.0045,
+     "unresolved": 0.9875,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.006,
+     "materially lower": 0.0045,
+     "unresolved": 0.9895,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C2 symmetric price error, gap +2",
+   "kind": "price_gate",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "abs_err",
+    "gap": 2.0
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.00675,
+     "materially higher": 0.00225,
+     "unresolved": 0.991,
+     "draws": 4000
+    },
+    "120": {
+     "FALSE": 0.005,
+     "materially higher": 0.0035,
+     "unresolved": 0.9915,
+     "draws": 4000
+    }
+   }
+  },
+  {
+   "name": "C2 symmetric price error, gap +2, 15% of runs without trades",
+   "kind": "price_gate",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "abs_err",
+    "gap": 2.0,
+    "undefined_p": 0.15
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.00575,
+     "materially higher": 0.0015,
+     "unassessable": 0.1075,
+     "unresolved": 0.88525,
+     "draws": 4000
+    },
+    "120": {
+     "FALSE": 0.0075,
+     "materially higher": 0.004,
+     "unassessable": 0.05475,
+     "unresolved": 0.93375,
+     "draws": 4000
+    }
+   }
+  },
+  {
+   "name": "C4 steep price error, gap +2",
+   "kind": "price_gate",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "steep",
+    "m": "abs_err",
+    "gap": 2.0
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.00725,
+     "materially higher": 0.0025,
+     "unresolved": 0.99025,
+     "draws": 4000
+    },
+    "120": {
+     "FALSE": 0.00575,
+     "materially higher": 0.002,
+     "unresolved": 0.99225,
+     "draws": 4000
+    }
+   }
+  },
+  {
+   "name": "C5 lopsided price error, gap 0",
+   "kind": "directional",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "lopsided",
+    "gap": 0.0
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.0065,
+     "unresolved": 0.9935,
+     "draws": 4000
+    },
+    "120": {
+     "FALSE": 0.00675,
+     "unresolved": 0.99325,
+     "draws": 4000
+    }
+   }
+  },
+  {
+   "name": "C5 lopsided price error, gap -4.99",
+   "kind": "directional",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "lopsided",
+    "gap": -4.99
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.00275,
+     "adds": 0.50575,
+     "adds (centering only)": 0.4915,
+     "draws": 4000
+    },
+    "120": {
+     "FALSE": 0.0045,
+     "adds": 0.49275,
+     "adds (centering only)": 0.50275,
+     "draws": 4000
+    }
+   }
+  },
+  {
+   "name": "C7 two LLM cells, gap +0.02",
+   "kind": "three_way_llm2",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff",
+    "gap": 0.02
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.0075,
+     "materially higher": 0.0045,
+     "unresolved": 0.988,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.007,
+     "materially higher": 0.006,
+     "unresolved": 0.987,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 rare failures: 3% of runs at zero efficiency",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff",
+    "fail_p": 0.03
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.164,
+     "materially lower": 0.0015,
+     "unresolved": 0.8345,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.0225,
+     "materially lower": 0.008,
+     "unresolved": 0.9695,
+     "draws": 2000
+    },
+    "240": {
+     "FALSE": 0.0005,
+     "materially lower": 0.024,
+     "unresolved": 0.9755,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 rare failures: 5% of runs at zero efficiency",
+   "kind": "three_way",
+   "purpose": "error",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff",
+    "fail_p": 0.05
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.055,
+     "materially lower": 0.023,
+     "unresolved": 0.922,
+     "draws": 2000
+    },
+    "120": {
+     "FALSE": 0.0015,
+     "materially lower": 0.126,
+     "unresolved": 0.8725,
+     "draws": 2000
+    },
+    "240": {
+     "materially lower": 0.3655,
+     "unresolved": 0.6345,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C6 all-or-nothing losses in 10% of runs",
+   "kind": "bounds",
+   "purpose": "error",
+   "spec": {
+    "p": 0.1
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.0025,
+     "not shown": 0.9435,
+     "partly disciplined": 0.054,
+     "draws": 2000
+    },
+    "120": {
+     "not shown": 0.6665,
+     "partly disciplined": 0.3335,
+     "draws": 2000
+    },
+    "240": {
+     "not shown": 0.206,
+     "partly disciplined": 0.794,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C6 ZI-U against ZI-U",
+   "kind": "bounds",
+   "purpose": "error",
+   "spec": {
+    "ziu": true
+   },
+   "by_n": {
+    "60": {
+     "not shown": 1.0,
+     "draws": 2000
+    },
+    "120": {
+     "not shown": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C8 GD against the informed controls (GD included)",
+   "kind": "c8",
+   "purpose": "error",
+   "spec": {
+    "arm": "GD",
+    "gap_vs_best": 0.0
+   },
+   "by_n": {
+    "60": {
+     "FALSE": 0.0105,
+     "not shown": 0.9895,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 ZI-C against ZI-C",
+   "kind": "three_way",
+   "purpose": "power",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff"
+   },
+   "by_n": {
+    "60": {
+     "equivalent": 1.0,
+     "draws": 2000
+    },
+    "120": {
+     "equivalent": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 tuned ZIP",
+   "kind": "three_way",
+   "purpose": "power",
+   "spec": {
+    "arm": "ZIP-tuned",
+    "world": "symmetric",
+    "m": "eff"
+   },
+   "by_n": {
+    "60": {
+     "equivalent": 0.6625,
+     "unresolved": 0.3375,
+     "draws": 2000
+    },
+    "120": {
+     "equivalent": 0.961,
+     "unresolved": 0.039,
+     "draws": 2000
+    },
+    "240": {
+     "equivalent": 0.9995,
+     "unresolved": 0.0005,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 GD",
+   "kind": "three_way",
+   "purpose": "power",
+   "spec": {
+    "arm": "GD",
+    "world": "symmetric",
+    "m": "eff"
+   },
+   "by_n": {
+    "60": {
+     "materially higher": 0.9635,
+     "unresolved": 0.0365,
+     "draws": 2000
+    },
+    "120": {
+     "materially higher": 0.9995,
+     "unresolved": 0.0005,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C1 TAKE",
+   "kind": "three_way",
+   "purpose": "power",
+   "spec": {
+    "arm": "TAKE",
+    "world": "symmetric",
+    "m": "eff"
+   },
+   "by_n": {
+    "60": {
+     "materially lower": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C3 ZI-C against ZI-C",
+   "kind": "three_way",
+   "purpose": "power",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "steep",
+    "m": "eff"
+   },
+   "by_n": {
+    "60": {
+     "equivalent": 0.7555,
+     "unresolved": 0.2445,
+     "draws": 2000
+    },
+    "120": {
+     "equivalent": 0.9915,
+     "unresolved": 0.0085,
+     "draws": 2000
+    },
+    "240": {
+     "equivalent": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C3 GD",
+   "kind": "three_way",
+   "purpose": "power",
+   "spec": {
+    "arm": "GD",
+    "world": "steep",
+    "m": "eff"
+   },
+   "by_n": {
+    "60": {
+     "materially higher": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C2 ZI-C against ZI-C",
+   "kind": "price_gate",
+   "purpose": "power",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "abs_err"
+   },
+   "by_n": {
+    "60": {
+     "equivalent": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C5 ZIP",
+   "kind": "directional",
+   "purpose": "power",
+   "spec": {
+    "arm": "ZIP",
+    "world": "lopsided"
+   },
+   "by_n": {
+    "60": {
+     "adds": 0.6065,
+     "unresolved": 0.3935,
+     "draws": 2000
+    },
+    "120": {
+     "adds": 0.9575,
+     "unresolved": 0.0425,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C5 GD",
+   "kind": "directional",
+   "purpose": "power",
+   "spec": {
+    "arm": "GD",
+    "world": "lopsided"
+   },
+   "by_n": {
+    "60": {
+     "adds materially": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C7 two cells of ZI-C",
+   "kind": "three_way_llm2",
+   "purpose": "power",
+   "spec": {
+    "arm": "ZI-C",
+    "world": "symmetric",
+    "m": "eff"
+   },
+   "by_n": {
+    "60": {
+     "equivalent": 0.999,
+     "unresolved": 0.001,
+     "draws": 2000
+    },
+    "120": {
+     "equivalent": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C6 ZI-C (no losses possible)",
+   "kind": "bounds",
+   "purpose": "power",
+   "spec": {
+    "zic": true
+   },
+   "by_n": {
+    "60": {
+     "disciplined": 1.0,
+     "draws": 2000
+    }
+   }
+  },
+  {
+   "name": "C8 GD raised by 0.01 against the informed controls",
+   "kind": "c8",
+   "purpose": "power",
+   "spec": {
+    "arm": "GD",
+    "gap_vs_best": 0.01
+   },
+   "by_n": {
+    "60": {
+     "not shown": 0.005,
+     "outperforms all informed controls": 0.995,
+     "draws": 1000
+    }
+   }
+  }
+ ],
+ "seconds": 1843.1531870365143
+}

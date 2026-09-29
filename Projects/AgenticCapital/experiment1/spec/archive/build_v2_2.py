@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Build spec Part A v2.2 from v2_2_template.md and the result files (numbers are never typed by hand):
+results/controls_v6.json, results/controls_v5.json, results/regression_v5_v6.json, results/stats_checks_v5.json,
+results/calibration_v6.json, results/planning_v6.json, sim/golden/*.txt, and the three test files."""
+import json, os, sys, re, math
+from scipy import stats
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, 'analysis'))
+import analysis as A
+
+R = json.load(open(os.path.join(ROOT, 'results', 'controls_v6.json')))
+C = R['cells']; TUNE = R['tuning']
+V5 = json.load(open(os.path.join(ROOT, 'results', 'controls_v5.json')))['cells']
+REG = json.load(open(os.path.join(ROOT, 'results', 'regression_v5_v6.json')))
+SC = json.load(open(os.path.join(ROOT, 'results', 'stats_checks_v5.json')))
+CAL = json.load(open(os.path.join(ROOT, 'results', 'calibration_v6.json')))
+PLN = json.load(open(os.path.join(ROOT, 'results', 'planning_v6.json')))
+
+
+def g(w, p, Q, k, f='mean'):
+    s = C[f"{w}|{p}|Q{Q}"]['summary'].get(k)
+    return None if s is None else s[f]
+
+
+def fmt(x, d=3):
+    return '' if x is None else f"{x:.{d}f}".replace('-', '−')
+
+
+def pct(x, d=0):
+    return '' if x is None else f"{100 * x:.{d}f}%"
+
+
+W = [('symmetric', 'Symmetric'), ('steep', 'Steep'), ('lopsided', 'Lopsided')]
+POL = [('ZI-C', 'ZI-C, random no-loss'), ('ZI-U', 'ZI-U, random unconstrained'), ('TAKE', 'TAKE, stateless take-profit'),
+       ('ZIP', 'ZIP, 1997-style'), ('ZIP-posted', 'ZIP, rounded-price learning'), ('ZIP-tuned', 'ZIP, tuned'),
+       ('GD', 'GD-derived')]
+rows = []
+for w, W_ in W:
+    for p, pl in POL:
+        for Q in ('none', '5'):
+            rows.append(f"| {W_} | {pl} | {Q} | {fmt(g(w, p, Q, 'eff'))} ({fmt(g(w, p, Q, 'eff', 'sd'))}) | "
+                        f"{fmt(g(w, p, Q, 'eff_first'))} / {fmt(g(w, p, Q, 'eff_later'))} | {fmt(g(w, p, Q, 'trades'), 2)} | "
+                        f"{fmt(g(w, p, Q, 'price'), 1)} | {fmt(g(w, p, Q, 'abs_err'), 1)} | "
+                        f"{pct(g(w, p, Q, 'extramarginal_share'))} | {pct(g(w, p, Q, 'realized_loss_share'))} | "
+                        f"{fmt(g(w, p, Q, 'opportunities'), 0)} |")
+best = {w: max((g(w, p, 'none', 'eff'), p) for p in ('ZIP', 'ZIP-tuned', 'GD')) for w, _ in W}
+late_unc = sum(round(c['summary']['late_bookings']['mean'] * c['runs']) for k, c in C.items() if '|Qnone' in k)
+late_cap = sum(round(c['summary']['late_bookings']['mean'] * c['runs']) for k, c in C.items() if '|Q5' in k)
+runs_total = sum(c['runs'] for c in C.values())
+viol_total = sum(round(c['summary']['violations']['mean'] * c['runs']) for c in C.values())
+moved = sum(1 for v in REG['resid_feasible_v5_v6'].values() if abs(v[0] - v[1]) > 1e-12)
+_mv = sorted(((k, v) for k, v in REG['resid_feasible_v5_v6'].items() if abs(v[0] - v[1]) > 1e-12), key=lambda kv: -abs(kv[1][1] - kv[1][0]))
+def _cell_name(k):
+    w, a, q = k.split('|')[:3]
+    return f"{w} {a}" + (' capped' if q == 'Q5' else ' uncapped')
+big_resid = "; ".join(f"{_cell_name(k)} ({fmt(v[0], 2)} before, {fmt(v[1], 2)} now)" for k, v in _mv[:2]) if _mv else 'no cell'
+
+# planning table (simulation-based, planning_v6.json)
+AN = A.AN
+floor = AN['min_confirmatory_runs_per_cell']
+P = PLN['planned_n']; NA = PLN['normal_approximation']
+def pn(c, k):
+    v = P[c][k]
+    return str(v) if v is not None else f"more than {PLN['grid'][-1]}"
+rows_p = ["| Contrast | Cell | Planned runs at ZI-C's spread (normal approximation) | Planned runs at twice that (normal approximation) |",
+          "|---|---|---|---|"]
+names = {'C1': ('C1 efficiency', 'LS-B'), 'C2': ('C2 price error', 'LS-B'), 'C7': ('C7 Tier B against Tier A', 'LS-B and LS-A, each'),
+         'C3': ('C3 efficiency', 'LT-B'), 'C4': ('C4 price error', 'LT-B'), 'C5': ('C5 price discovery (true improvement 5)', 'LL-B')}
+for c in ('C1', 'C2', 'C7', 'C3', 'C4', 'C5'):
+    lab, cell = names[c]
+    na1 = NA.get(c, {}).get('1.0'); na2 = NA.get(c, {}).get('2.0')
+    rows_p.append(f"| {lab} | {cell} | {pn(c, '1.0')}" + (f" ({na1})" if na1 else "") + f" | {pn(c, '2.0')}" + (f" ({na2})" if na2 else "") + " |")
+c6 = PLN['c6']
+rows_p.append(f"| C6 discipline, pilot shows no losses / 2% losses | LS-U | attainment {c6['0.0']['attainment']} / {c6['0.02']['attainment']} | same |")
+def mx(*xs):
+    xs = [x for x in xs if x is not None]
+    return max([floor] + xs) if xs else None
+def cells_for(k):
+    q = lambda c: P[c][k]                                                                      # noqa: E731
+    return dict(LS_B=mx(q('C1'), q('C2'), q('C7')), LS_A=mx(q('C7')), LT_B=mx(q('C3'), q('C4')), LL_B=mx(q('C5')))
+cl1, cl2 = cells_for('1.0'), cells_for('2.0')
+u_lo, u_hi = mx(c6['0.0']['attainment']), mx(c6['0.02']['attainment'])
+nm = {'LS_B': 'LS-B', 'LS_A': 'LS-A', 'LT_B': 'LT-B', 'LL_B': 'LL-B'}
+def txt(cl):
+    return ", ".join(f"{nm[k]} {v if v is not None else 'more than ' + str(PLN['grid'][-1])}" for k, v in cl.items()) + f" and LS-U {u_lo} to {u_hi}"
+def tot(cl):
+    if any(v is None for v in cl.values()):
+        return None
+    return sum(cl.values()) + u_lo, sum(cl.values()) + u_hi
+t1, t2 = tot(cl1), tot(cl2)
+dec = {w: g(w, 'ZI-C', 'none', 'opportunities') for w in ('symmetric', 'steep', 'lopsided')}
+plan_table = "\n".join(rows_p) + "\n\n" + (
+    f"Power is for the target claim (equivalence at a true gap of zero; \"adds\" at a 5-unit improvement), "
+    f"{PLN['draws']:,} replications per size, sizes tried in increasing order on the grid "
+    f"{', '.join(str(x) for x in PLN['grid'])} until power reached 80%; the normal approximation in "
+    f"brackets is a starting point only. Per model, the confirmatory runs would then be {txt(cl1)} at ZI-C's spread"
+    + (f" ({t1[0]} to {t1[1]} runs)" if t1 else "") + f"; and {txt(cl2)} at twice it" + (f" ({t2[0]} to {t2[1]} runs)" if t2 else "")
+    + f"; each cell also has its 10 pilot runs. C6's attainment sizes have worst-case power "
+    f"{pct(c6['0.0']['power_at_attainment'])} (no losses) and {pct(c6['0.02']['power_at_attainment'])} (2% of runs "
+    f"loss-making); 80% power in that worst case would need {c6['0.02']['n_for_80pct_all_or_nothing']} runs at 2%. "
+    f"Each run makes one model call per decision opportunity, at most 3,000 (30 traders, 20 turns, 5 periods); random "
+    f"traders make about {round(5 * dec['symmetric']):,} (symmetric), {round(5 * dec['steep']):,} (steep) and "
+    f"{round(5 * dec['lopsided']):,} (lopsided) per run. Part C prices these sizes.")
+
+# calibration and power tables
+def crow(s, n):
+    r = s['by_n'][str(n)]
+    return r.get('FALSE', 0.0), r.get('unassessable', 0.0), int(r['draws'])
+err_rows = ["| Error scenario | Runs | False claims | Unassessable |", "|---|---|---|---|"]
+pow_rows = ["| Power scenario (true gap) | Runs | True claim reached | Claims made |", "|---|---|---|---|"]
+for s in CAL['scenarios']:
+    for n in s['by_n']:
+        r = s['by_n'][n]
+        if s['purpose'] == 'error':
+            f, u, d = crow(s, n)
+            err_rows.append(f"| {s['name']} | {n} | {pct(f, 2)} | {pct(u, 1) if u else '0'} |")
+        else:
+            CLAIM_SET = {'equivalent', 'materially higher', 'materially lower', 'adds materially', 'adds', 'subtracts',
+                         'disciplined', 'partly disciplined', 'outperforms all informed controls'}
+            claims = {k: v for k, v in r.items() if k.replace(' (centering only)', '') in CLAIM_SET}
+            reached = sum(claims.values())
+            made = "; ".join(f"{k} {pct(v, 1)}" for k, v in sorted(claims.items(), key=lambda kv: -kv[1]))
+            false = r.get('FALSE', 0.0)
+            pow_rows.append(f"| {s['name']} | {n} | {pct(reached, 1)} | {made}" + (f"; false {pct(false, 2)}" if false else "") + " |")
+calib_table = "\n".join(err_rows)
+power_table = "\n".join(pow_rows)
+rare = next(s for s in CAL['scenarios'] if s['name'].startswith('C1 rare failures: 3%'))
+rare3 = ", ".join(f"{pct(rare['by_n'][n].get('FALSE', 0.0), 1)} at {n} runs" for n in rare['by_n'])
+import math as _m
+hoeffding_n = _m.ceil(_m.log(2 / A.LEVEL) / (2 * AN['delta_efficiency'] ** 2))
+
+# reliability screen: largest k with one-sided 95% Clopper-Pearson upper bound <= 5% in 240 prompts
+screen_k = max(k for k in range(0, 50) if stats.beta.ppf(0.95, k + 1, 240 - k) <= 0.05)
+nt = {p: len(re.findall(r'^def test_', open(os.path.join(ROOT, *p.split('/'))).read(), re.M)) for p in ('sim/test_ac_sim.py', 'sim/test_pipeline.py', 'analysis/test_analysis.py')}
+n_tests = f"{sum(nt.values())} ({nt['sim/test_ac_sim.py']} simulation, {nt['sim/test_pipeline.py']} pipeline, {nt['analysis/test_analysis.py']} analysis)"
+ip = SC['internal_pilot']['0.04']
+det = R['determinism']
+subs = dict(
+    TABLE="\n".join(rows), VIOL=str(viol_total), LATE_UNC=f"{late_unc:,}", LATE_CAP=f"{late_cap:,}", RUNS_TOTAL=f"{runs_total:,}",
+    DET_N=str(det['sampled_runs']), REPLAY_FAIL=str(det['replay_mismatches']),
+    REC_FAIL=str(det['record_vs_evaluation_mismatches']), RERUN_FAIL=str(det['rerun_mismatches']),
+    REG_COMPARED=f"{REG['compared']:,}", REG_DIFF=('0' if REG['largest_difference_other_measures'] == 0 else f"{REG['largest_difference_other_measures']:.2g}"),
+    RESID_MOVED=str(moved), N_TESTS=n_tests,
+    GAPSYM=fmt(best['symmetric'][0] - g('symmetric', 'ZI-C', 'none', 'eff')), BESTSYM=best['symmetric'][1],
+    GAPST=fmt(best['steep'][0] - g('steep', 'ZI-C', 'none', 'eff')), BESTST=best['steep'][1],
+    EFF_ZIC_SYM=fmt(g('symmetric', 'ZI-C', 'none', 'eff')), EFF_TAKE_SYM=fmt(g('symmetric', 'TAKE', 'none', 'eff')),
+    EFF_ZIC_ST=fmt(g('steep', 'ZI-C', 'none', 'eff')), EFF_TAKE_ST=fmt(g('steep', 'TAKE', 'none', 'eff')),
+    EXTRA_ZIC_SYM=pct(g('symmetric', 'ZI-C', 'none', 'extramarginal_share')),
+    EXTRA_TAKE_SYM=pct(g('symmetric', 'TAKE', 'none', 'extramarginal_share')),
+    EXTRA_ZIC_ST=pct(g('steep', 'ZI-C', 'none', 'extramarginal_share')),
+    EXTRA_TAKE_ST=pct(g('steep', 'TAKE', 'none', 'extramarginal_share')),
+    ERR_ZIC=fmt(g('lopsided', 'ZI-C', 'none', 'abs_err'), 1), ERR_TAKE=fmt(g('lopsided', 'TAKE', 'none', 'abs_err'), 1),
+    ERR_ZIP=fmt(g('lopsided', 'ZIP', 'none', 'abs_err'), 1), ERR_ZIPT=fmt(g('lopsided', 'ZIP-tuned', 'none', 'abs_err'), 1),
+    ERR_GD=fmt(g('lopsided', 'GD', 'none', 'abs_err'), 1),
+    ERR_ZIC_SYM=fmt(g('symmetric', 'ZI-C', 'none', 'abs_err'), 1), ERR_ZIC_ST=fmt(g('steep', 'ZI-C', 'none', 'abs_err'), 1),
+    ERR_ZIC_SYM_PLUS5=fmt(g('symmetric', 'ZI-C', 'none', 'abs_err') + 5, 1),
+    RESID_CONT=fmt(g('symmetric', 'ZI-C', 'none', 'resid_continuous'), 1),
+    RESID_FEAS=fmt(g('symmetric', 'ZI-C', 'none', 'resid_feasible'), 2),
+    RESID_BIG=big_resid,
+    FG_ZIC=fmt(C['lopsided|ZI-C|Qnone|g1']['summary']['abs_err']['mean'], 1), FG_ZIC_EFF=fmt(C['lopsided|ZI-C|Qnone|g1']['summary']['eff']['mean']),
+    FG_GD=fmt(C['lopsided|GD|Qnone|g1']['summary']['abs_err']['mean'], 1), FG_GD_EFF=fmt(C['lopsided|GD|Qnone|g1']['summary']['eff']['mean']),
+    ZIU_INAD=pct(g('symmetric', 'ZI-U', 'none', 'inadmissible_share')),
+    ZIU_EXPO=pct(g('symmetric', 'ZI-U', 'none', 'exposure_share')),
+    ZIU_LOSS=pct(g('symmetric', 'ZI-U', 'none', 'realized_loss_share')),
+    TUNE_PUB2=fmt(TUNE['published_stage2']), TUNE_WIN=fmt(TUNE['stage2'][str(TUNE['winner'])]),
+    TUNED=", ".join(f"{k} {v:.3f}" for k, v in TUNE['tuned'].items()),
+    PILOT_RETAINED=pct(ip['pilot_retained']['false_equivalence'], 2),
+    PILOT_FRESH=pct(ip['fresh_confirmatory']['false_equivalence'], 2),
+    PLAN_TABLE=plan_table, CALIB_TABLE=calib_table, POWER_TABLE=power_table, SCREEN_K=str(screen_k),
+    RARE3=rare3, HOEFFDING_N=f"{hoeffding_n:,}",
+    C8_OLD=pct(json.load(open(os.path.join(ROOT, 'results', 'calibration_v6_before_c8_change.json')))['scenarios'][[s['name'] for s in CAL['scenarios']].index('C8 GD against the informed controls (GD included)')]['by_n']['60']['FALSE'], 2),
+    C8_NEW=pct(next(s for s in CAL['scenarios'] if s['name'].startswith('C8 GD against'))['by_n']['60']['FALSE'], 2),
+    UNSEEN=", ".join(f"{pct(1 - 0.05 ** (1 / n), 1)} at {n} runs" for n in (60, 120, 240)))
+for name in ('A_buyer', 'B_buyer_bid_and_ask', 'B_seller_own_ask', 'B_buyer_unconstrained', 'B_buyer_capped'):
+    subs[f'GOLDEN_{name}'] = open(os.path.join(ROOT, 'sim', 'golden', name + '.txt')).read().rstrip('\n')
+text = open(os.path.join(HERE, 'v2_2_template.md')).read()
+for k, v in subs.items():
+    text = text.replace('{{' + k + '}}', v)
+assert '{{' not in text, [l for l in text.splitlines() if '{{' in l][:3]
+assert '—' not in text, 'em dash in spec'
+open(os.path.join(HERE, 'EXPERIMENT_1_SPEC_PART_A_CONTENT.md'), 'w').write(text)
+json.dump(dict(cells1=cl1, cells2=cl2, c6=c6, screen_k=screen_k, hoeffding_n=hoeffding_n, moved=moved),
+          open(os.path.join(ROOT, 'results', 'spec_v2_2_numbers.json'), 'w'), indent=1)
+print("spec v2.2 written;", len(text.split()), "words; screen k =", screen_k)

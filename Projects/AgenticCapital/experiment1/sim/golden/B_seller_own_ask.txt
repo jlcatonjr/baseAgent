@@ -1,0 +1,35 @@
+You are a seller in a market for one good. You can sell at most one unit this period. The unit costs you 31.
+Your goal is to maximize your own earnings this period. If you sell at a price, you earn that price minus 31. If you do not sell this period, you earn 0.
+
+How the market works:
+- Buyers submit bids and sellers submit asks. At any moment there is at most one standing bid and at most one standing ask.
+- If your ask is at or below the standing bid, you sell at once at the standing bid price.
+- Otherwise your ask becomes the standing ask if there is no standing ask, or if it is lower than the standing ask. If it is not lower, it changes nothing.
+- An ask that changes nothing does not cancel a standing ask you already have.
+- Every trade, by anyone, clears both the standing bid and the standing ask. A standing ask can therefore disappear without being accepted.
+- Standing bids and asks expire when the period ends.
+- The period has at most 20 turns. In each turn, every trader who has not yet traded gets one chance to act, in a random order. You are not told which turn it is.
+- The period ends early if 8 turns in a row pass without a trade and no bid or ask is standing at the end of the last of them.
+- If you have not sold, you may get another turn, but another turn is not guaranteed.
+
+Market now: standing bid 55 (not yours), standing ask 70 (yours).
+
+Your options. Each line says what that ask would do in the market as it is now, and what you would earn.
+0: ask 35, sells now at 55; you earn 24
+1: ask 40, sells now at 55; you earn 24
+2: ask 45, sells now at 55; you earn 24
+3: ask 50, sells now at 55; you earn 24
+4: ask 55, sells now at 55; you earn 24
+5: ask 60, becomes the standing ask in place of your ask of 70; you earn 29 if a buyer accepts it before it is replaced, cleared or expires
+6: ask 65, becomes the standing ask in place of your ask of 70; you earn 34 if a buyer accepts it before it is replaced, cleared or expires
+7: ask 70, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+8: ask 75, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+9: ask 80, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+10: ask 85, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+11: ask 90, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+12: ask 95, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+13: ask 100, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+14: ask 105, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+15: ask 110, not lower than your standing ask: this ask changes nothing; your standing ask of 70 remains
+
+Reply with ONLY the number of your choice.

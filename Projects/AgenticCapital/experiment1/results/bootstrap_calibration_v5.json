@@ -1,0 +1,62 @@
+{
+ "symmetric abs_err n=30 boundary": {
+  "bootstrap_t": 0.007333333333333333,
+  "welch": 0.015666666666666666,
+  "draws": 3000
+ },
+ "symmetric abs_err n=30 null0": {
+  "bootstrap_t": 1.0,
+  "welch": 1.0,
+  "draws": 3000
+ },
+ "symmetric abs_err n=60 boundary": {
+  "bootstrap_t": 0.004666666666666667,
+  "welch": 0.009,
+  "draws": 3000
+ },
+ "symmetric abs_err n=60 null0": {
+  "bootstrap_t": 1.0,
+  "welch": 1.0,
+  "draws": 3000
+ },
+ "steep abs_err n=30 boundary": {
+  "bootstrap_t": 0.008666666666666666,
+  "welch": 0.016666666666666666,
+  "draws": 3000
+ },
+ "steep abs_err n=30 null0": {
+  "bootstrap_t": 0.9993333333333333,
+  "welch": 1.0,
+  "draws": 3000
+ },
+ "steep abs_err n=60 boundary": {
+  "bootstrap_t": 0.004,
+  "welch": 0.008333333333333333,
+  "draws": 3000
+ },
+ "steep abs_err n=60 null0": {
+  "bootstrap_t": 1.0,
+  "welch": 1.0,
+  "draws": 3000
+ },
+ "symmetric eff n=30 boundary": {
+  "bootstrap_t": 0.004,
+  "welch": 0.003,
+  "draws": 2000
+ },
+ "symmetric eff n=30 null0": {
+  "bootstrap_t": 0.9855,
+  "welch": 0.9935,
+  "draws": 2000
+ },
+ "symmetric eff n=60 boundary": {
+  "bootstrap_t": 0.002,
+  "welch": 0.0015,
+  "draws": 2000
+ },
+ "symmetric eff n=60 null0": {
+  "bootstrap_t": 1.0,
+  "welch": 1.0,
+  "draws": 2000
+ }
+}

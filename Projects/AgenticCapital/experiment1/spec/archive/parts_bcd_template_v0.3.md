@@ -1,0 +1,239 @@
+# Experiment 1 specification, Parts B to D: Procedure, cost and time
+
+**Zero-intelligence traders versus LLM traders, before replication**
+
+*Draft v0.3, {{DATE}}. Companion to Part A (content), draft v2.4. Written by Claude with Kevin Vallier (simulation),
+for James Caton (harness) and John Schuler (drafting). Every figure below is computed by `spec/build_parts_bcd.py`
+from the control runs, the planning results, prompts rendered on recorded market states, and the public OpenRouter
+price list fetched on {{PRICE_DATE}}; none is typed by hand. Latencies and reasoning-token counts are Jim's
+measurements, cited where used. Prices change: they are checked again before any purchase.*
+
+**Decisions marked for Kevin and Jim:** the model roster and each model's reasoning setting (C2, C3); each model's
+allocation, pricing rule and the reserve (C4); how the decisions-only model's backend passes our prompt (B1, item 2);
+how many runs go in parallel (D1).
+
+---
+
+# Part B. Procedure
+
+The order below is the protocol. Each gate must pass before the next step starts; a failed gate stops the study
+until it is fixed and recorded.
+
+## B1. Before any paid call
+
+1. **Part A frozen.** The last red-team round's dispositions applied; Kevin's five decisions made (the efficiency
+   margin, the price-equivalence margin, the discipline tolerance, the family of eight contrasts, and the protection
+   sought against unseen failure mixtures); Jim and John approve Parts A to D.
+2. **Harness pieces from Jim** (Part A, A12, items 1 to 5): a backend for each chosen model behind the harness's
+   `CapabilityManager`, its effective settings checked against the frozen profile; the metadata channel on its
+   result (tokens, latency, the upstream provider that served the call and the model version it reports, and for
+   the decisions-only model its returned distribution and draw), without which the Jev condition cannot run; the
+   upstream provider pinned with fallbacks off; no temperature sent to a model that accepts none. For the
+   decisions-only model (Jev-1.13) the
+   backend must pass our whole prompt. Jim's two existing Jev backends differ here. The node backend
+   (`experiments/battery/openrouter_backend.mjs`) cuts the prompt it sends as the decisions API's state at 4,000
+   characters. The Python backend (`experiments/battery/run_inloop.py`) sends it whole, and also sends every line
+   of it except the options a second time, as the question's instructions. Both backends' option parsers recover
+   exactly our option list on every recorded control state checked ({{JEV_CHECKED}} prompts). On these records
+   the longest constrained prompt in the core cells has {{MAX_CORE_C}} characters, just under the cut; {{OVER_U}}
+   of the unconstrained cell's prompts and {{OVER_CAP}} of the capped extensions' exceed it, and at grid spacing 1,
+   {{OVER_FG}} do (the longest has {{MAX_PROMPT_CHARS}} characters). Proposed, for Jim to decide: the state is the
+   whole prompt, the instruction is one fixed sentence, and the criteria are our options.
+3. **Model profiles frozen** for each model: provider, slug, provider-reported version where one exists,
+   temperature where the model accepts one (1.0 in the core cells), maximum output tokens, and reasoning
+   settings. By the price list, {{NO_TEMP}} accept no temperature, and the decisions-only model takes no sampling
+   settings at all. For these the profile records that the provider fixes the sampling, and the temperature-0
+   extension is not run. OpenRouter can serve an open-weights model from any of several upstream providers unless
+   the request pins one; the profile pins one, with fallbacks off. Jim's battery backends do not pin one today.
+4. **Harness and simulation frozen, then the analysis.** Jim's integration (item 2) comes first and is tested with
+   real calls in a bounded preflight; the harness commit and the simulation identity are fixed after it, so the
+   integration never coexists with an older identity. Then `analysis/freeze_analysis.py` records the analysis
+   identity (`analysis/analysis.py`, `analysis/analyze.py`, `config/analysis_v4.json` and the experiment
+   configuration `config/experiment1_v8.json`, which the analysis reads); nothing in them changes afterwards.
+5. **One frozen execution configuration per model**: the profile (with the pinned provider and the reasoning
+   setting), the call ceiling, the dollar allocation with its pricing rule, the number of parallel runs, and the
+   code identities, recorded in the model's directory state before its screen; the frozen plan (B2, item 3) adds the
+   exact seeds and the per-run call cap. Changes after that need a recorded reason.
+6. **Final comparator block** generated after the analysis hash is recorded (`analysis/freeze_analysis.py` writes
+   the freeze marker): `sim/run_controls.py --final` runs every control cell of A6, 1,000 runs each, seeds 300001 to
+   301000 (44,000 runs; no model calls, no cost), into `results/final/`. It refuses to run without the marker, with
+   analysis code that differs from the frozen code, or without a verified harness checkout, and never overwrites.
+
+## B2. For each model, in this order
+
+1. **Reliability screen** (`llm_runner.run_screen_for_model`, `sim/screen.py`): 240 prompts, seed 20261002. Pass:
+   at most 6 unusable replies. Infrastructure failures are retried and do not count; if they persist, the screen
+   stops with its durable record, and a restart asks only the prompts without a reply (A8). A model that fails is
+   excluded and reported; nothing else is run on it: the pilot refuses to start without a passed screen.
+2. **Planning pilot** (`llm_runner.run_pilot`): 10 runs in each of the five core cells (LS-B, LT-B, LL-B, LS-A, LS-U), on the pilot seeds
+   (B4). Used only for planning and for the reversed-menu diagnostic's states; never in a confirmatory test.
+3. **Plan frozen** (`planner.plan_model`, Part A, A6 item 3): the pilot validated; each cell's confirmatory size
+   from the pilot's spreads, trading shares and loss rates (at least 60 runs; C6 by attainment), rechecked at the
+   analysis settings; the cap rule (C4) limiting the sizes to the model's allocation at the pilot's measured cost per
+   run. The plan lists every cell's exact seeds, the allocation, and the identities of the analysis code, planner,
+   planning engine, development controls and pilot runs; it is hashed, published atomically and never overwritten,
+   and `llm_runner.approve_plan` records its hash as the model's approved plan. A margin is never widened to fit the
+   budget.
+4. **Confirmatory runs** (`llm_runner.run_confirmatory`, which refuses to start without a passed screen and the
+   approved plan, verified on loading, and takes its seeds and per-run cap only from it) are started in a fixed
+   interleaved order (run 1 of each cell, then run 2 of each, and so on), so that drift in the provider's model over
+   the days of running reaches every cell alike. The coordinator runs them on its worker threads: the next run in
+   that order starts when a worker is free. Each run writes its journal and resumes from it after any stop, keeping
+   its recorded call cap; its result is published only from the reconciled journal, after a replay from disk.
+5. **A defect found after collection has begun.** A run with an execution violation is published as invalid and
+   stops the work. The code is corrected, which changes the simulation identity; since the analysis pools only runs
+   and comparators of the plan's simulation identity, the invalid run is set aside with its record, the final
+   comparator block is regenerated under the corrected code, every affected earlier run is made again on its seed,
+   and a new plan identity is approved, with the decision and its reason recorded. Nothing made under the old
+   identity is pooled with the new.
+6. **Diagnostics**, mandatory and reserved in the budget before the confirmatory runs are sized: the reversed-menu
+   check on 50 LS-B pilot states (150 calls, durably recorded, the client required to be the pilot's model; a stop
+   resumes), and the finer-grid lopsided cell at spacing 1 (30 runs, cell LL-B-g1, seeds 600001 to 600030).
+7. **Extensions**, only if the model's allocation allows after the core cells: the capped symmetric and lopsided
+   cells (Tier B), the symmetric cell at temperature 0 (models that accept a temperature; the same model directory
+   and budget), and the lopsided cell under Tier A; 60 runs each on their declared seeds (B4); all descriptive.
+
+## B3. Checks, analysis and release
+
+1. **Every LLM run is replayed** from its recorded replies before analysis (every event compared, every prompt hash
+   matched); any mismatch is an execution defect.
+2. **Provider drift.** The upstream provider and the model version it reports are recorded on every call and
+   checked by the coordinator at every receipt. A change halts the model's directory at that receipt (kept in the
+   record); every later start, skip or resume refuses until a resolution with its reason is recorded. The runs
+   before the change are the planned cohort (a cell left incomplete is not analysed confirmatorily); the runs after
+   it are a new cohort, descriptive unless a new prospective plan governs it. The plan is never shrunk after the
+   fact to whichever runs remain.
+3. **Analysis** (`analysis/analyze.py`): it checks the plan, every run (identity, execution, replay, measures,
+   seeds) and the comparator block, and refuses to run otherwise; then it reports the eight contrasts, the cell
+   labels with their collapse sensitivity, the institution interaction, each cell's lower tail, the pilot runs
+   excluded, and any planned cell not completed (reported descriptively, never analysed confirmatorily).
+4. **Release**: the spec, the plan file, every journal, the run records, the control runs, the analysis output,
+   and the code and configuration hashes. Every screened model is reported, whatever the result.
+
+## B4. Seeds
+
+| Use | Seeds |
+|---|---|
+| Control development and calibration (used) | 100001 to 101000 |
+| ZIP tuning (used) | 5001 to 5200 |
+| Final comparator block | 300001 to 301000 |
+| Planning pilot, cell k (k = 0 to 4 for LS-B, LT-B, LL-B, LS-A, LS-U) | 400001 + 1000k to 400010 + 1000k |
+| Confirmatory runs, cell k | 500001 + 10000k onward, in order; the plan lists them exactly |
+| Finer-grid diagnostic (LL-B-g1) | 600001 to 600030 |
+| Extensions: capped symmetric, capped lopsided, temperature 0, lopsided Tier A | 610001, 620001, 630001 and 640001 onward, 60 each |
+| Screen prompt draw | 20261002 |
+
+Every model uses the same seeds. No two cells share a seed, as the analysis's independent-sample intervals assume.
+
+## B5. Roles
+
+- **Jim (harness):** the model backends and the metadata channel, the decisions-only model's prompt passing,
+  provider keys and rate limits.
+- **Kevin with Claude (simulation):** the screen, pilot, plan, runs, replays, analysis and the release package.
+- **John (drafting):** the paper, from the frozen spec and the analysis output.
+
+---
+
+# Part C. Cost
+
+## C1. How much work one model is
+
+A run makes one model call per decision opportunity: at most 3,000 (30 traders, 20 turns, 5 periods). The table
+takes the constrained random traders' (ZI-C's) decisions per run as the central guess: {{DEC_SYM}} symmetric,
+{{DEC_ST}} steep, {{DEC_LOP}} lopsided. The unconstrained cell is priced at the symmetric figure, the costlier
+case, since unconstrained random traders trade out after about {{DEC_ZIU}}. Prompt sizes are measured on every
+decision of one recorded control run per cell: {{TOK_B}} tokens for a typical Tier B prompt, {{TOK_A}} for Tier A, {{TOK_U}}
+unconstrained, {{TOK_FG}} at grid spacing 1. Tokens are taken as four characters each; no tokenizer was at hand, and
+number-heavy text can run denser, so input costs could be up to a third higher. Infrastructure retries and
+attempts of unknown outcome also cost calls: the tables add a {{RETRY_PCT}} allowance for them, a declared guess
+that the pilot's call accounting replaces. The pilot's metadata replaces all of these guesses with measurements
+before any confirmatory run.
+
+{{VOLUME_TABLE}}
+
+## C2. What that costs
+
+Prices per million tokens from OpenRouter on {{PRICE_DATE}}. The three small open-weights models answer with an
+index and are capped at 8 output tokens, as in Jim's battery. Reasoning models also bill hidden reasoning tokens as
+output. The catalog's own reasoning entries decide what the low end can be: {{REASONING}} Jim's canary of
+20 September measured 256 and 640 reasoning tokens for gpt-5-nano (at a limit of 2,000) and 192 and 384 for
+gpt-5-mini, so these two are priced at 261 to 645 and 197 to 389 billed output tokens. For a frontier model whose
+reasoning can be switched off the low end is 5 output tokens; where reasoning is mandatory there is no such setting,
+and only the 1,005-token scenario (1,000 reasoning tokens) is priced. These are scenarios, not forecasts; the pilot
+measures each model's real usage. The decisions-only model bills input only, and its request carries the prompt as
+state plus the options again as criteria (and, in Jim's Python backend, the prompt again as instructions): it is
+priced at two copies of the prompt and, in brackets, three. Batch prices do not apply: each call depends on the
+market state the previous call produced.
+
+{{COST_TABLE}}
+
+## C3. A roster that fits
+
+Part A asks for at least one small open-weights model, one small closed model, one inexpensive frontier model, and
+the decisions-only model as its own condition. Jim's battery already runs five models that cover all but the
+frontier slot ({{JIM_FIVE}}); {{JIM_ROSTER}}. The frontier slot decides the budget. Against the Acton grant of
+$10,000:
+
+{{ROSTER_TABLE}}
+
+{{EXT_NOTE}}
+
+**Recommendation (Kevin's decision):** Jim's five plus one frontier model whose reasoning can be switched off,
+chosen only after a bounded preflight has measured its effective setting, serialized input, token use, latency and
+rate limit: claude-haiku-4.5 with reasoning off is the candidate Jim has already measured. gpt-5-mini cannot switch
+reasoning off; at its measured usage it also fits. The 5-token scenario is not an affordability guarantee, and the
+high-reasoning Gemini and Haiku rows show why: at the protocol ceiling they exceed the grant. A second frontier
+model, or the extensions, come out of the reserve only after the first model's pilot has measured its real use.
+
+## C4. The cap and the spending control
+
+Part A (A6) sizes each cell by the planner, at least 60 runs and at most the cap set here. The rule, for Kevin and
+Jim to fix before the first pilot:
+
+1. **Each model has a dollar allocation for its whole campaign** (screen, pilot, diagnostics, confirmatory runs and
+   any extensions), with its pricing rule, recorded in the model's directory state before the screen. The reserve
+   is never allocated in advance. The coordinator enforces the allocation as a spending control, not only a call
+   count: before every request it reserves a conservative cost (the request's UTF-8 bytes, times the copies the
+   backend sends, plus an overhead, as input tokens, and the profile's maximum output tokens) and refuses the
+   request if the spending already recorded, the reservations in flight and this one would exceed the allocation;
+   each receipt settles its reservation at the provider's reported cost or tokens, and a request without a
+   receipt keeps its reservation. The ledger covers every call record in the directory: market journals, the screen
+   and the diagnostic, and runs set aside. A separate call ceiling, if set, limits attempts, with each admitted
+   run's remaining cap reserved atomically. Changes need a recorded reason.
+2. **At the plan freeze** the confirmatory budget is the allocation less what the model has already spent and less
+   the reserve for the mandatory diagnostics (B2, item 6), and the pilot's measured cost per run in each cell prices
+   the planned sizes. If they exceed that budget, every cell's size is limited to the largest value n on the
+   planner's grid (60 to 400) at which the limited sizes fit; cells planned below n keep their size.
+3. If even 60 runs per cell do not fit, the model is dropped before any confirmatory run and reported.
+4. A contrast whose cell was cut is run at the cut size, which is what the frozen plan lists, and may end
+   unresolved. A planned cell left incomplete at the end is not analysed confirmatorily (Part A, A6 item 5); the
+   reserve may complete planned runs, never add runs.
+
+Proposed allocations, each the model's core cost at twice ZI-C's spread under the high token assumption plus half
+again, rounded up to $50: {{ALLOC}}.
+
+---
+
+# Part D. Time
+
+## D1. Machine time
+
+Within a run the calls are sequential, because each decision changes the book the next one sees; runs are
+independent and proceed in parallel on the coordinator's worker threads. With a per-call latency L and C runs in
+parallel, a model's core cells take about calls × L / C: an idealized throughput figure, before phase barriers,
+long-tail latency, rate limits, retries and durable-write overhead, which the pilot measures end to end. The rows are
+per model: models on independent capacity can run at the same time. Latencies are Jim's measurements of
+21 September for the models he measured (gpt-5.6-luna and qwen3.8-flash are his measured models, not the candidates
+gpt-6-luna and gemini-3.8-flash of C2); the candidates' latencies, and the decisions-only model's, are measured in
+the preflight and the pilot.
+
+{{TIME_TABLE}}
+
+How many runs go in parallel is set by the provider account's rate limits, Jim's setting. Different models can run
+at the same time.
+
+## D2. Calendar
+
+{{CALENDAR_TABLE}}
+
+Machine time is D1's. The other durations belong to the people named, who set them.
