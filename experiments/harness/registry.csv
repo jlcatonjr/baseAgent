@@ -26,3 +26,4 @@ DGA-B2,DGA,P6,L3,PE-POWER,S,redteam,,built,
 DGA-B3,DGA,P4,L1,PE-DISTRIB,M,S4,gini,build,
 ZI-E1A,ZI,P2,L1,PE-EFF,M,S4,ce_gap,build,"induced value, Tier A"
 ZI-E1B,ZI,P2,L1,PE-EFF,M,S4,ce_gap,build,"induced value, Tier B"
+CDA-W1,CDA,P2,L1,PE-EFF,M,S4,ce_gap,build,
