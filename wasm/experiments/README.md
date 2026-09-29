@@ -45,8 +45,8 @@ just these without rewriting the other baselines. P5 evidence (all under `experi
   into `models/cda` through a test-only subclass (`experiments/harness/wasm_cda_draw_parity.py`), every period's
   transaction prices, efficiency, stop and tick count are EQUAL on both sides for ZI-C, ZIP and the mix
   (`tests/test_wasm_cda_draw_parity.py`).
-- **Side by side (secondary, in distribution):** `wasm_cda_side_by_side_2026-09-29.json` — covers `cda` ZI-C and
-  ZIP only (not `cda-mix`, not `call`), each side with its own random generator; reported, not asserted. The
+- **Side by side (secondary, in distribution):** `wasm_cda_side_by_side_2026-09-29.json` — covers the `cda` world run
+  with ZI-C and with ZIP only (not `cda-mix`, not `call`), each side with its own random generator; reported, not asserted. The
   intervals overlap; the ZIP mean-price interval is wider on the JS side (half-width 3.4 vs 2.2). Since the
   draw-level parity is exact, that spread comes from the different random streams (sampling over 30 seeds),
   not from the port.

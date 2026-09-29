@@ -1,6 +1,6 @@
 # P2 — Harness model access for Experiment 1 (Kevin's A12 items 1–6)
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p2-harness` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial`,
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p2-harness` · **Status:** MERGED to `main` 2026-09-29 (plan REVISED v3 (second `@conflict-auditor` pass applied)) (after `@adversarial`,
   `@conflict-auditor` and an OpenRouter docs check, 2026-09-29)
 - **Requirements:** Experiment 1 spec Part A §A12 items 1–6, Part B §B1 items 2–4.
 

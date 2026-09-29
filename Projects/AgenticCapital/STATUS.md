@@ -31,9 +31,15 @@ AgenticCapital`, then `ZITAudit`'s `#print axioms`, and confirm the envelope abo
 the cache fetch downloads GBs; not runnable in the egress-restricted dev sandbox.)**
 
 ## Bibliography discipline
-External strategies/metrics named for the harness work — Gjerstad & Dickhaut (1998), Cliff & Bruten
-(ZIP, 1997), Smith (1962, convergence coefficient α) — are **`@reference-manager`-pending** and must be
-verified/added before appearing in any compiled deliverable (network-gated; operator-OOB).
+Verified and in `references/bibliography.bib` (2026-09-29): Smith (1982), Gode & Sunder (1993), Gjerstad &
+Dickhaut (1998). Still **`@reference-manager`-pending**, and to be verified and added before appearing in any
+compiled deliverable: Cliff & Bruten (ZIP, 1997) and Smith (1962, convergence coefficient α).
+
+## Integration with baseAgent (2026-09-29)
+Kevin's Experiment 1 is merged. The harness items (tag `harness-a12-v1`), `models/cda/` (Kevin's CDA,
+strategies and a call market), the Hayek information treatments and the WASM `cda`/`call` worlds are on
+`main`. The plans, evidence pointers and open decisions are in `integration/`. Start at
+`integration/00-metaplan.md`; the open decisions are in `integration/P0-decisions-packet.md`.
 
 ## Related projects
 `Projects/RECONCILIATION-AgenticCapital-LLMAgentStrategies.md` (overlap analysis),

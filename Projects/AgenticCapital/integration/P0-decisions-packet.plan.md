@@ -1,6 +1,6 @@
 # P0 — Decisions packet (plan)
 
-- **Parent:** `00-metaplan.md` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) · **Output:** `P0-decisions-packet.md`, finalized after
+- **Parent:** `00-metaplan.md` · **Status:** DONE 2026-09-29: packet is a final draft for Jim (plan REVISED v3 (second `@conflict-auditor` pass applied)) · **Output:** `P0-decisions-packet.md`, finalized after
   P2–P4 so its facts cite what was built.
 - Every decision is stated neutrally; recommendations sit in their own column and are labelled as such. None of
   these is presented as made.

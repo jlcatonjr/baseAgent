@@ -1,6 +1,6 @@
 # AgenticCapital integration — metaplan (coordination of plans P0–P6)
 
-- **Date:** 2026-09-29 · **Owner:** baseAgent orchestrator for James Caton (harness) · **Status:** REVISED v3 (second `@conflict-auditor` pass applied)
+- **Date:** 2026-09-29 · **Owner:** baseAgent orchestrator for James Caton (harness) · **Status:** COMPLETE 2026-09-29: P0–P6 done, P1–P5 merged (plan REVISED v3 (second `@conflict-auditor` pass applied))
   (after four `@adversarial` reviews, a `@conflict-auditor` pass, two `@security` gate reviews and an OpenRouter
   docs check, 2026-09-29)
 - **Written for:** James Caton (harness), Kevin Vallier (simulation; GitHub `selfreferencing`), John Schuler
@@ -45,7 +45,7 @@ P0: drafted early, finalized after P2–P4         P6: after P0–P5
 
 Lanes: **P1 first** (small, unblocks two steps). Then **P2 and P4 in parallel**, with P3's view code in parallel
 and its wiring after P4's core. **P5's installer patch and rebuild start immediately**; its host worlds wait for
-P3/P4.
+P4.
 
 ## 4. Shared-file map (conflict prevention)
 

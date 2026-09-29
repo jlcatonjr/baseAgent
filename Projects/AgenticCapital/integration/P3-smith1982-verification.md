@@ -18,7 +18,7 @@
    and supply steps, no identities) is implemented as a narrowing of `"named"` (each trader's own value or cost
    list, tagged by trader), so either can be granted later without new code.
 2. Units per trader and number of periods are schedule parameters, not fixed at one unit.
-3. The Hayek cell's registry status stays `build` until someone with journal access reads the paper's own
+3. The Hayek cells' registry status (`CDA-E1H-A`, `CDA-E1H-N`) stays `build` until someone with journal access reads the paper's own
    description of the complete-information treatment and records it here with a page citation.
 4. The verified bibliographic entry is added to `Projects/AgenticCapital/references/bibliography.bib` in the
    batch with P4's citations (via `@reference-manager`).

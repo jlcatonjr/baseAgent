@@ -1,6 +1,6 @@
 # P1 — Merge Kevin's three branches
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p1-merge` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial`,
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p1-merge` · **Status:** MERGED to `main` 2026-09-29 (plan REVISED v3 (second `@conflict-auditor` pass applied)) (after `@adversarial`,
   `@conflict-auditor` and `@security`, 2026-09-29)
 - **Operator decision (2026-09-29):** merge as-is, results included.
 
@@ -18,7 +18,8 @@ All three add files only under `Projects/AgenticCapital/`.
 
 1. **Security (done for tips and results):** `@security` CONDITIONAL PASS on the branch tips; condition met —
    133 compressed result files decompressed and scanned, 0 hits; recorded in the security log.
-   **Remaining:** scan the full history `git log -p origin/main..<branch>` of each branch (a `--no-ff` merge keeps
+   **Done at close-out (2026-09-29):** full-history scan of every added line on each branch (each is a single
+   commit by Kevin): 0 credentials, home paths or email addresses. The original step: scan `git log -p origin/main..<branch>` of each branch (a `--no-ff` merge keeps
    every commit, including anything added and later deleted). These branches are already on origin; a finding
    means rotation and a `@security`-cleared remedy, not only declining the merge.
 2. **`@code-hygiene`** on the incoming code, advisory: findings are offered to Kevin in P6; nothing is edited.

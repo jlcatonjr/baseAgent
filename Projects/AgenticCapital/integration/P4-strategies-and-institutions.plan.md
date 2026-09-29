@@ -1,6 +1,6 @@
 # P4 — Kevin's CDA, strategies and the call auction as reusable Python models
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p4-models` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial` and
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p4-models` · **Status:** MERGED to `main` 2026-09-29 (plan REVISED v3 (second `@conflict-auditor` pass applied)) (after `@adversarial` and
   `@conflict-auditor`, 2026-09-29)
 - **Language:** Python (operator directive: Kevin's language). **`models/zi_traders.py` is not edited.**
 
@@ -59,7 +59,8 @@ evaluated on grid points (Gjerstad and Dickhaut use a cubic spline), and ZI-U's 
 ## 6. Outputs
 
 - Traces in `baseagent-trace/v1` (`baseagent/trace.py`).
-- Registry rows (after P2 adds `prompt_regime`), status `built`.
+- Registry rows (after P2 adds `prompt_regime`). `CDA-W1` stays `build`: the model and its LLM tier exist, but
+  the harness runner does not yet run the cell.
 - Citations through `@reference-manager` into `Projects/AgenticCapital/references/bibliography.bib`, none from
   memory: Gode and Sunder 1993; Cliff 1997 (an HP Labs technical report, HPL-97-91 — primary but not
   peer-reviewed, flagged as such); Gjerstad and Dickhaut 1998. Kevin's config labels its ZIP "published"

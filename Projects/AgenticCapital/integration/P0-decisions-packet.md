@@ -1,4 +1,4 @@
-# Decisions packet — AgenticCapital integration (DRAFT; finalized after P2–P4)
+# Decisions packet — AgenticCapital integration (final draft for Jim; nothing here is decided)
 
 - **For:** James Caton (Jim, harness), Kevin Vallier (simulation), John Schuler (drafting)
 - **Date:** 2026-09-29 · **Plan:** `P0-decisions-packet.plan.md`
@@ -21,8 +21,8 @@
 
 | Decision | Options | Who | Recommendation (not a decision) |
 |---|---|---|---|
-| Re-pin Experiment 1 to `harness-a12-v1`, and when | re-pin before the screen / stay on `7cc1600` (then A12 items 1–5 are unavailable) | Kevin | Re-pin before any screen or paid run. Editing `harness.commit` changes `CODE_ID`; the pre-registration cites the config hash. |
-| Add `augment/backends/openrouter.py` to `HARNESS_FILES` | add / leave | Kevin | Add, so local edits to the backend fail the dirty check |
+| Re-pin Experiment 1 to `harness-a12-v1`, and when | re-pin before the screen / stay on `7cc1600` (then A12 items 1–6 are unavailable) | Kevin | Re-pin before any screen or paid run. Editing `harness.commit` changes `CODE_ID`; the pre-registration cites the config hash. |
+| Add `augment/backends/openrouter.py` and `augment/backends/reply.py` to `HARNESS_FILES` | add / leave | Kevin | Add, so local edits to the backend fail the dirty check |
 | Profile key names added by P2 (`reasoning`, `jev_instruction`) | accept / rename | Kevin, Jim | — |
 | Adopt Kevin's `run_period` fixes into the harness (A12 item 7: end-of-period settlement, capacity stop, transition check) | adopt (edits a pinned file; needs a coordinated re-pin) / decline | Jim | — |
 | Timing of the re-pin relative to pilots and plan freezes | before any pilot or plan freeze / after | Kevin | Before: re-pinning changes `CODE_ID`, so `code_sha` changes and `analyze.py` rejects pilot or plan rows frozen under the old one |
@@ -52,7 +52,13 @@
 
 ## E. Answers to Kevin's questions (completed after P3 and P4)
 
-- *Can the Hayek information treatment be an endowment grant without new code?* — to be written from what P3 built.
+- *Can the Hayek information treatment be an endowment grant without new code?* — No, but almost. The grant is
+  one hook call and changes no pinned harness file. It also needs views, a renderer and a trader that reads them
+  (`InformedLLMTrader`), because the existing ZI seam's prompt is fixed. Treatments: `none`, `private`,
+  `complete:aggregate`, `complete:named`, each arm optionally `+tierb`. See the memo §5.
+- *Which complete-information content matches Smith (1982)?* — aggregate curves or named per-trader schedules.
+  Unverified (closed access). The code requires an explicit choice. Who decides: Kevin, John, whenever the paper's treatment
+  description is available.
 - *What would posted-offer and conspiracy stages cost in time?* — posted offer was deferred in this effort;
   estimates to follow.
 - *Favorite Smith papers* — for Jim and John.

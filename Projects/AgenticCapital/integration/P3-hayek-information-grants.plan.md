@@ -1,7 +1,7 @@
 # P3 — Hayek information treatment as capability grants
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p3-hayek` (branched from `ac-p4-models`) · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial` and
-  `@conflict-auditor`, 2026-09-29)
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p3-hayek` (branched from `ac-p4-models`) · **Status:** MERGED to `main` 2026-09-29 (REVISED v3 plan;
+  the Design and Verification sections below describe what was built)
 - **Source:** Vernon Smith program note §2 (Smith 1982, the Hayek hypothesis). Under private information the
   trader knows its own value, the standing quotes and the public history; under complete information "all
   values and costs are public".
@@ -16,27 +16,31 @@
 
 ## Design (`models/cda/information.py`; composes with P4's `CDAMarketModel`)
 
-**Composition (same sentence in metaplan, P3, P4):** P4 step 1 ships `CDAMarketModel(information="none")` with a hook that calls `models.cda.information.mint(model, trader, treatment)`; P3 owns `information.py` only and never edits `model.py`. Treatments: `information ∈ {"none", "private", "complete"}`; capabilities are minted per trader at
+**Composition (same sentence in metaplan, P3, P4):** P4 step 1 ships `CDAMarketModel(information="none")` with a hook that calls `models.cda.information.mint(model, trader, treatment)`; P3 owns `information.py` only and never edits `model.py`. Treatments: the strings in `information.TREATMENT_STRINGS`, i.e.
+`"none" | arm | arm "+tierb"` with `arm ∈ {"private", "complete:aggregate", "complete:named"}`; any other string,
+including bare `"complete"`, is refused. Capabilities are minted per trader at
 construction, as endowments (`HARNESS_ALIGNMENT.md` §4). `"none"` mints nothing. The treatment is recorded in
 the model's trace metadata by P4's trace output.
 
-- `HistoryView` — the public record: trades so far (prices, by period) and, because every shout is public in an
-  oral double auction, the public shout events from P4's `ShoutFeed`. `recent_trades(k)`, `recent_shouts(k)`,
-  `trades_this_period()`.
-- `OwnQuoteView` — `standing_quote_is_mine()`. **Tier-B parity** with Kevin's prompt, not part of Smith's design;
-  labelled so.
-- `ScheduleView` — minted **only under `"complete"`**. Returns all values and costs. Its exact content (named
-  per-trader values vs aggregated curves) is fixed only after `@reference-manager` verifies Smith 1982
-  (Economic Inquiry 20(2)) against the paper's tables, as Kevin's note itself asks.
+- `OwnValuationView` (every arm) — the holder's own value or cost, rendered as "Your value is X." / "Your cost
+  is X."; under `complete:named` also the holder's id in the schedule.
+- `HistoryView` (every arm) — the public trade record (prices, by period; last `MAX_TRADES = 20` trades).
+- `ScheduleView` — only under `complete:aggregate` (demand and supply steps, no identities) or
+  `complete:named` (per-trader schedule). There is no default: which content Smith's complete-information
+  subjects saw is unverified (closed access; see `P3-smith1982-verification.md`), so the caller must choose.
+- `+tierb` — Kevin's two Tier-B views, **not part of Smith's design**: all public shouts including rejected
+  ones (last `MAX_SHOUTS = 10`, from P4's `ShoutFeed`) and `OwnQuoteView.standing_quote_is_mine()`.
 - `render_information(views) -> str` and `InformedLLMTrader` (an LLM trader whose `_choose_price` adds
-  `render_information` to the handle-based context), so the treatment actually reaches a model.
+  `render_information` to the handle-based context), so the treatment actually reaches a model. Minting a
+  non-`none` treatment for a trader that does not read it raises `TypeError`.
 
 ## Verification
 
-- **No-perturbation (placebo) check:** ZI-C outcomes are identical across the three treatments for the same
-  seed. This proves granting views consumes no random draws; it is not the manipulation check.
-- **Manipulation check:** with `InformedLLMTrader` and a scripted backend, the prompt contains the schedule only
-  under `"complete"`, and the history only under `"private"`/`"complete"`.
+- **No-perturbation (placebo) check:** zero-intelligence outcomes are identical across all 7 treatment strings for
+  the same seed. This proves granting views consumes no random draws; it is not the manipulation check.
+- **Manipulation check:** with `InformedLLMTrader` and a scripted backend, each treatment's prompt contains
+  exactly its treatment's sections (schedule only under the `complete:*` arms; shouts and own-quote only with
+  `+tierb`; nothing added under `none`, whose prompt is byte-identical to `LLMTrader`'s).
 - **Authority surface:** the public (non-underscore) methods of each trader's capabilities under `"private"`
   return no value or cost other than the trader's own. Python confinement here is discipline, as
   `baseagent/capability.py` states; the object graph is reachable through private attributes, and a real
@@ -45,7 +49,8 @@ the model's trace metadata by P4's trace output.
 
 ## Outputs
 
-Registry rows for the Hayek cell (after P2), a trace flag for the treatment, and the hand-back to Kevin (P6):
+Registry rows `CDA-E1H-A` (complete:aggregate vs private) and `CDA-E1H-N` (complete:named vs private), status
+`build` until the Smith content is verified, a trace flag for the treatment, and the hand-back to Kevin (P6):
 which views exist and how their renderer can read them through grants.
 
 ## Steps

@@ -1,6 +1,6 @@
 # P5 — WebAssembly compatibility for Kevin's models (minimal, cheap)
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-p5-wasm` · **Status:** REVISED v3 (second `@conflict-auditor` pass applied) (after `@adversarial`,
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-p5-wasm` · **Status:** MERGED to `main` 2026-09-29 (plan REVISED v3 (second `@conflict-auditor` pass applied)) (after `@adversarial`,
   `@conflict-auditor` and a `@security` HALT on the toolchain installer, 2026-09-29)
 - **Depends on:** P4 merged (semantics to mirror; not P3 — the information treatment is deferred here), P2
   merged (Node backend receipts, for the live step).
