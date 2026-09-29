@@ -1,0 +1,66 @@
+% Bibliography: AgenticCapital (continuous double auction / call auction models, models/cda)
+%
+% Verification legend (see the note on each entry):
+%   VERIFIED = bibliographic record confirmed 2026-09-29 against the CrossRef API (by the orchestrator)
+%   UNVERIFIED = the claim or content named in the note has not been confirmed against the source body
+%
+% Per the researchteam fail-closed / anti-fabrication ceiling: a citation is navigation for a
+% human to confirm, NOT proof. A verified record confirms that the source exists and that its
+% metadata is correct. It does not confirm any particular reading of the source's content.
+%
+% ---------------------------------------------------------------------------
+% PENDING VERIFICATION (deliberately NOT entered as a BibTeX record)
+% ---------------------------------------------------------------------------
+%   Cliff, Dave. 1997. HP Labs technical report HPL-97-91 (the ZIP trading strategy).
+%   Status: UNVERIFIED. The record could not be verified from this environment on 2026-09-29
+%   (HP Labs host unreachable; the registries returned no record). It is a technical report
+%   and is not peer-reviewed. Kevin's config labels its ZIP parameters
+%   "BSE reference parameters [verify]". Do not cite it and do not add an entry until the
+%   record has been confirmed against a primary source.
+
+% ---------------------------------------------------------------------------
+% Experimental and computational double-auction market literature
+% ---------------------------------------------------------------------------
+
+@article{Smith1982Hayek,
+  author       = {Smith, Vernon L.},
+  title        = {Markets as Economizers of Information: Experimental Examination of the ``{Hayek} Hypothesis''},
+  journal      = {Economic Inquiry},
+  year         = {1982},
+  month        = apr,
+  volume       = {20},
+  number       = {2},
+  pages        = {165--179},
+  doi          = {10.1111/j.1465-7295.1982.tb01149.x},
+  note         = {VERIFIED (CrossRef API, 2026-09-29; metadata only). The paper is closed-access.
+                  The content of its complete-information treatment is UNVERIFIED; see
+                  Projects/AgenticCapital/integration/P3-smith1982-verification.md.}
+}
+
+@article{GodeSunder1993,
+  author       = {Gode, Dhananjay K. and Sunder, Shyam},
+  title        = {Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality},
+  journal      = {Journal of Political Economy},
+  year         = {1993},
+  month        = feb,
+  volume       = {101},
+  number       = {1},
+  pages        = {119--137},
+  doi          = {10.1086/261868},
+  note         = {VERIFIED (CrossRef API, 2026-09-29). Used for the ZI-C and ZI-U strategies
+                  in models/cda.}
+}
+
+@article{GjerstadDickhaut1998,
+  author       = {Gjerstad, Steven and Dickhaut, John},
+  title        = {Price Formation in Double Auctions},
+  journal      = {Games and Economic Behavior},
+  year         = {1998},
+  month        = jan,
+  volume       = {22},
+  number       = {1},
+  pages        = {1--29},
+  doi          = {10.1006/game.1997.0576},
+  note         = {VERIFIED (CrossRef API, 2026-09-29). Used for the GD strategy in models/cda.
+                  Declared deviation: beliefs are evaluated on grid points, not on a cubic spline.}
+}

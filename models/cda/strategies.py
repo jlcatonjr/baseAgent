@@ -6,7 +6,8 @@ simulation, `Projects/AgenticCapital/experiment1/sim/ac_sim.py` at commit `84042
 and the ZIP initialization draws in `Run.__init__`), and follow their configuration `config/experiment1_v8.json`.
 Kevin's code is the reference; the port keeps its arithmetic and its order of random draws so the parity harness
 (`experiments/harness/cda_parity_check.py`) can compare draw for draw. The original strategies are
-Gode and Sunder (1993) for ZI, Cliff (1997, HP Labs technical report HPL-97-91) for ZIP, and Gjerstad and Dickhaut
+Gode and Sunder (1993) for ZI, Cliff and Bruten (1997, HP Labs technical report HPL-97-91; the co-author is recorded in
+Projects/IntegrationTierA-PersonasAndInformedControls/references/bibliography.bib, not re-verified here) for ZIP, and Gjerstad and Dickhaut
 (1998) for GD; those citations are not yet verified into the project bibliography (P4 step 6).
 
 Structure (POLA). A `CDATrader` is the harness `ZITrader` (imported, not edited) plus a `strategy` object and two
@@ -166,7 +167,7 @@ class Take(ZIC):
 
 
 class ZIP(Strategy):
-    """ZIP (Cliff 1997) as ported from Kevin's `zip_*` methods.
+    """ZIP (Cliff and Bruten 1997) as ported from Kevin's `zip_*` methods.
 
     State: margin, beta, gamma, prev (momentum). Initialization draws three uniforms from the trader's own
     stream, in Kevin's order: margin, beta, gamma. Each learning step draws two uniforms per perturbed target.
