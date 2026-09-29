@@ -1,0 +1,297 @@
+"""`CDAMarketModel`: the harness market with a chosen schedule, institution, strategy mix and information treatment.
+
+Institutions (P4 plan §3):
+
+* `"harness"` — the harness CDA exactly as `models.zi_traders.ZIMarketModel.run_period` runs it (ported here
+  step for step: random activation each tick, stop after `quiescence` trade-less ticks with an empty book, at most
+  `max_ticks` ticks; no end-of-period booking). With the symmetric `make_schedule()`, all ZI-C and the same seed,
+  transactions are byte-identical to `ZIMarketModel` (the golden test).
+* `"kevin_cda"` — Kevin Vallier's CDA variant (`ac_sim.py` `Run.run_period` / `end_period`, commit `84042e9`):
+  grid menus (buyer `[c_min, value]`, seller `[cost, v_max]`), `turns` quote turns, the quiescence stop,
+  first-come-first-served stop at capacity `Q`, and end-of-period expiry of standing quotes and booking of late
+  fills.
+* `"call"` — a uniform-price call market (`models.cda.institutions.clear_call`): one sealed quote per trader per
+  period, breakeven-prefix clearing, truncation at `Q`, `k`-price, owners paid.
+* Posted offer is deferred (P4 plan §3).
+
+The model is built with its own `__init__` (no monkeypatching of `zi_traders`); it reuses `MarketHandle`,
+`ZITrader`, `competitive_equilibrium`, `make_schedule` and `RandomActivation`. Trader ids are integers, buyers
+first (`0..nb-1`) then sellers, as in `ZIMarketModel`, so per-trader RNG substreams match the harness and Kevin's
+runs.
+
+Information hook (composition sentence shared by the metaplan, P3 and P4): P4 step 1 ships
+`CDAMarketModel(information="none")` with a hook that calls `models.cda.information.mint(model, trader,
+treatment)`; P3 owns `information.py` only and never edits `model.py`. The treatment is recorded in the trace
+metadata.
+
+Trace: `trace()` returns a `baseagent-trace/v1` document (`baseagent/trace.py`) with one frame per period
+(efficiency, trades, mean price), one event per trade, and a `metadata` block (institution, information treatment,
+strategy mix, Q, k, source attribution).
+"""
+from __future__ import annotations
+
+import pathlib
+import sys
+from collections import Counter
+from fractions import Fraction
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+
+from baseagent import Endowment, Model, RandomActivation  # noqa: E402
+from baseagent.trace import Trace  # noqa: E402
+from models.zi_traders import MarketHandle, ZITrader, competitive_equilibrium, make_schedule  # noqa: E402
+
+from models.cda import information as _information  # noqa: E402  (P3 replaces the module; looked up at call)
+from models.cda.capabilities import ShoutFeed  # noqa: E402
+from models.cda.institutions import DEFERRED_INSTITUTIONS, INSTITUTIONS, clear_call  # noqa: E402
+from models.cda.market import ObservedMarket  # noqa: E402
+from models.cda.strategies import STRATEGY_NAMES, CDATrader, grid_menu, make_strategy  # noqa: E402
+
+SOURCE = ("Kevin Vallier, Projects/AgenticCapital/experiment1/sim/ac_sim.py (commit 84042e9), ported in "
+          "models/cda/ (P4)")
+
+
+class CDATrace(Trace):
+    """`Trace` with a top-level `metadata` object (the viewer ignores unknown top-level keys)."""
+
+    def __init__(self, *args, metadata: dict | None = None, **kw) -> None:
+        super().__init__(*args, **kw)
+        self.metadata = dict(metadata or {})
+
+    def to_dict(self) -> dict:
+        doc = super().to_dict()
+        doc["metadata"] = self.metadata
+        return doc
+
+
+class CDAMarketModel(Model):
+    """A double-auction (or call) market over a given schedule, with a per-trader strategy mix.
+
+    Parameters
+    ----------
+    schedule: (values, costs); default the harness's symmetric `make_schedule()`.
+    institution: "harness" | "kevin_cda" | "call".
+    strategies: one name for every trader, or a sequence with one name per trader in population order (buyers
+        first). Names: ZI-C, ZI-U, TAKE, ZIP, GD.
+    strategy_params: {name: params}, e.g. {"ZIP": {"params": {...eight keys...}, "learning": "posted"}}.
+    information: treatment passed to `models.cda.information.mint` ("none" by default).
+    seed: model seed (scheduler RNG and per-trader substreams).
+    ceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.
+    c_min, v_max: the price band for grid menus (defaults: min cost, max value).
+    grid_low, grid_step: the price grid for kevin_cda/call (defaults: `c_min`, 5 as in Kevin's config).
+    turns, quiescence: kevin_cda quote turns per period and quiescence ticks (Kevin's 20 and 8).
+    max_ticks: harness tick limit (200, as `ZIMarketModel.run_period`).
+    Q: capacity (kevin_cda: stop at the Q-th trade; call: truncation). None = no cap.
+    k, price_pair: call-market price weight and marginal pair (see `clear_call`).
+    initial_wealth: starting wealth per trader for the cumulative wealth ledger.
+    """
+
+    def __init__(self, schedule=None, *, institution: str = "harness", strategies="ZI-C",
+                 strategy_params: dict | None = None, information: str = "none", seed: int = 0,
+                 ceiling: int | None = None, c_min: int | None = None, v_max: int | None = None,
+                 grid_low: int | None = None, grid_step: int = 5, turns: int = 20, quiescence: int = 8,
+                 max_ticks: int = 200, Q: int | None = None, k=Fraction(1, 2), price_pair: str = "breakeven",
+                 initial_wealth=0) -> None:
+        super().__init__(seed=seed, scheduler=RandomActivation())
+        if institution in DEFERRED_INSTITUTIONS:
+            raise NotImplementedError(f"institution {institution!r} is deferred (P4 plan §3)")
+        if institution not in INSTITUTIONS:
+            raise ValueError(f"unknown institution {institution!r}; expected one of {INSTITUTIONS}")
+        values, costs = schedule if schedule is not None else make_schedule()
+        self.values, self.costs = list(values), list(costs)
+        self.institution = institution
+        self.information = information
+        self.c_min = min(self.costs) if c_min is None else c_min
+        self.v_max = max(self.values) if v_max is None else v_max
+        self.ceiling = (200 if institution == "harness" else self.v_max) if ceiling is None else ceiling
+        self.grid_low = self.c_min if grid_low is None else grid_low
+        self.grid_step = grid_step
+        self.turns, self.quiescence, self.max_ticks = turns, quiescence, max_ticks
+        self.Q, self.k, self.price_pair = Q, Fraction(k), price_pair
+        self.market = ObservedMarket(ceiling=self.ceiling)
+        self.ce_price, self.ce_quantity, self.max_surplus = competitive_equilibrium(self.values, self.costs)
+
+        n = len(self.values) + len(self.costs)
+        names = [strategies] * n if isinstance(strategies, str) else list(strategies)
+        if len(names) != n:
+            raise ValueError(f"strategies: need one name per trader ({n}), got {len(names)}")
+        for s in names:
+            if s not in STRATEGY_NAMES:
+                raise ValueError(f"unknown strategy {s!r}; expected one of {STRATEGY_NAMES}")
+            if institution == "call" and s in ("ZIP", "GD"):
+                raise ValueError(f"strategy {s} learns from CDA shout events and is not defined for the call market")
+        self.strategy_names = names
+        self._strategy_params = strategy_params or {}
+
+        self.period = -1
+        self.period_records: list[dict] = []
+        self.turn_orders: list[tuple] = []           # (period, turn, [aid, ...]) — model-side record
+        self.late_bookings = 0
+        self.initial_wealth = initial_wealth
+        roles = [("buyer", v) for v in self.values] + [("seller", c) for c in self.costs]
+        for aid, ((role, val), sname) in enumerate(zip(roles, names)):
+            self._make_trader(aid, role, val, sname)
+        self.wealth = {a.aid: initial_wealth for a in self.agents}
+
+    # -- construction ----------------------------------------------------------------------------
+    def _legal(self, role: str, valuation: int, unconstrained: bool) -> tuple[int, int]:
+        lo_band = 1 if self.institution == "harness" else self.c_min
+        hi_band = self.ceiling if self.institution == "harness" else self.v_max
+        if unconstrained:
+            return lo_band, hi_band
+        return (lo_band, valuation) if role == "buyer" else (valuation, hi_band)
+
+    def _menu(self, lo: int, hi: int) -> list[int]:
+        if self.institution == "harness":
+            return list(range(lo, hi + 1))
+        return grid_menu(lo, hi, self.grid_low, self.grid_step)
+
+    def _make_trader(self, aid: int, role: str, valuation: int, sname: str) -> None:
+        strategy = None
+        if self.institution == "harness" and sname == "ZI-C":
+            trader = ZITrader(aid=aid, role=role, valuation=valuation)       # the harness trader itself
+        else:
+            strategy = make_strategy(sname, self._strategy_params.get(sname))
+            legal = self._legal(role, valuation, strategy.unconstrained)
+            trader = CDATrader(aid=aid, role=role, valuation=valuation, strategy=strategy, legal=legal,
+                               menu=self._menu(*legal))
+        caps = dict(market=MarketHandle(self.market, trader), rng=self.rng_substream(aid))
+        if strategy is not None and strategy.needs_feed:
+            caps["feed"] = ShoutFeed(self.market)
+        trader.endowment = Endowment(**caps)
+        extra = _information.mint(self, trader, self.information)         # the information hook (P3)
+        if extra:
+            trader.endowment = trader.endowment.augmented(**extra)
+        self.add(trader)
+        if strategy is not None:
+            strategy.bind(trader)                                          # ZIP init draws; feed subscription
+
+    # -- periods ---------------------------------------------------------------------------------
+    def run_period(self) -> list:
+        """Run one period under the model's institution; return its transaction prices."""
+        self.period += 1
+        if self.institution == "harness":
+            prices, stop, ticks = self._period_harness()
+        elif self.institution == "kevin_cda":
+            prices, stop, ticks = self._period_kevin()
+        else:
+            prices, stop, ticks = self._period_call()
+        gains = sum(a.surplus for a in self.agents)
+        for a in self.agents:
+            self.wealth[a.aid] += a.surplus
+        self.period_records.append(dict(
+            period=self.period, trades=len(prices), prices=list(prices), gains=gains,
+            efficiency=(gains / self.max_surplus) if self.max_surplus else None, stop=stop, ticks=ticks))
+        return list(prices)
+
+    def run(self, periods: int) -> list[dict]:
+        for _ in range(periods):
+            self.run_period()
+        return self.period_records
+
+    def _period_harness(self):
+        """`ZIMarketModel.run_period`, step for step (same scheduler and trader draws)."""
+        mk = self.market
+        mk.reset_period()
+        for a in self.agents:
+            a.reset_period()
+        stale, ticks, stop = 0, 0, "max_ticks"
+        for t in range(self.max_ticks):
+            mk.set_clock(self.period, t)
+            before = len(mk.transactions)
+            self.scheduler.step(self.agents, self.rng)
+            self.ticks += 1
+            ticks += 1
+            if len(mk.transactions) == before:
+                stale += 1
+                if stale >= self.quiescence and mk.best_bid is None and mk.best_ask is None:
+                    stop = "quiet"
+                    break
+            else:
+                stale = 0
+        mk.set_clock(self.period, None)
+        mk.expire_standing()                     # mirror bookkeeping only; the harness book resets next period
+        return list(mk.transactions), stop, ticks
+
+    def _period_kevin(self):
+        """Kevin's `Run.run_period` + the settlement part of `end_period` (same draws)."""
+        mk = self.market
+        mk.reset_period()
+        for a in self.agents:
+            a.reset_period()
+        stale, ticks, stop = 0, 0, "turn_limit"
+        for t in range(self.turns):
+            before = len(mk.transactions)
+            order = list(self.scheduler.order(self.agents, self.rng))
+            self.turn_orders.append((self.period, t, [a.aid for a in order]))
+            mk.set_clock(self.period, t)
+            hit_cap = False
+            for a in order:
+                a.step()
+                if self.Q is not None and len(mk.transactions) >= self.Q:
+                    hit_cap = True
+                    break
+            self.ticks += 1
+            ticks += 1
+            if hit_cap:
+                stop = "capacity"
+                break
+            if len(mk.transactions) == before:
+                stale += 1
+                if stale >= self.quiescence and mk.best_bid is None and mk.best_ask is None:
+                    stop = "quiet"
+                    break
+            else:
+                stale = 0
+        mk.set_clock(self.period, None)
+        mk.expire_standing(clear_book=True)
+        for a in self.agents:                    # settlement rule: book every outstanding fill
+            f = mk.fill_for(a)
+            if f is not None and a.active:
+                a._settle(f)
+                self.late_bookings += 1
+        return list(mk.transactions), stop, ticks
+
+    def _period_call(self):
+        """One sealed quote per trader (population order), then one uniform-price clearing."""
+        self.market.reset_period()
+        for a in self.agents:
+            a.reset_period()
+        bids, asks = [], []
+        for idx, a in enumerate(self.agents):
+            price = a.decide()
+            if price is None:
+                continue
+            (bids if a.role == "buyer" else asks).append((price, idx))
+        res = clear_call(bids, asks, Q=self.Q, k=self.k, price_pair=self.price_pair)
+        for idx in res.buyers + res.sellers:
+            self.agents[idx]._settle(res.price)
+        self.ticks += 1
+        self.last_call = res
+        return [res.price] * res.cleared, "cleared", 1
+
+    # -- outputs -----------------------------------------------------------------------------------
+    def efficiency(self) -> float | None:
+        """Mean per-period efficiency over the periods run so far."""
+        e = [r["efficiency"] for r in self.period_records if r["efficiency"] is not None]
+        return sum(e) / len(e) if e else None
+
+    def metadata(self) -> dict:
+        return dict(institution=self.institution, information=self.information,
+                    strategies=dict(Counter(self.strategy_names)), Q=self.Q,
+                    k=str(self.k) if self.institution == "call" else None,
+                    price_pair=self.price_pair if self.institution == "call" else None,
+                    grid=None if self.institution == "harness" else {"low": self.grid_low, "step": self.grid_step},
+                    c_min=self.c_min, v_max=self.v_max, ce_price=self.ce_price, ce_quantity=self.ce_quantity,
+                    max_surplus=self.max_surplus, source=SOURCE)
+
+    def trace(self) -> CDATrace:
+        tr = CDATrace("cda-market", seed=self.seed, cell_kind="categorical", metadata=self.metadata())
+        for r in self.period_records:
+            prices = r["prices"]
+            tr.frame(r["period"], scalars={
+                "efficiency": r["efficiency"], "trades": r["trades"],
+                "mean_price": (sum(prices) / len(prices)) if prices else None})
+            for p in prices:
+                tr.event(t=r["period"], kind="trade", price=p)
+        return tr

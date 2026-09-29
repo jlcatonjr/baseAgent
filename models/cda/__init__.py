@@ -1,0 +1,9 @@
+"""`models.cda` — Kevin Vallier's CDA variant, strategies and a call market as reusable baseAgent models (P4).
+
+Modules: `market` (ObservedMarket, ShoutEvent), `capabilities` (ShoutFeed), `strategies` (CDATrader; ZI-C, ZI-U,
+TAKE, ZIP, GD), `institutions` (clear_call), `model` (CDAMarketModel), `information` (the P3
+information hook; a stub until P3 lands). `models/zi_traders.py` is reused by import and never edited.
+"""
+from models.cda.model import CDAMarketModel  # noqa: F401
+
+__all__ = ["CDAMarketModel"]
