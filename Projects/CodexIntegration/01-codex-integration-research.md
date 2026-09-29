@@ -133,7 +133,7 @@ drift **"—"**, last manually verified 2026-09-22. Three gaps follow:
 |---|---|---|
 | Root `AGENTS.override.md` (Codex entry) | **Shipped** by this project (§6) | **Stays** (updated 2026-09-29): agentteams skips project-owned entry files, so it is re-pointed at the custom agents, not removed |
 | `references/bridges/copilot-vscode-to-generic/` (tool-neutral bridge: roster, entrypoint, quickstart, hash manifest) | **Generated** by agentteams (§3); the entry file points to it instead of copying the roster | Kept; refreshed with `--bridge-check` / `--bridge-merge` |
-| `.codex/agents/<name>.toml` (custom agents) | **Generated** 2026-09-29: 39 files from `.github/agents/` by agentteams' fixed Codex adapter (PR #66 @ `0e0aafd`, before it merged); `AGENTS.override.md` now points Codex at them | Regenerated from merged agentteams main |
+| `.codex/agents/<name>.toml` (custom agents) | **Generated** 2026-09-29: 39 files from `.github/agents/` by agentteams' fixed Codex adapter (PR #66 @ `0e0aafd`; merged as `95fbd77`, regeneration byte-identical); `AGENTS.override.md` now points Codex at them | Regenerate when `.github/agents/` or the adapter changes |
 | `.agents/skills/<name>/SKILL.md` (e.g. recall, citation audit) | Not shipped | Optional, generated |
 | `.codex/config.toml` | Not shipped (POLA: no project-level config pushed into a collaborator's tool) | Optional; `[agents]` settings only, no provider keys (fact 8) |
 | Pinned sync with `codex` in the set | Not initialized (regressions, §3) | The contribution loop across all four tools |

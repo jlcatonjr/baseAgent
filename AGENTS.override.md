@@ -8,9 +8,9 @@
 >
 > **Status.** Project-owned. The team is now also available to Codex as **custom agents** in
 > `.codex/agents/<name>.toml` (39 files), generated from `.github/agents/` by agentteams' Codex adapter
-> (agentteams PR #66 @ `0e0aafd`, generated 2026-09-29 before that PR merged; they are regenerated when it
-> merges). This file stays as the Codex entry point, because agentteams never overwrites it and root
-> `AGENTS.md` belongs to Goose. It must never be committed empty: an empty file here would still hide
+> (agentteams PR #66, merged to agentteams `main` as `95fbd77`; the committed files are byte-identical to a
+> regeneration from that commit). This file stays as the Codex entry point, because agentteams never
+> overwrites it and root `AGENTS.md` belongs to Goose. It must never be committed empty: an empty file here would still hide
 > `AGENTS.md` from Codex.
 >
 > **Reconciled** 2026-09-29 against `main` at `03d7ead` (`AGENTS.md`, `.claude/CLAUDE.md`) and against the

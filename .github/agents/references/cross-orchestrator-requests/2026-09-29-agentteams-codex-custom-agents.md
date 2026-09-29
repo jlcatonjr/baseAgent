@@ -109,3 +109,6 @@ Nothing in `.codex/` is hand-authored in baseAgent in the meantime.
     research note §5.2 updated;
   - step 6 is done in the same commit: this status note, a `RESPONSE.md` and the log line.
 - **Pending:** regenerate from merged agentteams `main` once PR #66 merges.
+
+- **Merged** (appended): PR #66 is on agentteams `main` as `95fbd77`; a regeneration from it is
+  byte-identical, and the pending item above is closed. See the RESPONSE.

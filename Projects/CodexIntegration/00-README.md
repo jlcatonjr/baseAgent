@@ -22,7 +22,8 @@ fixes needed for a two-way sync loop, and handoff items 3, 5, 8 and 9.
 branch matches `main`: only the generated `agents/*.toml`, with no `config.toml` and no other files. Codex may skip project instruction files in an untrusted project, so
 the entry file cannot tell you this itself until you do.
 
-**Next steps.** Regenerate `.codex/agents/` from merged agentteams `main` once PR #66 merges.
+**Next steps.** PR #66 merged as `95fbd77`; a regeneration from it is byte-identical to the committed
+`.codex/agents/`. Regenerate (`--overwrite`) whenever `.github/agents/` or the Codex adapter changes.
 `AGENTS.override.md` stays, since agentteams chose to skip project-owned entry files rather than overwrite
 them (handoff item 2), and it is re-pointed rather than removed. Initialize pinned sync with `codex` in the
 framework set once the sync-fidelity fixes (handoff item 3) land.

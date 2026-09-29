@@ -20,3 +20,10 @@
   - `agentteams.scan` is clean on all 39 files. Path-pattern hits occur only in `@security`'s own rule text.
 - **Not in this round:** skills, and handoff items 3, 5, 8 and 9.
 - **Follow-up:** regenerate once PR #66 merges, and record the merged commit.
+
+## Merge (appended 2026-09-29)
+
+PR #66 merged into agentteams `main` as squash commit `95fbd77af7df2d39cb87de15d7f8ba824ba60359`. The only
+change after `0e0aafd` is the man page (`agentteams.1`). A regeneration from `95fbd77`, run in a scratch copy
+of baseAgent's `.github/agents`, `AGENTS.md` and `AGENTS.override.md`, is **byte-identical** to the committed
+39 files (`diff -r` empty), so baseAgent's `.codex/agents/` is unchanged. Follow-up closed.
