@@ -31,7 +31,7 @@ from scipy import stats
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
-import calllog as CL
+from experiments.agenticcapital_production import calllog as CL   # the durable call record (the production layer, K9)
 
 WHICH = ('asc1', 'asc2', 'desc')
 

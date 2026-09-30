@@ -31,8 +31,14 @@ used as built. This module drives it one run at a time and adds:
 Arms are declared in the configuration (config/experiment1_v11.json, "arms"); nothing is inferred from a name.
 Each Run binds its traders to itself through a per-run subclass; model construction is serialized by a lock.
 No language model is called unless a client is passed in. Paid runs require the harness checkout to be verified
-as the declared commit (require_verified_harness)."""
-import os, sys, json, math, time, hashlib, subprocess, threading, statistics as st
+as the declared commit (require_verified_harness).
+
+K9 step 3 (spec Part A, A12): the production layer (the journal and its resumption and finalization, the model
+clients, the retries, call cap and coordinator gate behind one decider call, and the composition of the code identity)
+is the harness's, in experiments/agenticcapital_production of the pinned checkout, moved there unchanged in behaviour.
+This module renders every prompt and classifies every reply itself (K-a), contributes the science part of the code
+identity (K-b), and declares its runs' kind (K-c)."""
+import os, sys, json, math, hashlib, threading, statistics as st
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -45,23 +51,13 @@ sys.path.insert(0, HERE)
 import models.zi_traders as Z          # noqa: E402  (Jim's market, unmodified)
 import augment.llm_choice as LC        # noqa: E402  (Jim's strict parser)
 import prompts as PR                   # noqa: E402
+import experiments.agenticcapital_production as P                        # noqa: E402  (the production layer, K9)
+from experiments.agenticcapital_production import identity as ID, decider as DC   # noqa: E402
+P.bind(sys.modules[__name__])          # the production layer reaches this simulation only through this binding
 
 GRID = CFG['price_grid']
 _BUILD_LOCK = threading.Lock()
-HARNESS_FILES = ('models/zi_traders.py', 'augment/llm_choice.py', 'augment/manager.py', 'augment/caveat.py',
-                 'augment/harness.py', 'baseagent/agent.py', 'baseagent/capability.py', 'baseagent/model.py',
-                 'baseagent/scheduler.py', 'augment/backends/__init__.py', 'augment/backends/openrouter.py',
-                 'augment/backends/reply.py')
-HARNESS_DIRS = ('augment/backends/snapshots',)   # the frozen endpoint snapshots the backends check profiles against
-
-
-def _harness_dir_files():
-    out = []
-    for d in HARNESS_DIRS:
-        p = os.path.join(BA, d)
-        if os.path.isdir(p):
-            out += sorted(os.path.join(d, f) for f in os.listdir(p) if os.path.isfile(os.path.join(p, f)))
-    return out
+SIM_MODULES = ('screen.py', 'diagnostics.py', 'run_controls.py')   # the science modules beside this one (K-b)
 
 
 def _sha_file(path):
@@ -69,80 +65,21 @@ def _sha_file(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def _harness_head():
-    """The harness checkout must be the declared commit, with the imported files unmodified. A git failure (not a
-    checkout, git missing, a non-zero exit) is recorded as unknown, never as verified."""
-    try:
-        h = subprocess.run(['git', '-C', BA, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20)
-        d = subprocess.run(['git', '-C', BA, 'status', '--porcelain', '--'] + list(HARNESS_FILES) + list(HARNESS_DIRS),
-                           capture_output=True, text=True, timeout=20)
-    except Exception:                                   # noqa: BLE001  (not a git checkout: recorded as unknown)
-        return None
-    if h.returncode != 0 or d.returncode != 0:
-        return None
-    head = h.stdout.strip() or None; dirty = d.stdout.strip()
-    if head and not head.startswith(CFG['harness']['commit']):
-        raise RuntimeError(f"harness checkout {head[:12]} is not the declared commit {CFG['harness']['commit']}")
-    if dirty:
-        raise RuntimeError('harness files imported by the simulation have local modifications:\n' + dirty)
-    return head
+def science_identity():
+    """The science part of the code identity (K-b): this module, the prompts, the configuration and the science
+    modules beside them. The production layer composes the whole identity from it, its own files and the harness
+    (experiments/agenticcapital_production/identity.py) and recomputes every part before paid work."""
+    return {'ac_sim': _sha_file(os.path.abspath(__file__)), 'prompts': _sha_file(PR.__file__),
+            'config': _sha_file(CONFIG_PATH), 'sim_modules': {m: _sha_file(os.path.join(HERE, m)) for m in SIM_MODULES}}
 
 
-SIM_MODULES = ('llm_runner.py', 'calllog.py', 'screen.py', 'diagnostics.py', 'service.py', 'run_controls.py')
-
-
-def _sim_module_hashes():
-    return {m: _sha_file(os.path.join(HERE, m)) for m in SIM_MODULES}
-
-
-def _harness_file_hashes():
-    return {f: _sha_file(os.path.join(BA, f)) for f in list(HARNESS_FILES) + _harness_dir_files()}
-
-
-CODE_ID = {'ac_sim': _sha_file(os.path.abspath(__file__)), 'prompts': _sha_file(PR.__file__),
-           'config': _sha_file(CONFIG_PATH), 'harness_commit': CFG['harness']['commit'],
-           'harness_head': _harness_head(), 'harness_files': _harness_file_hashes(),
-           'sim_modules': _sim_module_hashes()}
+CODE_ID = ID.compose(BA, CFG['harness']['commit'], science_identity)   # science + production + harness parts (K-b)
 RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}   # recorded; not required for replay
-
-
-def require_verified_harness():
-    """Paid runs and the final comparator block need the harness checkout verified as the declared commit with the
-    imported files unmodified. The identity above records None when git is unavailable or fails (usable only for
-    explicitly labelled fixture runs); here that is refused."""
-    if not CODE_ID['harness_head']:
-        raise RuntimeError('the harness checkout could not be verified as the declared commit '
-                           f"{CFG['harness']['commit']}; paid runs and the final comparator block refuse to start")
-    head = _harness_head()                              # rechecked now (round 6), not read from the import-time cache
-    if head != CODE_ID['harness_head']:
-        raise RuntimeError('the harness checkout changed since the simulation was loaded')
-    now = dict(harness_files=_harness_file_hashes(), sim_modules=_sim_module_hashes(), ac_sim=_sha_file(os.path.abspath(__file__)),
-               prompts=_sha_file(PR.__file__), config=_sha_file(CONFIG_PATH))
-    changed = sorted(k for k, v in now.items() if v != CODE_ID[k])
-    if changed:
-        raise RuntimeError(f'files of the execution identity changed since the simulation was loaded: {changed}')
-
-
-class InfrastructureInterrupt(Exception):
-    """The model could not be reached (provider, network, mediation) after the declared retries, or the run's call
-    budget is spent. Not a model decision: the run halts; `run.events` holds the committed prefix and `pending` the
-    interrupted opportunity, its prompt hash and its failed attempts. The journal, if any, already holds both."""
-    def __init__(self, run, pending):
-        why = 'the call budget is spent' if pending.get('budget') else f"could not reach the model: {pending['att']}"
-        super().__init__(f"opportunity {pending['oid']}: {why}")
-        self.run = run
-        self.pending = pending
+require_verified_harness = ID.require_verified_harness                 # paid work and the final comparator block
 
 
 class ReplayMismatch(Exception):
     """A replayed or resumed run diverged from its record, or a resumption asked for something the record forbids."""
-
-
-class JournalCorrupt(Exception):
-    """A journal record other than the last is malformed, or the records contradict each other."""
-
-
-KEEP = object()                                         # resume with the call cap recorded in the journal
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -277,26 +214,10 @@ class Trader(Z.ZITrader):
         self._run.agent_step(self)
 
 
-class Journal:
-    """Append-only JSON lines, each flushed and synced to disk before the caller goes on. A fresh run's journal must
-    not exist yet (or be empty); resume_from_journal() reopens an existing one after recover_journal()."""
-    def __init__(self, path, known_ps=None, fresh=True):
-        if fresh and os.path.exists(path) and os.path.getsize(path) > 0:
-            raise JournalCorrupt(f'{path}: a fresh run cannot start on an existing journal')
-        self.path = path; self.f = open(path, 'a'); self.known_ps = set(known_ps or ())
-
-    def write(self, rec):
-        self.f.write(canon(rec) + '\n'); self.f.flush(); os.fsync(self.f.fileno())
-
-    def close(self):
-        self.f.close()
-
-
-PENDING_KEYS = ('oid', 'p', 't', 's', 'a', 'bk', 'n', 'st')
-
-
 # ------------------------------------------------------------------------------------------------ the run
 class Run:
+    kind = 'market run'                                   # K-c: the coordinator tests a handle's kind, not its class
+
     def __init__(self, world, arm, Q, seed, periods=None, record=False, client=None, decisions=None,
                  grid_step=None, descending=False, expect=None, journal=None, journal_from=0, max_calls=None,
                  run_info=None, next_rid=1, gate=None, fixture=False):
@@ -335,7 +256,13 @@ class Run:
         self.client = client; self.decisions = decisions; self._dix = 0
         if self.pol == 'llm' and client is None and decisions is None:
             raise ValueError('an LLM arm needs a client')
-        live = client.live if isinstance(client, RecordedClient) else client
+        # K-a: the retries, the call cap, the coordinator's gate and the journal sit behind the production layer's one
+        # decider call (experiments/agenticcapital_production/decider.py); it is also the sink of the run's events.
+        self.decider = None if client is None and journal is None else \
+            DC.Decider(client, journal=journal, journal_from=journal_from, max_calls=max_calls, gate=gate,
+                       next_rid=next_rid).attach(self)
+        self.sink = self.decider.sink if self.decider is not None else None
+        live = self.decider.live if self.decider is not None else None
         if self.pol == 'llm' and live is not None and getattr(live, 'profile', None) != self.arm['model']:
             raise ValueError('the live client is not the model the arm declares (profiles differ)')
         self.record = bool(record) or self.pol == 'llm'
@@ -343,11 +270,9 @@ class Run:
         self.prompts = {}
         self.n_events = 0
         self.expect = expect
-        self.journal = journal; self.journal_from = journal_from
-        self.max_calls = max_calls; self.calls_committed = 0; self.calls_session = 0; self._pending_done = False
-        self.next_rid = next_rid                          # run-unique request ids (continued across resumptions)
+        self.calls_committed = 0                          # the model calls of the committed opportunities
+        self.next_rid = next_rid                          # the first request id (the decider continues it)
         self.run_info = dict(run_info) if run_info else None
-        self.gate = gate                                  # the paid-run coordinator's spending and drift checks
         self.quotes = []; self.trades = []; self.book = {'bid': None, 'ask': None}   # the mirror holds quote ids
         self.period = -1; self.cur_turn = None; self.cur_slot = None
         self.opportunities = 0; self.no_quote = 0; self.usable = 0
@@ -366,11 +291,8 @@ class Run:
         extra = {'run': self.run_info} if self.run_info else {}
         self.emit('start', world=world, arm=self.arm, Q=Q, seed=seed, periods=self.periods,
                   grid_step=self.grid_step, descending=self.descending, code=CODE_ID, **extra)
-        if self.journal is not None and journal_from == 0:        # a fresh journal: the run's limits and runtime
-            self.limits = {'max_calls': max_calls, 'trader_budget': getattr(live, 'budget', None),
-                           'fixture': bool(fixture), 'harness_verified': bool(CODE_ID['harness_head'])}
-            self._j(dict({'j': 'limits'}, **self.limits))
-            self._j({'j': 'session', 'kind': 'start', 'runtime': RUNTIME, 'wall': time.time()})
+        if self.decider is not None:                      # a fresh journal: the run's limits and runtime
+            self.decider.started(fixture, CODE_ID['harness_head'])
 
     # ---------------------------------------------------------------- the record
     def emit(self, k, **data):
@@ -387,8 +309,8 @@ class Run:
                                      f' replayed {canon(ev)}')
         self.n_events += 1
         self.events.append(ev)
-        if self.journal is not None and ev['e'] >= self.journal_from:
-            self.journal.write(ev)
+        if self.sink is not None:
+            self.sink(ev)
 
     def _v(self, kind, detail=None):
         self.viol[kind] += 1
@@ -525,10 +447,6 @@ class Run:
         return None
 
     # ---------------------------------------------------------------- the LLM arm
-    def _j(self, rec):
-        if self.journal is not None:
-            self.journal.write(rec)
-
     def _finish_llm(self, reply, options, ps, attempts, meta, rid):
         idx, why = classify_reply(reply, len(options))
         rec = {'ps': ps, 'rp': reply, 'ix': idx, 'att': attempts, 'rid': rid}
@@ -549,71 +467,10 @@ class Run:
                                   turns=self.turns, quiescence=self.quiet, descending=self.descending)
         ps = hashlib.sha256(text.encode()).hexdigest()
         self.prompts[ps] = text
-        oid = ctx['oid']; cl = self.client
-        if isinstance(cl, RecordedClient) and cl.has_record(oid):          # replay or the committed prefix
-            res = cl.replay(a.aid, oid, ps)
-            return self._finish_llm(res.value, options, ps, list(cl.recorded_attempts(oid)), res.meta,
-                                    cl.recorded_rid(oid))
-        attempts = []
-        pend = getattr(cl, 'pending', None)
-        if pend is not None and not self._pending_done:                    # the first opportunity after the prefix
-            want = {k: pend.get(k) for k in PENDING_KEYS}; have = {k: ctx.get(k) for k in PENDING_KEYS}
-            want['ps'] = pend.get('ps'); have['ps'] = ps
-            if want != have:
-                diff = {k: (want[k], have[k]) for k in want if want[k] != have[k]}
-                raise ReplayMismatch(f'the interrupted opportunity does not match the re-driven one: {diff}')
-            self._pending_done = True
-            attempts = list(pend['att'])                                   # errors and unknown outcomes, by request id
-            if pend.get('reply') is not None:                             # received before the stop: apply, do not ask
-                return self._finish_llm(pend['reply'], options, ps, attempts, pend.get('meta'), pend.get('rid'))
-        tries = 0
-        while tries < 1 + CFG['llm']['infra_retries']:
-            if self.max_calls is not None and self.calls_committed + len(attempts) + 1 > self.max_calls:
-                raise InfrastructureInterrupt(self, dict(ctx, ps=ps, att=attempts, budget=True))
-            extra = self.gate.before_request(self, self.next_rid, text) if self.gate is not None else {}
-            if extra is None:                             # the coordinator refuses: spending allocation or a halt
-                raise InfrastructureInterrupt(self, dict(ctx, ps=ps, att=attempts, budget=True, gate=True))
-            tries += 1
-            rid = self.next_rid; self.next_rid += 1
-            req = {'j': 'req', 'rid': rid, 'oid': oid, 'ctx': ctx, 'ps': ps, 'wall': time.time(), **extra}
-            if self.journal is not None and ps not in self.journal.known_ps:
-                req['text'] = text; self.journal.known_ps.add(ps)
-            self._j(req)                                # on disk before the call: a stop now leaves an unknown attempt
-            self.calls_session += 1
-            t0 = time.time()
-            try:
-                res = cl.ask(a.aid, oid, ps, text)
-            except ReplayMismatch:
-                raise
-            except Exception as exc:                  # noqa: BLE001  (a transport failure is infrastructure)
-                res = None; err = {'kind': 'exception', 'detail': type(exc).__name__, 'rid': rid}
-            else:
-                if getattr(res, 'is_ok', False):
-                    err = None
-                else:
-                    e = getattr(res, 'error', None)
-                    err = {'kind': getattr(e, 'kind', 'unknown'), 'detail': getattr(e, 'reason', ''), 'rid': rid}
-            if err is not None:
-                attempts.append(err)
-                recv = {'j': 'recv', 'rid': rid, 'oid': oid, 'err': err, 'latency_ms': round(1000 * (time.time() - t0))}
-                if self.gate is not None:
-                    recv.update(self.gate.settle(self, req, recv))
-                self._j(recv)
-                if self.gate is not None and hasattr(self.gate, 'after_error'):
-                    self.gate.after_error(self, recv)     # round 7: an accounting error halts, after its receipt is written
-                continue
-            reply = res.value if isinstance(res.value, str) else ''
-            meta = getattr(res, 'meta', None)
-            recv = {'j': 'recv', 'rid': rid, 'oid': oid, 'reply': reply, 'latency_ms': round(1000 * (time.time() - t0))}
-            if meta is not None:
-                recv['meta'] = meta
-            if self.gate is not None:
-                recv.update(self.gate.settle(self, req, recv))
-            self._j(recv)                               # the reply is on disk before it is parsed or applied
-            if self.gate is not None:
-                self.gate.after_receipt(self, recv)     # may stop the run (a provider change): the receipt is kept
-            return self._finish_llm(reply, options, ps, attempts, meta, rid)
-        raise InfrastructureInterrupt(self, dict(ctx, ps=ps, att=attempts))
+        # K-a: one decider call (the record, the interrupted opportunity, the call cap, the gate, the retries; each
+        # request is journaled before the call and each reply before it returns here to be classified)
+        reply, meta, attempts, rid = self.decider.decide(ctx, text, ps)
+        return self._finish_llm(reply, options, ps, attempts, meta, rid)
 
     # ---------------------------------------------------------------- one decision opportunity
     def decide(self, a, ctx):
@@ -936,14 +793,15 @@ class Run:
         self.emit('end', wealth=wealth)
         if self.expect is not None and self.n_events != len(self.expect):
             raise ReplayMismatch(f'the replay produced {self.n_events} events, the record {len(self.expect)}')
-        pend = getattr(self.client, 'pending', None)
-        if pend is not None and not self._pending_done:
-            raise ReplayMismatch('the resumed run never reached the interrupted opportunity')
+        if self.decider is not None:                      # a resumed run must reach its interrupted opportunity
+            self.decider.check_complete()
+        d = self.decider
         return dict(world=self.world, arm=self.label, Q=self.Q, seed=self.seed, periods=periods,
-                    n_periods=self.periods, grid_step=self.grid_step, run_info=self.run_info, next_rid=self.next_rid,
+                    n_periods=self.periods, grid_step=self.grid_step, run_info=self.run_info,
+                    next_rid=(d.next_rid if d is not None else self.next_rid),
                     violations=dict(self.viol), violation_detail=self.viol_detail, late_bookings=self.late_bookings,
                     opportunities=self.opportunities, no_quote=self.no_quote, usable=self.usable,
-                    model_calls=self.calls_committed, calls_this_session=self.calls_session,
+                    model_calls=self.calls_committed, calls_this_session=(d.calls_session if d is not None else 0),
                     quotes=len(self.quotes), wealth=wealth, trace_sha=stream_sha(self.events),
                     n_events=self.n_events, runtime=RUNTIME, events=(self.events if self.record else None),
                     prompts=(self.prompts if self.record else None))
@@ -953,106 +811,10 @@ def run_one(world, arm, Q, seed, **kw):
     return Run(world, arm, Q, seed, **kw).run()
 
 
-# ------------------------------------------------------------------------------------------------ clients
-class _Ok:
-    __slots__ = ('is_ok', 'value', 'error', 'meta')
-
-    def __init__(self, text, meta=None):
-        self.is_ok = True; self.value = text; self.error = None; self.meta = meta
-
-
-class _InvalidUsage:
-    """A reply whose raw usage or metadata the transport found invalid (round 7): recorded as an error receipt of kind
-    invalid-usage, which the coordinator settles at the reservation and turns into an accounting halt."""
-    __slots__ = ('is_ok', 'value', 'error', 'meta')
-
-    class _E:
-        kind = 'invalid-usage'
-
-        def __init__(self, reason):
-            self.reason = reason
-
-    def __init__(self, reason):
-        self.is_ok = False; self.value = None; self.error = _InvalidUsage._E(reason); self.meta = None
-
-
-class RecordedClient:
-    """Serves a recorded run's replies by opportunity (replay, and the committed prefix of a resumed run). A reply is
-    applied only to the opportunity it was recorded for, for the same trader, and only if the re-rendered prompt is
-    byte-identical (same hash) to the recorded one. Opportunities past the record go to `live`; the first of them
-    must be the interrupted one (`pending`), checked field by field before anything is asked."""
-    def __init__(self, opp_events, live=None, pending=None):
-        self.rec = {e['oid']: e for e in opp_events if 'llm' in e}
-        self.live = live; self.pending = pending
-        self.profile = getattr(live, 'profile', None)
-
-    def has_record(self, oid):
-        return oid in self.rec
-
-    def recorded_attempts(self, oid):
-        return self.rec[oid]['llm']['att']
-
-    def recorded_rid(self, oid):
-        return self.rec[oid]['llm'].get('rid')
-
-    def replay(self, aid, oid, ps):
-        rec = self.rec[oid]
-        if rec['a'] != aid or rec['llm']['ps'] != ps:
-            raise ReplayMismatch(f"opportunity {oid}: recorded prompt {rec['llm']['ps'][:12]} for trader {rec['a']}, "
-                                 f"replayed {ps[:12]} for trader {aid}")
-        return _Ok(rec['llm']['rp'], rec['llm'].get('meta'))
-
-    def ask(self, aid, oid, ps, text):
-        if self.live is None:
-            raise ReplayMismatch(f'no recorded reply for opportunity {oid}')
-        return self.live.ask(aid, oid, ps, text)
-
-
-class MediatedClient:
-    """Each trader's calls go through the harness's mediation layer (augment.manager.CapabilityManager): one
-    ModelAccess capability per trader; the backend is reached only through it. Errors come back as the harness's
-    Ask errors (rate-limited, refused, backend-unavailable), which this module treats as infrastructure. `profile`
-    is the frozen model profile the backend implements. An optional per-trader budget is the harness's own: it
-    counts successful mediated calls (a backend failure is not charged). restore_usage() charges a resumed client in
-    that same unit, so a restart neither refreshes nor shrinks a trader's allowance. Paid runs set no per-trader
-    budget; the run's call cap (all attempts) is the cost control."""
-    def __init__(self, backend, profile, budget=None, usage_check=None):
-        from augment.manager import CapabilityManager
-        self.manager = CapabilityManager(backend); self.caps = {}; self.budget = budget
-        self.profile = dict(profile); self.used = defaultdict(int)
-        self.usage_check = usage_check               # round 7: the validating transport's per-call verdict
-
-    def restore_usage(self, successes_by_aid):
-        for aid, k in successes_by_aid.items():
-            self.used[aid] += k
-
-    def ask(self, aid, oid, ps, text):
-        cap = self.caps.get(aid)
-        if cap is None:
-            b = None if self.budget is None else max(0, self.budget - self.used[aid])
-            cap = self.caps[aid] = self.manager.grant(aid, budget=b)
-        if self.usage_check is not None:
-            self.usage_check.take()                  # clear any stale verdict of this thread
-        res = cap.ask(text)
-        bad = self.usage_check.take() if self.usage_check is not None else None
-        return _InvalidUsage(bad) if bad else res
-
-
 # ------------------------------------------------------------------------------------------------ replay, resume
 def _start_kwargs(start):
     return dict(world=start['world'], arm=start['arm'], Q=start['Q'], seed=start['seed'], periods=start['periods'],
                 grid_step=start['grid_step'], descending=start['descending'], run_info=start.get('run'))
-
-
-def _max_rid(opps, pending=None):
-    rids = [0]
-    for e in opps:
-        llm = e.get('llm')
-        if llm:
-            rids += [a.get('rid') or 0 for a in llm['att']] + [llm.get('rid') or 0]
-    if pending:
-        rids += [a.get('rid') or 0 for a in pending.get('att', [])] + [pending.get('rid') or 0]
-    return max(rids)
 
 
 def replay_run(events, mode=None):
@@ -1068,317 +830,11 @@ def replay_run(events, mode=None):
     kw = _start_kwargs(start)
     if mode == 'replies':
         r = Run(kw.pop('world'), kw.pop('arm'), kw.pop('Q'), kw.pop('seed'), record=True,
-                client=RecordedClient(opps), expect=events, **kw)
+                client=DC.RecordedClient(opps), expect=events, **kw)
     else:
         r = Run(kw.pop('world'), kw.pop('arm'), kw.pop('Q'), kw.pop('seed'), record=True, decisions=opps,
                 expect=events, **kw)
     return r.run()
-
-
-def resume_run(prefix_events, pending, live_client, journal=None, max_calls=None, next_rid=None, gate=None):
-    """Resume a run that halted: re-drive the committed prefix from the record (same seed, same scheduler draws,
-    same book, fills and period; every recorded reply re-applied to a byte-identical prompt), check each re-driven
-    event against the prefix, require the next opportunity to equal the interrupted one field by field, apply a
-    reply that was already received without asking again, and only then call the live model. A per-trader budget of
-    the live client is charged in the harness's own unit: one successful call per committed opportunity, and one for
-    a reply received before the stop. Request ids continue after the largest recorded one. Each opportunity is
-    applied exactly once."""
-    start = prefix_events[0]
-    if start['code'] != CODE_ID:
-        raise ReplayMismatch('cannot resume with different code or configuration')
-    opps = [e for e in prefix_events if e['k'] == 'opp']
-    if hasattr(live_client, 'restore_usage'):
-        used = defaultdict(int)
-        for e in opps:
-            if 'llm' in e:
-                used[e['a']] += 1
-        if pending is not None and pending.get('reply') is not None:
-            used[pending['a']] += 1
-        live_client.restore_usage(used)
-    kw = _start_kwargs(start)
-    r = Run(kw.pop('world'), kw.pop('arm'), kw.pop('Q'), kw.pop('seed'), record=True,
-            client=RecordedClient(opps, live=live_client, pending=pending), journal=journal,
-            journal_from=len(prefix_events), max_calls=max_calls,
-            next_rid=max(next_rid or 1, _max_rid(opps, pending) + 1), gate=gate, **kw)
-    n_prefix = len(prefix_events)
-    orig_emit = r.emit
-
-    def checked_emit(k, **data):
-        i = r.n_events
-        orig_emit(k, **data)
-        if i < n_prefix and r.events[i] != prefix_events[i]:
-            raise ReplayMismatch(f'resumed event {i} differs from the committed prefix')
-    r.emit = checked_emit
-    return r.run()
-
-
-def _parse_record(raw):
-    try:
-        obj = json.loads(raw.decode('utf-8'))
-    except (ValueError, UnicodeDecodeError):
-        return None
-    return obj if isinstance(obj, dict) else None
-
-
-def scan_journal(path):
-    """Read a journal without changing it. Returns (records, end, tail): the complete records; the byte offset just
-    after the last complete record; and tail = None, ('torn', bytes) for a malformed final record (a write the
-    process did not finish), or ('no_newline', b'') for a complete final record whose newline is missing. A
-    malformed record followed by any other record raises JournalCorrupt: only the last record can be torn."""
-    with open(path, 'rb') as f:
-        data = f.read()
-    segs = data.split(b'\n'); last = segs.pop()
-    recs, off = [], 0
-    for i, raw in enumerate(segs):
-        obj = _parse_record(raw)
-        if obj is None:
-            if i == len(segs) - 1 and not last:
-                return recs, off, ('torn', data[off:])
-            raise JournalCorrupt(f'{path}: malformed record at byte {off}, followed by further records')
-        recs.append(obj); off += len(raw) + 1
-    if last:
-        obj = _parse_record(last)
-        if obj is None:
-            return recs, off, ('torn', data[off:])
-        recs.append(obj)
-        return recs, len(data), ('no_newline', b'')
-    return recs, off, None
-
-
-def recover_journal(path):
-    """Prepare an interrupted journal for appending: a torn final record is cut at the last complete record (the cut
-    bytes are kept, synced, in path + '.torn-<k>'), and a missing final newline is added. Returns the complete
-    records and what was done: 'cut', 'newline' or None."""
-    recs, end, tail = scan_journal(path)
-    if tail is None:
-        return recs, None
-    if tail[0] == 'torn':
-        k = 1
-        while os.path.exists(f'{path}.torn-{k}'):
-            k += 1
-        with open(f'{path}.torn-{k}', 'wb') as f:
-            f.write(tail[1]); f.flush(); os.fsync(f.fileno())
-        with open(path, 'r+b') as f:
-            f.truncate(end); f.flush(); os.fsync(f.fileno())
-        return recs, 'cut'
-    with open(path, 'ab') as f:
-        f.write(b'\n'); f.flush(); os.fsync(f.fileno())
-    return recs, 'newline'
-
-
-def journal_state(recs, path='journal'):
-    """Interpret a journal's complete records and reconcile them (round 5: the committed events must agree with the raw
-    call records, not only in number). Checked, each an error: events numbered consecutively from the start event;
-    every request with a unique request id; every receipt naming exactly one request and written after it; every
-    prompt hash with its text recorded once and matching it; for every committed opportunity, its requests (in
-    journal order) are exactly the event's attempts followed by its successful call, each with the opportunity's
-    context and prompt hash, all written after the previous opportunity was committed and before this one; each failed
-    attempt equals its error receipt, an unknown attempt has no receipt, and the successful receipt's reply and
-    metadata equal the event's, written before the commitment; requests open for at most one opportunity, with one
-    context and prompt, none after a received reply, none in a complete run; one limits record. Returns events,
-    pending (the open opportunity with every attempt so far in request order: an error receipt is a failed attempt,
-    a request without a receipt an attempt of unknown outcome, however many stops there were), known prompt hashes,
-    complete, limits (amendments applied), amendments, sessions, requests, next_rid and raw call accounting."""
-    def bad(msg):
-        raise JournalCorrupt(f'{path}: {msg}')
-    events = [r for r in recs if 'k' in r]
-    if any(e.get('e') != i for i, e in enumerate(events)):
-        bad('events are not numbered consecutively')
-    if events and events[0]['k'] != 'start':
-        bad('the first event is not the start of a run')
-    complete = bool(events) and events[-1]['k'] == 'end'
-    pos_req, pos_recv, reqs, by_rid = {}, {}, [], {}
-    for i, r in enumerate(recs):
-        if r.get('j') == 'req':
-            if r.get('rid') is None or r['rid'] in pos_req:
-                bad('a request has no id, or an id repeats')
-            pos_req[r['rid']] = i; reqs.append(r)
-        elif r.get('j') == 'recv':
-            rid = r.get('rid')
-            if rid not in pos_req or rid in pos_recv:
-                bad(f'receipt {rid} names no earlier request, or repeats')
-            pos_recv[rid] = i; by_rid[rid] = r
-    texts = {}
-    for q in reqs:
-        if 'text' in q:
-            if hashlib.sha256(q['text'].encode()).hexdigest() != q['ps'] or q['ps'] in texts:
-                bad(f"request {q['rid']}: its text does not match its prompt hash, or is recorded twice")
-            texts[q['ps']] = pos_req[q['rid']]
-    for q in reqs:
-        if q['ps'] not in texts or texts[q['ps']] > pos_req[q['rid']]:
-            bad(f"request {q['rid']}: its prompt text is not recorded at or before it")
-    pos_opp = {r['oid']: i for i, r in enumerate(recs) if r.get('k') == 'opp'}
-    committed = {e['oid']: e for e in events if e['k'] == 'opp'}
-    per_oid = defaultdict(list)
-    for q in reqs:
-        per_oid[q['oid']].append(q)
-    order = sorted(pos_opp.items(), key=lambda t: t[1])
-    prev_pos = {oid: (order[k - 1][1] if k else -1) for k, (oid, _) in enumerate(order)}
-    ckeys = PENDING_KEYS
-    for oid, e in committed.items():
-        qs = per_oid.get(oid, [])
-        if 'llm' not in e:
-            if qs:
-                bad(f'opportunity {oid} has requests but no model record')
-            continue
-        llm = e['llm']
-        want = [a.get('rid') for a in llm['att']] + [llm.get('rid')]
-        if [q['rid'] for q in qs] != want:
-            bad(f'opportunity {oid}: its requests {[q["rid"] for q in qs]} are not its recorded calls {want}')
-        ctx = {k: e.get(k) for k in ckeys}
-        for q in qs:
-            if {k: q['ctx'].get(k) for k in ckeys} != ctx or q['ps'] != llm['ps']:
-                bad(f"request {q['rid']} does not carry opportunity {oid}'s context and prompt")
-            if not prev_pos[oid] < pos_req[q['rid']] < pos_opp[oid]:
-                bad(f"request {q['rid']} is outside opportunity {oid}'s span of the journal")
-        for a in llm['att']:
-            rv = by_rid.get(a['rid'])
-            if a.get('kind') == 'unknown':
-                if rv is not None:
-                    bad(f"attempt {a['rid']} is recorded as unknown but has a receipt")
-            elif rv is None or rv.get('err') != a or pos_recv[a['rid']] > pos_opp[oid]:
-                bad(f"failed attempt {a['rid']} does not match its receipt")
-        rv = by_rid.get(llm.get('rid'))
-        if rv is None or 'reply' not in rv or rv['reply'] != llm['rp'] or rv.get('meta') != llm.get('meta') \
-                or pos_recv[llm['rid']] > pos_opp[oid]:
-            bad(f"opportunity {oid}: the committed reply does not match its receipt")
-    open_q = [q for q in reqs if q['oid'] not in committed]
-    pending = None
-    if open_q:
-        if complete:
-            bad('a complete run has an open request')
-        q0 = open_q[0]
-        last_commit = max(pos_opp.values(), default=-1)
-        if any(q['oid'] != q0['oid'] or q['ctx'] != q0['ctx'] or q['ps'] != q0['ps'] or pos_req[q['rid']] < last_commit
-               for q in open_q):
-            bad('open requests disagree about the interrupted opportunity, or precede a commitment')
-        att, rep = [], None
-        for q in open_q:
-            if rep is not None:
-                bad(f"opportunity {q0['oid']}: a request after a received reply")
-            rv = by_rid.get(q['rid'])
-            if rv is None:
-                att.append({'kind': 'unknown', 'detail': 'no receipt: the process stopped during the call',
-                            'rid': q['rid']})
-            elif 'err' in rv:
-                if rv['err'].get('rid') != q['rid']:
-                    bad(f"receipt {q['rid']} carries another request's error")
-                att.append(dict(rv['err']))
-            else:
-                rep = rv
-        pending = dict(q0['ctx'], ps=q0['ps'], att=att, reply=(rep['reply'] if rep else None),
-                       meta=(rep.get('meta') if rep else None), rid=(rep['rid'] if rep else None))
-    lim = [r for r in recs if r.get('j') == 'limits']
-    if events and len(lim) != 1:
-        bad('the run has no limits record, or more than one')
-    limits = {k: v for k, v in (lim[0].items() if lim else ()) if k != 'j'}
-    amends = [r for r in recs if r.get('j') == 'amend']
-    for a in amends:
-        limits['max_calls'] = a['max_calls']
-    return dict(events=events, pending=pending, known=set(texts), complete=complete, limits=limits,
-                amendments=amends, sessions=[r for r in recs if r.get('j') == 'session'], requests=len(reqs),
-                next_rid=max(pos_req, default=0) + 1, raw_accounting=call_accounting_raw(recs))
-
-
-def call_accounting_raw(recs):
-    """The accounting categories of call_accounting(), derived from the raw request and receipt records."""
-    recv = {r['rid']: r for r in recs if r.get('j') == 'recv'}
-    acc = dict(successes=0, denied_before_provider=0, provider_or_transport_errors=0, unknown=0)
-    for q in (r for r in recs if r.get('j') == 'req'):
-        rv = recv.get(q['rid'])
-        k = ('unknown' if rv is None else 'successes' if 'reply' in rv else
-             'denied_before_provider' if rv['err'].get('kind') in MEDIATION_DENIALS else 'provider_or_transport_errors')
-        acc[k] += 1
-    acc['attempts'] = sum(acc.values())
-    return acc
-
-
-MEDIATION_DENIALS = ('rate-limited', 'refused')        # the harness denies these before the backend is reached
-
-
-def call_accounting(events):
-    """Model-call accounting from a run's record, in separate categories: attempts (every request); successes (a
-    reply received, usable or not); denied before the provider (the mediation layer's rate-limited or refused: the
-    backend was never reached); provider or transport errors (the provider was, or may have been, reached); and
-    attempts of unknown outcome (no receipt: the process stopped during the call). Billing is the provider's own
-    usage record (reply metadata), not these counts."""
-    acc = dict(successes=0, denied_before_provider=0, provider_or_transport_errors=0, unknown=0)
-    for e in events:
-        llm = e.get('llm') if e.get('k') == 'opp' else None
-        if not llm:
-            continue
-        acc['successes'] += 1
-        for a in llm['att']:
-            k = a.get('kind')
-            acc['unknown' if k == 'unknown' else 'denied_before_provider' if k in MEDIATION_DENIALS
-                else 'provider_or_transport_errors'] += 1
-    acc['attempts'] = sum(acc.values())
-    return acc
-
-
-def read_journal(path):
-    """Read-only view of a run journal: (events, pending, known prompt hashes, complete). A torn final record is
-    left in place and ignored here; resume_from_journal() cuts it before appending."""
-    recs, _, _ = scan_journal(path)
-    s = journal_state(recs, path)
-    return s['events'], s['pending'], s['known'], s['complete']
-
-
-def journal_header(path):
-    """The start event and state of a journal, read-only (the writer checks a run's identity with it)."""
-    recs, _, _ = scan_journal(path)
-    s = journal_state(recs, path)
-    if not s['events']:
-        raise JournalCorrupt(f'{path}: the journal has no start event')
-    return s['events'][0], s
-
-
-def resume_from_journal(path, live_client, max_calls=KEEP, amend_reason=None, gate=None):
-    """Resume an LLM run from its journal after a halt or a process stop; appends to the same journal. A torn final
-    record is cut first (and kept aside). The call cap is the one recorded when the run started, or by its last
-    amendment; a different cap needs a reason, recorded as an amendment before any call. The live client's
-    per-trader budget must be the recorded one. A session record (runtime) marks every resumption."""
-    recs, fix = recover_journal(path)
-    s = journal_state(recs, path)
-    if s['complete']:
-        raise ReplayMismatch('the journal records a complete run; finalize it with finalize_journal()')
-    cap = s['limits'].get('max_calls')
-    new_cap = cap if max_calls is KEEP else max_calls
-    if new_cap != cap and not amend_reason:
-        raise ReplayMismatch(f'the recorded call cap is {cap}; changing it to {new_cap} needs a recorded reason')
-    tb = getattr(live_client, 'budget', None)
-    if tb != s['limits'].get('trader_budget'):
-        raise ReplayMismatch(f"the live client's per-trader budget {tb} differs from the recorded "
-                             f"{s['limits'].get('trader_budget')}")
-    j = Journal(path, known_ps=s['known'], fresh=False)
-    try:
-        if new_cap != cap:
-            j.write({'j': 'amend', 'max_calls': new_cap, 'previous': cap, 'reason': amend_reason, 'wall': time.time()})
-        j.write({'j': 'session', 'kind': 'resume', 'runtime': RUNTIME, 'wall': time.time(), 'recovered': fix})
-        return resume_run(s['events'], s['pending'], live_client, journal=j, max_calls=new_cap, next_rid=s['next_rid'],
-                          gate=gate)
-    finally:
-        j.close()
-
-
-def finalize_journal(path):
-    """A complete journal, re-read from disk, reconciled (journal_state: every committed decision against its raw
-    requests and receipts) and replayed without the model: every event compared, every recorded reply, which the
-    reconciliation has shown to be the received one, re-applied to a byte-identical prompt, and the call accounting
-    of the events equal to that of the raw records.
-    Returns (replayed result, journal state). A journal that is incomplete, torn after its end, or does not replay,
-    raises."""
-    recs, _, tail = scan_journal(path)
-    if tail is not None and tail[0] == 'torn':
-        raise JournalCorrupt(f'{path}: a torn record follows the end of the run')
-    s = journal_state(recs, path)
-    if not s['complete']:
-        raise ReplayMismatch(f'{path}: the run is not complete')
-    res = replay_run(s['events'])
-    if res['model_calls'] != s['requests'] or call_accounting(s['events']) != s['raw_accounting']:
-        raise ReplayMismatch(f"{path}: the events' call accounting {call_accounting(s['events'])} differs from the "
-                             f"raw call records {s['raw_accounting']}")
-    return res, s
 
 
 # ------------------------------------------------------------------------------------------------ measures
