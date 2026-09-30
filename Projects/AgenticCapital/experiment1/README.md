@@ -33,10 +33,10 @@ Kept from version 8: `config/experiment1_v8.json`, `config/analysis_v4.json` and
 `84042e9`.
 
 Running: the code expects the harness checkout at `./baseAgent` (inside this folder) at the commit the
-configuration pins (`harness.commit`; for now `b65712e`, which is `harness-a12-v1` plus the production layer, on the
+configuration pins (`harness.commit`; for now `35af68a`, which is `harness-a12-v1` plus the production layer, on the
 branch `ac-k9-production`, until the re-pin to `harness-a12-v2`), with the pinned harness files and the production
 layer unmodified, for example
-`git clone https://github.com/jlcatonjr/baseAgent.git baseAgent && git -C baseAgent checkout b65712e`.
+`git clone https://github.com/jlcatonjr/baseAgent.git baseAgent && git -C baseAgent checkout 35af68a`.
 Python 3.9 or later with scipy. Tests: `python3 sim/test_ac_sim.py`, `python3 sim/test_pipeline.py`,
 `python3 analysis/test_analysis.py` (136 in all: 57, 53 and 26). `analysis/dryrun.py`,
 `analysis/bootstrap_calibration.py` and `analysis/stats_checks.py` are development scripts whose earlier-version
