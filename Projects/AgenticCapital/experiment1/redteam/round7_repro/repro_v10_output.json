@@ -1,0 +1,98 @@
+{
+ "R7.1_injected_resume": {
+  "first": "halted",
+  "resumed": "complete",
+  "published_fixture": false
+ },
+ "R7.2_live_handle": {
+  "old_handle_new_call_reply": "0",
+  "cohort": 2,
+  "served_by_now": {
+   "provider": "P",
+   "model": "v2"
+  },
+  "receipts_in_archived_file": 2
+ },
+ "R7.2_check_then_lock": {
+  "pilot_ran_in_cohort": 2,
+  "requests_in_new_cohort": 3,
+  "screen_passed_now": false
+ },
+ "R7.3_no_allocation": {
+  "screen_without_allocation_calls": 240,
+  "recorded_usd": 0.0,
+  "production_requires_allocation": false
+ },
+ "R7.3_nan_price": {
+  "pricing_accepted": {
+   "input_usd_per_mtok": "nan",
+   "output_usd_per_mtok": 0.049999999999999996,
+   "max_output_tokens": 8,
+   "input_copies": 1,
+   "overhead_tokens": 64
+  },
+  "missing_prices": {
+   "input_usd_per_mtok": 0.0,
+   "output_usd_per_mtok": 0.0,
+   "max_output_tokens": 8,
+   "input_copies": 1,
+   "overhead_tokens": 64
+  },
+  "nan_recipe_run": {
+   "calls": 562,
+   "allocation": 0.0001
+  }
+ },
+ "R7.4_mixed_pilot": {
+  "mixed_cohort_and_version_pilot_accepted": true
+ },
+ "R7.5_ledger": {
+  "cost_deleted": {
+   "accepted": true
+  },
+  "old_receipt_at_later_price": {
+   "accepted": true
+  },
+  "gate_pricing_differs_from_execution": {
+   "production_check_passed": true
+  }
+ },
+ "R7.6_screen_projection": {
+  "failed_screen_passed_before_edit": false,
+  "after_editing_result_only": true
+ },
+ "R7.7_identity_validity": {
+  "blank_strings": {
+   "accepted": true
+  },
+  "unexpected_first_pair": {
+   "accepted": true
+  },
+  "empty_served_by_conflicts": {}
+ },
+ "R7.8_key_in_dict_key": {
+  "key_in_records": true
+ },
+ "N7.1_diagnostic_in_directory": {
+  "refused": "AnalysisError",
+  "message": "LL-B-g1 diagnostic 600001: unknown cell or phase"
+ },
+ "N7.2_execution_transition": {
+  "refused": "IdentityConflict",
+  "execution_kept": true
+ },
+ "N7.3_invalid_raw_usage": {
+  "meta_keys": [
+   "completion_tokens",
+   "generation_id",
+   "model",
+   "provider",
+   "provider_requested",
+   "request_bytes"
+  ],
+  "settlement": [
+   0.002,
+   "reservation"
+  ]
+ }
+}

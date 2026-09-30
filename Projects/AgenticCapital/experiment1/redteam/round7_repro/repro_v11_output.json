@@ -1,0 +1,111 @@
+{
+ "R7.1_injected_resume": {
+  "first": "halted",
+  "resume_refused": "IdentityConflict",
+  "message": "LS-B_pilot_1: the journal was started as a production run; it can be continued or published only by a production client"
+ },
+ "R7.2_live_handle": {
+  "old_handle_refused": "StaleHandle"
+ },
+ "R7.2_check_then_lock": {
+  "resolution_during_pilot": "refused: DirectoryBusy",
+  "pilot_status": "halted",
+  "cohort_after": 1
+ },
+ "R7.3_no_allocation": {
+  "production_screen_without_allocation": {
+   "refused": "PreconditionMissing",
+   "calls": 0
+  },
+  "allocation 0.0": "refused: ValueError",
+  "allocation nan": "refused: ValueError",
+  "allocation inf": "refused: ValueError",
+  "allocation -1.0": "refused: ValueError",
+  "allocation True": "refused: ValueError"
+ },
+ "R7.3_nan_price": {
+  "pricing_refused": "ValueError",
+  "message": "the pinned endpoint's prompt price must be finite and nonnegative",
+  "missing_prices_refused": "ValueError",
+  "nan_recipe_refused": "ValueError"
+ },
+ "R7.4_mixed_pilot": {
+  "refused": "PlanError",
+  "message": "the pilot must come from one cohort, not ['1', '2']"
+ },
+ "R7.5_ledger": {
+  "cost_deleted": {
+   "refused": "LedgerMismatch"
+  },
+  "old_receipt_at_later_price": {
+   "refused": "LedgerMismatch"
+  },
+  "gate_pricing_differs_from_execution": {
+   "refused": "IdentityConflict",
+   "message": "the pricing recipe in force is not the one derived from the pinned endpoint and profile"
+  }
+ },
+ "R7.6_screen_projection": {
+  "failed_screen_passed_before_edit": false,
+  "after_editing_result_only": false
+ },
+ "R7.7_identity_validity": {
+  "blank_strings": {
+   "refused": "ProviderDrift",
+   "message": "LS-B seed 1, request 1: no reported ['provider', 'model'] from an unpinned backend"
+  },
+  "expected_service": {
+   "provider": "DeepInfra",
+   "model": "meta-llama/llama-3.1-8b-instruct",
+   "provider_aliases": [],
+   "model_aliases": []
+  },
+  "unexpected_first_pair": {
+   "refused": "ProviderDrift",
+   "message": "LS-B seed 1, request 1: served by ['another-service', 'another-model'], not the expected service {'model': 'meta-llama/llama-3.1-8b-instruct', 'model_aliases': "
+  },
+  "empty_served_by_conflicts": {},
+  "analysis_run_without_identity_evidence": "refused"
+ },
+ "R7.8_key_in_dict_key": {
+  "refused": "AccountingHalt",
+  "message": "LS-B seed 1, request 1: invalid usage reported: probabilities keyed outside the offered options",
+  "key_in_records": false,
+  "direct_redaction_leaves_key": false,
+  "direct_redaction_keys": [
+   "***",
+   "***#1",
+   "nested"
+  ]
+ },
+ "N7.1_diagnostic_in_directory": {
+  "analysed": true,
+  "side_runs": {
+   "finer_grid": {
+    "runs": 1,
+    "planned": 30,
+    "agree": null,
+    "note": "unavailable: no defined price errors in a required sample"
+   },
+   "extensions": {},
+   "note": "reported beside the family, never inside it"
+  }
+ },
+ "N7.2_execution_transition": {
+  "new_identity_recorded": true,
+  "cohort": 2
+ },
+ "N7.3_invalid_raw_usage": {
+  "is_ok": false,
+  "receipt": {
+   "err": {
+    "kind": "invalid-usage",
+    "detail": "usage prompt_tokens 1.5 is not a whole number"
+   }
+  },
+  "settlement": [
+   0.002,
+   "invalid"
+  ]
+ }
+}
