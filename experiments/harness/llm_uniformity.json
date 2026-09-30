@@ -330,7 +330,7 @@
       },
       "params_digest": "c17affde3069b0988dec885a370271bfd7d1f3c8a849c3823810f5b7eeff1748",
       "context_digest": "d32ec466c838c2d46f15cf58e2a02340a7d3fefa97bb719d2b406f2494c197df",
-      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). LIVE PREFLIGHT PENDING: the 2026-09-30 run (experiments/harness/evidence/k11_gemma_preflight_2026-09-30.*) got HTTP 429 (provider rate limit) on all 8 attempts, $0 spent; conformance on paper holds, the live checks (strings, zero reasoning tokens) are not yet done."
+      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism)."
     },
     {
       "model": "gemma-3-27b-it",
@@ -359,7 +359,7 @@
       },
       "params_digest": "4b18e80864ff6cdf202c3d604ed45478507838daf3e1de5e2175155bf89f04e3",
       "context_digest": "d32ec466c838c2d46f15cf58e2a02340a7d3fefa97bb719d2b406f2494c197df",
-      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). LIVE PREFLIGHT PENDING: the 2026-09-30 run (experiments/harness/evidence/k11_gemma_preflight_2026-09-30.*) got HTTP 429 (provider rate limit) on all 8 attempts, $0 spent; conformance on paper holds, the live checks (strings, zero reasoning tokens) are not yet done."
+      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism)."
     }
   ],
   "provider_fixed": [
