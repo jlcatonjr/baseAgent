@@ -45,6 +45,15 @@ allowlist (`ALLOWED_HEADERS`); `_post` refuses to send any other, so an `Authori
 request built here, a digest or `effective_settings()` (the key rides only the transport's own channel). In
 Python the seal is discipline against accident and drift, not unforgeability against code in the same process.
 
+Sampling keys and the seed (K6-D3c, R15): a chat profile may also set `top_p`, `frequency_penalty`,
+`presence_penalty`, `top_k`, `min_p` (each sent only when not None, and refused unless the pinned endpoint lists it
+in `supported_parameters`) and `seed_policy: {"rule": "call-identity-v1"}`. With a seed_policy every call sends
+`seed = call_seed(run_seed, agent_id, period, call_number)`: the run seed is bound once with `bind_run(run_seed)`
+(recorded in `effective_settings()`, not in `params_digest`) and the call identity with the thread-local context
+manager `call_identity(agent_id, period, call_number)`. The seal covers the RULE, never the per-call value; before
+the transport the sent seed is recomputed from the bound identity, and a mismatch — or no bound identity — refuses
+the call. `Reply.meta` then also carries `seed` and `call_identity`; without a seed_policy it is unchanged.
+
 The battery's `experiments/battery/run_inloop.py` backends stay frozen for battery reproducibility; this
 module is the harness's canonical path.
 """
@@ -57,6 +66,8 @@ import os
 import pathlib
 import re
 import subprocess
+import threading
+from contextlib import contextmanager
 from typing import Callable, Optional
 
 from augment.backends.reply import Reply  # re-exported: the metadata-carrying reply type
@@ -65,7 +76,7 @@ __all__ = ["Reply", "ChatBackend", "JevBackend", "ProfileMismatch", "BackendErro
            "snapshot_data", "pinned_endpoint", "endpoint_prices", "endpoint_tariff", "served_provider", "scrub",
            "parse_options",
            "curl_transport", "canonical_json", "CHAT_URL", "DECISIONS_URL", "SNAPSHOT_DIR", "METADATA_HEADER",
-           "ALLOWED_HEADERS"]
+           "ALLOWED_HEADERS", "SEED_RULES", "call_seed"]
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
@@ -73,7 +84,15 @@ SNAPSHOT_DIR = pathlib.Path(__file__).with_name("snapshots")
 METADATA_HEADER = {"X-OpenRouter-Metadata": "enabled"}
 ALLOWED_HEADERS = frozenset({"X-OpenRouter-Metadata"})   # the only non-secret headers a request may carry (K1 X3)
 
-CHAT_PROFILE_KEYS = frozenset({"provider", "slug", "temperature", "max_tokens", "reasoning"})
+CHAT_PROFILE_KEYS = frozenset({"provider", "slug", "temperature", "max_tokens", "reasoning", "top_p",
+                               "frequency_penalty", "presence_penalty", "top_k", "min_p", "seed_policy"})
+# The sampling keys a chat profile may set, in serialization order, each with its endpoint parameter name and its
+# accepted range (K1 X4/K6-D3c). Each is sent only when not None; a non-None key the pinned endpoint's
+# `supported_parameters` lacks is refused at construction (`require_parameters` semantics).
+SAMPLING_KEYS = ("temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p")
+_SAMPLING_RANGE = {"temperature": (0, 2), "top_p": (0, 1), "frequency_penalty": (-2, 2),
+                   "presence_penalty": (-2, 2), "min_p": (0, 1)}
+SEED_RULES = frozenset({"call-identity-v1"})   # R15: seed = H(run seed, agent id, period, call number)
 JEV_PROFILE_KEYS = frozenset({"provider", "slug", "temperature", "max_tokens", "jev_instruction"})
 REASONING_KEYS = frozenset({"effort", "max_tokens", "exclude", "enabled"})
 MAX_BODY_BYTES = 100_000          # argv-safe bound for the default curl transport
@@ -134,6 +153,13 @@ def canonical_json(obj) -> bytes:
     """The canonical bytes the digests hash: sorted keys, no spaces, UTF-8, finite numbers only."""
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
                       allow_nan=False).encode("utf-8")
+
+
+def call_seed(run_seed, agent_id, period: int, call_number: int) -> int:
+    """R15 (`call-identity-v1`): the first 4 bytes, big-endian, of sha256(canonical_json([run_seed, agent_id,
+    period, call_number])). Deterministic across processes and resumptions; no counter state."""
+    return int.from_bytes(hashlib.sha256(canonical_json([run_seed, agent_id, period, call_number])).digest()[:4],
+                          "big")
 
 
 def _sha256(b: bytes) -> str:
@@ -227,7 +253,7 @@ class _Base:
     """Shared request/response mechanics. Subclasses define `_request(prompt)` and `_parse(d, ...)`."""
 
     __slots__ = ("_profile", "_key", "_transport", "_snapshot", "_timeout", "_settings", "_frozen",
-                 "_params_digest", "_context_digest")
+                 "_params_digest", "_context_digest", "_run_seed", "_tls")
     URL = ""
     KEYS: frozenset = frozenset()
 
@@ -255,11 +281,14 @@ class _Base:
         if not isinstance(self._snapshot, dict):
             raise ProfileMismatch("the endpoint snapshot must be a JSON object")
         self._timeout = float(timeout)
+        self._run_seed = None
+        self._tls = threading.local()                      # the bound call identity, per thread (R15)
         self._settings = self._serialize_settings()
         self._frozen = self._params_digest = self._context_digest = None
         self.check_profile()
         # The seal (K1 X2): the canonical settings bytes are frozen here; `_post` compares every request with them.
-        self._frozen = self._canonical_params(self.URL, self._settings, self._checked_headers(self._headers()))
+        self._frozen = self._canonical_params(self.URL, self._settings, self._checked_headers(self._headers()),
+                                              self._seed_policy())
         self._params_digest = _sha256(self._frozen)
         self._context_digest = _sha256(canonical_json(self._context()))
 
@@ -288,6 +317,7 @@ class _Base:
                 "headers": {k: v for k, v in self._headers().items() if k in ALLOWED_HEADERS},
                 "module_sha256": _MODULE_SHA256,
                 "snapshot_fetched_at": self._snapshot.get("fetched_at"),
+                "seed_policy": self._seed_policy(), "run_seed": self._run_seed,
                 "params_digest": self._params_digest, "context_digest": self._context_digest}
 
     @property
@@ -315,9 +345,58 @@ class _Base:
         return dict(headers)
 
     @staticmethod
-    def _canonical_params(url: str, settings: dict, headers: dict) -> bytes:
-        return canonical_json({"url": url, "body": settings,
-                               "headers": {k: v for k, v in headers.items() if k in ALLOWED_HEADERS}})
+    def _canonical_params(url: str, settings: dict, headers: dict, seed_policy: Optional[dict] = None) -> bytes:
+        # The seed RULE is sealed (and so in `params_digest`); the per-call seed VALUE never is (R15). A profile
+        # without a seed_policy canonicalizes exactly as before the seed was added.
+        obj = {"url": url, "body": settings,
+               "headers": {k: v for k, v in headers.items() if k in ALLOWED_HEADERS}}
+        if seed_policy is not None:
+            obj["seed_policy"] = seed_policy
+        return canonical_json(obj)
+
+    # ---------------------------------------------------------------------------------- R15 seed
+    def _seed_policy(self) -> Optional[dict]:
+        sp = self._profile.get("seed_policy")
+        return json.loads(json.dumps(sp)) if sp is not None else None
+
+    def bind_run(self, run_seed) -> None:
+        """Bind this backend to one run's seed (once per run; rebinding the SAME value is a no-op, so a resumed run
+        may bind again). Recorded in `effective_settings()['run_seed']`, never in `params_digest`."""
+        if isinstance(run_seed, bool) or not (isinstance(run_seed, int) or (isinstance(run_seed, str) and run_seed)):
+            raise ProfileMismatch("run_seed must be an int or a non-empty string")
+        if self._run_seed is not None and self._run_seed != run_seed:
+            raise ProfileMismatch("this backend is already bound to a different run seed (one backend per run)")
+        self._run_seed = run_seed
+
+    @contextmanager
+    def call_identity(self, agent_id, period: int, call_number: int):
+        """Bind the identity of the call(s) made inside the block, for THIS thread only (worker threads never see
+        each other's identity). Nesting restores the outer identity on exit."""
+        if isinstance(agent_id, bool) or not (isinstance(agent_id, int) or (isinstance(agent_id, str) and agent_id)):
+            raise ProfileMismatch("agent_id must be an int or a non-empty string")
+        for name, v in (("period", period), ("call_number", call_number)):
+            if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+                raise ProfileMismatch(f"{name} must be a non-negative int")
+        prev = getattr(self._tls, "ident", None)
+        self._tls.ident = (agent_id, period, call_number)
+        try:
+            yield
+        finally:
+            self._tls.ident = prev
+
+    def _bound_identity(self) -> Optional[tuple]:
+        return getattr(self._tls, "ident", None)
+
+    def _seed_for_call(self) -> "tuple[Optional[int], Optional[tuple]]":
+        """(seed, identity) for the call about to be made: (None, None) without a seed_policy; with one, the bound
+        run seed and this thread's bound call identity are required (fail-closed)."""
+        if self._seed_policy() is None:
+            return None, None
+        ident = self._bound_identity()
+        if self._run_seed is None or ident is None:
+            raise ProfileMismatch("the profile has a seed_policy but no run seed / call identity is bound "
+                                  "(bind_run + call_identity); no call made")
+        return call_seed(self._run_seed, *ident), ident
 
     def _strip_prompt(self, body: dict) -> dict:
         """The body minus its prompt-derived fields (a fresh copy); the subclass names the fields."""
@@ -341,7 +420,17 @@ class _Base:
         # actually built (minus the prompt) must canonicalize to exactly the bytes frozen at construction.
         url = self.URL
         headers = self._checked_headers(self._headers())
-        if self._frozen is None or self._canonical_params(url, self._strip_prompt(body), headers) != self._frozen:
+        stripped = self._strip_prompt(body)
+        policy = self._seed_policy()
+        if policy is not None:
+            # R15: the per-call seed must equal the recomputation from the run seed and this thread's bound call
+            # identity; it is then removed, so only the sealed rule is compared below.
+            want, _ = self._seed_for_call()
+            sent = stripped.pop("seed", None)
+            if not isinstance(sent, int) or isinstance(sent, bool) or sent != want:
+                raise ProfileMismatch("the request's seed differs from the seed of the bound call identity "
+                                      "(no call made)")
+        if self._frozen is None or self._canonical_params(url, stripped, headers, policy) != self._frozen:
             raise ProfileMismatch("the request to be sent differs from the settings sealed at construction "
                                   "(no call made)")
         raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -368,18 +457,29 @@ class _Base:
         return d, len(raw)
 
     def build_request(self, prompt: str) -> dict:
-        """The exact JSON body `answer(prompt)` would send (no key, no headers); for spend reservations."""
-        return self._request(str(prompt))
+        """The exact JSON body `answer(prompt)` would send (no key, no headers); for spend reservations. With a
+        seed_policy it needs the same bound run seed and call identity as `answer` (fail-closed)."""
+        body = self._request(str(prompt))
+        seed, _ = self._seed_for_call()
+        if seed is not None:
+            body["seed"] = seed
+        return body
 
     def answer(self, prompt: str, *, sampling: object = None) -> Reply:
         if sampling:
             # A handle's sampling profile could override the frozen profile; refused (fail-closed).
             raise ProfileMismatch("a per-handle sampling profile is refused: the frozen profile is authoritative")
+        seed, ident = self._seed_for_call()
         body = self._request(str(prompt))
+        if seed is not None:
+            body["seed"] = seed
         d, nbytes = self._post(body)
         r = self._parse(d, nbytes, body)
         r.meta["params_digest"] = self._params_digest       # always on (K6-D3b): constant within a run
         r.meta["context_digest"] = self._context_digest
+        if seed is not None:                                 # only with a seed_policy: meta is otherwise unchanged
+            r.meta["seed"] = seed
+            r.meta["call_identity"] = {"agent_id": ident[0], "period": ident[1], "call_number": ident[2]}
         return r
 
 
@@ -423,8 +523,9 @@ class ChatBackend(_Base):
     def _serialize_settings(self) -> dict:
         p = self._profile
         s = {"model": p.get("slug"), "max_tokens": p.get("max_tokens")}
-        if p.get("temperature") is not None:            # None ⇒ omitted; 0.0 is sent
-            s["temperature"] = p["temperature"]
+        for k in SAMPLING_KEYS:                           # None ⇒ omitted; 0 / 0.0 is sent
+            if p.get(k) is not None:
+                s[k] = p[k]
         if p.get("reasoning") is not None:
             s["reasoning"] = json.loads(json.dumps(p["reasoning"]))
         s["provider"] = {"order": [p.get("provider")], "allow_fallbacks": False, "require_parameters": True}
@@ -443,8 +544,16 @@ class ChatBackend(_Base):
         if not isinstance(mt, int) or isinstance(mt, bool) or mt <= 0:
             raise ProfileMismatch("profile 'max_tokens' must be a positive int")
         t = p.get("temperature")
-        if t is not None and (not _is_number(t) or not 0 <= t <= 2):
-            raise ProfileMismatch("profile 'temperature' must be None or a number in [0, 2]")
+        for k, (lo, hi) in _SAMPLING_RANGE.items():
+            v = p.get(k)
+            if v is not None and (not _is_number(v) or not lo <= v <= hi):
+                raise ProfileMismatch(f"profile {k!r} must be None or a number in [{lo}, {hi}]")
+        tk = p.get("top_k")
+        if tk is not None and (not isinstance(tk, int) or isinstance(tk, bool) or tk < 0):
+            raise ProfileMismatch("profile 'top_k' must be None or a non-negative int (0 = off)")
+        sp = p.get("seed_policy")
+        if sp is not None and (not isinstance(sp, dict) or set(sp) != {"rule"} or sp["rule"] not in SEED_RULES):
+            raise ProfileMismatch(f"profile 'seed_policy' must be None or {{'rule': one of {sorted(SEED_RULES)}}}")
         r = p.get("reasoning")
         if r is not None:
             if not isinstance(r, dict) or not r or set(r) - REASONING_KEYS:
@@ -452,11 +561,12 @@ class ChatBackend(_Base):
         # (a) request == profile
         want = {"model": p["slug"], "max_tokens": mt,
                 "provider": {"order": [p["provider"]], "allow_fallbacks": False, "require_parameters": True}}
-        if t is not None:
-            want["temperature"] = t
+        for k in SAMPLING_KEYS:
+            if p.get(k) is not None:
+                want[k] = p[k]
         if r is not None:
             want["reasoning"] = r
-        if s != want or ("temperature" in s) != (t is not None):
+        if s != want or any((k in s) != (p.get(k) is not None) for k in SAMPLING_KEYS):
             raise ProfileMismatch(f"serialized request {s} differs from the profile {want}")
         # (b) profile vs frozen snapshot of the pinned endpoint
         data = snapshot_data(self._snapshot)
@@ -469,9 +579,12 @@ class ChatBackend(_Base):
         cap = ep.get("max_completion_tokens")
         if isinstance(cap, int) and mt > cap:
             raise ProfileMismatch(f"max_tokens {mt} exceeds {ep.get('tag')}'s max_completion_tokens {cap}")
-        if t is not None and "temperature" not in sup:
-            raise ProfileMismatch(f"{ep.get('tag')} does not accept temperature: the profile must set None "
-                                  "(the provider fixes its sampling)")
+        for k in SAMPLING_KEYS:                          # require_parameters semantics, checked before any call
+            if p.get(k) is not None and k not in sup:
+                raise ProfileMismatch(f"{ep.get('tag')} does not accept {k}: the profile must set None "
+                                      "(the provider fixes it; record the fixed value in the manifest)")
+        if sp is not None and "seed" not in sup:
+            raise ProfileMismatch(f"{ep.get('tag')} does not accept seed: the profile must not set a seed_policy")
         if r is not None:
             if "reasoning" not in sup and "include_reasoning" not in sup:
                 raise ProfileMismatch(f"{ep.get('tag')} does not accept a reasoning setting")

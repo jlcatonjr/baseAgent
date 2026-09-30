@@ -1,0 +1,180 @@
+{
+  "schema": "baseagent.llm-uniformity/v1",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R15). Starter: llama-3.1-8b and mistral-nemo on deepinfra/fp8 only; K2 adds the other models from its conformance table. Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest.",
+  "standard": {
+    "provisional": true,
+    "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
+    "ga_decided": [],
+    "conditions": {
+      "core": {
+        "temperature": 1.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8,
+        "reasoning": "none"
+      },
+      "t0": {
+        "temperature": 0.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8,
+        "reasoning": "none"
+      }
+    }
+  },
+  "precision": {
+    "open_weights": "fp8",
+    "note": "R2: open-weights models run at the same stated quantization."
+  },
+  "models": [
+    {
+      "model": "llama-3.1-8b",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "meta-llama/llama-3.1-8b-instruct",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "meta-llama__llama-3.1-8b-instruct.endpoints.json",
+        "sha256": "a58d42ebd180d579dee32d2fdc03da13b8dcf5be0e93eec51490dcd4ea5e9dab"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "meta-llama/llama-3.1-8b-instruct",
+        "temperature": 1.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "a12c8e76e225635cf1c09d43cfc3442333da1b171683403702ffc476ff70a65e",
+      "context_digest": "026e9681a4d2d9c7ce84ba8b67133e9b4bc47debcf5b00facd32002c493b3ce9"
+    },
+    {
+      "model": "llama-3.1-8b",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "meta-llama/llama-3.1-8b-instruct",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "meta-llama__llama-3.1-8b-instruct.endpoints.json",
+        "sha256": "a58d42ebd180d579dee32d2fdc03da13b8dcf5be0e93eec51490dcd4ea5e9dab"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "meta-llama/llama-3.1-8b-instruct",
+        "temperature": 0.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "4dfd9eddab0fcc8d2b984e5c96456e02b3a2a2c4bc41a43b4bf84f42c7400e39",
+      "context_digest": "026e9681a4d2d9c7ce84ba8b67133e9b4bc47debcf5b00facd32002c493b3ce9"
+    },
+    {
+      "model": "mistral-nemo",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "mistralai/mistral-nemo",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "mistralai__mistral-nemo.endpoints.json",
+        "sha256": "4d364aca1e763d6e4c04c2d21ed675da141f85d977a4b72640a2be018a6105a1"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "mistralai/mistral-nemo",
+        "temperature": 1.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "d1ea71e82f59cf6094d37673035f3a4195cb46f7588feb0f23ae5ed6ef9e01bf",
+      "context_digest": "577cbdb8d8e935ef6039c3dbe3dd0aad2cc3eeb850dbba21c8075b6440c8d554"
+    },
+    {
+      "model": "mistral-nemo",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "mistralai/mistral-nemo",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "mistralai__mistral-nemo.endpoints.json",
+        "sha256": "4d364aca1e763d6e4c04c2d21ed675da141f85d977a4b72640a2be018a6105a1"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "mistralai/mistral-nemo",
+        "temperature": 0.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "6bb68594a3d2ad68a7a3de397b76fc73849eb23cc64b717e92c5707f890b92e6",
+      "context_digest": "577cbdb8d8e935ef6039c3dbe3dd0aad2cc3eeb850dbba21c8075b6440c8d554"
+    }
+  ],
+  "provider_fixed": [
+    {
+      "model": "llama-3.1-8b",
+      "endpoint": "deepinfra/fp8",
+      "parameter": "reasoning",
+      "value": "none",
+      "source": "snapshot meta-llama__llama-3.1-8b-instruct.endpoints.json (sha256 a58d42ebd180d579…, fetched 2026-09-29T16:24:07Z): the deepinfra/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model); re-verified by the K1 X7 drift check",
+      "date": "2026-09-29"
+    },
+    {
+      "model": "mistral-nemo",
+      "endpoint": "deepinfra/fp8",
+      "parameter": "reasoning",
+      "value": "none",
+      "source": "snapshot mistralai__mistral-nemo.endpoints.json (sha256 4d364aca1e763d6e…, fetched 2026-09-30T13:19:12Z): the deepinfra/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model); re-verified by the K1 X7 drift check",
+      "date": "2026-09-30"
+    }
+  ],
+  "policy_exceptions": [],
+  "modeler_blessing": [],
+  "coverage": {
+    "python ChatBackend/JevBackend": "covered: seal, digests, check_manifest, assert_session (K1 X1-X5)",
+    "node makeChatBackend strictProfile": "covered for request parameters by tests/test_request_parity_py_node.py (K1 X6)",
+    "node battery default path": "NOT covered: frozen byte-identical for battery reproducibility (golden test)"
+  }
+}

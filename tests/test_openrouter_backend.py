@@ -94,7 +94,7 @@ def test_reasoning_is_sent_when_given_and_supported():
 
 # ------------------------------------------------------------------------------------------ profile checks
 @pytest.mark.parametrize("profile,snapshot,why", [
-    (dict(PROFILE, top_p=0.9), None, "unknown profile key"),
+    (dict(PROFILE, repetition_penalty=1.1), None, "unknown profile key"),   # top_p is a profile key since K1
     (dict(PROFILE, provider="together"), None, "does not serve"),
     (PROFILE, snap(supported_parameters=["max_tokens"]), "temperature"),
     (dict(PROFILE, max_tokens=20000), None, "max_completion_tokens"),
