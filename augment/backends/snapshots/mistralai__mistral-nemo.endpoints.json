@@ -1,0 +1,318 @@
+{
+ "fetched_at": "2026-09-30T13:19:12Z",
+ "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API.",
+ "response": {
+  "data": {
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "instruct_type": null,
+    "modality": "text->text",
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "Mistral"
+   },
+   "created": 1721347200,
+   "description": "A 12B parameter model with a 128k token context length built by Mistral in collaboration with NVIDIA. The model is multilingual, supporting English, French, German, Spanish, Italian, Portuguese, Chinese, Japanese,...",
+   "endpoints": [
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 104857,
+     "max_prompt_tokens": null,
+     "model_id": "mistralai/mistral-nemo",
+     "model_name": "Mistral: Mistral Nemo",
+     "name": "DekaLLM | mistralai/mistral-nemo",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000003",
+      "discount": 0,
+      "prompt": "0.000000018"
+     },
+     "provider_name": "DekaLLM",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "frequency_penalty",
+      "logit_bias",
+      "max_tokens",
+      "presence_penalty",
+      "seed",
+      "stop",
+      "temperature",
+      "top_p",
+      "response_format",
+      "structured_outputs",
+      "logprobs",
+      "top_logprobs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "dekallm/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.66879255966532,
+     "uptime_last_30m": 99.71183533447685,
+     "uptime_last_5m": 99.86197377501725
+    },
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 16384,
+     "max_prompt_tokens": null,
+     "model_id": "mistralai/mistral-nemo",
+     "model_name": "Mistral: Mistral Nemo",
+     "name": "DeepInfra | mistralai/mistral-nemo",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000003",
+      "discount": 0,
+      "prompt": "0.000000019"
+     },
+     "provider_name": "DeepInfra",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "repetition_penalty",
+      "top_k",
+      "seed",
+      "min_p",
+      "logit_bias",
+      "response_format",
+      "structured_outputs",
+      "tools",
+      "tool_choice"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": false,
+      "none": true,
+      "required": false
+     },
+     "supports_voice_cloning": false,
+     "tag": "deepinfra/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.91962193405158,
+     "uptime_last_30m": 99.92569344127703,
+     "uptime_last_5m": 99.93171362852213
+    },
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 104857,
+     "max_prompt_tokens": null,
+     "model_id": "mistralai/mistral-nemo",
+     "model_name": "Mistral: Mistral Nemo",
+     "name": "Parasail | mistralai/mistral-nemo",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000003",
+      "discount": 0,
+      "prompt": "0.00000003"
+     },
+     "provider_name": "Parasail",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "frequency_penalty",
+      "presence_penalty",
+      "repetition_penalty",
+      "seed",
+      "stop",
+      "top_k",
+      "logit_bias",
+      "response_format",
+      "structured_outputs",
+      "logprobs",
+      "top_logprobs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "parasail/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 98.46556450297803,
+     "uptime_last_30m": 96.89024390243902,
+     "uptime_last_5m": 98.9090909090909
+    },
+    {
+     "context_length": 128000,
+     "latency_last_30m": null,
+     "max_completion_tokens": 102400,
+     "max_prompt_tokens": null,
+     "model_id": "mistralai/mistral-nemo",
+     "model_name": "Mistral: Mistral Nemo",
+     "name": "Io Net | mistralai/mistral-nemo",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.0000001296",
+      "discount": 0.19,
+      "input_cache_read": "0.00000002349",
+      "prompt": "0.00000003564"
+     },
+     "provider_name": "Io Net",
+     "quantization": "fp16",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "seed",
+      "stop",
+      "min_p",
+      "top_k",
+      "top_p",
+      "presence_penalty",
+      "frequency_penalty",
+      "repetition_penalty",
+      "logprobs",
+      "top_logprobs",
+      "tools",
+      "tool_choice"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": false,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "io-net/fp16",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.61053030662936,
+     "uptime_last_30m": 99.78419966222556,
+     "uptime_last_5m": 100
+    },
+    {
+     "context_length": 60288,
+     "latency_last_30m": null,
+     "max_completion_tokens": 16000,
+     "max_prompt_tokens": null,
+     "model_id": "mistralai/mistral-nemo",
+     "model_name": "Mistral: Mistral Nemo",
+     "name": "Novita | mistralai/mistral-nemo",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000017",
+      "discount": 0,
+      "prompt": "0.00000004"
+     },
+     "provider_name": "Novita",
+     "quantization": "fp8",
+     "status": -5,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "seed",
+      "top_k",
+      "repetition_penalty",
+      "response_format",
+      "structured_outputs",
+      "logprobs",
+      "top_logprobs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "novita/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 77.03017559811332,
+     "uptime_last_30m": 72.32142857142857,
+     "uptime_last_5m": 97.6878612716763
+    },
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 104857,
+     "max_prompt_tokens": null,
+     "model_id": "mistralai/mistral-nemo",
+     "model_name": "Mistral: Mistral Nemo",
+     "name": "Mistral | mistralai/mistral-nemo",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000015",
+      "discount": 0,
+      "input_cache_read": "0.000000015",
+      "prompt": "0.00000015"
+     },
+     "provider_name": "Mistral",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "seed",
+      "response_format",
+      "structured_outputs",
+      "tools",
+      "tool_choice"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "mistral/eu",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 98.71159563924678,
+     "uptime_last_30m": null,
+     "uptime_last_5m": null
+    }
+   ],
+   "id": "mistralai/mistral-nemo",
+   "name": "Mistral: Mistral Nemo"
+  }
+ },
+ "slug": "mistralai/mistral-nemo",
+ "source_url": "https://openrouter.ai/api/v1/models/mistralai/mistral-nemo/endpoints"
+}

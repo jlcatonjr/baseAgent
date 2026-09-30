@@ -14,6 +14,7 @@
 // reservation would exceed capUSD.
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -131,6 +132,57 @@ export function chatBody(slug, prompt, { maxTokens = 64, temperature = 0, provid
   return body;
 }
 
+// K1 X6 — the OPT-IN strict profile (the harness's frozen profile object, as augment/backends/openrouter.py takes it).
+// No defaults: temperature and every sampling key are sent only when set (not null), `usage.include` is omitted, the
+// provider is pinned with fallbacks off and parameters required, `reasoning` is supported, and a missing max_tokens
+// or an unknown key is refused. The request parameters are canonically identical to the Python ChatBackend's
+// (tests/test_request_parity_py_node.py). Endpoint-snapshot checks and the seal stay on the Python side.
+const STRICT_KEYS = new Set(["provider", "slug", "temperature", "max_tokens", "reasoning", "top_p",
+  "frequency_penalty", "presence_penalty", "top_k", "min_p", "seed_policy"]);
+const STRICT_SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p"];
+const SEED_RULES = new Set(["call-identity-v1"]);
+
+// R15 `call-identity-v1`: the first 4 bytes (big-endian) of sha256(canonical JSON [runSeed, agentId, period,
+// callNumber]) — the same bytes as Python's canonical_json for ints and strings.
+export function callSeed(runSeed, agentId, period, callNumber) {
+  return createHash("sha256").update(JSON.stringify([runSeed, agentId, period, callNumber]), "utf8").digest().readUInt32BE(0);
+}
+
+// The request minus the prompt and the per-call seed, from a strict profile; throws on an invalid profile.
+export function strictParams(profile) {
+  if (!profile || typeof profile !== "object" || Array.isArray(profile)) throw new Error("strictProfile must be an object");
+  const unknown = Object.keys(profile).filter((k) => !STRICT_KEYS.has(k)).sort();
+  if (unknown.length) throw new Error(`strictProfile: unknown key(s) ${unknown.join(",")}`);
+  if (typeof profile.slug !== "string" || !profile.slug) throw new Error("strictProfile: slug required");
+  if (typeof profile.provider !== "string" || !profile.provider) throw new Error("strictProfile: provider must be an endpoint tag");
+  const mt = profile.max_tokens;
+  if (!Number.isInteger(mt) || mt <= 0) throw new Error("strictProfile: max_tokens must be a positive integer");
+  const sp = profile.seed_policy;
+  if (sp !== null && sp !== undefined && !(typeof sp === "object" && Object.keys(sp).length === 1 && SEED_RULES.has(sp.rule)))
+    throw new Error("strictProfile: seed_policy must be {rule: 'call-identity-v1'}");
+  const body = { model: profile.slug, max_tokens: mt };
+  for (const k of STRICT_SAMPLING) {
+    const v = profile[k];
+    if (v === null || v === undefined) continue;
+    if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`strictProfile: ${k} must be a number or null`);
+    body[k] = v;
+  }
+  if (profile.reasoning !== null && profile.reasoning !== undefined) body.reasoning = JSON.parse(JSON.stringify(profile.reasoning));
+  body.provider = { order: [profile.provider], allow_fallbacks: false, require_parameters: true };
+  return body;
+}
+
+// The full strict body. With a seed_policy the per-call `seed` (callSeed of the bound call identity) is required.
+export function strictChatBody(profile, prompt, seed = null) {
+  const body = strictParams(profile);
+  body.messages = [{ role: "user", content: prompt }];
+  if (profile.seed_policy) {
+    if (!Number.isInteger(seed) || seed < 0) throw new Error("strictProfile: a seed_policy needs the call's seed");
+    body.seed = seed;
+  }
+  return body;
+}
+
 // Jev accounting (bug fix): the decisions API reports usage.{input_tokens, output_tokens, cost} — NOT the chat
 // keys — so the old reader recorded $0. Prefer the reported usage.cost; else input tokens x the prompt price.
 export function jevAccounting(j, ppM) {
@@ -149,11 +201,37 @@ export function jevAccounting(j, ppM) {
 // Opt-in (A12; defaults unchanged): `provider` (pin, fallbacks off), `temperature: null` (omit), `metadata: true`
 // (send X-OpenRouter-Metadata: enabled; charge the API's reported usage.cost when present; push a receipt with
 // the served provider, the response model and usage.cost onto ledger.receipts).
-export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temperature = 0, provider = null, metadata = false } = {}) {
+// Opt-in (K1 X6): `strictProfile` (see strictParams) replaces maxTokens/temperature/provider entirely and implies
+// `metadata: true` (the Python path always asks for metadata); it is validated HERE, at construction (throws). With
+// a seed_policy, pass `runSeed` and call `answer(prompt, { agentId, period, callNumber })`; a call without a call
+// identity is refused ("no-call-identity") and never reaches curl.
+export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temperature = 0, provider = null, metadata = false,
+                                                          strictProfile = null, runSeed = null } = {}) {
+  const strict = strictProfile ? JSON.parse(JSON.stringify(strictProfile)) : null;
+  if (strict) {
+    strictParams(strict);
+    if (strict.slug !== slug) throw new Error("strictProfile: slug differs from the backend's slug");
+    if (strict.seed_policy && !(Number.isInteger(runSeed) || (typeof runSeed === "string" && runSeed)))
+      throw new Error("strictProfile: a seed_policy needs runSeed (an integer or a non-empty string)");
+    maxTokens = strict.max_tokens; provider = strict.provider; metadata = true;
+  }
   return {
     slug,
-    answer(prompt) {   // SYNCHRONOUS + TOTAL (never throws) — see mediate()
-      const body = chatBody(slug, prompt, { maxTokens, temperature, provider });
+    answer(prompt, callIdentity = null) {   // SYNCHRONOUS + TOTAL (never throws) — see mediate()
+      let body;
+      if (strict) {
+        let seed = null;
+        if (strict.seed_policy) {
+          const c = callIdentity || {};
+          const okId = (Number.isInteger(c.agentId) || (typeof c.agentId === "string" && c.agentId))
+            && Number.isInteger(c.period) && c.period >= 0 && Number.isInteger(c.callNumber) && c.callNumber >= 0;
+          if (!okId) { ledger.deny("no-call-identity"); return ""; }
+          seed = callSeed(runSeed, c.agentId, c.period, c.callNumber);
+        }
+        body = strictChatBody(strict, prompt, seed);
+      } else {
+        body = chatBody(slug, prompt, { maxTokens, temperature, provider });
+      }
       const reserve = (ppM > 0 && cpM > 0) ? reserveChat(body, ppM, cpM, maxTokens) : NaN;
       return mediate(ledger, reserve, () => {
         const j = postJSON("https://openrouter.ai/api/v1/chat/completions", body, 40,

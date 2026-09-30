@@ -1,0 +1,179 @@
+{
+ "fetched_at": "2026-09-30T14:08:28Z",
+ "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API.",
+ "response": {
+  "data": {
+   "architecture": {
+    "input_modalities": [
+     "text",
+     "image",
+     "file"
+    ],
+    "instruct_type": null,
+    "modality": "text+image+file->text",
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "GPT"
+   },
+   "created": 1721260800,
+   "description": "GPT-4o mini is OpenAI's newest model after [GPT-4 Omni](/models/openai/gpt-4o), supporting both text and image inputs with text outputs. As their most advanced small model, it is many multiples more affordable...",
+   "endpoints": [
+    {
+     "context_length": 128000,
+     "latency_last_30m": null,
+     "max_completion_tokens": 16384,
+     "max_prompt_tokens": null,
+     "model_id": "openai/gpt-4o-mini",
+     "model_name": "OpenAI: GPT-4o-mini",
+     "name": "Azure | openai/gpt-4o-mini",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.0000006",
+      "discount": 0,
+      "input_cache_read": "0.000000075",
+      "prompt": "0.00000015"
+     },
+     "provider_name": "Azure",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "max_completion_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "web_search_options",
+      "seed",
+      "logit_bias",
+      "logprobs",
+      "top_logprobs",
+      "response_format",
+      "structured_outputs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "azure",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.96484061300315,
+     "uptime_last_30m": 99.97754905676881,
+     "uptime_last_5m": 99.9406116994952
+    },
+    {
+     "context_length": 128000,
+     "latency_last_30m": null,
+     "max_completion_tokens": 16384,
+     "max_prompt_tokens": null,
+     "model_id": "openai/gpt-4o-mini",
+     "model_name": "OpenAI: GPT-4o-mini",
+     "name": "OpenAI | openai/gpt-4o-mini",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.0000006",
+      "discount": 0,
+      "input_cache_read": "0.000000075",
+      "prompt": "0.00000015"
+     },
+     "provider_name": "OpenAI",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "seed",
+      "max_tokens",
+      "response_format",
+      "structured_outputs",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "web_search_options",
+      "logit_bias",
+      "logprobs",
+      "top_logprobs",
+      "prediction",
+      "tools",
+      "tool_choice"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "openai",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.96335184280696,
+     "uptime_last_30m": 99.97896442302098,
+     "uptime_last_5m": 99.97267178817599
+    },
+    {
+     "context_length": 128000,
+     "latency_last_30m": null,
+     "max_completion_tokens": 16384,
+     "max_prompt_tokens": null,
+     "model_id": "openai/gpt-4o-mini",
+     "model_name": "OpenAI: GPT-4o-mini",
+     "name": "Azure | openai/gpt-4o-mini",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000066",
+      "discount": 0,
+      "input_cache_read": "0.0000000825",
+      "prompt": "0.000000165"
+     },
+     "provider_name": "Azure",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "max_completion_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "web_search_options",
+      "seed",
+      "logit_bias",
+      "logprobs",
+      "top_logprobs",
+      "response_format",
+      "structured_outputs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "azure/swedencentral",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.98814463544754,
+     "uptime_last_30m": 100,
+     "uptime_last_5m": 100
+    }
+   ],
+   "id": "openai/gpt-4o-mini",
+   "name": "OpenAI: GPT-4o-mini"
+  }
+ },
+ "slug": "openai/gpt-4o-mini",
+ "source_url": "https://openrouter.ai/api/v1/models/openai/gpt-4o-mini/endpoints"
+}

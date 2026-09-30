@@ -1,0 +1,181 @@
+"""Offline tests of experiments/harness/check_snapshot_drift.py (K1 X7): blocking vs advisory drift over fixtures,
+one fetch per snapshot, no key, no redirects, fail-closed exit codes. No network: the fetch is injected."""
+import copy
+import io
+import json
+import re
+
+import pytest
+
+from augment.backends import openrouter as OR
+from experiments.harness import check_snapshot_drift as D
+
+SLUG = "mistralai/mistral-nemo"
+FROZEN = OR.load_snapshot(SLUG)
+
+
+def live(mutate=None):
+    body = copy.deepcopy(FROZEN["response"])
+    if mutate:
+        mutate(body["data"])
+    return body
+
+
+def run(slugs, responses):
+    calls = []
+
+    def fetch(url):
+        calls.append(url)
+        r = responses[url.split("/models/")[1].rsplit("/endpoints", 1)[0]]
+        if isinstance(r, Exception):
+            raise r
+        return r
+    out = io.StringIO()
+    return D.check(slugs, fetch=fetch, out=out), out.getvalue(), calls
+
+
+def ep(data, i=0):
+    return data["endpoints"][i]
+
+
+def test_identical_live_data_is_clean():
+    status, text, calls = run([SLUG], {SLUG: live()})
+    assert status == 0 and "0 blocking, 0 advisory" in text
+    assert calls == ["https://openrouter.ai/api/v1/models/mistralai/mistral-nemo/endpoints"]
+
+
+@pytest.mark.parametrize("field,value", [
+    ("provider_name", "Someone"), ("quantization", "fp4"), ("max_completion_tokens", 7),
+    ("supported_parameters", ["max_tokens"]), ("reasoning", {"mandatory": True}),
+])
+def test_blocking_fields(field, value):
+    def m(d):
+        ep(d)[field] = value
+    status, text, _ = run([SLUG], {SLUG: live(m)})
+    assert status == 1 and f"blocking {ep(FROZEN['response']['data'])['tag']} {field}" in text
+
+
+def test_model_level_reasoning_and_a_vanished_endpoint_block():
+    assert run([SLUG], {SLUG: live(lambda d: d.update(reasoning={"mandatory": True}))})[0] == 1
+    assert run([SLUG], {SLUG: live(lambda d: d["endpoints"].pop(0))})[0] == 1
+
+
+def test_supported_parameters_compare_as_a_set():
+    status, _, _ = run([SLUG], {SLUG: live(lambda d: ep(d)["supported_parameters"].reverse())})
+    assert status == 0
+
+
+@pytest.mark.parametrize("mutate,field", [
+    (lambda d: ep(d)["pricing"].update(prompt="0.1"), "pricing.prompt"),
+    (lambda d: ep(d)["pricing"].update(web_search="1"), "pricing.web_search"),
+    (lambda d: ep(d).update(status=-3), "status"),
+    (lambda d: d["endpoints"].append({"tag": "newhost/fp8", "provider_name": "New"}), "endpoint"),
+    (lambda d: ep(d).update(uptime_last_5m=1.0), None),              # neither blocking nor advisory
+])
+def test_advisory_fields_do_not_block(mutate, field):
+    status, text, _ = run([SLUG], {SLUG: live(mutate)})
+    assert status == 0 and "0 blocking" in text
+    if field:
+        assert f" {field}:" in text and "1 advisory" in text
+    else:
+        assert "0 advisory" in text
+
+
+def test_advisory_plus_blocking_exits_1_and_unchecked_exits_2():
+    both = live(lambda d: (ep(d)["pricing"].update(prompt="0.1"), ep(d).update(quantization="fp4")))
+    assert run([SLUG], {SLUG: both})[0] == 1
+    status, text, _ = run([SLUG], {SLUG: D.CheckError("HTTP 503")})
+    assert status == 2 and "not checked" in text
+    assert run([SLUG], {SLUG: {"data": {"id": SLUG}}})[0] == 2     # no endpoints list
+    assert run(["nobody/nothing"], {"nobody/nothing": live()})[0] == 2   # no frozen snapshot
+
+
+def test_every_snapshot_is_fetched_exactly_once_by_default():
+    slugs = D._snapshot_slugs()
+    assert SLUG in slugs and len(slugs) == len(set(slugs)) >= 6
+    responses = {s: copy.deepcopy(OR.load_snapshot(s)["response"]) for s in slugs}
+    status, _, calls = run(None, responses)
+    assert status == 0 and len(calls) == len(slugs) == len(set(calls))
+
+
+@pytest.mark.parametrize("slug", ["../etc/passwd", "a/b?x=1", "a/b#f", "noslash", "a/../b", "https://evil/x"])
+def test_bad_slugs_are_refused_without_a_fetch(slug):
+    status, _, calls = run([slug], {})
+    assert status == 2 and calls == []
+
+
+def test_fetch_refuses_other_hosts_and_plain_http_before_any_request(monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("no request may be made")
+    monkeypatch.setattr(D.urllib.request, "build_opener", boom)
+    for url in ("http://openrouter.ai/api/v1/models/a/b/endpoints", "https://openrouter.ai.evil/x",
+                "https://evil.example/api/v1/models/a/b/endpoints"):
+        with pytest.raises(D.CheckError):
+            D.fetch_public(url)
+
+
+def test_redirects_are_refused():
+    with pytest.raises(D.CheckError, match="redirect refused"):
+        D._NoRedirect().redirect_request(None, None, 302, "Found", {}, "https://evil.example/")
+
+
+def test_request_carries_no_key_and_has_a_timeout(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-v1-SHOULD-NEVER-BE-READ")
+    seen = {}
+
+    class Resp:
+        status = 200
+
+        def read(self, n):
+            return json.dumps({"data": {"endpoints": []}}).encode()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    class Opener:
+        def open(self, req, timeout=None):
+            seen["headers"] = dict(req.header_items())
+            seen["timeout"] = timeout
+            seen["method"] = req.get_method()
+            return Resp()
+    monkeypatch.setattr(D.urllib.request, "build_opener", lambda *h: (seen.setdefault("handlers", h), Opener())[1])
+    D.fetch_public(D.endpoints_url(SLUG))
+    assert seen["method"] == "GET" and seen["timeout"] == D.TIMEOUT_S > 0
+    assert not any(k.lower() == "authorization" for k in seen["headers"])
+    assert "SHOULD-NEVER" not in json.dumps(seen["headers"])
+    assert any(isinstance(h, D._NoRedirect) for h in seen["handlers"])
+
+
+def test_non_json_and_non_object_responses_are_refused(monkeypatch):
+    for payload in (b"<html>", b"[1,2]", b"\xff\xfe"):
+        class Resp:
+            status = 200
+
+            def read(self, n, p=payload):
+                return p
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        class Opener:
+            def open(self, req, timeout=None):
+                return Resp()
+        monkeypatch.setattr(D.urllib.request, "build_opener", lambda *h: Opener())
+        with pytest.raises(D.CheckError):
+            D.fetch_public(D.endpoints_url(SLUG))
+
+
+def test_the_script_source_never_touches_the_key_or_env_file_or_writes():
+    src = open(D.__file__).read()
+    code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith(("#",)))
+    body = code.split('"""', 2)[2]                                  # past the module docstring
+    for banned in ("OPENROUTER_API_KEY", ".env", "os.environ", "getenv", "write_text", "write_bytes",
+                   "Authorization", "import os"):
+        assert banned not in body, banned
+    assert not re.search(r"(?<![.\w])open\(", body)                  # no builtin open(): no file writes

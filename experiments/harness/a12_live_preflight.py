@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """A12 live preflight (P2 step 8) — a few PAID calls through the canonical backends, hard-capped at $0.40.
 
+LIFECYCLE: one-shot. It produced `experiments/harness/evidence/a12_preflight_2026-09-29.json`, and it is kept for
+provenance next to that evidence. The K2 preflight (`k2_preflight.py`) is its successor for the uniformity roster.
+
 NOT run by default. Without `--live` it prints the plan and the worst-case reservation and exits WITHOUT reading
 any key. Run it only after the `@security` key-handling review (P2 step 8a) has cleared it.
 
