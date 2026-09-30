@@ -976,8 +976,7 @@ def test_the_execution_identity_is_rechecked_before_paid_work():
         except RuntimeError:
             pass
     finally:
-        open(p, 'wb').write(orig)
-        subprocess.run(['git', '-C', S.BA, 'checkout', '--', rel], capture_output=True)
+        open(p, 'wb').write(orig)                 # restore the bytes; no git checkout, which could discard edits in a live repo
     S.require_verified_harness()
 
 
