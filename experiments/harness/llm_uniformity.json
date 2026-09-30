@@ -1,6 +1,6 @@
 {
   "schema": "baseagent.llm-uniformity/v1",
-  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (K2 preflight covers it outside the manifest). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest.",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (K2 preflight covers it outside the manifest). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat).",
   "standard": {
     "provisional": true,
     "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
@@ -206,70 +206,6 @@
       },
       "params_digest": "8c6083165d7a121df840e14270eaa9cae8b709f3203bb6b7a4be8a714a18b4b9",
       "context_digest": "25ffcb6c36fe8469150e3e473f6ff47886996d476894a0393098a0ed32d47943"
-    },
-    {
-      "model": "qwen3-14b",
-      "condition": "core",
-      "backend": "chat",
-      "slug": "qwen/qwen3-14b",
-      "endpoint": "deepinfra/fp8",
-      "open_weights": true,
-      "snapshot": {
-        "file": "qwen__qwen3-14b.endpoints.json",
-        "sha256": "0c9a477564b6b8aaf684460779bdb89b300a55ca8aaf0dbf1e14b5c828a258ef"
-      },
-      "profile": {
-        "provider": "deepinfra/fp8",
-        "slug": "qwen/qwen3-14b",
-        "temperature": 1.0,
-        "top_p": 1,
-        "frequency_penalty": 0,
-        "presence_penalty": 0,
-        "top_k": 0,
-        "min_p": 0,
-        "seed_policy": {
-          "rule": "call-identity-v1"
-        },
-        "max_tokens": 8,
-        "reasoning": {
-          "enabled": false
-        }
-      },
-      "params_digest": "2f0c948767d62fedae7b50303cdd5f3fc3e11b0ede8def4fff58b858735598e6",
-      "context_digest": "45fdde5de75c4b091209be4f135ab4b22f48f1d9ab88ae6ccabd1e141b685838",
-      "note": "R14 research caveat: Qwen3-14B thinks by default [HF model card, https://huggingface.co/Qwen/Qwen3-14B]; reasoning {'enabled': false} is sent (the form DeepInfra documents as equal to effort 'none', https://docs.deepinfra.com/chat/reasoning), but that DeepInfra maps it to enable_thinking=False for this model is UNVERIFIED until the K2 preflight item P2 (zero reasoning tokens, no reasoning text, no <think> block)."
-    },
-    {
-      "model": "qwen3-14b",
-      "condition": "t0",
-      "backend": "chat",
-      "slug": "qwen/qwen3-14b",
-      "endpoint": "deepinfra/fp8",
-      "open_weights": true,
-      "snapshot": {
-        "file": "qwen__qwen3-14b.endpoints.json",
-        "sha256": "0c9a477564b6b8aaf684460779bdb89b300a55ca8aaf0dbf1e14b5c828a258ef"
-      },
-      "profile": {
-        "provider": "deepinfra/fp8",
-        "slug": "qwen/qwen3-14b",
-        "temperature": 0.0,
-        "top_p": 1,
-        "frequency_penalty": 0,
-        "presence_penalty": 0,
-        "top_k": 0,
-        "min_p": 0,
-        "seed_policy": {
-          "rule": "call-identity-v1"
-        },
-        "max_tokens": 8,
-        "reasoning": {
-          "enabled": false
-        }
-      },
-      "params_digest": "054752e50fe4a868c76f6379322984d685ee27451b051ce0fb930089a47e0874",
-      "context_digest": "45fdde5de75c4b091209be4f135ab4b22f48f1d9ab88ae6ccabd1e141b685838",
-      "note": "R14 research caveat: Qwen3-14B thinks by default [HF model card, https://huggingface.co/Qwen/Qwen3-14B]; reasoning {'enabled': false} is sent (the form DeepInfra documents as equal to effort 'none', https://docs.deepinfra.com/chat/reasoning), but that DeepInfra maps it to enable_thinking=False for this model is UNVERIFIED until the K2 preflight item P2 (zero reasoning tokens, no reasoning text, no <think> block)."
     },
     {
       "model": "gpt-4o-mini",

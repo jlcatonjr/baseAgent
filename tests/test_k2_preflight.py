@@ -111,7 +111,7 @@ def test_key_never_appears_in_the_evidence(manifest, tmp_path):
 
 
 def test_evidence_holds_meta_only(manifest, tmp_path):
-    K.run_live(manifest, FAKE_KEY, FakeTransport(), evidence_dir=tmp_path, only=["qwen3-14b", "jev-1.13"])
+    K.run_live(manifest, FAKE_KEY, FakeTransport(), evidence_dir=tmp_path, only=["mistral-small-3.2-24b-instruct", "jev-1.13"])
     text, md = _read(tmp_path)
     ev = json.loads(text)
     assert set(ev) == {"schema", "date", "run_seed", "condition", "manifest_sha256", "cap_usd", "ceiling_usd",
@@ -125,13 +125,12 @@ def test_evidence_holds_meta_only(manifest, tmp_path):
     for banned in ("headers", "argv", "environ", "Traceback", "Authorization", str(pathlib.Path.home()),
                    str(K.REPO), "You are a buyer"):             # no prompt text either
         assert banned not in text and banned not in md
-    qwen = next(m for m in ev["models"] if m["model"] == "qwen3-14b")
-    assert qwen["session"] == "assert_session: ok"
-    assert qwen["summary"]["answers"]["P2"]["zero_reasoning_tokens"] == "yes"
-    assert qwen["summary"]["missing_provider_identical"] == 0 and qwen["summary"]["provider_verdicts"] == ["match"]
+    ms = next(m for m in ev["models"] if m["model"] == "mistral-small-3.2-24b-instruct")
+    assert ms["session"] == "assert_session: ok"
+    assert ms["summary"]["missing_provider_identical"] == 0 and ms["summary"]["provider_verdicts"] == ["match"]
     jev = next(m for m in ev["models"] if m["model"] == "jev-1.13")
     assert jev["summary"]["model_verdicts"] == ["match"] and jev["summary"]["model_dated_suffix"] == [True]
-    assert ev["run_seed"] == K.RUN_SEED and "| qwen3-14b | deepinfra/fp8 | DeepInfra |" in md
+    assert ev["run_seed"] == K.RUN_SEED and "| mistral-small-3.2-24b-instruct | deepinfra/fp8 | DeepInfra |" in md
 
 
 def test_evidence_is_never_overwritten(manifest, tmp_path):

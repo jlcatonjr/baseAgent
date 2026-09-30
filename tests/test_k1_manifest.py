@@ -34,13 +34,13 @@ def has(fs, *needles):
 
 # ------------------------------------------------------------------------------------------ the committed manifest
 ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
-          ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"), ("qwen3-14b", "deepinfra/fp8"),
+          ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"),
           ("gpt-4o-mini", "openai"), ("claude-haiku-4.5", "amazon-bedrock/global")}
 
 
 def test_committed_manifest_passes():
     v = U.check_manifest(MANIFEST_PATH)
-    assert v == {"ok": True, "failures": [], "entries": 11}
+    assert v == {"ok": True, "failures": [], "entries": 9}
 
 
 def test_committed_manifest_is_the_k2_provisional_roster(manifest):

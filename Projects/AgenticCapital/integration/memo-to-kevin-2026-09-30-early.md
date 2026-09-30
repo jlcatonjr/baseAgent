@@ -68,20 +68,23 @@ I want every model's parameters to be uniform and provable. The rules:
 For haiku, Anthropic rejects `temperature` and `top_p` together. So haiku is sent `top_p: 1`, and its
 documented temperature default of 1.0 applies.
 
-## 4. The model roster (provisional; the conformance check is still running)
+## 4. The model roster (provisional; the conformance check has passed for every model listed)
 
 | Slot | Model @ pinned endpoint | Change from your spec |
 |---|---|---|
 | open weights | llama-3.1-8b @ `deepinfra/fp8` | — |
 | open weights | mistral-nemo @ `deepinfra/fp8` | pin chosen |
 | open weights | mistral-small-3.2-24b @ `deepinfra/fp8` | **replaces qwen-2.5-7b.** Its only provider does not state its precision |
-| open weights | qwen3-14b @ `deepinfra/fp8` | added. **Caveat:** its thinking is on by default; whether "off" is honoured is verified in the preflight |
+| ~~open weights~~ | ~~qwen3-14b @ `deepinfra/fp8`~~ | **tried and removed.** DeepInfra ignores "thinking off" for it (the preflight showed reasoning tokens on every call) |
 | small closed | gpt-4o-mini @ `openai` | **replaces gpt-5-nano.** gpt-5-nano rejects `temperature` and `top_p`, has mandatory reasoning, and reasoning tokens eat the 8-token cap. gpt-4o-mini carries the `top_k`/`min_p` exception |
 | frontier | claude-haiku-4.5 @ `amazon-bedrock/global` | kept; served via Bedrock, where `top_k` has a documented default (same price) |
 | decisions-only | Jev-1.13 | unchanged; your instruction sentence is adopted |
 
-Before any screen, each model passes an upfront conformance check. The check covers the snapshot, the
-documentation and a small capped live preflight (≤ $0.30 in total).
+Every model above has passed an upfront conformance check: its snapshot, its documentation and a small live
+preflight, which cost $0.004. Every provider and model string matched what we expected, and no report went
+missing on repeated, cache-prone calls. So I am not proposing any cap on missing model reports now; that stays
+open if the screens show otherwise. The full evidence is in
+`experiments/harness/evidence/k2_preflight_2026-09-30.*`.
 
 ## 5. Your other items
 
