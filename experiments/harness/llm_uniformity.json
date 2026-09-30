@@ -302,6 +302,64 @@
       "params_digest": "e63c2904ced12f3b6d398d5b1e076d573ed9d6f0d03fe1886222e24dcac80da3",
       "context_digest": "d869d5d2cd71e05688ebadee0b2a850af9711e5f1b9b89fa89dee32648ca153e",
       "note": "R20 (Jim, 2026-09-30): the haiku t0 carve-out. Sends temperature 0 alone and no top_p (Haiku 4.5 rejects temperature with top_p); top_p then takes Bedrock's documented default 0.999, not the standard's 1, covered by the t0-scoped top_p policy exception (Anthropic models on Amazon Bedrock only)."
+    },
+    {
+      "model": "gemma-3-27b-it",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "google/gemma-3-27b-it",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "google__gemma-3-27b-it.endpoints.json",
+        "sha256": "029ddf1327e86abbd90c81640640f26ca09b27580f339cc61ebb11ae92239928"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "google/gemma-3-27b-it",
+        "temperature": 1.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "c17affde3069b0988dec885a370271bfd7d1f3c8a849c3823810f5b7eeff1748",
+      "context_digest": "d32ec466c838c2d46f15cf58e2a02340a7d3fefa97bb719d2b406f2494c197df",
+      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Conformance preflight: see experiments/harness/evidence/k11_gemma_preflight_2026-09-30.*"
+    },
+    {
+      "model": "gemma-3-27b-it",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "google/gemma-3-27b-it",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "google__gemma-3-27b-it.endpoints.json",
+        "sha256": "029ddf1327e86abbd90c81640640f26ca09b27580f339cc61ebb11ae92239928"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "google/gemma-3-27b-it",
+        "temperature": 0.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "4b18e80864ff6cdf202c3d604ed45478507838daf3e1de5e2175155bf89f04e3",
+      "context_digest": "d32ec466c838c2d46f15cf58e2a02340a7d3fefa97bb719d2b406f2494c197df",
+      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Conformance preflight: see experiments/harness/evidence/k11_gemma_preflight_2026-09-30.*"
     }
   ],
   "provider_fixed": [
@@ -384,6 +442,14 @@
       "source": "Anthropic, Thinking overview: extended thinking is enabled only by the thinking field; without it, off (https://platform.claude.com/docs/en/build-with-claude/thinking)",
       "not_sendable_reason": "R17 sends top_p only; the omitted case is documented off, whereas how OpenRouter translates reasoning {'enabled': false} for a Bedrock-served Claude is not documented in the K2 conformance table's sources. The K2 live preflight P3 (2026-09-30) observed no thinking output (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md)",
       "approver": "Jim",
+      "date": "2026-09-30"
+    },
+    {
+      "model": "gemma-3-27b-it",
+      "endpoint": "deepinfra/fp8",
+      "parameter": "reasoning",
+      "value": "none",
+      "source": "snapshot google__gemma-3-27b-it.endpoints.json (sha256 4d364aca1e763d6e…, fetched 2026-09-30T13:19:12Z): the deepinfra/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model); re-verified by the K1 X7 drift check",
       "date": "2026-09-30"
     }
   ],

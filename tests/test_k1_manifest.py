@@ -37,13 +37,13 @@ def has(fs, *needles):
 
 # ------------------------------------------------------------------------------------------ the committed manifest
 ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
-          ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"),
+          ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"), ("gemma-3-27b-it", "deepinfra/fp8"),
           ("gpt-4o-mini", "openai"), ("claude-haiku-4.5", "amazon-bedrock/global")}
 
 
 def test_committed_manifest_passes():
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
-    assert v == {"ok": True, "failures": [], "entries": 10}
+    assert v == {"ok": True, "failures": [], "entries": 12}
 
 
 # ------------------------------------------------------------------------------------------ B2: the policy pin
