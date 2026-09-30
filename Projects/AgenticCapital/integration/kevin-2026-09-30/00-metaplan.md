@@ -1,0 +1,174 @@
+# Metaplan: response to Kevin's round-7 letter (2026-09-30)
+
+- **Date:** 2026-09-30 · **Owner:** baseAgent orchestrator for James Caton (harness) · **Status:** REVISED v2
+  (after `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` plan reviews, 2026-09-30;
+  revision log in §9). **Jim's selections recorded 2026-09-30** (`K6-decisions-2026-09-30.md` §3; plan
+  consequences in K1 §7, K2 §8, K5 §3). Approved to start: K3 F1/F2/F4 and K2 steps 1–3.
+- **Written for:** James Caton (who decides), Kevin Vallier (simulation; GitHub `selfreferencing`; they/them),
+  John Schuler (drafting), and the agents that will carry out the plans.
+- **Source:** Kevin's letter of 2026-09-30, written by Kevin's Claude at Kevin's request. It reports red-team
+  rounds 6–7, answers the decisions packet (`../P0-decisions-packet.md`), and asks Jim for two things before any
+  model's screen.
+- **Predecessor:** `../00-metaplan.md` (P0–P6, complete 2026-09-29). Tag `harness-a12-v1` → `06fdbc7`.
+
+## 1. What Kevin's letter asks of us, item by item
+
+| # | Letter item | Kind | Plan |
+|---|---|---|---|
+| L1 | Re-pinned to `harness-a12-v1`. `augment/backends/{openrouter,reply,__init__}.py` and `snapshots/` added to the pinned files. 44,000 control runs identical | Information. It sets the scope of the next re-pin | K5 |
+| L2 | Unreported provider: the receipt is counted but not used; the run halts only on a *reported*, different provider or model. Jev must always report both. Every reported value must match the snapshot's `provider_name` and the model slug (exactly, or with a dated suffix) | Kevin's decision, departing from our recommendation. Kevin and Jim decide whether to accept it | K6-D2; K1 X8 (a source-side checker Kevin can call) |
+| L3 | Cost labels per receipt; estimated and reported dollars kept apart | done by Kevin; acknowledge | K6 |
+| L4 | `run_controls.py` bug fixed | done by Kevin; acknowledge | K6 |
+| L5 | `models/cda` attribution to `84042e9` confirmed | done; record | K6 |
+| L6 | Jev instruction sentence proposed | decision for Jim and Kevin | K6-D6 |
+| L7 | Four findings to close at the source: `endpoint_prices`, invalid usage dropped silently, Jev probability keys unchecked, a shallow profile copy | harness fixes | K3 |
+| L8 | **Before any screen:** snapshots for `mistral-nemo`, `qwen-2.5-7b`, `gpt-5-nano` and the frontier model (probably `claude-haiku-4.5`, reasoning off), plus the provider and model strings each API reports | harness deliverable plus a capped live preflight | K2 |
+| L9 | **Before any screen:** Jim's decision on A12 item 7 (`run_period`), ideally in the same commit. Deferring it is acceptable | Jim's decision, then optional implementation | K6-D1, K4 |
+| L10 | Kevin sends the updated experiment folder after round 8 | future intake | K7 |
+| L11 | Hayek: Kevin will find out what Smith's complete-information subjects saw | nothing for us; registry rows stay `build` | K6 (record) |
+
+**Operator directive (Jim, 2026-09-30):** build mechanisms that keep **LLM parameters uniform across
+execution**. Every call, run, worker process and covered code path sends exactly the frozen, reviewed
+parameters. Any difference is a declared, recorded deviation. **This is K1.** It works through these
+mechanisms:
+- a deep freeze;
+- a two-digest seal checked before every call;
+- a manifest of variants, keyed by (model, profile variant), with declared deviations and path coverage;
+- a session assertion for each worker;
+- strict-mode Python↔Node parity;
+- a drift check with blocking and advisory fields.
+
+## 2. The plans
+
+| Plan | Scope | Main outputs | Waits for |
+|---|---|---|---|
+| **K1** LLM parameter uniformity | The mechanisms above; the expected-service checker; README ceiling | `openrouter.py`, `augment/backends/uniformity.py`, `experiments/harness/llm_uniformity.json`, `check_snapshot_drift.py`, Node `strictProfile` (opt-in), tests | K3 (code); K6-D3a (manifest values) |
+| **K2** Snapshots and preflight | Four snapshots; pin criteria; a capped preflight (which also measures missing reports on cache hits); the strings table | 4 snapshots, `k2_preflight.py`, evidence JSON, strings table | K6-D4/D5/D7/D8 (Kevin's pre-tag answers), K1 |
+| **K3** Backend source fixes | F1–F4, with invalid Jev replies surfaced by a typed marker (Kevin chooses, K6-D9) | `openrouter.py`, `tests/test_openrouter_k3.py` | nothing: can start once the Rule 9 CSVs exist |
+| **K4** A12 item 7 | Decision memo (recommendation: defer); if adopted, an opt-in driver with parity | decision; if adopted, `models/zi_traders.py` (additive) | K6-D1 |
+| **K5** One tag and re-pin | `harness-a12-v2` bundling K1–K3 (+K4 if adopted); regression; security scan; manifest, including the changes Kevin must accept | tag, `../harness-a12-v2-repin.md` | K1–K4, Kevin's pre-tag answers, Jim's approval to push |
+| **K6** Decisions and pre-tag query | P0 addendum (five answers); decisions K6-D1 to D9; the pre-tag query to Kevin (Jim sends it) | P0 addendum, `K6-decisions-2026-09-30.md`, `K6-pretag-query-to-kevin.md` | Jim |
+| **K7** Round-8 folder intake | Security-gated as-is merge; Kevin's suite in a clean, keyless, offline worktree; pin check; own close-out | merge, intake record | Kevin's delivery |
+| **K8** Reply and close-out | Reply memo (Jim sends it), STATUS, summary, final `@conflict-auditor` | memo, summary | K5, K6 |
+
+**Decisions (defined in K6):**
+- **Jim:** K6-D1 (item 7), K6-D5 (spend cap).
+- **Jim and Kevin:** K6-D2 (unreported provider), K6-D3a (common settings; before the tag), K6-D3b (digests in
+  `meta`), K6-D3c (unsent parameters), K6-D4 (provider pins; before the tag), K6-D6 (Jev sentence).
+- **Kevin:** K6-D7 (frontier model; before the tag), K6-D8 (`reasoning` profile key; before the tag), K6-D9
+  (invalid Jev reply; before the tag).
+
+## 3. Dependencies and order
+
+```
+K6 (Jim decides D1, D5; drafts pre-tag query) ──► Jim sends query ──► Kevin answers D3a, D4, D7, D8, D9
+K2 steps 1–3 (snapshots, no key) ─────────────► informs D4/D8 in the query
+K3 (source fixes) ──► K1 (seal, manifest schema, parity, drift) ──► K2 steps 4–9 (profiles, preflight) ◄── Kevin's answers, D5
+K6-D1 ──► K4 (only if adopted; merges into ac-k-harness)
+K1 + K2 + K3 (+K4) + Kevin's answers ──► K5 tag harness-a12-v2 (push after Jim approves) ──► K8 reply
+Kevin's round-8 folder ──► K7 (independent of K5; its pin check waits for K5)
+```
+
+The lanes:
+- **Start now:** K6 (drafts, then Jim), K3, and K2 steps 1–3 (public, unauthenticated fetches).
+- **After K3:** K1's code.
+- **After Kevin's answers and K1:** K2's profiles and live preflight.
+- **Last:** K5, which waits for everything so that Kevin re-pins once.
+
+## 4. Shared-file map
+
+| File or area | Owner | Rule |
+|---|---|---|
+| `augment/backends/openrouter.py` | K3, then K1 | one branch `ac-k-harness`; K3 first; nobody else edits it |
+| `augment/backends/reply.py`, `__init__.py` | K1 (only if an export is needed) | pinned by Kevin; covered by K5's re-pin |
+| `augment/backends/uniformity.py` | K1 | new; pure functions; no network, no key |
+| `augment/backends/snapshots/` | K2 | new files only; the two existing ones stay byte-identical |
+| `experiments/harness/llm_uniformity.json` | K1 (schema, existing variants), K2 (new variants) | outside Kevin's pinned set; K5 offers to pin it |
+| `experiments/harness/check_snapshot_drift.py` | K1 | outside `scripts/` |
+| `experiments/harness/k2_preflight.py`, `experiments/harness/evidence/k2_*.json` | K2 | evidence scanned before commit |
+| `experiments/battery/openrouter_backend.mjs` | K1 | opt-in `strictProfile` only; the default path stays byte-identical |
+| `models/zi_traders.py` | K4, only if adopted | additive and opt-in |
+| `augment/manager.py` and Kevin's other original pinned files | nobody | untouched |
+| `Projects/AgenticCapital/experiment1/**` | K7 (merge only) | Kevin's; read-only |
+| `integration/kevin-2026-09-30/K6-decisions-2026-09-30.md`, `K6-pretag-query-to-kevin.md` | K6 (K2 supplies the D4 table and D8 evidence) | |
+| `integration/kevin-2026-09-30/K4-run-period-spec.md` | K4 (only if adopted) | |
+| `integration/P0-decisions-packet.md` | K6 | addendum only |
+| `integration/harness-a12-v2-repin.md` | K5 | |
+| `integration/memo-to-kevin-and-john-2026-09-30.md`, `Projects/AgenticCapital/STATUS.md` | K8 | |
+| `tests/test_*.py` | the plan that adds them | new files only |
+| `references/security-decisions.log.csv` | orchestrator | append only |
+| `tmp/by-week/2026-W40/k-*.steps.csv`, `k-metaplan.plan.md` | orchestrator | Rule 9 tracking |
+
+## 5. Gates
+
+- **Human decisions:** see §2. The pre-tag answers from Kevin gate K2 step 4 and K5. K6-D5 gates K2's live
+  calls. K6-D1 gates K4.
+- **Security (`@security`, plan review 2026-09-30: all plans CONDITIONAL, none HALTed, nothing cleared yet):**
+  - K1: a header allowlist in the digests; a keyless, write-free drift check.
+  - K2: a `.env` parser; `key=`, never in `os.environ`; a worst-case pre-call cap including retries; parsed
+    `meta` only in evidence; a scan before commit.
+  - K3: error text names fields, never values; confirm whether the echoed key was real.
+  - K5: a scan of every changed file; `.env` not staged; no force push; Jim's recorded approval.
+  - K7: a clean, keyless, offline worktree; a diff review for execution risk; path restriction; archive checks.
+- **Hygiene:** `@code-hygiene` on `ac-k-harness` before merge (Rule 2).
+- **Spend:** only K2 spends. The cap is a **formula**: 2 × the worst case computed from the frozen snapshots'
+  prices, with a **hard ceiling of $0.30** (5 chat models × at most 4 calls, plus Jev × 1). It was approved by
+  Jim on 2026-09-30 as a new approval, separate from the 2026-09-29 $1 approval. It is enforced in code before each call, against
+  the worst case, and actual spend is reported.
+- **Re-pin discipline:** nothing is tagged until K1–K3 are complete, K4 is decided, and Kevin's pre-tag answers
+  are recorded. That way Kevin re-pins once.
+
+## 6. Verification ladder
+
+1. Unit tests, including Kevin's reproductions as regression tests (K3) and every seeded manifest defect (K1).
+2. Root `pytest` shows no new failures. The 18 failures already on `main` are listed in
+   `../P1-merge-kevin-branches.plan.md` step 5.
+3. `experiments/harness/a12_compat_check.py` against Kevin's real client, and byte-identity of `meta` on
+   well-formed replies against Kevin's recorded receipts.
+4. Strict-mode Python↔Node parity (chat and Jev); the battery's default path unchanged; the drift check.
+5. The live preflight within the cap (K2).
+6. After Kevin re-pins: their 136 tests and the control-identity check (K7 and Kevin's side).
+
+## 7. Coordination protocol
+
+- **Branches:** `ac-k-harness` (K3 → K1 → K2's snapshots, manifest rows and preflight evidence);
+  `ac-k4-runperiod` (only if adopted, merged into `ac-k-harness`); `ac-k7-intake`. Fetch `main` before each
+  merge.
+- **Rule 9:**
+  - Pointer file: `tmp/by-week/2026-W40/k-metaplan.plan.md`.
+  - Trackers: `k-metaplan.steps.csv` (this planning session) and `k-k1.steps.csv` to `k-k8.steps.csv`, generated
+    from each plan's step table before any step runs.
+  - Review cadence: the recorded P0–P6 deviation is reused. `@adversarial` and `@conflict-auditor` review every
+    plan before implementation (done, v1 → v2) and at each merge-ready milestone. A step that changes scope
+    triggers an immediate re-review.
+- **Kevin's files:** read-only. Anything touching Kevin's code, config or pre-registered keys is asked in the K6
+  pre-tag query or offered in K8, never done for them.
+- **Sending:** no agent sends anything to Kevin or John. Jim sends the pre-tag query (K6) and the reply (K8).
+
+## 8. Out of scope
+
+- Paid Experiment 1 screens or runs.
+- Edits to Kevin's simulation or configuration.
+- The capacity, rent and entry layer.
+- P6 follow-ups not raised by this letter: a lazy `readKey()`, splitting `model-hosts.mjs`, the DGA baseline,
+  the `endojs-schelling` trace.
+- The 18 test failures already on `main`.
+- Smith (1982) verification (Kevin's).
+- Bringing the battery's default Node/WASM path under the uniformity guarantee. It is declared outside the
+  guarantee in K1.
+
+## 9. Revision log (v1 → v2, 2026-09-30)
+
+| Source | Finding | Change |
+|---|---|---|
+| `@adversarial` 1 | Kevin's agreement was sought only after the tag that depends on it | K6 pre-tag query (Jim sends); K2 step 4 and K5 gated on the answers |
+| `@adversarial` 2 | `reasoning` is not one of Kevin's pre-registered profile keys | new K6-D8 (Kevin) |
+| `@adversarial` 3 | Raising `BackendError` on an invalid Jev reply turns an "unusable reply" into retried paid calls and a halt | K3 F3 now returns an empty reply with `reply_invalid`; K6-D9 lets Kevin choose; K5 lists the changes Kevin must accept |
+| `@adversarial` 4, `@technical-validator` | The parity claim was overstated: Node sends `usage.include`, has no `reasoning`, and its Jev path differs | K1 X6: `strictProfile` covers chat, Jev and reasoning; the battery's default path is declared outside the guarantee |
+| `@adversarial` 5 | The digest mixed code and parameters; it compared mutable state; it had no run- or process-level binding | K1 X2 (`params_digest` plus `context_digest`, frozen canonical bytes, headers and URL checked), X4 keyed by variant, X5 `assert_session` |
+| `@adversarial` 6 | D2's premise does not hold for Jev | K6-D2 corrected; any cap on missing reports is set from K2's measurement |
+| `@adversarial` 7 | Drift on price or status would force a re-tag | K1 X7 splits blocking from advisory fields; no automatic re-tag |
+| `@adversarial` 8 | K4's deferral is sound; the config still reads `7cc1600` | the reference sha256 for `ac_sim.py` goes into K5; K6 and K7 note the config |
+| `@technical-validator` | G1, G5 and F2 were misdescribed; the F4 test could not fail at the tag | K1 §1 and K3 §1 corrected; the F4 test targets `.profile` |
+| `@security` | Conditions for K1, K2, K3, K5 and K7 | written into each plan and §5 |
+| `@conflict-auditor` 1–14 | ID clashes, counts, branches, file owners, K5's gate, the P1 citation, who decides, spend approval, missing Rule 9 files, K7's close-out | IDs are now `K6-D*` and K1 uses `X*`; counts fixed (five answers; 5 chat models + Jev); branches and owners added; K5's gate includes K2 steps 7–9; citation fixed; "who decides" follows P0; D5 is a new approval; pointer file and per-plan CSVs added; K7 has its own close-out |
