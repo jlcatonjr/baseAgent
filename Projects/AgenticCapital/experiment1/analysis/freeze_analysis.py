@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """freeze_analysis.py: record the analysis freeze (spec Part B, B1 item 4): plan/ANALYSIS_FROZEN.json holds the
 hash of the analysis code (analyze.analysis_files(): analysis.py, analyze.py, config/analysis_v6.json, the experiment
-configuration and sim/service.py, as analyze.analysis_code_hash) and
+configuration and service.py, followed to the harness's production layer, K-e, as analyze.analysis_code_hash) and
 each file's own hash. The final comparator block (run_controls.py --final) and every model's plan require it. It is
 published atomically and never overwritten. Run only after Kevin's decisions and the approval of Parts A to D."""
 import os, sys, json, time, hashlib, tempfile

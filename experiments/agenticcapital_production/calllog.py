@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""calllog.py v11: a durable record of standalone model calls (the reliability screen and the reversed-menu
+"""calllog.py v11 (moved from Experiment 1's sim/ into the harness, K9 step 3, unchanged in behaviour): a durable record of standalone model calls (the reliability screen and the reversed-menu
 diagnostic), round-5 repairs.
 
-The record is a JSON-lines file in the journal format of ac_sim: a header binding it to the model profile, to the
+The record is a JSON-lines file in the journal format of journal.py: a header binding it to the model profile, to the
 set of items asked, and to the code (the simulation's identity and the hashes of this file and of the caller's
 module); a session record for every start and resumption; and for every call a request (run-unique request id, the
 item's key, the prompt hash, the prompt text the first time that hash appears) synced to disk before the call and a
@@ -13,11 +13,12 @@ is bound to its prompt: asking it again with another prompt hash, or with text t
 refused, and a saved reply is returned only for the same prompt. An item with a received reply is never asked again;
 a request without a receipt is an attempt of unknown outcome. An optional gate (the paid-run coordinator) reserves
 and settles each call's cost and checks each receipt's provider."""
-import os, sys, time, hashlib
+import os, time, hashlib
 from collections import defaultdict
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import ac_sim as S
+from . import science
+from . import journal as J
+
+S = science()                                   # the experiment's simulation (bound when ac_sim was imported)
 
 
 class CallLogMismatch(Exception):
@@ -38,25 +39,27 @@ def _code_identity(code_files):
 
 
 class CallLog:
+    kind = 'standalone'                                 # K-c: the coordinator tells a call log from a market run by kind
+
     def __init__(self, path, header, aid='diagnostic', code_files=(), gate=None):
         header = dict(header, code=_code_identity(code_files))
         self.path = path; self.aid = aid; self.gate = gate
         self.cohort = gate.current_cohort() if gate is not None and hasattr(gate, 'current_cohort') else None
         recs, fix = ([], None)
         if os.path.exists(path) and os.path.getsize(path) > 0:
-            recs, fix = S.recover_journal(path)             # a torn header alone leaves an empty file: start afresh
+            recs, fix = J.recover_journal(path)             # a torn header alone leaves an empty file: start afresh
         if recs:
             if recs[0].get('j') != 'header':
-                raise S.JournalCorrupt(f'{path}: no header record')
+                raise J.JournalCorrupt(f'{path}: no header record')
             old = {k: v for k, v in recs[0].items() if k != 'j'}
             if old != header:
                 diff = {k: (old.get(k), header.get(k)) for k in set(old) | set(header) if old.get(k) != header.get(k)}
                 raise CallLogMismatch(f'{path} records a different model, item set or code: {sorted(diff)}')
-            self.f = S.Journal(path, fresh=False)
+            self.f = J.Journal(path, fresh=False)
             self.f.write({'j': 'session', 'kind': 'resume', 'runtime': S.RUNTIME, 'wall': time.time(), 'recovered': fix})
         else:
             recs = [dict(header, j='header')]
-            self.f = S.Journal(path)
+            self.f = J.Journal(path)
             self.f.write(recs[0])
             self.f.write({'j': 'session', 'kind': 'start', 'runtime': S.RUNTIME, 'wall': time.time()})
         self.attempts = defaultdict(list); self.reply = {}; self.meta = {}; self.bound = {}; self.texts = set()
@@ -64,22 +67,22 @@ class CallLog:
         for r in recs:
             if r.get('j') == 'req':
                 if r['rid'] in seen_req:
-                    raise S.JournalCorrupt(f"{path}: request id {r['rid']} repeats")
+                    raise J.JournalCorrupt(f"{path}: request id {r['rid']} repeats")
                 if 'text' in r:
                     if hashlib.sha256(r['text'].encode()).hexdigest() != r['ps']:
-                        raise S.JournalCorrupt(f"{path}: request {r['rid']}: its text does not match its prompt hash")
+                        raise J.JournalCorrupt(f"{path}: request {r['rid']}: its text does not match its prompt hash")
                     self.texts.add(r['ps'])
                 if r['ps'] not in self.texts:
-                    raise S.JournalCorrupt(f"{path}: request {r['rid']}: no recorded text for its prompt hash")
+                    raise J.JournalCorrupt(f"{path}: request {r['rid']}: no recorded text for its prompt hash")
                 if self.bound.setdefault(r['key'], r['ps']) != r['ps']:
-                    raise S.JournalCorrupt(f"{path}: item {r['key']} was asked with two different prompts")
+                    raise J.JournalCorrupt(f"{path}: item {r['key']} was asked with two different prompts")
                 if r['key'] in self.reply:
-                    raise S.JournalCorrupt(f"{path}: item {r['key']} was asked again after its reply")
+                    raise J.JournalCorrupt(f"{path}: item {r['key']} was asked again after its reply")
                 seen_req[r['rid']] = r
             elif r.get('j') == 'recv':
                 q = seen_req.get(r.get('rid'))
                 if q is None or r['rid'] in seen_recv or r.get('key') != q['key']:
-                    raise S.JournalCorrupt(f"{path}: receipt {r.get('rid')} names no earlier request of its item, or repeats")
+                    raise J.JournalCorrupt(f"{path}: receipt {r.get('rid')} names no earlier request of its item, or repeats")
                 seen_recv.add(r['rid'])
                 if 'err' in r:
                     self.attempts[q['key']].append(r['err'])

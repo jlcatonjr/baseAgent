@@ -10,10 +10,10 @@ import os, sys, json, glob, tempfile, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
+from experiments.agenticcapital_production import journal as J, decider as DC, identity as ID   # the production layer (K9)
 import screen as SC
 import diagnostics as D
-import calllog as CL
-import llm_runner as R
+from experiments.agenticcapital_production import calllog as CL, llm_runner as R
 from test_ac_sim import PROFILE, MiddleBackend, ScriptBackend, n_options
 
 CHAT = {'provider': 'deepinfra/fp8', 'slug': 'meta-llama/llama-3.1-8b-instruct', 'temperature': 1.0, 'max_tokens': 8}
@@ -26,7 +26,7 @@ class Fixed:
 
     def ask(self, aid, oid, ps, text):
         self.calls += 1
-        return S._Ok(self.rule(text))
+        return DC._Ok(self.rule(text))
 
 
 class Down:
@@ -37,7 +37,7 @@ class Down:
         self.calls += 1
         if self.calls > self.after:
             raise TimeoutError('down')
-        return S._Ok('0')
+        return DC._Ok('0')
 
 
 class CrashNow(BaseException):
@@ -56,7 +56,7 @@ class CrashAfter:
 
 
 def factory(be, profile=PROFILE):
-    return lambda: S.MediatedClient(be, profile)
+    return lambda: DC.MediatedClient(be, profile)
 
 
 # ------------------------------------------------------------------------------------ the screen
@@ -77,7 +77,7 @@ def test_screen_cutoff_and_selection():
 def test_screen_passes_and_fails():
     prompts, _ = SC.select_prompts()
     with tempfile.TemporaryDirectory() as tmp:
-        ok = SC.run_screen(S.MediatedClient(MiddleBackend(), PROFILE), prompts, os.path.join(tmp, 'a.jsonl'))
+        ok = SC.run_screen(DC.MediatedClient(MiddleBackend(), PROFILE), prompts, os.path.join(tmp, 'a.jsonl'))
         assert ok['passed'] and ok['unusable'] == 0 and ok['prompts'] == 240
         k = {'n': 0}
 
@@ -127,7 +127,7 @@ def _pilot_streams(seeds=range(1, 7), cell='LS-B', phase='pilot'):
     out = []
     for seed in seeds:
         r = S.run_one('symmetric', S.llm_arm('LLM-B', PROFILE), None, seed,
-                      client=S.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': cell, 'phase': phase})
+                      client=DC.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': cell, 'phase': phase})
         out.append(r['events'])
     return out
 
@@ -218,7 +218,7 @@ def test_run_cell_publishes_replayed_results_and_skips_done_runs():
 def test_run_cell_resumes_after_a_process_stop_during_a_call():
     with tempfile.TemporaryDirectory() as tmp:
         ref = S.run_one('symmetric', S.llm_arm('LLM-B', PROFILE), None, 3, periods=1,
-                        client=S.MediatedClient(MiddleBackend(), PROFILE))
+                        client=DC.MediatedClient(MiddleBackend(), PROFILE))
         crash = CrashAfter(150)
         try:
             R.run_cell(PROFILE, 'LS-B', 'confirmatory', [3], factory(crash), tmp, periods=1)
@@ -280,15 +280,15 @@ def test_run_cell_refuses_another_model_or_run_under_a_recorded_key():
             assert be.calls == 0
         st = R.run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(be), tmp, periods=1)
         rec = _rows(tmp)[0]
-        start, _ = S.journal_header(os.path.join(tmp, 'LS-B_pilot_9.journal.jsonl'))
+        start, _ = J.journal_header(os.path.join(tmp, 'LS-B_pilot_9.journal.jsonl'))
         assert st['status'] == 'complete' and rec['grid_step'] == start['grid_step'] == 5 and rec['periods'] == 1
 
 
 def test_a_complete_journal_without_a_result_is_published_by_replay():
     with tempfile.TemporaryDirectory() as tmp:
-        jpath = os.path.join(tmp, 'LS-B_pilot_7.journal.jsonl'); j = S.Journal(jpath)
+        jpath = os.path.join(tmp, 'LS-B_pilot_7.journal.jsonl'); j = J.Journal(jpath)
         out = S.run_one('symmetric', S.llm_arm('LLM-B', PROFILE), None, 7, periods=1, journal=j,
-                        client=S.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'},
+                        client=DC.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'},
                         fixture=True)
         j.close()                                                                 # the process stopped before publishing
         be = MiddleBackend()
@@ -296,9 +296,9 @@ def test_a_complete_journal_without_a_result_is_published_by_replay():
         rec = _rows(tmp)[0]
         assert st['status'] == 'complete' and be.calls == 0 and rec['trace_sha'] == out['trace_sha'] and rec['fixture']
     with tempfile.TemporaryDirectory() as tmp:                                    # round 7: provenance on publication
-        jpath = os.path.join(tmp, 'LS-B_pilot_7.journal.jsonl'); j = S.Journal(jpath)
+        jpath = os.path.join(tmp, 'LS-B_pilot_7.journal.jsonl'); j = J.Journal(jpath)
         S.run_one('symmetric', S.llm_arm('LLM-B', PROFILE), None, 7, periods=1, journal=j,
-                  client=S.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'})
+                  client=DC.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'})
         j.close()                                                                 # recorded as a production run
         try:
             R.run_cell(PROFILE, 'LS-B', 'pilot', [7], factory(MiddleBackend()), tmp, periods=1)
@@ -311,7 +311,7 @@ def test_a_journal_stopped_before_its_first_call_is_set_aside_and_restarted():
     with tempfile.TemporaryDirectory() as tmp:
         jpath = os.path.join(tmp, 'LS-B_pilot_5.journal.jsonl')
         start = S.Run('symmetric', S.llm_arm('LLM-B', PROFILE), None, 5, periods=1,
-                      client=S.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'},
+                      client=DC.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'},
                       record=True).events[0]
         open(jpath, 'w').write(S.canon(start) + '\n{"j":"lim')                   # stopped while writing the limits
         st = R.run_cell(PROFILE, 'LS-B', 'pilot', [5], factory(MiddleBackend()), tmp, periods=1)
@@ -374,7 +374,7 @@ def test_provider_drift_halts_at_the_changed_receipt_and_the_halt_persists():
         def ask(self, aid, oid, ps, text):
             self.n += 1
             v = self.version if self.switch is None or self.n <= self.switch else 'v2'
-            return S._Ok(str(n_options(text) // 2), meta={'provider': 'host-a', 'model': v})
+            return DC._Ok(str(n_options(text) // 2), meta={'provider': 'host-a', 'model': v})
     with tempfile.TemporaryDirectory() as tmp:
         st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Served('v1'), tmp, periods=1)
         assert st['status'] == 'complete' and _rows(tmp)[0]['served_by'] == [['host-a', 'v1']]
@@ -384,7 +384,7 @@ def test_provider_drift_halts_at_the_changed_receipt_and_the_halt_persists():
             raise AssertionError('a changed model version was not stopped')
         except R.ProviderDrift:
             assert sw.n == 4                                                      # stopped at the fourth receipt
-        _, pend, _, _ = S.read_journal(os.path.join(tmp, 'LS-B_pilot_2.journal.jsonl'))
+        _, pend, _, _ = J.read_journal(os.path.join(tmp, 'LS-B_pilot_2.journal.jsonl'))
         assert pend['reply'] is not None                                          # the changed receipt is kept
         again = Served('v1')
         for seeds in ([1], [2], [3]):                                             # a published run, the halted run, a new run
@@ -422,7 +422,7 @@ def test_parallel_runs_cannot_overspend_the_call_ceiling_and_one_process_owns_th
         def fac():
             with lock:
                 k['i'] += 1
-                return S.MediatedClient(bes[k['i']], PROFILE)
+                return DC.MediatedClient(bes[k['i']], PROFILE)
         with R.Coordinator(tmp, PROFILE, call_ceiling=150) as co:
             sts = co.run(PROFILE, [('LS-B', 'pilot', 1), ('LS-B', 'pilot', 2)], fac, workers=2, max_calls_per_run=100,
                          periods=1)
@@ -444,7 +444,7 @@ def test_the_dollar_allocation_is_enforced_per_request_and_rebuilt_from_the_reco
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(str(n_options(text) // 2), meta={'cost': 0.0005})
+            return DC._Ok(str(n_options(text) // 2), meta={'cost': 0.0005})
     with tempfile.TemporaryDirectory() as tmp:
         st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1, 2], lambda: Billed(), tmp, periods=1, allocation_usd=0.35,
                         pricing=PRICING)
@@ -487,7 +487,7 @@ def test_a_saved_answer_is_bound_to_its_prompt_and_receipts_must_be_unique():
             try:
                 CL.CallLog(q, hdr)
                 raise AssertionError('a duplicate or orphan receipt was accepted')
-            except S.JournalCorrupt:
+            except J.JournalCorrupt:
                 pass
         assert cl.calls == 1
 
@@ -604,7 +604,7 @@ def test_an_unreported_provider_is_counted_and_never_fixes_or_changes_the_record
 
         def ask(self, aid, oid, ps, text):
             self.n += 1
-            return S._Ok(str(n_options(text) // 2), meta={'provider': self.served(self.n), 'model': 'm1'})
+            return DC._Ok(str(n_options(text) // 2), meta={'provider': self.served(self.n), 'model': 'm1'})
     with tempfile.TemporaryDirectory() as tmp:
         st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Partly(lambda n: None if n <= 3 else 'host-a'), tmp,
                         periods=1)
@@ -627,7 +627,7 @@ def test_every_receipt_records_the_source_of_its_settled_cost():
             self.profile = dict(PROFILE); self.meta = meta
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(str(n_options(text) // 2), meta=self.meta)
+            return DC._Ok(str(n_options(text) // 2), meta=self.meta)
     for meta, src in (({'cost': 0.0001}, 'reported'), ({'prompt_tokens': 100, 'completion_tokens': 2}, 'tokens'),
                       (None, 'reservation')):
         with tempfile.TemporaryDirectory() as tmp:
@@ -736,7 +736,7 @@ def test_a_crash_between_a_receipt_and_its_check_halts_the_directory_when_it_is_
 
         def ask(self, aid, oid, ps, text):
             self.n += 1
-            return S._Ok('1', meta={'provider': 'P', 'model': seq[self.n]})
+            return DC._Ok('1', meta={'provider': 'P', 'model': seq[self.n]})
 
     class Crash(Exception):
         pass
@@ -790,7 +790,7 @@ def test_usage_is_validated_and_the_settlement_bounded_and_the_ledger_recomputed
             self.profile = dict(PROFILE); self.meta = meta
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(str(n_options(text) // 2), meta=dict(self.meta))
+            return DC._Ok(str(n_options(text) // 2), meta=dict(self.meta))
     for meta, exc in (({'cost': -1.0}, R.AccountingHalt), ({'cost': 1.0}, R.AccountingHalt)):
         with tempfile.TemporaryDirectory() as tmp:
             try:
@@ -833,7 +833,7 @@ def test_the_decisions_model_must_report_its_service_identity():
         profile = dict(jev)
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(str(n_options(text) // 2), meta={'provider': None, 'model': 'typesafe/jev-1.13-20260917'})
+            return DC._Ok(str(n_options(text) // 2), meta={'provider': None, 'model': 'typesafe/jev-1.13-20260917'})
     with tempfile.TemporaryDirectory() as tmp:
         try:
             R.run_cell(jev, 'LS-B', 'pilot', [1], lambda: NoProvider(), tmp, periods=1)
@@ -1026,7 +1026,7 @@ def test_every_request_carries_its_pricing_revision_and_the_ledger_is_recomputed
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(_middle(text), meta=dict(tok))
+            return DC._Ok(_middle(text), meta=dict(tok))
     low = dict(PRICING, input_usd_per_mtok=0.5, output_usd_per_mtok=2.5)
     for edit in ('delete', 'later price', None):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1098,7 +1098,7 @@ def test_identity_values_must_be_valid_and_the_expected_service():
     """R7.7: an empty string is not a report (the unpinned model must report both fields); a service other than the
     one the execution identity expects halts at its first receipt, even as the first reported one; a dated version
     suffix of the expected slug is the same model."""
-    import service as SV
+    from experiments.agenticcapital_production import service as SV
     assert SV.service_conflicts([[['', 'v1'], ['P', 'v1']]]) == {} and SV.reported([['  ', '']]) == {'provider': set(), 'model': set()}
     assert SV.unexpected_service(['DeepInfra', CHAT['slug'] + '-20260917'], {'provider': 'DeepInfra', 'model': CHAT['slug']}) == []
     assert SV.unexpected_service(['DeepInfra', CHAT['slug'] + 'x'], {'provider': 'DeepInfra', 'model': CHAT['slug']}) == ['model']
@@ -1112,7 +1112,7 @@ def test_identity_values_must_be_valid_and_the_expected_service():
         profile = dict(jev)
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(_middle(text), meta={'provider': '', 'model': ''})
+            return DC._Ok(_middle(text), meta={'provider': '', 'model': ''})
     with tempfile.TemporaryDirectory() as tmp:
         try:
             R.run_cell(jev, 'LS-B', 'pilot', [1], lambda: Blank(), tmp, periods=1)
@@ -1124,7 +1124,7 @@ def test_identity_values_must_be_valid_and_the_expected_service():
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(_middle(text), meta={'provider': 'another-service', 'model': 'another-model'})
+            return DC._Ok(_middle(text), meta={'provider': 'another-service', 'model': 'another-model'})
     with tempfile.TemporaryDirectory() as tmp:
         with R.Coordinator(tmp, PROFILE) as co:
             co.record_execution({'expected_service': {'provider': 'DeepInfra', 'model': CHAT['slug']}})
@@ -1219,7 +1219,7 @@ def test_saved_results_are_bound_to_their_cohort_and_accounting_runs_without_an_
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(_middle(text), meta={'cost': 0.00001})
+            return DC._Ok(_middle(text), meta={'cost': 0.00001})
     with tempfile.TemporaryDirectory() as tmp:
         R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Billed(), tmp, periods=1, pricing=PRICING)
         calls, usd = R.recorded_usage(tmp)
@@ -1233,7 +1233,7 @@ def test_an_accounting_halt_is_resolved_by_a_new_cohort_and_not_raised_again():
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return S._Ok(_middle(text), meta={'cost': -1.0})
+            return DC._Ok(_middle(text), meta={'cost': -1.0})
     with tempfile.TemporaryDirectory() as tmp:
         try:
             R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(), tmp, periods=1, allocation_usd=5.0, pricing=PRICING)

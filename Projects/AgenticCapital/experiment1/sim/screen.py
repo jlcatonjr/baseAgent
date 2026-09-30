@@ -20,7 +20,7 @@ from scipy import stats
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
-import calllog as CL
+from experiments.agenticcapital_production import calllog as CL   # the durable call record (the production layer, K9)
 
 EVDIR = os.path.join(S.ROOT, S.CFG['screen']['states_from'])
 BOOK_TYPES = ('empty', 'bid only', 'ask only', 'both', 'own quote standing')

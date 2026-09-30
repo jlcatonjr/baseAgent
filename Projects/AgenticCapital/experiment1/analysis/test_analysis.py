@@ -400,8 +400,9 @@ def test_the_planner_refuses_invalid_pilots_and_survives_impossible_ones():
 
 
 def test_the_service_rule_cohorts_and_the_required_approval():
-    """Round 6: one service-identity rule (sim/service.py) per run and across runs, a missing report is evidence of
-    neither agreement nor disagreement; one cohort; the approved plan loaded by the production entry point."""
+    """Round 6: one service-identity rule (experiments/agenticcapital_production/service.py, in the pinned harness) per
+    run and across runs, a missing report is evidence of neither agreement nor disagreement; one cohort; the approved
+    plan loaded by the production entry point."""
     r = copy.deepcopy(RUNS); r[0]['served_by'] = [['host-a', 'v1'], [None, 'v1']]
     assert not refused(runs=r)                                                   # a harmless reporting gap
     r = copy.deepcopy(RUNS)

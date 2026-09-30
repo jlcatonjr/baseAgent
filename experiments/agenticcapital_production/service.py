@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""service.py: the one service-identity rule, used by the coordinator (live, at every receipt and when a directory is
+"""service.py (moved from Experiment 1's sim/ into the harness, K9 step 3, unchanged; the analysis freeze follows it
+here, K-e): the one service-identity rule, used by the coordinator (live, at every receipt and when a directory is
 reopened), by the pilot validation, publication and the analysis (rounds 6 and 7).
 
 A receipt reports two identity fields, the upstream provider that served the call and the model version. A field

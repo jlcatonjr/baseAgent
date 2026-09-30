@@ -14,8 +14,11 @@ This is version 11 (30 September 2026). It replaces version 8 (commit `84042e9`)
   `spec/build_parts_bcd.py`; earlier drafts are in `spec/archive/` (the drafts sent on 29 September are v2.4.1
   and v0.3.1).
 - `sim/`: the simulation, which drives the harness's market (`models/zi_traders.py`) unmodified through its own
-  period driver; the prompt renderer and golden prompt files; the LLM adapter, journal, paid-run coordinator,
-  service-identity rule (`service.py`), reliability screen, diagnostics and call record; the control runner; tests.
+  period driver; the prompt renderer and golden prompt files; the reliability screen and the diagnostics; the
+  control runner; tests. Since K9 step 3 the production layer (the journal, the model clients and the decider, the
+  paid-run coordinator `llm_runner.py`, the call record `calllog.py`, the service-identity rule `service.py` and
+  the composition of the code identity) is the harness's: `experiments/agenticcapital_production/` in the pinned
+  checkout, imported from there.
 - `analysis/`: the registered decision procedure, the model-level driver, calibration, planner, freeze, tests.
 - `config/experiment1_v11.json`, `config/analysis_v6.json`: the experiment and analysis settings.
 - `results/`: the 44,000 zero-cost control runs (summary `controls_v11.json`, every run's record in
@@ -29,9 +32,11 @@ Kept from version 8: `config/experiment1_v8.json`, `config/analysis_v4.json` and
 `experiments/harness/cda_parity_check.py` reads some of them. The v8 code itself is replaced; it remains in commit
 `84042e9`.
 
-Running: the code expects the harness checkout at `./baseAgent` (inside this folder) at tag `harness-a12-v1`
-(commit `06fdbc7`), with the pinned harness files unmodified, for example
-`git clone https://github.com/jlcatonjr/baseAgent.git baseAgent && git -C baseAgent checkout 06fdbc7`.
+Running: the code expects the harness checkout at `./baseAgent` (inside this folder) at the commit the
+configuration pins (`harness.commit`; for now `35af68a`, which is `harness-a12-v1` plus the production layer, on the
+branch `ac-k9-production`, until the re-pin to `harness-a12-v2`), with the pinned harness files and the production
+layer unmodified, for example
+`git clone https://github.com/jlcatonjr/baseAgent.git baseAgent && git -C baseAgent checkout 35af68a`.
 Python 3.9 or later with scipy. Tests: `python3 sim/test_ac_sim.py`, `python3 sim/test_pipeline.py`,
 `python3 analysis/test_analysis.py` (136 in all: 57, 53 and 26). `analysis/dryrun.py`,
 `analysis/bootstrap_calibration.py` and `analysis/stats_checks.py` are development scripts whose earlier-version

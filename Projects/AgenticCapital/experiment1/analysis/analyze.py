@@ -11,8 +11,8 @@ Inputs:
   * the frozen plan (planner.plan_model) and, in production, the hash under which it was approved.
 Checks before any inference, each an error that stops the analysis:
   * the plan (verify_plan): its own hash; the approved hash when one is given; its analysis code equal to the
-    current code and to the analysis freeze marker (the identity covers analysis.py, analyze.py, analysis_v6.json, sim/service.py
-    and the experiment configuration the analysis reads); its constants equal to the frozen configuration: the
+    current code and to the analysis freeze marker (the identity covers analysis.py, analyze.py, analysis_v6.json, service.py
+    of the harness's production layer, K-e, and the experiment configuration the analysis reads); its constants equal to the frozen configuration: the
     final comparator block and its 1,000 runs, five periods, the development and tuning blocks, the pilot seeds, and
     each cell's confirmatory seeds (the first n of its block) with n between 60 and 400; the cohort whose pilot it
     was made from;
@@ -41,8 +41,10 @@ import numpy, scipy
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import analysis as A
-sys.path.insert(0, os.path.join(ROOT, 'sim'))
-import service as SV                 # noqa: E402  (the one service-identity rule, shared with the coordinator)
+sys.path.insert(0, os.path.join(ROOT, 'baseAgent'))
+from experiments.agenticcapital_production import service as SV   # noqa: E402  (the one service-identity rule, shared
+                                                                  # with the coordinator; moved into the harness, K9)
+from experiments.agenticcapital_production import plans as PLANS  # noqa: E402  (where the approved plan lies, K-d/B2)
 
 CONFIG = os.path.join(ROOT, 'config', 'experiment1_v11.json')
 CFG = json.load(open(CONFIG))
@@ -50,7 +52,7 @@ FREEZE_MARKER = os.path.join(ROOT, 'plan', 'ANALYSIS_FROZEN.json')          # te
 def analysis_files():
     """The files of the analysis identity (read at call time, so a test can point CONFIG elsewhere)."""
     return (os.path.join(HERE, 'analysis.py'), os.path.join(HERE, 'analyze.py'),
-            os.path.join(ROOT, 'config', 'analysis_v6.json'), CONFIG, os.path.join(ROOT, 'sim', 'service.py'))
+            os.path.join(ROOT, 'config', 'analysis_v6.json'), CONFIG, os.path.abspath(SV.__file__))   # K-e
 CORE = CFG['core_cells']
 CELL = {c: CFG['llm_cells'][c] for c in CORE}
 ARMS = CFG['arms']
@@ -276,7 +278,10 @@ def analyze_directory(out_dir, controls, check_code=True):
     expected = (st.get('execution') or {}).get('expected_service')
     if not expected:
         raise AnalysisError(f'{out_dir} records no execution identity for this cohort: the expected service is unknown')
-    plan = json.load(open(ap['path']))
+    try:                              # K-d/B2: relative to the model directory; an absolute path only as legacy
+        plan = json.load(open(PLANS.resolve_plan_path(out_dir, ap, plan_digest)))
+    except PLANS.PlanPathError as e:
+        raise AnalysisError(str(e)) from None
     ex = hashlib.sha256(json.dumps(st['execution'], sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     if plan.get('execution_sha') is not None and plan['execution_sha'] != ex:
         raise AnalysisError('the plan names another execution identity than the one recorded in this cohort')

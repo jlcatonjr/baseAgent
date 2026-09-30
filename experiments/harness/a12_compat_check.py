@@ -8,21 +8,24 @@ What it does
    `git rev-parse` fails there — so Kevin's import-time pin check sees no git HEAD and records a FIXTURE run
    (`CODE_ID['harness_head'] is None`; paid runs would refuse it).
 2. `git archive`s Kevin's `Projects/AgenticCapital/experiment1/` from HEAD into `<scratch>/experiment1/`, and the
-   current HEAD's harness packages (`augment/`, `baseagent/`, `models/`) into `<scratch>/experiment1/baseAgent/`,
+   current HEAD's harness packages (`augment/`, `baseagent/`, `models/`, and, since K9 step 3, Experiment 1's
+   production layer `experiments/agenticcapital_production/`) into `<scratch>/experiment1/baseAgent/`,
    which is where Kevin's `ac_sim.py` imports the harness from. Only COMMITTED content is exported.
 3. Exports the committed driver (`experiments/harness/a12_compat_driver.py`) and runs it in a SUBPROCESS with a clean environment (`python -I`: no PYTHONPATH, no user site, no
    script-dir or cwd on sys.path; cwd = the scratch dir), so this repository's own `models`/`augment` cannot
    shadow the exported copy.
 
 The child asserts, over a scripted offline transport (nothing leaves the machine; no key is read):
-  * chat (pinned llama profile) and Jev (decisions) runs complete through Kevin's `MediatedClient`;
+  * chat (pinned llama profile) and Jev (decisions) runs complete through the production layer's `MediatedClient`
+    (`experiments/agenticcapital_production/decider.py`, the harness's since K9 step 3);
   * `meta` reaches the opportunity events AND the journal receipts, JSON-plain;
-  * Kevin's `finalize_journal` reconciles every receipt's meta with its committed decision and replays the journal
-    from disk to the same trace hash; `replay_run` reproduces the trace from the recorded replies;
-  * Kevin's paid-run coordinator (`llm_runner.run_cell`, fixture=True) reserves, settles each receipt at
+  * the production layer's `finalize_journal` (`journal.py`) reconciles every receipt's meta with its committed
+    decision and replays the journal from disk to the same trace hash; `replay_run` reproduces the trace from the
+    recorded replies;
+  * the production layer's paid-run coordinator (`llm_runner.run_cell`, fixture=True) reserves, settles each receipt at
     `meta['cost']` (the cost reader) and records the served `[provider, model]` pair (the drift reader); a
     receipt served by another provider halts the directory (`ProviderDrift`);
-  * the served-provider-UNKNOWN cases (meta.provider None): documented, Kevin's code unchanged.
+  * the served-provider-UNKNOWN cases (meta.provider None): documented, the production layer unchanged.
 
 Usage:  python experiments/harness/a12_compat_check.py [--keep] [--workdir DIR]
 """
@@ -40,7 +43,8 @@ import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 KEVIN = "Projects/AgenticCapital/experiment1"
-HARNESS_DIRS = ("augment", "baseagent", "models")
+HARNESS_DIRS = ("augment", "baseagent", "models",
+                "experiments/agenticcapital_production")   # K9 step 3: Experiment 1's production layer
 DRIVER = "experiments/harness/a12_compat_driver.py"
 
 

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""llm_runner.py v11: the paid-run coordinator and writer (spec Part B), one model at a time (round-6 and round-7 repairs:
+"""llm_runner.py v11, moved from Experiment 1's sim/ into the harness (K9 step 3, unchanged in behaviour but for
+K-c, a handle's kind instead of its class, and K-d, the approved plan recorded relative to the model directory):
+the paid-run coordinator and writer (spec Part B), one model at a time (round-6 and round-7 repairs:
 production entry points that build their own clients and check their authorizations under the directory lock; a
 screen recomputed from its record; cohorts binding handles, results, pilots and plans; pricing revisions bound to
 every request; validated allocations, prices and usage; the expected service; protected diagnostic and extension
@@ -10,7 +12,7 @@ the temperature-zero extension, the required temperature, as declared in the con
 the seed and the number of periods. The manifest is in the start event of the run's journal. A published result or
 a journal whose identity differs from the request stops the writer; nothing is skipped or resumed under another
 identity. Results are published only from the journal, after it has been reconciled and replayed from disk
-(ac_sim.finalize_journal), atomically, one file per run; runs.jsonl is rebuilt from them. Whether a run is a fixture
+(journal.finalize_journal), atomically, one file per run; runs.jsonl is rebuilt from them. Whether a run is a fixture
 is recorded in its journal when it starts and is never upgraded at publication.
 
 The coordinator (round 5). All runs of one model directory go through one Coordinator, which holds an exclusive
@@ -39,18 +41,23 @@ Production entry points require their preconditions: run_pilot needs a passed re
 run_confirmatory needs the model's approved frozen plan (its hash recorded by approve_plan and verified on
 loading) and a passed screen, and takes its seeds only from the plan. run_cell is the low-level interface the
 tests and entry points use."""
-import os, sys, json, glob, math, time, hashlib, threading, tempfile, fcntl
+import os, json, glob, math, time, hashlib, threading, tempfile, fcntl
 from concurrent.futures import ThreadPoolExecutor
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import ac_sim as S
-import service as SV
-import calllog as CL
+from . import science, science_module
+from . import service as SV
+from . import calllog as CL
+from . import identity as ID
+from . import journal as J
+from . import decider as DC
+from . import plans as PLANS
+
+S = science()                                   # the experiment's simulation (bound when ac_sim was imported)
 
 CELLS = S.CFG['llm_cells']
 RESULT_VERSION = 'v11'
 MANIFEST_KEYS = ('model', 'cell', 'phase', 'seed', 'world', 'arm', 'tier', 'unconstrained', 'Q', 'grid_step', 'periods')
 STATE = 'MODEL_STATE.json'
+HANDLE_KINDS = frozenset({'market run', 'standalone'})   # K-c: ac_sim.Run.kind and calllog.CallLog.kind
 
 
 class InvalidExecution(Exception):
@@ -87,6 +94,13 @@ class DirectoryBusy(Exception):
 
 class PreconditionMissing(Exception):
     """A production entry point was called without its required artifact (a passed screen, an approved plan)."""
+
+
+class UnknownHandleKind(RuntimeError):
+    """N4: a handle reached the coordinator's gate without a declared kind (HANDLE_KINDS)."""
+
+
+PlanPathError = PLANS.PlanPathError   # B2: a plan path that may not be recorded (approve_plan) or resolved
 
 
 # ------------------------------------------------------------------------------------------------ identity
@@ -217,7 +231,7 @@ def recorded_usage(out_dir):
     without a receipt counts its reservation."""
     calls, usd = 0, 0.0
     for p in _record_files(out_dir):
-        recs, _, _ = S.scan_journal(p)
+        recs, _, _ = J.scan_journal(p)
         cost = {r['rid']: r.get('cost', 0.0) for r in recs if r.get('j') == 'recv'}
         for q in (r for r in recs if r.get('j') == 'req'):
             calls += 1
@@ -238,7 +252,7 @@ def _set_aside(path, why):
 
 def _unstarted(jpath):
     """A journal the process left before its first model call: no request and no end."""
-    recs, _, _ = S.scan_journal(jpath)
+    recs, _, _ = J.scan_journal(jpath)
     return not any(r.get('j') == 'req' or r.get('k') == 'end' for r in recs)
 
 
@@ -284,7 +298,7 @@ def _settle_receipt(pricing, reserve, recv):
                 + acct.get('completion_tokens', 0) * pricing['output_usd_per_mtok']) / 1e6, 'tokens'
     if 'err' in recv and recv['err'].get('kind') == 'invalid-usage':
         return reserve, 'invalid'                                      # caught at the transport (round 7)
-    if 'err' in recv and recv['err'].get('kind') in S.MEDIATION_DENIALS:
+    if 'err' in recv and recv['err'].get('kind') in J.MEDIATION_DENIALS:
         return 0.0, 'denied'                                           # denied before the provider was reached
     return reserve, 'reservation'
 
@@ -299,7 +313,7 @@ def recorded_usage_by_source(out_dir):
     out = {s: dict(receipts=0, usd=0.0) for s in COST_SOURCES + ('unlabelled',)}
     out['no_receipt'] = dict(requests=0, usd=0.0)
     for p in _record_files(out_dir):
-        recs, _, _ = S.scan_journal(p)
+        recs, _, _ = J.scan_journal(p)
         recv = {r['rid']: r for r in recs if r.get('j') == 'recv'}
         for q in (r for r in recs if r.get('j') == 'req'):
             r = recv.get(q['rid'])
@@ -371,7 +385,7 @@ class Coordinator:
                         self.close()
                         raise IdentityConflict(f'the recorded {k} is {st.get(k)}; changing it to {v} needs a recorded reason')
                     if k == 'pricing' and st.get('pricing') is None and any(
-                            any(r.get('j') == 'req' for r in S.scan_journal(p)[0]) for p in _record_files(out_dir)):
+                            any(r.get('j') == 'req' for r in J.scan_journal(p)[0]) for p in _record_files(out_dir)):
                         self.close()
                         raise IdentityConflict('pricing cannot be added to a directory that already has unpriced calls')
                     st['amendments'].append(dict(field=k, previous=st.get(k), value=v, reason=amend_reason, wall=time.time()))
@@ -409,7 +423,7 @@ class Coordinator:
         current = set(_current_record_files(self.out_dir))
         pairs, problems = [], []
         for p in _record_files(self.out_dir):
-            recs, _, _ = S.scan_journal(p)
+            recs, _, _ = J.scan_journal(p)
             reqs = {r['rid']: r for r in recs if r.get('j') == 'req'}
             for q in reqs.values():
                 if revs and 'pricing_rev' not in q:
@@ -491,9 +505,21 @@ class Coordinator:
     def _save(self):
         _write_atomic(os.path.join(self.out_dir, STATE), self.state)
 
-    # ---------------------------------------------------------------- the gate the simulation calls (ac_sim.Run)
+    # ---------------------------------------------------------------- the gate the decider calls for a run (decider.Decider)
+    @staticmethod
+    def _is_market_run(run):
+        """K-c: a handle is a market run by its declared kind, not by its class (a call log is a standalone handle).
+        N4: fail closed: a handle that declares no kind, or another one, raises UnknownHandleKind (it would otherwise
+        pass as standalone and skip the cohort gate of a market run); the gate before a request turns that into a
+        refusal (no call is made), as for a halt or a stale cohort."""
+        kind = getattr(run, 'kind', None)
+        if kind not in HANDLE_KINDS:
+            raise UnknownHandleKind(f'a handle of kind {kind!r} reached the coordinator; the declared kinds are '
+                                    f'{sorted(HANDLE_KINDS)}')
+        return kind == 'market run'
+
     def _handle_cohort(self, run):
-        if isinstance(run, S.Run):
+        if self._is_market_run(run):
             return (getattr(run, 'run_info', None) or {}).get('cohort', 1)
         return getattr(run, 'cohort', None)
 
@@ -505,10 +531,14 @@ class Coordinator:
         with self.lock:
             if self.state.get('halt'):
                 return None
+            try:
+                self._is_market_run(run)
+            except UnknownHandleKind:
+                return None                                   # N4: an undeclared handle is refused, never admitted
             cohort = self._handle_cohort(run)
             if cohort is not None and cohort != self.state.get('cohort', 1):
                 return None
-            standalone = not isinstance(run, S.Run)
+            standalone = not self._is_market_run(run)
             ceiling = self.state.get('call_ceiling')
             if standalone and ceiling is not None and self.calls_recorded + self.reserved_calls + 1 > ceiling:
                 return None
@@ -538,7 +568,7 @@ class Coordinator:
             if _redact_meta(recv.get('meta'), secrets):
                 out['redacted'] = True
         with self.lock:
-            if not isinstance(run, S.Run):
+            if not self._is_market_run(run):
                 self.standalone_inflight = max(0, self.standalone_inflight - 1)
             if 'pricing_rev' not in req:
                 return out
@@ -567,7 +597,7 @@ class Coordinator:
 
     def after_receipt(self, run, recv):
         """After a successful receipt is on disk: an accounting halt (an invalid value, a settled cost above its
-        reservation), then the one service-identity rule (sim/service.py): the served provider and the model version,
+        reservation), then the one service-identity rule (service.py): the served provider and the model version,
         each on its own, against the first ones reported in this cohort and, when the execution identity names one,
         against the expected service. A value the receipt does not report neither fixes nor changes the recorded one,
         unless the backend is unpinned (the decisions-only model), which must report both; a reported value that
@@ -620,12 +650,12 @@ class Coordinator:
             self.reserved_calls -= remaining or 0
             self.owners.discard(key)
             if jpath and os.path.exists(jpath):
-                recs, _, _ = S.scan_journal(jpath)
+                recs, _, _ = J.scan_journal(jpath)
                 self.calls_recorded += sum(1 for r in recs if r.get('j') == 'req') - before
 
     def publish(self, jpath):
         with self.lock:
-            res, st = S.finalize_journal(jpath)                  # reconciled, then replayed from disk, without the model
+            res, st = J.finalize_journal(jpath)                  # reconciled, then replayed from disk, without the model
             rec = result_record(res, st, jpath)
             _write_atomic(jpath.replace('.journal.jsonl', '.result.json'), rec)
             self._rebuild_index()
@@ -685,13 +715,13 @@ class Coordinator:
         self._save()
 
     # ---------------------------------------------------------------- one run
-    def run_task(self, profile, cell, phase, seed, client_factory, max_calls_per_run=S.KEEP, periods=None,
+    def run_task(self, profile, cell, phase, seed, client_factory, max_calls_per_run=J.KEEP, periods=None,
                  amend_reason=None, fixture=False):
         # Round 6: a client that is not the production builder's (client_for with the real transport) runs only as a
         # fixture, and that status is recorded when the run starts and never upgraded.
         fixture = fixture or not getattr(client_factory, 'production', False)
         if not fixture:
-            S.require_verified_harness()
+            ID.require_verified_harness()
         want = manifest(profile, cell, phase, seed, periods)
         base = os.path.join(self.out_dir, _key(want))
         rpath, jpath = base + '.result.json', base + '.journal.jsonl'
@@ -714,7 +744,7 @@ class Coordinator:
         if not fresh and _unstarted(jpath):
             _set_aside(jpath, 'unstarted'); fresh = True            # stopped before its first model call: nothing asked
         if not fresh:
-            start, st = S.journal_header(jpath)
+            start, st = J.journal_header(jpath)
             if (start.get('run') or {}).get('cohort', 1) != self.state.get('cohort', 1):
                 raise IdentityConflict(f"{_key(want)}: the journal was started in cohort {(start.get('run') or {}).get('cohort', 1)}, "
                                        f"the directory is in cohort {self.state.get('cohort', 1)}")
@@ -733,11 +763,11 @@ class Coordinator:
                     raise InvalidExecution(f'{_key(want)}: {rec["violation_detail"][:3]}')
                 return dict(status='complete', cell=cell, seed=seed)
             cap = st['limits'].get('max_calls')
-            new_cap = cap if max_calls_per_run is S.KEEP else max_calls_per_run
+            new_cap = cap if max_calls_per_run is J.KEEP else max_calls_per_run
             before = st['requests']
             remaining = None if new_cap is None else new_cap - before
         else:
-            new_cap = None if max_calls_per_run is S.KEEP else max_calls_per_run
+            new_cap = None if max_calls_per_run is J.KEEP else max_calls_per_run
             before, remaining = 0, new_cap
         key = _key(want)
         if not self.admit(key, remaining):
@@ -745,7 +775,7 @@ class Coordinator:
                         ceiling=self.state.get('call_ceiling'), run_cap=new_cap)
         try:
             if fresh:
-                j = S.Journal(jpath)
+                j = J.Journal(jpath)
                 try:
                     S.run_one(want['world'], S.llm_arm(CELLS[cell]['arm'], profile), want['Q'], seed,
                               client=client_factory(), journal=j, max_calls=new_cap, periods=want['periods'],
@@ -755,8 +785,8 @@ class Coordinator:
                 finally:
                     j.close()
             else:
-                S.resume_from_journal(jpath, client_factory(), max_calls=new_cap, amend_reason=amend_reason, gate=self)
-        except S.InfrastructureInterrupt as stop:
+                J.resume_from_journal(jpath, client_factory(), max_calls=new_cap, amend_reason=amend_reason, gate=self)
+        except DC.InfrastructureInterrupt as stop:
             return dict(status='halted', cell=cell, seed=seed, pending_oid=stop.pending['oid'],
                         budget=bool(stop.pending.get('budget')), gate=bool(stop.pending.get('gate')),
                         attempts=stop.pending['att'])
@@ -800,7 +830,7 @@ class Coordinator:
 # ------------------------------------------------------------------------------------------------ results
 def _served_pairs(jpath):
     pairs = set()
-    for r in S.scan_journal(jpath)[0]:
+    for r in J.scan_journal(jpath)[0]:
         meta = r.get('meta') if r.get('j') == 'recv' else None
         if isinstance(meta, dict) and ('provider' in meta or 'model' in meta):
             pairs.add((meta.get('provider'), meta.get('model')))
@@ -811,7 +841,7 @@ def _fingerprints(jpath):
     """The distinct system fingerprints the provider reported (described, not a halt condition: the model version is
     the returned model string)."""
     fp = set()
-    for r in S.scan_journal(jpath)[0]:
+    for r in J.scan_journal(jpath)[0]:
         meta = r.get('meta') if r.get('j') == 'recv' else None
         if isinstance(meta, dict) and meta.get('system_fingerprint') is not None:
             fp.add(meta['system_fingerprint'])
@@ -823,7 +853,7 @@ def _receipt_summary(jpath):
     the source of each settled cost."""
     unreported = dict(provider=0, model=0, receipts_with_meta=0, successful_receipts=0, identity_missing=0)
     cost = {}
-    for r in S.scan_journal(jpath)[0]:
+    for r in J.scan_journal(jpath)[0]:
         if r.get('j') != 'recv':
             continue
         meta = r.get('meta')
@@ -864,7 +894,7 @@ def collect_results(out_dir):
 
 
 # ------------------------------------------------------------------------------------------------ low-level interface
-def run_cell(profile, cell, phase, seeds, client_factory, out_dir, max_calls_per_run=S.KEEP, periods=None,
+def run_cell(profile, cell, phase, seeds, client_factory, out_dir, max_calls_per_run=J.KEEP, periods=None,
              amend_reason=None, call_ceiling=None, allocation_usd=None, pricing=None, fixture=False, workers=1):
     """Run (or finish) the listed seeds of one cell for one model through a coordinator (serial when workers is 1).
     max_calls_per_run: the cap for fresh runs (KEEP means none); for a resumed run the recorded cap holds, and a
@@ -906,11 +936,11 @@ def verify_screen(out_dir, r):
     unaltered call log of a reliability screen made by the current screen code, on the frozen prompt panel; every
     prompt's reply is re-classified without any new call, and the unusable count, the cutoff and the pass decision
     recomputed. Returns None when the result is the record's, otherwise the reason it is not."""
-    import screen as SC
+    SC = science_module('screen')
     rp = os.path.join(out_dir, r.get('record') or '')
     if not os.path.isfile(rp) or _sha(rp) != r.get('record_sha'):
         return 'the record is missing or altered'
-    recs, _, _ = S.scan_journal(rp)
+    recs, _, _ = J.scan_journal(rp)
     hdr = recs[0] if recs else {}
     if hdr.get('j') != 'header' or hdr.get('kind') != 'reliability screen':
         return 'the record is not a reliability screen'
@@ -978,7 +1008,7 @@ def _authorize(co, frozen, fixture):
     if not screen_passed(co.out_dir, frozen, fixture=fixture):
         raise PreconditionMissing('the model has no passed reliability screen bound to this model, cohort and identity')
     if not fixture:
-        S.require_verified_harness()
+        ID.require_verified_harness()
         ident = execution_identity(frozen)
         if co.state.get('execution') is None:
             raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
@@ -1000,14 +1030,14 @@ def run_screen_for_model(profile, out_dir, offline_client=None, **coord):
     builds its own client from the frozen profile (client_for), derives the pricing recipe from the pinned endpoint,
     and records the model's execution identity, all under the directory lock; an injected offline_client runs only as
     a fixture, and a fixture screen authorizes only fixture runs."""
-    import screen as SC
+    SC = science_module('screen')
     frozen = canonical(profile)
     fixture = offline_client is not None
     ident = None
     if fixture:
         client = offline_client
     else:
-        S.require_verified_harness()
+        ID.require_verified_harness()
         ident = execution_identity(frozen)
         coord['pricing'] = coord.get('pricing') or ident['pricing']
         client = client_for(frozen)()
@@ -1059,6 +1089,14 @@ def _pilot_of_cohort(out_dir, frozen, cohort):
     return out
 
 
+def plan_ref(out_dir, plan_path):
+    """K-d: the approved plan is recorded relative to the model directory (never as an absolute path, which would
+    carry the machine's directory layout into MODEL_STATE.json and break on relocation). B2: a plan outside the model
+    directory (absolute elsewhere, through "..", or a link leading out) is refused (plans.PlanPathError); readers
+    resolve the record with plans.resolve_plan_path, which accepts an absolute path only as the named legacy case."""
+    return PLANS.plan_ref(out_dir, plan_path)
+
+
 def approve_plan(out_dir, profile, plan_path, reason):
     """Record the frozen plan's hash as the model's approved plan for the current cohort (a change of an approved plan
     needs its reason). Round 7: the plan must have been made from this cohort's own pilot: its cohort, its simulation
@@ -1068,9 +1106,9 @@ def approve_plan(out_dir, profile, plan_path, reason):
     hash and the execution identity it was granted under. A production plan must itself name this cohort's screen
     record and execution identity (planner.plan_model's screen_record_sha and execution_sha); a fixture plan that names
     them must name the current ones."""
-    sys.path.insert(0, os.path.join(S.ROOT, 'analysis'))
-    import analyze as Z
+    Z = science_module('analyze')
     frozen = canonical(profile)
+    ref = plan_ref(out_dir, plan_path)                  # B2: refused before anything is read or recorded
     plan = Z.verify_plan(_read_json(plan_path))
     with Coordinator(out_dir, frozen) as co:
         k = co.state['cohort']
@@ -1097,7 +1135,7 @@ def approve_plan(out_dir, profile, plan_path, reason):
         if not fixture:
             if co.state.get('execution') is None:
                 raise PreconditionMissing('no execution identity recorded in this cohort')
-            import planner as PL                       # the planner's own pilot validation, with the expected service
+            PL = science_module('planner')             # the planner's own pilot validation, with the expected service
             try:
                 PL.validate_pilot(list(pilot.values()), frozen, code_sha(), co.state['execution']['expected_service'])
             except PL.PlanError as e:
@@ -1106,7 +1144,7 @@ def approve_plan(out_dir, profile, plan_path, reason):
             co.state['amendments'].append(dict(field='approved_plan', previous=co.state['approved_plan'],
                                                value=plan['plan_sha'], reason=reason, wall=time.time()))
         co.state['approved_plan'] = dict(
-            sha=plan['plan_sha'], path=os.path.abspath(plan_path), reason=reason, wall=time.time(), cohort=k,
+            sha=plan['plan_sha'], path=ref, reason=reason, wall=time.time(), cohort=k,
             fixture=fixture, screen_record_sha=screen_sha, execution_sha=(None if fixture else exec_sha))
         co._save()
     return plan['plan_sha']
@@ -1118,8 +1156,7 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
     and execution identity it was granted under; the plan's model, cohort and simulation identity must be the current
     ones before any call."""
     frozen = canonical(profile); fixture = offline_factory is not None
-    sys.path.insert(0, os.path.join(S.ROOT, 'analysis'))
-    import analyze as Z
+    Z = science_module('analyze')
     with Coordinator(out_dir, frozen, **coord) as co:
         _authorize(co, frozen, fixture)
         ap = co.state.get('approved_plan')
@@ -1131,7 +1168,11 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
             raise IdentityConflict('the screen changed since the plan was approved')
         if not fixture and ap.get('execution_sha') != hashlib.sha256(S.canon(co.state['execution']).encode()).hexdigest():
             raise IdentityConflict('the execution identity changed since the plan was approved')
-        plan = Z.verify_plan(_read_json(ap['path']), approved_sha=ap['sha'])
+        try:
+            plan_file = PLANS.resolve_plan_path(out_dir, ap, Z.plan_digest)   # K-d/B2 (absolute only as legacy)
+        except PLANS.PlanPathError as e:
+            raise IdentityConflict(str(e)) from None
+        plan = Z.verify_plan(_read_json(plan_file), approved_sha=ap['sha'])
         if canonical(plan['model']) != frozen:
             raise IdentityConflict('the approved plan is for another model profile')
         if plan.get('simulation_code') != code_sha() or plan.get('cohort') != co.state['cohort']:
@@ -1158,7 +1199,7 @@ def run_reversed_menu_for_model(profile, out_dir, offline_client=None, **coord):
     this cohort's published, complete LS-B pilot journals; the client is built from the frozen profile unless an
     offline client is injected (then everything is a fixture); the durable record is cohort-specific and runs under
     the model's coordinator (ceiling, budget, service checks)."""
-    import diagnostics as D
+    D = science_module('diagnostics')
     frozen = canonical(profile); fixture = offline_client is not None
     client = offline_client if fixture else client_for(frozen)()
     if canonical(getattr(client, 'profile', None)) != frozen:
@@ -1172,7 +1213,7 @@ def run_reversed_menu_for_model(profile, out_dir, offline_client=None, **coord):
             r = pilot.get(('LS-B', s))
             if r is None or bool(r.get('fixture')) != fixture:
                 raise PreconditionMissing(f'LS-B pilot run {s} of this cohort is missing or has another status')
-            ev, _, _, complete = S.read_journal(os.path.join(out_dir, r['journal']))
+            ev, _, _, complete = J.read_journal(os.path.join(out_dir, r['journal']))
             if not complete or S.stream_sha(ev) != r['trace_sha']:
                 raise IdentityConflict(f'LS-B pilot run {s}: its journal is not its published run')
             streams.append(ev)
@@ -1324,7 +1365,7 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     vt = ValidatedTransport(transport)
 
     def factory():
-        return S.MediatedClient(backend_for(frozen, key=key, transport=vt, endpoint_snapshot=endpoint_snapshot),
+        return DC.MediatedClient(backend_for(frozen, key=key, transport=vt, endpoint_snapshot=endpoint_snapshot),
                                 canonical(frozen), usage_check=vt)
     factory.production = transport is None and endpoint_snapshot is None
     return factory
