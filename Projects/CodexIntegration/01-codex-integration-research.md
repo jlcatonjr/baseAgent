@@ -252,3 +252,16 @@ parses with `tomllib`, keys limited to `name`, `description`, `sandbox_mode` and
 and no scanner findings. Skills (`.agents/skills/`) and handoff items 3, 5, 8 and 9 remain open upstream. §8's
 first ceiling ("cannot make Codex load the specialist agents") no longer applies. The rest of §8 stands, and
 the custom agents have not yet been exercised in a live Codex session.
+
+**Update 2, 2026-09-29.** agentteams `main` at `6301d45` (PRs #67–#69) closed the remaining handoff items:
+- item 3: pinned sync keeps unchanged agents byte-for-byte and fence-merges instruction files;
+- item 5: the MCP emitter writes `default_tools_approval_mode = "prompt"`;
+- item 8: every install line uses the git source, never PyPI;
+- item 9: the bridge's memory-index path;
+- X7: Codex skills;
+- a first-run `AGENTS.md` guard fix.
+
+Regenerating from `6301d45` added `ztree-expert.toml` (40 files) and left the other 39 byte-identical, under
+a `@security` CONDITIONAL PASS with conditions verified. Two items are still open here: Codex skills, which
+await a skills-only emission path in agentteams (Claude-source interop would also re-render the agents), and
+pinned sync, which is available but not initialized.
