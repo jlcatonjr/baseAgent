@@ -7,9 +7,10 @@ been made; every result here comes from non-LLM control traders.
 This is version 11 (30 September 2026). It replaces version 8 (commit `84042e9`) and adds the re-pin to
 `harness-a12-v1` and the repairs from red-team rounds 6 and 7.
 
-- `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`: Part A (content), draft v2.7.
-- `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`: Parts B to D (procedure, cost, time), draft v0.6.
-  Both are generated from their templates and the result files by `spec/build_v2_7.py` and
+- `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`: Part A (content), draft v2.8, with the decisions of 30 September.
+- `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`: Parts B to D (procedure, cost, time), draft v0.7, priced from the pinned
+  endpoints' frozen snapshots (`results/pricing/snapshots_20260930/`).
+  Both are generated from their templates and the result files by `spec/build_v2_8.py` and
   `spec/build_parts_bcd.py`; earlier drafts are in `spec/archive/` (the drafts sent on 29 September are v2.4.1
   and v0.3.1).
 - `sim/`: the simulation, which drives the harness's market (`models/zi_traders.py`) unmodified through its own

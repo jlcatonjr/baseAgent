@@ -2,15 +2,17 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v0.6, {{DATE}}. Companion to Part A (content), draft v2.7. Written by Claude with Kevin Vallier (simulation),
+*Draft v0.7, {{DATE}}. Companion to Part A (content), draft v2.8. Written by Claude with Kevin Vallier (simulation),
 for James Caton (harness) and John Schuler (drafting). Every figure below is computed by `spec/build_parts_bcd.py`
-from the control runs, the planning results, prompts rendered on recorded market states, and the public OpenRouter
-price list fetched on {{PRICE_DATE}}; none is typed by hand. Latencies and reasoning-token counts are Jim's
-measurements, cited where used. Prices change: they are checked again before any purchase.*
+from the control runs, the planning results, prompts rendered on recorded market states, and the prices of each
+model's pinned endpoint in the harness's frozen snapshots of 30 September (copied to
+`results/pricing/snapshots_20260930/`), with the public OpenRouter price list fetched on {{PRICE_DATE}} for the one
+model that has no snapshot; none is typed by hand. Latencies are Jim's measurements, cited where used. Prices change:
+they are checked again before any purchase.*
 
-**Decisions marked for Kevin and Jim:** the model roster and each model's reasoning setting (C2, C3); each model's
-allocation, pricing rule and the reserve (C4); the decisions-only model's instruction sentence (B1, item 2); how many
-runs go in parallel (D1).
+**Settled on 30 September** (Part A, the decisions of 30 September): the roster, the uniform model parameters and the
+decisions-only model's instruction sentence. **Still for Kevin and Jim:** each model's allocation, pricing rule and
+the reserve (C4); how many runs go in parallel (D1); whether to add gemma-3-27b as a fourth open-weights model (C3).
 
 ---
 
@@ -22,11 +24,13 @@ until it is fixed and recorded.
 ## B1. Before any study call
 
 A study call is any call of the screen, the pilot, the plan's runs, the diagnostics or the extensions. Jim's
-integration preflight made a few paid calls with inexpensive models (about $0.0002 in all); none was a study call.
+integration preflight of 29 September (about $0.0002) and his conformance preflight of 30 September ($0.0042) made a
+few paid calls; none was a study call.
 
-1. **Part A frozen.** The last red-team round's dispositions applied; Kevin's five decisions made (29 September: the efficiency
-   margin, the price-equivalence margin, the discipline tolerance, the family of eight contrasts, and the protection
-   sought against unseen failure mixtures, all as the reviewers recommended); Jim and John approve Parts A to D.
+1. **Part A frozen.** The dispositions of red-team rounds 1 to 7 applied (round 8 is held: Part A, A13); Kevin's
+   five decisions made (29 September: the efficiency margin, the price-equivalence margin, the discipline tolerance,
+   the family of eight contrasts, and the protection sought against unseen failure mixtures, all as the reviewers
+   recommended); the decisions of 30 September made; Jim and John approve Parts A to D.
 2. **Harness pieces from Jim** (Part A, A12): items 1 to 6 delivered on 29 September in `harness-a12-v1`: a backend
    for each model behind the harness's `CapabilityManager`, built from the frozen profile and checked against it and
    a frozen endpoint snapshot before any call; the call's metadata on its result (tokens, cost, the served provider
@@ -36,27 +40,34 @@ integration preflight made a few paid calls with inexpensive models (about $0.00
    accepts none; the decisions-only model (Jev-1.13) given our whole prompt as its state, one fixed instruction
    sentence and our options as criteria (the battery's
    node backend, which cut the state at 4,000 characters, is not used: {{OVER_U}} of the unconstrained cell's
-   prompts and, at grid spacing 1, {{OVER_FG}} are longer); the registry's prompt-regime rows. Still open: the
-   instruction sentence, to be agreed with Jim (proposed, and fixed in the configuration: "Choose the option that
-   maximizes your own earnings this period, given the rules above."); a frozen endpoint snapshot for each chosen
-   model's pinned provider (the tag holds llama-3.1-8b's and Jev-1.13's only); and item 7, adopting the simulation's
-   period-driver fixes into the harness, which is Jim's decision and would need another re-pin.
-3. **Model profiles frozen** for each model: provider, slug, provider-reported version where one exists,
-   temperature where the model accepts one (1.0 in the core cells), maximum output tokens, and reasoning
-   settings. By the price list, {{NO_TEMP}} accept no temperature, and the decisions-only model takes no sampling
-   settings at all. For these the profile records that the provider fixes the sampling, and the temperature-0
-   extension is not run. OpenRouter can serve an open-weights model from any of several upstream providers unless
-   the request pins one; the profile pins one, with fallbacks off, and the harness refuses a profile whose pinned
-   endpoint has no frozen snapshot or does not accept a setting the profile gives. The profile may carry only the
-   declared keys (provider, slug, temperature, maximum tokens, and where they apply the reasoning setting and the
-   instruction sentence).
+   prompts and, at grid spacing 1, {{OVER_FG}} are longer); the registry's prompt-regime rows. Settled on 30
+   September: the instruction sentence ("Choose the option that maximizes your own earnings this period, given the
+   rules above.", fixed in the configuration and adopted by Jim), and item 7, deferred (Experiment 1 keeps the
+   simulation's own period driver). Delivered on the harness's main branch on 30 September, for its next tag
+   `harness-a12-v2`: a frozen endpoint snapshot for every model in the roster, the four backend findings of rounds 6
+   and 7 fixed at the source, the sealed backends with their parameter fingerprints, and the uniformity manifest
+   (Part A, A12).
+3. **Model profiles frozen** for each model, to the uniform standard of Part A (A5): the pinned provider and slug,
+   the provider-reported version where one exists, temperature 1.0 (0 in the temperature-0 cell), `top_p` 1,
+   frequency and presence penalties 0, `top_k` and `min_p` off, at most 8 output tokens, no reasoning, and the
+   per-call seed rule, with the three declared policy exceptions; the decisions-only model takes no sampling settings
+   at all. A value the provider fixes must be known and equal the standard; the harness's uniformity manifest records
+   each one with its source. OpenRouter can serve an open-weights model from any of several upstream providers unless
+   the request pins one; the profile pins one, with fallbacks off, at the stated fp8 precision for the open-weights
+   models, and the harness refuses a profile whose pinned endpoint has no frozen snapshot or does not accept a
+   setting the profile gives. The profile may carry only the declared keys; the new keys (`top_p`, the penalties,
+   `top_k`, `min_p`, the seed rule) enter the configuration at the re-pin (item 4). Each chat model in the roster
+   passed the conformance preflight of 30 September; haiku's temperature-0 variant gets its own one-call check before
+   any temperature-0 screen.
 4. **Harness and simulation frozen, then the analysis.** Jim's integration (item 2) came first and was tested with
-   real calls in a bounded preflight; the simulation is now pinned to `harness-a12-v1` (v11), and its development
-   control runs were rerun under the new pin, and again for v10 and v11, every cell mean unchanged. A new snapshot or item 7 would be a new
-   harness commit and another re-pin, made before any screen. Then `analysis/freeze_analysis.py` records the
-   analysis identity (`analysis/analysis.py`, `analysis/analyze.py`, `config/analysis_v6.json`, the experiment
-   configuration `config/experiment1_v11.json`, which the analysis reads, and `sim/service.py`, the service-identity
-   rule it shares with the coordinator); nothing in them changes afterwards.
+   real calls in bounded preflights. The simulation is pinned to `harness-a12-v1` (v11), and its development control
+   runs were rerun under that pin and again for v10 and v11, every cell mean unchanged. Before any screen the harness
+   takes over the production layer, converges it with its own equivalents (Part A, A12) and tags `harness-a12-v2`;
+   the experiment re-pins to that tag once, the configuration gains the new profile keys (v12), and the control runs
+   are rerun. Then `analysis/freeze_analysis.py` records the analysis identity (`analysis/analysis.py`,
+   `analysis/analyze.py`, the analysis configuration, the experiment configuration, which the analysis reads, and the
+   service-identity rule it shares with the production layer, `sim/service.py` or its new location); nothing in them
+   changes afterwards.
 5. **One frozen execution configuration per model**: the profile (with the pinned provider and the reasoning
    setting), the call ceiling, the dollar allocation (finite and positive: production work refuses to start
    without one) with its pricing recipe, the number of parallel runs, and the execution identity the production
@@ -164,8 +175,12 @@ Every model uses the same seeds. No two cells share a seed, as the analysis's in
 ## B5. Roles
 
 - **Jim (harness):** the model backends and the metadata channel, the decisions-only model's prompt passing,
-  provider keys and rate limits.
-- **Kevin with Claude (simulation):** the screen, pilot, plan, runs, replays, analysis and the release package.
+  provider keys and rate limits, and, from 30 September, the production layer: the coordinator, journal, spending
+  control, service identity and call records, moved from the simulation and converged with the harness, with the
+  simulation's tests as the acceptance gate (Part A, A12).
+- **Kevin with Claude (science):** the market worlds, the prompts, the per-period checks that mirror the Lean
+  theorems and the pre-registered analysis; the screen, pilot, plan, runs, replays, analysis and the release package.
+  Who starts the paid runs on the harness's production layer is agreed with Jim once it has moved.
 - **John (drafting):** the paper, from the frozen spec and the analysis output.
 
 ---
@@ -189,38 +204,30 @@ before any confirmatory run.
 
 ## C2. What that costs
 
-Prices per million tokens from OpenRouter on {{PRICE_DATE}}. The three small open-weights models answer with an
-index and are capped at 8 output tokens, as in Jim's battery. Reasoning models also bill hidden reasoning tokens as
-output. The catalog's own reasoning entries decide what the low end can be: {{REASONING}} Jim's canary of
-20 September measured 256 and 640 reasoning tokens for gpt-5-nano (at a limit of 2,000) and 192 and 384 for
-gpt-5-mini, and his battery backend records a measured usage of about 169 output tokens for gpt-5-nano on his own
-shorter prompt, so gpt-5-nano is priced at 169 to 645 billed output tokens and gpt-5-mini at 197 to 389. For a frontier model whose
-reasoning can be switched off the low end is 5 output tokens; where reasoning is mandatory there is no such setting,
-and only the 1,005-token scenario (1,000 reasoning tokens) is priced. These are scenarios, not forecasts; the pilot
-measures each model's real usage. The decisions-only model bills input only, and its request carries the prompt as
-state, the options again as criteria and one fixed instruction sentence: it is priced at two copies of the prompt,
-an upper bound. Batch prices do not apply: each call depends on the
-market state the previous call produced.
+Prices per million tokens are those of each model's pinned endpoint in the frozen snapshots of 30 September, the
+prices the spending control's pricing recipe reads (Part A, A5). Every chat model answers with an index, with
+reasoning off and at most 8 output tokens (Part A, A5), so its output is priced at 8 tokens per call, an upper bound.
+The decisions-only model bills input only, and its request carries the prompt as state, the options again as
+criteria and one fixed instruction sentence: it is priced at two copies of the prompt, an upper bound. gemma-3-27b,
+which is not in the roster, is priced from the public list of {{PRICE_DATE}}, since no snapshot of its endpoint has
+been taken. The pilot measures each model's real usage. Batch prices do not apply: each call depends on the market
+state the previous call produced.
 
 {{COST_TABLE}}
 
-## C3. A roster that fits
+## C3. The roster and the grant
 
 Part A asks for at least one small open-weights model, one small closed model, one inexpensive frontier model, and
-the decisions-only model as its own condition. Jim's battery already runs five models that cover all but the
-frontier slot ({{JIM_FIVE}}); {{JIM_ROSTER}}. The frontier slot decides the budget. Against the Acton grant of
-$10,000:
+the decisions-only model as its own condition. The roster of 30 September fills them with {{ROSTER_NAMES}}. Against
+the Acton grant of $10,000:
 
 {{ROSTER_TABLE}}
 
 {{EXT_NOTE}}
 
-**Recommendation (Kevin's decision):** Jim's five plus one frontier model whose reasoning can be switched off,
-chosen only after a bounded preflight has measured its effective setting, serialized input, token use, latency and
-rate limit: claude-haiku-4.5 with reasoning off is the candidate Jim has already measured. gpt-5-mini cannot switch
-reasoning off; at its measured usage it also fits. The 5-token scenario is not an affordability guarantee, and the
-high-reasoning Gemini and Haiku rows show why: at the protocol ceiling they exceed the grant. A second frontier
-model, or the extensions, come out of the reserve only after the first model's pilot has measured its real use.
+With every chat model's output capped at 8 tokens and reasoning off, the scenarios of earlier drafts, in which a
+reasoning model billed hundreds of hidden tokens per call, no longer arise. A model added later, or the extensions,
+come out of the unallocated funds (C4) only after a model's pilot has measured its real use.
 
 ## C4. The cap and the spending control
 
@@ -258,7 +265,7 @@ Jim to fix before the first pilot:
    unresolved. A planned cell left incomplete at the end is not analysed confirmatorily (Part A, A6 item 5); the
    reserve may complete planned runs, never add runs.
 
-Proposed allocations, each the model's core cost at twice ZI-C's spread under the high token assumption plus half
+Proposed allocations, each the model's core cost at twice ZI-C's spread with 8 output tokens per call, plus half
 again, rounded up to $50: {{ALLOC}}.
 
 ---
@@ -272,9 +279,8 @@ independent and proceed in parallel on the coordinator's worker threads. With a 
 parallel, a model's core cells take about calls × L / C: an idealized throughput figure, before phase barriers,
 long-tail latency, rate limits, retries and durable-write overhead, which the pilot measures end to end. The rows are
 per model: models on independent capacity can run at the same time. Latencies are Jim's measurements of
-21 September for the models he measured (gpt-5.6-luna and qwen3.8-flash are his measured models, not the candidates
-gpt-6-luna and gemini-3.8-flash of C2); the candidates' latencies, and the decisions-only model's, are measured in
-the preflight and the pilot.
+21 September for the models he measured, among them llama-3.1-8b, mistral-nemo and claude-haiku-4.5;
+mistral-small-3.2-24b's, gpt-4o-mini's and the decisions-only model's are measured in the pilot.
 
 {{TIME_TABLE}}
 

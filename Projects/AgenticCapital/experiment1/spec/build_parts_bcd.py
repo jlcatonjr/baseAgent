@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Build spec Parts B to D (procedure, cost, time) from parts_bcd_template.md and the result files: the control runs
 (decisions per run), the planning results (cell sizes), prompts rendered on every decision of recorded control runs
-(prompt sizes, and a check of the decisions-only model's option parsers), and the OpenRouter price list fetched to
-results/pricing/. Latencies and reasoning-token counts are Jim's measurements (baseAgent 7cc1600:
-Projects/LLMWorkflowReliabilityABM/09-cost-estimate.md and CANARY-2026-09-20.md). Writes
-EXPERIMENT_1_SPEC_PARTS_B_C_D.md and results/parts_bcd_numbers.json."""
+(prompt sizes, and a check of the decisions-only model's option parsers), the pinned endpoints' prices in the
+harness's frozen snapshots of 30 September (results/pricing/snapshots_20260930/, copied from baseAgent main 402f426),
+and the OpenRouter price list fetched to results/pricing/ for the one model without a snapshot. Latencies are Jim's
+measurements (baseAgent 7cc1600: Projects/LLMWorkflowReliabilityABM/09-cost-estimate.md). v0.7: the roster of 30
+September. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md and results/parts_bcd_numbers.json."""
 import os, re, sys, json, gzip, math, statistics as st
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'sim'))
@@ -159,33 +160,48 @@ volume_table = "\n".join(vol) + (
     f"({C6['0.02']['attainment']}).")
 
 # ---------------------------------------------------------------- prices and output tokens
-# (label, slug, output tokens per call low/high, input copies low/high, group)
+# (label, slug, pinned endpoint tag or None, output tokens per call low/high, input copies low/high, group)
 MODELS = [
-    ('mistral-nemo', 'mistralai/mistral-nemo', (8, 8), (1, 1), 'jim'),
-    ('llama-3.1-8b', 'meta-llama/llama-3.1-8b-instruct', (8, 8), (1, 1), 'jim'),
-    ('qwen-2.5-7b', 'qwen/qwen-2.5-7b-instruct', (8, 8), (1, 1), 'jim'),
-    ('gpt-5-nano', 'openai/gpt-5-nano', (169, 645), (1, 1), 'jim'),
-    ('jev-1.13', 'typesafe/jev-1.13', (0, 0), (2, 2), 'jim'),
-    ('gpt-6-luna', 'openai/gpt-6-luna', (5, 1005), (1, 1), 'frontier'),
-    ('gpt-5-mini', 'openai/gpt-5-mini', (197, 389), (1, 1), 'frontier'),
-    ('deepseek-v4.1-flash', 'deepseek/deepseek-v4.1-flash', (5, 1005), (1, 1), 'frontier'),
-    ('gemini-3.8-flash', 'google/gemini-3.8-flash', (1005, 1005), (1, 1), 'frontier'),
-    ('claude-haiku-4.5', 'anthropic/claude-haiku-4.5', (5, 1005), (1, 1), 'frontier'),
+    ('llama-3.1-8b', 'meta-llama/llama-3.1-8b-instruct', 'deepinfra/fp8', (8, 8), (1, 1), 'roster'),
+    ('mistral-nemo', 'mistralai/mistral-nemo', 'deepinfra/fp8', (8, 8), (1, 1), 'roster'),
+    ('mistral-small-3.2-24b', 'mistralai/mistral-small-3.2-24b-instruct', 'deepinfra/fp8', (8, 8), (1, 1), 'roster'),
+    ('gpt-4o-mini', 'openai/gpt-4o-mini', 'openai', (8, 8), (1, 1), 'roster'),
+    ('claude-haiku-4.5', 'anthropic/claude-haiku-4.5', 'amazon-bedrock/global', (8, 8), (1, 1), 'roster'),
+    ('jev-1.13', 'typesafe/jev-1.13', 'typesafe', (0, 0), (2, 2), 'roster'),
+    ('gemma-3-27b', 'google/gemma-3-27b-it', None, (8, 8), (1, 1), 'optional'),
 ]
-JEV_PRICE = (0.042, 0.0)          # Jim's battery list (run_inloop.py DEFAULT_MODELS): prompt $0.042/M, completion free
+SNAPDIR = os.path.join(ROOT, 'results', 'pricing', 'snapshots_20260930')
 
 
-def price(slug):
-    if slug == 'typesafe/jev-1.13':
-        assert slug not in CAT
-        return JEV_PRICE
-    p = CAT[slug]['pricing']
-    return float(p['prompt']) * 1e6, float(p['completion']) * 1e6
+def _endpoints(x):
+    if isinstance(x, dict):
+        if isinstance(x.get('endpoints'), list):
+            return x['endpoints']
+        for v in x.values():
+            r = _endpoints(v)
+            if r is not None:
+                return r
+    return None
 
 
-def cost(slug, vol_, out_tokens, copies=1):
+def price(slug, tag):
+    """$ per million input and output tokens: the pinned endpoint's prices in its frozen snapshot, or, for a model
+    without a snapshot (tag None), the public list."""
+    if tag is None:
+        p = CAT[slug]['pricing']
+        return float(p['prompt']) * 1e6, float(p['completion']) * 1e6
+    snap = json.load(open(os.path.join(SNAPDIR, slug.replace('/', '__') + '.endpoints.json')))
+    ep = [e for e in _endpoints(snap) if e.get('tag') == tag]
+    assert len(ep) == 1, (slug, tag)
+    p = ep[0]['pricing']
+    pin, pout = float(p['prompt']) * 1e6, float(p['completion']) * 1e6
+    assert math.isfinite(pin) and math.isfinite(pout) and pin > 0 and pout >= 0, (slug, tag, p)
+    return pin, pout
+
+
+def cost(slug, tag, vol_, out_tokens, copies=1):
     calls, toks = vol_
-    pin, pout = price(slug)
+    pin, pout = price(slug, tag)
     return (toks * copies * pin + calls * out_tokens * pout) / 1e6
 
 
@@ -194,13 +210,12 @@ def usd(x):
 
 
 per = {}
-for label, slug, (olo, ohi), (clo, chi), grp in MODELS:
-    per[label] = dict(slug=slug, price=price(slug), group=grp, out=(olo, ohi), copies=(clo, chi),
-                      core1=(cost(slug, core1, olo, clo), cost(slug, core1, ohi, chi)),
-                      core2=(cost(slug, core2, olo, clo), cost(slug, core2, ohi, chi)),
-                      ceiling=(cost(slug, core_ceiling, olo, clo), cost(slug, core_ceiling, ohi, chi)),
-                      ext=(cost(slug, (ext_calls, ext_tok), olo, clo), cost(slug, (ext_calls, ext_tok), ohi, chi)),
-                      temperature='temperature' in CAT.get(slug, {}).get('supported_parameters', []))
+for label, slug, tag, (olo, ohi), (clo, chi), grp in MODELS:
+    per[label] = dict(slug=slug, endpoint=tag, price=price(slug, tag), group=grp, out=(olo, ohi), copies=(clo, chi),
+                      core1=(cost(slug, tag, core1, olo, clo), cost(slug, tag, core1, ohi, chi)),
+                      core2=(cost(slug, tag, core2, olo, clo), cost(slug, tag, core2, ohi, chi)),
+                      ceiling=(cost(slug, tag, core_ceiling, olo, clo), cost(slug, tag, core_ceiling, ohi, chi)),
+                      ext=(cost(slug, tag, (ext_calls, ext_tok), olo, clo), cost(slug, tag, (ext_calls, ext_tok), ohi, chi)))
 
 
 def rng(v, jev=False):
@@ -209,69 +224,47 @@ def rng(v, jev=False):
     return f"{usd(v[0])} ({usd(v[1])})" if jev else f"{usd(v[0])} to {usd(v[1])}"
 
 
-OUT_TXT = {'mistral-nemo': 'at most 8', 'llama-3.1-8b': 'at most 8', 'qwen-2.5-7b': 'at most 8',
-           'gpt-5-nano': '169 to 645 (measured)', 'jev-1.13': 'none billed', 'gpt-5-mini': '197 to 389 (canary)',
-           'gemini-3.8-flash': '1,005 (reasoning required)'}
-
-
-def reasoning_text():
-    parts = []
-    for label, slug, _, _, _ in MODELS:
-        rz = CAT.get(slug, {}).get('reasoning')
-        if not rz or slug == 'typesafe/jev-1.13':
-            continue
-        if rz.get('mandatory'):
-            parts.append(f"{label} requires reasoning (lowest setting: {rz['supported_efforts'][-1]})")
-        elif 'supported_efforts' in rz:
-            parts.append(f"{label} can switch it off (default effort {rz.get('default_effort')})")
-        else:
-            parts.append(f"{label} can switch it off")
-    return '; '.join(parts) + '.'
-rows = ["| Model | $ per million input / output | Output tokens per call | Core, ZI-C's spread | Core, twice that | Core, every run at 3,000 calls |",
-        "|---|---|---|---|---|---|"]
+SLOT = {'llama-3.1-8b': 'open weights, DeepInfra fp8', 'mistral-nemo': 'open weights, DeepInfra fp8',
+        'mistral-small-3.2-24b': 'open weights, DeepInfra fp8', 'gpt-4o-mini': 'small closed, OpenAI',
+        'claude-haiku-4.5': 'frontier, Amazon Bedrock', 'jev-1.13': 'decisions-only',
+        'gemma-3-27b': 'optional, not in the roster; public list price'}
+rows = ["| Model | Slot and endpoint | $ per million input / output | Output tokens per call | Core, ZI-C's spread | Core, twice that | Core, every run at 3,000 calls |",
+        "|---|---|---|---|---|---|---|"]
 for label, v in per.items():
     pin, pout = v['price']; jev = label == 'jev-1.13'
-    ot = OUT_TXT.get(label, '5 to 1,005')
-    rows.append(f"| {label} | {pin:.3f} / {pout:.3f} | {ot} | {rng(v['core1'], jev)} | {rng(v['core2'], jev)} | {rng(v['ceiling'], jev)} |")
+    ot = 'none billed' if jev else 'at most 8'
+    rows.append(f"| {label} | {SLOT[label]} | {pin:.3f} / {pout:.3f} | {ot} | {rng(v['core1'], jev)} | {rng(v['core2'], jev)} | {rng(v['ceiling'], jev)} |")
 cost_table = "\n".join(rows)
-jim = [l for l, v in per.items() if v['group'] == 'jim']
-jim1 = sum(per[l]['core1'][1] for l in jim); jim2 = sum(per[l]['core2'][1] for l in jim)
-jim_five = ', '.join(jim)
-jim_roster = (f"at the high token assumptions the five together cost about {usd(jim1)} at ZI-C's spread and "
-              f"{usd(jim2)} at twice it")
-ros = ["| Frontier model added to Jim's five | Total, ZI-C's spread | Total, twice that | Total at the protocol ceiling | Left of $10,000 at twice that |",
+roster = [l for l, v in per.items() if v['group'] == 'roster']
+open_w = [l for l in roster if SLOT[l].startswith('open weights')]
+roster_names = (f"three open-weights models ({', '.join(open_w[:-1])} and {open_w[-1]}), gpt-4o-mini as the small "
+                f"closed model, claude-haiku-4.5 as the inexpensive frontier model, and jev-1.13")
+tot = lambda labs, k: sum(per[l][k][1] for l in labs)                                        # noqa: E731
+ros = ["| Models | Total, ZI-C's spread | Total, twice that | Total at the protocol ceiling | Left of $10,000 at twice that |",
        "|---|---|---|---|---|"]
-for lab, v in per.items():
-    if v['group'] != 'frontier':
-        continue
-    rz = CAT.get(v['slug'], {}).get('reasoning') or {}
-    tags = ((0, 'reasoning at the measured canary usage'), (1, 'the canary high')) if lab == 'gpt-5-mini' else \
-        ((1, '1,000 reasoning tokens (reasoning required; no off setting)'),) if rz.get('mandatory') else \
-        ((0, 'reasoning off'), (1, '1,000 reasoning tokens'))
-    for i, tag in tags:
-        t1 = jim1 + v['core1'][i]; t2 = jim2 + v['core2'][i]; t3 = sum(per[j]['ceiling'][1] for j in jim) + v['ceiling'][i]
-        ros.append(f"| {lab}, {tag} | {usd(t1)} | {usd(t2)} | {usd(t3)} | {usd(BUDGET - t2)} |")
+for name, labs in ((f"The roster ({len(roster)} models)", roster), ("The roster with gemma-3-27b", roster + ['gemma-3-27b'])):
+    ros.append(f"| {name} | {usd(tot(labs, 'core1'))} | {usd(tot(labs, 'core2'))} | {usd(tot(labs, 'ceiling'))} | "
+               f"{usd(BUDGET - tot(labs, 'core2'))} |")
 roster_table = "\n".join(ros)
-dear = max((l for l, v in per.items() if v['group'] == 'frontier'), key=lambda l: per[l]['ext'][1])
+_ext = [f"about {usd(per[l]['ext'][1])} for {l}" for l in roster]
 ext_note = (f"The optional extensions add about {K(ext_calls)} calls and {M(ext_tok)} million input tokens per model: "
-            f"at most about {usd(max(per[l]['ext'][1] for l in jim))} for each of Jim's five, and "
-            f"{usd(per[dear]['ext'][0])} to {usd(per[dear]['ext'][1])} for the dearest frontier candidate ({dear}).")
+            + ", ".join(_ext[:-1]) + " and " + _ext[-1] + ".")
 
 
 def alloc(x):
     return 50 * math.ceil(1.5 * x / 50)
 
 
-allocs = {l: alloc(per[l]['core2'][1]) for l in jim}
+allocs = {l: alloc(per[l]['core2'][1]) for l in roster}
 alloc_txt = (", ".join(f"{l} ${a:,}" for l, a in allocs.items()) + f", together ${sum(allocs.values()):,}. With the "
-             f"reserve at a third of the grant (${RESERVE:,}), ${BUDGET - RESERVE - sum(allocs.values()):,.0f} remains for "
-             f"the frontier model: it receives a provisional allocation before its screen and pilot, amended with a "
-             f"recorded reason once its pilot has measured the real cost")
+             f"reserve at a third of the grant (${RESERVE:,}), ${BUDGET - RESERVE - sum(allocs.values()):,.0f} stays "
+             f"unallocated: a model added later, and the extensions, draw on it only after a model's pilot has measured "
+             f"its real use, and each allocation is amended with a recorded reason once the pilot has measured the real "
+             f"cost")
 
 # ---------------------------------------------------------------- time
-GROUPS = [("Jim's three open-weights models (measured 0.5 to 2 s)", 0.5, 2.0),
-          ("gpt-5-nano, gpt-5-mini, claude-haiku-4.5, gpt-5.6-luna (measured 3 to 6 s)", 3.0, 6.0),
-          ("qwen3.8-flash, the slowest reasoning model Jim measured (18 s)", 18.0, 18.0)]
+GROUPS = [("The three open-weights models (Jim measured 0.5 to 2 s for his open-weights models)", 0.5, 2.0),
+          ("gpt-4o-mini and claude-haiku-4.5 (Jim measured 3 to 6 s for claude-haiku-4.5 and his other closed models)", 3.0, 6.0)]
 
 
 def hours(calls, L, C):
@@ -289,16 +282,17 @@ for name, lo, hi in GROUPS:
         tt.append(f"| {name} | {tag} | {cells[0]} | {cells[1]} | {cells[2]} |")
 time_table = "\n".join(tt) + "\n\nThe decisions-only model's latency has not been measured."
 cal = ["| Step | Who | Duration |", "|---|---|---|",
-       "| Red-team rounds 1 to 5 and their dispositions | Kevin, Claude | done by 29 September |",
+       "| Red-team rounds 1 to 7 and their dispositions | Kevin, Claude | done by 30 September |",
        "| Kevin's five decisions | Kevin | made 29 September |",
-       "| The roster, allocations and reserve | Kevin, with Jim | Kevin's call |",
-       "| Approval of Parts A to D | Jim, John | theirs |",
        "| Model backends, metadata channel, decisions-only prompt passing (harness-a12-v1) | Jim | delivered 29 September |",
-       "| Re-pin to harness-a12-v1, control runs rerun | Claude | done 29 September |",
-       "| Red-team round 6 on the combined system (one review), dispositions and repairs (v10) | Kevin, Claude | done 29 to 30 September |",
-       "| Red-team round 7 (two reviews), dispositions and repairs (v11) | Kevin, Claude | done 30 September |",
-       "| A further red-team round on the repairs | Kevin, Claude | about a day after the reviews |",
-       "| Endpoint snapshots for the chosen models; the instruction sentence; item 7 | Jim, Kevin | Jim's estimate |",
+       "| Re-pin to harness-a12-v1 (v9), repairs after rounds 6 and 7 (v10, v11), control runs rerun each time | Claude | done 29 to 30 September |",
+       "| The decisions of 30 September: parameters, roster, exceptions, production layer | Jim, Kevin | made 30 September |",
+       "| Snapshots for the roster, backend fixes at the source, sealed backends | Jim | delivered 30 September (main) |",
+       "| Red-team round 8 | Kevin, Claude | held (30 September) |",
+       "| Production layer moved into the harness and converged; tag harness-a12-v2 | Jim | Jim's estimate |",
+       "| Re-pin to harness-a12-v2, configuration v12, control runs rerun | Claude | about a day after the tag |",
+       "| Approval of Parts A to D | Jim, John | theirs |",
+       "| Allocations and reserve (C4); runs in parallel (D1) | Kevin, with Jim | Kevin's call |",
        "| Analysis hash recorded; final comparator block | Claude | under a day |",
        "| Screen, pilot and plan, per model | Kevin, Claude | hours of machine time (D1) |",
        "| Confirmatory runs and diagnostics, per model | Kevin, Claude | D1 |",
@@ -306,17 +300,15 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Paper | John | John's estimate |"]
 calendar_table = "\n".join(cal)
 
-no_temp = [l for l, v in per.items() if not v['temperature'] and l != 'jev-1.13']
-subs = dict(DATE='2026-09-30', RETRY_PCT=f'{round(100 * RETRY)}%', REASONING=reasoning_text(), PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
+subs = dict(DATE='2026-09-30', RETRY_PCT=f'{round(100 * RETRY)}%', PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
             JEV_CHECKED=f"{jev_prompts:,}", OVER_U=f"{ls_u[0]} of {ls_u[1]:,} ({100 * ls_u[0] / ls_u[1]:.1f}%)",
             OVER_FG=f"{fg[0]} of {fg[1]} ({100 * fg[0] / fg[1]:.0f}%)", MAX_CORE_C=f"{max_core_c:,}",
             OVER_CAP=f"{over_cap[0]} of {over_cap[1]}",
-            NO_TEMP=', '.join(no_temp[:-1]) + ' and ' + no_temp[-1],
             DEC_SYM=K(dec('symmetric')), DEC_ST=K(dec('steep')), DEC_LOP=K(dec('lopsided')), DEC_ZIU=K(dec('symmetric', 'ZI-U')),
             TOK_B=K(tok(('symmetric', 'B', False, 'none', 'g5'))), TOK_A=K(tok(('symmetric', 'A', False, 'none', 'g5'))),
             TOK_U=K(tok(('symmetric', 'B', True, 'none', 'g5'))), TOK_FG=K(tok(('lopsided', 'B', False, 'none', 'g1'))),
-            VOLUME_TABLE=volume_table, COST_TABLE=cost_table, ROSTER_TABLE=roster_table, JIM_ROSTER=jim_roster,
-            JIM_FIVE=jim_five, EXT_NOTE=ext_note, ALLOC=alloc_txt, TIME_TABLE=time_table, CALENDAR_TABLE=calendar_table)
+            VOLUME_TABLE=volume_table, COST_TABLE=cost_table, ROSTER_TABLE=roster_table, ROSTER_NAMES=roster_names,
+            EXT_NOTE=ext_note, ALLOC=alloc_txt, TIME_TABLE=time_table, CALENDAR_TABLE=calendar_table)
 text = open(os.path.join(HERE, 'parts_bcd_template.md')).read()
 for k, v in subs.items():
     text = text.replace('{{' + k + '}}', v)
