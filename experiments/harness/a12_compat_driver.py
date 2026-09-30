@@ -3,10 +3,12 @@
 `python -I` subprocess, against Kevin Vallier's exported Experiment 1 code and this branch's exported harness.
 Not meant to be run from the repository: `python a12_compat_driver.py <scratch-dir>`.
 
-Checks (offline, scripted transports, zero spend): meta reaches events and journal receipts; Kevin's
+Checks (offline, scripted transports, zero spend): meta reaches events and journal receipts; the production layer's
 `finalize_journal` reconciles and replays; `replay_run` matches; `llm_runner.run_cell` settles at `meta.cost` and
-records the served [provider, model] pair; a provider change halts (ProviderDrift); and — documenting Kevin's
-drift reader, not changing it — what happens when the served provider is UNKNOWN (`meta.provider` None).
+records the served [provider, model] pair; a provider change halts (ProviderDrift); and — documenting the production
+layer's drift reader, not changing it — what happens when the served provider is UNKNOWN (`meta.provider` None). The
+production layer (`experiments/agenticcapital_production`) is the harness's since K9 step 3; the science (`ac_sim`)
+is Kevin's.
 """
 import glob, json, os, re, sys
 HERE = os.path.abspath(sys.argv[1])
@@ -113,7 +115,7 @@ for e in jev_opps:
     assert m["draw"] == "0" and e["llm"]["ix"] == 0 and abs(sum(m["distribution"].values()) - 1) < 1e-9
 print("[jev] draw == parsed index for every opportunity; distribution recorded")
 
-# 2. Kevin's paid-run coordinator: cost reader + drift reader
+# 2. the production layer's paid-run coordinator: cost reader + drift reader
 pricing = {"input_usd_per_mtok": 0.02, "output_usd_per_mtok": 0.04, "max_output_tokens": 8, "input_copies": 1,
            "overhead_tokens": 64}
 out_dir = os.path.join(HERE, "runner")
@@ -149,7 +151,7 @@ else:
 halt = json.load(open(os.path.join(out_dir, "MODEL_STATE.json")))["halt"]
 assert halt and "Groq" in halt["reason"]
 
-# 3. provider UNKNOWN (adversarial case; Kevin's code unchanged — this documents what it does). Kevin's v11 rule
+# 3. provider UNKNOWN (adversarial case; the production layer unchanged — this documents what it does). Kevin's v11 rule
 #    (letter of 2026-09-30, accepted as K6-D2): a receipt that does not report its provider is COUNTED but neither
 #    fixes nor changes the recorded value; only a REPORTED, different provider or model halts. (v8 locked onto the
 #    first report, None included, and halted at the next differing one.)
@@ -176,4 +178,25 @@ st2, p2 = runner_case("always-unknown", None, 32)
 assert not st2["halt"] and set(p2) == {None}, "v11: missing reports are counted, never a halt"
 st3, p3 = runner_case("later-unknown", lambda k: "DeepInfra" if k < 5 else None, 33)
 assert not st3["halt"] and p3[-1] is None and len(p3) > 5, "v11: a later missing report must not halt"
+# 4. merge-review fixes, against the real coordinator: N4 (a handle without a declared kind is refused at the gate and
+#    raises elsewhere) and B2 (a NEW approval records only a plan inside the model directory).
+class NoKind:
+    cohort = None
+with R.Coordinator(os.path.join(HERE, "runner-n4"), R.canonical(PROFILE)) as co:
+    assert co.before_request(NoKind(), 1, "x") is None, "N4: a handle without a kind was admitted"
+    try:
+        co._handle_cohort(NoKind())
+    except R.UnknownHandleKind:
+        pass
+    else:
+        raise AssertionError("N4: a handle without a kind passed as standalone")
+for bad in (os.path.join(HERE, "plan.json"), os.path.join(out_dir, "..", "plan.json")):
+    try:
+        R.plan_ref(out_dir, bad)
+    except R.PlanPathError:
+        pass
+    else:
+        raise AssertionError(f"B2: a plan outside the model directory was recorded: {bad}")
+assert R.plan_ref(out_dir, os.path.join(out_dir, "plan.json")) == "plan.json"
+print("[review] N4: undeclared handle kinds refused; B2: plans outside the model directory refused")
 print("A12 COMPAT CHECK: PASS")

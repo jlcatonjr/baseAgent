@@ -16,14 +16,16 @@ What it does
    shadow the exported copy.
 
 The child asserts, over a scripted offline transport (nothing leaves the machine; no key is read):
-  * chat (pinned llama profile) and Jev (decisions) runs complete through Kevin's `MediatedClient`;
+  * chat (pinned llama profile) and Jev (decisions) runs complete through the production layer's `MediatedClient`
+    (`experiments/agenticcapital_production/decider.py`, the harness's since K9 step 3);
   * `meta` reaches the opportunity events AND the journal receipts, JSON-plain;
-  * Kevin's `finalize_journal` reconciles every receipt's meta with its committed decision and replays the journal
-    from disk to the same trace hash; `replay_run` reproduces the trace from the recorded replies;
-  * Kevin's paid-run coordinator (`llm_runner.run_cell`, fixture=True) reserves, settles each receipt at
+  * the production layer's `finalize_journal` (`journal.py`) reconciles every receipt's meta with its committed
+    decision and replays the journal from disk to the same trace hash; `replay_run` reproduces the trace from the
+    recorded replies;
+  * the production layer's paid-run coordinator (`llm_runner.run_cell`, fixture=True) reserves, settles each receipt at
     `meta['cost']` (the cost reader) and records the served `[provider, model]` pair (the drift reader); a
     receipt served by another provider halts the directory (`ProviderDrift`);
-  * the served-provider-UNKNOWN cases (meta.provider None): documented, Kevin's code unchanged.
+  * the served-provider-UNKNOWN cases (meta.provider None): documented, the production layer unchanged.
 
 Usage:  python experiments/harness/a12_compat_check.py [--keep] [--workdir DIR]
 """
