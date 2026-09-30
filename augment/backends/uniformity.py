@@ -1,6 +1,7 @@
 """augment.backends.uniformity — pure checks of what served a call against what was pinned (K1 X8).
 
-Stdlib only, no network, no key, no I/O: every function takes plain dicts and returns a fresh dict.
+Stdlib only, no network, no key. The receipt checks do no I/O: they take plain dicts and return fresh dicts. The
+only I/O is `load_manifest` and `check_manifest`, which read the manifest and the named snapshot files.
 
   * `expected_service(profile, snapshot)` — what the frozen profile and the frozen endpoint snapshot say SHOULD
     serve a call: the pinned endpoint(s)' `provider_name` and the model slug.
@@ -39,7 +40,8 @@ from augment.backends.openrouter import (SNAPSHOT_DIR, BackendError, ChatBackend
                                          pinned_endpoint, snapshot_data)
 
 __all__ = ["expected_service", "check_receipt", "model_matches", "check_manifest", "assert_session",
-           "load_manifest", "UniformityError", "STANDARD_PARAMS", "MANIFEST_SCHEMA"]
+           "load_manifest", "UniformityError", "STANDARD_PARAMS", "MANIFEST_SCHEMA", "POLICY_EXCEPTIONS_ALLOWED",
+           "POLICY_EXCEPTIONS_SCOPE"]
 
 _DATED = re.compile(r"-(\d{8})$")
 
@@ -157,6 +159,8 @@ def _exception_allows(par: str, provider_name, slug) -> bool:
                 slug.startswith(rule) if rule.endswith("/") else slug == rule):
             return True
     return False
+
+
 _UNKNOWN = ("unknown", "", None)
 
 _TOP_KEYS = frozenset({"schema", "note", "standard", "precision", "models", "provider_fixed", "policy_exceptions",
@@ -261,7 +265,7 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
       * every standard parameter is either SENT with exactly the standard value, or recorded in `provider_fixed`
         for (model, endpoint) with a value EQUAL to the standard's, a source and an ISO date (R1, R11), or covered
         by an allowed policy exception (`POLICY_EXCEPTIONS_ALLOWED`: R12/R17 seed and min_p for Anthropic models,
-        R18 top_k and min_p for gpt-4o-mini on OpenAI); anything else — unknown, unsourced, unequal, missing —
+        R18 top_k and min_p for gpt-4o-mini on OpenAI, R20 top_p for Anthropic models on Bedrock at t0 only); anything else — unknown, unsourced, unequal, missing —
         fails;
       * `provider_fixed` and `policy_exceptions` entries may carry `conditions` (a list of known condition names);
         absent means every condition. An entry applies to a (model, condition) only when the condition is in scope;

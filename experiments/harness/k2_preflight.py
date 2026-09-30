@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""K2 live preflight (K2 plan step 5; conformance table §3, items P1–P4) — per-model paid calls under a formula cap.
+"""K2 live preflight (K2 plan step 5; conformance table §3, items P1, P3, P4) — per-model paid calls under a formula cap.
+
+LIFECYCLE: one-shot. It produced `experiments/harness/evidence/k2_preflight_2026-09-30.*` (DATE and the evidence
+names are fixed, and evidence files are opened exclusively, so a second `--live` run aborts rather than
+overwriting). It is kept for provenance, next to its evidence; copy it with a new DATE for a future preflight.
+Item P2 (qwen3-14b thinking-off) was answered "no" on 2026-09-30, and the model was removed from the manifest (K6
+R19), so this script no longer carries a P2 branch.
 
 NOT run on import, and NOT run live by default: `--dry-run` (the default) prints the plan, every call's worst-case
 reservation and the cap, using an offline transport that refuses to run; it reads no key. Spending needs `--live`,
@@ -392,11 +398,6 @@ def answers(spec: dict, calls: list, s: dict) -> dict:
         a["P1"] = {"question": "top_k 0 and min_p 0 accepted on deepinfra/fp8 without a 400, served by DeepInfra?",
                    "accepted_without_400": _yn(any_ok and not four if any_ok is not None else None),
                    "served_by_snapshot_provider": _yn(served_ok)}
-    if e.get("model") == "qwen3-14b":
-        a["P2"] = {"question": "reasoning {'enabled': false}: zero reasoning tokens, no reasoning text, no <think>?",
-                   "zero_reasoning_tokens": _yn((all(x == 0 for x in rt)) if rt else None),
-                   "reasoning_tokens_reported_calls": len(rt),
-                   "no_reasoning_text_or_think_block": _yn(no_think_text)}
     if e.get("model") == "claude-haiku-4.5":
         a["P3"] = {"question": "Bedrock accepts top_p 1 alone (no temperature), no 400, no thinking output?",
                    "accepted_without_400": _yn(any_ok and not four if any_ok is not None else None),
