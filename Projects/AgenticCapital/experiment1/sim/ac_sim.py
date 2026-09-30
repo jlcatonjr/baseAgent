@@ -51,9 +51,8 @@ sys.path.insert(0, HERE)
 import models.zi_traders as Z          # noqa: E402  (Jim's market, unmodified)
 import augment.llm_choice as LC        # noqa: E402  (Jim's strict parser)
 import prompts as PR                   # noqa: E402
-import experiments.agenticcapital_production as P                        # noqa: E402  (the production layer, K9)
+import experiments.agenticcapital_production as PRODUCTION               # noqa: E402  (the production layer, K9)
 from experiments.agenticcapital_production import identity as ID, decider as DC   # noqa: E402
-P.bind(sys.modules[__name__])          # the production layer reaches this simulation only through this binding
 
 GRID = CFG['price_grid']
 _BUILD_LOCK = threading.Lock()
@@ -74,6 +73,7 @@ def science_identity():
 
 
 CODE_ID = ID.compose(BA, CFG['harness']['commit'], science_identity)   # science + production + harness parts (K-b)
+PRODUCTION.bind(sys.modules[__name__])   # after compose (N3): the production layer's only way to this simulation
 RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}   # recorded; not required for replay
 require_verified_harness = ID.require_verified_harness                 # paid work and the final comparator block
 
@@ -253,7 +253,7 @@ class Run:
             mn = grid_menu(lo, hi, self.grid_step)
             self.menus[a.aid] = (mn, set(mn), sum(mn) / len(mn))
         # the model and its record
-        self.client = client; self.decisions = decisions; self._dix = 0
+        self.decisions = decisions; self._dix = 0
         if self.pol == 'llm' and client is None and decisions is None:
             raise ValueError('an LLM arm needs a client')
         # K-a: the retries, the call cap, the coordinator's gate and the journal sit behind the production layer's one
@@ -476,7 +476,7 @@ class Run:
     def decide(self, a, ctx):
         if self.decisions is not None:                  # decision replay
             rec = self.decisions[self._dix]; self._dix += 1
-            for k in ('oid', 'p', 't', 's', 'a', 'bk', 'n', 'st'):
+            for k in DC.PENDING_KEYS:
                 if rec.get(k) != ctx.get(k):
                     raise ReplayMismatch(f"opportunity {ctx['oid']}: {k} recorded {rec.get(k)!r}, "
                                          f"replayed {ctx.get(k)!r}")

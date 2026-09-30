@@ -44,6 +44,7 @@ import analysis as A
 sys.path.insert(0, os.path.join(ROOT, 'baseAgent'))
 from experiments.agenticcapital_production import service as SV   # noqa: E402  (the one service-identity rule, shared
                                                                   # with the coordinator; moved into the harness, K9)
+from experiments.agenticcapital_production import plans as PLANS  # noqa: E402  (where the approved plan lies, K-d/B2)
 
 CONFIG = os.path.join(ROOT, 'config', 'experiment1_v11.json')
 CFG = json.load(open(CONFIG))
@@ -277,7 +278,10 @@ def analyze_directory(out_dir, controls, check_code=True):
     expected = (st.get('execution') or {}).get('expected_service')
     if not expected:
         raise AnalysisError(f'{out_dir} records no execution identity for this cohort: the expected service is unknown')
-    plan = json.load(open(os.path.join(out_dir, ap['path'])))       # K-d: relative to the model directory
+    try:                              # K-d/B2: relative to the model directory; an absolute path only as legacy
+        plan = json.load(open(PLANS.resolve_plan_path(out_dir, ap, plan_digest)))
+    except PLANS.PlanPathError as e:
+        raise AnalysisError(str(e)) from None
     ex = hashlib.sha256(json.dumps(st['execution'], sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     if plan.get('execution_sha') is not None and plan['execution_sha'] != ex:
         raise AnalysisError('the plan names another execution identity than the one recorded in this cohort')
