@@ -12,13 +12,14 @@ import glob, json, os, re, sys
 HERE = os.path.abspath(sys.argv[1])
 sys.path.insert(0, os.path.join(HERE, "experiment1", "sim"))
 import ac_sim as S                      # Kevin's module: inserts ./experiment1/baseAgent on sys.path
-import llm_runner as R
+from experiments.agenticcapital_production import journal as J, decider as DC, llm_runner as R   # K9 step 3
 from augment.backends import openrouter as OR
 from augment import manager as M
 
 BA = os.path.join(HERE, "experiment1", "baseAgent")
 assert os.path.dirname(M.__file__).startswith(BA), ("shadowed harness", M.__file__)
 assert os.path.dirname(OR.__file__).startswith(BA), ("shadowed backend", OR.__file__)
+assert os.path.dirname(R.__file__).startswith(BA), ("shadowed production layer", R.__file__)
 assert S.CODE_ID["harness_head"] is None, "expected fixture mode (no git HEAD) in the scratch directory"
 print("fixture mode: CODE_ID.harness_head = None; harness imported from", BA)
 print("harness_files sha256 (manager.py differs from the 7cc1600 pin by design):")
@@ -79,8 +80,8 @@ def lines(p):
 
 def check_run(tag, profile, backend_cls, script, arm_label, world, seed):
     be = backend_cls.from_profile(profile, key="offline-dummy", transport=script)
-    client = S.MediatedClient(be, profile)
-    path = os.path.join(HERE, f"{tag}.journal.jsonl"); j = S.Journal(path)
+    client = DC.MediatedClient(be, profile)
+    path = os.path.join(HERE, f"{tag}.journal.jsonl"); j = J.Journal(path)
     out = S.run_one(world, S.llm_arm(arm_label, profile), None, seed, periods=1, client=client, journal=j,
                     fixture=True, record=True)
     j.close()
@@ -94,7 +95,7 @@ def check_run(tag, profile, backend_cls, script, arm_label, world, seed):
     recv = [r for r in lines(path) if r.get("j") == "recv"]
     assert recv and all(isinstance(r.get("meta"), dict) for r in recv), "meta missing from journal receipts"
     assert "offline-dummy" not in open(path).read(), "key leaked into the journal"
-    res, st = S.finalize_journal(path)                    # reconciliation (meta included) + replay from disk
+    res, st = J.finalize_journal(path)                    # reconciliation (meta included) + replay from disk
     assert res["trace_sha"] == out["trace_sha"], "finalize_journal replay diverged"
     rep = S.replay_run(out["events"])
     assert rep["trace_sha"] == out["trace_sha"], "replay_run diverged"
@@ -117,7 +118,7 @@ pricing = {"input_usd_per_mtok": 0.02, "output_usd_per_mtok": 0.04, "max_output_
            "overhead_tokens": 64}
 out_dir = os.path.join(HERE, "runner")
 script = ChatScript()
-factory = lambda: S.MediatedClient(OR.ChatBackend.from_profile(PROFILE, key="offline-dummy", transport=script), PROFILE)
+factory = lambda: DC.MediatedClient(OR.ChatBackend.from_profile(PROFILE, key="offline-dummy", transport=script), PROFILE)
 st = R.run_cell(PROFILE, "LS-B", "pilot", [21], factory, out_dir, periods=1, fixture=True,
                 allocation_usd=1.0, pricing=pricing, max_calls_per_run=2000)
 assert st["status"] == "complete", st
@@ -138,7 +139,7 @@ print(f"[runner] run_cell complete; served_by={state['served_by']}; {len(settled
       f"recorded usage {calls} requests, ${usd:.8f}")
 
 drift = ChatScript(served="Groq")
-factory2 = lambda: S.MediatedClient(OR.ChatBackend.from_profile(PROFILE, key="offline-dummy", transport=drift), PROFILE)
+factory2 = lambda: DC.MediatedClient(OR.ChatBackend.from_profile(PROFILE, key="offline-dummy", transport=drift), PROFILE)
 try:
     R.run_cell(PROFILE, "LS-B", "pilot", [22], factory2, out_dir, periods=1, fixture=True, max_calls_per_run=2000)
 except R.ProviderDrift as exc:
@@ -155,7 +156,7 @@ assert halt and "Groq" in halt["reason"]
 def runner_case(tag, served, seed):
     d = os.path.join(HERE, f"runner-{tag}")
     sc = ChatScript(served=served)
-    fac = lambda: S.MediatedClient(OR.ChatBackend.from_profile(PROFILE, key="offline-dummy", transport=sc), PROFILE)
+    fac = lambda: DC.MediatedClient(OR.ChatBackend.from_profile(PROFILE, key="offline-dummy", transport=sc), PROFILE)
     try:
         st = R.run_cell(PROFILE, "LS-B", "pilot", [seed], fac, d, periods=1, fixture=True, max_calls_per_run=2000)
         outcome = f"status={st['status']}"

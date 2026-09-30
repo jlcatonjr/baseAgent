@@ -8,7 +8,8 @@ What it does
    `git rev-parse` fails there — so Kevin's import-time pin check sees no git HEAD and records a FIXTURE run
    (`CODE_ID['harness_head'] is None`; paid runs would refuse it).
 2. `git archive`s Kevin's `Projects/AgenticCapital/experiment1/` from HEAD into `<scratch>/experiment1/`, and the
-   current HEAD's harness packages (`augment/`, `baseagent/`, `models/`) into `<scratch>/experiment1/baseAgent/`,
+   current HEAD's harness packages (`augment/`, `baseagent/`, `models/`, and, since K9 step 3, Experiment 1's
+   production layer `experiments/agenticcapital_production/`) into `<scratch>/experiment1/baseAgent/`,
    which is where Kevin's `ac_sim.py` imports the harness from. Only COMMITTED content is exported.
 3. Exports the committed driver (`experiments/harness/a12_compat_driver.py`) and runs it in a SUBPROCESS with a clean environment (`python -I`: no PYTHONPATH, no user site, no
    script-dir or cwd on sys.path; cwd = the scratch dir), so this repository's own `models`/`augment` cannot
@@ -40,7 +41,8 @@ import tempfile
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 KEVIN = "Projects/AgenticCapital/experiment1"
-HARNESS_DIRS = ("augment", "baseagent", "models")
+HARNESS_DIRS = ("augment", "baseagent", "models",
+                "experiments/agenticcapital_production")   # K9 step 3: Experiment 1's production layer
 DRIVER = "experiments/harness/a12_compat_driver.py"
 
 

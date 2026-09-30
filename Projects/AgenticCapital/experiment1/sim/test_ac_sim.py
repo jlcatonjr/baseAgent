@@ -15,6 +15,7 @@ from functools import lru_cache
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
+from experiments.agenticcapital_production import journal as J, decider as DC, identity as ID   # the production layer (K9)
 import make_golden as MG
 
 PROFILE = {'provider': 'scripted', 'slug': 'test-backend', 'temperature': 1.0, 'max_tokens': 8}
@@ -33,7 +34,7 @@ def arm(label):
 
 
 def client(backend, **kw):
-    return S.MediatedClient(backend, PROFILE, **kw)
+    return DC.MediatedClient(backend, PROFILE, **kw)
 
 
 def no_rids(ev):
@@ -413,11 +414,11 @@ def test_llm_halt_and_resume_apply_each_opportunity_once_and_count_every_call():
     try:
         S.run_one('symmetric', arm('LLM-B'), None, 5, periods=2, client=client(flaky))
         raise AssertionError('expected an infrastructure halt')
-    except S.InfrastructureInterrupt as stop:
+    except DC.InfrastructureInterrupt as stop:
         prefix, pending = stop.run.events, stop.pending
     assert pending['oid'] == 40 and len(pending['att']) == 3
     live = ScriptBackend()
-    resumed = S.resume_run(prefix, pending, client(live))
+    resumed = J.resume_run(prefix, pending, client(live))
     a = reference['events']; b = resumed['events']
     assert len(a) == len(b)
     for x, y in zip(a, b):
@@ -437,13 +438,13 @@ def test_resume_refuses_a_tampered_checkpoint_before_asking():
     try:
         S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=client(flaky))
         raise AssertionError('expected an infrastructure halt')
-    except S.InfrastructureInterrupt as stop:
+    except DC.InfrastructureInterrupt as stop:
         prefix, pending = stop.run.events, dict(stop.pending)
     for field, value in (('ps', '0' * 64), ('oid', 5000), ('a', (pending['a'] + 1) % 30), ('t', pending['t'] + 1),
                          ('s', pending['s'] + 1), ('p', pending['p'] + 1), ('n', pending['n'] + 1)):
         live = ScriptBackend()
         try:
-            S.resume_run(prefix, dict(pending, **{field: value}), client(live))
+            J.resume_run(prefix, dict(pending, **{field: value}), client(live))
             raise AssertionError(f'a tampered {field} was accepted')
         except S.ReplayMismatch:
             assert live.calls == 0, field
@@ -454,16 +455,16 @@ def test_call_budget_survives_resumption():
     try:
         S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=client(flaky), max_calls=50)
         raise AssertionError('expected the budget to halt the run')
-    except S.InfrastructureInterrupt as stop:
+    except DC.InfrastructureInterrupt as stop:
         prefix, pending = stop.run.events, stop.pending
     assert pending.get('budget') and flaky.calls == 50
     live = ScriptBackend()
     try:
-        S.resume_run(prefix, pending, client(live), max_calls=50)
+        J.resume_run(prefix, pending, client(live), max_calls=50)
         raise AssertionError('a resumed run must not get a fresh budget')
-    except S.InfrastructureInterrupt as again:
+    except DC.InfrastructureInterrupt as again:
         assert again.pending.get('budget') and live.calls == 0
-    done = S.resume_run(prefix, pending, client(ScriptBackend()), max_calls=10 ** 6)
+    done = J.resume_run(prefix, pending, client(ScriptBackend()), max_calls=10 ** 6)
     assert done['model_calls'] == S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1,
                                             client=client(ScriptBackend()))['model_calls']
 
@@ -482,7 +483,7 @@ def test_llm_arm_needs_a_profile_and_the_client_must_match_it():
         raise AssertionError('an LLM arm without a profile was accepted')
     except ValueError:
         pass
-    other = S.MediatedClient(MiddleBackend(), dict(PROFILE, slug='another-model'))
+    other = DC.MediatedClient(MiddleBackend(), dict(PROFILE, slug='another-model'))
     try:
         S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=other)
         raise AssertionError('a client for a different model was accepted')
@@ -499,7 +500,7 @@ def test_reply_metadata_is_recorded():
 
         def ask(self, aid, oid, ps, text):
             n = n_options(text)
-            r = S._Ok(str(n - 1), meta={'distribution': [0.0] * (n - 1) + [1.0], 'draw': n - 1, 'tokens': 7})
+            r = DC._Ok(str(n - 1), meta={'distribution': [0.0] * (n - 1) + [1.0], 'draw': n - 1, 'tokens': 7})
             return r
     out = S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=Meta())
     opp = next(e for e in out['events'] if e['k'] == 'opp')
@@ -529,7 +530,7 @@ def test_llm_tier_a_prompt_has_no_book():
 # ------------------------------------------------------------------------------------ (7) the journal
 def _journal_run(tmp, backend, **kw):
     path = os.path.join(tmp, 'run.journal.jsonl')
-    j = S.Journal(path)
+    j = J.Journal(path)
     out = S.run_one('symmetric', arm('LLM-B'), None, 5, periods=2, client=client(backend), journal=j, **kw)
     j.close()
     return path, out
@@ -543,7 +544,7 @@ def test_journal_holds_the_full_stream_and_every_call():
     with tempfile.TemporaryDirectory() as tmp:
         be = ScriptBackend(fail_calls={7})
         path, out = _journal_run(tmp, be)
-        events, pending, known, complete = S.read_journal(path)
+        events, pending, known, complete = J.read_journal(path)
         assert complete and pending is None and events == out['events']
         recs = [S.json.loads(l) for l in _lines(path)]
         assert sum(1 for r in recs if r.get('j') == 'req') == be.calls == out['model_calls']
@@ -559,7 +560,7 @@ def test_stop_after_a_received_reply_applies_it_without_asking_again():
         cut = next(i for i, r in enumerate(recs) if r.get('j') == 'recv' and r['oid'] == 100)   # reply received
         open(path, 'w').write('\n'.join(lines[:cut + 1]) + '\n')
         live = ScriptBackend()
-        resumed = S.resume_from_journal(path, client(live))
+        resumed = J.resume_from_journal(path, client(live))
         assert resumed['events'] == ref['events']
         assert live.calls == ref['opportunities'] - 100 and resumed['model_calls'] == ref['model_calls']
 
@@ -572,7 +573,7 @@ def test_stop_during_a_call_reasks_once_and_records_the_unknown_attempt():
         cut = next(i for i, r in enumerate(recs) if r.get('j') == 'req' and r['oid'] == 100)     # asked, no receipt
         open(path, 'w').write('\n'.join(lines[:cut + 1]) + '\n' + '{"j":"recv","oid":1')      # plus a torn line
         live = ScriptBackend()
-        resumed = S.resume_from_journal(path, client(live))
+        resumed = J.resume_from_journal(path, client(live))
         e100 = next(e for e in resumed['events'] if e.get('oid') == 100)
         req100 = next(r for r in recs[:cut + 1] if r.get('j') == 'req' and r['oid'] == 100)
         assert e100['llm']['att'] == [{'kind': 'unknown', 'detail': 'no receipt: the process stopped during the call',
@@ -583,7 +584,7 @@ def test_stop_during_a_call_reasks_once_and_records_the_unknown_attempt():
                 y = dict(y, llm=dict(y['llm'], att=[]))
             assert x == y
         assert live.calls == ref['opportunities'] - 99 and resumed['model_calls'] == ref['model_calls'] + 1
-        again, st = S.finalize_journal(path)                                     # the durable record, from disk
+        again, st = J.finalize_journal(path)                                     # the durable record, from disk
         assert again['trace_sha'] == resumed['trace_sha'] and st['requests'] == resumed['model_calls']
         assert open(path + '.torn-1').read() == '{"j":"recv","oid":1'            # the cut bytes are kept
 
@@ -605,7 +606,7 @@ class CrashAt:
 
 
 def _crashing_run(tmp, at, seed=5, **kw):
-    path = os.path.join(tmp, 'run.journal.jsonl'); j = S.Journal(path)
+    path = os.path.join(tmp, 'run.journal.jsonl'); j = J.Journal(path)
     try:
         S.run_one('symmetric', arm('LLM-B'), None, seed, periods=1, client=client(CrashAt(at)), journal=j, **kw)
         raise AssertionError('expected the simulated process stop')
@@ -625,10 +626,10 @@ def test_torn_record_is_cut_and_the_resumed_journal_rereads_complete():
         path = _crashing_run(tmp, {21})
         with open(path, 'a') as f:
             f.write('{"j":"recv","rid":21,"oid":21,"rep')                        # a receipt the process did not finish
-        res = S.resume_from_journal(path, client(MiddleBackend()))
-        ev, pend, _, complete = S.read_journal(path)                             # re-read from disk
+        res = J.resume_from_journal(path, client(MiddleBackend()))
+        ev, pend, _, complete = J.read_journal(path)                             # re-read from disk
         assert complete and pend is None and ev == res['events']
-        again, st = S.finalize_journal(path)
+        again, st = J.finalize_journal(path)
         assert again['trace_sha'] == res['trace_sha'] and st['requests'] == res['model_calls'] == _reference()['model_calls'] + 1
         assert [x['kind'] for x in st['sessions']] == ['start', 'resume'] and st['sessions'][1]['recovered'] == 'cut'
 
@@ -641,39 +642,39 @@ def test_a_malformed_interior_record_is_refused():
         open(path, 'w').write('\n'.join(lines) + '\n')
         live = MiddleBackend()
         try:
-            S.resume_from_journal(path, client(live))
+            J.resume_from_journal(path, client(live))
             raise AssertionError('interior corruption was accepted')
-        except S.JournalCorrupt:
+        except J.JournalCorrupt:
             assert live.calls == 0
 
 
 def test_an_unknown_attempt_survives_a_second_stop_after_its_retry_was_received():
     with tempfile.TemporaryDirectory() as tmp:
         path = _crashing_run(tmp, {21})                                           # request 21 has no receipt
-        _, _, known, _ = S.read_journal(path)
+        _, _, known, _ = J.read_journal(path)
 
-        class StopAfterReceipt(S.Journal):
+        class StopAfterReceipt(J.Journal):
             def write(self, rec):
                 super().write(rec)
                 if rec.get('j') == 'recv' and 'reply' in rec:
                     raise Crash()
-        recs, _ = S.recover_journal(path); st = S.journal_state(recs)
+        recs, _ = J.recover_journal(path); st = J.journal_state(recs)
         j = StopAfterReceipt(path, known_ps=known, fresh=False)
         try:
-            S.resume_run(st['events'], st['pending'], client(MiddleBackend()), journal=j, next_rid=st['next_rid'])
+            J.resume_run(st['events'], st['pending'], client(MiddleBackend()), journal=j, next_rid=st['next_rid'])
             raise AssertionError('expected the second stop')
         except Crash:
             pass
         finally:
             j.close()
         live = MiddleBackend()
-        res = S.resume_from_journal(path, client(live))
+        res = J.resume_from_journal(path, client(live))
         e21 = next(e for e in res['events'] if e.get('oid') == 21)
         assert [a['kind'] for a in e21['llm']['att']] == ['unknown']
         ref = _reference()
         assert res['model_calls'] == ref['model_calls'] + 1 and live.calls == ref['opportunities'] - 21
-        assert S.finalize_journal(path)[1]['requests'] == res['model_calls']
-    acc = S.call_accounting(res['events'])
+        assert J.finalize_journal(path)[1]['requests'] == res['model_calls']
+    acc = J.call_accounting(res['events'])
     assert acc == dict(successes=ref['opportunities'], denied_before_provider=0, provider_or_transport_errors=0,
                        unknown=1, attempts=res['model_calls'])
 
@@ -682,25 +683,25 @@ def test_two_unknown_attempts_at_one_opportunity_are_both_kept():
     with tempfile.TemporaryDirectory() as tmp:
         path = _crashing_run(tmp, {21})
         try:
-            S.resume_from_journal(path, client(CrashAt({1})))                     # the retry is stopped too
+            J.resume_from_journal(path, client(CrashAt({1})))                     # the retry is stopped too
             raise AssertionError('expected the second stop')
         except Crash:
             pass
-        res = S.resume_from_journal(path, client(MiddleBackend()))
+        res = J.resume_from_journal(path, client(MiddleBackend()))
         e21 = next(e for e in res['events'] if e.get('oid') == 21)
         assert [a['kind'] for a in e21['llm']['att']] == ['unknown', 'unknown']
         assert len({a['rid'] for a in e21['llm']['att']} | {e21['llm']['rid']}) == 3
-        assert res['model_calls'] == _reference()['model_calls'] + 2 == S.finalize_journal(path)[1]['requests']
+        assert res['model_calls'] == _reference()['model_calls'] + 2 == J.finalize_journal(path)[1]['requests']
 
 
 def test_a_complete_journal_is_finalized_by_replay_without_the_model():
     with tempfile.TemporaryDirectory() as tmp:
         path, out = _journal_run(tmp, ScriptBackend(fail_calls={9}))
-        res, st = S.finalize_journal(path)
+        res, st = J.finalize_journal(path)
         assert res['trace_sha'] == out['trace_sha'] and res['model_calls'] == out['model_calls'] == st['requests']
         assert res['calls_this_session'] == 0
         try:
-            S.resume_from_journal(path, client(MiddleBackend()))
+            J.resume_from_journal(path, client(MiddleBackend()))
             raise AssertionError('a complete journal was resumed')
         except S.ReplayMismatch:
             pass
@@ -708,28 +709,28 @@ def test_a_complete_journal_is_finalized_by_replay_without_the_model():
 
 def test_the_call_cap_is_recorded_and_kept_unless_amended_with_a_reason():
     with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, 'run.journal.jsonl'); j = S.Journal(path)
+        path = os.path.join(tmp, 'run.journal.jsonl'); j = J.Journal(path)
         try:
             S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=client(MiddleBackend()), journal=j,
                       max_calls=10)
             raise AssertionError('expected the cap to halt the run')
-        except S.InfrastructureInterrupt as stop:
+        except DC.InfrastructureInterrupt as stop:
             assert stop.pending.get('budget')
         finally:
             j.close()
         live = MiddleBackend()
         try:
-            S.resume_from_journal(path, client(live))                             # the cap is not passed again
+            J.resume_from_journal(path, client(live))                             # the cap is not passed again
             raise AssertionError('a restart without the cap got a fresh allowance')
-        except S.InfrastructureInterrupt as again:
+        except DC.InfrastructureInterrupt as again:
             assert again.pending.get('budget') and live.calls == 0
         try:
-            S.resume_from_journal(path, client(live), max_calls=10 ** 6)
+            J.resume_from_journal(path, client(live), max_calls=10 ** 6)
             raise AssertionError('a larger cap without a reason was accepted')
         except S.ReplayMismatch:
             assert live.calls == 0
-        res = S.resume_from_journal(path, client(live), max_calls=10 ** 6, amend_reason='test: authorized increase')
-        st = S.finalize_journal(path)[1]
+        res = J.resume_from_journal(path, client(live), max_calls=10 ** 6, amend_reason='test: authorized increase')
+        st = J.finalize_journal(path)[1]
         assert st['limits']['max_calls'] == 10 ** 6 and st['amendments'][0]['previous'] == 10
         assert res['model_calls'] == _reference()['model_calls']
 
@@ -748,26 +749,26 @@ def test_per_trader_budget_is_the_same_live_and_restored():
     seq = [live.ask(4, 1, 'x', 'p').is_ok for _ in range(4)]
     assert seq == [False, True, True, False]                                     # the harness charges successes only
     with tempfile.TemporaryDirectory() as tmp:                                   # restored after the failed attempt
-        path = os.path.join(tmp, 'run.journal.jsonl'); j = S.Journal(path)
+        path = os.path.join(tmp, 'run.journal.jsonl'); j = J.Journal(path)
         flaky = ScriptBackend(fail_calls={1, 2, 3})
         try:
             S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=client(flaky, budget=2), journal=j)
             raise AssertionError('expected an infrastructure halt')
-        except S.InfrastructureInterrupt:
+        except DC.InfrastructureInterrupt:
             pass
         finally:
             j.close()
-        _, pend, _, _ = S.read_journal(path)
+        _, pend, _, _ = J.read_journal(path)
         a0 = pend['a']                                                           # three failed attempts, no success
         try:
-            S.resume_from_journal(path, client(MiddleBackend(), budget=2))
+            J.resume_from_journal(path, client(MiddleBackend(), budget=2))
             raise AssertionError('expected the per-trader budget to stop the run')
-        except S.InfrastructureInterrupt as stop:                                # every trader: two successes
+        except DC.InfrastructureInterrupt as stop:                                # every trader: two successes
             done = lambda t: sum(1 for e in stop.run.events if e['k'] == 'opp' and e['a'] == t)   # noqa: E731
             assert done(a0) == 2 and done(stop.pending['a']) == 2
             assert all(a['kind'] == 'rate-limited' for a in stop.pending['att'])
         try:
-            S.resume_from_journal(path, client(MiddleBackend(), budget=5))
+            J.resume_from_journal(path, client(MiddleBackend(), budget=5))
             raise AssertionError('a different per-trader budget was accepted')
         except S.ReplayMismatch:
             pass
@@ -777,9 +778,9 @@ def test_a_fresh_run_refuses_an_existing_journal():
     with tempfile.TemporaryDirectory() as tmp:
         path, _ = _journal_run(tmp, MiddleBackend())
         try:
-            S.Journal(path)
+            J.Journal(path)
             raise AssertionError('a fresh journal overwrote an existing one')
-        except S.JournalCorrupt:
+        except J.JournalCorrupt:
             pass
 
 
@@ -820,14 +821,14 @@ def test_finalization_reconciles_every_committed_decision_with_its_raw_calls():
         with tempfile.TemporaryDirectory() as tmp:
             mp = _mutated_journal(tmp, fn)
             try:
-                S.finalize_journal(mp)
+                J.finalize_journal(mp)
                 raise AssertionError(f'finalization accepted: {name}')
-            except (S.JournalCorrupt, S.ReplayMismatch):
+            except (J.JournalCorrupt, S.ReplayMismatch):
                 pass
     with tempfile.TemporaryDirectory() as tmp:                                    # and the unmutated journal passes
         path, out = _journal_run(tmp, ScriptBackend(fail_calls={9}))
-        res, st = S.finalize_journal(path)
-        assert res['trace_sha'] == out['trace_sha'] and st['raw_accounting'] == S.call_accounting(out['events'])
+        res, st = J.finalize_journal(path)
+        assert res['trace_sha'] == out['trace_sha'] and st['raw_accounting'] == J.call_accounting(out['events'])
         assert st['raw_accounting']['provider_or_transport_errors'] == 1
 
 
@@ -851,12 +852,12 @@ class Gate:
 
 def test_the_coordinator_gate_halts_before_a_request_and_can_stop_after_a_receipt():
     with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, 'run.journal.jsonl'); j = S.Journal(path)
+        path = os.path.join(tmp, 'run.journal.jsonl'); j = J.Journal(path)
         try:
             S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=client(MiddleBackend()), journal=j,
                       gate=Gate(allow=20))
             raise AssertionError('the gate did not halt the run')
-        except S.InfrastructureInterrupt as stop:
+        except DC.InfrastructureInterrupt as stop:
             assert stop.pending.get('gate') and stop.pending['oid'] == 21 and not stop.pending['att']
         finally:
             j.close()
@@ -864,7 +865,7 @@ def test_the_coordinator_gate_halts_before_a_request_and_can_stop_after_a_receip
         assert sum(1 for r in recs if r.get('j') == 'req') == 20 and all(r.get('reserve') == 2.0 for r in recs if r.get('j') == 'req')
         assert all(r.get('cost') == 1.0 for r in recs if r.get('j') == 'recv')
     with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, 'run.journal.jsonl'); j = S.Journal(path)
+        path = os.path.join(tmp, 'run.journal.jsonl'); j = J.Journal(path)
         try:
             S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=client(MiddleBackend()), journal=j,
                       gate=Gate(stop_on=7))
@@ -873,19 +874,19 @@ def test_the_coordinator_gate_halts_before_a_request_and_can_stop_after_a_receip
             pass
         finally:
             j.close()
-        _, pend, _, _ = S.read_journal(path)
+        _, pend, _, _ = J.read_journal(path)
         assert pend['oid'] == 7 and pend['reply'] is not None                   # the receipt is kept; nothing asked again
         live = MiddleBackend()
-        res = S.resume_from_journal(path, client(live))
+        res = J.resume_from_journal(path, client(live))
         assert live.calls == res['opportunities'] - 7
 
 
 def test_fixture_status_is_recorded_when_the_run_starts():
     with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, 'run.journal.jsonl'); j = S.Journal(path)
+        path = os.path.join(tmp, 'run.journal.jsonl'); j = J.Journal(path)
         S.run_one('symmetric', arm('LLM-B'), None, 5, periods=1, client=client(MiddleBackend()), journal=j, fixture=True)
         j.close()
-        lim = S.finalize_journal(path)[1]['limits']
+        lim = J.finalize_journal(path)[1]['limits']
         assert lim['fixture'] is True and lim['harness_verified'] is bool(S.CODE_ID['harness_head'])
 
 
@@ -912,8 +913,8 @@ def test_runs_do_not_share_state():
 
 def test_code_identity_covers_the_harness_files():
     cid = S.CODE_ID
-    assert set(S.HARNESS_FILES) <= set(cid['harness_files'])
-    assert all(f.startswith(S.HARNESS_DIRS) for f in set(cid['harness_files']) - set(S.HARNESS_FILES))
+    assert set(ID.HARNESS_FILES) <= set(cid['harness_files'])
+    assert all(f.startswith(ID.HARNESS_DIRS) for f in set(cid['harness_files']) - set(ID.HARNESS_FILES))
     assert cid['harness_head'] is None or cid['harness_head'].startswith(S.CFG['harness']['commit'])
 
 
@@ -957,7 +958,7 @@ def test_the_pinned_harness_includes_the_backends_and_their_snapshots():
     """v9: the harness is pinned at harness-a12-v1; the model backends and the frozen endpoint snapshots they check
     profiles against are part of the simulation's identity and of the dirty check."""
     for f in ('augment/backends/__init__.py', 'augment/backends/openrouter.py', 'augment/backends/reply.py'):
-        assert f in S.HARNESS_FILES and f in S.CODE_ID['harness_files']
+        assert f in ID.HARNESS_FILES and f in S.CODE_ID['harness_files']
     snaps = [f for f in S.CODE_ID['harness_files'] if f.startswith('augment/backends/snapshots/')]
     assert snaps and all(f.endswith('.endpoints.json') for f in snaps)
     assert S.CODE_ID['harness_commit'] == '06fdbc7900469e0487fe11ba0a02aab29445a6e4'
