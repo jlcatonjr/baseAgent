@@ -18,10 +18,11 @@ as `[ZT §x.y]`.
 |---|---|
 | `01-ztree-platform-reference.md` | z-Tree as a translator needs it: architecture, files, the stage tree, the database, the language, **the evaluation model**, scope, stage flow, markets, matching, time, authority-bearing features, operations, and the `[UNSPECIFIED]` register |
 | `02-translation-guide.md` | the two translation modes (R/I), the concept map, subjects-as-agents, the **preservation contract**, randomness, **POLA mapping**, per-language idioms (7 targets), the validation ladder, the procedure and translation record |
-| `03-worked-translations.md` | the public-goods game for 7 targets in 6 source files (JS and Endo share one). Five targets were built and ran with identical Replay output and checksum bit pattern; Julia is not built, and Endo ran only unhardened. Also the contracts-table double auction, with observed results and recorded departures. |
-| `04-development-report.md` | how this project was built, audited, and revised, with its status and limits |
-| `05-mac-handoff-plan.md` | the audited plan for finishing the open items from the operator's Mac (phases P0–P6, gates, checklist) |
-| `examples/` | `zt_semantics.py` (Mode-R kernel with manual-documented tests), `public_goods/` (`SPEC.md` + `pg.{py,c,cpp,rs,mjs,jl}`), `double_auction/da.py`, `run_all.sh` |
+| `03-worked-translations.md` | the public-goods game for 7 targets in 6 source files (JS and Endo share one). **All seven targets build and run with identical Replay output and checksum bit pattern** (`0x40a06c6666666666`), including Julia and the SES-hardened Endo run (completed 2026-09-29 on arm64 macOS). Also the contracts-table double auction, with observed results and recorded departures. |
+| `04-development-report.md` | how this project was built, audited, and revised, with its status and limits (§5.1: the arm64 parity finding) |
+| `05-mac-handoff-plan.md` | the audited plan for finishing the open items from the operator's Mac (phases P0–P6, gates, checklist) — **P0–P3, P5, P6 done; P4/real z-Tree NOT RUN** |
+| `06-closeout-report.md` | closeout: what was accomplished and how baseAgent is now prepared to translate and work with z-Tree models |
+| `examples/` | `zt_semantics.py` (Mode-R kernel with manual-documented tests), `public_goods/` (`SPEC.md` + `pg.{py,c,cpp,rs,mjs,jl}` + `pg-ses.mjs` SES launcher), `semantics/zt_array.{c,cpp,rs,mjs,jl}` (per-port ZtArray clamp tests), `double_auction/da.py`, `run_all.sh` |
 | `agent-docs/ztree-expert-agent.md` | the authoritative contract of the `@ztree-expert` agent |
 | `references/bibliography.bib` | verified references (3 keys) |
 
