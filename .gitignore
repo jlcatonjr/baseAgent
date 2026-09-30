@@ -78,6 +78,7 @@ target/
 wasm/wasm-artifacts/
 wasm/endojs/probe-transpiled/
 wasm/endojs/node_modules/
+Projects/ZTreeTranslation/examples/public_goods/node_modules/
 serve/deploy/denyprobe/denyprobe-verdict.json
 .env
 12e.tgz

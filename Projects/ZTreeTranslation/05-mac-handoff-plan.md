@@ -2,9 +2,14 @@
 
 > **Target reader:** the operator, and the Claude Code session that picks this work up on the Mac.
 > Start here, then read `04-development-report.md` (§6–§7 list what is open). Written 2026-09-29 on
-> Linux (x86-64), where Julia, SES, and clang were unavailable and no Windows host existed. **Nothing in
-> this plan has been run on a Mac yet.** The plan was revised after an adversarial review and a
-> technical validation (§11).
+> Linux (x86-64), where Julia, SES, and clang were unavailable and no Windows host existed. The plan
+> was revised after an adversarial review and a technical validation (§11).
+>
+> **STATUS UPDATE (2026-09-29, arm64 macOS session, branch `ztree-mac-completion-2026-W40`).** P0–P3,
+> P5, and P6 are **DONE** on the operator's Apple-Silicon Mac; **P4 (real z-Tree) is NOT RUN** (no
+> native-x86 host — deliberately not blocking, per §8). All seven targets now build and run byte-identical
+> at `checksum_bits=0x40a06c6666666666`. See the §10 checklist below (updated), `04` §5.1, and the live
+> Rule-9 record `tmp/by-week/2026-W40/ztree-mac-completion.{plan.md,steps.csv}`.
 
 ## 0. Starting state and what does not transfer
 
@@ -336,13 +341,13 @@ block the rest.
 
 ## 10. Completion checklist (update in git as phases land)
 
-- [ ] P0 toolchain + venv recorded (Mac arch: ______)
-- [ ] P1a parity: `checksum_bits` = ______; P1b contraction check: on ______ / off ______
-- [ ] P2 Julia identical
-- [ ] P3 lockfile reviewed; installed with `npm ci --ignore-scripts`; `ses=true`; identical
-- [ ] P4 host ______, z-Tree version ______; P4a formula replay: all cells match; P4b values in `01` §13 (confirmed on native x86: y/n)
-- [ ] P5 `ZtArray` in every required port; `da.py` view-minted refs; (optional) DA ports
-- [ ] P6 Codex TOML regenerated; roster decision recorded; audits clean; merged
+- [x] P0 toolchain + venv recorded (Mac arch: **arm64**, macOS 26.5.2; `.venv` on Python 3.12.7; researchteam 0.2.0 + agentteams 1.0.0rc7 in-venv)
+- [x] P1a parity: `checksum_bits` = **0x40a06c6666666666** (all 6 ports IDENTICAL after fixing `pg.py` `sum()`→left-fold; CPython≥3.12 Neumaier finding, `04` §5.1); P1b contraction check: on **0x3c90000000000000** / off **0x0** (FMA ruled out; flag reaches frontend)
+- [x] P2 Julia identical (Julia 1.12.7; `pg.jl` ran first-try, no fixes)
+- [x] P3 lockfile reviewed (`@security` PASS, logged); installed with `npm ci --ignore-scripts` (ses 1.15.0); `ses=true`; byte-identical; wired into `run_all.sh`
+- [ ] P4 host ______, z-Tree version ______ — **NOT RUN** (no native-x86 z-Tree host on this arm64 Mac; §8 permits P6 without it; rung-3 replay-oracle undischarged, U5 tie stays unconfirmed)
+- [x] P5 `ZtArray` + clamp test in every required port (`examples/semantics/zt_array.{c,cpp,rs,mjs,jl}`); `da.py` view-minted opaque refs; optional DA ports skipped
+- [x] P6 Codex TOML regenerated (`.codex/agents/ztree-expert.toml`, agentteams `95fbd77`, `@security` PASS); roster fold-in DEFERRED (security-intel gate) → CLAUDE.md registration, like sibling bespoke agents; audits: citation 0/0, `@technical-validator` code CONFIRMED, `@code-hygiene` CLEAN-PASS, `@conflict-auditor` CLEAN-WITH-MINOR (findings resolved); **merge pending**
 
 ## 11. Audit record for this plan (2026-09-29)
 

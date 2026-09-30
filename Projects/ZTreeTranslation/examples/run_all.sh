@@ -19,6 +19,30 @@ FPFLAGS=(-ffp-contract=off)
 
 echo "== semantics kernel (manual-documented behaviours) =="
 python3 "$HERE/zt_semantics.py" || rc=1
+# ZtArray index round-to-nearest + clamp [ZT §3.12.5] (01 §5.2-5.3, 02 §4.4) in every required port:
+# the write to p[30] lands in p[20]. The index tie rule is [UNSPECIFIED] (01 U5); the current default
+# is zt_round ties-away-from-zero (unconfirmed, pending P4b). Missing toolchain => NOT BUILT, never a
+# false pass.
+SEM="$HERE/semantics"
+echo "-- ZtArray clamp test (Python reference passed above via zt_semantics.test_array_clamp) --"
+if have "$CC"; then
+  "$CC" -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror "${FPFLAGS[@]}" "$SEM/zt_array.c" -lm -o "$OUT/zt_array_c" \
+    && "$OUT/zt_array_c" || rc=1
+else echo "zt_array c       NOT BUILT (no $CC)"; fi
+if have "$CXX"; then
+  "$CXX" -std=c++17 -O2 -Wall -Wextra -Werror "${FPFLAGS[@]}" "$SEM/zt_array.cpp" -o "$OUT/zt_array_cpp" \
+    && "$OUT/zt_array_cpp" || rc=1
+else echo "zt_array cpp     NOT BUILT (no $CXX)"; fi
+if have rustc; then
+  rustc --edition 2021 -O "$SEM/zt_array.rs" -o "$OUT/zt_array_rs" \
+    && "$OUT/zt_array_rs" || rc=1
+else echo "zt_array rust    NOT BUILT (no rustc)"; fi
+if have node; then
+  node "$SEM/zt_array.mjs" || rc=1
+else echo "zt_array js      NOT BUILT (no node)"; fi
+if have julia; then
+  julia "$SEM/zt_array.jl" || rc=1
+else echo "zt_array julia   NOT BUILT (no julia)"; fi
 
 echo "== public goods: build + replay =="
 python3 "$PG/pg.py" replay > "$OUT/py.txt" && echo "python  ran" || rc=1
@@ -41,6 +65,13 @@ else echo "js/endo NOT BUILT (no node)"; fi
 if have julia; then
   julia "$PG/pg.jl" replay > "$OUT/jl.txt" && echo "julia   ran" || rc=1
 else echo "julia   NOT BUILT (no julia; see ports/julia/install-julia.sh)"; fi
+# Optional SES-hardened Endo run: only when `ses` is installed in the scoped, gitignored node_modules
+# (npm ci --ignore-scripts in $PG). Its output goes to $OUT/ses.txt, so the diff loop below compares
+# it against the Python reference automatically. stderr must show ses=true for the run to count as hardened.
+if have node && [ -d "$PG/node_modules/ses" ]; then
+  node "$PG/pg-ses.mjs" replay > "$OUT/ses.txt" 2> "$OUT/ses.stderr" \
+    && echo "ses/endo ran ($(grep -o 'ses=[a-z]*' "$OUT/ses.stderr" | head -1); hardened)" || rc=1
+else echo "ses/endo NOT RUN (no $PG/node_modules/ses; run: cd $PG && npm ci --ignore-scripts)"; fi
 
 echo "== double auction (contracts-table encoding, Python) =="
 python3 "$HERE/double_auction/da.py" 42 25 || rc=1

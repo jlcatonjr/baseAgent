@@ -271,8 +271,12 @@ decides departures*.
   `Projects/ZTreeTranslation/agent-docs/ztree-expert-agent.md`.
 - **Membership:** a **bespoke adopted orphan**, with the same status as `@wasm-wat-expert`. Its files
   are preserved, never regenerated, and `brief.json` is unchanged. The Codex TOML
-  (`.codex/agents/ztree-expert.toml`) is **not** hand-written. It appears when agentteams next
-  regenerates `.codex/agents` from `.github/agents` (an operator step).
+  (`.codex/agents/ztree-expert.toml`) is **not** hand-written; it was generated 2026-09-29 by
+  `agentteams` (pinned `95fbd77`, PR #66) via `build_team.py --interop-from .github/agents --framework
+  codex` and cleared by `@security` (PASS, logged). Like the sibling bespoke agents, it is **not** folded
+  into the generated `@orchestrator` YAML roster: `agentteams --adopt-orphans --overwrite` remains
+  blocked by the security-intel-freshness gate (operator step: refresh intel online or issue a signed
+  waiver). Until then routing relies on this registration.
 - **Expertise corpus:**
   - `Projects/ZTreeTranslation/01-ztree-platform-reference.md`
   - `02-translation-guide.md`

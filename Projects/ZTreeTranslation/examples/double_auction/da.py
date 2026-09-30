@@ -1,7 +1,7 @@
 """da.py: the manual's contracts-table double auction [ZT §3.6] translated to baseAgent Python.
 
 It follows the manual's contracts-table encoding and button logic; 03 §3.2 lists every departure
-(stop rules, one-sided views, raw-index refs, no withdraw button). The market keeps z-Tree's
+(stop rules, one-sided views, no withdraw button). The market keeps z-Tree's
 append-only encoding (Seller / Buyer / Creator / Price with -1 = open and -2 = withdrawn,
 [ZT §3.6.2]), the accept-button program (cancel both counterparties' other open offers, then settle
 [ZT §3.6.7]), and the checkers (no short-selling, improvement rule [ZT §3.6.8]) as fail-closed
@@ -53,18 +53,31 @@ class OfferList(Capability):
     """Contract list box view: the open offers of ONE side, as (opaque ref, price) [ZT §3.6.5].
 
     Condition `Buyer == -1` shows open asks; `Seller == -1` shows open bids. Identities are not
-    exposed: the list box shows only the items placed in it (here, Price). DEPARTURE (03 §3.2): refs
-    are raw row indices, which leak log counts; a faithful port mints per-view opaque refs.
+    exposed: the list box shows only the items placed in it (here, Price). Each `open()` call mints
+    fresh **per-view opaque refs** (unforgeable object tokens, not row indices) and records which
+    offer each maps to; `resolve` re-checks membership on accept (guide §6.2), so a subject can only
+    accept an offer it was actually shown, and the refs leak neither row indices nor log counts.
     """
 
-    __slots__ = ("_m", "_side")
+    __slots__ = ("_m", "_side", "_refs")
 
     def __init__(self, model: "DoubleAuction", side: str) -> None:
-        self._m, self._side = model, side
+        self._m, self._side, self._refs = model, side, {}
 
-    def open(self) -> list[tuple[int, int]]:
+    def open(self) -> list[tuple[object, int]]:
         col = "Buyer" if self._side == "ask" else "Seller"
-        return [(i, r["Price"]) for i, r in enumerate(self._m.contracts.rows) if r[col] == OPEN]
+        self._refs = {}  # refs are valid only for the latest view of this list box
+        out: list[tuple[object, int]] = []
+        for i, r in enumerate(self._m.contracts.rows):
+            if r[col] == OPEN:
+                ref = object()  # opaque, unforgeable; identity is the only handle to the offer
+                self._refs[ref] = i
+                out.append((ref, r["Price"]))
+        return out
+
+    def resolve(self, ref: object) -> int | None:
+        """Row index for a ref this view minted, else None (membership re-check, guide §6.2)."""
+        return self._refs.get(ref)
 
 
 class Trader(Capability):
@@ -75,10 +88,10 @@ class Trader(Capability):
     rule, guide §6.2).
     """
 
-    __slots__ = ("_m", "_sid", "_role")
+    __slots__ = ("_m", "_sid", "_role", "_offers")
 
-    def __init__(self, model: "DoubleAuction", sid: int, role: str) -> None:
-        self._m, self._sid, self._role = model, sid, role
+    def __init__(self, model: "DoubleAuction", sid: int, role: str, offers: "OfferList") -> None:
+        self._m, self._sid, self._role, self._offers = model, sid, role, offers
 
     def holds_unit(self) -> bool:
         return self._m.subjects[self._sid]["Goods"] == (1 if self._role == "seller" else 0)
@@ -100,11 +113,12 @@ class Trader(Capability):
         m.activity = True
         return True
 
-    def accept(self, ref: int) -> bool:
+    def accept(self, ref: object) -> bool:
         m, rows = self._m, self._m.contracts.rows
-        if not (0 <= ref < len(rows)) or not self.holds_unit():
+        row = self._offers.resolve(ref)  # membership re-check: ref must be one this view minted
+        if row is None or not self.holds_unit():
             return False
-        rec = rows[ref]
+        rec = rows[row]
         mine = "Buyer" if self._role == "buyer" else "Seller"
         if rec[mine] != OPEN or rec["Creator"] == self._sid:  # still open, and not my own [ZT §3.6.8]
             return False
@@ -143,9 +157,12 @@ class ZISubject(Agent):
             return
         if self.role == "buyer":
             p = rng.randint(1, self.valuation)
-            asks = other.open()
+            asks = other.open()  # (opaque ref, price) in display order (= append order)
             if asks:
-                ref, ask = min(asks, key=lambda t: (t[1], t[0]))
+                # lowest ask, price ties broken by display position k (opaque refs are not orderable);
+                # k is monotonic in append order, so selection matches the old row-index tiebreak.
+                k = min(range(len(asks)), key=lambda j: (asks[j][1], j))
+                ref, ask = asks[k]
                 if ask <= p:
                     trader.accept(ref)
                     return
@@ -153,7 +170,8 @@ class ZISubject(Agent):
             p = rng.randint(self.valuation, CEILING)
             bids = other.open()
             if bids:
-                ref, bid = max(bids, key=lambda t: (t[1], -t[0]))
+                k = max(range(len(bids)), key=lambda j: (bids[j][1], -j))
+                ref, bid = bids[k]
                 if bid >= p:
                     trader.accept(ref)
                     return
@@ -172,8 +190,9 @@ class DoubleAuction(Model):
             for v in vals:
                 sid += 1
                 self.subjects[sid] = {"Role": role, "Valuation": v, "Goods": 0, "Money": 0}
-                caps = self.endow(trader=Trader(self, sid, role),
-                                  counter_offers=OfferList(self, "ask" if role == "buyer" else "bid"),
+                offers = OfferList(self, "ask" if role == "buyer" else "bid")
+                caps = self.endow(trader=Trader(self, sid, role, offers),
+                                  counter_offers=offers,
                                   rng=self.rng_substream(("policy", sid)))
                 self.add(ZISubject(sid, caps, role, v))
 

@@ -119,8 +119,12 @@ class PublicGoods(Model):
             a.step()
         tab = list(self.subjects.values())
         for me in tab:  # Stage 2 program, record by record [ZT §3.2.2]
-            sum_c = sum(r["Contribution"] for r in tab if r["Group"] == me["Group"])
-            n = sum(1 for r in tab if r["Group"] == me["Group"])
+            sum_c = 0.0  # explicit fold, same op/order as every port (guide §5); NOT sum() (compensated on CPython >= 3.12)
+            n = 0
+            for r in tab:
+                if r["Group"] == me["Group"]:
+                    sum_c += r["Contribution"]
+                    n += 1
             me["Profit"] = ENDOWMENT - me["Contribution"] + EFFICIENCY * sum_c / n
             me["TotalProfit"] += me["Profit"]
 
@@ -134,11 +138,16 @@ def main(policy: str) -> None:
     if policy == "replay":
         for s, rec in m.subjects.items():
             print(f"S{s} group={int(rec['Group'])} TotalProfit={rec['TotalProfit']:.6f}")
-        total = sum(r["TotalProfit"] for r in m.subjects.values())
+        total = 0.0  # explicit sequential left-fold, matching every port's `checksum += ...`
+        for r in m.subjects.values():  # NOT sum(): CPython >= 3.12 sum() uses compensated summation, an op no other port replicates (guide §5)
+            total += r["TotalProfit"]
         print(f"checksum={total:.6f}")
         print(f"checksum_bits=0x{struct.unpack('<Q', struct.pack('<d', total))[0]:016x}")  # exact IEEE-754
     else:
-        print(f"rule_mean_TotalProfit={sum(r['TotalProfit'] for r in m.subjects.values()) / N_SUBJECTS:.6f}")
+        mean = 0.0  # per-element divide-then-add, matching pg.c `mean += total_profit[s] / N_SUBJECTS`
+        for r in m.subjects.values():
+            mean += r["TotalProfit"] / N_SUBJECTS
+        print(f"rule_mean_TotalProfit={mean:.6f}")
 
 
 if __name__ == "__main__":

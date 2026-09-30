@@ -194,8 +194,10 @@ treatment, and they are the likeliest places for Mode R and Mode I to diverge.
   [ZT §9.1.11].
 - The manual's examples `round(345.67,20)=340`, `round(2.5,1)=3`, `round(-2.5,1)=-3`,
   `rounddown(-3.6,1)=-4`, and `roundup(-3.6,1)=-3`, plus a `zt_mod` sign check, run through the helpers
-  in **every built example port** (`pg.*`). `round(345.67,0.1)` and the array clamp are tested only in
-  the Python kernel (`examples/zt_semantics.py`).
+  in **every built example port** (`pg.*`). The **array clamp** (`p[30]` writes `p[20]`, `01` §5.2–5.3)
+  is likewise tested in every required port by `examples/semantics/zt_array.{c,cpp,rs,mjs,jl}` next to
+  the Python reference `examples/zt_semantics.py`, all wired into `run_all.sh`'s semantics-kernel
+  section. `round(345.67,0.1)` is still tested only in the Python kernel.
 - `zt_round(x,y)` computed as `round(x/y)*y` in binary64 can miss a **decimal** tie (`01` U12):
   `round(0.15, 0.1)` gives `0.1`. Flag rounding sites whose inputs can land on such ties, and validate
   them against a session file.
@@ -406,9 +408,10 @@ guide's.
 Every target implements the same four pieces: a **z-Tree numerics helper**, a **table** (ordered
 records, zero-initialized), a **subject agent** with a policy, and a **period driver**. The runnable
 versions are in `examples/public_goods/` (`03` §2). Each `pg.*` defines `zt_round`, `zt_rounddown`,
-`zt_roundup`, and `zt_mod` (JS spells them `ztRound`, …). `ZtArray` exists only in the Python kernel
-`examples/zt_semantics.py`, so port it when a treatment uses arrays. The notes below cover what
-differs by language.
+`zt_roundup`, and `zt_mod` (JS spells them `ztRound`, …). `ZtArray` (index round-to-nearest + clamp,
+`01` §5.2–5.3) is ported to C, C++, Rust, JS, and Julia in `examples/semantics/zt_array.*` alongside
+the Python reference in `examples/zt_semantics.py`; reuse that port when a treatment uses arrays. The
+notes below cover what differs by language.
 
 ### 7.1 Python (reference tier: `baseagent/`, `augment/`, `models/`)
 
@@ -486,7 +489,8 @@ differs by language.
 ## 8. Validation ladder
 
 1. **Numerics unit tests** (every port): the manual's rounding examples and a `zt_mod` sign check,
-   run through the helpers. Also the array-clamp example wherever `ZtArray` is ported (`01` §5.2–5.3).
+   run through the helpers, plus the array-clamp example (`01` §5.2–5.3), which now runs in every
+   required port (`examples/semantics/zt_array.*`, driven by `run_all.sh`) beside the Python kernel.
 2. **Semantics kernel tests** (Mode R): the manual's own worked examples. These are the scope table of
    `01` §6.4, the flawed `TotalValue` program (first record wrong, second right), the guessing-game
    same-program `BestDiff` trap, `find` first-from-top, the array clamp, and the `for` end value.
@@ -500,8 +504,9 @@ differs by language.
    not a z-Tree session.
 4. **Cross-language conformance:** under the Replay tier with scripted inputs, all ports must produce
    identical output **and identical bit patterns** (`checksum_bits`), under the floating-point
-   conditions of §5. `03` §2 does this for Python, C, C++, Rust, and JS. The Endo target shares the
-   JS source and was not run separately. Under stochastic tiers, agreement is qualitative only (§5).
+   conditions of §5. `03` §2 does this for all seven targets — Python, C, C++, Rust, JS, Julia, and
+   the SES-hardened Endo run (`pg-ses.mjs`, `ses=true`, 2026-09-29). Under stochastic tiers, agreement
+   is qualitative only (§5).
 5. **Honest status:** a build or run is reported only if it was observed. Unbuilt targets are marked
    as such.
 

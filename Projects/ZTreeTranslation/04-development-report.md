@@ -18,8 +18,10 @@ Endo.js/SES). Audit and revise each document, then report.
 - **Audit and revision.** Every document went through three independent audits (technical accuracy,
   quality, adversarial) and a close-out consistency audit. Every HIGH and MEDIUM finding was either
   fixed or rejected with evidence.
-- **Examples.** The examples run and agree across the five targets that can be built here. Julia and
-  hardened Endo remain operator steps.
+- **Examples.** The examples run and agree across the five targets that could be built on Linux.
+  On the operator's arm64 Mac (2026-09-29) the two remaining targets were also completed: **Julia**
+  (1.12.7) and the **SES-hardened Endo** run (`pg-ses.mjs`, `ses=true`) — all seven targets are now
+  byte-identical on Replay (§5.1, §7 checklist).
 
 ## 2. What was built
 
@@ -80,8 +82,10 @@ Endo.js/SES). Audit and revise each document, then report.
 - **The code was brought up to the docs, not the reverse.** Every port now defines and self-tests
   `zt_rounddown` and `zt_mod`. C and C++ build under `-Werror`. Julia's checksum sums in explicit order.
 - **The double auction's departures are listed explicitly.** These are the stop rules (quiescence and
-  the AuctionStop trigger are translation choices), one-sided views, raw-index refs, no withdraw button,
-  and the policy-coupled stop rule. Its equivalence is declared undischarged.
+  the AuctionStop trigger are translation choices), one-sided views, no withdraw button, and the
+  policy-coupled stop rule. Its equivalence is declared undischarged. (The former raw-index-refs
+  departure was closed in P5, 2026-09-29: `da.py` now mints per-view opaque refs and re-checks
+  membership on `accept`; see `03` §3.2 (departure removed) and §3.4 (view-minted refs).)
 
 ### 4.2 Findings rejected with evidence
 
@@ -107,8 +111,42 @@ hand-created. This section is the record instead.
 - **Double auction (seed 42, 25 periods).** Mean efficiency 0.9756, and conservation invariants hold in
   every period.
 
-Toolchains: Python 3.11.7, gcc/g++ 15.2.0, rustc 1.98.0, Node 22.22.1. Not available: Julia, clang,
-and SES.
+Toolchains (original Linux x86-64 authoring session): Python 3.11.7, gcc/g++ 15.2.0, rustc 1.98.0,
+Node 22.22.1. Not available in that session: Julia, clang, and SES — all three completed later on
+arm64 macOS (§5.1; Julia 1.12.7 and the SES-hardened Endo run both `IDENTICAL`).
+
+### 5.1 arm64 macOS parity (P1a/P1b, observed 2026-09-29)
+
+On the operator's Apple-Silicon Mac (Apple clang 17.0.0, rustc 1.98.0, Node 23.7.0, Julia 1.12.7,
+CPython 3.12.7 in `.venv`), the public-goods Replay is **NOT IDENTICAL against the Python reference**:
+the Python reference prints `checksum_bits=0x40a06c6666666667`, while C, C++, Rust, JS (`ses=false`),
+and Julia all print `0x40a06c6666666666` (the five agree with each other and with the Linux value
+above). Per-cell IEEE-754 bit dumps (throwaway harnesses; committed `pg.*` unchanged) localize the
+divergence exactly:
+
+- **All eight per-subject `TotalProfit` values, and every left-fold intermediate, are bit-identical
+  across ports.** The per-period arithmetic — `(20 − C) + (1.6·SumC)/N` and `TotalProfit += Profit` —
+  has no divergence. FMA, rounding mode, x87, libm, and codegen are all ruled out by the bits.
+- **The sole diverging operation is the final 8-element checksum reduction, and the cause is
+  algorithmic, not floating-point-environmental.** CPython 3.12's built-in `sum()` uses Neumaier
+  compensated summation (introduced in CPython 3.12; confirmed by the probe
+  `sum([1.0,1e100,1.0,-1e100]) == 2.0`), returning the correctly-rounded total `…67`
+  (= `math.fsum`); every other port does a plain sequential left-fold, returning `…66` (one ULP low).
+  The exact real sum of the eight binary64 values is `2102.2000000000003` → correctly-rounded
+  `0x40a06c6666666667`.
+- **The change is Python-version-driven, not architecture-driven.** The Linux reference ran Python
+  3.11.7 (plain-fold `sum()` → `…66`, matching the ports). It reproduces on any CPython ≥ 3.12 and
+  would not appear on arm64 under CPython ≤ 3.11.
+- **P1b contraction check** (arm64, Apple clang): `a*b+c` for `a=b=1+2⁻²⁷`, `c=−(1+2⁻²⁶)` gives
+  `0x3c90000000000000` under `-ffp-contract=on` and `0x0` under `-ffp-contract=off`; `-###` confirms
+  the flag reaches the frontend. The flag works; the checksum divergence is unrelated to it.
+
+The `run_all.sh` comparison was **not** loosened. Full bit patterns and commands: `03` §2.3.
+**Resolved on this branch (2026-09-29):** `pg.py`'s two reductions were rewritten as explicit
+sequential left-folds (`checksum += TotalProfit`; `mean += TotalProfit / N_SUBJECTS`, matching
+`pg.c`), per guide §5's "same operation and summation order in every port". Re-running `run_all.sh`
+then reports `IDENTICAL` for all five compiled/JIT ports at `0x40a06c6666666666`, restoring six-way
+identity with the Linux baseline. No numeric convention changed, so §1's re-run rule is not triggered.
 
 ## 6. Limits and open items
 
@@ -117,12 +155,21 @@ These are stated plainly so that no one over-reads the results.
 - **Nothing has been checked against a running z-Tree.** The kernel checks the manual's *documented*
   outcomes. The public-goods inputs are synthetic. The replay oracle (rung 3 of the ladder) needs an
   operator-supplied z-Tree session `.xls`, and it has **not been run**.
-- **Julia is NOT BUILT.** `pg.jl` follows the port's idiom but has never executed.
-- **Endo was not run hardened.** The JS run printed `ses=false`. A hardened run needs SES installed
-  **and** a small launcher that calls `lockdown()` and then dynamic-imports `pg.mjs`. No such launcher
-  exists.
+- **Julia is built (RESOLVED — 2026-09-29).** `pg.jl` ran under Julia 1.12.7 (arm64 macOS) on first
+  execution with no fixes and reports `IDENTICAL` to the Python reference, `checksum_bits` included.
+- **Endo hardened run is DONE (RESOLVED — 2026-09-29).** The launcher `examples/public_goods/pg-ses.mjs`
+  imports `ses`, calls `lockdown()`, then dynamic-imports `pg.mjs`. With `ses` 1.15.0 installed
+  (`npm ci --ignore-scripts`; `@security`-reviewed lockfile, PASS logged), `node pg-ses.mjs replay`
+  prints `ses=true` and is byte-identical to the Python reference. Caveat: `harden` freezes the
+  handles but does not confine agent *code* (that needs a Compartment; guide §6.2).
 - **The double auction is Python only,** and its computational and information-set equivalence are
   undischarged.
+- **Python reference's `sum()` broke six-way bit identity under CPython ≥ 3.12 (RESOLVED — 2026-09-29; §5.1).**
+  The reference port summed the replay checksum and mean with the built-in `sum()`, a Neumaier
+  compensated reduction on CPython 3.12+, while every other port does a plain left-fold — making the
+  reference the `…67` outlier against five `…66` ports on the Mac (Python 3.12.7). Fixed by replacing
+  the two `sum(…)` reductions in `pg.py` with explicit left-folds (guide §5); six-way `…66` identity
+  restored and verified via `run_all.sh`.
 - **Core gaps reported, not patched (by design):**
   - no agent-level, directory-confined file-write capability exists (it would need `@security`);
   - there is no sequential scheduler outside Rust;
