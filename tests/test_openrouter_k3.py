@@ -2,7 +2,8 @@
 augment/backends/openrouter.py — F1 prices, F2 invalid usage, F3 Jev replies outside the criteria, F4 deep copy.
 
 Each finding has a test that fails at `harness-a12-v1` and passes now; well-formed replies keep a `meta` that is
-byte-identical to the tag's (checked against the tag's own module, loaded from git)."""
+byte-identical to the tag's (checked against the tag's own module, loaded from git) plus exactly the two K1
+digests `params_digest` and `context_digest`."""
 import copy
 import importlib.util
 import json
@@ -198,7 +199,7 @@ def _tag_module():
 def _meta(mod, cls, profile, snapshot, reply):
     be = getattr(mod, cls).from_profile(profile, key=FAKE_KEY, transport=Transport(reply), endpoint_snapshot=snapshot)
     r = be.answer(PROMPT)
-    return str(r), json.dumps(r.meta, sort_keys=False)
+    return str(r), dict(r.meta), be
 
 
 @pytest.mark.parametrize("cls,profile,snapshot,reply", [
@@ -208,5 +209,13 @@ def _meta(mod, cls, profile, snapshot, reply):
     ("JevBackend", JEV_PROFILE, JEV_SNAP, dict(JEV_OK, usage={})),
 ])
 def test_well_formed_replies_keep_the_tag_meta_byte_identical(cls, profile, snapshot, reply):
+    """K1 (K6-D3b, always on): `meta` is the tag's meta, byte-identical and in the same order, PLUS exactly
+    `params_digest` and `context_digest` appended at the end."""
     tag = _tag_module()
-    assert _meta(OR, cls, profile, snapshot, reply) == _meta(tag, cls, profile, snapshot, reply)
+    text, ours, be = _meta(OR, cls, profile, snapshot, reply)
+    tag_text, theirs, _ = _meta(tag, cls, profile, snapshot, reply)
+    assert text == tag_text
+    assert list(ours) == list(theirs) + ["params_digest", "context_digest"]
+    assert ours["params_digest"] == be.params_digest and ours["context_digest"] == be.context_digest
+    stripped = {k: v for k, v in ours.items() if k not in ("params_digest", "context_digest")}
+    assert json.dumps(stripped, sort_keys=False) == json.dumps(theirs, sort_keys=False)

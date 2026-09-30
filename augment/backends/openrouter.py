@@ -32,6 +32,19 @@ from a missing one; the key appears only when something is invalid. A Jev reply 
 not match the criteria sent is surfaced as `meta['reply_invalid']` with an EMPTY reply text — the returned value
 never enters `meta`, the reply or an error message (K3, red-team rounds 6–7).
 
+Parameter uniformity (K1 X1–X3): the profile and the endpoint snapshot are held as deep JSON copies and every
+accessor hands out fresh copies. Two digests are fixed at construction and carried by `effective_settings()` and by
+EVERY `Reply.meta`: `params_digest` — sha256 of the canonical JSON (`canonical_json`) of {url, the request body
+minus its prompt-derived fields (`messages`; for Jev `state` and `criteria`), the allowlisted headers} — which
+changes only when what is sent changes; and `context_digest` — sha256 of {the snapshot's canonical sha256, the
+pinned endpoint tag(s), their quantization, this module's sha256} — which changes when the code or the frozen
+endpoint does. The canonical settings BYTES (not only their hash) are frozen at construction, and before every
+transport call the body actually built, the URL and the headers actually used are re-canonicalized and compared
+with them: any difference raises `ProfileMismatch` and the transport is never touched. Headers pass an explicit
+allowlist (`ALLOWED_HEADERS`); `_post` refuses to send any other, so an `Authorization` header can never enter a
+request built here, a digest or `effective_settings()` (the key rides only the transport's own channel). In
+Python the seal is discipline against accident and drift, not unforgeability against code in the same process.
+
 The battery's `experiments/battery/run_inloop.py` backends stay frozen for battery reproducibility; this
 module is the harness's canonical path.
 """
@@ -51,12 +64,14 @@ from augment.backends.reply import Reply  # re-exported: the metadata-carrying r
 __all__ = ["Reply", "ChatBackend", "JevBackend", "ProfileMismatch", "BackendError", "load_snapshot",
            "snapshot_data", "pinned_endpoint", "endpoint_prices", "endpoint_tariff", "served_provider", "scrub",
            "parse_options",
-           "curl_transport", "CHAT_URL", "DECISIONS_URL", "SNAPSHOT_DIR", "METADATA_HEADER"]
+           "curl_transport", "canonical_json", "CHAT_URL", "DECISIONS_URL", "SNAPSHOT_DIR", "METADATA_HEADER",
+           "ALLOWED_HEADERS"]
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
 SNAPSHOT_DIR = pathlib.Path(__file__).with_name("snapshots")
 METADATA_HEADER = {"X-OpenRouter-Metadata": "enabled"}
+ALLOWED_HEADERS = frozenset({"X-OpenRouter-Metadata"})   # the only non-secret headers a request may carry (K1 X3)
 
 CHAT_PROFILE_KEYS = frozenset({"provider", "slug", "temperature", "max_tokens", "reasoning"})
 JEV_PROFILE_KEYS = frozenset({"provider", "slug", "temperature", "max_tokens", "jev_instruction"})
@@ -113,6 +128,16 @@ def pinned_endpoint(data: dict, pin: str) -> dict:
                               f"(served by: {served})")
     raise ProfileMismatch(f"pinned provider {pin!r} is ambiguous ({len(bare)} endpoints); pin an endpoint tag "
                           f"from {served}")
+
+
+def canonical_json(obj) -> bytes:
+    """The canonical bytes the digests hash: sorted keys, no spaces, UTF-8, finite numbers only."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      allow_nan=False).encode("utf-8")
+
+
+def _sha256(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
 
 
 def _price(k: str, v) -> float:
@@ -201,7 +226,8 @@ def curl_transport(url: str, body: bytes, headers: dict, key: Optional[str], tim
 class _Base:
     """Shared request/response mechanics. Subclasses define `_request(prompt)` and `_parse(d, ...)`."""
 
-    __slots__ = ("_profile", "_key", "_transport", "_snapshot", "_timeout", "_settings")
+    __slots__ = ("_profile", "_key", "_transport", "_snapshot", "_timeout", "_settings", "_frozen",
+                 "_params_digest", "_context_digest")
     URL = ""
     KEYS: frozenset = frozenset()
 
@@ -221,10 +247,21 @@ class _Base:
         slug = profile.get("slug")
         if not isinstance(slug, str) or not slug:
             raise ProfileMismatch("profile 'slug' must be a non-empty string")
-        self._snapshot = endpoint_snapshot if endpoint_snapshot is not None else load_snapshot(slug)
+        snapshot = endpoint_snapshot if endpoint_snapshot is not None else load_snapshot(slug)
+        try:                                              # deep, JSON-plain copy of the snapshot too (K1 X1)
+            self._snapshot = json.loads(json.dumps(snapshot, allow_nan=False))
+        except (TypeError, ValueError):
+            raise ProfileMismatch("the endpoint snapshot must be JSON-plain") from None
+        if not isinstance(self._snapshot, dict):
+            raise ProfileMismatch("the endpoint snapshot must be a JSON object")
         self._timeout = float(timeout)
         self._settings = self._serialize_settings()
+        self._frozen = self._params_digest = self._context_digest = None
         self.check_profile()
+        # The seal (K1 X2): the canonical settings bytes are frozen here; `_post` compares every request with them.
+        self._frozen = self._canonical_params(self.URL, self._settings, self._checked_headers(self._headers()))
+        self._params_digest = _sha256(self._frozen)
+        self._context_digest = _sha256(canonical_json(self._context()))
 
     @classmethod
     def from_profile(cls, profile: dict, *, key: Optional[str] = None, transport: Optional[Transport] = None,
@@ -244,23 +281,75 @@ class _Base:
         return json.loads(json.dumps(self._profile))
 
     def effective_settings(self) -> dict:
-        """The serialized request settings (everything but the prompt), the non-secret headers, the endpoint,
-        and this module's sha256 — what a paid run actually sends, for comparison with the frozen profile."""
+        """The serialized request settings (everything but the prompt), the allowlisted headers, the endpoint,
+        this module's sha256 and the two digests — what a paid run actually sends, for comparison with the frozen
+        profile. Every call returns fresh copies. (During construction, before the seal, the digests are None.)"""
         return {"endpoint": self.URL, "request": json.loads(json.dumps(self._settings)),
-                "headers": dict(self._headers()), "module_sha256": _MODULE_SHA256,
-                "snapshot_fetched_at": self._snapshot.get("fetched_at")}
+                "headers": {k: v for k, v in self._headers().items() if k in ALLOWED_HEADERS},
+                "module_sha256": _MODULE_SHA256,
+                "snapshot_fetched_at": self._snapshot.get("fetched_at"),
+                "params_digest": self._params_digest, "context_digest": self._context_digest}
+
+    @property
+    def params_digest(self) -> str:
+        return self._params_digest
+
+    @property
+    def context_digest(self) -> str:
+        return self._context_digest
 
     def _headers(self) -> dict:
         return {}
+
+    @staticmethod
+    def _checked_headers(headers) -> dict:
+        """The headers a request may carry: every name must be in `ALLOWED_HEADERS` (fail-closed). The refused
+        names are not echoed — a misplaced secret could sit in a name as easily as in a value."""
+        if not isinstance(headers, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                                    for k, v in headers.items()):
+            raise ProfileMismatch("request headers must be a dict of str to str")
+        extra = set(headers) - ALLOWED_HEADERS
+        if extra:
+            raise ProfileMismatch(f"{len(extra)} request header(s) outside the allowlist "
+                                  f"{sorted(ALLOWED_HEADERS)}; refused (fail-closed)")
+        return dict(headers)
+
+    @staticmethod
+    def _canonical_params(url: str, settings: dict, headers: dict) -> bytes:
+        return canonical_json({"url": url, "body": settings,
+                               "headers": {k: v for k, v in headers.items() if k in ALLOWED_HEADERS}})
+
+    def _strip_prompt(self, body: dict) -> dict:
+        """The body minus its prompt-derived fields (a fresh copy); the subclass names the fields."""
+        raise NotImplementedError
+
+    def _pinned_endpoints(self) -> list:
+        return [pinned_endpoint(snapshot_data(self._snapshot), self._profile["provider"])]
+
+    def _context(self) -> dict:
+        eps = self._pinned_endpoints()
+        return {"snapshot_sha256": _sha256(canonical_json(self._snapshot)),
+                "endpoint_tags": [e.get("tag") for e in eps],
+                "quantizations": [e.get("quantization") for e in eps],
+                "module_sha256": _MODULE_SHA256}
 
     def _resolve_key(self) -> Optional[str]:
         return self._key if self._key is not None else os.environ.get("OPENROUTER_API_KEY")
 
     def _post(self, body: dict) -> "tuple[dict, int]":
+        # The seal (K1 X2/X3), before the transport is touched: the URL and headers used here and the body
+        # actually built (minus the prompt) must canonicalize to exactly the bytes frozen at construction.
+        url = self.URL
+        headers = self._checked_headers(self._headers())
+        if self._frozen is None or self._canonical_params(url, self._strip_prompt(body), headers) != self._frozen:
+            raise ProfileMismatch("the request to be sent differs from the settings sealed at construction "
+                                  "(no call made)")
         raw = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         key = self._resolve_key()
+        if key and any(key in k or key in v for k, v in headers.items()):
+            raise ProfileMismatch("a request header carries the key; refused (no call made)")
         try:
-            status, out = self._transport(self.URL, raw, self._headers(), key, self._timeout)
+            status, out = self._transport(url, raw, headers, key, self._timeout)
         except BackendError as exc:
             raise BackendError(scrub(str(exc), key)) from None
         except Exception as exc:                           # noqa: BLE001  (transport failure → unavailable)
@@ -288,7 +377,10 @@ class _Base:
             raise ProfileMismatch("a per-handle sampling profile is refused: the frozen profile is authoritative")
         body = self._request(str(prompt))
         d, nbytes = self._post(body)
-        return self._parse(d, nbytes, body)
+        r = self._parse(d, nbytes, body)
+        r.meta["params_digest"] = self._params_digest       # always on (K6-D3b): constant within a run
+        r.meta["context_digest"] = self._context_digest
+        return r
 
 
 # ------------------------------------------------------------------------------------------ chat
@@ -394,6 +486,11 @@ class ChatBackend(_Base):
         body["messages"] = [{"role": "user", "content": prompt}]
         return body
 
+    def _strip_prompt(self, body: dict) -> dict:
+        b = json.loads(json.dumps(body))
+        b.pop("messages", None)
+        return b
+
     def _parse(self, d: dict, nbytes: int, body: Optional[dict] = None) -> Reply:
         try:
             msg = d["choices"][0]["message"]
@@ -484,6 +581,15 @@ class JevBackend(_Base):
         body["state"] = prompt
         body["questions"]["choice"]["criteria"] = parse_options(prompt)
         return body
+
+    def _strip_prompt(self, body: dict) -> dict:
+        b = json.loads(json.dumps(body))
+        b.pop("state", None)
+        q = b.get("questions")
+        c = q.get("choice") if isinstance(q, dict) else None
+        if isinstance(c, dict):
+            c.pop("criteria", None)
+        return b
 
     def _parse(self, d: dict, nbytes: int, body: Optional[dict] = None) -> Reply:
         ans = ((d.get("answers") or {}).get("choice")) if isinstance(d.get("answers"), dict) else None
