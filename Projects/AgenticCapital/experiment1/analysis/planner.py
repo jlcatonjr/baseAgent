@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""planner.py v4: simulation-based sizing for spec A6, against the actual decision procedure (round-4 and round-5
+"""planner.py v5: simulation-based sizing for spec A6, against the actual decision procedure (round-4 to round-7
 repairs).
 
 Planning populations (simengine.llm_population): the comparator's control runs made into a feasible outcome
@@ -19,8 +19,10 @@ Two entry points:
     results/planning_v7.json);
   * plan_model(pilot_rows, profile, ...): the frozen plan for one model from its pilot runs. It requires the
     analysis freeze marker (the plan records its analysis code) and records the simulation identity. The pilot is
-    validated with the analysis's own run validator (analyze.check_run: identity, manifest, execution, simulation,
-    measure domains and consistency) and must be exactly ten runs per core cell on the declared pilot seeds. Per cell
+    validated with the analysis's own run validator (analyze.check_run: identity, service, manifest, execution,
+    simulation, measure domains and consistency) and must be exactly ten runs per core cell on the declared pilot
+    seeds, all of one cohort and one service identity (round 7), with the expected service when it is given; the plan
+    records that cohort and, in production, the cohort's screen record and execution identity. Per cell
     and measure, the planning spread is the larger of the comparator's spread and the normal-theory 80% upper limit
     of the pilot's spread (a declared planning inflation rule for ten runs, not a coverage guarantee for bounded or
     mixture outcomes), LS-B and LS-A separately for C7; the price contrasts use the pilot's share of trading runs;
@@ -49,7 +51,7 @@ TARGET = A.AN['power']
 FLOOR = A.AN['min_confirmatory_runs_per_cell']
 dE, dP, MAT = A.AN['delta_efficiency'], A.AN['delta_price_equivalence'], A.AN['price_materiality']
 R_EFF = tuple(A.AN['outcome_ranges']['efficiency']); R_ERR = tuple(A.AN['outcome_ranges']['abs_price_error'])
-CFG = json.load(open(os.path.join(ROOT, 'config', 'experiment1_v8.json')))
+CFG = json.load(open(os.path.join(ROOT, 'config', 'experiment1_v11.json')))
 CORE = CFG['core_cells']
 WORLD = {c: CFG['llm_cells'][c]['world'] for c in CORE}
 
@@ -182,16 +184,30 @@ def simulation_code():
     return hashlib.sha256(S.canon(S.CODE_ID).encode()).hexdigest()
 
 
-def validate_pilot(pilot_rows, profile, sim_code=None):
-    """The analysis's own validator on every pilot run, and exactly the declared pilot seeds per core cell."""
+def pilot_cohort(pilot_rows):
+    """Round 7: the one cohort of a pilot (a pilot spanning cohorts, or without one, is refused)."""
+    cohorts = {r.get('cohort') for r in pilot_rows}
+    if len(cohorts) != 1 or not isinstance(next(iter(cohorts)), int):
+        raise PlanError(f'the pilot must come from one cohort, not {sorted(map(str, cohorts))}')
+    return cohorts.pop()
+
+
+def validate_pilot(pilot_rows, profile, sim_code=None, expected_service=None):
+    """The analysis's own validator on every pilot run, and exactly the declared pilot seeds per core cell. Round 7:
+    one cohort, one service identity across the whole pilot (a model version that changes between pilot runs is
+    refused, as it is within one), and the expected service when it is given."""
     pseudo = dict(model=dict(profile), simulation_code=sim_code or simulation_code(), periods=CFG['periods_per_run'],
                   pilot_seeds={c: pilot_seeds(c) for c in CORE}, cells={})
+    pilot_cohort(pilot_rows)
+    conflict = Z.SV.service_conflicts([r.get('served_by') or [] for r in pilot_rows])
+    if conflict:
+        raise PlanError(f'the pilot runs were served by conflicting reported {conflict}')
     by = {c: [] for c in CORE}
     for r in pilot_rows:
         if r.get('phase') != 'pilot':
             raise PlanError(f"not a pilot run: {r.get('cell')} {r.get('phase')} {r.get('seed')}")
         try:
-            Z.check_run(r, pseudo)
+            Z.check_run(r, pseudo, expected_service)
         except Z.AnalysisError as e:
             raise PlanError(f'pilot run refused: {e}')
         if r['cell'] not in by:
@@ -222,10 +238,13 @@ MAX_CALLS_PER_RUN = 3600                                  # 3,000 opportunities 
 
 
 def plan_model(pilot_rows, profile, out_path, allocation_usd=None, spent_usd=0.0, diagnostics_usd=0.0,
-               cost_per_run=None, draws=None):
+               cost_per_run=None, draws=None, expected_service=None, screen_record_sha=None, execution_sha=None):
     """The frozen plan for one model (see the module docstring). cost_per_run: {cell: dollars per run measured in the
     pilot}; allocation_usd: the model's whole-campaign dollars; spent_usd: already spent (screen, pilot);
-    diagnostics_usd: the reserve for the mandatory diagnostics."""
+    diagnostics_usd: the reserve for the mandatory diagnostics; expected_service: the execution identity's (in
+    production, the model directory's MODEL_STATE execution.expected_service); screen_record_sha and execution_sha:
+    the cohort's screen record and execution identity (SCREEN_RESULT record_sha and the hash of MODEL_STATE's
+    execution), which the plan records and approve_plan requires in production (round 7)."""
     if os.path.exists(out_path):
         raise PlanError(f'{out_path} exists: a frozen plan is never overwritten')
     if not os.path.exists(Z.FREEZE_MARKER):
@@ -234,7 +253,8 @@ def plan_model(pilot_rows, profile, out_path, allocation_usd=None, spent_usd=0.0
     if frozen.get('analysis_code') != Z.analysis_code_hash():
         raise PlanError('the analysis code differs from the frozen analysis')
     sim_code = simulation_code()
-    P = validate_pilot(pilot_rows, profile, sim_code)
+    P = validate_pilot(pilot_rows, profile, sim_code, expected_service)
+    cohort = pilot_cohort(pilot_rows)
     req, notes, detail = {c: [FLOOR] for c in CORE}, [], {}
     for c, (cells, m, gap, target) in CONTRASTS.items():
         comp_sd = float(E.values('ZI-C', WORLD[cells[0]], m).std())
@@ -282,12 +302,13 @@ def plan_model(pilot_rows, profile, out_path, allocation_usd=None, spent_usd=0.0
             cap = fits[-1]
             n = {c: min(v, cap) for c, v in n.items()}
             notes.append(f'the confirmatory budget binds: every cell is limited to {cap} runs')
-    plan = dict(version='plan v4', model=dict(profile), periods=CFG['periods_per_run'], draws=draws or DRAWS,
+    plan = dict(version='plan v5', model=dict(profile), periods=CFG['periods_per_run'], draws=draws or DRAWS, cohort=cohort,
                 cells={c: dict(n=n[c], seeds=confirmatory_seeds(c, n[c])) for c in CORE},
                 pilot_seeds={c: pilot_seeds(c) for c in CORE},
                 comparator=dict(block=CFG['seed_blocks']['comparator_final'], runs_per_cell=CFG['comparator_runs_per_cell']),
                 reserved_blocks=[CFG['seed_blocks']['development'], CFG['seed_blocks']['zip_training']],
                 max_calls_per_run=MAX_CALLS_PER_RUN, analysis_code=frozen['analysis_code'], simulation_code=sim_code,
+                screen_record_sha=screen_record_sha, execution_sha=execution_sha,
                 budget=dict(allocation_usd=allocation_usd, spent_usd=spent_usd, diagnostics_usd=diagnostics_usd,
                             confirmatory_usd=budget, cost_per_run=cost_per_run, cap=cap),
                 notes=notes, sizing=detail,

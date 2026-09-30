@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for ac_sim.py v8 (round-1 to round-5 red-team repairs). Run: python3 test_ac_sim.py (no pytest needed).
+"""Tests for ac_sim.py v9 (round-1 to round-5 red-team repairs; v9: the pinned backend files). Run: python3 test_ac_sim.py (no pytest needed).
 
 Groups: (1) the round-1 control repairs; (2) the period driver and capacity stop; (3) the record, its hash and
 decision replay; (4) the transition checker, including two deliberate market faults it must catch; (5) measures
@@ -10,7 +10,7 @@ a process stop after a received reply, a stop during a call, a torn last line (c
 disk and replayed), a malformed interior record, repeated stops at one opportunity, a complete journal finalized
 by replay, the recorded call cap and its amendment, per-trader budgets live and restored; (8) arms, isolation and
 code identity, including the strict harness check for paid runs; (9) prompts."""
-import os, sys, copy, hashlib, random, tempfile
+import os, sys, subprocess, copy, hashlib, random, tempfile
 from functools import lru_cache
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -912,7 +912,8 @@ def test_runs_do_not_share_state():
 
 def test_code_identity_covers_the_harness_files():
     cid = S.CODE_ID
-    assert set(cid['harness_files']) == set(S.HARNESS_FILES)
+    assert set(S.HARNESS_FILES) <= set(cid['harness_files'])
+    assert all(f.startswith(S.HARNESS_DIRS) for f in set(cid['harness_files']) - set(S.HARNESS_FILES))
     assert cid['harness_head'] is None or cid['harness_head'].startswith(S.CFG['harness']['commit'])
 
 
@@ -950,6 +951,34 @@ def test_descending_menu_maps_indices_to_the_prices_shown():
     text, options = MG.render_state(MG.STATES['B_buyer_descending'])
     first = next(line for line in text.splitlines() if line.startswith('0: '))
     assert options[0] == 100 and first.startswith('0: bid 100,')
+
+
+def test_the_pinned_harness_includes_the_backends_and_their_snapshots():
+    """v9: the harness is pinned at harness-a12-v1; the model backends and the frozen endpoint snapshots they check
+    profiles against are part of the simulation's identity and of the dirty check."""
+    for f in ('augment/backends/__init__.py', 'augment/backends/openrouter.py', 'augment/backends/reply.py'):
+        assert f in S.HARNESS_FILES and f in S.CODE_ID['harness_files']
+    snaps = [f for f in S.CODE_ID['harness_files'] if f.startswith('augment/backends/snapshots/')]
+    assert snaps and all(f.endswith('.endpoints.json') for f in snaps)
+    assert S.CODE_ID['harness_commit'] == '06fdbc7900469e0487fe11ba0a02aab29445a6e4'
+    assert S.CODE_ID['harness_head'] == S.CODE_ID['harness_commit']
+
+
+def test_the_execution_identity_is_rechecked_before_paid_work():
+    """Round 6: require_verified_harness recomputes the pinned files' hashes instead of trusting the import-time check."""
+    rel = 'augment/backends/openrouter.py'; p = os.path.join(S.BA, rel)
+    orig = open(p, 'rb').read()
+    try:
+        open(p, 'ab').write(b'\n# a local edit\n')
+        try:
+            S.require_verified_harness()
+            raise AssertionError('an edited backend passed the check')
+        except RuntimeError:
+            pass
+    finally:
+        open(p, 'wb').write(orig)
+        subprocess.run(['git', '-C', S.BA, 'checkout', '--', rel], capture_output=True)
+    S.require_verified_harness()
 
 
 if __name__ == '__main__':

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for the paid-run pipeline v7: the reliability screen (screen.py), the diagnostics (diagnostics.py), the
+"""Tests for the paid-run pipeline v11 (round-7 regressions at the end): the reliability screen (screen.py), the diagnostics (diagnostics.py), the
 durable call log (calllog.py) and the paid-run writer (llm_runner.py), with scripted model backends. The screen's
 state selection reads the recorded control streams (the configuration's screen.states_from). Includes the round-4
 witnesses as regressions: a resumed or finalized run is published from its journal, never from the caller's
 arguments; another model or run under a recorded key is refused; a complete journal without a result is published
 by replay; the call cap and the model's call ceiling hold across restarts; the screen and the reversed-menu
 diagnostic keep every call and resume; two usable diagnostic states are not enough. Run: python3 test_pipeline.py."""
-import os, sys, json, tempfile, hashlib
+import os, sys, json, glob, tempfile, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
@@ -15,6 +15,8 @@ import diagnostics as D
 import calllog as CL
 import llm_runner as R
 from test_ac_sim import PROFILE, MiddleBackend, ScriptBackend, n_options
+
+CHAT = {'provider': 'deepinfra/fp8', 'slug': 'meta-llama/llama-3.1-8b-instruct', 'temperature': 1.0, 'max_tokens': 8}
 
 
 class Fixed:
@@ -207,7 +209,7 @@ def test_run_cell_publishes_replayed_results_and_skips_done_runs():
         recs = _rows(tmp)
         assert [r['seed'] for r in recs] == [1, 2] and all(r['model'] == PROFILE for r in recs)
         assert all(r['replay'] == 'ok' and r['world'] == 'symmetric' and r['grid_step'] == 5 and r['periods'] == 1
-                   and r['tier'] == 'B' and not r['unconstrained'] and not r['fixture'] for r in recs)
+                   and r['tier'] == 'B' and not r['unconstrained'] and r['fixture'] for r in recs)   # injected: fixtures
         calls = be.calls
         R.run_cell(PROFILE, 'LS-B', 'pilot', [1, 2], factory(be), tmp, periods=1)
         assert be.calls == calls                                                  # nothing was asked again
@@ -286,12 +288,23 @@ def test_a_complete_journal_without_a_result_is_published_by_replay():
     with tempfile.TemporaryDirectory() as tmp:
         jpath = os.path.join(tmp, 'LS-B_pilot_7.journal.jsonl'); j = S.Journal(jpath)
         out = S.run_one('symmetric', S.llm_arm('LLM-B', PROFILE), None, 7, periods=1, journal=j,
-                        client=S.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'})
+                        client=S.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'},
+                        fixture=True)
         j.close()                                                                 # the process stopped before publishing
         be = MiddleBackend()
         st = R.run_cell(PROFILE, 'LS-B', 'pilot', [7], factory(be), tmp, periods=1)
         rec = _rows(tmp)[0]
-        assert st['status'] == 'complete' and be.calls == 0 and rec['trace_sha'] == out['trace_sha']
+        assert st['status'] == 'complete' and be.calls == 0 and rec['trace_sha'] == out['trace_sha'] and rec['fixture']
+    with tempfile.TemporaryDirectory() as tmp:                                    # round 7: provenance on publication
+        jpath = os.path.join(tmp, 'LS-B_pilot_7.journal.jsonl'); j = S.Journal(jpath)
+        S.run_one('symmetric', S.llm_arm('LLM-B', PROFILE), None, 7, periods=1, journal=j,
+                  client=S.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'})
+        j.close()                                                                 # recorded as a production run
+        try:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [7], factory(MiddleBackend()), tmp, periods=1)
+            raise AssertionError('a fixture request published a production journal')
+        except R.IdentityConflict:
+            assert R.collect_results(tmp) == []
 
 
 def test_a_journal_stopped_before_its_first_call_is_set_aside_and_restarted():
@@ -340,10 +353,11 @@ def test_paid_runs_need_a_verified_harness_and_fixture_runs_are_labelled():
     try:
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+                R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT), tmp, periods=1)   # the production client
                 raise AssertionError('an unverified harness was accepted for a paid run')
             except RuntimeError:
                 pass
+        with tempfile.TemporaryDirectory() as tmp:
             R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1, fixture=True)
             assert _rows(tmp)[0]['fixture'] is True
     finally:
@@ -516,17 +530,25 @@ def test_the_temperature_zero_extension_requires_its_temperature():
 
 def test_production_entry_points_require_a_passed_screen_and_an_approved_plan():
     with tempfile.TemporaryDirectory() as tmp:
-        for fn in (lambda: R.run_pilot(PROFILE, factory(MiddleBackend()), tmp),
-                   lambda: R.run_confirmatory(PROFILE, factory(MiddleBackend()), tmp)):
+        for fn in (lambda: R.run_pilot(PROFILE, tmp, offline_factory=factory(MiddleBackend())),
+                   lambda: R.run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))):
             try:
                 fn()
                 raise AssertionError('a production entry point ran without its precondition')
             except R.PreconditionMissing:
                 pass
         R._write_atomic(os.path.join(tmp, 'SCREEN_RESULT.json'), dict(model=PROFILE, passed=True))
+        assert not R.screen_passed(tmp, PROFILE, fixture=True)                   # an unbound result authorizes nothing
+        res = R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
+        assert res['passed'] and R.screen_passed(tmp, PROFILE, fixture=True) and not R.screen_passed(tmp, PROFILE)
         try:
-            R.run_confirmatory(PROFILE, factory(MiddleBackend()), tmp)
+            R.run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
             raise AssertionError('confirmatory runs started without an approved plan')
+        except R.PreconditionMissing:
+            pass
+        try:
+            R.run_pilot(PROFILE, tmp)                                             # production needs a production screen
+            raise AssertionError('a fixture screen authorized a production pilot')
         except R.PreconditionMissing:
             pass
 
@@ -560,16 +582,793 @@ def test_final_comparator_mode_needs_the_freeze_and_never_overwrites():
     with tempfile.TemporaryDirectory() as tmp:
         out, marker = os.path.join(tmp, 'out'), os.path.join(tmp, 'frozen.json')
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v8.json'))
+        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v11.json'))
         json.dump({'analysis_code': '0' * 64}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'differs from the frozen analysis' in r.stdout + r.stderr
         json.dump({'analysis_code': Z.analysis_code_hash()}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        res = json.load(open(os.path.join(out, 'controls_final_v8.json')))
+        res = json.load(open(os.path.join(out, 'controls_final_v11.json')))
         assert r.returncode == 0 and res['seeds'] == '300001-300001' and res['violations_total'] == 0 and len(res['cells']) == 44
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'never overwritten' in r.stdout + r.stderr
+
+
+# ------------------------------------------------------------------------------------ v9: the pinned harness backends
+def test_an_unreported_provider_is_counted_and_never_fixes_or_changes_the_recorded_one():
+    """v9: OpenRouter can omit the served provider. A receipt without it neither locks the check onto None nor changes
+    the recorded provider; the first reported one is recorded; a later different one halts; each run counts the gaps."""
+    class Partly:
+        def __init__(self, served):
+            self.profile = dict(PROFILE); self.served = served; self.n = 0
+
+        def ask(self, aid, oid, ps, text):
+            self.n += 1
+            return S._Ok(str(n_options(text) // 2), meta={'provider': self.served(self.n), 'model': 'm1'})
+    with tempfile.TemporaryDirectory() as tmp:
+        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Partly(lambda n: None if n <= 3 else 'host-a'), tmp,
+                        periods=1)
+        assert st['status'] == 'complete' and R.load_state(tmp)['served_by'] == {'provider': 'host-a', 'model': 'm1'}
+        row = _rows(tmp)[0]
+        assert row['unreported']['provider'] == 3 and row['unreported']['model'] == 0
+        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: Partly(lambda n: None), tmp, periods=1)
+        assert st['status'] == 'complete' and R.load_state(tmp)['halt'] is None      # never reported: nothing changes
+        try:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [3], lambda: Partly(lambda n: None if n % 2 else 'host-b'), tmp,
+                       periods=1)
+            raise AssertionError('a reported change of provider was not stopped')
+        except R.ProviderDrift:
+            assert 'provider changed' in R.load_state(tmp)['halt']['reason']
+
+
+def test_every_receipt_records_the_source_of_its_settled_cost():
+    class Meta:
+        def __init__(self, meta):
+            self.profile = dict(PROFILE); self.meta = meta
+
+        def ask(self, aid, oid, ps, text):
+            return S._Ok(str(n_options(text) // 2), meta=self.meta)
+    for meta, src in (({'cost': 0.0001}, 'reported'), ({'prompt_tokens': 100, 'completion_tokens': 2}, 'tokens'),
+                      (None, 'reservation')):
+        with tempfile.TemporaryDirectory() as tmp:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(meta), tmp, periods=1, allocation_usd=5.0,
+                       pricing=PRICING)
+            by = R.recorded_usage_by_source(tmp)
+            calls, usd = R.recorded_usage(tmp)
+            assert by[src]['receipts'] == calls and abs(sum(v['usd'] for v in by.values()) - usd) < 1e-9
+            assert list(_rows(tmp)[0]['cost_by_source']) == [src]
+
+
+def test_the_pinned_backends_run_a_market_offline_through_the_mediation_layer():
+    """v9: the chat and decisions backends of harness-a12-v1, built from frozen profiles by client_for, with scripted
+    transports (no network, no key): metadata reaches every receipt, costs settle as reported, the served provider is
+    recorded, and an undeclared profile key or another instruction sentence is refused before any backend exists."""
+    import re
+    opt = re.compile(r'^(\d+): ', re.M)
+    llama = 'meta-llama/llama-3.1-8b-instruct'
+    chat_profile = {'provider': 'deepinfra/fp8', 'slug': llama, 'temperature': 1.0, 'max_tokens': 8}
+
+    def chat(url, body, headers, key, timeout):
+        d = json.loads(body)
+        assert d['provider'] == {'order': ['deepinfra/fp8'], 'allow_fallbacks': False, 'require_parameters': True}
+        n = len(opt.findall(d['messages'][0]['content']))
+        out = {'id': 'g', 'model': llama, 'choices': [{'message': {'content': str(n // 2)}}],
+               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': 1e-6},
+               'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}
+        return 200, json.dumps(out).encode()
+    jev_profile = {'provider': 'typesafe', 'slug': 'typesafe/jev-1.13', 'temperature': None, 'max_tokens': None,
+                   'jev_instruction': S.CFG['llm']['jev_instruction']}
+
+    def jev(url, body, headers, key, timeout):
+        d = json.loads(body); crit = d['questions']['choice']['criteria']
+        assert d['state'].count('\n') > 5 and d['questions']['choice']['instructions'] == S.CFG['llm']['jev_instruction']
+        out = {'id': 'd', 'model': 'typesafe/jev-1.13-20260917', 'provider': 'TypeSafe',
+               'answers': {'choice': {'choice': str(len(crit) // 2), 'probabilities': {i: 1 / len(crit) for i in crit}}},
+               'usage': {'input_tokens': len(body) // 4, 'output_tokens': 0, 'cost': 2e-7}}
+        return 200, json.dumps(out).encode()
+    for prof, tr, served in ((chat_profile, chat, 'DeepInfra'), (jev_profile, jev, 'TypeSafe')):
+        with tempfile.TemporaryDirectory() as tmp:
+            st = R.run_cell(prof, 'LS-B', 'pilot', [1], R.client_for(prof, key='offline', transport=tr), tmp, periods=1,
+                            allocation_usd=1.0, pricing=PRICING)
+            assert st['status'] == 'complete'
+            row = _rows(tmp)[0]
+            assert list(row['cost_by_source']) == ['reported'] and row['unreported']['provider'] == 0
+            assert row['unreported']['receipts_with_meta'] == row['model_calls'] > 0
+            assert R.load_state(tmp)['served_by']['provider'] == served
+            assert 'offline' not in open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]).read()
+    for bad in (dict(chat_profile, top_p=0.9), dict(jev_profile, jev_instruction='Pick the best option.')):
+        try:
+            R.backend_for(bad)
+            raise AssertionError('a profile the configuration does not declare was accepted')
+        except ValueError:
+            pass
+
+
+def test_the_development_regression_is_skipped_when_the_previous_summary_is_absent():
+    import run_controls as RC
+    with tempfile.TemporaryDirectory() as tmp:
+        cells = {'a|b|Q0': {'summary': {'eff': {'mean': 0.5}}}}
+        assert RC.regression(os.path.join(tmp, 'controls_v8.json'), cells) is None
+        json.dump({'cells': {'a|b|Q0': {'summary': {'eff': {'mean': 0.5}, 'x': {'mean': None}}}}},
+                  open(os.path.join(tmp, 'controls_v8.json'), 'w'))
+        assert RC.regression(os.path.join(tmp, 'controls_v8.json'), cells) == {'compared': 1, 'largest_difference': 0.0}
+
+
+# ------------------------------------------------------------------------------------ round 6
+def _ps(t):
+    return hashlib.sha256(t.encode()).hexdigest()
+
+
+def test_a_screen_is_bound_to_the_model_it_screened_and_production_needs_a_verified_harness():
+    other = dict(PROFILE, slug='different-model')
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: '0', profile=other))
+            raise AssertionError('a screen of another model was accepted')
+        except R.IdentityConflict:
+            pass
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
+        assert R.screen_passed(tmp, PROFILE, fixture=True) and not R.screen_passed(tmp, other, fixture=True)
+        rec = os.path.join(tmp, json.load(open(os.path.join(tmp, 'SCREEN_RESULT.json')))['record'])
+        with open(rec, 'a') as f:
+            f.write('\n')                                                         # the record is altered
+        assert not R.screen_passed(tmp, PROFILE, fixture=True)
+    saved = S.CODE_ID['harness_head']; S.CODE_ID['harness_head'] = None
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                R.run_screen_for_model(CHAT, tmp)
+                raise AssertionError('a production screen ran on an unverified harness')
+            except RuntimeError:
+                pass
+    finally:
+        S.CODE_ID['harness_head'] = saved
+
+
+def test_a_crash_between_a_receipt_and_its_check_halts_the_directory_when_it_is_reopened():
+    seq = {1: 'v1', 2: 'v2', 3: 'v1'}
+
+    class Versioned:
+        profile = dict(PROFILE)
+
+        def __init__(self):
+            self.n = 0
+
+        def ask(self, aid, oid, ps, text):
+            self.n += 1
+            return S._Ok('1', meta={'provider': 'P', 'model': seq[self.n]})
+
+    class Crash(Exception):
+        pass
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, 'X.calllog.jsonl'); hdr = dict(kind='witness', model=PROFILE)
+        client = Versioned()
+        with R.Coordinator(tmp, PROFILE) as co:
+            log = CL.CallLog(path, hdr, gate=co)
+            log.ask(client, 'i1', _ps('a'), 'a')
+
+            def crash(run, rec):
+                raise Crash()
+            co.after_receipt = crash                                             # the process stops after the write
+            try:
+                log.ask(client, 'i2', _ps('b'), 'b')
+            except Crash:
+                pass
+            log.close()
+        with R.Coordinator(tmp, PROFILE) as co:
+            assert co.halted() and 'conflicting' in co.state['halt']['reason']
+            log = CL.CallLog(path, hdr, gate=co)
+            assert log.ask(client, 'i2', _ps('b'), 'b')[0] is None                # not even the saved reply
+            assert log.ask(client, 'i3', _ps('c'), 'c')[0] is None and client.n == 2
+            log.close()
+
+
+def test_a_resolution_starts_a_new_cohort_and_withdraws_the_screen_and_the_plan():
+    with tempfile.TemporaryDirectory() as tmp:
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
+        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        with R.Coordinator(tmp, PROFILE) as co:
+            co.state['approved_plan'] = dict(sha='x' * 64, path='/nonexistent', cohort=1)
+            co.state['halt'] = dict(reason='test halt'); co._save()
+            co.resolve_halt('test: a new cohort')
+        st = R.load_state(tmp)
+        assert st['cohort'] == 2 and st['approved_plan'] is None and st['resolutions'][0]['withdrawn_plan']['sha'] == 'x' * 64
+        assert not R.screen_passed(tmp, PROFILE, fixture=True) and os.path.isdir(os.path.join(tmp, 'cohort1'))
+        assert R.recorded_usage(tmp)[0] > 240                                      # earlier cohorts stay in the ledger
+        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        assert _rows(tmp)[0]['cohort'] == 2
+
+
+def test_usage_is_validated_and_the_settlement_bounded_and_the_ledger_recomputed():
+    assert R._settle_receipt(PRICING, 0.002, {'meta': {'completion_tokens': 0}}) == (0.002, 'reservation')
+    assert R._settle_receipt(PRICING, 0.002, {'meta': {'cost': -1.0}}) == (0.002, 'invalid')
+    assert R._settle_receipt(PRICING, 0.002, {'meta': {'prompt_tokens': 1.5, 'completion_tokens': 1}})[1] == 'invalid'
+    assert R._settle_receipt(PRICING, 0.002, {'meta': {'prompt_tokens': 100, 'completion_tokens': 2}})[1] == 'tokens'
+
+    class Meta:
+        def __init__(self, meta):
+            self.profile = dict(PROFILE); self.meta = meta
+
+        def ask(self, aid, oid, ps, text):
+            return S._Ok(str(n_options(text) // 2), meta=dict(self.meta))
+    for meta, exc in (({'cost': -1.0}, R.AccountingHalt), ({'cost': 1.0}, R.AccountingHalt)):
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(meta), tmp, periods=1, allocation_usd=50.0,
+                           pricing=PRICING)
+                raise AssertionError(f'{meta} did not halt')
+            except exc:
+                assert R.load_state(tmp)['halt'] is not None
+    with tempfile.TemporaryDirectory() as tmp:
+        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta({'cost': 0.001}), tmp, periods=1, allocation_usd=5.0,
+                   pricing=PRICING)
+        jp = glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]
+        lines = open(jp).read().splitlines()
+        for i, l in enumerate(lines):
+            r = json.loads(l)
+            if r.get('j') == 'recv' and 'cost' in r:
+                r['cost'] = 0.0; lines[i] = json.dumps(r, sort_keys=True, separators=(',', ':')); break
+        open(jp, 'w').write('\n'.join(lines) + '\n')
+        try:
+            R.Coordinator(tmp, PROFILE)
+            raise AssertionError('a tampered settled cost was accepted')
+        except R.LedgerMismatch:
+            pass
+
+
+def test_screen_and_diagnostic_calls_count_against_the_call_ceiling():
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: '0'), call_ceiling=3)
+            raise AssertionError('the screen ran past the call ceiling')
+        except Exception as exc:                                                 # noqa: BLE001
+            assert type(exc).__name__ == 'ScreenHalted'
+        assert R.recorded_usage(tmp)[0] == 3
+
+
+def test_the_decisions_model_must_report_its_service_identity():
+    jev = dict(PROFILE, jev_instruction=S.CFG['llm']['jev_instruction'])
+
+    class NoProvider:
+        profile = dict(jev)
+
+        def ask(self, aid, oid, ps, text):
+            return S._Ok(str(n_options(text) // 2), meta={'provider': None, 'model': 'typesafe/jev-1.13-20260917'})
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_cell(jev, 'LS-B', 'pilot', [1], lambda: NoProvider(), tmp, periods=1)
+            raise AssertionError('an unpinned reply without its provider was used')
+        except R.ProviderDrift as exc:
+            assert 'unpinned' in str(exc)
+
+
+def test_profiles_are_frozen_and_reasoning_values_validated():
+    snap = {'data': {'id': CHAT['slug'], 'endpoints': [{'tag': 'deepinfra/fp8', 'supported_parameters':
+            ['max_tokens', 'temperature', 'reasoning'], 'pricing': {'prompt': '0.00000002', 'completion': '0.00000005'}}]}}
+    prof = dict(CHAT, reasoning={'effort': 'low'})
+    fac = R.client_for(prof, key='offline-key-000', endpoint_snapshot=snap)
+    prof['reasoning']['effort'] = 'high'                                          # the caller changes its copy afterwards
+    client = fac()
+    assert client.profile['reasoning'] == {'effort': 'low'} and fac.production is False
+    for bad in ({'effort': 'NOT_AN_EFFORT'}, {'max_tokens': -1}, {'exclude': 'yes'}, {'colour': 'red'}):
+        try:
+            R.backend_for(dict(CHAT, reasoning=bad), endpoint_snapshot=snap)
+            raise AssertionError(f'{bad} was accepted')
+        except ValueError:
+            pass
+
+
+def test_the_key_is_redacted_from_reply_metadata():
+    key = 'sk-or-test-0123456789'
+
+    def echo(url, body, headers, k, timeout):
+        d = json.loads(body); n = n_options(d['messages'][0]['content'])
+        out = {'id': key, 'model': CHAT['slug'], 'choices': [{'message': {'content': str(n // 2)}}],
+               'usage': {'prompt_tokens': 700, 'completion_tokens': 1, 'cost': 1e-6},
+               'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}
+        return 200, json.dumps(out).encode()
+    with tempfile.TemporaryDirectory() as tmp:
+        R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT, key=key, transport=echo), tmp, periods=1,
+                   allocation_usd=1.0, pricing=PRICING)
+        text = open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]).read()
+        assert key not in text and '"redacted":true' in text and _rows(tmp)[0]['fixture'] is True
+
+
+# ------------------------------------------------------------------------------------ round 7
+SNAP_OK = {'data': {'id': CHAT['slug'], 'endpoints': [{'tag': 'deepinfra/fp8', 'provider_name': 'DeepInfra',
+           'supported_parameters': ['max_tokens', 'temperature'], 'pricing': {'prompt': '0.00000002', 'completion': '0.00000004'}}]}}
+
+
+def _middle(t):
+    return str(n_options(t) // 2)
+
+
+def test_a_production_journal_is_continued_only_by_a_production_client():
+    """R7.1: a production run interrupted by the transport (no key: every attempt fails before the network) cannot be
+    continued, or published, by an injected client; nothing new is asked or recorded."""
+    os.environ.pop('OPENROUTER_API_KEY', None)
+    with tempfile.TemporaryDirectory() as tmp:
+        st = R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT), tmp, periods=1)
+        assert st['status'] == 'halted'
+        before = R.recorded_usage(tmp)[0]; be = MiddleBackend()
+        try:
+            R.run_cell(CHAT, 'LS-B', 'pilot', [1], factory(be, CHAT), tmp, periods=1)
+            raise AssertionError('an injected client continued a production journal')
+        except R.IdentityConflict:
+            assert be.calls == 0 and R.recorded_usage(tmp)[0] == before and R.collect_results(tmp) == []
+
+
+def test_handles_are_bound_to_their_cohort_and_a_new_cohort_waits_for_work_in_flight():
+    """R7.2 and N7.2: a call-log handle opened before a resolution can neither call nor return a saved reply; the gate
+    refuses any handle of an earlier cohort; a new cohort is refused while a run is admitted or a standalone call is
+    outstanding; a new cohort (with or without a halt) withdraws the execution identity, so a corrected one can be
+    recorded."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, 'X.calllog.jsonl'); hdr = dict(kind='witness', model=PROFILE)
+        client = Fixed(lambda t: '1')
+        with R.Coordinator(tmp, PROFILE) as co:
+            log = CL.CallLog(path, hdr, gate=co)
+            log.ask(client, 'i1', _ps('a'), 'a')
+            co.owners.add('a run')
+            try:
+                co.new_cohort('test: refused while a run is admitted')
+                raise AssertionError('a new cohort started with a run in flight')
+            except R.IdentityConflict:
+                co.owners.discard('a run')
+            co.standalone_inflight = 1
+            try:
+                co.new_cohort('test: refused while a call is outstanding')
+                raise AssertionError('a new cohort started with a call outstanding')
+            except R.IdentityConflict:
+                co.standalone_inflight = 0
+            co.record_execution({'code_sha': 'a' * 64})
+            co.new_cohort('test: a code correction')
+            assert co.state['cohort'] == 2 and co.state['execution'] is None
+            co.record_execution({'code_sha': 'b' * 64})                          # the corrected identity is recorded
+            for key in ('i1', 'i2'):
+                try:
+                    log.ask(client, key, _ps('a' if key == 'i1' else 'b'), 'a' if key == 'i1' else 'b')
+                    raise AssertionError('a handle of cohort 1 was used in cohort 2')
+                except CL.StaleHandle:
+                    pass
+
+            class OldHandle:
+                cohort = 1
+            assert co.before_request(OldHandle(), 1, 'x') is None and client.calls == 1
+            log.close()
+        assert R.load_state(tmp)['resolutions'][0]['withdrawn_execution'] == {'code_sha': 'a' * 64}
+
+
+def test_entry_points_check_under_the_directory_lock():
+    """R7.2: the authorization and the work share one directory lock: while the pilot runs, no other process can
+    open the directory (so no resolution can slip in between the check and the calls)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        seen = {}
+
+        class Probe:
+            def answer(self, prompt):
+                if 'busy' not in seen:
+                    try:
+                        R.Coordinator(tmp, PROFILE).close(); seen['busy'] = False
+                    except R.DirectoryBusy:
+                        seen['busy'] = True
+                return _middle(prompt)
+        st = R.run_pilot(PROFILE, tmp, offline_factory=factory(Probe()), max_calls_per_run=3)
+        assert seen['busy'] is True and st['status'] == 'halted' and st['budget']
+
+
+def test_production_needs_a_finite_allocation_and_validated_prices():
+    """R7.3: a production screen without an allocation is refused before any call; an allocation must be a finite,
+    positive number; a pricing recipe must have finite, nonnegative rates and whole-number limits; the pinned
+    endpoint's snapshot must state both prices (an absent price is not zero), and the decisions-only model's output
+    price must be zero."""
+    os.environ.pop('OPENROUTER_API_KEY', None)
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_screen_for_model(CHAT, tmp)
+            raise AssertionError('a production screen ran without an allocation')
+        except R.PreconditionMissing:
+            assert R.recorded_usage(tmp)[0] == 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for bad in (0.0, -1.0, float('nan'), float('inf'), True, '5'):
+            try:
+                R.Coordinator(tmp, PROFILE, allocation_usd=bad, pricing=PRICING).close()
+                raise AssertionError(f'allocation {bad!r} was accepted')
+            except ValueError:
+                pass
+        for bad in (dict(PRICING, input_usd_per_mtok=float('nan')), dict(PRICING, output_usd_per_mtok=-1.0),
+                    dict(PRICING, max_output_tokens=8.5), dict(PRICING, input_copies=0), {'input_usd_per_mtok': 1.0}):
+            try:
+                R.Coordinator(tmp, PROFILE, pricing=bad).close()
+                raise AssertionError(f'pricing {bad} was accepted')
+            except ValueError:
+                pass
+    from augment.backends import openrouter as OR
+    orig = OR.load_snapshot
+    try:
+        for prices in ({'prompt': 'NaN', 'completion': '0.00000004'}, {}, {'prompt': '0.00000002'},
+                       {'prompt': '-0.00000002', 'completion': '0.00000004'}, {'prompt': 'free', 'completion': '0'}):
+            snap = json.loads(json.dumps(SNAP_OK)); snap['data']['endpoints'][0]['pricing'] = prices
+            OR.load_snapshot = lambda slug, directory=None, s=snap: s
+            try:
+                R.pricing_for(CHAT)
+                raise AssertionError(f'prices {prices} were accepted')
+            except ValueError:
+                pass
+        OR.load_snapshot = lambda slug, directory=None: SNAP_OK
+        assert R.pricing_for(CHAT)['input_usd_per_mtok'] > 0
+        assert R.execution_identity(CHAT)['expected_service'] == {'provider': 'DeepInfra', 'model': CHAT['slug'],
+                                                                   'provider_aliases': [], 'model_aliases': []}
+    finally:
+        OR.load_snapshot = orig
+    jev = {'provider': 'typesafe', 'slug': 'typesafe/jev-1.13', 'temperature': None, 'max_tokens': None,
+           'jev_instruction': S.CFG['llm']['jev_instruction']}
+    snap = OR.load_snapshot(jev['slug']); ep = OR.pinned_endpoint(OR.snapshot_data(snap), 'typesafe')
+    saved = dict(ep['pricing']); ep['pricing']['completion'] = '0.000001'
+    OR.load_snapshot = lambda slug, directory=None: snap
+    try:
+        R.pricing_for(jev)
+        raise AssertionError('an output price for the input-only model was accepted')
+    except ValueError:
+        pass
+    finally:
+        OR.load_snapshot = orig; ep['pricing'] = saved
+
+
+def test_every_request_carries_its_pricing_revision_and_the_ledger_is_recomputed_under_it():
+    """R7.5: a receipt whose settled cost was deleted, or rewritten at a later revision's price, is refused when the
+    directory is opened; an untouched receipt settled under an earlier revision stays valid after an amendment; the
+    recipe in force must be the one derived from the pinned endpoint."""
+    tok = {'prompt_tokens': 100, 'completion_tokens': 2}
+
+    class Meta:
+        profile = dict(PROFILE)
+
+        def ask(self, aid, oid, ps, text):
+            return S._Ok(_middle(text), meta=dict(tok))
+    low = dict(PRICING, input_usd_per_mtok=0.5, output_usd_per_mtok=2.5)
+    for edit in ('delete', 'later price', None):
+        with tempfile.TemporaryDirectory() as tmp:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(), tmp, periods=1, allocation_usd=5.0, pricing=PRICING)
+            with R.Coordinator(tmp, PROFILE, pricing=low, amend_reason='test: a price change') as co:
+                assert len(co.state['pricing_revisions']) == 2
+            jp = glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]
+            lines = open(jp).read().splitlines()
+            reqs = [json.loads(l) for l in lines if '"j":"req"' in l]
+            assert reqs and all(q['pricing_rev'] == 0 for q in reqs)
+            if edit:
+                for i, l in enumerate(lines):
+                    r = json.loads(l)
+                    if r.get('j') == 'recv' and r.get('cost_source') == 'tokens':
+                        if edit == 'delete':
+                            del r['cost']
+                        else:
+                            r['cost'] = (100 * 0.5 + 2 * 2.5) / 1e6
+                        lines[i] = json.dumps(r, sort_keys=True, separators=(',', ':')); break
+                open(jp, 'w').write('\n'.join(lines) + '\n')
+                try:
+                    R.Coordinator(tmp, PROFILE)
+                    raise AssertionError(f'a receipt with its cost edited ({edit}) was accepted')
+                except R.LedgerMismatch:
+                    pass
+            else:
+                with R.Coordinator(tmp, PROFILE) as co:                          # the earlier revision still settles
+                    assert co.state['pricing'] == low and co.usd_recorded > 0
+    from augment.backends import openrouter as OR
+    orig = OR.load_snapshot; OR.load_snapshot = lambda slug, directory=None: SNAP_OK
+    try:
+        ident = R.execution_identity(CHAT)
+        with tempfile.TemporaryDirectory() as tmp:
+            with R.Coordinator(tmp, CHAT, allocation_usd=5.0, pricing=ident['pricing']) as co:
+                co.record_execution(ident)
+                R._state_checks(co, ident)                                        # the recipe in force is the derived one
+            zero = dict(ident['pricing'], input_usd_per_mtok=0.0, output_usd_per_mtok=0.0)
+            with R.Coordinator(tmp, CHAT, pricing=zero, amend_reason='test: zero rates') as co:
+                try:
+                    R._state_checks(co, ident)
+                    raise AssertionError('a recipe other than the derived one passed the production checks')
+                except R.IdentityConflict:
+                    pass
+    finally:
+        OR.load_snapshot = orig
+
+
+def test_the_screen_result_is_recomputed_from_its_record():
+    """R7.6: a failed screen whose result file alone is edited to 'passed' authorizes nothing; the result must be the
+    one its record gives."""
+    with tempfile.TemporaryDirectory() as tmp:
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: 'no idea'))
+        p = os.path.join(tmp, 'SCREEN_RESULT.json'); res = json.load(open(p))
+        assert not res['passed'] and not R.screen_passed(tmp, PROFILE, fixture=True)
+        json.dump(dict(res, passed=True), open(p, 'w'))
+        assert not R.screen_passed(tmp, PROFILE, fixture=True)
+        json.dump(dict(res, passed=True, unusable=0), open(p, 'w'))
+        assert not R.screen_passed(tmp, PROFILE, fixture=True)
+        assert R.verify_screen(tmp, dict(res, passed=True, unusable=0)) == 'the result does not match its record'
+    with tempfile.TemporaryDirectory() as tmp:
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        res = json.load(open(os.path.join(tmp, 'SCREEN_RESULT.json')))
+        assert R.screen_passed(tmp, PROFILE, fixture=True) and R.verify_screen(tmp, res) is None
+        assert R.verify_screen(tmp, dict(res, panel='0' * 64)) is not None
+        assert R.verify_screen(tmp, dict(res, cohort=2)) == 'the record belongs to another cohort'
+
+
+def test_identity_values_must_be_valid_and_the_expected_service():
+    """R7.7: an empty string is not a report (the unpinned model must report both fields); a service other than the
+    one the execution identity expects halts at its first receipt, even as the first reported one; a dated version
+    suffix of the expected slug is the same model."""
+    import service as SV
+    assert SV.service_conflicts([[['', 'v1'], ['P', 'v1']]]) == {} and SV.reported([['  ', '']]) == {'provider': set(), 'model': set()}
+    assert SV.unexpected_service(['DeepInfra', CHAT['slug'] + '-20260917'], {'provider': 'DeepInfra', 'model': CHAT['slug']}) == []
+    assert SV.unexpected_service(['DeepInfra', CHAT['slug'] + 'x'], {'provider': 'DeepInfra', 'model': CHAT['slug']}) == ['model']
+    assert SV.unexpected_service(['DeepInfra', CHAT['slug'] + '-turbo'], {'provider': 'DeepInfra', 'model': CHAT['slug']}) == ['model']
+    assert SV.unexpected_service(['DeepInfra', CHAT['slug'] + '-2026-09-17'], {'provider': 'DeepInfra', 'model': CHAT['slug']}) == []
+    assert SV.unexpected_service(['deepinfra', 'llama-8b'], {'provider': 'DeepInfra', 'model': CHAT['slug'], 'provider_aliases':
+                                 ['deepinfra'], 'model_aliases': ['llama-8b']}) == []
+    jev = dict(PROFILE, jev_instruction=S.CFG['llm']['jev_instruction'])
+
+    class Blank:
+        profile = dict(jev)
+
+        def ask(self, aid, oid, ps, text):
+            return S._Ok(_middle(text), meta={'provider': '', 'model': ''})
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_cell(jev, 'LS-B', 'pilot', [1], lambda: Blank(), tmp, periods=1)
+            raise AssertionError('blank identity strings from the unpinned model were accepted')
+        except R.ProviderDrift:
+            pass
+
+    class Other:
+        profile = dict(PROFILE)
+
+        def ask(self, aid, oid, ps, text):
+            return S._Ok(_middle(text), meta={'provider': 'another-service', 'model': 'another-model'})
+    with tempfile.TemporaryDirectory() as tmp:
+        with R.Coordinator(tmp, PROFILE) as co:
+            co.record_execution({'expected_service': {'provider': 'DeepInfra', 'model': CHAT['slug']}})
+        try:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Other(), tmp, periods=1)
+            raise AssertionError('an unexpected first service was accepted')
+        except R.ProviderDrift as exc:
+            assert 'expected' in str(exc) and R.load_state(tmp)['served_by'] is None
+        try:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [2], factory(MiddleBackend()), tmp, periods=1)
+            raise AssertionError('a halted directory accepted work')
+        except R.Halted:
+            pass
+
+
+def test_invalid_raw_usage_and_secrets_in_keys_are_caught():
+    """N7.3 and R7.8: the validating transport reads each raw response before the backend parses it; an invalid
+    usage field (a fractional token count, a string cost, a usage that is not an object) or decisions probabilities
+    outside the offered options become an invalid-usage error receipt and an accounting halt, whether or not the
+    directory is priced; a secret in a dictionary key of the metadata is redacted."""
+    import re
+    opt = re.compile(r'^(\d+): ', re.M)
+    key = 'sk-or-test-key-in-a-key-0001'
+
+    def chat(usage):
+        def tr(url, body, headers, k, timeout):
+            n = len(opt.findall(json.loads(body)['messages'][0]['content']))
+            return 200, json.dumps({'id': 'g', 'model': CHAT['slug'], 'choices': [{'message': {'content': str(n // 2)}}],
+                                    'usage': usage, 'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}).encode()
+        return tr
+    for usage, priced in (({'prompt_tokens': 1.5, 'completion_tokens': 1}, True), ({'prompt_tokens': 10, 'cost': 'abc'}, False),
+                          ('n/a', True), ({'prompt_tokens': 10, 'cost': float('nan')}, True),
+                          ({'prompt_tokens': True, 'completion_tokens': 1}, True)):
+        with tempfile.TemporaryDirectory() as tmp:
+            kw = dict(allocation_usd=1.0, pricing=PRICING) if priced else {}
+            try:
+                R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT, key='offline', transport=chat(usage)), tmp,
+                           periods=1, **kw)
+                raise AssertionError(f'usage {usage} was accepted')
+            except R.AccountingHalt:
+                recs = [json.loads(l) for l in open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0])]
+                bad = [r for r in recs if r.get('j') == 'recv' and 'err' in r]
+                assert bad and bad[-1]['err']['kind'] == 'invalid-usage' and R.load_state(tmp)['halt'] is not None
+                if priced:
+                    assert bad[-1]['cost_source'] == 'invalid' and bad[-1]['usage_invalid']
+
+    def jev_tr(probs):
+        def tr(url, body, headers, k, timeout):
+            crit = json.loads(body)['questions']['choice']['criteria']
+            return 200, json.dumps({'id': 'd', 'model': 'typesafe/jev-1.13-20260917', 'provider': 'TypeSafe',
+                                    'answers': {'choice': {'choice': '0', 'probabilities': probs(crit)}},
+                                    'usage': {'input_tokens': 10, 'output_tokens': 0, 'cost': 1e-9}}).encode()
+        return tr
+    jev = {'provider': 'typesafe', 'slug': 'typesafe/jev-1.13', 'temperature': None, 'max_tokens': None,
+           'jev_instruction': S.CFG['llm']['jev_instruction']}
+    for probs in (lambda c: {key: 0.5, '0': 0.5}, lambda c: [1.0]):
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                R.run_cell(jev, 'LS-B', 'pilot', [1], R.client_for(jev, key=key, transport=jev_tr(probs)), tmp, periods=1)
+                raise AssertionError('decisions probabilities outside the options were accepted')
+            except R.AccountingHalt:
+                text = ''.join(open(p).read() for p in glob.glob(os.path.join(tmp, '*.jsonl')))
+                assert key not in text
+    meta = {key: 1, 'n': {'x' + key: [key, {key: 2}]}, '***': 'kept'}
+    assert R._redact_meta(meta, [key]) and key not in json.dumps(meta) and meta['***'] == 'kept' and meta['***#1'] == 1
+
+
+def test_saved_results_are_bound_to_their_cohort_and_accounting_runs_without_an_allocation():
+    """R2 of the second review (P16): a published result of an earlier cohort restored into the directory is not a
+    completed run of the current cohort. R7.3: with a pricing recipe and no allocation (an uncapped test), every
+    request still reserves and every receipt still settles, so the ledger never loses a reported cost; pricing cannot
+    be added to a directory that already has unpriced calls."""
+    with tempfile.TemporaryDirectory() as tmp:
+        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        with R.Coordinator(tmp, PROFILE) as co:
+            co.new_cohort('test: a correction')
+        import shutil
+        shutil.copy(os.path.join(tmp, 'cohort1', 'LS-B_pilot_1.result.json'), tmp)
+        be = MiddleBackend()
+        try:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(be), tmp, periods=1)
+            raise AssertionError('a result of cohort 1 was taken as a completed run of cohort 2')
+        except R.IdentityConflict:
+            assert be.calls == 0
+        try:
+            R.Coordinator(tmp, PROFILE, pricing=PRICING, amend_reason='test: pricing added late').close()
+            raise AssertionError('pricing was added to a directory with unpriced calls')
+        except R.IdentityConflict:
+            pass
+
+    class Billed:
+        profile = dict(PROFILE)
+
+        def ask(self, aid, oid, ps, text):
+            return S._Ok(_middle(text), meta={'cost': 0.00001})
+    with tempfile.TemporaryDirectory() as tmp:
+        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Billed(), tmp, periods=1, pricing=PRICING)
+        calls, usd = R.recorded_usage(tmp)
+        assert calls > 0 and abs(usd - 0.00001 * calls) < 1e-9 and R.load_state(tmp)['allocation_usd'] is None
+
+
+def test_an_accounting_halt_is_resolved_by_a_new_cohort_and_not_raised_again():
+    """An accounting halt halts the directory until a resolution; the resolution's new cohort is not halted again by the
+    earlier cohort's receipts when the directory is reopened, and those receipts stay in the ledger."""
+    class Meta:
+        profile = dict(PROFILE)
+
+        def ask(self, aid, oid, ps, text):
+            return S._Ok(_middle(text), meta={'cost': -1.0})
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(), tmp, periods=1, allocation_usd=5.0, pricing=PRICING)
+            raise AssertionError('a negative cost did not halt')
+        except R.AccountingHalt:
+            pass
+        with R.Coordinator(tmp, PROFILE) as co:
+            assert co.halted()
+            co.resolve_halt('test: the provider corrected its usage report')
+        before = R.recorded_usage(tmp)
+        with R.Coordinator(tmp, PROFILE) as co:
+            assert not co.halted() and co.state['cohort'] == 2
+        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        assert st['status'] == 'complete' and R.recorded_usage(tmp)[0] > before[0]
+
+
+def test_every_tariff_component_is_bounded_by_the_recipe():
+    """The second review's R3: every component of the pinned endpoint's tariff is validated; a cache or reasoning price
+    above the charged price, a per-request price, an unreadable discount or an unknown component is refused."""
+    from augment.backends import openrouter as OR
+    orig = OR.load_snapshot
+    try:
+        for extra, ok in (({'discount': 0, 'input_cache_read': '0.00000001'}, True), ({'input_cache_read': '0.00000003'}, False),
+                          ({'internal_reasoning': '0.00000009'}, False), ({'request': '0.001'}, False), ({'request': '0'}, True),
+                          ({'discount': 1.5}, False), ({'surcharge': '0'}, False)):
+            snap = json.loads(json.dumps(SNAP_OK)); snap['data']['endpoints'][0]['pricing'].update(extra)
+            OR.load_snapshot = lambda slug, directory=None, s=snap: s
+            try:
+                R.pricing_for(CHAT)
+                assert ok, f'{extra} was accepted'
+            except ValueError:
+                assert not ok, f'{extra} was refused'
+    finally:
+        OR.load_snapshot = orig
+
+
+def test_diagnostics_and_extensions_run_only_through_protected_entry_points():
+    """R7 (protected wrappers): the finer grid, the reversed menu and the extensions need this cohort's passed screen,
+    run under the model's coordinator with their declared cells, phases and seeds, and record their fixture status;
+    the reversed menu takes its states from this cohort's published LS-B pilot journals."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for fn in (lambda: R.run_finer_grid(PROFILE, tmp, offline_factory=factory(MiddleBackend())),
+                   lambda: R.run_extensions(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend())),
+                   lambda: R.run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))):
+            try:
+                fn()
+                raise AssertionError('a diagnostic ran without a passed screen')
+            except R.PreconditionMissing:
+                pass
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        try:
+            R.run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            raise AssertionError('the reversed menu ran without its pilot')
+        except R.PreconditionMissing:
+            pass
+        fg, ext = S.CFG['seed_blocks']['finer_grid'], S.CFG['seed_blocks']['extensions']
+        saved = (fg['runs'], ext['runs']); fg['runs'] = 1; ext['runs'] = 1
+        try:
+            assert R.run_finer_grid(PROFILE, tmp, offline_factory=factory(MiddleBackend()))['status'] == 'complete'
+            try:
+                R.run_extensions(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend()))
+                raise AssertionError('the temperature-zero cell ran on a fixture client of another profile')
+            except ValueError:
+                pass
+            t0 = dict(PROFILE, temperature=0.0)
+            out = R.run_extensions(PROFILE, tmp, cells=('LS-B-cap', 'LS-B-t0'), offline_factory=factory(MiddleBackend()),
+                                   offline_factories={'LS-B-t0': factory(MiddleBackend(), t0)})
+            assert out['LS-B-cap']['status'] == 'complete' and out['LS-B-t0']['status'] == 'complete'
+        finally:
+            fg['runs'], ext['runs'] = saved
+        rows = {(r['cell'], r['phase'], r['seed']): r for r in R.collect_results(tmp)}
+        assert ('LL-B-g1', 'diagnostic', 600001) in rows and ('LS-B-cap', 'extension', 610001) in rows
+        assert rows[('LS-B-t0', 'extension', 630001)]['model']['temperature'] == 0.0
+        assert all(r['fixture'] and r['cohort'] == 1 for r in rows.values())
+        R.run_cell(PROFILE, 'LS-B', 'pilot', R.pilot_seeds('LS-B')[:1], factory(MiddleBackend()), tmp, periods=5)
+        pb = S.CFG['seed_blocks']['pilot']; saved = pb['runs']; pb['runs'] = 1
+        try:
+            out = R.run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        finally:
+            pb['runs'] = saved
+        assert out['cohort'] == 1 and out['fixture'] and out['states'] > 0
+        hdr = json.loads(open(os.path.join(tmp, 'REVERSED_MENU.c1.calllog.jsonl')).readline())
+        assert hdr['fixture'] is True and os.path.exists(os.path.join(tmp, 'REVERSED_MENU_RESULT.c1.json'))
+
+
+def test_a_plan_is_approved_only_for_its_cohort_s_pilot():
+    """R7.4 at the production boundary: approve_plan (under the directory lock) needs the plan's cohort, simulation
+    identity and cited pilot runs to be this cohort's published pilot, with the status of a passed screen; the approval
+    records the screen's record; a new cohort withdraws it."""
+    sys.path.insert(0, os.path.join(S.ROOT, 'analysis'))
+    import analyze as Z
+    marker = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False)
+    json.dump({'analysis_code': Z.analysis_code_hash()}, marker); marker.close()
+    saved_marker = Z.FREEZE_MARKER; Z.FREEZE_MARKER = marker.name
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            frozen = R.canonical(PROFILE); cites = []
+            for c in S.CFG['core_cells']:
+                for s in R.pilot_seeds(c):
+                    m = R.manifest(frozen, c, 'pilot', s); t = hashlib.sha256(f'{c}{s}'.encode()).hexdigest()
+                    R._write_atomic(os.path.join(tmp, R._key(m) + '.result.json'), dict(m, cohort=1, fixture=True, trace_sha=t))
+                    cites.append([c, s, t])
+            n = 60
+            plan = dict(version='plan v5', model=frozen, periods=S.CFG['periods_per_run'], cohort=1,
+                        cells={c: dict(n=n, seeds=Z.confirmatory_seeds(c, n)) for c in Z.CORE},
+                        pilot_seeds={c: Z.pilot_seeds(c) for c in Z.CORE},
+                        comparator=dict(block=S.CFG['seed_blocks']['comparator_final'], runs_per_cell=S.CFG['comparator_runs_per_cell']),
+                        reserved_blocks=[S.CFG['seed_blocks']['development'], S.CFG['seed_blocks']['zip_training']],
+                        analysis_code=Z.analysis_code_hash(), simulation_code=R.code_sha(), max_calls_per_run=3600,
+                        identities=dict(pilot=cites))
+
+            def frozen_plan(**kw):
+                p = dict(plan, **kw); p.pop('plan_sha', None); p['plan_sha'] = Z.plan_digest(p)
+                path = os.path.join(tmp, f"plan_{len(os.listdir(tmp))}.json"); json.dump(p, open(path, 'w'))
+                return path
+            for bad in (dict(cohort=2), dict(simulation_code='d' * 64), dict(screen_record_sha='e' * 64),
+                        dict(identities=dict(pilot=cites[:-1] + [cites[-1][:2] + ['0' * 64]]))):
+                try:
+                    R.approve_plan(tmp, PROFILE, frozen_plan(**bad), 'test')
+                    raise AssertionError(f'a plan with {list(bad)} was approved')
+                except R.IdentityConflict:
+                    pass
+            sha = R.approve_plan(tmp, PROFILE, frozen_plan(), 'test: the plan')
+            ap = R.load_state(tmp)['approved_plan']
+            assert ap['sha'] == sha and ap['cohort'] == 1 and ap['fixture'] is True and ap['screen_record_sha']
+            with R.Coordinator(tmp, PROFILE) as co:
+                co.new_cohort('test: a correction')
+            try:
+                R.run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
+                raise AssertionError('the plan of an earlier cohort authorized confirmatory runs')
+            except R.PreconditionMissing:
+                pass
+    finally:
+        Z.FREEZE_MARKER = saved_marker; os.remove(marker.name)
 
 
 if __name__ == '__main__':

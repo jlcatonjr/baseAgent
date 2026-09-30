@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""run_controls.py v8: the non-LLM control runs for experiment 1 (round-4 and round-5 repairs: a final-comparator
-mode; every run row carries the simulation identity it was made with).
+"""run_controls.py v11: the non-LLM control runs for experiment 1 (a final-comparator mode; every run row carries the
+simulation identity it was made with; the regression reads the previous version's summary only when it is present).
 
 Development mode (the default):
 1. ZIP tuning on training seeds only (stage 1: 61 candidates on 5001-5060; stage 2: the top five AND the published
@@ -9,14 +9,15 @@ Development mode (the default):
    source); otherwise nothing is evaluated.
 2. Evaluation of every declared control arm x 3 worlds x {no cap, cap 5} x the development seed block (1,000 runs per
    cell). Every run's record (run-level measures, per-period outcomes, trace hash, violations) is written to
-   results/controls_v8_runs.jsonl.gz. If any run violates an institution, ledger or formal check, the summaries are
-   NOT exported: the invalid runs are written to results/controls_v8_INVALID.json and the script stops. The finer-
+   results/controls_v11_runs.jsonl.gz. If any run violates an institution, ledger or formal check, the summaries are
+   NOT exported: the invalid runs are written to results/controls_v11_INVALID.json and the script stops. The finer-
    grid cells (ZI-C and GD, lopsided, spacing 1) are evaluated the same way.
-3. For the first three seeds of every cell: the full event stream is saved (results/events_v8/), replayed from its
+3. For the first three seeds of every cell: the full event stream is saved (results/events_v11/), replayed from its
    recorded decisions (every event compared), and rerun from its seed in fresh processes (hash compared). Any
    mismatch stops the script before any summary is written.
-4. Descriptive summaries per cell (results/controls_v8.json), the ZI-U discipline benchmarks from the same block,
-   and a regression comparison with v7 (every cell mean must be unchanged).
+4. Descriptive summaries per cell (results/controls_v11.json), the ZI-U discipline benchmarks from the same block,
+   and a regression comparison with the previous version's summary (every cell mean must be unchanged), made only
+   when that summary is present (it is not shipped with every copy of the code); otherwise the step says so.
 
 Final mode (--final): the confirmatory comparator block (config seed_blocks.comparator_final), generated only after
 the analysis is frozen: it requires a verified harness checkout and the analysis freeze marker (plan/ANALYSIS_FROZEN.json,
@@ -37,11 +38,27 @@ def _arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
-VER = 'v8'
+VER = 'v11'
+PREV = 'v10'
 OUT = _arg('--out', os.path.join(S.ROOT, 'results', 'final') if FINAL else os.path.join(S.ROOT, 'results'))
 TAG = f'controls_final_{VER}' if FINAL else f'controls_{VER}'
 EVDIR = os.path.join(OUT, f'events_final_{VER}' if FINAL else f'events_{VER}')
 WORLDS = ('symmetric', 'steep', 'lopsided')
+
+
+def regression(prev_path, cells):
+    """Every mean of the previous version's summary against the new cells, or None when that summary is absent."""
+    if not os.path.exists(prev_path):
+        return None
+    prev = json.load(open(prev_path))['cells']
+    worst = 0.0; compared = 0
+    for k, c in prev.items():
+        new = cells[k]['summary']
+        for m, d in c['summary'].items():
+            if d['mean'] is None:
+                continue
+            worst = max(worst, abs(d['mean'] - new[m]['mean'])); compared += 1
+    return dict(compared=compared, largest_difference=worst)
 ARMS = S.CFG['control_arms']
 TR = S.CFG['training_seeds_zip_tuning']
 EV = (dict(first=S.CFG['seed_blocks']['comparator_final'][0], last=S.CFG['seed_blocks']['comparator_final'][1])
@@ -223,15 +240,11 @@ if __name__ == '__main__':
         json.dump(dict(source=f'controls_{VER} development block, 1,000 runs per world, run-level means of within-run '
                               'shares', benchmarks=zu),
                   open(os.path.join(OUT, f'zi_u_discipline_benchmarks_{VER}.json'), 'w'), indent=1)
-        prev = json.load(open(os.path.join(OUT, 'controls_v7.json')))['cells']
-        worst = 0.0; compared = 0
-        for k6, c6 in prev.items():
-            new = out['cells'][k6]['summary']
-            for m, d in c6['summary'].items():
-                if d['mean'] is None:
-                    continue
-                worst = max(worst, abs(d['mean'] - new[m]['mean'])); compared += 1
-        json.dump(dict(compared=compared, largest_difference=worst),
-                  open(os.path.join(OUT, f'regression_v7_{VER}.json'), 'w'), indent=1)
-        say(f"regression vs v7: {compared} cell means compared (every measure), largest absolute difference {worst:.3g}")
+        reg = regression(os.path.join(OUT, f'controls_{PREV}.json'), out['cells'])
+        if reg is None:
+            say(f"regression vs {PREV}: skipped, controls_{PREV}.json is not present in {OUT}")
+        else:
+            json.dump(reg, open(os.path.join(OUT, f'regression_{PREV}_{VER}.json'), 'w'), indent=1)
+            say(f"regression vs {PREV}: {reg['compared']} cell means compared (every measure), largest absolute "
+                f"difference {reg['largest_difference']:.3g}")
     say("all done")

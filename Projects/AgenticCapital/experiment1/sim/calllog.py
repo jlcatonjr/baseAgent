@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""calllog.py v8: a durable record of standalone model calls (the reliability screen and the reversed-menu
+"""calllog.py v11: a durable record of standalone model calls (the reliability screen and the reversed-menu
 diagnostic), round-5 repairs.
 
 The record is a JSON-lines file in the journal format of ac_sim: a header binding it to the model profile, to the
@@ -24,6 +24,11 @@ class CallLogMismatch(Exception):
     """The record on disk belongs to another model, item set or code, or an item is asked with another prompt."""
 
 
+class StaleHandle(Exception):
+    """Round 7: the handle was opened in an earlier cohort of its model directory; it can neither return a saved reply
+    nor make a call."""
+
+
 def _code_identity(code_files):
     h = hashlib.sha256(S.canon(S.CODE_ID).encode())
     for p in [os.path.abspath(__file__)] + [os.path.abspath(p) for p in code_files]:
@@ -36,6 +41,7 @@ class CallLog:
     def __init__(self, path, header, aid='diagnostic', code_files=(), gate=None):
         header = dict(header, code=_code_identity(code_files))
         self.path = path; self.aid = aid; self.gate = gate
+        self.cohort = gate.current_cohort() if gate is not None and hasattr(gate, 'current_cohort') else None
         recs, fix = ([], None)
         if os.path.exists(path) and os.path.getsize(path) > 0:
             recs, fix = S.recover_journal(path)             # a torn header alone leaves an empty file: start afresh
@@ -93,6 +99,10 @@ class CallLog:
             raise CallLogMismatch(f'item {key}: the text does not match its prompt hash')
         if self.bound.setdefault(key, ps) != ps:
             raise CallLogMismatch(f'item {key} is bound to another prompt ({self.bound[key][:12]}); refusing {ps[:12]}')
+        if self.gate is not None and hasattr(self.gate, 'current_cohort') and self.gate.current_cohort() != self.cohort:
+            raise StaleHandle(f'{self.path}: opened in cohort {self.cohort}; the directory is in cohort {self.gate.current_cohort()}')
+        if self.gate is not None and getattr(self.gate, 'halted', lambda: False)():
+            return None, list(self.attempts[key])           # round 6: a halted directory returns nothing, not even a saved reply
         if key in self.reply:
             return self.reply[key], list(self.attempts[key])
         for _ in range(1 + retries):
@@ -121,6 +131,8 @@ class CallLog:
                     rec.update(self.gate.settle(self, req, rec))
                 self.f.write(rec)
                 self.attempts[key].append(err)
+                if self.gate is not None and hasattr(self.gate, 'after_error'):
+                    self.gate.after_error(self, rec)          # round 7: an accounting error halts
                 continue
             reply = res.value if isinstance(res.value, str) else ''
             meta = getattr(res, 'meta', None)

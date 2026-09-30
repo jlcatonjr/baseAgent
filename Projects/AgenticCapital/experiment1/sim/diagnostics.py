@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""diagnostics.py v8: the two prespecified diagnostics of spec A6 (round-4 repairs). Both are reported whatever they
+"""diagnostics.py v11: the two prespecified diagnostics of spec A6 (round-4 repairs; round 7: the record states whether
+it is a fixture and its model directory's cohort, and the production entry point is
+llm_runner.run_reversed_menu_for_model). Both are reported whatever they
 show.
 
 Reversed menu. Fifty recorded LS-B states from the planning pilot: the first 25 opportunities with an empty book and
@@ -92,7 +94,8 @@ def hoeffding_interval(d, conf=0.95, lo=-1.0, hi=1.0):
     return max(lo, m - h), min(hi, m + h)
 
 
-def run_reversed_menu(states, client, record_path, minimum=10, retries=S.CFG['llm']['infra_retries'], gate=None):
+def run_reversed_menu(states, client, record_path, minimum=10, retries=S.CFG['llm']['infra_retries'], gate=None,
+                      fixture=False, cohort=None):
     models = {S.canon(s['arm'].get('model')) for _, s, _ in states}
     if models and models != {S.canon(dict(client.profile))}:
         raise ValueError('the client is not the model whose pilot produced these states')
@@ -101,7 +104,8 @@ def run_reversed_menu(states, client, record_path, minimum=10, retries=S.CFG['ll
         asks = [hashlib.sha256(S.state_prompt(start, opp, descending=(w == 'desc'))[0].encode()).hexdigest() for w in WHICH]
         items.append([half, _state_id(start, opp), hashlib.sha256(S.canon(opp).encode()).hexdigest(), asks])
     log = CL.CallLog(record_path, dict(kind='reversed-menu diagnostic', model=dict(client.profile),
-                                        states=CL.item_set_hash(items), n_states=len(items)),
+                                        states=CL.item_set_hash(items), n_states=len(items),
+                                        fixture=bool(fixture), cohort=cohort),
                      code_files=[__file__], gate=gate)
     rows = []
     try:
