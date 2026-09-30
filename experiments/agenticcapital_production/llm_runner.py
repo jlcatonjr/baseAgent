@@ -49,6 +49,7 @@ from . import calllog as CL
 from . import identity as ID
 from . import journal as J
 from . import decider as DC
+from . import plans as PLANS
 
 S = science()                                   # the experiment's simulation (bound when ac_sim was imported)
 
@@ -92,6 +93,9 @@ class DirectoryBusy(Exception):
 
 class PreconditionMissing(Exception):
     """A production entry point was called without its required artifact (a passed screen, an approved plan)."""
+
+
+PlanPathError = PLANS.PlanPathError   # B2: a plan path that may not be recorded (approve_plan) or resolved
 
 
 # ------------------------------------------------------------------------------------------------ identity
@@ -1071,9 +1075,10 @@ def _pilot_of_cohort(out_dir, frozen, cohort):
 
 def plan_ref(out_dir, plan_path):
     """K-d: the approved plan is recorded relative to the model directory (never as an absolute path, which would
-    carry the machine's directory layout into MODEL_STATE.json and break on relocation); readers resolve it with
-    os.path.join(out_dir, path)."""
-    return os.path.relpath(os.path.abspath(plan_path), os.path.abspath(out_dir))
+    carry the machine's directory layout into MODEL_STATE.json and break on relocation). B2: a plan outside the model
+    directory (absolute elsewhere, through "..", or a link leading out) is refused (plans.PlanPathError); readers
+    resolve the record with plans.resolve_plan_path, which accepts an absolute path only as the named legacy case."""
+    return PLANS.plan_ref(out_dir, plan_path)
 
 
 def approve_plan(out_dir, profile, plan_path, reason):
@@ -1087,6 +1092,7 @@ def approve_plan(out_dir, profile, plan_path, reason):
     them must name the current ones."""
     Z = science_module('analyze')
     frozen = canonical(profile)
+    ref = plan_ref(out_dir, plan_path)                  # B2: refused before anything is read or recorded
     plan = Z.verify_plan(_read_json(plan_path))
     with Coordinator(out_dir, frozen) as co:
         k = co.state['cohort']
@@ -1122,7 +1128,7 @@ def approve_plan(out_dir, profile, plan_path, reason):
             co.state['amendments'].append(dict(field='approved_plan', previous=co.state['approved_plan'],
                                                value=plan['plan_sha'], reason=reason, wall=time.time()))
         co.state['approved_plan'] = dict(
-            sha=plan['plan_sha'], path=plan_ref(out_dir, plan_path), reason=reason, wall=time.time(), cohort=k,
+            sha=plan['plan_sha'], path=ref, reason=reason, wall=time.time(), cohort=k,
             fixture=fixture, screen_record_sha=screen_sha, execution_sha=(None if fixture else exec_sha))
         co._save()
     return plan['plan_sha']
@@ -1146,7 +1152,11 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
             raise IdentityConflict('the screen changed since the plan was approved')
         if not fixture and ap.get('execution_sha') != hashlib.sha256(S.canon(co.state['execution']).encode()).hexdigest():
             raise IdentityConflict('the execution identity changed since the plan was approved')
-        plan = Z.verify_plan(_read_json(os.path.join(out_dir, ap['path'])), approved_sha=ap['sha'])
+        try:
+            plan_file = PLANS.resolve_plan_path(out_dir, ap, Z.plan_digest)   # K-d/B2 (absolute only as legacy)
+        except PLANS.PlanPathError as e:
+            raise IdentityConflict(str(e)) from None
+        plan = Z.verify_plan(_read_json(plan_file), approved_sha=ap['sha'])
         if canonical(plan['model']) != frozen:
             raise IdentityConflict('the approved plan is for another model profile')
         if plan.get('simulation_code') != code_sha() or plan.get('cohort') != co.state['cohort']:
