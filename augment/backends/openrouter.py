@@ -25,7 +25,12 @@ stdin (never argv), the same discipline as `experiments/battery/run_inloop.py`.
 
 Accounting fields are OMITTED from `meta` when the API does not report them (never `None`): the experiment's
 cost reader does `float(meta['cost'])` whenever the key is present, and falls back to the reported tokens and
-then to its reservation — omission is what makes that fallback work.
+then to its reservation — omission is what makes that fallback work. A field the API reports with an INVALID
+value (a non-integer or negative token count, a non-numeric, negative or non-finite cost) is omitted the same way
+AND named in `meta['usage_invalid']` (a sorted list of `meta` field names), so a caller can tell an invalid report
+from a missing one; the key appears only when something is invalid. A Jev reply whose choice or distribution does
+not match the criteria sent is surfaced as `meta['reply_invalid']` with an EMPTY reply text — the returned value
+never enters `meta`, the reply or an error message (K3, red-team rounds 6–7).
 
 The battery's `experiments/battery/run_inloop.py` backends stay frozen for battery reproducibility; this
 module is the harness's canonical path.
@@ -34,6 +39,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import pathlib
 import re
@@ -43,7 +49,8 @@ from typing import Callable, Optional
 from augment.backends.reply import Reply  # re-exported: the metadata-carrying reply type
 
 __all__ = ["Reply", "ChatBackend", "JevBackend", "ProfileMismatch", "BackendError", "load_snapshot",
-           "snapshot_data", "pinned_endpoint", "endpoint_prices", "served_provider", "scrub", "parse_options",
+           "snapshot_data", "pinned_endpoint", "endpoint_prices", "endpoint_tariff", "served_provider", "scrub",
+           "parse_options",
            "curl_transport", "CHAT_URL", "DECISIONS_URL", "SNAPSHOT_DIR", "METADATA_HEADER"]
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -58,6 +65,7 @@ MAX_BODY_BYTES = 100_000          # argv-safe bound for the default curl transpo
 
 _MODULE_SHA256 = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 _OPTION_LINE = re.compile(r"^(\d+): (.+)$")
+_PRICE_STR = re.compile(r"^\d+(\.\d+)?([eE][-+]?\d+)?$")    # a non-negative decimal; no sign, nan or inf
 
 # transport(url, body_bytes, headers, key, timeout_s) -> (http_status or None, response_bytes)
 Transport = Callable[[str, bytes, dict, Optional[str], float], "tuple[Optional[int], bytes]"]
@@ -107,14 +115,55 @@ def pinned_endpoint(data: dict, pin: str) -> dict:
                           f"from {served}")
 
 
+def _price(k: str, v) -> float:
+    if isinstance(v, bool) or not (isinstance(v, (int, float)) or (isinstance(v, str) and _PRICE_STR.match(v))):
+        raise ProfileMismatch(f"pricing component {k!r} is not a valid price (fail-closed)")
+    x = float(v)
+    if not math.isfinite(x) or x < 0:
+        raise ProfileMismatch(f"pricing component {k!r} is negative or non-finite (fail-closed)")
+    return x
+
+
+def endpoint_tariff(snapshot: dict, pin: str) -> dict:
+    """Every tariff component of the pinned endpoint in a frozen snapshot, validated: each a finite number >= 0
+    (USD per unit, as the API states it). `prompt` and `completion` are required; anything absent, negative,
+    non-finite or non-numeric fails closed rather than reading as 0."""
+    p = pinned_endpoint(snapshot_data(snapshot), pin).get("pricing")
+    if not isinstance(p, dict):
+        raise ProfileMismatch("the pinned endpoint has no pricing (fail-closed)")
+    for k in ("prompt", "completion"):
+        if k not in p:
+            raise ProfileMismatch(f"the pinned endpoint's pricing lacks {k!r} (fail-closed)")
+    return {k: _price(k, v) for k, v in p.items()}
+
+
 def endpoint_prices(snapshot: dict, pin: str) -> "tuple[float, float]":
-    """(prompt, completion) USD per million tokens of the pinned endpoint in a frozen snapshot."""
-    p = pinned_endpoint(snapshot_data(snapshot), pin).get("pricing") or {}
-    return float(p.get("prompt", 0)) * 1e6, float(p.get("completion", 0)) * 1e6
+    """(prompt, completion) USD per million tokens of the pinned endpoint in a frozen snapshot (validated)."""
+    t = endpoint_tariff(snapshot, pin)
+    return t["prompt"] * 1e6, t["completion"] * 1e6
 
 
 def _is_number(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _count_ok(v) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+
+def _cost_ok(v) -> bool:
+    return _is_number(v) and math.isfinite(v) and v >= 0
+
+
+def _usage_field(meta: dict, invalid: list, name: str, src: dict, key: str, ok) -> None:
+    """Copy `src[key]` into `meta[name]` if valid; if present (non-null) but invalid, omit it and record `name`."""
+    if key not in src or src[key] is None:
+        return
+    v = src[key]
+    if ok(v):
+        meta[name] = float(v) if ok is _cost_ok else v
+    else:
+        invalid.append(name)
 
 
 def scrub(text: str, key: Optional[str]) -> str:
@@ -163,7 +212,10 @@ class _Base:
         unknown = sorted(set(profile) - self.KEYS)
         if unknown:
             raise ProfileMismatch(f"unknown profile key(s) {unknown}; accepted: {sorted(self.KEYS)} (fail-closed)")
-        self._profile = dict(profile)
+        try:                                              # deep, JSON-plain copy: nothing stays shared with the caller
+            self._profile = json.loads(json.dumps(profile, allow_nan=False))
+        except (TypeError, ValueError):
+            raise ProfileMismatch("the profile must be JSON-plain (str, finite numbers, bool, None, list, dict)") from None
         self._key = key
         self._transport = transport or curl_transport
         slug = profile.get("slug")
@@ -189,7 +241,7 @@ class _Base:
 
     @property
     def profile(self) -> dict:
-        return dict(self._profile)
+        return json.loads(json.dumps(self._profile))
 
     def effective_settings(self) -> dict:
         """The serialized request settings (everything but the prompt), the non-secret headers, the endpoint,
@@ -236,7 +288,7 @@ class _Base:
             raise ProfileMismatch("a per-handle sampling profile is refused: the frozen profile is authoritative")
         body = self._request(str(prompt))
         d, nbytes = self._post(body)
-        return self._parse(d, nbytes)
+        return self._parse(d, nbytes, body)
 
 
 # ------------------------------------------------------------------------------------------ chat
@@ -342,24 +394,31 @@ class ChatBackend(_Base):
         body["messages"] = [{"role": "user", "content": prompt}]
         return body
 
-    def _parse(self, d: dict, nbytes: int) -> Reply:
+    def _parse(self, d: dict, nbytes: int, body: Optional[dict] = None) -> Reply:
         try:
             msg = d["choices"][0]["message"]
         except (KeyError, IndexError, TypeError):
             raise BackendError("chat response has no choices[0].message") from None
         text = msg.get("content") if isinstance(msg, dict) else None
         text = text if isinstance(text, str) else ""
-        u = d.get("usage") if isinstance(d.get("usage"), dict) else {}
-        det = u.get("completion_tokens_details") if isinstance(u.get("completion_tokens_details"), dict) else {}
+        invalid: list = []
+        u = d.get("usage")
+        if u is not None and not isinstance(u, dict):
+            invalid.append("usage")
+        u = u if isinstance(u, dict) else {}
+        det = u.get("completion_tokens_details")
+        if det is not None and not isinstance(det, dict):
+            invalid.append("reasoning_tokens")
+        det = det if isinstance(det, dict) else {}
         meta = {"provider": served_provider(d), "provider_requested": self._profile["provider"],
                 "model": d.get("model") if isinstance(d.get("model"), str) else None}
         _put(meta, "system_fingerprint", d.get("system_fingerprint") if isinstance(d.get("system_fingerprint"), str) else None)
         for k in ("prompt_tokens", "completion_tokens"):
-            _put(meta, k, u.get(k) if isinstance(u.get(k), int) and not isinstance(u.get(k), bool) else None)
-        rt = det.get("reasoning_tokens")
-        _put(meta, "reasoning_tokens", rt if isinstance(rt, int) and not isinstance(rt, bool) else None)
-        c = u.get("cost")
-        _put(meta, "cost", float(c) if _is_number(c) else None)
+            _usage_field(meta, invalid, k, u, k, _count_ok)
+        _usage_field(meta, invalid, "reasoning_tokens", det, "reasoning_tokens", _count_ok)
+        _usage_field(meta, invalid, "cost", u, "cost", _cost_ok)
+        if invalid:
+            meta["usage_invalid"] = sorted(set(invalid))
         meta["request_bytes"] = nbytes
         _put(meta, "generation_id", d.get("id") if isinstance(d.get("id"), str) else None)
         return Reply(text, meta)
@@ -426,25 +485,52 @@ class JevBackend(_Base):
         body["questions"]["choice"]["criteria"] = parse_options(prompt)
         return body
 
-    def _parse(self, d: dict, nbytes: int) -> Reply:
+    def _parse(self, d: dict, nbytes: int, body: Optional[dict] = None) -> Reply:
         ans = ((d.get("answers") or {}).get("choice")) if isinstance(d.get("answers"), dict) else None
         if not isinstance(ans, dict) or ans.get("choice") is None:
             raise BackendError("decisions response has no answers.choice.choice")
-        choice = str(ans["choice"])
-        u = d.get("usage") if isinstance(d.get("usage"), dict) else {}
+        try:
+            criteria = body["questions"]["choice"]["criteria"]
+        except (TypeError, KeyError):
+            raise BackendError("decisions reply cannot be checked: the criteria sent are unknown") from None
+        bad: list = []
+        c = ans["choice"]
+        if isinstance(c, int) and not isinstance(c, bool):
+            c = str(c)
+        # A choice outside the options sent is an unusable reply, not an infrastructure error: the reply text is
+        # EMPTY (the experiment's strict parser rejects it; no retry, no extra spend) and the value is dropped.
+        choice = c if isinstance(c, str) and c in criteria else ""
+        if not choice:
+            bad.append("choice")
+        invalid: list = []
+        u = d.get("usage")
+        if u is not None and not isinstance(u, dict):
+            invalid.append("usage")
+        u = u if isinstance(u, dict) else {}
         meta = {"provider": d.get("provider") if isinstance(d.get("provider"), str) else None,
                 "provider_requested": self._profile["provider"],
                 "model": d.get("model") if isinstance(d.get("model"), str) else None}
         for mk, uk in (("prompt_tokens", "input_tokens"), ("completion_tokens", "output_tokens")):
-            v = u.get(uk)
-            _put(meta, mk, v if isinstance(v, int) and not isinstance(v, bool) else None)
-        c = u.get("cost")
-        _put(meta, "cost", float(c) if _is_number(c) else None)
+            _usage_field(meta, invalid, mk, u, uk, _count_ok)
+        _usage_field(meta, invalid, "cost", u, "cost", _cost_ok)
+        if invalid:
+            meta["usage_invalid"] = sorted(set(invalid))
         probs = ans.get("probabilities")
-        _put(meta, "distribution", probs if isinstance(probs, (dict, list)) else None)
+        if probs is not None:
+            if (isinstance(probs, dict) and set(probs) <= set(criteria)
+                    and all(_is_number(v) and math.isfinite(v) and 0 <= v <= 1 for v in probs.values())):
+                meta["distribution"] = {k: probs[k] for k in probs}
+            else:
+                bad.append("distribution")                 # keys outside the options, a non-probability, a list …
         meta["draw"] = choice
         conf = ans.get("confidence")
-        _put(meta, "confidence", conf if _is_number(conf) else None)
+        if conf is not None:
+            if _is_number(conf) and math.isfinite(conf) and 0 <= conf <= 1:
+                meta["confidence"] = conf
+            else:
+                bad.append("confidence")
+        if bad:
+            meta["reply_invalid"] = sorted(set(bad))
         meta["request_bytes"] = nbytes
         _put(meta, "generation_id", d.get("id") if isinstance(d.get("id"), str) else None)
         return Reply(choice, meta)
