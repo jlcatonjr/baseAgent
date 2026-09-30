@@ -173,3 +173,69 @@ def test_pre_call_reservation_guards_and_export_prefix(tmp_path):
     assert out["fail"][0] == "" and out["fail"][1] > 0 and out["fail"][2] == 0
     assert out["fail"][3] == {"backend-unavailable": 1}
     assert not (tmp_path / "curl.log").exists()      # refused calls never spawned curl; the failing one exited first
+
+
+# ------------------------------------------------------------------------------------------ K10: lazy readKey
+LAZY_DRIVER = textwrap.dedent("""\
+    import fs from "node:fs";
+    import { syncBuiltinESMExports } from "node:module";
+    const reads = [];
+    const orig = fs.readFileSync;
+    fs.readFileSync = function (p, ...rest) { reads.push(String(p)); return orig.call(this, p, ...rest); };
+    syncBuiltinESMExports();                      // the module's `import { readFileSync }` now sees the spy
+    const envReads = () => reads.filter((p) => p.endsWith(".env")).length;
+    const B = await import("./experiments/battery/openrouter_backend.mjs");
+    const out = { afterImport: envReads() };
+    const P = "Pick.\\n0: bid 10\\n1: bid 15";
+    const llama = B.BATTERY_MODELS.find((m) => m.key === "llama-3.1-8b");
+    B.strictParams({ provider: "p/fp8", slug: "t/m", max_tokens: 8 });
+    B.chatBody("m", P);
+    let L = B.makeLedger({ capUSD: 1e-9 });
+    out.refused = [B.makeBackend(llama, L).answer(P), L.deniedKind];
+    out.afterRefused = envReads();
+    L = B.makeLedger();
+    out.first = [B.makeBackend(llama, L).answer(P), L.deniedKind, L.unsettled];
+    out.afterFirst = envReads();
+    out.second = B.makeBackend(llama, L).answer(P);
+    out.afterSecond = envReads();
+    console.log(JSON.stringify(out));
+""")
+
+
+def _lazy_tree(tmp_path, env_line):
+    tree = tmp_path / "tree"
+    (tree / "experiments" / "battery").mkdir(parents=True)
+    shutil.copy(MODULE, tree / "experiments" / "battery" / MODULE.name)
+    if env_line is not None:
+        (tree / ".env").write_text(env_line)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    curl = bindir / "curl"
+    curl.write_text(FAKE_CURL.format(py=sys.executable))
+    curl.chmod(curl.stat().st_mode | stat.S_IXUSR)
+    (tree / "driver.mjs").write_text(LAZY_DRIVER)
+    log = tmp_path / "curl.log"
+    env = {"PATH": f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}", "FAKE_CURL_LOG": str(log),
+           "HOME": str(tmp_path)}                    # no OPENROUTER_API_KEY in the child's environment
+    r = subprocess.run(["node", "driver.mjs"], cwd=tree, env=env, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr               # importing never needs a key
+    calls = [json.loads(l) for l in log.read_text().splitlines()] if log.exists() else []
+    return json.loads(r.stdout), calls
+
+
+def test_import_does_not_read_env_and_the_first_live_call_does(tmp_path):
+    out, calls = _lazy_tree(tmp_path, f"OPENROUTER_API_KEY={DUMMY_KEY}\n")
+    assert out["afterImport"] == 0                   # import + the pure helpers read no .env
+    assert out["refused"] == ["", {"global-cap-reserve": 1}] and out["afterRefused"] == 0   # nor a refused call
+    assert out["first"] == ["1", {}, 0] and out["afterFirst"] == 1
+    assert out["second"] == "1" and out["afterSecond"] == 1     # read once, then kept
+    assert len(calls) == 2 and all(DUMMY_KEY in c["stdin"] and all(DUMMY_KEY not in a for a in c["argv"])
+                                   for c in calls)
+
+
+def test_without_a_key_the_module_imports_and_a_live_call_is_refused_before_curl(tmp_path):
+    out, calls = _lazy_tree(tmp_path, None)          # no .env at all: the old eager read failed the import
+    assert out["afterImport"] == 0
+    # refused, nothing sent, no reservation left unsettled (deniedKind is the ledger's live object: both calls)
+    assert out["first"] == ["", {"no-key": 2}, 0]
+    assert out["second"] == "" and calls == []

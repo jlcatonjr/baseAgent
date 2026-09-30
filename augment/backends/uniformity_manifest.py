@@ -1,0 +1,549 @@
+"""augment.backends.uniformity_manifest — the strict uniformity-manifest checker (K1 X4, X5).
+
+Stdlib only, no network, no key. The only I/O is `load_manifest` and `check_manifest`, which read the manifest and the
+named snapshot files. Split out of `augment.backends.uniformity` (K10 step 4), which keeps the receipt checks and
+re-exports every public name here, so `from augment.backends.uniformity import check_manifest` still works.
+
+  * `check_manifest(manifest, snapshots_dir=...)` (K1 X4) — the strict uniformity manifest (for this project,
+    `experiments/harness/llm_uniformity.json`; K6 R1, R2, R11, R12, R15). It rebuilds every entry's backend OFFLINE
+    (no key, a transport that refuses to run) and returns a verdict `{'ok', 'failures', 'entries'}`; every rule fails
+    closed (see `check_manifest`). Reads only the named snapshot files.
+  * `assert_session(backend, manifest, model, condition)` (K1 X5) — raises `UniformityError` unless the live
+    backend's `params_digest` and `context_digest` equal the manifest entry's. A worker calls it at start and on
+    every resumption.
+
+This module holds the MECHANISM only. Which policy exceptions are allowed is a project decision, so it is DATA: the
+manifest's operator-approved `allowed_exceptions` block (see `_check_policy`). A manifest without that block allows no
+policy exception at all (fail-closed).
+"""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+import pathlib
+import re
+
+from augment.backends.openrouter import (SNAPSHOT_DIR, BackendError, ChatBackend, JevBackend, ProfileMismatch,
+                                         pinned_endpoint, snapshot_data)
+
+__all__ = ["check_manifest", "assert_session", "load_manifest", "UniformityError", "STANDARD_PARAMS",
+           "MANIFEST_SCHEMA"]
+
+MANIFEST_SCHEMA = "baseagent.llm-uniformity/v1"
+# The full standard set (R1): every condition must give exactly these parameters.
+STANDARD_PARAMS = ("temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p",
+                   "seed_policy", "max_tokens", "reasoning")
+# The endpoint `supported_parameters` name(s) behind each standard parameter.
+_ENDPOINT_NAMES = {"seed_policy": ("seed",), "reasoning": ("reasoning", "include_reasoning")}
+
+_UNKNOWN = ("unknown", "", None)
+
+_TOP_KEYS = frozenset({"schema", "note", "standard", "precision", "models", "provider_fixed", "policy_exceptions",
+                       "allowed_exceptions", "modeler_blessing", "coverage"})
+_STANDARD_KEYS = frozenset({"provisional", "decided_by", "note", "ga_decided", "conditions"})
+_ENTRY_KEYS = frozenset({"model", "condition", "backend", "slug", "endpoint", "open_weights", "snapshot",
+                         "profile", "params_digest", "context_digest", "note"})
+_SNAPSHOT_KEYS = frozenset({"file", "sha256"})
+_FIXED_KEYS = frozenset({"model", "endpoint", "parameter", "value", "source", "date", "not_sendable_reason",
+                         "conditions"})
+_EXC_KEYS = frozenset({"parameter", "provider_names", "reason", "approver", "date", "conditions", "value", "source"})
+_BLESS_KEYS = frozenset({"parameter", "value", "blessed_by", "date", "note"})
+_PRECISION_KEYS = frozenset({"open_weights", "note"})
+_POLICY_KEYS = frozenset({"note", "approver", "date", "rules", "condition_scoped"})
+_RULE_KEYS = frozenset({"parameter", "provider_name", "slug_rule", "decision"})
+_BACKENDS = {"chat": ChatBackend, "jev": JevBackend}
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+# A slug rule is a vendor prefix ("anthropic/") or one exact slug ("openai/gpt-4o-mini"): never a bare wildcard.
+_SLUG_RULE = re.compile(r"^[^/\s]+/[^/\s]*$")
+
+
+class UniformityError(ProfileMismatch):
+    """A backend or a manifest does not conform to the uniformity manifest (fail-closed)."""
+
+
+def load_manifest(path) -> dict:
+    return json.loads(pathlib.Path(path).read_text())
+
+
+def _refusing_transport(*_a, **_k):                    # the offline rebuild never reaches a network
+    raise BackendError("offline manifest check: no transport")
+
+
+def _date_ok(v) -> bool:
+    if not isinstance(v, str):
+        return False
+    try:
+        datetime.date.fromisoformat(v)
+    except ValueError:
+        return False
+    return True
+
+
+def _nonempty(v) -> bool:
+    return isinstance(v, str) and bool(v.strip())
+
+
+def _unknown_keys(obj, allowed, where, fail) -> bool:
+    if not isinstance(obj, dict):
+        fail(f"{where}: must be an object")
+        return False
+    extra = sorted(set(obj) - allowed)
+    if extra:
+        fail(f"{where}: unknown key(s) {extra}")
+    return True
+
+
+def _sent_value(param: str, profile: dict):
+    """The standard-comparable value a profile SENDS for `param`, or None when it sends nothing. A reasoning
+    setting that turns reasoning off (`{'effort': 'none'}` or `{'enabled': False}`) compares as "none"."""
+    v = profile.get(param)
+    if param == "reasoning" and isinstance(v, dict) and (v == {"effort": "none"} or v == {"enabled": False}):
+        return "none"
+    return v
+
+
+def _scope(obj, where, known, fail):
+    """An entry's optional `conditions` scope: None (absent: every condition) or a set of known condition names.
+    A malformed scope, or one naming an unknown condition, fails and yields an empty set (the entry applies nowhere)."""
+    if "conditions" not in obj:
+        return None
+    c = obj["conditions"]
+    if not isinstance(c, list) or not c or not all(isinstance(x, str) and x for x in c) or len(set(c)) != len(c):
+        fail(f"{where}: 'conditions' must be a non-empty list of distinct condition names")
+        return set()
+    bad = sorted(set(c) - set(known))
+    if bad:
+        fail(f"{where}: 'conditions' names unknown condition(s) {bad}")
+        return set()
+    return set(c)
+
+
+def _in_scope(scope, condition) -> bool:
+    return scope is None or condition in scope
+
+
+def _same(a, b) -> bool:
+    """Equality that does not let True pass for 1 (JSON bool vs number)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    return a == b
+
+
+# ------------------------------------------------------------------------------------------ policy (data)
+def _empty_policy() -> dict:
+    return {"allowed": {}, "scoped": {}}
+
+
+def _check_policy(manifest: dict, fail) -> dict:
+    """The allowed-exception policy from the manifest's `allowed_exceptions` block, as
+    {'allowed': {parameter: frozenset({(provider_name, slug_rule)})}, 'scoped': {parameter: (condition, ...)}}.
+
+    The block is operator-approved data: {'approver', 'date' (ISO), 'rules': [...], 'condition_scoped': {...},
+    'note'?}. Each rule is {'parameter' (a standard parameter), 'provider_name' (a pinned endpoint's snapshot
+    `provider_name`), 'slug_rule' (a vendor prefix ending in "/" or one exact slug), 'decision'?}: an exception is
+    always bound to a (provider_name, slug rule) pair, never to free text. `condition_scoped` maps a parameter to the
+    exact conditions its exception must be scoped to (such an exception must also state a known `value` and a
+    `source`, R11). Absent block: no exception is allowed. A malformed rule fails and allows nothing."""
+    if "allowed_exceptions" not in manifest:
+        return _empty_policy()
+    pol = manifest["allowed_exceptions"]
+    where = "allowed_exceptions"
+    out = _empty_policy()
+    if not _unknown_keys(pol, _POLICY_KEYS, where, fail):
+        return out
+    if not _nonempty(pol.get("approver")) or not _date_ok(pol.get("date")):
+        fail(f"{where}: an 'approver' and an ISO 'date' are required (the policy is operator-approved)")
+        return out
+    rules = pol.get("rules", [])
+    if not isinstance(rules, list):
+        fail(f"{where}.rules: must be a list")
+        rules = []
+    allowed: dict = {}
+    for i, r in enumerate(rules):
+        rw = f"{where}.rules[{i}]"
+        if not _unknown_keys(r, _RULE_KEYS, rw, fail) or set(r) - _RULE_KEYS:
+            continue                            # a rule with an unknown key (e.g. a scope it cannot hold) allows nothing
+        par, name, rule = r.get("parameter"), r.get("provider_name"), r.get("slug_rule")
+        if par not in STANDARD_PARAMS:
+            fail(f"{rw}: parameter {par!r} is not a standard parameter")
+            continue
+        if not _nonempty(name):
+            fail(f"{rw}: 'provider_name' is required (a snapshot provider_name)")
+            continue
+        if not isinstance(rule, str) or not _SLUG_RULE.match(rule):
+            fail(f"{rw}: 'slug_rule' must be a vendor prefix ('vendor/') or one exact slug ('vendor/model')")
+            continue
+        if (name, rule) in allowed.get(par, set()):
+            fail(f"{rw}: duplicate rule {(par, name, rule)}")
+            continue
+        allowed.setdefault(par, set()).add((name, rule))
+    scoped_in = pol.get("condition_scoped", {})
+    scoped: dict = {}
+    if not isinstance(scoped_in, dict):
+        fail(f"{where}.condition_scoped: must be an object")
+    else:
+        for par, conds in scoped_in.items():
+            cw = f"{where}.condition_scoped.{par}"
+            if par not in STANDARD_PARAMS:
+                fail(f"{cw}: not a standard parameter")
+                continue
+            # Shape only: a scoped exception must match these names exactly, and `_scope` already refuses an
+            # exception naming an unknown condition, so an unknown name here can never be satisfied (fail-closed).
+            if not isinstance(conds, list) or not conds or not all(isinstance(x, str) and x for x in conds) \
+                    or len(set(conds)) != len(conds):
+                fail(f"{cw}: must be a non-empty list of distinct condition names")
+                allowed.pop(par, None)          # malformed: the parameter's exceptions can then never be valid
+                continue
+            scoped[par] = tuple(conds)
+    out["allowed"] = {par: frozenset(v) for par, v in allowed.items()}
+    out["scoped"] = scoped
+    return out
+
+
+def _exception_allows(policy: dict, par: str, provider_name, slug) -> bool:
+    for name, rule in policy["allowed"].get(par, ()):
+        if provider_name == name and isinstance(slug, str) and (
+                slug.startswith(rule) if rule.endswith("/") else slug == rule):
+            return True
+    return False
+
+
+# ------------------------------------------------------------------------------------------ sections
+def _check_standard(manifest: dict, fail) -> "tuple[dict, list]":
+    """(conditions {name: parameter set}, ga_decided) from `standard`; each condition must be the FULL set (R1)."""
+    std = manifest.get("standard")
+    conditions: dict = {}
+    ga_decided: list = []
+    if not _unknown_keys(std, _STANDARD_KEYS, "standard", fail):
+        return conditions, ga_decided
+    if std.get("provisional") not in (True, False):
+        fail("standard: 'provisional' must be true or false")
+    ga_decided = std.get("ga_decided", [])
+    if not isinstance(ga_decided, list) or not all(g in STANDARD_PARAMS for g in ga_decided):
+        fail(f"standard.ga_decided: must list standard parameters {list(STANDARD_PARAMS)}")
+        ga_decided = []
+    conds = std.get("conditions")
+    if not isinstance(conds, dict) or not conds:
+        fail("standard.conditions: must be a non-empty object of named conditions")
+        return conditions, ga_decided
+    for cname, cset in conds.items():
+        if not isinstance(cset, dict):
+            fail(f"standard.conditions.{cname}: must be an object")
+            continue
+        missing = sorted(set(STANDARD_PARAMS) - set(cset))
+        extra = sorted(set(cset) - set(STANDARD_PARAMS))
+        if missing:
+            fail(f"standard.conditions.{cname}: not a full set, missing {missing}")
+        if extra:
+            fail(f"standard.conditions.{cname}: unknown parameter(s) {extra}")
+        for k, v in cset.items():
+            if k in STANDARD_PARAMS and v in _UNKNOWN:
+                fail(f"standard.conditions.{cname}.{k}: an unknown value does not conform")
+        conditions[cname] = cset
+    return conditions, ga_decided
+
+
+def _check_precision(manifest: dict, fail):
+    prec = manifest.get("precision")
+    if not _unknown_keys(prec, _PRECISION_KEYS, "precision", fail):
+        return None
+    want_q = prec.get("open_weights")
+    if not _nonempty(want_q) or want_q == "unknown":
+        fail("precision.open_weights: must name the required quantization")
+        return None
+    return want_q
+
+
+def _index_fixed(manifest: dict, conditions: dict, fail) -> dict:
+    """{(model, endpoint, parameter): [(entry index, scope, entry)]} from `provider_fixed` (R1, R11)."""
+    fixed = manifest.get("provider_fixed", [])
+    fixed_idx: dict = {}
+    if not isinstance(fixed, list):
+        fail("provider_fixed: must be a list")
+        fixed = []
+    for i, f in enumerate(fixed):
+        where = f"provider_fixed[{i}]"
+        if not _unknown_keys(f, _FIXED_KEYS, where, fail):
+            continue
+        key = (f.get("model"), f.get("endpoint"), f.get("parameter"))
+        if f.get("parameter") not in STANDARD_PARAMS:
+            fail(f"{where}: parameter {f.get('parameter')!r} is not a standard parameter")
+        scope = _scope(f, where, conditions, fail)
+        for _, other, _f in fixed_idx.get(key, ()):
+            if other is None or scope is None or other & scope:
+                fail(f"{where}: duplicate entry for {key}")
+        if f.get("value") in _UNKNOWN:
+            fail(f"{where}: an unknown provider-fixed value does not conform (R11)")
+        if not _nonempty(f.get("source")):
+            fail(f"{where}: no source (R11: the value must be documented or observed)")
+        if not _date_ok(f.get("date")):
+            fail(f"{where}: 'date' must be an ISO date")
+        fixed_idx.setdefault(key, []).append((i, scope, f))
+    return fixed_idx
+
+
+def _index_exceptions(manifest: dict, conditions: dict, policy: dict, fail) -> dict:
+    """{parameter: [(provider_names set, scope)]} from `policy_exceptions`, each checked against `policy`."""
+    excs = manifest.get("policy_exceptions", [])
+    exc_idx: dict = {}
+    if not isinstance(excs, list):
+        fail("policy_exceptions: must be a list")
+        excs = []
+    allowed_by_par, scoped = policy["allowed"], policy["scoped"]
+    for i, e in enumerate(excs):
+        where = f"policy_exceptions[{i}]"
+        if not _unknown_keys(e, _EXC_KEYS, where, fail):
+            continue
+        par, names = e.get("parameter"), e.get("provider_names")
+        if par not in allowed_by_par:
+            fail(f"{where}: no policy exception is allowed for {par!r}")
+            continue
+        allowed = {name for name, _ in allowed_by_par[par]}
+        if not isinstance(names, list) or not names or not set(names) <= allowed:
+            fail(f"{where}: provider_names must be a non-empty subset of {sorted(allowed)}")
+            continue
+        for k in ("reason", "approver"):
+            if not _nonempty(e.get(k)):
+                fail(f"{where}: {k!r} is required")
+        if not _date_ok(e.get("date")):
+            fail(f"{where}: 'date' must be an ISO date")
+        scope = _scope(e, where, conditions, fail)
+        if par in scoped:
+            want = set(scoped[par])
+            if scope != want:
+                fail(f"{where}: a {par} exception must be scoped to exactly conditions {sorted(want)}")
+                continue
+            if e.get("value") in _UNKNOWN or not _nonempty(e.get("source")):
+                fail(f"{where}: a {par} exception must state the documented 'value' and its 'source' (R11)")
+                continue
+        elif "value" in e or "source" in e:
+            fail(f"{where}: 'value'/'source' apply only to a scoped exception ({sorted(scoped)})")
+        exc_idx.setdefault(par, []).append((set(names), scope))
+    return exc_idx
+
+
+def _index_blessings(manifest: dict, ga_decided: list, fail) -> dict:
+    """{parameter: blessed value} from `modeler_blessing`; only a GA-decided parameter may be blessed."""
+    bless = manifest.get("modeler_blessing", [])
+    blessed: dict = {}
+    if not isinstance(bless, list):
+        fail("modeler_blessing: must be a list")
+        bless = []
+    for i, b in enumerate(bless):
+        where = f"modeler_blessing[{i}]"
+        if not _unknown_keys(b, _BLESS_KEYS, where, fail):
+            continue
+        if b.get("parameter") not in ga_decided:
+            fail(f"{where}: {b.get('parameter')!r} is not a GA-decided parameter (standard.ga_decided)")
+            continue
+        if not _nonempty(b.get("blessed_by")) or not _date_ok(b.get("date")):
+            fail(f"{where}: 'blessed_by' and an ISO 'date' are required")
+            continue
+        blessed[b["parameter"]] = b.get("value")
+    return blessed
+
+
+# ------------------------------------------------------------------------------------------ one model entry
+def _load_entry_snapshot(m: dict, where: str, snapshots_dir: pathlib.Path, fail):
+    """The entry's snapshot (parsed), or None; the file must be a bare name whose sha256 matches."""
+    sn = m.get("snapshot")
+    if not _unknown_keys(sn, _SNAPSHOT_KEYS, f"{where}.snapshot", fail):
+        return None
+    fname = sn.get("file")
+    if not _nonempty(fname) or pathlib.Path(fname).name != fname:
+        fail(f"{where}: snapshot.file must be a bare file name in the snapshots directory")
+        return None
+    try:
+        raw = (snapshots_dir / fname).read_bytes()
+    except OSError:
+        fail(f"{where}: snapshot file {fname!r} not found (fail-closed)")
+        return None
+    if hashlib.sha256(raw).hexdigest() != sn.get("sha256"):
+        fail(f"{where}: snapshot sha256 mismatch for {fname!r}")
+    try:
+        return json.loads(raw)
+    except ValueError:
+        fail(f"{where}: snapshot {fname!r} is not JSON")
+        return None
+
+
+def _check_params(m: dict, where: str, be, cset: dict, ep: dict, ctx: dict, fail) -> None:
+    """Every standard parameter is sent at the standard value, provider-fixed at it, or an allowed exception."""
+    profile, endpoint, slug, cond = m["profile"], m.get("endpoint"), m.get("slug"), m.get("condition")
+    sup = set(ep.get("supported_parameters") or [])
+    provider_name = ep.get("provider_name")
+    for par in STANDARD_PARAMS:
+        if par not in cset:
+            continue
+        std_v = cset[par]
+        sent = _sent_value(par, profile) if par in be.KEYS else None
+        hits = [(j, f) for j, sc, f in ctx["fixed_idx"].get((m.get("model"), endpoint, par), ())
+                if _in_scope(sc, cond)]
+        fx = hits[0][1] if hits else None
+        ctx["used_fixed"].update(j for j, _ in hits)
+        blessed = ctx["blessed"]
+        if par in ctx["ga_decided"] and not (par in blessed and _same(blessed[par], std_v)):
+            fail(f"{where}: {par} is GA-decided; its default {std_v!r} needs a modeler_blessing")
+        if sent is not None:
+            if not _same(sent, std_v):
+                fail(f"{where}: {par} is sent as {sent!r}, the standard is {std_v!r}")
+            if fx is not None:
+                fail(f"{where}: {par} is sent AND recorded as provider-fixed (contradictory)")
+            continue
+        if fx is not None:
+            if not _same(fx.get("value"), std_v):
+                fail(f"{where}: provider-fixed {par} = {fx.get('value')!r} != the standard {std_v!r} "
+                     "(does not conform: substitute the model)")
+            names = _ENDPOINT_NAMES.get(par, (par,))
+            if any(n in sup for n in names) and not _nonempty(fx.get("not_sendable_reason")):
+                fail(f"{where}: {par} is recorded as provider-fixed but {endpoint} accepts it "
+                     "(stale; send it or give not_sendable_reason)")
+            continue
+        if any(provider_name in names and _in_scope(sc, cond) for names, sc in ctx["exc_idx"].get(par, ())) \
+                and _exception_allows(ctx["policy"], par, provider_name, slug):
+            continue
+        fail(f"{where}: {par} is neither sent, nor provider-fixed with a source, nor a policy exception "
+             "(unknown fails closed)")
+
+
+def _check_entry(i: int, m, ctx: dict, fail) -> None:
+    """One `models[]` entry: shape, snapshot, offline rebuild and digests, precision (R2), then its parameters."""
+    if not isinstance(m, dict):
+        fail(f"models[{i}]: must be an object")
+        return
+    where = f"models[{i}] ({m.get('model')}/{m.get('condition')})"
+    _unknown_keys(m, _ENTRY_KEYS, where, fail)
+    ident = (m.get("model"), m.get("condition"))
+    if not _nonempty(m.get("model")):
+        fail(f"{where}: 'model' is required")
+    if ident in ctx["seen"]:
+        fail(f"{where}: duplicate (model, condition)")
+    ctx["seen"].add(ident)
+    cset = ctx["conditions"].get(m.get("condition"))
+    if cset is None:
+        fail(f"{where}: unknown condition {m.get('condition')!r}")
+    cls = _BACKENDS.get(m.get("backend"))
+    if cls is None:
+        fail(f"{where}: backend must be one of {sorted(_BACKENDS)}")
+    if m.get("open_weights") not in (True, False):
+        fail(f"{where}: 'open_weights' must be true or false (unknown does not conform)")
+    profile = m.get("profile")
+    if not isinstance(profile, dict):
+        fail(f"{where}: 'profile' must be an object")
+        return
+    slug, endpoint = m.get("slug"), m.get("endpoint")
+    if profile.get("slug") != slug or not _nonempty(slug):
+        fail(f"{where}: profile slug differs from the entry's slug")
+    if profile.get("provider") != endpoint or not _nonempty(endpoint):
+        fail(f"{where}: profile provider differs from the entry's endpoint")
+    for k in ("params_digest", "context_digest"):
+        if not isinstance(m.get(k), str) or not _HEX64.match(m[k]):
+            fail(f"{where}: {k} must be a sha256 hex digest")
+    snapshot = _load_entry_snapshot(m, where, ctx["snapshots_dir"], fail)
+    if snapshot is None or cls is None:
+        return
+    # rebuild offline and verify the digests
+    try:
+        be = cls.from_profile(profile, key=None, transport=_refusing_transport, endpoint_snapshot=snapshot)
+    except ProfileMismatch as exc:
+        fail(f"{where}: the profile does not build against its snapshot: {exc}")
+        return
+    if be.params_digest != m.get("params_digest"):
+        fail(f"{where}: params_digest mismatch (rebuilt {be.params_digest})")
+    if be.context_digest != m.get("context_digest"):
+        fail(f"{where}: context_digest mismatch (rebuilt {be.context_digest})")
+    try:
+        ep = pinned_endpoint(snapshot_data(snapshot), endpoint)
+    except ProfileMismatch as exc:
+        fail(f"{where}: {exc}")
+        return
+    want_q = ctx["want_q"]
+    if m.get("open_weights") is True and (want_q is None or ep.get("quantization") != want_q):
+        fail(f"{where}: open-weights quantization {ep.get('quantization')!r} != required {want_q!r} (R2)")
+    if cset is None:
+        return
+    _check_params(m, where, be, cset, ep, ctx, fail)
+
+
+# ------------------------------------------------------------------------------------------ X4 manifest
+def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
+    """The verdict {'ok': bool, 'failures': [str], 'entries': n} for a uniformity manifest (dict or path).
+
+    Rules (every one fails closed):
+      * no unknown key at any level; `schema` is `MANIFEST_SCHEMA`;
+      * each `standard.conditions[c]` is the FULL set `STANDARD_PARAMS`, no more, no less (R1), and no value is
+        unknown;
+      * each `models[]` entry names a known condition, a unique (model, condition), a snapshot file whose sha256
+        matches, a profile whose slug and provider equal the entry's `slug` and `endpoint`; its backend is REBUILT
+        offline from that profile and snapshot and must reproduce `params_digest` and `context_digest`;
+      * `open_weights` is stated; an open-weights entry's pinned endpoint quantization must equal
+        `precision.open_weights` (R2);
+      * every standard parameter is either SENT with exactly the standard value, or recorded in `provider_fixed`
+        for (model, endpoint) with a value EQUAL to the standard's, a source and an ISO date (R1, R11), or covered
+        by a policy exception that the manifest's operator-approved `allowed_exceptions` policy allows for the
+        pinned endpoint's snapshot `provider_name` AND the entry's slug (see `_check_policy`); anything else —
+        unknown, unsourced, unequal, missing — fails;
+      * `provider_fixed` and `policy_exceptions` entries may carry `conditions` (a list of known condition names);
+        absent means every condition. An entry applies to a (model, condition) only when the condition is in scope;
+        two provider_fixed entries for one (model, endpoint, parameter) must have disjoint scopes. A parameter in
+        the policy's `condition_scoped` must be scoped to exactly its listed conditions and state a known `value`
+        and a `source`;
+      * a `provider_fixed` entry for a parameter the profile sends, or for one the endpoint accepts without a
+        `not_sendable_reason`, is contradictory/stale and fails; an entry matching no model entry within its scope
+        fails;
+      * a GA-decided parameter (`standard.ga_decided`) needs a `modeler_blessing` for its standard value; a
+        blessing for anything else fails.
+    """
+    failures: list = []
+    fail = failures.append
+    if not isinstance(manifest, dict):
+        try:
+            manifest = load_manifest(manifest)
+        except (OSError, ValueError, TypeError) as exc:
+            return {"ok": False, "failures": [f"manifest unreadable: {type(exc).__name__}"], "entries": 0}
+    if not isinstance(manifest, dict):
+        return {"ok": False, "failures": ["manifest must be a JSON object"], "entries": 0}
+    _unknown_keys(manifest, _TOP_KEYS, "manifest", fail)
+    if manifest.get("schema") != MANIFEST_SCHEMA:
+        fail(f"manifest: schema must be {MANIFEST_SCHEMA!r}")
+
+    conditions, ga_decided = _check_standard(manifest, fail)
+    ctx = {"conditions": conditions, "ga_decided": ga_decided, "want_q": _check_precision(manifest, fail),
+           "snapshots_dir": pathlib.Path(snapshots_dir), "seen": set(), "used_fixed": set()}
+    ctx["fixed_idx"] = _index_fixed(manifest, conditions, fail)
+    ctx["policy"] = _check_policy(manifest, fail)
+    ctx["exc_idx"] = _index_exceptions(manifest, conditions, ctx["policy"], fail)
+    ctx["blessed"] = _index_blessings(manifest, ga_decided, fail)
+
+    models = manifest.get("models")
+    if not isinstance(models, list) or not models:
+        fail("models: must be a non-empty list")
+        models = []
+    for i, m in enumerate(models):
+        _check_entry(i, m, ctx, fail)
+    for key, rows in sorted(ctx["fixed_idx"].items(), key=lambda kv: str(kv[0])):
+        for j, _sc, _f in rows:
+            if j not in ctx["used_fixed"]:
+                fail(f"provider_fixed {key} (provider_fixed[{j}]): matches no model entry in its conditions")
+    return {"ok": not failures, "failures": failures, "entries": len(models)}
+
+
+# ------------------------------------------------------------------------------------------ X5 session
+def assert_session(backend, manifest, model: str, condition: str) -> dict:
+    """Raise `UniformityError` unless `backend`'s `params_digest` and `context_digest` equal the manifest entry
+    for (model, condition). Returns the entry's digests on success. It does not re-run `check_manifest`: check the
+    manifest once at setup; each worker asserts its own backend at start and on every resumption."""
+    if not isinstance(manifest, dict):
+        manifest = load_manifest(manifest)
+    hits = [m for m in (manifest.get("models") or [])
+            if isinstance(m, dict) and m.get("model") == model and m.get("condition") == condition]
+    if len(hits) != 1:
+        raise UniformityError(f"the manifest has {len(hits)} entries for ({model!r}, {condition!r}); need exactly 1")
+    m = hits[0]
+    got = {"params_digest": getattr(backend, "params_digest", None),
+           "context_digest": getattr(backend, "context_digest", None)}
+    bad = sorted(k for k in got if not isinstance(m.get(k), str) or got[k] != m[k])
+    if bad:
+        raise UniformityError(f"session does not match the manifest for ({model!r}, {condition!r}): {bad} differ")
+    return got

@@ -6,8 +6,8 @@
 // Provides `answer(prompt) -> string` (the seam every host expects), for the 4 chat models via
 // /api/v1/chat/completions and jev via /api/alpha/decisions. Mirrors run_inloop.py's request shapes and
 // its @security discipline: the API key lives ONLY in the Authorization header (never on argv/proctable);
-// it is read once from .env (openrouter_API_KEY) and never echoed. EXACT cost from the API's usage
-// tokens x per-million prices. A shared LEDGER enforces a HARD global spend cap and a per-cell call cap —
+// it is read once from .env (openrouter_API_KEY), lazily on the first live call (never at import), and never
+// echoed. EXACT cost from the API's usage tokens x per-million prices. A shared LEDGER enforces a HARD global spend cap and a per-cell call cap —
 // fail-closed: once the cap is hit, `answer` throws and the caller degrades to the rule. Each call first
 // RESERVES a conservative cost (prompt bytes + 64 as input tokens x the prompt price, plus maxTokens x the
 // completion price; Jev: the request bytes x the prompt price) and is refused if spent + unsettled + that
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-function readKey() {
+function readKey() {   // call only through liveKey(): importing this module must not read .env
   // .env line: openrouter_API_KEY=... (also accept OPENROUTER_API_KEY). Never logged.
   const env = readFileSync(resolve(ROOT, ".env"), "utf8");
   for (const line of env.split(/\r?\n/)) {
@@ -71,6 +71,7 @@ function mediate(ledger, reserveUSD, callFn) {
     if (receipt) ledger.receipts.push(receipt);   // opt-in metadata only
     return text;
   } catch (e) {
+    if (e && e.noKey) { ledger.deny("no-key"); return ""; }   // lazy key read failed: nothing was sent
     ledger.unsettled += reserveUSD;               // attempted: the provider may have billed it
     ledger.deny(/timeout|curl|HTTP|abort/i.test(String(e)) ? "backend-unavailable" : "error");
     return "";
@@ -86,14 +87,24 @@ export function reserveJev(body, ppM) {
   return (Buffer.byteLength(JSON.stringify(body), "utf8") * Number(ppM)) / 1e6;
 }
 
-const KEY = readKey();
+// K10 step 4 (P6 follow-up): the key is read on the FIRST live call, not at module load, so importing this module
+// (tests, the strict-profile helpers, a dry run) never reads .env. A read that fails is not cached; a successful one
+// is kept for the process. The request bytes are unchanged: only WHEN the key is read moved.
+// A missing key is refused as "no-key" before curl runs (no reservation is left unsettled: nothing was attempted).
+let KEY = null;
+function liveKey() {
+  if (KEY === null) {
+    try { KEY = readKey(); } catch (e) { throw Object.assign(new Error("no OpenRouter key"), { noKey: true }); }
+  }
+  return KEY;
+}
 
 // POST via curl — the sandbox routes egress through a filtering proxy that curl honors (node fetch does
 // not) and, per run_inloop.py's @security discipline, the KEY goes through a curl `--config -` on stdin
 // (NOT argv, so it never appears in ps/proctable); only the non-secret payload is on argv (-d).
 // `headers` (optional, NON-secret only, e.g. X-OpenRouter-Metadata) go on argv; the key never does.
 function postJSON(url, body, timeoutSec = 40, headers = {}) {   // fail-fast: a stalled call -> curl exits -> "" -> rule
-  const cfg = `header = "Authorization: Bearer ${KEY}"\n`;
+  const cfg = `header = "Authorization: Bearer ${liveKey()}"\n`;
   const extra = [];
   for (const [k, v] of Object.entries(headers)) extra.push("-H", `${k}: ${v}`);
   const r = spawnSync("curl", ["-sS", "-m", String(timeoutSec), url,

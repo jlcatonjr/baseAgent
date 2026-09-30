@@ -15,8 +15,9 @@ What `--live` does
 ------------------
 1. Checks the uniformity manifest (`experiments/harness/llm_uniformity.json`) with `check_manifest`; any failure
    aborts before a key is read.
-2. Reads ONLY `OPENROUTER_API_KEY` from the repo-root `.env` with a small in-process parser. The key is passed to
-   each backend as `key=`; it is never put in `os.environ`, printed, or written.
+2. Reads ONLY `OPENROUTER_API_KEY` from the repo-root `.env` with the shared in-process parser
+   (`experiments/harness/_live_spend.py`). The key is passed to each backend as `key=`; it is never put in
+   `os.environ`, printed, or written.
 3. Per chat model (every `core` entry of the manifest): each "worker" builds the backend from its manifest entry,
    calls `bind_run(RUN_SEED)` and `assert_session`, then makes 3 IDENTICAL calls (Kevin's golden prompt
    `IDENTICAL_PROMPT`; the missing-report count on cache hits, input to K6-D2) and 1 DIFFERENT call
@@ -43,7 +44,6 @@ Spend control (enforced in code BEFORE every transport call; retries included)
 from __future__ import annotations
 
 import argparse
-import datetime
 import gzip
 import hashlib
 import json
@@ -60,6 +60,8 @@ if str(REPO) not in sys.path:
 
 from augment.backends import openrouter as OR          # noqa: E402
 from augment.backends import uniformity as U           # noqa: E402
+from experiments.harness import _live_spend as LS      # noqa: E402
+from experiments.harness._live_spend import read_env_key   # noqa: E402,F401  (shared; tests patch it here)
 
 MANIFEST = REPO / "experiments" / "harness" / "llm_uniformity.json"
 GOLDEN = REPO / "Projects" / "AgenticCapital" / "experiment1" / "sim" / "golden"
@@ -98,24 +100,6 @@ class CeilingExceeded(RuntimeError):
     """A per-model call ceiling would be passed: refused before the transport."""
 
 
-# ------------------------------------------------------------------------------------------ key
-def read_env_key(env_path: pathlib.Path) -> str:
-    """ONLY `OPENROUTER_API_KEY` from `.env`, parsed in-process; every other line is discarded unread-into-state.
-    Never exported, printed or logged."""
-    if not env_path.is_file():
-        raise SystemExit("ABORT: .env not found at the repository root")
-    for line in env_path.read_text().splitlines():
-        s = line.strip()
-        if s.startswith("export "):
-            s = s[len("export "):].lstrip()
-        name, sep, value = s.partition("=")
-        if sep and name.strip() == "OPENROUTER_API_KEY":
-            v = value.strip().strip('"').strip("'")
-            if v:
-                return v
-    raise SystemExit("ABORT: no OPENROUTER_API_KEY in .env (the value is never printed)")
-
-
 # ------------------------------------------------------------------------------------------ spend
 class Budget:
     """In-process reserve/settle ledger with a hard cap. `arm()` is the one-shot permit the guarded transport
@@ -130,13 +114,13 @@ class Budget:
         self._armed = 0
 
     def committed(self) -> float:
-        return sum(self.settled.get(i, u) for i, u in self.reserved.items())
+        return LS.committed(self.reserved, self.settled)
 
     def reserve(self, usd: float, what: str) -> int:
         if not (math.isfinite(usd) and usd > 0):
             raise CapExceeded(f"{what}: a non-positive or non-finite reservation {usd!r} is refused (fail-closed)")
         have = self.committed()
-        if have + usd > self.cap + 1e-12:
+        if LS.over_cap(have, usd, self.cap):
             raise CapExceeded(f"{what}: committed ${have:.6f} + reservation ${usd:.6f} would exceed the "
                               f"${self.cap:.6f} cap (refused before the transport)")
         rid = len(self.reserved)
@@ -145,8 +129,7 @@ class Budget:
         return rid
 
     def settle(self, rid: int, cost: Optional[float]) -> None:
-        ok = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost) and cost >= 0
-        self.settled[rid] = float(cost) if ok else self.reserved[rid]
+        self.settled[rid] = LS.settled_cost(cost, self.reserved[rid])
 
     def consume(self) -> None:
         if self._armed <= 0:
@@ -354,7 +337,7 @@ def summarize(spec: dict, calls: list, snap_name: Optional[str]) -> dict:
          "reported_providers": uniq("provider"), "reported_models": models,
          "provider_verdicts": sorted({v["provider"] for v in ver}),
          "model_verdicts": sorted({v["model"] for v in ver}),
-         "model_dated_suffix": sorted({m != spec_slug(spec) for m in models}) if models else [],
+         "model_dated_suffix": dated_suffix_flags(models, spec_slug(spec)),
          "missing_provider": sum(v["provider"] == "missing" for v in ver),
          "missing_model": sum(v["model"] == "missing" for v in ver),
          "missing_provider_identical": sum(c["verdict"]["provider"] == "missing" for c in ident),
@@ -374,6 +357,13 @@ def summarize(spec: dict, calls: list, snap_name: Optional[str]) -> dict:
 
 def spec_slug(spec: dict) -> str:
     return spec["entry"]["slug"] if spec["entry"] else JEV["slug"]
+
+
+def dated_suffix_flags(models: list, slug: str) -> list:
+    """For the distinct reported models: whether each is the slug plus a dated `-YYYYMMDD` suffix (sorted set of
+    booleans). It used to be `model != slug`, which also flagged a MISMATCHED model as "dated" (audit item 7);
+    `U.model_matches` now decides, so a mismatch reads False here and `mismatch` in `model_verdicts`."""
+    return sorted({m != slug and U.model_matches(m, slug) for m in models}) if models else []
 
 
 def _yn(cond: Optional[bool]) -> str:
@@ -438,7 +428,8 @@ def run_live(manifest: dict, key: str, transport: Callable, *, evidence_dir: pat
 
 
 def canonical(obj) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    """The manifest hash's bytes: `OR.canonical_json` (one canonical form for every digest in the harness)."""
+    return OR.canonical_json(obj)
 
 
 def _deep_scrub(x, key):

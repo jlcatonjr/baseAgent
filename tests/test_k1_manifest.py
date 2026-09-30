@@ -10,6 +10,7 @@ import pytest
 
 from augment.backends import openrouter as OR
 from augment.backends import uniformity as U
+from augment.backends import uniformity_manifest as UM
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "experiments" / "harness" / "llm_uniformity.json"
@@ -313,15 +314,26 @@ def test_assert_session_refuses_missing_or_ambiguous_entries(manifest):
     assert issubclass(U.UniformityError, OR.ProfileMismatch)
 
 
+def _policy(manifest):
+    fs = []
+    pol = UM._check_policy(manifest, fs.append)
+    assert fs == []
+    return pol
+
+
+def _allows(manifest, *a):
+    return UM._exception_allows(_policy(manifest), *a)
+
+
 def test_exceptions_bind_the_model_not_only_the_provider(manifest):
     """R17/R18 carve-outs are keyed on (snapshot provider_name, slug rule): gpt-4o-mini's top_k exception covers
     OpenAI for that slug only, and the Anthropic seed exception on Amazon Bedrock covers anthropic/* slugs only."""
-    assert U._exception_allows("top_k", "OpenAI", "openai/gpt-4o-mini")
-    assert not U._exception_allows("top_k", "OpenAI", "openai/gpt-4o-mini-search-preview")
-    assert not U._exception_allows("top_k", "OpenAI", "openai/gpt-4o")
-    assert U._exception_allows("seed_policy", "Amazon Bedrock", "anthropic/claude-haiku-4.5")
-    assert not U._exception_allows("seed_policy", "Amazon Bedrock", "meta-llama/llama-3.1-8b-instruct")
-    assert not U._exception_allows("seed_policy", "OpenAI", "openai/gpt-4o-mini")
+    assert _allows(manifest, "top_k", "OpenAI", "openai/gpt-4o-mini")
+    assert not _allows(manifest, "top_k", "OpenAI", "openai/gpt-4o-mini-search-preview")
+    assert not _allows(manifest, "top_k", "OpenAI", "openai/gpt-4o")
+    assert _allows(manifest, "seed_policy", "Amazon Bedrock", "anthropic/claude-haiku-4.5")
+    assert not _allows(manifest, "seed_policy", "Amazon Bedrock", "meta-llama/llama-3.1-8b-instruct")
+    assert not _allows(manifest, "seed_policy", "OpenAI", "openai/gpt-4o-mini")
 
 
 def test_without_the_r18_exception_gpt_4o_mini_fails(manifest):
@@ -380,10 +392,10 @@ def test_a_top_p_exception_must_state_value_and_source(manifest, field):
     assert has(failures(manifest), "must state the documented 'value' and its 'source'")
 
 
-def test_top_p_exception_is_anthropic_on_bedrock_only():
-    assert U._exception_allows("top_p", "Amazon Bedrock", "anthropic/claude-haiku-4.5")
-    assert not U._exception_allows("top_p", "Anthropic", "anthropic/claude-haiku-4.5")
-    assert not U._exception_allows("top_p", "Amazon Bedrock", "meta-llama/llama-3.1-8b-instruct")
+def test_top_p_exception_is_anthropic_on_bedrock_only(manifest):
+    assert _allows(manifest, "top_p", "Amazon Bedrock", "anthropic/claude-haiku-4.5")
+    assert not _allows(manifest, "top_p", "Anthropic", "anthropic/claude-haiku-4.5")
+    assert not _allows(manifest, "top_p", "Amazon Bedrock", "meta-llama/llama-3.1-8b-instruct")
 
 
 def test_scoped_provider_fixed_respects_conditions(manifest):
@@ -422,3 +434,82 @@ def test_overlapping_scoped_provider_fixed_is_a_duplicate(manifest):
     row = dict(_haiku_temp_fixed(manifest), conditions=["core"])
     manifest["provider_fixed"].append(row)
     assert has(failures(manifest), "duplicate entry for ('claude-haiku-4.5'")
+
+
+# ------------------------------------------------------------------------------------------ the policy is data (K10)
+def test_the_committed_policy_equals_the_former_framework_tables(manifest):
+    """The allowed-exception tables that K10 step 4 moved out of augment/ into the manifest, unchanged."""
+    anthropic = {("Anthropic", "anthropic/"), ("Amazon Bedrock", "anthropic/")}
+    mini = {("OpenAI", "openai/gpt-4o-mini")}
+    pol = _policy(manifest)
+    assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic | mini, "top_k": mini,
+                              "top_p": {("Amazon Bedrock", "anthropic/")}}
+    assert pol["scoped"] == {"top_p": ("t0",)}
+    assert not any(hasattr(M, n) for M in (U, UM) for n in ("POLICY_EXCEPTIONS_ALLOWED", "POLICY_EXCEPTIONS_SCOPE"))
+
+
+def test_without_a_policy_no_exception_is_allowed(manifest):
+    del manifest["allowed_exceptions"]
+    fs = failures(manifest)
+    for par in ("seed_policy", "min_p", "top_k", "top_p"):
+        assert has(fs, f"no policy exception is allowed for {par!r}")
+    assert has(fs, "gpt-4o-mini/core", "top_k is neither sent") and has(fs, "claude-haiku-4.5/t0", "top_p is neither")
+
+
+def test_a_policy_rule_widened_to_another_provider_is_what_the_manifest_says(manifest):
+    """The mechanism enforces whatever the approved policy states: dropping the R18 rules removes the carve-out."""
+    pol = manifest["allowed_exceptions"]
+    pol["rules"] = [r for r in pol["rules"] if r["provider_name"] != "OpenAI"]
+    fs = failures(manifest)
+    assert has(fs, "no policy exception is allowed for 'top_k'") and has(fs, "gpt-4o-mini/core", "top_k is neither")
+
+
+@pytest.mark.parametrize("rule,why", [
+    ({"slug_rule": ""}, "'slug_rule' must be a vendor prefix"),
+    ({"slug_rule": "/"}, "'slug_rule' must be a vendor prefix"),
+    ({"slug_rule": "*"}, "'slug_rule' must be a vendor prefix"),
+    ({"slug_rule": "openai/gpt-4o-mini/x"}, "'slug_rule' must be a vendor prefix"),
+    ({"provider_name": ""}, "'provider_name' is required"),
+    ({"parameter": "repetition_penalty"}, "not a standard parameter"),
+    ({"scope": "all"}, "unknown key(s) ['scope']"),
+])
+def test_malformed_policy_rules_fail_and_allow_nothing(manifest, rule, why):
+    r = next(x for x in manifest["allowed_exceptions"]["rules"] if x["parameter"] == "top_k")
+    r.update(rule)
+    fs = failures(manifest)
+    assert has(fs, "allowed_exceptions.rules[", why)
+    assert has(fs, "gpt-4o-mini/core", "top_k is neither sent")          # the malformed rule covers nothing
+
+
+def test_the_policy_must_be_approved(manifest):
+    manifest["allowed_exceptions"]["approver"] = ""
+    fs = failures(manifest)
+    assert has(fs, "allowed_exceptions: an 'approver' and an ISO 'date' are required")
+    assert has(fs, "no policy exception is allowed for 'seed_policy'")   # an unapproved policy allows nothing
+
+
+def test_duplicate_rule_and_unknown_policy_key(manifest):
+    pol = manifest["allowed_exceptions"]
+    pol["rules"].append(dict(pol["rules"][0]))
+    pol["wildcards"] = True
+    fs = failures(manifest)
+    assert has(fs, "duplicate rule") and has(fs, "allowed_exceptions: unknown key(s) ['wildcards']")
+
+
+def test_condition_scoping_is_policy_data(manifest):
+    pol = manifest["allowed_exceptions"]
+    pol["condition_scoped"] = {"top_p": []}
+    fs = failures(manifest)
+    assert has(fs, "allowed_exceptions.condition_scoped.top_p", "non-empty list")
+    assert has(fs, "no policy exception is allowed for 'top_p'")         # a malformed scope allows nothing
+    pol["condition_scoped"] = {"top_p": ["core"]}                         # widening the scope is a policy change
+    assert has(failures(manifest), "a top_p exception must be scoped to exactly conditions ['core']")
+    # without the scope rule the t0-scoped value/source exception is refused: value/source need a scoped parameter
+    pol["condition_scoped"] = {}
+    assert has(failures(manifest), "'value'/'source' apply only to a scoped exception")
+
+
+def test_uniformity_reexports_the_manifest_checker():
+    for n in ("check_manifest", "assert_session", "load_manifest", "UniformityError", "STANDARD_PARAMS",
+              "MANIFEST_SCHEMA"):
+        assert getattr(U, n) is getattr(UM, n)

@@ -9,9 +9,10 @@ any key. Run it only after the `@security` key-handling review (P2 step 8a) has 
 
 What `--live` does
 ------------------
-1. Reads the OpenRouter key by parsing the repo-root `.env` INSIDE this process (`OPENROUTER_API_KEY=` or
-   `openrouter_API_KEY=`). The key is passed to the backends as an argument; it is never exported to the
-   environment, printed, logged, or written to the ledger/receipts.
+1. Reads the OpenRouter key by parsing the repo-root `.env` INSIDE this process, with the reader shared with the K2
+   preflight (`experiments/harness/_live_spend.py`): ONLY `OPENROUTER_API_KEY=` (the lower-case variant this script
+   once accepted is dropped; see `_live_spend`). The key is passed to the backends as an argument; it is never
+   exported to the environment, printed, logged, or written to the ledger/receipts.
 2. Chat: 3 calls to `meta-llama/llama-3.1-8b-instruct` pinned to `deepinfra/fp8` (fallbacks off, parameters
    required, temperature 0.0, max_tokens 8) through `CapabilityManager` (the canonical mediated path). Each
    receipt must name the pinned provider as the served one and record the response `model`.
@@ -54,6 +55,8 @@ if str(REPO) not in sys.path:
 
 from augment.backends import openrouter as OR          # noqa: E402
 from augment.manager import CapabilityManager          # noqa: E402
+from experiments.harness import _live_spend as LS      # noqa: E402
+from experiments.harness._live_spend import read_env_key   # noqa: E402,F401  (shared; tests patch it here)
 
 CAP_USD = 0.40
 LLAMA = "meta-llama/llama-3.1-8b-instruct"
@@ -67,23 +70,6 @@ N_CHAT, N_JEV = 3, 3
 KEVIN_PRICES = REPO / "Projects/AgenticCapital/experiment1/results/pricing/openrouter_models_20260929.json"
 KEVIN_PROMPTS = REPO / "Projects/AgenticCapital/experiment1/sim/prompts.py"
 DEFAULT_LEDGER = REPO / "tmp" / "a12-preflight" / "ledger.jsonl"
-
-
-# ------------------------------------------------------------------------------------------ key
-def read_env_key(env_path: pathlib.Path) -> str:
-    """The OpenRouter key from `.env`, parsed in-process. Never exported, printed or logged."""
-    if not env_path.is_file():
-        raise SystemExit(f"ABORT: {env_path.name} not found at the repository root")
-    for line in env_path.read_text().splitlines():
-        s = line.strip()
-        if s.startswith("export "):
-            s = s[len("export "):].lstrip()
-        name, sep, value = s.partition("=")
-        if sep and name.strip() in ("OPENROUTER_API_KEY", "openrouter_API_KEY"):
-            v = value.strip().strip('"').strip("'")
-            if v:
-                return v
-    raise SystemExit("ABORT: no OPENROUTER_API_KEY in .env (the value is never printed)")
 
 
 # ------------------------------------------------------------------------------------------ prices
@@ -152,7 +138,7 @@ class Ledger:
                 res[r["id"]] = r["usd"]
             elif r["j"] == "settle":
                 settled[r["id"]] = r["usd"]
-        return sum(settled.get(i, u) for i, u in res.items())
+        return LS.committed(res, settled)
 
     def committed(self) -> float:
         with self._locked() as f:
@@ -161,7 +147,7 @@ class Ledger:
     def reserve(self, usd: float, what: str) -> str:
         with self._locked() as f:
             have = self._committed(f.readlines())
-            if have + usd > self.cap + 1e-12:
+            if LS.over_cap(have, usd, self.cap):
                 raise SystemExit(f"REFUSED before calling ({what}): committed ${have:.6f} + reservation ${usd:.6f} "
                                  f"would exceed the ${self.cap:.2f} cap")
             rid = f"{time.time_ns()}"
@@ -324,9 +310,9 @@ def main(argv=None) -> int:
 
 
 def negative_settlement(usage: dict, reserved: float) -> float:
-    """The negative call settles at its reported `usage.cost`, else at its reservation (never at $0)."""
-    c = usage.get("cost") if isinstance(usage, dict) else None
-    return float(c) if isinstance(c, (int, float)) and not isinstance(c, bool) else reserved
+    """The negative call settles at its reported `usage.cost`, else at its reservation (never at $0). Shared rule
+    (`_live_spend.settled_cost`): a non-finite or negative reported cost also settles at the reservation."""
+    return LS.settled_cost(usage.get("cost") if isinstance(usage, dict) else None, reserved)
 
 
 def ensure_no_key(text: str, key: str) -> None:

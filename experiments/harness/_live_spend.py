@@ -1,0 +1,60 @@
+"""experiments.harness._live_spend — the key reader and the spend-cap core shared by the live preflights
+(`k2_preflight.py`, `a12_live_preflight.py`; K10 step 4).
+
+Stdlib only; no network. Nothing here runs on import, and nothing here reads or writes `os.environ`.
+
+  * `read_env_key(env_path)` — ONLY `OPENROUTER_API_KEY` from a `.env` file, parsed in-process (an optional
+    `export ` prefix and surrounding quotes are accepted). Every other line is discarded without being kept. The key
+    is returned to the caller, which passes it to a backend as `key=`; it is never exported, printed or logged, and
+    an abort message never contains it.
+    The A12 script used to accept the lower-case variant `openrouter_API_KEY` too. Its behaviour does not depend on
+    it: it is a one-shot whose evidence (`a12_preflight_2026-09-29.json`) is already written, and the K2 preflight,
+    run later against the same `.env`, read the upper-case name only. So the variant is dropped: one name, one
+    reader.
+  * `committed(reserved, settled)` — the spend a cap is checked against: every reservation counts at its settled
+    cost when settled, else at the reservation itself (a crash or an error mid-call keeps its reservation).
+  * `over_cap(have, usd, cap)` — True when committing `usd` more on top of `have` would pass `cap` (1e-12 slack
+    for float sums). Callers refuse BEFORE the transport when it is True.
+  * `settled_cost(cost, reservation)` — a reported `usage.cost` if it is a finite non-negative number (not a bool),
+    else the reservation (never $0 for a missing or malformed report).
+"""
+from __future__ import annotations
+
+import math
+import pathlib
+
+__all__ = ["KEY_NAME", "read_env_key", "committed", "over_cap", "settled_cost"]
+
+KEY_NAME = "OPENROUTER_API_KEY"
+CAP_SLACK = 1e-12
+
+
+def read_env_key(env_path: pathlib.Path) -> str:
+    """ONLY `OPENROUTER_API_KEY` from `.env`, parsed in-process. Never exported, printed or logged."""
+    env_path = pathlib.Path(env_path)
+    if not env_path.is_file():
+        raise SystemExit(f"ABORT: {env_path.name} not found at the repository root")
+    for line in env_path.read_text().splitlines():
+        s = line.strip()
+        if s.startswith("export "):
+            s = s[len("export "):].lstrip()
+        name, sep, value = s.partition("=")
+        if sep and name.strip() == KEY_NAME:
+            v = value.strip().strip('"').strip("'")
+            if v:
+                return v
+    raise SystemExit(f"ABORT: no {KEY_NAME} in .env (the value is never printed)")
+
+
+def committed(reserved: dict, settled: dict) -> float:
+    """Sum over reservations: the settled cost when settled, else the reservation."""
+    return sum(settled.get(i, u) for i, u in reserved.items())
+
+
+def over_cap(have: float, usd: float, cap: float) -> bool:
+    return have + usd > cap + CAP_SLACK
+
+
+def settled_cost(cost, reservation: float) -> float:
+    ok = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost) and cost >= 0
+    return float(cost) if ok else reservation
