@@ -265,3 +265,10 @@ Regenerating from `6301d45` added `ztree-expert.toml` (40 files) and left the ot
 a `@security` CONDITIONAL PASS with conditions verified. Two items are still open here: Codex skills, which
 await a skills-only emission path in agentteams (Claude-source interop would also re-render the agents), and
 pinned sync, which is available but not initialized.
+
+**Update 3, 2026-09-29.** agentteams PR #71 (`5b121c1`) added a skills-only emission mode. baseAgent
+emitted `.agents/skills/{recall,code-recall,tool-pandoc}/SKILL.md` from `.claude/skills/` under a
+`@security` CONDITIONAL PASS: exactly 3 new files, 0 tracked files modified, and the output byte-identical to a
+scratch run. The front matter is `name` plus a JSON-quoted `description`. The scan found only 3 low
+`unresolved-manual` placeholders in `tool-pandoc`, inherited from its source. The only item still open is
+pinned sync, which is available upstream but not initialized.
