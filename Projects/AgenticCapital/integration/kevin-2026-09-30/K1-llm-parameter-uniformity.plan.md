@@ -3,8 +3,10 @@
 - **Parent:** `00-metaplan.md` · **Branch:** `ac-k-harness` (after K3's commits) · **Status:** REVISED v3,
   current through K6-decisions R20 (v2 followed the `@adversarial`, `@conflict-auditor`, `@technical-validator`
   and `@security` reviews, 2026-09-30). Code done (`af775ca`, `b15280b`; manifest rows `86e073d`, `fbb6513`,
-  `7db14cb`). Open: steps 8–11 (`@code-hygiene` PASS-with-findings, non-blocking; `@adversarial` and
-  `@conflict-auditor` merge reviews pending)
+  `7db14cb`). `@code-hygiene` PASS-with-findings; its follow-ups closed by `1992027` (K10 step 4: checker
+  split into `uniformity_manifest.py`, policy moved into the manifest's `allowed_exceptions` block). Open: steps
+  8–11 (`@adversarial` and `@conflict-auditor` post-merge reviews are K10 step 7); the post-merge code-review
+  fixes, including the independent policy pin (B2), in progress
 - **Source:** operator directive (Jim, 2026-09-30); Kevin's letter L2 (the expected-service check) and L7 (the
   shallow copy); round 7 ("a plan made before a model change could authorize runs after it").
 
@@ -76,14 +78,21 @@ documented default, no reported value) is unknown and does not conform (R11).
   - `policy_exceptions`: Jim-approved carve-outs (parameter, provider names, optional conditions, reason,
     approver, date): R12/R17 (Claude on Bedrock: `seed_policy`, `min_p`), R18 (OpenAI: `top_k`, `min_p`), R20
     (Bedrock, condition `t0` only: `top_p` at its documented 0.999). They are policy, not deviations (§8).
+  - `allowed_exceptions` (since `1992027`): the operator-approved policy, the **only** exceptions
+    `check_manifest` accepts. Each rule binds a standard parameter to a snapshot `provider_name` and a model slug
+    rule (a vendor prefix ending in `/`, or one exact slug); `condition_scoped` pins `top_p` to `t0`. It was moved
+    out of code, with enforcement unchanged. Because the policy now sits in the same file as the entries it
+    governs, an **independent sha256 pin** of the block in a code-reviewed file is being added (post-merge review
+    B2, in progress).
   - `coverage`: which code paths the guarantee covers (below).
   - The manifest is **outside Kevin's pinned set**, so its values can change without a re-pin. K5's manifest
     offers Kevin the option to pin it.
-  - Pure checker `augment/backends/uniformity.py::check_manifest()`: it rebuilds every backend offline and fails
+  - Pure checker `check_manifest()`, in `augment/backends/uniformity_manifest.py` since `1992027` and
+    re-exported from `augment/backends/uniformity.py`: it rebuilds every backend offline and fails
     on a digest mismatch; a standard parameter that is neither sent, nor recorded in `provider_fixed`, nor
     covered by a policy exception; a `provider_fixed` value that is unsourced, unknown or unequal to the
-    standard; a stale `provider_fixed` entry
-    (the endpoint now accepts the parameter); a snapshot sha mismatch; or an unknown key.
+    standard; a policy exception that the `allowed_exceptions` block does not allow; a stale `provider_fixed`
+    entry (the endpoint now accepts the parameter); a snapshot sha mismatch; or an unknown key.
 - **X5 Session assertion (G8).** `uniformity.assert_session(backend, manifest, variant)` raises unless the
   backend's `params_digest` and `context_digest` equal the manifest's. Each worker process calls it when it
   starts and on every resumption. It is written for our drivers (K2's preflight, the battery's strict path) and
@@ -136,7 +145,7 @@ documented default, no reported value) is unknown and does not conform (R11).
 | 1 | orchestrator | Confirm K3 has landed on `ac-k-harness`; rebase | branch state | K3 |
 | 2 | primary-producer | X1 + tests: after construction, mutating the caller's profile, nested `reasoning` or snapshot changes neither `.profile` nor `effective_settings()` nor any sent body | `openrouter.py`, `tests/test_openrouter_uniformity.py` | 1 |
 | 3 | primary-producer | X2 + X3 + tests: mutating `_settings`, the headers or the URL by reflection makes the next `answer()` raise, and a recording transport shows it was never called; a code-only change moves `context_digest` but not `params_digest`; the key never appears in either digest or in `effective_settings()` | same | 2 |
-| 4 | primary-producer | `uniformity.py`: X4 checker, X5 `assert_session`, X8, with tests (every seeded defect fails) | `augment/backends/uniformity.py`, tests | 3 |
+| 4 | primary-producer | `uniformity.py`: X4 checker, X5 `assert_session`, X8, with tests (every seeded defect fails) | `augment/backends/uniformity.py` (checker split into `uniformity_manifest.py` in `1992027`), tests | 3 |
 | 5 | primary-producer | Manifest schema (`standard` with conditions, `provider_fixed`, `policy_exceptions`, `coverage`), plus rows for the existing chat variant (llama-3.1-8b); K2 adds the rest from its conformance table. Jev is its own declared condition and is left out of the manifest (manifest `note`) | `experiments/harness/llm_uniformity.json` | 4, Jim's recorded decisions (K6 §4–§5: R1, R11, R12, R15, R17, R18, R20) |
 | 6 | primary-producer | X6: Node `strictProfile` (chat + Jev + reasoning); parity test over every manifest variant; golden test that the battery's default path is unchanged | `openrouter_backend.mjs` (opt-in only), `tests/test_request_parity_py_node.py` | 3, 5 |
 | 7 | primary-producer | X7 script + an offline fixture test (blocking vs advisory) | `experiments/harness/check_snapshot_drift.py`, test | 4 |
@@ -217,9 +226,15 @@ changes are **provisional**: Kevin approves or edits them through the K8a memo.
 - **R11, unknown fails closed:** the value of a parameter that is not sent must be known, from a documented
   default or a value the response reports. If it cannot be determined, the provider is not accepted. "The API
   has no such parameter" does not conform by inference alone.
-- **Policy exceptions** (`policy_exceptions`, approver Jim, 2026-09-30; not deviations):
-  - R12, narrowed by R17: Claude on `amazon-bedrock/global` — `seed_policy` and `min_p`, the two values
-    documented nowhere;
+- **Policy exceptions: three groups** (approver Jim, 2026-09-30; not deviations). The variants'
+  `policy_exceptions` hold five entries and the `allowed_exceptions` block seven rules; both express the same
+  three groups:
+  - R12, narrowed by R17: Claude — `seed_policy` and `min_p`, the two values documented nowhere. On the roster
+    this applies to haiku @ `amazon-bedrock/global`. **Scope, recorded explicitly:** `allowed_exceptions` admits
+    the pair for any `anthropic/` slug with `provider_name` "Amazon Bedrock" **or "Anthropic"** (Anthropic's
+    first-party endpoint). Rationale: R12 ("We need to be able to use Anthropic") applies to Anthropic models
+    generally, not to one host. The first-party endpoint is still not usable today: `top_k` has no documented
+    default there, so it fails R11 (`K2-conformance-table.md` note c). No code change;
   - R18: gpt-4o-mini @ `openai` — `top_k` and `min_p` (no OpenAI-hosted model accepts either);
   - R20: haiku @ `amazon-bedrock/global`, condition `t0` only — `top_p` takes Bedrock's documented default
     0.999 instead of 1, because temperature 0 must be sent alone.

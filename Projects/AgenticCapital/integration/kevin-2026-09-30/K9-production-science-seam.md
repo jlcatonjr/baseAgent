@@ -1,7 +1,7 @@
 # K9 step 2: production/science seam map (Experiment 1 v11)
 
 - **Status:** DRAFT for Kevin to approve or edit (2026-09-30). This is a read-only analysis; nothing has moved.
-- **Code analysed:** Kevin's v11 (`251b39c`, merged `--no-ff` into local `main` as `7a22221`, not yet pushed).
+- **Code analysed:** Kevin's v11 (`251b39c`, merged `--no-ff` into `main` as `7a22221`; pushed to `origin/main` at `402f426`).
   Paths below are relative to `Projects/AgenticCapital/experiment1/`; harness paths are relative to the repo
   root.
 - **Rule:** Kevin keeps the science (market worlds, prompts, the per-period checks that mirror the Lean

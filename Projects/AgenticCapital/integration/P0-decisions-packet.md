@@ -65,7 +65,7 @@
 
 ## F. Addendum: Kevin's answers and the decisions that followed (2026-09-30)
 
-Recorded from Kevin's letters of 2026-09-30. Nothing above is rewritten.
+Recorded from Kevin's letters of 2026-09-30: five answers to rows that were open in this packet, plus three items already decided or closed (the cost-source marking, `run_controls.py`, attribution). Nothing above is rewritten.
 
 | Row (above) | Kevin's answer (2026-09-30) | Status |
 |---|---|---|

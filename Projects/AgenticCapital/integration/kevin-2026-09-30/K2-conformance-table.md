@@ -5,7 +5,7 @@
   was checked by `agentteams.research.verify`, because this project has no chat-completion integration wired to
   it. Every doc-derived value reads as "according to [S#]". A source documents what a provider *says*. It does
   not prove that the served endpoint behaves that way. Rev 3 adds no external source; its new facts come from the
-  preflight evidence on disk ([E1]) and the manifest (`experiments/harness/llm_uniformity.json`).
+  preflight evidence on disk ([E1]; the haiku t0 check [E2], added after K10) and the manifest (`experiments/harness/llm_uniformity.json`).
 - **Standard (K1 §8, provisional; manifest `standard.conditions`):**
   - temperature 1.0 in condition `core`, 0.0 in condition `t0`;
   - `top_p` 1;
@@ -18,9 +18,15 @@
 - **Rule R11:** for every standard parameter that is **not sent**, the actual value must be **known**, either
   from a documented default or from a value the response reports. Otherwise the provider is not accepted. "The
   API has no such parameter" does not conform by inference.
-- **Policy exceptions** (Jim, 2026-09-30; recorded in the manifest's `policy_exceptions`, not as deviations):
-  - **R12, narrowed by R17:** Claude on `amazon-bedrock/global`, `seed` and `min_p` (the two values documented
-    nowhere);
+- **Policy exceptions: three groups** (Jim, 2026-09-30; not deviations). The variants' `policy_exceptions`
+  record five entries, and the manifest's operator-approved `allowed_exceptions` block (moved there from code in
+  `1992027`; an independent sha256 pin in a code-reviewed file is in progress) holds seven rules. Both express
+  these three groups:
+  - **R12, narrowed by R17:** Claude `seed` and `min_p` (the two values documented nowhere). Used on the roster
+    for haiku @ `amazon-bedrock/global`. **Scope:** the `allowed_exceptions` rules admit this pair for any
+    `anthropic/` slug with `provider_name` "Amazon Bedrock" **or "Anthropic"** (first-party), because R12 ("We
+    need to be able to use Anthropic") applies to Anthropic models generally. The first-party endpoint is still
+    not usable today: it would fail R11 on `top_k` (no documented default, note c);
   - **R18:** gpt-4o-mini @ `openai`, `top_k` and `min_p` (no OpenAI-hosted model accepts either);
   - **R20:** haiku @ `amazon-bedrock/global`, condition `t0` only, `top_p` at Bedrock's documented 0.999 [S20].
 - **Cell codes:**
@@ -40,7 +46,7 @@
 | `mistralai/mistral-nemo` @ `deepinfra/fp8` | sent | sent | sent / sent | sent 0 = off [S26, S13] | sent 0 = disabled [S26] | sent | sent | none [S16, S19] | fp8 [S19] | **Conforms**; P1 passed [E1] |
 | `mistralai/mistral-small-3.2-24b-instruct` @ `deepinfra/fp8` | sent (note e) | sent | sent / sent | sent 0 = off [S26] | sent 0 = disabled [S26] | sent | sent (endpoint cap 16,384 [S30]) | none: `reasoning: null` [S16]; no `reasoning` param [S30] | fp8, status 0 [S30] | **Conforms**; P1 passed [E1] |
 | `openai/gpt-4o-mini` @ `openai` | sent | sent | sent / sent | not accepted ("Not available for OpenAI models" [S24]); **exception (R18)** | not accepted [S30]; **exception (R18)** | sent | sent (`max_tokens` [S30]) | none: `reasoning: null` [S16] | n/a (closed) | **Conforms with exception (R18)**: `top_k` and `min_p` carved out (note h); P4 passed [E1] |
-| `anthropic/claude-haiku-4.5` @ `amazon-bedrock/global` | `core`: **known = 1 when omitted** [S20] (note a); `t0`: sent 0 (R20) | `core`: sent (1); `t0`: not sent, **known = 0.999** [S20], **exception (R20, t0 only)** | not accepted [S19]; **known = 0**: "Ignored" [S21], counted as documented 0 by Jim's ruling (R17; note b) | not sent; **known = disabled by default** [S20] (R17; note c) | no such param [S8]; **exception (R17)** | no seed param [S8, S19]; **exception (R12/R17)** | sent | off: no `thinking` field means off [S10]; P3 saw no thinking output [E1] | n/a (closed) | **Conforms with exceptions**: R17 (`seed`, `min_p`); R20 (`top_p` in `t0`). `core` passed P3 [E1]; **`t0` not yet run live** (§3) |
+| `anthropic/claude-haiku-4.5` @ `amazon-bedrock/global` | `core`: **known = 1 when omitted** [S20] (note a); `t0`: sent 0 (R20) | `core`: sent (1); `t0`: not sent, **known = 0.999** [S20], **exception (R20, t0 only)** | not accepted [S19]; **known = 0**: "Ignored" [S21], counted as documented 0 by Jim's ruling (R17; note b) | not sent; **known = disabled by default** [S20] (R17; note c) | no such param [S8]; **exception (R17)** | no seed param [S8, S19]; **exception (R12/R17)** | sent | off: no `thinking` field means off [S10]; P3 saw no thinking output [E1] | n/a (closed) | **Conforms with exceptions**: R17 (`seed`, `min_p`); R20 (`top_p` in `t0`). `core` passed P3 [E1]; `t0` passed P5 [E2] (§3) |
 | `typesafe/jev-1.13` @ `typesafe` | — | — | — | — | — | — | — | — | unknown [S19] | **Outside the standard: its own declared condition.** The endpoint lists **no** supported parameters (`supported_parameters: []` [S19]), so it takes no sampling settings and none is sent. It is a structured-decision model, not a chat sampler [S19]. R11 does not apply. Its condition is recorded as declared, not as conforming, and it is not in the manifest. The preflight call reported both provider and model [E1] |
 
 **Notes.**
@@ -132,7 +138,7 @@
    the DeepInfra pins [E1]. OpenRouter's `min_p` default is 0.0 [S13]. DeepInfra's `repetition_penalty`
    (outside the standard) defaults to 1, i.e. neutral [S26].
 
-## 3. Live preflight results (2026-09-30) and the open check
+## 3. Live preflight results (2026-09-30) and the t0 check
 
 The K2 preflight ran 25 calls: 6 chat models × 4 (llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b,
 qwen3-14b, gpt-4o-mini, haiku) plus Jev × 1. Run seed 20260930. Actual spend **$0.00424895** (`usage.cost`)
@@ -151,10 +157,11 @@ against a computed cap of **$0.033473** (ceiling $0.30) [E1].
 - **P4 (passed).** gpt-4o-mini accepted the full sent set, including `seed` and `max_tokens`, and reported
   `system_fingerprint`: two values across 4 calls (`fp_0b9898f509`, `fp_7fd239739d`), advisory; `check_receipt`
   counts them.
-- **Open: P5, haiku `t0` (R20), not yet run live.** The t0 variant was added after the preflight script
-  (`86e073d`). Before any t0 screen, one live call must show that Bedrock accepts temperature 0 alone without a
-  400, is served by Amazon Bedrock, and returns no thinking output. `top_p` 0.999 is not observable and rests on
-  [S20]. The call needs its own `@security` clearance.
+- **P5 (passed), haiku `t0` (R20).** The t0 variant was added after the preflight script (`86e073d`), so it was
+  checked separately, under its own `@security` clearance (K10 step 5; wrapper `53549ad`, evidence `2df4b73`)
+  [E2]. Bedrock accepted temperature 0 alone with no 400, the calls were served by Amazon Bedrock, and no thinking
+  output returned (0 reasoning tokens). 4 calls, $0.003037 (`usage.cost`). Total spend under the K2 ceiling:
+  $0.007286 of $0.30. `top_p` 0.999 is not observable and rests on [S20].
 - **Not settleable by any preflight:** values no response reports (haiku's `min_p` and seed; gpt-4o-mini's
   `top_k` and `min_p`) [S8, S23, S24, S25]. They are covered by R12/R17 and R18.
 - **Possible avenue:** OpenRouter's Logs page lists "Upstream Requests" [S31]. Whether it shows the forwarded
@@ -172,7 +179,12 @@ against a computed cap of **$0.033473** (ceiling $0.30) [E1].
 
 - **[E1]** K2 live preflight evidence, 2026-09-30 (commit `fbb6513`):
   `experiments/harness/evidence/k2_preflight_2026-09-30.strings.md` and
-  `experiments/harness/evidence/k2_preflight_2026-09-30.json.gz`.
+  `experiments/harness/evidence/k2_preflight_2026-09-30.json.gz`. **Manifest binding:** the `.json.gz` records
+  the `manifest_sha256` of `experiments/harness/llm_uniformity.json` at `86e073d` (the run commit). Later
+  manifest changes postdate it: the R20 t0 rows (`7db14cb`), the `allowed_exceptions` block (`1992027`) and
+  digest rebuilds. [E1] binds that earlier manifest, not the current one.
+- **[E2]** K10 haiku t0 live check, 2026-09-30 (wrapper `53549ad`, evidence commit `2df4b73`):
+  `experiments/harness/evidence/k10_haiku_t0_2026-09-30.strings.md` and `k10_haiku_t0_2026-09-30.json.gz`.
 - **[S1]** OpenAI, "Using GPT-5.2", GPT-5.2 parameter compatibility.
   <https://developers.openai.com/api/docs/guides/latest-model/gpt-5.2>.
 - **[S2]** OpenAI, "Using GPT-5". <https://developers.openai.com/api/docs/guides/latest-model/gpt-5>.
@@ -239,6 +251,6 @@ against a computed cap of **$0.033473** (ceiling $0.30) [E1].
 - `python -m agentteams.research search` was challenged by the search backend for the Anthropic and Vertex
   queries. Its forum hits were not used (not primary).
 - No API key was used, no `.env` was read, and no paid call was made for the documentary research. The paid
-  calls are the K2 preflight's alone ([E1]).
+  calls are the K2 preflight's ([E1]) and the K10 haiku t0 check's ([E2]).
 - [S5], [S11] and [S15] from rev 1 are no longer cited and were removed. Rev 3 adds [E1] (on-disk evidence) and
   no new external URL.

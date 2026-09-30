@@ -1,8 +1,8 @@
 # K9: Take over Experiment 1's production layer, then converge it with the harness
 
 - **Parent:** `00-metaplan.md` · **Branch:** `ac-k9-production` · **Status:** DRAFT v1 (2026-09-30), current
-  through K6-decisions R20. Steps 1–2 done (v11 `251b39c` merged as-is into local `main` at `7a22221`, not
-  pushed; the seam in `K9-production-science-seam.md`, `fec381c`). Step 3 waits on Kevin's approval of the seam
+  through K6-decisions R20. Steps 1–2 done (v11 `251b39c` merged as-is into `main` at `7a22221`, pushed at
+  `402f426`; the seam in `K9-production-science-seam.md`, `fec381c`). Step 3 waits on Kevin's approval of the seam
   items K-a to K-e (asked in the K8a memo)
 - **Source:** Kevin's second letter (2026-09-30), option 1, selected by Jim (K6-decisions §4, R7): "Take over our
   production layer and maintain it as part of the harness." Kevin keeps the science side: the market worlds,
@@ -48,7 +48,7 @@ the seam inside `ac_sim.py`, is step 2's output, and Kevin approves it.
 
 | Step | Agent | Action | Outputs | Depends on |
 |---|---|---|---|---|
-| 1 | orchestrator | Kevin pushes v11 as a branch (round 8 is on hold); done: `251b39c`, merged into local `main` at `7a22221`, not pushed (it goes up with the K8a memo, R10). Intake on the security terms carried over from the superseded K7 plan: security scan, then an as-is merge, then the 136 tests in a clean, keyless, offline worktree. If Kevin confirms the echoed key was real, scan v11 and Kevin's records for it here (K3) | v11 on `main`; intake record | Kevin's push |
+| 1 | orchestrator | Kevin pushes v11 as a branch (round 8 is on hold); done: `251b39c`, merged into `main` at `7a22221` and pushed with the K8a memo (`402f426`, R10). Intake on the security terms carried over from the superseded K7 plan: security scan, then an as-is merge, then the 136 tests in a clean, keyless, offline worktree. If Kevin confirms the echoed key was real, scan v11 and Kevin's records for it here (K3) | v11 on `main`; intake record | Kevin's push |
 | 2 | primary-producer (read-only analysis) | Map production vs science in v11, file by file and function by function, including the seam inside `ac_sim.py`. Propose the interface (e.g. production calls `world.step(client)`, science never touches the journal or the coordinator) | `K9-production-science-seam.md` → Kevin approves or edits | 1 |
 | 3 | primary-producer | Move the production layer into the harness tree, e.g. `experiments/production/` (package name to be agreed), with **no behaviour change**. Kevin's science imports it. The 136 tests pass unchanged, or with mechanical import-path edits only, each approved by Kevin | package, test run record | 2 (Kevin's OK on the seam, K-a to K-e), K5 sequencing |
 | 4 | primary-producer | Converge, one mechanism per commit, keeping all 136 tests green: (a) the backends → `harness-a12-v2` sealed backends; (b) `assert_session` in the coordinator and workers; (c) `params_digest` into the manifest, plan approval and `MODEL_STATE.json`; (d) the drift reader → `check_receipt`; (e) conformance table (K2) as a screen precondition (only the gate; screen admission, call ceilings, the pilot/confirmatory entry points, the model roster, `temperature` and `max_tokens` stay pre-registered science choices, and any value we set is a provisional science decision that Kevin reviews); (f) cost settlement → `endpoint_tariff()` and `usage_invalid` (replacing Kevin's raw-response read); (g) where the harness already has an equivalent (CapabilityManager budgets, battery receipts), unify only if the tests stay green, else keep Kevin's | commits + tests for each | 3, K1, K3 |

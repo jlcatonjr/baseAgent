@@ -3,7 +3,8 @@
 - **Parent:** `00-metaplan.md` · **Branch:** `ac-k-harness` · **Status:** REVISED v3, current through
   K6-decisions R20 (v2 followed the `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security`
   reviews, 2026-09-30). Steps 1–9 done: snapshots `171b144`; roster rows and preflight script `86e073d`; live
-  preflight evidence `fbb6513`; haiku t0 row `7db14cb`. **Open:** step 10, the haiku t0 pre-screen check (§9)
+  preflight evidence `fbb6513`; haiku t0 row `7db14cb`. Step 10, the haiku t0 pre-screen check (§9), **done**
+  under K10 step 5 (wrapper `53549ad`, evidence `2df4b73`): PASS, 4 calls, $0.003037
 - **Source:** Kevin's letter L8. Before any model's screen, Kevin needs a frozen endpoint snapshot for every
   model to be run, and the exact provider and model strings each API reports.
 
@@ -31,7 +32,7 @@
 | mistral-nemo | `mistralai/mistral-nemo` @ `deepinfra/fp8` | R3 | conforms; P1 |
 | mistral-small-3.2-24b | `mistralai/mistral-small-3.2-24b-instruct` @ `deepinfra/fp8` | R14 | conforms; P1 |
 | gpt-4o-mini (small closed slot) | `openai/gpt-4o-mini` @ `openai` | R13, R18 | conforms with the R18 exception (`top_k`, `min_p`); P4 |
-| claude-haiku-4.5 (frontier) | `anthropic/claude-haiku-4.5` @ `amazon-bedrock/global` | R17 (replacing R6's `anthropic` pin), R20 | conforms with the R17 exception (`seed`, `min_p`) and, in `t0` only, the R20 exception (`top_p` 0.999). Core confirmed by P3; **t0 not yet run live** (§9) |
+| claude-haiku-4.5 (frontier) | `anthropic/claude-haiku-4.5` @ `amazon-bedrock/global` | R17 (replacing R6's `anthropic` pin), R20 | conforms with the R17 exception (`seed`, `min_p`) and, in `t0` only, the R20 exception (`top_p` 0.999). Core confirmed by P3; t0 confirmed by the step-10 live check (§9; `experiments/harness/evidence/k10_haiku_t0_2026-09-30.strings.md`) |
 | Jev | `typesafe/jev-1.13` @ `typesafe` | — | its own declared condition, outside the standard and the manifest; one preflight call (reports both strings) |
 
 Kevin's L8 list is superseded in part: `qwen-2.5-7b` was dropped (R4, R14: no stated quantization);
@@ -65,7 +66,7 @@ qualify, preference goes to:
 | 7 | orchestrator | Run K1's drift check (blocking fields must pass), then the preflight | `experiments/harness/evidence/k2_preflight_2026-09-30.json` | 6, K6-D5 approved |
 | 8 | primary-producer | Strings table, per model: the requested tag; the reported provider (vs `provider_name`); the reported model (vs the slug, dated suffix or not); how many receipts lacked each field; `system_fingerprint`; reasoning tokens; actual cost, with estimates labelled | table in the evidence file, and in K5's manifest | 7 |
 | 9 | `@technical-validator` | Check every string in the table against the evidence JSON | findings | 8 |
-| 10 | orchestrator | Haiku t0 pre-screen check (R20; §9): one live call of the `t0` variant before any t0 screen | evidence + strings row | `@security` clearance for this call; before any t0 screen |
+| 10 | orchestrator | Haiku t0 pre-screen check (R20; §9): a live check of the `t0` variant before any t0 screen. **Done** (K10 step 5: 4 calls, $0.003037, PASS) | `experiments/harness/evidence/k10_haiku_t0_2026-09-30.strings.md` + `.json.gz` | `@security` clearance for this call; before any t0 screen |
 
 **Security conditions for step 5 (from `@security`):**
 - **Key handling.**
@@ -147,9 +148,15 @@ default or a reported value (R11). It then checks that value against the standar
     across 4 calls; advisory).
   - P2: qwen3-14b returned 8–9 reasoning tokens on every call despite `reasoning: {enabled: false}`, so it fails
     R1 and is removed (R19).
-- **Open pre-screen check (step 10): the haiku t0 variant was never run live.** R20's `t0` entry (temperature 0
-  sent alone, no `top_p`, on `amazon-bedrock/global`) was added (`7db14cb`) after the `86e073d` preflight
-  script, so the preflight's haiku calls sent `top_p` 1 only. Before any t0 screen, one live call of the t0 variant must confirm that
-  Bedrock accepts temperature 0 alone without a 400, serves it as Amazon Bedrock, and returns no thinking
-  output. The `top_p` default of 0.999 is not observable in the response and rests on AWS's documentation. This
-  call needs its own `@security` clearance; the preflight's clearance does not cover it.
+- **Evidence binds the run-time manifest.** `k2_preflight_2026-09-30.json.gz` records the `manifest_sha256` of
+  `llm_uniformity.json` as it stood at `86e073d`, the commit the preflight ran from. Later manifest changes
+  postdate it: the R20 t0 rows (`7db14cb`), the `allowed_exceptions` block (`1992027`) and digest rebuilds. The
+  evidence therefore binds that earlier manifest, not the one on `main` today.
+- **Pre-screen check (step 10): done, PASS.** R20's `t0` entry (temperature 0 sent alone, no `top_p`, on
+  `amazon-bedrock/global`) was added (`7db14cb`) after the `86e073d` preflight script, so the preflight's haiku
+  calls sent `top_p` 1 only. Under its own `@security` clearance, K10 step 5 ran the t0 variant live (wrapper
+  `53549ad`, evidence `2df4b73`: `experiments/harness/evidence/k10_haiku_t0_2026-09-30.strings.md` and
+  `.json.gz`). Bedrock accepted temperature 0 alone with no 400, it was served as Amazon Bedrock, and no thinking
+  output returned (reasoning tokens 0 on all calls). 4 calls; $0.003037 (`usage.cost`). Total spend under the
+  K2 ceiling: $0.007286 of $0.30. The `top_p` default of 0.999 is not observable in the response and rests on
+  AWS's documentation.

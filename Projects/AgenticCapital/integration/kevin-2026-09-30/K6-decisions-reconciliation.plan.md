@@ -1,8 +1,8 @@
 # K6: Decisions reconciliation
 
 - **Parent:** `00-metaplan.md` · **Status:** REVISED v3, current through K6-decisions R20 (v2 followed the
-  `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` reviews, 2026-09-30). Steps 2–4
-  done; step 5 cancelled; steps 1 and 6 open
+  `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` reviews, 2026-09-30). Steps 1–4
+  done (step 1 under K10 step 6); step 5 cancelled; step 6 open (waits on Kevin)
 - **Source:** Kevin's answers to the P0 packet (letter items 1–6), L9 and L11; the decisions K1–K4 raise.
 - **IDs:** these decisions are numbered `K6-D1` to `K6-D9`, to avoid a clash with the P0 packet's own D1/D2
   (spec items).
@@ -28,7 +28,9 @@
 | `models/cda` attribution | Confirmed: `84042e9` | closed |
 | Hayek (Smith 1982) | Kevin will establish what the complete-information subjects saw | open, owned by Kevin; registry rows `CDA-E1H-A`/`-N` stay `build` |
 
-Letter items 2 and 6 are decisions (D2, D6 below).
+Letter items 2 and 6 are decisions (D2, D6 below). The P0 addendum as written (`../P0-decisions-packet.md` §F)
+has **eight rows**: these five answers to open packet rows, plus three items already decided (the unreported
+provider, K6-D2; A12 item 7, K6-D1; the Jev instruction sentence, K6-D6).
 
 ## 3. For decision (as posed at v2; all decided by Jim, provisionally — see §6)
 
@@ -62,7 +64,8 @@ Kevin: Jim decided each row, and Kevin approves or edits afterwards through the 
 
 ## 5. Acceptance
 
-- The five answers are recorded in the P0 packet with the date; no earlier text changes.
+- The five answers (plus the three already-decided items, eight rows in §F) are recorded in the P0 packet with
+  the date; no earlier text changes. Done under K10 step 6.
 - Every open decision states its options and consequences neutrally, and names who decides.
 - No agent sends anything to Kevin; Jim sends the K8a memo.
 
@@ -81,5 +84,5 @@ a later R supersedes an earlier selection, the later one governs. Summary:
 - D9: an empty reply plus `meta.reply_invalid` (R8).
 - R11: a parameter not sent must have a known value. Policy exceptions: R12/R17, R18, R20.
 
-K6 steps 2–4 are done by this record (step 1, the P0 addendum, is still open). Every decision goes to Kevin as
+K6 steps 2–4 are done by this record; step 1, the P0 addendum, is done (K10 step 6, P0 §F). Every decision goes to Kevin as
 provisional in the K8a memo (R10); Kevin's answers are recorded in step 6.
