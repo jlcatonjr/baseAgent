@@ -20,7 +20,8 @@ themselves, and a wall-clock value in `meta` would perturb a recorded trace hash
 
 Key handling (@security): the key is an explicit argument or `OPENROUTER_API_KEY` from the environment,
 resolved when a call is made. It never appears in `repr`, in `meta`, in `effective_settings()`, or in an
-exception message (every error text is scrubbed). The default transport passes it to curl through a config on
+exception message (every error text is scrubbed); a response string field that echoes it (e.g. the `id` copied
+to `meta['generation_id']`) is replaced by "***". The default transport passes it to curl through a config on
 stdin (never argv), the same discipline as `experiments/battery/run_inloop.py`.
 
 Accounting fields are OMITTED from `meta` when the API does not report them (never `None`): the experiment's
@@ -76,7 +77,7 @@ __all__ = ["Reply", "ChatBackend", "JevBackend", "ProfileMismatch", "BackendErro
            "snapshot_data", "pinned_endpoint", "endpoint_prices", "endpoint_tariff", "served_provider", "scrub",
            "parse_options",
            "curl_transport", "canonical_json", "CHAT_URL", "DECISIONS_URL", "SNAPSHOT_DIR", "METADATA_HEADER",
-           "ALLOWED_HEADERS", "SEED_RULES", "call_seed"]
+           "ALLOWED_HEADERS", "SEED_RULES", "REASONING_EFFORTS", "call_seed"]
 
 CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 DECISIONS_URL = "https://openrouter.ai/api/alpha/decisions"
@@ -95,6 +96,9 @@ _SAMPLING_RANGE = {"temperature": (0, 2), "top_p": (0, 1), "frequency_penalty": 
 SEED_RULES = frozenset({"call-identity-v1"})   # R15: seed = H(run seed, agent id, period, call number)
 JEV_PROFILE_KEYS = frozenset({"provider", "slug", "temperature", "max_tokens", "jev_instruction"})
 REASONING_KEYS = frozenset({"effort", "max_tokens", "exclude", "enabled"})
+# The `reasoning.effort` values OpenRouter documents (OpenRouter API docs, "Reasoning Tokens"); any other value is
+# refused at construction rather than forwarded for the provider to reinterpret (K10, Kevin round 6 f7).
+REASONING_EFFORTS = frozenset({"none", "minimal", "low", "medium", "high", "xhigh"})
 MAX_BODY_BYTES = 100_000          # argv-safe bound for the default curl transport
 
 _MODULE_SHA256 = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
@@ -475,6 +479,13 @@ class _Base:
             body["seed"] = seed
         d, nbytes = self._post(body)
         r = self._parse(d, nbytes, body)
+        # A response string that echoes the key (e.g. as its `id` -> `generation_id`) never reaches `meta`: the
+        # value is replaced by "***" (K10, Kevin round 6 n2). Well-formed values are untouched.
+        key = self._resolve_key()
+        if key:
+            for k, v in list(r.meta.items()):
+                if isinstance(v, str) and key in v:
+                    r.meta[k] = "***"
         r.meta["params_digest"] = self._params_digest       # always on (K6-D3b): constant within a run
         r.meta["context_digest"] = self._context_digest
         if seed is not None:                                 # only with a seed_policy: meta is otherwise unchanged
@@ -558,6 +569,15 @@ class ChatBackend(_Base):
         if r is not None:
             if not isinstance(r, dict) or not r or set(r) - REASONING_KEYS:
                 raise ProfileMismatch(f"profile 'reasoning' must be a non-empty dict over {sorted(REASONING_KEYS)}")
+            # the VALUES too (K10, Kevin round 6 f7): an invalid setting is refused, never forwarded
+            if "effort" in r and r["effort"] not in REASONING_EFFORTS:
+                raise ProfileMismatch(f"profile reasoning 'effort' must be one of {sorted(REASONING_EFFORTS)}")
+            rmt = r.get("max_tokens", 1)
+            if not isinstance(rmt, int) or isinstance(rmt, bool) or rmt <= 0:
+                raise ProfileMismatch("profile reasoning 'max_tokens' must be a positive int")
+            for k in ("exclude", "enabled"):
+                if k in r and not isinstance(r[k], bool):
+                    raise ProfileMismatch(f"profile reasoning {k!r} must be a bool")
         # (a) request == profile
         want = {"model": p["slug"], "max_tokens": mt,
                 "provider": {"order": [p["provider"]], "allow_fallbacks": False, "require_parameters": True}}
