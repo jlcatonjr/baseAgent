@@ -1,6 +1,7 @@
 # Metaplan: response to Kevin's round-7 letter (2026-09-30)
 
-- **Date:** 2026-09-30 · **Owner:** baseAgent orchestrator for James Caton (harness) · **Status:** REVISED v2
+- **Date:** 2026-09-30 · **Owner:** baseAgent orchestrator for James Caton (harness) · **Status:** REVISED v3 (see §10; supersedes
+  v2 where they differ). Was REVISED v2
   (after `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` plan reviews, 2026-09-30;
   revision log in §9). **Jim's selections recorded 2026-09-30** (`K6-decisions-2026-09-30.md` §3; plan
   consequences in K1 §7, K2 §8, K5 §3). Approved to start: K3 F1/F2/F4 and K2 steps 1–3.
@@ -172,3 +173,46 @@ The lanes:
 | `@technical-validator` | G1, G5 and F2 were misdescribed; the F4 test could not fail at the tag | K1 §1 and K3 §1 corrected; the F4 test targets `.profile` |
 | `@security` | Conditions for K1, K2, K3, K5 and K7 | written into each plan and §5 |
 | `@conflict-auditor` 1–14 | ID clashes, counts, branches, file owners, K5's gate, the P1 citation, who decides, spend approval, missing Rule 9 files, K7's close-out | IDs are now `K6-D*` and K1 uses `X*`; counts fixed (five answers; 5 chat models + Jev); branches and owners added; K5's gate includes K2 steps 7–9; citation fixed; "who decides" follows P0; D5 is a new approval; pointer file and per-plan CSVs added; K7 has its own close-out |
+
+## 10. Revision v3 (2026-09-30, later): Jim's round-3 decisions and Kevin's second letter
+
+**Process.** Jim decides; Kevin approves or edits afterwards. **The pre-tag query is withdrawn** (K6 step 5 is
+cancelled). Every decision is recorded as provisional in `K6-decisions-2026-09-30.md` §4, and the K8 memo asks
+Kevin to approve or edit them all. Gates that waited on "Kevin's pre-tag answers" (K2 step 4, K5 step 1) now wait
+on **Jim's recorded decisions** instead.
+
+**Kevin's second letter (2026-09-30):**
+- Red-team round 8 is on hold; the design has been stable since round 3.
+- Kevin asks who owns the production layer. **Jim: take it over, then converge** (R7). This becomes the new
+  plan **K9**.
+- **K7 is superseded** by K9 step 1: Kevin pushes v11 (136 tests) now, and it is taken in on K7's security terms.
+- The four backend fixes (K3), item 7 (K4) and the snapshots (K2) stand.
+
+**The strict parameter standard (R1, R2):**
+- One full parameter set for every model, with no declared deviations.
+- Values a provider fixes are recorded and must conform to the set.
+- Precision must match (fp8 for the open-weights models).
+- A GA-decided parameter may run at a default the modeler has blessed.
+- Upfront exploration at experiment setup. **K2 is now that exploration** (K2 §9: the conformance table and
+  substitution proposals). K1 §8 replaces `deviations` with `provider_fixed` and conformance checks.
+
+**Updated plan table:**
+
+| Plan | Change |
+|---|---|
+| K1 | §8: strict standard; `provider_fixed` + conformance; provider lists; seed rule R9 |
+| K2 | §9: upfront conformance exploration; the pins R3, R5, R6; a qwen substitute needed (R4) |
+| K3 | F3 now decided (R8: an empty reply plus a marker), so all four fixes can proceed |
+| K4 | deferred (J1) |
+| K5 | also sequenced with K9 step 3, so Kevin re-freezes once |
+| K6 | the pre-tag query is cancelled; decisions are recorded as provisional |
+| K7 | superseded by K9 step 1 |
+| K8 | the memo carries every provisional decision for approval or edit, the request to push v11, and the K9 seam proposal; the branches are **pushed with the memo** (R10) |
+| **K9** | new: take over the production layer, then converge |
+
+**Order now:**
+- Immediately: K3 (all four fixes); K2's conformance table (from the snapshots and provider documentation).
+- Then: K1.
+- Then: the preflight on conforming pairs.
+- In parallel: the K8 memo draft (asking for v11) and K9 steps 1–2.
+- Then: K5 together with K9 step 3.

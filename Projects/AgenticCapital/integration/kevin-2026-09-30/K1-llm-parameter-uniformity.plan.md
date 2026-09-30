@@ -193,3 +193,30 @@ Kevin** (pre-tag query) until Kevin agrees.
 - **Scope added to steps 2–5:** new profile keys, the endpoint-support check, the seed derivation and its test
   (the same inputs give the same seed; a tampered seed is refused before the transport), and manifest fields
   `explicit` and `seed_supported`.
+
+## 8. Revision v4: strict standard (Jim, 2026-09-30; K6-decisions §4 R1, R2, R5, R9). Supersedes §7 where they differ
+
+- **No declared deviations.** The manifest's `deviations` list is removed. It is replaced by `provider_fixed`: for
+  each (model, endpoint) and each parameter of the standard set that the endpoint does not accept, the value the
+  provider fixes, a **source** (provider documentation URL, or a preflight observation) and the date. For each
+  such entry, `check_manifest` fails unless the value **equals the standard's value**. A non-conforming model
+  fails closed and needs a substitution.
+- **The standard set** (`standard` in the manifest; values provisional, for Kevin's approval or edit):
+  - temperature 1.0 (Kevin's core cells), with a separate standard for the temperature-0 extension;
+  - `top_p` 1;
+  - frequency and presence penalties 0;
+  - `top_k` and `min_p` off;
+  - the seed rule R9;
+  - **one** `max_tokens` for all models;
+  - reasoning: one setting for all models;
+  - precision: fp8 for the open-weights models.
+- **GA/RL tier:** a parameter decided by `augment/llm_params` mutation may run at its default only with a
+  `modeler_blessing` entry (who, when, which parameter).
+- **Precision (R2)** is part of `context_digest` and is checked by `check_manifest` for the open-weights models.
+- **Provider lists (R5):** `provider` may be a list of endpoint tags (`["openai/flex", "openai"]`), serialized as
+  `provider.order` with `allow_fallbacks: false`. Every listed endpoint must independently pass `check_profile`
+  and conformance. The seal covers the list. This changes Kevin's key semantics and goes to Kevin for approval.
+- **Seed (R9):** `seed = int.from_bytes(sha256(run_seed ‖ sha256(prompt))[:4])`, sent only where the endpoint
+  accepts `seed`. The seal fixes the rule. The per-call check recomputes the seed from the prompt and refuses a
+  mismatch. `run_seed` enters through the profile (`seed_policy: {rule: "h32-v1", run_seed: …}`). No counter,
+  so the rule is resume-safe.

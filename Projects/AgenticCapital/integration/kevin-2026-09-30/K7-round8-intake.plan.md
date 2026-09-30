@@ -1,6 +1,6 @@
 # K7: Intake of Kevin's round-8 experiment folder
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-k7-intake` · **Status:** REVISED v2 (after `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` reviews, 2026-09-30), **waiting on Kevin**
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-k7-intake` · **Status:** SUPERSEDED by K9 step 1 (round 8 is on hold per Kevin's second letter; v11 is taken in now). Was: REVISED v2 (after `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` reviews, 2026-09-30), **waiting on Kevin**
 - **Source:** Kevin's letter L10: "After round 8 we will send you the updated experiment folder (the simulation,
   spec Part A and Parts B to D as they stand then)."
 

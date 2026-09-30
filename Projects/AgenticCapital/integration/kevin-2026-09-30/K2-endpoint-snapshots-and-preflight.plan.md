@@ -105,3 +105,32 @@ The pin must serve the slug, accept every profile parameter under `require_param
   run seed and request ids fixed for the preflight are recorded in the evidence.
 - **Evidence files are committed compressed** (`.json.gz`), per Jim's compression direction, with a small
   uncompressed strings table kept for review.
+
+## 9. Revision v4: K2 is the upfront conformance exploration (Jim, 2026-09-30; K6-decisions §4)
+
+K2 now does what Jim's standard requires at experiment setup. For every candidate (model, endpoint), it
+establishes each standard parameter's **effective value**: either sent, or fixed by the provider and documented.
+It then checks that value against the standard before any screen.
+
+- **Pins so far:**
+  - llama `deepinfra/fp8`
+  - mistral-nemo `deepinfra/fp8` (R3)
+  - gpt-5-nano `openai/flex` then `openai` (R5)
+  - haiku-4.5 `anthropic` (R6)
+  - qwen-2.5-7b: needs an fp8 substitute (R4)
+- **Snapshot facts (fetched 2026-09-30):**
+  - gpt-5-nano's endpoints accept no temperature, `top_p` or penalties, and Azure's accept no `max_tokens`.
+  - haiku's endpoints accept no penalties or seed.
+  - qwen-2.5-7b has one endpoint (Phala, precision unknown).
+- **Output:** `K2-conformance-table.md`. For each model and each standard parameter it gives the status (sent /
+  provider-fixed: value + source / unknown) and a verdict (conforms / does not). For each model that does not
+  conform, it proposes a substitute: a model/endpoint that conforms, drawn from Kevin's candidate list where
+  possible (spec Parts B–D). Jim decides; Kevin approves or edits after.
+- **The open questions the table must settle:**
+  - Is gpt-5-nano's fixed temperature 1.0, and does its mandatory "minimal" reasoning conform to the standard's
+    reasoning setting?
+  - Can haiku's missing seed and penalties conform? (A penalty that is absent is effectively 0; an absent seed is
+    unseeded.)
+  - Is one common `max_tokens` compatible with a reasoning model and Kevin's 8-token cap?
+- **The live preflight** then runs only on conforming (model, endpoint) pairs, under the formula cap (ceiling
+  $0.30).

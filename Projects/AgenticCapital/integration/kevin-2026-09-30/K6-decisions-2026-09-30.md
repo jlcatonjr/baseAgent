@@ -134,3 +134,22 @@
 | J7 | **Commit now, push after Jim sends the pre-tag query** (best path); stage by explicit path | 2026-09-30 |
 
 Positions J5 D3a–c go to Kevin in the pre-tag query as Jim's proposals. Kevin's answers are recorded in K6 step 6.
+
+## 4. Round 3: decisions without a pre-tag query (2026-09-30)
+
+**Process change (Jim):** "we need to just make decisions and ask for kevin's approval or editing after the fact."
+The pre-tag query is withdrawn. Every decision below is **provisional, subject to Kevin's approval or edit**. K8's
+memo lists them all.
+
+| # | Selection | Supersedes |
+|---|---|---|
+| R1 | **The parameter standard is strict: one full set, no deviation.** Every model is held to the same full set of parameter values. Where a pinned endpoint does not let a parameter be set, the provider's fixed value is recorded, so that it can be confirmed identical on every call, and it must **conform** to the set. A value that does not conform means a substitution, never a declared deviation. For GA/RL-decided parameters, a default blessed by the modeler is enough. Conformance is established by **upfront exploration** at experiment setup (K2, reframed). | J5 D3a (split `max_tokens`): `max_tokens` becomes one common value. K1's "declared deviations" become recorded provider-fixed values that must conform. |
+| R2 | **Precision must match.** Open-weights models run at the same stated quantization (fp8, matching llama `deepinfra/fp8`). | — |
+| R3 | mistral-nemo → **`deepinfra/fp8`** | — |
+| R4 | qwen-2.5-7b: its only endpoint (Phala) states no quantization, so it **does not conform** (R2). The exploration proposes an fp8 substitute. | — |
+| R5 | gpt-5-nano → **`openai/flex` first, `openai` as the automatic fallback** (`provider.order` of these two only, no other fallbacks). The profile's `provider` must accept this two-entry list, which is a change to Kevin's key semantics, flagged for approval. Conformance of its fixed parameters (no temperature, `top_p` or penalties; mandatory reasoning) is decided by the exploration. | — |
+| R6 | Frontier model → **claude-haiku-4.5 via `anthropic`**, provisionally (it accepts no penalties or seed: conformance by exploration). | — |
+| R7 | **Kevin's production layer: take over, then converge** (Kevin's letter 2, option 1). → new plan **K9** | K7 (round-8 intake) is replaced by intake of v11, now in K9 |
+| R8 | K6-D9: an invalid Jev reply → **an empty reply plus `meta.reply_invalid`** | — |
+| R9 | Seed rule → **seed = H(run seed, sha256(prompt))**, applied only where the endpoint accepts a seed. Whether the seed stays in the standard is settled by the exploration. | K1 §7's counter variant |
+| R10 | Push → **with the reply memo**, which lists every provisional decision for Kevin's approval or edit | J7 ("after the pre-tag query") |
