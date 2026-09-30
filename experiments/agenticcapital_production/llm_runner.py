@@ -57,6 +57,7 @@ CELLS = S.CFG['llm_cells']
 RESULT_VERSION = 'v11'
 MANIFEST_KEYS = ('model', 'cell', 'phase', 'seed', 'world', 'arm', 'tier', 'unconstrained', 'Q', 'grid_step', 'periods')
 STATE = 'MODEL_STATE.json'
+HANDLE_KINDS = frozenset({'market run', 'standalone'})   # K-c: ac_sim.Run.kind and calllog.CallLog.kind
 
 
 class InvalidExecution(Exception):
@@ -93,6 +94,10 @@ class DirectoryBusy(Exception):
 
 class PreconditionMissing(Exception):
     """A production entry point was called without its required artifact (a passed screen, an approved plan)."""
+
+
+class UnknownHandleKind(RuntimeError):
+    """N4: a handle reached the coordinator's gate without a declared kind (HANDLE_KINDS)."""
 
 
 PlanPathError = PLANS.PlanPathError   # B2: a plan path that may not be recorded (approve_plan) or resolved
@@ -503,8 +508,15 @@ class Coordinator:
     # ---------------------------------------------------------------- the gate the decider calls for a run (decider.Decider)
     @staticmethod
     def _is_market_run(run):
-        """K-c: a handle is a market run by its declared kind, not by its class (a call log is a standalone handle)."""
-        return getattr(run, 'kind', None) == 'market run'
+        """K-c: a handle is a market run by its declared kind, not by its class (a call log is a standalone handle).
+        N4: fail closed: a handle that declares no kind, or another one, raises UnknownHandleKind (it would otherwise
+        pass as standalone and skip the cohort gate of a market run); the gate before a request turns that into a
+        refusal (no call is made), as for a halt or a stale cohort."""
+        kind = getattr(run, 'kind', None)
+        if kind not in HANDLE_KINDS:
+            raise UnknownHandleKind(f'a handle of kind {kind!r} reached the coordinator; the declared kinds are '
+                                    f'{sorted(HANDLE_KINDS)}')
+        return kind == 'market run'
 
     def _handle_cohort(self, run):
         if self._is_market_run(run):
@@ -519,6 +531,10 @@ class Coordinator:
         with self.lock:
             if self.state.get('halt'):
                 return None
+            try:
+                self._is_market_run(run)
+            except UnknownHandleKind:
+                return None                                   # N4: an undeclared handle is refused, never admitted
             cohort = self._handle_cohort(run)
             if cohort is not None and cohort != self.state.get('cohort', 1):
                 return None

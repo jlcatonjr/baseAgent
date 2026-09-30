@@ -13,15 +13,25 @@ behaviour (Kevin's 136 tests are the acceptance gate):
     journal's request and receipt records sit (K-a), and the model clients (mediated, recorded);
   * `llm_runner.py`: the paid-run coordinator and writer, and the production entry points;
   * `calllog.py`: the durable record of standalone calls (the screen and the reversed-menu diagnostic);
-  * `service.py`: the one service-identity rule (the analysis freeze follows it here, K-e).
+  * `service.py`: the one service-identity rule (the analysis freeze follows it here, K-e);
+  * `plans.py`: where the approved plan is recorded (inside the model directory, relative) and how the record is
+    resolved (an absolute path only as the named legacy case) (K-d; the @security condition B2).
 
 The experiment imports this package from its pinned harness checkout (`experiment1/baseAgent`), so the package is part
 of the pin: `identity.compose` refuses a copy loaded from anywhere else, hashes every file of the package into the code
 identity, and the dirty check covers it.
 
+Import order. Import the experiment's `ac_sim` FIRST; it imports this package, composes the code identity and then
+binds itself. `identity`, `service`, `plans` and this `__init__` need no binding and may be imported at any time (the
+analysis imports `service` and `plans` directly). `decider`, `journal`, `calllog` and `llm_runner` read the bound
+simulation when they are imported (`science()`), so importing them before `ac_sim` fails with "no simulation bound".
+
 Binding. The production modules reach the experiment's simulation module (the science) through `bind()`, which the
 simulation calls when it is imported, never by a bare-module import of their own. One simulation per process: a second,
-different module is refused, so no two copies of the science (and of its classes and exceptions) can mix.
+different module is refused, so no two copies of the science (and of its classes and exceptions) can mix. Binding the
+same module object again (`importlib.reload`) is a no-op. A module object whose import failed after it was bound is not
+kept by `sys.modules`; a new import of the same file under the same name replaces that stale binding, so a retry reports
+its own error rather than "already bound". The simulation composes its identity before it binds (N3).
 """
 import importlib
 import os
@@ -33,11 +43,21 @@ _SCIENCE = None
 def bind(module):
     """Bind the experiment's simulation module (called by `ac_sim` at import). Rebinding to another module fails."""
     global _SCIENCE
-    if _SCIENCE is not None and _SCIENCE is not module:
+    if _SCIENCE is not None and _SCIENCE is not module and not _stale(_SCIENCE, module):
         raise RuntimeError(f'the production layer is already bound to the simulation at {_SCIENCE.__file__}; '
                            f'refusing a second one at {getattr(module, "__file__", module)}')
     _SCIENCE = module
     return module
+
+
+def _stale(old, new):
+    """The bound module is a failed earlier import of the same file under the same name: `sys.modules` no longer holds
+    it (a failed import is removed from it), so nothing can reach it through an import and it may be replaced."""
+    name = getattr(old, '__name__', None)
+    if name is None or name != getattr(new, '__name__', None) or sys.modules.get(name) is old:
+        return False
+    f_old, f_new = getattr(old, '__file__', None), getattr(new, '__file__', None)
+    return bool(f_old and f_new) and os.path.realpath(f_old) == os.path.realpath(f_new)
 
 
 def science():
