@@ -62,6 +62,7 @@ from augment.backends import openrouter as OR          # noqa: E402
 from augment.backends import uniformity as U           # noqa: E402
 from experiments.harness import _live_spend as LS      # noqa: E402
 from experiments.harness._live_spend import read_env_key   # noqa: E402,F401  (shared; tests patch it here)
+from experiments.harness.uniformity_policy_pin import APPROVED_POLICY_SHA256   # noqa: E402  (B2: out-of-manifest pin)
 
 MANIFEST = REPO / "experiments" / "harness" / "llm_uniformity.json"
 GOLDEN = REPO / "Projects" / "AgenticCapital" / "experiment1" / "sim" / "golden"
@@ -267,7 +268,7 @@ def run_worker(spec: dict, manifest: dict, key: Optional[str], transport: Callab
     be, snap, pin, profile, mt = build(spec, key, guarded(transport, budget, probe))
     be.bind_run(RUN_SEED)
     if spec["kind"] == "chat":
-        U.assert_session(be, manifest, spec["model"], CONDITION)
+        U.assert_session(be, manifest, spec["model"], CONDITION, run_seed=RUN_SEED)
         session = "assert_session: ok"
     else:
         session = "not in the manifest (Jev: declared condition not expressible); digests recorded"
@@ -510,7 +511,7 @@ def main(argv=None, *, transport: Optional[Callable] = None) -> int:
     a = ap.parse_args(argv)
 
     manifest = U.load_manifest(MANIFEST)
-    verdict = U.check_manifest(manifest)
+    verdict = U.check_manifest(manifest, approved_policy_sha256=APPROVED_POLICY_SHA256)
     specs = plan(manifest, a.only)
     rows = planned_worst(specs)
     cap = cap_for(rows)

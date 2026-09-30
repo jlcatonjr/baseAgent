@@ -130,6 +130,12 @@ def test_key_never_on_argv(run):
         assert all(DUMMY_KEY not in a for a in c["argv"]) and DUMMY_KEY in c["stdin"]
 
 
+def test_curl_q_is_the_first_argument(run):
+    """B1: the fake curl logs sys.argv[1:], so argv[1] of the real process is c["argv"][0]."""
+    _, calls = run
+    assert len(calls) == 4 and all(c["argv"][0] == "-q" and c["argv"].count("-q") == 1 for c in calls)
+
+
 GUARD_DRIVER = textwrap.dedent("""\
     import * as B from "./experiments/battery/openrouter_backend.mjs";
     const out = {};

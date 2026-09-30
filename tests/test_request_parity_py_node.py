@@ -135,7 +135,10 @@ def canon(x):
 def test_default_node_path_is_byte_identical_to_pre_k1(tmp_path):
     tree, env, log = _tree(tmp_path, GOLDEN_DRIVER)
     _, calls = _run(tree, env, log)
-    assert calls == GOLDEN
+    # B1 (post-merge @adversarial): `-q` is prepended as the FIRST curl argument (no ~/.curlrc); everything after it,
+    # the request body included, is byte-identical to the pre-K1 capture.
+    assert all(c[0] == "-q" for c in calls)
+    assert [c[1:] for c in calls] == GOLDEN
 
 
 # ------------------------------------------------------------------------------------------ strict parity

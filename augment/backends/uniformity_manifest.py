@@ -15,6 +15,12 @@ re-exports every public name here, so `from augment.backends.uniformity import c
 This module holds the MECHANISM only. Which policy exceptions are allowed is a project decision, so it is DATA: the
 manifest's operator-approved `allowed_exceptions` block (see `_check_policy`). A manifest without that block allows no
 policy exception at all (fail-closed).
+
+The manifest's author must not be able to approve their own exceptions (post-merge @adversarial B2), so the block is
+honoured only when the sha256 of `canonical_json(allowed_exceptions)` equals a pin held OUTSIDE the manifest in a
+code-reviewed file (for this project `experiments/harness/uniformity_policy_pin.py`, `APPROVED_POLICY_SHA256`), which
+the caller passes as `check_manifest(..., approved_policy_sha256=...)`. A mismatch fails and allows no exception; a
+present block with NO pin fails too (fail-closed), unless the caller passes `allow_unpinned_policy=True` (tests only).
 """
 from __future__ import annotations
 
@@ -25,10 +31,10 @@ import pathlib
 import re
 
 from augment.backends.openrouter import (SNAPSHOT_DIR, BackendError, ChatBackend, JevBackend, ProfileMismatch,
-                                         pinned_endpoint, snapshot_data)
+                                         canonical_json, pinned_endpoint, snapshot_data)
 
-__all__ = ["check_manifest", "assert_session", "load_manifest", "UniformityError", "STANDARD_PARAMS",
-           "MANIFEST_SCHEMA"]
+__all__ = ["check_manifest", "assert_session", "load_manifest", "policy_sha256", "UniformityError",
+           "STANDARD_PARAMS", "MANIFEST_SCHEMA"]
 
 MANIFEST_SCHEMA = "baseagent.llm-uniformity/v1"
 # The full standard set (R1): every condition must give exactly these parameters.
@@ -46,7 +52,7 @@ _ENTRY_KEYS = frozenset({"model", "condition", "backend", "slug", "endpoint", "o
                          "profile", "params_digest", "context_digest", "note"})
 _SNAPSHOT_KEYS = frozenset({"file", "sha256"})
 _FIXED_KEYS = frozenset({"model", "endpoint", "parameter", "value", "source", "date", "not_sendable_reason",
-                         "conditions"})
+                         "approver", "conditions"})
 _EXC_KEYS = frozenset({"parameter", "provider_names", "reason", "approver", "date", "conditions", "value", "source"})
 _BLESS_KEYS = frozenset({"parameter", "value", "blessed_by", "date", "note"})
 _PRECISION_KEYS = frozenset({"open_weights", "note"})
@@ -133,6 +139,33 @@ def _same(a, b) -> bool:
 # ------------------------------------------------------------------------------------------ policy (data)
 def _empty_policy() -> dict:
     return {"allowed": {}, "scoped": {}}
+
+
+def policy_sha256(manifest: dict) -> str:
+    """sha256 of `canonical_json(manifest['allowed_exceptions'])`: the value a code-reviewed pin must equal (B2)."""
+    return hashlib.sha256(canonical_json(manifest["allowed_exceptions"])).hexdigest()
+
+
+def _policy_pinned(manifest: dict, approved_policy_sha256, allow_unpinned_policy: bool, fail) -> bool:
+    """True iff the manifest's `allowed_exceptions` block may be honoured: it is absent (nothing is allowed anyway),
+    or its sha256 equals the caller's out-of-manifest pin, or (tests only) the caller explicitly waives the pin."""
+    if "allowed_exceptions" not in manifest:
+        return True
+    if approved_policy_sha256 is None:
+        if allow_unpinned_policy:
+            return True
+        fail("allowed_exceptions: no approved policy pin was given (approved_policy_sha256); the manifest cannot "
+             "approve its own exceptions, so none is allowed (fail-closed)")
+        return False
+    try:
+        got = policy_sha256(manifest)
+    except (TypeError, ValueError):
+        got = None
+    if got != approved_policy_sha256:
+        fail(f"allowed_exceptions: sha256 {got} differs from the approved policy pin; a policy change needs operator "
+             "approval and @security review of the pin, so no exception is allowed (fail-closed)")
+        return False
+    return True
 
 
 def _check_policy(manifest: dict, fail) -> dict:
@@ -279,6 +312,12 @@ def _index_fixed(manifest: dict, conditions: dict, fail) -> dict:
             fail(f"{where}: no source (R11: the value must be documented or observed)")
         if not _date_ok(f.get("date")):
             fail(f"{where}: 'date' must be an ISO date")
+        # N1: a row that skips a parameter the endpoint accepts (it carries a not_sendable_reason) is a decision, so
+        # it needs an approver and a date like a policy exception; an unapproved row covers nothing.
+        if "not_sendable_reason" in f and (not _nonempty(f.get("approver")) or not _date_ok(f.get("date"))):
+            fail(f"{where}: a not_sendable_reason row needs an 'approver' and an ISO 'date' (it skips a sendable "
+                 "parameter)")
+            continue
         fixed_idx.setdefault(key, []).append((i, scope, f))
     return fixed_idx
 
@@ -467,8 +506,13 @@ def _check_entry(i: int, m, ctx: dict, fail) -> None:
 
 
 # ------------------------------------------------------------------------------------------ X4 manifest
-def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
+def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha256=None,
+                   allow_unpinned_policy: bool = False) -> dict:
     """The verdict {'ok': bool, 'failures': [str], 'entries': n} for a uniformity manifest (dict or path).
+
+    `approved_policy_sha256` is the out-of-manifest pin of the `allowed_exceptions` block (B2; for this project
+    `experiments.harness.uniformity_policy_pin.APPROVED_POLICY_SHA256`). A mismatch fails; a present block with no pin
+    fails unless `allow_unpinned_policy=True` (tests only). Either failure allows no policy exception.
 
     Rules (every one fails closed):
       * no unknown key at any level; `schema` is `MANIFEST_SCHEMA`;
@@ -490,8 +534,8 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
         the policy's `condition_scoped` must be scoped to exactly its listed conditions and state a known `value`
         and a `source`;
       * a `provider_fixed` entry for a parameter the profile sends, or for one the endpoint accepts without a
-        `not_sendable_reason`, is contradictory/stale and fails; an entry matching no model entry within its scope
-        fails;
+        `not_sendable_reason`, is contradictory/stale and fails; a `not_sendable_reason` row needs an `approver` and
+        an ISO `date` (N1); an entry matching no model entry within its scope fails;
       * a GA-decided parameter (`standard.ga_decided`) needs a `modeler_blessing` for its standard value; a
         blessing for anything else fails.
     """
@@ -513,6 +557,8 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
            "snapshots_dir": pathlib.Path(snapshots_dir), "seen": set(), "used_fixed": set()}
     ctx["fixed_idx"] = _index_fixed(manifest, conditions, fail)
     ctx["policy"] = _check_policy(manifest, fail)
+    if not _policy_pinned(manifest, approved_policy_sha256, allow_unpinned_policy, fail):
+        ctx["policy"] = _empty_policy()          # parsed above for diagnostics only; unpinned, it allows nothing
     ctx["exc_idx"] = _index_exceptions(manifest, conditions, ctx["policy"], fail)
     ctx["blessed"] = _index_blessings(manifest, ga_decided, fail)
 
@@ -530,10 +576,11 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
 
 
 # ------------------------------------------------------------------------------------------ X5 session
-def assert_session(backend, manifest, model: str, condition: str) -> dict:
+def assert_session(backend, manifest, model: str, condition: str, *, run_seed=None) -> dict:
     """Raise `UniformityError` unless `backend`'s `params_digest` and `context_digest` equal the manifest entry
-    for (model, condition). Returns the entry's digests on success. It does not re-run `check_manifest`: check the
-    manifest once at setup; each worker asserts its own backend at start and on every resumption."""
+    for (model, condition), and, when `run_seed` is given, the backend is bound (`bind_run`) to exactly that run seed
+    (N5). Returns the entry's digests on success. It does not re-run `check_manifest`: check the manifest once at
+    setup; each worker asserts its own backend at start and on every resumption."""
     if not isinstance(manifest, dict):
         manifest = load_manifest(manifest)
     hits = [m for m in (manifest.get("models") or [])
@@ -546,4 +593,8 @@ def assert_session(backend, manifest, model: str, condition: str) -> dict:
     bad = sorted(k for k in got if not isinstance(m.get(k), str) or got[k] != m[k])
     if bad:
         raise UniformityError(f"session does not match the manifest for ({model!r}, {condition!r}): {bad} differ")
+    if run_seed is not None:
+        bound = getattr(backend, "run_seed", None)
+        if bound is None or type(bound) is not type(run_seed) or bound != run_seed:
+            raise UniformityError(f"session for ({model!r}, {condition!r}) is not bound to the expected run seed")
     return got

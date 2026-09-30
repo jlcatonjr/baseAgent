@@ -11,6 +11,7 @@ import pytest
 from augment.backends import openrouter as OR
 from augment.backends import uniformity as U
 from augment.backends import uniformity_manifest as UM
+from experiments.harness.uniformity_policy_pin import APPROVED_POLICY_SHA256 as PIN
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "experiments" / "harness" / "llm_uniformity.json"
@@ -24,6 +25,7 @@ def manifest():
 
 
 def failures(m, **kw):
+    kw.setdefault("approved_policy_sha256", PIN)
     v = U.check_manifest(m, **kw)
     assert v["ok"] is (not v["failures"])
     return v["failures"]
@@ -40,8 +42,54 @@ ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
 
 
 def test_committed_manifest_passes():
-    v = U.check_manifest(MANIFEST_PATH)
+    v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
     assert v == {"ok": True, "failures": [], "entries": 10}
+
+
+# ------------------------------------------------------------------------------------------ B2: the policy pin
+def test_the_pin_equals_the_committed_policy(manifest):
+    assert UM.policy_sha256(manifest) == PIN
+    assert PIN == hashlib.sha256(OR.canonical_json(manifest["allowed_exceptions"])).hexdigest()
+
+
+def test_without_a_pin_the_manifest_fails_closed(manifest):
+    v = U.check_manifest(MANIFEST_PATH)
+    assert v["ok"] is False
+    assert has(v["failures"], "no approved policy pin was given")
+    assert has(v["failures"], "gpt-4o-mini/core", "top_k is neither sent")     # an unpinned policy allows nothing
+    assert U.check_manifest(manifest, allow_unpinned_policy=True)["ok"] is True  # tests-only waiver
+
+
+def test_a_wrong_pin_fails(manifest):
+    fs = failures(manifest, approved_policy_sha256="0" * 64)
+    assert has(fs, "differs from the approved policy pin")
+    assert has(fs, "claude-haiku-4.5/t0", "top_p is neither sent")
+
+
+@pytest.mark.parametrize("edit", ["widen", "note", "approver"])
+def test_the_manifest_author_cannot_approve_their_own_exception(manifest, edit):
+    pol = manifest["allowed_exceptions"]
+    if edit == "widen":                  # a self-approved new carve-out: temperature for anything on DeepInfra
+        pol["rules"].append({"parameter": "temperature", "provider_name": "DeepInfra", "slug_rule": "meta-llama/"})
+    elif edit == "note":
+        pol["note"] += " (edited)"
+    else:
+        pol["approver"] = "someone else"
+    fs = failures(manifest)
+    assert has(fs, "differs from the approved policy pin")
+    assert has(fs, "no policy exception is allowed for 'seed_policy'") or has(fs, "seed_policy is neither sent")
+
+
+def test_without_a_block_no_pin_is_needed(manifest):
+    del manifest["allowed_exceptions"]
+    fs = U.check_manifest(manifest)["failures"]
+    assert not has(fs, "policy pin") and has(fs, "no policy exception is allowed for 'top_k'")
+
+
+def test_every_caller_passes_the_pin():
+    src = (ROOT / "experiments" / "harness" / "k2_preflight.py").read_text()
+    assert "check_manifest(manifest, approved_policy_sha256=APPROVED_POLICY_SHA256)" in src
+    assert "run_seed=RUN_SEED" in src
 
 
 def test_committed_manifest_is_the_k2_provisional_roster(manifest):
@@ -125,6 +173,24 @@ def test_stale_provider_fixed_for_an_accepted_parameter(manifest):
                                        "value": 0, "source": "doc", "date": "2026-09-30"})
     fs = failures(manifest)
     assert has(fs, "top_k is recorded as provider-fixed but deepinfra/fp8 accepts it")
+
+
+def test_committed_not_sendable_rows_are_approved(manifest):
+    rows = [f for f in manifest["provider_fixed"] if "not_sendable_reason" in f]
+    assert len(rows) == 3 and all(f["approver"] == "Jim" and f["date"] == "2026-09-30" for f in rows)
+
+
+@pytest.mark.parametrize("field,value", [("approver", None), ("approver", ""), ("date", "soon")])
+def test_not_sendable_reason_needs_approver_and_date(manifest, field, value):
+    row = next(f for f in manifest["provider_fixed"]
+               if f["model"] == "claude-haiku-4.5" and f["parameter"] == "top_k")
+    if value is None:
+        del row[field]
+    else:
+        row[field] = value
+    fs = failures(manifest)
+    assert has(fs, "a not_sendable_reason row needs an 'approver' and an ISO 'date'")
+    assert has(fs, "claude-haiku-4.5/core", "top_k is neither sent")     # the unapproved row covers nothing
 
 
 def test_orphan_provider_fixed_fails(manifest):
@@ -220,10 +286,10 @@ def _haiku_manifest(manifest, tmp_path, exception=True):
     fx = lambda par, v, **kw: dict({"model": "claude-haiku-4.5", "endpoint": "anthropic", "parameter": par,
                                     "value": v, "source": "test fixture", "date": "2026-09-30"}, **kw)
     manifest["provider_fixed"] += [
-        fx("temperature", 1.0, not_sendable_reason="the endpoint refuses temperature with top_p"),
+        fx("temperature", 1.0, not_sendable_reason="the endpoint refuses temperature with top_p", approver="Jim"),
         fx("frequency_penalty", 0), fx("presence_penalty", 0), fx("min_p", 0),
-        fx("top_k", 0, not_sendable_reason="test: documented default"), fx("reasoning", "none",
-                                                                           not_sendable_reason="test: default off")]
+        fx("top_k", 0, not_sendable_reason="test: documented default", approver="Jim"),
+        fx("reasoning", "none", not_sendable_reason="test: default off", approver="Jim")]
     if exception:
         manifest["policy_exceptions"] = [{"parameter": "seed_policy", "provider_names": ["Anthropic"],
                                           "reason": "R12: we need to be able to use Anthropic", "approver": "Jim",
@@ -286,6 +352,18 @@ def test_assert_session_passes_for_the_matching_backend(manifest):
     got = U.assert_session(be, manifest, "llama-3.1-8b", "core")
     assert got["params_digest"] == be.params_digest
     U.assert_session(be, MANIFEST_PATH, "llama-3.1-8b", "core")          # a path works too
+
+
+def test_assert_session_checks_the_bound_run_seed(manifest):
+    be = _live(manifest)
+    with pytest.raises(U.UniformityError, match="run seed"):
+        U.assert_session(be, manifest, "llama-3.1-8b", "core", run_seed=7)      # not bound yet
+    be.bind_run(7)
+    assert U.assert_session(be, manifest, "llama-3.1-8b", "core", run_seed=7)["params_digest"] == be.params_digest
+    for wrong in (8, "7", True):
+        with pytest.raises(U.UniformityError, match="run seed"):
+            U.assert_session(be, manifest, "llama-3.1-8b", "core", run_seed=wrong)
+    U.assert_session(be, manifest, "llama-3.1-8b", "core")                   # optional: not checked when omitted
 
 
 def test_assert_session_refuses_the_wrong_condition_or_model(manifest):
@@ -503,10 +581,11 @@ def test_condition_scoping_is_policy_data(manifest):
     assert has(fs, "allowed_exceptions.condition_scoped.top_p", "non-empty list")
     assert has(fs, "no policy exception is allowed for 'top_p'")         # a malformed scope allows nothing
     pol["condition_scoped"] = {"top_p": ["core"]}                         # widening the scope is a policy change
-    assert has(failures(manifest), "a top_p exception must be scoped to exactly conditions ['core']")
+    repinned = lambda: failures(manifest, approved_policy_sha256=UM.policy_sha256(manifest))   # as if re-approved
+    assert has(repinned(), "a top_p exception must be scoped to exactly conditions ['core']")
     # without the scope rule the t0-scoped value/source exception is refused: value/source need a scoped parameter
     pol["condition_scoped"] = {}
-    assert has(failures(manifest), "'value'/'source' apply only to a scoped exception")
+    assert has(repinned(), "'value'/'source' apply only to a scoped exception")
 
 
 def test_uniformity_reexports_the_manifest_checker():

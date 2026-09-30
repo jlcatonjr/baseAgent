@@ -66,7 +66,7 @@ def test_profile_without_new_keys_keeps_its_digest_formula():
     be, t = chat()
     be.answer(PROMPT)
     c = t.calls[0]
-    body = {k: v for k, v in c["body"].items() if k != "messages"}
+    body = dict(c["body"], messages=[{"role": "user", "content": OR.PROMPT_PLACEHOLDER}])
     want = hashlib.sha256(json.dumps({"url": c["url"], "body": body, "headers": c["headers"]}, sort_keys=True,
                                      separators=(",", ":")).encode()).hexdigest()
     assert be.params_digest == want and "seed" not in c["body"]

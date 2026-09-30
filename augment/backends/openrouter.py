@@ -36,7 +36,8 @@ never enters `meta`, the reply or an error message (K3, red-team rounds 6–7).
 Parameter uniformity (K1 X1–X3): the profile and the endpoint snapshot are held as deep JSON copies and every
 accessor hands out fresh copies. Two digests are fixed at construction and carried by `effective_settings()` and by
 EVERY `Reply.meta`: `params_digest` — sha256 of the canonical JSON (`canonical_json`) of {url, the request body
-minus its prompt-derived fields (`messages`; for Jev `state` and `criteria`), the allowlisted headers} — which
+with each prompt-derived value replaced by a fixed placeholder (each `messages[i].content`; for Jev `state` and
+`criteria`) so the message roles, count and every other key are sealed, the allowlisted headers} — which
 changes only when what is sent changes; and `context_digest` — sha256 of {the snapshot's canonical sha256, the
 pinned endpoint tag(s), their quantization, this module's sha256} — which changes when the code or the frozen
 endpoint does. The canonical settings BYTES (not only their hash) are frozen at construction, and before every
@@ -50,16 +51,17 @@ Sampling keys and the seed (K6-D3c, R15): a chat profile may also set `top_p`, `
 `presence_penalty`, `top_k`, `min_p` (each sent only when not None, and refused unless the pinned endpoint lists it
 in `supported_parameters`) and `seed_policy: {"rule": "call-identity-v1"}`. With a seed_policy every call sends
 `seed = call_seed(run_seed, agent_id, period, call_number)`: the run seed is bound once with `bind_run(run_seed)`
-(recorded in `effective_settings()`, not in `params_digest`) and the call identity with the thread-local context
-manager `call_identity(agent_id, period, call_number)`. The seal covers the RULE, never the per-call value; before
-the transport the sent seed is recomputed from the bound identity, and a mismatch — or no bound identity — refuses
-the call. `Reply.meta` then also carries `seed` and `call_identity`; without a seed_policy it is unchanged.
+(recorded in `effective_settings()`, not in `params_digest`) and the call identity with the context-local (per
+thread and per asyncio task) context manager `call_identity(agent_id, period, call_number)`. The seal covers the
+RULE, never the per-call value; before the transport the sent seed is recomputed from the bound identity, and a
+mismatch — or no bound identity — refuses the call. `Reply.meta` then also carries `seed` and `call_identity`; without a seed_policy it is unchanged.
 
 The battery's `experiments/battery/run_inloop.py` backends stay frozen for battery reproducibility; this
 module is the harness's canonical path.
 """
 from __future__ import annotations
 
+import contextvars
 import hashlib
 import json
 import math
@@ -67,7 +69,6 @@ import os
 import pathlib
 import re
 import subprocess
-import threading
 from contextlib import contextmanager
 from typing import Callable, Optional
 
@@ -99,11 +100,19 @@ REASONING_KEYS = frozenset({"effort", "max_tokens", "exclude", "enabled"})
 # The `reasoning.effort` values OpenRouter documents (OpenRouter API docs, "Reasoning Tokens"); any other value is
 # refused at construction rather than forwarded for the provider to reinterpret (K10, Kevin round 6 f7).
 REASONING_EFFORTS = frozenset({"none", "minimal", "low", "medium", "high", "xhigh"})
+# N2: the seal replaces each prompt-derived VALUE with this placeholder and seals everything else (roles, the message
+# count, every other key); nothing is removed from the body before the comparison.
+PROMPT_PLACEHOLDER = "<prompt>"
 MAX_BODY_BYTES = 100_000          # argv-safe bound for the default curl transport
 
 _MODULE_SHA256 = hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()
 _OPTION_LINE = re.compile(r"^(\d+): (.+)$")
 _PRICE_STR = re.compile(r"^\d+(\.\d+)?([eE][-+]?\d+)?$")    # a non-negative decimal; no sign, nan or inf
+
+# The bound call identities (R15), per execution context: {backend key: (agent_id, period, call_number)}. A
+# ContextVar is per thread AND per asyncio task, so concurrent workers never see each other's identity (N5). One
+# module-level variable (the contextvars guidance) holding an immutable-by-convention mapping, copied on each bind.
+_CALL_IDENTITY: "contextvars.ContextVar[dict]" = contextvars.ContextVar("openrouter_call_identity", default={})
 
 # transport(url, body_bytes, headers, key, timeout_s) -> (http_status or None, response_bytes)
 Transport = Callable[[str, bytes, dict, Optional[str], float], "tuple[Optional[int], bytes]"]
@@ -164,6 +173,30 @@ def call_seed(run_seed, agent_id, period: int, call_number: int) -> int:
     period, call_number])). Deterministic across processes and resumptions; no counter state."""
     return int.from_bytes(hashlib.sha256(canonical_json([run_seed, agent_id, period, call_number])).digest()[:4],
                           "big")
+
+
+_ABSENT = object()
+
+
+def _merge(base: dict, extra: dict) -> dict:
+    """A fresh deep merge of two JSON-plain dicts (`extra` wins on a non-dict collision)."""
+    out = json.loads(json.dumps(base))
+    for k, v in extra.items():
+        out[k] = _merge(out[k], v) if isinstance(out.get(k), dict) and isinstance(v, dict) \
+            else json.loads(json.dumps(v))
+    return out
+
+
+def _walk(obj, path: tuple):
+    """The value at `path` (dict keys / list indices) in `obj`, or `_ABSENT`."""
+    for k in path:
+        if isinstance(obj, dict) and isinstance(k, str) and k in obj:
+            obj = obj[k]
+        elif isinstance(obj, list) and isinstance(k, int) and not isinstance(k, bool) and 0 <= k < len(obj):
+            obj = obj[k]
+        else:
+            return _ABSENT
+    return obj
 
 
 def _sha256(b: bytes) -> str:
@@ -228,16 +261,31 @@ def scrub(text: str, key: Optional[str]) -> str:
     return re.sub(r"(?i)(bearer\s+)\S+", r"\1***", text)
 
 
+def _scrub_key(obj, key: str):
+    """A fresh copy of a JSON-plain `obj` in which every string (dict key or value, at any depth) containing `key`
+    is "***". Two keys that both scrub to "***" collapse to one: the value is dropped, never the secret echoed."""
+    if isinstance(obj, str):
+        return "***" if key in obj else obj
+    if isinstance(obj, dict):
+        return {_scrub_key(k, key): _scrub_key(v, key) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_scrub_key(v, key) for v in obj]
+    return obj
+
+
 def curl_transport(url: str, body: bytes, headers: dict, key: Optional[str], timeout: float):
     """Default transport: curl (the sandbox egress proxy honours it). The key rides a curl config on stdin, so it
-    is never on argv / the process table; only the non-secret payload and headers are on argv."""
+    is never on argv / the process table; only the non-secret payload and headers are on argv. `-q` is argv[1], so
+    no `.curlrc` can add data, headers or a URL to the sealed request."""
     if not key:
         raise BackendError("no OpenRouter key (pass key= or set OPENROUTER_API_KEY)")
     if any(c in key for c in '"\\\r\n'):
         raise BackendError("the OpenRouter key has characters a curl config cannot carry safely")
     if len(body) > MAX_BODY_BYTES:
         raise BackendError(f"request body of {len(body)} bytes exceeds the argv-safe bound")
-    argv = ["curl", "-sS", "-m", str(int(timeout)), url, "-H", "Content-Type: application/json"]
+    # `-q` MUST stay the first argument: it stops curl reading ~/.curlrc, whose `data=`/`header=`/`url=` lines
+    # would otherwise alter the request after the seal (post-merge @adversarial B1).
+    argv = ["curl", "-q", "-sS", "-m", str(int(timeout)), url, "-H", "Content-Type: application/json"]
     for k, v in headers.items():
         argv += ["-H", f"{k}: {v}"]
     argv += ["--config", "-", "-d", body.decode("utf-8"), "-w", "\n%{http_code}"]
@@ -257,9 +305,16 @@ class _Base:
     """Shared request/response mechanics. Subclasses define `_request(prompt)` and `_parse(d, ...)`."""
 
     __slots__ = ("_profile", "_key", "_transport", "_snapshot", "_timeout", "_settings", "_frozen",
-                 "_params_digest", "_context_digest", "_run_seed", "_tls")
+                 "_params_digest", "_context_digest", "_run_seed", "_ident")
     URL = ""
     KEYS: frozenset = frozenset()
+    PROMPT_SHAPE: dict = {}          # the request's prompt-derived part, every prompt value as PROMPT_PLACEHOLDER
+
+    def __init_subclass__(cls, **kw):
+        super().__init_subclass__(**kw)
+        # N2: the prompt strip is part of the seal; a subclass names prompt PATHS (`_prompt_paths`), never the strip.
+        if "_strip_prompt" in cls.__dict__:
+            raise TypeError(f"{cls.__name__} may not override _strip_prompt (the seal); define _prompt_paths")
 
     def __init__(self, profile: dict, *, key: Optional[str] = None, transport: Optional[Transport] = None,
                  endpoint_snapshot: Optional[dict] = None, timeout: float = 60.0) -> None:
@@ -286,13 +341,16 @@ class _Base:
             raise ProfileMismatch("the endpoint snapshot must be a JSON object")
         self._timeout = float(timeout)
         self._run_seed = None
-        self._tls = threading.local()                      # the bound call identity, per thread (R15)
+        self._ident = object()          # this backend's key into the context-local call identities (R15, N5)
         self._settings = self._serialize_settings()
         self._frozen = self._params_digest = self._context_digest = None
         self.check_profile()
         # The seal (K1 X2): the canonical settings bytes are frozen here; `_post` compares every request with them.
-        self._frozen = self._canonical_params(self.URL, self._settings, self._checked_headers(self._headers()),
-                                              self._seed_policy())
+        # N2: the sealed body is the prompt-free settings merged with the class's declared PROMPT_SHAPE (prompt
+        # values already the placeholder), independent of `_request`: message roles, their count and every other key
+        # are sealed, and a `_request` that drifts from the settings or the shape is refused in `_post`.
+        self._frozen = self._canonical_params(self.URL, _merge(self._settings, self.PROMPT_SHAPE),
+                                              self._checked_headers(self._headers()), self._seed_policy())
         self._params_digest = _sha256(self._frozen)
         self._context_digest = _sha256(canonical_json(self._context()))
 
@@ -363,6 +421,11 @@ class _Base:
         sp = self._profile.get("seed_policy")
         return json.loads(json.dumps(sp)) if sp is not None else None
 
+    @property
+    def run_seed(self):
+        """The run seed bound by `bind_run` (None until bound)."""
+        return self._run_seed
+
     def bind_run(self, run_seed) -> None:
         """Bind this backend to one run's seed (once per run; rebinding the SAME value is a no-op, so a resumed run
         may bind again). Recorded in `effective_settings()['run_seed']`, never in `params_digest`."""
@@ -374,26 +437,28 @@ class _Base:
 
     @contextmanager
     def call_identity(self, agent_id, period: int, call_number: int):
-        """Bind the identity of the call(s) made inside the block, for THIS thread only (worker threads never see
-        each other's identity). Nesting restores the outer identity on exit."""
+        """Bind the identity of the call(s) made inside the block, for THIS execution context only (a
+        `contextvars.ContextVar`: worker threads and concurrent asyncio tasks never see each other's identity).
+        Nesting restores the outer identity on exit."""
         if isinstance(agent_id, bool) or not (isinstance(agent_id, int) or (isinstance(agent_id, str) and agent_id)):
             raise ProfileMismatch("agent_id must be an int or a non-empty string")
         for name, v in (("period", period), ("call_number", call_number)):
             if not isinstance(v, int) or isinstance(v, bool) or v < 0:
                 raise ProfileMismatch(f"{name} must be a non-negative int")
-        prev = getattr(self._tls, "ident", None)
-        self._tls.ident = (agent_id, period, call_number)
+        bound = dict(_CALL_IDENTITY.get())
+        bound[self._ident] = (agent_id, period, call_number)
+        token = _CALL_IDENTITY.set(bound)
         try:
             yield
         finally:
-            self._tls.ident = prev
+            _CALL_IDENTITY.reset(token)
 
     def _bound_identity(self) -> Optional[tuple]:
-        return getattr(self._tls, "ident", None)
+        return _CALL_IDENTITY.get().get(self._ident)
 
     def _seed_for_call(self) -> "tuple[Optional[int], Optional[tuple]]":
         """(seed, identity) for the call about to be made: (None, None) without a seed_policy; with one, the bound
-        run seed and this thread's bound call identity are required (fail-closed)."""
+        run seed and this context's bound call identity are required (fail-closed)."""
         if self._seed_policy() is None:
             return None, None
         ident = self._bound_identity()
@@ -402,9 +467,22 @@ class _Base:
                                   "(bind_run + call_identity); no call made")
         return call_seed(self._run_seed, *ident), ident
 
-    def _strip_prompt(self, body: dict) -> dict:
-        """The body minus its prompt-derived fields (a fresh copy); the subclass names the fields."""
+    def _prompt_paths(self, body: dict) -> list:
+        """The paths (tuples of keys/indices) of the body's prompt-derived values; the subclass names them."""
         raise NotImplementedError
+
+    def _strip_prompt(self, body: dict) -> dict:
+        """A fresh copy of `body` with each prompt-derived value replaced by `PROMPT_PLACEHOLDER` (N2). Final: it never
+        removes a key, and a prompt path may not name anything the prompt-free settings hold (a sealed key), so the
+        strip cannot hide a sealed field from the comparison (fail-closed)."""
+        b = json.loads(json.dumps(body))
+        for path in self._prompt_paths(b):
+            if not isinstance(path, tuple) or not path or _walk(self._settings, path) is not _ABSENT:
+                raise ProfileMismatch(f"prompt path {path!r} names a sealed settings key (fail-closed)")
+            parent = _walk(b, path[:-1])
+            if _walk(b, path) is not _ABSENT:              # absent: left as is, so the seal comparison fails
+                parent[path[-1]] = PROMPT_PLACEHOLDER
+        return b
 
     def _pinned_endpoints(self) -> list:
         return [pinned_endpoint(snapshot_data(self._snapshot), self._profile["provider"])]
@@ -427,7 +505,7 @@ class _Base:
         stripped = self._strip_prompt(body)
         policy = self._seed_policy()
         if policy is not None:
-            # R15: the per-call seed must equal the recomputation from the run seed and this thread's bound call
+            # R15: the per-call seed must equal the recomputation from the run seed and this context's bound call
             # identity; it is then removed, so only the sealed rule is compared below.
             want, _ = self._seed_for_call()
             sent = stripped.pop("seed", None)
@@ -479,18 +557,19 @@ class _Base:
             body["seed"] = seed
         d, nbytes = self._post(body)
         r = self._parse(d, nbytes, body)
-        # A response string that echoes the key (e.g. as its `id` -> `generation_id`) never reaches `meta`: the
-        # value is replaced by "***" (K10, Kevin round 6 n2). Well-formed values are untouched.
-        key = self._resolve_key()
-        if key:
-            for k, v in list(r.meta.items()):
-                if isinstance(v, str) and key in v:
-                    r.meta[k] = "***"
         r.meta["params_digest"] = self._params_digest       # always on (K6-D3b): constant within a run
         r.meta["context_digest"] = self._context_digest
         if seed is not None:                                 # only with a seed_policy: meta is otherwise unchanged
             r.meta["seed"] = seed
             r.meta["call_identity"] = {"agent_id": ident[0], "period": ident[1], "call_number": ident[2]}
+        # Last, over the whole meta: a string that echoes the key (e.g. a response `id` -> `generation_id`) never
+        # reaches `meta`; it is replaced by "***" (K10, Kevin round 6 n2) at EVERY depth, in keys as well as values
+        # (post-merge @adversarial N6). Well-formed values are untouched.
+        key = self._resolve_key()
+        if key:
+            clean = _scrub_key(r.meta, key)
+            r.meta.clear()
+            r.meta.update(clean)
         return r
 
 
@@ -527,6 +606,7 @@ class ChatBackend(_Base):
     __slots__ = ()
     URL = CHAT_URL
     KEYS = CHAT_PROFILE_KEYS
+    PROMPT_SHAPE = {"messages": [{"role": "user", "content": PROMPT_PLACEHOLDER}]}
 
     def _headers(self) -> dict:
         return dict(METADATA_HEADER)
@@ -619,10 +699,12 @@ class ChatBackend(_Base):
         body["messages"] = [{"role": "user", "content": prompt}]
         return body
 
-    def _strip_prompt(self, body: dict) -> dict:
-        b = json.loads(json.dumps(body))
-        b.pop("messages", None)
-        return b
+    def _prompt_paths(self, body: dict) -> list:
+        # only each message's `content` is prompt-derived; the roles and the message count are sealed (N2)
+        msgs = body.get("messages")
+        if not isinstance(msgs, list):
+            return []
+        return [("messages", i, "content") for i, m in enumerate(msgs) if isinstance(m, dict) and "content" in m]
 
     def _parse(self, d: dict, nbytes: int, body: Optional[dict] = None) -> Reply:
         try:
@@ -678,6 +760,7 @@ class JevBackend(_Base):
     __slots__ = ()
     URL = DECISIONS_URL
     KEYS = JEV_PROFILE_KEYS
+    PROMPT_SHAPE = {"state": PROMPT_PLACEHOLDER, "questions": {"choice": {"criteria": PROMPT_PLACEHOLDER}}}
 
     def _serialize_settings(self) -> dict:
         # exactly what `_request` sends besides the prompt-derived `state` and `criteria`
@@ -715,14 +798,8 @@ class JevBackend(_Base):
         body["questions"]["choice"]["criteria"] = parse_options(prompt)
         return body
 
-    def _strip_prompt(self, body: dict) -> dict:
-        b = json.loads(json.dumps(body))
-        b.pop("state", None)
-        q = b.get("questions")
-        c = q.get("choice") if isinstance(q, dict) else None
-        if isinstance(c, dict):
-            c.pop("criteria", None)
-        return b
+    def _prompt_paths(self, body: dict) -> list:
+        return [("state",), ("questions", "choice", "criteria")]
 
     def _parse(self, d: dict, nbytes: int, body: Optional[dict] = None) -> Reply:
         ans = ((d.get("answers") or {}).get("choice")) if isinstance(d.get("answers"), dict) else None

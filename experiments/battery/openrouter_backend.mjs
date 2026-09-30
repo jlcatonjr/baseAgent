@@ -103,18 +103,29 @@ function liveKey() {
 // not) and, per run_inloop.py's @security discipline, the KEY goes through a curl `--config -` on stdin
 // (NOT argv, so it never appears in ps/proctable); only the non-secret payload is on argv (-d).
 // `headers` (optional, NON-secret only, e.g. X-OpenRouter-Metadata) go on argv; the key never does.
-function postJSON(url, body, timeoutSec = 40, headers = {}) {   // fail-fast: a stalled call -> curl exits -> "" -> rule
-  const cfg = `header = "Authorization: Bearer ${liveKey()}"\n`;
+// `-q` MUST stay the FIRST argument: it stops curl reading ~/.curlrc, whose `data=`/`header=`/`url=` lines would
+// otherwise alter the request after it was built (post-merge @adversarial B1). The request body is unchanged.
+export function curlArgv(url, body, timeoutSec = 40, headers = {}) {
   const extra = [];
   for (const [k, v] of Object.entries(headers)) extra.push("-H", `${k}: ${v}`);
-  const r = spawnSync("curl", ["-sS", "-m", String(timeoutSec), url,
-    "-H", "Content-Type: application/json", ...extra, "--config", "-", "-d", JSON.stringify(body)],
+  return ["-q", "-sS", "-m", String(timeoutSec), url,
+    "-H", "Content-Type: application/json", ...extra, "--config", "-", "-d", JSON.stringify(body)];
+}
+function postJSON(url, body, timeoutSec = 40, headers = {}) {   // fail-fast: a stalled call -> curl exits -> "" -> rule
+  const cfg = `header = "Authorization: Bearer ${liveKey()}"\n`;
+  const r = spawnSync("curl", curlArgv(url, body, timeoutSec, headers),
     { input: cfg, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`curl exit ${r.status}: ${(r.stderr || "").slice(0, 100)}`);
   let d;
   try { d = JSON.parse(r.stdout); } catch { throw new Error(`bad JSON: ${(r.stdout || "").slice(0, 100)}`); }
   if (d.error) throw new Error(String(d.error).slice(0, 100));
   return d;
+}
+
+// A served string that echoes the key never reaches a receipt (post-merge @adversarial N6; the Python backend's
+// recursive meta scrub): any string holding the loaded key becomes "***". Non-strings pass through unchanged.
+export function scrubKey(v, key = KEY) {
+  return (typeof v === "string" && typeof key === "string" && key && v.includes(key)) ? "***" : v;
 }
 
 // The served provider from `openrouter_metadata` (requires the X-OpenRouter-Metadata: enabled header): the last
@@ -147,15 +158,41 @@ export function chatBody(slug, prompt, { maxTokens = 64, temperature = 0, provid
 // No defaults: temperature and every sampling key are sent only when set (not null), `usage.include` is omitted, the
 // provider is pinned with fallbacks off and parameters required, `reasoning` is supported, and a missing max_tokens
 // or an unknown key is refused. The request parameters are canonically identical to the Python ChatBackend's
-// (tests/test_request_parity_py_node.py). Endpoint-snapshot checks and the seal stay on the Python side.
+// (tests/test_request_parity_py_node.py), and the profile VALUES get the Python checks that need no snapshot
+// (ranges, top_k, reasoning). The endpoint-snapshot and supported_parameters checks and the seal stay on the Python
+// side: the node strict path has none of them.
 const STRICT_KEYS = new Set(["provider", "slug", "temperature", "max_tokens", "reasoning", "top_p",
   "frequency_penalty", "presence_penalty", "top_k", "min_p", "seed_policy"]);
 const STRICT_SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p"];
 const SEED_RULES = new Set(["call-identity-v1"]);
+// The Python ChatBackend's profile VALUE checks that need no endpoint snapshot (post-merge @adversarial N3):
+// the same ranges, top_k a non-negative integer, and the reasoning keys and values.
+const STRICT_RANGE = { temperature: [0, 2], top_p: [0, 1], frequency_penalty: [-2, 2], presence_penalty: [-2, 2],
+  min_p: [0, 1] };
+const REASONING_KEYS = new Set(["effort", "max_tokens", "exclude", "enabled"]);
+const REASONING_EFFORTS = new Set(["none", "minimal", "low", "medium", "high", "xhigh"]);
+function checkReasoning(r) {
+  if (!r || typeof r !== "object" || Array.isArray(r) || !Object.keys(r).length
+      || Object.keys(r).some((k) => !REASONING_KEYS.has(k)))
+    throw new Error(`strictProfile: reasoning must be a non-empty object over ${[...REASONING_KEYS].sort().join(",")}`);
+  if ("effort" in r && !REASONING_EFFORTS.has(r.effort))
+    throw new Error(`strictProfile: reasoning effort must be one of ${[...REASONING_EFFORTS].sort().join(",")}`);
+  if ("max_tokens" in r && !(Number.isInteger(r.max_tokens) && r.max_tokens > 0))
+    throw new Error("strictProfile: reasoning max_tokens must be a positive integer");
+  for (const k of ["exclude", "enabled"])
+    if (k in r && typeof r[k] !== "boolean") throw new Error(`strictProfile: reasoning ${k} must be a boolean`);
+}
+function seedPart(v, name) {   // an integer outside the safe range would serialize differently from Python's
+  if (typeof v === "number" && !Number.isSafeInteger(v))
+    throw new Error(`callSeed: ${name} must be a safe integer (|n| <= Number.MAX_SAFE_INTEGER) or a string`);
+  return v;
+}
 
 // R15 `call-identity-v1`: the first 4 bytes (big-endian) of sha256(canonical JSON [runSeed, agentId, period,
 // callNumber]) — the same bytes as Python's canonical_json for ints and strings.
+// A number above Number.MAX_SAFE_INTEGER is refused (its JSON would not be Python's exact integer).
 export function callSeed(runSeed, agentId, period, callNumber) {
+  seedPart(runSeed, "runSeed"); seedPart(agentId, "agentId"); seedPart(period, "period"); seedPart(callNumber, "callNumber");
   return createHash("sha256").update(JSON.stringify([runSeed, agentId, period, callNumber]), "utf8").digest().readUInt32BE(0);
 }
 
@@ -176,9 +213,18 @@ export function strictParams(profile) {
     const v = profile[k];
     if (v === null || v === undefined) continue;
     if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`strictProfile: ${k} must be a number or null`);
+    if (k === "top_k") {
+      if (!Number.isInteger(v) || v < 0) throw new Error("strictProfile: top_k must be null or a non-negative integer (0 = off)");
+    } else {
+      const [lo, hi] = STRICT_RANGE[k];
+      if (!(v >= lo && v <= hi)) throw new Error(`strictProfile: ${k} must be null or a number in [${lo}, ${hi}]`);
+    }
     body[k] = v;
   }
-  if (profile.reasoning !== null && profile.reasoning !== undefined) body.reasoning = JSON.parse(JSON.stringify(profile.reasoning));
+  if (profile.reasoning !== null && profile.reasoning !== undefined) {
+    checkReasoning(profile.reasoning);
+    body.reasoning = JSON.parse(JSON.stringify(profile.reasoning));
+  }
   body.provider = { order: [profile.provider], allow_fallbacks: false, require_parameters: true };
   return body;
 }
@@ -222,8 +268,8 @@ export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temper
   if (strict) {
     strictParams(strict);
     if (strict.slug !== slug) throw new Error("strictProfile: slug differs from the backend's slug");
-    if (strict.seed_policy && !(Number.isInteger(runSeed) || (typeof runSeed === "string" && runSeed)))
-      throw new Error("strictProfile: a seed_policy needs runSeed (an integer or a non-empty string)");
+    if (strict.seed_policy && !(Number.isSafeInteger(runSeed) || (typeof runSeed === "string" && runSeed)))
+      throw new Error("strictProfile: a seed_policy needs runSeed (a safe integer <= Number.MAX_SAFE_INTEGER, or a non-empty string)");
     maxTokens = strict.max_tokens; provider = strict.provider; metadata = true;
   }
   return {
@@ -234,8 +280,8 @@ export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temper
         let seed = null;
         if (strict.seed_policy) {
           const c = callIdentity || {};
-          const okId = (Number.isInteger(c.agentId) || (typeof c.agentId === "string" && c.agentId))
-            && Number.isInteger(c.period) && c.period >= 0 && Number.isInteger(c.callNumber) && c.callNumber >= 0;
+          const okId = (Number.isSafeInteger(c.agentId) || (typeof c.agentId === "string" && c.agentId))
+            && Number.isSafeInteger(c.period) && c.period >= 0 && Number.isSafeInteger(c.callNumber) && c.callNumber >= 0;
           if (!okId) { ledger.deny("no-call-identity"); return ""; }
           seed = callSeed(runSeed, c.agentId, c.period, c.callNumber);
         }
@@ -254,9 +300,9 @@ export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temper
         if (metadata) {
           const reported = (typeof u.cost === "number" && Number.isFinite(u.cost)) ? u.cost : null;
           if (reported !== null) cost = reported;
-          receipt = { slug, provider_requested: provider, provider: servedProvider(j), model: j.model ?? null,
+          receipt = { slug, provider_requested: provider, provider: scrubKey(servedProvider(j)), model: scrubKey(j.model ?? null),
                       cost: reported, prompt_tokens: u.prompt_tokens ?? null, completion_tokens: u.completion_tokens ?? null,
-                      generation_id: j.id ?? null };
+                      generation_id: scrubKey(j.id ?? null) };
         }
         return { text, cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, receipt };
       });
@@ -286,10 +332,10 @@ export function makeJevBackend(slug, ppM, ledger, { timeoutMs = 40000, stateLimi
         const j = postJSON("https://openrouter.ai/api/alpha/decisions", body, Math.round(timeoutMs / 1000));
         const { cost, promptTokens, completionTokens } = jevAccounting(j, ppM);   // jev completion is free (cp=0)
         const ans = j.answers && j.answers.choice;
-        const receipt = metadata ? { slug, provider: j.provider ?? null, model: j.model ?? null,
+        const receipt = metadata ? { slug, provider: scrubKey(j.provider ?? null), model: scrubKey(j.model ?? null),
                                      cost: (j.usage && typeof j.usage.cost === "number") ? j.usage.cost : null,
                                      input_tokens: promptTokens, draw: ans ? (ans.choice ?? null) : null,
-                                     distribution: ans ? (ans.probabilities ?? null) : null, generation_id: j.id ?? null } : null;
+                                     distribution: ans ? (ans.probabilities ?? null) : null, generation_id: scrubKey(j.id ?? null) } : null;
         return { text: ans && (ans.choice != null) ? String(ans.choice) : "", cost, promptTokens, completionTokens, receipt };
       });
     },

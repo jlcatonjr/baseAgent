@@ -52,16 +52,17 @@ def test_params_digest_is_the_canonical_hash_of_what_is_sent_minus_the_prompt():
     be, t = chat()
     be.answer(PROMPT)
     c = t.calls[0]
-    body = {k: v for k, v in c["body"].items() if k != "messages"}
+    body = copy.deepcopy(c["body"])
+    body["messages"][0]["content"] = OR.PROMPT_PLACEHOLDER          # N2: only the content is replaced; roles sealed
     want = hashlib.sha256(canon({"url": c["url"], "body": body, "headers": c["headers"]})).hexdigest()
     assert be.params_digest == want == be.effective_settings()["params_digest"]
 
 
-def test_jev_params_digest_excludes_state_and_criteria():
+def test_jev_params_digest_seals_state_and_criteria_as_placeholders():
     be, t = jev()
     be.answer(PROMPT)
     b = copy.deepcopy(t.calls[0]["body"])
-    del b["state"], b["questions"]["choice"]["criteria"]
+    b["state"] = b["questions"]["choice"]["criteria"] = OR.PROMPT_PLACEHOLDER
     want = hashlib.sha256(canon({"url": OR.DECISIONS_URL, "body": b, "headers": {}})).hexdigest()
     assert be.params_digest == want
 

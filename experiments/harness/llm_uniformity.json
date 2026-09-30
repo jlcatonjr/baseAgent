@@ -1,6 +1,6 @@
 {
   "schema": "baseagent.llm-uniformity/v1",
-  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (K2 preflight covers it outside the manifest). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core.",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned.",
   "standard": {
     "provisional": true,
     "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
@@ -64,8 +64,8 @@
         },
         "max_tokens": 8
       },
-      "params_digest": "a12c8e76e225635cf1c09d43cfc3442333da1b171683403702ffc476ff70a65e",
-      "context_digest": "12620d8c9475cf89b8723a930729aa47c0e17b9bd334d0fa3d792be37381b679"
+      "params_digest": "fe6818559df6556b7fd7324092c48f240f65a7d558a68bc0e32526ab5b264a81",
+      "context_digest": "92c2b0420651b0d173d6012a2aadb3bca703c84626979ce1f138193dd3842eef"
     },
     {
       "model": "llama-3.1-8b",
@@ -92,8 +92,8 @@
         },
         "max_tokens": 8
       },
-      "params_digest": "4dfd9eddab0fcc8d2b984e5c96456e02b3a2a2c4bc41a43b4bf84f42c7400e39",
-      "context_digest": "12620d8c9475cf89b8723a930729aa47c0e17b9bd334d0fa3d792be37381b679"
+      "params_digest": "838e2ddc7495da0f1300cde184dda370485ebc91a64cac9419c3239b9ec2af03",
+      "context_digest": "92c2b0420651b0d173d6012a2aadb3bca703c84626979ce1f138193dd3842eef"
     },
     {
       "model": "mistral-nemo",
@@ -120,8 +120,8 @@
         },
         "max_tokens": 8
       },
-      "params_digest": "d1ea71e82f59cf6094d37673035f3a4195cb46f7588feb0f23ae5ed6ef9e01bf",
-      "context_digest": "c8825468619991cabd25a9f6f236de68d3e87e70650e10a660b2097d21aea474"
+      "params_digest": "01c1bd7fa0ff5bc2cecf006052bb9e5d5fd077e1e5741926936ebabb11a4bb3e",
+      "context_digest": "2116fb9186ebf3796eeef5e109a814dfadf3178abeb98792cd88e75c36307ea7"
     },
     {
       "model": "mistral-nemo",
@@ -148,8 +148,8 @@
         },
         "max_tokens": 8
       },
-      "params_digest": "6bb68594a3d2ad68a7a3de397b76fc73849eb23cc64b717e92c5707f890b92e6",
-      "context_digest": "c8825468619991cabd25a9f6f236de68d3e87e70650e10a660b2097d21aea474"
+      "params_digest": "a655e2a2444ebfd26fae583156c11af970600ec85dca14641aff6b1a7fc07820",
+      "context_digest": "2116fb9186ebf3796eeef5e109a814dfadf3178abeb98792cd88e75c36307ea7"
     },
     {
       "model": "mistral-small-3.2-24b-instruct",
@@ -176,8 +176,8 @@
         },
         "max_tokens": 8
       },
-      "params_digest": "e446afb8cf8d82ca7cfa16113f01de4fe71b96d8e83ec96af60acd3da4bad6a9",
-      "context_digest": "6b08f93d1d76682dacb40f5542890dd2e60e89b560d00ba191d5451214d17a97"
+      "params_digest": "fd8e2b5b9ecaa6973a05eb1912b97829dca6c8513cc8f11170ec353bb12428e2",
+      "context_digest": "3d11760d89a87fea6e9b962976464605e6a9ea12446d7e319404ede56aec1c1b"
     },
     {
       "model": "mistral-small-3.2-24b-instruct",
@@ -204,8 +204,8 @@
         },
         "max_tokens": 8
       },
-      "params_digest": "8c6083165d7a121df840e14270eaa9cae8b709f3203bb6b7a4be8a714a18b4b9",
-      "context_digest": "6b08f93d1d76682dacb40f5542890dd2e60e89b560d00ba191d5451214d17a97"
+      "params_digest": "c9dec3cc3d350108f320607e15c51384abd212ffa04c07e8275d65909f35609a",
+      "context_digest": "3d11760d89a87fea6e9b962976464605e6a9ea12446d7e319404ede56aec1c1b"
     },
     {
       "model": "gpt-4o-mini",
@@ -230,8 +230,8 @@
         },
         "max_tokens": 8
       },
-      "params_digest": "6dc50018c09d69fd09646cedb27d5b4faa856bea9c4211221aca0ec48cfd81d0",
-      "context_digest": "e174f3f122ae081ebaffb24e2f9986871d328c872a4f624118e6df0e33fb0d42",
+      "params_digest": "dff53ea1edc8dd6e187c0a7c63c26a6092f12b1430fe9bb7e039ac705ef3424c",
+      "context_digest": "bcdb04ae5335b6afbf94bbca5b6b1524e5bc6fe110d73e12be64cde3f5f9f591",
       "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception."
     },
     {
@@ -257,8 +257,8 @@
         },
         "max_tokens": 8
       },
-      "params_digest": "f2e9c87307e49e50c66e890dff324e96428c5dc6accbd27d063ea73e3a862ae9",
-      "context_digest": "e174f3f122ae081ebaffb24e2f9986871d328c872a4f624118e6df0e33fb0d42",
+      "params_digest": "023e4d57b00c7354f22de76be2718f28ed6dd9d9961ef416db2ae3243a312b5a",
+      "context_digest": "bcdb04ae5335b6afbf94bbca5b6b1524e5bc6fe110d73e12be64cde3f5f9f591",
       "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception."
     },
     {
@@ -278,9 +278,9 @@
         "top_p": 1,
         "max_tokens": 8
       },
-      "params_digest": "d447d102131d75e118128638d737e0d77b74834af9040e69752afb65a58d5b1e",
-      "context_digest": "3654fb3b2e433abc07da3e8fa69e925c0c5c40b5fcdadc28042f845cd16704f4",
-      "note": "R17: pinned to amazon-bedrock/global; sends top_p 1 only (Haiku 4.5 rejects temperature with top_p); temperature is provider-fixed 1.0 for core only, resting on the AWS documented default. The K2 preflight (P3) must confirm that Bedrock accepts top_p alone. R20: the t0 variant is a separate entry."
+      "params_digest": "dde0724eed75fcd560eafddfc8b36ea15a701c9a7d214cc61f2d8d1b3f23f124",
+      "context_digest": "d869d5d2cd71e05688ebadee0b2a850af9711e5f1b9b89fa89dee32648ca153e",
+      "note": "R17: pinned to amazon-bedrock/global; sends top_p 1 only (Haiku 4.5 rejects temperature with top_p); temperature is provider-fixed 1.0 for core only, resting on the AWS documented default. The K2 live preflight P3 PASSED on 2026-09-30: Bedrock accepted top_p alone without a 400 and returned no thinking output (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md); the default temperature itself is not observable in any response field. R20: the t0 variant is a separate entry; its live check also passed on 2026-09-30 (experiments/harness/evidence/k10_haiku_t0_2026-09-30.strings.md)."
     },
     {
       "model": "claude-haiku-4.5",
@@ -299,8 +299,8 @@
         "temperature": 0.0,
         "max_tokens": 8
       },
-      "params_digest": "5e9e1b39705d3b451e025408a638d19c9d8703f9c1100d15768d32a294c458ce",
-      "context_digest": "3654fb3b2e433abc07da3e8fa69e925c0c5c40b5fcdadc28042f845cd16704f4",
+      "params_digest": "e63c2904ced12f3b6d398d5b1e076d573ed9d6f0d03fe1886222e24dcac80da3",
+      "context_digest": "d869d5d2cd71e05688ebadee0b2a850af9711e5f1b9b89fa89dee32648ca153e",
       "note": "R20 (Jim, 2026-09-30): the haiku t0 carve-out. Sends temperature 0 alone and no top_p (Haiku 4.5 rejects temperature with top_p); top_p then takes Bedrock's documented default 0.999, not the standard's 1, covered by the t0-scoped top_p policy exception (Anthropic models on Amazon Bedrock only)."
     }
   ],
@@ -344,6 +344,7 @@
       "value": 1.0,
       "source": "AWS, Amazon Bedrock User Guide, Anthropic Claude Messages API request parameters: temperature default 1 (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html)",
       "not_sendable_reason": "Haiku 4.5 returns a 400 when both temperature and top_p are set (https://platform.claude.com/docs/en/models/haiku-4-5/migration-guide); AWS carries the same warning (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html). The standard's top_p 1 is sent, so temperature is omitted and takes the documented default (R17); scoped to core: the t0 variant sends temperature 0 (R20)",
+      "approver": "Jim",
       "date": "2026-09-30",
       "conditions": [
         "core"
@@ -356,6 +357,7 @@
       "value": 0,
       "source": "AWS, Amazon Bedrock User Guide, Anthropic Claude Messages API: top_k \"Disabled by default\" (range 0-500) (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html); the standard's top_k 0 means off (R17)",
       "not_sendable_reason": "no source documents top_k 0 as 'off' for Claude: Anthropic gives minimum 0 with no default and no meaning for 0 (https://platform.claude.com/docs/en/api/messages/create), and OpenRouter's API overview gives top_k the range [1, Infinity) (https://openrouter.ai/docs/api_reference/overview); it is omitted so the documented Bedrock default (disabled) applies",
+      "approver": "Jim",
       "date": "2026-09-30"
     },
     {
@@ -380,7 +382,8 @@
       "parameter": "reasoning",
       "value": "none",
       "source": "Anthropic, Thinking overview: extended thinking is enabled only by the thinking field; without it, off (https://platform.claude.com/docs/en/build-with-claude/thinking)",
-      "not_sendable_reason": "R17 sends top_p only; the omitted case is documented off, whereas how OpenRouter translates reasoning {'enabled': false} for a Bedrock-served Claude is not documented in the K2 conformance table's sources. The K2 preflight (P3) checks that no thinking output returns",
+      "not_sendable_reason": "R17 sends top_p only; the omitted case is documented off, whereas how OpenRouter translates reasoning {'enabled': false} for a Bedrock-served Claude is not documented in the K2 conformance table's sources. The K2 live preflight P3 (2026-09-30) observed no thinking output (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md)",
+      "approver": "Jim",
       "date": "2026-09-30"
     }
   ],
@@ -437,7 +440,7 @@
     }
   ],
   "allowed_exceptions": {
-    "note": "The operator-approved policy: the ONLY policy exceptions check_manifest accepts (moved out of augment/backends/uniformity.py in K10 step 4; the enforcement is unchanged). Each rule binds a standard parameter to a pinned endpoint's snapshot provider_name AND a model slug rule (a rule ending in '/' is a vendor prefix; any other rule is one exact slug), never free text. R12 + R17: the Anthropic carve-out, seed and min_p, for Anthropic models on Anthropic's own endpoint or on Amazon Bedrock; R18: top_k and min_p for gpt-4o-mini on OpenAI; R20: top_p for Anthropic models on Amazon Bedrock at condition t0 ONLY. condition_scoped pins a parameter's exception to exactly those conditions, and such an exception must state the documented value and its source (R11).",
+    "note": "The operator-approved policy: the ONLY policy exceptions check_manifest accepts (moved out of augment/backends/uniformity.py in K10 step 4 as manifest data; since the post-merge @adversarial B2 fix this block is honoured only when the sha256 of its canonical JSON equals APPROVED_POLICY_SHA256 in the code-reviewed experiments/harness/uniformity_policy_pin.py, so editing it here without re-approving that pin allows no exception). Each rule binds a standard parameter to a pinned endpoint's snapshot provider_name AND a model slug rule (a rule ending in '/' is a vendor prefix; any other rule is one exact slug), never free text. R12 + R17: the Anthropic carve-out, seed and min_p, for Anthropic models on Anthropic's own endpoint or on Amazon Bedrock; R18: top_k and min_p for gpt-4o-mini on OpenAI; R20: top_p for Anthropic models on Amazon Bedrock at condition t0 ONLY. condition_scoped pins a parameter's exception to exactly those conditions, and such an exception must state the documented value and its source (R11).",
     "approver": "Jim",
     "date": "2026-09-30",
     "rules": [
@@ -492,8 +495,9 @@
   },
   "modeler_blessing": [],
   "coverage": {
-    "python ChatBackend/JevBackend": "covered: seal, digests, check_manifest, assert_session (K1 X1-X5)",
-    "node makeChatBackend strictProfile": "covered for request parameters by tests/test_request_parity_py_node.py (K1 X6)",
+    "python ChatBackend/JevBackend": "covered: seal (message structure included), digests (K1 X1-X3); check_manifest and assert_session (K1 X4-X5) cover the chat entries of this manifest only",
+    "jev (typesafe/jev-1.13)": "NOT in this manifest: a declared condition (decisions API, no sampling parameters); check_manifest and assert_session do not cover it; the K2 preflight records its digests",
+    "node makeChatBackend strictProfile": "request parameters match the Python ChatBackend (tests/test_request_parity_py_node.py, K1 X6) and the profile VALUES are range-checked; NO endpoint-snapshot check, NO supported_parameters check and NO seal on the node side",
     "node battery default path": "NOT covered: frozen byte-identical for battery reproducibility (golden test)"
   }
 }
