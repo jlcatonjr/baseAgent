@@ -1,3 +1,5 @@
+> **SUPERSEDED (not sent):** folded into `message-to-kevin-2026-09-30-spec-approval.md`.
+
 > **Draft for Jim.** Review, edit and send it yourself; no agent sends it. The links resolve only after the K10
 > commits are pushed (K10 step 8). Before sending, confirm that the post-merge fixes have landed, or keep the
 > word "underway".
