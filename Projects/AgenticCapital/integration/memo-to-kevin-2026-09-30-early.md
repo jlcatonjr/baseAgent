@@ -1,7 +1,7 @@
 # Memo (K8a): v11 received, decisions for your approval, and the production-layer seam
 
 - **To:** Kevin Vallier · **Cc:** John Schuler · **From:** Jim (harness), drafted by the baseAgent harness work
-- **Date:** 2026-09-30 · **Status:** FINAL DRAFT for Jim to review and send. Nothing has been sent.
+- **Date:** 2026-09-30 · **Status:** final; sent by Jim with the cover message of the same date.
 
 Kevin,
 
@@ -13,7 +13,7 @@ follow your edit.**
 ## 1. v11 is in
 
 - Your branch `agentic-capital-experiment1-v11` (`251b39c`) is merged as-is into `main`, with your authorship
-  kept (not yet pushed; it goes up with this memo).
+  kept. All of the work described here is on `main`. Anything you want changed can be changed from there.
 - A security scan of all 178 files, including the 133 compressed results, found no credentials or machine
   data.
 - Your 136 tests pass (57 + 53 + 26), run with no API key and no network, against `harness-a12-v1`.
