@@ -137,12 +137,18 @@ _ENDPOINT_NAMES = {"seed_policy": ("seed",), "reasoning": ("reasoning", "include
 # rule is an exact slug.
 #   R12 + R17: the Anthropic carve-out, `seed` and `min_p`, for Anthropic models on Anthropic's own endpoint or on
 #              Amazon Bedrock (R17 pins haiku-4.5 to amazon-bedrock/global);
-#   R18:       `top_k` and `min_p` for gpt-4o-mini on OpenAI (no OpenAI-hosted model accepts either).
+#   R18:       `top_k` and `min_p` for gpt-4o-mini on OpenAI (no OpenAI-hosted model accepts either);
+#   R20:       `top_p` for Anthropic models on Amazon Bedrock, condition t0 ONLY (temperature 0 cannot be sent with
+#              top_p, so top_p takes Bedrock's documented default). `POLICY_EXCEPTIONS_SCOPE` pins such a parameter's
+#              exception to exactly those conditions, so it can never cover core; it must also state the documented
+#              `value` and its `source` (R11: the value is KNOWN and sourced).
 _ANTHROPIC_MODELS = (("Anthropic", "anthropic/"), ("Amazon Bedrock", "anthropic/"))
 _GPT_4O_MINI = (("OpenAI", "openai/gpt-4o-mini"),)
 POLICY_EXCEPTIONS_ALLOWED = {"seed_policy": frozenset(_ANTHROPIC_MODELS),
                              "min_p": frozenset(_ANTHROPIC_MODELS + _GPT_4O_MINI),
-                             "top_k": frozenset(_GPT_4O_MINI)}
+                             "top_k": frozenset(_GPT_4O_MINI),
+                             "top_p": frozenset({("Amazon Bedrock", "anthropic/")})}
+POLICY_EXCEPTIONS_SCOPE = {"top_p": ("t0",)}
 
 
 def _exception_allows(par: str, provider_name, slug) -> bool:
@@ -159,8 +165,9 @@ _STANDARD_KEYS = frozenset({"provisional", "decided_by", "note", "ga_decided", "
 _ENTRY_KEYS = frozenset({"model", "condition", "backend", "slug", "endpoint", "open_weights", "snapshot",
                          "profile", "params_digest", "context_digest", "note"})
 _SNAPSHOT_KEYS = frozenset({"file", "sha256"})
-_FIXED_KEYS = frozenset({"model", "endpoint", "parameter", "value", "source", "date", "not_sendable_reason"})
-_EXC_KEYS = frozenset({"parameter", "provider_names", "reason", "approver", "date"})
+_FIXED_KEYS = frozenset({"model", "endpoint", "parameter", "value", "source", "date", "not_sendable_reason",
+                         "conditions"})
+_EXC_KEYS = frozenset({"parameter", "provider_names", "reason", "approver", "date", "conditions", "value", "source"})
 _BLESS_KEYS = frozenset({"parameter", "value", "blessed_by", "date", "note"})
 _PRECISION_KEYS = frozenset({"open_weights", "note"})
 _BACKENDS = {"chat": ChatBackend, "jev": JevBackend}
@@ -212,6 +219,26 @@ def _sent_value(param: str, profile: dict):
     return v
 
 
+def _scope(obj, where, known, fail):
+    """An entry's optional `conditions` scope: None (absent: every condition) or a set of known condition names.
+    A malformed scope, or one naming an unknown condition, fails and yields an empty set (the entry applies nowhere)."""
+    if "conditions" not in obj:
+        return None
+    c = obj["conditions"]
+    if not isinstance(c, list) or not c or not all(isinstance(x, str) and x for x in c) or len(set(c)) != len(c):
+        fail(f"{where}: 'conditions' must be a non-empty list of distinct condition names")
+        return set()
+    bad = sorted(set(c) - set(known))
+    if bad:
+        fail(f"{where}: 'conditions' names unknown condition(s) {bad}")
+        return set()
+    return set(c)
+
+
+def _in_scope(scope, condition) -> bool:
+    return scope is None or condition in scope
+
+
 def _same(a, b) -> bool:
     """Equality that does not let True pass for 1 (JSON bool vs number)."""
     if isinstance(a, bool) or isinstance(b, bool):
@@ -236,8 +263,14 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
         by an allowed policy exception (`POLICY_EXCEPTIONS_ALLOWED`: R12/R17 seed and min_p for Anthropic models,
         R18 top_k and min_p for gpt-4o-mini on OpenAI); anything else — unknown, unsourced, unequal, missing —
         fails;
+      * `provider_fixed` and `policy_exceptions` entries may carry `conditions` (a list of known condition names);
+        absent means every condition. An entry applies to a (model, condition) only when the condition is in scope;
+        two provider_fixed entries for one (model, endpoint, parameter) must have disjoint scopes. A parameter in
+        `POLICY_EXCEPTIONS_SCOPE` (R20 top_p) must be scoped to exactly its listed conditions and state a known
+        `value` and a `source`;
       * a `provider_fixed` entry for a parameter the profile sends, or for one the endpoint accepts without a
-        `not_sendable_reason`, is contradictory/stale and fails; an entry matching no model entry fails;
+        `not_sendable_reason`, is contradictory/stale and fails; an entry matching no model entry within its scope
+        fails;
       * a GA-decided parameter (`standard.ga_decided`) needs a `modeler_blessing` for its standard value; a
         blessing for anything else fails.
     """
@@ -296,7 +329,7 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
 
     # ---- provider_fixed / policy_exceptions / modeler_blessing (shape)
     fixed = manifest.get("provider_fixed", [])
-    fixed_idx: dict = {}
+    fixed_idx: dict = {}                      # (model, endpoint, parameter) -> [(entry index, scope, entry)]
     if not isinstance(fixed, list):
         fail("provider_fixed: must be a list")
         fixed = []
@@ -307,18 +340,20 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
         key = (f.get("model"), f.get("endpoint"), f.get("parameter"))
         if f.get("parameter") not in STANDARD_PARAMS:
             fail(f"{where}: parameter {f.get('parameter')!r} is not a standard parameter")
-        if key in fixed_idx:
-            fail(f"{where}: duplicate entry for {key}")
+        scope = _scope(f, where, conditions, fail)
+        for _, other, _f in fixed_idx.get(key, ()):
+            if other is None or scope is None or other & scope:
+                fail(f"{where}: duplicate entry for {key}")
         if f.get("value") in _UNKNOWN:
             fail(f"{where}: an unknown provider-fixed value does not conform (R11)")
         if not _nonempty(f.get("source")):
             fail(f"{where}: no source (R11: the value must be documented or observed)")
         if not _date_ok(f.get("date")):
             fail(f"{where}: 'date' must be an ISO date")
-        fixed_idx[key] = f
+        fixed_idx.setdefault(key, []).append((i, scope, f))
 
     excs = manifest.get("policy_exceptions", [])
-    exc_idx: dict = {}
+    exc_idx: dict = {}                        # parameter -> [(provider_names set, scope)]
     if not isinstance(excs, list):
         fail("policy_exceptions: must be a list")
         excs = []
@@ -339,7 +374,18 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
                 fail(f"{where}: {k!r} is required")
         if not _date_ok(e.get("date")):
             fail(f"{where}: 'date' must be an ISO date")
-        exc_idx.setdefault(par, set()).update(names)
+        scope = _scope(e, where, conditions, fail)
+        if par in POLICY_EXCEPTIONS_SCOPE:
+            want = set(POLICY_EXCEPTIONS_SCOPE[par])
+            if scope != want:
+                fail(f"{where}: a {par} exception must be scoped to exactly conditions {sorted(want)}")
+                continue
+            if e.get("value") in _UNKNOWN or not _nonempty(e.get("source")):
+                fail(f"{where}: a {par} exception must state the documented 'value' and its 'source' (R11)")
+                continue
+        elif "value" in e or "source" in e:
+            fail(f"{where}: 'value'/'source' apply only to a scoped exception ({sorted(POLICY_EXCEPTIONS_SCOPE)})")
+        exc_idx.setdefault(par, []).append((set(names), scope))
 
     bless = manifest.get("modeler_blessing", [])
     blessed: dict = {}
@@ -445,9 +491,10 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
                 continue
             std_v = cset[par]
             sent = _sent_value(par, profile) if par in be.KEYS else None
-            fx = fixed_idx.get((m.get("model"), endpoint, par))
-            if fx is not None:
-                used_fixed.add((m.get("model"), endpoint, par))
+            cond = m.get("condition")
+            hits = [(j, f) for j, sc, f in fixed_idx.get((m.get("model"), endpoint, par), ()) if _in_scope(sc, cond)]
+            fx = hits[0][1] if hits else None
+            used_fixed.update(j for j, _ in hits)
             if par in ga_decided and not (par in blessed and _same(blessed[par], std_v)):
                 fail(f"{where}: {par} is GA-decided; its default {std_v!r} needs a modeler_blessing")
             if sent is not None:
@@ -465,12 +512,15 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
                     fail(f"{where}: {par} is recorded as provider-fixed but {endpoint} accepts it "
                          "(stale; send it or give not_sendable_reason)")
                 continue
-            if par in exc_idx and provider_name in exc_idx[par] and _exception_allows(par, provider_name, slug):
+            if any(provider_name in names and _in_scope(sc, cond) for names, sc in exc_idx.get(par, ())) \
+                    and _exception_allows(par, provider_name, slug):
                 continue
             fail(f"{where}: {par} is neither sent, nor provider-fixed with a source, nor a policy exception "
                  "(unknown fails closed)")
-    for key in sorted(set(fixed_idx) - used_fixed, key=str):
-        fail(f"provider_fixed {key}: matches no model entry")
+    for key, rows in sorted(fixed_idx.items(), key=lambda kv: str(kv[0])):
+        for j, _sc, _f in rows:
+            if j not in used_fixed:
+                fail(f"provider_fixed {key} (provider_fixed[{j}]): matches no model entry in its conditions")
     return {"ok": not failures, "failures": failures, "entries": len(models)}
 
 

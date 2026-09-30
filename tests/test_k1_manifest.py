@@ -40,7 +40,7 @@ ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
 
 def test_committed_manifest_passes():
     v = U.check_manifest(MANIFEST_PATH)
-    assert v == {"ok": True, "failures": [], "entries": 9}
+    assert v == {"ok": True, "failures": [], "entries": 10}
 
 
 def test_committed_manifest_is_the_k2_provisional_roster(manifest):
@@ -49,10 +49,9 @@ def test_committed_manifest_is_the_k2_provisional_roster(manifest):
     assert manifest["standard"]["conditions"]["core"]["temperature"] == 1.0
     assert manifest["standard"]["conditions"]["t0"]["temperature"] == 0.0
     assert {(m["model"], m["endpoint"]) for m in manifest["models"]} == ROSTER
-    # every roster model has a core entry; t0 only where temperature is sent (not haiku: top_p only, R17)
+    # every roster model has a core and a t0 entry (haiku t0: the R20 carve-out, temperature 0 sent, no top_p)
     assert {m["model"] for m in manifest["models"] if m["condition"] == "core"} == {r[0] for r in ROSTER}
-    assert {m["model"] for m in manifest["models"] if m["condition"] == "t0"} == {r[0] for r in ROSTER} - {
-        "claude-haiku-4.5"}
+    assert {m["model"] for m in manifest["models"] if m["condition"] == "t0"} == {r[0] for r in ROSTER}
     assert all("temperature" in m["profile"] for m in manifest["models"] if m["condition"] == "t0")
     assert not any(m["backend"] == "jev" for m in manifest["models"])      # Jev: not expressible, left out
     for c in manifest["standard"]["conditions"].values():
@@ -329,3 +328,97 @@ def test_without_the_r18_exception_gpt_4o_mini_fails(manifest):
     manifest["policy_exceptions"] = [x for x in manifest["policy_exceptions"] if x["provider_names"] != ["OpenAI"]]
     fs = failures(manifest)
     assert has(fs, "gpt-4o-mini/core", "top_k is neither sent") and has(fs, "gpt-4o-mini/core", "min_p is neither")
+
+
+# ------------------------------------------------------------------------------------------ R20 condition scoping
+def _top_p_exc(manifest):
+    return next(x for x in manifest["policy_exceptions"] if x["parameter"] == "top_p")
+
+
+def _haiku_temp_fixed(manifest):
+    return next(f for f in manifest["provider_fixed"]
+                if f["model"] == "claude-haiku-4.5" and f["parameter"] == "temperature")
+
+
+def test_haiku_t0_passes_under_the_scoped_top_p_exception(manifest):
+    e = _entry(manifest, "claude-haiku-4.5", "t0")
+    assert e["profile"]["temperature"] == 0.0 and "top_p" not in e["profile"]
+    assert _entry(manifest, "claude-haiku-4.5", "core")["profile"]["top_p"] == 1
+    x = _top_p_exc(manifest)
+    assert x["conditions"] == ["t0"] and x["value"] == 0.999 and "0.999" in x["reason"] and x["source"]
+    assert _haiku_temp_fixed(manifest)["conditions"] == ["core"]
+    assert failures(manifest) == []
+
+
+def test_without_the_top_p_exception_haiku_t0_fails(manifest):
+    manifest["policy_exceptions"].remove(_top_p_exc(manifest))
+    fs = failures(manifest)
+    assert has(fs, "claude-haiku-4.5/t0", "top_p is neither sent") and not has(fs, "claude-haiku-4.5/core")
+
+
+def test_an_unscoped_top_p_exception_fails(manifest):
+    del _top_p_exc(manifest)["conditions"]
+    fs = failures(manifest)
+    assert has(fs, "a top_p exception must be scoped to exactly conditions ['t0']")
+    assert has(fs, "claude-haiku-4.5/t0", "top_p is neither sent")      # the invalid exception covers nothing
+
+
+@pytest.mark.parametrize("conds", [["core"], ["core", "t0"]])
+def test_a_top_p_exception_scoped_to_core_fails(manifest, conds):
+    _top_p_exc(manifest)["conditions"] = conds
+    assert has(failures(manifest), "a top_p exception must be scoped to exactly conditions ['t0']")
+
+
+def test_a_top_p_exception_does_not_cover_core(manifest):
+    del _entry(manifest, "claude-haiku-4.5", "core")["profile"]["top_p"]
+    assert has(failures(manifest), "claude-haiku-4.5/core", "top_p is neither sent")
+
+
+@pytest.mark.parametrize("field", ["value", "source"])
+def test_a_top_p_exception_must_state_value_and_source(manifest, field):
+    _top_p_exc(manifest)[field] = "unknown" if field == "value" else ""
+    assert has(failures(manifest), "must state the documented 'value' and its 'source'")
+
+
+def test_top_p_exception_is_anthropic_on_bedrock_only():
+    assert U._exception_allows("top_p", "Amazon Bedrock", "anthropic/claude-haiku-4.5")
+    assert not U._exception_allows("top_p", "Anthropic", "anthropic/claude-haiku-4.5")
+    assert not U._exception_allows("top_p", "Amazon Bedrock", "meta-llama/llama-3.1-8b-instruct")
+
+
+def test_scoped_provider_fixed_respects_conditions(manifest):
+    # the core-scoped temperature row does not apply to t0: widening it to t0 collides with the sent temperature
+    _haiku_temp_fixed(manifest)["conditions"] = ["core", "t0"]
+    assert has(failures(manifest), "claude-haiku-4.5/t0", "temperature is sent AND recorded as provider-fixed")
+    # unscoped (all conditions) collides the same way
+    del _haiku_temp_fixed(manifest)["conditions"]
+    assert has(failures(manifest), "claude-haiku-4.5/t0", "temperature is sent AND recorded as provider-fixed")
+
+
+def test_scoped_provider_fixed_out_of_scope_does_not_cover(manifest):
+    _haiku_temp_fixed(manifest)["conditions"] = ["t0"]
+    fs = failures(manifest)
+    assert has(fs, "claude-haiku-4.5/core", "temperature is neither sent")
+    assert has(fs, "claude-haiku-4.5/t0", "temperature is sent AND recorded as provider-fixed")
+
+
+def test_scope_naming_an_unknown_condition_fails(manifest):
+    _haiku_temp_fixed(manifest)["conditions"] = ["hot"]
+    _top_p_exc(manifest)["conditions"] = ["t1"]
+    fs = failures(manifest)
+    assert has(fs, "provider_fixed[", "unknown condition(s) ['hot']")
+    assert has(fs, "policy_exceptions[", "unknown condition(s) ['t1']")
+
+
+def test_stale_check_respects_scoping(manifest):
+    manifest["models"] = [e for e in manifest["models"]
+                          if not (e["model"] == "claude-haiku-4.5" and e["condition"] == "core")]
+    fs = failures(manifest)
+    # the core-scoped temperature row now matches no model entry in its scope, though haiku/t0 exists
+    assert has(fs, "'claude-haiku-4.5', 'amazon-bedrock/global', 'temperature'", "matches no model entry")
+
+
+def test_overlapping_scoped_provider_fixed_is_a_duplicate(manifest):
+    row = dict(_haiku_temp_fixed(manifest), conditions=["core"])
+    manifest["provider_fixed"].append(row)
+    assert has(failures(manifest), "duplicate entry for ('claude-haiku-4.5'")

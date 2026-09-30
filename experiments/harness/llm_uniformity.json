@@ -1,6 +1,6 @@
 {
   "schema": "baseagent.llm-uniformity/v1",
-  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (K2 preflight covers it outside the manifest). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat).",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (K2 preflight covers it outside the manifest). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core.",
   "standard": {
     "provisional": true,
     "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
@@ -280,7 +280,28 @@
       },
       "params_digest": "d447d102131d75e118128638d737e0d77b74834af9040e69752afb65a58d5b1e",
       "context_digest": "cc993969a55c0c5262baa66db8ccf5587bdabcc1a79fa41557d23b899c893142",
-      "note": "R17: pinned to amazon-bedrock/global; sends top_p 1 only (Haiku 4.5 rejects temperature with top_p). No t0 variant: temperature cannot be sent together with top_p. The K2 preflight (P3) must confirm that Bedrock accepts top_p alone; that temperature is 1.0 there rests on the AWS documented default."
+      "note": "R17: pinned to amazon-bedrock/global; sends top_p 1 only (Haiku 4.5 rejects temperature with top_p); temperature is provider-fixed 1.0 for core only, resting on the AWS documented default. The K2 preflight (P3) must confirm that Bedrock accepts top_p alone. R20: the t0 variant is a separate entry."
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "anthropic/claude-haiku-4.5",
+      "endpoint": "amazon-bedrock/global",
+      "open_weights": false,
+      "snapshot": {
+        "file": "anthropic__claude-haiku-4.5.endpoints.json",
+        "sha256": "355ce4744d114beab0dfa2ff3fa76d6ec6644e086500ef4f320f7d743ce78c89"
+      },
+      "profile": {
+        "provider": "amazon-bedrock/global",
+        "slug": "anthropic/claude-haiku-4.5",
+        "temperature": 0.0,
+        "max_tokens": 8
+      },
+      "params_digest": "5e9e1b39705d3b451e025408a638d19c9d8703f9c1100d15768d32a294c458ce",
+      "context_digest": "cc993969a55c0c5262baa66db8ccf5587bdabcc1a79fa41557d23b899c893142",
+      "note": "R20 (Jim, 2026-09-30): the haiku t0 carve-out. Sends temperature 0 alone and no top_p (Haiku 4.5 rejects temperature with top_p); top_p then takes Bedrock's documented default 0.999, not the standard's 1, covered by the t0-scoped top_p policy exception (Anthropic models on Amazon Bedrock only)."
     }
   ],
   "provider_fixed": [
@@ -322,8 +343,11 @@
       "parameter": "temperature",
       "value": 1.0,
       "source": "AWS, Amazon Bedrock User Guide, Anthropic Claude Messages API request parameters: temperature default 1 (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html)",
-      "not_sendable_reason": "Haiku 4.5 returns a 400 when both temperature and top_p are set (https://platform.claude.com/docs/en/models/haiku-4-5/migration-guide); AWS carries the same warning (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html). The standard's top_p 1 is sent, so temperature is omitted and takes the documented default (R17)",
-      "date": "2026-09-30"
+      "not_sendable_reason": "Haiku 4.5 returns a 400 when both temperature and top_p are set (https://platform.claude.com/docs/en/models/haiku-4-5/migration-guide); AWS carries the same warning (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html). The standard's top_p 1 is sent, so temperature is omitted and takes the documented default (R17); scoped to core: the t0 variant sends temperature 0 (R20)",
+      "date": "2026-09-30",
+      "conditions": [
+        "core"
+      ]
     },
     {
       "model": "claude-haiku-4.5",
@@ -394,6 +418,20 @@
         "OpenAI"
       ],
       "reason": "R18: no OpenAI-hosted model accepts min_p (the openai endpoint lists none, snapshot openai__gpt-4o-mini.endpoints.json); gpt-4o-mini @ openai is kept with a carve-out",
+      "approver": "Jim",
+      "date": "2026-09-30"
+    },
+    {
+      "parameter": "top_p",
+      "provider_names": [
+        "Amazon Bedrock"
+      ],
+      "conditions": [
+        "t0"
+      ],
+      "value": 0.999,
+      "source": "AWS, Amazon Bedrock User Guide, Anthropic Claude Messages API request parameters: top_p default 0.999 (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html)",
+      "reason": "R20: haiku t0 carve-out; temperature 0 cannot be sent with top_p; Bedrock's documented top_p default 0.999 applies (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html). Differs from the standard's top_p 1, so a policy exception scoped to t0 and to Anthropic models on Amazon Bedrock only",
       "approver": "Jim",
       "date": "2026-09-30"
     }
