@@ -121,8 +121,14 @@ factory = lambda: S.MediatedClient(OR.ChatBackend.from_profile(PROFILE, key="off
 st = R.run_cell(PROFILE, "LS-B", "pilot", [21], factory, out_dir, periods=1, fixture=True,
                 allocation_usd=1.0, pricing=pricing, max_calls_per_run=2000)
 assert st["status"] == "complete", st
+def served(state):
+    """Kevin's served-by record: v8 stored [provider, model]; v11 stores {"provider": ..., "model": ...}."""
+    sb = state.get("served_by")
+    return [sb.get("provider"), sb.get("model")] if isinstance(sb, dict) else sb
+
+
 state = json.load(open(os.path.join(out_dir, "MODEL_STATE.json")))
-assert state["served_by"] == ["DeepInfra", LLAMA], state["served_by"]
+assert served(state) == ["DeepInfra", LLAMA], state["served_by"]
 recs = [r for p in glob.glob(os.path.join(out_dir, "*.journal.jsonl")) for r in lines(p)]
 settled = [r for r in recs if r.get("j") == "recv" and "reply" in r]
 assert settled and all(r["cost"] == r["meta"]["cost"] for r in settled), "cost reader did not settle at meta.cost"
@@ -142,7 +148,10 @@ else:
 halt = json.load(open(os.path.join(out_dir, "MODEL_STATE.json")))["halt"]
 assert halt and "Groq" in halt["reason"]
 
-# 3. provider UNKNOWN (adversarial case; Kevin's code unchanged — this documents what it does)
+# 3. provider UNKNOWN (adversarial case; Kevin's code unchanged — this documents what it does). Kevin's v11 rule
+#    (letter of 2026-09-30, accepted as K6-D2): a receipt that does not report its provider is COUNTED but neither
+#    fixes nor changes the recorded value; only a REPORTED, different provider or model halts. (v8 locked onto the
+#    first report, None included, and halted at the next differing one.)
 def runner_case(tag, served, seed):
     d = os.path.join(HERE, f"runner-{tag}")
     sc = ChatScript(served=served)
@@ -161,9 +170,9 @@ def runner_case(tag, served, seed):
     return state, provs
 
 st1, p1 = runner_case("first-unknown", lambda k: None if k == 1 else "DeepInfra", 31)
-assert p1[0] is None and st1["halt"] and len(p1) == 2, "expected: lock to [None, model], halt at the 2nd receipt"
+assert p1[0] is None and not st1["halt"] and "DeepInfra" in p1, "v11: a missing first report must not lock or halt"
 st2, p2 = runner_case("always-unknown", None, 32)
-assert st2["served_by"] == [None, LLAMA] and not st2["halt"] and set(p2) == {None}
+assert not st2["halt"] and set(p2) == {None}, "v11: missing reports are counted, never a halt"
 st3, p3 = runner_case("later-unknown", lambda k: "DeepInfra" if k < 5 else None, 33)
-assert st3["halt"] and p3[-1] is None and len(p3) == 5
+assert not st3["halt"] and p3[-1] is None and len(p3) > 5, "v11: a later missing report must not halt"
 print("A12 COMPAT CHECK: PASS")
