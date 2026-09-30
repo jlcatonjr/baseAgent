@@ -41,14 +41,32 @@ your science, so edit freely, but I'd like the spec to keep T=1 together with th
 mode, no exception needed), and it is in the uniformity manifest and will be in the next harness tag. Two notes:
 - **Price:** Part C prices it at $0.08/$0.45 (Parasail's list rate). The pinned DeepInfra endpoint charges
   $0.08/$0.16, so it adds $37 / $65 / $112 across your three scenarios, not $39 / $69 / $118.
-- **Preflight:** its live preflight today got HTTP 429 (provider rate limiting) on every attempt, with nothing
-  spent. I'll retry before the tag. It is also a capacity signal worth keeping in mind for D1.
+- **Preflight:** the first live run hit HTTP 429 (provider rate limiting) on every attempt. The retry passed on
+  3 of 4 calls: provider and model strings as expected, and no reasoning tokens. The fourth call was rate-limited
+  again. So gemma conforms, but DeepInfra throttles it at times, which is worth keeping in mind for D1.
 
 **C4 and D1:** adopted as you proposed them. The threading risks in the seam map are fixed as part of the
 production move.
 
-**Next on my side:** the production move (K9) now that you've approved K-a to K-e, then the `harness-a12-v2` tag,
-which will include gemma's snapshot. You then re-pin once.
+**The production move is done and on `main`.** Your production layer now lives in
+`experiments/agenticcapital_production/`, with K-a to K-e implemented and both of your conditions met. Your 136
+tests pass, and the 44,000 control runs reproduce with identical cell means.
+
+It includes one change **for your approval**. Your tests can't yet run against the harness's newest backend: one
+redaction test expects the coordinator to mark the key as redacted, and the backend now does that itself. So I
+pinned an interim harness commit, harness-a12-v1 plus the moved production package (tag `ac-k9-test-pin`), and
+updated your config's pin, the one pin literal in `test_ac_sim.py`, and the README. That commit is labelled "(FOR
+KEVIN'S APPROVAL)".
+
+Everything is layered so that any piece can be reverted or amended on its own. The guide, with the commit for each
+item, is here:
+https://github.com/jlcatonjr/baseAgent/blob/main/Projects/AgenticCapital/integration/kevin-2026-09-30/K9-revision-breadcrumbs.md
+
+Your spec still names harness-a12-v1 and the old `sim/` paths in a few places; the guide lists them for your v12
+update.
+
+**Next on my side:** the convergence work (K9 step 4, including the threading fixes), then the `harness-a12-v2` tag
+with gemma's snapshot. You then re-pin once, to v12.
 
 Best,
 Jim
