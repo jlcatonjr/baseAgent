@@ -158,8 +158,11 @@ The agent exists to prevent three failure modes. Each one produces output that l
   information treatments, `ObservedMarket`), `augment/manager.py` + `augment/llm_choice.py` (augmented
   tier), `viz/trace-schema.md` (cross-port contract), `GodeSunder1993`.
 - **Worked reference:** `03` §2. The public-goods replay gives identical output and an identical
-  checksum bit pattern across Python, C, C++, Rust, and JS (observed 2026-09-29). Julia is NOT BUILT,
-  and Endo was not run hardened.
+  checksum bit pattern (`0x40a06c6666666666`) across all seven targets — Python, C, C++, Rust, JS,
+  Julia (1.12.7), and the SES-hardened Endo run (`pg-ses.mjs`, `ses=true`) — observed 2026-09-29 on
+  arm64 macOS. Note: CPython ≥ 3.12's `sum()` is compensated, so `pg.py`'s reductions are explicit
+  left-folds to keep six-way bit identity (do not revert to `sum()`; `03` §2.3, `04` §5.1). No z-Tree
+  session has been replayed yet (guide §8 rung 3: NOT RUN).
 
 ## References
 

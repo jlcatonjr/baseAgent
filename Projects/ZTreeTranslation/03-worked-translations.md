@@ -6,10 +6,12 @@
 > **Provenance.** Every result below was **observed in-session on 2026-09-29**, and each is quoted
 > with the command that produced it. Anything not observed is marked **NOT BUILT** or **NOT RUN**.
 >
-> **Environment.**
+> **Environment (original Linux x86-64 authoring session, 2026-09-29).** The arm64 macOS completion
+> run — which built the two missing targets (Julia, SES) and surfaced the CPython-3.12 `sum()` finding
+> — is recorded in §2.3 (arm64 observation + resolution) and §5.1 of `04`; read those alongside this block.
 > - Present: Python 3.11.7, gcc/g++ 15.2.0 (x86-64), rustc 1.98.0 (linked against the prebuilt
 >   `ports/rust/target/release/libbaseagent.rlib`), and Node 22.22.1.
-> - **Julia was absent.** SES (`npm i ses`) is operator-out-of-band, so JS ran unhardened.
+> - **Julia was absent (this Linux session only).** SES (`npm i ses`) was operator-out-of-band here, so JS ran unhardened in this session (both completed later on arm64 macOS — see §1, §2.3).
 > - clang/clang++ were not installed, so the repo's own clang-based scripts were not used.
 
 ## 1. Artifacts
@@ -26,13 +28,13 @@ available language, and the double auction at seed 42, then diffs the replay out
 | `examples/public_goods/pg.c` | C (`ports/c/core/ba_core.h`: `ba_agent`, `ba_rng_substream`) | built under `-Wall -Wextra -Wpedantic -Werror`, ran |
 | `examples/public_goods/pg.cpp` | C++17 (`baseagent::Agent`, `Endowment::grant`, `make_capability`) | built under `-Wall -Wextra -Werror`, ran |
 | `examples/public_goods/pg.rs` | Rust (`baseagent::{Agent, Capability, Rng}`) | built, ran |
-| `examples/public_goods/pg.mjs` | **One source for both the JS and the Endo.js targets** (`ports/endojs/core`, `maybeHarden`) | ran once, under plain Node. Printed `ses=false`, so this run was **not confined**. The hardened (Endo) run is **NOT RUN**. |
-| `examples/public_goods/pg.jl` | Julia (`BaseAgent.jl`, `step!`, `cap`, `endow`) | **NOT BUILT** (Julia absent). Written to the port's idiom. |
+| `examples/public_goods/pg.mjs` | **One source for both the JS and the Endo.js targets** (`ports/endojs/core`, `maybeHarden`) | plain-Node run prints `ses=false` (not confined). **Hardened (Endo) run: RAN** via `pg-ses.mjs` (2026-09-29, arm64 macOS, `ses` 1.15.0): stderr `ses=true`, output byte-identical to the Python reference (`checksum_bits=0x40a06c6666666666`). |
+| `examples/public_goods/pg.jl` | Julia (`BaseAgent.jl`, `step!`, `cap`, `endow`) | **built, ran** (Julia 1.12.7, arm64 macOS, 2026-09-29). `IDENTICAL` to the Python reference incl. `checksum_bits`; ran on first execution, no fixes needed. |
 | `examples/double_auction/da.py` | The manual's contracts-table double auction, with ZI-C subjects | ran; its invariants hold |
 
-**Target count.** There are 7 targets and 6 source files, because JS and Endo share `pg.mjs`. Five
-targets were built and run (Python, C, C++, Rust, JS). Endo ran only as the unconfined JS run, and
-Julia was not built.
+**Target count.** There are 7 targets and 6 source files, because JS and Endo share `pg.mjs`. As of
+2026-09-29 (arm64 macOS) **all 7 targets have been built and run** — Python, C, C++, Rust, JS,
+Julia, and the SES-hardened Endo run (`pg-ses.mjs`, `ses=true`) — all byte-identical on Replay.
 
 The kernel's seven tests:
 
@@ -85,7 +87,7 @@ It can neither read another subject's contribution nor write anything except its
 which matches what a z-Leaf screen allowed. How strongly that holds depends on the port (guide §6.2):
 - by construction in Rust;
 - by discipline in Python and C, where the handle's private model reference is reachable;
-- under SES only for Endo, which was not run here.
+- under SES for Endo — run hardened on 2026-09-29 (`pg-ses.mjs`, `ses=true`; §1, §4).
 
 ### 2.3 Observed results
 
@@ -118,7 +120,83 @@ What this shows, stated precisely:
 The conditions are x86-64 SSE2, gcc with explicit `-ffp-contract=off`, no fast-math, and
 the same operation order in every port (guide §5). The test exercises one integer-input formula. It
 does not exercise `round`, `mod`, or ties. It is port-to-port conformance, **not** agreement with
-z-Tree: no z-Tree session file was replayed (guide §8 rung 3: NOT RUN). Julia: NOT BUILT.
+z-Tree: no z-Tree session file was replayed (guide §8 rung 3: NOT RUN). Julia: built and `IDENTICAL`
+(1.12.7, arm64 macOS, 2026-09-29).
+
+**arm64 macOS observation (P1a, observed 2026-09-29; Apple clang 17.0.0, rustc 1.98.0, Node 23.7.0,
+Julia 1.12.7, CPython 3.12.7 in `.venv`).** On this host `run_all.sh` reports `DIFFERENT` for every
+compiled/JIT port, because the **Python reference itself moved by exactly +1 ULP** relative to the
+Linux run above:
+
+```
+CPython 3.12.7 (reference) :  checksum_bits=0x40a06c6666666667
+C, C++, Rust, JS(ses=false), Julia :  checksum_bits=0x40a06c6666666666   (all five agree)
+```
+
+The divergence was localized with per-cell IEEE-754 bit dumps (throwaway harnesses in the session
+scratchpad; the committed `pg.*` output contract was not changed). The finding, stated only from the
+bits:
+
+- **All eight per-subject `TotalProfit` values are bit-identical** between CPython and C (and, by the
+  `run_all.sh` diff, all ports — only line 11, `checksum_bits`, differs). The accumulated value the
+  model actually holds for S6 is `0x4071fcccccccccce` = `287.80000000000007`, one ULP above the
+  decimal literal `287.8` (`0x4071fccccccccccd`); every port stores exactly `…cce`. So the per-period
+  arithmetic — `Profit = (20 − C) + (1.6·SumC)/N`, `TotalProfit += Profit` — agrees to the bit across
+  all ports. There is **no** FMA, rounding-mode, x87, libm, or codegen divergence in any arithmetic
+  operation.
+- **The only diverging operation is the final 8-element checksum reduction.** The running left-fold
+  intermediates are bit-identical between CPython (naive fold) and C at every step. The difference is
+  purely the summation *algorithm*: **CPython 3.12's built-in `sum()` uses Neumaier compensated
+  summation over a float sequence** (added in CPython 3.12; confirmed here by the probe
+  `sum([1.0, 1e100, 1.0, -1e100]) == 2.0`, where a naive fold gives `0.0`), whereas every compiled/JIT
+  port (`checksum += …` in C; `Iterator::sum` in Rust; `+=` folds in C++/JS/Julia) does a plain
+  sequential left-fold. The exact real sum of the eight binary64 values is `2102.2000000000003`, whose
+  correctly-rounded binary64 is `0x40a06c6666666667`. So CPython 3.12's `sum()` returns the
+  **correctly-rounded** total (`…67`, matching `math.fsum`); the naive left-fold returns `…66`, one ULP
+  low.
+- **Why Linux x86-64 did not show it.** The Linux reference ran **Python 3.11.7** (environment block
+  above), whose `sum()` is a plain left-fold → `…66`, matching the ports. The change is therefore
+  **Python-version-driven, not architecture-driven**: it reproduces on any host running CPython ≥ 3.12
+  and would not appear on arm64 under CPython ≤ 3.11.
+
+Command (per-cell dump, C): a copy of the profit loop compiled with
+`clang -std=c11 -O2 -ffp-contract=off … -lm` printing `%.17g` and raw bits of each cell; the CPython
+side used `struct.pack('<d', …)` on the live model. The comparison in `run_all.sh` was **not**
+loosened.
+
+> **Correction to the P1 pre-brief evidence (verify, don't trust).** The pre-brief recorded the
+> polarity as CPython = `…66` and the five ports = `…67`; the observed polarity is the reverse
+> (CPython = `…67`, ports = `…66`). The pre-brief's "`math.fsum` and naive left-fold both give `…66`"
+> holds only for the *decimal literals* `287.8` (`…ccd`); on the model's *actual* accumulated bits
+> (S6 = `…cce`) `math.fsum` = `…67` and the naive fold = `…66` — they differ by one ULP, and `…67`
+> (CPython 3.12) is the correctly-rounded one. FMA was correctly ruled out and is moot: the divergence
+> is not an arithmetic-operation difference at all.
+
+**P1b contraction check (observed 2026-09-29, arm64 Apple clang 17.0.0).** A three-line program that
+reads `a = b = 1 + 2⁻²⁷`, `c = −(1 + 2⁻²⁶)` through `volatile` (no constant folding) and prints the
+bits of `a*b+c`:
+
+```
+-ffp-contract=on  :  a*b+c bits = 0x3c90000000000000   (FMA fused: single rounding)
+-ffp-contract=off :  a*b+c bits = 0x0000000000000000   (two roundings; the multiply's low bits lost)
+```
+
+The two bit patterns differ, so arm64 does have and would use FMA, and the flag demonstrably
+changes codegen. `clang … -ffp-contract=off … -### -c pg.c` shows `-ffp-contract=off` reaching the
+frontend. This confirms the flag works, and separately confirms the public-goods checksum divergence
+above is **not** an FMA effect (the profit expression contains no contractible `a*b+c`, and the
+per-cell bits are identical with the flag on regardless).
+
+**Resolution (applied 2026-09-29, this branch).** The finding is a latent reference-port bug, not an
+arm64 quirk: guide §5's FP-identity contract requires the *same operation and summation order in every
+port*, and CPython ≥ 3.12's `sum()` is a compensated-summation operation no other port replicates. The
+fix is convention-preserving and loosens nothing: `pg.py`'s two reductions were rewritten as explicit
+sequential left-folds (`checksum += TotalProfit`; `mean += TotalProfit / N_SUBJECTS`, matching `pg.c`).
+Re-running `run_all.sh` on this arm64 host then reports **`IDENTICAL` for all five compiled/JIT ports
+against the Python reference at `checksum_bits=0x40a06c6666666666`** — restoring six-way bit identity
+with the Linux x86-64 baseline. No numeric helper or convention (`zt_mod`, rounding, index tie) changed,
+so the plan's §1 re-run rule is not triggered. The checksum is a validation artifact, not a modeled
+z-Tree quantity, so neither summation carries manual authority; cross-port determinism is the only stake.
 
 **Rule tier: expected to differ.** Commands: the same binaries with `rule`. Mean `TotalProfit` was
 Python 254.000, C 252.425, C++ 258.200, Rust 258.650, and JS 257.675. The ports use different
@@ -163,9 +241,6 @@ The subjects are **ZI-C policies** (Gode and Sunder 1993) on the symmetric sched
   - A buyer's view shows asks only, and a seller's shows bids only. A human screen in the manual's
     layout also shows one's own side (Figure 3.33), so buyers here post without seeing the bids they
     must improve on, and the improvement rule rejects some posts (as legal no-ops).
-  - `OfferList` refs are **raw row indices**. That departs from guide §6.2, because the gaps between
-    refs leak how many offers, withdrawals, and trades exist. A faithful port mints per-view opaque
-    refs.
 - **No withdraw or revise button.** Humans can revise where the treatment allows it. These agents
   cannot.
 - **ZI-C adapted to an accept-based institution.** In z-Tree a crossing bid does not execute by itself:
@@ -228,12 +303,13 @@ bash Projects/ZTreeTranslation/examples/run_all.sh     # exit 0: kernel + every 
 
 Rule-tier and extra DA seeds: run the commands given in §2.3 and §3.3.
 
-- **Julia** (operator-out-of-band): install it with `ports/julia/install-julia.sh`, then run
-  `julia Projects/ZTreeTranslation/examples/public_goods/pg.jl replay`. The output must equal the §2.3
-  block, including `checksum_bits`.
-- **Endo (hardened):** once SES is installed, a small launcher must call `lockdown()` and then
-  dynamic-import `pg.mjs`. No such launcher exists yet, because `ports/endojs/harden.mjs` only loads
-  `run.mjs`. Confirm that the run prints `ses=true`.
+- **Julia** (DONE — 2026-09-29): built via the system `julia` (1.12.7); `pg.jl replay` equals the §2.3
+  block including `checksum_bits`. To reproduce on a fresh host use `ports/julia/install-julia.sh`.
+- **Endo (hardened)** (DONE — 2026-09-29): the launcher `examples/public_goods/pg-ses.mjs` calls
+  `lockdown()` then dynamic-imports `pg.mjs`. Install SES with `cd examples/public_goods && npm ci
+  --ignore-scripts` (pinned `ses` 1.15.0; `@security`-reviewed lockfile), then `node pg-ses.mjs replay`
+  prints `ses=true` and output byte-identical to §2.3. `run_all.sh` runs this step automatically when
+  the scoped `node_modules/ses` exists.
 - **Rust:** if `ports/rust/target/release/libbaseagent.rlib` is missing, rebuild it with
   `cd ports/rust && cargo build --release --offline`.
 

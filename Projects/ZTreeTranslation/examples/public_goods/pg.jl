@@ -3,10 +3,10 @@ pg.jl: public-goods game [ZT §3.2.9] translated to the baseAgent Julia port (SP
 
 Run (repo root):  julia Projects/ZTreeTranslation/examples/public_goods/pg.jl [replay|rule]
 
-BUILD STATUS: NOT BUILT. Julia was not installed in the authoring session (2026-09-29). This file
-follows the port's own idiom (ports/julia/models/zi_traders.jl: `include` + `using .BaseAgent` +
-extending `step!`), but it has not been executed. Treat it as a specification until an operator runs
-it and diffs its replay output against the Python output (03 §2).
+BUILD STATUS: BUILT AND RUN. Executed under Julia 1.12.7 on arm64 macOS (2026-09-29) on first run
+with no fixes; `replay` output is byte-identical to the Python reference, checksum_bits included
+(0x40a06c6666666666). Follows the port's own idiom (ports/julia/models/zi_traders.jl: `include` +
+`using .BaseAgent` + extending `step!`). See 03 §1/§2.3 and 04 §5.1.
 =#
 include(joinpath(@__DIR__, "..", "..", "..", "..", "ports", "julia", "src", "BaseAgent.jl"))
 using .BaseAgent
