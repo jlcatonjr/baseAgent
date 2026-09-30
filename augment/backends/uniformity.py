@@ -132,9 +132,25 @@ STANDARD_PARAMS = ("temperature", "top_p", "frequency_penalty", "presence_penalt
                    "seed_policy", "max_tokens", "reasoning")
 # The endpoint `supported_parameters` name(s) behind each standard parameter.
 _ENDPOINT_NAMES = {"seed_policy": ("seed",), "reasoning": ("reasoning", "include_reasoning")}
-# The only policy exceptions allowed (R12): the seed, for Anthropic endpoints only (matched on the pinned
-# endpoint's snapshot `provider_name`, never on free text).
-POLICY_EXCEPTIONS_ALLOWED = {"seed_policy": frozenset({"Anthropic"})}
+# The only policy exceptions allowed, as (pinned endpoint's snapshot `provider_name`, model slug rule) pairs — matched
+# on the snapshot and the entry's slug, never on free text. A slug rule ending in "/" is a vendor prefix; any other
+# rule is an exact slug.
+#   R12 + R17: the Anthropic carve-out, `seed` and `min_p`, for Anthropic models on Anthropic's own endpoint or on
+#              Amazon Bedrock (R17 pins haiku-4.5 to amazon-bedrock/global);
+#   R18:       `top_k` and `min_p` for gpt-4o-mini on OpenAI (no OpenAI-hosted model accepts either).
+_ANTHROPIC_MODELS = (("Anthropic", "anthropic/"), ("Amazon Bedrock", "anthropic/"))
+_GPT_4O_MINI = (("OpenAI", "openai/gpt-4o-mini"),)
+POLICY_EXCEPTIONS_ALLOWED = {"seed_policy": frozenset(_ANTHROPIC_MODELS),
+                             "min_p": frozenset(_ANTHROPIC_MODELS + _GPT_4O_MINI),
+                             "top_k": frozenset(_GPT_4O_MINI)}
+
+
+def _exception_allows(par: str, provider_name, slug) -> bool:
+    for name, rule in POLICY_EXCEPTIONS_ALLOWED.get(par, ()):
+        if provider_name == name and isinstance(slug, str) and (
+                slug.startswith(rule) if rule.endswith("/") else slug == rule):
+            return True
+    return False
 _UNKNOWN = ("unknown", "", None)
 
 _TOP_KEYS = frozenset({"schema", "note", "standard", "precision", "models", "provider_fixed", "policy_exceptions",
@@ -217,8 +233,9 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
         `precision.open_weights` (R2);
       * every standard parameter is either SENT with exactly the standard value, or recorded in `provider_fixed`
         for (model, endpoint) with a value EQUAL to the standard's, a source and an ISO date (R1, R11), or covered
-        by an allowed policy exception (R12: the seed, Anthropic endpoints only); anything else — unknown,
-        unsourced, unequal, missing — fails;
+        by an allowed policy exception (`POLICY_EXCEPTIONS_ALLOWED`: R12/R17 seed and min_p for Anthropic models,
+        R18 top_k and min_p for gpt-4o-mini on OpenAI); anything else — unknown, unsourced, unequal, missing —
+        fails;
       * a `provider_fixed` entry for a parameter the profile sends, or for one the endpoint accepts without a
         `not_sendable_reason`, is contradictory/stale and fails; an entry matching no model entry fails;
       * a GA-decided parameter (`standard.ga_decided`) needs a `modeler_blessing` for its standard value; a
@@ -310,10 +327,10 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
         if not _unknown_keys(e, _EXC_KEYS, where, fail):
             continue
         par, names = e.get("parameter"), e.get("provider_names")
-        allowed = POLICY_EXCEPTIONS_ALLOWED.get(par)
-        if allowed is None:
+        if par not in POLICY_EXCEPTIONS_ALLOWED:
             fail(f"{where}: no policy exception is allowed for {par!r}")
             continue
+        allowed = {name for name, _ in POLICY_EXCEPTIONS_ALLOWED[par]}
         if not isinstance(names, list) or not names or not set(names) <= allowed:
             fail(f"{where}: provider_names must be a non-empty subset of {sorted(allowed)}")
             continue
@@ -448,7 +465,7 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR) -> dict:
                     fail(f"{where}: {par} is recorded as provider-fixed but {endpoint} accepts it "
                          "(stale; send it or give not_sendable_reason)")
                 continue
-            if par in exc_idx and provider_name in exc_idx[par]:
+            if par in exc_idx and provider_name in exc_idx[par] and _exception_allows(par, provider_name, slug):
                 continue
             fail(f"{where}: {par} is neither sent, nor provider-fixed with a source, nor a policy exception "
                  "(unknown fails closed)")

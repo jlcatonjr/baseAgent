@@ -33,18 +33,28 @@ def has(fs, *needles):
 
 
 # ------------------------------------------------------------------------------------------ the committed manifest
+ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
+          ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"), ("qwen3-14b", "deepinfra/fp8"),
+          ("gpt-4o-mini", "openai"), ("claude-haiku-4.5", "amazon-bedrock/global")}
+
+
 def test_committed_manifest_passes():
     v = U.check_manifest(MANIFEST_PATH)
-    assert v == {"ok": True, "failures": [], "entries": 4}
+    assert v == {"ok": True, "failures": [], "entries": 11}
 
 
-def test_committed_manifest_is_the_starter_scope(manifest):
+def test_committed_manifest_is_the_k2_provisional_roster(manifest):
     assert manifest["standard"]["provisional"] is True
     assert set(manifest["standard"]["conditions"]) == {"core", "t0"}
     assert manifest["standard"]["conditions"]["core"]["temperature"] == 1.0
     assert manifest["standard"]["conditions"]["t0"]["temperature"] == 0.0
-    assert {(m["model"], m["endpoint"]) for m in manifest["models"]} == {("llama-3.1-8b", "deepinfra/fp8"),
-                                                                        ("mistral-nemo", "deepinfra/fp8")}
+    assert {(m["model"], m["endpoint"]) for m in manifest["models"]} == ROSTER
+    # every roster model has a core entry; t0 only where temperature is sent (not haiku: top_p only, R17)
+    assert {m["model"] for m in manifest["models"] if m["condition"] == "core"} == {r[0] for r in ROSTER}
+    assert {m["model"] for m in manifest["models"] if m["condition"] == "t0"} == {r[0] for r in ROSTER} - {
+        "claude-haiku-4.5"}
+    assert all("temperature" in m["profile"] for m in manifest["models"] if m["condition"] == "t0")
+    assert not any(m["backend"] == "jev" for m in manifest["models"])      # Jev: not expressible, left out
     for c in manifest["standard"]["conditions"].values():
         assert set(c) == set(U.STANDARD_PARAMS)
 
@@ -199,7 +209,9 @@ def _haiku_manifest(manifest, tmp_path, exception=True):
     prof = {"provider": "anthropic", "slug": HAIKU, "max_tokens": 8, "top_p": 1}
     be = OR.ChatBackend.from_profile(prof, key=None, transport=U._refusing_transport,
                                      endpoint_snapshot=json.loads(raw))
-    manifest["models"] = [e for e in manifest["models"] if e["condition"] == "core"]
+    starter = ("llama-3.1-8b", "mistral-nemo")
+    manifest["models"] = [e for e in manifest["models"] if e["condition"] == "core" and e["model"] in starter]
+    manifest["provider_fixed"] = [f for f in manifest["provider_fixed"] if f["model"] in starter]
     manifest["models"].append({"model": "claude-haiku-4.5", "condition": "core", "backend": "chat", "slug": HAIKU,
                                "endpoint": "anthropic", "open_weights": False,
                                "snapshot": {"file": HAIKU_FILE, "sha256": hashlib.sha256(raw).hexdigest()},
@@ -230,8 +242,9 @@ def test_without_the_exception_the_anthropic_seed_fails(manifest, tmp_path):
 
 
 @pytest.mark.parametrize("exc,why", [
-    ({"parameter": "top_k", "provider_names": ["Anthropic"]}, "no policy exception is allowed for 'top_k'"),
-    ({"parameter": "seed_policy", "provider_names": ["DeepInfra"]}, "subset of ['Anthropic']"),
+    ({"parameter": "temperature", "provider_names": ["Anthropic"]}, "no policy exception is allowed for 'temperature'"),
+    ({"parameter": "seed_policy", "provider_names": ["DeepInfra"]}, "subset of ['Amazon Bedrock', 'Anthropic']"),
+    ({"parameter": "top_k", "provider_names": ["Anthropic"]}, "subset of ['OpenAI']"),
     ({"parameter": "seed_policy", "provider_names": ["Anthropic"], "approver": ""}, "'approver' is required"),
 ])
 def test_policy_exception_defects(manifest, tmp_path, exc, why):
@@ -299,3 +312,20 @@ def test_assert_session_refuses_missing_or_ambiguous_entries(manifest):
     with pytest.raises(U.UniformityError, match="2 entries"):
         U.assert_session(be, manifest, "llama-3.1-8b", "core")
     assert issubclass(U.UniformityError, OR.ProfileMismatch)
+
+
+def test_exceptions_bind_the_model_not_only_the_provider(manifest):
+    """R17/R18 carve-outs are keyed on (snapshot provider_name, slug rule): gpt-4o-mini's top_k exception covers
+    OpenAI for that slug only, and the Anthropic seed exception on Amazon Bedrock covers anthropic/* slugs only."""
+    assert U._exception_allows("top_k", "OpenAI", "openai/gpt-4o-mini")
+    assert not U._exception_allows("top_k", "OpenAI", "openai/gpt-4o-mini-search-preview")
+    assert not U._exception_allows("top_k", "OpenAI", "openai/gpt-4o")
+    assert U._exception_allows("seed_policy", "Amazon Bedrock", "anthropic/claude-haiku-4.5")
+    assert not U._exception_allows("seed_policy", "Amazon Bedrock", "meta-llama/llama-3.1-8b-instruct")
+    assert not U._exception_allows("seed_policy", "OpenAI", "openai/gpt-4o-mini")
+
+
+def test_without_the_r18_exception_gpt_4o_mini_fails(manifest):
+    manifest["policy_exceptions"] = [x for x in manifest["policy_exceptions"] if x["provider_names"] != ["OpenAI"]]
+    fs = failures(manifest)
+    assert has(fs, "gpt-4o-mini/core", "top_k is neither sent") and has(fs, "gpt-4o-mini/core", "min_p is neither")

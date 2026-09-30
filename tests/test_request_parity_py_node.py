@@ -223,7 +223,7 @@ def test_python_and_strict_node_send_canonically_identical_requests(strict_run, 
     # the request parameters (no prompt, no per-call seed) equal Python's sealed settings
     assert canon(out["params"][i]) == canon(be.effective_settings()["request"]), case["name"]
     assert "usage" not in node["body"]
-    if case["ident"]:
+    if case["ident"] and case["profile"].get("seed_policy"):   # haiku (R12/R17 carve-out) has no seed_policy
         assert out["seeds"][i] == OR.call_seed(case["run_seed"], *case["ident"]) == node["body"]["seed"]
     else:
         assert "seed" not in node["body"]

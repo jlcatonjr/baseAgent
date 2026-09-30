@@ -1,6 +1,6 @@
 {
   "schema": "baseagent.llm-uniformity/v1",
-  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R15). Starter: llama-3.1-8b and mistral-nemo on deepinfra/fp8 only; K2 adds the other models from its conformance table. Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest.",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (K2 preflight covers it outside the manifest). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest.",
   "standard": {
     "provisional": true,
     "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
@@ -150,6 +150,201 @@
       },
       "params_digest": "6bb68594a3d2ad68a7a3de397b76fc73849eb23cc64b717e92c5707f890b92e6",
       "context_digest": "577cbdb8d8e935ef6039c3dbe3dd0aad2cc3eeb850dbba21c8075b6440c8d554"
+    },
+    {
+      "model": "mistral-small-3.2-24b-instruct",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "mistralai/mistral-small-3.2-24b-instruct",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "mistralai__mistral-small-3.2-24b-instruct.endpoints.json",
+        "sha256": "c5a85b87cec8a271b5805ae9b9cdb59f7480efb515c1a6a54ff5ad54563aa3cd"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "mistralai/mistral-small-3.2-24b-instruct",
+        "temperature": 1.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "e446afb8cf8d82ca7cfa16113f01de4fe71b96d8e83ec96af60acd3da4bad6a9",
+      "context_digest": "25ffcb6c36fe8469150e3e473f6ff47886996d476894a0393098a0ed32d47943"
+    },
+    {
+      "model": "mistral-small-3.2-24b-instruct",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "mistralai/mistral-small-3.2-24b-instruct",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "mistralai__mistral-small-3.2-24b-instruct.endpoints.json",
+        "sha256": "c5a85b87cec8a271b5805ae9b9cdb59f7480efb515c1a6a54ff5ad54563aa3cd"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "mistralai/mistral-small-3.2-24b-instruct",
+        "temperature": 0.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "8c6083165d7a121df840e14270eaa9cae8b709f3203bb6b7a4be8a714a18b4b9",
+      "context_digest": "25ffcb6c36fe8469150e3e473f6ff47886996d476894a0393098a0ed32d47943"
+    },
+    {
+      "model": "qwen3-14b",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "qwen/qwen3-14b",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "qwen__qwen3-14b.endpoints.json",
+        "sha256": "0c9a477564b6b8aaf684460779bdb89b300a55ca8aaf0dbf1e14b5c828a258ef"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "qwen/qwen3-14b",
+        "temperature": 1.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8,
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "params_digest": "2f0c948767d62fedae7b50303cdd5f3fc3e11b0ede8def4fff58b858735598e6",
+      "context_digest": "45fdde5de75c4b091209be4f135ab4b22f48f1d9ab88ae6ccabd1e141b685838",
+      "note": "R14 research caveat: Qwen3-14B thinks by default [HF model card, https://huggingface.co/Qwen/Qwen3-14B]; reasoning {'enabled': false} is sent (the form DeepInfra documents as equal to effort 'none', https://docs.deepinfra.com/chat/reasoning), but that DeepInfra maps it to enable_thinking=False for this model is UNVERIFIED until the K2 preflight item P2 (zero reasoning tokens, no reasoning text, no <think> block)."
+    },
+    {
+      "model": "qwen3-14b",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "qwen/qwen3-14b",
+      "endpoint": "deepinfra/fp8",
+      "open_weights": true,
+      "snapshot": {
+        "file": "qwen__qwen3-14b.endpoints.json",
+        "sha256": "0c9a477564b6b8aaf684460779bdb89b300a55ca8aaf0dbf1e14b5c828a258ef"
+      },
+      "profile": {
+        "provider": "deepinfra/fp8",
+        "slug": "qwen/qwen3-14b",
+        "temperature": 0.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8,
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "params_digest": "054752e50fe4a868c76f6379322984d685ee27451b051ce0fb930089a47e0874",
+      "context_digest": "45fdde5de75c4b091209be4f135ab4b22f48f1d9ab88ae6ccabd1e141b685838",
+      "note": "R14 research caveat: Qwen3-14B thinks by default [HF model card, https://huggingface.co/Qwen/Qwen3-14B]; reasoning {'enabled': false} is sent (the form DeepInfra documents as equal to effort 'none', https://docs.deepinfra.com/chat/reasoning), but that DeepInfra maps it to enable_thinking=False for this model is UNVERIFIED until the K2 preflight item P2 (zero reasoning tokens, no reasoning text, no <think> block)."
+    },
+    {
+      "model": "gpt-4o-mini",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "openai/gpt-4o-mini",
+      "endpoint": "openai",
+      "open_weights": false,
+      "snapshot": {
+        "file": "openai__gpt-4o-mini.endpoints.json",
+        "sha256": "382808cc8abf2cb40de9ae7d363a297530bbfc9ebfb446111857b3408c233cdb"
+      },
+      "profile": {
+        "provider": "openai",
+        "slug": "openai/gpt-4o-mini",
+        "temperature": 1.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "6dc50018c09d69fd09646cedb27d5b4faa856bea9c4211221aca0ec48cfd81d0",
+      "context_digest": "9d6861b7160ba161345f998fd32c33fec9b6dda042ec847ff2a13bf893b9c841",
+      "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception."
+    },
+    {
+      "model": "gpt-4o-mini",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "openai/gpt-4o-mini",
+      "endpoint": "openai",
+      "open_weights": false,
+      "snapshot": {
+        "file": "openai__gpt-4o-mini.endpoints.json",
+        "sha256": "382808cc8abf2cb40de9ae7d363a297530bbfc9ebfb446111857b3408c233cdb"
+      },
+      "profile": {
+        "provider": "openai",
+        "slug": "openai/gpt-4o-mini",
+        "temperature": 0.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1"
+        },
+        "max_tokens": 8
+      },
+      "params_digest": "f2e9c87307e49e50c66e890dff324e96428c5dc6accbd27d063ea73e3a862ae9",
+      "context_digest": "9d6861b7160ba161345f998fd32c33fec9b6dda042ec847ff2a13bf893b9c841",
+      "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception."
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "anthropic/claude-haiku-4.5",
+      "endpoint": "amazon-bedrock/global",
+      "open_weights": false,
+      "snapshot": {
+        "file": "anthropic__claude-haiku-4.5.endpoints.json",
+        "sha256": "355ce4744d114beab0dfa2ff3fa76d6ec6644e086500ef4f320f7d743ce78c89"
+      },
+      "profile": {
+        "provider": "amazon-bedrock/global",
+        "slug": "anthropic/claude-haiku-4.5",
+        "top_p": 1,
+        "max_tokens": 8
+      },
+      "params_digest": "d447d102131d75e118128638d737e0d77b74834af9040e69752afb65a58d5b1e",
+      "context_digest": "cc993969a55c0c5262baa66db8ccf5587bdabcc1a79fa41557d23b899c893142",
+      "note": "R17: pinned to amazon-bedrock/global; sends top_p 1 only (Haiku 4.5 rejects temperature with top_p). No t0 variant: temperature cannot be sent together with top_p. The K2 preflight (P3) must confirm that Bedrock accepts top_p alone; that temperature is 1.0 there rests on the AWS documented default."
     }
   ],
   "provider_fixed": [
@@ -168,9 +363,105 @@
       "value": "none",
       "source": "snapshot mistralai__mistral-nemo.endpoints.json (sha256 4d364aca1e763d6e…, fetched 2026-09-30T13:19:12Z): the deepinfra/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model); re-verified by the K1 X7 drift check",
       "date": "2026-09-30"
+    },
+    {
+      "model": "mistral-small-3.2-24b-instruct",
+      "endpoint": "deepinfra/fp8",
+      "parameter": "reasoning",
+      "value": "none",
+      "source": "snapshot mistralai__mistral-small-3.2-24b-instruct.endpoints.json (sha256 c5a85b87cec8a271…, fetched 2026-09-30T14:08:28Z): the deepinfra/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning'; re-verified by the K1 X7 drift check; the OpenRouter models catalog gives reasoning: null (https://openrouter.ai/api/v1/models)",
+      "date": "2026-09-30"
+    },
+    {
+      "model": "gpt-4o-mini",
+      "endpoint": "openai",
+      "parameter": "reasoning",
+      "value": "none",
+      "source": "snapshot openai__gpt-4o-mini.endpoints.json (sha256 382808cc8abf2cb4…, fetched 2026-09-30T14:08:28Z): the openai endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning'; re-verified by the K1 X7 drift check; the OpenRouter models catalog gives reasoning: null (https://openrouter.ai/api/v1/models)",
+      "date": "2026-09-30"
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "endpoint": "amazon-bedrock/global",
+      "parameter": "temperature",
+      "value": 1.0,
+      "source": "AWS, Amazon Bedrock User Guide, Anthropic Claude Messages API request parameters: temperature default 1 (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html)",
+      "not_sendable_reason": "Haiku 4.5 returns a 400 when both temperature and top_p are set (https://platform.claude.com/docs/en/models/haiku-4-5/migration-guide); AWS carries the same warning (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html). The standard's top_p 1 is sent, so temperature is omitted and takes the documented default (R17)",
+      "date": "2026-09-30"
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "endpoint": "amazon-bedrock/global",
+      "parameter": "top_k",
+      "value": 0,
+      "source": "AWS, Amazon Bedrock User Guide, Anthropic Claude Messages API: top_k \"Disabled by default\" (range 0-500) (https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html); the standard's top_k 0 means off (R17)",
+      "not_sendable_reason": "no source documents top_k 0 as 'off' for Claude: Anthropic gives minimum 0 with no default and no meaning for 0 (https://platform.claude.com/docs/en/api/messages/create), and OpenRouter's API overview gives top_k the range [1, Infinity) (https://openrouter.ai/docs/api_reference/overview); it is omitted so the documented Bedrock default (disabled) applies",
+      "date": "2026-09-30"
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "endpoint": "amazon-bedrock/global",
+      "parameter": "frequency_penalty",
+      "value": 0,
+      "source": "Anthropic, OpenAI SDK compatibility: frequency_penalty \"Ignored\" (https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk); counted as a documented 0 by Jim's ruling R17 (the page documents the compatibility surface, not the Messages API)",
+      "date": "2026-09-30"
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "endpoint": "amazon-bedrock/global",
+      "parameter": "presence_penalty",
+      "value": 0,
+      "source": "Anthropic, OpenAI SDK compatibility: presence_penalty \"Ignored\" (https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk); counted as a documented 0 by Jim's ruling R17 (the page documents the compatibility surface, not the Messages API)",
+      "date": "2026-09-30"
+    },
+    {
+      "model": "claude-haiku-4.5",
+      "endpoint": "amazon-bedrock/global",
+      "parameter": "reasoning",
+      "value": "none",
+      "source": "Anthropic, Thinking overview: extended thinking is enabled only by the thinking field; without it, off (https://platform.claude.com/docs/en/build-with-claude/thinking)",
+      "not_sendable_reason": "R17 sends top_p only; the omitted case is documented off, whereas how OpenRouter translates reasoning {'enabled': false} for a Bedrock-served Claude is not documented in the K2 conformance table's sources. The K2 preflight (P3) checks that no thinking output returns",
+      "date": "2026-09-30"
     }
   ],
-  "policy_exceptions": [],
+  "policy_exceptions": [
+    {
+      "parameter": "seed_policy",
+      "provider_names": [
+        "Amazon Bedrock"
+      ],
+      "reason": "R12/R17: the Anthropic carve-out. Claude takes no seed parameter (https://platform.claude.com/docs/en/api/messages/create); the amazon-bedrock/global endpoint lists no 'seed' (snapshot anthropic__claude-haiku-4.5.endpoints.json). 'We need to be able to use Anthropic.'",
+      "approver": "Jim",
+      "date": "2026-09-30"
+    },
+    {
+      "parameter": "min_p",
+      "provider_names": [
+        "Amazon Bedrock"
+      ],
+      "reason": "R17: the Anthropic carve-out narrows to seed and min_p, the two values documented nowhere. Claude has no min_p parameter (https://platform.claude.com/docs/en/api/messages/create) and the endpoint lists none (snapshot anthropic__claude-haiku-4.5.endpoints.json)",
+      "approver": "Jim",
+      "date": "2026-09-30"
+    },
+    {
+      "parameter": "top_k",
+      "provider_names": [
+        "OpenAI"
+      ],
+      "reason": "R18: no OpenAI-hosted model accepts top_k (OpenRouter: 'Not available for OpenAI models', https://openrouter.ai/docs/api_reference/overview); gpt-4o-mini @ openai is kept with a carve-out",
+      "approver": "Jim",
+      "date": "2026-09-30"
+    },
+    {
+      "parameter": "min_p",
+      "provider_names": [
+        "OpenAI"
+      ],
+      "reason": "R18: no OpenAI-hosted model accepts min_p (the openai endpoint lists none, snapshot openai__gpt-4o-mini.endpoints.json); gpt-4o-mini @ openai is kept with a carve-out",
+      "approver": "Jim",
+      "date": "2026-09-30"
+    }
+  ],
   "modeler_blessing": [],
   "coverage": {
     "python ChatBackend/JevBackend": "covered: seal, digests, check_manifest, assert_session (K1 X1-X5)",
