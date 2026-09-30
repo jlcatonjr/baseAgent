@@ -16,7 +16,7 @@ re-pin changes Kevin's `CODE_ID` and forces them to re-freeze. So all harness ch
 
 | Step | Agent | Action | Outputs | Depends on |
 |---|---|---|---|---|
-| 1 | orchestrator | Gate check: K3 and K1 complete on `ac-k-harness`; K2 steps 1–9 done (snapshots, manifest rows, preflight, strings table); Kevin's pre-tag answers recorded (K6-D3a, D4, D7, D8, D9); K6-D1 decided (and K4 merged into `ac-k-harness` if adopted); the steps CSVs show `done` | checklist | K1–K4, K6 step 6 |
+| 1 | orchestrator | Gate check: K3 and K1 complete on `ac-k-harness`; K2 steps 1–9 done (snapshots, manifest rows, preflight, strings table); Jim's decisions recorded (K6 §3, §4 R1–R10); K6-D1 decided (and K4 merged into `ac-k-harness` if adopted); K9 steps 3–4 landed, or a second re-freeze declared (K9 §2); the steps CSVs show `done` | checklist | K1–K4, K6 §4, K9 |
 | 2 | orchestrator | Regression: root `pytest` (no new failures beyond the 18 already on `main`); `a12_compat_check.py` against Kevin's real client; K1's parity and manifest checks; K1's drift check against live endpoints (the blocking fields must pass; advisory drift is reported to Jim before tagging) | pass record | 1 |
 | 3 | `@security` | Review the full diff `harness-a12-v1..HEAD`. Run `agentteams.scan` over every changed pinned file, snapshot and evidence file, and confirm `.env` is neither staged nor tracked | log row | 2 |
 | 4 | `@code-hygiene`, `@adversarial`, `@conflict-auditor` | Merge-ready review of the branch and of this manifest | findings | 2 |
@@ -33,8 +33,9 @@ re-pin changes Kevin's `CODE_ID` and forces them to re-freeze. So all harness ch
   differs from `harness-a12-v1` on invalid input: `usage_invalid`; `reply_invalid`, with an empty Jev reply for a
   choice outside the criteria; and a NaN or negative cost, which is no longer stored. It also lists what changes
   on **every** reply, following Jim's selections: `params_digest` and `context_digest` in `meta` (K6-D3b); the
-  new profile keys and the explicit sampling values, including the derived `seed` (K6-D3c); and the split
-  `max_tokens` (K6-D3a). All of these apply only as agreed by Kevin in the pre-tag query.
+  new profile keys and the explicit sampling values, including the derived `seed` (K6-D3c, R9); and the strict
+  standard with one common `max_tokens` and `provider_fixed` conformance (R1, superseding K6-D3a's split). All of
+  these are provisional: Jim decided them, and Kevin approves or edits them through the memo.
 
 ## 4. Risks
 

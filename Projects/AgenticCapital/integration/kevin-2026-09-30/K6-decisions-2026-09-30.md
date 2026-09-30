@@ -153,3 +153,16 @@ memo lists them all.
 | R8 | K6-D9: an invalid Jev reply → **an empty reply plus `meta.reply_invalid`** | — |
 | R9 | Seed rule → **seed = H(run seed, sha256(prompt))**, applied only where the endpoint accepts a seed. Whether the seed stays in the standard is settled by the exploration. | K1 §7's counter variant |
 | R10 | Push → **with the reply memo**, which lists every provisional decision for Kevin's approval or edit | J7 ("after the pre-tag query") |
+
+## 5. Round 4: after the conformance exploration (2026-09-30)
+
+Also provisional, subject to Kevin's approval or edit. Evidence: `K2-conformance-table.md` (draft).
+
+| # | Selection | Consequence |
+|---|---|---|
+| R11 | **The value of a parameter that is not sent must be known.** A documented default, or a value reported in the response, is enough. **If no value can be determined, the provider is not accepted.** "The API has no such parameter" does not conform by inference alone. | The follow-up exploration must find documented values for haiku's `top_k`, penalties and `min_p`, and for gpt-4o-mini's `top_k` and `min_p` (or observe them in responses). Otherwise those providers fail. |
+| R12 | **The seed stays in the standard. Anthropic gets a policy carve-out** if there is no way to seed it: "We need to be able to use Anthropic." | The carve-out covers the seed only, and only for Anthropic endpoints. It is recorded in the manifest as a policy exception, not a deviation. |
+| R13 | **The small closed slot: `openai/gpt-4o-mini` @ `openai`**, replacing gpt-5-nano. | gpt-5-nano is dropped (it fails R1). The R5 flex/openai list is withdrawn with it. gpt-4o-mini's `top_k`/`min_p` fall under R11. |
+| R14 | **Open-weights list: llama-3.1-8b and mistral-nemo, plus `mistralai/mistral-small-3.2-24b-instruct` and `qwen/qwen3-14b`, all @ `deepinfra/fp8`.** qwen3-14b carries a caveat for further research: its thinking is on by default, and whether DeepInfra honours "off" must be verified. | qwen-2.5-7b is dropped (R2). |
+| R15 | **Seed rule: seed = H(run seed, agent id, period, call number within the run)**, recorded in each receipt. Resumed runs rebuild the call number from the journal (we own it under K9). | Supersedes R9 (prompt hash). The seal fixes the rule; the per-call check recomputes the seed from the call identity. |
+| R16 | K1 core design points accepted as built: drift exits 2 when a snapshot cannot be checked; an endpoint that disappears is blocking, a new one advisory; `check_receipt` keeps the prior fingerprint on the caller's side; digests are always in `meta`. | — |
