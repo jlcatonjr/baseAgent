@@ -62,3 +62,24 @@
 - *What would posted-offer and conspiracy stages cost in time?* — posted offer was deferred in this effort;
   estimates to follow.
 - *Favorite Smith papers* — for Jim and John.
+
+## F. Addendum: Kevin's answers and the decisions that followed (2026-09-30)
+
+Recorded from Kevin's letters of 2026-09-30. Nothing above is rewritten.
+
+| Row (above) | Kevin's answer (2026-09-30) | Status |
+|---|---|---|
+| Timing of the re-pin | Re-pinned to `harness-a12-v1`; all 44,000 control runs rerun, every cell mean identical | closed; the next re-pin follows `harness-a12-v2` (K5) |
+| Unreported served provider | A missing report is counted but neither fixes nor changes the recorded value; only a *reported*, different provider or model halts. Jev must always report both | Kevin's rule, accepted by Jim (K6-D2) |
+| Marking receipts settled from estimates | Every receipt records its cost source; the ledger reports estimated dollars separately | closed |
+| `run_controls.py` bug (offer §C) | Fixed: the regression step runs only when the previous summary is present | closed |
+| Attribution for `models/cda` (§D) | Confirmed: commit `84042e9` | closed |
+| A12 item 7 (`run_period` fixes) | Deferring is fine | deferred by Jim (K6-D1) |
+| Jev instruction sentence | Proposed: "Choose the option that maximizes your own earnings this period, given the rules above." | adopted (K6-D6) |
+| Hayek (Smith 1982 content) | Kevin will find out what the complete-information subjects saw | open, owned by Kevin |
+
+Kevin's second letter: red-team round 8 is held, and Kevin asked who should own the production layer. Jim chose
+to take it over, then converge it with the harness (K9). The decisions that followed (R1–R20: the strict
+parameter standard, the roster, the policy exceptions and the seed rule) are **provisional, for Kevin to
+approve or edit**. They are recorded in `kevin-2026-09-30/K6-decisions-2026-09-30.md` and summarized for Kevin
+in `memo-to-kevin-2026-09-30-early.md`.
