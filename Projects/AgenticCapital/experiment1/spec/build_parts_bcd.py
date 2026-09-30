@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'sim'))
 import ac_sim as S
 
-R = json.load(open(os.path.join(ROOT, 'results', 'controls_v8.json')))['cells']
+R = json.load(open(os.path.join(ROOT, 'results', 'controls_v11.json')))['cells']
 PLN = json.load(open(os.path.join(ROOT, 'results', 'planning_v7.json')))
 CAT = {m['id']: m for m in json.load(open(os.path.join(ROOT, 'results', 'pricing', 'openrouter_models_20260929.json')))['data']}
 PRICE_DATE = open(os.path.join(ROOT, 'results', 'pricing', 'fetched_at.txt')).read().strip()[:10]
@@ -165,7 +165,7 @@ MODELS = [
     ('llama-3.1-8b', 'meta-llama/llama-3.1-8b-instruct', (8, 8), (1, 1), 'jim'),
     ('qwen-2.5-7b', 'qwen/qwen-2.5-7b-instruct', (8, 8), (1, 1), 'jim'),
     ('gpt-5-nano', 'openai/gpt-5-nano', (169, 645), (1, 1), 'jim'),
-    ('jev-1.13', 'typesafe/jev-1.13', (0, 0), (2, 3), 'jim'),
+    ('jev-1.13', 'typesafe/jev-1.13', (0, 0), (2, 2), 'jim'),
     ('gpt-6-luna', 'openai/gpt-6-luna', (5, 1005), (1, 1), 'frontier'),
     ('gpt-5-mini', 'openai/gpt-5-mini', (197, 389), (1, 1), 'frontier'),
     ('deepseek-v4.1-flash', 'deepseek/deepseek-v4.1-flash', (5, 1005), (1, 1), 'frontier'),
@@ -265,7 +265,8 @@ def alloc(x):
 allocs = {l: alloc(per[l]['core2'][1]) for l in jim}
 alloc_txt = (", ".join(f"{l} ${a:,}" for l, a in allocs.items()) + f", together ${sum(allocs.values()):,}. With the "
              f"reserve at a third of the grant (${RESERVE:,}), ${BUDGET - RESERVE - sum(allocs.values()):,.0f} remains for "
-             f"the frontier model, whose allocation is set after its pilot from the measured cost")
+             f"the frontier model: it receives a provisional allocation before its screen and pilot, amended with a "
+             f"recorded reason once its pilot has measured the real cost")
 
 # ---------------------------------------------------------------- time
 GROUPS = [("Jim's three open-weights models (measured 0.5 to 2 s)", 0.5, 2.0),
@@ -288,11 +289,16 @@ for name, lo, hi in GROUPS:
         tt.append(f"| {name} | {tag} | {cells[0]} | {cells[1]} | {cells[2]} |")
 time_table = "\n".join(tt) + "\n\nThe decisions-only model's latency has not been measured."
 cal = ["| Step | Who | Duration |", "|---|---|---|",
-       "| Red-team rounds and their dispositions | Kevin, Claude | five rounds done by 29 September |",
+       "| Red-team rounds 1 to 5 and their dispositions | Kevin, Claude | done by 29 September |",
        "| Kevin's five decisions | Kevin | made 29 September |",
        "| The roster, allocations and reserve | Kevin, with Jim | Kevin's call |",
        "| Approval of Parts A to D | Jim, John | theirs |",
-       "| Model backends, metadata channel, decisions-only prompt passing | Jim | Jim's estimate |",
+       "| Model backends, metadata channel, decisions-only prompt passing (harness-a12-v1) | Jim | delivered 29 September |",
+       "| Re-pin to harness-a12-v1, control runs rerun | Claude | done 29 September |",
+       "| Red-team round 6 on the combined system (one review), dispositions and repairs (v10) | Kevin, Claude | done 29 to 30 September |",
+       "| Red-team round 7 (two reviews), dispositions and repairs (v11) | Kevin, Claude | done 30 September |",
+       "| A further red-team round on the repairs | Kevin, Claude | about a day after the reviews |",
+       "| Endpoint snapshots for the chosen models; the instruction sentence; item 7 | Jim, Kevin | Jim's estimate |",
        "| Analysis hash recorded; final comparator block | Claude | under a day |",
        "| Screen, pilot and plan, per model | Kevin, Claude | hours of machine time (D1) |",
        "| Confirmatory runs and diagnostics, per model | Kevin, Claude | D1 |",
@@ -301,7 +307,7 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
 calendar_table = "\n".join(cal)
 
 no_temp = [l for l, v in per.items() if not v['temperature'] and l != 'jev-1.13']
-subs = dict(DATE='2026-09-29', RETRY_PCT=f'{round(100 * RETRY)}%', REASONING=reasoning_text(), PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
+subs = dict(DATE='2026-09-30', RETRY_PCT=f'{round(100 * RETRY)}%', REASONING=reasoning_text(), PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
             JEV_CHECKED=f"{jev_prompts:,}", OVER_U=f"{ls_u[0]} of {ls_u[1]:,} ({100 * ls_u[0] / ls_u[1]:.1f}%)",
             OVER_FG=f"{fg[0]} of {fg[1]} ({100 * fg[0] / fg[1]:.0f}%)", MAX_CORE_C=f"{max_core_c:,}",
             OVER_CAP=f"{over_cap[0]} of {over_cap[1]}",

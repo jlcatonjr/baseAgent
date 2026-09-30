@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for analysis.py v4, analyze.py v4 and planner.py v4 (round-3 to round-5 repairs). Run: python3 test_analysis.py.
+"""Tests for analysis.py v4, analyze.py v5 and planner.py v5 (round-3 to round-7 repairs). Run: python3 test_analysis.py.
 The round-4 witnesses are regressions here: the planner's price units, the C6 all-or-nothing power not being a
 worst case, and the model-level driver refusing mislabelled treatments, invalid runs, duplicated or partial
 comparator blocks and overlapping seed blocks."""
@@ -133,7 +133,7 @@ def seal(plan):
 
 def _plan(n=N):
     cells = {c: dict(n=n[c], seeds=Z.confirmatory_seeds(c, n[c])) for c in Z.CORE}
-    return seal(dict(version='plan v4', model=PROFILE, periods=5, cells=cells,
+    return seal(dict(version='plan v5', model=PROFILE, periods=5, cells=cells, cohort=1,
                      pilot_seeds={c: Z.pilot_seeds(c) for c in Z.CORE},
                      comparator=dict(block=[300001, 301000], runs_per_cell=1000),
                      reserved_blocks=[[100001, 101000], [5001, 5200]], analysis_code=Z.analysis_code_hash(),
@@ -159,7 +159,8 @@ def _row(cell, phase, seed, meas):
     c = Z.CELL[cell]; arm = Z.ARMS[c['arm']]
     return dict(cell=cell, phase=phase, seed=seed, model=PROFILE, world=c['world'], arm=c['arm'], tier=arm['tier'],
                 unconstrained=arm['unconstrained'], Q=c['Q'], grid_step=c['grid_step'], periods=5, violations=0,
-                replay='ok', fixture=False, code_sha=SIM, measures=meas)
+                replay='ok', fixture=False, code_sha=SIM, measures=meas, served_by=[['host-a', 'v1']], cohort=1,
+                unreported=dict(provider=0, model=0, receipts_with_meta=1, successful_receipts=1, identity_missing=0))
 
 
 def _runs(plan):
@@ -181,16 +182,16 @@ def _runs(plan):
 PLAN = _plan(); RUNS = _runs(PLAN); CTRL = _controls()
 
 
-def refused(runs=RUNS, ctrl=CTRL, plan=PLAN):
+def refused(runs=RUNS, ctrl=CTRL, plan=PLAN, **kw):
     try:
-        Z.analyze_model(runs, ctrl, plan)
+        Z.analyze_model(runs, ctrl, plan, approved_sha=plan['plan_sha'], **kw)
     except Z.AnalysisError:
         return True
     return False
 
 
 def test_analyze_model_end_to_end():
-    rep = Z.analyze_model(RUNS, CTRL, PLAN)
+    rep = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'])
     lab = rep['labels']
     assert lab['LS-B'] == 'follows' + Z.QUALIFIER, lab                                   # 60 runs: sensitive
     assert lab['LT-B'] == 'follows', lab                                                  # 400 runs: not sensitive
@@ -208,7 +209,8 @@ def test_analyze_model_end_to_end():
 def test_row_order_does_not_change_the_analysis():
     shuffled = list(RUNS); random.Random(3).shuffle(shuffled)
     c_shuf = list(CTRL); random.Random(4).shuffle(c_shuf)
-    a, b = Z.analyze_model(RUNS, CTRL, PLAN), Z.analyze_model(shuffled, c_shuf, PLAN)
+    a, b = (Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha']),
+            Z.analyze_model(shuffled, c_shuf, PLAN, approved_sha=PLAN['plan_sha']))
     assert a['contrasts']['C1']['equivalence_interval'] == b['contrasts']['C1']['equivalence_interval']
     assert a['labels'] == b['labels']
 
@@ -273,7 +275,12 @@ def test_the_plan_must_be_the_frozen_approved_plan_of_the_frozen_configuration()
     assert refused(ctrl=dev, plan=seal(p))
     p = copy.deepcopy(PLAN); p['cells']['LT-B'] = dict(n=60, seeds=Z.confirmatory_seeds('LT-B', 60)); p = seal(p)
     sub = [r for r in RUNS if not (r['cell'] == 'LT-B' and r['seed'] not in p['cells']['LT-B']['seeds'])]
-    Z.analyze_model(sub, CTRL, p)                                                 # a self-consistent plan analyses...
+    Z.analyze_model(sub, CTRL, p, exploratory=True)                               # a self-consistent plan analyses as exploratory...
+    try:
+        Z.analyze_model(sub, CTRL, p)                                             # ...but not unlabelled without its approval
+        raise AssertionError('an unapproved plan was analysed without the exploratory label')
+    except Z.AnalysisError:
+        pass
     try:
         Z.analyze_model(sub, CTRL, p, approved_sha=PLAN['plan_sha'])              # ...but not as the approved plan
         raise AssertionError('a plan other than the approved one was analysed')
@@ -303,14 +310,14 @@ def test_measures_must_be_finite_and_consistent():
 
 
 def test_a_cell_with_no_runs_is_reported_as_not_completed():
-    rep = Z.analyze_model([r for r in RUNS if r['cell'] != 'LS-U'], CTRL, PLAN)
+    rep = Z.analyze_model([r for r in RUNS if r['cell'] != 'LS-U'], CTRL, PLAN, approved_sha=PLAN['plan_sha'])
     assert rep['incomplete_cells']['LS-U']['present'] == 0 and len(rep['incomplete_cells']['LS-U']['missing']) == 60
     assert rep['labels']['LS-U'].startswith('discipline: not completed')
 
 
 def test_an_incomplete_cell_is_not_analysed_confirmatorily():
     runs = [r for r in RUNS if not (r['cell'] == 'LS-U' and r['seed'] >= PLAN['cells']['LS-U']['seeds'][50])]
-    rep = Z.analyze_model(runs, CTRL, PLAN)
+    rep = Z.analyze_model(runs, CTRL, PLAN, approved_sha=PLAN['plan_sha'])
     assert rep['contrasts']['C6']['classification'].startswith('not completed')
     assert rep['labels']['LS-U'].startswith('discipline: not completed')
     assert rep['incomplete_cells']['LS-U']['present'] == 50 and len(rep['incomplete_cells']['LS-U']['missing']) == 10
@@ -390,6 +397,171 @@ def test_the_planner_refuses_invalid_pilots_and_survives_impossible_ones():
             pass
         finally:
             Z.FREEZE_MARKER = saved
+
+
+def test_the_service_rule_cohorts_and_the_required_approval():
+    """Round 6: one service-identity rule (sim/service.py) per run and across runs, a missing report is evidence of
+    neither agreement nor disagreement; one cohort; the approved plan loaded by the production entry point."""
+    r = copy.deepcopy(RUNS); r[0]['served_by'] = [['host-a', 'v1'], [None, 'v1']]
+    assert not refused(runs=r)                                                   # a harmless reporting gap
+    r = copy.deepcopy(RUNS)
+    for x in r:
+        x['served_by'] = [['host-a', 'v1'], ['host-a', 'v2']]
+    assert refused(runs=r)                                                        # every run spans two versions
+    r = copy.deepcopy(RUNS); r[0]['served_by'] = [['host-b', None]]
+    assert refused(runs=r)                                                        # another reported provider
+    r = copy.deepcopy(RUNS); r[-1]['cohort'] = 2
+    assert refused(runs=r)                                                        # two cohorts
+    import tempfile, json
+    with tempfile.TemporaryDirectory() as tmp:
+        pp = os.path.join(tmp, 'plan.json'); json.dump(PLAN, open(pp, 'w'))
+        json.dump(dict(approved_plan=dict(sha=PLAN['plan_sha'], path=pp, cohort=1), cohort=1, execution=EXEC),
+                  open(os.path.join(tmp, 'MODEL_STATE.json'), 'w'))
+        for i, x in enumerate(RUNS + [dict(RUNS[0], cohort=2)]):
+            json.dump(x, open(os.path.join(tmp, f'{i}.result.json'), 'w'))
+        rep = Z.analyze_directory(tmp, CTRL)
+        assert rep['runs_of_other_cohorts_excluded'] == 1 and rep['exploratory'] is False and rep['cohort'] == 1
+
+
+# ------------------------------------------------------------------------------------ round 7
+EXEC = dict(expected_service={'provider': 'host-a', 'model': 'v1'})
+
+
+def _side(cell, phase, seed, model=PROFILE, **kw):
+    c = Z.CFG['llm_cells'][cell]; arm = Z.ARMS[c['arm']]
+    return dict(RUNS[0], cell=cell, phase=phase, seed=seed, model=model, world=c['world'], arm=c['arm'], tier=arm['tier'],
+                unconstrained=arm['unconstrained'], Q=c['Q'], grid_step=c['grid_step'], **kw)
+
+
+def _directory(tmp, rows, state=None):
+    import json
+    pp = os.path.join(tmp, 'plan.json'); json.dump(PLAN, open(pp, 'w'))
+    json.dump(state or dict(approved_plan=dict(sha=PLAN['plan_sha'], path=pp, cohort=1), cohort=1, execution=EXEC),
+              open(os.path.join(tmp, 'MODEL_STATE.json'), 'w'))
+    for i, x in enumerate(rows):
+        json.dump(x, open(os.path.join(tmp, f'{i}.result.json'), 'w'))
+
+
+def test_identity_evidence_and_the_expected_service_are_required():
+    """Round 7 (R7.7): a run with successful calls but no reported provider or model has no identity evidence; every
+    successful call of the decisions-only model must report both; every reported value must be the expected service
+    (a dated version suffix of the slug is the same model)."""
+    r = copy.deepcopy(RUNS); r[0]['served_by'] = []
+    assert refused(runs=r)
+    r = copy.deepcopy(RUNS); r[0]['served_by'] = [[None, 'v1']]
+    assert refused(runs=r)                                                        # the provider never reported
+    r = copy.deepcopy(RUNS); r[0]['served_by'] = []; r[0]['unreported']['successful_receipts'] = 0
+    assert not refused(runs=r)                                                    # no successful call: nothing to report
+    r = copy.deepcopy(RUNS); del r[0]['unreported']
+    assert refused(runs=r)
+    assert not refused(expected_service={'provider': 'host-a', 'model': 'v1'})
+    assert refused(expected_service={'provider': 'host-b', 'model': 'v1'})
+    assert refused(expected_service={'provider': 'host-a', 'model': 'v0'})
+    r = copy.deepcopy(RUNS)
+    for x in r:
+        x['served_by'] = [['host-a', 'v1-20260917']]
+    assert not refused(runs=r, expected_service={'provider': 'host-a', 'model': 'v1'})
+    jev = dict(PROFILE, jev_instruction='the fixed sentence')
+    pj = seal(dict(PLAN, model=jev))
+    rj = [dict(copy.deepcopy(x), model=jev) for x in RUNS]
+    assert not refused(runs=rj, plan=pj)
+    rj[0]['unreported']['identity_missing'] = 1
+    assert refused(runs=rj, plan=pj)
+
+
+def test_the_plan_and_the_runs_belong_to_one_cohort_and_the_plan_names_its_pilot():
+    """Round 7 (R7.4): the plan names the cohort of its pilot; runs of another cohort, or pilot runs other than the
+    ones the plan cites, are refused."""
+    p = copy.deepcopy(PLAN); del p['cohort']
+    assert refused(plan=seal(p))
+    assert refused(plan=seal(dict(PLAN, cohort=2)))
+    pilot = [x for x in RUNS if x['phase'] == 'pilot']
+    cites = [[x['cell'], x['seed'], '0' * 64] for x in pilot]
+    rr = [dict(x, trace_sha='0' * 64) for x in RUNS]
+    p = seal(dict(PLAN, identities=dict(pilot=cites)))
+    assert not refused(runs=rr, plan=p)
+    rr[-1]['trace_sha'] = '1' * 64
+    assert refused(runs=rr, plan=p)
+
+
+def test_the_planner_refuses_a_pilot_across_cohorts_or_versions():
+    """Round 7 (R7.4, the reviewer's witness): a pilot whose runs come from two cohorts, or whose runs each report one
+    model version but different ones, is refused; the plan records its cohort."""
+    import planner as PL
+    rng = np.random.default_rng(13)
+    rows = _pilot(rng)
+    for i, r in enumerate(rows):
+        r['served_by'] = [['host-a', 'v1' if i % 2 else 'v2']]
+    try:
+        PL.validate_pilot(rows, PROFILE, PL.simulation_code())
+        raise AssertionError('a pilot spanning two model versions was accepted')
+    except PL.PlanError:
+        pass
+    rows = _pilot(rng); rows[0]['cohort'] = 2
+    try:
+        PL.validate_pilot(rows, PROFILE, PL.simulation_code())
+        raise AssertionError('a pilot spanning two cohorts was accepted')
+    except PL.PlanError:
+        pass
+    try:
+        PL.validate_pilot(_pilot(rng), PROFILE, PL.simulation_code(), {'provider': 'host-b', 'model': 'v1'})
+        raise AssertionError('a pilot of another service was accepted')
+    except PL.PlanError:
+        pass
+    with tempfile.TemporaryDirectory() as tmp:
+        plan = PL.plan_model(_pilot(rng), PROFILE, os.path.join(tmp, 'plan.json'), draws=8,
+                             expected_service={'provider': 'host-a', 'model': 'v1'})
+        assert plan['cohort'] == 1 and plan['version'] == 'plan v5'
+
+
+def test_diagnostic_and_extension_runs_are_validated_and_reported_beside_the_family():
+    """Round 7 (N7.1): the mandatory finer-grid diagnostic and the extensions live in the model directory; they are
+    validated against their own cells and seeds and reported, never mixed into the family; anything else stops."""
+    diag = [_side('LL-B-g1', 'diagnostic', 600001 + i, measures=m(0.97, 4.0)) for i in range(30)]
+    t0 = dict(PROFILE, temperature=0.0)
+    ext = [_side('LS-B-cap', 'extension', 610001 + i, measures=m(0.9, 1.5)) for i in range(3)] + \
+          [_side('LS-B-t0', 'extension', 630001, model=t0, measures=m(0.9, 1.5))]
+    ctrl = CTRL + [dict(r, grid_step=1, seed=r['seed']) for r in CTRL if (r['arm'], r['world']) == ('ZI-C', 'lopsided')]
+    with tempfile.TemporaryDirectory() as tmp:
+        _directory(tmp, RUNS + diag + ext)
+        rep = Z.analyze_directory(tmp, ctrl)
+        fg = rep['side_runs']['finer_grid']
+        assert fg['runs'] == 30 and fg['agree'] is True and fg['d_spacing_5'] < 0 and fg['d_spacing_1'] < 0
+        assert rep['side_runs']['extensions']['LS-B-cap']['runs'] == 3 and rep['side_runs']['extensions']['LS-B-t0']['runs'] == 1
+        base = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'])
+        assert rep['contrasts'] == base['contrasts'] and rep['labels'] == base['labels']     # the family is unchanged
+    for bad in (_side('LL-B-g1', 'diagnostic', 600031, measures=m(0.97, 4.0)),                   # not a declared seed
+                _side('LL-B-g1', 'extension', 600001, measures=m(0.97, 4.0)),                    # the wrong phase
+                _side('LS-B-t0', 'extension', 630002, measures=m(0.9, 1.5)),                     # temperature 1
+                dict(_side('LS-B-cap', 'extension', 610001, measures=m(0.9, 1.5)), fixture=True),
+                dict(RUNS[0], phase='exploratory')):                                          # no declared kind
+        with tempfile.TemporaryDirectory() as tmp:
+            _directory(tmp, RUNS + [bad])
+            try:
+                Z.analyze_directory(tmp, ctrl)
+                raise AssertionError(f"{bad['cell']} {bad['phase']} {bad['seed']} was accepted")
+            except Z.AnalysisError:
+                pass
+
+
+def test_the_directory_analysis_needs_the_cohort_s_execution_identity():
+    with tempfile.TemporaryDirectory() as tmp:
+        import json
+        _directory(tmp, RUNS)
+        st = json.load(open(os.path.join(tmp, 'MODEL_STATE.json'))); st['execution'] = None
+        json.dump(st, open(os.path.join(tmp, 'MODEL_STATE.json'), 'w'))
+        try:
+            Z.analyze_directory(tmp, CTRL)
+            raise AssertionError('a directory without an execution identity was analysed')
+        except Z.AnalysisError:
+            pass
+        st['execution'] = EXEC; st['cohort'] = 2
+        json.dump(st, open(os.path.join(tmp, 'MODEL_STATE.json'), 'w'))
+        try:
+            Z.analyze_directory(tmp, CTRL)
+            raise AssertionError('an approved plan of an earlier cohort was analysed')
+        except Z.AnalysisError:
+            pass
 
 
 if __name__ == '__main__':

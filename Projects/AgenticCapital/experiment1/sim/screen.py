@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""screen.py v8: the reliability screen of spec A8 (L3), for one model before it enters any cell.
+"""screen.py v11: the reliability screen of spec A8 (L3), for one model before it enters any cell.
 
 240 fixed prompts: for each of the eight combinations of tier (A, B), menu (constrained, unconstrained) and cap
 (none, 5), 30 recorded market states = 2 roles x 5 book types (empty, bid only, ask only, both sides, own quote
@@ -86,13 +86,15 @@ class ScreenHalted(Exception):
     pass
 
 
-def run_screen(client, prompts, record_path, retries=S.CFG['llm']['infra_retries'], gate=None):
+def run_screen(client, prompts, record_path, retries=S.CFG['llm']['infra_retries'], gate=None, fixture=False, cohort=None):
     """Ask every screening prompt once, durably (record_path). A restart with the same model and prompt set resumes;
-    a different model or prompt set is refused (calllog.CallLogMismatch)."""
+    a different model or prompt set is refused (calllog.CallLogMismatch). The header states whether the screen is a
+    fixture and, under a coordinator, the model directory's cohort (round 7)."""
     items = [p['ps'] for p in prompts]
     log = CL.CallLog(record_path, dict(kind='reliability screen', model=dict(client.profile),
                                         prompt_set=CL.item_set_hash(items), prompts=len(items),
-                                        cutoff=cutoff(len(items))), aid='screen', code_files=[__file__], gate=gate)
+                                        cutoff=cutoff(len(items)), fixture=bool(fixture), cohort=cohort), aid='screen',
+                     code_files=[__file__], gate=gate)
     try:
         rows = []
         for i, p in enumerate(prompts):
@@ -108,6 +110,6 @@ def run_screen(client, prompts, record_path, retries=S.CFG['llm']['infra_retries
         log.close()
     n = len(rows); bad = sum(1 for r in rows if r['unusable'])
     k = cutoff(n)
-    return dict(prompts=n, unusable=bad, cutoff=k, passed=bad <= k, rows=rows, record=record_path,
+    return dict(prompts=n, unusable=bad, cutoff=k, passed=bad <= k, rows=rows, record=record_path, panel=CL.item_set_hash(items),
                 upper_bound=float(stats.beta.ppf(0.95, bad + 1, n - bad)) if bad < n else 1.0,
                 infrastructure_attempts=sum(len(r['attempts']) for r in rows))

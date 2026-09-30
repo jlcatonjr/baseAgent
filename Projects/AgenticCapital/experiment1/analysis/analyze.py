@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""analyze.py v4: the model-level confirmatory analysis of spec Part A v2.4, section A10 (one model at a time;
-round-5 repairs).
+"""analyze.py v5: the model-level confirmatory analysis of spec Part A v2.7, section A10 (one model at a time;
+round-5 to round-7 repairs).
 
 Inputs:
   * the model's published run results (llm_runner.py), one per run: the run's manifest (model profile, cell, phase,
@@ -11,10 +11,11 @@ Inputs:
   * the frozen plan (planner.plan_model) and, in production, the hash under which it was approved.
 Checks before any inference, each an error that stops the analysis:
   * the plan (verify_plan): its own hash; the approved hash when one is given; its analysis code equal to the
-    current code and to the analysis freeze marker (the identity covers analysis.py, analyze.py, analysis_v4.json
+    current code and to the analysis freeze marker (the identity covers analysis.py, analyze.py, analysis_v6.json, sim/service.py
     and the experiment configuration the analysis reads); its constants equal to the frozen configuration: the
     final comparator block and its 1,000 runs, five periods, the development and tuning blocks, the pilot seeds, and
-    each cell's confirmatory seeds (the first n of its block) with n between 60 and 400;
+    each cell's confirmatory seeds (the first n of its block) with n between 60 and 400; the cohort whose pilot it
+    was made from;
   * every run (check_run, also used for pilots): the plan's model profile and simulation identity, not a fixture, a
     known cell and phase, the cell's manifest, no violation, replayed, finite measures inside their domains and
     consistent with one another (a run without trades has no price measures); a pilot run on its cell's pilot seeds,
@@ -22,7 +23,13 @@ Checks before any inference, each an error that stops the analysis:
   * the comparators: every required cell holds exactly the frozen block, each seed once, from the plan's simulation
     identity, with no violation;
   * one upstream provider and model version throughout, where the reply metadata name them (runs on the other side
-    of a change are another cohort, analysed only under their own plan).
+    of a change are another cohort, analysed only under their own plan); round 7: every run with a successful call
+    reports each identity field at least once, every successful call of the decisions-only model reports both, and
+    every reported value is the expected service recorded in the model's execution identity; the runs and the plan
+    belong to one cohort, and the pilot runs are the ones the plan was made from;
+  * round 7: the directory's diagnostic runs (the finer grid, LL-B-g1) and extension runs are validated in the same
+    way against their own declared cells and seed blocks and reported beside the family (the finer-grid agreement
+    and descriptive extension summaries), never inside it; any other run in the directory stops the analysis.
 Rows are sorted by seed before any resampling. A planned cell with missing runs, including a cell with none, is not
 analysed confirmatorily: its contrasts are 'not completed' and its runs, if any, are reported descriptively. Then the
 eight contrasts, the cell labels, the collapse sensitivity of every claim that unseen collapsed runs could reverse,
@@ -34,10 +41,16 @@ import numpy, scipy
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import analysis as A
+sys.path.insert(0, os.path.join(ROOT, 'sim'))
+import service as SV                 # noqa: E402  (the one service-identity rule, shared with the coordinator)
 
-CONFIG = os.path.join(ROOT, 'config', 'experiment1_v8.json')
+CONFIG = os.path.join(ROOT, 'config', 'experiment1_v11.json')
 CFG = json.load(open(CONFIG))
 FREEZE_MARKER = os.path.join(ROOT, 'plan', 'ANALYSIS_FROZEN.json')          # tests point this elsewhere
+def analysis_files():
+    """The files of the analysis identity (read at call time, so a test can point CONFIG elsewhere)."""
+    return (os.path.join(HERE, 'analysis.py'), os.path.join(HERE, 'analyze.py'),
+            os.path.join(ROOT, 'config', 'analysis_v6.json'), CONFIG, os.path.join(ROOT, 'sim', 'service.py'))
 CORE = CFG['core_cells']
 CELL = {c: CFG['llm_cells'][c] for c in CORE}
 ARMS = CFG['arms']
@@ -47,7 +60,10 @@ R_EFF = tuple(A.AN['outcome_ranges']['efficiency']); R_ERR = tuple(A.AN['outcome
 SHARES = ('zero_trade_share', 'extramarginal_share', 'realized_loss_share', 'inadmissible_share', 'exposure_share',
           'no_quote_share', 'take_rate', 'stop_capacity', 'stop_quiet', 'stop_turn_limit', 'wealth_below_start')
 RUN_KEYS = ('cell', 'phase', 'seed', 'model', 'world', 'arm', 'tier', 'unconstrained', 'Q', 'grid_step', 'periods',
-            'violations', 'replay', 'fixture', 'code_sha', 'measures')
+            'violations', 'replay', 'fixture', 'code_sha', 'measures', 'unreported', 'cohort')
+SB = CFG['seed_blocks']
+EXTENSIONS = tuple(k for k in SB['extensions'] if k != 'runs')
+SIDE_PHASE = dict({SB['finer_grid']['cell']: 'diagnostic'}, **{c: 'extension' for c in EXTENSIONS})
 QUALIFIER = ' [sensitive to the specified unseen-collapse scenario]'
 GRID_MAX = 400
 
@@ -60,8 +76,7 @@ def analysis_code_hash():
     """The analysis identity: the decision procedure, this driver, the decision settings, and the experiment
     configuration whose cell and arm definitions the driver reads (round 5: the configuration was missing)."""
     h = hashlib.sha256()
-    for p in (os.path.join(HERE, 'analysis.py'), os.path.join(HERE, 'analyze.py'),
-              os.path.join(ROOT, 'config', 'analysis_v4.json'), CONFIG):
+    for p in analysis_files():
         h.update(hashlib.sha256(open(p, 'rb').read()).digest())
     return h.hexdigest()
 
@@ -107,6 +122,8 @@ def verify_plan(plan, approved_sha=None, check_code=True):
             raise AnalysisError(f'{c}: the plan needs between 60 and 400 runs on the first seeds of its block')
     if not isinstance(plan.get('simulation_code'), str) or len(plan['simulation_code']) != 64:
         raise AnalysisError('the plan does not name the simulation identity it was frozen with')
+    if not (isinstance(plan.get('cohort'), int) and not isinstance(plan['cohort'], bool) and plan['cohort'] >= 1):
+        raise AnalysisError('the plan does not name the cohort whose pilot it was made from')
     return plan
 
 
@@ -129,23 +146,46 @@ def _finite(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
-def check_run(r, plan):
-    """One published run (pilot or confirmatory) against the plan: identity, execution, measures and seed."""
-    missing = [k for k in RUN_KEYS if k not in r]
-    if missing:
-        raise AnalysisError(f"run {r.get('cell')} {r.get('seed')}: missing {missing}")
-    tag = f"{r['cell']} {r['phase']} {r['seed']}"
+def side_seeds(cell):
+    """The declared seeds of a diagnostic or extension cell."""
+    if cell == SB['finer_grid']['cell']:
+        return list(range(SB['finer_grid']['first'], SB['finer_grid']['first'] + SB['finer_grid']['runs']))
+    return list(range(SB['extensions'][cell], SB['extensions'][cell] + SB['extensions']['runs']))
+
+
+def _check_identity(r, plan, tag, expected_service):
+    """Round 7: the service identity of one run. Conflicting reported values within the run are refused; a run with a
+    successful call must report each identity field at least once (a run with no identity evidence cannot be tied to
+    the service); every successful call of the decisions-only model (no provider routing) must report both; every
+    reported value must be the expected service of the model's execution identity, when one is given."""
+    conflict = SV.service_conflicts([r.get('served_by') or []])
+    if conflict:
+        raise AnalysisError(f'{tag}: the run was served by conflicting reported {conflict}')
+    un = r['unreported']
+    if not isinstance(un, dict) or any(not (isinstance(un.get(k), int) and un[k] >= 0)
+                                       for k in ('successful_receipts', 'identity_missing')):
+        raise AnalysisError(f'{tag}: the run does not count its successful receipts and their identity reports')
+    if 'jev_instruction' in plan['model'] and un['identity_missing']:
+        raise AnalysisError(f"{tag}: {un['identity_missing']} successful calls of the decisions-only model did not report "
+                            'both provider and model')
+    rep = SV.reported(r.get('served_by') or [])
+    if un['successful_receipts'] and not all(rep[f] for f in SV.FIELDS):
+        raise AnalysisError(f'{tag}: no successful call of the run reported {[f for f in SV.FIELDS if not rep[f]]}')
+    for pair in r.get('served_by') or []:
+        bad = SV.unexpected_service(pair, expected_service)
+        if bad:
+            raise AnalysisError(f'{tag}: served by {pair}, not the expected service {expected_service}')
+
+
+def _check_common(r, plan, tag, c, model, expected_service):
     if r['fixture']:
         raise AnalysisError(f'{tag} is a fixture run')
-    if r['model'] != plan['model']:
+    if r['model'] != model:
         raise AnalysisError(f'{tag}: another model profile')
     if r['code_sha'] != plan['simulation_code']:
         raise AnalysisError(f"{tag}: made with another simulation identity than the plan's")
-    if r.get('provider_drift'):
-        raise AnalysisError(f'{tag}: the run spans a change of provider or model version')
-    if r['cell'] not in CELL or r['phase'] not in ('pilot', 'confirmatory'):
-        raise AnalysisError(f'{tag}: unknown cell or phase')
-    c = CELL[r['cell']]; arm = ARMS[c['arm']]
+    _check_identity(r, plan, tag, expected_service)
+    arm = ARMS[c['arm']]
     want = dict(world=c['world'], arm=c['arm'], tier=arm['tier'], unconstrained=arm['unconstrained'], Q=c['Q'],
                 grid_step=c['grid_step'], periods=plan['periods'])
     diff = {k: (v, r[k]) for k, v in want.items() if r[k] != v}
@@ -168,9 +208,38 @@ def check_run(r, plan):
     if m['traded'] not in (0, 1) or (m['traded'] == 1) != (m['abs_err'] is not None) or \
             (m['traded'] == 0 and m.get('trades', 0) != 0) or m.get('trades', 0) < 0:
         raise AnalysisError(f'{tag}: trading status, trades and price measures disagree')
+
+
+def check_run(r, plan, expected_service=None):
+    """One published core run (pilot or confirmatory) against the plan: identity, service, execution, measures and
+    seed."""
+    missing = [k for k in RUN_KEYS if k not in r]
+    if missing:
+        raise AnalysisError(f"run {r.get('cell')} {r.get('seed')}: missing {missing}")
+    tag = f"{r['cell']} {r['phase']} {r['seed']}"
+    if r['cell'] not in CELL or r['phase'] not in ('pilot', 'confirmatory'):
+        raise AnalysisError(f'{tag}: unknown cell or phase')
+    _check_common(r, plan, tag, CELL[r['cell']], plan['model'], expected_service)
     seeds = plan['pilot_seeds'][r['cell']] if r['phase'] == 'pilot' else plan['cells'][r['cell']]['seeds']
     if r['seed'] not in seeds:
         raise AnalysisError(f"{tag}: not a planned {r['phase']} seed of the cell")
+
+
+def check_side_run(r, plan, expected_service=None):
+    """Round 7: one published diagnostic (finer grid) or extension run, against its own declared cell, phase and seed
+    block, with the same identity, service, execution and measure checks as a core run (the temperature-zero cell is
+    the plan's model at temperature 0)."""
+    missing = [k for k in RUN_KEYS if k not in r]
+    if missing:
+        raise AnalysisError(f"run {r.get('cell')} {r.get('seed')}: missing {missing}")
+    tag = f"{r['cell']} {r['phase']} {r['seed']}"
+    if SIDE_PHASE.get(r['cell']) != r['phase']:
+        raise AnalysisError(f'{tag}: unknown cell or phase')
+    c = CFG['llm_cells'][r['cell']]
+    model = dict(plan['model'], temperature=c['temperature']) if 'temperature' in c else plan['model']
+    _check_common(r, plan, tag, c, model, expected_service)
+    if r['seed'] not in side_seeds(r['cell']):
+        raise AnalysisError(f"{tag}: not a declared seed of the cell")
 
 
 def _comparators(controls, plan):
@@ -192,21 +261,115 @@ def _comparators(controls, plan):
     return ctrl
 
 
-def analyze_model(runs, controls, plan, approved_sha=None, check_code=True):
+def analyze_directory(out_dir, controls, check_code=True):
+    """The production entry point (rounds 6 and 7): the model directory's approved plan of its current cohort,
+    verified against its recorded hash; the expected service from the execution identity recorded in that cohort;
+    the published runs of the plan's cohort, the core runs (pilot, confirmatory) analysed and the diagnostic and
+    extension runs validated and reported beside the family; runs of other cohorts are excluded and counted; any
+    other run stops the analysis."""
+    st = json.load(open(os.path.join(out_dir, 'MODEL_STATE.json')))
+    ap = st.get('approved_plan')
+    if not ap:
+        raise AnalysisError(f'{out_dir} has no approved plan')
+    if ap.get('cohort') != st.get('cohort', 1):
+        raise AnalysisError(f"the approved plan belongs to cohort {ap.get('cohort')}; the directory is in cohort {st.get('cohort', 1)}")
+    expected = (st.get('execution') or {}).get('expected_service')
+    if not expected:
+        raise AnalysisError(f'{out_dir} records no execution identity for this cohort: the expected service is unknown')
+    plan = json.load(open(ap['path']))
+    ex = hashlib.sha256(json.dumps(st['execution'], sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    if plan.get('execution_sha') is not None and plan['execution_sha'] != ex:
+        raise AnalysisError('the plan names another execution identity than the one recorded in this cohort')
+    rows = []
+    for fn in sorted(os.listdir(out_dir)):
+        if fn.endswith('.result.json'):
+            rows.append(json.load(open(os.path.join(out_dir, fn))))
+    mine = [r for r in rows if r.get('cohort') == ap.get('cohort')]
+    core = [r for r in mine if r.get('cell') in CELL and r.get('phase') in ('pilot', 'confirmatory')]
+    side = [r for r in mine if r.get('cell') in SIDE_PHASE]
+    other = [r for r in mine if r not in core and r not in side]
+    if other:
+        raise AnalysisError(f"the directory holds runs of no declared kind: {[(r.get('cell'), r.get('phase'), r.get('seed')) for r in other[:3]]}")
+    out = analyze_model(core, controls, plan, approved_sha=ap['sha'], check_code=check_code, expected_service=expected,
+                        side_runs=side)
+    out['runs_of_other_cohorts_excluded'] = len(rows) - len(mine)
+    return out
+
+
+def _finer_grid(side_rows, core_ll_b, controls, plan):
+    """The mandatory finer-grid diagnostic (spec A6), reported beside the family: the spacing-1 estimate of (LLM price
+    error minus ZI-C price error) in the lopsided world must lie on the same side of 0 and of minus the materiality
+    as the confirmatory spacing-5 estimate (point-estimate agreement, not an independent replication). The ZI-C
+    spacing-1 comparator is the final block's finer-grid cell."""
+    cell = SB['finer_grid']['cell']
+    rows = [r for r in side_rows if r['cell'] == cell]
+    if not rows:
+        return dict(status='not run')
+    lo, hi = plan['comparator']['block']
+    zic1 = [r['measures']['abs_err'] for r in controls if r['arm'] == 'ZI-C' and r['world'] == 'lopsided'
+            and r['Q'] is None and r.get('grid_step') == 1 and lo <= r['seed'] <= hi and r['measures']['abs_err'] is not None]
+    zic5 = [r['measures']['abs_err'] for r in controls if r['arm'] == 'ZI-C' and r['world'] == 'lopsided'
+            and r['Q'] is None and r.get('grid_step', 5) == 5 and lo <= r['seed'] <= hi and r['measures']['abs_err'] is not None]
+    llm1 = [r['measures']['abs_err'] for r in rows if r['measures']['abs_err'] is not None]
+    llm5 = [m['abs_err'] for m in core_ll_b if m['abs_err'] is not None]
+    base = dict(runs=len(rows), planned=SB['finer_grid']['runs'])
+    if not (zic1 and zic5 and llm1 and llm5):
+        return dict(base, agree=None, note='unavailable: no defined price errors in a required sample')
+    d1, d5 = float(st.mean(llm1) - st.mean(zic1)), float(st.mean(llm5) - st.mean(zic5))
+    sgn = lambda x: (x > 0) - (x < 0)                                                   # noqa: E731
+    mat = A.AN['price_materiality']
+    return dict(base, d_spacing_5=d5, d_spacing_1=d1, agree=(sgn(d1) == sgn(d5) and (d1 <= -mat) == (d5 <= -mat)),
+                note='point-estimate agreement, not an independent replication')
+
+
+def _extensions(side_rows):
+    out = {}
+    for c in EXTENSIONS:
+        rows = [r['measures'] for r in side_rows if r['cell'] == c]
+        if rows:
+            errs = [m['abs_err'] for m in rows if m['abs_err'] is not None]
+            out[c] = dict(runs=len(rows), planned=SB['extensions']['runs'], eff_mean=st.mean(m['eff'] for m in rows),
+                          abs_err_mean=(st.mean(errs) if errs else None),
+                          trading_share=st.mean(m['traded'] for m in rows), note='descriptive; outside the family')
+    return out
+
+
+def analyze_model(runs, controls, plan, approved_sha=None, check_code=True, exploratory=False, expected_service=None,
+                  side_runs=()):
+    """Round 6: the approved plan hash is required; without it the analysis runs only when explicitly labelled
+    exploratory. Round 7: the runs (and the side runs) must belong to the plan's cohort, every reported service value
+    must be the expected service when one is given, the pilot runs present must be the ones the plan was made from,
+    and the side runs are checked against their own declared cells and seeds."""
+    if approved_sha is None and not exploratory:
+        raise AnalysisError('the approved plan hash is required (analyze_directory loads it); an analysis without it '
+                            'must be labelled exploratory')
     verify_plan(plan, approved_sha, check_code)
     _check_plan(plan)
+    side_runs = list(side_runs)
     seen = set()
-    served = {json.dumps(r.get('served_by') or None) for r in runs}
-    if len(served) > 1 or any(r.get('provider_drift') for r in runs):
-        raise AnalysisError('the runs were served by different providers or model versions: analyse each side '
-                            'separately')
+    conflict = SV.service_conflicts([r.get('served_by') or [] for r in runs + side_runs])
+    if conflict:
+        raise AnalysisError(f'the runs were served by conflicting reported {conflict}: analyse each cohort separately')
+    if len({r.get('cohort') for r in runs + side_runs}) > 1:
+        raise AnalysisError('the runs belong to more than one cohort')
+    if any(r.get('cohort') != plan['cohort'] for r in runs + side_runs):
+        raise AnalysisError(f"the runs do not belong to the plan's cohort {plan['cohort']}")
     for r in runs:
-        check_run(r, plan)
+        check_run(r, plan, expected_service)
+        k = (r['cell'], r['phase'], r['seed'])
+        if k in seen:
+            raise AnalysisError(f'{k} appears twice')
+        seen.add(k)
+    for r in side_runs:
+        check_side_run(r, plan, expected_service)
         k = (r['cell'], r['phase'], r['seed'])
         if k in seen:
             raise AnalysisError(f'{k} appears twice')
         seen.add(k)
     pilot = [r for r in runs if r['phase'] == 'pilot']
+    cited = {(c, s): t for c, s, t in (plan.get('identities') or {}).get('pilot') or []}
+    if cited and any(cited.get((r['cell'], r['seed'])) != r.get('trace_sha') for r in pilot):
+        raise AnalysisError('a pilot run present is not the run the plan was made from')
     by_cell = {c: sorted((r for r in runs if r['phase'] == 'confirmatory' and r['cell'] == c), key=lambda r: r['seed'])
                for c in CORE}
     incomplete = {c: dict(present=len(rows), planned=plan['cells'][c]['n'],
@@ -301,7 +464,11 @@ def analyze_model(runs, controls, plan, approved_sha=None, check_code=True):
             desc[c] = dict(incomplete[c], eff_mean=st.mean(effs), note='descriptive only')
     for c in incomplete:
         desc.setdefault(c, dict(incomplete[c], eff_mean=None, note='no runs'))
-    return dict(model=plan['model'], plan_sha=plan['plan_sha'], inference=A.AN['inference'], contrasts=C, labels=labels,
+    return dict(model=plan['model'], plan_sha=plan['plan_sha'], exploratory=bool(exploratory),
+                cohort=plan['cohort'], inference=A.AN['inference'], contrasts=C, labels=labels,
                 collapse_sensitivity=sens, interaction=inter, lower_tail=tail, incomplete_cells=desc,
-                pilot_runs_excluded=len(pilot), analysis_code=analysis_code_hash(),
+                pilot_runs_excluded=len(pilot), expected_service=expected_service,
+                side_runs=dict(finer_grid=_finer_grid(side_runs, M['LL-B'], controls, plan),
+                               extensions=_extensions(side_runs), note='reported beside the family, never inside it'),
+                analysis_code=analysis_code_hash(),
                 runtime={'python': platform.python_version(), 'numpy': numpy.__version__, 'scipy': scipy.__version__})

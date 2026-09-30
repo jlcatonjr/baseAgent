@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """simengine.py v3: the shared simulation engine for calibration.py and planner.py (round-4 repairs).
 
-Populations are control cells of 1,000 runs (the development block, results/controls_v8_runs.jsonl.gz), sorted by
+Populations are control cells of 1,000 runs (the development block, results/controls_v11_runs.jsonl.gz), sorted by
 seed. A pseudo-LLM population is built from a control cell by a support-respecting transformation of its run-level
 values (round 4: the v2 shift and rescale could put efficiencies above 1 and price errors below 0): the values are
 mapped to the logit scale of the outcome's declared range, then located and scaled there so that the population has
@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import analysis as A
 
-RUNS_FILE = os.path.join(ROOT, 'results', 'controls_v8_runs.jsonl.gz')
+RUNS_FILE = os.path.join(ROOT, 'results', 'controls_v11_runs.jsonl.gz')
 _POP = None
 
 

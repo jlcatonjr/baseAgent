@@ -2,12 +2,13 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v2.4.1, 2026-09-29 (v2.4 with A0's disclosure of what the authors have seen corrected and Kevin's five decisions recorded). Revised after red-team round 5 (two independent GPT-6 Pro reviews; dispositions in
-`redteam/ROUND5_ADJUDICATION.md`; rounds 1 to 4 in `redteam/ROUND1_ADJUDICATION.md` to `ROUND4_ADJUDICATION.md`). Written by Claude with Kevin Vallier (simulation), for James Caton (harness) and John
+*Draft v2.7, 2026-09-30. Revised after red-team round 7, two reviews of the simulation on the harness's own model
+access (`harness-a12-v1`); its dispositions are in `redteam/ROUND7_ADJUDICATION.md`, rounds 1 to 6 in
+`redteam/ROUND1_ADJUDICATION.md` to `ROUND6_ADJUDICATION.md`. Written by Claude with Kevin Vallier (simulation), for James Caton (harness) and John
 Schuler (drafting). Parts B (procedure), C (cost) and D (time) are drafted in `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`.
 References marked [verify] are checked before anything enters a manuscript. No em dashes. Earlier drafts are in
 `spec/archive/`. Every result in this draft (control outcomes, tuning scores, planning sizes, calibration and
-production-check rates) is generated from the result files by `spec/build_v2_4.py`; the design constants are stated
+production-check rates) is generated from the result files by `spec/build_v2_7.py`; the design constants are stated
 in the text.*
 
 **Scope decided by Kevin, 9/28.** Fixed roster: no reproduction, rent, exit or entry. Jim's continuous double
@@ -26,36 +27,46 @@ guarantee), and then its own sizing.
 
 ## A0. What this is built from
 
-- **The harness**, jlcatonjr/baseAgent at `7cc1600`: the market (`models/zi_traders.py`), the strict reply parser
-  (`augment/llm_choice.py`), mediated model access (`augment/manager.py`), the experiment taxonomy and registry,
-  the model roster, and the reliability study's two prompt regimes.
+- **The harness**, jlcatonjr/baseAgent at the tag `harness-a12-v1` (commit `06fdbc7`, which adds Jim's model access
+  to the earlier pin `7cc1600`): the market (`models/zi_traders.py`, unchanged), the strict reply parser
+  (`augment/llm_choice.py`), mediated model access (`augment/manager.py`, whose result now carries the call's
+  metadata), the model backends built from frozen profiles (`augment/backends/openrouter.py`, with the frozen
+  endpoint snapshots it checks profiles against), the experiment taxonomy and registry (with the prompt-regime
+  column), the model roster, and the reliability study's two prompt regimes. Twelve harness files and the snapshot
+  folder are pinned: a checkout that is not the declared commit, or that changes any of them, is refused for paid
+  runs and for the final comparator block.
 - **The mathematics**, the Lean layer in `Projects/AgenticCapital/lean/`: the certified round and its profit and
   cap theorems (`ZITCDAInterface.lean`), the draw scheme (`ZITCallAuction.lean`), the price grid and the
   constrained and unconstrained treatments (`ZITSinglePair.lean`).
 - **Earlier design decisions**: the pre-registration skeleton (9/9), the Strategic Evolution test map, the
   constitution proposal, and the Section 3 pre-registration draft (9/27).
-- **The simulation** (`sim/ac_sim.py` v8, with `sim/prompts.py`): it drives Jim's unmodified market, records every
+- **The simulation** (`sim/ac_sim.py` v11, with `sim/prompts.py`): it drives Jim's unmodified market, records every
   run as an event stream, runs every non-LLM control, and contains the LLM adapter the paid runs will use, with
   its journal, resumption, reconciliation and finalization. The paid-run coordinator and writer
   (`sim/llm_runner.py`), the reliability screen (`sim/screen.py`), the diagnostics (`sim/diagnostics.py`) and their
-  durable call record (`sim/calllog.py`) are built on it. 103 (55 simulation, 28 pipeline, 20 analysis) tests, all passing.
+  durable call record (`sim/calllog.py`) are built on it. 136 (57 simulation, 53 pipeline, 26 analysis) tests, all passing.
 - **Zero-cost control runs**: 44,000 runs, 1,000 per cell, including two finer-grid cells
-  (`results/controls_v8.json`; every run's record, with the simulation identity it was made with, in
-  `results/controls_v8_runs.jsonl.gz`). Their seed block was held
+  (`results/controls_v11.json`; every run's record, with the simulation identity it was made with, in
+  `results/controls_v11_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
+  unchanged. Their seed block was held
   out from ZIP fitting and has since been used to develop and calibrate the analysis, so the confirmatory comparator
   is a fresh block (300001 to 301000), generated only after the analysis code is frozen, by the control runner's
   final-comparator mode (`sim/run_controls.py --final`), which refuses to run before the freeze is recorded.
-- **The analysis code** (`analysis/analysis.py`, `analysis/analyze.py`, v4), written before any LLM run; its
+- **The analysis code** (`analysis/analysis.py` v4, the decision procedure, and `analysis/analyze.py` v5, its driver), written before any LLM run; its
   calibration (`analysis/calibration.py`), the check at the analysis's own settings (`analysis/production_check.py`)
   and the simulation-based planner with its pilot-to-plan entry point (`analysis/planner.py`).
+
+**No study call has been made**: no screen, pilot or confirmatory run. Jim's integration preflight made a few paid
+calls with inexpensive models (about $0.0002 in all).
 
 **What the authors have seen of LLM results.** Seen: the taxonomy's one-line note that an earlier per-tick LLM run
 "moved the wrong way and failed the informed-control gate", with no numbers (Jim's integration report of 28
 September summarizes the same earlier run as "ZI negative"), and valid-reply rates: those for the contentless
 prompt, and, from Jim's email of 28 September, that on his ZI seam llama-3.1-8b gave a valid reply about 57% of the
 time with the contentless prompt and about 27% with a role-framed trader prompt, while gpt-5-nano, qwen and mistral
-were at or near 100%. Also
-seen, incidentally: on 29 September at 00:42 EDT, after the hypotheses and decision rules were fixed (draft v2.2),
+were at or near 100%. From Jim's integration memo of 29 September: a live test cell in which mistral-nemo priced
+zero-intelligence traders through the WebAssembly seam (39 of 40 answers accepted), and one live chat reply cut off by
+the token limit after its index. Also seen, incidentally: on 29 September at 00:42 EDT, after the hypotheses and decision rules were fixed (draft v2.2),
 a text search of Jim's cost notes for token and latency figures printed four lines of his in-loop results note
 (`Projects/LLMWorkflowReliabilityABM/08-inloop-results.md`, lines 36, 39, 47 and 48): that a reasoning model traded
 "systematically differently, drifting price to ~104–108" in his market, whose competitive price is 105; a
@@ -227,15 +238,23 @@ independent: no memory of earlier turns, periods or quotes.
   earns a stated amount if accepted; or changes nothing. Every prompt has one option list and one reply
   instruction. The exact text of every variant is rendered by `sim/prompts.py` and fixed by golden files
   (`sim/golden/`); the appendix prints them.
-- **The adapter** (in `sim/ac_sim.py`, tested with scripted model replies). Each LLM arm carries a frozen model
-  profile (provider, slug, temperature, maximum tokens and any other settings), recorded in the run's first event;
-  a client for any other profile is refused. Each decision opportunity renders the prompt from the harness's
-  current book, hashes it, calls the model through the harness's mediation layer (one `ModelAccess` capability per
-  trader, via `CapabilityManager`), and classifies the reply with Jim's strict parser (`parse_index`), wrapped so
-  that no reply can raise. The market does not advance while a call is outstanding, so every reply is applied to
-  the book it was written for. Metadata the backend returns (tokens, latency, the upstream provider that served the
-  call and the model version it reports, and for the decisions-only model its distribution and draw) is recorded
-  with the reply.
+- **The adapter** (in `sim/ac_sim.py`, tested with scripted model replies and, offline, with the harness's own
+  backends on scripted transports). Each LLM arm carries a frozen model profile (provider, slug, temperature and
+  maximum tokens, and where they apply the reasoning setting and the decisions-only model's instruction sentence;
+  any other key is refused), recorded in the run's first event as a deep, JSON-plain copy, so a caller's later change
+  to a nested setting cannot reach it; a reasoning setting must use the declared values (an effort of none, minimal,
+  low, medium or high; a positive maximum; true or false flags). A client for any other profile is refused. Each
+  decision opportunity renders the prompt from the harness's current book, hashes it, calls the model through the
+  harness's mediation layer (one `ModelAccess` capability per trader, via `CapabilityManager`) and the pinned
+  backend built from the profile (`client_for` in `sim/llm_runner.py`: the chat backend, provider pinned with
+  fallbacks off, or the decisions-only backend), and classifies the reply with Jim's strict parser (`parse_index`),
+  wrapped so that no reply can raise. The market does not advance while a call is outstanding, so every reply is
+  applied to the book it was written for. The metadata the backend returns with the reply (tokens, cost, the
+  upstream provider that served the call and the model version it reports, and for the decisions-only model its
+  distribution and choice) is recorded with it; the adapter records the latency itself. The model version is the
+  returned model string; the provider's system fingerprint is recorded and described, not treated as a version. If
+  a reply's metadata contains the API key, the key is replaced before the receipt is written and the receipt says
+  so; a reply text containing it is refused before it is written.
 - **The journal.** Every LLM run writes an append-only journal. Its start event carries the run's identity: the
   model profile, the cell and phase, the seed, the world, the arm with its tier and menu, the cap, the grid spacing,
   the number of periods, and the code identity. Then a limits record (the run's call cap and any per-trader budget)
@@ -276,35 +295,90 @@ independent: no memory of earlier turns, periods or quotes.
   budget, if one is set, is the harness's own and counts successful mediated calls (the harness does not charge a
   failed call); a resumed client is charged in that same unit. Paid runs set no per-trader budget: the run's call
   cap, the model's call ceiling and its dollar allocation (below) are the cost controls.
-- **The paid-run coordinator and writer** (`sim/llm_runner.py`, round 5). All runs of a model go through one
+- **The paid-run coordinator and writer** (`sim/llm_runner.py`, rounds 5 to 7). All runs of a model go through one
   coordinator, which holds an exclusive lock on the model's directory, so no second process can run, count or
   publish there; worker threads run the runs, one worker per run, in the order they are given. Under one lock it
-  admits a run only if the calls already recorded in the directory (every market journal, screen and diagnostic
-  record, and every run set aside) plus the remaining caps of all admitted runs fit under the model's call ceiling;
-  it reserves, before every request, a conservative dollar cost against the model's allocation (the request's UTF-8
-  bytes, times the copies the backend sends, plus an overhead, as input tokens, and the profile's maximum output
-  tokens; a byte bounds a token from above for byte-level tokenizers) and settles it on the receipt at the provider's
-  reported cost or tokens, keeping the reservation when neither is reported; and it compares the upstream provider
-  and model version in every receipt's metadata with the model's first ones. A change halts the directory at the
-  receipt that shows it (the receipt is kept) and every later start, skip or resume refuses until a resolution with
-  its reason is recorded; runs after the change are a separate cohort, descriptive unless a new prospective plan
-  governs them. Requests and receipts record the reserved and settled amounts, so the spending ledger is rebuilt
-  from the records. A result is published only from its reconciled and replayed journal, with its identity from the
-  start event, never from the caller's arguments; one result file per run, written atomically. A published result
-  or a journal whose identity differs from the request stops the writer instead of being skipped or resumed. A
-  journal the process left before its first model call is set aside, kept, and the run starts afresh. Whether a run
-  is a fixture is recorded in its journal when it starts and never upgraded at publication; paid runs require the
-  harness checkout to be verified as the declared commit, and the analysis refuses fixture runs. The production
-  entry points require their preconditions: the pilot needs a passed screen; confirmatory runs need the model's
-  approved frozen plan, verified on loading, and take their seeds and per-run cap only from it.
+  admits a market run only if the calls already recorded in the directory (every market journal, screen and
+  diagnostic record, and every run set aside) plus the remaining caps of all admitted runs fit under the model's call
+  ceiling, and it counts every screen or diagnostic call against the same ceiling, one attempt at a time, before the
+  call. Before every request it reserves a conservative dollar cost against the model's allocation (the request's
+  UTF-8 bytes, times the copies the backend sends, plus an overhead, as input tokens, and the profile's maximum output
+  tokens; a byte bounds a token from above for byte-level tokenizers). For a production model this pricing recipe is
+  derived from the pinned endpoint's frozen snapshot and the profile, not supplied by hand: the snapshot must state
+  both prices, each a finite, nonnegative number (an absent price is refused, never read as zero), and the
+  decisions-only model, priced as input-only, must have an output price of zero. Any recipe must have finite,
+  nonnegative rates and whole-number limits, and production work needs a finite, positive dollar allocation and the
+  derived recipe in force. A change of recipe is recorded as a new revision with its reason, and every priced request
+  records the revision in force, so each receipt is settled, and later recomputed, under its own request's revision.
+  Each receipt settles its reservation at the provider's reported cost; else at the reported tokens, but only when
+  every priced component is reported; else at the reservation. A cost that is negative or not finite, or a token
+  count that is not a whole number, keeps the reservation and halts the directory, as does a reported or
+  token-derived cost above its reservation, so the recipe is checked on every receipt. The backend drops such a field
+  silently, so each raw response is also read before the backend parses it: a present usage field that is invalid (a
+  usage that is not an object, a token count that is not a whole number, a cost that is not a finite, nonnegative
+  number), or decisions-model probabilities keyed outside the offered options, becomes an error receipt of kind
+  invalid-usage and halts the directory, priced or not. Every receipt records the source of its settled cost
+  (reported, tokens, reservation, denied before the provider was reached, or invalid), and estimated dollars are
+  reported apart from reported ones.
+- **The service identity** is checked by one rule (`sim/service.py`), which the analysis also uses. A value counts as
+  reported only if it is a non-empty string. Within a cohort, the served provider and the model version are
+  compared, each on its own, with the first ones reported; a missing value is evidence of neither agreement nor
+  disagreement; a different reported value halts the directory at the receipt that shows it (the receipt is kept).
+  From the production screen on, every reported value must also be the expected service recorded in the model's
+  execution identity: the provider named for the pinned endpoint in its frozen snapshot, and the profile's model
+  slug, exactly or followed by a dated version suffix; so an unexpected service halts at its first receipt, even as
+  the first one reported. The chat backend pins its provider with fallbacks off, so a missing
+  provider report cannot hide a switch and is only counted. The decisions-only model's API has no provider routing,
+  so each of its successful replies must report both its provider and its model, or the directory halts. Whenever a
+  directory is opened, the coordinator recomputes the ledger and the service identity from every record: a settled
+  cost that is not the one its metadata and reservation give stops it, and a conflict or a missing identity in the
+  current cohort halts the directory before any work, so a process stopped between a receipt's durable write and its
+  check cannot carry a change into a resumed run; a halted directory returns nothing, not even a saved reply. A halt
+  is lifted only by a recorded resolution with its reason, which starts the next cohort: the current cohort's records
+  move to a folder of their own and stay in the ledger, the screen, the approved plan and the execution identities
+  are withdrawn, and the new cohort needs its own screen, execution identity, pilot and prospective plan. A code
+  correction starts a new cohort the same way, without a halt, with its reason recorded. A new cohort is refused
+  while a run is admitted or a screen or diagnostic call is outstanding, and every handle (a market run or a call
+  record) is bound to the cohort it was opened in: from the next cohort on it can neither call nor return a saved
+  reply, and its receipts never set the new cohort's baseline. A run started in one cohort can never be resumed or
+  published in another; every run records its cohort.
+- **Publication and the production entry points.** Requests and receipts record the reserved and settled amounts,
+  so the spending ledger is rebuilt from the records. A result is published only from its reconciled and replayed
+  journal, with its identity from the start event, never from the caller's arguments; one result file per run,
+  written atomically. A published result or a journal whose identity differs from the request stops the writer
+  instead of being skipped or resumed. A journal the process left before its first model call is set aside, kept,
+  and the run starts afresh. Whether a run is a fixture is recorded in its journal when it starts and never upgraded
+  at publication; a run whose client is not the production builder's (`client_for` with the real transport and
+  snapshot) is a fixture, and a journal can be continued or published only by a client of its own status (an
+  injected client can never continue a production journal). Paid runs require the harness checkout, the pinned files and the simulation's own modules
+  to be verified again at the time, not read from the check made when the simulation was loaded; the analysis
+  refuses fixture runs. The production entry points build their own clients from the frozen profile, and each makes
+  its checks after acquiring the directory lock and holds it for the work they authorize, so no resolution or other
+  process can come between a check and the calls. The screen needs a verified harness and a finite allocation,
+  derives the pricing recipe, records the model's execution identity (the frozen profile, the backend's effective
+  settings, the snapshot's content hash, the expected service, the pricing recipe and the simulation identity) and
+  binds its result to the model, the cohort, the simulation identity, the prompt panel and its record's hash. The
+  result is a checked summary of its record, never an authority: whenever it is used, the record must be the
+  unaltered screen record of the current screen code on the frozen panel, and every reply is re-classified and the
+  count, the cutoff and the decision recomputed. The pilot needs that screen and the recorded execution identity. A
+  plan is approved (`approve_plan`) only if it names the current cohort, simulation identity, screen record and
+  execution identity (the last two for a production plan) and every pilot run it cites (cell, seed, trace hash) is
+  this cohort's published pilot run, with the status of a passed screen; a production pilot is validated again with
+  the expected service; the approval records the screen's record and the execution identity. Confirmatory runs need that approval of the current cohort, with the same screen record and
+  execution identity, the plan verified on loading, and take their seeds and per-run cap only from it. The
+  diagnostics and extensions run only through their own protected entry points (`run_finer_grid`,
+  `run_reversed_menu_for_model`, `run_extensions`), under the same checks, on their declared cells and seeds (the
+  reversed menu on this cohort's published LS-B pilot journals, with a cohort-specific record that states whether
+  it is a fixture; the temperature-zero cell under its own recorded execution identity). An injected client runs
+  only as a fixture, and a fixture screen authorizes only fixture runs.
 - **Sampling.** Temperature 1.0 in the core cells for models that accept a temperature; one extension cell at
   temperature 0 for those models only. By the provider's parameter list, the OpenAI reasoning models among the
   candidates (gpt-5-nano, gpt-5-mini, gpt-6-luna) accept no temperature, and the decisions-only model takes no
   sampling settings at all; for them the profile records that the provider fixes the sampling. Sampling variation
   is not thirty distinct policies; reproducibility comes from replaying recorded replies, not from temperature.
 - **Models.** At least one small open-weights model, one small closed model, and one inexpensive frontier model;
-  the decisions-only model Jev-1.13 as its own declared condition, with its returned distribution and the draw
-  used to sample it recorded. Candidate slugs, prices, reasoning settings and a recommended roster are in Part C;
+  the decisions-only model Jev-1.13 as its own declared condition: its API returns its own choice (its argmax) with
+  the probabilities, both recorded; nothing is sampled locally, so the condition is the API's argmax policy. Candidate slugs, prices, reasoning settings and a recommended roster are in Part C;
   the roster is Kevin's decision. A model enters only after the reliability screen (A8). The temperature-zero
   extension is the same model at temperature 0: its cell requires that temperature, and it shares the model's
   directory and budget.
@@ -373,7 +447,7 @@ in the lopsided world at grid spacing 1 (the finer-grid diagnostic's comparators
    wholly loss-free or wholly loss-making with both rates moving together. That scenario is not a worst case: other
    bounded distributions with the same mean have lower power (at 113 runs and a mean of 2%, 52.6% or 42.4% against
    the scenario's 60.6%). C6 is exempt from the 80% target. C8 is not planned for. At least 60 runs per cell, at most
-   the grid's 400. The decision settings are in `config/analysis_v4.json`.
+   the grid's 400. The decision settings are in `config/analysis_v6.json`.
 3. **From the pilot to the frozen plan** (`planner.plan_model`). It requires the analysis freeze (the plan records
    the frozen analysis code) and records the simulation identity. The pilot is validated with the analysis's own run
    validator (identity, cell manifest, execution, simulation identity, measure domains and consistency) and must be
@@ -475,7 +549,7 @@ JSON of the whole stream. Every LLM run's journal holds its full stream, its lim
 the request (with its reserved cost) and receipt (with its settled cost) of every call, matched by request id; its
 published result carries the identity read from the journal, whether it is a fixture, the replay status, the call
 accounting from the raw records, the providers that served it, the code identity and the journal's own hash. The
-model's directory state records the call ceiling, the allocation and its pricing rule, the first provider, any
+model's directory state records the call ceiling, the allocation and its pricing rule, the first reported provider and model version, any
 halt, the approved plan, and every amendment or resolution with its reason. For the
 controls, full streams are kept for three seeds per cell, the rest being regenerable from configuration, code and
 seed and checked by hash. Two different checks are kept apart: **deterministic rerun** (the same seed and code
@@ -505,8 +579,9 @@ at the capping trade, before the traders whose standing orders were just filled 
 period). For 132 sampled runs, 0 replay mismatches, 0 mismatches between the recorded
 and the evaluated hash, and 0 mismatches on rerun in fresh processes; any mismatch would have stopped
 the runner before it wrote a summary. The simulation changed in rounds 4 and 5 (the journal, its reconciliation,
-resumption, run identity and the coordinator's hooks), not the market: against draft v2.3's control runs,
-1,692 cell means over every measure are unchanged (largest difference 0).
+resumption, run identity and the coordinator's hooks), with the harness re-pin and in rounds 6 and 7, not the market:
+rerun for v11, 1,692 cell means over every measure are unchanged from the previous runs (largest difference
+0).
 
 **LLM operation.**
 
@@ -525,7 +600,9 @@ resumption, run identity and the coordinator's hooks), not the market: against d
   estimate failure rates on the states a model's own trading produces; the cells' unusable-reply rates are reported
   for that. Infrastructure failures are retried and do not count. The screen keeps a durable record bound to the
   model profile and the prompt set (a request and a receipt for every call); if failures persist it stops with the
-  record kept, and a restart asks only the prompts without a reply. The prompts are drawn by `sim/screen.py` with
+  record kept, and a restart asks only the prompts without a reply. Its result is bound to the model, the cohort, the
+  simulation identity, the prompt panel and the record's hash, is recomputed from the record whenever it is used,
+  and authorizes only that model (a fixture screen only fixture runs). The prompts are drawn by `sim/screen.py` with
   seed 20261002 (30 per combination; each stratum is 2 roles × 5 book types × 3 states: empty, bid only, ask only,
   both sides, own quote standing); a stratum with too few states would be reported and the cutoff recomputed for
   the actual count, but none is short. The screen defines which models are studied; it says nothing about excluded
@@ -538,7 +615,7 @@ resumption, run identity and the coordinator's hooks), not the market: against d
 
 ## A9. Expected results for the controls
 
-1,000 runs of five periods per cell (`results/controls_v7.json`). Efficiency is the run
+1,000 runs of five periods per cell (`results/controls_v11.json`). Efficiency is the run
 mean with its run-to-run standard deviation; "first / later" is the first period against periods two to five;
 price is the mean of run prices over runs that traded; "price error" is the mean absolute distance of run prices
 from the midpoint; "extramarginal" is the share of trades made by traders outside the efficient set.
@@ -611,20 +688,33 @@ What the controls show:
 ## A10. Hypotheses and decision rules
 
 Registered before any LLM run of these cells and implemented in `analysis/analysis.py`. A whole model is analyzed by
-`analysis/analyze.py`, which first checks the plan and every input, and stops at the first failure:
+`analysis/analyze.py`, which first checks the plan and every input, and stops at the first failure. Its production
+entry point, `analyze_directory`, loads the model directory's approved plan of its current cohort and the expected
+service from the execution identity recorded in that cohort; an analysis without the approved plan's hash runs only
+when labelled exploratory:
 
 - **The plan** (round 5: checked against the frozen design, not only against itself): its own hash; the approved
   hash recorded for the model; its analysis code equal to the current code and to the analysis freeze, whose
   identity covers the decision procedure, the driver, the decision settings and the experiment configuration the
   driver reads; its constants equal to the frozen configuration (the final comparator block and its 1,000 runs, five
   periods, the development and tuning blocks, the pilot seeds, each cell's confirmatory seeds as the first n of its
-  block, n between 60 and 400); no seed shared between cells or phases.
+  block, n between 60 and 400); the cohort whose pilot it was made from; no seed shared between cells or phases.
 - **Every run**, pilot or confirmatory (the planner uses the same validator): the plan's model profile and
-  simulation identity; not a fixture; not across a provider change; a known cell and phase; the cell's manifest
+  simulation identity; not a fixture; within the run, no conflicting reported provider or model version (the one
+  service-identity rule); identity evidence (a run with a successful call reports each field at least once, and
+  every successful call of the decisions-only model reports both); every reported value the expected service; a
+  known cell and phase; the cell's manifest
   (world, arm, tier, menu, cap, grid spacing, periods); no violation; replayed; its measures finite, inside their
   domains (efficiency at most 1, and not below 0 except in the unconstrained cell; price error inside the declared
   range; shares in [0, 1]) and consistent (a run without trades has no price measures, and no trades); a pilot run on
   its cell's pilot seeds, a confirmatory run on its cell's planned seeds; no run twice.
+- **The runs together**: one cohort, the plan's, and no conflicting reported provider or model version across runs;
+  the pilot runs present are the ones the plan cites (cell, seed, trace hash). The planner applies the same rules to
+  the pilot: one cohort, one service identity across its runs.
+- **The diagnostic and extension runs** in the directory (the finer grid, LL-B-g1; the extensions) are validated in
+  the same way against their own declared cells, phases and seed blocks, and reported beside the family (the
+  finer-grid agreement of A6 and descriptive extension summaries), never inside it; any other run in the directory
+  stops the analysis.
 - **The comparators**: every required cell holds exactly the frozen final block, each seed once (1,000 runs), from
   the plan's simulation identity, with no violation.
 
@@ -824,7 +914,7 @@ conclusion is wrong. When it is at least 5% the claim carries a separate qualifi
 specified unseen-collapse scenario]"); a claim without the qualifier is still approximate. For an LLM cell that
 truly equals ZI-C, the typical figures are:
 
-| World | Runs | Samples classified equivalent | Median tipping share p* | Median (1 - p*)^n | Labelled approximate |
+| World | Runs | Samples classified equivalent | Median tipping share p* | Median (1 - p*)^n | Collapse-sensitivity qualifier applied |
 |---|---|---|---|---|---|
 | Symmetric | 60 | 200 of 200 | 1.40% | 42.9% | 100% |
 | Symmetric | 120 | 200 of 200 | 1.60% | 14.4% | 100% |
@@ -902,46 +992,60 @@ further split across models is declared before the runs.
 - **The screen's panel.** The reliability screen bounds the average unusable-reply rate over a fixed panel of
   recorded states, not the rate on the states a model's own trading produces (A8).
 
-## A12. What the harness needs
+## A12. The harness's part, delivered in `harness-a12-v1`
 
 The simulation drives Jim's unmodified market through its own period driver and contains the LLM adapter, the
-journal and the paid-run writer, so the harness's remaining part is the model access:
+journal and the paid-run writer, so the harness's part is the model access. Jim delivered items 1 to 6 on 29
+September under the tag `harness-a12-v1` (commit `06fdbc7`), tested offline against this simulation's own client,
+journal, reconciliation, replay and coordinator, and in a live preflight with inexpensive models. The simulation is
+now pinned to that tag (v11); the same checks run here offline, with the harness's backends on scripted transports.
 
-1. A backend object for each model, reachable only through the harness's `CapabilityManager` (the adapter's
-   `MediatedClient`), answering a prompt with the model's reply text, built from the frozen model profile. A
-   matching profile dictionary does not configure a provider by itself: the backend's effective settings are checked
-   against the profile before paid calls.
-2. A metadata channel on the harness's `Ask` result, so that tokens, latency, the upstream provider that served the
-   call and the model version it reports, and for the decisions-only model its distribution and draw, reach the
-   adapter's record. (The adapter records metadata whenever a result carries it; the current `Ask` carries only the
-   reply text.) The Jev condition cannot run without it.
-3. The upstream provider pinned in the profile, with fallbacks off: OpenRouter can serve an open-weights model from
-   any of several providers unless the request pins one, and Jim's battery backends pin none today. A change of
-   provider or model version during a model's runs stops them (Part B).
-4. Sampling settings sent only where the model accepts them: no temperature for a model that accepts none, the
-   profile recording that the provider fixes its sampling (A5).
-5. The decisions-only model's backend passes our whole prompt. Jim's node backend
-   (`experiments/battery/openrouter_backend.mjs`) cuts the decisions API's state at 4,000 characters; his Python
-   backend (`experiments/battery/run_inloop.py`) sends it whole but repeats every non-option line as the question's
-   instructions. On the recorded control states both backends' option parsers read our option lists exactly
-   (22,898 prompts); the longest constrained core-cell prompt has 3,915 characters, but
-   4 of 1,598 of the unconstrained cell's prompts and most finer-grid prompts exceed 4,000. Proposed: the state is
-   the whole prompt, the instruction one fixed sentence, the criteria our options. The options then travel twice
-   (in the state and as criteria), and both count as input: the spending reservation and Part C price the whole
-   serialized request.
-6. The prompt-regime field for the registry row: "induced value, Tier A" and "induced value, Tier B".
-7. Optional upstream adoption: the end-of-period settlement fix, the capacity stop, and the complete transition
-   check, so that the harness's own `run_period` matches the simulation's driver.
+1. **A backend per model** (`augment/backends/openrouter.py`: `ChatBackend` and `JevBackend`), reached only through
+   `CapabilityManager`, built from the frozen profile and checked against it, and against a frozen snapshot of the
+   pinned endpoint, before any call: an unknown profile key, a setting the endpoint does not accept, or a missing
+   snapshot fails closed.
+2. **The call's metadata on the result** (`Ask.meta`): the served provider, the model version, tokens, cost and
+   request size, and for the decisions-only model its returned distribution and choice. Of the pinned files only
+   `augment/manager.py` changed, by 15 added lines.
+3. **The provider pinned, with fallbacks off,** for the chat backend. A request pinned to a provider that does not
+   serve the model is refused (verified live). The decisions API has no provider routing: for the decisions-only
+   model the provider named for the profile's endpoint in the frozen snapshot is the expected service, checked on
+   every reply (A5), not a pin.
+4. **Temperature sent only where the profile gives one.**
+5. **The decisions-only model receives the whole prompt** as its state, one fixed instruction sentence, and the
+   options as its criteria. The sentence is fixed in the configuration (`llm.jev_instruction`), to be agreed with
+   Jim: "Choose the option that maximizes your own earnings this period, given the rules above."
+6. **The registry's prompt-regime column**, with the rows "induced value, Tier A" and "induced value, Tier B".
+7. **Open, Jim's decision:** adopting the simulation's end-of-period settlement, capacity stop and transition check
+   into the harness's own `run_period`. It edits a pinned file, so it would need another re-pin before any screen.
 
-## A13. Questions for red-team round 6
+**Before a model's screen.** A frozen endpoint snapshot for its pinned provider must be in
+`augment/backends/snapshots/` (the tag holds snapshots for llama-3.1-8b and Jev-1.13 only; a new snapshot is a new
+harness commit and a re-pin, which changes the simulation identity, so every snapshot the campaign needs is gathered
+first); the snapshot must name the pinned endpoint's provider and state both of its prices; its profile must pass the
+backend's checks and the declared values. The production screen records the model's execution identity (the frozen
+profile, the backend's effective settings, the snapshot's content hash, the expected service, the pricing recipe
+derived from the snapshot, and the simulation identity), and the pilot and the confirmatory runs refuse to start if
+it has changed.
 
-1. Do the revisions close each round-5 finding? Which are closed only on paper?
-2. Does the reconciliation now tie every committed decision to its raw request and receipt, including order, context,
-   prompt, failed and unknown attempts, reply and metadata?
-3. Is the coordinator's admission, spending reservation, drift halt and publication safe under the parallel
-   execution Part D assumes? Does the dollar ledger bound spending as stated?
-4. Is the frozen plan now verified against the frozen design wherever it is used (planner, writer, analysis)?
-5. Is the collapse-sensitivity wording now correct, and are Parts B to D's procedure, costs and times correct?
+## A13. Questions for the next red-team round
+
+Round 7's two reviews found that several round-6 repairs held only on the paths the tests used: checks made before
+the directory lock, records a later caller could reinterpret, spending controls that accepted a missing or invalid
+value, and an analysis that could not read the directory the mandatory diagnostics fill. Every finding was reproduced
+on our code and repaired (`redteam/ROUND7_ADJUDICATION.md`).
+
+1. Is every authorization now made under the directory lock and held for the work it authorizes (screen, pilot, plan
+   approval, confirmatory runs, diagnostics, extensions), with no window for a resolution or another process?
+2. Can any production record (a journal, a call record, a screen result, a plan and its approval) be continued,
+   published or reinterpreted by anything other than a production client of its own cohort?
+3. Is the spending control now complete: a mandatory allocation, validated recipes and snapshot prices, pricing
+   revisions bound to every request, usage validated in the raw response, the ledger recomputed per revision?
+4. Is the service identity now evidence-based: a value only a non-empty string, identity evidence per run, the
+   decisions-only model's reports, the expected service from the snapshot? Is the dated-suffix rule for the model
+   version right?
+5. Does the analysis now handle every kind of run a model directory can contain without mixing any into the family?
+6. What still stands before the first study call, and is Part B's order right?
 
 ---
 

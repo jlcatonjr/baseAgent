@@ -47,7 +47,7 @@ import numpy as np
 from scipy import stats
 
 AN = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'config',
-                                 'analysis_v4.json')))
+                                 'analysis_v6.json')))
 ALPHA = AN['alpha']
 M = AN['family_size_per_model']
 LEVEL = ALPHA / M

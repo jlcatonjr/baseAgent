@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""ac_sim.py v7: the instrumented simulation for Agentic Capital experiment 1 (round-4 red-team repairs).
+"""ac_sim.py v11: the instrumented simulation for Agentic Capital experiment 1 (harness-a12-v1; v11: invalid usage
+caught at the transport becomes an accounting error receipt, and error receipts reach the coordinator's check).
 
 Jim's market (baseAgent models/zi_traders.py: Market, MarketHandle, ZITrader, ZIMarketModel, RandomActivation) is
 used as built. This module drives it one run at a time and adds:
@@ -27,7 +28,7 @@ used as built. This module drives it one run at a time and adds:
   * decision replay: re-running a recorded run with every decision (for LLM arms, every reply) served from its
     record, comparing every event.
 
-Arms are declared in the configuration (config/experiment1_v8.json, "arms"); nothing is inferred from a name.
+Arms are declared in the configuration (config/experiment1_v11.json, "arms"); nothing is inferred from a name.
 Each Run binds its traders to itself through a per-run subclass; model construction is serialized by a lock.
 No language model is called unless a client is passed in. Paid runs require the harness checkout to be verified
 as the declared commit (require_verified_harness)."""
@@ -36,7 +37,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-CONFIG_PATH = os.path.join(ROOT, 'config', 'experiment1_v8.json')
+CONFIG_PATH = os.path.join(ROOT, 'config', 'experiment1_v11.json')
 CFG = json.load(open(CONFIG_PATH))
 BA = os.path.join(ROOT, 'baseAgent')
 sys.path.insert(0, BA)
@@ -49,7 +50,18 @@ GRID = CFG['price_grid']
 _BUILD_LOCK = threading.Lock()
 HARNESS_FILES = ('models/zi_traders.py', 'augment/llm_choice.py', 'augment/manager.py', 'augment/caveat.py',
                  'augment/harness.py', 'baseagent/agent.py', 'baseagent/capability.py', 'baseagent/model.py',
-                 'baseagent/scheduler.py')
+                 'baseagent/scheduler.py', 'augment/backends/__init__.py', 'augment/backends/openrouter.py',
+                 'augment/backends/reply.py')
+HARNESS_DIRS = ('augment/backends/snapshots',)   # the frozen endpoint snapshots the backends check profiles against
+
+
+def _harness_dir_files():
+    out = []
+    for d in HARNESS_DIRS:
+        p = os.path.join(BA, d)
+        if os.path.isdir(p):
+            out += sorted(os.path.join(d, f) for f in os.listdir(p) if os.path.isfile(os.path.join(p, f)))
+    return out
 
 
 def _sha_file(path):
@@ -58,14 +70,17 @@ def _sha_file(path):
 
 
 def _harness_head():
-    """The harness checkout must be the declared commit, with the imported files unmodified."""
+    """The harness checkout must be the declared commit, with the imported files unmodified. A git failure (not a
+    checkout, git missing, a non-zero exit) is recorded as unknown, never as verified."""
     try:
-        head = subprocess.run(['git', '-C', BA, 'rev-parse', 'HEAD'], capture_output=True, text=True,
-                              timeout=20).stdout.strip() or None
-        dirty = subprocess.run(['git', '-C', BA, 'status', '--porcelain', '--'] + list(HARNESS_FILES),
-                               capture_output=True, text=True, timeout=20).stdout.strip()
+        h = subprocess.run(['git', '-C', BA, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20)
+        d = subprocess.run(['git', '-C', BA, 'status', '--porcelain', '--'] + list(HARNESS_FILES) + list(HARNESS_DIRS),
+                           capture_output=True, text=True, timeout=20)
     except Exception:                                   # noqa: BLE001  (not a git checkout: recorded as unknown)
         return None
+    if h.returncode != 0 or d.returncode != 0:
+        return None
+    head = h.stdout.strip() or None; dirty = d.stdout.strip()
     if head and not head.startswith(CFG['harness']['commit']):
         raise RuntimeError(f"harness checkout {head[:12]} is not the declared commit {CFG['harness']['commit']}")
     if dirty:
@@ -73,9 +88,21 @@ def _harness_head():
     return head
 
 
+SIM_MODULES = ('llm_runner.py', 'calllog.py', 'screen.py', 'diagnostics.py', 'service.py', 'run_controls.py')
+
+
+def _sim_module_hashes():
+    return {m: _sha_file(os.path.join(HERE, m)) for m in SIM_MODULES}
+
+
+def _harness_file_hashes():
+    return {f: _sha_file(os.path.join(BA, f)) for f in list(HARNESS_FILES) + _harness_dir_files()}
+
+
 CODE_ID = {'ac_sim': _sha_file(os.path.abspath(__file__)), 'prompts': _sha_file(PR.__file__),
            'config': _sha_file(CONFIG_PATH), 'harness_commit': CFG['harness']['commit'],
-           'harness_head': _harness_head(), 'harness_files': {f: _sha_file(os.path.join(BA, f)) for f in HARNESS_FILES}}
+           'harness_head': _harness_head(), 'harness_files': _harness_file_hashes(),
+           'sim_modules': _sim_module_hashes()}
 RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}   # recorded; not required for replay
 
 
@@ -86,6 +113,14 @@ def require_verified_harness():
     if not CODE_ID['harness_head']:
         raise RuntimeError('the harness checkout could not be verified as the declared commit '
                            f"{CFG['harness']['commit']}; paid runs and the final comparator block refuse to start")
+    head = _harness_head()                              # rechecked now (round 6), not read from the import-time cache
+    if head != CODE_ID['harness_head']:
+        raise RuntimeError('the harness checkout changed since the simulation was loaded')
+    now = dict(harness_files=_harness_file_hashes(), sim_modules=_sim_module_hashes(), ac_sim=_sha_file(os.path.abspath(__file__)),
+               prompts=_sha_file(PR.__file__), config=_sha_file(CONFIG_PATH))
+    changed = sorted(k for k, v in now.items() if v != CODE_ID[k])
+    if changed:
+        raise RuntimeError(f'files of the execution identity changed since the simulation was loaded: {changed}')
 
 
 class InfrastructureInterrupt(Exception):
@@ -222,12 +257,15 @@ def resolve_arm(arm):
         need = CFG['llm']['profile_keys']
         if not isinstance(prof, dict) or any(k not in prof for k in need):
             raise ValueError('an LLM arm needs a frozen model profile with ' + ', '.join(need))
+        extra = sorted(set(prof) - set(need) - set(CFG['llm'].get('optional_profile_keys', ())))
+        if extra:
+            raise ValueError(f'the model profile has undeclared keys {extra}')
     return spec
 
 
 def llm_arm(label, profile):
     """A declared LLM arm with its frozen model profile attached."""
-    return dict(CFG['arms'][label], label=label, model=dict(profile))
+    return dict(CFG['arms'][label], label=label, model=json.loads(json.dumps(profile)))   # a deep, JSON-plain copy
 
 
 class Trader(Z.ZITrader):
@@ -561,6 +599,8 @@ class Run:
                 if self.gate is not None:
                     recv.update(self.gate.settle(self, req, recv))
                 self._j(recv)
+                if self.gate is not None and hasattr(self.gate, 'after_error'):
+                    self.gate.after_error(self, recv)     # round 7: an accounting error halts, after its receipt is written
                 continue
             reply = res.value if isinstance(res.value, str) else ''
             meta = getattr(res, 'meta', None)
@@ -921,6 +961,21 @@ class _Ok:
         self.is_ok = True; self.value = text; self.error = None; self.meta = meta
 
 
+class _InvalidUsage:
+    """A reply whose raw usage or metadata the transport found invalid (round 7): recorded as an error receipt of kind
+    invalid-usage, which the coordinator settles at the reservation and turns into an accounting halt."""
+    __slots__ = ('is_ok', 'value', 'error', 'meta')
+
+    class _E:
+        kind = 'invalid-usage'
+
+        def __init__(self, reason):
+            self.reason = reason
+
+    def __init__(self, reason):
+        self.is_ok = False; self.value = None; self.error = _InvalidUsage._E(reason); self.meta = None
+
+
 class RecordedClient:
     """Serves a recorded run's replies by opportunity (replay, and the committed prefix of a resumed run). A reply is
     applied only to the opportunity it was recorded for, for the same trader, and only if the re-rendered prompt is
@@ -961,10 +1016,11 @@ class MediatedClient:
     counts successful mediated calls (a backend failure is not charged). restore_usage() charges a resumed client in
     that same unit, so a restart neither refreshes nor shrinks a trader's allowance. Paid runs set no per-trader
     budget; the run's call cap (all attempts) is the cost control."""
-    def __init__(self, backend, profile, budget=None):
+    def __init__(self, backend, profile, budget=None, usage_check=None):
         from augment.manager import CapabilityManager
         self.manager = CapabilityManager(backend); self.caps = {}; self.budget = budget
         self.profile = dict(profile); self.used = defaultdict(int)
+        self.usage_check = usage_check               # round 7: the validating transport's per-call verdict
 
     def restore_usage(self, successes_by_aid):
         for aid, k in successes_by_aid.items():
@@ -975,7 +1031,11 @@ class MediatedClient:
         if cap is None:
             b = None if self.budget is None else max(0, self.budget - self.used[aid])
             cap = self.caps[aid] = self.manager.grant(aid, budget=b)
-        return cap.ask(text)
+        if self.usage_check is not None:
+            self.usage_check.take()                  # clear any stale verdict of this thread
+        res = cap.ask(text)
+        bad = self.usage_check.take() if self.usage_check is not None else None
+        return _InvalidUsage(bad) if bad else res
 
 
 # ------------------------------------------------------------------------------------------------ replay, resume
