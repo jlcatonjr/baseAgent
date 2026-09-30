@@ -1,100 +1,101 @@
-# K2: Upfront parameter-conformance table, Experiment 1 (DRAFT rev 2, 2026-09-30)
+# K2: Upfront parameter-conformance table, Experiment 1 (DRAFT rev 3, 2026-09-30)
 
-- **Status:** DRAFT for Jim, revised to the round-4 roster (K6-decisions §5, R11–R15). **Not yet through the
-  external-retrieval quality gate** (`@adversarial`, `@conflict-auditor`). No claim below was checked by
-  `agentteams.research.verify`, because this project has no chat-completion integration wired to it. Every
-  doc-derived value reads as "according to [S#]". A source documents what a provider *says*. It does not prove
-  that the served endpoint behaves that way.
-- **Standard (K1 §8, provisional):**
-  - temperature 1.0;
+- **Status:** DRAFT for Jim, revised to the round-4 decisions and the live preflight (K6-decisions §5, R11–R20).
+  **Not yet through the external-retrieval quality gate** (`@adversarial`, `@conflict-auditor`). No claim below
+  was checked by `agentteams.research.verify`, because this project has no chat-completion integration wired to
+  it. Every doc-derived value reads as "according to [S#]". A source documents what a provider *says*. It does
+  not prove that the served endpoint behaves that way. Rev 3 adds no external source; its new facts come from the
+  preflight evidence on disk ([E1]) and the manifest (`experiments/harness/llm_uniformity.json`).
+- **Standard (K1 §8, provisional; manifest `standard.conditions`):**
+  - temperature 1.0 in condition `core`, 0.0 in condition `t0`;
   - `top_p` 1;
   - frequency and presence penalties 0;
-  - `top_k` and `min_p` off;
+  - `top_k` 0 and `min_p` 0 (off);
   - seed rule **R15**, seed = H(run seed, agent id, period, call number), sent where the endpoint accepts `seed`;
-  - one `max_tokens`;
-  - one reasoning setting (off);
+  - one `max_tokens` (8 in the manifest);
+  - one reasoning setting (`none`);
   - fp8 for open weights.
 - **Rule R11:** for every standard parameter that is **not sent**, the actual value must be **known**, either
   from a documented default or from a value the response reports. Otherwise the provider is not accepted. "The
-  API has no such parameter" does not conform by inference. **R12:** Anthropic gets a policy carve-out, for the
-  seed only.
+  API has no such parameter" does not conform by inference.
+- **Policy exceptions** (Jim, 2026-09-30; recorded in the manifest's `policy_exceptions`, not as deviations):
+  - **R12, narrowed by R17:** Claude on `amazon-bedrock/global`, `seed` and `min_p` (the two values documented
+    nowhere);
+  - **R18:** gpt-4o-mini @ `openai`, `top_k` and `min_p` (no OpenAI-hosted model accepts either);
+  - **R20:** haiku @ `amazon-bedrock/global`, condition `t0` only, `top_p` at Bedrock's documented 0.999 [S20].
 - **Cell codes:**
   - **sent**: the pinned endpoint's `supported_parameters` list the parameter [S30, S19], so it is sent at the
     standard value. Its meaning at that value is cited where relevant.
-  - **known = v [S#]**: not sent; the value is documented.
-  - **UNVERIFIED**: not sent, and no primary source states the value, nor does the response report it. Under
+  - **known = v [S#]**: not sent; the value is documented (or counted as documented by Jim's ruling, where
+    stated).
+  - **exception (R#)**: not sent and not known; covered by a policy exception.
+  - **UNVERIFIED**: not sent, no primary source states the value, and the response does not report it. Under
     R11 this fails.
-  - **carve-out**: R12.
 
-## 1. Roster (R11–R15)
+## 1. Roster (R11–R20)
 
-| Model @ endpoint | temperature | top_p | freq / pres penalty | top_k | min_p | seed | max_tokens | reasoning | precision | Verdict under R11 |
+| Model @ endpoint | temperature | top_p | freq / pres penalty | top_k | min_p | seed | max_tokens | reasoning | precision | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `meta-llama/llama-3.1-8b-instruct` @ `deepinfra/fp8` | sent | sent | sent / sent | sent 0 = off [S26, S13] (note d) | sent 0 = disabled [S26] | sent | sent | none: the catalog has `reasoning: null` [S16] and the endpoint lists no `reasoning` param [S19] | fp8 [S19] | **Conforms** (preflight item P1) |
-| `mistralai/mistral-nemo` @ `deepinfra/fp8` | sent | sent | sent / sent | sent 0 = off [S26, S13] | sent 0 = disabled [S26] | sent | sent | none [S16, S19] | fp8 [S19] | **Conforms** (P1) |
-| `mistralai/mistral-small-3.2-24b-instruct` @ `deepinfra/fp8` | sent (note e) | sent | sent / sent | sent 0 = off [S26] | sent 0 = disabled [S26] | sent | sent (endpoint cap 16,384 [S30]) | none: `reasoning: null` [S16]; no `reasoning` param [S30] | fp8, status 0 [S30] | **Conforms** (P1) |
-| `qwen/qwen3-14b` @ `deepinfra/fp8` | sent | sent | sent / sent | sent 0 = off [S26] (note f) | sent 0 = disabled [S26] | sent | sent (cap 16,384 [S30]) | **must send off**; thinking is on by default [S18]; mechanism documented, but its effect on this model is **UNVERIFIED** (note g) | fp8, status 0 [S30, S28] | **Conditional: research caveat (R14)**. Sampling conforms; reasoning-off waits on P2 |
-| `openai/gpt-4o-mini` @ `openai` | sent | sent | sent / sent | not accepted ("Not available for OpenAI models" [S24]); value **UNVERIFIED** | not accepted [S30]; value **UNVERIFIED** | sent | sent (`max_tokens` [S30]) | none: `reasoning: null` [S16] | n/a (closed) | **Does not conform as written**: `top_k` and `min_p` are unknown (note h) |
-| `anthropic/claude-haiku-4.5` @ `anthropic` | **known = 1.0 when omitted** [S8]; omitted (note a) | sent (1) | not accepted [S19]; value **UNVERIFIED** in the Messages API (note b) | accepted but not sent; default **UNVERIFIED** first-party (note c) | no such param [S8]; value **UNVERIFIED** | **carve-out (R12)**: no seed param [S8, S19] | sent | off: no `thinking` field means off [S10] | n/a (closed) | **Does not conform as written**: `top_k`, penalties and `min_p` are unknown. The seed is carved out |
-| `typesafe/jev-1.13` @ `typesafe` | — | — | — | — | — | — | — | — | unknown [S19] | **Outside the standard: its own declared condition.** The endpoint lists **no** supported parameters (`supported_parameters: []` [S19]), so it takes no sampling settings and none is sent. It is a structured-decision model, not a chat sampler [S19]. R11 does not apply. Its condition is recorded as declared, not as conforming |
+| `meta-llama/llama-3.1-8b-instruct` @ `deepinfra/fp8` | sent | sent | sent / sent | sent 0 = off [S26, S13] (note d) | sent 0 = disabled [S26] | sent | sent | none: the catalog has `reasoning: null` [S16] and the endpoint lists no `reasoning` param [S19] | fp8 [S19] | **Conforms**; P1 passed [E1] |
+| `mistralai/mistral-nemo` @ `deepinfra/fp8` | sent | sent | sent / sent | sent 0 = off [S26, S13] | sent 0 = disabled [S26] | sent | sent | none [S16, S19] | fp8 [S19] | **Conforms**; P1 passed [E1] |
+| `mistralai/mistral-small-3.2-24b-instruct` @ `deepinfra/fp8` | sent (note e) | sent | sent / sent | sent 0 = off [S26] | sent 0 = disabled [S26] | sent | sent (endpoint cap 16,384 [S30]) | none: `reasoning: null` [S16]; no `reasoning` param [S30] | fp8, status 0 [S30] | **Conforms**; P1 passed [E1] |
+| `openai/gpt-4o-mini` @ `openai` | sent | sent | sent / sent | not accepted ("Not available for OpenAI models" [S24]); **exception (R18)** | not accepted [S30]; **exception (R18)** | sent | sent (`max_tokens` [S30]) | none: `reasoning: null` [S16] | n/a (closed) | **Conforms with exception (R18)**: `top_k` and `min_p` carved out (note h); P4 passed [E1] |
+| `anthropic/claude-haiku-4.5` @ `amazon-bedrock/global` | `core`: **known = 1 when omitted** [S20] (note a); `t0`: sent 0 (R20) | `core`: sent (1); `t0`: not sent, **known = 0.999** [S20], **exception (R20, t0 only)** | not accepted [S19]; **known = 0**: "Ignored" [S21], counted as documented 0 by Jim's ruling (R17; note b) | not sent; **known = disabled by default** [S20] (R17; note c) | no such param [S8]; **exception (R17)** | no seed param [S8, S19]; **exception (R12/R17)** | sent | off: no `thinking` field means off [S10]; P3 saw no thinking output [E1] | n/a (closed) | **Conforms with exceptions**: R17 (`seed`, `min_p`); R20 (`top_p` in `t0`). `core` passed P3 [E1]; **`t0` not yet run live** (§3) |
+| `typesafe/jev-1.13` @ `typesafe` | — | — | — | — | — | — | — | — | unknown [S19] | **Outside the standard: its own declared condition.** The endpoint lists **no** supported parameters (`supported_parameters: []` [S19]), so it takes no sampling settings and none is sent. It is a structured-decision model, not a chat sampler [S19]. R11 does not apply. Its condition is recorded as declared, not as conforming, and it is not in the manifest. The preflight call reported both provider and model [E1] |
 
 **Notes.**
 
-- **a. Haiku, temperature and `top_p`.**
+- **a. Haiku, temperature and `top_p` (pinned to `amazon-bedrock/global`, R17).**
   - Setting both returns a 400 on Haiku 4.5 [S9], and Bedrock carries the same warning [S20]. This still holds
     in the current migration guide [S9].
-  - The first-party reference documents temperature "Defaults to `1.0`" [S8] and gives **no** `top_p`
-    default [S8]. Bedrock documents `top_p` default **0.999** and temperature default 1 [S20]. Bedrock's
-    table applies to Bedrock's endpoint; transferring it to the first-party endpoint would be an inference.
-  - So the core cells send `top_p: 1` and omit temperature, which takes the documented 1.0. The temperature-0
-    extension must send temperature, and then `top_p` is unknown first-party. On Bedrock it would be 0.999,
-    not 1.
-  - All three sampling parameters are marked **Deprecated** in the current reference. "Models released after
-    Claude Opus 4.6" reject `top_k` and any temperature other than 1.0, and accept only `top_p` ≥ 0.99 [S8].
-    Haiku 4.5 (snapshot `claude-haiku-4-5-20251001` [S12]) is not named as affected, so this is a risk to
-    watch, not a finding against it.
+  - Bedrock documents `top_p` default **0.999** and temperature default 1 [S20]. The first-party reference
+    documents temperature "Defaults to `1.0`" [S8] and gives **no** `top_p` default [S8].
+  - So the `core` cells send `top_p: 1` and omit temperature, which takes Bedrock's documented 1 [S20]. P3
+    confirmed that Bedrock accepts `top_p` alone; the temperature itself is not observable in the response and
+    rests on [S20].
+  - The `t0` variant must send temperature 0, so it sends it alone and `top_p` takes Bedrock's documented
+    0.999 [S20], not 1. Jim carved this out for `t0` and Anthropic models on Bedrock only (R20).
+  - All three sampling parameters are marked **Deprecated** in the current first-party reference. "Models
+    released after Claude Opus 4.6" reject `top_k` and any temperature other than 1.0, and accept only `top_p`
+    ≥ 0.99 [S8]. Haiku 4.5 (snapshot `claude-haiku-4-5-20251001` [S12]) is not named as affected, so this is a
+    risk to watch, not a finding against it.
 - **b. Haiku penalties.**
   - The Messages API has no penalty parameter [S8], and the Anthropic response object reports no sampling
     value [S8].
   - Anthropic's **OpenAI-compatibility layer** documents `frequency_penalty` and `presence_penalty` as
-    **"Ignored"** [S21]. That describes a different surface (`/v1/chat/completions` compat), which Anthropic
-    calls "not … production-ready" [S21]. Whether OpenRouter's `anthropic` endpoint uses it is undocumented.
-    [S21] is suggestive, not a documented Messages-API value, so the cell stays **UNVERIFIED**.
+    **"Ignored"** [S21]. That page describes a different surface (`/v1/chat/completions` compat), which
+    Anthropic calls "not … production-ready" [S21].
+  - **Ruling (R17):** the penalties count as documented 0 on the strength of [S21]. The manifest records the
+    caveat that [S21] documents the compatibility surface, not the Messages API.
 - **c. Haiku `top_k`.**
+  - Bedrock documents `top_k` as **"Disabled by default"** (range 0–500) [S20]. Pinning haiku to
+    `amazon-bedrock/global` (R17) makes this value the applicable one.
   - The first-party reference says only "Only sample from the top K options … Recommended for advanced use
-    cases only", `minimum: 0`, with **no default** [S8].
-  - Bedrock documents `top_k` as **"Disabled by default"** (range 0–500) [S20].
-  - The Vertex "Use Claude" page describes `TOP_K` but states **no default** [S22].
-  - So `top_k` is known only on the Bedrock endpoint. Sending `top_k: 0` first-party is not a fix, because
-    Anthropic does not document 0 as "off".
-  - Option for Jim, not a finding: pin haiku to an `amazon-bedrock/*` endpoint (listed in [S19]). That makes
-    `top_k` known [S20], but it does not resolve the penalties or `min_p`.
+    cases only", `minimum: 0`, with **no default** [S8]. The Vertex "Use Claude" page states **no default**
+    [S22]. OpenRouter's API overview gives `top_k` the range `[1, Infinity)` [S24].
+  - So `top_k` is **omitted**, and Bedrock's documented default (disabled) applies. Sending `top_k: 0` is not
+    used, because no source documents 0 as "off" for Claude.
 - **d. `top_k` 0 on OpenRouter.**
   - OpenRouter's Parameters page gives `top_k` "Default: 0 … By default this setting is disabled" [S13].
   - Its API-overview types give the `top_k` range as `[1, Infinity)` [S24], so the two OpenRouter sources
     disagree on whether 0 is valid.
   - DeepInfra documents "0 means off, default: 0" [S26].
-  - OpenRouter omits absent parameters upstream rather than injecting defaults [S13]. So if OpenRouter drops or
-    rejects `top_k: 0`, the value falls to DeepInfra's documented default of 0, or the call returns a 400. Only
-    the preflight can show which.
+  - **P1 settled it for the DeepInfra pins:** `top_k: 0` and `min_p: 0` were accepted without a 400, and every
+    call was served by DeepInfra [E1].
 - **e. mistral-small's catalog default.** The catalog sets `default_parameters.temperature: 0.3` [S16] (so does
   mistral-nemo). Temperature is sent, so this does not bind. It shows why temperature must always be sent.
-- **f. Qwen3's shipped sampling defaults.** The HF `generation_config.json` sets temperature 0.6, `top_p` 0.95
-  and `top_k` 20 [S29], and the card recommends TopK 20 [S18]. All are overridden by sent values. If `top_k: 0`
-  were dropped on the way (note d), DeepInfra's API default of 0 [S26] should apply. Whether DeepInfra applies
-  its API default or the model's `generation_config` is not documented model-by-model: **UNVERIFIED**.
-- **g. Qwen3 reasoning off.**
-  - **OpenRouter:** `reasoning: {"effort": "none"}` "Disables reasoning entirely" [S14]. The pinned endpoint
-    lists `reasoning` and `include_reasoning` [S30]. The catalog marks reasoning `mandatory: false` [S16] with
-    no `supported_efforts`, which by [S14] means "the model does not expose effort selection". So
-    `{"enabled": false}` is the better-matched form, which DeepInfra treats as equal to `effort: "none"` [S27].
+- **f. (qwen3-14b, removed R19) Qwen3's shipped sampling defaults.** The HF `generation_config.json` sets
+  temperature 0.6, `top_p` 0.95 and `top_k` 20 [S29], and the card recommends TopK 20 [S18]. Background to §4.
+- **g. (qwen3-14b, removed R19) Qwen3 reasoning off.**
+  - **OpenRouter:** `reasoning: {"effort": "none"}` "Disables reasoning entirely" [S14]. The endpoint lists
+    `reasoning` and `include_reasoning` [S30]. The catalog marks reasoning `mandatory: false` [S16] with no
+    `supported_efforts`, so `{"enabled": false}` was the better-matched form, which DeepInfra treats as equal to
+    `effort: "none"` [S27].
   - **DeepInfra:** `reasoning_effort: "none"` or `reasoning: {enabled: false}` "disables reasoning entirely if
     the model supports" [S26, S27]. Qwen3-14B is **not** in its example list [S27].
-  - **Model:** `enable_thinking=False` is the hard switch. `/no_think` is a soft switch that still emits an
-    empty `<think></think>` block [S18]. DeepInfra accepts `chat_template_kwargs` [S26], but the OpenRouter
-    endpoint does not list it [S30].
-  - **Result:** that DeepInfra maps `enabled: false` to `enable_thinking=False` for this model is
-    **UNVERIFIED**. Only the preflight (P2) can settle it.
+  - **Model:** `enable_thinking=False` is the hard switch; `/no_think` is a soft switch [S18].
+  - **Result (P2):** DeepInfra did not honour `{"enabled": false}`: 8–9 reasoning tokens on every call [E1].
+    It fails R1 and was removed (R19).
 - **h. gpt-4o-mini `top_k` and `min_p`.**
   - The Chat Completions reference has neither parameter. It describes `top_p` as "nucleus sampling", but it
     documents no top-k or min-p stage, nor the absence of one [S3].
@@ -102,64 +103,76 @@
     `temperature` and `top_p` [S23].
   - OpenRouter's chat response carries no sampling values (only `system_fingerprint` when the provider
     supports it) [S24]. Its generation-metadata endpoint reports none either [S25].
-  - So neither value is documented or reported, and under R11 **the provider is not accepted** unless Jim
-    rules. The Responses echo does not help: it covers `temperature` and `top_p`, which are sent anyway.
-    OpenRouter does not document relaying the upstream echo.
+  - So neither value is documented or reported, and under R11 alone the provider would not be accepted. Jim's
+    search of the OpenRouter catalogue (K6-decisions R18) found no OpenAI-hosted model that accepts `top_k` or
+    `min_p`, so gpt-4o-mini is kept with a carve-out for both (**R18**).
 - **i. Retirement risk (not a conformance failure).** Anthropic lists `claude-haiku-4-5-20251001` as Active,
   with retirement "not sooner than **October 15, 2026**" [S12]. gpt-4o-mini was not on OpenAI's deprecation
   list when read earlier today [S4]; it was not re-read for this revision.
 
-## 2. Answers to the follow-up questions
+## 2. Answers to the follow-up questions (resolved by R17–R19)
 
-1. **claude-haiku-4.5 via Anthropic.**
-   - **`top_k` when omitted:** undocumented first-party [S8]. Bedrock says "Disabled by default" [S20]; Vertex
-     is silent [S22]. The Bedrock value applies to Bedrock only. **UNVERIFIED** for `anthropic`.
-   - **Penalties:** no documented Messages-API value. The compat layer says "Ignored" [S21] (note b).
-     **UNVERIFIED**.
-   - **`min_p`:** no such parameter and no documented value [S8]. **UNVERIFIED**.
+1. **claude-haiku-4.5 (now @ `amazon-bedrock/global`, R17).**
+   - **`top_k` when omitted:** "Disabled by default" on Bedrock [S20]. **Known.**
+   - **Penalties:** "Ignored" [S21], counted as documented 0 (R17). **Known by ruling.**
+   - **`min_p` and seed:** no such parameters and no documented value [S8]. **Exception (R12/R17).**
    - **Response:** reports no sampling value [S8].
-   - **temperature plus `top_p`:** still a 400 on Haiku 4.5 [S9, S20].
-   - **`top_p` when omitted:** first-party undocumented [S8]; Bedrock 0.999 [S20]. The core cells send `top_p`
-     1 and rely on temperature's documented 1.0 [S8]: sound.
+   - **temperature plus `top_p`:** still a 400 on Haiku 4.5 [S9, S20]. `core` sends `top_p` 1 alone; `t0`
+     sends temperature 0 alone (R20).
 2. **gpt-4o-mini via OpenAI.**
-   - **`top_k` and `min_p`:** absent from the API [S3, S23, S24]. No OpenAI document fixes the sampling
-     procedure's top-k or min-p stage. **UNVERIFIED**.
+   - **`top_k` and `min_p`:** absent from the API [S3, S23, S24]. **Exception (R18).**
    - **Response echo:** the Responses API echoes `temperature` and `top_p` [S23]; Chat Completions does not
      [S3]. OpenRouter's chat response carries neither [S24].
-3. **qwen3-14b @ deepinfra/fp8.** Send `reasoning: {"enabled": false}`. DeepInfra documents the mechanism
-   generically [S27], not for this model. **UNVERIFIED** until P2.
+3. **qwen3-14b @ deepinfra/fp8.** Failed P2 [E1]; removed (R19).
 4. **mistral-small-3.2-24b @ deepinfra/fp8.** The full set is listed, including `top_k`, `min_p` and `seed`.
    The endpoint is fp8, status 0, with no reasoning param [S30], and the catalog has `reasoning: null` [S16].
-   **Confirmed from the snapshot.**
-5. **`top_k` 0 and `min_p` 0 are off on DeepInfra:** "0 means off" and "Set to 0 to disable this" [S26].
-   OpenRouter says `top_k` "Default: 0 … disabled" [S13], but its API overview states a range of `[1, ∞)`
-   [S24] (note d). OpenRouter's `min_p` default is 0.0 [S13]. DeepInfra's `repetition_penalty` (outside the
-   standard) defaults to 1, i.e. neutral [S26].
+   **Confirmed from the snapshot and by P1.**
+5. **`top_k` 0 and `min_p` 0 are off on DeepInfra:** "0 means off" and "Set to 0 to disable this" [S26]. The
+   OpenRouter sources disagree on whether `top_k` 0 is valid [S13, S24] (note d); P1 showed it is accepted on
+   the DeepInfra pins [E1]. OpenRouter's `min_p` default is 0.0 [S13]. DeepInfra's `repetition_penalty`
+   (outside the standard) defaults to 1, i.e. neutral [S26].
 
-## 3. What only the K2 live preflight can settle
+## 3. Live preflight results (2026-09-30) and the open check
 
-- **P1.** OpenRouter accepts `top_k: 0` and `min_p: 0` on all four `deepinfra/fp8` pins without a 400, and the
-  response names DeepInfra as the provider (note d).
-- **P2.** qwen3-14b with `reasoning: {"enabled": false}` returns no reasoning text, no `<think>` block and zero
-  reasoning tokens in `usage`.
-- **P3.** Haiku accepts `top_p: 1` without temperature, with no 400 and no thinking output.
-- **P4.** gpt-4o-mini accepts the full sent set, including `seed` and `max_tokens`, and reports
-  `system_fingerprint`.
-- **Not settleable by preflight:** the R11 unknowns in §1 (haiku's `top_k`, penalties and `min_p`; gpt-4o-mini's
-  `top_k` and `min_p`). No response field reports them [S8, S23, S24, S25]. They need a documented value or a
-  ruling by Jim.
+The K2 preflight ran 25 calls: 6 chat models × 4 (llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b,
+qwen3-14b, gpt-4o-mini, haiku) plus Jev × 1. Run seed 20260930. Actual spend **$0.00424895** (`usage.cost`)
+against a computed cap of **$0.033473** (ceiling $0.30) [E1].
+
+- **Strings:** every reported provider matches the snapshot's `provider_name` and every reported model matches
+  the slug (Jev with its dated suffix, `typesafe/jev-1.13-20260917`). 0 missing provider or model reports,
+  including on the 3 identical (cache-prone) calls per model. No `usage_invalid` or `reply_invalid` [E1].
+- **P1 (passed).** OpenRouter accepted `top_k: 0` and `min_p: 0` on all four `deepinfra/fp8` pins without a 400,
+  and every call was served by DeepInfra.
+- **P2 (failed).** qwen3-14b with `reasoning: {"enabled": false}` reported 8, 8, 9 and 8 reasoning tokens.
+  Removed (R19).
+- **P3 (passed, `core`).** Haiku on `amazon-bedrock/global` accepted `top_p: 1` without temperature, with no 400
+  and no thinking output, served by Amazon Bedrock. Temperature's default of 1 is not observable in the response;
+  it rests on [S20].
+- **P4 (passed).** gpt-4o-mini accepted the full sent set, including `seed` and `max_tokens`, and reported
+  `system_fingerprint`: two values across 4 calls (`fp_0b9898f509`, `fp_7fd239739d`), advisory; `check_receipt`
+  counts them.
+- **Open: P5, haiku `t0` (R20), not yet run live.** The t0 variant was added after the preflight script
+  (`86e073d`). Before any t0 screen, one live call must show that Bedrock accepts temperature 0 alone without a
+  400, is served by Amazon Bedrock, and returns no thinking output. `top_p` 0.999 is not observable and rests on
+  [S20]. The call needs its own `@security` clearance.
+- **Not settleable by any preflight:** values no response reports (haiku's `min_p` and seed; gpt-4o-mini's
+  `top_k` and `min_p`) [S8, S23, S24, S25]. They are covered by R12/R17 and R18.
 - **Possible avenue:** OpenRouter's Logs page lists "Upstream Requests" [S31]. Whether it shows the forwarded
   request body, and so whether a parameter was dropped, is **UNVERIFIED**, and it needs an account.
 
-## 4. Dropped (R13, R4/R14)
+## 4. Dropped (R13, R4/R14, R19)
 
 | Model @ endpoint | Why dropped | Evidence |
 |---|---|---|
 | `openai/gpt-5-nano` @ `openai/flex`, `openai` | Fails R1. Including temperature or `top_p` "will raise an error" [S1]; reasoning is mandatory, with `minimal` as the floor and no `none` [S2, S16]; the fixed sampling values are unsourced; reasoning tokens share the `max_tokens` cap [S3, S13]. Replaced by gpt-4o-mini (R13). The R5 two-tag list is withdrawn. Retirement Dec 11, 2026 [S4] | [S1–S4, S6, S13, S16, S19] |
-| `qwen/qwen-2.5-7b-instruct` @ `phala` | Fails R2: its only endpoint states no quantization [S19]. Replaced by qwen3-14b (R14) | [S17, S19] |
+| `qwen/qwen-2.5-7b-instruct` @ `phala` | Fails R2: its only endpoint states no quantization [S19]. Replaced by qwen3-14b (R14), itself removed (R19) | [S17, S19] |
+| `qwen/qwen3-14b` @ `deepinfra/fp8` | Fails R1: DeepInfra ignores `reasoning: {enabled: false}` (P2: 8–9 reasoning tokens on every call, against the 8-token cap). The resolution of its R14 caveat (R19) | [E1], [S18], [S26–S30] |
 
 ## 5. Sources (all accessed 2026-09-30)
 
+- **[E1]** K2 live preflight evidence, 2026-09-30 (commit `fbb6513`):
+  `experiments/harness/evidence/k2_preflight_2026-09-30.strings.md` and
+  `experiments/harness/evidence/k2_preflight_2026-09-30.json.gz`.
 - **[S1]** OpenAI, "Using GPT-5.2", GPT-5.2 parameter compatibility.
   <https://developers.openai.com/api/docs/guides/latest-model/gpt-5.2>.
 - **[S2]** OpenAI, "Using GPT-5". <https://developers.openai.com/api/docs/guides/latest-model/gpt-5>.
@@ -225,5 +238,7 @@
   public pages or their `.md` twins were used.
 - `python -m agentteams.research search` was challenged by the search backend for the Anthropic and Vertex
   queries. Its forum hits were not used (not primary).
-- No API key was used, no `.env` was read, and no paid call was made.
-- [S5], [S11] and [S15] from rev 1 are no longer cited and were removed.
+- No API key was used, no `.env` was read, and no paid call was made for the documentary research. The paid
+  calls are the K2 preflight's alone ([E1]).
+- [S5], [S11] and [S15] from rev 1 are no longer cited and were removed. Rev 3 adds [E1] (on-disk evidence) and
+  no new external URL.

@@ -88,13 +88,15 @@ Temperature 1.0 (core) and the 8-token cap are the values your spec (Parts B–D
 | open weights | mistral-small-3.2-24b @ `deepinfra/fp8` | **replaces qwen-2.5-7b.** Its only provider does not state its precision |
 | ~~open weights~~ | ~~qwen3-14b @ `deepinfra/fp8`~~ | **tried and removed.** DeepInfra ignores "thinking off" for it (the preflight showed reasoning tokens on every call) |
 | small closed | gpt-4o-mini @ `openai` | **replaces gpt-5-nano.** gpt-5-nano rejects `temperature` and `top_p`, has mandatory reasoning, and reasoning tokens eat the 8-token cap. gpt-4o-mini carries the `top_k`/`min_p` exception |
-| frontier | claude-haiku-4.5 @ `amazon-bedrock/global` | kept; served via Bedrock, where `top_k` has a documented default (same price) |
+| frontier | claude-haiku-4.5 @ `amazon-bedrock/global` | kept; served via Bedrock (same price), where `top_k` has a documented default. Anthropic's own docs say penalties are ignored (0) |
 | decisions-only | Jev-1.13 | unchanged; your instruction sentence is adopted |
 
 Each chat model above passed an upfront conformance check. The check covered its snapshot, its documentation
 and a small live preflight: four calls per model and one for Jev, $0.0042 in total. Every provider and model
 string matched what we expected, and no report went missing on the repeated, cache-prone calls. A handful of
-calls does not measure a rate, but it gives no reason for a cap now. gemma-3-27b (on `deepinfra/fp8`, with no
+calls does not measure a rate, but it gives no reason for a cap now. One variant has **not** yet been run live:
+haiku's temperature-0 variant (temperature 0 alone), which was added after the preflight. It gets a one-call
+check before any temperature-0 screen. gemma-3-27b (on `deepinfra/fp8`, with no
 reasoning mode) is available if you want a fourth open-weights model. The evidence is in
 `experiments/harness/evidence/k2_preflight_2026-09-30.*`.
 

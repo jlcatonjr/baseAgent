@@ -1,7 +1,8 @@
 # K4: A12 item 7 — adopting Kevin's `run_period` fixes into the harness
 
 - **Parent:** `00-metaplan.md` · **Branch:** `ac-k4-runperiod` (only if adopted) · **Status:** REVISED v2 (after `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` reviews, 2026-09-30);
-  **blocked on Jim's decision (K6-D1)**
+  **decided: defer** (Jim, J1 / K6-D1, 2026-09-30; provisional, Kevin approves or edits through the K8a memo).
+  Step 1 done; steps 2–6 not applicable (option A only). Parked (§4)
 - **Source:** Kevin's letter L9; P0 packet §B row "Adopt Kevin's `run_period` fixes into the harness (A12 item 7:
   end-of-period settlement, capacity stop, transition check)"; Kevin's config `harness.model`: "models/zi_traders.py
   (unmodified); the period driver in sim/ac_sim.py reproduces ZIMarketModel.run_period and adds the capacity stop".

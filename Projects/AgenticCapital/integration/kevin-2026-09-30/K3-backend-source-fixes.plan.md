@@ -2,7 +2,7 @@
 
 - **Parent:** `00-metaplan.md` · **Branch:** `ac-k-harness` (first commits) · **Status:** REVISED v2 (after
   `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` reviews, 2026-09-30); all four
-  fixes done (commit `88122d3`)
+  fixes done (commit `88122d3`; code done, merge-ready audits: code-hygiene PASS-with-findings, `@adversarial`/`@conflict-auditor` merge reviews pending)
 - **Source:** Kevin's letter L7 (red-team rounds 6–7). Kevin has closed each finding at their own boundary;
   closing them here makes the harness safe for any caller.
 

@@ -1,7 +1,10 @@
 # K1: LLM parameter uniformity across execution
 
-- **Parent:** `00-metaplan.md` · **Branch:** `ac-k-harness` (after K3's commits) · **Status:** REVISED v2
-  (after `@adversarial`, `@conflict-auditor`, `@technical-validator` and `@security` reviews, 2026-09-30)
+- **Parent:** `00-metaplan.md` · **Branch:** `ac-k-harness` (after K3's commits) · **Status:** REVISED v3,
+  current through K6-decisions R20 (v2 followed the `@adversarial`, `@conflict-auditor`, `@technical-validator`
+  and `@security` reviews, 2026-09-30). Code done (`af775ca`, `b15280b`; manifest rows `86e073d`, `fbb6513`,
+  `7db14cb`). Open: steps 8–11 (`@code-hygiene` PASS-with-findings, non-blocking; `@adversarial` and
+  `@conflict-auditor` merge reviews pending)
 - **Source:** operator directive (Jim, 2026-09-30); Kevin's letter L2 (the expected-service check) and L7 (the
   shallow copy); round 7 ("a plan made before a model change could authorize runs after it").
 
@@ -10,8 +13,9 @@
 "Uniform" means that the parameters a call sends are exactly those someone froze and reviewed. This must hold
 for every call in a run, every run in a screen or experiment, every worker process, and every code path the
 guarantee covers. Under the strict standard (R1, §8), every model is held to one full parameter set. A value
-the provider fixes is recorded with its source and must equal the standard; otherwise the model is substituted.
-A value with no documented source is unknown and does not conform.
+the provider fixes is recorded with its source and must equal the standard; otherwise the model is substituted,
+unless a Jim-approved policy exception covers it (R12, R17, R18, R20). A value that cannot be determined (no
+documented default, no reported value) is unknown and does not conform (R11).
 
 **What exists at `harness-a12-v1`** (`augment/backends/openrouter.py`, verified by `@technical-validator`):
 - Profile keys are fixed; unknown keys fail closed.
@@ -30,7 +34,7 @@ A value with no documented source is unknown and does not conform.
 | G1 Shallow storage and accessors | `self._profile = dict(profile)` (:166); `profile` returns `dict(self._profile)` (:192); the snapshot is stored uncopied (:172) | Changing the caller's nested `reasoning` does **not** change a sent request today, because `_settings` was already deep-copied. But the `.profile` accessor shares nested objects, and any later re-check of the profile or snapshot would read caller-mutable state. After construction, the snapshot object affects only `snapshot_fetched_at` (:199). This is a robustness gap and the ground for the seal, not a live leak. |
 | G2 The check runs only at construction | `_settings` is a mutable dict in a slot (:155, :174) | Anything that mutates `_settings` after construction sends unchecked parameters. |
 | G3 No parameter fingerprint | `effective_settings()` is neither hashed nor attached to anything | A receipt, plan or journal cannot be bound to the parameter set that produced it (Kevin's round-7 finding, in harness terms). |
-| G4 No cross-model policy | Each profile is checked alone | Nothing records whether the five chat models share temperature, `max_tokens` and reasoning, or why one differs. For example, `gpt-5-nano` may require reasoning; Jev takes neither temperature nor `max_tokens` (:414–416); and Kevin's cell `LS-B-t0` overrides temperature. |
+| G4 No cross-model policy | Each profile is checked alone | Nothing records whether the five chat models share temperature, `max_tokens` and reasoning, or why one differs. For example, a reasoning model may fix its reasoning; Jev takes neither temperature nor `max_tokens` (:414–416); and Kevin's cell `LS-B-t0` overrides temperature. |
 | G5 A second code path that differs | Node `chatBody()` (`experiments/battery/openrouter_backend.mjs:124–130`): defaults `temperature = 0`, `maxTokens = 64`, always sends `usage: {include: true}`, has **no `reasoning` option**, no snapshot check and no seal; `BATTERY_MODELS` sets `maxTokens` to 8 or 2000, and `makeBackend` lets per-call options override everything. Node Jev: a default instruction ("Pick the best option index."), prompts truncated at 4000 characters, a looser option parser, a `{"0":"default"}` fallback, and probabilities passed through unchecked (:203) | For the same profile, the Node/WASM path cannot send the same request as Python. Python treats `temperature` as optional (a `None` value is omitted, :282, :301); Node defaults it to 0. |
 | G6 Unsent parameters | `top_p`, `top_k`, penalties and `seed` fall to the provider's defaults | Uniformity holds only up to provider defaults, which a provider can change silently. |
 | G7 A stale snapshot | Only the frozen snapshot is ever checked | A change in quantization, `supported_parameters`, `max_completion_tokens` or reasoning rules goes unseen. |
@@ -58,21 +62,27 @@ A value with no documented source is unknown and does not conform.
   `Authorization`, or any value shaped like a key, reaches either. The key is still passed to curl through
   stdin, as today.
 - **X4 The uniformity manifest (G4, G6).** A new `experiments/harness/llm_uniformity.json`, keyed by
-  **(model, profile variant)**, so that a cell override such as `LS-B-t0` is its own variant with its own
-  `params_digest`. It holds:
-  - `standard`: the full parameter set every chat model is held to (R1; values in §8).
+  **(model, condition)**, so that a cell override such as `LS-B-t0` is its own variant (condition `t0`) with its
+  own `params_digest`. It holds:
+  - `standard`: the full parameter set every chat model is held to, per condition (`core`, `t0`) (R1; values
+    in §8).
   - For each variant: the profile, the snapshot file and its sha256, the pinned endpoint tag(s), the quantization
     (`unknown` where the snapshot says so, e.g. Jev; for an open-weights chat model `unknown` does not conform,
     R2), `params_digest` and `context_digest`.
   - `provider_fixed`: for each standard parameter the endpoint does not let us set, the value the provider fixes,
-    its source (documentation URL or preflight observation) and the date. It must equal the standard's value;
-    otherwise the model needs a substitution. No documented source means `unknown`, which does not conform.
+    its source (documentation URL or preflight observation) and the date, optionally scoped to conditions. It
+    must equal the standard's value; otherwise the model needs a substitution. No documented source means
+    `unknown`, which does not conform (R11).
+  - `policy_exceptions`: Jim-approved carve-outs (parameter, provider names, optional conditions, reason,
+    approver, date): R12/R17 (Claude on Bedrock: `seed_policy`, `min_p`), R18 (OpenAI: `top_k`, `min_p`), R20
+    (Bedrock, condition `t0` only: `top_p` at its documented 0.999). They are policy, not deviations (§8).
   - `coverage`: which code paths the guarantee covers (below).
   - The manifest is **outside Kevin's pinned set**, so its values can change without a re-pin. K5's manifest
     offers Kevin the option to pin it.
   - Pure checker `augment/backends/uniformity.py::check_manifest()`: it rebuilds every backend offline and fails
-    on a digest mismatch; a standard parameter that is neither sent nor recorded in `provider_fixed`; a
-    `provider_fixed` value that is unsourced, unknown or unequal to the standard; a stale `provider_fixed` entry
+    on a digest mismatch; a standard parameter that is neither sent, nor recorded in `provider_fixed`, nor
+    covered by a policy exception; a `provider_fixed` value that is unsourced, unknown or unequal to the
+    standard; a stale `provider_fixed` entry
     (the endpoint now accepts the parameter); a snapshot sha mismatch; or an unknown key.
 - **X5 Session assertion (G8).** `uniformity.assert_session(backend, manifest, variant)` raises unless the
   backend's `params_digest` and `context_digest` equal the manifest's. Each worker process calls it when it
@@ -127,7 +137,7 @@ A value with no documented source is unknown and does not conform.
 | 2 | primary-producer | X1 + tests: after construction, mutating the caller's profile, nested `reasoning` or snapshot changes neither `.profile` nor `effective_settings()` nor any sent body | `openrouter.py`, `tests/test_openrouter_uniformity.py` | 1 |
 | 3 | primary-producer | X2 + X3 + tests: mutating `_settings`, the headers or the URL by reflection makes the next `answer()` raise, and a recording transport shows it was never called; a code-only change moves `context_digest` but not `params_digest`; the key never appears in either digest or in `effective_settings()` | same | 2 |
 | 4 | primary-producer | `uniformity.py`: X4 checker, X5 `assert_session`, X8, with tests (every seeded defect fails) | `augment/backends/uniformity.py`, tests | 3 |
-| 5 | primary-producer | Manifest schema (`standard`, `provider_fixed`, `coverage`), plus rows for the existing variants (llama-3.1-8b, Jev); K2 adds the rest from its conformance table | `experiments/harness/llm_uniformity.json` | 4, Jim's recorded decisions (K6 §4 R1) |
+| 5 | primary-producer | Manifest schema (`standard` with conditions, `provider_fixed`, `policy_exceptions`, `coverage`), plus rows for the existing chat variant (llama-3.1-8b); K2 adds the rest from its conformance table. Jev is its own declared condition and is left out of the manifest (manifest `note`) | `experiments/harness/llm_uniformity.json` | 4, Jim's recorded decisions (K6 §4–§5: R1, R11, R12, R15, R17, R18, R20) |
 | 6 | primary-producer | X6: Node `strictProfile` (chat + Jev + reasoning); parity test over every manifest variant; golden test that the battery's default path is unchanged | `openrouter_backend.mjs` (opt-in only), `tests/test_request_parity_py_node.py` | 3, 5 |
 | 7 | primary-producer | X7 script + an offline fixture test (blocking vs advisory) | `experiments/harness/check_snapshot_drift.py`, test | 4 |
 | 8 | `@security` | Review X3, X6 and X7 against the conditions above | log row | 6, 7 |
@@ -169,10 +179,10 @@ decisions that Kevin reviews.
   requires it to be present and passing.
 - The guarantee does not cover the battery's default Node/WASM path. This is stated, not hidden.
 
-## 7. Revision v3: Jim's selections (2026-09-30; `K6-decisions-2026-09-30.md` §3)
+## 7. Jim's selections (2026-09-30; `K6-decisions-2026-09-30.md` §3, as amended by §4–§5)
 
 These override the recommendations in §2 and §5 where they differ; §8 overrides this section. The profile-key
-changes are **provisional**: Kevin approves or edits them through the memo.
+changes are **provisional**: Kevin approves or edits them through the K8a memo.
 
 - **K6-D3b, always on.** `Reply.meta` always carries `params_digest` and `context_digest`, and the opt-in flag
   is dropped. The digests are constant within a run. Kevin's results are already stored as `.jsonl.gz`, where
@@ -183,52 +193,59 @@ changes are **provisional**: Kevin approves or edits them through the memo.
   - `CHAT_PROFILE_KEYS` gains `top_p`, `frequency_penalty`, `presence_penalty`, `top_k`, `min_p` and
     `seed_policy`.
   - `check_profile()` refuses a parameter the pinned endpoint's `supported_parameters` lacks. A model whose
-    endpoint rejects one (e.g. a reasoning model that refuses `top_p`) does not send the key; the provider's
-    value goes into `provider_fixed` and must conform (§8).
-  - **The seed and the seal:** see §8 (R9). The request-id derivation and the per-call counter are superseded.
+    endpoint rejects one does not send the key; the provider's value goes into `provider_fixed` and must conform,
+    or a policy exception must cover it (§8).
+  - **The seed and the seal:** see §8 (R15).
   - `seed` stays in `augment/llm_params._FORBIDDEN_FIELDS`, which governs **mutation** and is unaffected: the
     seed is never agent-mutable.
-  - Provider seed support is best-effort. The manifest records it per endpoint (`seed` in
-    `supported_parameters`), and the README states the ceiling.
+  - Provider seed support is best-effort: `seed` is sent only where the endpoint lists it in
+    `supported_parameters`; where it cannot be sent, R12/R17's policy exception applies (Claude on Bedrock).
+    The README states the ceiling.
 - **K6-D3a:** the split by model type is superseded by R1 (§8): one common `max_tokens` and one reasoning
   setting for every model.
 - **Scope added to steps 2–5:** new profile keys, the endpoint-support check, the seed derivation and its test
-  (the same inputs give the same seed; a tampered seed is refused before the transport), and manifest fields
-  `explicit` and `seed_supported`.
+  (the same call identity gives the same seed; a tampered seed, or a call with no bound identity, is refused
+  before the transport).
 
-## 8. Revision v4: strict standard (Jim, 2026-09-30; K6-decisions §4 R1, R2, R5, R9). Supersedes §7 where they differ
+## 8. The strict standard (Jim, 2026-09-30; K6-decisions §4–§5: R1, R2, R11, R12, R13, R15, R17, R18, R19, R20). Supersedes §7 where they differ
 
-- **No declared deviations.** The manifest's `deviations` list is removed. It is replaced by `provider_fixed`: for
-  each (model, endpoint) and each parameter of the standard set that the endpoint does not accept, the value the
-  provider fixes, a **source** (provider documentation URL, or a preflight observation) and the date. For each
-  such entry, `check_manifest` fails unless the value **equals the standard's value**. A non-conforming model
-  fails closed and needs a substitution. **Unknown fails closed:** a value with no documented source is
-  `unknown` and does not conform.
-- **The standard set** (`standard` in the manifest; values provisional, for Kevin's approval or edit):
-  - temperature 1.0 (Kevin's core cells), with a separate standard for the temperature-0 extension;
+- **No declared deviations.** The manifest has no `deviations` list. It has `provider_fixed`: for each
+  (model, endpoint) and each parameter of the standard set that the endpoint does not take, the value the
+  provider fixes, a **source** (provider documentation URL, or a preflight observation), the date, and
+  optionally the conditions it applies to. For each such entry, `check_manifest` fails unless the value
+  **equals the standard's value**. A non-conforming model fails closed and needs a substitution.
+- **R11, unknown fails closed:** the value of a parameter that is not sent must be known, from a documented
+  default or a value the response reports. If it cannot be determined, the provider is not accepted. "The API
+  has no such parameter" does not conform by inference alone.
+- **Policy exceptions** (`policy_exceptions`, approver Jim, 2026-09-30; not deviations):
+  - R12, narrowed by R17: Claude on `amazon-bedrock/global` — `seed_policy` and `min_p`, the two values
+    documented nowhere;
+  - R18: gpt-4o-mini @ `openai` — `top_k` and `min_p` (no OpenAI-hosted model accepts either);
+  - R20: haiku @ `amazon-bedrock/global`, condition `t0` only — `top_p` takes Bedrock's documented default
+    0.999 instead of 1, because temperature 0 must be sent alone.
+- **The standard set** (`standard.conditions` in the manifest; values provisional, for Kevin's approval or
+  edit):
+  - temperature 1.0 in `core` (Kevin's core cells) and 0.0 in `t0` (the temperature-0 extension);
   - `top_p` 1;
   - frequency and presence penalties 0;
-  - `top_k` and `min_p` off;
-  - the seed rule R9;
-  - **one** `max_tokens` for all models;
-  - reasoning: one setting for all models;
+  - `top_k` 0 and `min_p` 0 (off);
+  - the seed rule R15 (`seed_policy: {rule: "call-identity-v1"}`);
+  - **one** `max_tokens` for all models (8 in the manifest);
+  - reasoning `none` for all models;
   - precision: fp8 for the open-weights models.
 - **GA/RL tier:** a parameter decided by `augment/llm_params` mutation may run at its default only with a
   `modeler_blessing` entry (who, when, which parameter).
 - **Precision (R2)** is part of `context_digest` and is checked by `check_manifest` for the open-weights models.
-- **Provider lists (R5):** `provider` may be a list of endpoint tags (`["openai/flex", "openai"]`), serialized as
-  `provider.order` with `allow_fallbacks: false`. Every listed endpoint must independently pass `check_profile`
-  and conformance. This changes Kevin's key semantics and goes to Kevin for approval.
-  - `context_digest` covers the **ordered** list, and the seal covers it too.
-  - The dollar reservation uses the **higher** of the listed endpoints' prices.
-  - The preflight must verify that `order` plus `allow_fallbacks: false` actually reaches the second tag.
-    Until then this is UNVERIFIED.
-  - **Known limit:** both gpt-5-nano endpoints report `provider_name` "OpenAI", so the provider string cannot
-    tell the served tier (`flex` or standard) apart. The preflight tests whether any response metadata reveals
-    the tier.
-- **Seed (R9):** `seed = int.from_bytes(sha256(run_seed ‖ sha256(prompt))[:4])`, sent only where the endpoint
-  accepts `seed` (the formula is under review with Jim). The per-call check recomputes the seed from the prompt
-  and refuses a mismatch. No counter, so the rule is resume-safe.
-  - The seal fixes only the rule: the profile carries `seed_policy: {rule: "h32-v1"}`, and `seed_policy.rule`
-    is in `params_digest`.
-  - `run_seed` is **not** part of `params_digest`. It is supplied per run and recorded in the run manifest.
+- **Provisional roster** (manifest rows, `core` and `t0` each; K2 §2 and `K2-conformance-table.md` rev 3):
+  llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b @ `deepinfra/fp8`; gpt-4o-mini @ `openai` (R13, with the
+  R18 exception); claude-haiku-4.5 @ `amazon-bedrock/global` (R17 exception; R20 t0 exception). qwen3-14b was
+  removed after the preflight (R19). Jev is its own declared condition, outside the manifest. Every row pins a
+  single endpoint tag: the two-entry provider list of R5 was withdrawn with its model (R13).
+- **Seed (R15):** `seed = call_seed(run_seed, agent_id, period, call_number)`, the first 4 bytes (big-endian)
+  of sha256 of the canonical JSON of those four values, sent only where the endpoint accepts `seed`, and
+  recorded in each receipt (`meta.seed`, `meta.call_identity`). Before the transport, the sent seed is
+  recomputed from the bound call identity; a mismatch, or no bound identity, refuses the call. Resumed runs
+  rebuild the call number from the journal (owned by us under K9).
+  - The seal fixes only the rule: `seed_policy.rule` is in `params_digest`; the per-call value never is.
+  - `run_seed` is **not** part of `params_digest`. It is bound once per run (`bind_run`) and recorded in
+    `effective_settings()` and the run manifest.
