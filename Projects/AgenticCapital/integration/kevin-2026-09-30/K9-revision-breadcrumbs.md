@@ -1,5 +1,7 @@
 # K9 production move: breadcrumbs for Kevin's revisions
 
+> **Update 2026-10-01:** Kevin **approved** the interim re-pin (`561dbae` → `35af68a`, tag `ac-k9-test-pin`) in their letter of 30 September (evening); see `K11-review-for-jim.md` §6, R27. Nothing needs reverting. This file stays as the record of the layers.
+
 - **Date:** 2026-09-30 · **Why this file exists:** Jim merged the production-layer move (K9 step 3) into `main`
   **before** Kevin approved its interim re-pin: "Merge to main now. Leave behind layered commit, breadcrumbs, etc. to
   facilitate any revisions from Kevin." Every change that touches Kevin's files is in its own commit, and the branch

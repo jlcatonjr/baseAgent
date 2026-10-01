@@ -71,3 +71,12 @@ an edit, pass it as information, or ask for a T=0 core.
 | R22 | **Temperature: keep T=1, and request three pre-registered conditions:** (1) a T=0 robustness rule over LS-B-t0, LT-B-t0 and LL-B-t0, as in `K10-temperature-evaluation.md`; (2) screening at both temperatures, or a declaration that the t0 cells inherit the T=1 screen; (3) a reporting label for Jev (argmax). Kevin owns the science and may edit. |
 | R23 | **C3: add gemma-3-27b now** @ `deepinfra/fp8` (snapshot, manifest core + t0, preflight) so that it is in the next harness tag. Part C's price for it needs correcting to $0.08/$0.16. |
 | R24 | **C4 and D1: adopt as proposed** in Parts B–D v0.7. The K9 threading risks are still fixed in the production move. |
+
+## 6. Kevin's answers (letter of 30 September, evening) and Jim's follow-up (2026-10-01)
+
+| # | Item | Status |
+|---|---|---|
+| R25 | Kevin **agrees** to the three T=0 additions (R22): the robustness rule over LS-B-t0, LT-B-t0 and LL-B-t0; a screening rule for the T=0 cells; a reporting label for Jev. **Jim chose screening at both temperatures** (Kevin's suggestion): +240 calls per model; haiku's T=0 screen uses the R20 carve-out; Jev has no T=0 variant. | settled |
+| R26 | Kevin **agrees** gemma-3-27b joins the roster @ deepinfra/fp8 (R23). | settled |
+| R27 | Kevin **approves** the interim pin (`ac-k9-test-pin`, `35af68a`; re-pin commit `561dbae`). No revert needed; see the breadcrumbs. | settled |
+| — | Kevin will write these, plus Jim's six factual edits, into spec Part A v2.9 and Parts B–D v0.8. | awaited |
