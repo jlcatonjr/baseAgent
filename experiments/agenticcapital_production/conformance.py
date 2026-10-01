@@ -14,9 +14,10 @@ read as data (the one literal assignment), never imported, so no code of that fi
     the manifest declares it (for the temperature-zero condition of claude-haiku-4.5 that is the R20 carve-out: the
     temperature sent alone, top_p left at Bedrock's default), or None when the manifest declares no such entry.
   * `declared_outside(manifest, profile, condition)`: the decisions-only model (Jev) is declared outside the manifest
-    (its `coverage` block and note: no sampling parameters, so check_manifest and assert_session do not cover it). It is
-    accepted for the core condition only (it has no temperature-zero variant), and only while the manifest still
-    declares it outside and lists no entry for it.
+    (structured, `coverage.declared_outside`: slug, backend, conditions; no sampling parameters, so check_manifest and
+    assert_session do not cover it). It is accepted for the core condition only (it has no temperature-zero variant),
+    only while the manifest declares it so, this module's DECLARED_OUTSIDE agrees, and the manifest lists no entry for
+    it. Its admission is therefore WEAKER than a manifest entry's: its session spec is its own backend's digests.
   * `assert_session(backend, spec, run_seed)`: uniformity.assert_session for one worker's sealed backend against the
     gate's session spec, with the run seed (the backend must be bound to it).
 """
@@ -90,7 +91,9 @@ def declared_outside(manifest, profile, condition):
     if any(m.get('slug') == slug for m in _models(manifest)):
         return False                                     # the manifest now lists it: only its entry may admit it
     cov = manifest.get('coverage') if isinstance(manifest.get('coverage'), dict) else {}
-    return any(slug in str(k) and str(v).startswith('NOT in this manifest') for k, v in cov.items())
+    decl = [d for d in (cov.get('declared_outside') or []) if isinstance(d, dict) and d.get('slug') == slug]
+    # the manifest's structured declaration (coverage.declared_outside) and this module's list must agree
+    return len(decl) == 1 and decl[0].get('backend') == 'jev' and condition in (decl[0].get('conditions') or [])
 
 
 def session_manifest(spec):
