@@ -862,8 +862,8 @@ class Coordinator:
                 j = J.Journal(jpath)
                 try:
                     S.run_one(want['world'], S.llm_arm(CELLS[cell]['arm'], profile), want['Q'], seed,
-                              client=client, journal=j, max_calls=new_cap, periods=want['periods'],
-                              grid_step=want['grid_step'], gate=self,
+                              decider=DC.make(client=client, journal=j, max_calls=new_cap, gate=self),   # K12 step 4
+                              periods=want['periods'], grid_step=want['grid_step'],
                               run_info={'cell': cell, 'phase': phase, 'cohort': self.state.get('cohort', 1)},
                               fixture=fixture)
                 finally:

@@ -16,7 +16,7 @@ import time
 from collections import defaultdict
 
 from . import science
-from .decider import RecordedClient, PENDING_KEYS
+from .decider import RecordedClient, PENDING_KEYS, make
 
 
 class JournalCorrupt(Exception):
@@ -76,10 +76,10 @@ def resume_run(prefix_events, pending, live_client, journal=None, max_calls=None
             used[pending['a']] += 1
         live_client.restore_usage(used)
     kw = S._start_kwargs(start)
-    r = S.Run(kw.pop('world'), kw.pop('arm'), kw.pop('Q'), kw.pop('seed'), record=True,
-              client=RecordedClient(opps, live=live_client, pending=pending), journal=journal,
-              journal_from=len(prefix_events), max_calls=max_calls,
-              next_rid=max(next_rid or 1, _max_rid(opps, pending) + 1), gate=gate, **kw)
+    dec = make(client=RecordedClient(opps, live=live_client, pending=pending), journal=journal,       # K12 step 4
+               journal_from=len(prefix_events), max_calls=max_calls,
+               next_rid=max(next_rid or 1, _max_rid(opps, pending) + 1), gate=gate)
+    r = S.Run(kw.pop('world'), kw.pop('arm'), kw.pop('Q'), kw.pop('seed'), record=True, decider=dec, **kw)
     n_prefix = len(prefix_events)
     orig_emit = r.emit
 
