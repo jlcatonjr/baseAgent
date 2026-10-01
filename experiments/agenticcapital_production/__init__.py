@@ -14,6 +14,8 @@ behaviour (Kevin's 136 tests are the acceptance gate):
   * `llm_runner.py`: the paid-run coordinator and writer, and the production entry points;
   * `calllog.py`: the durable record of standalone calls (the screen and the reversed-menu diagnostic);
   * `service.py`: the one service-identity rule (the analysis freeze follows it here, K-e);
+  * `conformance.py`: the uniformity manifest and its policy pin as the conformance gate's inputs, and the session
+    assertion of each worker's sealed backend (K12 (e), (b));
   * `plans.py`: where the approved plan is recorded (inside the model directory, relative) and how the record is
     resolved (an absolute path only as the named legacy case) (K-d; the @security condition B2).
 

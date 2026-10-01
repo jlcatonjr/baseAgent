@@ -50,6 +50,7 @@ from . import identity as ID
 from . import journal as J
 from . import decider as DC
 from . import plans as PLANS
+from . import conformance as CF
 from augment.backends import uniformity as U   # K12: the harness's receipt and manifest checks (pinned harness files)
 
 S = science()                                   # the experiment's simulation (bound when ac_sim was imported)
@@ -95,6 +96,12 @@ class DirectoryBusy(Exception):
 
 class PreconditionMissing(Exception):
     """A production entry point was called without its required artifact (a passed screen, an approved plan)."""
+
+
+class NonConforming(PreconditionMissing):
+    """K12 (e): the conformance gate refused: the uniformity manifest does not pass check_manifest under the approved
+    policy pin, or the model's profile has no entry in it for the condition of the work (and is not a model the
+    manifest declares outside itself)."""
 
 
 class UnknownHandleKind(RuntimeError):
@@ -1027,10 +1034,47 @@ def _state_checks(co, ident):
         raise IdentityConflict('the execution identity differs from the one recorded at this cohort\'s screen')
 
 
+# ------------------------------------------------------------------------------------------------ conformance (K12)
+def condition_of_cell(cell):
+    """The uniformity condition a cell runs under: 't0' for a cell that declares temperature 0, otherwise 'core'."""
+    t = CELLS[cell].get('temperature')
+    return 't0' if t is not None and t == 0 else 'core'
+
+
+def conformance_gate(profile, condition):
+    """K12 (e): the conformance gate, a precondition of production work. The harness's uniformity manifest must pass
+    check_manifest with the approved policy pin, and the frozen profile must be exactly the manifest's entry for this
+    model and condition; the decisions-only model, which the manifest declares outside itself, is accepted for the core
+    condition only, with the digests of its own sealed backend. Returns the session spec the workers are asserted
+    against (K12 (b)): {'model', 'condition', 'params_digest', 'context_digest', 'source'}."""
+    frozen = canonical(profile)
+    if condition not in CF.CONDITIONS:
+        raise NonConforming(f'unknown uniformity condition {condition!r}')
+    try:
+        v = CF.verdict()
+    except CF.GateError as e:
+        raise NonConforming(str(e)) from None
+    if not v['ok']:
+        raise NonConforming(f"the uniformity manifest does not pass check_manifest under the approved policy pin: "
+                            f"{v['failures'][:3]}")
+    m = CF.load()
+    e = CF.entry(m, frozen, condition)
+    if e is not None:
+        return dict(model=e['model'], condition=condition, params_digest=e['params_digest'],
+                    context_digest=e['context_digest'], source='manifest')
+    if CF.declared_outside(m, frozen, condition):
+        be = backend_for(frozen)
+        return dict(model=frozen['slug'], condition=condition, params_digest=be.params_digest,
+                    context_digest=be.context_digest, source='declared outside the manifest')
+    raise NonConforming(f"the profile of {frozen.get('slug')} @ {frozen.get('provider')} is not the uniformity "
+                        f"manifest's entry for condition {condition!r}: production work refused")
+
+
 def _authorize(co, frozen, fixture):
     """The checks every collection entry point makes after acquiring the directory lock (round 7): this model's
     passed screen in the current cohort and, for production, a verified harness, the recorded execution identity,
-    the allocation and the recipe in force."""
+    the allocation and the recipe in force, and the conformance gate (K12 (e)). Returns the execution identity in
+    production (None for fixtures)."""
     if co.state.get('halt'):
         raise Halted(co.state['halt']['reason'])
     if not screen_passed(co.out_dir, frozen, fixture=fixture):
@@ -1041,6 +1085,7 @@ def _authorize(co, frozen, fixture):
         if co.state.get('execution') is None:
             raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
         _state_checks(co, ident)
+        conformance_gate(frozen, 'core')                                      # K12 (e)
         return ident
     return None
 
@@ -1089,6 +1134,7 @@ def run_screen_for_model(profile, out_dir, offline_client=None, **coord):
             raise Halted(co.state['halt']['reason'])
         if ident is not None:
             _state_checks(co, ident)
+            conformance_gate(frozen, 'core')                                  # K12 (e): before anything is recorded
             co.record_execution(ident)
         rec = screen_path(out_dir, co.state['cohort'])
         res = SC.run_screen(client, prompts, rec, gate=co, fixture=fixture, cohort=co.state['cohort'])
@@ -1295,6 +1341,7 @@ def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None
                     raise ValueError('the temperature-zero cell needs a fixture client of the temperature-zero profile '
                                      '(offline_factories)')
                 if not fixture:
+                    conformance_gate(prof, condition_of_cell(cell))                 # K12 (e)
                     co.record_execution(execution_identity(prof), key='extension_execution')
             if fixture and factory is None:
                 raise ValueError(f'{cell}: a fixture run of the extensions needs a fixture client for every cell')
