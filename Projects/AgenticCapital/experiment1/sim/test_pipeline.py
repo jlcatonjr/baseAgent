@@ -1389,6 +1389,19 @@ def test_a_plan_is_approved_only_for_its_cohort_s_pilot():
 
 
 # ------------------------------------------------------------------------------------ K12: the harness convergence
+def _keyless(fn):
+    """Run a test without OPENROUTER_API_KEY and restore the environment's value afterwards."""
+    import functools
+
+    @functools.wraps(fn)
+    def run(*a, **kw):
+        saved = os.environ.pop('OPENROUTER_API_KEY', None)
+        try:
+            return fn(*a, **kw)
+        finally:
+            if saved is not None:
+                os.environ['OPENROUTER_API_KEY'] = saved
+    return run
 def test_k12_a_plan_approved_under_one_params_digest_refuses_runs_under_another():
     """K12 (c): the execution identity names the seal's params_digest and context_digest; the approval records the
     params_digest, and runs under another one (or an approval that records none, in production) are refused."""
@@ -1459,6 +1472,7 @@ class _StandardKeys:
         S.CFG['llm']['optional_profile_keys'][:] = self.saved
 
 
+@_keyless
 def test_k12_the_conformance_gate_admits_only_the_manifest_s_profiles():
     """K12 (e): check_manifest under the approved policy pin, then the exact manifest entry for the model and the
     condition; the decisions-only model only as declared outside the manifest, core only; a manifest that fails
@@ -1500,6 +1514,7 @@ def test_k12_the_conformance_gate_admits_only_the_manifest_s_profiles():
             assert R.recorded_usage(tmp)[0] == 0 and R.load_state(tmp)['execution'] is None
 
 
+@_keyless
 def test_k12_a_conforming_production_screen_records_its_digest_and_seeds_every_call():
     """K12 (e), (c), (a): a conforming profile passes the gate, the execution identity with its params_digest is recorded
     before any call, and every call reaches the sealed backend's transport with its seed computed (R15): with no key
@@ -1519,6 +1534,7 @@ def test_k12_a_conforming_production_screen_records_its_digest_and_seeds_every_c
         assert len(errs) == 1 + S.CFG['llm']['infra_retries'] and {e['detail'] for e in errs} == {'BackendError'}
 
 
+@_keyless
 def test_k12_every_worker_asserts_its_session_with_its_run_seed():
     """K12 (b): the coordinator asserts each admitted session's backend in its own thread; every production worker
     asserts its own sealed backend, bound to its run's seed, before its first call (two worker threads here); a client
@@ -1658,6 +1674,7 @@ def test_k12_r25_the_screen_runs_per_model_and_condition():
         assert out['LS-B-t0']['status'].startswith('not run')
 
 
+@_keyless
 def test_k12_r25_a_production_temperature_zero_screen_uses_the_manifest_t0_entry():
     """R25 in production: the temperature-zero screen passes the conformance gate with the manifest's t0 entry, records
     its execution identity apart from the core one (extension_execution), and keeps its own record; the screen of a
@@ -1796,6 +1813,7 @@ def test_k12_each_run_builds_its_world_s_market_even_under_threads():
     assert sorted(a.valuation for a in r.model.agents if a.role == 'buyer') == sorted(w['values'])
 
 
+@_keyless
 def test_k12_the_coordinator_s_redaction_backstop_with_a_backend_that_does_not_redact():
     """Redaction end to end, with a client that echoes the key and redacts nothing: the coordinator redacts it from
     every receipt (market journals and call records) using the secrets registered with THAT coordinator; a reply that
@@ -1870,7 +1888,7 @@ def test_k12_r28_unreachable_tariff_components_and_the_settlement_guard():
 
         def ask(self, aid, oid, ps, text):
             return DC._Ok(_middle(text), meta=dict(self.meta))
-    for meta in ({'cost': 1e-7, 'cache_write_tokens': 10}, {'prompt_tokens_details': {'cached_tokens': 5}},
+    for meta in ({'cost': 1e-7, 'cache_write_tokens': 10}, {'prompt_tokens_details': {'cache_write_tokens': 5}},
                  {'web_search_requests': 1}):
         with tempfile.TemporaryDirectory() as tmp:
             try:
@@ -1878,10 +1896,70 @@ def test_k12_r28_unreachable_tariff_components_and_the_settlement_guard():
                 raise AssertionError(f'a receipt reporting {meta} did not halt')
             except R.AccountingHalt:
                 assert R.load_state(tmp)['halt'] is not None
-    with tempfile.TemporaryDirectory() as tmp:                                  # zero usage is not usage
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Cached({'prompt_tokens_details': {'cached_tokens': 0}}),
-                        tmp, periods=1, pricing=PRICING)
-        assert st['status'] == 'complete'
+    for meta in ({'prompt_tokens_details': {'cache_write_tokens': 0}},       # zero usage is not usage, and cache READS
+                 {'prompt_tokens_details': {'cached_tokens': 5}}, {'cache_read_input_tokens': 7}):   # are allowed (F5)
+        with tempfile.TemporaryDirectory() as tmp:
+            st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Cached(m), tmp, periods=1, pricing=PRICING)
+            assert st['status'] == 'complete', meta
+
+
+@_keyless
+def test_k12_f1_a_production_client_is_never_run_as_a_fixture():
+    """Review F1: a production factory or client labelled a fixture (fixture=True, offline_factory, offline_factories,
+    offline_client) is refused before any call at every entry point, as is a fixture factory whose clients use the
+    real transport."""
+    llama = _manifest_profiles()[('llama-3.1-8b', 'core')]
+    calls = []
+    with _StandardKeys():
+        prod = _production_style(llama, calls)
+        real = R.client_for(llama, key='offline-k12-f1', endpoint_snapshot=OR_snapshot(llama))   # real transport
+        assert not real.production and R.is_production(real()) and R.is_production(prod)
+        for go in (lambda t: R.run_cell(llama, 'LS-B', 'pilot', [1], prod, t, periods=1, fixture=True),
+                   lambda t: R.run_cell(llama, 'LS-B', 'pilot', [1], real, t, periods=1),
+                   lambda t: R.Coordinator(t, llama).run(llama, [('LS-B', 'pilot', 1)], prod, periods=1, fixture=True),
+                   lambda t: R.run_pilot(llama, t, offline_factory=prod),
+                   lambda t: R.run_confirmatory(llama, t, offline_factory=prod),
+                   lambda t: R.run_finer_grid(llama, t, offline_factory=prod),
+                   lambda t: R.run_extensions(llama, t, cells=('LS-B-t0',), offline_factories={'LS-B-t0': prod}),
+                   lambda t: R.run_screen_for_model(llama, t, offline_client=R.client_for(llama)()),
+                   lambda t: R.run_reversed_menu_for_model(llama, t, offline_client=R.client_for(llama)())):
+            with tempfile.TemporaryDirectory() as tmp:
+                try:
+                    go(tmp)
+                    raise AssertionError('a production client ran as a fixture')
+                except R.NonConforming:
+                    assert calls == [] and R.recorded_usage(tmp)[0] == 0
+
+
+def OR_snapshot(prof):
+    from augment.backends import openrouter as OR
+    return OR.load_snapshot(prof['slug'])
+
+
+def test_k12_f4_a_settlement_without_the_provider_s_cost_is_flagged_for_an_r28_model():
+    """Review F4: for a model whose pinned tariff has components R28 classifies unreachable (haiku), a receipt settled
+    without the provider's reported cost is flagged cost_unreported_r28 (no halt: the cost guard cannot see a surcharge
+    there); a receipt with the reported cost, or a model without such components, is not flagged."""
+    MP = _manifest_profiles()
+
+    class Tok:
+        profile = dict(PROFILE)
+
+        def __init__(self, meta):
+            self.meta = meta
+
+        def ask(self, aid, oid, ps, text):
+            return DC._Ok(_middle(text), meta=dict(self.meta))
+    for exec_prof, meta, flagged in ((MP[('claude-haiku-4.5', 'core')], {'prompt_tokens': 700, 'completion_tokens': 1}, True),
+                                     (MP[('claude-haiku-4.5', 'core')], {'cost': 1e-7}, False),
+                                     (MP[('llama-3.1-8b', 'core')], {'prompt_tokens': 700, 'completion_tokens': 1}, False)):
+        with tempfile.TemporaryDirectory() as tmp:
+            with R.Coordinator(tmp, PROFILE, pricing=PRICING) as co:
+                co.record_execution({'profile': exec_prof})
+            assert R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Tok(m), tmp, periods=1)['status'] == 'complete'
+            recs = [json.loads(l) for l in open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0])]
+            got = {bool(r.get('cost_unreported_r28')) for r in recs if r.get('j') == 'recv'}
+            assert got == {flagged}, (exec_prof['slug'], meta)
 
 
 if __name__ == '__main__':
