@@ -175,9 +175,31 @@ class _Ok:
         self.is_ok = True; self.value = text; self.error = None; self.meta = meta
 
 
+# K12 (f): the reply fields whose invalidity the coordinator treats as an accounting halt (round 7). The sealed backend
+# validates the raw response itself (augment/backends/openrouter.py): a usage field it finds invalid is omitted from
+# `meta` and named in `meta['usage_invalid']`; a decisions-model distribution that is not one over the offered options
+# is dropped and named in `meta['reply_invalid']`. Both halt, as the validating transport's verdict did. A choice outside
+# the options (`reply_invalid: ['choice']`) is an empty, unusable reply, not a halt (R8).
+HALTING_REPLY_FIELDS = ('distribution',)
+
+
+def invalid_response(meta):
+    """The reason a successful reply's metadata is an invalid response (round 7), or None."""
+    if not isinstance(meta, dict):
+        return None
+    bad = meta.get('usage_invalid')
+    if bad:
+        return f'usage fields reported with invalid values: {sorted(map(str, bad))}'
+    bad = [f for f in (meta.get('reply_invalid') or ()) if f in HALTING_REPLY_FIELDS]
+    if bad:
+        return 'decisions probabilities that are not a distribution over the offered options'
+    return None
+
+
 class _InvalidUsage:
-    """A reply whose raw usage or metadata the transport found invalid (round 7): recorded as an error receipt of kind
-    invalid-usage, which the coordinator settles at the reservation and turns into an accounting halt."""
+    """A reply whose usage or metadata the sealed backend found invalid (round 7; K12 (f): `meta['usage_invalid']`, or a
+    halting `meta['reply_invalid']` field): recorded as an error receipt of kind invalid-usage, which the coordinator
+    settles at the reservation and turns into an accounting halt."""
     __slots__ = ('is_ok', 'value', 'error', 'meta')
 
     class _E:
@@ -233,12 +255,11 @@ class MediatedClient:
     counts successful mediated calls (a backend failure is not charged). restore_usage() charges a resumed client in
     that same unit, so a restart neither refreshes nor shrinks a trader's allowance. Paid runs set no per-trader
     budget; the run's call cap (all attempts) is the cost control."""
-    def __init__(self, backend, profile, budget=None, usage_check=None):
+    def __init__(self, backend, profile, budget=None):
         from augment.manager import CapabilityManager
         self.manager = CapabilityManager(backend); self.caps = {}; self.budget = budget
         self.backend = backend
         self.profile = dict(profile); self.used = defaultdict(int)
-        self.usage_check = usage_check               # round 7: the validating transport's per-call verdict
 
     def bind_run(self, run_seed):
         fn = getattr(self.backend, 'bind_run', None)
@@ -258,8 +279,6 @@ class MediatedClient:
         if cap is None:
             b = None if self.budget is None else max(0, self.budget - self.used[aid])
             cap = self.caps[aid] = self.manager.grant(aid, budget=b)
-        if self.usage_check is not None:
-            self.usage_check.take()                  # clear any stale verdict of this thread
         res = cap.ask(text)                          # inside the caller's call_identity, on this same thread
-        bad = self.usage_check.take() if self.usage_check is not None else None
+        bad = invalid_response(getattr(res, 'meta', None)) if getattr(res, 'is_ok', False) else None
         return _InvalidUsage(bad) if bad else res

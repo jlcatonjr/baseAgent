@@ -285,6 +285,8 @@ def _settle_receipt(pricing, reserve, recv):
     was reached ('denied'); else the reservation ('reservation'). An unreported priced component is never read as
     zero."""
     meta = recv.get('meta') if isinstance(recv.get('meta'), dict) else {}
+    if meta.get('usage_invalid'):
+        return reserve, 'invalid'                                      # K12 (f): named invalid by the sealed backend
     acct = {k: meta[k] for k in ('cost', 'prompt_tokens', 'completion_tokens') if k in meta}
     if any(not (_valid_usd(v) if k == 'cost' else _valid_tokens(v)) for k, v in acct.items()):
         return reserve, 'invalid'
@@ -297,7 +299,7 @@ def _settle_receipt(pricing, reserve, recv):
         return (acct.get('prompt_tokens', 0) * pricing['input_usd_per_mtok']
                 + acct.get('completion_tokens', 0) * pricing['output_usd_per_mtok']) / 1e6, 'tokens'
     if 'err' in recv and recv['err'].get('kind') == 'invalid-usage':
-        return reserve, 'invalid'                                      # caught at the transport (round 7)
+        return reserve, 'invalid'                                      # caught by the mediated client (round 7; K12 (f))
     if 'err' in recv and recv['err'].get('kind') in J.MEDIATION_DENIALS:
         return 0.0, 'denied'                                           # denied before the provider was reached
     return reserve, 'reservation'
@@ -587,7 +589,7 @@ class Coordinator:
         raise exc(f'{where}: {reason}')
 
     def after_error(self, run, recv):
-        """After an error receipt is on disk (round 7): an invalid response caught at the transport (a present usage
+        """After an error receipt is on disk (round 7): an invalid response caught by the mediated client (a present usage
         field that is invalid, or decisions-model probabilities outside the offered options) halts the directory,
         whether or not the directory is priced."""
         if recv.get('usage_invalid') or (recv.get('err') or {}).get('kind') == 'invalid-usage':
@@ -1279,60 +1281,6 @@ def _check_reasoning(r):
             raise ValueError(f'reasoning {k} must be true or false')
 
 
-def _usage_problem(status, body, out):
-    """Round 7: a successful raw response, read before the backend parses it. A present usage field that is invalid (a
-    usage that is not an object, a token count that is not a whole number, a cost that is not a finite, nonnegative
-    number), or decisions-model probabilities keyed outside the offered options (or a list of another length), is
-    reported: the backend would otherwise drop the field silently and the call would settle at a fallback."""
-    try:
-        d = json.loads(out.decode('utf-8') if isinstance(out, (bytes, bytearray)) else out)
-    except (ValueError, UnicodeDecodeError, AttributeError):
-        return None                                    # not JSON: the backend itself fails the call
-    if not isinstance(d, dict) or d.get('error') is not None or status not in (200, None):
-        return None                                    # an API error: the backend fails the call as unavailable
-    u = d.get('usage')
-    if u is not None and not isinstance(u, dict):
-        return 'usage is present but is not an object'
-    if isinstance(u, dict):
-        for k in ('prompt_tokens', 'completion_tokens', 'input_tokens', 'output_tokens'):
-            if u.get(k) is not None and not _valid_tokens(u[k]):
-                return f'usage {k} {u[k]!r} is not a whole number'
-        if u.get('cost') is not None and not _valid_usd(u['cost']):
-            return f"usage cost {u['cost']!r} is not a finite, nonnegative number"
-    ans = d.get('answers')
-    if isinstance(ans, dict) and isinstance(ans.get('choice'), dict):
-        probs = ans['choice'].get('probabilities')
-        try:
-            allowed = set(json.loads(body)['questions']['choice']['criteria'])
-        except (ValueError, KeyError, TypeError):
-            allowed = None
-        if isinstance(probs, dict) and allowed is not None and set(probs) - allowed:
-            return 'probabilities keyed outside the offered options'
-        if isinstance(probs, list) and allowed is not None and len(probs) != len(allowed):
-            return 'a probability list whose length is not the number of offered options'
-    return None
-
-
-class ValidatedTransport:
-    """Round 7: wraps a backend's transport (the default one when none is given), reads each raw response before the
-    backend parses it, and keeps a per-thread verdict (_usage_problem) that the mediated client takes after the call:
-    an invalid present field becomes an invalid-usage error receipt and an accounting halt, never a silent omission or
-    an ordinary retry."""
-
-    def __init__(self, inner=None):
-        self.inner = inner; self.local = threading.local()
-
-    def __call__(self, url, body, headers, key, timeout):
-        from augment.backends import openrouter as OR
-        status, out = (self.inner or OR.curl_transport)(url, body, headers, key, timeout)
-        self.local.bad = _usage_problem(status, body, out)
-        return status, out
-
-    def take(self):
-        bad = getattr(self.local, 'bad', None); self.local.bad = None
-        return bad
-
-
 def backend_for(profile, key=None, transport=None, endpoint_snapshot=None):
     """The pinned harness backend for a frozen profile (harness-a12-v1, augment/backends/openrouter.py): the
     decisions-only model's JevBackend when the profile carries the fixed instruction sentence, otherwise the chat
@@ -1360,17 +1308,18 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     """A client factory for one model (pass it as client_factory): each call builds the harness's sealed backend
     (K12 (a): `ChatBackend`/`JevBackend.from_profile`, checked against the pinned endpoint's frozen snapshot, its
     request sealed at construction) behind a fresh CapabilityManager, one ModelAccess capability per trader, from the
-    profile frozen when the factory was made, with the validating transport (round 7). One backend per run: the
-    coordinator binds it to the run's seed. The factory is a production one only with the real transport and snapshot;
+    profile frozen when the factory was made. The backend validates every raw response itself (K12 (f): an invalid
+    usage field is named in `meta['usage_invalid']`), so no validating transport wraps it any more; the mediated
+    client turns that verdict into an invalid-usage error receipt (round 7). One backend per run: the coordinator binds
+    it to the run's seed. The factory is a production one only with the real transport and snapshot;
     with a scripted transport or snapshot its runs are fixtures."""
     frozen = canonical(profile)
     if key:
         _SECRETS.add(key)
-    vt = ValidatedTransport(transport)
 
     def factory():
-        return DC.MediatedClient(backend_for(frozen, key=key, transport=vt, endpoint_snapshot=endpoint_snapshot),
-                                canonical(frozen), usage_check=vt)
+        return DC.MediatedClient(backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot),
+                                canonical(frozen))
     factory.production = transport is None and endpoint_snapshot is None
     return factory
 
@@ -1384,16 +1333,6 @@ TARIFF_AT_MOST = {'input_cache_read': 'prompt', 'input_cache_write': 'prompt', '
 TARIFF_ZERO = ('request', 'image', 'web_search', 'audio', 'input_audio_cache')
 
 
-def _tariff_price(pr, k):
-    try:
-        v = float(pr[k]) * 1e6
-    except (TypeError, ValueError):
-        raise ValueError(f'the pinned endpoint\'s snapshot states an unreadable {k} price') from None
-    if not _valid_usd(v):
-        raise ValueError(f'the pinned endpoint\'s {k} price must be finite and nonnegative')
-    return v
-
-
 def pricing_for(profile):
     """The reservation recipe derived from the pinned endpoint's frozen snapshot and the profile (rounds 6 and 7): the
     snapshot must state both prices, each a finite, nonnegative number (an absent price is refused, never read as 0);
@@ -1402,27 +1341,25 @@ def pricing_for(profile):
     component is refused; the decisions-only model is priced as input-only, so its snapshot's output price must be 0;
     the profile's maximum output tokens (none billed for the decisions-only model); the copies of the prompt the
     backend sends (two for the decisions-only model: the state and, again, the options as criteria) and an overhead."""
+    from augment.backends import openrouter as OR
     frozen = canonical(profile)
     jev = 'jev_instruction' in frozen
-    pr = _pinned_endpoint(frozen).get('pricing')
-    if not isinstance(pr, dict) or 'prompt' not in pr or 'completion' not in pr:
-        raise ValueError('the pinned endpoint\'s snapshot does not state both prices')
-    ip, op = _tariff_price(pr, 'prompt'), _tariff_price(pr, 'completion')
+    # K12 (f): the harness's endpoint_tariff reads and validates every component of the pinned endpoint's tariff (each a
+    # finite number >= 0, prompt and completion required; an absent, unreadable or negative price fails closed with
+    # ProfileMismatch, a ValueError), in USD per token; the recipe's own bounds follow, unchanged.
+    pr = OR.endpoint_tariff(OR.load_snapshot(frozen['slug']), frozen['provider'])
+    ip, op = pr['prompt'] * 1e6, pr['completion'] * 1e6
     for k in pr:
         if k in ('prompt', 'completion'):
             continue
         if k == 'discount':
-            try:
-                d = float(pr[k])
-            except (TypeError, ValueError):
-                raise ValueError('the pinned endpoint\'s discount is unreadable') from None
-            if not (math.isfinite(d) and 0 <= d < 1):
+            if not (0 <= pr[k] < 1):
                 raise ValueError('the pinned endpoint\'s discount must be in [0, 1)')
         elif k in TARIFF_AT_MOST:
-            if _tariff_price(pr, k) > (ip if TARIFF_AT_MOST[k] == 'prompt' else op):
+            if pr[k] * 1e6 > (ip if TARIFF_AT_MOST[k] == 'prompt' else op):
                 raise ValueError(f'the pinned endpoint\'s {k} price exceeds the price the reservation charges')
         elif k in TARIFF_ZERO:
-            if _tariff_price(pr, k) != 0:
+            if pr[k] != 0:
                 raise ValueError(f'the pinned endpoint charges a {k} price the reservation does not cover')
         else:
             raise ValueError(f'the pinned endpoint\'s snapshot has a tariff component {k!r} the recipe does not know')
