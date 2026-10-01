@@ -36,8 +36,9 @@ class InfrastructureInterrupt(Exception):
 
 
 class Decider:
-    """The production side of one run's model decisions (built by the simulation's Run from its client, journal,
-    call cap, gate and first request id; attached to the run, which the gate and InfrastructureInterrupt receive)."""
+    """The production side of one run's model decisions (built by `make` from its client, journal, call cap, gate and
+    first request id; the simulation's Run receives it and attaches itself, and the gate and InfrastructureInterrupt
+    receive the run)."""
     def __init__(self, client, journal=None, journal_from=0, max_calls=None, gate=None, next_rid=1):
         self.client = client; self.journal = journal; self.journal_from = journal_from
         self.max_calls = max_calls; self.gate = gate
@@ -144,6 +145,16 @@ class Decider:
         pend = getattr(self.client, 'pending', None)
         if pend is not None and not self._pending_done:
             raise science().ReplayMismatch('the resumed run never reached the interrupted opportunity')
+
+
+def make(client=None, journal=None, journal_from=0, max_calls=None, gate=None, next_rid=1):
+    """K12 step 4 (K-a): the production layer's one constructor of a run's decider, from the parts it hides (the
+    client, the journal and the first event it receives, the call cap, the coordinator's gate, the first request id).
+    None for a run with neither a client nor a journal (a rule-based run). The simulation's Run receives the decider;
+    it never constructs one (given the parts instead, it hands them here)."""
+    if client is None and journal is None:
+        return None
+    return Decider(client, journal=journal, journal_from=journal_from, max_calls=max_calls, gate=gate, next_rid=next_rid)
 
 
 # ------------------------------------------------------------------------------------------------ clients

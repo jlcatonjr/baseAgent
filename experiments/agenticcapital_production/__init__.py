@@ -69,6 +69,20 @@ def science():
     return _SCIENCE
 
 
+def call_record(path, header, aid='diagnostic', code_files=(), gate=None):
+    """K12 step 4: the production-side entry point through which the experiment's standalone calls (the reliability
+    screen, the reversed-menu diagnostic) are recorded: a durable call record (calllog.CallLog) bound to its header, to
+    the code and to the coordinator's gate. The science modules call this and never import calllog themselves."""
+    from . import calllog
+    return calllog.CallLog(path, header, aid=aid, code_files=code_files, gate=gate)
+
+
+def item_set_hash(items):
+    """The hash a call record's header binds its item set by (calllog.item_set_hash), for the science modules."""
+    from . import calllog
+    return calllog.item_set_hash(items)
+
+
 def science_module(name):
     """A module of the experiment's own folders (sim/, analysis/), such as `screen`, `diagnostics`, `analyze` or
     `planner`, loaded under its own name as the experiment's scripts load it. A module of that name already loaded
