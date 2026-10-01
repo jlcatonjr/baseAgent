@@ -275,12 +275,13 @@
       "profile": {
         "provider": "amazon-bedrock/global",
         "slug": "anthropic/claude-haiku-4.5",
+        "temperature": null,
         "top_p": 1,
         "max_tokens": 8
       },
       "params_digest": "dde0724eed75fcd560eafddfc8b36ea15a701c9a7d214cc61f2d8d1b3f23f124",
       "context_digest": "d869d5d2cd71e05688ebadee0b2a850af9711e5f1b9b89fa89dee32648ca153e",
-      "note": "R17: pinned to amazon-bedrock/global; sends top_p 1 only (Haiku 4.5 rejects temperature with top_p); temperature is provider-fixed 1.0 for core only, resting on the AWS documented default. The K2 live preflight P3 PASSED on 2026-09-30: Bedrock accepted top_p alone without a 400 and returned no thinking output (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md); the default temperature itself is not observable in any response field. R20: the t0 variant is a separate entry; its live check also passed on 2026-09-30 (experiments/harness/evidence/k10_haiku_t0_2026-09-30.strings.md)."
+      "note": "R17: pinned to amazon-bedrock/global; sends top_p 1 only (Haiku 4.5 rejects temperature with top_p); temperature is provider-fixed 1.0 for core only, resting on the AWS documented default. The K2 live preflight P3 PASSED on 2026-09-30: Bedrock accepted top_p alone without a 400 and returned no thinking output (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md); the default temperature itself is not observable in any response field. R20: the t0 variant is a separate entry; its live check also passed on 2026-09-30 (experiments/harness/evidence/k10_haiku_t0_2026-09-30.strings.md). K13: the profile states temperature null explicitly, because the experiment's configuration requires the key (v11 and v12 profile_keys); the chat backend omits a null setting, so the request and both digests are unchanged."
     },
     {
       "model": "claude-haiku-4.5",
