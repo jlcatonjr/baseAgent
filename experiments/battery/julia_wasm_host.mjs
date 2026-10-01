@@ -32,9 +32,11 @@ const METRIC = {   // the headline scalar to report per seam (from the world's s
 };
 
 // Run the Julia WASM guest for `ticks` ticks on `seam` under the real host policy + injected backend.
-export async function runJuliaWasm(seam, seed, ticks, backend, { toolMode = "tool", promptMode = "rich", split = true } = {}) {
+// `contentless` selects the bare-count prompt regime (report #14); model-hosts.mjs honours it via ctx.contentless.
+export async function runJuliaWasm(seam, seed, ticks, backend, { toolMode = "tool", promptMode = "rich", split = true, contentless = false } = {}) {
   const host = await import(pathToFileURL(resolve(ROOT, "wasm/demo/model-hosts.mjs")).href);
-  const params = seam === "dga" ? { seed, split, backend, toolMode, promptMode } : { seed, backend, toolMode, promptMode };
+  const params = seam === "dga" ? { seed, split, backend, toolMode, promptMode, contentless }
+                                : { seed, backend, toolMode, promptMode, contentless };
   const world = host.createWorld(seam, params);
   const view = world.imports["baseagent:abm/locale"].getView();
   const handle = world.imports["baseagent:abm/market"].getHandle();

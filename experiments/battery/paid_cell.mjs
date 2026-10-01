@@ -70,7 +70,7 @@ try {
     throw new Error(`seam cda runs on the WASM substrates only (${Object.keys(WASM_DIR).join(", ")})`);
   } else if (SUB === "julia-wasm") {
     const { runJuliaWasm } = await import(pathToFileURL(resolve(HERE, "julia_wasm_host.mjs")).href);
-    const r = await runJuliaWasm(SEAM, SEED, TICKS, backend, { promptMode: PROMPT_MODE });
+    const r = await runJuliaWasm(SEAM, SEED, TICKS, backend, { promptMode: PROMPT_MODE, contentless: CONTENTLESS });
     result = { metric: primaryMetric(r.scalars), calls: r.backendCalls, accepted: r.llmAccepted, agree: r.agree };
   } else {   // native compiled + endojs-native — stdio-mediated
     const na = await import(pathToFileURL(resolve(HERE, "native_augmented_host.mjs")).href);
