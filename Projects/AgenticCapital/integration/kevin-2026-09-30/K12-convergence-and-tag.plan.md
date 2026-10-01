@@ -21,3 +21,25 @@
 
 **Optional (not started):** a gpt-4o-mini latency measurement for D1 (a few calls, own clearance); housekeeping
 of the merged K9 worktree and branches once the harness lock clears.
+
+## Merge-review round 1 (2026-10-01)
+
+- **Gates on the branch** (`ac-k12-converge`, pin `b4ff86f`):
+  - Kevin's suites 57/61/26, checked independently by the orchestrator;
+  - root suite: 18 known failures only;
+  - compatibility check: PASS;
+  - controls: cell-mean difference 0.0.
+- **Reviews:**
+  - `@code-hygiene`: PASS-with-findings, none blocking.
+  - `@security`: CONDITIONAL PASS. Conditions: no squash or rebase, so the pin stays reachable; scan the diff, which
+    gave 3 medium findings, all false positives (the commit hash, a placeholder in an error message).
+  - `@adversarial`: **BLOCKING #1.** The session assertion and the gate fail open for production factories passed to
+    `run_cell`, `run_interleaved` or `Coordinator.run`; confirmatory results reached that way skip the digest check.
+    Sent back for a fix, together with the non-blocking items.
+- **R28 (Jim, 2026-10-01): claude-haiku-4.5's Bedrock tariff.** Kevin's spending recipe refuses it (cache-write
+  1.25/M above the 1.00/M input price, an unknown cache-write-1h component, a web-search price). Jim chose
+  **"unreachable by seal + guard"**. The cache-write and web-search components are unreachable because the sealed
+  request carries no cache markers and no tools or plugins; this is checked against the actual sealed settings. The
+  reservation stays at the input price. A settlement guard halts the model on any receipt reporting cache or
+  web-search usage, or a cost above its reservation. This is a production-layer change to Kevin's spending rule, for
+  Kevin's approval.
