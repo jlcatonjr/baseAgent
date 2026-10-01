@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""llm_runner.py v11, moved from Experiment 1's sim/ into the harness (K9 step 3, unchanged in behaviour but for
-K-c, a handle's kind instead of its class, and K-d, the approved plan recorded relative to the model directory):
+"""llm_runner.py v11, moved from Experiment 1's sim/ into the harness (K9 step 3, unchanged in behaviour then but for
+K-c, a handle's kind instead of its class, and K-d, the approved plan recorded relative to the model directory) and
+converged onto the harness in K12 (the sealed backends, the conformance gate and session assertion, the params digest,
+the drift reader, endpoint_tariff, screening at both temperatures, R28; see K12-revision-breadcrumbs.md):
 the paid-run coordinator and writer (spec Part B), one model at a time (round-6 and round-7 repairs:
 production entry points that build their own clients and check their authorizations under the directory lock; a
 screen recomputed from its record; cohorts binding handles, results, pilots and plans; pricing revisions bound to
@@ -455,7 +457,8 @@ class Coordinator:
         self.secrets = set()              # K12 step 3: the keys of this coordinator's client factories (register_secrets)
 
     def register_secrets(self, client_factory):
-        """Register the keys a client factory carries (client_for(key=...)) for this coordinator's redaction."""
+        """Register the keys a client factory (client_for(key=...)) or a standalone client carries (`secrets`) for this
+        coordinator's redaction."""
         keys = getattr(client_factory, 'secrets', ())
         if keys:
             with self.lock:
@@ -799,8 +802,17 @@ class Coordinator:
         # Round 6: a client that is not the production builder's (client_for with the real transport) runs only as a
         # fixture, and that status is recorded when the run starts and never upgraded.
         fixture = fixture or not getattr(client_factory, 'production', False)
+        spec = None
         if not fixture:
             ID.require_verified_harness()
+            # K12 merge review (blocking): production work runs only under a session the conformance gate admitted for
+            # the cell's condition (the entry points admit it after the screen and the gate). A production client handed
+            # to run_cell, run_interleaved or Coordinator.run without one is refused before anything is read, written or
+            # asked: there is no production path around the gate.
+            spec = (self.sessions or {}).get(condition_of_cell(cell))
+            if spec is None:
+                raise NonConforming(f'production work on {cell} needs a session admitted by the conformance gate for '
+                                    f'condition {condition_of_cell(cell)!r}; use a production entry point')
         want = manifest(profile, cell, phase, seed, periods)
         base = os.path.join(self.out_dir, _key(want))
         rpath, jpath = base + '.result.json', base + '.journal.jsonl'
@@ -818,6 +830,8 @@ class Coordinator:
                                        f"this request is {'a fixture' if fixture else 'production'}")
             if rec['violations']:
                 raise InvalidExecution(f'{_key(want)} was published as invalid: {rec["violation_detail"][:3]}')
+            if spec is not None:                       # adopted only if made under the admitted session's digest
+                _check_adopted(os.path.join(self.out_dir, rec['journal']), spec, _key(want))
             return dict(status='complete', cell=cell, seed=seed)
         fresh = not (os.path.exists(jpath) and os.path.getsize(jpath) > 0)
         if not fresh and _unstarted(jpath):
@@ -830,6 +844,8 @@ class Coordinator:
             diff = _differences(want, manifest_of_start(start))
             if diff:
                 raise IdentityConflict(f'{_key(want)}: the journal records a different run: {diff}')
+            if spec is not None:                       # published or continued only under the admitted digest
+                _check_adopted(jpath, spec, _key(want))
             # Round 7: provenance on continuation. An injected client cannot continue (or publish) a production journal;
             # a fixture journal stays a fixture whoever finishes it, and a production request cannot publish it.
             recorded_fixture = bool(st['limits'].get('fixture'))
@@ -856,7 +872,7 @@ class Coordinator:
             self.register_secrets(client_factory)
             client = client_factory()
             DC.bind_run(client, seed)                  # K12 (a), R15: the sealed backend is bound to this run's seed
-            if not fixture and self.sessions is not None:   # K12 (b): this worker's session, before its first call
+            if not fixture:                            # K12 (b): this worker's session, before its first call
                 self.assert_worker_session(client, condition_of_cell(cell), seed)
             if fresh:
                 j = J.Journal(jpath)
@@ -912,6 +928,26 @@ class Coordinator:
 
 
 # ------------------------------------------------------------------------------------------------ results
+def _receipt_digests(jpath):
+    """The params_digest of every successful receipt of a journal (None where a receipt reports none)."""
+    out = []
+    for r in J.scan_journal(jpath)[0]:
+        if r.get('j') == 'recv' and 'err' not in r:
+            out.append(r['meta'].get('params_digest') if isinstance(r.get('meta'), dict) else None)
+    return out
+
+
+def _check_adopted(jpath, spec, key):
+    """K12 merge review: a recorded production run (published, complete or interrupted) is adopted, published or
+    continued only if every successful receipt in its journal was made under the admitted session's params_digest; a
+    run made under another request (or one whose receipts state none) is refused, never adopted by a later entry point
+    (run_confirmatory's approved digest is the admitted session's)."""
+    other = sorted({str(d)[:12] for d in _receipt_digests(jpath) if d != spec['params_digest']})
+    if other:
+        raise IdentityConflict(f'{key}: the recorded run was made under params_digest {other}, not the admitted session\'s '
+                               f'{spec["params_digest"][:12]}: not adopted')
+
+
 def _served_pairs(jpath):
     pairs = set()
     for r in J.scan_journal(jpath)[0]:
@@ -1026,7 +1062,7 @@ def screen_result_path(out_dir, condition='core'):
 EXECUTION_KEYS = {'core': 'execution', 't0': 'extension_execution'}   # where each condition's execution identity is kept
 
 
-def condition_profile(profile, condition):
+def profile_for_condition(profile, condition):
     """R25: the profile the model runs under in a condition, or None when the model has no such variant. 'core' is the
     model's own profile. 't0' is the uniformity manifest's temperature-zero entry of the same model when the manifest
     lists the model (for claude-haiku-4.5 that is the R20 carve-out: temperature 0 sent alone, top_p at Bedrock's
@@ -1041,6 +1077,8 @@ def condition_profile(profile, condition):
     try:
         t0 = CF.condition_profile(CF.load(), frozen, 't0')
     except (OSError, ValueError):
+        # An unreadable manifest falls back to the fixture rule below. This matters for fixtures only: production work
+        # passes the conformance gate, which reads the manifest itself and refuses when it cannot (NonConforming).
         t0 = None
     if t0 is not None:
         return canonical(t0)
@@ -1086,9 +1124,9 @@ def screen_passed(out_dir, profile, fixture=False, condition='core'):
     """Rounds 6 and 7: a passed screen authorizes this model only if its result names this model, the directory's
     cohort, the current simulation identity and the same fixture status, its record's header names the same model
     and status, and the result is the one its record gives (verify_screen). R25: per condition; the temperature-zero
-    screen names the model's temperature-zero profile (condition_profile) and the condition."""
+    screen names the model's temperature-zero profile (profile_for_condition) and the condition."""
     p = screen_result_path(out_dir, condition)
-    frozen = condition_profile(profile, condition)
+    frozen = profile_for_condition(profile, condition)
     if frozen is None or not os.path.exists(p):
         return False
     r = _read_json(p); st = load_state(out_dir) or {}
@@ -1186,7 +1224,7 @@ def _authorize(co, frozen, fixture, cells):
     _state_checks(co, ident)
     specs = {}
     for cond in conds:
-        prof = condition_profile(frozen, cond)
+        prof = profile_for_condition(frozen, cond)
         if cond != 'core':
             if co.state.get(EXECUTION_KEYS[cond]) is None:
                 raise PreconditionMissing(f'no {cond} execution identity was recorded at this cohort\'s {cond} screen')
@@ -1224,12 +1262,12 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
 
     R25 (screening at both temperatures): the screen runs per (model, condition). `profile` is always the model's own
     (core) profile, which names the directory; condition 't0' screens the model's temperature-zero profile
-    (condition_profile: the manifest's t0 entry, for haiku the R20 carve-out; Jev has none and is refused) with its own
+    (profile_for_condition: the manifest's t0 entry, for haiku the R20 carve-out; Jev has none and is refused) with its own
     record (SCREEN.t0.c<k>.calllog.jsonl), result (SCREEN_RESULT.t0.json) and execution identity
     (MODEL_STATE.extension_execution), on the same prompt panel."""
     SC = science_module('screen')
     frozen = canonical(profile)
-    sprof = condition_profile(frozen, condition)
+    sprof = profile_for_condition(frozen, condition)
     if sprof is None:
         raise NonConforming(f'the model has no {condition} variant to screen')
     fixture = offline_client is not None
@@ -1247,6 +1285,7 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
     with Coordinator(out_dir, frozen, **coord) as co:
         if co.state.get('halt'):
             raise Halted(co.state['halt']['reason'])
+        co.register_secrets(client)                       # a key the screen's client carries is redacted here too
         if ident is not None:
             _state_checks(co, ident, key=EXECUTION_KEYS[condition])
             spec = conformance_gate(sprof, condition)                         # K12 (e): before anything is recorded
@@ -1423,6 +1462,7 @@ def run_reversed_menu_for_model(profile, out_dir, offline_client=None, **coord):
     if canonical(getattr(client, 'profile', None)) != frozen:
         raise IdentityConflict('the client is not the model whose pilot produced the states')
     with Coordinator(out_dir, frozen, **coord) as co:
+        co.register_secrets(client)
         _authorize(co, frozen, fixture, ['LS-B'])
         if not fixture:
             co.assert_worker_session(client, 'core', None)       # K12 (b): the diagnostic's own client
@@ -1452,7 +1492,7 @@ def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None
                    **coord):
     """The optional extensions (B2 item 7; round 7: a protected entry point): the declared cells and seed blocks,
     phase 'extension', authorized like the pilot, under the model's coordinator and budget. The temperature-zero cell
-    runs the model's temperature-zero profile (condition_profile; R25: it needs the passed t0 screen) under its own
+    runs the model's temperature-zero profile (profile_for_condition; R25: it needs the passed t0 screen) under its own
     recorded extension identity; a model with no temperature-zero variant (Jev) does not run it. Fixtures: offline_factory serves every cell unless offline_factories names one for the cell
     (the temperature-zero cell needs a client of the temperature-zero profile)."""
     frozen = canonical(profile); fixture = offline_factory is not None or bool(offline_factories)
@@ -1461,14 +1501,14 @@ def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None
     for cell in cells:
         if cell not in EXTENSION_CELLS:
             raise ValueError(f'{cell} is not a declared extension')
-    runnable = [c for c in cells if condition_profile(frozen, condition_of_cell(c)) is not None]
+    runnable = [c for c in cells if profile_for_condition(frozen, condition_of_cell(c)) is not None]
     with Coordinator(out_dir, frozen, **coord) as co:
         _authorize(co, frozen, fixture, runnable)                    # R25: the t0 cells need the t0 screen
         out = {}
         for cell in cells:
             prof, factory = frozen, offline_factories.get(cell, offline_factory)
             if condition_of_cell(cell) == 't0':
-                prof = condition_profile(frozen, 't0')                  # the manifest's t0 entry (haiku: R20)
+                prof = profile_for_condition(frozen, 't0')                  # the manifest's t0 entry (haiku: R20)
                 if prof is None:
                     out[cell] = dict(status='not run: the model has no temperature-zero variant'); continue
                 if fixture and cell not in offline_factories:
@@ -1594,7 +1634,7 @@ def execution_identity(profile):
     # K12 (d): the harness's expected_service reads the pinned endpoint's provider name from the frozen snapshot and
     # fails closed (ProfileMismatch, a ValueError) when the snapshot names none or is another model's
     names = U.expected_service(frozen, snap)['provider_names']
-    ep = {'provider_name': names[0]}
+    provider = names[0]
     al = S.CFG['llm']['expected_service_aliases']
     be = backend_for(frozen)
     # K12 (c): the seal's two digests, named at the top level: params_digest (what is sent, prompt aside) and
@@ -1602,8 +1642,8 @@ def execution_identity(profile):
     return dict(profile=frozen, effective=be.effective_settings(),
                 params_digest=be.params_digest, context_digest=be.context_digest,
                 snapshot_sha=hashlib.sha256(S.canon(snap).encode()).hexdigest(),
-                expected_service={'provider': ep['provider_name'], 'model': frozen['slug'],
-                                  'provider_aliases': sorted(set(al['provider'].get(ep['provider_name'], []))
+                expected_service={'provider': provider, 'model': frozen['slug'],
+                                  'provider_aliases': sorted(set(al['provider'].get(provider, []))
                                                              | set(names[1:])),
                                   'model_aliases': sorted(al['model'].get(frozen['slug'], []))},
                 pricing=pricing_for(frozen), code_sha=code_sha())

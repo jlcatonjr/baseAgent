@@ -1,5 +1,6 @@
-"""The one decider call of Experiment 1's LLM arm, and the model clients (moved unchanged from `ac_sim.py` v11, K9
-step 3; K-a).
+"""The one decider call of Experiment 1's LLM arm, and the model clients (moved from `ac_sim.py` v11 in K9 step 3, K-a;
+changed in K12: the sealed backend behind the mediated client, the run seed and call identity, the backend's own reply
+validation, and `make`, the one constructor of a run's decider).
 
 The simulation renders the prompt (its text and hash) and classifies the reply; everything between is here, behind
 `Decider.decide(ctx, text, ps) -> (reply, meta, attempts, rid)`:
@@ -189,7 +190,7 @@ class _Ok:
 # K12 (f): the reply fields whose invalidity the coordinator treats as an accounting halt (round 7). The sealed backend
 # validates the raw response itself (augment/backends/openrouter.py): a usage field it finds invalid is omitted from
 # `meta` and named in `meta['usage_invalid']`; a decisions-model distribution that is not one over the offered options
-# is dropped and named in `meta['reply_invalid']`. Both halt, as the validating transport's verdict did. A choice outside
+# is dropped and named in `meta['reply_invalid']`. Both halt (the round-7 rule). A choice outside
 # the options (`reply_invalid: ['choice']`) is an empty, unusable reply, not a halt (R8).
 HALTING_REPLY_FIELDS = ('distribution',)
 

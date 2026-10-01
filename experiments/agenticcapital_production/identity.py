@@ -4,8 +4,9 @@ The identity is composed of three parts, each recomputed by the same check:
   * science (from the simulation's `science_identity()`): the hashes of `ac_sim.py`, the prompts, the configuration
     and the science modules beside them (`sim_modules`);
   * production: the hash of every file of this package (`production_files`), which lives in the pinned harness;
-  * harness: the declared commit, the verified checkout head, and the hashes of the harness files the simulation
-    imports and of the frozen endpoint snapshots the backends check profiles against.
+  * harness: the declared commit, the verified checkout head, and the hashes of the harness files the simulation and
+    this package read (HARNESS_FILES: the market, the mediation layer, the backends and, since K12, the uniformity
+    checks, the uniformity manifest and its policy pin) and of the frozen endpoint snapshots.
 The parts are merged into one flat dictionary (their keys are disjoint), which is `ac_sim.CODE_ID`: the same object is
 written into every run's start event, compared by replay and resumption, hashed into `code_sha` (screens, plans,
 execution identities, cohorts) and rechecked, part by part, by `require_verified_harness()` before paid work. A change
