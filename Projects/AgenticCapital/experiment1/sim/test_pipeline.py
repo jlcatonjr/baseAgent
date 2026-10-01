@@ -859,6 +859,10 @@ def test_profiles_are_frozen_and_reasoning_values_validated():
 
 
 def test_the_key_is_redacted_from_reply_metadata():
+    """The property: the key never reaches a record. The response echoes it in its `id`, which becomes the receipt's
+    `generation_id`; the record holds "***" there, and the key appears nowhere. (K12 (g), test maintenance: since the
+    harness's backend redacts the key itself, the coordinator's own redaction, kept as a second line, finds nothing
+    left to mark, so the receipt no longer carries `"redacted": true`; the assertion is on the redacted field.)"""
     key = 'sk-or-test-0123456789'
 
     def echo(url, body, headers, k, timeout):
@@ -871,7 +875,7 @@ def test_the_key_is_redacted_from_reply_metadata():
         R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT, key=key, transport=echo), tmp, periods=1,
                    allocation_usd=1.0, pricing=PRICING)
         text = open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]).read()
-        assert key not in text and '"redacted":true' in text and _rows(tmp)[0]['fixture'] is True
+        assert key not in text and '"generation_id":"***"' in text and _rows(tmp)[0]['fixture'] is True
 
 
 # ------------------------------------------------------------------------------------ round 7
