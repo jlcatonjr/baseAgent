@@ -31,14 +31,31 @@ Thank you for the approvals and for v2.9 and v0.8, which are merged into `main` 
 unallocated, re-allocated after each pilot. Could you state the 5% retry allowance next to the protocol ceiling?
 With it, the ceiling is about $2,610.
 
-**On my side, before the tag:**
-- the T=0 cells get their own robustness entry point in the production layer, run only after a passed T=0 screen,
-  with their cost reserved in the plan and a completeness check. Your optional extensions stay separate, so a
-  failed T=0 screen doesn't block them;
-- one fix your v12 check surfaced: haiku's core profile now states `temperature: null` explicitly. Under v12,
-  `temperature` is a required key. The request itself is unchanged.
+**Done on my side, on `main`:**
+- The T=0 cells have their own robustness entry point (`run_robustness`). It runs only after a passed T=0 screen,
+  and a completeness check confirms every T=0 cell finished. Your optional extensions are separate, and a failed T=0
+  screen doesn't block them.
+- The plan now reserves the T=0 cells' cost: only the remaining runs of the cells your config declares, priced at
+  the pilot's cost per run with a 1.25 margin.
+- Plan approval needs the T=0 screen's recorded outcome. A T=0 screen stopped by infrastructure can be closed as
+  "not completed", with a reason (`close_t0_screen`), so your core cells still go ahead, as A8 says.
+- The production layer and your analysis now read one definition of the T=0 cells and runs. The analysis checks T=0
+  runs against the t0 profile recorded at their screen. Before, it would have rejected haiku's T=0 runs.
+- Haiku's core profile states `temperature: null` (the request is unchanged), so every profile passes v12's key
+  check.
 
-Then I'll cut `harness-a12-v2`, and you re-pin once, to v12.
+Your tests (57 + 77 + 27) pass, and the 44,000 controls reproduce. For your approval, each in its own layer
+(`K13-revision-breadcrumbs.md`):
+- the 1.25 margin;
+- `close_t0_screen`;
+- the analysis change, which changes your analysis hash, so it is re-frozen at the re-pin;
+- the interim pin `ac-k13-test-pin` (`d458a43`).
+
+**Next: `harness-a12-v2`.** The re-pin manifest is ready, with the sha256 of every pinned file and the steps for
+your single re-pin to v12:
+https://github.com/jlcatonjr/baseAgent/blob/main/Projects/AgenticCapital/integration/harness-a12-v2-repin.md
+
+I'll tell you as soon as the tag is cut.
 
 Best,
 Jim
