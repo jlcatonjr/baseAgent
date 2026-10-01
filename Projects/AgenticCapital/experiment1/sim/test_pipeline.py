@@ -1304,26 +1304,28 @@ def test_diagnostics_and_extensions_run_only_through_protected_entry_points():
         try:
             assert R.run_finer_grid(PROFILE, tmp, offline_factory=factory(MiddleBackend()))['status'] == 'complete'
             t0 = dict(PROFILE, temperature=0.0)
-            # R25 (K12, test maintenance): the temperature-zero cell needs the model's passed temperature-zero screen
+            # R25 (K12, test maintenance): the temperature-zero cell needs the model's passed temperature-zero screen.
+            # K13 (R34, test maintenance): the temperature-zero cells run through run_robustness, phase 'robustness'.
             try:
-                R.run_extensions(PROFILE, tmp, cells=('LS-B-t0',), offline_factories={'LS-B-t0': factory(MiddleBackend(), t0)})
+                R.run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), t0))
                 raise AssertionError('the temperature-zero cell ran without the temperature-zero screen')
             except R.PreconditionMissing:
                 pass
             R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=t0), condition='t0')
             try:
-                R.run_extensions(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend()))
+                R.run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend()))
                 raise AssertionError('the temperature-zero cell ran on a fixture client of another profile')
-            except ValueError:
+            except R.IdentityConflict:
                 pass
-            out = R.run_extensions(PROFILE, tmp, cells=('LS-B-cap', 'LS-B-t0'), offline_factory=factory(MiddleBackend()),
-                                   offline_factories={'LS-B-t0': factory(MiddleBackend(), t0)})
-            assert out['LS-B-cap']['status'] == 'complete' and out['LS-B-t0']['status'] == 'complete'
+            out = R.run_extensions(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend()))
+            assert out['LS-B-cap']['status'] == 'complete'
+            out = R.run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), t0))
+            assert out['LS-B-t0']['status'] == 'complete'
         finally:
             fg['runs'], ext['runs'] = saved
         rows = {(r['cell'], r['phase'], r['seed']): r for r in R.collect_results(tmp)}
         assert ('LL-B-g1', 'diagnostic', 600001) in rows and ('LS-B-cap', 'extension', 610001) in rows
-        assert rows[('LS-B-t0', 'extension', 630001)]['model']['temperature'] == 0.0
+        assert rows[('LS-B-t0', 'robustness', 630001)]['model']['temperature'] == 0.0
         assert all(r['fixture'] and r['cohort'] == 1 for r in rows.values())
         R.run_cell(PROFILE, 'LS-B', 'pilot', R.pilot_seeds('LS-B')[:1], factory(MiddleBackend()), tmp, periods=5)
         pb = S.CFG['seed_blocks']['pilot']; saved = pb['runs']; pb['runs'] = 1
@@ -1666,12 +1668,19 @@ def test_k12_r25_the_screen_runs_per_model_and_condition():
                 self.calls += 1
                 return DC._Ok(self.rule(text), meta={'provider': 'TypeSafe', 'model': 'typesafe/jev-1.13-20260917'})
         R.run_screen_for_model(JEV, tmp, offline_client=JevFixed(_middle, profile=JEV))
-        ext = S.CFG['seed_blocks']['extensions']; saved = ext['runs']; ext['runs'] = 1
+        # K13 (R34, test maintenance): Jev's temperature-zero cell is not run: run_robustness refuses it ("no T=0
+        # variant"), and the temperature-zero cell is no longer an extension
         try:
-            out = R.run_extensions(JEV, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), JEV))
-        finally:
-            ext['runs'] = saved
-        assert out['LS-B-t0']['status'].startswith('not run')
+            R.run_robustness(JEV, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), JEV))
+            raise AssertionError('a robustness cell of Jev ran')
+        except R.NoTemperatureZeroVariant as e:
+            assert 'no T=0 variant' in str(e)
+        try:
+            R.run_extensions(JEV, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), JEV))
+            raise AssertionError('the temperature-zero cell ran as an extension')
+        except ValueError:
+            pass
+        assert R.recorded_usage(tmp)[0] == 240 and not glob.glob(os.path.join(tmp, '*.journal.jsonl'))
 
 
 @_keyless
@@ -1920,7 +1929,8 @@ def test_k12_f1_a_production_client_is_never_run_as_a_fixture():
                    lambda t: R.run_pilot(llama, t, offline_factory=prod),
                    lambda t: R.run_confirmatory(llama, t, offline_factory=prod),
                    lambda t: R.run_finer_grid(llama, t, offline_factory=prod),
-                   lambda t: R.run_extensions(llama, t, cells=('LS-B-t0',), offline_factories={'LS-B-t0': prod}),
+                   lambda t: R.run_extensions(llama, t, cells=('LS-B-cap',), offline_factories={'LS-B-cap': prod}),
+                   lambda t: R.run_robustness(llama, t, cells=('LS-B-t0',), offline_factory=prod),    # K13 (R34)
                    lambda t: R.run_screen_for_model(llama, t, offline_client=R.client_for(llama)()),
                    lambda t: R.run_reversed_menu_for_model(llama, t, offline_client=R.client_for(llama)())):
             with tempfile.TemporaryDirectory() as tmp:
@@ -1960,6 +1970,248 @@ def test_k12_f4_a_settlement_without_the_provider_s_cost_is_flagged_for_an_r28_m
             recs = [json.loads(l) for l in open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0])]
             got = {bool(r.get('cost_unreported_r28')) for r in recs if r.get('j') == 'recv'}
             assert got == {flagged}, (exec_prof['slug'], meta)
+
+
+# ------------------------------------------------------------------------------------ K13: the robustness entry point
+V12 = json.load(open(os.path.join(S.ROOT, 'config', 'experiment1_v12.json')))
+
+
+class _V12Robustness:
+    """The draft v12 configuration's temperature-zero robustness cells (LS-B-t0, LT-B-t0, LL-B-t0: llm_cells, their seed
+    blocks and seed_blocks.temperature_zero), declared in memory for the test's duration (v11 declares only LS-B-t0), with
+    `runs` runs per cell. The configuration file itself, and so the code identity, is unchanged."""
+    def __init__(self, runs=1):
+        self.runs = runs
+
+    def __enter__(self):
+        sb = S.CFG['seed_blocks']
+        self.saved = (json.loads(json.dumps(S.CFG['llm_cells'])), json.loads(json.dumps(sb)))
+        for c in R.T0_CELLS:
+            S.CFG['llm_cells'][c] = dict(V12['llm_cells'][c])
+            sb['extensions'][c] = V12['seed_blocks']['extensions'][c]
+        sb['temperature_zero'] = dict(V12['seed_blocks']['temperature_zero'], runs=self.runs)
+        sb['extensions']['runs'] = self.runs
+        return self
+
+    def __exit__(self, *exc):
+        cells, sb = self.saved
+        S.CFG['llm_cells'].clear(); S.CFG['llm_cells'].update(cells)
+        S.CFG['seed_blocks'].clear(); S.CFG['seed_blocks'].update(sb)
+
+
+T0 = dict(PROFILE, temperature=0.0)
+
+
+def _failing(t):
+    return 'no choice'
+
+
+def test_k13_robustness_needs_a_passed_temperature_zero_screen_and_runs_all_three_cells():
+    """R34: run_robustness runs a model's LS-B-t0, LT-B-t0 and LL-B-t0 (phase 'robustness', the temperature-zero
+    profile, the declared seeds) only after its passed temperature-zero screen (and its core screen); without one, or
+    with a failed one, it is refused before any run. A cell the configuration does not declare is refused. The
+    completeness check reports each cell's completed runs."""
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_robustness(PROFILE, tmp, cells=('LT-B-t0',), offline_factory=factory(MiddleBackend(), T0))
+            raise AssertionError('v11 declares no LT-B-t0, yet it ran')
+        except R.PreconditionMissing:
+            pass
+        with _V12Robustness():
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            assert R.robustness_complete(tmp, PROFILE, fixture=True)['status'] == 'T=0 screen not run'
+            for screen in (None, Fixed(_failing, profile=T0)):
+                if screen is not None:
+                    res = R.run_screen_for_model(PROFILE, tmp, offline_client=screen, condition='t0')
+                    assert not res['passed']
+                try:
+                    R.run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
+                    raise AssertionError('the robustness cells ran without a passed temperature-zero screen')
+                except R.PreconditionMissing:
+                    assert not glob.glob(os.path.join(tmp, '*.journal.jsonl'))
+            with R.Coordinator(tmp, PROFILE) as co:             # a screen is made once per cohort: screen again in a new one
+                co.new_cohort('test: screen both conditions again')
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
+            rc = R.robustness_complete(tmp, PROFILE, fixture=True)
+            assert rc['status'] == 'incomplete' and rc['t0_screen']['passed'] and rc['required_runs'] == 1
+            assert {c: v['completed'] for c, v in rc['cells'].items()} == {c: 0 for c in R.T0_CELLS}
+            out = R.run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), T0))
+            assert out == {'LS-B-t0': dict(status='complete', runs=1)}
+            rc = R.robustness_complete(tmp, PROFILE, fixture=True)
+            assert rc['status'] == 'incomplete' and rc['cells']['LS-B-t0']['complete'] and not rc['cells']['LL-B-t0']['complete']
+            out = R.run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
+            assert sorted(out) == sorted(R.T0_CELLS) and all(v['status'] == 'complete' for v in out.values())
+            rows = {(r['cell'], r['phase'], r['seed']): r for r in R.collect_results(tmp)}
+            assert set(rows) == {(c, 'robustness', V12['seed_blocks']['extensions'][c]) for c in R.T0_CELLS}
+            assert all(r['model'] == T0 and r['fixture'] and r['cohort'] == 2 for r in rows.values())
+            assert {r['world'] for r in rows.values()} == {'symmetric', 'steep', 'lopsided'}
+            rc = R.robustness_complete(tmp, PROFILE, fixture=True)
+            assert rc['status'] == 'complete' and rc['complete'] is True
+            assert R.load_state(tmp)['parallel_runs'][-1]['phase'] == 'robustness'
+            assert R.robustness_complete(tmp, PROFILE)['status'] == 'T=0 screen not run'   # production: none made
+            try:
+                R.run_robustness(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend(), T0))
+                raise AssertionError('an extension ran as a robustness cell')
+            except ValueError:
+                pass
+
+
+def test_k13_extensions_run_after_a_failed_temperature_zero_screen():
+    """R34: the optional extensions (LS-B-cap, LL-B-cap, LL-A; no temperature-zero cell) need only the core screen: a
+    failed temperature-zero screen does not block them. The completeness check then reports "not checked at T=0" with
+    the temperature-zero screen's count (R31), and the plan reserves nothing for the temperature-zero cells."""
+    assert R.EXTENSION_CELLS == ('LS-B-cap', 'LL-B-cap', 'LL-A') and not set(R.EXTENSION_CELLS) & set(R.T0_CELLS)
+    with tempfile.TemporaryDirectory() as tmp, _V12Robustness():
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        res = R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_failing, profile=T0), condition='t0')
+        assert not res['passed'] and res['unusable'] > res['cutoff']
+        out = R.run_extensions(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
+        assert sorted(out) == sorted(R.EXTENSION_CELLS) and all(v['status'] == 'complete' for v in out.values())
+        assert {r['phase'] for r in R.collect_results(tmp)} == {'extension'}
+        rc = R.robustness_complete(tmp, PROFILE, fixture=True)
+        assert rc['status'] == 'not checked at T=0' and rc['complete'] is None and rc['cells'] == {}
+        assert rc['t0_screen']['unusable'] == res['unusable'] and str(res['unusable']) in rc['reason']
+        assert R.plan_reserve_usd(tmp, PROFILE, {'LS-B': 1.0, 'LT-B': 1.0, 'LL-B': 1.0}, 5.0, fixture=True) == 5.0
+        try:
+            R.run_extensions(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), T0))
+            raise AssertionError('a temperature-zero cell ran as an extension')
+        except ValueError:
+            pass
+
+
+def test_k13_the_decisions_only_model_has_no_robustness_cells():
+    """R34, R32: Jev has no temperature-zero variant: run_robustness refuses it with "no T=0 variant", before any run,
+    and the completeness check says so (not the failed-screen wording)."""
+    with tempfile.TemporaryDirectory() as tmp, _V12Robustness():
+        try:
+            R.run_robustness(JEV, tmp, offline_factory=factory(MiddleBackend(), JEV))
+            raise AssertionError('Jev ran robustness cells')
+        except R.NoTemperatureZeroVariant as e:
+            assert 'no T=0 variant' in str(e) and isinstance(e, R.NonConforming)
+        assert R.recorded_usage(tmp)[0] == 0 and not glob.glob(os.path.join(tmp, '*.jsonl'))
+        rc = R.robustness_complete(tmp, JEV)
+        assert rc['status'] == 'no T=0 variant' and rc['complete'] is None
+
+
+def _approvable_plan(tmp, Z, budget):
+    """A fixture plan made from this cohort's (fixture) pilot results, with `budget`, frozen to a file."""
+    frozen = R.canonical(PROFILE); cites = []
+    for c in S.CFG['core_cells']:
+        for s in R.pilot_seeds(c):
+            m = R.manifest(frozen, c, 'pilot', s); t = hashlib.sha256(f'{c}{s}'.encode()).hexdigest()
+            R._write_atomic(os.path.join(tmp, R._key(m) + '.result.json'), dict(m, cohort=1, fixture=True, trace_sha=t))
+            cites.append([c, s, t])
+    p = dict(version='plan v5', model=frozen, periods=S.CFG['periods_per_run'], cohort=1,
+             cells={c: dict(n=60, seeds=Z.confirmatory_seeds(c, 60)) for c in Z.CORE},
+             pilot_seeds={c: Z.pilot_seeds(c) for c in Z.CORE},
+             comparator=dict(block=S.CFG['seed_blocks']['comparator_final'], runs_per_cell=S.CFG['comparator_runs_per_cell']),
+             reserved_blocks=[S.CFG['seed_blocks']['development'], S.CFG['seed_blocks']['zip_training']],
+             analysis_code=Z.analysis_code_hash(), simulation_code=R.code_sha(), max_calls_per_run=3600,
+             identities=dict(pilot=cites), budget=budget)
+    p['plan_sha'] = Z.plan_digest(p)
+    path = os.path.join(tmp, f'plan_{len(glob.glob(os.path.join(tmp, "plan_*.json")))}.json'); json.dump(p, open(path, 'w'))
+    return path
+
+
+def test_k13_the_plan_reserves_the_temperature_zero_cells_when_their_screen_passed():
+    """R34, R31: once the model's temperature-zero screen passed, approve_plan refuses a plan whose reserve
+    (budget.diagnostics_usd) does not include the three temperature-zero cells' cost, robustness_runs() runs each at the
+    pilot's cost per run of the same world's core cell; plan_reserve_usd gives the reserve to plan with, and the approval
+    records it. Before that screen passed, no such reserve is required."""
+    sys.path.insert(0, os.path.join(S.ROOT, 'analysis'))
+    import analyze as Z
+    marker = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False)
+    json.dump({'analysis_code': Z.analysis_code_hash()}, marker); marker.close()
+    saved_marker = Z.FREEZE_MARKER; Z.FREEZE_MARKER = marker.name
+    cpr = {'LS-B': 0.01, 'LT-B': 0.02, 'LL-B': 0.04, 'LS-A': 0.01, 'LS-U': 0.01}
+    want = R.robustness_runs() * (0.01 + 0.02 + 0.04)
+    try:
+        assert R.robustness_runs() == 60 and abs(R.robustness_reserve_usd(cpr) - want) < 1e-12
+        with tempfile.TemporaryDirectory() as tmp:
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            assert R.plan_reserve_usd(tmp, PROFILE, cpr, 2.0, fixture=True) == 2.0          # no t0 screen yet
+            R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, dict(cost_per_run=cpr, diagnostics_usd=2.0)), 'no t0')
+            assert R.load_state(tmp)['approved_plan']['robustness_reserve_usd'] is None
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
+            reserve = R.plan_reserve_usd(tmp, PROFILE, cpr, 2.0, fixture=True)
+            assert abs(reserve - (2.0 + want)) < 1e-9
+            for bad in (dict(cost_per_run=cpr, diagnostics_usd=2.0), dict(cost_per_run=cpr, diagnostics_usd=want - 0.01)):
+                try:
+                    R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, bad), 'test')
+                    raise AssertionError('a plan without the temperature-zero reserve was approved')
+                except R.IdentityConflict:
+                    pass
+            try:
+                R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, dict(cost_per_run=None, diagnostics_usd=reserve)), 'test')
+                raise AssertionError('a plan with no pilot cost per run was approved with a passed temperature-zero screen')
+            except R.PreconditionMissing:
+                pass
+            R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, dict(cost_per_run=cpr, diagnostics_usd=reserve)), 'reserve')
+            assert abs(R.load_state(tmp)['approved_plan']['robustness_reserve_usd'] - want) < 1e-9
+    finally:
+        Z.FREEZE_MARKER = saved_marker; os.remove(marker.name)
+
+
+@_keyless
+def test_k13_production_style_robustness_cells_need_the_t0_manifest_entry_and_session():
+    """R34 in production (offline, production-style factories): every robustness cell of v12 runs only under the t0
+    session the conformance gate admitted from the manifest's t0 entry: a core session does not admit it, nor does the
+    core profile; with the t0 session all three cells run, phase 'robustness', and every receipt carries the t0 entry's
+    params_digest."""
+    MP = _manifest_profiles()
+    llama, llama_t0 = MP[('llama-3.1-8b', 'core')], MP[('llama-3.1-8b', 't0')]
+    calls = []
+    with _StandardKeys(), _V12Robustness(), tempfile.TemporaryDirectory() as tmp:
+        spec_core, spec_t0 = R.conformance_gate(llama, 'core'), R.conformance_gate(llama_t0, 't0')
+        assert R.profile_for_condition(llama, 't0') == llama_t0 and spec_t0['params_digest'] != spec_core['params_digest']
+        tasks = [(c, 'robustness', s) for c in R.T0_CELLS for s in R.robustness_seeds(c)]
+        with R.Coordinator(tmp, llama) as co:
+            co.expect_sessions({'core': (spec_core, llama)})
+            for prof in (llama_t0, llama):
+                try:
+                    co.run(prof, tasks[:1], _production_style(prof, calls), periods=1)
+                    raise AssertionError('a robustness cell ran without its t0 session')
+                except (R.NonConforming, R.IdentityConflict):
+                    pass
+            assert calls == [] and R.recorded_usage(tmp)[0] == 0
+            co.expect_sessions({'t0': (spec_t0, llama_t0)})
+            sts = co.run(llama_t0, tasks, _production_style(llama_t0, calls), periods=1)
+        assert [x['status'] for x in sts] == ['complete'] * 3 and calls
+        rows = R.collect_results(tmp)
+        assert {(r['cell'], r['phase']) for r in rows} == {(c, 'robustness') for c in R.T0_CELLS}
+        assert all(r['model'] == llama_t0 and r['fixture'] is False for r in rows)
+        for r in rows:
+            assert set(R._receipt_digests(os.path.join(tmp, r['journal']))) == {spec_t0['params_digest']}
+
+
+def test_k13_every_manifest_profile_passes_the_v12_required_and_declared_keys():
+    """v12 compatibility: every profile of the uniformity manifest (both conditions; haiku's core profile states
+    temperature null) and the decisions-only profile pass Kevin's required-key and declared-key check (ac_sim.resolve_arm)
+    and the production layer's declared-key check (backend_for) under the draft v12 configuration's llm block."""
+    keys = ('profile_keys', 'optional_profile_keys')
+    saved = {k: list(S.CFG['llm'][k]) for k in keys}
+    for k in keys:
+        S.CFG['llm'][k][:] = V12['llm'][k]
+    try:
+        assert 'temperature' in V12['llm']['profile_keys']
+        profiles = list(_manifest_profiles().items()) + [(('jev-1.13', 'core'), JEV)]
+        assert len(profiles) == 13
+        for (model, cond), prof in profiles:
+            for arm in ('LLM-B', 'LLM-A', 'LLM-B-U'):
+                S.resolve_arm(S.llm_arm(arm, prof))
+            R.backend_for(prof)
+        haiku = _manifest_profiles()[('claude-haiku-4.5', 'core')]
+        assert 'temperature' in haiku and haiku['temperature'] is None
+        assert 'temperature' not in R.backend_for(haiku).effective_settings()['request']   # the request is unchanged
+        try:
+            S.resolve_arm(S.llm_arm('LLM-B', {k: v for k, v in haiku.items() if k != 'temperature'}))
+            raise AssertionError('a profile without temperature passed the v12 required keys')
+        except ValueError:
+            pass
+    finally:
+        for k in keys:
+            S.CFG['llm'][k][:] = saved[k]
 
 
 if __name__ == '__main__':
