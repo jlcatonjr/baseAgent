@@ -1400,6 +1400,29 @@ def test_k12_a_plan_approved_under_one_params_digest_refuses_runs_under_another(
             pass
 
 
+def test_k12_the_drift_reader_through_check_receipt_gives_the_service_rule_s_verdict():
+    """K12 (d): the drift reader's verdict (service_verdict, built on uniformity.check_receipt) equals the one-service
+    rule's (service.unreported_identity, service.unexpected_service) on every combination of reported values, pinned
+    and unpinned, with and without declared aliases."""
+    from experiments.agenticcapital_production import service as SV
+    slug = CHAT['slug']
+    providers = (None, '', '  ', 'DeepInfra', 'deepinfra', 'Groq')
+    models = (None, '', slug, slug + '-20260917', slug + '-2026-09-17', slug + '-20261399', slug + '-turbo', 'llama-8b',
+              'other')
+    expecteds = (None, {'provider': 'DeepInfra', 'model': slug, 'provider_aliases': [], 'model_aliases': []},
+                 {'provider': 'DeepInfra', 'model': slug, 'provider_aliases': ['deepinfra'], 'model_aliases': ['llama-8b']})
+    n = 0
+    for pinned in (True, False):
+        for exp in expecteds:
+            for p in providers:
+                for m in models:
+                    meta = {'provider': p, 'model': m}
+                    want = (SV.unreported_identity(meta, pinned), SV.unexpected_service([p, m], exp))
+                    assert R.service_verdict(meta, exp, pinned) == want, (pinned, exp, p, m)
+                    n += 1
+    assert n == 2 * 3 * 6 * 9 and R.service_verdict(None, None, False) == (['provider', 'model'], [])
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
     failed = 0
