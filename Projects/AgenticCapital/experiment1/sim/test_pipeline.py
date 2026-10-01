@@ -2114,43 +2114,145 @@ def _approvable_plan(tmp, Z, budget):
     return path
 
 
-def test_k13_the_plan_reserves_the_temperature_zero_cells_when_their_screen_passed():
-    """R34, R31: once the model's temperature-zero screen passed, approve_plan refuses a plan whose reserve
-    (budget.diagnostics_usd) does not include the three temperature-zero cells' cost, robustness_runs() runs each at the
-    pilot's cost per run of the same world's core cell; plan_reserve_usd gives the reserve to plan with, and the approval
-    records it. Before that screen passed, no such reserve is required."""
+def _freeze_marker():
+    """The tests' own analysis freeze (as test_a_plan_is_approved_only_for_its_cohort_s_pilot); returns (Z, restore)."""
     sys.path.insert(0, os.path.join(S.ROOT, 'analysis'))
     import analyze as Z
     marker = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False)
     json.dump({'analysis_code': Z.analysis_code_hash()}, marker); marker.close()
-    saved_marker = Z.FREEZE_MARKER; Z.FREEZE_MARKER = marker.name
+    saved = Z.FREEZE_MARKER; Z.FREEZE_MARKER = marker.name
+
+    def restore():
+        Z.FREEZE_MARKER = saved; os.remove(marker.name)
+    return Z, restore
+
+
+def test_k13_the_plan_reserves_the_temperature_zero_cells_when_their_screen_passed():
+    """R34, R31 (merge review #2): once the model's temperature-zero screen passed, approve_plan needs the diagnostics'
+    own share (diagnostics_share_usd) and refuses a plan whose budget.diagnostics_usd does not cover it plus the
+    temperature-zero reserve: the REMAINING runs of the robustness cells the active configuration declares (v11:
+    LS-B-t0; v12: all three), each at the pilot's cost per run of the same world's core cell times T0_COST_MARGIN.
+    plan_reserve_usd gives the reserve to plan with; the approval records both parts and the screen's outcome. Before
+    that screen passed, no such reserve is required."""
+    Z, restore = _freeze_marker()
     cpr = {'LS-B': 0.01, 'LT-B': 0.02, 'LL-B': 0.04, 'LS-A': 0.01, 'LS-U': 0.01}
-    want = R.robustness_runs() * (0.01 + 0.02 + 0.04)
+    M = R.T0_COST_MARGIN
+    want = 60 * 0.01 * M                                          # v11 declares LS-B-t0 only
     try:
-        assert R.robustness_runs() == 60 and abs(R.robustness_reserve_usd(cpr) - want) < 1e-12
+        assert R.robustness_cells() == ('LS-B-t0',) and R.robustness_runs() == 60 and M == 1.25
+        assert abs(R.robustness_reserve_usd(cpr) - want) < 1e-12
+        assert abs(R.robustness_reserve_usd(cpr, done={'LS-B-t0': 20}) - 40 * 0.01 * M) < 1e-12   # no double count
+        assert R.robustness_reserve_usd(cpr, done={'LS-B-t0': 60}) == 0
+        with _V12Robustness(runs=60):
+            assert abs(R.robustness_reserve_usd(cpr) - 60 * (0.01 + 0.02 + 0.04) * M) < 1e-12
         with tempfile.TemporaryDirectory() as tmp:
             R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
             assert R.plan_reserve_usd(tmp, PROFILE, cpr, 2.0, fixture=True) == 2.0          # no t0 screen yet
             R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, dict(cost_per_run=cpr, diagnostics_usd=2.0)), 'no t0')
-            assert R.load_state(tmp)['approved_plan']['robustness_reserve_usd'] is None
+            ap = R.load_state(tmp)['approved_plan']
+            assert ap['robustness_reserve_usd'] is None and ap['t0_screen_outcome'] is None
             R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
             reserve = R.plan_reserve_usd(tmp, PROFILE, cpr, 2.0, fixture=True)
             assert abs(reserve - (2.0 + want)) < 1e-9
-            for bad in (dict(cost_per_run=cpr, diagnostics_usd=2.0), dict(cost_per_run=cpr, diagnostics_usd=want - 0.01)):
+            for bad in (dict(cost_per_run=cpr, diagnostics_usd=2.0), dict(cost_per_run=cpr, diagnostics_usd=want),
+                        dict(cost_per_run=cpr, diagnostics_usd=reserve - 0.01)):
                 try:
-                    R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, bad), 'test')
-                    raise AssertionError('a plan without the temperature-zero reserve was approved')
+                    R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, bad), 'test', diagnostics_share_usd=2.0)
+                    raise AssertionError('a plan without the temperature-zero reserve and the diagnostics share was approved')
                 except R.IdentityConflict:
                     pass
+            for share, budget in ((None, dict(cost_per_run=cpr, diagnostics_usd=reserve)),
+                                  (2.0, dict(cost_per_run=None, diagnostics_usd=reserve))):
+                try:
+                    R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, budget), 'test', diagnostics_share_usd=share)
+                    raise AssertionError('a plan was approved without the diagnostics share or the pilot cost per run')
+                except R.PreconditionMissing:
+                    pass
+            R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, dict(cost_per_run=cpr, diagnostics_usd=reserve)),
+                           'reserve', diagnostics_share_usd=2.0)
+            ap = R.load_state(tmp)['approved_plan']
+            assert abs(ap['robustness_reserve_usd'] - want) < 1e-9 and ap['diagnostics_share_usd'] == 2.0
+            assert ap['t0_screen_outcome'] == 'passed'
+    finally:
+        restore()
+
+
+class _DownT0(Down):
+    """A temperature-zero client whose every attempt fails in the infrastructure (the screen stops with its record)."""
+    def __init__(self):
+        super().__init__(); self.profile = dict(T0)
+
+
+def test_k13_an_infrastructure_stopped_t0_screen_needs_a_resolution_before_the_plan():
+    """Merge review #1: a temperature-zero screen stopped by persistent infrastructure failures keeps its record but has
+    no result. The core plan is then refused with a clear message until an operator resolution (close_t0_screen, with
+    its reason) records the outcome "not completed"; then it is approved with no temperature-zero reserve, the robustness
+    cells are refused, the completeness check reports "not checked at T=0" with the reason, and the closed screen cannot
+    be resumed in this cohort."""
+    Z, restore = _freeze_marker()
+    cpr = {'LS-B': 0.01, 'LT-B': 0.02, 'LL-B': 0.04, 'LS-A': 0.01, 'LS-U': 0.01}
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
             try:
-                R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, dict(cost_per_run=None, diagnostics_usd=reserve)), 'test')
-                raise AssertionError('a plan with no pilot cost per run was approved with a passed temperature-zero screen')
+                R.run_screen_for_model(PROFILE, tmp, offline_client=_DownT0(), condition='t0')
+                raise AssertionError('the infrastructure-stopped screen finished')
+            except SC.ScreenHalted:
+                pass
+            assert os.path.exists(R.screen_path(tmp, 1, 't0')) and not os.path.exists(R.screen_result_path(tmp, 't0'))
+            oc = R.t0_screen_outcome(tmp, PROFILE, fixture=True)
+            assert oc['outcome'] is None and oc['started']
+            plan = _approvable_plan(tmp, Z, dict(cost_per_run=cpr, diagnostics_usd=2.0))
+            try:
+                R.approve_plan(tmp, PROFILE, plan, 'test')
+                raise AssertionError('the plan was approved with a T=0 screen of no recorded outcome')
+            except R.PreconditionMissing as e:
+                assert 'no recorded outcome' in str(e) and 'close_t0_screen' in str(e)
+            for why in ('', '   '):
+                try:
+                    R.close_t0_screen(tmp, PROFILE, why, fixture=True)
+                    raise AssertionError('a resolution without a reason was recorded')
+                except ValueError:
+                    pass
+            c = R.close_t0_screen(tmp, PROFILE, 'test: the endpoint failed for two days', fixture=True)
+            assert c['cohort'] == 1 and c['record_sha'] and R.load_state(tmp)['amendments'][-1]['field'] == 't0_screen'
+            assert R.t0_screen_outcome(tmp, PROFILE, fixture=True)['outcome'] == 'not completed'
+            assert R.plan_reserve_usd(tmp, PROFILE, cpr, 2.0, fixture=True) == 2.0
+            R.approve_plan(tmp, PROFILE, plan, 'core plan, T=0 not completed')
+            ap = R.load_state(tmp)['approved_plan']
+            assert ap['robustness_reserve_usd'] is None and ap['t0_screen_outcome'] == 'not completed'
+            rc = R.robustness_complete(tmp, PROFILE, fixture=True)
+            assert rc['status'] == 'not checked at T=0' and 'two days' in rc['reason']
+            try:
+                R.run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
+                raise AssertionError('the robustness cells ran after a closed T=0 screen')
             except R.PreconditionMissing:
                 pass
-            R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, dict(cost_per_run=cpr, diagnostics_usd=reserve)), 'reserve')
-            assert abs(R.load_state(tmp)['approved_plan']['robustness_reserve_usd'] - want) < 1e-9
+            try:
+                R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
+                raise AssertionError('a closed T=0 screen was resumed')
+            except R.PreconditionMissing:
+                pass
+            with R.Coordinator(tmp, PROFILE) as co:
+                co.new_cohort('test: a new cohort withdraws the closure')
+            assert R.t0_screen_outcome(tmp, PROFILE, fixture=True)['outcome'] is None
     finally:
-        Z.FREEZE_MARKER = saved_marker; os.remove(marker.name)
+        restore()
+
+
+def test_k13_one_definition_of_the_robustness_cells_in_production_and_analysis():
+    """Merge review #3: the production layer (llm_runner.robustness_spec) and the analysis (analyze._robustness_spec)
+    derive the same robustness cells and runs from the configuration, under v11 (LS-B-t0, from the temperature-0
+    extension cells) and v12 (seed_blocks.temperature_zero), and the analysis's module constants are the v11 ones."""
+    sys.path.insert(0, os.path.join(S.ROOT, 'analysis'))
+    import analyze as Z
+    for cfg in (S.CFG, V12):
+        assert R.robustness_spec(cfg) == Z._robustness_spec(cfg)
+    assert R.robustness_spec(S.CFG) == (('LS-B-t0',), 60) == (Z.ROBUSTNESS, Z.ROBUSTNESS_RUNS)
+    assert R.robustness_spec(V12) == (R.T0_CELLS, 60)
+    assert not set(Z.EXTENSIONS) & set(Z.ROBUSTNESS) and set(Z.EXTENSIONS) == set(R.EXTENSION_CELLS)
+    with _V12Robustness(runs=60):
+        assert R.robustness_spec() == R.robustness_spec(V12) and R.robustness_cells() == R.T0_CELLS
 
 
 @_keyless
