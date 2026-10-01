@@ -37,6 +37,16 @@ executed by a pool of worker threads (workers = 1 is serial). Under one lock the
 The directory state (MODEL_STATE.json: the model, the call ceiling, the allocation and pricing rule, the first
 provider, any halt and every amendment or resolution with its reason) is written atomically.
 
+Process constraints (K12 step 3; D1: one process per model directory). The directory lock is a POSIX fcntl lock held
+per process: it excludes other processes, not threads, so all the threads of one model's work share one Coordinator
+(its RLock orders them), and two Coordinators of one directory in one process are not supported. The production layer
+is bound to one simulation module per process (`experiments.agenticcapital_production.bind`), and the code identity is
+composed once per process, so one process runs one simulation (one configuration), one model directory at a time. The
+worker threads share nothing else that is mutable and global: each run builds its market with its own schedule
+(ac_sim.market_model), each run has its own sealed backend bound to its run seed with a context-local call identity,
+the reply validation is the backend's (no per-thread transport verdict), and the redaction secrets are the
+coordinator's own.
+
 Production entry points require their preconditions: run_pilot needs a passed reliability screen for the model;
 run_confirmatory needs the model's approved frozen plan (its hash recorded by approve_plan and verified on
 loading) and a passed screen, and takes its seeds only from the plan. run_cell is the low-level interface the
@@ -181,11 +191,11 @@ def _current_record_files(out_dir):
                   if ('.journal.jsonl' in p or '.calllog.jsonl' in p) and '.torn-' not in p)
 
 
-_SECRETS = set()
-
-
-def _secrets():
-    s = set(_SECRETS)
+def _secrets(registered=()):
+    """The secrets a receipt is redacted of: those registered with one coordinator (the keys its client factories
+    carry; K12 step 3: per coordinator, never a module-global set shared by every coordinator in the process) and the
+    environment's key."""
+    s = set(registered)
     if os.environ.get('OPENROUTER_API_KEY'):
         s.add(os.environ['OPENROUTER_API_KEY'])
     return [x for x in s if isinstance(x, str) and len(x) >= 8]
@@ -442,6 +452,14 @@ class Coordinator:
         self.reserved_calls, self.inflight_usd, self.owners = 0, 0.0, set()
         self.standalone_inflight = 0
         self.sessions = None              # K12 (b): {condition: the conformance gate's session spec}, set by the gate
+        self.secrets = set()              # K12 step 3: the keys of this coordinator's client factories (register_secrets)
+
+    def register_secrets(self, client_factory):
+        """Register the keys a client factory carries (client_for(key=...)) for this coordinator's redaction."""
+        keys = getattr(client_factory, 'secrets', ())
+        if keys:
+            with self.lock:
+                self.secrets |= set(keys)
 
     def expect_sessions(self, specs):
         """K12 (b): the sessions production work in this directory must run under, {condition: (spec, profile)}, from
@@ -621,7 +639,8 @@ class Coordinator:
         so the event holds the same redacted dict), refuses a reply containing one, settles the cost under the
         request's own pricing revision, and marks an invalid accounting value or a settled cost above the reservation,
         which after_receipt or after_error turns into a halt."""
-        secrets = _secrets()
+        with self.lock:
+            secrets = _secrets(self.secrets)
         out = {}
         if secrets:
             if isinstance(recv.get('reply'), str) and any(s in recv['reply'] for s in secrets):
@@ -834,6 +853,7 @@ class Coordinator:
             return dict(status='ceiling', cell=cell, seed=seed, recorded=self.calls_recorded,
                         ceiling=self.state.get('call_ceiling'), run_cap=new_cap)
         try:
+            self.register_secrets(client_factory)
             client = client_factory()
             DC.bind_run(client, seed)                  # K12 (a), R15: the sealed backend is bound to this run's seed
             if not fixture and self.sessions is not None:   # K12 (b): this worker's session, before its first call
@@ -1406,8 +1426,8 @@ def backend_for(profile, key=None, transport=None, endpoint_snapshot=None):
     backend (provider pinned, fallbacks off). Either is built from a deep, JSON-plain copy of the profile and checked
     against the pinned endpoint's frozen snapshot before any call. The profile may use only the configuration's
     declared keys; the instruction sentence must be the configuration's; a reasoning setting must use the declared
-    values. The key is read from OPENROUTER_API_KEY when a call is made unless one is passed, and is registered for
-    redaction."""
+    values. The key is read from OPENROUTER_API_KEY when a call is made unless one is passed; the backend redacts it
+    from every reply's metadata, and a client factory carries it for its coordinator's own redaction (client_for)."""
     frozen = canonical(profile)
     unknown = sorted(set(frozen) - set(S.CFG['llm']['profile_keys']) - set(S.CFG['llm']['optional_profile_keys']))
     if unknown:
@@ -1416,8 +1436,6 @@ def backend_for(profile, key=None, transport=None, endpoint_snapshot=None):
         raise ValueError('the profile\'s instruction sentence is not the configuration\'s')
     if frozen.get('reasoning') is not None:
         _check_reasoning(frozen['reasoning'])
-    if key:
-        _SECRETS.add(key)
     from augment.backends import openrouter as OR
     cls = OR.JevBackend if 'jev_instruction' in frozen else OR.ChatBackend
     return cls.from_profile(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot)
@@ -1433,13 +1451,12 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     it to the run's seed. The factory is a production one only with the real transport and snapshot;
     with a scripted transport or snapshot its runs are fixtures."""
     frozen = canonical(profile)
-    if key:
-        _SECRETS.add(key)
 
     def factory():
         return DC.MediatedClient(backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot),
                                 canonical(frozen))
     factory.production = transport is None and endpoint_snapshot is None
+    factory.secrets = frozenset({key}) if key else frozenset()     # registered with the coordinator that uses it
     return factory
 
 
