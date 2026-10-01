@@ -1375,6 +1375,31 @@ def test_a_plan_is_approved_only_for_its_cohort_s_pilot():
         Z.FREEZE_MARKER = saved_marker; os.remove(marker.name)
 
 
+# ------------------------------------------------------------------------------------ K12: the harness convergence
+def test_k12_a_plan_approved_under_one_params_digest_refuses_runs_under_another():
+    """K12 (c): the execution identity names the seal's params_digest and context_digest; the approval records the
+    params_digest, and runs under another one (or an approval that records none, in production) are refused."""
+    from augment.backends import openrouter as OR
+    orig = OR.load_snapshot; OR.load_snapshot = lambda slug, directory=None: SNAP_OK
+    try:
+        ident = R.execution_identity(CHAT); be = R.backend_for(CHAT)
+        assert ident['params_digest'] == be.params_digest == ident['effective']['params_digest']
+        assert ident['context_digest'] == be.context_digest
+        other = R.execution_identity(dict(CHAT, max_tokens=9))
+        assert other['params_digest'] != ident['params_digest']
+    finally:
+        OR.load_snapshot = orig
+    R.check_approved_digest({'params_digest': ident['params_digest']}, ident)
+    R.check_approved_digest({'params_digest': None}, None)                       # a fixture approval and fixture runs
+    for ap, now in (({'params_digest': ident['params_digest']}, other), ({}, ident),
+                    ({'params_digest': ident['params_digest']}, None)):
+        try:
+            R.check_approved_digest(ap, now)
+            raise AssertionError('runs under another params_digest were accepted')
+        except R.IdentityConflict:
+            pass
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
     failed = 0
