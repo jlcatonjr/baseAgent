@@ -961,7 +961,7 @@ def test_the_pinned_harness_includes_the_backends_and_their_snapshots():
         assert f in ID.HARNESS_FILES and f in S.CODE_ID['harness_files']
     snaps = [f for f in S.CODE_ID['harness_files'] if f.startswith('augment/backends/snapshots/')]
     assert snaps and all(f.endswith('.endpoints.json') for f in snaps)
-    assert S.CODE_ID['harness_commit'] == 'aa388d3bbf4ba23410834c14a4e12d0920c1e847'
+    assert S.CODE_ID['harness_commit'] == '4112786e547a5be7ee235f7179ddf1a87e04381a'
     assert S.CODE_ID['harness_head'] == S.CODE_ID['harness_commit']
 
 
