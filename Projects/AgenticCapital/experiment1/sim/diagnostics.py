@@ -31,7 +31,8 @@ from scipy import stats
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
-from experiments.agenticcapital_production import calllog as CL   # the durable call record (the production layer, K9)
+import experiments.agenticcapital_production as PRODUCTION   # the durable call record, through the production
+                                                           # layer's entry point (K9; K12 step 4)
 
 WHICH = ('asc1', 'asc2', 'desc')
 
@@ -103,8 +104,8 @@ def run_reversed_menu(states, client, record_path, minimum=10, retries=S.CFG['ll
     for half, start, opp in states:
         asks = [hashlib.sha256(S.state_prompt(start, opp, descending=(w == 'desc'))[0].encode()).hexdigest() for w in WHICH]
         items.append([half, _state_id(start, opp), hashlib.sha256(S.canon(opp).encode()).hexdigest(), asks])
-    log = CL.CallLog(record_path, dict(kind='reversed-menu diagnostic', model=dict(client.profile),
-                                        states=CL.item_set_hash(items), n_states=len(items),
+    log = PRODUCTION.call_record(record_path, dict(kind='reversed-menu diagnostic', model=dict(client.profile),
+                                        states=PRODUCTION.item_set_hash(items), n_states=len(items),
                                         fixture=bool(fixture), cohort=cohort),
                      code_files=[__file__], gate=gate)
     rows = []

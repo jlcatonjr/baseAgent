@@ -4,8 +4,9 @@ The identity is composed of three parts, each recomputed by the same check:
   * science (from the simulation's `science_identity()`): the hashes of `ac_sim.py`, the prompts, the configuration
     and the science modules beside them (`sim_modules`);
   * production: the hash of every file of this package (`production_files`), which lives in the pinned harness;
-  * harness: the declared commit, the verified checkout head, and the hashes of the harness files the simulation
-    imports and of the frozen endpoint snapshots the backends check profiles against.
+  * harness: the declared commit, the verified checkout head, and the hashes of the harness files the simulation and
+    this package read (HARNESS_FILES: the market, the mediation layer, the backends and, since K12, the uniformity
+    checks, the uniformity manifest and its policy pin) and of the frozen endpoint snapshots.
 The parts are merged into one flat dictionary (their keys are disjoint), which is `ac_sim.CODE_ID`: the same object is
 written into every run's start event, compared by replay and resumption, hashed into `code_sha` (screens, plans,
 execution identities, cohorts) and rechecked, part by part, by `require_verified_harness()` before paid work. A change
@@ -21,7 +22,11 @@ import subprocess
 HARNESS_FILES = ('models/zi_traders.py', 'augment/llm_choice.py', 'augment/manager.py', 'augment/caveat.py',
                  'augment/harness.py', 'baseagent/agent.py', 'baseagent/capability.py', 'baseagent/model.py',
                  'baseagent/scheduler.py', 'augment/backends/__init__.py', 'augment/backends/openrouter.py',
-                 'augment/backends/reply.py')
+                 'augment/backends/reply.py',
+                 # K12: the receipt and manifest checks, the uniformity manifest and its out-of-manifest policy pin, which
+                 # the production layer now reads (the drift reader, the conformance gate, the session assertion)
+                 'augment/backends/uniformity.py', 'augment/backends/uniformity_manifest.py',
+                 'experiments/harness/llm_uniformity.json', 'experiments/harness/uniformity_policy_pin.py')
 HARNESS_DIRS = ('augment/backends/snapshots',)   # the frozen endpoint snapshots the backends check profiles against
 PRODUCTION_DIR = 'experiments/agenticcapital_production'   # this package, inside the pinned harness checkout
 PARTS = {'science': ('ac_sim', 'prompts', 'config', 'sim_modules'),

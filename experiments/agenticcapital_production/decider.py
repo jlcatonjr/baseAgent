@@ -1,5 +1,6 @@
-"""The one decider call of Experiment 1's LLM arm, and the model clients (moved unchanged from `ac_sim.py` v11, K9
-step 3; K-a).
+"""The one decider call of Experiment 1's LLM arm, and the model clients (moved from `ac_sim.py` v11 in K9 step 3, K-a;
+changed in K12: the sealed backend behind the mediated client, the run seed and call identity, the backend's own reply
+validation, and `make`, the one constructor of a run's decider).
 
 The simulation renders the prompt (its text and hash) and classifies the reply; everything between is here, behind
 `Decider.decide(ctx, text, ps) -> (reply, meta, attempts, rid)`:
@@ -15,6 +16,7 @@ The simulation renders the prompt (its text and hash) and classifies the reply; 
 When the model cannot be reached after the declared retries, or the call cap or the gate refuses, `decide` raises
 InfrastructureInterrupt (not a model decision). The decider also writes the run's limits and runtime when a fresh
 journal starts, and is the sink of the run's events (from `journal_from` on)."""
+import contextlib
 import time
 from collections import defaultdict
 
@@ -35,8 +37,9 @@ class InfrastructureInterrupt(Exception):
 
 
 class Decider:
-    """The production side of one run's model decisions (built by the simulation's Run from its client, journal,
-    call cap, gate and first request id; attached to the run, which the gate and InfrastructureInterrupt receive)."""
+    """The production side of one run's model decisions (built by `make` from its client, journal, call cap, gate and
+    first request id; the simulation's Run receives it and attaches itself, and the gate and InfrastructureInterrupt
+    receive the run)."""
     def __init__(self, client, journal=None, journal_from=0, max_calls=None, gate=None, next_rid=1):
         self.client = client; self.journal = journal; self.journal_from = journal_from
         self.max_calls = max_calls; self.gate = gate
@@ -104,7 +107,8 @@ class Decider:
             self.calls_session += 1
             t0 = time.time()
             try:
-                res = cl.ask(aid, oid, ps, text)
+                with call_identity(cl, aid, ctx['p'], rid):   # R15: the seed's call identity (agent, period, request id)
+                    res = cl.ask(aid, oid, ps, text)
             except S.ReplayMismatch:
                 raise
             except Exception as exc:                  # noqa: BLE001  (a transport failure is infrastructure)
@@ -144,7 +148,38 @@ class Decider:
             raise science().ReplayMismatch('the resumed run never reached the interrupted opportunity')
 
 
+def make(client=None, journal=None, journal_from=0, max_calls=None, gate=None, next_rid=1):
+    """K12 step 4 (K-a): the production layer's one constructor of a run's decider, from the parts it hides (the
+    client, the journal and the first event it receives, the call cap, the coordinator's gate, the first request id).
+    None for a run with neither a client nor a journal (a rule-based run). The simulation's Run receives the decider;
+    it never constructs one (given the parts instead, it hands them here)."""
+    if client is None and journal is None:
+        return None
+    return Decider(client, journal=journal, journal_from=journal_from, max_calls=max_calls, gate=gate, next_rid=next_rid)
+
+
 # ------------------------------------------------------------------------------------------------ clients
+def _live(client):
+    return client.live if isinstance(client, RecordedClient) else client
+
+
+def bind_run(client, run_seed):
+    """K12 (a), R15: bind the client's sealed backend to the run's seed (once per run; the same seed again is a no-op, so
+    a resumed run binds again). A client without a sealed backend (a scripted fixture) needs none."""
+    fn = getattr(_live(client), 'bind_run', None)
+    if fn is not None:
+        fn(run_seed)
+
+
+def call_identity(client, aid, period, number):
+    """K12 (a), R15: the context in which one call is made, binding its identity (the trader, the period and the call
+    number: the run-unique request id, which a resumed run continues from its journal) for the sealed backend's seed
+    rule; context-local, so concurrent worker threads never see each other's identity. A no-op without a sealed
+    backend."""
+    fn = getattr(_live(client), 'call_identity', None)
+    return fn(aid, period, number) if fn is not None else contextlib.nullcontext()
+
+
 class _Ok:
     __slots__ = ('is_ok', 'value', 'error', 'meta')
 
@@ -152,9 +187,31 @@ class _Ok:
         self.is_ok = True; self.value = text; self.error = None; self.meta = meta
 
 
+# K12 (f): the reply fields whose invalidity the coordinator treats as an accounting halt (round 7). The sealed backend
+# validates the raw response itself (augment/backends/openrouter.py): a usage field it finds invalid is omitted from
+# `meta` and named in `meta['usage_invalid']`; a decisions-model distribution that is not one over the offered options
+# is dropped and named in `meta['reply_invalid']`. Both halt (the round-7 rule). A choice outside
+# the options (`reply_invalid: ['choice']`) is an empty, unusable reply, not a halt (R8).
+HALTING_REPLY_FIELDS = ('distribution',)
+
+
+def invalid_response(meta):
+    """The reason a successful reply's metadata is an invalid response (round 7), or None."""
+    if not isinstance(meta, dict):
+        return None
+    bad = meta.get('usage_invalid')
+    if bad:
+        return f'usage fields reported with invalid values: {sorted(map(str, bad))}'
+    bad = [f for f in (meta.get('reply_invalid') or ()) if f in HALTING_REPLY_FIELDS]
+    if bad:
+        return 'decisions probabilities that are not a distribution over the offered options'
+    return None
+
+
 class _InvalidUsage:
-    """A reply whose raw usage or metadata the transport found invalid (round 7): recorded as an error receipt of kind
-    invalid-usage, which the coordinator settles at the reservation and turns into an accounting halt."""
+    """A reply whose usage or metadata the sealed backend found invalid (round 7; K12 (f): `meta['usage_invalid']`, or a
+    halting `meta['reply_invalid']` field): recorded as an error receipt of kind invalid-usage, which the coordinator
+    settles at the reservation and turns into an accounting halt."""
     __slots__ = ('is_ok', 'value', 'error', 'meta')
 
     class _E:
@@ -201,17 +258,29 @@ class RecordedClient:
 
 class MediatedClient:
     """Each trader's calls go through the harness's mediation layer (augment.manager.CapabilityManager): one
-    ModelAccess capability per trader; the backend is reached only through it. Errors come back as the harness's
+    ModelAccess capability per trader; the backend is reached only through it. K12 (a): the backend is the harness's
+    sealed backend (augment/backends/openrouter.py, `from_profile`), kept here as `backend` only for what the
+    production layer asks of the seal itself (its digests for assert_session, the run seed, the call identity), never
+    for a call. Errors come back as the harness's
     Ask errors (rate-limited, refused, backend-unavailable), which the decider treats as infrastructure. `profile`
     is the frozen model profile the backend implements. An optional per-trader budget is the harness's own: it
     counts successful mediated calls (a backend failure is not charged). restore_usage() charges a resumed client in
     that same unit, so a restart neither refreshes nor shrinks a trader's allowance. Paid runs set no per-trader
     budget; the run's call cap (all attempts) is the cost control."""
-    def __init__(self, backend, profile, budget=None, usage_check=None):
+    def __init__(self, backend, profile, budget=None):
         from augment.manager import CapabilityManager
         self.manager = CapabilityManager(backend); self.caps = {}; self.budget = budget
+        self.backend = backend
         self.profile = dict(profile); self.used = defaultdict(int)
-        self.usage_check = usage_check               # round 7: the validating transport's per-call verdict
+
+    def bind_run(self, run_seed):
+        fn = getattr(self.backend, 'bind_run', None)
+        if fn is not None:
+            fn(run_seed)
+
+    def call_identity(self, aid, period, number):
+        fn = getattr(self.backend, 'call_identity', None)
+        return fn(aid, period, number) if fn is not None else contextlib.nullcontext()
 
     def restore_usage(self, successes_by_aid):
         for aid, k in successes_by_aid.items():
@@ -222,8 +291,6 @@ class MediatedClient:
         if cap is None:
             b = None if self.budget is None else max(0, self.budget - self.used[aid])
             cap = self.caps[aid] = self.manager.grant(aid, budget=b)
-        if self.usage_check is not None:
-            self.usage_check.take()                  # clear any stale verdict of this thread
-        res = cap.ask(text)
-        bad = self.usage_check.take() if self.usage_check is not None else None
+        res = cap.ask(text)                          # inside the caller's call_identity, on this same thread
+        bad = invalid_response(getattr(res, 'meta', None)) if getattr(res, 'is_ok', False) else None
         return _InvalidUsage(bad) if bad else res

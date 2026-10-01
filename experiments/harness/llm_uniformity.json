@@ -564,6 +564,9 @@
     "python ChatBackend/JevBackend": "covered: seal (message structure included), digests (K1 X1-X3); check_manifest and assert_session (K1 X4-X5) cover the chat entries of this manifest only",
     "jev (typesafe/jev-1.13)": "NOT in this manifest: a declared condition (decisions API, no sampling parameters); check_manifest and assert_session do not cover it; the K2 preflight records its digests",
     "node makeChatBackend strictProfile": "request parameters match the Python ChatBackend (tests/test_request_parity_py_node.py, K1 X6) and the profile VALUES are range-checked; NO endpoint-snapshot check, NO supported_parameters check and NO seal on the node side",
-    "node battery default path": "NOT covered: frozen byte-identical for battery reproducibility (golden test)"
+    "node battery default path": "NOT covered: frozen byte-identical for battery reproducibility (golden test)",
+    "declared_outside": [
+      {"slug": "typesafe/jev-1.13", "backend": "jev", "conditions": ["core"]}
+    ]
   }
 }

@@ -1,6 +1,8 @@
 # K12: Production-layer convergence, T=0 screening, and the harness-a12-v2 tag
 
-- **Parent:** `00-metaplan.md` · **Date:** 2026-10-01 · **Status:** IN PROGRESS
+- **Parent:** `00-metaplan.md` · **Date:** 2026-10-01 · **Status:** IN PROGRESS. Steps 2 to 5 are implemented on the
+  branch `ac-k12-converge` (not merged, not pushed); the layers and the decisions for Kevin are in
+  `K12-revision-breadcrumbs.md`. Step 6 onwards are pending.
 - **Source:** Kevin's letter (30 September, evening): T=0 additions agreed, gemma agreed, interim pin approved,
   spec v2.9/v0.8 to come. Jim (2026-10-01): screen at both temperatures (R25); proceed.
 

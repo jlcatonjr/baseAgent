@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""llm_runner.py v11, moved from Experiment 1's sim/ into the harness (K9 step 3, unchanged in behaviour but for
-K-c, a handle's kind instead of its class, and K-d, the approved plan recorded relative to the model directory):
+"""llm_runner.py v11, moved from Experiment 1's sim/ into the harness (K9 step 3, unchanged in behaviour then but for
+K-c, a handle's kind instead of its class, and K-d, the approved plan recorded relative to the model directory) and
+converged onto the harness in K12 (the sealed backends, the conformance gate and session assertion, the params digest,
+the drift reader, endpoint_tariff, screening at both temperatures, R28; see K12-revision-breadcrumbs.md):
 the paid-run coordinator and writer (spec Part B), one model at a time (round-6 and round-7 repairs:
 production entry points that build their own clients and check their authorizations under the directory lock; a
 screen recomputed from its record; cohorts binding handles, results, pilots and plans; pricing revisions bound to
@@ -37,6 +39,16 @@ executed by a pool of worker threads (workers = 1 is serial). Under one lock the
 The directory state (MODEL_STATE.json: the model, the call ceiling, the allocation and pricing rule, the first
 provider, any halt and every amendment or resolution with its reason) is written atomically.
 
+Process constraints (K12 step 3; D1: one process per model directory). The directory lock is a POSIX fcntl lock held
+per process: it excludes other processes, not threads, so all the threads of one model's work share one Coordinator
+(its RLock orders them), and two Coordinators of one directory in one process are not supported. The production layer
+is bound to one simulation module per process (`experiments.agenticcapital_production.bind`), and the code identity is
+composed once per process, so one process runs one simulation (one configuration), one model directory at a time. The
+worker threads share nothing else that is mutable and global: each run builds its market with its own schedule
+(ac_sim.market_model), each run has its own sealed backend bound to its run seed with a context-local call identity,
+the reply validation is the backend's (no per-thread transport verdict), and the redaction secrets are the
+coordinator's own.
+
 Production entry points require their preconditions: run_pilot needs a passed reliability screen for the model;
 run_confirmatory needs the model's approved frozen plan (its hash recorded by approve_plan and verified on
 loading) and a passed screen, and takes its seeds only from the plan. run_cell is the low-level interface the
@@ -50,6 +62,8 @@ from . import identity as ID
 from . import journal as J
 from . import decider as DC
 from . import plans as PLANS
+from . import conformance as CF
+from augment.backends import uniformity as U   # K12: the harness's receipt and manifest checks (pinned harness files)
 
 S = science()                                   # the experiment's simulation (bound when ac_sim was imported)
 
@@ -94,6 +108,12 @@ class DirectoryBusy(Exception):
 
 class PreconditionMissing(Exception):
     """A production entry point was called without its required artifact (a passed screen, an approved plan)."""
+
+
+class NonConforming(PreconditionMissing):
+    """K12 (e): the conformance gate refused: the uniformity manifest does not pass check_manifest under the approved
+    policy pin, or the model's profile has no entry in it for the condition of the work (and is not a model the
+    manifest declares outside itself)."""
 
 
 class UnknownHandleKind(RuntimeError):
@@ -173,11 +193,11 @@ def _current_record_files(out_dir):
                   if ('.journal.jsonl' in p or '.calllog.jsonl' in p) and '.torn-' not in p)
 
 
-_SECRETS = set()
-
-
-def _secrets():
-    s = set(_SECRETS)
+def _secrets(registered=()):
+    """The secrets a receipt is redacted of: those registered with one coordinator (the keys its client factories
+    carry; K12 step 3: per coordinator, never a module-global set shared by every coordinator in the process) and the
+    environment's key."""
+    s = set(registered)
     if os.environ.get('OPENROUTER_API_KEY'):
         s.add(os.environ['OPENROUTER_API_KEY'])
     return [x for x in s if isinstance(x, str) and len(x) >= 8]
@@ -215,6 +235,30 @@ def _redact_meta(meta, secrets):
             elif isinstance(v, (dict, list)):
                 hit = _redact_meta(v, secrets) or hit
     return hit
+
+
+def service_verdict(meta, expected, pinned):
+    """K12 (d): the drift reader's verdict on one successful receipt, as (missing, unexpected) field lists.
+
+    `missing` is Kevin's unreported-identity rule, exactly (service.unreported_identity): a pinned backend may leave a
+    field unreported (counted, not decisive); an unpinned one (the decisions-only model) must report both. `unexpected`
+    comes from the harness's uniformity.check_receipt against the expected service (the snapshot's provider name, with
+    the declared provider aliases, and the profile's slug): a REPORTED field that is not the expected one. Values count
+    as reported only as non-empty strings after stripping (service.valid; round 7), so the strings are normalized before
+    check_receipt sees them. Kevin's model rule also accepts a declared model alias and a -YYYY-MM-DD version suffix,
+    which check_receipt does not know; a model check_receipt calls a mismatch is accepted when service.model_matches
+    accepts it, so the verdict is the one the service rule gave before (service.unexpected_service). With no expected
+    service (no execution identity recorded: fixtures) only `missing` applies."""
+    meta = meta if isinstance(meta, dict) else {}
+    missing = SV.unreported_identity(meta, pinned)
+    if not expected:
+        return missing, []
+    plain = {f: (meta.get(f) if SV.valid(meta.get(f)) else None) for f in ('provider', 'model', 'system_fingerprint')}
+    names = [expected['provider']] + [a for a in (expected.get('provider_aliases') or ()) if a != expected['provider']]
+    v = U.check_receipt(plain, {'provider_names': names, 'slug': expected['model']}, require_report=not pinned)
+    unexpected = [f for f in SV.FIELDS if f in v['mismatch'] and not (
+        f == 'model' and SV.model_matches(plain['model'], expected['model'], expected.get('model_aliases') or ()))]
+    return missing, unexpected
 
 
 def canonical(profile):
@@ -285,6 +329,8 @@ def _settle_receipt(pricing, reserve, recv):
     was reached ('denied'); else the reservation ('reservation'). An unreported priced component is never read as
     zero."""
     meta = recv.get('meta') if isinstance(recv.get('meta'), dict) else {}
+    if meta.get('usage_invalid'):
+        return reserve, 'invalid'                                      # K12 (f): named invalid by the sealed backend
     acct = {k: meta[k] for k in ('cost', 'prompt_tokens', 'completion_tokens') if k in meta}
     if any(not (_valid_usd(v) if k == 'cost' else _valid_tokens(v)) for k, v in acct.items()):
         return reserve, 'invalid'
@@ -297,7 +343,7 @@ def _settle_receipt(pricing, reserve, recv):
         return (acct.get('prompt_tokens', 0) * pricing['input_usd_per_mtok']
                 + acct.get('completion_tokens', 0) * pricing['output_usd_per_mtok']) / 1e6, 'tokens'
     if 'err' in recv and recv['err'].get('kind') == 'invalid-usage':
-        return reserve, 'invalid'                                      # caught at the transport (round 7)
+        return reserve, 'invalid'                                      # caught by the mediated client (round 7; K12 (f))
     if 'err' in recv and recv['err'].get('kind') in J.MEDIATION_DENIALS:
         return 0.0, 'denied'                                           # denied before the provider was reached
     return reserve, 'reservation'
@@ -407,6 +453,55 @@ class Coordinator:
         self.calls_recorded, self.usd_recorded = recorded_usage(out_dir)
         self.reserved_calls, self.inflight_usd, self.owners = 0, 0.0, set()
         self.standalone_inflight = 0
+        self.sessions = None              # K12 (b): {condition: the conformance gate's session spec}, set by the gate
+        self.secrets = set()              # K12 step 3: the keys of this coordinator's client factories (register_secrets)
+
+    def _unreachable_tariff(self):
+        """F4: whether the production model's pinned tariff has a component R28 classifies unreachable (None-safe; read
+        once from the execution identity's profile and its frozen snapshot)."""
+        if not hasattr(self, '_r28'):
+            prof = (self.state.get('execution') or {}).get('profile')
+            try:
+                from augment.backends import openrouter as OR
+                pr = OR.endpoint_tariff(OR.load_snapshot(prof['slug']), prof['provider']) if prof else {}
+            except Exception:                                   # noqa: BLE001  (no production identity: no flag)
+                pr = {}
+            self._r28 = any(k in TARIFF_UNREACHABLE for k in pr)
+        return self._r28
+
+    def register_secrets(self, client_factory):
+        """Register the keys a client factory (client_for(key=...)) or a standalone client carries (`secrets`) for this
+        coordinator's redaction."""
+        keys = getattr(client_factory, 'secrets', ())
+        if keys:
+            with self.lock:
+                self.secrets |= set(keys)
+
+    def expect_sessions(self, specs):
+        """K12 (b): the sessions production work in this directory must run under, {condition: (spec, profile)}, from
+        the conformance gate. Here, in the coordinator's thread, each profile's sealed backend (built offline) must
+        match its spec (uniformity.assert_session); every worker then asserts its own backend, bound to its run's seed,
+        before its first call (run_task). Fixture runs are not asserted."""
+        checked = {}
+        for cond, (spec, prof) in specs.items():
+            if spec.get('condition') != cond:
+                raise NonConforming(f'the session spec for {cond!r} names condition {spec.get("condition")!r}')
+            CF.assert_session(backend_for(prof), spec)
+            checked[cond] = spec
+        with self.lock:
+            self.sessions = dict(self.sessions or {}, **checked)
+
+    def assert_worker_session(self, client, condition, run_seed):
+        """K12 (b), in the worker's thread: the client's sealed backend, bound to `run_seed`, is the session the gate
+        admitted for `condition` (its params_digest and context_digest, and the run seed); raises before any call."""
+        with self.lock:
+            spec = (self.sessions or {}).get(condition)
+        if spec is None:
+            raise NonConforming(f'no conformance session was admitted for condition {condition!r}')
+        be = getattr(DC._live(client), 'backend', None)
+        if be is None:
+            raise U.UniformityError('the production client exposes no sealed backend to assert')
+        return CF.assert_session(be, spec, run_seed=run_seed)
 
     def _rebuild(self):
         """Rounds 6 and 7: whenever the directory is opened, the ledger and the service identity are recomputed from
@@ -444,16 +539,17 @@ class Coordinator:
                                              f"({r['cost_source']}) is not the one its metadata and pricing revision give")
                 if p not in current:                     # earlier cohorts: in the ledger, resolved, never a new halt
                     continue
-                if r.get('usage_invalid') or r.get('bound_exceeded') or (r.get('err') or {}).get('kind') == 'invalid-usage':
+                if r.get('usage_invalid') or r.get('bound_exceeded') or r.get('usage_unreachable') or \
+                        (r.get('err') or {}).get('kind') == 'invalid-usage':
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: an accounting halt")
                 if 'err' in r:
                     continue
                 meta = r.get('meta') if isinstance(r.get('meta'), dict) else None
-                missing = SV.unreported_identity(meta, self.pinned)
+                missing, unexpected = service_verdict(meta, expected, self.pinned)          # K12 (d)
                 if missing:
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: no reported {missing} from an unpinned backend")
                 pair = [meta.get('provider'), meta.get('model')] if meta else [None, None]
-                if SV.unexpected_service(pair, expected):
+                if unexpected:
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: served by {pair}, not the expected {expected}")
                 pairs.append(pair)
         conflict = SV.service_conflicts([pairs])
@@ -560,8 +656,11 @@ class Coordinator:
         so the event holds the same redacted dict), refuses a reply containing one, settles the cost under the
         request's own pricing revision, and marks an invalid accounting value or a settled cost above the reservation,
         which after_receipt or after_error turns into a halt."""
-        secrets = _secrets()
+        with self.lock:
+            secrets = _secrets(self.secrets)
         out = {}
+        if unreachable_usage(recv.get('meta')):
+            out['usage_unreachable'] = True              # R28: usage the seal cannot trigger; after_receipt halts
         if secrets:
             if isinstance(recv.get('reply'), str) and any(s in recv['reply'] for s in secrets):
                 raise SecretInReply('a reply contained the API key; its receipt was not written')
@@ -576,6 +675,11 @@ class Coordinator:
             c, src = _settle_receipt(self.state['pricing_revisions'][req['pricing_rev']], r, recv)
             self.inflight_usd -= r; self.usd_recorded += c
             out.update(cost=c, cost_source=src)
+            if src != 'reported' and 'err' not in recv and self._unreachable_tariff():
+                # F4 (flag, no halt): the R28 cost guard sees a cache-write or web-search surcharge only in the provider's
+                # reported cost; a 'tokens' or 'reservation' settlement of a model whose tariff has unreachable
+                # components cannot see it, so the receipt says so.
+                out['cost_unreported_r28'] = True
             if src == 'invalid':
                 out['usage_invalid'] = True
             if src in ('reported', 'tokens') and c > r + 1e-12:
@@ -587,7 +691,7 @@ class Coordinator:
         raise exc(f'{where}: {reason}')
 
     def after_error(self, run, recv):
-        """After an error receipt is on disk (round 7): an invalid response caught at the transport (a present usage
+        """After an error receipt is on disk (round 7): an invalid response caught by the mediated client (a present usage
         field that is invalid, or decisions-model probabilities outside the offered options) halts the directory,
         whether or not the directory is priced."""
         if recv.get('usage_invalid') or (recv.get('err') or {}).get('kind') == 'invalid-usage':
@@ -606,17 +710,18 @@ class Coordinator:
         where = f"{(getattr(run, 'run_info', None) or {}).get('cell')} seed {getattr(run, 'seed', None)}, request {recv['rid']}"
         with self.lock:
             acct = [x for x, flag in (('an invalid accounting value', recv.get('usage_invalid')),
-                                      (f"a settled cost {recv.get('cost')} above its reservation", recv.get('bound_exceeded')))
+                                      (f"a settled cost {recv.get('cost')} above its reservation", recv.get('bound_exceeded')),
+                                      (f"cache or web-search usage {unreachable_usage(meta)} the sealed request cannot trigger",
+                                       recv.get('usage_unreachable')))
                     if flag]
             if acct:
                 self._halt('; '.join(acct), where, AccountingHalt)
             cohort = self._handle_cohort(run)
             if cohort is not None and cohort != self.state.get('cohort', 1):
                 return
-            missing = SV.unreported_identity(meta, self.pinned)
             got = [meta.get('provider'), meta.get('model')] if meta else [None, None]
             expected = (self.state.get('execution') or {}).get('expected_service')
-            unexpected = SV.unexpected_service(got, expected)
+            missing, unexpected = service_verdict(meta, expected, self.pinned)             # K12 (d)
             first = dict(self.state.get('served_by') or {'provider': None, 'model': None})
             conflict = SV.service_conflicts([[[first['provider'], first['model']]], [got]])
             if missing or unexpected or conflict:
@@ -719,9 +824,20 @@ class Coordinator:
                  amend_reason=None, fixture=False):
         # Round 6: a client that is not the production builder's (client_for with the real transport) runs only as a
         # fixture, and that status is recorded when the run starts and never upgraded.
+        if fixture:
+            refuse_production_fixture(client_factory)            # F1: never a production factory labelled a fixture
         fixture = fixture or not getattr(client_factory, 'production', False)
+        spec = None
         if not fixture:
             ID.require_verified_harness()
+            # K12 merge review (blocking): production work runs only under a session the conformance gate admitted for
+            # the cell's condition (the entry points admit it after the screen and the gate). A production client handed
+            # to run_cell, run_interleaved or Coordinator.run without one is refused before anything is read, written or
+            # asked: there is no production path around the gate.
+            spec = (self.sessions or {}).get(condition_of_cell(cell))
+            if spec is None:
+                raise NonConforming(f'production work on {cell} needs a session admitted by the conformance gate for '
+                                    f'condition {condition_of_cell(cell)!r}; use a production entry point')
         want = manifest(profile, cell, phase, seed, periods)
         base = os.path.join(self.out_dir, _key(want))
         rpath, jpath = base + '.result.json', base + '.journal.jsonl'
@@ -739,6 +855,8 @@ class Coordinator:
                                        f"this request is {'a fixture' if fixture else 'production'}")
             if rec['violations']:
                 raise InvalidExecution(f'{_key(want)} was published as invalid: {rec["violation_detail"][:3]}')
+            if spec is not None:                       # adopted only if made under the admitted session's digest
+                _check_adopted(os.path.join(self.out_dir, rec['journal']), spec, _key(want))
             return dict(status='complete', cell=cell, seed=seed)
         fresh = not (os.path.exists(jpath) and os.path.getsize(jpath) > 0)
         if not fresh and _unstarted(jpath):
@@ -751,6 +869,8 @@ class Coordinator:
             diff = _differences(want, manifest_of_start(start))
             if diff:
                 raise IdentityConflict(f'{_key(want)}: the journal records a different run: {diff}')
+            if spec is not None:                       # published or continued only under the admitted digest
+                _check_adopted(jpath, spec, _key(want))
             # Round 7: provenance on continuation. An injected client cannot continue (or publish) a production journal;
             # a fixture journal stays a fixture whoever finishes it, and a production request cannot publish it.
             recorded_fixture = bool(st['limits'].get('fixture'))
@@ -774,18 +894,25 @@ class Coordinator:
             return dict(status='ceiling', cell=cell, seed=seed, recorded=self.calls_recorded,
                         ceiling=self.state.get('call_ceiling'), run_cap=new_cap)
         try:
+            self.register_secrets(client_factory)
+            client = client_factory()
+            if fixture:
+                refuse_production_fixture(client)                # F1: a fixture's client must not reach the provider
+            DC.bind_run(client, seed)                  # K12 (a), R15: the sealed backend is bound to this run's seed
+            if not fixture:                            # K12 (b): this worker's session, before its first call
+                self.assert_worker_session(client, condition_of_cell(cell), seed)
             if fresh:
                 j = J.Journal(jpath)
                 try:
                     S.run_one(want['world'], S.llm_arm(CELLS[cell]['arm'], profile), want['Q'], seed,
-                              client=client_factory(), journal=j, max_calls=new_cap, periods=want['periods'],
-                              grid_step=want['grid_step'], gate=self,
+                              decider=DC.make(client=client, journal=j, max_calls=new_cap, gate=self),   # K12 step 4
+                              periods=want['periods'], grid_step=want['grid_step'],
                               run_info={'cell': cell, 'phase': phase, 'cohort': self.state.get('cohort', 1)},
                               fixture=fixture)
                 finally:
                     j.close()
             else:
-                J.resume_from_journal(jpath, client_factory(), max_calls=new_cap, amend_reason=amend_reason, gate=self)
+                J.resume_from_journal(jpath, client, max_calls=new_cap, amend_reason=amend_reason, gate=self)
         except DC.InfrastructureInterrupt as stop:
             return dict(status='halted', cell=cell, seed=seed, pending_oid=stop.pending['oid'],
                         budget=bool(stop.pending.get('budget')), gate=bool(stop.pending.get('gate')),
@@ -828,6 +955,26 @@ class Coordinator:
 
 
 # ------------------------------------------------------------------------------------------------ results
+def _receipt_digests(jpath):
+    """The params_digest of every successful receipt of a journal (None where a receipt reports none)."""
+    out = []
+    for r in J.scan_journal(jpath)[0]:
+        if r.get('j') == 'recv' and 'err' not in r:
+            out.append(r['meta'].get('params_digest') if isinstance(r.get('meta'), dict) else None)
+    return out
+
+
+def _check_adopted(jpath, spec, key):
+    """K12 merge review: a recorded production run (published, complete or interrupted) is adopted, published or
+    continued only if every successful receipt in its journal was made under the admitted session's params_digest; a
+    run made under another request (or one whose receipts state none) is refused, never adopted by a later entry point
+    (run_confirmatory's approved digest is the admitted session's)."""
+    other = sorted({str(d)[:12] for d in _receipt_digests(jpath) if d != spec['params_digest']})
+    if other:
+        raise IdentityConflict(f'{key}: the recorded run was made under params_digest {other}, not the admitted session\'s '
+                               f'{spec["params_digest"][:12]}: not adopted')
+
+
 def _served_pairs(jpath):
     pairs = set()
     for r in J.scan_journal(jpath)[0]:
@@ -927,8 +1074,44 @@ def run_interleaved(profile, seeds_by_cell, phase, client_factory, out_dir, orde
 MAX_CALLS_PER_RUN = 3600                      # the planner's cap; diagnostics and extensions use the same
 
 
-def screen_path(out_dir, cohort):
-    return os.path.join(out_dir, f'SCREEN.c{cohort}.calllog.jsonl')
+def screen_path(out_dir, cohort, condition='core'):
+    """The screen's call record for one condition (R25): the core screen keeps its name; the temperature-zero screen's
+    record is SCREEN.t0.c<cohort>.calllog.jsonl."""
+    tag = '' if condition == 'core' else f'{condition}.'
+    return os.path.join(out_dir, f'SCREEN.{tag}c{cohort}.calllog.jsonl')
+
+
+def screen_result_path(out_dir, condition='core'):
+    """The screen's result for one condition (R25): SCREEN_RESULT.json (core), SCREEN_RESULT.t0.json (temperature 0)."""
+    return os.path.join(out_dir, 'SCREEN_RESULT.json' if condition == 'core' else f'SCREEN_RESULT.{condition}.json')
+
+
+EXECUTION_KEYS = {'core': 'execution', 't0': 'extension_execution'}   # where each condition's execution identity is kept
+
+
+def profile_for_condition(profile, condition):
+    """R25: the profile the model runs under in a condition, or None when the model has no such variant. 'core' is the
+    model's own profile. 't0' is the uniformity manifest's temperature-zero entry of the same model when the manifest
+    lists the model (for claude-haiku-4.5 that is the R20 carve-out: temperature 0 sent alone, top_p at Bedrock's
+    default); otherwise none for the decisions-only model or a model that sends no temperature (Jev has no
+    temperature-zero variant), and the same profile at temperature 0 for any other (fixtures; in production such a
+    profile is not the manifest's and the conformance gate refuses it)."""
+    frozen = canonical(profile)
+    if condition == 'core':
+        return frozen
+    if condition != 't0':
+        raise NonConforming(f'unknown uniformity condition {condition!r}')
+    try:
+        t0 = CF.condition_profile(CF.load(), frozen, 't0')
+    except (OSError, ValueError):
+        # An unreadable manifest falls back to the fixture rule below. This matters for fixtures only: production work
+        # passes the conformance gate, which reads the manifest itself and refuses when it cannot (NonConforming).
+        t0 = None
+    if t0 is not None:
+        return canonical(t0)
+    if 'jev_instruction' in frozen or frozen.get('temperature') is None:
+        return None
+    return dict(frozen, temperature=0.0)
 
 
 def verify_screen(out_dir, r):
@@ -964,15 +1147,18 @@ def verify_screen(out_dir, r):
     return None
 
 
-def screen_passed(out_dir, profile, fixture=False):
+def screen_passed(out_dir, profile, fixture=False, condition='core'):
     """Rounds 6 and 7: a passed screen authorizes this model only if its result names this model, the directory's
     cohort, the current simulation identity and the same fixture status, its record's header names the same model
-    and status, and the result is the one its record gives (verify_screen)."""
-    p = os.path.join(out_dir, 'SCREEN_RESULT.json')
-    if not os.path.exists(p):
+    and status, and the result is the one its record gives (verify_screen). R25: per condition; the temperature-zero
+    screen names the model's temperature-zero profile (profile_for_condition) and the condition."""
+    p = screen_result_path(out_dir, condition)
+    frozen = profile_for_condition(profile, condition)
+    if frozen is None or not os.path.exists(p):
         return False
     r = _read_json(p); st = load_state(out_dir) or {}
-    frozen = canonical(profile)
+    if r.get('condition', 'core') != condition:
+        return False
     if not r.get('passed') or bool(r.get('fixture')) != bool(fixture) or canonical(r.get('model')) != frozen:
         return False
     if r.get('cohort') != st.get('cohort', 1) or r.get('code_sha') != code_sha():
@@ -987,32 +1173,130 @@ def screen_passed(out_dir, profile, fixture=False):
     return verify_screen(out_dir, r) is None
 
 
-def _state_checks(co, ident):
+def _state_checks(co, ident, key='execution'):
     """Production, under the directory lock: a finite allocation; the gate's pricing recipe is the one derived from
-    the pinned endpoint (after any amendment); the execution identity recorded in this cohort, if any, is the current
-    one."""
+    the pinned endpoint (after any amendment); the execution identity recorded in this cohort under `key` (the core
+    condition's, or the temperature-zero condition's, R25), if any, is the current one."""
     if not _valid_allocation(co.state.get('allocation_usd')):
         raise PreconditionMissing('production work needs a finite, positive dollar allocation for the model')
     if co.state.get('pricing') != ident['pricing']:
         raise IdentityConflict('the pricing recipe in force is not the one derived from the pinned endpoint and profile')
-    if co.state.get('execution') is not None and co.state['execution'] != ident:
-        raise IdentityConflict('the execution identity differs from the one recorded at this cohort\'s screen')
+    if co.state.get(key) is not None and co.state[key] != ident:
+        raise IdentityConflict(f'the {key} identity differs from the one recorded at this cohort\'s screen')
 
 
-def _authorize(co, frozen, fixture):
+# ------------------------------------------------------------------------------------------------ fixtures (K12 F1)
+def is_production(obj):
+    """K12 review F1: whether a client factory or a client reaches the real provider: a factory marked production
+    (client_for with the real transport and snapshot), a client marked so, or a client whose sealed backend uses the
+    default (real) transport."""
+    if obj is None:
+        return False
+    if getattr(obj, 'production', False):
+        return True
+    from augment.backends import openrouter as OR
+    for c in (obj, getattr(obj, 'live', None)):
+        be = getattr(c, 'backend', None)
+        if be is not None and getattr(be, '_transport', None) is OR.curl_transport:
+            return True
+    return False
+
+
+def refuse_production_fixture(*objs):
+    """F1: a production factory or client may not be labelled a fixture (fixture=True, offline_factory,
+    offline_factories, offline_client): that would make real paid calls with no gate, session or screen. Raised before
+    any call."""
+    for o in objs:
+        for x in (o.values() if isinstance(o, dict) else (o,)):
+            if is_production(x):
+                raise NonConforming('a production client or factory cannot run as a fixture: use the production entry '
+                                    'point, which runs the conformance gate and asserts the session')
+
+
+# ------------------------------------------------------------------------------------------------ conformance (K12)
+def condition_of_cell(cell):
+    """The uniformity condition a cell runs under: 't0' for a cell that declares temperature 0, otherwise 'core'."""
+    t = CELLS[cell].get('temperature')
+    return 't0' if t is not None and t == 0 else 'core'
+
+
+def conformance_gate(profile, condition):
+    """K12 (e): the conformance gate, a precondition of production work. The harness's uniformity manifest must pass
+    check_manifest with the approved policy pin, and the frozen profile must be exactly the manifest's entry for this
+    model and condition; the decisions-only model, which the manifest declares outside itself, is accepted for the core
+    condition only, with the digests of its own sealed backend. Returns the session spec the workers are asserted
+    against (K12 (b)): {'model', 'condition', 'params_digest', 'context_digest', 'source'}."""
+    frozen = canonical(profile)
+    if condition not in CF.CONDITIONS:
+        raise NonConforming(f'unknown uniformity condition {condition!r}')
+    try:
+        v = CF.verdict()
+    except CF.GateError as e:
+        raise NonConforming(str(e)) from None
+    if not v['ok']:
+        raise NonConforming(f"the uniformity manifest does not pass check_manifest under the approved policy pin: "
+                            f"{v['failures'][:3]}")
+    m = CF.load()
+    e = CF.entry(m, frozen, condition)
+    if e is not None:
+        return dict(model=e['model'], condition=condition, params_digest=e['params_digest'],
+                    context_digest=e['context_digest'], source='manifest')
+    if CF.declared_outside(m, frozen, condition):
+        be = backend_for(frozen)
+        return dict(model=frozen['slug'], condition=condition, params_digest=be.params_digest,
+                    context_digest=be.context_digest, source='declared outside the manifest')
+    raise NonConforming(f"the profile of {frozen.get('slug')} @ {frozen.get('provider')} is not the uniformity "
+                        f"manifest's entry for condition {condition!r}: production work refused")
+
+
+def conditions_of(cells):
+    """The uniformity conditions the cells run under, the core one always included (the model directory's execution
+    identity is the core screen's), in the declared order."""
+    used = {'core'} | {condition_of_cell(c) for c in cells}
+    return [c for c in CF.CONDITIONS if c in used]
+
+
+def _authorize(co, frozen, fixture, cells):
     """The checks every collection entry point makes after acquiring the directory lock (round 7): this model's
-    passed screen in the current cohort and, for production, a verified harness, the recorded execution identity,
-    the allocation and the recipe in force."""
+    passed screen in the current cohort FOR EVERY CONDITION THE CELLS USE (R25: the core cells need the core screen,
+    the temperature-zero cells the t0 screen) and, for production, a verified harness, the recorded execution
+    identities (the core one; the temperature-zero one for t0 cells), the allocation and the recipe in force, and the
+    conformance gate for each condition (K12 (e)), whose sessions the workers are then asserted against (K12 (b)).
+    Returns the core execution identity in production (None for fixtures)."""
     if co.state.get('halt'):
         raise Halted(co.state['halt']['reason'])
-    if not screen_passed(co.out_dir, frozen, fixture=fixture):
-        raise PreconditionMissing('the model has no passed reliability screen bound to this model, cohort and identity')
-    if not fixture:
-        ID.require_verified_harness()
-        ident = execution_identity(frozen)
-        if co.state.get('execution') is None:
-            raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
-        _state_checks(co, ident)
+    conds = conditions_of(cells)
+    for cond in conds:
+        if not screen_passed(co.out_dir, frozen, fixture=fixture, condition=cond):
+            raise PreconditionMissing(f'the model has no passed {cond} reliability screen bound to this model, cohort and '
+                                      'identity')
+    if fixture:
+        return None
+    ID.require_verified_harness()
+    ident = execution_identity(frozen)
+    if co.state.get('execution') is None:
+        raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
+    _state_checks(co, ident)
+    specs = {}
+    for cond in conds:
+        prof = profile_for_condition(frozen, cond)
+        if cond != 'core':
+            if co.state.get(EXECUTION_KEYS[cond]) is None:
+                raise PreconditionMissing(f'no {cond} execution identity was recorded at this cohort\'s {cond} screen')
+            _state_checks(co, execution_identity(prof), key=EXECUTION_KEYS[cond])
+        specs[cond] = (conformance_gate(prof, cond), prof)                       # K12 (e)
+    co.expect_sessions(specs)                                                    # K12 (b)
+    return ident
+
+
+def check_approved_digest(ap, ident):
+    """K12 (c): a plan approved under one params_digest refuses runs under another. `ap` is the recorded approval,
+    `ident` the execution identity the runs would be made under (None for fixtures, whose approval records none)."""
+    want = ap.get('params_digest')
+    have = None if ident is None else ident.get('params_digest')
+    if want != have:
+        raise IdentityConflict(f'the plan was approved under params_digest {str(want)[:12]}; the runs would be made '
+                               f'under {str(have)[:12]}: a changed request needs a new screen, pilot and approval')
 
 
 def _run_tasks(co, frozen, tasks, factory, workers, fixture, max_calls_per_run, **kw):
@@ -1023,39 +1307,57 @@ def _run_tasks(co, frozen, tasks, factory, workers, fixture, max_calls_per_run, 
     return bad[0] if bad else dict(status='complete', runs=len(tasks))
 
 
-def run_screen_for_model(profile, out_dir, offline_client=None, **coord):
+def run_screen_for_model(profile, out_dir, offline_client=None, condition='core', **coord):
     """The reliability screen (A8) with its record in the model directory, under the model's coordinator (spending,
     ceiling and service checks); SCREEN_RESULT.json is bound to the model, the cohort, the simulation identity, the
     prompt panel and the record's hash. The production screen needs a verified harness and a finite allocation,
     builds its own client from the frozen profile (client_for), derives the pricing recipe from the pinned endpoint,
     and records the model's execution identity, all under the directory lock; an injected offline_client runs only as
-    a fixture, and a fixture screen authorizes only fixture runs."""
+    a fixture, and a fixture screen authorizes only fixture runs.
+
+    R25 (screening at both temperatures): the screen runs per (model, condition). `profile` is always the model's own
+    (core) profile, which names the directory; condition 't0' screens the model's temperature-zero profile
+    (profile_for_condition: the manifest's t0 entry, for haiku the R20 carve-out; Jev has none and is refused) with its own
+    record (SCREEN.t0.c<k>.calllog.jsonl), result (SCREEN_RESULT.t0.json) and execution identity
+    (MODEL_STATE.extension_execution), on the same prompt panel."""
     SC = science_module('screen')
     frozen = canonical(profile)
+    sprof = profile_for_condition(frozen, condition)
+    if sprof is None:
+        raise NonConforming(f'the model has no {condition} variant to screen')
     fixture = offline_client is not None
+    refuse_production_fixture(offline_client)                    # F1
     ident = None
     if fixture:
         client = offline_client
     else:
         ID.require_verified_harness()
-        ident = execution_identity(frozen)
+        ident = execution_identity(sprof)
         coord['pricing'] = coord.get('pricing') or ident['pricing']
-        client = client_for(frozen)()
-    if canonical(getattr(client, 'profile', None)) != frozen:
+        client = client_for(sprof)()
+    if canonical(getattr(client, 'profile', None)) != sprof:
         raise IdentityConflict('the client is not the model to be screened')
     prompts, shortfall = SC.select_prompts()
     with Coordinator(out_dir, frozen, **coord) as co:
         if co.state.get('halt'):
             raise Halted(co.state['halt']['reason'])
+        co.register_secrets(client)                       # a key the screen's client carries is redacted here too
         if ident is not None:
-            _state_checks(co, ident)
-            co.record_execution(ident)
-        rec = screen_path(out_dir, co.state['cohort'])
+            _state_checks(co, ident, key=EXECUTION_KEYS[condition])
+            spec = conformance_gate(sprof, condition)                         # K12 (e): before anything is recorded
+            co.expect_sessions({condition: (spec, sprof)})                    # K12 (b)
+            CF.assert_session(client.backend, spec)       # the screen's own client (its call record binds the seed)
+            co.record_execution(ident, key=EXECUTION_KEYS[condition])
+        rec = screen_path(out_dir, co.state['cohort'], condition)
         res = SC.run_screen(client, prompts, rec, gate=co, fixture=fixture, cohort=co.state['cohort'])
-        _write_atomic(os.path.join(out_dir, 'SCREEN_RESULT.json'),
-                      dict(model=frozen, passed=res['passed'], unusable=res['unusable'], prompts=res['prompts'],
-                           cutoff=res['cutoff'], shortfall=shortfall, record=os.path.basename(rec), record_sha=_sha(rec),
-                           panel=res['panel'], cohort=co.state['cohort'], fixture=fixture, code_sha=code_sha()))
+        # R25 threshold: each condition is judged by the existing rule, the same cutoff for the same panel (SC.cutoff,
+        # the configuration's screen.max_unusable: 6 of 240). FLAGGED for alignment with Kevin's spec v2.9 screening
+        # rule for the temperature-zero cells, which is authoritative when it arrives.
+        _write_atomic(screen_result_path(out_dir, condition),
+                      dict(model=sprof, condition=condition, passed=res['passed'], unusable=res['unusable'],
+                           prompts=res['prompts'], cutoff=res['cutoff'], shortfall=shortfall,
+                           record=os.path.basename(rec), record_sha=_sha(rec), panel=res['panel'],
+                           cohort=co.state['cohort'], fixture=fixture, code_sha=code_sha()))
     return res
 
 
@@ -1069,10 +1371,11 @@ def run_pilot(profile, out_dir, offline_factory=None, workers=1, max_calls_per_r
     cohort and, for production, the recorded execution identity, allocation and recipe; builds its clients from the
     frozen profile unless an offline factory is injected, which runs as a fixture."""
     frozen = canonical(profile); fixture = offline_factory is not None
+    refuse_production_fixture(offline_factory)                   # F1
     seeds = {c: pilot_seeds(c) for c in S.CFG['core_cells']}
     tasks = [(c, 'pilot', s) for c, s in interleave(seeds)]
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        _authorize(co, frozen, fixture, [c for c, _, _ in tasks])
         return _run_tasks(co, frozen, tasks, offline_factory or client_for(frozen), workers, fixture, max_calls_per_run)
 
 
@@ -1124,9 +1427,12 @@ def approve_plan(out_dir, profile, plan_path, reason):
         if len(fixtures) != 1:
             raise IdentityConflict('the pilot mixes fixture and production runs')
         fixture = fixtures.pop()
-        if not screen_passed(out_dir, frozen, fixture=fixture):
-            raise PreconditionMissing('no passed screen of this cohort with the pilot\'s status')
+        conds = conditions_of([c for c in (plan.get('cells') or {}) if c in CELLS])
+        for cond in conds:                                                       # R25: every condition of the plan
+            if not screen_passed(out_dir, frozen, fixture=fixture, condition=cond):
+                raise PreconditionMissing(f'no passed {cond} screen of this cohort with the pilot\'s status')
         screen_sha = _read_json(os.path.join(out_dir, 'SCREEN_RESULT.json'))['record_sha']
+        screens = {c: _read_json(screen_result_path(out_dir, c))['record_sha'] for c in conds if c != 'core'}
         exec_sha = None if co.state.get('execution') is None else \
             hashlib.sha256(S.canon(co.state['execution']).encode()).hexdigest()
         for f, want in (('screen_record_sha', screen_sha), ('execution_sha', exec_sha)):
@@ -1145,7 +1451,9 @@ def approve_plan(out_dir, profile, plan_path, reason):
                                                value=plan['plan_sha'], reason=reason, wall=time.time()))
         co.state['approved_plan'] = dict(
             sha=plan['plan_sha'], path=ref, reason=reason, wall=time.time(), cohort=k,
-            fixture=fixture, screen_record_sha=screen_sha, execution_sha=(None if fixture else exec_sha))
+            fixture=fixture, screen_record_sha=screen_sha, execution_sha=(None if fixture else exec_sha),
+            params_digest=(None if fixture else co.state['execution'].get('params_digest')),   # K12 (c)
+            screen_records=screens)                                                             # R25
         co._save()
     return plan['plan_sha']
 
@@ -1156,9 +1464,10 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
     and execution identity it was granted under; the plan's model, cohort and simulation identity must be the current
     ones before any call."""
     frozen = canonical(profile); fixture = offline_factory is not None
+    refuse_production_fixture(offline_factory)                   # F1
     Z = science_module('analyze')
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        ident = _authorize(co, frozen, fixture, S.CFG['core_cells'])
         ap = co.state.get('approved_plan')
         if not ap:
             raise PreconditionMissing('the model has no approved frozen plan')
@@ -1166,8 +1475,12 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
             raise PreconditionMissing('the approved plan belongs to an earlier cohort or to another run status')
         if ap.get('screen_record_sha') != _read_json(os.path.join(out_dir, 'SCREEN_RESULT.json')).get('record_sha'):
             raise IdentityConflict('the screen changed since the plan was approved')
+        for cond, sha in (ap.get('screen_records') or {}).items():               # R25: every condition's screen
+            if sha != _read_json(screen_result_path(out_dir, cond)).get('record_sha'):
+                raise IdentityConflict(f'the {cond} screen changed since the plan was approved')
         if not fixture and ap.get('execution_sha') != hashlib.sha256(S.canon(co.state['execution']).encode()).hexdigest():
             raise IdentityConflict('the execution identity changed since the plan was approved')
+        check_approved_digest(ap, ident)                                     # K12 (c)
         try:
             plan_file = PLANS.resolve_plan_path(out_dir, ap, Z.plan_digest)   # K-d/B2 (absolute only as legacy)
         except PLANS.PlanPathError as e:
@@ -1179,6 +1492,8 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
             raise IdentityConflict('the approved plan was made with another simulation identity or cohort')
         seeds = {c: plan['cells'][c]['seeds'] for c in S.CFG['core_cells']}
         tasks = [(c, 'confirmatory', s) for c, s in interleave(seeds)]
+        if conditions_of(c for c, _, _ in tasks) != conditions_of(S.CFG['core_cells']):
+            _authorize(co, frozen, fixture, [c for c, _, _ in tasks])           # R25: the conditions the runs use
         return _run_tasks(co, frozen, tasks, offline_factory or client_for(frozen), workers, fixture,
                           plan.get('max_calls_per_run'))
 
@@ -1187,10 +1502,11 @@ def run_finer_grid(profile, out_dir, offline_factory=None, workers=1, **coord):
     """The mandatory finer-grid diagnostic (B2 item 6; round 7: a protected entry point): cell LL-B-g1 at spacing 1,
     phase 'diagnostic', its declared seeds, authorized like the pilot, under the model's coordinator and budget."""
     frozen = canonical(profile); fixture = offline_factory is not None
+    refuse_production_fixture(offline_factory)                   # F1
     b = S.CFG['seed_blocks']['finer_grid']
     tasks = [(b['cell'], 'diagnostic', b['first'] + i) for i in range(b['runs'])]
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        _authorize(co, frozen, fixture, [b['cell']])
         return _run_tasks(co, frozen, tasks, offline_factory or client_for(frozen), workers, fixture, MAX_CALLS_PER_RUN)
 
 
@@ -1201,11 +1517,15 @@ def run_reversed_menu_for_model(profile, out_dir, offline_client=None, **coord):
     the model's coordinator (ceiling, budget, service checks)."""
     D = science_module('diagnostics')
     frozen = canonical(profile); fixture = offline_client is not None
+    refuse_production_fixture(offline_client)                    # F1
     client = offline_client if fixture else client_for(frozen)()
     if canonical(getattr(client, 'profile', None)) != frozen:
         raise IdentityConflict('the client is not the model whose pilot produced the states')
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        co.register_secrets(client)
+        _authorize(co, frozen, fixture, ['LS-B'])
+        if not fixture:
+            co.assert_worker_session(client, 'core', None)       # K12 (b): the diagnostic's own client
         k = co.state['cohort']
         pilot = _pilot_of_cohort(out_dir, frozen, k)
         streams = []
@@ -1232,27 +1552,32 @@ def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None
                    **coord):
     """The optional extensions (B2 item 7; round 7: a protected entry point): the declared cells and seed blocks,
     phase 'extension', authorized like the pilot, under the model's coordinator and budget. The temperature-zero cell
-    runs the same model at temperature 0 (only for a model that accepts a temperature) under its own recorded
-    extension identity. Fixtures: offline_factory serves every cell unless offline_factories names one for the cell
+    runs the model's temperature-zero profile (profile_for_condition; R25: it needs the passed t0 screen) under its own
+    recorded extension identity; a model with no temperature-zero variant (Jev) does not run it. Fixtures: offline_factory serves every cell unless offline_factories names one for the cell
     (the temperature-zero cell needs a client of the temperature-zero profile)."""
     frozen = canonical(profile); fixture = offline_factory is not None or bool(offline_factories)
+    refuse_production_fixture(offline_factory, offline_factories or {})    # F1
     offline_factories = dict(offline_factories or {})
     blocks = S.CFG['seed_blocks']['extensions']
+    for cell in cells:
+        if cell not in EXTENSION_CELLS:
+            raise ValueError(f'{cell} is not a declared extension')
+    runnable = [c for c in cells if profile_for_condition(frozen, condition_of_cell(c)) is not None]
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        _authorize(co, frozen, fixture, runnable)                    # R25: the t0 cells need the t0 screen
         out = {}
         for cell in cells:
-            if cell not in EXTENSION_CELLS:
-                raise ValueError(f'{cell} is not a declared extension')
             prof, factory = frozen, offline_factories.get(cell, offline_factory)
-            if cell == 'LS-B-t0':
-                if frozen.get('temperature') is None:
-                    out[cell] = dict(status='not run: the model accepts no temperature'); continue
-                prof = dict(frozen, temperature=0.0)
+            if condition_of_cell(cell) == 't0':
+                prof = profile_for_condition(frozen, 't0')                  # the manifest's t0 entry (haiku: R20)
+                if prof is None:
+                    out[cell] = dict(status='not run: the model has no temperature-zero variant'); continue
                 if fixture and cell not in offline_factories:
                     raise ValueError('the temperature-zero cell needs a fixture client of the temperature-zero profile '
                                      '(offline_factories)')
                 if not fixture:
+                    cond = condition_of_cell(cell)
+                    co.expect_sessions({cond: (conformance_gate(prof, cond), prof)})   # K12 (e), (b)
                     co.record_execution(execution_identity(prof), key='extension_execution')
             if fixture and factory is None:
                 raise ValueError(f'{cell}: a fixture run of the extensions needs a fixture client for every cell')
@@ -1277,68 +1602,14 @@ def _check_reasoning(r):
             raise ValueError(f'reasoning {k} must be true or false')
 
 
-def _usage_problem(status, body, out):
-    """Round 7: a successful raw response, read before the backend parses it. A present usage field that is invalid (a
-    usage that is not an object, a token count that is not a whole number, a cost that is not a finite, nonnegative
-    number), or decisions-model probabilities keyed outside the offered options (or a list of another length), is
-    reported: the backend would otherwise drop the field silently and the call would settle at a fallback."""
-    try:
-        d = json.loads(out.decode('utf-8') if isinstance(out, (bytes, bytearray)) else out)
-    except (ValueError, UnicodeDecodeError, AttributeError):
-        return None                                    # not JSON: the backend itself fails the call
-    if not isinstance(d, dict) or d.get('error') is not None or status not in (200, None):
-        return None                                    # an API error: the backend fails the call as unavailable
-    u = d.get('usage')
-    if u is not None and not isinstance(u, dict):
-        return 'usage is present but is not an object'
-    if isinstance(u, dict):
-        for k in ('prompt_tokens', 'completion_tokens', 'input_tokens', 'output_tokens'):
-            if u.get(k) is not None and not _valid_tokens(u[k]):
-                return f'usage {k} {u[k]!r} is not a whole number'
-        if u.get('cost') is not None and not _valid_usd(u['cost']):
-            return f"usage cost {u['cost']!r} is not a finite, nonnegative number"
-    ans = d.get('answers')
-    if isinstance(ans, dict) and isinstance(ans.get('choice'), dict):
-        probs = ans['choice'].get('probabilities')
-        try:
-            allowed = set(json.loads(body)['questions']['choice']['criteria'])
-        except (ValueError, KeyError, TypeError):
-            allowed = None
-        if isinstance(probs, dict) and allowed is not None and set(probs) - allowed:
-            return 'probabilities keyed outside the offered options'
-        if isinstance(probs, list) and allowed is not None and len(probs) != len(allowed):
-            return 'a probability list whose length is not the number of offered options'
-    return None
-
-
-class ValidatedTransport:
-    """Round 7: wraps a backend's transport (the default one when none is given), reads each raw response before the
-    backend parses it, and keeps a per-thread verdict (_usage_problem) that the mediated client takes after the call:
-    an invalid present field becomes an invalid-usage error receipt and an accounting halt, never a silent omission or
-    an ordinary retry."""
-
-    def __init__(self, inner=None):
-        self.inner = inner; self.local = threading.local()
-
-    def __call__(self, url, body, headers, key, timeout):
-        from augment.backends import openrouter as OR
-        status, out = (self.inner or OR.curl_transport)(url, body, headers, key, timeout)
-        self.local.bad = _usage_problem(status, body, out)
-        return status, out
-
-    def take(self):
-        bad = getattr(self.local, 'bad', None); self.local.bad = None
-        return bad
-
-
 def backend_for(profile, key=None, transport=None, endpoint_snapshot=None):
     """The pinned harness backend for a frozen profile (harness-a12-v1, augment/backends/openrouter.py): the
     decisions-only model's JevBackend when the profile carries the fixed instruction sentence, otherwise the chat
     backend (provider pinned, fallbacks off). Either is built from a deep, JSON-plain copy of the profile and checked
     against the pinned endpoint's frozen snapshot before any call. The profile may use only the configuration's
     declared keys; the instruction sentence must be the configuration's; a reasoning setting must use the declared
-    values. The key is read from OPENROUTER_API_KEY when a call is made unless one is passed, and is registered for
-    redaction."""
+    values. The key is read from OPENROUTER_API_KEY when a call is made unless one is passed; the backend redacts it
+    from every reply's metadata, and a client factory carries it for its coordinator's own redaction (client_for)."""
     frozen = canonical(profile)
     unknown = sorted(set(frozen) - set(S.CFG['llm']['profile_keys']) - set(S.CFG['llm']['optional_profile_keys']))
     if unknown:
@@ -1347,103 +1618,170 @@ def backend_for(profile, key=None, transport=None, endpoint_snapshot=None):
         raise ValueError('the profile\'s instruction sentence is not the configuration\'s')
     if frozen.get('reasoning') is not None:
         _check_reasoning(frozen['reasoning'])
-    if key:
-        _SECRETS.add(key)
     from augment.backends import openrouter as OR
     cls = OR.JevBackend if 'jev_instruction' in frozen else OR.ChatBackend
     return cls.from_profile(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot)
 
 
 def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
-    """A client factory for one model (pass it as client_factory): each call builds the pinned backend behind a fresh
-    CapabilityManager, one ModelAccess capability per trader, from the profile frozen when the factory was made, with
-    the validating transport (round 7). The factory is a production one only with the real transport and snapshot;
+    """A client factory for one model (pass it as client_factory): each call builds the harness's sealed backend
+    (K12 (a): `ChatBackend`/`JevBackend.from_profile`, checked against the pinned endpoint's frozen snapshot, its
+    request sealed at construction) behind a fresh CapabilityManager, one ModelAccess capability per trader, from the
+    profile frozen when the factory was made. The backend validates every raw response itself (K12 (f): an invalid
+    usage field is named in `meta['usage_invalid']`), so no validating transport wraps it any more; the mediated
+    client turns that verdict into an invalid-usage error receipt (round 7). One backend per run: the coordinator binds
+    it to the run's seed. The factory is a production one only with the real transport and snapshot;
     with a scripted transport or snapshot its runs are fixtures."""
     frozen = canonical(profile)
-    if key:
-        _SECRETS.add(key)
-    vt = ValidatedTransport(transport)
 
     def factory():
-        return DC.MediatedClient(backend_for(frozen, key=key, transport=vt, endpoint_snapshot=endpoint_snapshot),
-                                canonical(frozen), usage_check=vt)
+        return DC.MediatedClient(backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot),
+                                canonical(frozen))
     factory.production = transport is None and endpoint_snapshot is None
+    factory.secrets = frozenset({key}) if key else frozenset()     # registered with the coordinator that uses it
     return factory
 
 
-def _pinned_endpoint(frozen):
-    from augment.backends import openrouter as OR
-    return OR.pinned_endpoint(OR.snapshot_data(OR.load_snapshot(frozen['slug'])), frozen['provider'])
-
-
-TARIFF_AT_MOST = {'input_cache_read': 'prompt', 'input_cache_write': 'prompt', 'internal_reasoning': 'completion'}
+TARIFF_AT_MOST = {'input_cache_read': 'prompt', 'input_cache_write': 'prompt', 'input_cache_write_1h': 'prompt',
+                  'internal_reasoning': 'completion'}
 TARIFF_ZERO = ('request', 'image', 'web_search', 'audio', 'input_audio_cache')
+# R28 (Jim, 2026-10-01; a production-layer change to Kevin's spending rule, for his approval): components the sealed
+# request cannot trigger are UNREACHABLE and bounded by no price. Cache writes need cache_control markers in the
+# messages; web search needs tools, plugins, web_search_options or an :online slug. The seal fixes the message structure
+# (N2) and the settings, so request_features() reads them from the sealed backend itself; a request that could trigger
+# a component makes it count again under the rules above. The settlement guard (unreachable_usage) halts on any receipt
+# reporting such usage, and a cost above its reservation halts as before.
+TARIFF_UNREACHABLE = {'input_cache_write': 'cache', 'input_cache_write_1h': 'cache', 'web_search': 'search'}
+# F5: only the components R28 classifies unreachable: cache WRITES and web search. Cache READS (cached_tokens,
+# cache_read_*) are allowed by the recipe (input_cache_read is bounded by the prompt price) and never halt; nested
+# fields (prompt_tokens_details.cache_write_tokens) are found wherever they sit.
+UNREACHABLE_USAGE_KEYS = frozenset({'cache_creation_input_tokens', 'cache_write_tokens', 'cache_creation',
+                                    'web_search', 'web_search_requests', 'num_search_results', 'server_tool_use',
+                                    'search_results'})
 
 
-def _tariff_price(pr, k):
-    try:
-        v = float(pr[k]) * 1e6
-    except (TypeError, ValueError):
-        raise ValueError(f'the pinned endpoint\'s snapshot states an unreadable {k} price') from None
-    if not _valid_usd(v):
-        raise ValueError(f'the pinned endpoint\'s {k} price must be finite and nonnegative')
-    return v
+def _keys(obj):
+    out = set()
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.add(k); out |= _keys(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out |= _keys(v)
+    return out
+
+
+def request_features(settings, prompt_shape, slug):
+    """R28: what a sealed request (its prompt-free settings and its declared prompt shape) can trigger. Cache writes:
+    cache_control anywhere, a message whose content is not one plain string (content parts can carry cache markers),
+    or tools/plugins. Web search: tools/plugins, web_search_options, or an :online slug."""
+    keys = _keys(settings) | _keys(prompt_shape)
+    tools = bool({'tools', 'tool_choice', 'plugins'} & keys)
+    msgs = prompt_shape.get('messages') if isinstance(prompt_shape, dict) else None
+    plain = all(isinstance(m, dict) and isinstance(m.get('content'), str) for m in msgs) if isinstance(msgs, list) else True
+    return {'cache': tools or 'cache_control' in keys or not plain,
+            'search': tools or 'web_search_options' in keys or str(slug).endswith(':online')}
+
+
+def unreachable_usage(meta):
+    """R28 settlement guard: the cache or web-search usage fields a receipt's metadata reports with a nonzero value."""
+    def nonzero(v):
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, (int, float)):
+            return v != 0
+        if isinstance(v, dict):
+            return any(nonzero(x) for x in v.values())
+        return bool(v)
+    found = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in UNREACHABLE_USAGE_KEYS and nonzero(v):
+                    found.add(k)
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(meta if isinstance(meta, dict) else {})
+    return sorted(found)
 
 
 def pricing_for(profile):
     """The reservation recipe derived from the pinned endpoint's frozen snapshot and the profile (rounds 6 and 7): the
     snapshot must state both prices, each a finite, nonnegative number (an absent price is refused, never read as 0);
     every other tariff component must be one the recipe bounds (a cache or reasoning price no higher than the price
-    the recipe charges, a per-request, image, search or audio price of 0, a discount in [0, 1)), and an unknown
-    component is refused; the decisions-only model is priced as input-only, so its snapshot's output price must be 0;
+    the recipe charges, a per-request, image, search or audio price of 0, a discount in [0, 1)) or, R28, one the sealed
+    request cannot trigger (cache writes, web search: TARIFF_UNREACHABLE), and an unknown component is refused; the decisions-only model is priced as input-only, so its snapshot's output price must be 0;
     the profile's maximum output tokens (none billed for the decisions-only model); the copies of the prompt the
     backend sends (two for the decisions-only model: the state and, again, the options as criteria) and an overhead."""
+    from augment.backends import openrouter as OR
     frozen = canonical(profile)
     jev = 'jev_instruction' in frozen
-    pr = _pinned_endpoint(frozen).get('pricing')
-    if not isinstance(pr, dict) or 'prompt' not in pr or 'completion' not in pr:
-        raise ValueError('the pinned endpoint\'s snapshot does not state both prices')
-    ip, op = _tariff_price(pr, 'prompt'), _tariff_price(pr, 'completion')
+    # K12 (f): the harness's endpoint_tariff reads and validates every component of the pinned endpoint's tariff (each a
+    # finite number >= 0, prompt and completion required; an absent, unreadable or negative price fails closed with
+    # ProfileMismatch, a ValueError), in USD per token; the recipe's own bounds follow, unchanged.
+    pr = OR.endpoint_tariff(OR.load_snapshot(frozen['slug']), frozen['provider'])
+    features = {}
+
+    def reachable(kind):                                  # R28: read from the sealed backend, built only when needed
+        if not features:
+            be = backend_for(frozen)
+            features.update(request_features(be.effective_settings()['request'], type(be).PROMPT_SHAPE, frozen['slug']))
+        return features[kind]
+    return recipe_from_tariff(pr, jev, frozen.get('max_tokens'), reachable)
+
+
+def recipe_from_tariff(pr, jev, max_tokens, reachable):
+    """The reservation recipe from a validated tariff (USD per unit). `reachable(kind)` says whether the sealed request
+    can trigger a 'cache' or 'search' component (R28)."""
+    ip, op = pr['prompt'] * 1e6, pr['completion'] * 1e6
     for k in pr:
         if k in ('prompt', 'completion'):
             continue
+        if k in TARIFF_UNREACHABLE and not reachable(TARIFF_UNREACHABLE[k]):
+            continue                                      # R28: unreachable by the seal; the settlement guard backs it
         if k == 'discount':
-            try:
-                d = float(pr[k])
-            except (TypeError, ValueError):
-                raise ValueError('the pinned endpoint\'s discount is unreadable') from None
-            if not (math.isfinite(d) and 0 <= d < 1):
+            if not (0 <= pr[k] < 1):
                 raise ValueError('the pinned endpoint\'s discount must be in [0, 1)')
         elif k in TARIFF_AT_MOST:
-            if _tariff_price(pr, k) > (ip if TARIFF_AT_MOST[k] == 'prompt' else op):
+            if pr[k] * 1e6 > (ip if TARIFF_AT_MOST[k] == 'prompt' else op):
                 raise ValueError(f'the pinned endpoint\'s {k} price exceeds the price the reservation charges')
         elif k in TARIFF_ZERO:
-            if _tariff_price(pr, k) != 0:
+            if pr[k] != 0:
                 raise ValueError(f'the pinned endpoint charges a {k} price the reservation does not cover')
         else:
             raise ValueError(f'the pinned endpoint\'s snapshot has a tariff component {k!r} the recipe does not know')
     if jev and op != 0:
         raise ValueError('the decisions-only model is priced as input-only, but its snapshot states an output price')
     return validate_pricing({'input_usd_per_mtok': ip, 'output_usd_per_mtok': op,
-                             'max_output_tokens': 0 if jev else int(frozen['max_tokens']),
+                             'max_output_tokens': 0 if jev else int(max_tokens),
                              'input_copies': 2 if jev else 1, 'overhead_tokens': 128 if jev else 64})
 
 
 def execution_identity(profile):
     """The model's execution identity: the frozen profile, the backend's effective settings (the serialized request
-    without the prompt, the backend module's hash, the snapshot's date), the snapshot's content hash, the expected
+    without the prompt, the backend module's hash, the snapshot's date), the seal's params_digest and context_digest
+    (K12 (c)), the snapshot's content hash, the expected
     service (the provider named for the pinned endpoint in the snapshot, and the model slug), the pricing recipe, and
     the simulation identity."""
     from augment.backends import openrouter as OR
     frozen = canonical(profile)
-    ep = _pinned_endpoint(frozen)
-    if not SV.valid(ep.get('provider_name')):
-        raise ValueError('the pinned endpoint\'s snapshot names no provider: the expected service is unknown')
     snap = OR.load_snapshot(frozen['slug'])
+    # K12 (d): the harness's expected_service reads the pinned endpoint's provider name from the frozen snapshot and
+    # fails closed (ProfileMismatch, a ValueError) when the snapshot names none or is another model's
+    names = U.expected_service(frozen, snap)['provider_names']
+    provider = names[0]
     al = S.CFG['llm']['expected_service_aliases']
-    return dict(profile=frozen, effective=backend_for(frozen).effective_settings(),
+    be = backend_for(frozen)
+    # K12 (c): the seal's two digests, named at the top level: params_digest (what is sent, prompt aside) and
+    # context_digest (the snapshot, the pinned endpoint, the backend module). The approved plan records the first.
+    return dict(profile=frozen, effective=be.effective_settings(),
+                params_digest=be.params_digest, context_digest=be.context_digest,
                 snapshot_sha=hashlib.sha256(S.canon(snap).encode()).hexdigest(),
-                expected_service={'provider': ep['provider_name'], 'model': frozen['slug'],
-                                  'provider_aliases': sorted(al['provider'].get(ep['provider_name'], [])),
+                expected_service={'provider': provider, 'model': frozen['slug'],
+                                  'provider_aliases': sorted(set(al['provider'].get(provider, []))
+                                                             | set(names[1:])),
                                   'model_aliases': sorted(al['model'].get(frozen['slug'], []))},
                 pricing=pricing_for(frozen), code_sha=code_sha())

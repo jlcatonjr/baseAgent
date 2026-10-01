@@ -29,16 +29,18 @@ used as built. This module drives it one run at a time and adds:
     record, comparing every event.
 
 Arms are declared in the configuration (config/experiment1_v11.json, "arms"); nothing is inferred from a name.
-Each Run binds its traders to itself through a per-run subclass; model construction is serialized by a lock.
+Each Run binds its traders to itself through a per-run subclass; each builds its market with its own world's
+schedule (market_model), patching nothing global, so runs may be built concurrently (K12 step 3).
 No language model is called unless a client is passed in. Paid runs require the harness checkout to be verified
 as the declared commit (require_verified_harness).
 
 K9 step 3 (spec Part A, A12): the production layer (the journal and its resumption and finalization, the model
 clients, the retries, call cap and coordinator gate behind one decider call, and the composition of the code identity)
-is the harness's, in experiments/agenticcapital_production of the pinned checkout, moved there unchanged in behaviour.
-This module renders every prompt and classifies every reply itself (K-a), contributes the science part of the code
-identity (K-b), and declares its runs' kind (K-c)."""
-import os, sys, json, math, hashlib, threading, statistics as st
+is the harness's, in experiments/agenticcapital_production of the pinned checkout (moved there unchanged in behaviour
+in K9, then converged onto the harness in K12: the sealed backends, the conformance gate, screening at both
+temperatures). This module renders every prompt and classifies every reply itself (K-a), receives its decider
+(K12 step 4), contributes the science part of the code identity (K-b), and declares its runs' kind (K-c)."""
+import os, sys, json, math, hashlib, types, statistics as st
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,7 +57,6 @@ import experiments.agenticcapital_production as PRODUCTION               # noqa:
 from experiments.agenticcapital_production import identity as ID, decider as DC   # noqa: E402
 
 GRID = CFG['price_grid']
-_BUILD_LOCK = threading.Lock()
 SIM_MODULES = ('screen.py', 'diagnostics.py', 'run_controls.py')   # the science modules beside this one (K-b)
 
 
@@ -215,25 +216,33 @@ class Trader(Z.ZITrader):
 
 
 # ------------------------------------------------------------------------------------------------ the run
+def market_model(seed, w):
+    """The harness's ZIMarketModel for one run, with this world's schedule (K12 step 3; seam-map risk 5). The harness
+    builds its roster from its module-level make_schedule(); instead of patching that global for every run (which any
+    concurrent construction elsewhere would see), the model's own constructor is run with its module's globals except
+    make_schedule, which returns this world's values and costs. The constructor's code, its draws and everything else
+    it reads are the harness's, unmodified, so the model is the one the patched global built."""
+    init = Z.ZIMarketModel.__init__
+    g = dict(init.__globals__, make_schedule=lambda: (list(w['values']), list(w['costs'])))
+    fn = types.FunctionType(init.__code__, g, init.__name__, init.__defaults__, init.__closure__)
+    fn.__kwdefaults__ = init.__kwdefaults__
+    m = Z.ZIMarketModel.__new__(Z.ZIMarketModel)
+    fn(m, seed=seed, ceiling=w['v_max'])
+    return m
+
+
 class Run:
     kind = 'market run'                                   # K-c: the coordinator tests a handle's kind, not its class
 
-    def __init__(self, world, arm, Q, seed, periods=None, record=False, client=None, decisions=None,
-                 grid_step=None, descending=False, expect=None, journal=None, journal_from=0, max_calls=None,
-                 run_info=None, next_rid=1, gate=None, fixture=False):
+    def __init__(self, world, arm, Q, seed, periods=None, record=False, decider=None, decisions=None,
+                 grid_step=None, descending=False, expect=None, run_info=None, fixture=False, **production):
         self.arm = resolve_arm(arm); self.label = self.arm['label']; self.pol = self.arm['policy']
         self.world = world; self.w = w = CFG['worlds'][world]; self.Q = Q; self.seed = seed
         self.periods = periods or CFG['periods_per_run']; self.turns = CFG['quote_turns_per_period']
         self.quiet = CFG['quiescence_ticks']
         self.unconstrained = self.arm['unconstrained']
         self.grid_step = grid_step or GRID['step']; self.descending = bool(descending)
-        with _BUILD_LOCK:                                 # the harness builds its roster from make_schedule()
-            saved = Z.make_schedule
-            Z.make_schedule = lambda: (list(w['values']), list(w['costs']))
-            try:
-                self.model = m = Z.ZIMarketModel(seed=seed, ceiling=w['v_max'])
-            finally:
-                Z.make_schedule = saved
+        self.model = m = market_model(seed, w)           # the world's schedule, per run (nothing global is patched)
         cls = type('RunTrader', (Trader,), {'__slots__': (), '_run': self})
         for a in m.agents:
             a.__class__ = cls
@@ -254,13 +263,15 @@ class Run:
             self.menus[a.aid] = (mn, set(mn), sum(mn) / len(mn))
         # the model and its record
         self.decisions = decisions; self._dix = 0
-        if self.pol == 'llm' and client is None and decisions is None:
+        # K-a (K12 step 4): the run receives its decider, the production layer's one decider call behind which the
+        # client, the retries, the call cap, the coordinator's gate, the journal and the request ids sit
+        # (experiments/agenticcapital_production/decider.py); it is also the sink of the run's events. Given those
+        # parts instead (client=, journal=, ...), the production layer builds it (decider.make); this module never does.
+        if decider is None and production:
+            decider = DC.make(**production)
+        if self.pol == 'llm' and getattr(decider, 'client', None) is None and decisions is None:
             raise ValueError('an LLM arm needs a client')
-        # K-a: the retries, the call cap, the coordinator's gate and the journal sit behind the production layer's one
-        # decider call (experiments/agenticcapital_production/decider.py); it is also the sink of the run's events.
-        self.decider = None if client is None and journal is None else \
-            DC.Decider(client, journal=journal, journal_from=journal_from, max_calls=max_calls, gate=gate,
-                       next_rid=next_rid).attach(self)
+        self.decider = decider.attach(self) if decider is not None else None
         self.sink = self.decider.sink if self.decider is not None else None
         live = self.decider.live if self.decider is not None else None
         if self.pol == 'llm' and live is not None and getattr(live, 'profile', None) != self.arm['model']:
@@ -271,7 +282,7 @@ class Run:
         self.n_events = 0
         self.expect = expect
         self.calls_committed = 0                          # the model calls of the committed opportunities
-        self.next_rid = next_rid                          # the first request id (the decider continues it)
+        self.next_rid = self.decider.next_rid if self.decider is not None else 1   # the first request id
         self.run_info = dict(run_info) if run_info else None
         self.quotes = []; self.trades = []; self.book = {'bid': None, 'ask': None}   # the mirror holds quote ids
         self.period = -1; self.cur_turn = None; self.cur_slot = None

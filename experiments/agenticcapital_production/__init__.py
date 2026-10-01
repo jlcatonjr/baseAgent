@@ -14,6 +14,8 @@ behaviour (Kevin's 136 tests are the acceptance gate):
   * `llm_runner.py`: the paid-run coordinator and writer, and the production entry points;
   * `calllog.py`: the durable record of standalone calls (the screen and the reversed-menu diagnostic);
   * `service.py`: the one service-identity rule (the analysis freeze follows it here, K-e);
+  * `conformance.py`: the uniformity manifest and its policy pin as the conformance gate's inputs, and the session
+    assertion of each worker's sealed backend (K12 (e), (b));
   * `plans.py`: where the approved plan is recorded (inside the model directory, relative) and how the record is
     resolved (an absolute path only as the named legacy case) (K-d; the @security condition B2).
 
@@ -65,6 +67,20 @@ def science():
     if _SCIENCE is None:
         raise RuntimeError("the production layer has no simulation bound: import the experiment's ac_sim first")
     return _SCIENCE
+
+
+def call_record(path, header, aid='diagnostic', code_files=(), gate=None):
+    """K12 step 4: the production-side entry point through which the experiment's standalone calls (the reliability
+    screen, the reversed-menu diagnostic) are recorded: a durable call record (calllog.CallLog) bound to its header, to
+    the code and to the coordinator's gate. The science modules call this and never import calllog themselves."""
+    from . import calllog
+    return calllog.CallLog(path, header, aid=aid, code_files=code_files, gate=gate)
+
+
+def item_set_hash(items):
+    """The hash a call record's header binds its item set by (calllog.item_set_hash), for the science modules."""
+    from . import calllog
+    return calllog.item_set_hash(items)
 
 
 def science_module(name):

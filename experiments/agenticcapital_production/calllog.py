@@ -17,6 +17,7 @@ import os, time, hashlib
 from collections import defaultdict
 from . import science
 from . import journal as J
+from . import decider as DC
 
 S = science()                                   # the experiment's simulation (bound when ac_sim was imported)
 
@@ -42,6 +43,9 @@ class CallLog:
     kind = 'standalone'                                 # K-c: the coordinator tells a call log from a market run by kind
 
     def __init__(self, path, header, aid='diagnostic', code_files=(), gate=None):
+        # K12 (a), R15: the record's run seed for the sealed backend's seed rule: the record's header without its code
+        # identity (the model, the item set, the cohort and the status), so a resumed record seeds the same calls
+        self.run_seed = hashlib.sha256(S.canon(header).encode()).hexdigest()
         header = dict(header, code=_code_identity(code_files))
         self.path = path; self.aid = aid; self.gate = gate
         self.cohort = gate.current_cohort() if gate is not None and hasattr(gate, 'current_cohort') else None
@@ -108,6 +112,7 @@ class CallLog:
             return None, list(self.attempts[key])           # round 6: a halted directory returns nothing, not even a saved reply
         if key in self.reply:
             return self.reply[key], list(self.attempts[key])
+        DC.bind_run(client, self.run_seed)                  # before any request: a client bound to another run fails here
         for _ in range(1 + retries):
             extra = self.gate.before_request(self, self.next_rid, text) if self.gate is not None else {}
             if extra is None:
@@ -119,7 +124,8 @@ class CallLog:
             self.f.write(req)
             t0 = time.time()
             try:
-                res = client.ask(self.aid, key, ps, text)
+                with DC.call_identity(client, self.aid, 0, rid):     # R15: period 0, call number = the request id
+                    res = client.ask(self.aid, key, ps, text)
             except Exception as exc:                        # noqa: BLE001  (transport failure: infrastructure)
                 res = None; err = {'kind': 'exception', 'detail': type(exc).__name__, 'rid': rid}
             else:
