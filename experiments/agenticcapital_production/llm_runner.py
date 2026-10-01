@@ -774,18 +774,20 @@ class Coordinator:
             return dict(status='ceiling', cell=cell, seed=seed, recorded=self.calls_recorded,
                         ceiling=self.state.get('call_ceiling'), run_cap=new_cap)
         try:
+            client = client_factory()
+            DC.bind_run(client, seed)                  # K12 (a), R15: the sealed backend is bound to this run's seed
             if fresh:
                 j = J.Journal(jpath)
                 try:
                     S.run_one(want['world'], S.llm_arm(CELLS[cell]['arm'], profile), want['Q'], seed,
-                              client=client_factory(), journal=j, max_calls=new_cap, periods=want['periods'],
+                              client=client, journal=j, max_calls=new_cap, periods=want['periods'],
                               grid_step=want['grid_step'], gate=self,
                               run_info={'cell': cell, 'phase': phase, 'cohort': self.state.get('cohort', 1)},
                               fixture=fixture)
                 finally:
                     j.close()
             else:
-                J.resume_from_journal(jpath, client_factory(), max_calls=new_cap, amend_reason=amend_reason, gate=self)
+                J.resume_from_journal(jpath, client, max_calls=new_cap, amend_reason=amend_reason, gate=self)
         except DC.InfrastructureInterrupt as stop:
             return dict(status='halted', cell=cell, seed=seed, pending_oid=stop.pending['oid'],
                         budget=bool(stop.pending.get('budget')), gate=bool(stop.pending.get('gate')),
@@ -1355,9 +1357,11 @@ def backend_for(profile, key=None, transport=None, endpoint_snapshot=None):
 
 
 def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
-    """A client factory for one model (pass it as client_factory): each call builds the pinned backend behind a fresh
-    CapabilityManager, one ModelAccess capability per trader, from the profile frozen when the factory was made, with
-    the validating transport (round 7). The factory is a production one only with the real transport and snapshot;
+    """A client factory for one model (pass it as client_factory): each call builds the harness's sealed backend
+    (K12 (a): `ChatBackend`/`JevBackend.from_profile`, checked against the pinned endpoint's frozen snapshot, its
+    request sealed at construction) behind a fresh CapabilityManager, one ModelAccess capability per trader, from the
+    profile frozen when the factory was made, with the validating transport (round 7). One backend per run: the
+    coordinator binds it to the run's seed. The factory is a production one only with the real transport and snapshot;
     with a scripted transport or snapshot its runs are fixtures."""
     frozen = canonical(profile)
     if key:

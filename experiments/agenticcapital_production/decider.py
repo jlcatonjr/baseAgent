@@ -15,6 +15,7 @@ The simulation renders the prompt (its text and hash) and classifies the reply; 
 When the model cannot be reached after the declared retries, or the call cap or the gate refuses, `decide` raises
 InfrastructureInterrupt (not a model decision). The decider also writes the run's limits and runtime when a fresh
 journal starts, and is the sink of the run's events (from `journal_from` on)."""
+import contextlib
 import time
 from collections import defaultdict
 
@@ -104,7 +105,8 @@ class Decider:
             self.calls_session += 1
             t0 = time.time()
             try:
-                res = cl.ask(aid, oid, ps, text)
+                with call_identity(cl, aid, ctx['p'], rid):   # R15: the seed's call identity (agent, period, request id)
+                    res = cl.ask(aid, oid, ps, text)
             except S.ReplayMismatch:
                 raise
             except Exception as exc:                  # noqa: BLE001  (a transport failure is infrastructure)
@@ -145,6 +147,27 @@ class Decider:
 
 
 # ------------------------------------------------------------------------------------------------ clients
+def _live(client):
+    return client.live if isinstance(client, RecordedClient) else client
+
+
+def bind_run(client, run_seed):
+    """K12 (a), R15: bind the client's sealed backend to the run's seed (once per run; the same seed again is a no-op, so
+    a resumed run binds again). A client without a sealed backend (a scripted fixture) needs none."""
+    fn = getattr(_live(client), 'bind_run', None)
+    if fn is not None:
+        fn(run_seed)
+
+
+def call_identity(client, aid, period, number):
+    """K12 (a), R15: the context in which one call is made, binding its identity (the trader, the period and the call
+    number: the run-unique request id, which a resumed run continues from its journal) for the sealed backend's seed
+    rule; context-local, so concurrent worker threads never see each other's identity. A no-op without a sealed
+    backend."""
+    fn = getattr(_live(client), 'call_identity', None)
+    return fn(aid, period, number) if fn is not None else contextlib.nullcontext()
+
+
 class _Ok:
     __slots__ = ('is_ok', 'value', 'error', 'meta')
 
@@ -201,7 +224,10 @@ class RecordedClient:
 
 class MediatedClient:
     """Each trader's calls go through the harness's mediation layer (augment.manager.CapabilityManager): one
-    ModelAccess capability per trader; the backend is reached only through it. Errors come back as the harness's
+    ModelAccess capability per trader; the backend is reached only through it. K12 (a): the backend is the harness's
+    sealed backend (augment/backends/openrouter.py, `from_profile`), kept here as `backend` only for what the
+    production layer asks of the seal itself (its digests for assert_session, the run seed, the call identity), never
+    for a call. Errors come back as the harness's
     Ask errors (rate-limited, refused, backend-unavailable), which the decider treats as infrastructure. `profile`
     is the frozen model profile the backend implements. An optional per-trader budget is the harness's own: it
     counts successful mediated calls (a backend failure is not charged). restore_usage() charges a resumed client in
@@ -210,8 +236,18 @@ class MediatedClient:
     def __init__(self, backend, profile, budget=None, usage_check=None):
         from augment.manager import CapabilityManager
         self.manager = CapabilityManager(backend); self.caps = {}; self.budget = budget
+        self.backend = backend
         self.profile = dict(profile); self.used = defaultdict(int)
         self.usage_check = usage_check               # round 7: the validating transport's per-call verdict
+
+    def bind_run(self, run_seed):
+        fn = getattr(self.backend, 'bind_run', None)
+        if fn is not None:
+            fn(run_seed)
+
+    def call_identity(self, aid, period, number):
+        fn = getattr(self.backend, 'call_identity', None)
+        return fn(aid, period, number) if fn is not None else contextlib.nullcontext()
 
     def restore_usage(self, successes_by_aid):
         for aid, k in successes_by_aid.items():
@@ -224,6 +260,6 @@ class MediatedClient:
             cap = self.caps[aid] = self.manager.grant(aid, budget=b)
         if self.usage_check is not None:
             self.usage_check.take()                  # clear any stale verdict of this thread
-        res = cap.ask(text)
+        res = cap.ask(text)                          # inside the caller's call_identity, on this same thread
         bad = self.usage_check.take() if self.usage_check is not None else None
         return _InvalidUsage(bad) if bad else res
