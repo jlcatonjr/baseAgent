@@ -1017,6 +1017,18 @@ def _authorize(co, frozen, fixture):
         if co.state.get('execution') is None:
             raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
         _state_checks(co, ident)
+        return ident
+    return None
+
+
+def check_approved_digest(ap, ident):
+    """K12 (c): a plan approved under one params_digest refuses runs under another. `ap` is the recorded approval,
+    `ident` the execution identity the runs would be made under (None for fixtures, whose approval records none)."""
+    want = ap.get('params_digest')
+    have = None if ident is None else ident.get('params_digest')
+    if want != have:
+        raise IdentityConflict(f'the plan was approved under params_digest {str(want)[:12]}; the runs would be made '
+                               f'under {str(have)[:12]}: a changed request needs a new screen, pilot and approval')
 
 
 def _run_tasks(co, frozen, tasks, factory, workers, fixture, max_calls_per_run, **kw):
@@ -1149,7 +1161,8 @@ def approve_plan(out_dir, profile, plan_path, reason):
                                                value=plan['plan_sha'], reason=reason, wall=time.time()))
         co.state['approved_plan'] = dict(
             sha=plan['plan_sha'], path=ref, reason=reason, wall=time.time(), cohort=k,
-            fixture=fixture, screen_record_sha=screen_sha, execution_sha=(None if fixture else exec_sha))
+            fixture=fixture, screen_record_sha=screen_sha, execution_sha=(None if fixture else exec_sha),
+            params_digest=(None if fixture else co.state['execution'].get('params_digest')))   # K12 (c)
         co._save()
     return plan['plan_sha']
 
@@ -1162,7 +1175,7 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
     frozen = canonical(profile); fixture = offline_factory is not None
     Z = science_module('analyze')
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        ident = _authorize(co, frozen, fixture)
         ap = co.state.get('approved_plan')
         if not ap:
             raise PreconditionMissing('the model has no approved frozen plan')
@@ -1172,6 +1185,7 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
             raise IdentityConflict('the screen changed since the plan was approved')
         if not fixture and ap.get('execution_sha') != hashlib.sha256(S.canon(co.state['execution']).encode()).hexdigest():
             raise IdentityConflict('the execution identity changed since the plan was approved')
+        check_approved_digest(ap, ident)                                     # K12 (c)
         try:
             plan_file = PLANS.resolve_plan_path(out_dir, ap, Z.plan_digest)   # K-d/B2 (absolute only as legacy)
         except PLANS.PlanPathError as e:
@@ -1372,7 +1386,8 @@ def pricing_for(profile):
 
 def execution_identity(profile):
     """The model's execution identity: the frozen profile, the backend's effective settings (the serialized request
-    without the prompt, the backend module's hash, the snapshot's date), the snapshot's content hash, the expected
+    without the prompt, the backend module's hash, the snapshot's date), the seal's params_digest and context_digest
+    (K12 (c)), the snapshot's content hash, the expected
     service (the provider named for the pinned endpoint in the snapshot, and the model slug), the pricing recipe, and
     the simulation identity."""
     from augment.backends import openrouter as OR
@@ -1382,7 +1397,11 @@ def execution_identity(profile):
         raise ValueError('the pinned endpoint\'s snapshot names no provider: the expected service is unknown')
     snap = OR.load_snapshot(frozen['slug'])
     al = S.CFG['llm']['expected_service_aliases']
-    return dict(profile=frozen, effective=backend_for(frozen).effective_settings(),
+    be = backend_for(frozen)
+    # K12 (c): the seal's two digests, named at the top level: params_digest (what is sent, prompt aside) and
+    # context_digest (the snapshot, the pinned endpoint, the backend module). The approved plan records the first.
+    return dict(profile=frozen, effective=be.effective_settings(),
+                params_digest=be.params_digest, context_digest=be.context_digest,
                 snapshot_sha=hashlib.sha256(S.canon(snap).encode()).hexdigest(),
                 expected_service={'provider': ep['provider_name'], 'model': frozen['slug'],
                                   'provider_aliases': sorted(al['provider'].get(ep['provider_name'], [])),
