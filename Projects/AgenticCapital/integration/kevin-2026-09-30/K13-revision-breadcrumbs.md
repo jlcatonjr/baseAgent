@@ -17,13 +17,53 @@
 | `40444d7` | claude-haiku-4.5's core manifest profile states `"temperature": null`. Both digests unchanged; `check_manifest` ok (12 entries) under the unchanged policy pin | no (harness manifest) |
 | `9ff92f3` | The analysis reads phase `robustness` for the temperature-zero cells, takes their profile from the t0 screen's record, and lists them apart from the extensions | **yes:** `analysis/analyze.py`, `analysis/test_analysis.py` |
 | `cefd0f4` | Test maintenance for R34 (three tests) and six new K13 tests | **yes:** `sim/test_pipeline.py` |
-| this file | Breadcrumbs | no |
-| last commit | **FOR KEVIN'S APPROVAL:** re-pin `experiment1_v11.json` (`harness.commit`/`tag`), the test literal and the README to the commit before it | **yes:** config v11, test literal, README |
+| `800c2b4` | Breadcrumbs (first version) | no |
+| `8726aa6` | **Merge review** (production layer): the T=0 screen's recorded outcome before approval, with `close_t0_screen`; the reserve covers only the remaining runs of the declared cells, at `T0_COST_MARGIN`, with the diagnostics' share checked separately; `robustness_spec` as the one definition; small items | no |
+| `ef5b8bc` | **Merge review** (analysis): the same cells-and-runs rule, and the t0 profile checked against the manifest | **yes:** `analysis/analyze.py`, `analysis/test_analysis.py` |
+| `568eee0` | **Merge review** tests | **yes:** `sim/test_pipeline.py` (K13 section) |
+| this file | Breadcrumbs, updated for the merge review | no |
+| last commit | **FOR KEVIN'S APPROVAL:** re-pin `experiment1_v11.json` (`harness.commit`/`tag`), the test literal and the README to the commit before it. This replaces the first re-pin `5b5c1de` (pin `800c2b4`), which was dropped from the branch before the merge-review commits | **yes:** config v11, test literal, README |
+
+## Merge review (2026-10-01)
+
+1. **The ordering trap (@adversarial #1).** The first version required a T=0 screen *result* before a production
+   plan could be approved. A screen stopped by persistent infrastructure failures keeps its record but writes no
+   result, so the core plan could never have been approved, which contradicts A8. The fix:
+   - `approve_plan` now needs the T=0 screen's recorded **outcome** (`t0_screen_outcome`): passed, failed, or "not
+     completed".
+   - "Not completed" is an operator resolution, `close_t0_screen(out_dir, profile, reason)`. It is recorded in
+     `MODEL_STATE.t0_screen_closed` and in the amendments, bound to its cohort, with the record's hash and its replies
+     so far.
+   - A closed screen cannot be resumed in its cohort; a new cohort withdraws the closure.
+   - The requirement applies in production to every chat model, and to fixtures once a T=0 screen was started.
+   - Only a passed screen adds the reserve. Failed and not-completed screens both report "not checked at T=0", each
+     with its own reason.
+2. **The reserve (@adversarial #2).** It now:
+   - covers only the robustness cells the active configuration declares (v11: LS-B-t0; v12: all three);
+   - covers only their **remaining** runs, so completed runs are not counted twice;
+   - prices each run at `T0_COST_MARGIN = 1.25` times the pilot's cost per run. **The margin is flagged for your
+     review**;
+   - is checked separately from the diagnostics' own share: `approve_plan(..., diagnostics_share_usd=...)` requires
+     `budget.diagnostics_usd >= T=0 reserve + share` and records both.
+
+   The planner's interface is unchanged.
+3. **One definition (@code-hygiene #1).** `llm_runner.robustness_spec(cfg)` and `analyze._robustness_spec(cfg)`
+   apply one rule: `seed_blocks.temperature_zero` (v12), else the temperature-0 extension cells and
+   `extensions.runs` (v11). A test holds the two equal under v11 and v12.
+4. **Smaller items.**
+   - The T=0 constants now sit above `run_extensions`.
+   - `_t0_profile_or_refuse` has a docstring.
+   - `extension_execution` keeps its name on purpose, because it is part of the state format.
+   - The T=0 screen refuses Jev with "no T=0 variant".
+   - The analysis checks the recorded t0 profile against the pinned manifest's t0 entry of the plan's model, where
+     the manifest lists that model.
 
 ## The design
 
-1. **The robustness entry point.** `run_robustness(profile, out_dir, cells=T0_CELLS, offline_factory=None, workers=1,
-   **coord)`.
+This section describes the design as of the merge review; the review's changes are summarized above.
+
+1. **The robustness entry point.** `run_robustness(profile, out_dir, cells=None, offline_factory=None, workers=1,
+   **coord)`. By default `cells` is every robustness cell the configuration declares (`robustness_spec`).
    - `profile` is the model's core profile, which names the directory. The runs use its temperature-zero profile: the
      manifest's t0 entry (for haiku, the R20 carve-out).
    - It runs LS-B-t0, LT-B-t0 and LL-B-t0 under phase `robustness`, 60 runs each. The seeds are read from the
@@ -45,21 +85,19 @@
    - `complete` or `incomplete`, with each cell's completed runs (published, phase `robustness`, declared seeds, this
      cohort, the t0 profile, no violation) against the 60 required;
    - `not checked at T=0` when the t0 screen failed, with that screen's unusable count, the prompts and the cutoff
-     (R31). This wording is kept apart from C6/C7's "no temperature-zero cell";
-   - `T=0 screen not run`;
+     (R31), or when it was closed as not completed, with the resolution's reason. This wording is kept apart from
+     C6/C7's "no temperature-zero cell";
+   - `T=0 screen not run` when the screen has no outcome yet;
    - `no T=0 variant` for Jev.
 5. **The plan reserve, in the production layer.** The planner is unchanged.
-   - `robustness_reserve_usd(cost_per_run)` prices the three cells at 60 runs each, at the pilot's cost per run of the
-     core cell of the same world (LS-B, LT-B, LL-B).
+   - `robustness_reserve_usd(cost_per_run, done=None)` prices the declared cells' remaining runs at `T0_COST_MARGIN`
+     (1.25) times the pilot's cost per run of the core cell of the same world (LS-B, LT-B, LL-B).
    - `plan_reserve_usd(out_dir, profile, cost_per_run, diagnostics_usd)` gives the value to pass as
-     `planner.plan_model(..., diagnostics_usd=...)`: the diagnostics' reserve plus, if the t0 screen passed, the T=0
-     cost. A failed screen reserves nothing; that money stays unallocated (R31).
-   - `approve_plan` refuses a plan whose `budget.diagnostics_usd` falls short of the T=0 cost once the t0 screen
-     passed, and records the reserve in the approval.
-   - In production, `approve_plan` also requires a chat model's t0 screen to have been made before approval, so the
-     reserve is fixed first (R31).
-   - `diagnostics_usd` remains the planner's single reserve field. The check only verifies that it covers the T=0
-     part; the diagnostics' own part is the operator's.
+     `planner.plan_model(..., diagnostics_usd=...)`: the diagnostics' share plus, if the t0 screen passed, the T=0
+     reserve. A failed or not-completed screen reserves nothing; that money stays unallocated (R31).
+   - `approve_plan(..., diagnostics_share_usd=...)` needs the t0 screen's outcome first. Once the screen has passed, it
+     refuses a plan whose `budget.diagnostics_usd` falls short of the T=0 reserve plus the share. It records both, and
+     the outcome, in the approval.
 6. **Analysis readability (science-side, minimal).** `analyze.py`:
    - maps the temperature-zero cells to phase `robustness`;
    - checks a robustness run against the t0 profile recorded at the t0 screen (`MODEL_STATE.extension_execution.profile`),
@@ -79,6 +117,9 @@
    `robustness` listing.
 4. **Test maintenance** (`cefd0f4`). Three existing tests now reach the t0 cell through `run_robustness`. One refusal
    changed type: a core-profile fixture client for a t0 cell raises `IdentityConflict`, where it raised `ValueError`.
+5. **`T0_COST_MARGIN` = 1.25** (merge review #2d): the planning margin on the T=0 reserve.
+6. **`close_t0_screen`:** an operator resolution that closes a stopped T=0 screen as "not completed", so the core plan
+   can proceed (merge review #1).
 
 ## Gates (at the pin)
 
