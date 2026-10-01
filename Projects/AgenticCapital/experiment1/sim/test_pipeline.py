@@ -1548,6 +1548,50 @@ def test_k12_every_worker_asserts_its_session_with_its_run_seed():
             pass
 
 
+def test_k12_worker_threads_give_the_serial_results():
+    """K12 step 3: the coordinator with real worker threads (workers=4) publishes exactly what workers=1 publishes, run
+    by run, across worlds: the trace, the calls, the measures, the served service, the settled costs and every call's
+    seed. The scripted transport (offline) answers by the call's seed, so a call identity, a run seed, a market schedule
+    or a reply verdict leaking between threads would change a run; a key echoed in every response never reaches a
+    record."""
+    import re, threading, time
+    opt = re.compile(r'^(\d+): ', re.M)
+    key = 'sk-or-k12-thread-key-0001'
+    llama = _manifest_profiles()[('llama-3.1-8b', 'core')]
+    seen = set()
+
+    def tr(url, body, headers, k, timeout):
+        seen.add(threading.get_ident()); time.sleep(0.0005)
+        d = json.loads(body); n = len(opt.findall(d['messages'][0]['content']))
+        out = {'id': key, 'model': d['model'], 'choices': [{'message': {'content': str(d['seed'] % n)}}],
+               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': len(body) * 1e-9},
+               'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}
+        return 200, json.dumps(out).encode()
+    tasks = [(c, 'pilot', s) for c in ('LS-B', 'LT-B', 'LL-B', 'LS-A') for s in R.pilot_seeds(c)[:2]]
+
+    def published(tmp):
+        out = {}
+        for r in R.collect_results(tmp):
+            recs = J.scan_journal(os.path.join(tmp, r['journal']))[0]
+            seeds = [x['meta']['seed'] for x in recs if x.get('j') == 'recv' and 'meta' in x]
+            out[(r['cell'], r['seed'])] = (r['trace_sha'], r['model_calls'], r['measures'], r['served_by'],
+                                           r['cost_by_source'], seeds)
+        return out
+    res, threads = {}, {}
+    with _StandardKeys():
+        for w in (1, 4):
+            seen.clear()
+            with tempfile.TemporaryDirectory() as tmp:
+                with R.Coordinator(tmp, llama, allocation_usd=5.0, pricing=PRICING) as co:
+                    sts = co.run(llama, tasks, R.client_for(llama, key=key, transport=tr), workers=w, periods=1)
+                assert [x['status'] for x in sts] == ['complete'] * len(tasks)
+                res[w], threads[w] = published(tmp), len(seen)
+                assert not any(key in open(p).read() for p in glob.glob(os.path.join(tmp, '*')) if os.path.isfile(p))
+    assert threads[1] == 1 and threads[4] > 1 and len(res[1]) == len(tasks)
+    assert res[4] == res[1]
+    assert len({v[0] for v in res[1].values()}) == len(tasks) and all(v[5] for v in res[1].values())
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
     failed = 0
