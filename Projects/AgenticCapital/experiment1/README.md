@@ -7,10 +7,11 @@ been made; every result here comes from non-LLM control traders.
 This is version 11 (30 September 2026). It replaces version 8 (commit `84042e9`) and adds the re-pin to
 `harness-a12-v1` and the repairs from red-team rounds 6 and 7.
 
-- `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`: Part A (content), draft v2.8, with the decisions of 30 September.
-- `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`: Parts B to D (procedure, cost, time), draft v0.7, priced from the pinned
+- `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`: Part A (content), draft v2.9, with the decisions of 30 September and
+  1 October.
+- `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`: Parts B to D (procedure, cost, time), draft v0.8, priced from the pinned
   endpoints' frozen snapshots (`results/pricing/snapshots_20260930/`).
-  Both are generated from their templates and the result files by `spec/build_v2_8.py` and
+  Both are generated from their templates and the result files by `spec/build_v2_9.py` and
   `spec/build_parts_bcd.py`; earlier drafts are in `spec/archive/` (the drafts sent on 29 September are v2.4.1
   and v0.3.1).
 - `sim/`: the simulation, which drives the harness's market (`models/zi_traders.py`) unmodified through its own
@@ -20,7 +21,9 @@ This is version 11 (30 September 2026). It replaces version 8 (commit `84042e9`)
   the composition of the code identity) is the harness's: `experiments/agenticcapital_production/` in the pinned
   checkout, imported from there.
 - `analysis/`: the registered decision procedure, the model-level driver, calibration, planner, freeze, tests.
-- `config/experiment1_v11.json`, `config/analysis_v6.json`: the experiment and analysis settings.
+- `config/experiment1_v11.json`, `config/analysis_v6.json`: the experiment and analysis settings in force.
+  `config/experiment1_v12.json` is the draft for the re-pin to `harness-a12-v2` (the new profile keys, the
+  temperature-zero robustness cells and their seeds, the screen at both temperatures); it is not loaded until then.
 - `results/`: the 44,000 zero-cost control runs (summary `controls_v11.json`, every run's record in
   `controls_v11_runs.jsonl.gz`, and `regression_v10_v11.json`, which compares every cell mean with version 10),
   full event streams for three seeds per cell (`events_v11/`), and the calibration, planning and

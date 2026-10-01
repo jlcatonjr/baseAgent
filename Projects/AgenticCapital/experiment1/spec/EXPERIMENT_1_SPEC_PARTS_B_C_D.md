@@ -2,17 +2,18 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v0.7, 2026-09-30. Companion to Part A (content), draft v2.8. Written by Claude with Kevin Vallier (simulation),
+*Draft v0.8, 2026-10-01. Companion to Part A (content), draft v2.9. Written by Claude with Kevin Vallier (simulation),
 for James Caton (harness) and John Schuler (drafting). Every figure below is computed by `spec/build_parts_bcd.py`
 from the control runs, the planning results, prompts rendered on recorded market states, and the prices of each
 model's pinned endpoint in the harness's frozen snapshots of 30 September (copied to
-`results/pricing/snapshots_20260930/`), with the public OpenRouter price list fetched on 2026-09-29 for the one
-model that has no snapshot; none is typed by hand. Latencies are Jim's measurements, cited where used. Prices change:
-they are checked again before any purchase.*
+`results/pricing/snapshots_20260930/`); none is typed by hand. Latencies are Jim's measurements, cited where used.
+Prices change: they are checked again before any purchase.*
 
-**Settled on 30 September** (Part A, the decisions of 30 September): the roster, the uniform model parameters and the
-decisions-only model's instruction sentence. **Still for Kevin and Jim:** each model's allocation, pricing rule and
-the reserve (C4); how many runs go in parallel (D1); whether to add gemma-3-27b as a fourth open-weights model (C3).
+**Settled** (Part A, the decisions of 30 September and 1 October), each by Kevin and Jim: the roster, with
+gemma-3-27b (C3); the uniform model parameters; the temperature-zero robustness cells and the screen at both
+temperatures (B2); the decisions-only model's instruction sentence; the allocations, by the rule of C4, and the
+reserve (adopted by Jim on 30 September). How many runs go in parallel (D1) is Jim's setting, from the providers' rate
+limits.
 
 ---
 
@@ -23,14 +24,16 @@ until it is fixed and recorded.
 
 ## B1. Before any study call
 
-A study call is any call of the screen, the pilot, the plan's runs, the diagnostics or the extensions. Jim's
-integration preflight of 29 September (about $0.0002) and his conformance preflight of 30 September ($0.0042) made a
-few paid calls; none was a study call.
+A study call is any call of the screen, the pilot, the plan's runs, the diagnostics, the temperature-zero cells or
+the extensions. Jim's integration preflight of 29 September (about $0.0002), his conformance preflight of 30 September
+($0.0042), the check of haiku's temperature-zero variant ($0.0030) and gemma-3-27b's preflight ($0.0002) made a few
+paid calls; none was a study call.
 
 1. **Part A frozen.** The dispositions of red-team rounds 1 to 7 applied (round 8 is held: Part A, A13); Kevin's
    five decisions made (29 September: the efficiency margin, the price-equivalence margin, the discipline tolerance,
    the family of eight contrasts, and the protection sought against unseen failure mixtures, all as the reviewers
-   recommended); the decisions of 30 September made; Jim and John approve Parts A to D.
+   recommended); the decisions of 30 September and 1 October made; Jim and John approve Parts A to D (Jim approved
+   v2.8 and v0.7 on 30 September, with factual edits made in v2.9 and v0.8; John's approval is pending).
 2. **Harness pieces from Jim** (Part A, A12): items 1 to 6 delivered on 29 September in `harness-a12-v1`: a backend
    for each model behind the harness's `CapabilityManager`, built from the frozen profile and checked against it and
    a frozen endpoint snapshot before any call; the call's metadata on its result (tokens, cost, the served provider
@@ -45,8 +48,8 @@ few paid calls; none was a study call.
    rules above.", fixed in the configuration and adopted by Jim), and item 7, deferred (Experiment 1 keeps the
    simulation's own period driver). Delivered on the harness's main branch on 30 September, for its next tag
    `harness-a12-v2`: a frozen endpoint snapshot for every model in the roster, the four backend findings of rounds 6
-   and 7 fixed at the source, the sealed backends with their parameter fingerprints, and the uniformity manifest
-   (Part A, A12).
+   and 7 fixed at the source, the sealed backends with their parameter fingerprints, the uniformity manifest, and the
+   later hardening (Part A, A12).
 3. **Model profiles frozen** for each model, to the uniform standard of Part A (A5): the pinned provider and slug,
    the provider-reported version where one exists, temperature 1.0 (0 in the temperature-0 cell), `top_p` 1,
    frequency and presence penalties 0, `top_k` and `min_p` off, at most 8 output tokens, no reasoning, and the
@@ -57,17 +60,19 @@ few paid calls; none was a study call.
    models, and the harness refuses a profile whose pinned endpoint has no frozen snapshot or does not accept a
    setting the profile gives. The profile may carry only the declared keys; the new keys (`top_p`, the penalties,
    `top_k`, `min_p`, the seed rule) enter the configuration at the re-pin (item 4). Each chat model in the roster
-   passed the conformance preflight of 30 September; haiku's temperature-0 variant gets its own one-call check before
-   any temperature-0 screen.
+   passed the conformance checks of 30 September, and haiku's temperature-zero variant passed its own live check the
+   same day.
 4. **Harness and simulation frozen, then the analysis.** Jim's integration (item 2) came first and was tested with
-   real calls in bounded preflights. The simulation is pinned to `harness-a12-v1` (v11), and its development control
-   runs were rerun under that pin and again for v10 and v11, every cell mean unchanged. Before any screen the harness
-   takes over the production layer, converges it with its own equivalents (Part A, A12) and tags `harness-a12-v2`;
-   the experiment re-pins to that tag once, the configuration gains the new profile keys (v12), and the control runs
-   are rerun. Then `analysis/freeze_analysis.py` records the analysis identity (`analysis/analysis.py`,
-   `analysis/analyze.py`, the analysis configuration, the experiment configuration, which the analysis reads, and the
-   service-identity rule it shares with the production layer, `sim/service.py` or its new location); nothing in them
-   changes afterwards.
+   real calls in bounded preflights. The development control runs were rerun for every change of the simulation's
+   identity (v9 to v11, and the production move), every cell mean unchanged. The harness took over the production
+   layer on 30 September and converged it on 1 October (Part A, A12); the experiment is pinned to the interim
+   `ac-k12-test-pin` (`4112786`) until the harness tags `harness-a12-v2`, with gemma-3-27b's snapshot, after
+   reviewing v2.9 and v0.8. The experiment then re-pins to that tag once, the configuration becomes v12 (the new
+   profile keys, the temperature-zero robustness cells and their seeds, the screen at both temperatures), the control
+   runs are rerun, and the temperature-zero robustness labels are implemented in the analysis. Then
+   `analysis/freeze_analysis.py` records the analysis identity (`analysis/analysis.py`, `analysis/analyze.py`, the
+   analysis configuration, the experiment configuration, which the analysis reads, and the service-identity rule it
+   shares with the production layer, `service.py` in the production package); nothing in them changes afterwards.
 5. **One frozen execution configuration per model**: the profile (with the pinned provider and the reasoning
    setting), the call ceiling, the dollar allocation (finite and positive: production work refuses to start
    without one) with its pricing recipe, the number of parallel runs, and the execution identity the production
@@ -88,7 +93,11 @@ few paid calls; none was a study call.
    and its record's hash; the result is recomputed from the record whenever it is used, and only that model, in that
    cohort, may then enter the pilot. Infrastructure failures are retried and do not count; if they persist, the screen
    stops with its durable record, and a restart asks only the prompts without a reply (A8). A model that fails is
-   excluded and reported; nothing else is run on it: the pilot refuses to start without a passed screen.
+   excluded and reported; nothing else is run on it: the pilot refuses to start without a passed screen. Every chat
+   model is also screened at temperature 0 (`run_screen_for_model(..., condition='t0')`): the same 240 prompts with
+   its temperature-zero profile, its own record and the same pass rule. The temperature-zero cells need that screen;
+   a model that fails it runs its core cells but no temperature-zero cell (Part A, A8). The decisions-only model is
+   screened once.
 2. **Planning pilot** (`llm_runner.run_pilot`): 10 runs in each of the five core cells (LS-B, LT-B, LL-B, LS-A, LS-U), on the pilot seeds
    (B4). Used only for planning and for the reversed-menu diagnostic's states; never in a confirmatory test.
 3. **Plan frozen** (`planner.plan_model`, Part A, A6 item 3): the pilot validated; each cell's confirmatory size
@@ -120,11 +129,15 @@ few paid calls; none was a study call.
    protected entry point under the same checks as the pilot: the reversed-menu check on 50 LS-B pilot states
    (`llm_runner.run_reversed_menu_for_model`: 150 calls, the states from this cohort's published LS-B pilot journals,
    the client built from the frozen profile, a cohort-specific durable record; a stop resumes), and the finer-grid
-   lopsided cell at spacing 1 (`llm_runner.run_finer_grid`: 30 runs, cell LL-B-g1, seeds 600001 to 600030).
+   lopsided cell at spacing 1 (`llm_runner.run_finer_grid`: 30 runs, cell LL-B-g1, seeds 600001 to 600030). For every
+   chat model whose temperature-zero screen passed, the temperature-zero robustness cells are mandatory in the same
+   way: LS-B-t0, LT-B-t0 and LL-B-t0 at temperature 0, 60 runs each on their declared seeds (B4), in the model's
+   directory and budget, under the execution identity recorded at the temperature-zero screen (through
+   `llm_runner.run_extensions`, whose list of cells gains LT-B-t0 and LL-B-t0 at the next harness tag); they give the
+   robustness labels of Part A, A10.
 7. **Extensions** (`llm_runner.run_extensions`), only if the model's allocation allows after the core cells: the
-   capped symmetric and lopsided cells (Tier B), the symmetric cell at temperature 0 (models that accept a
-   temperature; the same model directory and budget, under its own recorded execution identity), and the lopsided
-   cell under Tier A; 60 runs each on their declared seeds (B4); all descriptive.
+   capped symmetric and lopsided cells (Tier B) and the lopsided cell under Tier A; 60 runs each on their declared
+   seeds (B4); all descriptive.
 
 ## B3. Checks, analysis and release
 
@@ -149,11 +162,12 @@ few paid calls; none was a study call.
 3. **Analysis** (`analysis/analyze.py`, through its production entry point `analyze_directory`, which loads the
    model directory's approved plan of its current cohort and the expected service of its execution identity): it
    checks the plan, every run (identity, execution, replay, measures, seeds, the service-identity rule with identity
-   evidence and the expected service, one cohort, the pilot the plan cites), the diagnostic and extension runs
-   against their own cells and seeds (reported beside the family, never in it), and the comparator block, and refuses
-   to run otherwise; then it reports the eight contrasts, the cell
-   labels with their collapse sensitivity, the institution interaction, each cell's lower tail, the pilot runs
-   excluded, and any planned cell not completed (reported descriptively, never analysed confirmatorily).
+   evidence and the expected service, one cohort, the pilot the plan cites), the diagnostic, temperature-zero and
+   extension runs against their own cells and seeds (reported beside the family, never in it), and the comparator
+   block, and refuses to run otherwise; then it reports the eight contrasts, the cell labels with their collapse
+   sensitivity, the temperature-zero robustness label of C1 to C5 and C8, the institution interaction, each cell's
+   lower tail, the pilot runs excluded, and any planned cell not completed (reported descriptively, never analysed
+   confirmatorily). The decisions-only model's results carry their own label (Part A, A10).
 4. **Release**: the spec, the plan file, every journal, the run records, the control runs, the analysis output,
    and the code and configuration hashes. Every screened model is reported, whatever the result.
 
@@ -167,8 +181,9 @@ few paid calls; none was a study call.
 | Planning pilot, cell k (k = 0 to 4 for LS-B, LT-B, LL-B, LS-A, LS-U) | 400001 + 1000k to 400010 + 1000k |
 | Confirmatory runs, cell k | 500001 + 10000k onward, in order; the plan lists them exactly |
 | Finer-grid diagnostic (LL-B-g1) | 600001 to 600030 |
-| Extensions: capped symmetric, capped lopsided, temperature 0, lopsided Tier A | 610001, 620001, 630001 and 640001 onward, 60 each |
-| Screen prompt draw | 20261002 |
+| Temperature-zero robustness cells: LS-B-t0, LT-B-t0, LL-B-t0 | 630001, 650001 and 660001 onward, 60 each |
+| Extensions: capped symmetric, capped lopsided, lopsided Tier A | 610001, 620001 and 640001 onward, 60 each |
+| Screen prompt draw (the same panel at both temperatures) | 20261002 |
 
 Every model uses the same seeds. No two cells share a seed, as the analysis's independent-sample intervals assume.
 
@@ -208,43 +223,44 @@ before any confirmatory run.
 | Finer-grid diagnostic | 30 runs | 27,812 | 42.7 |
 | Confirmatory, sizes at ZI-C's spread | LS-B 60, LT-B 70, LL-B 60, LS-A 60, LS-U 113 | 578,930 | 342.0 |
 | Confirmatory, sizes at twice that spread | LS-B 120, LT-B 280, LL-B 60, LS-A 120, LS-U 113 | 1,235,393 | 668.4 |
-| Extensions (optional, 60 runs each) | capped symmetric, capped lopsided, symmetric at temperature 0, lopsided Tier A | 175,744 | 94.6 |
+| Reliability screen at temperature 0 (chat models) | 240 prompts | 240 | 0.2 |
+| Temperature-zero robustness cells (chat models) | LS-B-t0, LT-B-t0, LL-B-t0, 60 runs each | 282,779 | 149.5 |
+| Extensions (optional, 60 runs each) | capped symmetric, capped lopsided, lopsided Tier A | 80,736 | 45.5 |
 
-Core total for one model (screen, pilot, diagnostics and confirmatory runs, with the 5% allowance for retries): 720,229 calls and 450.8 million input tokens at ZI-C's spread; 1,409,514 calls and 793.5 million at twice it. The protocol ceiling, if every pilot, diagnostic and confirmatory run at the larger sizes used all 3,000 opportunities (before retries): 2,319,390 calls and 1,368.9 million input tokens (2,435,360 attempts with the retry allowance). LS-U's size is its attainment size at a 2% loss rate (113).
+Core total for one chat model (the screen at both temperatures, pilot, diagnostics, temperature-zero robustness cells and confirmatory runs, with the 5% allowance for retries): 1,017,398 calls and 607.9 million input tokens at ZI-C's spread; 1,706,684 calls and 950.6 million at twice it. For the decisions-only model, which runs no temperature-zero screen or cell: 720,229 and 450.8 million; 1,409,514 and 793.5 million. The protocol ceiling for a chat model, if every pilot, diagnostic, temperature-zero and confirmatory run at the larger sizes used all 3,000 opportunities (before retries): 2,859,630 calls and 1,663.4 million input tokens (3,002,612 attempts with the retry allowance). LS-U's size is its attainment size at a 2% loss rate (113).
 
 ## C2. What that costs
 
 Prices per million tokens are those of each model's pinned endpoint in the frozen snapshots of 30 September, the
 prices the spending control's pricing recipe reads (Part A, A5). Every chat model answers with an index, with
 reasoning off and at most 8 output tokens (Part A, A5), so its output is priced at 8 tokens per call, an upper bound.
-The decisions-only model bills input only, and its request carries the prompt as state, the options again as
-criteria and one fixed instruction sentence: it is priced at two copies of the prompt, an upper bound. gemma-3-27b,
-which is not in the roster, is priced from the public list of 2026-09-29, since no snapshot of its endpoint has
-been taken. The pilot measures each model's real usage. Batch prices do not apply: each call depends on the market
+A chat model's core includes its screen at both temperatures and the temperature-zero robustness cells (B2). The
+decisions-only model bills input only, and its request carries the prompt as state, the options again as criteria and
+one fixed instruction sentence: it is priced at two copies of the prompt, an upper bound; it runs no temperature-zero
+screen or cell. The pilot measures each model's real usage. Batch prices do not apply: each call depends on the market
 state the previous call produced.
 
 | Model | Slot and endpoint | $ per million input / output | Output tokens per call | Core, ZI-C's spread | Core, twice that | Core, every run at 3,000 calls |
 |---|---|---|---|---|---|---|
-| llama-3.1-8b | open weights, DeepInfra fp8 | 0.020 / 0.040 | at most 8 | $9 | $16 | $28 |
-| mistral-nemo | open weights, DeepInfra fp8 | 0.019 / 0.030 | at most 8 | $9 | $15 | $27 |
-| mistral-small-3.2-24b | open weights, DeepInfra fp8 | 0.075 / 0.200 | at most 8 | $35 | $62 | $106 |
-| gpt-4o-mini | small closed, OpenAI | 0.150 / 0.600 | at most 8 | $71 | $126 | $216 |
-| claude-haiku-4.5 | frontier, Amazon Bedrock | 1.000 / 5.000 | at most 8 | $480 | $850 | $1,462 |
+| llama-3.1-8b | open weights, DeepInfra fp8 | 0.020 / 0.040 | at most 8 | $12 | $20 | $34 |
+| mistral-nemo | open weights, DeepInfra fp8 | 0.019 / 0.030 | at most 8 | $12 | $18 | $32 |
+| mistral-small-3.2-24b | open weights, DeepInfra fp8 | 0.075 / 0.200 | at most 8 | $47 | $74 | $129 |
+| gemma-3-27b | open weights, DeepInfra fp8 | 0.080 / 0.160 | at most 8 | $50 | $78 | $137 |
+| gpt-4o-mini | small closed, OpenAI | 0.150 / 0.600 | at most 8 | $96 | $151 | $263 |
+| claude-haiku-4.5 | frontier, Amazon Bedrock | 1.000 / 5.000 | at most 8 | $649 | $1,019 | $1,778 |
 | jev-1.13 | decisions-only | 0.042 / 0.000 | none billed | $38 | $67 | $115 |
-| gemma-3-27b | optional, not in the roster; public list price | 0.080 / 0.450 | at most 8 | $39 | $69 | $118 |
 
 ## C3. The roster and the grant
 
 Part A asks for at least one small open-weights model, one small closed model, one inexpensive frontier model, and
-the decisions-only model as its own condition. The roster of 30 September fills them with three open-weights models (llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b), gpt-4o-mini as the small closed model, claude-haiku-4.5 as the inexpensive frontier model, and jev-1.13. Against
+the decisions-only model as its own condition. The roster of 30 September fills them with four open-weights models (llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b and gemma-3-27b), gpt-4o-mini as the small closed model, claude-haiku-4.5 as the inexpensive frontier model, and jev-1.13. Against
 the Acton grant of $10,000:
 
 | Models | Total, ZI-C's spread | Total, twice that | Total at the protocol ceiling | Left of $10,000 at twice that |
 |---|---|---|---|---|
-| The roster (6 models) | $641 | $1,136 | $1,954 | $8,864 |
-| The roster with gemma-3-27b | $680 | $1,204 | $2,072 | $8,796 |
+| The roster (7 models) | $904 | $1,427 | $2,489 | $8,573 |
 
-The optional extensions add about 175,744 calls and 94.6 million input tokens per model: about $2 for llama-3.1-8b, about $2 for mistral-nemo, about $7 for mistral-small-3.2-24b, about $15 for gpt-4o-mini, about $102 for claude-haiku-4.5 and about $8 for jev-1.13.
+The optional extensions add about 80,736 calls and 45.5 million input tokens per model: about $0.94 for llama-3.1-8b, about $0.88 for mistral-nemo, about $4 for mistral-small-3.2-24b, about $4 for gemma-3-27b, about $7 for gpt-4o-mini, about $49 for claude-haiku-4.5 and about $4 for jev-1.13.
 
 With every chat model's output capped at 8 tokens and reasoning off, the scenarios of earlier drafts, in which a
 reasoning model billed hundreds of hidden tokens per call, no longer arise. A model added later, or the extensions,
@@ -276,7 +292,9 @@ Jim to fix before the first pilot:
    refuses to start without a finite, positive allocation. Screen and diagnostic calls count against the call
    ceiling, one attempt at a time. The ledger covers every call record in the directory: market journals, the screen
    and the diagnostic, and runs set aside. A separate call ceiling, if set, limits attempts, with each admitted
-   run's remaining cap reserved atomically. Changes need a recorded reason.
+   run's remaining cap reserved atomically. Changes need a recorded reason. For claude-haiku-4.5 on Bedrock, the
+   tariff components a sealed request cannot reach (cache writes, web search) are left out of the recipe under a
+   guard (Part A, A5; R28, approved 1 October).
 2. **At the plan freeze** the confirmatory budget is the allocation less what the model has already spent and less
    the reserve for the mandatory diagnostics (B2, item 6), and the pilot's measured cost per run in each cell prices
    the planned sizes. If they exceed that budget, every cell's size is limited to the largest value n on the
@@ -286,8 +304,8 @@ Jim to fix before the first pilot:
    unresolved. A planned cell left incomplete at the end is not analysed confirmatorily (Part A, A6 item 5); the
    reserve may complete planned runs, never add runs.
 
-Proposed allocations, each the model's core cost at twice ZI-C's spread with 8 output tokens per call, plus half
-again, rounded up to $50: llama-3.1-8b $50, mistral-nemo $50, mistral-small-3.2-24b $100, gpt-4o-mini $200, claude-haiku-4.5 $1,300, jev-1.13 $100, together $1,800. With the reserve at a third of the grant ($3,334), $4,866 stays unallocated: a model added later, and the extensions, draw on it only after a model's pilot has measured its real use, and each allocation is amended with a recorded reason once the pilot has measured the real cost.
+Allocations, by the rule adopted by Jim on 30 September: each model's core cost at twice ZI-C's spread with 8 output
+tokens per call, plus half again, rounded up to $50: llama-3.1-8b $50, mistral-nemo $50, mistral-small-3.2-24b $150, gemma-3-27b $150, gpt-4o-mini $250, claude-haiku-4.5 $1,550, jev-1.13 $100, together $2,300. With the reserve at a third of the grant ($3,334), $4,366 stays unallocated: a model added later, and the extensions, draw on it only after a model's pilot has measured its real use, and each allocation is amended with a recorded reason once the pilot has measured the real cost.
 
 ---
 
@@ -300,15 +318,16 @@ independent and proceed in parallel on the coordinator's worker threads. With a 
 parallel, a model's core cells take about calls × L / C: an idealized throughput figure, before phase barriers,
 long-tail latency, rate limits, retries and durable-write overhead, which the pilot measures end to end. The rows are
 per model: models on independent capacity can run at the same time. Latencies are Jim's measurements of
-21 September for the models he measured, among them llama-3.1-8b, mistral-nemo and claude-haiku-4.5;
-mistral-small-3.2-24b's, gpt-4o-mini's and the decisions-only model's are measured in the pilot.
+21 September for the models he measured, among them llama-3.1-8b, mistral-nemo and claude-haiku-4.5; those of
+mistral-small-3.2-24b, gemma-3-27b, gpt-4o-mini and the decisions-only model are not yet measured and are measured in
+the pilot. gemma-3-27b's provider rate-limited some preflight calls, so it may need fewer runs in parallel.
 
 | Latency group | Sizes | One run at a time | 10 runs in parallel | 50 runs in parallel |
 |---|---|---|---|---|
-| The three open-weights models (Jim measured 0.5 to 2 s for his open-weights models) | ZI-C's spread | 4 days to 17 days | 10 hours to 40 hours | 2 hours to 8 hours |
-| The three open-weights models (Jim measured 0.5 to 2 s for his open-weights models) | twice that | 8 days to 33 days | 20 hours to 3 days | 4 hours to 16 hours |
-| gpt-4o-mini and claude-haiku-4.5 (Jim measured 3 to 6 s for claude-haiku-4.5 and his other closed models) | ZI-C's spread | 25 days to 50 days | 60 hours to 5 days | 12 hours to 24 hours |
-| gpt-4o-mini and claude-haiku-4.5 (Jim measured 3 to 6 s for claude-haiku-4.5 and his other closed models) | twice that | 49 days to 98 days | 5 days to 10 days | 23 hours to 47 hours |
+| The four open-weights models (Jim measured 0.5 to 2 s for llama-3.1-8b and mistral-nemo) | ZI-C's spread | 6 days to 24 days | 14 hours to 57 hours | 3 hours to 11 hours |
+| The four open-weights models (Jim measured 0.5 to 2 s for llama-3.1-8b and mistral-nemo) | twice that | 10 days to 40 days | 24 hours to 4 days | 5 hours to 19 hours |
+| claude-haiku-4.5 (Jim measured 3 to 6 s); gpt-4o-mini, not yet measured, shown in the same range | ZI-C's spread | 35 days to 71 days | 4 days to 7 days | 17 hours to 34 hours |
+| claude-haiku-4.5 (Jim measured 3 to 6 s); gpt-4o-mini, not yet measured, shown in the same range | twice that | 59 days to 119 days | 6 days to 12 days | 28 hours to 57 hours |
 
 The decisions-only model's latency has not been measured.
 
@@ -323,13 +342,14 @@ at the same time.
 | Kevin's five decisions | Kevin | made 29 September |
 | Model backends, metadata channel, decisions-only prompt passing (harness-a12-v1) | Jim | delivered 29 September |
 | Re-pin to harness-a12-v1 (v9), repairs after rounds 6 and 7 (v10, v11), control runs rerun each time | Claude | done 29 to 30 September |
-| The decisions of 30 September: parameters, roster, exceptions, production layer | Jim, Kevin | made 30 September |
-| Snapshots for the roster, backend fixes at the source, sealed backends | Jim | delivered 30 September (main) |
+| The decisions of 30 September and 1 October: parameters, roster, exceptions, temperature, gemma-3-27b, interim pin, R28 | Jim, Kevin | made 30 September and 1 October |
+| Snapshots for the roster, backend fixes at the source, sealed backends, later hardening | Jim | delivered 30 September and 1 October (main) |
 | Red-team round 8 | Kevin, Claude | held (30 September) |
-| Production layer moved into the harness and converged; tag harness-a12-v2 | Jim | Jim's estimate |
-| Re-pin to harness-a12-v2, configuration v12, control runs rerun | Claude | about a day after the tag |
-| Approval of Parts A to D | Jim, John | theirs |
-| Allocations and reserve (C4); runs in parallel (D1) | Kevin, with Jim | Kevin's call |
+| Production layer moved into the harness and converged | Jim | done 30 September and 1 October |
+| Approval of Parts A to D | Jim, John | Jim: v2.8 and v0.7 approved 30 September; John: his |
+| Review of v2.9 and v0.8; tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | Jim's estimate |
+| Re-pin to harness-a12-v2, configuration v12, control runs rerun, robustness labels in the analysis | Claude | about a day after the tag |
+| Runs in parallel (D1) | Jim | from the providers' rate limits |
 | Analysis hash recorded; final comparator block | Claude | under a day |
 | Screen, pilot and plan, per model | Kevin, Claude | hours of machine time (D1) |
 | Confirmatory runs and diagnostics, per model | Kevin, Claude | D1 |

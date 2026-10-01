@@ -1,5 +1,6 @@
-Frozen endpoint snapshots for the roster of 30 September, copied verbatim from jlcatonjr/baseAgent main at commit 402f426 (augment/backends/snapshots/), on 2026-09-30 14:47 EDT. Read by spec/build_parts_bcd.py for the pinned endpoints' prices. sha256:
+Frozen endpoint snapshots for the roster, copied verbatim from jlcatonjr/baseAgent main (augment/backends/snapshots/): the first six at commit 402f426 on 2026-09-30 14:47 EDT; google__gemma-3-27b-it at commit 65729cd on 2026-10-01 17:26 EDT (snapshot fetched by the harness 2026-09-30T20:42:42Z). Read by spec/build_parts_bcd.py for the pinned endpoints' prices. sha256:
 355ce4744d114beab0dfa2ff3fa76d6ec6644e086500ef4f320f7d743ce78c89  anthropic__claude-haiku-4.5.endpoints.json
+029ddf1327e86abbd90c81640640f26ca09b27580f339cc61ebb11ae92239928  google__gemma-3-27b-it.endpoints.json
 a58d42ebd180d579dee32d2fdc03da13b8dcf5be0e93eec51490dcd4ea5e9dab  meta-llama__llama-3.1-8b-instruct.endpoints.json
 4d364aca1e763d6e4c04c2d21ed675da141f85d977a4b72640a2be018a6105a1  mistralai__mistral-nemo.endpoints.json
 c5a85b87cec8a271b5805ae9b9cdb59f7480efb515c1a6a54ff5ad54563aa3cd  mistralai__mistral-small-3.2-24b-instruct.endpoints.json

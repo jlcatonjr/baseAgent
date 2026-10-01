@@ -2,15 +2,17 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v2.8, 2026-09-30. Revised after Jim's memo of 30 September (K8a) and Kevin's approval the same day: the
-harness takes over the production layer, the model parameters become one uniform, sealed set, and the model roster
-is settled (the decisions of 30 September, below). Red-team round 8 is held (A13); the dispositions of rounds 1 to 7
-are in `redteam/ROUND1_ADJUDICATION.md` to `ROUND7_ADJUDICATION.md`. Written by Claude with Kevin Vallier
+*Draft v2.9, 2026-10-01. Jim approved Parts A to D (v2.8 and v0.7) on 30 September, with six factual edits, which
+this draft makes; John's approval is pending. Revised also for the decisions of 30 September and 1 October (below):
+the temperature-zero robustness rule and screening at both temperatures, gemma-3-27b in the roster, the production
+layer moved into the harness and converged, the interim pin, and a spending rule for claude-haiku-4.5 on Bedrock.
+Red-team round 8 is held (A13); the dispositions of rounds 1 to 7 are in `redteam/ROUND1_ADJUDICATION.md` to
+`ROUND7_ADJUDICATION.md`. Written by Claude with Kevin Vallier
 (simulation), for James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and D (time) are
 drafted in `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`. References marked [verify] are checked before anything enters a
 manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes, tuning
 scores, planning sizes, calibration and production-check rates) is generated from the result files by
-`spec/build_v2_8.py`; the design constants are stated in the text.*
+`spec/build_v2_9.py`; the design constants are stated in the text.*
 
 **Scope decided by Kevin, 9/28.** Fixed roster: no reproduction, rent, exit or entry. Jim's continuous double
 auction. Three market shapes in the constitution's value band. Capacity, when on, is first come, first served.
@@ -24,55 +26,74 @@ collapse-sensitivity statement beside the claims it could reverse, as both round
 study. A procedure robust to such mixtures would first need its own robustness target (which mixtures, which
 guarantee), and then its own sizing.
 
-**The decisions of 30 September**, proposed by Jim in his memo of that day (K8a; in the harness repository,
-`Projects/AgenticCapital/integration/memo-to-kevin-2026-09-30-early.md`, with the options he considered in
-`Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-30.md`) and approved by Kevin the same day:
+**The decisions of 30 September and 1 October.** Items 1 to 6 were proposed by Jim in his memo of 30 September
+(K8a; in the harness repository, `Projects/AgenticCapital/integration/memo-to-kevin-2026-09-30-early.md`, with the
+options he considered in `Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-30.md`) and
+approved by Kevin the same day; items 7 to 10 followed on 30 September and 1 October, each proposed by Jim and agreed
+or approved by Kevin:
 
 1. **One uniform, sealed set of model parameters** (A5): temperature 1.0 in the core cells and 0 in the
-   temperature-0 cell; `top_p` 1; frequency and presence penalties 0; `top_k` and `min_p` off; at most 8 output
+   temperature-zero cells; `top_p` 1; frequency and presence penalties 0; `top_k` and `min_p` off; at most 8 output
    tokens; no reasoning. A value a provider fixes must be documented or reported and must equal the standard, or the
    provider is not used.
 2. **New profile keys and a per-call seed** (A5): `top_p`, the two penalties, `top_k`, `min_p` and the seed rule
    enter the frozen profile; the seed is best-effort.
-3. **The roster** (A5, Part C): llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b, each at DeepInfra's fp8
-   endpoint; gpt-4o-mini at OpenAI; claude-haiku-4.5 through Amazon Bedrock; and Jev-1.13.
+3. **The roster** (A5, Part C): llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b and, from 30 September,
+   gemma-3-27b, each at DeepInfra's fp8 endpoint; gpt-4o-mini at OpenAI; claude-haiku-4.5 through Amazon Bedrock; and
+   Jev-1.13.
 4. **Three policy exceptions** (A5): no seed or `min_p` for Claude on Bedrock; no `top_k` or `min_p` for
-   gpt-4o-mini; haiku's temperature-0 cell at Bedrock's documented `top_p` of 0.999.
+   gpt-4o-mini; haiku's temperature-zero cells at Bedrock's documented `top_p` of 0.999.
 5. **Item 7 deferred, the unreported-provider rule kept as written, and the decisions-only model's instruction
    sentence adopted** (A12).
 6. **The harness takes over the production layer** (A12): the journal, coordinator, spending control, service
-   identity and call records move into the harness unchanged, with the simulation's 136 (57 simulation, 53 pipeline, 26 analysis) tests as the
-   acceptance gate, and then converge with the harness's own equivalents. Five small changes on the science side
-   (K-a to K-e) are approved, two of them with conditions. The experiment re-pins once, to the harness's next tag,
-   and the analysis is re-frozen once, before any screen.
+   identity and call records moved into the harness on 30 September, with the simulation's tests as the acceptance
+   gate, and converged with the harness's own equivalents on 1 October. Five small changes on the science side (K-a
+   to K-e) are approved, two of them with conditions, both met. The experiment re-pins once more, to the harness's next
+   tag, and the analysis is re-frozen once, before any screen.
+7. **Temperature** (A5, A6, A8, A10; Jim's evaluation
+   `Projects/AgenticCapital/integration/kevin-2026-09-30/K10-temperature-evaluation.md`): the core cells keep
+   temperature 1.0, and the estimand is stated (A2); a temperature-zero robustness rule over LS-B-t0, LT-B-t0 and
+   LL-B-t0; screening at both temperatures, with the same pass rule at each (settled on 1 October); and a reporting
+   label for the decisions-only model.
+8. **gemma-3-27b joins the roster** (A5): it conforms at DeepInfra's fp8 endpoint with no exception.
+9. **The interim pins** (A0, A12): `ac-k9-test-pin` (`35af68a`), approved on 30 September, then `ac-k12-test-pin`
+   (`4112786`), approved on 1 October, until the harness's next tag.
+10. **A spending rule for claude-haiku-4.5 on Bedrock** (R28, A5): tariff components a sealed request cannot reach
+    are left out of the recipe, under a guard.
 
-These change what is sent to the models and who maintains the code that sends it. They change no hypothesis,
-margin, contrast, cell, control or decision rule.
+These change what is sent to the models, which robustness cells run, and who maintains the code that sends the
+calls. They change no hypothesis, margin, contrast, cell of the confirmatory family, control or decision rule; the
+robustness rule adds a label beside the confirmatory results and never a claim.
 
 ---
 
 ## A0. What this is built from
 
-- **The harness**, jlcatonjr/baseAgent at the tag `harness-a12-v1` (commit `06fdbc7`, which adds Jim's model access
-  to the earlier pin `7cc1600`): the market (`models/zi_traders.py`, unchanged), the strict reply parser
-  (`augment/llm_choice.py`), mediated model access (`augment/manager.py`, whose result now carries the call's
-  metadata), the model backends built from frozen profiles (`augment/backends/openrouter.py`, with the frozen
-  endpoint snapshots it checks profiles against), the experiment taxonomy and registry (with the prompt-regime
-  column), the model roster, and the reliability study's two prompt regimes. Twelve harness files and the snapshot
-  folder are pinned: a checkout that is not the declared commit, or that changes any of them, is refused for paid
-  runs and for the final comparator block. The experiment re-pins once, to the harness's next tag
-  (`harness-a12-v2`), after the production layer has moved into the harness (A12).
+- **The harness**, jlcatonjr/baseAgent. Until its next tag the experiment is pinned to the interim commit `4112786`
+  (tag `ac-k12-test-pin`, approved by Kevin on 1 October): the harness's main branch, with the sealed model backends
+  and the uniformity manifest, plus the experiment's production layer (A12). It holds the market
+  (`models/zi_traders.py`, unchanged), the strict reply parser (`augment/llm_choice.py`), mediated model access
+  (`augment/manager.py`, whose result carries the call's metadata), the sealed model backends built from frozen
+  profiles (`augment/backends/openrouter.py`, with the frozen endpoint snapshots they check profiles against), the
+  uniformity manifest (`experiments/harness/llm_uniformity.json`), the production layer
+  (`experiments/agenticcapital_production/`), the experiment taxonomy and registry, the model roster, and the
+  reliability study's two prompt regimes. The pinned harness files, the snapshot folder and the production package
+  are pinned: a checkout that is not the declared commit, or that changes any of them, is refused for paid runs and
+  for the final comparator block. The experiment re-pins once more, to the harness's next tag (`harness-a12-v2`,
+  which adds gemma-3-27b's snapshot), with configuration v12 (A12). Earlier pins: `7cc1600`, `harness-a12-v1`
+  (`06fdbc7`) and the interim `ac-k9-test-pin` (`35af68a`).
 - **The mathematics**, the Lean layer in `Projects/AgenticCapital/lean/`: the certified round and its profit and
   cap theorems (`ZITCDAInterface.lean`), the draw scheme (`ZITCallAuction.lean`), the price grid and the
   constrained and unconstrained treatments (`ZITSinglePair.lean`).
 - **Earlier design decisions**: the pre-registration skeleton (9/9), the Strategic Evolution test map, the
   constitution proposal, and the Section 3 pre-registration draft (9/27).
 - **The simulation** (`sim/ac_sim.py` v11, with `sim/prompts.py`): it drives Jim's unmodified market, records every
-  run as an event stream, runs every non-LLM control, and contains the LLM adapter the paid runs will use, with
-  its journal, resumption, reconciliation and finalization. The paid-run coordinator and writer
-  (`sim/llm_runner.py`), the reliability screen (`sim/screen.py`), the diagnostics (`sim/diagnostics.py`) and their
-  durable call record (`sim/calllog.py`) are built on it. 136 (57 simulation, 53 pipeline, 26 analysis) tests, all passing. From 30 September the
-  production layer is the harness's to maintain (A12); the science stays here.
+  run as an event stream, runs every non-LLM control, renders every LLM prompt and classifies every reply; the
+  reliability screen's prompt panel (`sim/screen.py`) and the diagnostics' state selection (`sim/diagnostics.py`)
+  are here too. The production layer the paid runs use (the journal with its resumption, reconciliation and
+  finalization; the decider; the paid-run coordinator and writer; the durable call records; the service-identity
+  rule; the code identity) moved into the harness on 30 September (`experiments/agenticcapital_production/`) and
+  converged with the harness's own parts on 1 October (A12). 152 (57 simulation, 69 pipeline, 26 analysis) tests, all passing at the interim pin.
 - **Zero-cost control runs**: 44,000 runs, 1,000 per cell, including two finer-grid cells
   (`results/controls_v11.json`; every run's record, with the simulation identity it was made with, in
   `results/controls_v11_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
@@ -87,8 +108,10 @@ margin, contrast, cell, control or decision rule.
 **No study call has been made**: no screen, pilot or confirmatory run. Jim's integration preflight of 29 September
 made a few paid calls with inexpensive models (about $0.0002 in all), and his conformance preflight of 30 September
 made four calls to each of six chat models and one to the decisions-only model ($0.0042 in all,
-`experiments/harness/evidence/k2_preflight_2026-09-30.*`), which checked settings and reported identities, not
-trading.
+`experiments/harness/evidence/k2_preflight_2026-09-30.*`), followed the same day by a check of haiku's
+temperature-zero variant (4 calls, $0.0030, `k10_haiku_t0_2026-09-30.*`) and gemma-3-27b's preflight (a first run
+refused by the provider's rate limit at no charge, then 3 calls, $0.0002, `k11_gemma_preflight_*`). These checked
+settings and reported identities, not trading.
 
 **What the authors have seen of LLM results.** Seen: the taxonomy's one-line note that an earlier per-tick LLM run
 "moved the wrong way and failed the informed-control gate", with no numbers (Jim's integration report of 28
@@ -118,7 +141,11 @@ weakest); and his dashboard's cell counts and token totals per model. These are 
 not market outcomes. Nothing more of that note or of the dashboard's result files has been read, and the body of his
 later dashboard commit (`15afe19`) was not read. No hypothesis, margin or rule depends on any of this or was changed
 after it. The two models removed from the roster on 30 September, qwen-2.5-7b and gpt-5-nano, were removed on
-documented conformance grounds (A5), not on any result.
+documented conformance grounds (A5), not on any result. Jim's battery ran at temperature 0, so the figures above
+describe temperature-zero decisions. On 1 October Jim wrote that the battery had finished and that an analysis of
+agent reliability and accuracy would follow; his email and his temperature evaluation were first read by a separate
+reader instructed to withhold any outcome, which found none in the email and withheld one quoted reply from an earlier
+project run in the evaluation. The bodies of his battery commits of 1 October (`59c4c16`, `bcc267e`) were not read.
 
 ## A1. Purpose
 
@@ -150,6 +177,11 @@ of a mechanism. A claim that LLM traders outperform the informed benchmarks is m
   computed by the harness, change LLM outcomes?
 - **Q5. Scarcity (exploratory).** Under a cap of five trades, how do LLM traders fill the scarce slots?
 - **Q6. Technical validity.** Does every run satisfy the market's rules and the formal checks?
+
+**The estimand** (stated 30 September). Each LLM arm's outcomes are the market outcomes of the model's untruncated
+sampled policy at temperature 1.0 with `top_p` 1: the model as shipped, one stochastic, stateless policy shared by
+all thirty traders. The temperature-zero robustness cells (A6) ask whether each conclusion also holds for the
+model's greedy policy (A10).
 
 **The institution interaction.** The symmetric cells also give a registered descriptive contrast: (efficiency of
 LLM traders with the no-loss menu minus without it) minus (efficiency of ZI-C minus ZI-U), at the run level. It
@@ -291,7 +323,7 @@ independent: no memory of earlier turns, periods or quotes.
   low, medium or high; a positive maximum; true or false flags). A client for any other profile is refused. Each
   decision opportunity renders the prompt from the harness's current book, hashes it, calls the model through the
   harness's mediation layer (one `ModelAccess` capability per trader, via `CapabilityManager`) and the pinned
-  backend built from the profile (`client_for` in `sim/llm_runner.py`: the chat backend, provider pinned with
+  backend built from the profile (`client_for` in the production package's `llm_runner.py`: the chat backend, provider pinned with
   fallbacks off, or the decisions-only backend), and classifies the reply with Jim's strict parser (`parse_index`),
   wrapped so that no reply can raise. The market does not advance while a call is outstanding, so every reply is
   applied to the book it was written for. The metadata the backend returns with the reply (tokens, cost, the
@@ -299,18 +331,20 @@ independent: no memory of earlier turns, periods or quotes.
   distribution and choice) is recorded with it; the adapter records the latency itself. The model version is the
   returned model string; the provider's system fingerprint is recorded and described, not treated as a version. If
   a reply's metadata contains the API key, the key is replaced before the receipt is written and the receipt says
-  so; a reply text containing it is refused before it is written. From the re-pin (A12) the profile also carries the
-  uniform parameter set (Sampling, below): `top_p`, the frequency and presence penalties, `top_k`, `min_p` and the
+  so; a reply text containing it is refused before it is written. From configuration v12 (A12) the profile also
+  carries the uniform parameter set (Sampling, below): `top_p`, the frequency and presence penalties, `top_k`, `min_p` and the
   seed rule become declared keys, and the harness's sealed backend freezes the settings it sends when it is built,
   checks them again before every call, and returns fingerprints of them with every reply (`params_digest`, for what
   was sent, and `context_digest`, for the snapshot, endpoint, precision and code); both are recorded, and both are
   constant within a run.
 - **Who maintains the production layer.** The journal, resumption, reconciliation, call accounting, coordinator,
-  spending control, service identity and publication described in the next bullets are the simulation's v11 code.
-  From 30 September the harness takes them over (A12): Jim moves them into the harness unchanged, with the
-  simulation's tests as the acceptance gate, and then replaces their parts with the harness's own equivalents one at
-  a time, keeping every test green. What these bullets require stays required whoever maintains the code; rendering
-  the prompts and classifying the replies stay on the science side.
+  spending control, service identity and publication described in the next bullets were the simulation's v11 code.
+  The harness took them over on 30 September (`experiments/agenticcapital_production/`) and converged them on
+  1 October with its own parts (A12): a conformance gate before any production call, with no path around it; a
+  session check in the coordinator and in every worker; the receipt checker; the parameter fingerprint bound to every
+  plan approval; and each run building its market with its own schedule, so parallel workers give the serial results
+  run by run. The simulation's tests are the acceptance gate. What these bullets require stays required whoever
+  maintains the code; rendering the prompts and classifying the replies stay on the science side.
 - **The journal.** Every LLM run writes an append-only journal. Its start event carries the run's identity: the
   model profile, the cell and phase, the seed, the world, the arm with its tier and menu, the cap, the grid spacing,
   the number of periods, and the code identity. Then a limits record (the run's call cap and any per-trader budget)
@@ -351,7 +385,7 @@ independent: no memory of earlier turns, periods or quotes.
   budget, if one is set, is the harness's own and counts successful mediated calls (the harness does not charge a
   failed call); a resumed client is charged in that same unit. Paid runs set no per-trader budget: the run's call
   cap, the model's call ceiling and its dollar allocation (below) are the cost controls.
-- **The paid-run coordinator and writer** (`sim/llm_runner.py`, rounds 5 to 7). All runs of a model go through one
+- **The paid-run coordinator and writer** (`llm_runner.py` in the production package; rounds 5 to 7). All runs of a model go through one
   coordinator, which holds an exclusive lock on the model's directory, so no second process can run, count or
   publish there; worker threads run the runs, one worker per run, in the order they are given. Under one lock it
   admits a market run only if the calls already recorded in the directory (every market journal, screen and
@@ -375,8 +409,14 @@ independent: no memory of earlier turns, periods or quotes.
   number), or decisions-model probabilities keyed outside the offered options, becomes an error receipt of kind
   invalid-usage and halts the directory, priced or not. Every receipt records the source of its settled cost
   (reported, tokens, reservation, denied before the provider was reached, or invalid), and estimated dollars are
-  reported apart from reported ones.
-- **The service identity** is checked by one rule (`sim/service.py`), which the analysis also uses. A value counts as
+  reported apart from reported ones. One exception to the refusal of unknown or dearer tariff components (R28,
+  approved by Kevin on 1 October): for claude-haiku-4.5 on Bedrock, the cache-write and web-search components, which a
+  sealed request cannot trigger (it carries no cache markers, tools, plugins or web-search options), are left out of
+  the recipe, and the reservation stays at the input price; a receipt that reports cache-write or web-search usage
+  halts the directory, a cost above its reservation halts as before, and a receipt settled without the provider's
+  reported cost is flagged.
+- **The service identity** is checked by one rule (`service.py` in the production package), which the analysis also
+  uses. A value counts as
   reported only if it is a non-empty string. Within a cohort, the served provider and the model version are
   compared, each on its own, with the first ones reported; a missing value is evidence of neither agreement nor
   disagreement; a different reported value halts the directory at the receipt that shows it (the receipt is kept).
@@ -428,7 +468,7 @@ independent: no memory of earlier turns, periods or quotes.
   it is a fixture; the temperature-zero cell under its own recorded execution identity). An injected client runs
   only as a fixture, and a fixture screen authorizes only fixture runs.
 - **Sampling: one uniform, sealed parameter set** (decided 30 September). Every chat model is held to the same
-  values: temperature 1.0 in the core cells and 0 in the temperature-0 cell; `top_p` 1; frequency and presence
+  values: temperature 1.0 in the core cells and 0 in the temperature-zero cells; `top_p` 1; frequency and presence
   penalties 0; `top_k` and `min_p` off (0); at most 8 output tokens; no reasoning; and a seed per call, a hash of the
   run seed, the trader, the period and the call's number in the run, recorded on each receipt (a resumed run rebuilds
   the call number from its journal). A parameter a provider does not let us set must have a known value (documented,
@@ -436,23 +476,24 @@ independent: no memory of earlier turns, periods or quotes.
   the same stated precision (fp8). Three policy exceptions are declared: Claude on Bedrock takes no seed or `min_p`;
   gpt-4o-mini, like every OpenAI-hosted model, has no `top_k` or `min_p`; and because Anthropic rejects
   `temperature` and `top_p` together, haiku is sent `top_p` 1 alone in the core cells, where its documented
-  temperature default of 1.0 applies, and temperature 0 alone in the temperature-0 cell, where Bedrock's documented
-  `top_p` default of 0.999 applies. Seeds are best-effort: OpenAI does not guarantee determinism, and Bedrock takes
-  no seed. The decisions-only model takes no sampling settings (Models, below). Sampling variation is not thirty
+  temperature default of 1.0 applies, and temperature 0 alone in the temperature-zero cells, where Bedrock's documented
+  `top_p` default of 0.999 applies (under greedy decoding a nucleus always keeps the top token, so this changes
+  nothing). Seeds are best-effort: OpenAI does not guarantee determinism, and Bedrock takes no seed. The decisions-only model takes no sampling settings (Models, below). Sampling variation is not thirty
   distinct policies; reproducibility comes from replaying recorded replies, not from temperature or seeds.
-- **Models** (decided 30 September). Open weights: llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b, each at
-  DeepInfra's fp8 endpoint. Small closed: gpt-4o-mini at OpenAI. Inexpensive frontier: claude-haiku-4.5 through
+- **Models** (decided 30 September). Open weights: llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b and
+  gemma-3-27b, each at DeepInfra's fp8 endpoint. Small closed: gpt-4o-mini at OpenAI. Inexpensive frontier: claude-haiku-4.5 through
   Amazon Bedrock's global endpoint, with reasoning off. And the decisions-only model Jev-1.13 as its own declared
   condition: its API returns its own choice (its argmax) with the probabilities, both recorded; nothing is sampled
-  locally, so the condition is the API's argmax policy. Two earlier candidates were removed on conformance grounds:
-  qwen-2.5-7b, whose only endpoint states no precision, and gpt-5-nano, which accepts no temperature or `top_p` and
-  must reason, so its reasoning tokens would use up the 8-token limit. Each chat model passed Jim's conformance
-  preflight of 30 September (four calls each: every reported provider and model string as expected, none missing, no
-  reasoning tokens); haiku's temperature-0 variant gets its own one-call check before any temperature-0 screen.
-  gemma-3-27b (DeepInfra, fp8, no reasoning mode) is available as a fourth open-weights model and is not in the
-  roster. Prices and costs are in Part C. A model enters only after the reliability screen (A8). The temperature-zero
-  extension is the same model at temperature 0: its cell requires that temperature, and it shares the model's
-  directory and budget.
+  locally, so the condition is the API's argmax policy. Three earlier candidates were removed on conformance
+  grounds: qwen-2.5-7b, whose only endpoint states no precision; gpt-5-nano, which accepts no temperature or `top_p`
+  and must reason, so its reasoning tokens would use up the 8-token limit; and qwen3-14b, whose provider did not honour
+  the setting that turns its reasoning off. Each chat model passed Jim's conformance checks of 30 September (every
+  reported provider and model string as expected, none missing, no reasoning tokens), and haiku's temperature-0
+  variant passed its own live check the same day. gemma-3-27b conforms with no exception; its provider rate-limited
+  some preflight calls, which bears on how many of its runs go in parallel (Part D). Prices and costs are in Part C. A model enters only after the reliability screen (A8). The temperature-zero
+  cells (A6) run the same model at temperature 0, with its temperature-zero profile in the manifest; they need their
+  own passed screen (A8) and share the model's directory and budget. The decisions-only model has no temperature-zero
+  variant and runs no temperature-zero cell.
 
 ## A6. The cells
 
@@ -468,7 +509,8 @@ in the lopsided world at grid spacing 1 (the finer-grid diagnostic's comparators
 | LL-B | Lopsided | No-loss | B | None | Q2 |
 | LS-A | Symmetric | No-loss | A | None | Q4, against LS-B |
 | LS-U | Symmetric | Unconstrained | B | None | Q3, and the institution interaction |
-| Extensions | Symmetric and lopsided capped, Tier B; symmetric Tier B at temperature 0; lopsided Tier A | | | | Q5, stability, Q2 by tier |
+| Temperature 0 (robustness) | LS-B-t0, LT-B-t0 and LL-B-t0: the three worlds, no-loss, Tier B, no cap, at temperature 0; every chat model, 60 runs each | | | | The robustness labels of C1 to C5 and C8 (A10) |
+| Extensions | Symmetric and lopsided capped, Tier B; lopsided Tier A | | | | Q5, Q2 by tier |
 
 **Diagnostics, small and prespecified; reported whatever they show; they gate no hypothesis except as stated.**
 
@@ -541,8 +583,9 @@ in the lopsided world at grid spacing 1 (the finer-grid diagnostic's comparators
 4. **Seeds.** Every seed is declared and used once: development and calibration 100001 to 101000; ZIP tuning 5001
    to 5200; the final comparator block 300001 to 301000; the pilot of core cell k (LS-B, LT-B, LL-B, LS-A, LS-U for
    k = 0 to 4) 400001 + 1000k to 400010 + 1000k; its confirmatory runs 500001 + 10000k onward; the finer-grid
-   diagnostic 600001 to 600030; the extensions 610001 (capped symmetric), 620001 (capped lopsided), 630001
-   (temperature 0) and 640001 (lopsided Tier A) onward, 60 each. No seed is shared between cells, phases or blocks,
+   diagnostic 600001 to 600030; the extensions 610001 (capped symmetric), 620001 (capped lopsided) and 640001
+   (lopsided Tier A) onward, 60 each; the temperature-zero robustness cells 630001 (LS-B-t0), 650001 (LT-B-t0) and
+   660001 (LL-B-t0) onward, 60 each. No seed is shared between cells, phases or blocks,
    so the two LLM cells of C7 are independent samples, as its independent resampling assumes; the analysis refuses a
    plan that shares one or departs from these blocks.
 5. **No sequential sampling; incomplete cells.** Runs are never added to reach an eligibility threshold or a result.
@@ -677,7 +720,13 @@ rerun for v11, 1,692 cell means over every measure are unchanged from the previo
   seed 20261002 (30 per combination; each stratum is 2 roles × 5 book types × 3 states: empty, bid only, ask only,
   both sides, own quote standing); a stratum with too few states would be reported and the cutoff recomputed for
   the actual count, but none is short. The screen defines which models are studied; it says nothing about excluded
-  models, which are reported.
+  models, which are reported. **At both temperatures** (decided 1 October): every chat model is screened twice on
+  the same panel, once with its core profile (temperature 1.0) and once with its temperature-zero profile, each
+  screen with its own record and the same pass rule (at most 6 unusable replies in 240). The core cells,
+  the pilot, the diagnostics and the extensions need the passed temperature-1 screen; the temperature-zero cells need
+  the passed temperature-zero screen. A model that passes only at temperature 1 runs its core cells but not its
+  temperature-zero cells, and its contrasts are reported as not checked at temperature 0; a model that fails at
+  temperature 1 is excluded. The decisions-only model is screened once, with its own profile.
 - **L4.** Superiority to the benchmarks is contrast C8 in A10.
 - **L5, identity and completion.** A published result is the replay of its reconciled journal, bound to the run it
   records; the analysis refuses runs that are fixtures, invalid, unreplayed, mislabelled, out of plan, of another
@@ -782,9 +831,10 @@ when labelled exploratory:
 - **The runs together**: one cohort, the plan's, and no conflicting reported provider or model version across runs;
   the pilot runs present are the ones the plan cites (cell, seed, trace hash). The planner applies the same rules to
   the pilot: one cohort, one service identity across its runs.
-- **The diagnostic and extension runs** in the directory (the finer grid, LL-B-g1; the extensions) are validated in
-  the same way against their own declared cells, phases and seed blocks, and reported beside the family (the
-  finer-grid agreement of A6 and descriptive extension summaries), never inside it; any other run in the directory
+- **The diagnostic, robustness and extension runs** in the directory (the finer grid, LL-B-g1; the temperature-zero
+  cells; the extensions) are validated in the same way against their own declared cells, phases and seed blocks, and
+  reported beside the family (the finer-grid agreement of A6, the temperature-zero robustness labels, and descriptive
+  extension summaries), never inside it; any other run in the directory
   stops the analysis.
 - **The comparators**: every required cell holds exactly the frozen final block, each seed once (1,000 runs), from
   the plan's simulation identity, with no violation.
@@ -1039,6 +1089,22 @@ error.
 - **H-SC, scarcity (Q5)**: exploratory; capped efficiency against the best five trades could earn, beside every
   control.
 - **Extension cells and diagnostics**: descriptive, with the diagnostics' own rules (A6).
+- **Temperature-zero robustness** (decided 30 September, from Jim's evaluation). Each of C1 to C5 and C8 is also
+  classified, by the same procedure and against the same comparators, on the model's temperature-zero cell of the
+  same world: C1, C2 and C8 on LS-B-t0; C3 and C4 on LT-B-t0; C5 on LL-B-t0; 60 runs each. A contrast is
+  **temperature-robust** if its temperature-zero classification matches its temperature-1 classification, or is
+  unresolved: with 60 runs, an unresolved result does not count against the headline. It is
+  **temperature-dependent** if both classifications are resolved and differ, and it is reported as such beside its
+  confirmatory result. If the temperature-1 contrast is unresolved and the temperature-zero one resolved, the
+  confirmatory result stays unresolved and the temperature-zero classification is reported beside it as description.
+  C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as not checked at temperature 0,
+  as is every contrast of a model whose temperature-zero screen fails (A8). The labels qualify confirmatory results
+  and never create a claim, so they leave each family's error rate unchanged.
+- **The decisions-only model's label.** Jev-1.13 returns its argmax over whole options. That is related to, but not
+  the same as, a chat model's token-by-token greedy decoding at temperature 0, and neither is comparable with the
+  temperature-1 core. Its results are labelled "argmax policy over whole options (decisions-only model)" and reported
+  on their own, never pooled with the chat models' results; where they are set beside other models, it is beside the
+  temperature-zero cells, for context only.
 
 **Scope of the guarantee.** Each model's family protects that model's claims. A statement across models, such as
 "at least one model adds", is not protected by the per-model families and is reported as description unless a
@@ -1067,8 +1133,12 @@ further split across models is declared before the runs.
   answer without a reasoning phase; models that must reason, such as gpt-5-nano, are outside this experiment.
 - **Seeds are best-effort.** A provider that accepts a seed need not honor it exactly, and Bedrock takes none; the
   study's reproducibility rests on its recorded replies.
+- **The estimand is the temperature-1 sampled policy** (A2). Sampling noise at temperature 1 adds random choices to
+  each model's own policy, which pushes outcomes towards the random traders': it favours "equivalent" on C1 and C3
+  and works against C8 and against "disciplined" on C6. The temperature-zero cells can flag a conclusion that depends
+  on temperature, but at 60 runs they are not powered to establish a temperature-zero result.
 
-## A12. The harness's part: `harness-a12-v1`, and the decisions of 30 September
+## A12. The harness's part: `harness-a12-v1`, and the decisions of 30 September and 1 October
 
 The simulation drives Jim's unmodified market through its own period driver and contains the LLM adapter, the
 journal and the paid-run writer, so the harness's part is the model access. Jim delivered items 1 to 6 on 29
@@ -1110,12 +1180,18 @@ From 30 September the harness's part also includes the production layer (below).
   service identity, a drift check against the live endpoint list, and the uniformity manifest
   (`experiments/harness/llm_uniformity.json`), which records the standard, the provider-fixed values with their
   sources, and the policy exceptions;
-- the conformance preflight (`experiments/harness/evidence/k2_preflight_2026-09-30.*`).
+- the conformance preflight (`experiments/harness/evidence/k2_preflight_2026-09-30.*`), with the checks of haiku's
+  temperature-zero variant and of gemma-3-27b;
+- later hardening: regression tests built from this experiment's round-6 and round-7 reproduction inputs
+  (`redteam/round6_repro`, `redteam/round7_repro`), which exposed two further gaps, both fixed (an invalid reasoning
+  setting was accepted, and a key echoed as a response id reached the metadata); a scrub of the key from metadata
+  strings; an independent pin on the exception policy; curl's `-q`; the manifest checker, now
+  `augment/backends/uniformity_manifest.py`; and gemma-3-27b's snapshot and manifest entries.
 
-**The production layer.** The harness takes over the simulation's production layer (Kevin's option 1): Jim moves it
-into the harness unchanged, with the simulation's tests as the acceptance gate, and then replaces its parts one at a
+**The production layer.** The harness took over the simulation's production layer (Kevin's option 1): Jim moved it
+into the harness unchanged, with the simulation's tests as the acceptance gate, and then replaced its parts one at a
 time with the harness's equivalents (the sealed backends, the session checks, the receipt checker, the tariff),
-keeping every test green. Five changes on the science side are approved (Jim's seam map,
+keeping every test green. Five changes on the science side were approved (Jim's seam map,
 `Projects/AgenticCapital/integration/kevin-2026-09-30/K9-production-science-seam.md`):
 
 - **K-a.** The retry, journal and gate part of `decide_llm` moves behind one decider call, on condition that
@@ -1125,11 +1201,19 @@ keeping every test green. Five changes on the science side are approved (Jim's s
   part is caught by the same identity checks and cohort rules that catch a change to the code identity now.
 - **K-c.** The runner tests a run's kind instead of its class.
 - **K-d.** The analysis resolves the approved plan relative to the model's directory, not by an absolute path.
-- **K-e.** The analysis freeze keeps `sim/service.py`, or follows it to its new location.
+- **K-e.** The analysis freeze keeps `sim/service.py`, or follows it to its new location (it followed it).
 
-The move and the convergence land before the next harness tag and before any screen, while there are no paid
-records. The experiment then re-pins to that tag once, the configuration gains the new profile keys (v12), the
-control runs are rerun, and the analysis is re-frozen once. A simulation test that edited a pinned harness file and
+Both of Kevin's conditions on K-a and K-b were accepted and are met. The move landed on 30 September and the
+convergence on 1 October, before any screen and with no paid records: the production layer now runs on the sealed
+backends behind the conformance gate (A5), the 44,000 control runs reproduce with identical cell means, and the
+simulation's tests pass at the interim pin, `ac-k12-test-pin` (`4112786`), which Kevin approved on 1 October (it
+replaced `ac-k9-test-pin`, `35af68a`, approved on 30 September). The gate refuses all production work until
+configuration v12 declares the new profile keys. The R28 spending rule is in A5. Next: Jim tags `harness-a12-v2`
+with gemma-3-27b's snapshot after reviewing this draft; the experiment then re-pins to that tag once, with
+configuration v12 (the new profile keys, the temperature-zero robustness cells and their seeds, and the screen at
+both temperatures), the control runs are rerun, the temperature-zero robustness labels are implemented in the
+analysis, and the analysis is re-frozen once. The production layer's list of temperature-zero cells
+(`EXTENSION_CELLS`) gains LT-B-t0 and LL-B-t0 for that tag. A simulation test that edited a pinned harness file and
 restored it with `git checkout`, which could discard uncommitted edits in a working repository, now restores the
 file's bytes itself.
 
