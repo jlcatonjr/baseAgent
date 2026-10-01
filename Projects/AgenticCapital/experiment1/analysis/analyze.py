@@ -29,7 +29,9 @@ Checks before any inference, each an error that stops the analysis:
     belong to one cohort, and the pilot runs are the ones the plan was made from;
   * round 7: the directory's diagnostic runs (the finer grid, LL-B-g1) and extension runs are validated in the same
     way against their own declared cells and seed blocks and reported beside the family (the finer-grid agreement
-    and descriptive extension summaries), never inside it; any other run in the directory stops the analysis.
+    and descriptive extension summaries), never inside it; any other run in the directory stops the analysis. K13:
+    the temperature-zero cells are robustness runs (phase 'robustness'), validated the same way and listed apart
+    from the extensions (their A10 labels are not computed here).
 Rows are sorted by seed before any resampling. A planned cell with missing runs, including a cell with none, is not
 analysed confirmatorily: its contrasts are 'not completed' and its runs, if any, are reported descriptively. Then the
 eight contrasts, the cell labels, the collapse sensitivity of every claim that unseen collapsed runs could reverse,
@@ -64,8 +66,13 @@ SHARES = ('zero_trade_share', 'extramarginal_share', 'realized_loss_share', 'ina
 RUN_KEYS = ('cell', 'phase', 'seed', 'model', 'world', 'arm', 'tier', 'unconstrained', 'Q', 'grid_step', 'periods',
             'violations', 'replay', 'fixture', 'code_sha', 'measures', 'unreported', 'cohort')
 SB = CFG['seed_blocks']
-EXTENSIONS = tuple(k for k in SB['extensions'] if k != 'runs')
-SIDE_PHASE = dict({SB['finer_grid']['cell']: 'diagnostic'}, **{c: 'extension' for c in EXTENSIONS})
+# K13 (R34; a harness-side change, for Kevin's review): the temperature-zero cells are the robustness cells, with their
+# own phase 'robustness' (the harness's run_robustness), apart from the optional extensions; their seeds stay in
+# seed_blocks.extensions. The robustness labels of A10 are not computed here: the runs are validated and listed.
+ROBUSTNESS = tuple(k for k in SB['extensions'] if k != 'runs' and CFG['llm_cells'].get(k, {}).get('temperature') == 0)
+EXTENSIONS = tuple(k for k in SB['extensions'] if k != 'runs' and k not in ROBUSTNESS)
+SIDE_PHASE = dict({SB['finer_grid']['cell']: 'diagnostic'}, **{c: 'extension' for c in EXTENSIONS},
+                  **{c: 'robustness' for c in ROBUSTNESS})
 QUALIFIER = ' [sensitive to the specified unseen-collapse scenario]'
 GRID_MAX = 400
 
@@ -227,10 +234,11 @@ def check_run(r, plan, expected_service=None):
         raise AnalysisError(f"{tag}: not a planned {r['phase']} seed of the cell")
 
 
-def check_side_run(r, plan, expected_service=None):
-    """Round 7: one published diagnostic (finer grid) or extension run, against its own declared cell, phase and seed
-    block, with the same identity, service, execution and measure checks as a core run (the temperature-zero cell is
-    the plan's model at temperature 0)."""
+def check_side_run(r, plan, expected_service=None, t0_model=None):
+    """Round 7: one published diagnostic (finer grid), extension or (K13) robustness run, against its own declared
+    cell, phase and seed block, with the same identity, service, execution and measure checks as a core run (a
+    temperature-zero cell is the model's temperature-zero profile: `t0_model`, the one recorded at the directory's
+    temperature-zero screen, when given; otherwise the plan's model at temperature 0)."""
     missing = [k for k in RUN_KEYS if k not in r]
     if missing:
         raise AnalysisError(f"run {r.get('cell')} {r.get('seed')}: missing {missing}")
@@ -238,7 +246,9 @@ def check_side_run(r, plan, expected_service=None):
     if SIDE_PHASE.get(r['cell']) != r['phase']:
         raise AnalysisError(f'{tag}: unknown cell or phase')
     c = CFG['llm_cells'][r['cell']]
-    model = dict(plan['model'], temperature=c['temperature']) if 'temperature' in c else plan['model']
+    model = plan['model']
+    if 'temperature' in c:                                    # K13: haiku's t0 profile is the manifest's (R20)
+        model = t0_model if t0_model is not None else dict(plan['model'], temperature=c['temperature'])
     _check_common(r, plan, tag, c, model, expected_service)
     if r['seed'] not in side_seeds(r['cell']):
         raise AnalysisError(f"{tag}: not a declared seed of the cell")
@@ -296,7 +306,7 @@ def analyze_directory(out_dir, controls, check_code=True):
     if other:
         raise AnalysisError(f"the directory holds runs of no declared kind: {[(r.get('cell'), r.get('phase'), r.get('seed')) for r in other[:3]]}")
     out = analyze_model(core, controls, plan, approved_sha=ap['sha'], check_code=check_code, expected_service=expected,
-                        side_runs=side)
+                        side_runs=side, t0_model=(st.get('extension_execution') or {}).get('profile'))   # K13
     out['runs_of_other_cohorts_excluded'] = len(rows) - len(mine)
     return out
 
@@ -339,8 +349,16 @@ def _extensions(side_rows):
     return out
 
 
+def _robustness(side_rows):
+    """K13: the temperature-zero robustness runs found, per cell (each validated by check_side_run). Only their count:
+    the temperature-zero classification and the robustness labels of A10 are not computed here."""
+    return {c: dict(runs=sum(1 for r in side_rows if r['cell'] == c), planned=SB['extensions']['runs'],
+                    note='for the temperature-zero robustness labels of A10; not classified here')
+            for c in ROBUSTNESS if any(r['cell'] == c for r in side_rows)}
+
+
 def analyze_model(runs, controls, plan, approved_sha=None, check_code=True, exploratory=False, expected_service=None,
-                  side_runs=()):
+                  side_runs=(), t0_model=None):
     """Round 6: the approved plan hash is required; without it the analysis runs only when explicitly labelled
     exploratory. Round 7: the runs (and the side runs) must belong to the plan's cohort, every reported service value
     must be the expected service when one is given, the pilot runs present must be the ones the plan was made from,
@@ -366,7 +384,7 @@ def analyze_model(runs, controls, plan, approved_sha=None, check_code=True, expl
             raise AnalysisError(f'{k} appears twice')
         seen.add(k)
     for r in side_runs:
-        check_side_run(r, plan, expected_service)
+        check_side_run(r, plan, expected_service, t0_model)
         k = (r['cell'], r['phase'], r['seed'])
         if k in seen:
             raise AnalysisError(f'{k} appears twice')
@@ -474,6 +492,7 @@ def analyze_model(runs, controls, plan, approved_sha=None, check_code=True, expl
                 collapse_sensitivity=sens, interaction=inter, lower_tail=tail, incomplete_cells=desc,
                 pilot_runs_excluded=len(pilot), expected_service=expected_service,
                 side_runs=dict(finer_grid=_finer_grid(side_runs, M['LL-B'], controls, plan),
-                               extensions=_extensions(side_runs), note='reported beside the family, never inside it'),
+                               extensions=_extensions(side_runs), robustness=_robustness(side_runs),
+                               note='reported beside the family, never inside it'),
                 analysis_code=analysis_code_hash(),
                 runtime={'python': platform.python_version(), 'numpy': numpy.__version__, 'scipy': scipy.__version__})
