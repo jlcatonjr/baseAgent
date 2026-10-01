@@ -521,19 +521,21 @@ def test_diagnostic_and_extension_runs_are_validated_and_reported_beside_the_fam
     diag = [_side('LL-B-g1', 'diagnostic', 600001 + i, measures=m(0.97, 4.0)) for i in range(30)]
     t0 = dict(PROFILE, temperature=0.0)
     ext = [_side('LS-B-cap', 'extension', 610001 + i, measures=m(0.9, 1.5)) for i in range(3)] + \
-          [_side('LS-B-t0', 'extension', 630001, model=t0, measures=m(0.9, 1.5))]
+          [_side('LS-B-t0', 'robustness', 630001, model=t0, measures=m(0.9, 1.5))]   # K13 (R34): its own phase
     ctrl = CTRL + [dict(r, grid_step=1, seed=r['seed']) for r in CTRL if (r['arm'], r['world']) == ('ZI-C', 'lopsided')]
     with tempfile.TemporaryDirectory() as tmp:
         _directory(tmp, RUNS + diag + ext)
         rep = Z.analyze_directory(tmp, ctrl)
         fg = rep['side_runs']['finer_grid']
         assert fg['runs'] == 30 and fg['agree'] is True and fg['d_spacing_5'] < 0 and fg['d_spacing_1'] < 0
-        assert rep['side_runs']['extensions']['LS-B-cap']['runs'] == 3 and rep['side_runs']['extensions']['LS-B-t0']['runs'] == 1
+        assert rep['side_runs']['extensions']['LS-B-cap']['runs'] == 3 and 'LS-B-t0' not in rep['side_runs']['extensions']
+        assert rep['side_runs']['robustness']['LS-B-t0']['runs'] == 1                       # K13 (R34): listed apart
         base = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'])
         assert rep['contrasts'] == base['contrasts'] and rep['labels'] == base['labels']     # the family is unchanged
     for bad in (_side('LL-B-g1', 'diagnostic', 600031, measures=m(0.97, 4.0)),                   # not a declared seed
                 _side('LL-B-g1', 'extension', 600001, measures=m(0.97, 4.0)),                    # the wrong phase
-                _side('LS-B-t0', 'extension', 630002, measures=m(0.9, 1.5)),                     # temperature 1
+                _side('LS-B-t0', 'robustness', 630002, measures=m(0.9, 1.5)),                    # temperature 1
+                _side('LS-B-t0', 'extension', 630002, model=t0, measures=m(0.9, 1.5)),           # K13: not an extension
                 dict(_side('LS-B-cap', 'extension', 610001, measures=m(0.9, 1.5)), fixture=True),
                 dict(RUNS[0], phase='exploratory')):                                          # no declared kind
         with tempfile.TemporaryDirectory() as tmp:
@@ -543,6 +545,50 @@ def test_diagnostic_and_extension_runs_are_validated_and_reported_beside_the_fam
                 raise AssertionError(f"{bad['cell']} {bad['phase']} {bad['seed']} was accepted")
             except Z.AnalysisError:
                 pass
+
+
+def test_k13_a_robustness_run_is_the_temperature_zero_profile_recorded_at_its_screen():
+    """K13 (R34): a robustness run's model is the temperature-zero profile recorded at the directory's temperature-zero
+    screen (MODEL_STATE extension_execution; for haiku the manifest's t0 entry, which is not the core profile at
+    temperature 0); without that record, the plan's model at temperature 0. Any other profile is refused."""
+    import json
+    t0x = {k: v for k, v in PROFILE.items() if k != 'max_tokens'}
+    t0x['temperature'] = 0.0                                          # like haiku's t0 entry: not core at temperature 0
+    run = _side('LS-B-t0', 'robustness', 630001, model=t0x, measures=m(0.9, 1.5))
+    st = dict(approved_plan=None, cohort=1, execution=EXEC, extension_execution=dict(profile=t0x))
+    with tempfile.TemporaryDirectory() as tmp:
+        _directory(tmp, RUNS + [run])
+        st['approved_plan'] = json.load(open(os.path.join(tmp, 'MODEL_STATE.json')))['approved_plan']
+        json.dump(st, open(os.path.join(tmp, 'MODEL_STATE.json'), 'w'))
+        assert Z.analyze_directory(tmp, CTRL)['side_runs']['robustness']['LS-B-t0']['runs'] == 1
+    with tempfile.TemporaryDirectory() as tmp:
+        _directory(tmp, RUNS + [run])                                # no temperature-zero record: core at temperature 0
+        try:
+            Z.analyze_directory(tmp, CTRL)
+            raise AssertionError('a robustness run of another profile was accepted')
+        except Z.AnalysisError:
+            pass
+    # merge review #4: where the pinned uniformity manifest lists the plan's model, the recorded t0 profile must be the
+    # manifest's t0 entry (and is that entry when none is recorded)
+    saved = Z.UNIFORMITY_MANIFEST
+    with tempfile.TemporaryDirectory() as tmp:
+        Z.UNIFORMITY_MANIFEST = os.path.join(tmp, 'manifest.json')
+        json.dump({'models': [{'model': 'm', 'condition': 'core', 'profile': PLAN['model']},
+                              {'model': 'm', 'condition': 't0', 'profile': t0x}]}, open(Z.UNIFORMITY_MANIFEST, 'w'))
+        try:
+            for rec, ok in ((t0x, True), (None, True), (dict(PROFILE, temperature=0.0), False)):
+                d = os.path.join(tmp, f'd{len(os.listdir(tmp))}'); os.mkdir(d)
+                _directory(d, RUNS + [run])
+                st = json.load(open(os.path.join(d, 'MODEL_STATE.json')))
+                st['extension_execution'] = None if rec is None else dict(profile=rec)
+                json.dump(st, open(os.path.join(d, 'MODEL_STATE.json'), 'w'))
+                try:
+                    Z.analyze_directory(d, CTRL)
+                    assert ok, 'a recorded t0 profile other than the manifest t0 entry was accepted'
+                except Z.AnalysisError:
+                    assert not ok
+        finally:
+            Z.UNIFORMITY_MANIFEST = saved
 
 
 def test_the_directory_analysis_needs_the_cohort_s_execution_identity():
