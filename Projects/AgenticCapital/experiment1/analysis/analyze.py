@@ -69,8 +69,21 @@ SB = CFG['seed_blocks']
 # K13 (R34; a harness-side change, for Kevin's review): the temperature-zero cells are the robustness cells, with their
 # own phase 'robustness' (the harness's run_robustness), apart from the optional extensions; their seeds stay in
 # seed_blocks.extensions. The robustness labels of A10 are not computed here: the runs are validated and listed.
-ROBUSTNESS = tuple(k for k in SB['extensions'] if k != 'runs' and CFG['llm_cells'].get(k, {}).get('temperature') == 0)
+def _robustness_spec(cfg):
+    """(cells, runs) of the robustness cells, by the production layer's rule (llm_runner.robustness_spec; a test holds
+    the two equal): seed_blocks.temperature_zero's cells and runs (v12); without it (v11), the extension blocks' cells
+    declared at temperature 0, and extensions.runs."""
+    sb = cfg['seed_blocks']
+    tz = sb.get('temperature_zero')
+    if tz is not None:
+        return tuple(tz['cells']), tz.get('runs', sb['extensions']['runs'])
+    return (tuple(k for k in sb['extensions'] if k != 'runs' and cfg['llm_cells'].get(k, {}).get('temperature') == 0),
+            sb['extensions']['runs'])
+
+
+ROBUSTNESS, ROBUSTNESS_RUNS = _robustness_spec(CFG)
 EXTENSIONS = tuple(k for k in SB['extensions'] if k != 'runs' and k not in ROBUSTNESS)
+UNIFORMITY_MANIFEST = os.path.join(ROOT, 'baseAgent', 'experiments', 'harness', 'llm_uniformity.json')   # K13 (pinned)
 SIDE_PHASE = dict({SB['finer_grid']['cell']: 'diagnostic'}, **{c: 'extension' for c in EXTENSIONS},
                   **{c: 'robustness' for c in ROBUSTNESS})
 QUALIFIER = ' [sensitive to the specified unseen-collapse scenario]'
@@ -159,7 +172,8 @@ def side_seeds(cell):
     """The declared seeds of a diagnostic or extension cell."""
     if cell == SB['finer_grid']['cell']:
         return list(range(SB['finer_grid']['first'], SB['finer_grid']['first'] + SB['finer_grid']['runs']))
-    return list(range(SB['extensions'][cell], SB['extensions'][cell] + SB['extensions']['runs']))
+    runs = ROBUSTNESS_RUNS if cell in ROBUSTNESS else SB['extensions']['runs']           # K13
+    return list(range(SB['extensions'][cell], SB['extensions'][cell] + runs))
 
 
 def _check_identity(r, plan, tag, expected_service):
@@ -273,6 +287,26 @@ def _comparators(controls, plan):
     return ctrl
 
 
+def _t0_model(st, plan):
+    """K13: the temperature-zero profile the robustness runs must carry: the one recorded at the directory's t0 screen
+    (MODEL_STATE extension_execution.profile). Where the pinned uniformity manifest lists the plan's model (its core
+    entry), the recorded profile must be that model's t0 entry (and is that entry when none is recorded); a model the
+    manifest does not list (fixtures; Jev, which has none) keeps the recorded profile, else the plan's model at
+    temperature 0 (check_side_run)."""
+    rec = (st.get('extension_execution') or {}).get('profile')
+    if not os.path.exists(UNIFORMITY_MANIFEST):
+        return rec
+    entries = json.load(open(UNIFORMITY_MANIFEST)).get('models') or []
+    name = next((e.get('model') for e in entries if e.get('condition') == 'core' and e.get('profile') == plan['model']), None)
+    t0 = next((e.get('profile') for e in entries if name and e.get('model') == name and e.get('condition') == 't0'), None)
+    if t0 is None:
+        return rec
+    if rec is not None and rec != t0:
+        raise AnalysisError("the temperature-zero profile recorded at the directory's t0 screen is not the uniformity "
+                            "manifest's t0 entry of the plan's model")
+    return t0
+
+
 def analyze_directory(out_dir, controls, check_code=True):
     """The production entry point (rounds 6 and 7): the model directory's approved plan of its current cohort,
     verified against its recorded hash; the expected service from the execution identity recorded in that cohort;
@@ -306,7 +340,7 @@ def analyze_directory(out_dir, controls, check_code=True):
     if other:
         raise AnalysisError(f"the directory holds runs of no declared kind: {[(r.get('cell'), r.get('phase'), r.get('seed')) for r in other[:3]]}")
     out = analyze_model(core, controls, plan, approved_sha=ap['sha'], check_code=check_code, expected_service=expected,
-                        side_runs=side, t0_model=(st.get('extension_execution') or {}).get('profile'))   # K13
+                        side_runs=side, t0_model=_t0_model(st, plan))                                    # K13
     out['runs_of_other_cohorts_excluded'] = len(rows) - len(mine)
     return out
 
@@ -352,7 +386,7 @@ def _extensions(side_rows):
 def _robustness(side_rows):
     """K13: the temperature-zero robustness runs found, per cell (each validated by check_side_run). Only their count:
     the temperature-zero classification and the robustness labels of A10 are not computed here."""
-    return {c: dict(runs=sum(1 for r in side_rows if r['cell'] == c), planned=SB['extensions']['runs'],
+    return {c: dict(runs=sum(1 for r in side_rows if r['cell'] == c), planned=ROBUSTNESS_RUNS,
                     note='for the temperature-zero robustness labels of A10; not classified here')
             for c in ROBUSTNESS if any(r['cell'] == c for r in side_rows)}
 

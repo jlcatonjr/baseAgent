@@ -568,6 +568,27 @@ def test_k13_a_robustness_run_is_the_temperature_zero_profile_recorded_at_its_sc
             raise AssertionError('a robustness run of another profile was accepted')
         except Z.AnalysisError:
             pass
+    # merge review #4: where the pinned uniformity manifest lists the plan's model, the recorded t0 profile must be the
+    # manifest's t0 entry (and is that entry when none is recorded)
+    saved = Z.UNIFORMITY_MANIFEST
+    with tempfile.TemporaryDirectory() as tmp:
+        Z.UNIFORMITY_MANIFEST = os.path.join(tmp, 'manifest.json')
+        json.dump({'models': [{'model': 'm', 'condition': 'core', 'profile': PLAN['model']},
+                              {'model': 'm', 'condition': 't0', 'profile': t0x}]}, open(Z.UNIFORMITY_MANIFEST, 'w'))
+        try:
+            for rec, ok in ((t0x, True), (None, True), (dict(PROFILE, temperature=0.0), False)):
+                d = os.path.join(tmp, f'd{len(os.listdir(tmp))}'); os.mkdir(d)
+                _directory(d, RUNS + [run])
+                st = json.load(open(os.path.join(d, 'MODEL_STATE.json')))
+                st['extension_execution'] = None if rec is None else dict(profile=rec)
+                json.dump(st, open(os.path.join(d, 'MODEL_STATE.json'), 'w'))
+                try:
+                    Z.analyze_directory(d, CTRL)
+                    assert ok, 'a recorded t0 profile other than the manifest t0 entry was accepted'
+                except Z.AnalysisError:
+                    assert not ok
+        finally:
+            Z.UNIFORMITY_MANIFEST = saved
 
 
 def test_the_directory_analysis_needs_the_cohort_s_execution_identity():
