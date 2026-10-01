@@ -4,9 +4,10 @@
 - **Why this file exists:** K12 steps 2 to 5 (`K12-convergence-and-tag.plan.md`) converge the production layer onto
   `main`'s harness. Every commit that touches Kevin's files is its own commit, labelled "(science-side, within approved
   K-a)" or "(FOR KEVIN'S APPROVAL)", so each layer can be reverted or amended alone.
-- **Interim pin (FOR KEVIN'S APPROVAL):** `aa388d3`, the branch commit just before the re-pin commit `1425182`. Its
-  tree is `main` plus the K12 commits and the merge-review fixes, so the pin is a real harness state. It supersedes the
-  first K12 pin `b4ff86f` (re-pin `90520a1`). The pin is re-pinned to `harness-a12-v2` at K5.
+- **Interim pin (FOR KEVIN'S APPROVAL):** the commit immediately before this branch's LAST commit, which is the re-pin
+  commit and names the pin's SHA in its message and in the config. That tree is `main` plus the K12 commits and both
+  rounds of merge-review fixes, so the pin is a real harness state. It supersedes `b4ff86f` (re-pin `90520a1`) and
+  `aa388d3` (re-pin `1425182`). The pin is re-pinned to `harness-a12-v2` at K5.
 
 ## The layers
 
@@ -26,14 +27,17 @@
 | `90520a1` | First K12 re-pin to `b4ff86f` (superseded by `1425182`) | yes: config, test literal, README |
 | `2860559` | The uniformity manifest's `coverage.declared_outside` lists Jev as structured data (slug, backend, conditions). The policy pin is unchanged, and `check_manifest` passes under it. | no (harness manifest) |
 | `a9ce5c3` | The gate reads Jev's exclusion from that flag, not from prose. | no |
-| `dd3b121` | **Merge review, blocking.** Production work runs only under a session the gate admitted on that coordinator. `run_cell`, `run_interleaved` and `Coordinator.run` with a production client are refused before any call. A recorded production run is adopted, published or continued only if every receipt carries the admitted `params_digest`. Hygiene. | no |
+| `dd3b121` | **Merge review, blocking.** Production work runs only under a session the gate admitted on that coordinator. `run_cell`, `run_interleaved` and `Coordinator.run` with a production client are refused before any call. A recorded production run is adopted, published or continued only if every successful receipt carries the admitted `params_digest`. Hygiene. | no |
+| `5e3e034` | **Review round 2.** F1: a production factory or client is never run as a fixture. That covers `fixture=True`, `offline_factory`, `offline_factories`, `offline_client`, and a fixture factory whose clients use the real transport. Each is refused before any call. F5: the R28 guard watches only cache writes and web search; cache reads never halt. F4: a missing provider cost is flagged for R28 models (no halt). | no |
+| `d26e893` | Round-2 tests (F1 at every entry point, F4); the R28 test adjusted; the K12 tests restore `OPENROUTER_API_KEY`. | yes: `sim/test_pipeline.py` (K12 section only) |
 | `dbff193` | **R28, FOR KEVIN'S APPROVAL** (see below). | no |
 | `aa388d3` | Review tests (14 K12 tests in all). One existing test now makes its production journal under an admitted session; its assertions are unchanged. `ac_sim` docstring. | yes: `sim/test_pipeline.py`, `sim/ac_sim.py` (docstring) |
-| `1425182` | **FOR KEVIN'S APPROVAL:** re-pin to `aa388d3` (config `harness.commit`/`tag`, the test literal, README) | yes: config, test literal, README |
+| `1425182` | Re-pin to `aa388d3` (superseded by the branch's last commit) | yes: config, test literal, README |
+| last commit | **FOR KEVIN'S APPROVAL:** re-pin to the commit before it (config `harness.commit`/`tag`, the test literal, README) | yes: config, test literal, README |
 
 ## For Kevin's decision
 
-1. **The interim re-pin** to `aa388d3` (`1425182`).
+1. **The interim re-pin** (the branch's last commit).
 2. **The R25 threshold.** Each condition uses the existing cutoff (6 of 240). It is flagged in
    `run_screen_for_model` until your spec v2.9 rule arrives.
 3. **Jev under the gate is weaker than a manifest model.** Its admission depends on the manifest's coverage declaration
@@ -51,7 +55,12 @@
      request cannot trigger them. This is read from the sealed backend's own settings and prompt shape. Cache markers,
      non-string content, tools, plugins, `web_search_options` or an `:online` slug would make them count again.
    - The reservation stays at the prompt price.
-   - Settlement guard: a receipt reporting nonzero cache or web-search usage halts the directory, and a cost above its
-     reservation halts as before.
-   - Caveat: `main`'s chat backend does not copy cache fields into `meta`, so for it the cost bound is the operative
-     guard.
+   - Settlement guard: a receipt reporting nonzero cache-WRITE or web-search usage halts the directory. Cache reads are
+     allowed by the recipe and never halt (F5). A cost above its reservation halts as before.
+   - **The R28 cost guard relies on OpenRouter reporting `usage.cost`** (F4). With no reported cost, the settlement
+     source is `tokens`, which reprices the reported tokens at the prompt and completion prices only, so a
+     cache-write surcharge is invisible; or it is `reservation`, which keeps the reservation. In neither case can a
+     surcharge exceed the reservation visibly, so nothing halts.
+   - `main`'s chat backend does not copy cache fields into `meta`, so for chat the field guard rarely applies.
+   - Mitigation (flag only, Kevin's ledger semantics unchanged): for a production model whose tariff has a component
+     R28 classifies unreachable, a receipt settled without the provider's cost is marked `cost_unreported_r28`.
