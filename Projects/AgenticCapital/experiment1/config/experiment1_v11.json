@@ -326,8 +326,8 @@
  "events_sample_seeds_per_cell": 3,
  "harness": {
   "repo": "jlcatonjr/baseAgent",
-  "tag": "harness-a12-v1 + the K9 production layer (untagged test pin 35af68a on ac-k9-production; re-pin to harness-a12-v2 at K5)",
-  "commit": "35af68a7ea7a4274d073a0674fbab361f7e8f550",
+  "tag": "main's harness (sealed backends, uniformity manifest) + the K12-converged production layer (untagged interim pin b4ff86f on ac-k12-converge, FOR KEVIN'S APPROVAL; re-pin to harness-a12-v2 at K5)",
+  "commit": "b4ff86f7af0dd1c9e2753840cff262bbe08067a5",
   "model": "models/zi_traders.py (unmodified); the period driver in sim/ac_sim.py reproduces ZIMarketModel.run_period and adds the capacity stop",
   "model_access": "augment/backends/openrouter.py: ChatBackend (provider pinned, fallbacks off) and JevBackend (the whole prompt as state, one fixed instruction, the options as criteria), each built from the frozen profile and checked against a frozen endpoint snapshot (augment/backends/snapshots/) before any call; reached only through CapabilityManager"
  },
