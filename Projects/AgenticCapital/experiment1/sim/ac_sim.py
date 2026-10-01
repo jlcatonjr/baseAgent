@@ -29,7 +29,8 @@ used as built. This module drives it one run at a time and adds:
     record, comparing every event.
 
 Arms are declared in the configuration (config/experiment1_v11.json, "arms"); nothing is inferred from a name.
-Each Run binds its traders to itself through a per-run subclass; model construction is serialized by a lock.
+Each Run binds its traders to itself through a per-run subclass; each builds its market with its own world's
+schedule (market_model), patching nothing global, so runs may be built concurrently (K12 step 3).
 No language model is called unless a client is passed in. Paid runs require the harness checkout to be verified
 as the declared commit (require_verified_harness).
 
@@ -38,7 +39,7 @@ clients, the retries, call cap and coordinator gate behind one decider call, and
 is the harness's, in experiments/agenticcapital_production of the pinned checkout, moved there unchanged in behaviour.
 This module renders every prompt and classifies every reply itself (K-a), contributes the science part of the code
 identity (K-b), and declares its runs' kind (K-c)."""
-import os, sys, json, math, hashlib, threading, statistics as st
+import os, sys, json, math, hashlib, types, statistics as st
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,7 +56,6 @@ import experiments.agenticcapital_production as PRODUCTION               # noqa:
 from experiments.agenticcapital_production import identity as ID, decider as DC   # noqa: E402
 
 GRID = CFG['price_grid']
-_BUILD_LOCK = threading.Lock()
 SIM_MODULES = ('screen.py', 'diagnostics.py', 'run_controls.py')   # the science modules beside this one (K-b)
 
 
@@ -215,6 +215,21 @@ class Trader(Z.ZITrader):
 
 
 # ------------------------------------------------------------------------------------------------ the run
+def market_model(seed, w):
+    """The harness's ZIMarketModel for one run, with this world's schedule (K12 step 3; seam-map risk 5). The harness
+    builds its roster from its module-level make_schedule(); instead of patching that global for every run (which any
+    concurrent construction elsewhere would see), the model's own constructor is run with its module's globals except
+    make_schedule, which returns this world's values and costs. The constructor's code, its draws and everything else
+    it reads are the harness's, unmodified, so the model is the one the patched global built."""
+    init = Z.ZIMarketModel.__init__
+    g = dict(init.__globals__, make_schedule=lambda: (list(w['values']), list(w['costs'])))
+    fn = types.FunctionType(init.__code__, g, init.__name__, init.__defaults__, init.__closure__)
+    fn.__kwdefaults__ = init.__kwdefaults__
+    m = Z.ZIMarketModel.__new__(Z.ZIMarketModel)
+    fn(m, seed=seed, ceiling=w['v_max'])
+    return m
+
+
 class Run:
     kind = 'market run'                                   # K-c: the coordinator tests a handle's kind, not its class
 
@@ -227,13 +242,7 @@ class Run:
         self.quiet = CFG['quiescence_ticks']
         self.unconstrained = self.arm['unconstrained']
         self.grid_step = grid_step or GRID['step']; self.descending = bool(descending)
-        with _BUILD_LOCK:                                 # the harness builds its roster from make_schedule()
-            saved = Z.make_schedule
-            Z.make_schedule = lambda: (list(w['values']), list(w['costs']))
-            try:
-                self.model = m = Z.ZIMarketModel(seed=seed, ceiling=w['v_max'])
-            finally:
-                Z.make_schedule = saved
+        self.model = m = market_model(seed, w)           # the world's schedule, per run (nothing global is patched)
         cls = type('RunTrader', (Trader,), {'__slots__': (), '_run': self})
         for a in m.agents:
             a.__class__ = cls
