@@ -1423,6 +1423,89 @@ def test_k12_the_drift_reader_through_check_receipt_gives_the_service_rule_s_ver
     assert n == 2 * 3 * 6 * 9 and R.service_verdict(None, None, False) == (['provider', 'model'], [])
 
 
+JEV = {'provider': 'typesafe', 'slug': 'typesafe/jev-1.13', 'temperature': None, 'max_tokens': None,
+       'jev_instruction': S.CFG['llm']['jev_instruction']}
+
+
+def _manifest_profiles():
+    m = json.load(open(os.path.join(S.BA, 'experiments', 'harness', 'llm_uniformity.json')))
+    return {(e['model'], e['condition']): e['profile'] for e in m['models']}
+
+
+class _StandardKeys:
+    """The v11 configuration declares only provider, slug, temperature and max_tokens (and reasoning, jev_instruction)
+    as profile keys; the uniformity standard's profiles also set the sampling keys and the seed policy (the planned v12
+    keys). These tests declare them for their duration only."""
+    KEYS = ['top_p', 'frequency_penalty', 'presence_penalty', 'top_k', 'min_p', 'seed_policy']
+
+    def __enter__(self):
+        self.saved = list(S.CFG['llm']['optional_profile_keys'])
+        S.CFG['llm']['optional_profile_keys'].extend(self.KEYS)
+
+    def __exit__(self, *exc):
+        S.CFG['llm']['optional_profile_keys'][:] = self.saved
+
+
+def test_k12_the_conformance_gate_admits_only_the_manifest_s_profiles():
+    """K12 (e): check_manifest under the approved policy pin, then the exact manifest entry for the model and the
+    condition; the decisions-only model only as declared outside the manifest, core only; a manifest that fails
+    check_manifest admits nothing; a production screen of a non-conforming profile is refused before any call."""
+    from experiments.agenticcapital_production import conformance as CF
+    MP = _manifest_profiles()
+    llama, haiku = MP[('llama-3.1-8b', 'core')], MP[('claude-haiku-4.5', 'core')]
+    with _StandardKeys():
+        spec = R.conformance_gate(llama, 'core')
+        assert spec['source'] == 'manifest' and spec['params_digest'] == R.backend_for(llama).params_digest
+        assert R.conformance_gate(MP[('llama-3.1-8b', 't0')], 't0')['condition'] == 't0'
+        assert R.conformance_gate(MP[('claude-haiku-4.5', 't0')], 't0')['model'] == 'claude-haiku-4.5'
+        js = R.conformance_gate(JEV, 'core')
+        assert js['source'] == 'declared outside the manifest' and js['params_digest'] == R.backend_for(JEV).params_digest
+        for prof, cond in ((CHAT, 'core'), (llama, 't0'), (haiku, 't0'), (dict(haiku, temperature=0.0), 't0'),
+                           (JEV, 't0'), (llama, 'hot'), (dict(llama, max_tokens=9), 'core')):
+            try:
+                R.conformance_gate(prof, cond)
+                raise AssertionError(f'{prof.get("slug")} was admitted for {cond}')
+            except R.NonConforming:
+                pass
+        bad = json.load(open(CF.MANIFEST)); bad['models'][0]['params_digest'] = '0' * 64
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, 'manifest.json'); json.dump(bad, open(p, 'w'))
+            saved = CF.MANIFEST; CF.MANIFEST = p
+            try:
+                R.conformance_gate(MP[('mistral-nemo', 'core')], 'core')
+                raise AssertionError('a manifest that fails check_manifest admitted a profile')
+            except R.NonConforming:
+                pass
+            finally:
+                CF.MANIFEST = saved
+    os.environ.pop('OPENROUTER_API_KEY', None)
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_screen_for_model(CHAT, tmp, allocation_usd=1.0)
+            raise AssertionError('a non-conforming production screen ran')
+        except R.NonConforming:
+            assert R.recorded_usage(tmp)[0] == 0 and R.load_state(tmp)['execution'] is None
+
+
+def test_k12_a_conforming_production_screen_records_its_digest_and_seeds_every_call():
+    """K12 (e), (c), (a): a conforming profile passes the gate, the execution identity with its params_digest is recorded
+    before any call, and every call reaches the sealed backend's transport with its seed computed (R15): with no key
+    every attempt fails there (BackendError), never at the seal for want of a run seed or call identity."""
+    os.environ.pop('OPENROUTER_API_KEY', None)
+    llama = _manifest_profiles()[('llama-3.1-8b', 'core')]
+    with _StandardKeys(), tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_screen_for_model(llama, tmp, allocation_usd=1.0)
+            raise AssertionError('a screen without a key reached the model')
+        except SC.ScreenHalted:
+            pass
+        st = R.load_state(tmp)
+        assert st['execution']['params_digest'] == R.conformance_gate(llama, 'core')['params_digest']
+        recs = [json.loads(l) for l in open(R.screen_path(tmp, 1))]
+        errs = [r['err'] for r in recs if r.get('j') == 'recv']
+        assert len(errs) == 1 + S.CFG['llm']['infra_retries'] and {e['detail'] for e in errs} == {'BackendError'}
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
     failed = 0
