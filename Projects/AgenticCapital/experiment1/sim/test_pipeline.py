@@ -1297,12 +1297,19 @@ def test_diagnostics_and_extensions_run_only_through_protected_entry_points():
         saved = (fg['runs'], ext['runs']); fg['runs'] = 1; ext['runs'] = 1
         try:
             assert R.run_finer_grid(PROFILE, tmp, offline_factory=factory(MiddleBackend()))['status'] == 'complete'
+            t0 = dict(PROFILE, temperature=0.0)
+            # R25 (K12, test maintenance): the temperature-zero cell needs the model's passed temperature-zero screen
+            try:
+                R.run_extensions(PROFILE, tmp, cells=('LS-B-t0',), offline_factories={'LS-B-t0': factory(MiddleBackend(), t0)})
+                raise AssertionError('the temperature-zero cell ran without the temperature-zero screen')
+            except R.PreconditionMissing:
+                pass
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=t0), condition='t0')
             try:
                 R.run_extensions(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend()))
                 raise AssertionError('the temperature-zero cell ran on a fixture client of another profile')
             except ValueError:
                 pass
-            t0 = dict(PROFILE, temperature=0.0)
             out = R.run_extensions(PROFILE, tmp, cells=('LS-B-cap', 'LS-B-t0'), offline_factory=factory(MiddleBackend()),
                                    offline_factories={'LS-B-t0': factory(MiddleBackend(), t0)})
             assert out['LS-B-cap']['status'] == 'complete' and out['LS-B-t0']['status'] == 'complete'
@@ -1590,6 +1597,86 @@ def test_k12_worker_threads_give_the_serial_results():
     assert threads[1] == 1 and threads[4] > 1 and len(res[1]) == len(tasks)
     assert res[4] == res[1]
     assert len({v[0] for v in res[1].values()}) == len(tasks) and all(v[5] for v in res[1].values())
+
+
+def test_k12_r25_the_screen_runs_per_model_and_condition():
+    """R25 (screening at both temperatures): the temperature-zero profile is the manifest's t0 entry of the same model
+    (haiku: the R20 carve-out, temperature 0 sent alone), the same profile at temperature 0 for a model outside the
+    manifest, and none for Jev; each condition's screen has its own record and result and authorizes only its own
+    condition; the core cells need the core screen and the temperature-zero cells the t0 screen; Jev's
+    temperature-zero cell is not run."""
+    MP = _manifest_profiles()
+    haiku, llama = MP[('claude-haiku-4.5', 'core')], MP[('llama-3.1-8b', 'core')]
+    assert R.condition_profile(haiku, 't0') == MP[('claude-haiku-4.5', 't0')] and 'top_p' not in R.condition_profile(haiku, 't0')
+    assert R.condition_profile(llama, 't0') == MP[('llama-3.1-8b', 't0')] and R.condition_profile(llama, 'core') == llama
+    assert R.condition_profile(JEV, 't0') is None and R.condition_profile(PROFILE, 't0') == dict(PROFILE, temperature=0.0)
+    assert [R.condition_of_cell(c) for c in ('LS-B', 'LS-B-t0', 'LL-B-g1')] == ['core', 't0', 'core']
+    t0 = dict(PROFILE, temperature=0.0)
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle), condition='t0')
+            raise AssertionError('a core client screened the temperature-zero condition')
+        except R.IdentityConflict:
+            pass
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=t0), condition='t0')
+        assert R.screen_passed(tmp, PROFILE, fixture=True, condition='t0') and not R.screen_passed(tmp, PROFILE, fixture=True)
+        assert os.path.exists(R.screen_path(tmp, 1, 't0')) and not os.path.exists(R.screen_path(tmp, 1))
+        res = json.load(open(R.screen_result_path(tmp, 't0')))
+        assert res['condition'] == 't0' and res['model'] == t0 and res['cutoff'] == SC.cutoff(res['prompts'])
+        try:
+            R.run_pilot(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
+            raise AssertionError('the temperature-zero screen authorized the core cells')
+        except R.PreconditionMissing:
+            pass
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        assert R.screen_passed(tmp, PROFILE, fixture=True) and R.screen_passed(tmp, PROFILE, fixture=True, condition='t0')
+        with R.Coordinator(tmp, PROFILE) as co:
+            co.new_cohort('test: both screens are withdrawn with the cohort')
+        assert not R.screen_passed(tmp, PROFILE, fixture=True, condition='t0') and not R.screen_passed(tmp, PROFILE, fixture=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_screen_for_model(JEV, tmp, offline_client=Fixed(_middle, profile=JEV), condition='t0')
+            raise AssertionError('a temperature-zero screen of Jev ran')
+        except R.NonConforming:
+            pass
+        class JevFixed(Fixed):                                   # the unpinned model reports its service
+            def ask(self, aid, oid, ps, text):
+                self.calls += 1
+                return DC._Ok(self.rule(text), meta={'provider': 'TypeSafe', 'model': 'typesafe/jev-1.13-20260917'})
+        R.run_screen_for_model(JEV, tmp, offline_client=JevFixed(_middle, profile=JEV))
+        ext = S.CFG['seed_blocks']['extensions']; saved = ext['runs']; ext['runs'] = 1
+        try:
+            out = R.run_extensions(JEV, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), JEV))
+        finally:
+            ext['runs'] = saved
+        assert out['LS-B-t0']['status'].startswith('not run')
+
+
+def test_k12_r25_a_production_temperature_zero_screen_uses_the_manifest_t0_entry():
+    """R25 in production: the temperature-zero screen passes the conformance gate with the manifest's t0 entry, records
+    its execution identity apart from the core one (extension_execution), and keeps its own record; the screen of a
+    profile the manifest does not name for t0 is refused before any call."""
+    os.environ.pop('OPENROUTER_API_KEY', None)
+    MP = _manifest_profiles()
+    llama = MP[('llama-3.1-8b', 'core')]
+    with _StandardKeys():
+        assert R.conformance_gate(R.condition_profile(MP[('claude-haiku-4.5', 'core')], 't0'), 't0')['condition'] == 't0'
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                R.run_screen_for_model(llama, tmp, condition='t0', allocation_usd=1.0)
+                raise AssertionError('a screen without a key reached the model')
+            except SC.ScreenHalted:
+                pass
+            st = R.load_state(tmp)
+            assert st['execution'] is None and st['extension_execution']['profile'] == MP[('llama-3.1-8b', 't0')]
+            assert st['extension_execution']['params_digest'] == R.conformance_gate(MP[('llama-3.1-8b', 't0')], 't0')['params_digest']
+            assert os.path.exists(R.screen_path(tmp, 1, 't0')) and not os.path.exists(R.screen_path(tmp, 1))
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                R.run_screen_for_model(CHAT, tmp, condition='t0', allocation_usd=1.0)
+                raise AssertionError('a non-conforming temperature-zero screen ran')
+            except R.NonConforming:
+                assert R.recorded_usage(tmp)[0] == 0
 
 
 if __name__ == '__main__':
