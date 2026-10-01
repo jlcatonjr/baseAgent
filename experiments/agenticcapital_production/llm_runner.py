@@ -1088,7 +1088,9 @@ def screen_result_path(out_dir, condition='core'):
 
 
 EXECUTION_KEYS = {'core': 'execution', 't0': 'extension_execution'}   # where each condition's execution identity is kept
-# (K13: the t0 key keeps its historical name, 'extension_execution'; it is the robustness cells' identity, R34)
+# K13: the t0 key's name 'extension_execution' is kept ON PURPOSE. It is part of the MODEL_STATE.json format (written by
+# every coordinator since round 7, read by analyze_directory and withdrawn by _new_cohort), so renaming it would orphan
+# recorded directories; it now holds the robustness cells' (temperature-zero) execution identity (R34).
 
 
 def profile_for_condition(profile, condition):
@@ -1326,7 +1328,10 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
     frozen = canonical(profile)
     sprof = profile_for_condition(frozen, condition)
     if sprof is None:
-        raise NonConforming(f'the model has no {condition} variant to screen')
+        raise NoTemperatureZeroVariant(f"{frozen.get('slug')} has no T=0 variant to screen (no {condition} profile; R32)")
+    if condition == 't0' and _t0_closure(out_dir, offline_client is not None) is not None:
+        raise PreconditionMissing('the temperature-zero screen of this cohort was closed as not completed '
+                                  '(close_t0_screen); a new screen needs a new cohort')
     fixture = offline_client is not None
     refuse_production_fixture(offline_client)                    # F1
     ident = None
@@ -1402,7 +1407,7 @@ def plan_ref(out_dir, plan_path):
     return PLANS.plan_ref(out_dir, plan_path)
 
 
-def approve_plan(out_dir, profile, plan_path, reason):
+def approve_plan(out_dir, profile, plan_path, reason, diagnostics_share_usd=None):
     """Record the frozen plan's hash as the model's approved plan for the current cohort (a change of an approved plan
     needs its reason). Round 7: the plan must have been made from this cohort's own pilot: its cohort, its simulation
     identity, and every pilot run it cites (cell, seed, trace hash) must be this cohort's published pilot run, with
@@ -1410,10 +1415,12 @@ def approve_plan(out_dir, profile, plan_path, reason):
     validator with the expected service of this cohort's execution identity; the approval records the screen's record
     hash and the execution identity it was granted under. A production plan must itself name this cohort's screen
     record and execution identity (planner.plan_model's screen_record_sha and execution_sha); a fixture plan that names
-    them must name the current ones. K13 (R34, R31): when the model's temperature-zero screen passed, the plan's reserve
-    (budget.diagnostics_usd) must include the temperature-zero cells' cost at the plan's own pilot cost per run
-    (robustness_reserve_usd; recorded in the approval); in production a chat model's temperature-zero screen must have
-    been made first."""
+    them must name the current ones. K13 (R34, R31): the temperature-zero screen must have a recorded outcome first
+    (t0_screen_outcome: passed, failed, or closed as not completed by close_t0_screen; in production for every chat
+    model, for fixtures once one was started). When it passed, the plan's reserve (budget.diagnostics_usd) must cover
+    the temperature-zero reserve (robustness_reserve_usd: the declared cells' remaining runs at the plan's pilot cost per
+    run and T0_COST_MARGIN) plus the diagnostics' own share (diagnostics_share_usd, required then); the approval records
+    both and the outcome."""
     Z = science_module('analyze')
     frozen = canonical(profile)
     ref = plan_ref(out_dir, plan_path)                  # B2: refused before anything is read or recorded
@@ -1443,21 +1450,29 @@ def approve_plan(out_dir, profile, plan_path, reason):
         for f, want in (('screen_record_sha', screen_sha), ('execution_sha', exec_sha)):
             if (plan.get(f) is not None or not fixture) and plan.get(f) != want:
                 raise IdentityConflict(f'the plan names another {f} than this cohort\'s (or, in production, none)')
-        # K13 (R34, R31): the temperature-zero cells' cost is a required reserve of the plan whenever the model's
-        # temperature-zero screen passed; in production a chat model's temperature-zero screen must have been made (passed
-        # or failed) before the plan is approved, so that the reserve is fixed first. A failed screen reserves nothing.
+        # K13 (R34, R31; merge review #1, #2): the temperature-zero screen must have a recorded OUTCOME before the plan is
+        # approved (passed, failed, or closed as not completed by an operator resolution, close_t0_screen), so that the
+        # reserve is fixed first. In production this holds for every chat model; for fixtures, once a t0 screen was
+        # started. Only a passed screen adds the reserve: the remaining runs of the declared t0 cells, at the margin, and
+        # the plan's diagnostics_usd must cover it together with the diagnostics' own share, recorded apart.
         t0_reserve = None
-        if not fixture and profile_for_condition(frozen, 't0') is not None and \
-                _t0_screen_record(out_dir, frozen, fixture) is None:
-            raise PreconditionMissing('the temperature-zero screen of this cohort must be made before the plan is '
-                                      'approved, so that the temperature-zero reserve is fixed first (R31)')
-        if screen_passed(out_dir, frozen, fixture=fixture, condition='t0'):
+        outcome = t0_screen_outcome(out_dir, frozen, fixture)
+        if profile_for_condition(frozen, 't0') is not None and outcome['outcome'] is None and \
+                (not fixture or outcome['started']):
+            raise PreconditionMissing('the temperature-zero screen of this cohort has no recorded outcome: finish it '
+                                      '(passed or failed), or, if it stopped and will not be completed, close it with '
+                                      'close_t0_screen(out_dir, profile, reason); the reserve is fixed first (R31)')
+        if outcome['outcome'] == 'passed':
             b = plan.get('budget') or {}
-            t0_reserve = robustness_reserve_usd(b.get('cost_per_run'))
-            if not (_valid_usd(b.get('diagnostics_usd')) and b['diagnostics_usd'] + 1e-9 >= t0_reserve):
+            t0_reserve = robustness_reserve_usd(b.get('cost_per_run'), done=_robustness_done(out_dir, frozen, fixture))
+            if not _valid_usd(diagnostics_share_usd):
+                raise PreconditionMissing('with a passed temperature-zero screen, approve_plan needs the diagnostics\' own '
+                                          'reserve (diagnostics_share_usd), checked apart from the temperature-zero one')
+            if not (_valid_usd(b.get('diagnostics_usd'))
+                    and b['diagnostics_usd'] + 1e-9 >= t0_reserve + diagnostics_share_usd):
                 raise IdentityConflict(f"the plan's reserve (budget.diagnostics_usd {b.get('diagnostics_usd')}) does not "
-                                       f'include the temperature-zero cells\' cost {t0_reserve:.4f} (the model\'s '
-                                       'temperature-zero screen passed; plan_reserve_usd gives the reserve to plan with)')
+                                       f'cover the temperature-zero cells\' cost {t0_reserve:.4f} plus the diagnostics\' '
+                                       f'share {diagnostics_share_usd:.4f} (plan_reserve_usd gives the reserve to plan with)')
         if not fixture:
             if co.state.get('execution') is None:
                 raise PreconditionMissing('no execution identity recorded in this cohort')
@@ -1474,7 +1489,8 @@ def approve_plan(out_dir, profile, plan_path, reason):
             fixture=fixture, screen_record_sha=screen_sha, execution_sha=(None if fixture else exec_sha),
             params_digest=(None if fixture else co.state['execution'].get('params_digest')),   # K12 (c)
             screen_records=screens,                                                             # R25
-            robustness_reserve_usd=t0_reserve)                                                  # K13 (R34)
+            robustness_reserve_usd=t0_reserve, t0_screen_outcome=outcome['outcome'],             # K13 (R34)
+            diagnostics_share_usd=diagnostics_share_usd)
         co._save()
     return plan['plan_sha']
 
@@ -1566,7 +1582,69 @@ def run_reversed_menu_for_model(profile, out_dir, offline_client=None, **coord):
     return out
 
 
-EXTENSION_CELLS = ('LS-B-cap', 'LL-B-cap', 'LL-A')     # K13 (R34): the optional extensions only; no temperature-zero cell
+# ------------------------------------------------------------------------------------------------ extensions and robustness
+# K13 (R34): the mandatory temperature-zero robustness cells (spec Part A, A6 and A10; Part B, B2 item 6) are apart from
+# the optional extensions: their own entry point (run_robustness) and their own phase. Each runs a world, no-loss,
+# Tier B, no cap, at the model's temperature-zero profile (the uniformity manifest's t0 entry; haiku: the R20
+# carve-out), on the declared seed blocks, and only for a model whose temperature-zero screen passed (A8). Their cost is
+# a required reserve of the plan whenever that screen passed (approve_plan; robustness_reserve_usd), and
+# robustness_complete reports whether every declared cell finished. Jev has no temperature-zero variant and runs none.
+EXTENSION_PHASE = 'extension'
+ROBUSTNESS_PHASE = 'robustness'
+EXTENSION_CELLS = ('LS-B-cap', 'LL-B-cap', 'LL-A')     # the optional extensions only; no temperature-zero cell
+T0_CELLS = ('LS-B-t0', 'LT-B-t0', 'LL-B-t0')            # the spec's robustness cells (v12 declares all three)
+T0_BASE = {'LS-B-t0': 'LS-B', 'LT-B-t0': 'LT-B', 'LL-B-t0': 'LL-B'}   # the core cell of the same world, arm, cap, grid
+# FLAGGED FOR KEVIN'S REVIEW (merge review #2d): the temperature-zero reserve prices a run at the pilot's measured cost
+# per run of the same world's core cell (temperature 1) times this margin, because the calls per run at temperature 0
+# can differ (another trading path, more or fewer opportunities). 1.25 is a declared planning margin, not an estimate.
+T0_COST_MARGIN = 1.25
+
+
+class NoTemperatureZeroVariant(NonConforming):
+    """K13 (R34, R32): the model has no temperature-zero variant (the decisions-only model, Jev): it is screened once,
+    runs no robustness cell, and its contrasts read "no T=0 variant", not the failed-screen wording."""
+
+
+def robustness_spec(cfg=None):
+    """K13 (merge review #3): THE definition of the robustness cells and their runs, from a configuration (default: the
+    bound one). With seed_blocks.temperature_zero (v12): its cells and runs. Without it (v11): the cells of
+    seed_blocks.extensions whose llm_cells entry declares temperature 0, and extensions.runs. The analysis
+    (analyze._robustness_spec) applies the same rule; a test holds the two equal under v11 and v12."""
+    cfg = S.CFG if cfg is None else cfg
+    sb = cfg['seed_blocks']
+    tz = sb.get('temperature_zero')
+    if tz is not None:
+        return tuple(tz['cells']), tz.get('runs', sb['extensions']['runs'])
+    return (tuple(k for k in sb['extensions'] if k != 'runs' and cfg['llm_cells'].get(k, {}).get('temperature') == 0),
+            sb['extensions']['runs'])
+
+
+def robustness_cells():
+    """The robustness cells the active configuration declares (v11: LS-B-t0 only; v12: all three)."""
+    return robustness_spec()[0]
+
+
+def robustness_runs():
+    """The runs per robustness cell the active configuration declares (60)."""
+    return robustness_spec()[1]
+
+
+def robustness_seeds(cell):
+    """The declared seeds of one robustness cell (seed_blocks.extensions[cell] onward, robustness_runs() of them). A cell
+    outside T0_CELLS, one the active configuration does not declare (v11 declares only LS-B-t0), or one declared other
+    than as the temperature-0 twin of its core cell, is refused before anything runs."""
+    if cell not in T0_CELLS:
+        raise ValueError(f'{cell} is not a temperature-zero robustness cell ({list(T0_CELLS)})')
+    if cell not in robustness_cells():
+        raise PreconditionMissing(f'the configuration does not declare the robustness cell {cell} (configuration v12 '
+                                  'declares all three)')
+    c, base = CELLS.get(cell), CELLS.get(T0_BASE[cell])
+    first = S.CFG['seed_blocks']['extensions'].get(cell)
+    if c is None or first is None:
+        raise PreconditionMissing(f'the configuration declares {cell} without its llm_cells entry or its seed block')
+    if c.get('temperature') != 0 or base is None or any(c.get(k) != base.get(k) for k in ('world', 'arm', 'Q', 'grid_step')):
+        raise IdentityConflict(f'{cell} is not declared as the temperature-zero twin of {T0_BASE[cell]}')
+    return [first + i for i in range(robustness_runs())]
 
 
 def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None, workers=1, offline_factories=None,
@@ -1600,73 +1678,31 @@ def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None
         return out
 
 
-# ------------------------------------------------------------------------------------------------ robustness (K13, R34)
-# The mandatory temperature-zero robustness cells (spec Part A, A6 and A10; Part B, B2 item 6), apart from the optional
-# extensions: their own entry point and their own phase. Each runs the three worlds, no-loss, Tier B, no cap, at the
-# model's temperature-zero profile (the uniformity manifest's t0 entry; haiku: the R20 carve-out), 60 runs each on the
-# declared seed blocks, and only for a model whose temperature-zero screen passed (A8). Their cost is a required
-# reserve of the plan whenever that screen has passed (approve_plan; robustness_reserve_usd), and robustness_complete
-# reports whether every cell finished. Jev, the decisions-only model, has no temperature-zero variant and runs none.
-EXTENSION_PHASE = 'extension'
-ROBUSTNESS_PHASE = 'robustness'
-T0_CELLS = ('LS-B-t0', 'LT-B-t0', 'LL-B-t0')
-T0_BASE = {'LS-B-t0': 'LS-B', 'LT-B-t0': 'LT-B', 'LL-B-t0': 'LL-B'}   # the core cell of the same world, arm, cap, grid
-
-
-class NoTemperatureZeroVariant(NonConforming):
-    """K13 (R34, R32): the model has no temperature-zero variant (the decisions-only model, Jev): it runs no robustness
-    cell, and its contrasts read "no T=0 variant", not the failed-screen wording."""
-
-
-def robustness_runs():
-    """The runs per temperature-zero cell: the configuration's seed_blocks.temperature_zero.runs (v12), else the
-    extension blocks' runs (v11, which declares the seeds there)."""
-    sb = S.CFG['seed_blocks']
-    return (sb.get('temperature_zero') or {}).get('runs', sb['extensions']['runs'])
-
-
-def robustness_seeds(cell):
-    """The declared seeds of one temperature-zero cell (seed_blocks.extensions[cell] onward, robustness_runs() of them).
-    A cell the configuration does not declare (v11 declares only LS-B-t0), or declares other than as the temperature-0
-    twin of its core cell, is refused before anything runs."""
-    if cell not in T0_CELLS:
-        raise ValueError(f'{cell} is not a temperature-zero robustness cell ({list(T0_CELLS)})')
-    sb = S.CFG['seed_blocks']
-    declared = (sb.get('temperature_zero') or {}).get('cells')
-    if declared is not None and tuple(declared) != T0_CELLS:
-        raise IdentityConflict(f'the configuration declares the temperature-zero cells {declared}, not {list(T0_CELLS)}')
-    c, base = CELLS.get(cell), CELLS.get(T0_BASE[cell])
-    first = sb['extensions'].get(cell)
-    if c is None or first is None:
-        raise PreconditionMissing(f'the configuration does not declare the robustness cell {cell} (its llm_cells entry and '
-                                  'its seed block; configuration v12 declares all three)')
-    if c.get('temperature') != 0 or base is None or any(c.get(k) != base.get(k) for k in ('world', 'arm', 'Q', 'grid_step')):
-        raise IdentityConflict(f'{cell} is not declared as the temperature-zero twin of {T0_BASE[cell]}')
-    return [first + i for i in range(robustness_runs())]
-
-
 def _t0_profile_or_refuse(frozen):
+    """The model's temperature-zero profile (profile_for_condition: the manifest's t0 entry), or, for a model with no
+    temperature-zero variant (the decisions-only model), NoTemperatureZeroVariant with the "no T=0 variant" wording
+    (R32), raised before any directory or call is touched."""
     prof = profile_for_condition(frozen, 't0')
     if prof is None:
         raise NoTemperatureZeroVariant(
-            f"{frozen.get('slug')} has no temperature-zero variant (the decisions-only model returns its argmax over whole "
-            'options): it runs no robustness cell, and its contrasts read "no T=0 variant" (A10; R32)')
+            f"{frozen.get('slug')} has no T=0 variant (the decisions-only model returns its argmax over whole options): it "
+            'runs no robustness cell, and its contrasts read "no T=0 variant" (A10; R32)')
     return prof
 
 
-def run_robustness(profile, out_dir, cells=T0_CELLS, offline_factory=None, workers=1, **coord):
+def run_robustness(profile, out_dir, cells=None, offline_factory=None, workers=1, **coord):
     """K13 (R34): the mandatory temperature-zero robustness cells, a protected entry point with its own phase
     ('robustness'). `profile` is the model's own (core) profile, which names the directory; the runs use its
     temperature-zero profile (profile_for_condition: the manifest's t0 entry). Authorized under the directory lock like
     the pilot, and ONLY if the model's temperature-zero screen passed in this cohort (with its core screen: a model that
     fails at temperature 1 is excluded, A8); in production every cell also needs the t0 manifest entry and the t0
     session admitted by the conformance gate, and the t0 execution identity recorded at the t0 screen. The decisions-only
-    model is refused (NoTemperatureZeroVariant). `cells` (default all three) may name a subset, to resume; each needs
-    its declared cell and seed block in the configuration. Fixtures: offline_factory must build clients of the
-    temperature-zero profile. Returns {cell: status}."""
+    model is refused (NoTemperatureZeroVariant). `cells` (default: every robustness cell the configuration declares) may
+    name a subset, to resume. Fixtures: offline_factory must build clients of the temperature-zero profile. Returns
+    {cell: status}."""
     frozen = canonical(profile); fixture = offline_factory is not None
     refuse_production_fixture(offline_factory)                   # F1
-    cells = tuple(cells)
+    cells = robustness_cells() if cells is None else tuple(cells)
     prof = _t0_profile_or_refuse(frozen)
     tasks = [(c, ROBUSTNESS_PHASE, s) for c in cells for s in robustness_seeds(c)]   # refuses an undeclared cell
     with Coordinator(out_dir, frozen, **coord) as co:
@@ -1696,61 +1732,135 @@ def _t0_screen_record(out_dir, frozen, fixture):
     return r
 
 
-def robustness_reserve_usd(cost_per_run):
-    """The temperature-zero cells' cost: robustness_runs() runs in each of the three cells, each priced at the pilot's
-    measured cost per run of the core cell of the same world (T0_BASE: LS-B, LT-B, LL-B; the plan's
-    budget.cost_per_run). All three cells are reserved, whatever the configuration declares."""
-    missing = [T0_BASE[c] for c in T0_CELLS if not _valid_usd((cost_per_run or {}).get(T0_BASE[c]))]
+def _t0_closure(out_dir, fixture):
+    """The operator's resolution closing this cohort's temperature-zero screen as not completed (close_t0_screen), for
+    this run status, or None."""
+    st = load_state(out_dir) or {}
+    c = st.get('t0_screen_closed')
+    if c and c.get('cohort') == st.get('cohort', 1) and bool(c.get('fixture')) == bool(fixture):
+        return c
+    return None
+
+
+def close_t0_screen(out_dir, profile, reason, fixture=False):
+    """K13 (merge review #1): the operator's resolution for a temperature-zero screen that will not be completed (for
+    example one stopped by persistent infrastructure failures, which keeps its durable record but writes no result).
+    Recorded in MODEL_STATE (t0_screen_closed, with the record's hash and its replies so far, and in the amendments) under
+    the directory lock, with its reason; refused when the screen already has a result. The model then runs its core
+    cells, its plan reserves nothing for the temperature-zero cells, and its contrasts are "not checked at T=0" with this
+    reason. A closed screen cannot be resumed in this cohort; a new cohort withdraws the closure."""
+    frozen = canonical(profile)
+    if not (isinstance(reason, str) and reason.strip()):
+        raise ValueError('closing the temperature-zero screen needs a recorded reason')
+    _t0_profile_or_refuse(frozen)
+    with Coordinator(out_dir, frozen) as co:
+        if co.state.get('halt'):
+            raise Halted(co.state['halt']['reason'])
+        k = co.state.get('cohort', 1)
+        if os.path.exists(screen_result_path(out_dir, 't0')) and \
+                _read_json(screen_result_path(out_dir, 't0')).get('cohort') == k:
+            raise IdentityConflict('the temperature-zero screen of this cohort has a result: it is not closed by a resolution')
+        rec = screen_path(out_dir, k, 't0')
+        replies = sum(1 for r in J.scan_journal(rec)[0] if r.get('j') == 'recv' and 'reply' in r) if os.path.exists(rec) else 0
+        closure = dict(cohort=k, fixture=bool(fixture), reason=reason, wall=time.time(), replies=replies,
+                       record=os.path.basename(rec) if os.path.exists(rec) else None,
+                       record_sha=_sha(rec) if os.path.exists(rec) else None)
+        co.state['t0_screen_closed'] = closure
+        co.state['amendments'].append(dict(field='t0_screen', previous=None, value='not completed', reason=reason,
+                                           wall=closure['wall']))
+        co._save()
+    return closure
+
+
+def t0_screen_outcome(out_dir, profile, fixture=False):
+    """K13: the temperature-zero screen's recorded outcome in this cohort: {'outcome': 'passed' | 'failed' |
+    'not completed' | None, 'started': whether its record exists, 'result': the result (passed or failed), 'closure':
+    the resolution (not completed)}. None means no outcome yet (not started, or stopped and not closed)."""
+    frozen = canonical(profile)
+    k = (load_state(out_dir) or {}).get('cohort', 1)
+    out = dict(outcome=None, started=os.path.exists(screen_path(out_dir, k, 't0')), result=None, closure=None)
+    if profile_for_condition(frozen, 't0') is None:
+        return out
+    r = _t0_screen_record(out_dir, frozen, fixture)
+    if r is not None:
+        ok = bool(r.get('passed')) and screen_passed(out_dir, frozen, fixture=fixture, condition='t0')
+        return dict(out, outcome='passed' if ok else 'failed', result=r)
+    c = _t0_closure(out_dir, fixture)
+    if c is not None:
+        return dict(out, outcome='not completed', closure=c)
+    return out
+
+
+def _robustness_done(out_dir, frozen, fixture):
+    """{cell: completed robustness runs} in this cohort (published, phase 'robustness', declared seeds, the run status
+    asked, the temperature-zero profile, no violation), for every declared robustness cell."""
+    prof = profile_for_condition(frozen, 't0')
+    cohort = (load_state(out_dir) or {}).get('cohort', 1)
+    rows = collect_results(out_dir) if os.path.isdir(out_dir) else []
+    done = {}
+    for c in robustness_cells():
+        seeds = set(robustness_seeds(c))
+        done[c] = len({r['seed'] for r in rows if r.get('cell') == c and r.get('phase') == ROBUSTNESS_PHASE
+                       and r.get('seed') in seeds and r.get('cohort', 1) == cohort
+                       and bool(r.get('fixture')) == bool(fixture) and not r.get('violations')
+                       and canonical(r.get('model')) == prof})
+    return done
+
+
+def robustness_reserve_usd(cost_per_run, done=None):
+    """K13 (merge review #2): the temperature-zero cells' reserve: for each robustness cell the active configuration
+    declares, its REMAINING runs (robustness_runs() less `done[cell]`, the runs already completed, so nothing is counted
+    twice), each priced at the pilot's measured cost per run of the core cell of the same world (T0_BASE; the plan's
+    budget.cost_per_run) times T0_COST_MARGIN."""
+    cells = robustness_cells()
+    missing = [T0_BASE[c] for c in cells if not _valid_usd((cost_per_run or {}).get(T0_BASE[c]))]
     if missing:
         raise PreconditionMissing(f'the temperature-zero reserve needs the pilot\'s cost per run of {missing}')
-    return sum(robustness_runs() * cost_per_run[T0_BASE[c]] for c in T0_CELLS)
+    done = done or {}
+    return sum(max(0, robustness_runs() - done.get(c, 0)) * cost_per_run[T0_BASE[c]] * T0_COST_MARGIN for c in cells)
 
 
 def plan_reserve_usd(out_dir, profile, cost_per_run, diagnostics_usd, fixture=False):
     """K13 (R34, R31): the reserve to hand the planner (planner.plan_model's diagnostics_usd): the mandatory diagnostics'
-    reserve (the caller's) plus, whenever the model's temperature-zero screen passed in this cohort, the
-    temperature-zero cells' cost (robustness_reserve_usd). A failed temperature-zero screen reserves nothing for them:
-    that money stays unallocated (R31). approve_plan refuses a plan whose reserve falls short of this."""
-    t0 = screen_passed(out_dir, canonical(profile), fixture=fixture, condition='t0')
-    return diagnostics_usd + (robustness_reserve_usd(cost_per_run) if t0 else 0.0)
+    own share (the caller's; pass the same value to approve_plan as diagnostics_share_usd) plus, when the model's
+    temperature-zero screen PASSED in this cohort, the temperature-zero reserve (robustness_reserve_usd, the remaining
+    runs). A failed or not-completed screen reserves nothing for those cells: that money stays unallocated (R31)."""
+    frozen = canonical(profile)
+    if t0_screen_outcome(out_dir, frozen, fixture)['outcome'] != 'passed':
+        return diagnostics_usd
+    return diagnostics_usd + robustness_reserve_usd(cost_per_run, done=_robustness_done(out_dir, frozen, fixture))
 
 
 def robustness_complete(out_dir, profile, fixture=False):
-    """K13 (R34, R31): whether the model's temperature-zero robustness cells are complete in the directory's current
-    cohort: every cell of T0_CELLS has robustness_runs() completed runs (published, phase 'robustness', on its declared
-    seeds, this cohort, the run status asked, the temperature-zero profile, no violation). The status is
+    """K13 (R34, R31): whether the model's robustness cells are complete in the directory's current cohort: every cell
+    the active configuration declares has robustness_runs() completed runs (_robustness_done). The status is
       * 'complete' or 'incomplete' (with each cell's count) when the temperature-zero screen passed;
-      * 'not checked at T=0' when it failed, with that screen's count of unusable replies (R31: worded apart from
-        C6 and C7, which have no temperature-zero cell);
-      * 'T=0 screen not run' when there is no temperature-zero screen of this cohort;
+      * 'not checked at T=0' when it failed (with that screen's count of unusable replies, R31: worded apart from C6
+        and C7, which have no temperature-zero cell) or was closed as not completed (with the resolution's reason);
+      * 'T=0 screen not run' when it has no outcome in this cohort;
       * 'no T=0 variant' for the decisions-only model (R32)."""
     frozen = canonical(profile)
     base = dict(model=frozen.get('slug'), required_runs=None, cells={}, complete=None, t0_screen=None)
-    prof = profile_for_condition(frozen, 't0')
-    if prof is None:
+    if profile_for_condition(frozen, 't0') is None:
         return dict(base, status='no T=0 variant')
-    need = robustness_runs()
-    base['required_runs'] = need
-    scr = _t0_screen_record(out_dir, frozen, fixture)
-    if scr is None:
+    base['required_runs'] = robustness_runs()
+    oc = t0_screen_outcome(out_dir, frozen, fixture)
+    if oc['outcome'] is None:
         return dict(base, status='T=0 screen not run')
-    base['t0_screen'] = {k: scr.get(k) for k in ('passed', 'unusable', 'prompts', 'cutoff', 'cohort')}
-    if not (scr.get('passed') and screen_passed(out_dir, frozen, fixture=fixture, condition='t0')):
+    if oc['outcome'] == 'not completed':
+        c = oc['closure']
+        return dict(base, status='not checked at T=0', t0_screen=dict(outcome='not completed', replies=c.get('replies')),
+                    reason=f"the temperature-zero screen was not completed: {c.get('reason')}")
+    scr = oc['result']
+    base['t0_screen'] = dict({k: scr.get(k) for k in ('passed', 'unusable', 'prompts', 'cutoff', 'cohort')},
+                             outcome=oc['outcome'])
+    if oc['outcome'] == 'failed':
         return dict(base, status='not checked at T=0',
                     reason=f"the temperature-zero screen failed: {scr.get('unusable')} unusable replies in "
                            f"{scr.get('prompts')} (the pass rule allows at most {scr.get('cutoff')})")
-    cohort = (load_state(out_dir) or {}).get('cohort', 1)
-    rows = collect_results(out_dir)
-    cells = {}
-    for c in T0_CELLS:
-        try:
-            seeds = set(robustness_seeds(c))
-        except (PreconditionMissing, IdentityConflict) as e:
-            cells[c] = dict(completed=0, required=need, complete=False, note=str(e)); continue
-        done = {r['seed'] for r in rows if r.get('cell') == c and r.get('phase') == ROBUSTNESS_PHASE
-                and r.get('seed') in seeds and r.get('cohort', 1) == cohort and bool(r.get('fixture')) == bool(fixture)
-                and not r.get('violations') and canonical(r.get('model')) == prof}
-        cells[c] = dict(completed=len(done), required=need, complete=len(done) == need)
+    need = robustness_runs()
+    cells = {c: dict(completed=n, required=need, complete=n == need)
+             for c, n in _robustness_done(out_dir, frozen, fixture).items()}
     ok = all(v['complete'] for v in cells.values())
     return dict(base, status='complete' if ok else 'incomplete', complete=ok, cells=cells)
 
