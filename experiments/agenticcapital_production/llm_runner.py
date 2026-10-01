@@ -526,7 +526,8 @@ class Coordinator:
                                              f"({r['cost_source']}) is not the one its metadata and pricing revision give")
                 if p not in current:                     # earlier cohorts: in the ledger, resolved, never a new halt
                     continue
-                if r.get('usage_invalid') or r.get('bound_exceeded') or (r.get('err') or {}).get('kind') == 'invalid-usage':
+                if r.get('usage_invalid') or r.get('bound_exceeded') or r.get('usage_unreachable') or \
+                        (r.get('err') or {}).get('kind') == 'invalid-usage':
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: an accounting halt")
                 if 'err' in r:
                     continue
@@ -645,6 +646,8 @@ class Coordinator:
         with self.lock:
             secrets = _secrets(self.secrets)
         out = {}
+        if unreachable_usage(recv.get('meta')):
+            out['usage_unreachable'] = True              # R28: usage the seal cannot trigger; after_receipt halts
         if secrets:
             if isinstance(recv.get('reply'), str) and any(s in recv['reply'] for s in secrets):
                 raise SecretInReply('a reply contained the API key; its receipt was not written')
@@ -689,7 +692,9 @@ class Coordinator:
         where = f"{(getattr(run, 'run_info', None) or {}).get('cell')} seed {getattr(run, 'seed', None)}, request {recv['rid']}"
         with self.lock:
             acct = [x for x, flag in (('an invalid accounting value', recv.get('usage_invalid')),
-                                      (f"a settled cost {recv.get('cost')} above its reservation", recv.get('bound_exceeded')))
+                                      (f"a settled cost {recv.get('cost')} above its reservation", recv.get('bound_exceeded')),
+                                      (f"cache or web-search usage {unreachable_usage(meta)} the sealed request cannot trigger",
+                                       recv.get('usage_unreachable')))
                     if flag]
             if acct:
                 self._halt('; '.join(acct), where, AccountingHalt)
@@ -1581,16 +1586,76 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     return factory
 
 
-TARIFF_AT_MOST = {'input_cache_read': 'prompt', 'input_cache_write': 'prompt', 'internal_reasoning': 'completion'}
+TARIFF_AT_MOST = {'input_cache_read': 'prompt', 'input_cache_write': 'prompt', 'input_cache_write_1h': 'prompt',
+                  'internal_reasoning': 'completion'}
 TARIFF_ZERO = ('request', 'image', 'web_search', 'audio', 'input_audio_cache')
+# R28 (Jim, 2026-10-01; a production-layer change to Kevin's spending rule, for his approval): components the sealed
+# request cannot trigger are UNREACHABLE and bounded by no price. Cache writes need cache_control markers in the
+# messages; web search needs tools, plugins, web_search_options or an :online slug. The seal fixes the message structure
+# (N2) and the settings, so request_features() reads them from the sealed backend itself; a request that could trigger
+# a component makes it count again under the rules above. The settlement guard (unreachable_usage) halts on any receipt
+# reporting such usage, and a cost above its reservation halts as before.
+TARIFF_UNREACHABLE = {'input_cache_write': 'cache', 'input_cache_write_1h': 'cache', 'web_search': 'search'}
+UNREACHABLE_USAGE_KEYS = frozenset({'cached_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens',
+                                    'cache_write_tokens', 'cache_read_tokens', 'cache_creation', 'prompt_tokens_details',
+                                    'web_search', 'web_search_requests', 'num_search_results', 'server_tool_use',
+                                    'search_results'})
+
+
+def _keys(obj):
+    out = set()
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.add(k); out |= _keys(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out |= _keys(v)
+    return out
+
+
+def request_features(settings, prompt_shape, slug):
+    """R28: what a sealed request (its prompt-free settings and its declared prompt shape) can trigger. Cache writes:
+    cache_control anywhere, a message whose content is not one plain string (content parts can carry cache markers),
+    or tools/plugins. Web search: tools/plugins, web_search_options, or an :online slug."""
+    keys = _keys(settings) | _keys(prompt_shape)
+    tools = bool({'tools', 'tool_choice', 'plugins'} & keys)
+    msgs = prompt_shape.get('messages') if isinstance(prompt_shape, dict) else None
+    plain = all(isinstance(m, dict) and isinstance(m.get('content'), str) for m in msgs) if isinstance(msgs, list) else True
+    return {'cache': tools or 'cache_control' in keys or not plain,
+            'search': tools or 'web_search_options' in keys or str(slug).endswith(':online')}
+
+
+def unreachable_usage(meta):
+    """R28 settlement guard: the cache or web-search usage fields a receipt's metadata reports with a nonzero value."""
+    def nonzero(v):
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, (int, float)):
+            return v != 0
+        if isinstance(v, dict):
+            return any(nonzero(x) for x in v.values())
+        return bool(v)
+    found = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in UNREACHABLE_USAGE_KEYS and nonzero(v):
+                    found.add(k)
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(meta if isinstance(meta, dict) else {})
+    return sorted(found)
 
 
 def pricing_for(profile):
     """The reservation recipe derived from the pinned endpoint's frozen snapshot and the profile (rounds 6 and 7): the
     snapshot must state both prices, each a finite, nonnegative number (an absent price is refused, never read as 0);
     every other tariff component must be one the recipe bounds (a cache or reasoning price no higher than the price
-    the recipe charges, a per-request, image, search or audio price of 0, a discount in [0, 1)), and an unknown
-    component is refused; the decisions-only model is priced as input-only, so its snapshot's output price must be 0;
+    the recipe charges, a per-request, image, search or audio price of 0, a discount in [0, 1)) or, R28, one the sealed
+    request cannot trigger (cache writes, web search: TARIFF_UNREACHABLE), and an unknown component is refused; the decisions-only model is priced as input-only, so its snapshot's output price must be 0;
     the profile's maximum output tokens (none billed for the decisions-only model); the copies of the prompt the
     backend sends (two for the decisions-only model: the state and, again, the options as criteria) and an overhead."""
     from augment.backends import openrouter as OR
@@ -1600,10 +1665,25 @@ def pricing_for(profile):
     # finite number >= 0, prompt and completion required; an absent, unreadable or negative price fails closed with
     # ProfileMismatch, a ValueError), in USD per token; the recipe's own bounds follow, unchanged.
     pr = OR.endpoint_tariff(OR.load_snapshot(frozen['slug']), frozen['provider'])
+    features = {}
+
+    def reachable(kind):                                  # R28: read from the sealed backend, built only when needed
+        if not features:
+            be = backend_for(frozen)
+            features.update(request_features(be.effective_settings()['request'], type(be).PROMPT_SHAPE, frozen['slug']))
+        return features[kind]
+    return recipe_from_tariff(pr, jev, frozen.get('max_tokens'), reachable)
+
+
+def recipe_from_tariff(pr, jev, max_tokens, reachable):
+    """The reservation recipe from a validated tariff (USD per unit). `reachable(kind)` says whether the sealed request
+    can trigger a 'cache' or 'search' component (R28)."""
     ip, op = pr['prompt'] * 1e6, pr['completion'] * 1e6
     for k in pr:
         if k in ('prompt', 'completion'):
             continue
+        if k in TARIFF_UNREACHABLE and not reachable(TARIFF_UNREACHABLE[k]):
+            continue                                      # R28: unreachable by the seal; the settlement guard backs it
         if k == 'discount':
             if not (0 <= pr[k] < 1):
                 raise ValueError('the pinned endpoint\'s discount must be in [0, 1)')
@@ -1618,7 +1698,7 @@ def pricing_for(profile):
     if jev and op != 0:
         raise ValueError('the decisions-only model is priced as input-only, but its snapshot states an output price')
     return validate_pricing({'input_usd_per_mtok': ip, 'output_usd_per_mtok': op,
-                             'max_output_tokens': 0 if jev else int(frozen['max_tokens']),
+                             'max_output_tokens': 0 if jev else int(max_tokens),
                              'input_copies': 2 if jev else 1, 'overhead_tokens': 128 if jev else 64})
 
 
