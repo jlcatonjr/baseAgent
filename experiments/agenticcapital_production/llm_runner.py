@@ -456,6 +456,19 @@ class Coordinator:
         self.sessions = None              # K12 (b): {condition: the conformance gate's session spec}, set by the gate
         self.secrets = set()              # K12 step 3: the keys of this coordinator's client factories (register_secrets)
 
+    def _unreachable_tariff(self):
+        """F4: whether the production model's pinned tariff has a component R28 classifies unreachable (None-safe; read
+        once from the execution identity's profile and its frozen snapshot)."""
+        if not hasattr(self, '_r28'):
+            prof = (self.state.get('execution') or {}).get('profile')
+            try:
+                from augment.backends import openrouter as OR
+                pr = OR.endpoint_tariff(OR.load_snapshot(prof['slug']), prof['provider']) if prof else {}
+            except Exception:                                   # noqa: BLE001  (no production identity: no flag)
+                pr = {}
+            self._r28 = any(k in TARIFF_UNREACHABLE for k in pr)
+        return self._r28
+
     def register_secrets(self, client_factory):
         """Register the keys a client factory (client_for(key=...)) or a standalone client carries (`secrets`) for this
         coordinator's redaction."""
@@ -662,6 +675,11 @@ class Coordinator:
             c, src = _settle_receipt(self.state['pricing_revisions'][req['pricing_rev']], r, recv)
             self.inflight_usd -= r; self.usd_recorded += c
             out.update(cost=c, cost_source=src)
+            if src != 'reported' and 'err' not in recv and self._unreachable_tariff():
+                # F4 (flag, no halt): the R28 cost guard sees a cache-write or web-search surcharge only in the provider's
+                # reported cost; a 'tokens' or 'reservation' settlement of a model whose tariff has unreachable
+                # components cannot see it, so the receipt says so.
+                out['cost_unreported_r28'] = True
             if src == 'invalid':
                 out['usage_invalid'] = True
             if src in ('reported', 'tokens') and c > r + 1e-12:
@@ -806,6 +824,8 @@ class Coordinator:
                  amend_reason=None, fixture=False):
         # Round 6: a client that is not the production builder's (client_for with the real transport) runs only as a
         # fixture, and that status is recorded when the run starts and never upgraded.
+        if fixture:
+            refuse_production_fixture(client_factory)            # F1: never a production factory labelled a fixture
         fixture = fixture or not getattr(client_factory, 'production', False)
         spec = None
         if not fixture:
@@ -876,6 +896,8 @@ class Coordinator:
         try:
             self.register_secrets(client_factory)
             client = client_factory()
+            if fixture:
+                refuse_production_fixture(client)                # F1: a fixture's client must not reach the provider
             DC.bind_run(client, seed)                  # K12 (a), R15: the sealed backend is bound to this run's seed
             if not fixture:                            # K12 (b): this worker's session, before its first call
                 self.assert_worker_session(client, condition_of_cell(cell), seed)
@@ -1163,6 +1185,34 @@ def _state_checks(co, ident, key='execution'):
         raise IdentityConflict(f'the {key} identity differs from the one recorded at this cohort\'s screen')
 
 
+# ------------------------------------------------------------------------------------------------ fixtures (K12 F1)
+def is_production(obj):
+    """K12 review F1: whether a client factory or a client reaches the real provider: a factory marked production
+    (client_for with the real transport and snapshot), a client marked so, or a client whose sealed backend uses the
+    default (real) transport."""
+    if obj is None:
+        return False
+    if getattr(obj, 'production', False):
+        return True
+    from augment.backends import openrouter as OR
+    for c in (obj, getattr(obj, 'live', None)):
+        be = getattr(c, 'backend', None)
+        if be is not None and getattr(be, '_transport', None) is OR.curl_transport:
+            return True
+    return False
+
+
+def refuse_production_fixture(*objs):
+    """F1: a production factory or client may not be labelled a fixture (fixture=True, offline_factory,
+    offline_factories, offline_client): that would make real paid calls with no gate, session or screen. Raised before
+    any call."""
+    for o in objs:
+        for x in (o.values() if isinstance(o, dict) else (o,)):
+            if is_production(x):
+                raise NonConforming('a production client or factory cannot run as a fixture: use the production entry '
+                                    'point, which runs the conformance gate and asserts the session')
+
+
 # ------------------------------------------------------------------------------------------------ conformance (K12)
 def condition_of_cell(cell):
     """The uniformity condition a cell runs under: 't0' for a cell that declares temperature 0, otherwise 'core'."""
@@ -1276,6 +1326,7 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
     if sprof is None:
         raise NonConforming(f'the model has no {condition} variant to screen')
     fixture = offline_client is not None
+    refuse_production_fixture(offline_client)                    # F1
     ident = None
     if fixture:
         client = offline_client
@@ -1320,6 +1371,7 @@ def run_pilot(profile, out_dir, offline_factory=None, workers=1, max_calls_per_r
     cohort and, for production, the recorded execution identity, allocation and recipe; builds its clients from the
     frozen profile unless an offline factory is injected, which runs as a fixture."""
     frozen = canonical(profile); fixture = offline_factory is not None
+    refuse_production_fixture(offline_factory)                   # F1
     seeds = {c: pilot_seeds(c) for c in S.CFG['core_cells']}
     tasks = [(c, 'pilot', s) for c, s in interleave(seeds)]
     with Coordinator(out_dir, frozen, **coord) as co:
@@ -1412,6 +1464,7 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
     and execution identity it was granted under; the plan's model, cohort and simulation identity must be the current
     ones before any call."""
     frozen = canonical(profile); fixture = offline_factory is not None
+    refuse_production_fixture(offline_factory)                   # F1
     Z = science_module('analyze')
     with Coordinator(out_dir, frozen, **coord) as co:
         ident = _authorize(co, frozen, fixture, S.CFG['core_cells'])
@@ -1449,6 +1502,7 @@ def run_finer_grid(profile, out_dir, offline_factory=None, workers=1, **coord):
     """The mandatory finer-grid diagnostic (B2 item 6; round 7: a protected entry point): cell LL-B-g1 at spacing 1,
     phase 'diagnostic', its declared seeds, authorized like the pilot, under the model's coordinator and budget."""
     frozen = canonical(profile); fixture = offline_factory is not None
+    refuse_production_fixture(offline_factory)                   # F1
     b = S.CFG['seed_blocks']['finer_grid']
     tasks = [(b['cell'], 'diagnostic', b['first'] + i) for i in range(b['runs'])]
     with Coordinator(out_dir, frozen, **coord) as co:
@@ -1463,6 +1517,7 @@ def run_reversed_menu_for_model(profile, out_dir, offline_client=None, **coord):
     the model's coordinator (ceiling, budget, service checks)."""
     D = science_module('diagnostics')
     frozen = canonical(profile); fixture = offline_client is not None
+    refuse_production_fixture(offline_client)                    # F1
     client = offline_client if fixture else client_for(frozen)()
     if canonical(getattr(client, 'profile', None)) != frozen:
         raise IdentityConflict('the client is not the model whose pilot produced the states')
@@ -1501,6 +1556,7 @@ def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None
     recorded extension identity; a model with no temperature-zero variant (Jev) does not run it. Fixtures: offline_factory serves every cell unless offline_factories names one for the cell
     (the temperature-zero cell needs a client of the temperature-zero profile)."""
     frozen = canonical(profile); fixture = offline_factory is not None or bool(offline_factories)
+    refuse_production_fixture(offline_factory, offline_factories or {})    # F1
     offline_factories = dict(offline_factories or {})
     blocks = S.CFG['seed_blocks']['extensions']
     for cell in cells:
@@ -1596,8 +1652,10 @@ TARIFF_ZERO = ('request', 'image', 'web_search', 'audio', 'input_audio_cache')
 # a component makes it count again under the rules above. The settlement guard (unreachable_usage) halts on any receipt
 # reporting such usage, and a cost above its reservation halts as before.
 TARIFF_UNREACHABLE = {'input_cache_write': 'cache', 'input_cache_write_1h': 'cache', 'web_search': 'search'}
-UNREACHABLE_USAGE_KEYS = frozenset({'cached_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens',
-                                    'cache_write_tokens', 'cache_read_tokens', 'cache_creation', 'prompt_tokens_details',
+# F5: only the components R28 classifies unreachable: cache WRITES and web search. Cache READS (cached_tokens,
+# cache_read_*) are allowed by the recipe (input_cache_read is bounded by the prompt price) and never halt; nested
+# fields (prompt_tokens_details.cache_write_tokens) are found wherever they sit.
+UNREACHABLE_USAGE_KEYS = frozenset({'cache_creation_input_tokens', 'cache_write_tokens', 'cache_creation',
                                     'web_search', 'web_search_requests', 'num_search_results', 'server_tool_use',
                                     'search_results'})
 
