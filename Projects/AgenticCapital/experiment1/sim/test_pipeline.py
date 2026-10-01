@@ -1506,6 +1506,48 @@ def test_k12_a_conforming_production_screen_records_its_digest_and_seeds_every_c
         assert len(errs) == 1 + S.CFG['llm']['infra_retries'] and {e['detail'] for e in errs} == {'BackendError'}
 
 
+def test_k12_every_worker_asserts_its_session_with_its_run_seed():
+    """K12 (b): the coordinator asserts each admitted session's backend in its own thread; every production worker
+    asserts its own sealed backend, bound to its run's seed, before its first call (two worker threads here); a client
+    of another profile, a session for another condition, or a backend bound to another seed is refused before any
+    call. Without a key the admitted runs halt at their first call, in the transport."""
+    from augment.backends import uniformity as U
+    from experiments.agenticcapital_production import conformance as CF
+    os.environ.pop('OPENROUTER_API_KEY', None)
+    MP = _manifest_profiles()
+    llama, llama_t0, nemo = MP[('llama-3.1-8b', 'core')], MP[('llama-3.1-8b', 't0')], MP[('mistral-nemo', 'core')]
+    with _StandardKeys():
+        spec = R.conformance_gate(llama, 'core')
+        with tempfile.TemporaryDirectory() as tmp:
+            with R.Coordinator(tmp, llama) as co:
+                try:
+                    co.expect_sessions({'core': (spec, nemo)})
+                    raise AssertionError('a session of another model was admitted')
+                except U.UniformityError:
+                    assert co.sessions is None
+                co.expect_sessions({'core': (spec, llama)})
+                sts = co.run(llama, [('LS-B', 'pilot', 1), ('LS-B', 'pilot', 2)], R.client_for(llama), workers=2, periods=1)
+                assert sorted(x['status'] for x in sts) == ['halted', 'halted']
+                assert all(a['detail'] == 'BackendError' for x in sts for a in x['attempts'])
+                n = R.recorded_attempts(tmp)
+                for prof, fac, task, why in ((llama, R.client_for(llama_t0), ('LS-B', 'pilot', 3), U.UniformityError),
+                                             (llama_t0, R.client_for(llama_t0), ('LS-B-t0', 'extension', 630001),
+                                              R.NonConforming)):
+                    try:
+                        co.run(prof, [task], fac, periods=1)
+                        raise AssertionError('a worker ran outside its admitted session')
+                    except why:
+                        pass
+                assert R.recorded_attempts(tmp) == n
+        be = R.backend_for(llama); be.bind_run(7)
+        CF.assert_session(be, spec, run_seed=7)
+        try:
+            CF.assert_session(be, spec, run_seed=8)
+            raise AssertionError('a backend bound to another run seed passed')
+        except U.UniformityError:
+            pass
+
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
     failed = 0
