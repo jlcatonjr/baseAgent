@@ -21,7 +21,11 @@ import subprocess
 HARNESS_FILES = ('models/zi_traders.py', 'augment/llm_choice.py', 'augment/manager.py', 'augment/caveat.py',
                  'augment/harness.py', 'baseagent/agent.py', 'baseagent/capability.py', 'baseagent/model.py',
                  'baseagent/scheduler.py', 'augment/backends/__init__.py', 'augment/backends/openrouter.py',
-                 'augment/backends/reply.py')
+                 'augment/backends/reply.py',
+                 # K12: the receipt and manifest checks, the uniformity manifest and its out-of-manifest policy pin, which
+                 # the production layer now reads (the drift reader, the conformance gate, the session assertion)
+                 'augment/backends/uniformity.py', 'augment/backends/uniformity_manifest.py',
+                 'experiments/harness/llm_uniformity.json', 'experiments/harness/uniformity_policy_pin.py')
 HARNESS_DIRS = ('augment/backends/snapshots',)   # the frozen endpoint snapshots the backends check profiles against
 PRODUCTION_DIR = 'experiments/agenticcapital_production'   # this package, inside the pinned harness checkout
 PARTS = {'science': ('ac_sim', 'prompts', 'config', 'sim_modules'),

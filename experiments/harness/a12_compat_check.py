@@ -44,7 +44,9 @@ import tempfile
 REPO = pathlib.Path(__file__).resolve().parents[2]
 KEVIN = "Projects/AgenticCapital/experiment1"
 HARNESS_DIRS = ("augment", "baseagent", "models",
-                "experiments/agenticcapital_production")   # K9 step 3: Experiment 1's production layer
+                "experiments/agenticcapital_production",    # K9 step 3: Experiment 1's production layer
+                # K12: the uniformity manifest and its policy pin, which the production layer now reads (and hashes)
+                "experiments/harness/llm_uniformity.json", "experiments/harness/uniformity_policy_pin.py")
 DRIVER = "experiments/harness/a12_compat_driver.py"
 
 

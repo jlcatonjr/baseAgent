@@ -50,6 +50,7 @@ from . import identity as ID
 from . import journal as J
 from . import decider as DC
 from . import plans as PLANS
+from augment.backends import uniformity as U   # K12: the harness's receipt and manifest checks (pinned harness files)
 
 S = science()                                   # the experiment's simulation (bound when ac_sim was imported)
 
@@ -215,6 +216,30 @@ def _redact_meta(meta, secrets):
             elif isinstance(v, (dict, list)):
                 hit = _redact_meta(v, secrets) or hit
     return hit
+
+
+def service_verdict(meta, expected, pinned):
+    """K12 (d): the drift reader's verdict on one successful receipt, as (missing, unexpected) field lists.
+
+    `missing` is Kevin's unreported-identity rule, exactly (service.unreported_identity): a pinned backend may leave a
+    field unreported (counted, not decisive); an unpinned one (the decisions-only model) must report both. `unexpected`
+    comes from the harness's uniformity.check_receipt against the expected service (the snapshot's provider name, with
+    the declared provider aliases, and the profile's slug): a REPORTED field that is not the expected one. Values count
+    as reported only as non-empty strings after stripping (service.valid; round 7), so the strings are normalized before
+    check_receipt sees them. Kevin's model rule also accepts a declared model alias and a -YYYY-MM-DD version suffix,
+    which check_receipt does not know; a model check_receipt calls a mismatch is accepted when service.model_matches
+    accepts it, so the verdict is the one the service rule gave before (service.unexpected_service). With no expected
+    service (no execution identity recorded: fixtures) only `missing` applies."""
+    meta = meta if isinstance(meta, dict) else {}
+    missing = SV.unreported_identity(meta, pinned)
+    if not expected:
+        return missing, []
+    plain = {f: (meta.get(f) if SV.valid(meta.get(f)) else None) for f in ('provider', 'model', 'system_fingerprint')}
+    names = [expected['provider']] + [a for a in (expected.get('provider_aliases') or ()) if a != expected['provider']]
+    v = U.check_receipt(plain, {'provider_names': names, 'slug': expected['model']}, require_report=not pinned)
+    unexpected = [f for f in SV.FIELDS if f in v['mismatch'] and not (
+        f == 'model' and SV.model_matches(plain['model'], expected['model'], expected.get('model_aliases') or ()))]
+    return missing, unexpected
 
 
 def canonical(profile):
@@ -451,11 +476,11 @@ class Coordinator:
                 if 'err' in r:
                     continue
                 meta = r.get('meta') if isinstance(r.get('meta'), dict) else None
-                missing = SV.unreported_identity(meta, self.pinned)
+                missing, unexpected = service_verdict(meta, expected, self.pinned)          # K12 (d)
                 if missing:
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: no reported {missing} from an unpinned backend")
                 pair = [meta.get('provider'), meta.get('model')] if meta else [None, None]
-                if SV.unexpected_service(pair, expected):
+                if unexpected:
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: served by {pair}, not the expected {expected}")
                 pairs.append(pair)
         conflict = SV.service_conflicts([pairs])
@@ -615,10 +640,9 @@ class Coordinator:
             cohort = self._handle_cohort(run)
             if cohort is not None and cohort != self.state.get('cohort', 1):
                 return
-            missing = SV.unreported_identity(meta, self.pinned)
             got = [meta.get('provider'), meta.get('model')] if meta else [None, None]
             expected = (self.state.get('execution') or {}).get('expected_service')
-            unexpected = SV.unexpected_service(got, expected)
+            missing, unexpected = service_verdict(meta, expected, self.pinned)             # K12 (d)
             first = dict(self.state.get('served_by') or {'provider': None, 'model': None})
             conflict = SV.service_conflicts([[[first['provider'], first['model']]], [got]])
             if missing or unexpected or conflict:
@@ -1338,11 +1362,6 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     return factory
 
 
-def _pinned_endpoint(frozen):
-    from augment.backends import openrouter as OR
-    return OR.pinned_endpoint(OR.snapshot_data(OR.load_snapshot(frozen['slug'])), frozen['provider'])
-
-
 TARIFF_AT_MOST = {'input_cache_read': 'prompt', 'input_cache_write': 'prompt', 'internal_reasoning': 'completion'}
 TARIFF_ZERO = ('request', 'image', 'web_search', 'audio', 'input_audio_cache')
 
@@ -1392,10 +1411,11 @@ def execution_identity(profile):
     the simulation identity."""
     from augment.backends import openrouter as OR
     frozen = canonical(profile)
-    ep = _pinned_endpoint(frozen)
-    if not SV.valid(ep.get('provider_name')):
-        raise ValueError('the pinned endpoint\'s snapshot names no provider: the expected service is unknown')
     snap = OR.load_snapshot(frozen['slug'])
+    # K12 (d): the harness's expected_service reads the pinned endpoint's provider name from the frozen snapshot and
+    # fails closed (ProfileMismatch, a ValueError) when the snapshot names none or is another model's
+    names = U.expected_service(frozen, snap)['provider_names']
+    ep = {'provider_name': names[0]}
     al = S.CFG['llm']['expected_service_aliases']
     be = backend_for(frozen)
     # K12 (c): the seal's two digests, named at the top level: params_digest (what is sent, prompt aside) and
@@ -1404,6 +1424,7 @@ def execution_identity(profile):
                 params_digest=be.params_digest, context_digest=be.context_digest,
                 snapshot_sha=hashlib.sha256(S.canon(snap).encode()).hexdigest(),
                 expected_service={'provider': ep['provider_name'], 'model': frozen['slug'],
-                                  'provider_aliases': sorted(al['provider'].get(ep['provider_name'], [])),
+                                  'provider_aliases': sorted(set(al['provider'].get(ep['provider_name'], []))
+                                                             | set(names[1:])),
                                   'model_aliases': sorted(al['model'].get(frozen['slug'], []))},
                 pricing=pricing_for(frozen), code_sha=code_sha())
