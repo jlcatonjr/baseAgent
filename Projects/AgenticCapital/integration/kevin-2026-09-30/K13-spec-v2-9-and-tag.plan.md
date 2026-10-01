@@ -33,3 +33,11 @@
 | 4 | orchestrator | Merge with breadcrumbs and push | merge | 3 |
 | 5 | orchestrator | K5: the re-pin manifest for `harness-a12-v2` (sha256 of every pinned file, snapshots including gemma, manifest, policy pin); a final drift check; with Jim's approval, tag and push | tag, `harness-a12-v2-repin.md` | 4 |
 | 6 | Kevin | Re-pin: CONFIG_PATH → v12, `harness.commit` → the tag; rerun the controls; re-freeze the analysis | — | 5 |
+
+## Jim's decisions on the tag (2026-10-01)
+
+- **Tag timing:** `harness-a12-v2` is cut **after Kevin approves (or edits) the K13 items**: the 1.25 T=0 cost
+  margin, `close_t0_screen`, the analysis change, and the interim pin `d458a43`. Any edit then lands before the tag,
+  so Kevin re-pins once. Re-pin manifest draft: `../harness-a12-v2-repin.md`.
+- **Drift-check scope:** it defaults to the roster; dropped models' snapshots stay as evidence (`--all` checks them).
+  Done; the live check is clean: 7 snapshots, 0 blocking.
