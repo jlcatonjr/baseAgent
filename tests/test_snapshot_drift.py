@@ -90,8 +90,10 @@ def test_advisory_plus_blocking_exits_1_and_unchecked_exits_2():
     assert run(["nobody/nothing"], {"nobody/nothing": live()})[0] == 2   # no frozen snapshot
 
 
-def test_every_snapshot_is_fetched_exactly_once_by_default():
-    slugs = D._snapshot_slugs()
+def test_every_roster_snapshot_is_fetched_exactly_once_by_default():
+    # K13 (Jim, 2026-10-01): the default scope is the roster (the uniformity manifest's slugs plus its
+    # declared-outside conditions), not every frozen snapshot; `--all` checks every snapshot.
+    slugs = D._roster_slugs()
     assert SLUG in slugs and len(slugs) == len(set(slugs)) >= 6
     responses = {s: copy.deepcopy(OR.load_snapshot(s)["response"]) for s in slugs}
     status, _, calls = run(None, responses)
@@ -179,3 +181,21 @@ def test_the_script_source_never_touches_the_key_or_env_file_or_writes():
                    "Authorization", "import os"):
         assert banned not in body, banned
     assert not re.search(r"(?<![.\w])open\(", body)                  # no builtin open(): no file writes
+
+
+# ------------------------------------------------------------------------------------------ K13: roster scope
+def test_default_scope_is_the_roster_not_every_snapshot():
+    roster = D._roster_slugs()
+    assert "openai/gpt-5-nano" not in roster and "qwen/qwen3-14b" not in roster
+    assert "qwen/qwen-2.5-7b-instruct" not in roster
+    for slug in ("meta-llama/llama-3.1-8b-instruct", "mistralai/mistral-nemo", "anthropic/claude-haiku-4.5",
+                 "openai/gpt-4o-mini", "google/gemma-3-27b-it", "typesafe/jev-1.13"):
+        assert slug in roster
+    assert set(roster) <= set(D._snapshot_slugs())      # every roster model has a frozen snapshot
+
+
+def test_all_flag_checks_every_snapshot(monkeypatch):
+    seen = []
+    monkeypatch.setattr(D, "check", lambda slugs=None, **k: seen.append(list(slugs)) or 0)
+    assert D.main(["--all"]) == 0 and seen[0] == D._snapshot_slugs()
+    assert D.main(["--all", "x/y"]) == 2

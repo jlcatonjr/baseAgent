@@ -20,7 +20,12 @@ only and NO redirects (a refusing redirect handler); responses parsed as JSON on
 required); no file writes — the report goes to stdout and the verdict to the exit code. The fetch function is
 injectable (`check(..., fetch=)`) so the comparison is tested offline.
 
-Usage:  python experiments/harness/check_snapshot_drift.py [slug ...]
+Usage:  python experiments/harness/check_snapshot_drift.py [--all | slug ...]
+
+By default it checks the ROSTER: the slugs of the uniformity manifest's entries
+(`experiments/harness/llm_uniformity.json` `models[].slug`) plus its declared-outside conditions
+(`coverage.declared_outside[].slug`, e.g. Jev). A snapshot frozen for a model that was tried and dropped (kept as
+conformance evidence) is checked only with `--all` or when named (K13, Jim 2026-10-01).
 """
 from __future__ import annotations
 
@@ -147,6 +152,18 @@ def _snapshot_slugs() -> list:
                   for p in pathlib.Path(SNAPSHOT_DIR).glob("*.endpoints.json"))
 
 
+MANIFEST = pathlib.Path(__file__).with_name("llm_uniformity.json")
+
+
+def _roster_slugs(manifest_path: pathlib.Path = MANIFEST) -> list:
+    """The roster's slugs: every manifest entry's slug plus every declared-outside condition's slug (deduplicated)."""
+    m = json.loads(pathlib.Path(manifest_path).read_text())
+    slugs = {e["slug"] for e in m.get("models", []) if isinstance(e, dict) and e.get("slug")}
+    cov = m.get("coverage") if isinstance(m.get("coverage"), dict) else {}
+    slugs |= {d["slug"] for d in cov.get("declared_outside", []) if isinstance(d, dict) and d.get("slug")}
+    return sorted(slugs)
+
+
 def _short(v) -> str:
     s = json.dumps(v, sort_keys=True, ensure_ascii=True)
     return s if len(s) <= 120 else s[:117] + "..."
@@ -154,7 +171,7 @@ def _short(v) -> str:
 
 def check(slugs: Optional[list] = None, *, fetch: Fetch = fetch_public, out=sys.stdout) -> int:
     """Check each slug's frozen snapshot against one live fetch; print the report; return the exit status."""
-    slugs = list(slugs) if slugs else _snapshot_slugs()
+    slugs = list(slugs) if slugs else _roster_slugs()
     blocking = errors = 0
     for slug in slugs:
         try:
@@ -179,7 +196,13 @@ def check(slugs: Optional[list] = None, *, fetch: Fetch = fetch_public, out=sys.
 
 
 def main(argv: Optional[list] = None) -> int:
-    return check(argv if argv is not None else sys.argv[1:])
+    args = list(argv if argv is not None else sys.argv[1:])
+    if args == ["--all"]:
+        return check(_snapshot_slugs())
+    if "--all" in args:
+        print("--all takes no slugs", file=sys.stderr)
+        return 2
+    return check(args)
 
 
 if __name__ == "__main__":
