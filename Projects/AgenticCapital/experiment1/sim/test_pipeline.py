@@ -890,13 +890,19 @@ def _middle(t):
 def test_a_production_journal_is_continued_only_by_a_production_client():
     """R7.1: a production run interrupted by the transport (no key: every attempt fails before the network) cannot be
     continued, or published, by an injected client; nothing new is asked or recorded."""
+    # K12 merge review (test maintenance): production work now runs only under a session the conformance gate admitted,
+    # so the production journal is made under one (a manifest profile, the gate's session) instead of through run_cell,
+    # which refuses a production client without it; the property tested is unchanged.
     os.environ.pop('OPENROUTER_API_KEY', None)
-    with tempfile.TemporaryDirectory() as tmp:
-        st = R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT), tmp, periods=1)
+    prof = _manifest_profiles()[('llama-3.1-8b', 'core')]
+    with _StandardKeys(), tempfile.TemporaryDirectory() as tmp:
+        with R.Coordinator(tmp, prof) as co:
+            co.expect_sessions({'core': (R.conformance_gate(prof, 'core'), prof)})
+            st = co.run(prof, [('LS-B', 'pilot', 1)], R.client_for(prof), periods=1)[0]
         assert st['status'] == 'halted'
         before = R.recorded_usage(tmp)[0]; be = MiddleBackend()
         try:
-            R.run_cell(CHAT, 'LS-B', 'pilot', [1], factory(be, CHAT), tmp, periods=1)
+            R.run_cell(prof, 'LS-B', 'pilot', [1], factory(be, prof), tmp, periods=1)
             raise AssertionError('an injected client continued a production journal')
         except R.IdentityConflict:
             assert be.calls == 0 and R.recorded_usage(tmp)[0] == before and R.collect_results(tmp) == []
@@ -1607,9 +1613,9 @@ def test_k12_r25_the_screen_runs_per_model_and_condition():
     temperature-zero cell is not run."""
     MP = _manifest_profiles()
     haiku, llama = MP[('claude-haiku-4.5', 'core')], MP[('llama-3.1-8b', 'core')]
-    assert R.condition_profile(haiku, 't0') == MP[('claude-haiku-4.5', 't0')] and 'top_p' not in R.condition_profile(haiku, 't0')
-    assert R.condition_profile(llama, 't0') == MP[('llama-3.1-8b', 't0')] and R.condition_profile(llama, 'core') == llama
-    assert R.condition_profile(JEV, 't0') is None and R.condition_profile(PROFILE, 't0') == dict(PROFILE, temperature=0.0)
+    assert R.profile_for_condition(haiku, 't0') == MP[('claude-haiku-4.5', 't0')] and 'top_p' not in R.profile_for_condition(haiku, 't0')
+    assert R.profile_for_condition(llama, 't0') == MP[('llama-3.1-8b', 't0')] and R.profile_for_condition(llama, 'core') == llama
+    assert R.profile_for_condition(JEV, 't0') is None and R.profile_for_condition(PROFILE, 't0') == dict(PROFILE, temperature=0.0)
     assert [R.condition_of_cell(c) for c in ('LS-B', 'LS-B-t0', 'LL-B-g1')] == ['core', 't0', 'core']
     t0 = dict(PROFILE, temperature=0.0)
     with tempfile.TemporaryDirectory() as tmp:
@@ -1660,7 +1666,7 @@ def test_k12_r25_a_production_temperature_zero_screen_uses_the_manifest_t0_entry
     MP = _manifest_profiles()
     llama = MP[('llama-3.1-8b', 'core')]
     with _StandardKeys():
-        assert R.conformance_gate(R.condition_profile(MP[('claude-haiku-4.5', 'core')], 't0'), 't0')['condition'] == 't0'
+        assert R.conformance_gate(R.profile_for_condition(MP[('claude-haiku-4.5', 'core')], 't0'), 't0')['condition'] == 't0'
         with tempfile.TemporaryDirectory() as tmp:
             try:
                 R.run_screen_for_model(llama, tmp, condition='t0', allocation_usd=1.0)
@@ -1677,6 +1683,205 @@ def test_k12_r25_a_production_temperature_zero_screen_uses_the_manifest_t0_entry
                 raise AssertionError('a non-conforming temperature-zero screen ran')
             except R.NonConforming:
                 assert R.recorded_usage(tmp)[0] == 0
+
+
+# ------------------------------------------------------------------------------------ K12 merge review
+def _seeded_transport(calls, key='gen'):
+    """An offline chat transport answering by the call's seed (R15), counting its calls."""
+    import re
+    opt = re.compile(r'^(\d+): ', re.M)
+
+    def tr(url, body, headers, k, timeout):
+        calls.append(1)
+        d = json.loads(body); n = len(opt.findall(d['messages'][0]['content']))
+        out = {'id': key, 'model': d['model'], 'choices': [{'message': {'content': str(d['seed'] % n)}}],
+               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': len(body) * 1e-9},
+               'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}
+        return 200, json.dumps(out).encode()
+    return tr
+
+
+def _production_style(prof, calls):
+    """A factory the coordinator treats as production (sessions required and asserted), over an offline transport."""
+    fac = R.client_for(prof, key='offline-key-k12-prod', transport=_seeded_transport(calls))
+    fac.production = True
+    return fac
+
+
+def test_k12_production_work_without_an_admitted_session_is_refused_before_any_call():
+    """Merge review (blocking): a production client handed to run_cell, run_interleaved or Coordinator.run, with no
+    session admitted by the conformance gate, is refused before its transport is called and before anything is
+    recorded."""
+    llama = _manifest_profiles()[('llama-3.1-8b', 'core')]
+    calls = []
+    with _StandardKeys():
+        for go in (lambda tmp: R.run_cell(llama, 'LS-B', 'pilot', [1], _production_style(llama, calls), tmp, periods=1),
+                   lambda tmp: R.run_interleaved(llama, {'LS-B': [500001]}, 'confirmatory', _production_style(llama, calls),
+                                                 tmp, periods=1),
+                   lambda tmp: R.Coordinator(tmp, llama).run(llama, [('LS-B', 'pilot', 2)], _production_style(llama, calls),
+                                                             periods=1)):
+            with tempfile.TemporaryDirectory() as tmp:
+                try:
+                    go(tmp)
+                    raise AssertionError('production work ran without an admitted session')
+                except R.NonConforming:
+                    assert calls == [] and R.recorded_usage(tmp)[0] == 0 and not glob.glob(os.path.join(tmp, '*.jsonl'))
+
+
+def test_k12_a_run_not_made_under_the_admitted_digest_is_not_adopted():
+    """Merge review (blocking): a published production run is adopted (as a completed confirmatory run, say) only if
+    every receipt was made under the admitted session's params_digest; under another digest it is refused, and nothing
+    is asked."""
+    llama = _manifest_profiles()[('llama-3.1-8b', 'core')]
+    calls = []
+    with _StandardKeys(), tempfile.TemporaryDirectory() as tmp:
+        spec = R.conformance_gate(llama, 'core')
+        with R.Coordinator(tmp, llama) as co:
+            co.expect_sessions({'core': (spec, llama)})
+            assert co.run(llama, [('LS-B', 'confirmatory', 500001)], _production_style(llama, calls), periods=1)[0]['status'] == 'complete'
+        n = len(calls); assert n > 0 and R.collect_results(tmp)[0]['fixture'] is False
+        with R.Coordinator(tmp, llama) as co:
+            co.sessions = {'core': dict(spec, params_digest='0' * 64)}       # a session under another digest
+            try:
+                co.run(llama, [('LS-B', 'confirmatory', 500001)], _production_style(llama, calls), periods=1)
+                raise AssertionError('a run made under another params_digest was adopted')
+            except R.IdentityConflict:
+                pass
+            co.sessions = None; co.expect_sessions({'core': (spec, llama)})
+            assert co.run(llama, [('LS-B', 'confirmatory', 500001)], _production_style(llama, calls), periods=1)[0]['status'] == 'complete'
+        assert len(calls) == n
+
+
+def test_k12_production_style_worker_threads_assert_their_sessions_and_give_the_serial_results():
+    """Threading with sessions asserted: a production-style factory (offline transport, but sessions required and
+    asserted in every worker thread) gives the same runs with workers=4 as with workers=1."""
+    llama = _manifest_profiles()[('llama-3.1-8b', 'core')]
+    tasks = [(c, 'pilot', s) for c in ('LS-B', 'LT-B', 'LL-B') for s in R.pilot_seeds(c)[:2]]
+    out = {}
+    with _StandardKeys():
+        spec = R.conformance_gate(llama, 'core')
+        for w in (1, 4):
+            with tempfile.TemporaryDirectory() as tmp:
+                with R.Coordinator(tmp, llama) as co:
+                    co.expect_sessions({'core': (spec, llama)})
+                    sts = co.run(llama, tasks, _production_style(llama, []), workers=w, periods=1)
+                assert [x['status'] for x in sts] == ['complete'] * len(tasks)
+                out[w] = {(r['cell'], r['seed']): (r['trace_sha'], r['measures'], r['fixture']) for r in R.collect_results(tmp)}
+    assert out[4] == out[1] and all(v[2] is False for v in out[1].values())
+
+
+def test_k12_each_run_builds_its_world_s_market_even_under_threads():
+    """Threading: market_model builds each run's roster from its own world's values and costs, concurrently, with
+    nothing global patched (a future make_schedule refactor that broke this is caught here)."""
+    import threading
+    import models.zi_traders as Z
+    before = Z.make_schedule; bad = []
+
+    def build(world, seed):
+        w = S.CFG['worlds'][world]
+        for i in range(20):
+            m = S.market_model(seed + i, w)
+            vals = sorted(a.valuation for a in m.agents if a.role == 'buyer')
+            costs = sorted(a.valuation for a in m.agents if a.role == 'seller')
+            if vals != sorted(w['values']) or costs != sorted(w['costs']):
+                bad.append(world)
+    ts = [threading.Thread(target=build, args=(wd, 10 * k)) for k, wd in enumerate(['symmetric', 'steep', 'lopsided'] * 3)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert not bad and Z.make_schedule is before
+    r = S.Run('lopsided', 'ZI-C', None, 3, periods=1)
+    w = S.CFG['worlds']['lopsided']
+    assert sorted(a.valuation for a in r.model.agents if a.role == 'buyer') == sorted(w['values'])
+
+
+def test_k12_the_coordinator_s_redaction_backstop_with_a_backend_that_does_not_redact():
+    """Redaction end to end, with a client that echoes the key and redacts nothing: the coordinator redacts it from
+    every receipt (market journals and call records) using the secrets registered with THAT coordinator; a reply that
+    contains the key is refused (SecretInReply); another coordinator, never given the key, does not know it (the
+    secrets are per coordinator, not process-global)."""
+    key = 'sk-or-k12-leaky-key-000001'
+    os.environ.pop('OPENROUTER_API_KEY', None)
+
+    class Leaky:
+        profile = dict(PROFILE); secrets = frozenset({key})
+
+        def __init__(self, in_reply=False):
+            self.in_reply = in_reply
+
+        def ask(self, aid, oid, ps, text):
+            r = _middle(text) + (' ' + key if self.in_reply else '')
+            return DC._Ok(r, meta={'generation_id': key, 'echo': {key: [key]}, 'provider': 'P', 'model': 'm'})
+
+    def fac(in_reply=False):
+        f = lambda: Leaky(in_reply)
+        f.secrets = frozenset({key})
+        return f
+    with tempfile.TemporaryDirectory() as tmp:
+        assert R.run_cell(PROFILE, 'LS-B', 'pilot', [1], fac(), tmp, periods=1)['status'] == 'complete'
+        R.run_screen_for_model(PROFILE, tmp, offline_client=Leaky())
+        texts = {os.path.basename(p): open(p).read() for p in glob.glob(os.path.join(tmp, '*.jsonl'))}
+        assert any(n.endswith('.calllog.jsonl') for n in texts) and any(n.endswith('.journal.jsonl') for n in texts)
+        assert all(key not in t for t in texts.values())
+        assert all('"redacted":true' in t for n, t in texts.items() if n.endswith(('.calllog.jsonl', '.journal.jsonl')))
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], fac(in_reply=True), tmp, periods=1)
+            raise AssertionError('a reply containing the key was recorded')
+        except R.SecretInReply:
+            assert all(key not in open(p).read() for p in glob.glob(os.path.join(tmp, '*.jsonl')))
+    with tempfile.TemporaryDirectory() as tmp:
+        with R.Coordinator(tmp, PROFILE) as co:
+            assert key not in R._secrets(co.secrets)
+
+
+def test_k12_r28_unreachable_tariff_components_and_the_settlement_guard():
+    """R28: claude-haiku-4.5's recipe is accepted, its cache-write and web-search components unreachable by its sealed
+    request and the reservation at the prompt price; a request that could trigger them (tools, plugins, cache markers,
+    an :online slug) makes them count again and the recipe is refused; a receipt reporting cache or web-search usage
+    halts the directory."""
+    from augment.backends import openrouter as OR
+    haiku = _manifest_profiles()[('claude-haiku-4.5', 'core')]
+    with _StandardKeys():
+        rec = R.pricing_for(haiku)
+        assert abs(rec['input_usd_per_mtok'] - 1.0) < 1e-9 and rec['max_output_tokens'] == haiku['max_tokens']
+        be = R.backend_for(haiku)
+        sealed = (be.effective_settings()['request'], type(be).PROMPT_SHAPE)
+    assert R.request_features(*sealed, haiku['slug']) == {'cache': False, 'search': False}
+    tariff = OR.endpoint_tariff(OR.load_snapshot(haiku['slug']), haiku['provider'])
+    for settings, shape, slug in ((dict(sealed[0], tools=[{'type': 'function'}]), sealed[1], haiku['slug']),
+                                  (dict(sealed[0], plugins=[{'id': 'web'}]), sealed[1], haiku['slug']),
+                                  (sealed[0], {'messages': [{'role': 'user', 'content': [{'type': 'text', 'text': '<prompt>',
+                                               'cache_control': {'type': 'ephemeral'}}]}]}, haiku['slug']),
+                                  (sealed[0], sealed[1], haiku['slug'] + ':online')):
+        f = R.request_features(settings, shape, slug)
+        try:
+            R.recipe_from_tariff(tariff, False, 8, lambda kind, f=f: f[kind])
+            raise AssertionError(f'a reachable component was not counted: {f}')
+        except ValueError:
+            pass
+
+    class Cached:
+        profile = dict(PROFILE)
+
+        def __init__(self, meta):
+            self.meta = meta
+
+        def ask(self, aid, oid, ps, text):
+            return DC._Ok(_middle(text), meta=dict(self.meta))
+    for meta in ({'cost': 1e-7, 'cache_write_tokens': 10}, {'prompt_tokens_details': {'cached_tokens': 5}},
+                 {'web_search_requests': 1}):
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Cached(m), tmp, periods=1, pricing=PRICING)
+                raise AssertionError(f'a receipt reporting {meta} did not halt')
+            except R.AccountingHalt:
+                assert R.load_state(tmp)['halt'] is not None
+    with tempfile.TemporaryDirectory() as tmp:                                  # zero usage is not usage
+        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Cached({'prompt_tokens_details': {'cached_tokens': 0}}),
+                        tmp, periods=1, pricing=PRICING)
+        assert st['status'] == 'complete'
 
 
 if __name__ == '__main__':

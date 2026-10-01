@@ -36,9 +36,10 @@ as the declared commit (require_verified_harness).
 
 K9 step 3 (spec Part A, A12): the production layer (the journal and its resumption and finalization, the model
 clients, the retries, call cap and coordinator gate behind one decider call, and the composition of the code identity)
-is the harness's, in experiments/agenticcapital_production of the pinned checkout, moved there unchanged in behaviour.
-This module renders every prompt and classifies every reply itself (K-a), contributes the science part of the code
-identity (K-b), and declares its runs' kind (K-c)."""
+is the harness's, in experiments/agenticcapital_production of the pinned checkout (moved there unchanged in behaviour
+in K9, then converged onto the harness in K12: the sealed backends, the conformance gate, screening at both
+temperatures). This module renders every prompt and classifies every reply itself (K-a), receives its decider
+(K12 step 4), contributes the science part of the code identity (K-b), and declares its runs' kind (K-c)."""
 import os, sys, json, math, hashlib, types, statistics as st
 from collections import defaultdict
 
