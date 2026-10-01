@@ -441,6 +441,33 @@ class Coordinator:
         self.calls_recorded, self.usd_recorded = recorded_usage(out_dir)
         self.reserved_calls, self.inflight_usd, self.owners = 0, 0.0, set()
         self.standalone_inflight = 0
+        self.sessions = None              # K12 (b): {condition: the conformance gate's session spec}, set by the gate
+
+    def expect_sessions(self, specs):
+        """K12 (b): the sessions production work in this directory must run under, {condition: (spec, profile)}, from
+        the conformance gate. Here, in the coordinator's thread, each profile's sealed backend (built offline) must
+        match its spec (uniformity.assert_session); every worker then asserts its own backend, bound to its run's seed,
+        before its first call (run_task). Fixture runs are not asserted."""
+        checked = {}
+        for cond, (spec, prof) in specs.items():
+            if spec.get('condition') != cond:
+                raise NonConforming(f'the session spec for {cond!r} names condition {spec.get("condition")!r}')
+            CF.assert_session(backend_for(prof), spec)
+            checked[cond] = spec
+        with self.lock:
+            self.sessions = dict(self.sessions or {}, **checked)
+
+    def assert_worker_session(self, client, condition, run_seed):
+        """K12 (b), in the worker's thread: the client's sealed backend, bound to `run_seed`, is the session the gate
+        admitted for `condition` (its params_digest and context_digest, and the run seed); raises before any call."""
+        with self.lock:
+            spec = (self.sessions or {}).get(condition)
+        if spec is None:
+            raise NonConforming(f'no conformance session was admitted for condition {condition!r}')
+        be = getattr(DC._live(client), 'backend', None)
+        if be is None:
+            raise U.UniformityError('the production client exposes no sealed backend to assert')
+        return CF.assert_session(be, spec, run_seed=run_seed)
 
     def _rebuild(self):
         """Rounds 6 and 7: whenever the directory is opened, the ledger and the service identity are recomputed from
@@ -809,6 +836,8 @@ class Coordinator:
         try:
             client = client_factory()
             DC.bind_run(client, seed)                  # K12 (a), R15: the sealed backend is bound to this run's seed
+            if not fixture and self.sessions is not None:   # K12 (b): this worker's session, before its first call
+                self.assert_worker_session(client, condition_of_cell(cell), seed)
             if fresh:
                 j = J.Journal(jpath)
                 try:
@@ -1085,7 +1114,7 @@ def _authorize(co, frozen, fixture):
         if co.state.get('execution') is None:
             raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
         _state_checks(co, ident)
-        conformance_gate(frozen, 'core')                                      # K12 (e)
+        co.expect_sessions({'core': (conformance_gate(frozen, 'core'), frozen)})   # K12 (e), (b)
         return ident
     return None
 
@@ -1134,7 +1163,9 @@ def run_screen_for_model(profile, out_dir, offline_client=None, **coord):
             raise Halted(co.state['halt']['reason'])
         if ident is not None:
             _state_checks(co, ident)
-            conformance_gate(frozen, 'core')                                  # K12 (e): before anything is recorded
+            spec = conformance_gate(frozen, 'core')                           # K12 (e): before anything is recorded
+            co.expect_sessions({'core': (spec, frozen)})                      # K12 (b)
+            CF.assert_session(client.backend, spec)       # the screen's own client (its call record binds the seed)
             co.record_execution(ident)
         rec = screen_path(out_dir, co.state['cohort'])
         res = SC.run_screen(client, prompts, rec, gate=co, fixture=fixture, cohort=co.state['cohort'])
@@ -1294,6 +1325,8 @@ def run_reversed_menu_for_model(profile, out_dir, offline_client=None, **coord):
         raise IdentityConflict('the client is not the model whose pilot produced the states')
     with Coordinator(out_dir, frozen, **coord) as co:
         _authorize(co, frozen, fixture)
+        if not fixture:
+            co.assert_worker_session(client, 'core', None)       # K12 (b): the diagnostic's own client
         k = co.state['cohort']
         pilot = _pilot_of_cohort(out_dir, frozen, k)
         streams = []
@@ -1341,7 +1374,8 @@ def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None
                     raise ValueError('the temperature-zero cell needs a fixture client of the temperature-zero profile '
                                      '(offline_factories)')
                 if not fixture:
-                    conformance_gate(prof, condition_of_cell(cell))                 # K12 (e)
+                    cond = condition_of_cell(cell)
+                    co.expect_sessions({cond: (conformance_gate(prof, cond), prof)})   # K12 (e), (b)
                     co.record_execution(execution_identity(prof), key='extension_execution')
             if fixture and factory is None:
                 raise ValueError(f'{cell}: a fixture run of the extensions needs a fixture client for every cell')
