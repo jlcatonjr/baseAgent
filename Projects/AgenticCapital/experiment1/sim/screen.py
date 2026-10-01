@@ -20,7 +20,8 @@ from scipy import stats
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
-from experiments.agenticcapital_production import calllog as CL   # the durable call record (the production layer, K9)
+import experiments.agenticcapital_production as PRODUCTION   # the durable call record, through the production
+                                                           # layer's entry point (K9; K12 step 4)
 
 EVDIR = os.path.join(S.ROOT, S.CFG['screen']['states_from'])
 BOOK_TYPES = ('empty', 'bid only', 'ask only', 'both', 'own quote standing')
@@ -91,8 +92,8 @@ def run_screen(client, prompts, record_path, retries=S.CFG['llm']['infra_retries
     a different model or prompt set is refused (calllog.CallLogMismatch). The header states whether the screen is a
     fixture and, under a coordinator, the model directory's cohort (round 7)."""
     items = [p['ps'] for p in prompts]
-    log = CL.CallLog(record_path, dict(kind='reliability screen', model=dict(client.profile),
-                                        prompt_set=CL.item_set_hash(items), prompts=len(items),
+    log = PRODUCTION.call_record(record_path, dict(kind='reliability screen', model=dict(client.profile),
+                                        prompt_set=PRODUCTION.item_set_hash(items), prompts=len(items),
                                         cutoff=cutoff(len(items)), fixture=bool(fixture), cohort=cohort), aid='screen',
                      code_files=[__file__], gate=gate)
     try:
@@ -110,6 +111,6 @@ def run_screen(client, prompts, record_path, retries=S.CFG['llm']['infra_retries
         log.close()
     n = len(rows); bad = sum(1 for r in rows if r['unusable'])
     k = cutoff(n)
-    return dict(prompts=n, unusable=bad, cutoff=k, passed=bad <= k, rows=rows, record=record_path, panel=CL.item_set_hash(items),
+    return dict(prompts=n, unusable=bad, cutoff=k, passed=bad <= k, rows=rows, record=record_path, panel=PRODUCTION.item_set_hash(items),
                 upper_bound=float(stats.beta.ppf(0.95, bad + 1, n - bad)) if bad < n else 1.0,
                 infrastructure_attempts=sum(len(r['attempts']) for r in rows))

@@ -233,9 +233,8 @@ def market_model(seed, w):
 class Run:
     kind = 'market run'                                   # K-c: the coordinator tests a handle's kind, not its class
 
-    def __init__(self, world, arm, Q, seed, periods=None, record=False, client=None, decisions=None,
-                 grid_step=None, descending=False, expect=None, journal=None, journal_from=0, max_calls=None,
-                 run_info=None, next_rid=1, gate=None, fixture=False):
+    def __init__(self, world, arm, Q, seed, periods=None, record=False, decider=None, decisions=None,
+                 grid_step=None, descending=False, expect=None, run_info=None, fixture=False, **production):
         self.arm = resolve_arm(arm); self.label = self.arm['label']; self.pol = self.arm['policy']
         self.world = world; self.w = w = CFG['worlds'][world]; self.Q = Q; self.seed = seed
         self.periods = periods or CFG['periods_per_run']; self.turns = CFG['quote_turns_per_period']
@@ -263,13 +262,15 @@ class Run:
             self.menus[a.aid] = (mn, set(mn), sum(mn) / len(mn))
         # the model and its record
         self.decisions = decisions; self._dix = 0
-        if self.pol == 'llm' and client is None and decisions is None:
+        # K-a (K12 step 4): the run receives its decider, the production layer's one decider call behind which the
+        # client, the retries, the call cap, the coordinator's gate, the journal and the request ids sit
+        # (experiments/agenticcapital_production/decider.py); it is also the sink of the run's events. Given those
+        # parts instead (client=, journal=, ...), the production layer builds it (decider.make); this module never does.
+        if decider is None and production:
+            decider = DC.make(**production)
+        if self.pol == 'llm' and getattr(decider, 'client', None) is None and decisions is None:
             raise ValueError('an LLM arm needs a client')
-        # K-a: the retries, the call cap, the coordinator's gate and the journal sit behind the production layer's one
-        # decider call (experiments/agenticcapital_production/decider.py); it is also the sink of the run's events.
-        self.decider = None if client is None and journal is None else \
-            DC.Decider(client, journal=journal, journal_from=journal_from, max_calls=max_calls, gate=gate,
-                       next_rid=next_rid).attach(self)
+        self.decider = decider.attach(self) if decider is not None else None
         self.sink = self.decider.sink if self.decider is not None else None
         live = self.decider.live if self.decider is not None else None
         if self.pol == 'llm' and live is not None and getattr(live, 'profile', None) != self.arm['model']:
@@ -280,7 +281,7 @@ class Run:
         self.n_events = 0
         self.expect = expect
         self.calls_committed = 0                          # the model calls of the committed opportunities
-        self.next_rid = next_rid                          # the first request id (the decider continues it)
+        self.next_rid = self.decider.next_rid if self.decider is not None else 1   # the first request id
         self.run_info = dict(run_info) if run_info else None
         self.quotes = []; self.trades = []; self.book = {'bid': None, 'ask': None}   # the mirror holds quote ids
         self.period = -1; self.cur_turn = None; self.cur_slot = None
