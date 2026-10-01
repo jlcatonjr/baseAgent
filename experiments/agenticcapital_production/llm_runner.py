@@ -1011,8 +1011,42 @@ def run_interleaved(profile, seeds_by_cell, phase, client_factory, out_dir, orde
 MAX_CALLS_PER_RUN = 3600                      # the planner's cap; diagnostics and extensions use the same
 
 
-def screen_path(out_dir, cohort):
-    return os.path.join(out_dir, f'SCREEN.c{cohort}.calllog.jsonl')
+def screen_path(out_dir, cohort, condition='core'):
+    """The screen's call record for one condition (R25): the core screen keeps its name; the temperature-zero screen's
+    record is SCREEN.t0.c<cohort>.calllog.jsonl."""
+    tag = '' if condition == 'core' else f'{condition}.'
+    return os.path.join(out_dir, f'SCREEN.{tag}c{cohort}.calllog.jsonl')
+
+
+def screen_result_path(out_dir, condition='core'):
+    """The screen's result for one condition (R25): SCREEN_RESULT.json (core), SCREEN_RESULT.t0.json (temperature 0)."""
+    return os.path.join(out_dir, 'SCREEN_RESULT.json' if condition == 'core' else f'SCREEN_RESULT.{condition}.json')
+
+
+EXECUTION_KEYS = {'core': 'execution', 't0': 'extension_execution'}   # where each condition's execution identity is kept
+
+
+def condition_profile(profile, condition):
+    """R25: the profile the model runs under in a condition, or None when the model has no such variant. 'core' is the
+    model's own profile. 't0' is the uniformity manifest's temperature-zero entry of the same model when the manifest
+    lists the model (for claude-haiku-4.5 that is the R20 carve-out: temperature 0 sent alone, top_p at Bedrock's
+    default); otherwise none for the decisions-only model or a model that sends no temperature (Jev has no
+    temperature-zero variant), and the same profile at temperature 0 for any other (fixtures; in production such a
+    profile is not the manifest's and the conformance gate refuses it)."""
+    frozen = canonical(profile)
+    if condition == 'core':
+        return frozen
+    if condition != 't0':
+        raise NonConforming(f'unknown uniformity condition {condition!r}')
+    try:
+        t0 = CF.condition_profile(CF.load(), frozen, 't0')
+    except (OSError, ValueError):
+        t0 = None
+    if t0 is not None:
+        return canonical(t0)
+    if 'jev_instruction' in frozen or frozen.get('temperature') is None:
+        return None
+    return dict(frozen, temperature=0.0)
 
 
 def verify_screen(out_dir, r):
@@ -1048,15 +1082,18 @@ def verify_screen(out_dir, r):
     return None
 
 
-def screen_passed(out_dir, profile, fixture=False):
+def screen_passed(out_dir, profile, fixture=False, condition='core'):
     """Rounds 6 and 7: a passed screen authorizes this model only if its result names this model, the directory's
     cohort, the current simulation identity and the same fixture status, its record's header names the same model
-    and status, and the result is the one its record gives (verify_screen)."""
-    p = os.path.join(out_dir, 'SCREEN_RESULT.json')
-    if not os.path.exists(p):
+    and status, and the result is the one its record gives (verify_screen). R25: per condition; the temperature-zero
+    screen names the model's temperature-zero profile (condition_profile) and the condition."""
+    p = screen_result_path(out_dir, condition)
+    frozen = condition_profile(profile, condition)
+    if frozen is None or not os.path.exists(p):
         return False
     r = _read_json(p); st = load_state(out_dir) or {}
-    frozen = canonical(profile)
+    if r.get('condition', 'core') != condition:
+        return False
     if not r.get('passed') or bool(r.get('fixture')) != bool(fixture) or canonical(r.get('model')) != frozen:
         return False
     if r.get('cohort') != st.get('cohort', 1) or r.get('code_sha') != code_sha():
@@ -1071,16 +1108,16 @@ def screen_passed(out_dir, profile, fixture=False):
     return verify_screen(out_dir, r) is None
 
 
-def _state_checks(co, ident):
+def _state_checks(co, ident, key='execution'):
     """Production, under the directory lock: a finite allocation; the gate's pricing recipe is the one derived from
-    the pinned endpoint (after any amendment); the execution identity recorded in this cohort, if any, is the current
-    one."""
+    the pinned endpoint (after any amendment); the execution identity recorded in this cohort under `key` (the core
+    condition's, or the temperature-zero condition's, R25), if any, is the current one."""
     if not _valid_allocation(co.state.get('allocation_usd')):
         raise PreconditionMissing('production work needs a finite, positive dollar allocation for the model')
     if co.state.get('pricing') != ident['pricing']:
         raise IdentityConflict('the pricing recipe in force is not the one derived from the pinned endpoint and profile')
-    if co.state.get('execution') is not None and co.state['execution'] != ident:
-        raise IdentityConflict('the execution identity differs from the one recorded at this cohort\'s screen')
+    if co.state.get(key) is not None and co.state[key] != ident:
+        raise IdentityConflict(f'the {key} identity differs from the one recorded at this cohort\'s screen')
 
 
 # ------------------------------------------------------------------------------------------------ conformance (K12)
@@ -1119,24 +1156,44 @@ def conformance_gate(profile, condition):
                         f"manifest's entry for condition {condition!r}: production work refused")
 
 
-def _authorize(co, frozen, fixture):
+def conditions_of(cells):
+    """The uniformity conditions the cells run under, the core one always included (the model directory's execution
+    identity is the core screen's), in the declared order."""
+    used = {'core'} | {condition_of_cell(c) for c in cells}
+    return [c for c in CF.CONDITIONS if c in used]
+
+
+def _authorize(co, frozen, fixture, cells):
     """The checks every collection entry point makes after acquiring the directory lock (round 7): this model's
-    passed screen in the current cohort and, for production, a verified harness, the recorded execution identity,
-    the allocation and the recipe in force, and the conformance gate (K12 (e)). Returns the execution identity in
-    production (None for fixtures)."""
+    passed screen in the current cohort FOR EVERY CONDITION THE CELLS USE (R25: the core cells need the core screen,
+    the temperature-zero cells the t0 screen) and, for production, a verified harness, the recorded execution
+    identities (the core one; the temperature-zero one for t0 cells), the allocation and the recipe in force, and the
+    conformance gate for each condition (K12 (e)), whose sessions the workers are then asserted against (K12 (b)).
+    Returns the core execution identity in production (None for fixtures)."""
     if co.state.get('halt'):
         raise Halted(co.state['halt']['reason'])
-    if not screen_passed(co.out_dir, frozen, fixture=fixture):
-        raise PreconditionMissing('the model has no passed reliability screen bound to this model, cohort and identity')
-    if not fixture:
-        ID.require_verified_harness()
-        ident = execution_identity(frozen)
-        if co.state.get('execution') is None:
-            raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
-        _state_checks(co, ident)
-        co.expect_sessions({'core': (conformance_gate(frozen, 'core'), frozen)})   # K12 (e), (b)
-        return ident
-    return None
+    conds = conditions_of(cells)
+    for cond in conds:
+        if not screen_passed(co.out_dir, frozen, fixture=fixture, condition=cond):
+            raise PreconditionMissing(f'the model has no passed {cond} reliability screen bound to this model, cohort and '
+                                      'identity')
+    if fixture:
+        return None
+    ID.require_verified_harness()
+    ident = execution_identity(frozen)
+    if co.state.get('execution') is None:
+        raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
+    _state_checks(co, ident)
+    specs = {}
+    for cond in conds:
+        prof = condition_profile(frozen, cond)
+        if cond != 'core':
+            if co.state.get(EXECUTION_KEYS[cond]) is None:
+                raise PreconditionMissing(f'no {cond} execution identity was recorded at this cohort\'s {cond} screen')
+            _state_checks(co, execution_identity(prof), key=EXECUTION_KEYS[cond])
+        specs[cond] = (conformance_gate(prof, cond), prof)                       # K12 (e)
+    co.expect_sessions(specs)                                                    # K12 (b)
+    return ident
 
 
 def check_approved_digest(ap, ident):
@@ -1157,42 +1214,55 @@ def _run_tasks(co, frozen, tasks, factory, workers, fixture, max_calls_per_run, 
     return bad[0] if bad else dict(status='complete', runs=len(tasks))
 
 
-def run_screen_for_model(profile, out_dir, offline_client=None, **coord):
+def run_screen_for_model(profile, out_dir, offline_client=None, condition='core', **coord):
     """The reliability screen (A8) with its record in the model directory, under the model's coordinator (spending,
     ceiling and service checks); SCREEN_RESULT.json is bound to the model, the cohort, the simulation identity, the
     prompt panel and the record's hash. The production screen needs a verified harness and a finite allocation,
     builds its own client from the frozen profile (client_for), derives the pricing recipe from the pinned endpoint,
     and records the model's execution identity, all under the directory lock; an injected offline_client runs only as
-    a fixture, and a fixture screen authorizes only fixture runs."""
+    a fixture, and a fixture screen authorizes only fixture runs.
+
+    R25 (screening at both temperatures): the screen runs per (model, condition). `profile` is always the model's own
+    (core) profile, which names the directory; condition 't0' screens the model's temperature-zero profile
+    (condition_profile: the manifest's t0 entry, for haiku the R20 carve-out; Jev has none and is refused) with its own
+    record (SCREEN.t0.c<k>.calllog.jsonl), result (SCREEN_RESULT.t0.json) and execution identity
+    (MODEL_STATE.extension_execution), on the same prompt panel."""
     SC = science_module('screen')
     frozen = canonical(profile)
+    sprof = condition_profile(frozen, condition)
+    if sprof is None:
+        raise NonConforming(f'the model has no {condition} variant to screen')
     fixture = offline_client is not None
     ident = None
     if fixture:
         client = offline_client
     else:
         ID.require_verified_harness()
-        ident = execution_identity(frozen)
+        ident = execution_identity(sprof)
         coord['pricing'] = coord.get('pricing') or ident['pricing']
-        client = client_for(frozen)()
-    if canonical(getattr(client, 'profile', None)) != frozen:
+        client = client_for(sprof)()
+    if canonical(getattr(client, 'profile', None)) != sprof:
         raise IdentityConflict('the client is not the model to be screened')
     prompts, shortfall = SC.select_prompts()
     with Coordinator(out_dir, frozen, **coord) as co:
         if co.state.get('halt'):
             raise Halted(co.state['halt']['reason'])
         if ident is not None:
-            _state_checks(co, ident)
-            spec = conformance_gate(frozen, 'core')                           # K12 (e): before anything is recorded
-            co.expect_sessions({'core': (spec, frozen)})                      # K12 (b)
+            _state_checks(co, ident, key=EXECUTION_KEYS[condition])
+            spec = conformance_gate(sprof, condition)                         # K12 (e): before anything is recorded
+            co.expect_sessions({condition: (spec, sprof)})                    # K12 (b)
             CF.assert_session(client.backend, spec)       # the screen's own client (its call record binds the seed)
-            co.record_execution(ident)
-        rec = screen_path(out_dir, co.state['cohort'])
+            co.record_execution(ident, key=EXECUTION_KEYS[condition])
+        rec = screen_path(out_dir, co.state['cohort'], condition)
         res = SC.run_screen(client, prompts, rec, gate=co, fixture=fixture, cohort=co.state['cohort'])
-        _write_atomic(os.path.join(out_dir, 'SCREEN_RESULT.json'),
-                      dict(model=frozen, passed=res['passed'], unusable=res['unusable'], prompts=res['prompts'],
-                           cutoff=res['cutoff'], shortfall=shortfall, record=os.path.basename(rec), record_sha=_sha(rec),
-                           panel=res['panel'], cohort=co.state['cohort'], fixture=fixture, code_sha=code_sha()))
+        # R25 threshold: each condition is judged by the existing rule, the same cutoff for the same panel (SC.cutoff,
+        # the configuration's screen.max_unusable: 6 of 240). FLAGGED for alignment with Kevin's spec v2.9 screening
+        # rule for the temperature-zero cells, which is authoritative when it arrives.
+        _write_atomic(screen_result_path(out_dir, condition),
+                      dict(model=sprof, condition=condition, passed=res['passed'], unusable=res['unusable'],
+                           prompts=res['prompts'], cutoff=res['cutoff'], shortfall=shortfall,
+                           record=os.path.basename(rec), record_sha=_sha(rec), panel=res['panel'],
+                           cohort=co.state['cohort'], fixture=fixture, code_sha=code_sha()))
     return res
 
 
@@ -1209,7 +1279,7 @@ def run_pilot(profile, out_dir, offline_factory=None, workers=1, max_calls_per_r
     seeds = {c: pilot_seeds(c) for c in S.CFG['core_cells']}
     tasks = [(c, 'pilot', s) for c, s in interleave(seeds)]
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        _authorize(co, frozen, fixture, [c for c, _, _ in tasks])
         return _run_tasks(co, frozen, tasks, offline_factory or client_for(frozen), workers, fixture, max_calls_per_run)
 
 
@@ -1261,9 +1331,12 @@ def approve_plan(out_dir, profile, plan_path, reason):
         if len(fixtures) != 1:
             raise IdentityConflict('the pilot mixes fixture and production runs')
         fixture = fixtures.pop()
-        if not screen_passed(out_dir, frozen, fixture=fixture):
-            raise PreconditionMissing('no passed screen of this cohort with the pilot\'s status')
+        conds = conditions_of([c for c in (plan.get('cells') or {}) if c in CELLS])
+        for cond in conds:                                                       # R25: every condition of the plan
+            if not screen_passed(out_dir, frozen, fixture=fixture, condition=cond):
+                raise PreconditionMissing(f'no passed {cond} screen of this cohort with the pilot\'s status')
         screen_sha = _read_json(os.path.join(out_dir, 'SCREEN_RESULT.json'))['record_sha']
+        screens = {c: _read_json(screen_result_path(out_dir, c))['record_sha'] for c in conds if c != 'core'}
         exec_sha = None if co.state.get('execution') is None else \
             hashlib.sha256(S.canon(co.state['execution']).encode()).hexdigest()
         for f, want in (('screen_record_sha', screen_sha), ('execution_sha', exec_sha)):
@@ -1283,7 +1356,8 @@ def approve_plan(out_dir, profile, plan_path, reason):
         co.state['approved_plan'] = dict(
             sha=plan['plan_sha'], path=ref, reason=reason, wall=time.time(), cohort=k,
             fixture=fixture, screen_record_sha=screen_sha, execution_sha=(None if fixture else exec_sha),
-            params_digest=(None if fixture else co.state['execution'].get('params_digest')))   # K12 (c)
+            params_digest=(None if fixture else co.state['execution'].get('params_digest')),   # K12 (c)
+            screen_records=screens)                                                             # R25
         co._save()
     return plan['plan_sha']
 
@@ -1296,7 +1370,7 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
     frozen = canonical(profile); fixture = offline_factory is not None
     Z = science_module('analyze')
     with Coordinator(out_dir, frozen, **coord) as co:
-        ident = _authorize(co, frozen, fixture)
+        ident = _authorize(co, frozen, fixture, S.CFG['core_cells'])
         ap = co.state.get('approved_plan')
         if not ap:
             raise PreconditionMissing('the model has no approved frozen plan')
@@ -1304,6 +1378,9 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
             raise PreconditionMissing('the approved plan belongs to an earlier cohort or to another run status')
         if ap.get('screen_record_sha') != _read_json(os.path.join(out_dir, 'SCREEN_RESULT.json')).get('record_sha'):
             raise IdentityConflict('the screen changed since the plan was approved')
+        for cond, sha in (ap.get('screen_records') or {}).items():               # R25: every condition's screen
+            if sha != _read_json(screen_result_path(out_dir, cond)).get('record_sha'):
+                raise IdentityConflict(f'the {cond} screen changed since the plan was approved')
         if not fixture and ap.get('execution_sha') != hashlib.sha256(S.canon(co.state['execution']).encode()).hexdigest():
             raise IdentityConflict('the execution identity changed since the plan was approved')
         check_approved_digest(ap, ident)                                     # K12 (c)
@@ -1318,6 +1395,8 @@ def run_confirmatory(profile, out_dir, offline_factory=None, workers=1, **coord)
             raise IdentityConflict('the approved plan was made with another simulation identity or cohort')
         seeds = {c: plan['cells'][c]['seeds'] for c in S.CFG['core_cells']}
         tasks = [(c, 'confirmatory', s) for c, s in interleave(seeds)]
+        if conditions_of(c for c, _, _ in tasks) != conditions_of(S.CFG['core_cells']):
+            _authorize(co, frozen, fixture, [c for c, _, _ in tasks])           # R25: the conditions the runs use
         return _run_tasks(co, frozen, tasks, offline_factory or client_for(frozen), workers, fixture,
                           plan.get('max_calls_per_run'))
 
@@ -1329,7 +1408,7 @@ def run_finer_grid(profile, out_dir, offline_factory=None, workers=1, **coord):
     b = S.CFG['seed_blocks']['finer_grid']
     tasks = [(b['cell'], 'diagnostic', b['first'] + i) for i in range(b['runs'])]
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        _authorize(co, frozen, fixture, [b['cell']])
         return _run_tasks(co, frozen, tasks, offline_factory or client_for(frozen), workers, fixture, MAX_CALLS_PER_RUN)
 
 
@@ -1344,7 +1423,7 @@ def run_reversed_menu_for_model(profile, out_dir, offline_client=None, **coord):
     if canonical(getattr(client, 'profile', None)) != frozen:
         raise IdentityConflict('the client is not the model whose pilot produced the states')
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        _authorize(co, frozen, fixture, ['LS-B'])
         if not fixture:
             co.assert_worker_session(client, 'core', None)       # K12 (b): the diagnostic's own client
         k = co.state['cohort']
@@ -1373,23 +1452,25 @@ def run_extensions(profile, out_dir, cells=EXTENSION_CELLS, offline_factory=None
                    **coord):
     """The optional extensions (B2 item 7; round 7: a protected entry point): the declared cells and seed blocks,
     phase 'extension', authorized like the pilot, under the model's coordinator and budget. The temperature-zero cell
-    runs the same model at temperature 0 (only for a model that accepts a temperature) under its own recorded
-    extension identity. Fixtures: offline_factory serves every cell unless offline_factories names one for the cell
+    runs the model's temperature-zero profile (condition_profile; R25: it needs the passed t0 screen) under its own
+    recorded extension identity; a model with no temperature-zero variant (Jev) does not run it. Fixtures: offline_factory serves every cell unless offline_factories names one for the cell
     (the temperature-zero cell needs a client of the temperature-zero profile)."""
     frozen = canonical(profile); fixture = offline_factory is not None or bool(offline_factories)
     offline_factories = dict(offline_factories or {})
     blocks = S.CFG['seed_blocks']['extensions']
+    for cell in cells:
+        if cell not in EXTENSION_CELLS:
+            raise ValueError(f'{cell} is not a declared extension')
+    runnable = [c for c in cells if condition_profile(frozen, condition_of_cell(c)) is not None]
     with Coordinator(out_dir, frozen, **coord) as co:
-        _authorize(co, frozen, fixture)
+        _authorize(co, frozen, fixture, runnable)                    # R25: the t0 cells need the t0 screen
         out = {}
         for cell in cells:
-            if cell not in EXTENSION_CELLS:
-                raise ValueError(f'{cell} is not a declared extension')
             prof, factory = frozen, offline_factories.get(cell, offline_factory)
-            if cell == 'LS-B-t0':
-                if frozen.get('temperature') is None:
-                    out[cell] = dict(status='not run: the model accepts no temperature'); continue
-                prof = dict(frozen, temperature=0.0)
+            if condition_of_cell(cell) == 't0':
+                prof = condition_profile(frozen, 't0')                  # the manifest's t0 entry (haiku: R20)
+                if prof is None:
+                    out[cell] = dict(status='not run: the model has no temperature-zero variant'); continue
                 if fixture and cell not in offline_factories:
                     raise ValueError('the temperature-zero cell needs a fixture client of the temperature-zero profile '
                                      '(offline_factories)')
