@@ -17,14 +17,18 @@
 // unresolvable, the builder FAILS LOUDLY (never a silent no-op pass). The `wasiImports` named export
 // is unchanged (the demo `wasm/demo/model-hosts.mjs` imports it).
 class InputStream {}
+class Pollable { ready() { return true; } block() {} }
+// A discarding sink. Finding F2 (2026-10-02, in-guest probe): CPython waits for write capacity
+// (checkWrite -> subscribe), so the old checkWrite()=0n with no subscribe() trapped any Python stdout/stderr
+// write. Advertise capacity, discard every byte, and hand back a ready Pollable; nothing reaches the process.
 class OutputStream {
-  checkWrite() { return 0n; }             // never reached; placeholder shape
+  checkWrite() { return 65536n; }
   write() {}
   blockingWriteAndFlush() {}
   flush() {}
   blockingFlush() {}
+  subscribe() { return new Pollable(); }
 }
-class Pollable { ready() { return true; } block() {} }
 class TerminalInput {}
 class TerminalOutput {}
 class IoError {}

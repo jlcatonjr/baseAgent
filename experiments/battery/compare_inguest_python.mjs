@@ -35,14 +35,19 @@
 // Usage:
 //   node experiments/battery/compare_inguest_python.mjs [--cases schelling,sugarscape,zi,sugarscape-inloop]
 //        [--seeds 1,2,3] [--steps 40] [--stubs empty,last,hash] [--dir wasm/wasm-artifacts/inguest/python] [--out <json>]
-// Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact, a failed leg, a WASI-call violation or an import-surface violation.
+//        [--cell-timeout <s>] [--maglev] [--in-process]
+// Hang guard (compare_common.mjs makeWatchdog): each case runs in its own child (node --no-maglev unless --maglev) under
+// a --cell-timeout watchdog (default 900 s); a hung child is killed and the run exits 2 naming its last phase
+// (lang case seed stub leg). --in-process runs the old single-process loop. Results are unchanged either way.
+// Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact, a failed leg, a WASI-call violation, an import-surface
+// violation, or a watchdog kill.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInGuestCell, loadModelGuest } from "./inguest_cell.mjs";
 import { ROOT, fileSha, git, canon, makeFlag, makeCompareStub, writeReport, loadImportPolicy, importSurface as policySurface,
-  nativeLeg, guestLeg as commonGuestLeg, guestClean, COMPARED } from "./compare_common.mjs";
+  nativeLeg, guestLeg as commonGuestLeg, guestClean, COMPARED, makeWatchdog } from "./compare_common.mjs";
 import { PYTHON_ASKLINE_AUGMENTED } from "./python_askline_registry.mjs";
 import { makeSocketsDeny } from "../../wasm/harness/wasi-sockets-deny.mjs";
 
@@ -157,16 +162,26 @@ export async function main() {
   if (!provenance.artifacts.stagedAllMatchTree) { console.error(`staged sources differ from tree: ${provenance.artifacts.stagedMismatches.join(" ")} (rebuild)`); errors++; }
 
   const config = { substrate: "python-askline vs python-wasm-guest", cases, seeds, steps, stubs, dir: relative(ROOT, dir), wasi: "no-op stub + deny-only sockets" };
+  const wd = makeWatchdog(flag, "cases");
+  provenance.watchdog = wd.provenance;
   const results = [], parity = [], timing = [];
   let mismatches = 0;
-  for (const cs of cases) {
+  const errors0 = errors;                                     // surface/staging errors: counted once, in the parent
+  if (wd.supervise) for (const cs of cases) {                 // one child per case; same rows, same order
+    const b = wd.runBatch(cs);
+    results.push(...b.results); parity.push(...b.parity); timing.push(...b.timing);
+    mismatches += b.mismatches; errors += b.errors;
+  }
+  for (const cs of (wd.supervise ? [] : cases)) {
     const reg = CASES[cs];
     const natCmd = reg.cmd, natPre = reg.pre.map((p) => resolve(ROOT, p));
     for (const seed of seeds) {
       const tail = [...reg.args, "--steps", String(steps), "--seed", String(seed)];
       let nativeEmptyEnd = null;
       for (const stub of stubs) {
+        wd.phase({ lang: "python", case: cs, seed, stub, leg: "native" });
         const n = await nativeLeg(natCmd, [...natPre, ...tail], stub);
+        wd.phase({ lang: "python", case: cs, seed, stub, leg: "inguest" });
         const g = await guestLeg(tail, stub);
         if (stub === "empty") nativeEmptyEnd = n.rec.endLine;
         const diffs = COMPARED.filter((k) => canon(n.rec[k]) !== canon(g.rec[k]));
@@ -183,6 +198,7 @@ export async function main() {
           + (ranOk ? "" : `  LEG-ERROR native code=${n.rec.code} endLines=${n.rec.endLines}; guest ${JSON.stringify(g.guestOnly)}`));
       }
       const stub = makeCompareStub("empty");
+      wd.phase({ lang: "python", case: cs, seed, stub: "empty", leg: "parity" });
       takeCalls();
       const pr = await runInGuestCell({ instantiate, args: [...tail, "--no-ask"], backend: stub.backend });
       const pCalls = takeCalls();
@@ -193,6 +209,8 @@ export async function main() {
       console.log(`${pOk ? "PASS" : "FAIL"}  python ${cs.padEnd(17)} seed=${seed} PARITY --no-ask == native empty  asks=${pr.asks} minted=${pr.minted}`);
     }
   }
+
+  if (wd.child) wd.emit({ results, parity, timing, mismatches, errors: errors - errors0 });
 
   const allWasiCalls = {};
   for (const r of results) for (const [k, v] of Object.entries(r.inguestOnly.wasiCalls)) allWasiCalls[k] = (allWasiCalls[k] || 0) + v;

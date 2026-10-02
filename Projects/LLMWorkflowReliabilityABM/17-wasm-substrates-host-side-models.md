@@ -190,7 +190,7 @@ a place where "a genuine arrangement effect can arise" (`:53-55`).
 | "Same direction on all 11 substrates" for llama | **restated** | Same direction on 6 separate implementations: the 5 native ports and the JavaScript world. (Endo.js-native shares the JavaScript world's starting grid, so those two are not fully independent; §2.4.) The 6 WASM cells are replicates of one implementation. |
 | Model ranking and cost (§4.1, §4.5) | **stands** | |
 | Sugarscape: no substrate effect detected (§4.4) | **narrowed in scope** | The 5 native ports agree with each other and with the JavaScript world. The tests treated 11 substrate levels as independent when 6 are one implementation. For a *language* contrast this dilutes any real effect (conservative). For the *tooling* contrast it counts one implementation six times (n inflated). A null result survives both, so the null stands, but only as "6 implementations agree". The permutation test's exchangeability assumption also fails for the WASM cells, which see identical prompts at the same seed until their LLM replies first differ. Re-analysis with the WASM cells collapsed to one level is recommended (§8). |
-| Spread among the 6 WASM cells | **new use** | Because they are one implementation, their spread measures LLM, provider and date noise directly. Any "significant" difference among them is noise or a driver effect, not a substrate effect. Example, llama on zi informed: the six WASM cells span 0.232–0.276 (julia-wasm lowest), which is the noise floor for that block. zi mean price within a regime: WASM 102.37–102.63 contentless and 105.62–106.31 informed, against native 103.52–104.15 and 104.03–104.35 (`battery-significance-analysis.json`, `integrity.port_equivalence`). The WASM and native outcome levels differ by about 1.3 (contentless, WASM lower) and about 1.8 (informed, WASM higher). The sign flips with the regime, so this is not a fixed offset. It is consistent with WASM and native being different models (one zi tick is a round, not a period; I-3), and no runtime effect can be read from it. |
+| Spread among the 6 WASM cells | **new use** | Because they are one implementation, their spread measures LLM, provider and date noise directly. Any "significant" difference among them is noise or a driver effect, not a substrate effect. Example, llama on zi informed: the six WASM cells span 0.232–0.276 (julia-wasm lowest). The noise floor itself is defined in report #16 Appendix C as the spread among the five WASM-host cells, julia-wasm excluded; on that definition it is 0.016 for this block. zi mean price within a regime: WASM 102.37–102.63 contentless and 105.62–106.31 informed, against native 103.52–104.15 and 104.03–104.35 (`battery-significance-analysis.json`, `integrity.port_equivalence`). The WASM and native outcome levels differ by about 1.3 (contentless, WASM lower) and about 1.8 (informed, WASM higher). The sign flips with the regime, so this is not a fixed offset. It is consistent with WASM and native being different models (one zi tick is a round, not a period; I-3), and no runtime effect can be read from it. |
 | Native vs WASM (#12 table; #16 host-path rows) | **reinterpreted** | Not a runtime comparison. It is the JavaScript world in-process versus each port's own model over stdio. Runtime was never varied with the model held fixed. |
 | #12: llama's native-vs-WASM gap came from the two hosts' parsers | **stands; re-attributed** | It was a host-versus-host difference all along, which is consistent with this report. The WASM column of #12's table is one model sampled six times. |
 | I-2, dga runs four different simulations | **re-attributed** | WASM (population ~1,600) vs julia-wasm (~45): the generic runner passes no `split` flag (`wasm_cell.mjs:38`; world default `split = false`, `model-hosts.mjs:931`), and the julia driver defaults to `split=true` (`julia_wasm_host.mjs:36`). In offline runs, swapping the flag swapped the outputs exactly. The native clusters follow the ports' own dga settings (n=2,000 or 400, evolve, split). I did not reproduce the paid dga values offline. |
@@ -358,7 +358,9 @@ Since v2 of this report (this morning), §8 is being carried out under
 - "the `wasm32-wasip1` route is untested" (§6.5, §7, Uncertainties);
 - the §6 design "not yet adopted": the typed request and per-agent handles are settled;
 - componentize-py and wasmtime "not installed" (§7);
-- the 24-pair count (§1): dga is deferred, which leaves 18.
+- the 24-pair count (§1): dga is deferred, which leaves 18;
+- "running the model in the guest has not been tested in any language" (§5): it now runs in the guest in all six
+  languages (§10.1).
 
 ### 10.1 Every language's models now run inside the guest
 
@@ -368,11 +370,11 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
 
 | Language | Commit | Match vs native | Imports | Clean-worktree certification |
 |---|---|---|---|---|
-| C, C++ | `52c69de` | 27/27, parity 9/9 | `decide` + WASI cli/io/clocks/filesystem (filesystem denied by host policy, Layer 5) | done (`38931f4`) |
-| Rust | `eaf3a41` | 27/27, parity 9/9 | `decide` + WASI 0.2.1 | done (`676d430`) |
-| Python | `eaf3a41` | 36/36, parity 12/12, against a new native Python port certified against `run_inloop.py` | `decide` + 25 WASI interfaces, incl. sockets and filesystem, denied by host policy (Layer 5); none called | done (`676d430`) |
-| Endo.js, two builds | `ff7ab6b` | 27/27, parity 9/9 each | `decide` only, no WASI | done (`2b3f20d`) |
-| Julia | `cd71a09` | 27/27, parity 9/9; scalar cores 120/120 cells | `decide` + 8 WASI (cli stdio, io, wall-clock, filesystem), denied by host policy (Layer 5) | done (`1b3fe5f`) |
+| C, C++ | `52c69de` | 90/90, parity 30/30 (seeds 0-9) | `decide` + WASI cli/io/clocks/filesystem (filesystem denied by host policy, Layer 5) | full-seed evidence `a5a9792` (at `95c3071`) |
+| Rust | `eaf3a41` | 90/90, parity 30/30 (seeds 0-9) | `decide` + WASI 0.2.1 | full-seed evidence `a5a9792` (at `95c3071`) |
+| Python | `eaf3a41` | 120/120, parity 40/40 (seeds 0-9), against a new native Python port certified against `run_inloop.py` | `decide` + 25 WASI interfaces, incl. sockets and filesystem, denied by host policy (Layer 5); none called | full-seed evidence `a5a9792` (at `95c3071`) |
+| Endo.js, two builds | `ff7ab6b` | 90/90, parity 30/30 (seeds 0-9) each | `decide` only, no WASI | full-seed evidence `a5a9792` (at `95c3071`) |
+| Julia | `cd71a09` | 90/90, parity 30/30 (seeds 0-9); scalar cores 120/120 cells | `decide` + 8 WASI (cli stdio, io, wall-clock, filesystem), denied by host policy (Layer 5) | full-seed evidence `a5a9792` (at `95c3071`) |
 
 **About the builds:**
 - **Python:** the component embeds CPython 3.14.0. These are the first Python models in the battery's WebAssembly
@@ -389,7 +391,7 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
 
 **The command route** (recommendation 4), committed earlier today:
 - C and Rust compiled unchanged to `wasm32-wasip1` command modules, and C++ with one change, match their native ports
-  27/27 each (`5888c96`, certified in `1a47f40`; Rust re-certified in `621e2c0` and `48a3b6f`).
+  27/27 each at seeds 1–3; 90/90 each at seeds 0–9 under node and wasmtime in `a5a9792` (code `5888c96`; first certified in `1a47f40`; Rust re-certified in `621e2c0` and `48a3b6f`).
 - The C++ change is an abort macro used only under WebAssembly (D13), which leaves the native build identical.
 - They also match under `wasmtime` 36.0.16, with no directories, environment or network granted and with fuel,
   timeout and memory caps (`38931f4`).
@@ -410,13 +412,15 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
 - **Report #16 re-analysed** (`P0-R16-REANALYSIS`) over six implementations, with the WASM cells pooled
   (`c184916`; report #16 Appendix C).
 - **The certified builds are wired into the battery runner** (`36442de`):
-  - new substrate keys, with the old WASM keys kept as `<lang>-wasm-actuator` aliases so historical rows are
-    unchanged. This is `P0-NAMES`'s work; the tracking table still reads "pending";
+  - new substrate keys. Each old WASM key (`<lang>-wasm`) is kept as an alias of its new `<lang>-wasm-actuator`
+    key, so historical rows are unchanged. This is `P0-NAMES`'s work;
   - a stub mode that never constructs a paid backend.
 - **A security fix, F1** (`36442de`). Engine guests had been handed the host process's environment, which the paid
   launch scripts populate with the API key, and the real stdout channel. They now get an empty environment, and
   their stdout goes to stderr. The commit records that the key is in no tracked file and that the guests had no
-  network, http or file egress.
+  network, http or file egress. For the in-guest builds §11.1 states which layer enforces that. For the old
+  actuators it is narrower: the Endo.js actuator imports `wasi:http/outgoing-handler`, which only the host shim
+  denies, and no probe has been run inside the actuators.
 - **A hostile probe now runs inside the C and C++ in-guest components** (`1f9b379`; §11.3, gap 1).
 - **A wasmtime feasibility note** for the in-guest components (`949b22e`; `wasm/inguest-wasmtime-feasibility.md`;
   §11.3, gap 2).
@@ -432,8 +436,8 @@ Done since the first version of this list: every clean-worktree report; `P0-R16-
 1. **The certification gate (`P0-CERT`)** across all 18 pairs. Beyond the behavioural match it checks provenance
    (source commit, component hashes, toolchains) and the import surface. Then the rule-only cross-port comparison
    (`P0-RECERT`), which is report #16's recommendation 2.
-2. **`P0-RETIRE-JSWORLD`:** the JavaScript world leaves the language axis (recommendation 7). The old keys survive
-   only as `-wasm-actuator` aliases.
+2. **`P0-RETIRE-JSWORLD`:** the JavaScript world leaves the language axis (recommendation 8). The old keys survive
+   only as aliases of the `<lang>-wasm-actuator` keys.
 3. **`P0-SEC`:** security clearance, informed by F1 and by §11.3's remaining gaps.
 4. **`P0-PAID-PLAN`:** the paid re-run, phased.
    - About $110 is approved for the first certified wave (operator decision D16, in the plan).
@@ -529,7 +533,8 @@ these properties:
   - **Layer 5:** no directories, an empty environment, and no tcp, udp, DNS or http.
   - **Probe evidence:** a hostile probe (`experiments/battery/test_deny_probe.mjs`, `wasm/probes/deny_probe.c`) is
     denied every file, environment, socket and fd attempt, and hits each limit. The plan's P0-DENY-PROBE record
-    gives 21 attempts and 10/10 checks; the test's run output is not committed.
+    gives 21 attempts and 10/10 checks. The run output is committed as `data/cmd-vs-native/deny-probe.txt`
+    (run at `36442de`): 21/21 denied under wasmtime, 10/10 checks pass.
 - **Under node:wasi:** denial comes from configuration only. Node documents that node:wasi is not a sandbox. It
   has no memory bound, and the probe crashed the host process on `sock_accept`.
 

@@ -42,14 +42,18 @@
 //        [--out Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/c.json]
 //        [--runner node|wasmtime]   (default node; wasmtime's default --out is .../<lang>-wasmtime.json)
 //        [--check-imports [--allowlist wasm/allowlists/cmd-wasip1.json]]
-// Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact or a leg that failed to run.
+//        [--cell-timeout <s>] [--maglev] [--in-process]
+// Hang guard (compare_common.mjs makeWatchdog): each seam runs in its own child (node --no-maglev unless --maglev) under
+// a --cell-timeout watchdog (default 900 s); a hung child is killed and the run exits 2 naming its last phase
+// (lang seam seed stub leg). --in-process runs the old single-process loop. Results are unchanged either way.
+// Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact, a leg that failed to run, or a watchdog kill.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NATIVE_AUGMENTED, runNativeAugmented } from "./native_augmented_host.mjs";
 import { wasmtimeInvocation, wasmtimeVersion, wasmtimeFlags, resolveWasmtime } from "./wasmtime_cmd_runner.mjs";
 import { checkModule, loadAllowlist, DEFAULT_ALLOWLIST } from "./check_wasi_allowlist.mjs";
-import { ROOT, fileSha, git, canon, makeFlag, makeCompareStub, makeObserver, writeReport } from "./compare_common.mjs";
+import { ROOT, fileSha, git, canon, makeFlag, makeCompareStub, makeObserver, writeReport, makeWatchdog } from "./compare_common.mjs";
 
 // Re-exported for existing importers (test_python_askline.mjs and others import these from here).
 export { makeCompareStub, scrubPaths, promptDomain } from "./compare_common.mjs";
@@ -145,10 +149,17 @@ async function main() {
     if (outside) { console.error(`import pre-check failed for ${outside} module(s); not running legs`); process.exit(2); }
   }
 
+  const wd = makeWatchdog(flag, "seams");
+  provenance.watchdog = wd.provenance;
   const results = [];
   const timing = [];
   let mismatches = 0, errors = 0;
-  for (const seam of seams) {
+  if (wd.supervise) for (const seam of seams) {               // one child per seam; same rows, same order
+    const b = wd.runBatch(seam);
+    results.push(...b.results); timing.push(...b.timing); Object.assign(provenance.artifacts, b.artifacts);
+    mismatches += b.mismatches; errors += b.errors;
+  }
+  for (const seam of (wd.supervise ? [] : seams)) {
     const reg = registry[seam];
     if (!reg) { console.error(`${regKey} has no seam ${seam}`); errors++; continue; }
     const nat = resolveReg(reg);
@@ -163,7 +174,9 @@ async function main() {
     for (const seed of seeds) {
       for (const stub of stubs) {
         const tail = [...nat.args, "--steps", String(steps), "--seed", String(seed)];
+        wd.phase({ lang, seam, seed, stub, leg: "native" });
         const n = await runLeg(nat.cmd, [...nat.pre, ...tail], stub);
+        wd.phase({ lang, seam, seed, stub, leg: `cmd-${runnerKind}` });
         const c = await runLeg(...cmdLeg(wasm, tail), stub);
         const diffs = COMPARED.filter((k) => canon(n.record[k]) !== canon(c.record[k]));
         const ranOk = n.record.code === 0 && n.record.endLines === 1 && n.record.observerErrors === 0 && c.record.observerErrors === 0;
@@ -179,6 +192,8 @@ async function main() {
       }
     }
   }
+
+  if (wd.child) wd.emit({ results, timing, artifacts: provenance.artifacts, mismatches, errors });
 
   const summary = { total: results.length, pass: results.filter((r) => r.pass).length, mismatches, errors };
   const report = { schema: "cmd-vs-native/v2", config, provenance, summary, results,

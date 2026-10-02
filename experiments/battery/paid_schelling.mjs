@@ -7,6 +7,11 @@
 // Usage: node paid_schelling.mjs --out experiments/results/inloop/paid-schelling --seeds 1 \
 //        [--concurrency 12] [--percell 300] [--cap 35] [--ticks 40] [--substrates a,b] [--models x,y]
 //        [--runner node|wasmtime] [--stub empty|last|hash   (zero-spend pool; its own --out)]
+//        [--cell-timeout <s>  (per-child watchdog, default 3600)] [--maglev  (children run --no-maglev by default)]
+// Hang guard: a paid_cell child still running after --cell-timeout seconds is SIGKILLed and an ERROR row is appended
+// ({substrate, model, seed, error: "watchdog: ...", cost: 0}, plus stub_backend in a stub pool), never a done row, so
+// resume re-runs it. Its cost is unknown (recorded 0): the global cap does not see spend made by a killed cell.
+// Children get --no-maglev: a Node/V8 deadlock (Maglev compile job vs GC) can hang a child at 0% CPU.
 import { mkdirSync, existsSync, readFileSync, appendFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { resolve, dirname } from "node:path";
@@ -19,6 +24,9 @@ const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1
 const OUT = resolve(flag("out", "experiments/results/inloop/paid-schelling"));
 const SEEDS = +flag("seeds", 1), CONC = +flag("concurrency", 12), PERCELL = +flag("percell", 300);
 const CAP = +flag("cap", 35), TICKS = +flag("ticks", 40);
+const CELL_TIMEOUT_MS = Math.round(+flag("cell-timeout", 3600) * 1000);
+if (!(CELL_TIMEOUT_MS > 0)) { console.error("paid_schelling: --cell-timeout must be a positive number of seconds"); process.exit(2); }
+const NODE_FLAGS = process.argv.includes("--maglev") ? [] : ["--no-maglev"];
 // Cross-substrate prompt uniformity axis (default "rich"): passed through to every paid_cell child so the
 // whole battery runs one prompt regime. Run a "minimal" pass to a SEPARATE --out dir for the comparison arm.
 const PROMPT_MODE = flag("prompt-mode", "rich");
@@ -85,7 +93,8 @@ if (process.argv.includes("--shuffle")) {
 
 let spent = 0, ran = 0, active = 0, i = 0, stopped = false;
 console.log(`paid-schelling: ${cells.length} cells to run (${SUBS.length} subs × ${MODELS.length} models × ${SEEDS} seeds), `
-  + `concurrency=${CONC} percell=${PERCELL} cap=$${CAP}  out=${OUT}` + (STUB !== null ? `  STUB=${STUB} (zero-spend)` : ""));
+  + `concurrency=${CONC} percell=${PERCELL} cap=$${CAP}  out=${OUT}` + (STUB !== null ? `  STUB=${STUB} (zero-spend)` : "")
+  + `  cell-timeout=${CELL_TIMEOUT_MS / 1000}s node ${process.version} ${NODE_FLAGS.join(" ") || "(maglev on)"}`);
 
 function runCell(cell) {
   return new Promise((res) => {
@@ -93,14 +102,19 @@ function runCell(cell) {
       "--seed", String(cell.seed), "--ticks", String(TICKS), "--percell", String(PERCELL), "--cap", String(CAP),
       "--prompt-mode", PROMPT_MODE, "--seam", SEAM, ...(CAPTURE ? ["--capture"] : []), ...(CONTENTLESS ? ["--contentless"] : []),
       ...(RUNNER ? ["--runner", RUNNER] : [])];
-    const ch = spawn("node", args, { cwd: resolve(HERE, "..", ".."), encoding: "utf8", env: CHILD_ENV });
-    let out = "";
+    const ch = spawn("node", [...NODE_FLAGS, ...args], { cwd: resolve(HERE, "..", ".."), encoding: "utf8", env: CHILD_ENV });
+    let out = "", killed = false;
+    // The watchdog lives in this (idle) parent: a deadlocked child cannot block it.
+    const timer = setTimeout(() => { killed = true; ch.kill("SIGKILL"); }, CELL_TIMEOUT_MS);
     ch.stdout.on("data", (d) => { out += d; });
     ch.stderr.on("data", () => {});
     ch.on("close", () => {
+      clearTimeout(timer);
       let rec = null;
       const line = out.trim().split(/\n/).filter(Boolean).pop();
-      try { rec = JSON.parse(line); } catch { rec = { substrate: cell.s, model: cell.m, seed: cell.seed, error: "no result", cost: 0 }; }
+      if (killed) rec = { substrate: cell.s, model: cell.m, seed: cell.seed,
+        error: `watchdog: killed after ${CELL_TIMEOUT_MS / 1000}s (no result)`, cost: 0, ...(STUB !== null ? { stub_backend: STUB } : {}) };
+      else try { rec = JSON.parse(line); } catch { rec = { substrate: cell.s, model: cell.m, seed: cell.seed, error: "no result", cost: 0 }; }
       appendFileSync(RUNS, JSON.stringify(rec) + "\n");
       spent += rec.cost || 0; ran++;
       console.log(`  [${ran}/${cells.length}] ${cell.s}/${cell.m}/s${cell.seed}: metric=${rec.metric} `

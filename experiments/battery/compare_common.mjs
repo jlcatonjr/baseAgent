@@ -6,7 +6,8 @@
 //
 // Contents: deterministic stub backends (promptDomain, makeCompareStub); the observer both legs share (makeObserver);
 // report hygiene (scrubPaths, writeReport with its absolute-path leak guard); canon (key-sorted JSON, for exact field
-// comparison); provenance helpers (sha256, fileSha, git); the flag parser (makeFlag); the in-guest-vs-native legs
+// comparison); provenance helpers (sha256, fileSha, git); the flag parser (makeFlag); the hang guard (makeWatchdog:
+// one child per seam/case batch under a wall-clock watchdog, --no-maglev); the in-guest-vs-native legs
 // (record, nativeLeg, guestLeg, guestClean, COMPARED: shared by compare_inguest_native.mjs and
 // compare_inguest_python.mjs, so both gates compare the same fields under the same pass rule); and the component
 // import policy (loadImportPolicy, checkImports, importSurface) pinned in wasm/allowlists/component-model-guest.json.
@@ -15,9 +16,10 @@
 // (Layer 1/2). It says nothing about denial: a policy_denied interface is imported and its use is refused by the
 // host's WASI shim (Layer 5).
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
-import { resolve, dirname, relative } from "node:path";
+import { existsSync, readFileSync, mkdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { resolve, dirname, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runNativeAugmented } from "./native_augmented_host.mjs";
 import { runInGuestCell } from "./inguest_cell.mjs";
@@ -152,6 +154,69 @@ export const guestClean = (g) => g.guestError === null && Object.keys(g.rebuildE
   && g.budgetDenied === 0 && g.revokedDenied === 0 && g.observerErrors === 0
   && (g.wasiViolations === undefined || g.wasiViolations.length === 0);
 
+// ---- hang guard: one child process per seam (or case) batch, under a wall-clock watchdog -------------------------
+// Why a child, not a timer: the hang this guards against is a Node/V8 deadlock (the main thread blocked in
+// NodePlatform::DrainTasks waiting on a Maglev compile job parked in a GC), which blocks the event loop, so an
+// in-process timer never fires. The parent only spawns and merges (no heap pressure); each child re-runs the same
+// script for ONE batch with BATCH_OUT_ENV set, skips the report, and writes its rows to a temp JSON file. A child
+// past --cell-timeout seconds (default 900) is SIGKILLed and the run hard-fails (exit 2, no report written: a partial
+// report must not overwrite a committed one) naming the last phase the child entered (lang, seam, seed, stub, leg),
+// which it records synchronously to a file. Children run with --no-maglev (the measured mitigation) unless --maglev.
+// --in-process restores the previous single-process loop. Test-only: BATTERY_COMPARE_TEST_HANG="k=v,..." makes a
+// child block its main thread (Atomics.wait, like the deadlock) on entering the first phase matching every k=v.
+export const BATCH_OUT_ENV = "BATTERY_COMPARE_BATCH_OUT";
+export const BATCH_PHASE_ENV = "BATTERY_COMPARE_BATCH_PHASE";
+export const TEST_HANG_ENV = "BATTERY_COMPARE_TEST_HANG";
+
+// flag = makeFlag(); batchFlag = "seams" | "cases" (the flag a batch child is restricted to).
+export function makeWatchdog(flag, batchFlag, argv = process.argv) {
+  const child = !!process.env[BATCH_OUT_ENV];
+  const inProcess = argv.includes("--in-process");
+  const timeoutMs = Math.round(+flag("cell-timeout", "900") * 1000);
+  if (!(timeoutMs > 0)) { console.error("--cell-timeout must be a positive number of seconds"); process.exit(2); }
+  const inherited = process.execArgv.filter((a) => a !== "--no-maglev" && a !== "--maglev");
+  const childNodeFlags = [...inherited, ...(argv.includes("--maglev") ? [] : ["--no-maglev"])];
+  const hang = process.env[TEST_HANG_ENV] ? Object.fromEntries(process.env[TEST_HANG_ENV].split(",").map((kv) => kv.split("="))) : null;
+  const wd = {
+    child, supervise: !child && !inProcess,
+    // Recorded in provenance (deterministic given the config).
+    provenance: child || inProcess
+      ? { mode: "in-process", nodeFlags: process.execArgv }
+      : { mode: `child-per-${batchFlag.replace(/s$/, "")}`, timeoutMs, childNodeFlags },
+    // Enter a phase: written synchronously (survives a later SIGKILL); a test hang blocks here.
+    phase(p) {
+      const line = Object.entries(p).map(([k, v]) => `${k}=${v}`).join(" ");
+      if (process.env[BATCH_PHASE_ENV]) writeFileSync(process.env[BATCH_PHASE_ENV], line);
+      if (hang && Object.entries(hang).every(([k, v]) => String(p[k]) === v)) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
+    },
+    // Child: hand the batch's rows to the parent and exit (no report).
+    emit(data) { writeFileSync(process.env[BATCH_OUT_ENV], JSON.stringify(data)); process.exit(0); },
+    // Parent: run one batch in a child; returns its emitted data, or exits 2 naming the phase on a kill or failure.
+    runBatch(item) {
+      const tmp = mkdtempSync(join(tmpdir(), "compare-batch-"));
+      const out = join(tmp, "out.json"), ph = join(tmp, "phase");
+      try {
+        const args = [];
+        for (let i = 2; i < argv.length; i++) { if (argv[i] === "--" + batchFlag) { i++; continue; } args.push(argv[i]); }
+        const r = spawnSync(process.execPath, [...childNodeFlags, argv[1], ...args, "--" + batchFlag, item],
+          { stdio: ["ignore", "inherit", "inherit"], timeout: timeoutMs, killSignal: "SIGKILL",
+            env: { ...process.env, [BATCH_OUT_ENV]: out, [BATCH_PHASE_ENV]: ph } });
+        const last = existsSync(ph) ? readFileSync(ph, "utf8") : "none";
+        if (r.error && r.error.code === "ETIMEDOUT") {
+          console.error(`HANG: watchdog killed the ${batchFlag.replace(/s$/, "")} batch "${item}" after ${timeoutMs / 1000}s at phase: ${last} (hard fail, no retry, no report written)`);
+          process.exit(2);
+        }
+        if (r.status !== 0 || !existsSync(out)) {
+          console.error(`batch "${item}" failed (exit ${r.status}${r.signal ? " " + r.signal : ""}${r.error ? " " + r.error.code : ""}) at phase: ${last} (no report written)`);
+          process.exit(2);
+        }
+        return JSON.parse(readFileSync(out, "utf8"));
+      } finally { rmSync(tmp, { recursive: true, force: true }); }
+    },
+  };
+  return wd;
+}
+
 // ---- component import policy (wasm/allowlists/component-model-guest.json) --------------------------------------
 export const DEFAULT_IMPORT_POLICY = "wasm/allowlists/component-model-guest.json";
 
@@ -169,7 +234,7 @@ export function parseWorldWit(wit) {
 }
 
 // Check a surface against the policy. A language with a pinned set: every import must be in it. Any other language
-// (not yet pinned, e.g. endojs/julia): every import other than `required` must match generic_pattern (decide + wasi:*).
+// (none at present: endojs, js-guest and julia are now pinned too): every import other than `required` must match generic_pattern (decide + wasi:*).
 // Returns the fields the compare reports record (unchanged shape) plus `mode`.
 export function checkImports({ imports, exports }, lang, policy = loadImportPolicy()) {
   const pinned = policy.languages && policy.languages[lang];

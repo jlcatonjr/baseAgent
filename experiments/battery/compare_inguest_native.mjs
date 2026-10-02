@@ -37,7 +37,10 @@
 // be reported as endojs-guest; a missing or unknown record exits 2. The key names the default --out
 // (<key>.json) and the import-policy entry (js-guest / endojs). Other languages: key = policy = lang.
 // Native interpreter: a registry cmd "node" runs as process.execPath (this node), recorded with its version.
-// Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact, a failed leg, or an import-surface violation.
+// Hang guard (compare_common.mjs makeWatchdog): each seam runs in its own child (node --no-maglev unless --maglev) under
+// a --cell-timeout <s> watchdog (default 900); a hung child is killed and the run exits 2 naming its last phase
+// (lang seam seed stub leg). --in-process runs the old single-process loop. Results are unchanged either way.
+// Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact, a failed leg, an import-surface violation, or a watchdog kill.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname, relative } from "node:path";
@@ -45,7 +48,7 @@ import { fileURLToPath } from "node:url";
 import { NATIVE_AUGMENTED } from "./native_augmented_host.mjs";
 import { runInGuestCell } from "./inguest_cell.mjs";
 import { ROOT, fileSha, git, canon, makeFlag, makeCompareStub, writeReport, loadImportPolicy, importSurface,
-  nativeLeg, guestLeg, guestClean, COMPARED } from "./compare_common.mjs";
+  nativeLeg, guestLeg, guestClean, COMPARED, makeWatchdog } from "./compare_common.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -98,10 +101,18 @@ async function main() {
     importPolicy: { path: policy.path, sha256: policy.sha256, lang: policyLang, mode: policy.languages[policyLang] ? "pinned" : "generic" },
   };
   const config = { lang, substrate, registry: regKey, seams, seeds, steps, stubs, dir: relative(ROOT, dir), wasi: "stub" };
+  const wd = makeWatchdog(flag, "seams");
+  provenance.watchdog = wd.provenance;
 
   const results = [], parity = [], timing = [];
   let mismatches = 0, errors = 0;
-  for (const seam of seams) {
+  if (wd.supervise) for (const seam of seams) {               // one child per seam; same rows, same order
+    const b = wd.runBatch(seam);
+    results.push(...b.results); parity.push(...b.parity); timing.push(...b.timing);
+    Object.assign(provenance.artifacts, b.artifacts); Object.assign(provenance.importSurface, b.importSurface);
+    mismatches += b.mismatches; errors += b.errors;
+  }
+  for (const seam of (wd.supervise ? [] : seams)) {
     const reg = registry[seam];
     if (!reg) { console.error(`${regKey} has no seam ${seam}`); errors++; continue; }
     // A registry cmd without a "/" is an interpreter on PATH (NATIVE_AUGMENTED: "node", "julia"): spawn it as-is and
@@ -132,7 +143,9 @@ async function main() {
       const tail = [...nat.args, "--steps", String(steps), "--seed", String(seed)];
       let nativeEmptyEnd = null;
       for (const stub of stubs) {
+        wd.phase({ lang: substrate, seam, seed, stub, leg: "native" });
         const n = await nativeLeg(nat.cmd, [...nat.pre, ...tail], stub);
+        wd.phase({ lang: substrate, seam, seed, stub, leg: "inguest" });
         const g = await guestLeg(tdir, tail, stub);
         if (stub === "empty") nativeEmptyEnd = n.rec.endLine;
         const diffs = COMPARED.filter((k) => canon(n.rec[k]) !== canon(g.rec[k]));
@@ -149,6 +162,7 @@ async function main() {
       }
       // Item 7 PARITY: the in-guest deterministic run (--no-ask: no decider call at all) equals the native empty-stub END.
       const stub = makeCompareStub("empty");
+      wd.phase({ lang: substrate, seam, seed, stub: "empty", leg: "parity" });
       const pr = await runInGuestCell({ dir: tdir, args: [...tail, "--no-ask"], backend: stub.backend });
       const ref = nativeEmptyEnd ?? (await nativeLeg(nat.cmd, [...nat.pre, ...tail], "empty")).rec.endLine;
       const pOk = pr.code === 0 && pr.asks === 0 && pr.minted === 0 && pr.endLine === ref;
@@ -157,6 +171,8 @@ async function main() {
       console.log(`${pOk ? "PASS" : "FAIL"}  ${substrate} ${seam.padEnd(10)} seed=${seed} PARITY --no-ask == native empty  asks=${pr.asks} minted=${pr.minted}`);
     }
   }
+
+  if (wd.child) wd.emit({ results, parity, timing, artifacts: provenance.artifacts, importSurface: provenance.importSurface, mismatches, errors });
 
   const summary = { total: results.length, pass: results.filter((r) => r.pass).length, parityTotal: parity.length,
     parityPass: parity.filter((p) => p.pass).length, mismatches, errors,

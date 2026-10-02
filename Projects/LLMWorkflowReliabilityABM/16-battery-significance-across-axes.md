@@ -807,4 +807,7 @@ reliability.
 - A runtime contrast with the model held fixed needs the in-guest builds that now exist (report #17;
   `tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`).
 - Every one of those builds is certified identical to its native port under stub backends, so any paid run on
-  them would test the runtime alone.
+  them would test the runtime alone. Two exceptions: Julia, whose in-guest build is a Julia-subset rewrite rather
+  than the native port compiled unchanged, and Python, whose in-guest build is compared against the new
+  native Python port, `python-askline` (this battery had no native Python model). For those two a paid contrast
+  does not test the runtime alone.

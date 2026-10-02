@@ -36,7 +36,7 @@
       "artifact": "wasm/wasm-artifacts/python-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "componentize-py multi-core engine component; needs the FULL WASI import set (buildWasiImports({full:true}) \u2014 authority-stripped preview2-shim, network denied). Wired 2026-09-23; GREEN in substrate_matrix.mjs.",
+      "notes": "componentize-py multi-core engine component; needs the FULL WASI import set (buildWasiImports({full:true}) \u2014 authority-stripped preview2-shim (env/args/stdout stripped since 36442de, F1), network denied). Wired 2026-09-23; GREEN in substrate_matrix.mjs.",
       "substrate_kind": "wasm-actuator"
     },
     {
@@ -203,7 +203,7 @@
         "node": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/c.json",
         "wasmtime": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/c-wasmtime.json"
       },
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27 under each runner. Per-seam args from c-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90 under each runner. Per-seam args from c-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
     },
     {
       "id": "cpp-wasm-cmd",
@@ -227,7 +227,7 @@
         "node": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/cpp.json",
         "wasmtime": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/cpp-wasmtime.json"
       },
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27 under each runner. Per-seam args from cpp-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90 under each runner. Per-seam args from cpp-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
     },
     {
       "id": "rust-wasm-cmd",
@@ -251,7 +251,7 @@
         "node": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/rust.json",
         "wasmtime": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/rust-wasmtime.json"
       },
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27 under each runner. Per-seam args from rust-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90 under each runner. Per-seam args from rust-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
     },
     {
       "id": "c-wasm-inguest",
@@ -269,7 +269,7 @@
         "zi"
       ],
       "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/c.json",
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9. Per-seam args from c-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90, parity 30/30. Per-seam args from c-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
     },
     {
       "id": "cpp-wasm-inguest",
@@ -287,7 +287,7 @@
         "zi"
       ],
       "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/cpp.json",
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9. Per-seam args from cpp-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90, parity 30/30. Per-seam args from cpp-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
     },
     {
       "id": "rust-wasm-inguest",
@@ -305,7 +305,7 @@
         "zi"
       ],
       "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/rust.json",
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9. Per-seam args from rust-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90, parity 30/30. Per-seam args from rust-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
     },
     {
       "id": "julia-wasm-inguest",
@@ -323,7 +323,7 @@
         "zi"
       ],
       "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/julia.json",
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9. Per-seam args from julia-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90, parity 30/30. Per-seam args from julia-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
     },
     {
       "id": "python-wasm-inguest",
@@ -341,7 +341,7 @@
         "zi"
       ],
       "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/python.json",
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 36/36, parity 12/12 (vs python-askline). Per-seam args from python-askline. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 120/120, parity 40/40 (vs python-askline). Per-seam args from python-askline. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
     },
     {
       "id": "js-guest",
@@ -359,7 +359,7 @@
         "zi"
       ],
       "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/js-guest.json",
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9 (plain JS in StarlingMonkey; NOT Endo.js). Per-seam args from endojs-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90, parity 30/30 (plain JS in StarlingMonkey; NOT Endo.js). Per-seam args from endojs-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
     },
     {
       "id": "endojs-guest",
@@ -377,7 +377,7 @@
         "zi"
       ],
       "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/endojs-guest.json",
-      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9; SES holds: Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/endojs-ses-holds.json. Per-seam args from endojs-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+      "notes": "certified 2026-10-02 (G-STD v2, stub backends, exact vs native, seeds 0-9; evidence a5a9792 at 95c3071): 90/90, parity 30/30; SES holds: Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/endojs-ses-holds.json. Per-seam args from endojs-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
     }
   ],
   "seams": [

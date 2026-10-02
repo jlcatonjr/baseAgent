@@ -27,7 +27,9 @@ measured against the project's stated goals?**
 > conformance/boundary evidence `wasm/boundary-evidence.md`, and the demo validation
 > `wasm/demo/README.md` — and is attributed at the point of use. Those numbers were produced by the
 > operator's in-session runs on operator-built, `jco`-transpiled components; their own honesty
-> ceilings (browser render operator-run; production runtime `wasmtime`; SES-in-Wasm §F3 open) carry
+> ceilings (browser render operator-run; production runtime `wasmtime`; SES-in-Wasm §F3, open when written and *closed 2026-10-02 for the
+> in-guest Endo.js build*: SES HOLDS 69/69 inside the `endojs-guest` component, for code inside an
+> agent's compartment, LLMWorkflowReliabilityABM report #17 §11) carry
 > forward here unchanged and are restated in §7.
 >
 > **Independence caveat (added in revision).** Every *primary* number in this assessment was
@@ -220,7 +222,10 @@ yet run under `wasmtime`, so its resource limits apply to the command modules on
    (`wasm/boundary-evidence.md`).
 3. **SES-in-Wasm §F3 is open.** For the Endo.js guest, the build proves the component
    builds/runs/mediates/confines at the WIT boundary, **not** that `lockdown()`/`harden()` hold their
-   in-realm guarantees *inside* StarlingMonkey (`wasm/README.md`).
+   in-realm guarantees *inside* StarlingMonkey (`wasm/README.md`). *Update 2026-10-02: closed for
+   the in-guest Endo.js build. SES HOLDS 69/69 inside the `endojs-guest` component
+   (`data/inguest-vs-native/endojs-ses-holds.json`). The scope is code inside an agent's compartment;
+   the model and scheduler are trusted main-realm code (LLMWorkflowReliabilityABM report #17 §11).*
 
 So "extremely secure" is defensible **for a confined guest, with the C component, at the authority
 layer, plus `wasmtime` for resources** — and it is *over-claimed* if read as "Wasm makes the whole
@@ -430,7 +435,7 @@ optional reference/conformance artifact or a profile-justified hot micro-kernel.
 |---|---|---|
 | **Coverage** — build *every* template model in Wasm | **Yes at module granularity** (*update 2026-10-02: done for schelling, sugarscape and zi in C, C++, Rust, Python, Endo.js (plain and SES) and Julia (a Julia-subset port). Each is a module-granular model-guest component certified identical to its native port under stub backends. They are confined as a whole module, not per agent, except SES compartments in endojs-guest, and only under node/V8 (with host-shim denial for the builds that import WASI); see LLMWorkflowReliabilityABM report #17 §10–§11. dga is deferred*); **default no at per-agent granularity for trivial JS actuators**, but *yes where the agent is untrusted native code or reproducibility is the goal*. | §2, §3.4, §4.3–4.4 |
 | **Efficiency** — "extremely efficient" | **In-guest compute: yes, near-native** (C/Rust ×1.02). **Per-agent trivial actuator crossing: no** (~12× on V8; the free ~1% alternative exists **for JS agents only**). Interaction-heavy / multi-module crossover: **`[AWAITS-EMPIRICAL]`.** | §4.1–4.3 |
-| **Security** — "extremely secure" | **Yes for a confined guest** (unforgeable import surface, fail-closed mediation, `wasmtime` resource limits; *2026-10-02: for the in-guest model components, `wasmtime` limits are not yet applied, they run on node/V8, and per-agent confinement holds only for endojs-guest compartment code; see report #17 §11*) **and for fault/resource isolation of any untrusted code**; **over-claimed as whole-system security** — T6 and host-as-TCB persist; clean egress-by-import-surface holds for the C component only. | §3 |
+| **Security** — "extremely secure" | **Yes for a confined guest** (unforgeable import surface, fail-closed mediation, `wasmtime` resource limits; *2026-10-02: for the in-guest model components, `wasmtime` limits are not yet applied, they run on node/V8, and per-agent confinement holds only for endojs-guest compartment code; see report #17 §11*) **and for fault/resource isolation of any untrusted code**; **over-claimed as whole-system security** — T6 and host-as-TCB persist; clean egress-by-import-surface holds for the C component only among the original per-agent actuators (*2026-10-02: among the in-guest model builds, js-guest and endojs-guest are decide-only and so hold it structurally; the others import WASI and rely on host-policy denial; report #17 §11.1*). | §3 |
 | **Source choice** — author models *directly in WAT* rather than compile from an HLL | **No as a general authoring branch:** no speed gain (boundary dominates; assembler has no optimizer), no security gain (confinement is source-independent, §3.1–3.2) with an intra-module memory-safety loss vs Rust/AssemblyScript; narrow edges only (small binary, lightweight/deterministic build, canonical reference), all `[AWAITS-EMPIRICAL]` / optional. | §5A; doc 18 §2–5; `wasm/bench/README.md`, `wasm/boundary-evidence.md` |
 
 ## 7. Honesty ceiling (restated, carried from source artifacts)
@@ -441,7 +446,9 @@ optional reference/conformance artifact or a profile-justified hot micro-kernel.
   operator-run (`wasm/README.md`, `wasm/demo/README.md`).
 - `node` validates *behaviour*, never world-binding; world-binding is checked by `wasm-tools validate`
   (`wasm/README.md` §two-level model).
-- The SES-in-Wasm §F3 question (deny-probe *inside* the component) is open (`wasm/README.md`).
+- The SES-in-Wasm §F3 question (deny-probe *inside* the component) was open (`wasm/README.md`).
+  *Closed 2026-10-02 for the in-guest Endo.js build:* SES HOLDS 69/69 inside the `endojs-guest`
+  component, for code inside an agent's compartment only (LLMWorkflowReliabilityABM report #17 §11).
 - The benchmark numbers are **single-configuration medians on the operator's machine, not externally
   replicated**; they establish *orders of magnitude and shape* (~1% vs ~12× vs ~55–176×), which is
   what the verdict rests on, not portable absolute constants. The verdict is stated as a **default**,
