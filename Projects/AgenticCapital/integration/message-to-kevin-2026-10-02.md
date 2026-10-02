@@ -1,4 +1,4 @@
-**Subject:** Spec v3.0 / v0.9: approval stands; harness-a12-v2 cut; your second message; two notes for the analysis before the freeze
+**Subject:** Spec v3.0 / v0.9: approval stands; harness-a12-v2 cut; your second message; WebAssembly progress; two notes for the analysis before the freeze
 
 *Draft for Jim to review and send. It contains no LLM outcomes, so nothing needs adding to A0's log.*
 
@@ -66,6 +66,38 @@ the roster is $904 to $1,427, with a ceiling of $2,613.
 - **The disclosure.** Could it name the commit of report #16 you read? v2 was committed at 03:45 EDT (`fc689b9`).
   Appendix B, the decision-accuracy measure, was added at 10:12 EDT (`9f8621f`), and it is closer to your outcomes than
   reply usability is.
+
+**WebAssembly: where it stands today, and what comes next** (John, this is mostly for your porting work). Report
+#17 found that the battery's six WebAssembly builds all ran one shared JavaScript model. Today we started fixing that.
+Every check below is against each language's own native port, with stub backends, requiring an exact match, and with
+no paid calls. The detail is in report #17 §10.
+
+- **Done and certified:**
+  - C and Rust compile unchanged to WebAssembly, and C++ with one change that leaves its native build identical. All
+    three match their native ports exactly, including in a locked-down `wasmtime` sandbox with no files, network or
+    environment. That's the first real native-against-WebAssembly comparison with the model held fixed.
+  - The C and C++ models now run entirely inside WebAssembly and match native exactly. Each component imports only
+    the decision call and its language's WASI allow-list.
+- **Feasible, not yet certified:** a Julia zi model runs inside WebAssembly and matches native Julia on 40 of 40
+  cells. It isn't yet a full component.
+- **Built, not yet committed:**
+  - the Rust, Python and Endo.js models inside WebAssembly;
+  - a check that one agent's SES compartment can't reach another's inside the Endo.js component.
+- **Next, roughly in this order:**
+  1. commit and certify those;
+  2. finish Julia: zi as a full component, then Schelling and Sugarscape;
+  3. run the full certification across all 18 language × model pairs (DGA is deferred, for cost), then a rule-only
+     comparison across ports;
+  4. retire the shared JavaScript model from the language comparison;
+  5. the security clearance and a confinement statement;
+  6. re-analyse report #16, which can happen at any time.
+
+  A paid re-run comes last, in phases. About $110 is approved for the first certified wave; the rest is decided once
+  stub runs measure each build's decision count.
+- **For you, Kevin:**
+  - Experiment 1 doesn't depend on any of this.
+  - The sealed sub-study's reproduction panel adds the WebAssembly ports once Julia zi and the full certification
+    pass.
 
 **Two notes for the analysis.** Both are your call. If you take them, they should land before the analysis is frozen
 at the re-pin.

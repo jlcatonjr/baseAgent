@@ -437,9 +437,12 @@ battery's augmented hosts. And when it did flag a problem (dga), the battery sti
    actual hosts with no LLM and require that every port produce the same outcome distribution, the same
    decision count, the same option-count distribution and the same prompt in each regime.
    - The 2026-09-19 rule-only check covered outcomes on the command-line ports only.
-   - dga failed it, and the recommended `breeds` pin was never made; making it is the first step.
+   - dga failed it, and the recommended `breeds` pin was never made; making it is the first step. *(dga is now
+     deferred for cost; report #17 §10.)*
    - zi and schelling need their decision points aligned.
    - Plan: `tmp/by-week/2026-W40/port-certification.plan.md`.
+   - **Progress (2026-10-02):** the WebAssembly builds are being certified against their native ports under stub
+     backends (report #17 §10). The rule-only cross-port comparison is `P0-RECERT`, still pending.
 3. **Sample LLM decisions across the run** — for example every k-th decision, with k set from the host's
    decision count — so every host exposes the model to the same phases.
 4. ~~**Separate framing from answer type and output cap.**~~ **Done 2026-10-02:** a pre-registered sub-study
@@ -447,7 +450,9 @@ battery's augmented hosts. And when it did flag a problem (dga), the battery sti
    7,680 calls; $0.02). It varied llama's framing (cda, market, none), answer type (free integer, listed price, index)
    and output cap on fixed panels, with mistral-nemo as a control and a reproduction of the battery's own request.
    Report #18 is **sealed** until llama's Experiment 1 screens are recorded (`SEALED.sha256`), because one of its arms
-   resembles Experiment 1's screen.
+   resembles Experiment 1's screen. Its reproduction panel adds the WebAssembly ports once every zi pair and the certification
+   gate (`P0-CERT`) pass. As of 2026-10-02, about 12:20 EDT, `julia-zi` and `P0-CERT` remain, and the Rust, Python and Endo.js zi
+   builds are not yet committed (report #17 §10.3).
 5. **Record the sampling settings per row:** temperature actually applied, provider served and reasoning
    effort. Consider pinning providers.
 6. **Measure `accuracy` in the next battery run.** The measure is built and validated (Appendix B). Two things
@@ -724,5 +729,5 @@ What the pilot shows about the instrument:
 **Cost of measuring it.** A full rerun of the 11,000 cells would cost on the order of the original
 $189. It should follow the port-certification gate (§8, recommendation 2), so that accuracy differences between
 substrates can be interpreted. The plan to compile each language's model into its WebAssembly guest
-(`tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`) also ends in a paid run, estimated at $413–435.
+(`tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`) also ends in a paid run, estimated at $413–435 with dga. With dga deferred, the estimate is roughly $310–325, unmeasured (report #17 §10.3).
 Measuring accuracy in that run, instead of in a separate rerun, avoids paying twice.
