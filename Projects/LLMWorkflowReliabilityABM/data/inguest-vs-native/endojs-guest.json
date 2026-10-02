@@ -24,7 +24,7 @@
     "wasi": "stub"
   },
   "provenance": {
-    "commit": "ff7ab6b9c3bf53dfdf30842df57ffeb603084e6f",
+    "commit": "36442de167c3dad3905b05bc5e384eee9074e5e6",
     "dirty": false,
     "dirtyFiles": [],
     "dirtyPaths": [
@@ -49,7 +49,7 @@
     "platform": "darwin-arm64",
     "wasmTools": "wasm-tools 1.220.0",
     "host": {
-      "experiments/battery/native_augmented_host.mjs": "d2ad7e12617aab2cbd7073db68af3fb4ef28e374bc7732d56a1bf2d8fc7e4e50",
+      "experiments/battery/native_augmented_host.mjs": "031274e8fd33a79ea7ec55dfad9b5d77c9e189d9e80d1b64a31e0d906b9a52d9",
       "experiments/battery/inguest_cell.mjs": "d4a468be3e54358cb5bda98268e6aad1b43ef9a4e4cd16493dd52961b54612da",
       "experiments/battery/compare_inguest_native.mjs": "9fdc10b554ff2a7ed4fb6d729922be87704aa03b9160674bcae81447777267d3",
       "experiments/battery/compare_cmd_native.mjs": "08fbd1a64b713a0095d68474b9b24dd3f4c3f86f76832728b749d52c78e5ac6c",
@@ -57,11 +57,11 @@
     },
     "wasiShim": {
       "path": "wasm/harness/wasi-stub.mjs",
-      "sha256": "7abade9cebb7b3e1fec69dc93d2344a307795e06d307ca48c375d73b30934d38"
+      "sha256": "0ec73159460f796d2bcf354b2e1c0be3fcc221ee2004ba9118c9fd71dd338b75"
     },
     "buildInfo": {
       "lang": "endojs-inguest-endojs",
-      "commit": "ff7ab6b9c3bf53dfdf30842df57ffeb603084e6f",
+      "commit": "36442de167c3dad3905b05bc5e384eee9074e5e6",
       "sources": [
         "wasm/endojs-inguest",
         "ports/endojs/core",
@@ -81,10 +81,10 @@
       "native_cmd": "node ports/endojs/augmented.mjs --seam <seam> (interpreted; nothing to build)",
       "native_rebuilt": false,
       "sha256": {
-        "probe.component.wasm": "5c4454baf4be8d24892cc4230a63bdc1d770d256f58f2a0d871fab01657b01e4",
-        "schelling.component.wasm": "11b48be5f3db5581fbfd367493ff068980d733964ab7b778758a56731a808d68",
-        "sugarscape.component.wasm": "3f196a8ba22d9a6a12fd55858c85e105679f034c3341d451fbf49eb892d20afe",
-        "zi.component.wasm": "b0ca0844de21899591e44701283876d2ceb5def8cf76e6dd770905c3d34ea435"
+        "probe.component.wasm": "a71bdb1dac844ec22b2bb6fcdc8204d7363f98980dcdb076caea5e969674cef8",
+        "schelling.component.wasm": "24faa8afe17b956655519b51f2449ae998b111dff62e67b9cf59d380cdde22d7",
+        "sugarscape.component.wasm": "570180d297fb24ec8aec062bd4ea77b86c04e54ef0df8346647b89bbe921bd3f",
+        "zi.component.wasm": "d08b77d66bcf89bbec5252b1620b72242e33f129f0aae8b8d06d622a8ab902f5"
       },
       "native_sha256": null
     },
@@ -97,10 +97,10 @@
         },
         "component": {
           "path": "wasm/wasm-artifacts/inguest/endojs/schelling.component.wasm",
-          "sha256": "11b48be5f3db5581fbfd367493ff068980d733964ab7b778758a56731a808d68"
+          "sha256": "24faa8afe17b956655519b51f2449ae998b111dff62e67b9cf59d380cdde22d7"
         },
         "transpiled": {
-          "wasm/wasm-artifacts/inguest/endojs/transpiled/schelling/schelling.component.core.wasm": "733b3f99d59d28a77de4590e3b69e26d99f8c2452d7c92a3b858111f90adcbef",
+          "wasm/wasm-artifacts/inguest/endojs/transpiled/schelling/schelling.component.core.wasm": "cc43057b02547ac34687d1a287bc4d88eed904a38b0b76039ba49660a138246d",
           "wasm/wasm-artifacts/inguest/endojs/transpiled/schelling/schelling.component.core2.wasm": "67e370b0985ab66623f39dc2d7b6fec8fe57eca34e5db1ec03d761d8220457cd",
           "wasm/wasm-artifacts/inguest/endojs/transpiled/schelling/schelling.component.core3.wasm": "9c0d91dd62da5eb26cf8d83d5a82e32009e5a595caea51f23b34c7a4efa86e33"
         }
@@ -113,10 +113,10 @@
         },
         "component": {
           "path": "wasm/wasm-artifacts/inguest/endojs/sugarscape.component.wasm",
-          "sha256": "3f196a8ba22d9a6a12fd55858c85e105679f034c3341d451fbf49eb892d20afe"
+          "sha256": "570180d297fb24ec8aec062bd4ea77b86c04e54ef0df8346647b89bbe921bd3f"
         },
         "transpiled": {
-          "wasm/wasm-artifacts/inguest/endojs/transpiled/sugarscape/sugarscape.component.core.wasm": "a550bc5fcfce30b6f09fa1985c55976c2db270d321a691533f882dbc7a30001d",
+          "wasm/wasm-artifacts/inguest/endojs/transpiled/sugarscape/sugarscape.component.core.wasm": "22dcd9de05c5b547bf9e1f15f4b158c3dd396a3bdd4b270542f7b016bf0c7d66",
           "wasm/wasm-artifacts/inguest/endojs/transpiled/sugarscape/sugarscape.component.core2.wasm": "67e370b0985ab66623f39dc2d7b6fec8fe57eca34e5db1ec03d761d8220457cd",
           "wasm/wasm-artifacts/inguest/endojs/transpiled/sugarscape/sugarscape.component.core3.wasm": "9c0d91dd62da5eb26cf8d83d5a82e32009e5a595caea51f23b34c7a4efa86e33"
         }
@@ -129,10 +129,10 @@
         },
         "component": {
           "path": "wasm/wasm-artifacts/inguest/endojs/zi.component.wasm",
-          "sha256": "b0ca0844de21899591e44701283876d2ceb5def8cf76e6dd770905c3d34ea435"
+          "sha256": "d08b77d66bcf89bbec5252b1620b72242e33f129f0aae8b8d06d622a8ab902f5"
         },
         "transpiled": {
-          "wasm/wasm-artifacts/inguest/endojs/transpiled/zi/zi.component.core.wasm": "182c6549ce8c2aba02fd9ac99c1a87098817d9ae8eb21f1859e7b19fd5988d39",
+          "wasm/wasm-artifacts/inguest/endojs/transpiled/zi/zi.component.core.wasm": "6d3e965e20b47f9678041501c02752c12125aa2f44bbea02bd336c1290e55a97",
           "wasm/wasm-artifacts/inguest/endojs/transpiled/zi/zi.component.core2.wasm": "67e370b0985ab66623f39dc2d7b6fec8fe57eca34e5db1ec03d761d8220457cd",
           "wasm/wasm-artifacts/inguest/endojs/transpiled/zi/zi.component.core3.wasm": "9c0d91dd62da5eb26cf8d83d5a82e32009e5a595caea51f23b34c7a4efa86e33"
         }
@@ -178,7 +178,7 @@
     },
     "importPolicy": {
       "path": "wasm/allowlists/component-model-guest.json",
-      "sha256": "8188f8f82b7cdd060101f4a3de5038a62ec354e120b72545566cf03297e88479",
+      "sha256": "f5d1d3e9e5418225957e076e81583a0f21f64ab94a56abde9bf2630bb2173017",
       "lang": "endojs",
       "mode": "pinned"
     }
@@ -3182,197 +3182,197 @@
   ],
   "caveat": "Behavioural equivalence of the in-guest model component (jco transpile, V8; Layer 3) with the native binary under stub backends only, WASI = the no-op stub (no preopens, no sockets). The import surface (Layer 1/2) is read off each component with wasm-tools component wit; it includes the wasi:cli/io/clocks/filesystem interfaces the wasi-libc reactor adapter maps, whose use is denied by the host's WASI shim (Layer 5), not by the surface. One instance holds every agent: no per-agent confinement (plan §6). In-guest accuracy is guest-reported. No Layer-4 bounds on node. Wall times under 'volatile' are incidental, not a benchmark.",
   "volatile": {
-    "generated": "2026-10-02T17:09:20.320Z",
-    "buildBuilt": "2026-10-02T16:54:14.963Z",
+    "generated": "2026-10-02T18:22:30.521Z",
+    "buildBuilt": "2026-10-02T17:58:21.586Z",
     "timing": [
       {
         "seam": "schelling",
         "seed": 1,
         "stub": "empty",
-        "msNative": 347,
-        "msInGuest": 14708
+        "msNative": 318,
+        "msInGuest": 12592
       },
       {
         "seam": "schelling",
         "seed": 1,
         "stub": "last",
-        "msNative": 361,
-        "msInGuest": 18351
+        "msNative": 394,
+        "msInGuest": 15562
       },
       {
         "seam": "schelling",
         "seed": 1,
-        "stub": "hash",
-        "msNative": 367,
-        "msInGuest": 17523
-      },
-      {
-        "seam": "schelling",
-        "seed": 2,
-        "stub": "empty",
-        "msNative": 345,
-        "msInGuest": 10020
-      },
-      {
-        "seam": "schelling",
-        "seed": 2,
-        "stub": "last",
-        "msNative": 334,
-        "msInGuest": 13340
-      },
-      {
-        "seam": "schelling",
-        "seed": 2,
-        "stub": "hash",
-        "msNative": 372,
-        "msInGuest": 10345
-      },
-      {
-        "seam": "schelling",
-        "seed": 3,
-        "stub": "empty",
-        "msNative": 289,
-        "msInGuest": 8845
-      },
-      {
-        "seam": "schelling",
-        "seed": 3,
-        "stub": "last",
-        "msNative": 299,
-        "msInGuest": 10306
-      },
-      {
-        "seam": "schelling",
-        "seed": 3,
-        "stub": "hash",
-        "msNative": 306,
-        "msInGuest": 12692
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 1,
-        "stub": "empty",
-        "msNative": 488,
-        "msInGuest": 7633
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 1,
-        "stub": "last",
-        "msNative": 349,
-        "msInGuest": 4922
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 1,
-        "stub": "hash",
-        "msNative": 338,
-        "msInGuest": 6486
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
-        "stub": "empty",
-        "msNative": 360,
-        "msInGuest": 5293
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
-        "stub": "last",
-        "msNative": 344,
-        "msInGuest": 4419
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
         "stub": "hash",
         "msNative": 324,
-        "msInGuest": 5460
+        "msInGuest": 13879
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
+        "stub": "empty",
+        "msNative": 293,
+        "msInGuest": 9024
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
+        "stub": "last",
+        "msNative": 290,
+        "msInGuest": 9227
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
+        "stub": "hash",
+        "msNative": 305,
+        "msInGuest": 13071
+      },
+      {
+        "seam": "schelling",
+        "seed": 3,
+        "stub": "empty",
+        "msNative": 341,
+        "msInGuest": 9658
+      },
+      {
+        "seam": "schelling",
+        "seed": 3,
+        "stub": "last",
+        "msNative": 320,
+        "msInGuest": 13605
+      },
+      {
+        "seam": "schelling",
+        "seed": 3,
+        "stub": "hash",
+        "msNative": 317,
+        "msInGuest": 11995
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 1,
+        "stub": "empty",
+        "msNative": 526,
+        "msInGuest": 8730
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 1,
+        "stub": "last",
+        "msNative": 1430,
+        "msInGuest": 5110
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 1,
+        "stub": "hash",
+        "msNative": 339,
+        "msInGuest": 4743
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "empty",
+        "msNative": 378,
+        "msInGuest": 6849
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "last",
+        "msNative": 355,
+        "msInGuest": 6496
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "hash",
+        "msNative": 544,
+        "msInGuest": 7795
       },
       {
         "seam": "sugarscape",
         "seed": 3,
         "stub": "empty",
-        "msNative": 344,
-        "msInGuest": 5163
+        "msNative": 474,
+        "msInGuest": 6009
       },
       {
         "seam": "sugarscape",
         "seed": 3,
         "stub": "last",
-        "msNative": 328,
-        "msInGuest": 4525
+        "msNative": 331,
+        "msInGuest": 6521
       },
       {
         "seam": "sugarscape",
         "seed": 3,
         "stub": "hash",
-        "msNative": 375,
-        "msInGuest": 5213
+        "msNative": 373,
+        "msInGuest": 5751
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "empty",
-        "msNative": 2779,
-        "msInGuest": 18405
+        "msNative": 2452,
+        "msInGuest": 20138
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "last",
-        "msNative": 4921,
-        "msInGuest": 35576
+        "msNative": 5643,
+        "msInGuest": 41862
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "hash",
-        "msNative": 3162,
-        "msInGuest": 17401
+        "msNative": 3538,
+        "msInGuest": 23971
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "empty",
-        "msNative": 2332,
-        "msInGuest": 14528
+        "msNative": 3553,
+        "msInGuest": 19075
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "last",
-        "msNative": 5259,
-        "msInGuest": 29001
+        "msNative": 6199,
+        "msInGuest": 39631
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "hash",
-        "msNative": 2642,
-        "msInGuest": 16558
+        "msNative": 3426,
+        "msInGuest": 19959
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "empty",
-        "msNative": 2226,
-        "msInGuest": 13859
+        "msNative": 2518,
+        "msInGuest": 18102
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "last",
-        "msNative": 4283,
-        "msInGuest": 34722
+        "msNative": 5137,
+        "msInGuest": 40117
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "hash",
-        "msNative": 2647,
-        "msInGuest": 16586
+        "msNative": 3047,
+        "msInGuest": 19445
       }
     ]
   }

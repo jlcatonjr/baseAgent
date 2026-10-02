@@ -22,7 +22,7 @@
     "wasmDir": "wasm/wasm-artifacts/cmd/c"
   },
   "provenance": {
-    "commit": "2ac63d96253b04f216b5c3e44d76a071190abb9a",
+    "commit": "36442de167c3dad3905b05bc5e384eee9074e5e6",
     "dirty": false,
     "dirtyFiles": [],
     "dirtyPaths": [
@@ -34,16 +34,17 @@
     "node": "v23.7.0",
     "platform": "darwin-arm64",
     "runner": {
+      "kind": "node",
       "path": "experiments/battery/wasi_cmd_runner.mjs",
       "sha256": "57683e3b2224128f0f8654fc1a425e944f40352c415e9b10a1541d01cf27ce4b"
     },
     "host": {
       "path": "experiments/battery/native_augmented_host.mjs",
-      "sha256": "7b3c1a903987b3f5984a38e7013d576081692734d59fb8c71a78400b2545e946"
+      "sha256": "031274e8fd33a79ea7ec55dfad9b5d77c9e189d9e80d1b64a31e0d906b9a52d9"
     },
     "buildInfo": {
       "lang": "c",
-      "commit": "2ac63d96253b04f216b5c3e44d76a071190abb9a",
+      "commit": "36442de167c3dad3905b05bc5e384eee9074e5e6",
       "sources": [
         "ports/c",
         "wasm/scripts/build-cmd-c.sh",
@@ -53,7 +54,7 @@
       "toolchain": "wasm: clang version 18.1.2-wasi-sdk (https://github.com/llvm/llvm-project 26a1d6601d727a96f4301d0d8647b5a42760ae0c); native: Apple clang version 17.0.0 (clang-1700.6.4.2)",
       "wasi_sdk": "$WASI_SDK",
       "wasi_sdk_source": "fallback:/opt/wasi-sdk",
-      "wasm_cmd": "clang --target=wasm32-wasip1 --sysroot=$WASI_SDK/share/wasi-sysroot -ffp-contract=on -D_DEFAULT_SOURCE -std=c11 -O2 -Wall -Wextra -Wpedantic -I ports/c <model>.c core/ba_core.c core/ba_trace.c -lm",
+      "wasm_cmd": "clang --target=wasm32-wasip1 --sysroot=$WASI_SDK/share/wasi-sysroot -ffp-contract=on -D_DEFAULT_SOURCE -std=c11 -O2 -Wall -Wextra -Wpedantic -I ports/c <model>.c core/ba_core.c core/ba_trace.c -lm with -ffile-prefix-map {~=~, $WASI_SDK=/wasi-sdk, <repo>=.} (lib.sh repro_cflags_set)",
       "native_cmd": "clang -std=c11 -O2 -Wall -Wextra -Wpedantic -I ports/c <model>.c core/ba_core.c core/ba_trace.c -lm",
       "native_rebuilt": false,
       "sha256": {
@@ -2734,197 +2735,197 @@
   ],
   "caveat": "Behavioural equivalence under node:wasi (V8) with stub backends only. node:wasi is not a sandbox (Node docs); no confinement or resource-bound claim follows from this report. Wall times under 'volatile' are incidental, not a benchmark.",
   "volatile": {
-    "generated": "2026-10-02T15:01:51.298Z",
-    "buildBuilt": "2026-10-02T15:00:47.360Z",
+    "generated": "2026-10-02T17:59:35.507Z",
+    "buildBuilt": "2026-10-02T17:57:23.491Z",
     "timing": [
       {
         "seam": "schelling",
         "seed": 1,
         "stub": "empty",
-        "msNative": 28,
-        "msCmd": 57
-      },
-      {
-        "seam": "schelling",
-        "seed": 1,
-        "stub": "last",
-        "msNative": 27,
-        "msCmd": 54
-      },
-      {
-        "seam": "schelling",
-        "seed": 1,
-        "stub": "hash",
-        "msNative": 29,
+        "msNative": 398,
         "msCmd": 58
       },
       {
         "seam": "schelling",
-        "seed": 2,
-        "stub": "empty",
-        "msNative": 21,
-        "msCmd": 52
-      },
-      {
-        "seam": "schelling",
-        "seed": 2,
+        "seed": 1,
         "stub": "last",
-        "msNative": 25,
-        "msCmd": 54
-      },
-      {
-        "seam": "schelling",
-        "seed": 2,
-        "stub": "hash",
-        "msNative": 27,
+        "msNative": 26,
         "msCmd": 60
       },
       {
         "seam": "schelling",
-        "seed": 3,
+        "seed": 1,
+        "stub": "hash",
+        "msNative": 31,
+        "msCmd": 64
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
         "stub": "empty",
         "msNative": 23,
-        "msCmd": 53
+        "msCmd": 56
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
+        "stub": "last",
+        "msNative": 21,
+        "msCmd": 56
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
+        "stub": "hash",
+        "msNative": 28,
+        "msCmd": 65
+      },
+      {
+        "seam": "schelling",
+        "seed": 3,
+        "stub": "empty",
+        "msNative": 22,
+        "msCmd": 57
       },
       {
         "seam": "schelling",
         "seed": 3,
         "stub": "last",
-        "msNative": 23,
-        "msCmd": 58
+        "msNative": 25,
+        "msCmd": 69
       },
       {
         "seam": "schelling",
         "seed": 3,
         "stub": "hash",
-        "msNative": 29,
-        "msCmd": 66
+        "msNative": 33,
+        "msCmd": 69
       },
       {
         "seam": "sugarscape",
         "seed": 1,
         "stub": "empty",
-        "msNative": 185,
-        "msCmd": 552
+        "msNative": 391,
+        "msCmd": 254
       },
       {
         "seam": "sugarscape",
         "seed": 1,
-        "stub": "last",
-        "msNative": 862,
-        "msCmd": 275
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 1,
-        "stub": "hash",
-        "msNative": 177,
-        "msCmd": 218
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
-        "stub": "empty",
-        "msNative": 189,
-        "msCmd": 224
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
-        "stub": "last",
-        "msNative": 204,
-        "msCmd": 208
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
-        "stub": "hash",
-        "msNative": 177,
-        "msCmd": 223
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 3,
-        "stub": "empty",
-        "msNative": 177,
-        "msCmd": 225
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 3,
         "stub": "last",
         "msNative": 236,
-        "msCmd": 211
+        "msCmd": 254
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 1,
+        "stub": "hash",
+        "msNative": 191,
+        "msCmd": 233
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "empty",
+        "msNative": 210,
+        "msCmd": 321
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "last",
+        "msNative": 255,
+        "msCmd": 369
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "hash",
+        "msNative": 246,
+        "msCmd": 300
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 3,
+        "stub": "empty",
+        "msNative": 201,
+        "msCmd": 419
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 3,
+        "stub": "last",
+        "msNative": 192,
+        "msCmd": 327
       },
       {
         "seam": "sugarscape",
         "seed": 3,
         "stub": "hash",
-        "msNative": 186,
-        "msCmd": 255
+        "msNative": 232,
+        "msCmd": 312
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "empty",
-        "msNative": 1992,
-        "msCmd": 1997
+        "msNative": 3070,
+        "msCmd": 2069
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "last",
-        "msNative": 4125,
-        "msCmd": 4348
+        "msNative": 4498,
+        "msCmd": 4432
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "hash",
-        "msNative": 2604,
-        "msCmd": 2615
+        "msNative": 2614,
+        "msCmd": 2690
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "empty",
-        "msNative": 1777,
-        "msCmd": 1961
+        "msNative": 1934,
+        "msCmd": 1993
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "last",
-        "msNative": 4028,
-        "msCmd": 5049
+        "msNative": 4432,
+        "msCmd": 4591
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "hash",
-        "msNative": 2487,
-        "msCmd": 2512
+        "msNative": 2791,
+        "msCmd": 2800
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "empty",
-        "msNative": 1922,
-        "msCmd": 2026
+        "msNative": 2176,
+        "msCmd": 2089
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "last",
-        "msNative": 4102,
-        "msCmd": 4271
+        "msNative": 4568,
+        "msCmd": 4958
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "hash",
-        "msNative": 2492,
-        "msCmd": 2594
+        "msNative": 4168,
+        "msCmd": 3166
       }
     ]
   }

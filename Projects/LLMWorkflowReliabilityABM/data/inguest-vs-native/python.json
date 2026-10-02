@@ -23,7 +23,7 @@
     "wasi": "no-op stub + deny-only sockets"
   },
   "provenance": {
-    "commit": "eaf3a41dbe650db8aa880352161479d39025a76c",
+    "commit": "36442de167c3dad3905b05bc5e384eee9074e5e6",
     "dirty": false,
     "dirtyFiles": [],
     "dirtyPaths": [
@@ -49,16 +49,16 @@
     },
     "wasmTools": "wasm-tools 1.220.0",
     "host": {
-      "experiments/battery/native_augmented_host.mjs": "d2ad7e12617aab2cbd7073db68af3fb4ef28e374bc7732d56a1bf2d8fc7e4e50",
+      "experiments/battery/native_augmented_host.mjs": "031274e8fd33a79ea7ec55dfad9b5d77c9e189d9e80d1b64a31e0d906b9a52d9",
       "experiments/battery/inguest_cell.mjs": "d4a468be3e54358cb5bda98268e6aad1b43ef9a4e4cd16493dd52961b54612da",
       "experiments/battery/compare_inguest_python.mjs": "6df7a9f01ee9b72e37a0cf3363c823ad442410091fbb2f5355c96ffc36ad52be",
       "experiments/battery/compare_cmd_native.mjs": "08fbd1a64b713a0095d68474b9b24dd3f4c3f86f76832728b749d52c78e5ac6c",
-      "experiments/battery/python_askline_registry.mjs": "b2be7710665394068457e626f81060009dc2e67e6141c5f3afbd69d7c21bb6c4",
+      "experiments/battery/python_askline_registry.mjs": "f2a05bb1a64321230e1da01b5203dfef9d903e9155aa146ac784e660ef4c688a",
       "experiments/battery/compare_common.mjs": "cdae3857c0bce71ab8d04dc827947af41fecf0a165da68773925f03f137dca5b"
     },
     "wasiShim": {
       "path": "wasm/harness/wasi-stub.mjs",
-      "sha256": "7abade9cebb7b3e1fec69dc93d2344a307795e06d307ca48c375d73b30934d38",
+      "sha256": "0ec73159460f796d2bcf354b2e1c0be3fcc221ee2004ba9118c9fd71dd338b75",
       "plus": {
         "path": "wasm/harness/wasi-sockets-deny.mjs",
         "sha256": "79502471a79c81ca01fb6b66ed8f6b4c0e64f2a00868196252631c8d82e84726"
@@ -66,7 +66,7 @@
     },
     "buildInfo": {
       "lang": "python-inguest",
-      "commit": "eaf3a41dbe650db8aa880352161479d39025a76c",
+      "commit": "36442de167c3dad3905b05bc5e384eee9074e5e6",
       "sources": [
         "models",
         "augment",
@@ -83,28 +83,28 @@
       "toolchain": "componentize-py 0.25.1 (embedded CPython 3.14.0); wasm-tools 1.220.0; jco 1.32.1; host Python 3.14.6",
       "wasi_sdk": "$WASI_SDK",
       "wasi_sdk_source": null,
-      "wasm_cmd": "componentize-py -d wit-model -w model-guest componentize guest_model -p <out>/src (VIRTUAL_ENV unset); jco transpile --instantiation async",
+      "wasm_cmd": "componentize-py -d wit-model -w model-guest componentize guest_model -p . from cwd <out>/src (no __pycache__; VIRTUAL_ENV unset); jco transpile --instantiation async",
       "native_cmd": "",
       "native_rebuilt": false,
       "sha256": {
-        "model.component.wasm": "5b896a47fe7478f23d8f189b544cf50c6f102c47b024ba4409607aea3552e2e2"
+        "model.component.wasm": "7300613d5c500df5bbc411297bcd4696c9de26a82f172d1ddb82ae1295e5b97e"
       },
       "native_sha256": null
     },
     "artifacts": {
       "component": {
         "path": "wasm/wasm-artifacts/inguest/python/model.component.wasm",
-        "sha256": "5b896a47fe7478f23d8f189b544cf50c6f102c47b024ba4409607aea3552e2e2",
-        "bytes": 18516035
+        "sha256": "7300613d5c500df5bbc411297bcd4696c9de26a82f172d1ddb82ae1295e5b97e",
+        "bytes": 19201930
       },
       "transpiled": {
-        "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core.wasm": "068729a3c8c2445471200bdf96938fa8d8f41002fdd5b99e665d1420c724a04b",
+        "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core.wasm": "42309aaaf3f062d828d7eac4705bc49e763abf8ff7b96a35b1e256f03744a796",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core10.wasm": "00878b15a0af22c2ac2bc56e36a8a3028dababcf4ff07caa797a2992a621592b",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core11.wasm": "d61006db077da9d937bb1c324fc0cafa013273036d3c2f59cfca0bcb7a85e915",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core12.wasm": "2b3c4663345ebf6b0cdbb9c7c339c923fe268de05c3a5ad71667cc3f40880ad9",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core13.wasm": "f4c1a87e6455c568a7484791344abb1c82b639f0dd904d7e35a0ec3484e4a763",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core14.wasm": "cab1207fd9abc7ae6bf204b12b90256c2918397ea9332527a46d4ec6ce7588cd",
-        "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core2.wasm": "738fe08b6cf672a74fd3125b001168c216e592d3bcf9487cdb1a1d545c0bce08",
+        "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core2.wasm": "2d3d46e1486aa5f00f982e3301501ed13ee2d254f6e1405c598a71c09ea1c5d2",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core3.wasm": "8950692cd28d11d495fea88d024f6b7a662d8e89cb44415ed424a4d4747e7f17",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core4.wasm": "424efa550f2719c6753cb1ec6f2711f291f29b80e6a1a436f4a9e4b346a7d99c",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core5.wasm": "33fc5cc003ee068fe323aa7c73d226b6f7a927316458e1345ad6f25ad2de762d",
@@ -170,7 +170,7 @@
     },
     "importPolicy": {
       "path": "wasm/allowlists/component-model-guest.json",
-      "sha256": "0115a61bf7828070e5c9db82b1f03dbff3a524002d63178501d41dafb07bf202",
+      "sha256": "f5d1d3e9e5418225957e076e81583a0f21f64ab94a56abde9bf2630bb2173017",
       "lang": "python",
       "mode": "pinned"
     }
@@ -4164,296 +4164,296 @@
   ],
   "caveat": "Behavioural equivalence of the Python in-guest model component (componentize-py 0.25.1, embedded CPython; jco transpile; V8, Layer 3) with python-askline (host CPython over stdio) under stub backends only. WASI = the no-op stub (no preopens, empty env) plus deny-only sockets. The component IMPORTS the full WASI 0.2 set, sockets and filesystem included (Layer-1 structural claim FALSE for Python); their denial is the host shim (Layer 5), and the gate shows no socket/filesystem function was called during any run. One instance holds every agent: no per-agent confinement (plan §6). In-guest accuracy is guest-reported. No Layer-4 bounds on node. The native leg's CPython (host) and the embedded CPython differ in patch version; exact equality is the evidence that this did not matter for these runs. Wall times under 'volatile' are incidental, not a benchmark.",
   "volatile": {
-    "generated": "2026-10-02T16:26:56.174Z",
-    "buildBuilt": "2026-10-02T16:23:38.469Z",
+    "generated": "2026-10-02T18:24:18.771Z",
+    "buildBuilt": "2026-10-02T17:57:49.143Z",
     "timing": [
       {
         "case": "schelling",
         "seed": 1,
         "stub": "empty",
         "asks": 1146,
-        "msNative": 466,
-        "msInGuest": 763
+        "msNative": 531,
+        "msInGuest": 871
       },
       {
         "case": "schelling",
         "seed": 1,
         "stub": "last",
         "asks": 1070,
-        "msNative": 395,
-        "msInGuest": 736
+        "msNative": 445,
+        "msInGuest": 1028
       },
       {
         "case": "schelling",
         "seed": 1,
         "stub": "hash",
         "asks": 1106,
-        "msNative": 416,
-        "msInGuest": 785
+        "msNative": 494,
+        "msInGuest": 898
       },
       {
         "case": "schelling",
         "seed": 2,
         "stub": "empty",
         "asks": 975,
-        "msNative": 397,
-        "msInGuest": 688
+        "msNative": 476,
+        "msInGuest": 815
       },
       {
         "case": "schelling",
         "seed": 2,
         "stub": "last",
         "asks": 1146,
-        "msNative": 405,
-        "msInGuest": 756
+        "msNative": 513,
+        "msInGuest": 962
       },
       {
         "case": "schelling",
         "seed": 2,
         "stub": "hash",
         "asks": 1209,
-        "msNative": 456,
-        "msInGuest": 772
+        "msNative": 488,
+        "msInGuest": 906
       },
       {
         "case": "schelling",
         "seed": 3,
         "stub": "empty",
         "asks": 1052,
-        "msNative": 399,
-        "msInGuest": 710
+        "msNative": 479,
+        "msInGuest": 888
       },
       {
         "case": "schelling",
         "seed": 3,
         "stub": "last",
         "asks": 1056,
-        "msNative": 425,
-        "msInGuest": 716
+        "msNative": 467,
+        "msInGuest": 802
       },
       {
         "case": "schelling",
         "seed": 3,
         "stub": "hash",
         "asks": 1131,
-        "msNative": 434,
-        "msInGuest": 735
+        "msNative": 502,
+        "msInGuest": 876
       },
       {
         "case": "sugarscape",
         "seed": 1,
         "stub": "empty",
         "asks": 12282,
-        "msNative": 505,
-        "msInGuest": 627
+        "msNative": 562,
+        "msInGuest": 807
       },
       {
         "case": "sugarscape",
         "seed": 1,
         "stub": "last",
         "asks": 9807,
-        "msNative": 437,
-        "msInGuest": 562
+        "msNative": 450,
+        "msInGuest": 721
       },
       {
         "case": "sugarscape",
         "seed": 1,
         "stub": "hash",
         "asks": 9458,
-        "msNative": 456,
-        "msInGuest": 591
+        "msNative": 489,
+        "msInGuest": 645
       },
       {
         "case": "sugarscape",
         "seed": 2,
         "stub": "empty",
         "asks": 11878,
-        "msNative": 440,
-        "msInGuest": 617
+        "msNative": 491,
+        "msInGuest": 777
       },
       {
         "case": "sugarscape",
         "seed": 2,
         "stub": "last",
         "asks": 9268,
-        "msNative": 441,
-        "msInGuest": 563
+        "msNative": 540,
+        "msInGuest": 886
       },
       {
         "case": "sugarscape",
         "seed": 2,
         "stub": "hash",
         "asks": 8837,
-        "msNative": 409,
-        "msInGuest": 660
+        "msNative": 454,
+        "msInGuest": 642
       },
       {
         "case": "sugarscape",
         "seed": 3,
         "stub": "empty",
         "asks": 12291,
-        "msNative": 475,
-        "msInGuest": 617
+        "msNative": 510,
+        "msInGuest": 772
       },
       {
         "case": "sugarscape",
         "seed": 3,
         "stub": "last",
         "asks": 9142,
-        "msNative": 423,
-        "msInGuest": 544
+        "msNative": 457,
+        "msInGuest": 631
       },
       {
         "case": "sugarscape",
         "seed": 3,
         "stub": "hash",
         "asks": 9237,
-        "msNative": 435,
-        "msInGuest": 575
+        "msNative": 463,
+        "msInGuest": 635
       },
       {
         "case": "zi",
         "seed": 1,
         "stub": "empty",
         "asks": 145729,
-        "msNative": 2858,
-        "msInGuest": 2712
+        "msNative": 2670,
+        "msInGuest": 3101
       },
       {
         "case": "zi",
         "seed": 1,
         "stub": "last",
         "asks": 304080,
-        "msNative": 6272,
-        "msInGuest": 5391
+        "msNative": 6038,
+        "msInGuest": 6910
       },
       {
         "case": "zi",
         "seed": 1,
         "stub": "hash",
         "asks": 173327,
-        "msNative": 3756,
-        "msInGuest": 3390
+        "msNative": 4593,
+        "msInGuest": 3863
       },
       {
         "case": "zi",
         "seed": 2,
         "stub": "empty",
         "asks": 146966,
-        "msNative": 2420,
-        "msInGuest": 2537
+        "msNative": 2591,
+        "msInGuest": 3129
       },
       {
         "case": "zi",
         "seed": 2,
         "stub": "last",
         "asks": 304080,
-        "msNative": 5552,
-        "msInGuest": 5501
+        "msNative": 6043,
+        "msInGuest": 6107
       },
       {
         "case": "zi",
         "seed": 2,
         "stub": "hash",
         "asks": 167838,
-        "msNative": 3543,
-        "msInGuest": 3288
+        "msNative": 3362,
+        "msInGuest": 3626
       },
       {
         "case": "zi",
         "seed": 3,
         "stub": "empty",
         "asks": 145329,
-        "msNative": 2945,
-        "msInGuest": 2655
+        "msNative": 2522,
+        "msInGuest": 2860
       },
       {
         "case": "zi",
         "seed": 3,
         "stub": "last",
         "asks": 304080,
-        "msNative": 6102,
-        "msInGuest": 5344
+        "msNative": 5612,
+        "msInGuest": 6210
       },
       {
         "case": "zi",
         "seed": 3,
         "stub": "hash",
         "asks": 171441,
-        "msNative": 3617,
-        "msInGuest": 3532
+        "msNative": 3205,
+        "msInGuest": 3785
       },
       {
         "case": "sugarscape-inloop",
         "seed": 1,
         "stub": "empty",
         "asks": 3035,
-        "msNative": 134,
-        "msInGuest": 163
+        "msNative": 175,
+        "msInGuest": 176
       },
       {
         "case": "sugarscape-inloop",
         "seed": 1,
         "stub": "last",
         "asks": 2822,
-        "msNative": 144,
-        "msInGuest": 167
+        "msNative": 140,
+        "msInGuest": 192
       },
       {
         "case": "sugarscape-inloop",
         "seed": 1,
         "stub": "hash",
         "asks": 2423,
-        "msNative": 121,
-        "msInGuest": 148
+        "msNative": 145,
+        "msInGuest": 180
       },
       {
         "case": "sugarscape-inloop",
         "seed": 2,
         "stub": "empty",
         "asks": 2891,
-        "msNative": 132,
-        "msInGuest": 150
+        "msNative": 153,
+        "msInGuest": 187
       },
       {
         "case": "sugarscape-inloop",
         "seed": 2,
         "stub": "last",
         "asks": 2606,
-        "msNative": 125,
-        "msInGuest": 146
+        "msNative": 152,
+        "msInGuest": 174
       },
       {
         "case": "sugarscape-inloop",
         "seed": 2,
         "stub": "hash",
         "asks": 2274,
-        "msNative": 121,
-        "msInGuest": 140
+        "msNative": 139,
+        "msInGuest": 166
       },
       {
         "case": "sugarscape-inloop",
         "seed": 3,
         "stub": "empty",
         "asks": 2971,
-        "msNative": 128,
-        "msInGuest": 153
-      },
-      {
-        "case": "sugarscape-inloop",
-        "seed": 3,
-        "stub": "last",
-        "asks": 2863,
         "msNative": 137,
         "msInGuest": 168
       },
       {
         "case": "sugarscape-inloop",
         "seed": 3,
+        "stub": "last",
+        "asks": 2863,
+        "msNative": 142,
+        "msInGuest": 184
+      },
+      {
+        "case": "sugarscape-inloop",
+        "seed": 3,
         "stub": "hash",
         "asks": 2377,
-        "msNative": 131,
-        "msInGuest": 148
+        "msNative": 143,
+        "msInGuest": 162
       }
     ]
   }
