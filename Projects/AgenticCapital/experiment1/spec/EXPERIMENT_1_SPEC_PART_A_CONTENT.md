@@ -2,17 +2,18 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v2.9, 2026-10-01. Jim approved Parts A to D (v2.8 and v0.7) on 30 September, with six factual edits, which
-this draft makes; John's approval is pending. Revised also for the decisions of 30 September and 1 October (below):
-the temperature-zero robustness rule and screening at both temperatures, gemma-3-27b in the roster, the production
-layer moved into the harness and converged, the interim pin, and a spending rule for claude-haiku-4.5 on Bedrock.
+*Draft v3.0, 2026-10-02. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, which
+this draft makes; John's approval is pending. Revised also for the decisions of the evening of 1 October (items 11
+to 14, below): three robustness labels, the rules for a failed temperature-zero screen, the decisions-only model's
+argmax check, and Jim's engineering items; the robustness labels and the argmax check are now implemented in the
+analysis.
 Red-team round 8 is held (A13); the dispositions of rounds 1 to 7 are in `redteam/ROUND1_ADJUDICATION.md` to
 `ROUND7_ADJUDICATION.md`. Written by Claude with Kevin Vallier
 (simulation), for James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and D (time) are
 drafted in `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`. References marked [verify] are checked before anything enters a
 manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes, tuning
 scores, planning sizes, calibration and production-check rates) is generated from the result files by
-`spec/build_v2_9.py`; the design constants are stated in the text.*
+`spec/build_v3_0.py`; the design constants are stated in the text.*
 
 **Scope decided by Kevin, 9/28.** Fixed roster: no reproduction, rent, exit or entry. Jim's continuous double
 auction. Three market shapes in the constitution's value band. Capacity, when on, is first come, first served.
@@ -29,8 +30,8 @@ guarantee), and then its own sizing.
 **The decisions of 30 September and 1 October.** Items 1 to 6 were proposed by Jim in his memo of 30 September
 (K8a; in the harness repository, `Projects/AgenticCapital/integration/memo-to-kevin-2026-09-30-early.md`, with the
 options he considered in `Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-30.md`) and
-approved by Kevin the same day; items 7 to 10 followed on 30 September and 1 October, each proposed by Jim and agreed
-or approved by Kevin:
+approved by Kevin the same day; items 7 to 14 followed on 30 September and 1 October, each proposed by Jim and
+agreed or approved by Kevin:
 
 1. **One uniform, sealed set of model parameters** (A5): temperature 1.0 in the core cells and 0 in the
    temperature-zero cells; `top_p` 1; frequency and presence penalties 0; `top_k` and `min_p` off; at most 8 output
@@ -60,6 +61,17 @@ or approved by Kevin:
    (`4112786`), approved on 1 October, until the harness's next tag.
 10. **A spending rule for claude-haiku-4.5 on Bedrock** (R28, A5): tariff components a sealed request cannot reach
     are left out of the recipe, under a guard.
+11. **Three robustness labels** (A10): "agrees at T=0", "not contradicted at T=0" and "temperature-dependent", in
+    place of the single "temperature-robust", which overstated an unresolved temperature-zero result.
+12. **A failed temperature-zero screen** (A8, Part B): its count is reported in its own wording; both screens run
+    before the plan is frozen, so the reserve for the temperature-zero cells is fixed first; money it frees goes to
+    the unallocated funds, never into larger confirmatory cells; both screens are reported.
+13. **The decisions-only model** (A10): the analysis checks that every returned choice is an argmax of the recorded
+    probabilities, and its temperature-zero entries read "no T=0 variant".
+14. **Jim's engineering items** (A5, A12): a reserve for the temperature-zero cells at the pilot's cost per run with a
+    margin of 1.25; `close_t0_screen`, which closes a temperature-zero screen stopped by infrastructure as not
+    completed, with its reason; his change to the analysis, which validates the robustness runs by one definition
+    shared with the production layer; and the interim pin `ac-k13-test-pin` (`d458a43`).
 
 These change what is sent to the models, which robustness cells run, and who maintains the code that sends the
 calls. They change no hypothesis, margin, contrast, cell of the confirmatory family, control or decision rule; the
@@ -69,9 +81,9 @@ robustness rule adds a label beside the confirmatory results and never a claim.
 
 ## A0. What this is built from
 
-- **The harness**, jlcatonjr/baseAgent. Until its next tag the experiment is pinned to the interim commit `4112786`
-  (tag `ac-k12-test-pin`, approved by Kevin on 1 October): the harness's main branch, with the sealed model backends
-  and the uniformity manifest, plus the experiment's production layer (A12). It holds the market
+- **The harness**, jlcatonjr/baseAgent. Until its next tag the experiment is pinned to the interim commit `d458a43`
+  (tag `ac-k13-test-pin`, approved by Kevin on 1 October): the harness's main branch, with the sealed model backends
+  and the uniformity manifest, plus the experiment's production layer and its robustness entry point (A12). It holds the market
   (`models/zi_traders.py`, unchanged), the strict reply parser (`augment/llm_choice.py`), mediated model access
   (`augment/manager.py`, whose result carries the call's metadata), the sealed model backends built from frozen
   profiles (`augment/backends/openrouter.py`, with the frozen endpoint snapshots they check profiles against), the
@@ -81,7 +93,7 @@ robustness rule adds a label beside the confirmatory results and never a claim.
   are pinned: a checkout that is not the declared commit, or that changes any of them, is refused for paid runs and
   for the final comparator block. The experiment re-pins once more, to the harness's next tag (`harness-a12-v2`,
   which adds gemma-3-27b's snapshot), with configuration v12 (A12). Earlier pins: `7cc1600`, `harness-a12-v1`
-  (`06fdbc7`) and the interim `ac-k9-test-pin` (`35af68a`).
+  (`06fdbc7`) and the interims `ac-k9-test-pin` (`35af68a`) and `ac-k12-test-pin` (`4112786`).
 - **The mathematics**, the Lean layer in `Projects/AgenticCapital/lean/`: the certified round and its profit and
   cap theorems (`ZITCDAInterface.lean`), the draw scheme (`ZITCallAuction.lean`), the price grid and the
   constrained and unconstrained treatments (`ZITSinglePair.lean`).
@@ -93,7 +105,7 @@ robustness rule adds a label beside the confirmatory results and never a claim.
   are here too. The production layer the paid runs use (the journal with its resumption, reconciliation and
   finalization; the decider; the paid-run coordinator and writer; the durable call records; the service-identity
   rule; the code identity) moved into the harness on 30 September (`experiments/agenticcapital_production/`) and
-  converged with the harness's own parts on 1 October (A12). 152 (57 simulation, 69 pipeline, 26 analysis) tests, all passing at the interim pin.
+  converged with the harness's own parts on 1 October (A12). 166 (57 simulation, 77 pipeline, 32 analysis) tests, all passing at the interim pin.
 - **Zero-cost control runs**: 44,000 runs, 1,000 per cell, including two finer-grid cells
   (`results/controls_v11.json`; every run's record, with the simulation identity it was made with, in
   `results/controls_v11_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
@@ -140,12 +152,13 @@ claude-haiku-4.5 and deepseek-chat strong; gemma-2-27b and qwen-2.5-7b middling;
 weakest); and his dashboard's cell counts and token totals per model. These are single decisions in his own seams,
 not market outcomes. Nothing more of that note or of the dashboard's result files has been read, and the body of his
 later dashboard commit (`15afe19`) was not read. No hypothesis, margin or rule depends on any of this or was changed
-after it. The two models removed from the roster on 30 September, qwen-2.5-7b and gpt-5-nano, were removed on
-documented conformance grounds (A5), not on any result. Jim's battery ran at temperature 0, so the figures above
+after it. The three models removed from the roster on 30 September, qwen-2.5-7b, gpt-5-nano and qwen3-14b, were
+removed on documented conformance grounds (A5), not on any result. Jim's battery ran at temperature 0, so the figures above
 describe temperature-zero decisions. On 1 October Jim wrote that the battery had finished and that an analysis of
 agent reliability and accuracy would follow; his email and his temperature evaluation were first read by a separate
 reader instructed to withhold any outcome, which found none in the email and withheld one quoted reply from an earlier
 project run in the evaluation. The bodies of his battery commits of 1 October (`59c4c16`, `bcc267e`) were not read.
+His three emails of the evening of 1 October were read the same way, and held no outcome.
 
 ## A1. Purpose
 
@@ -343,8 +356,12 @@ independent: no memory of earlier turns, periods or quotes.
   1 October with its own parts (A12): a conformance gate before any production call, with no path around it; a
   session check in the coordinator and in every worker; the receipt checker; the parameter fingerprint bound to every
   plan approval; and each run building its market with its own schedule, so parallel workers give the serial results
-  run by run. The simulation's tests are the acceptance gate. What these bullets require stays required whoever
-  maintains the code; rendering the prompts and classifying the replies stay on the science side.
+  run by run. The temperature-zero cells run through their own entry point (`run_robustness`), only after a passed
+  temperature-zero screen, with a check that every cell finished; the optional extensions are separate. The plan
+  reserves the temperature-zero cells' cost (their remaining declared runs, at the pilot's cost per run with a margin
+  of 1.25), and its approval needs the temperature-zero screen's recorded outcome. The simulation's tests are the
+  acceptance gate. What these bullets require stays required whoever maintains the code; rendering the prompts and
+  classifying the replies stay on the science side.
 - **The journal.** Every LLM run writes an append-only journal. Its start event carries the run's identity: the
   model profile, the cell and phase, the seed, the world, the arm with its tier and menu, the cap, the grid spacing,
   the number of periods, and the code identity. Then a limits record (the run's call cap and any per-trader budget)
@@ -724,9 +741,15 @@ rerun for v11, 1,692 cell means over every measure are unchanged from the previo
   the same panel, once with its core profile (temperature 1.0) and once with its temperature-zero profile, each
   screen with its own record and the same pass rule (at most 6 unusable replies in 240). The core cells,
   the pilot, the diagnostics and the extensions need the passed temperature-1 screen; the temperature-zero cells need
-  the passed temperature-zero screen. A model that passes only at temperature 1 runs its core cells but not its
-  temperature-zero cells, and its contrasts are reported as not checked at temperature 0; a model that fails at
-  temperature 1 is excluded. The decisions-only model is screened once, with its own profile.
+  the passed temperature-zero screen. Both screens run before the plan is frozen, so that the reserve for the
+  temperature-zero cells is fixed first, and both are reported. A model that passes only at temperature 1 runs its
+  core cells but not its temperature-zero cells; its contrasts are reported as not checked at temperature 0, with the
+  temperature-zero screen's count (worded apart from C6 and C7, which have no temperature-zero cell), and the money its
+  temperature-zero cells would have used goes to the unallocated funds, never into larger confirmatory cells. A
+  temperature-zero screen stopped by infrastructure can be closed as not completed, with its reason
+  (`close_t0_screen`); the model's core cells then go ahead, and its contrasts are reported as not checked at
+  temperature 0, with that reason. A model that fails at temperature 1 is excluded. The decisions-only model is
+  screened once, with its own profile.
 - **L4.** Superiority to the benchmarks is contrast C8 in A10.
 - **L5, identity and completion.** A published result is the replay of its reconciled journal, bound to the run it
   records; the analysis refuses runs that are fixtures, invalid, unreplayed, mislabelled, out of plan, of another
@@ -1089,22 +1112,30 @@ error.
 - **H-SC, scarcity (Q5)**: exploratory; capped efficiency against the best five trades could earn, beside every
   control.
 - **Extension cells and diagnostics**: descriptive, with the diagnostics' own rules (A6).
-- **Temperature-zero robustness** (decided 30 September, from Jim's evaluation). Each of C1 to C5 and C8 is also
-  classified, by the same procedure and against the same comparators, on the model's temperature-zero cell of the
-  same world: C1, C2 and C8 on LS-B-t0; C3 and C4 on LT-B-t0; C5 on LL-B-t0; 60 runs each. A contrast is
-  **temperature-robust** if its temperature-zero classification matches its temperature-1 classification, or is
-  unresolved: with 60 runs, an unresolved result does not count against the headline. It is
-  **temperature-dependent** if both classifications are resolved and differ, and it is reported as such beside its
-  confirmatory result. If the temperature-1 contrast is unresolved and the temperature-zero one resolved, the
-  confirmatory result stays unresolved and the temperature-zero classification is reported beside it as description.
-  C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as not checked at temperature 0,
-  as is every contrast of a model whose temperature-zero screen fails (A8). The labels qualify confirmatory results
-  and never create a claim, so they leave each family's error rate unchanged.
+- **Temperature-zero robustness** (decided 30 September, from Jim's evaluation; three labels from 1 October). Each of
+  C1 to C5 and C8 is also classified, by the same procedure and against the same comparators, on the model's
+  temperature-zero cell of the same world: C1, C2 and C8 on LS-B-t0; C3 and C4 on LT-B-t0; C5 on LL-B-t0; 60 runs
+  each. A contrast **agrees at T=0** if both classifications are resolved and the same; it is **not contradicted at
+  T=0** if the temperature-zero classification is unresolved (or unassessable, or, for C8, not shown): with 60 runs
+  an unresolved result does not count against the headline; it is **temperature-dependent** if both are resolved and
+  differ, and it is reported as such beside its confirmatory result. Classifications are compared as classes, with
+  C5's centering-only qualifier set aside as a safeguard note. A temperature-1 contrast that is unresolved has no
+  claim to qualify: it stays as it is, and the temperature-zero classification is reported beside it as description.
+  C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as "no temperature-zero cell"; the
+  contrasts of a model whose temperature-zero screen failed are reported as not checked at T=0, with that screen's
+  count; of a model whose screen was closed as not completed, with the closure's reason; of a model whose
+  temperature-zero cell is incomplete, with its count of runs. The labels qualify confirmatory results and never
+  create a claim, so they leave each family's error rate unchanged. They are computed by `analysis/analyze.py`
+  (`robustness_report`), from the outcome of the temperature-zero screen recorded at the plan's approval.
 - **The decisions-only model's label.** Jev-1.13 returns its argmax over whole options. That is related to, but not
   the same as, a chat model's token-by-token greedy decoding at temperature 0, and neither is comparable with the
   temperature-1 core. Its results are labelled "argmax policy over whole options (decisions-only model)" and reported
   on their own, never pooled with the chat models' results; where they are set beside other models, it is beside the
-  temperature-zero cells, for context only.
+  temperature-zero cells, for context only. Its temperature-zero entries read "no T=0 variant". The analysis checks
+  every usable reply in its runs' journals, each journal verified against the hash its result records: the returned
+  choice must have the highest recorded probability (ties allowed); a lower one stops the analysis as an execution
+  defect, and a reply without a recorded distribution is counted as unverifiable and reported
+  (`decisions_only_argmax`).
 
 **Scope of the guarantee.** Each model's family protects that model's claims. A statement across models, such as
 "at least one model adds", is not protected by the per-model families and is reported as description unless a
@@ -1206,14 +1237,19 @@ keeping every test green. Five changes on the science side were approved (Jim's 
 Both of Kevin's conditions on K-a and K-b were accepted and are met. The move landed on 30 September and the
 convergence on 1 October, before any screen and with no paid records: the production layer now runs on the sealed
 backends behind the conformance gate (A5), the 44,000 control runs reproduce with identical cell means, and the
-simulation's tests pass at the interim pin, `ac-k12-test-pin` (`4112786`), which Kevin approved on 1 October (it
-replaced `ac-k9-test-pin`, `35af68a`, approved on 30 September). The gate refuses all production work until
-configuration v12 declares the new profile keys. The R28 spending rule is in A5. Next: Jim tags `harness-a12-v2`
-with gemma-3-27b's snapshot after reviewing this draft; the experiment then re-pins to that tag once, with
+simulation's tests pass at the interim pin, now `ac-k13-test-pin` (`d458a43`), which Kevin approved on 1 October
+(after `ac-k9-test-pin`, `35af68a`, and `ac-k12-test-pin`, `4112786`). The gate refuses all production work until
+configuration v12 declares the new profile keys. The R28 spending rule is in A5. On 1 October (K13) the harness also
+added the temperature-zero cells' own entry point (`run_robustness`) and completeness check, the plan's reserve for
+them with a margin of 1.25, the requirement that the plan's approval record the temperature-zero screen's outcome,
+`close_t0_screen`, one definition of the robustness cells and runs shared by the production layer and the analysis,
+a check that each robustness run carries the temperature-zero profile recorded at its screen (for haiku, the
+manifest's carve-out), and `temperature: null` in haiku's core manifest profile, so that every profile passes v12's
+key check; the robustness labels and the argmax check were then added to the analysis (A10). Next: Jim tags
+`harness-a12-v2` with gemma-3-27b's snapshot (the re-pin manifest is
+`Projects/AgenticCapital/integration/harness-a12-v2-repin.md`); the experiment then re-pins to that tag once, with
 configuration v12 (the new profile keys, the temperature-zero robustness cells and their seeds, and the screen at
-both temperatures), the control runs are rerun, the temperature-zero robustness labels are implemented in the
-analysis, and the analysis is re-frozen once. The production layer's list of temperature-zero cells
-(`EXTENSION_CELLS`) gains LT-B-t0 and LL-B-t0 for that tag. A simulation test that edited a pinned harness file and
+both temperatures), the control runs are rerun, and the analysis is re-frozen once. A simulation test that edited a pinned harness file and
 restored it with `git checkout`, which could discard uncommitted edits in a working repository, now restores the
 file's bytes itself.
 

@@ -1,0 +1,34 @@
+{
+ "cells1": {
+  "LS_B": 60,
+  "LS_A": 60,
+  "LT_B": 70,
+  "LL_B": 60
+ },
+ "cells2": {
+  "LS_B": 120,
+  "LS_A": 120,
+  "LT_B": 280,
+  "LL_B": 60
+ },
+ "c6": {
+  "0.0": {
+   "attainment": 55,
+   "power_all_or_nothing_scenario": 1.0,
+   "n_for_80pct_in_that_scenario": 55
+  },
+  "0.01": {
+   "attainment": 81,
+   "power_all_or_nothing_scenario": 0.44304798162617287,
+   "n_for_80pct_in_that_scenario": 108
+  },
+  "0.02": {
+   "attainment": 113,
+   "power_all_or_nothing_scenario": 0.6059776587976448,
+   "n_for_80pct_in_that_scenario": 146
+  }
+ },
+ "screen_k": 6,
+ "hoeffding_n": 7211,
+ "moved": 8
+}

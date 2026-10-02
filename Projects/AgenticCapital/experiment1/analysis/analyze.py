@@ -31,7 +31,9 @@ Checks before any inference, each an error that stops the analysis:
     way against their own declared cells and seed blocks and reported beside the family (the finer-grid agreement
     and descriptive extension summaries), never inside it; any other run in the directory stops the analysis. K13:
     the temperature-zero cells are robustness runs (phase 'robustness'), validated the same way and listed apart
-    from the extensions (their A10 labels are not computed here).
+    from the extensions. Spec v3.0 (A10): their temperature-zero classifications and the robustness label of each of
+    C1 to C5 and C8 are computed beside the family (robustness_report), and for the decisions-only model every
+    returned choice in the runs' journals is checked against its recorded probabilities (decisions_only_argmax).
 Rows are sorted by seed before any resampling. A planned cell with missing runs, including a cell with none, is not
 analysed confirmatorily: its contrasts are 'not completed' and its runs, if any, are reported descriptively. Then the
 eight contrasts, the cell labels, the collapse sensitivity of every claim that unseen collapsed runs could reverse,
@@ -339,9 +341,20 @@ def analyze_directory(out_dir, controls, check_code=True):
     other = [r for r in mine if r not in core and r not in side]
     if other:
         raise AnalysisError(f"the directory holds runs of no declared kind: {[(r.get('cell'), r.get('phase'), r.get('seed')) for r in other[:3]]}")
+    t0_status = dict(outcome=ap.get('t0_screen_outcome'))                     # spec v3.0, A10: recorded at the approval
+    if t0_status['outcome'] in ('passed', 'failed'):
+        sp = os.path.join(out_dir, 'SCREEN_RESULT.t0.json')
+        if os.path.isfile(sp):
+            sr = json.load(open(sp))
+            t0_status.update({k: sr.get(k) for k in ('passed', 'unusable', 'prompts', 'cutoff')})
+    elif t0_status['outcome'] == 'not completed':
+        t0_status['reason'] = (st.get('t0_screen_closed') or {}).get('reason')
+    argmax = decisions_only_argmax(out_dir, mine) if 'jev_instruction' in plan['model'] else None      # before inference
     out = analyze_model(core, controls, plan, approved_sha=ap['sha'], check_code=check_code, expected_service=expected,
-                        side_runs=side, t0_model=_t0_model(st, plan))                                    # K13
+                        side_runs=side, t0_model=_t0_model(st, plan), t0_status=t0_status)              # K13; v3.0
     out['runs_of_other_cohorts_excluded'] = len(rows) - len(mine)
+    if argmax is not None:
+        out['decisions_only_argmax'] = argmax
     return out
 
 
@@ -391,8 +404,142 @@ def _robustness(side_rows):
             for c in ROBUSTNESS if any(r['cell'] == c for r in side_rows)}
 
 
+# ---------------------------------------------------------------- spec v3.0, A10: the temperature-zero robustness labels
+T0_CELL_OF = {'C1': 'LS-B-t0', 'C2': 'LS-B-t0', 'C8': 'LS-B-t0', 'C3': 'LT-B-t0', 'C4': 'LT-B-t0', 'C5': 'LL-B-t0'}
+NO_T0_CELL = ('C6', 'C7')
+_THREE = frozenset({'equivalent', 'materially higher', 'materially lower'})
+RESOLVED = {'C1': _THREE, 'C2': _THREE, 'C3': _THREE, 'C4': _THREE,
+            'C5': frozenset({'adds materially', 'adds', 'subtracts'}),
+            'C8': frozenset({'outperforms all informed controls'})}
+_CENTERING = ' (centering only)'
+
+
+def base_class(cls):
+    """A classification without C5's centering-only qualifier, which notes a failed safeguard, not another class."""
+    return cls[:-len(_CENTERING)] if isinstance(cls, str) and cls.endswith(_CENTERING) else cls
+
+
+def resolved(contrast, cls):
+    return base_class(cls) in RESOLVED.get(contrast, ())
+
+
+def robustness_label(contrast, t1_cls, t0_cls):
+    """The A10 label of one contrast whose temperature-zero cell is complete: 'agrees at T=0' (both resolved, the
+    same), 'not contradicted at T=0' (the T=0 result unresolved), 'temperature-dependent' (both resolved, different).
+    An unresolved, unassessable or not-shown temperature-1 result has no claim to qualify: the confirmatory result
+    stays as it is and the temperature-zero classification is reported beside it as description."""
+    if isinstance(t1_cls, str) and t1_cls.startswith('not completed'):
+        return 'T=1 not completed'
+    if not resolved(contrast, t1_cls):
+        return 'no T=1 claim to qualify; the T=0 result is description'
+    if not resolved(contrast, t0_cls):
+        return 'not contradicted at T=0'
+    return 'agrees at T=0' if base_class(t0_cls) == base_class(t1_cls) else 'temperature-dependent'
+
+
+def _three_rows(rows, comp, key, delta, bounds):
+    """C1 to C4's procedure on any rows: efficiency directly; the price error only when at least 80% of runs traded."""
+    if key == 'abs_err' and sum(r['traded'] for r in rows) < A.AN['activity_share'] * len(rows):
+        return dict(kind='three_way', runs=len(rows), runs_trading=sum(r['traded'] for r in rows),
+                    classification='unassessable: fewer than 80% of runs traded')
+    return A.three_way(_col(rows, key), _col(comp, key), delta, bounds=bounds)
+
+
+def robustness_report(C, side_runs, ctrl, plan, t0_status=None):
+    """Spec v3.0, A10. Each of C1 to C5 and C8 is classified again, by the same procedure and against the same
+    comparators, on the model's temperature-zero cell of the same world (T0_CELL_OF), and labelled against its
+    temperature-1 classification (robustness_label). C6 and C7 have no temperature-zero cell. The decisions-only
+    model has no T=0 variant. A chat model whose temperature-zero screen failed, was closed as not completed, or has
+    no recorded outcome, or whose cell is incomplete, is not checked at T=0, with the reason. Labels qualify
+    confirmatory results and never create a claim."""
+    out = dict(labels={}, t0_classifications={}, cells={}, t0_screen=t0_status,
+               note='beside the family, never inside it: the labels qualify confirmatory results and create no claim')
+    if 'jev_instruction' in plan['model']:
+        out['labels'] = {c: 'no T=0 variant' for c in list(T0_CELL_OF) + list(NO_T0_CELL)}
+        return out
+    for c in NO_T0_CELL:
+        out['labels'][c] = 'no temperature-zero cell'
+    oc = (t0_status or {}).get('outcome')
+    if oc == 'failed':
+        s = t0_status
+        why = (f"the temperature-zero screen failed: {s.get('unusable')} unusable replies in {s.get('prompts')} "
+               f"(the pass rule allows at most {s.get('cutoff')})")
+    elif oc == 'not completed':
+        why = f"the temperature-zero screen was not completed: {t0_status.get('reason')}"
+    elif oc != 'passed':
+        why = 'the temperature-zero screen has no recorded outcome'
+    else:
+        why = None
+    if why is not None:
+        for c in T0_CELL_OF:
+            out['labels'][c] = 'not checked at T=0: ' + why
+        return out
+    rows = {cell: [r['measures'] for r in sorted((r for r in side_runs if r['cell'] == cell and r['phase'] == 'robustness'),
+                                                 key=lambda r: r['seed'])]
+            for cell in set(T0_CELL_OF.values())}
+    for cell, rs in rows.items():
+        out['cells'][cell] = dict(runs=len(rs), required=ROBUSTNESS_RUNS, declared=cell in ROBUSTNESS)
+    dE, dP = A.AN['delta_efficiency'], A.AN['delta_price_equivalence']
+    world = {'LS-B-t0': 'symmetric', 'LT-B-t0': 'steep', 'LL-B-t0': 'lopsided'}
+    for c, cell in T0_CELL_OF.items():
+        if cell not in ROBUSTNESS:
+            out['labels'][c] = f'not checked at T=0: {cell} is not declared in the configuration'
+            continue
+        rs = rows[cell]
+        if len(rs) < ROBUSTNESS_RUNS:
+            out['labels'][c] = f'not checked at T=0: {cell} has {len(rs)} of {ROBUSTNESS_RUNS} runs'
+            continue
+        comp = ctrl[('ZI-C', world[cell])]
+        if c in ('C1', 'C3'):
+            k = _three_rows(rs, comp, 'eff', dE, R_EFF)
+        elif c in ('C2', 'C4'):
+            k = _three_rows(rs, comp, 'abs_err', dP, R_ERR)
+        elif c == 'C5':
+            k = A.price_discovery(rs, comp, bounds=R_ERR)
+        else:
+            k = A.outperforms_all(_col(rs, 'eff'), {x: _col(ctrl[(x, 'symmetric')], 'eff') for x in A.INFORMED},
+                                  bounds=R_EFF)
+        out['t0_classifications'][c] = k
+        out['labels'][c] = robustness_label(c, C[c]['classification'], k['classification'])
+    return out
+
+
+def decisions_only_argmax(out_dir, rows):
+    """Spec v3.0, A10: every usable reply of the decisions-only model in the runs' journals (each journal verified
+    against the hash its result records) must return a choice with the highest recorded probability (ties allowed);
+    a choice with a lower probability stops the analysis. A reply without a recorded distribution, or whose choice the
+    distribution does not list, is counted as unverifiable and reported."""
+    checked = unverifiable = 0
+    for r in rows:
+        jp = os.path.join(out_dir, os.path.basename(r.get('journal') or ''))
+        if not r.get('journal') or not os.path.isfile(jp):
+            raise AnalysisError(f"{r.get('cell')} {r.get('seed')}: the run's journal is missing")
+        data = open(jp, 'rb').read()
+        if hashlib.sha256(data).hexdigest() != r.get('journal_sha'):
+            raise AnalysisError(f"{r.get('cell')} {r.get('seed')}: the journal does not match the hash its result records")
+        for line in data.decode('utf-8').splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            meta = rec.get('meta') if isinstance(rec, dict) else None
+            if rec.get('j') != 'recv' or not isinstance(meta, dict) or 'draw' not in meta:
+                continue
+            if meta.get('reply_invalid') or not rec.get('reply'):
+                continue                                             # an unusable reply: nothing returned to check
+            dist, draw = meta.get('distribution'), meta.get('draw')
+            if not isinstance(dist, dict) or not dist or draw not in dist:
+                unverifiable += 1
+                continue
+            if dist[draw] < max(dist.values()) - 1e-12:
+                raise AnalysisError(f"{r.get('cell')} {r.get('seed')} request {rec.get('rid')}: the decisions-only model "
+                                    f"returned {draw!r}, which is not an argmax of its recorded probabilities")
+            checked += 1
+    return dict(replies_checked=checked, unverifiable=unverifiable,
+                note='every checked choice is an argmax of its recorded probabilities (ties allowed)')
+
+
 def analyze_model(runs, controls, plan, approved_sha=None, check_code=True, exploratory=False, expected_service=None,
-                  side_runs=(), t0_model=None):
+                  side_runs=(), t0_model=None, t0_status=None):
     """Round 6: the approved plan hash is required; without it the analysis runs only when explicitly labelled
     exploratory. Round 7: the runs (and the side runs) must belong to the plan's cohort, every reported service value
     must be the expected service when one is given, the pilot runs present must be the ones the plan was made from,
@@ -528,5 +675,6 @@ def analyze_model(runs, controls, plan, approved_sha=None, check_code=True, expl
                 side_runs=dict(finer_grid=_finer_grid(side_runs, M['LL-B'], controls, plan),
                                extensions=_extensions(side_runs), robustness=_robustness(side_runs),
                                note='reported beside the family, never inside it'),
+                robustness=robustness_report(C, side_runs, ctrl, plan, t0_status),                   # spec v3.0, A10
                 analysis_code=analysis_code_hash(),
                 runtime={'python': platform.python_version(), 'numpy': numpy.__version__, 'scipy': scipy.__version__})

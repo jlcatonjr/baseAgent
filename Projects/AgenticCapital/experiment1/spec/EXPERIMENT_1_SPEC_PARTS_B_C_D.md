@@ -2,7 +2,7 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v0.8, 2026-10-01. Companion to Part A (content), draft v2.9. Written by Claude with Kevin Vallier (simulation),
+*Draft v0.9, 2026-10-02. Companion to Part A (content), draft v3.0. Written by Claude with Kevin Vallier (simulation),
 for James Caton (harness) and John Schuler (drafting). Every figure below is computed by `spec/build_parts_bcd.py`
 from the control runs, the planning results, prompts rendered on recorded market states, and the prices of each
 model's pinned endpoint in the harness's frozen snapshots of 30 September (copied to
@@ -10,9 +10,10 @@ model's pinned endpoint in the harness's frozen snapshots of 30 September (copie
 Prices change: they are checked again before any purchase.*
 
 **Settled** (Part A, the decisions of 30 September and 1 October), each by Kevin and Jim: the roster, with
-gemma-3-27b (C3); the uniform model parameters; the temperature-zero robustness cells and the screen at both
-temperatures (B2); the decisions-only model's instruction sentence; the allocations, by the rule of C4, and the
-reserve (adopted by Jim on 30 September). How many runs go in parallel (D1) is Jim's setting, from the providers' rate
+gemma-3-27b (C3); the uniform model parameters; the temperature-zero robustness cells, the screen at both
+temperatures and the rules for a failed temperature-zero screen (B2); the decisions-only model's instruction sentence;
+the allocations, by the rule of C4, and the reserve (adopted by Jim on 30 September), with the reserve for the
+temperature-zero cells at a margin of 1.25 (B2). How many runs go in parallel (D1) is Jim's setting, from the providers' rate
 limits.
 
 ---
@@ -33,7 +34,7 @@ paid calls; none was a study call.
    five decisions made (29 September: the efficiency margin, the price-equivalence margin, the discipline tolerance,
    the family of eight contrasts, and the protection sought against unseen failure mixtures, all as the reviewers
    recommended); the decisions of 30 September and 1 October made; Jim and John approve Parts A to D (Jim approved
-   v2.8 and v0.7 on 30 September, with factual edits made in v2.9 and v0.8; John's approval is pending).
+   v2.9 and v0.8 on 1 October, with corrections made in v3.0 and v0.9; John's approval is pending).
 2. **Harness pieces from Jim** (Part A, A12): items 1 to 6 delivered on 29 September in `harness-a12-v1`: a backend
    for each model behind the harness's `CapabilityManager`, built from the frozen profile and checked against it and
    a frozen endpoint snapshot before any call; the call's metadata on its result (tokens, cost, the served provider
@@ -51,7 +52,7 @@ paid calls; none was a study call.
    and 7 fixed at the source, the sealed backends with their parameter fingerprints, the uniformity manifest, and the
    later hardening (Part A, A12).
 3. **Model profiles frozen** for each model, to the uniform standard of Part A (A5): the pinned provider and slug,
-   the provider-reported version where one exists, temperature 1.0 (0 in the temperature-0 cell), `top_p` 1,
+   the provider-reported version where one exists, temperature 1.0 (0 in the temperature-zero cells), `top_p` 1,
    frequency and presence penalties 0, `top_k` and `min_p` off, at most 8 output tokens, no reasoning, and the
    per-call seed rule, with the three declared policy exceptions; the decisions-only model takes no sampling settings
    at all. A value the provider fixes must be known and equal the standard; the harness's uniformity manifest records
@@ -66,10 +67,10 @@ paid calls; none was a study call.
    real calls in bounded preflights. The development control runs were rerun for every change of the simulation's
    identity (v9 to v11, and the production move), every cell mean unchanged. The harness took over the production
    layer on 30 September and converged it on 1 October (Part A, A12); the experiment is pinned to the interim
-   `ac-k12-test-pin` (`4112786`) until the harness tags `harness-a12-v2`, with gemma-3-27b's snapshot, after
-   reviewing v2.9 and v0.8. The experiment then re-pins to that tag once, the configuration becomes v12 (the new
-   profile keys, the temperature-zero robustness cells and their seeds, the screen at both temperatures), the control
-   runs are rerun, and the temperature-zero robustness labels are implemented in the analysis. Then
+   `ac-k13-test-pin` (`d458a43`) until the harness tags `harness-a12-v2`, with gemma-3-27b's snapshot. The
+   experiment then re-pins to that tag once, the configuration becomes v12 (the new profile keys, the temperature-zero
+   robustness cells and their seeds, the screen at both temperatures), and the control runs are rerun; the robustness
+   labels and the decisions-only model's argmax check are already in the analysis (v3.0). Then
    `analysis/freeze_analysis.py` records the analysis identity (`analysis/analysis.py`, `analysis/analyze.py`, the
    analysis configuration, the experiment configuration, which the analysis reads, and the service-identity rule it
    shares with the production layer, `service.py` in the production package); nothing in them changes afterwards.
@@ -96,8 +97,10 @@ paid calls; none was a study call.
    excluded and reported; nothing else is run on it: the pilot refuses to start without a passed screen. Every chat
    model is also screened at temperature 0 (`run_screen_for_model(..., condition='t0')`): the same 240 prompts with
    its temperature-zero profile, its own record and the same pass rule. The temperature-zero cells need that screen;
-   a model that fails it runs its core cells but no temperature-zero cell (Part A, A8). The decisions-only model is
-   screened once.
+   a model that fails it runs its core cells but no temperature-zero cell (Part A, A8). Both screens run before the
+   plan is frozen, and both are reported. A temperature-zero screen stopped by infrastructure can be closed as not
+   completed, with its reason (`close_t0_screen`); the core cells then go ahead. The decisions-only model is screened
+   once.
 2. **Planning pilot** (`llm_runner.run_pilot`): 10 runs in each of the five core cells (LS-B, LT-B, LL-B, LS-A, LS-U), on the pilot seeds
    (B4). Used only for planning and for the reversed-menu diagnostic's states; never in a confirmatory test.
 3. **Plan frozen** (`planner.plan_model`, Part A, A6 item 3): the pilot validated; each cell's confirmatory size
@@ -109,7 +112,10 @@ paid calls; none was a study call.
    of one cohort and one service identity, the expected one. `llm_runner.approve_plan` records its hash as the
    model's approved plan, under the directory lock, only if the plan names the current cohort, simulation identity,
    screen record and execution identity and every pilot run it cites is this cohort's published pilot run; the approval records the screen's record and the execution identity it was granted under. A margin is
-   never widened to fit the budget.
+   never widened to fit the budget. The plan also reserves the temperature-zero cells' cost (their remaining declared
+   runs, at the pilot's cost per run with a margin of 1.25), and its approval needs the temperature-zero screen's
+   recorded outcome; money a failed temperature-zero screen frees goes to the unallocated funds, never into larger
+   confirmatory cells.
 4. **Confirmatory runs** (`llm_runner.run_confirmatory`, which refuses to start, under the directory lock, without
    a passed screen and the approved plan of the current cohort with the same screen record and execution identity,
    verified on loading, whose simulation identity must be the current one, and takes its seeds and per-run cap only
@@ -132,9 +138,9 @@ paid calls; none was a study call.
    lopsided cell at spacing 1 (`llm_runner.run_finer_grid`: 30 runs, cell LL-B-g1, seeds 600001 to 600030). For every
    chat model whose temperature-zero screen passed, the temperature-zero robustness cells are mandatory in the same
    way: LS-B-t0, LT-B-t0 and LL-B-t0 at temperature 0, 60 runs each on their declared seeds (B4), in the model's
-   directory and budget, under the execution identity recorded at the temperature-zero screen (through
-   `llm_runner.run_extensions`, whose list of cells gains LT-B-t0 and LL-B-t0 at the next harness tag); they give the
-   robustness labels of Part A, A10.
+   directory and budget, under the execution identity recorded at the temperature-zero screen, through their own
+   entry point (`llm_runner.run_robustness`), which runs only after a passed temperature-zero screen and checks that
+   every cell finished; they give the robustness labels of Part A, A10.
 7. **Extensions** (`llm_runner.run_extensions`), only if the model's allocation allows after the core cells: the
    capped symmetric and lopsided cells (Tier B) and the lopsided cell under Tier A; 60 runs each on their declared
    seeds (B4); all descriptive.
@@ -165,9 +171,11 @@ paid calls; none was a study call.
    evidence and the expected service, one cohort, the pilot the plan cites), the diagnostic, temperature-zero and
    extension runs against their own cells and seeds (reported beside the family, never in it), and the comparator
    block, and refuses to run otherwise; then it reports the eight contrasts, the cell labels with their collapse
-   sensitivity, the temperature-zero robustness label of C1 to C5 and C8, the institution interaction, each cell's
-   lower tail, the pilot runs excluded, and any planned cell not completed (reported descriptively, never analysed
-   confirmatorily). The decisions-only model's results carry their own label (Part A, A10).
+   sensitivity, the temperature-zero robustness label of C1 to C5 and C8 (agrees at T=0, not contradicted at T=0,
+   temperature-dependent, or why it is not checked), the institution interaction, each cell's lower tail, the pilot
+   runs excluded, and any planned cell not completed (reported descriptively, never analysed confirmatorily). The
+   decisions-only model's results carry their own label, and every usable reply of its runs is checked to be an argmax
+   of its recorded probabilities (Part A, A10).
 4. **Release**: the spec, the plan file, every journal, the run records, the control runs, the analysis output,
    and the code and configuration hashes. Every screened model is reported, whatever the result.
 
@@ -256,9 +264,9 @@ Part A asks for at least one small open-weights model, one small closed model, o
 the decisions-only model as its own condition. The roster of 30 September fills them with four open-weights models (llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b and gemma-3-27b), gpt-4o-mini as the small closed model, claude-haiku-4.5 as the inexpensive frontier model, and jev-1.13. Against
 the Acton grant of $10,000:
 
-| Models | Total, ZI-C's spread | Total, twice that | Total at the protocol ceiling | Left of $10,000 at twice that |
-|---|---|---|---|---|
-| The roster (7 models) | $904 | $1,427 | $2,489 | $8,573 |
+| Models | Total, ZI-C's spread | Total, twice that | Total at the protocol ceiling | The ceiling with the 5% retry allowance | Left of $10,000 at twice that |
+|---|---|---|---|---|---|
+| The roster (7 models) | $904 | $1,427 | $2,489 | $2,613 | $8,573 |
 
 The optional extensions add about 80,736 calls and 45.5 million input tokens per model: about $0.94 for llama-3.1-8b, about $0.88 for mistral-nemo, about $4 for mistral-small-3.2-24b, about $4 for gemma-3-27b, about $7 for gpt-4o-mini, about $49 for claude-haiku-4.5 and about $4 for jev-1.13.
 
@@ -268,8 +276,8 @@ come out of the unallocated funds (C4) only after a model's pilot has measured i
 
 ## C4. The cap and the spending control
 
-Part A (A6) sizes each cell by the planner, at least 60 runs and at most the cap set here. The rule, for Kevin and
-Jim to fix before the first pilot:
+Part A (A6) sizes each cell by the planner, at least 60 runs and at most the cap set here. The rule, adopted by Kevin
+and Jim on 30 September:
 
 1. **Each model has a dollar allocation for its whole campaign** (screen, pilot, diagnostics, confirmatory runs and
    any extensions), with its pricing rule, recorded in the model's directory state before the screen. The reserve
@@ -342,13 +350,14 @@ at the same time.
 | Kevin's five decisions | Kevin | made 29 September |
 | Model backends, metadata channel, decisions-only prompt passing (harness-a12-v1) | Jim | delivered 29 September |
 | Re-pin to harness-a12-v1 (v9), repairs after rounds 6 and 7 (v10, v11), control runs rerun each time | Claude | done 29 to 30 September |
-| The decisions of 30 September and 1 October: parameters, roster, exceptions, temperature, gemma-3-27b, interim pin, R28 | Jim, Kevin | made 30 September and 1 October |
+| The decisions of 30 September and 1 October: parameters, roster, exceptions, temperature, gemma-3-27b, interim pins, R28, robustness labels, failed-screen rules, argmax check, reserve margin, close_t0_screen | Jim, Kevin | made 30 September and 1 October |
 | Snapshots for the roster, backend fixes at the source, sealed backends, later hardening | Jim | delivered 30 September and 1 October (main) |
 | Red-team round 8 | Kevin, Claude | held (30 September) |
 | Production layer moved into the harness and converged | Jim | done 30 September and 1 October |
-| Approval of Parts A to D | Jim, John | Jim: v2.8 and v0.7 approved 30 September; John: his |
-| Review of v2.9 and v0.8; tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | Jim's estimate |
-| Re-pin to harness-a12-v2, configuration v12, control runs rerun, robustness labels in the analysis | Claude | about a day after the tag |
+| Approval of Parts A to D | Jim, John | Jim: v2.9 and v0.8 approved 1 October; John: his |
+| Robustness labels and the decisions-only argmax check in the analysis | Claude | done 1 October (v3.0) |
+| Tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | Jim's estimate |
+| Re-pin to harness-a12-v2, configuration v12, control runs rerun | Claude | about a day after the tag |
 | Runs in parallel (D1) | Jim | from the providers' rate limits |
 | Analysis hash recorded; final comparator block | Claude | under a day |
 | Screen, pilot and plan, per model | Kevin, Claude | hours of machine time (D1) |
