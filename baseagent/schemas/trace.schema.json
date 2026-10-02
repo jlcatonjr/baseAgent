@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/trace.schema.json",
+  "title": "baseagent-trace/v1",
+  "description": "The language-neutral visualization trace (viz/trace-schema.md; the Python emitter is baseagent/trace.py). Invariants the schema cannot express (frame order, grid bounds, legend keys, series alignment, no NaN/Infinity tokens) are checked by `python -m baseagent.checks.trace`.",
+  "type": "object",
+  "required": ["schema", "model"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "baseagent-trace/v1"},
+    "model": {"type": "string", "minLength": 1},
+    "seed": {"type": "integer"},
+    "grid": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1}
+      }
+    },
+    "legend": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["label", "color"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {"type": "string"},
+          "color": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "cell_kind": {"enum": ["categorical", "scalar"]},
+    "frames": {"type": "array", "items": {"$ref": "#/$defs/frame"}},
+    "series": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/maybeNumber"}}
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["t", "kind"],
+        "properties": {
+          "t": {"type": "integer"},
+          "kind": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "maybeNumber": {"type": ["number", "null"]},
+    "frame": {
+      "type": "object",
+      "required": ["t"],
+      "additionalProperties": false,
+      "properties": {
+        "t": {"type": "integer"},
+        "cells": {
+          "type": "array",
+          "description": "[x, y, value] or, for the categorical extension, [x, y, value, satisfied, intPercentSame]; renderers read only c[2].",
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "prefixItems": [{"type": "integer"}, {"type": "integer"}, {"type": ["number", "string"]}]
+          }
+        },
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [{"type": "integer"}, {"type": "integer"}]
+          }
+        },
+        "scalars": {"type": "object", "additionalProperties": {"$ref": "#/$defs/maybeNumber"}}
+      }
+    }
+  }
+}

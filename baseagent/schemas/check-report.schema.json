@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/check-report.schema.json",
+  "title": "baseagent-check-report/v1",
+  "description": "The one JSON document each `python -m baseagent.checks.*` runner prints on stdout (baseagent/checks/_report.py: CheckReport serialized with dataclasses.asdict). The verdict follows verdict_for: any high finding -> HALT; any other finding -> CONDITIONAL_PASS; none -> PASS.",
+  "type": "object",
+  "required": ["schema", "version", "kind", "verdict", "findings", "details"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "baseagent-check-report/v1"},
+    "version": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["manifest", "trace", "drift"]},
+    "verdict": {"enum": ["PASS", "CONDITIONAL_PASS", "HALT"]},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message", "location"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["high", "medium", "low"]},
+          "message": {"type": "string"},
+          "location": {"type": "string"}
+        }
+      }
+    },
+    "details": {"type": "object"}
+  }
+}
