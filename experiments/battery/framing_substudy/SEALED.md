@@ -1,5 +1,13 @@
 # Sealed results of the recommendation-4 sub-study
 
+**RELEASED 2026-10-02, about 19:30 EDT.**
+- **Why:** llama's Experiment 1 screens are recorded (`ab360a5`), Kevin asked, and Jim approved.
+- **Where:** the files are tracked in `released/`, byte-identical to the sealed ones. `(cd released && shasum -a 256 -c
+  ../SEALED.sha256)` reads OK on every line.
+- **The report:** `Projects/LLMWorkflowReliabilityABM/18-framing-answer-cap-substudy.md`.
+- **What follows below:** how the seal worked, kept as the record.
+
+
 The results (raw replies, classification, analysis, the post-hoc audit and report #18) are sealed until llama's
 Experiment 1 screens are recorded, or sooner at Kevin's request (reply to Kevin, 2 October 2026). Two things are
 committed:
