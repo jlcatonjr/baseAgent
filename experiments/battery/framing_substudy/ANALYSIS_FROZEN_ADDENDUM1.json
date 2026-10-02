@@ -1,0 +1,18 @@
+{
+ "frozen_at": "2026-10-02T22:25:15Z",
+ "note": "Pre-registration addendum 1 (Panel N WebAssembly follow-up), frozen before any paid call of the addendum.",
+ "calls": 480,
+ "cap_usd": 0.5,
+ "primary": "Panel N verdict (parent); the battery-weighted R is secondary",
+ "sha256": {
+  "PREREGISTRATION-ADDENDUM-1.md": "07b9e65391f94d53e30c1a1833fcc14f7c7d4344b50e156dc575a8361125c97a",
+  "build_panel_J.mjs": "6e30c59ce62b39ab311144a96cb9b7a5653bbfc185cc1b5c4b272c7d2e87a73b",
+  "panel_J.json": "dad76d338b1fec8810a65e521cbc963bbac6f15aaeef54e04a47c2df535e7d47",
+  "confirm_inguest_prompts.mjs": "e093e8899786e025b011da46fd9896d960581522dc1eefbbfebeb4d87b8672c4",
+  "run_addendum1.mjs": "e987eabe2af810323c8bc2a4de498020bd4bae4d5c77475cf635d5b6dda2027e",
+  "classify_addendum1.mjs": "573aea6379476ccb2eeb167d99502396fb04f05698fd18c480cb4817c07b0dd7",
+  "analyze_addendum1.py": "fb8c8101847d1c197d576d6ce0f27bebd43d9f348ba9c8613d8f0095cea96e48",
+  "arms.mjs": "4e9edc73f2607a9e0d64fe8b6e118e95089e84d8340dab78c0cbb558d338b417",
+  "analyze_framing.py": "f8c2eb6b35d81ae50f514cafe42d913a595f6d445ee72faddfbd203637b658e5"
+ }
+}
