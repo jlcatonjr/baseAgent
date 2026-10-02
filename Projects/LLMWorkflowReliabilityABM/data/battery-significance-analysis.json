@@ -1,0 +1,6574 @@
+{
+ "meta": {
+  "boot": 2000,
+  "perm": 2000,
+  "seed": 20261001,
+  "sources": {
+   "schelling|contentless": [
+    "paid-schelling-llama-t0-minimal",
+    "paid-schelling-clean-minimal-t0",
+    "paid-schelling-clean-minimal-v1"
+   ],
+   "schelling|informed": [
+    "paid-schelling-llama-t0-rich",
+    "paid-schelling-clean-rich-t0"
+   ],
+   "zi|contentless": [
+    "paid-zi-v1"
+   ],
+   "zi|informed": [
+    "paid-zi-nodeup"
+   ],
+   "dga|contentless": [
+    "paid-dga-v1"
+   ],
+   "dga|informed": [
+    "paid-dga-nodeup"
+   ],
+   "sugarscape|contentless": [
+    "paid-sugarscape-contentless"
+   ],
+   "sugarscape|informed": [
+    "paid-sugarscape-nodeup"
+   ]
+  },
+  "model_provenance": {
+   "schelling|contentless": {
+    "llama-3.1-8b": "paid-schelling-llama-t0-minimal",
+    "qwen-2.5-7b": "paid-schelling-clean-minimal-t0",
+    "mistral-nemo": "paid-schelling-clean-minimal-t0",
+    "gpt-5-nano": "paid-schelling-clean-minimal-v1",
+    "jev-1.13": "paid-schelling-clean-minimal-v1"
+   },
+   "schelling|informed": {
+    "llama-3.1-8b": "paid-schelling-llama-t0-rich",
+    "qwen-2.5-7b": "paid-schelling-clean-rich-t0",
+    "mistral-nemo": "paid-schelling-clean-rich-t0",
+    "gpt-5-nano": "paid-schelling-clean-rich-t0",
+    "jev-1.13": "paid-schelling-clean-rich-t0"
+   },
+   "zi|contentless": {
+    "mistral-nemo": "paid-zi-v1",
+    "jev-1.13": "paid-zi-v1",
+    "qwen-2.5-7b": "paid-zi-v1",
+    "gpt-5-nano": "paid-zi-v1",
+    "llama-3.1-8b": "paid-zi-v1"
+   },
+   "zi|informed": {
+    "mistral-nemo": "paid-zi-nodeup",
+    "jev-1.13": "paid-zi-nodeup",
+    "qwen-2.5-7b": "paid-zi-nodeup",
+    "gpt-5-nano": "paid-zi-nodeup",
+    "llama-3.1-8b": "paid-zi-nodeup"
+   },
+   "dga|contentless": {
+    "mistral-nemo": "paid-dga-v1",
+    "jev-1.13": "paid-dga-v1",
+    "qwen-2.5-7b": "paid-dga-v1",
+    "gpt-5-nano": "paid-dga-v1",
+    "llama-3.1-8b": "paid-dga-v1"
+   },
+   "dga|informed": {
+    "mistral-nemo": "paid-dga-nodeup",
+    "jev-1.13": "paid-dga-nodeup",
+    "qwen-2.5-7b": "paid-dga-nodeup",
+    "gpt-5-nano": "paid-dga-nodeup",
+    "llama-3.1-8b": "paid-dga-nodeup"
+   },
+   "sugarscape|contentless": {
+    "mistral-nemo": "paid-sugarscape-contentless",
+    "jev-1.13": "paid-sugarscape-contentless",
+    "qwen-2.5-7b": "paid-sugarscape-contentless",
+    "gpt-5-nano": "paid-sugarscape-contentless",
+    "llama-3.1-8b": "paid-sugarscape-contentless"
+   },
+   "sugarscape|informed": {
+    "mistral-nemo": "paid-sugarscape-nodeup",
+    "jev-1.13": "paid-sugarscape-nodeup",
+    "qwen-2.5-7b": "paid-sugarscape-nodeup",
+    "gpt-5-nano": "paid-sugarscape-nodeup",
+    "llama-3.1-8b": "paid-sugarscape-nodeup"
+   }
+  }
+ },
+ "blocks": {
+  "schelling|contentless": {
+   "cells": 1375,
+   "calls": 550000,
+   "cost_usd": 14.6842,
+   "models": {
+    "gpt-5-nano": {
+     "fok": 0.9843,
+     "ci95": [
+      0.9836,
+      0.985
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9725,
+      "25": 0.98,
+      "50": 0.985,
+      "75": 0.9875,
+      "95": 0.995
+     },
+     "share_cells_fok_1": 0.0036,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 13.8417,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9825,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9847,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9835,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9843,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9837,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.985,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9855,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9828,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9842,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9852,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9863,
+       "n": 25
+      }
+     }
+    },
+    "qwen-2.5-7b": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.572,
+     "total_tokens": 5500000,
+     "token_cells": 275,
+     "prompt_tokens_mean": 48.0,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "llama-3.1-8b": {
+     "fok": 0.5914,
+     "ci95": [
+      0.5859,
+      0.5966
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.5192,
+      "25": 0.5625,
+      "50": 0.59,
+      "75": 0.6175,
+      "95": 0.6733
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.2134,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.6063,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.5916,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.5937,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.5909,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.5839,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.5967,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.5845,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.5985,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.5919,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.5818,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.5852,
+       "n": 25
+      }
+     }
+    },
+    "mistral-nemo": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.0572,
+     "total_tokens": 2640542,
+     "token_cells": 275,
+     "prompt_tokens_mean": 22.0,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "jev-1.13": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.0,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    }
+   }
+  },
+  "schelling|informed": {
+   "cells": 1375,
+   "calls": 544634,
+   "cost_usd": 18.4816,
+   "models": {
+    "gpt-5-nano": {
+     "fok": 0.9999,
+     "ci95": [
+      0.9999,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 108900,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.9782,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 13.1189,
+     "total_tokens": 44040673,
+     "token_cells": 275,
+     "prompt_tokens_mean": 117.9942,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9998,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9998,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "qwen-2.5-7b": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 108961,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 1.678,
+     "total_tokens": 16562072,
+     "token_cells": 275,
+     "prompt_tokens_mean": 150.0,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "llama-3.1-8b": {
+     "fok": 0.6311,
+     "ci95": [
+      0.6254,
+      0.6369
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.56,
+      "25": 0.595,
+      "50": 0.63,
+      "75": 0.665,
+      "95": 0.72
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.7227,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.627,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.6304,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.6102,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.6413,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.646,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.6241,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.6435,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.6396,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.6149,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.6403,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.6252,
+       "n": 25
+      }
+     }
+    },
+    "mistral-nemo": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 108224,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.2995,
+     "total_tokens": 14759305,
+     "token_cells": 275,
+     "prompt_tokens_mean": 134.3764,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "jev-1.13": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 108549,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 2.6625,
+     "total_tokens": 72076536,
+     "token_cells": 275,
+     "prompt_tokens_mean": 584.0,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    }
+   }
+  },
+  "zi|contentless": {
+   "cells": 1375,
+   "calls": 550000,
+   "cost_usd": 13.9651,
+   "models": {
+    "gpt-5-nano": {
+     "fok": 0.999,
+     "ci95": [
+      0.9989,
+      0.9992
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9968,
+      "25": 0.9975,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.6764,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 13.062,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9988,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9993,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9985,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9989,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9993,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9991,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9987,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9989,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9995,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9989,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9996,
+       "n": 25
+      }
+     }
+    },
+    "qwen-2.5-7b": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.6247,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "llama-3.1-8b": {
+     "fok": 0.5702,
+     "ci95": [
+      0.565,
+      0.5752
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.5092,
+      "25": 0.5413,
+      "50": 0.565,
+      "75": 0.595,
+      "95": 0.6482
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.2134,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.5921,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.5553,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.59,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.562,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.5792,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.5561,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.5753,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.5611,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.5686,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.5685,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.5637,
+       "n": 25
+      }
+     }
+    },
+    "mistral-nemo": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.065,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "jev-1.13": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.0,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    }
+   }
+  },
+  "zi|informed": {
+   "cells": 1375,
+   "calls": 550000,
+   "cost_usd": 59.6165,
+   "models": {
+    "gpt-5-nano": {
+     "fok": 0.8741,
+     "ci95": [
+      0.8715,
+      0.8767
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.835,
+      "25": 0.86,
+      "50": 0.875,
+      "75": 0.89,
+      "95": 0.905
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 57.2056,
+     "total_tokens": 127547324,
+     "token_cells": 238,
+     "prompt_tokens_mean": 47.5126,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.872,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.8803,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.8711,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.8753,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.8655,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.8742,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.8753,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.874,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.8792,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.8735,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.8749,
+       "n": 25
+      }
+     }
+    },
+    "qwen-2.5-7b": {
+     "fok": 0.9799,
+     "ci95": [
+      0.9783,
+      0.9815
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9575,
+      "25": 0.97,
+      "50": 0.98,
+      "75": 0.99,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.0764,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.9422,
+     "total_tokens": 7849219,
+     "token_cells": 239,
+     "prompt_tokens_mean": 78.5564,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9831,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9774,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9803,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.978,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9844,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9754,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9869,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9784,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9738,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9862,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9749,
+       "n": 25
+      }
+     }
+    },
+    "llama-3.1-8b": {
+     "fok": 0.2796,
+     "ci95": [
+      0.2703,
+      0.2892
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.1925,
+      "25": 0.225,
+      "50": 0.255,
+      "75": 0.3175,
+      "95": 0.4258
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.3581,
+     "total_tokens": 5977783,
+     "token_cells": 243,
+     "prompt_tokens_mean": 55.3354,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.3127,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.2642,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.2981,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.2714,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.2975,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.2629,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.2972,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.2319,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.2755,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.3037,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.26,
+       "n": 25
+      }
+     }
+    },
+    "mistral-nemo": {
+     "fok": 0.9786,
+     "ci95": [
+      0.9771,
+      0.9801
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9567,
+      "25": 0.97,
+      "50": 0.98,
+      "75": 0.9875,
+      "95": 0.9975
+     },
+     "share_cells_fok_1": 0.0218,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.131,
+     "total_tokens": 5397562,
+     "token_cells": 240,
+     "prompt_tokens_mean": 52.8728,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9817,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9766,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9835,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9733,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9839,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9743,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9879,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9739,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9731,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9836,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9727,
+       "n": 25
+      }
+     }
+    },
+    "jev-1.13": {
+     "fok": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.0,
+      "25": 0.0,
+      "50": 0.0,
+      "75": 0.0,
+      "95": 0.0
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 1.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.9796,
+     "total_tokens": 24956731,
+     "token_cells": 275,
+     "prompt_tokens_mean": 343.0082,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.0,
+       "n": 25
+      }
+     }
+    }
+   }
+  },
+  "dga|contentless": {
+   "cells": 1375,
+   "calls": 550000,
+   "cost_usd": 15.8101,
+   "models": {
+    "gpt-5-nano": {
+     "fok": 0.9361,
+     "ci95": [
+      0.9303,
+      0.942
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.86,
+      "25": 0.885,
+      "50": 0.96,
+      "75": 0.9725,
+      "95": 0.9958
+     },
+     "share_cells_fok_1": 0.0145,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 14.9525,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.8727,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9677,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.8766,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9664,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9961,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.967,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.8778,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9646,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9675,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.8787,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9616,
+       "n": 25
+      }
+     }
+    },
+    "qwen-2.5-7b": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.5827,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "llama-3.1-8b": {
+     "fok": 0.5154,
+     "ci95": [
+      0.5114,
+      0.5193
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.4675,
+      "25": 0.4888,
+      "50": 0.515,
+      "75": 0.5375,
+      "95": 0.575
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.2156,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.5184,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.5071,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.5022,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.5105,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.5724,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.5069,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.5019,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.5101,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.5159,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.5062,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.5175,
+       "n": 25
+      }
+     }
+    },
+    "mistral-nemo": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.0593,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "jev-1.13": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.0,
+     "total_tokens": null,
+     "token_cells": 0,
+     "prompt_tokens_mean": null,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    }
+   }
+  },
+  "dga|informed": {
+   "cells": 1375,
+   "calls": 550000,
+   "cost_usd": 23.0111,
+   "models": {
+    "gpt-5-nano": {
+     "fok": 0.9945,
+     "ci95": [
+      0.9939,
+      0.9951
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.985,
+      "25": 0.99,
+      "50": 0.995,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.2836,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 18.7424,
+     "total_tokens": 60320037,
+     "token_cells": 275,
+     "prompt_tokens_mean": 139.9007,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9989,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9921,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9992,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9929,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9939,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9922,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9983,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9911,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9921,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9987,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9902,
+       "n": 25
+      }
+     }
+    },
+    "qwen-2.5-7b": {
+     "fok": 1.0,
+     "ci95": [
+      0.9999,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.9818,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 1.8693,
+     "total_tokens": 18470915,
+     "token_cells": 275,
+     "prompt_tokens_mean": 165.8975,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      }
+     }
+    },
+    "llama-3.1-8b": {
+     "fok": 0.9911,
+     "ci95": [
+      0.9895,
+      0.9927
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.965,
+      "25": 0.9825,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.6182,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.828,
+     "total_tokens": 16427768,
+     "token_cells": 275,
+     "prompt_tokens_mean": 147.3335,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9745,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9757,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9998,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9739,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9783,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      }
+     }
+    },
+    "mistral-nemo": {
+     "fok": 0.959,
+     "ci95": [
+      0.955,
+      0.9633
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9042,
+      "25": 0.925,
+      "50": 0.9575,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.3636,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.3395,
+     "total_tokens": 16724087,
+     "token_cells": 275,
+     "prompt_tokens_mean": 149.7673,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9213,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9244,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9704,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9277,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9544,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9275,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9231,
+       "n": 25
+      }
+     }
+    },
+    "jev-1.13": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 1.2319,
+     "total_tokens": 33458509,
+     "token_cells": 275,
+     "prompt_tokens_mean": 626.7513,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    }
+   }
+  },
+  "sugarscape|contentless": {
+   "cells": 1375,
+   "calls": 550000,
+   "cost_usd": 16.7287,
+   "models": {
+    "gpt-5-nano": {
+     "fok": 0.9618,
+     "ci95": [
+      0.9607,
+      0.9629
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9475,
+      "25": 0.955,
+      "50": 0.9625,
+      "75": 0.9675,
+      "95": 0.975
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 14.5475,
+     "total_tokens": 38775021,
+     "token_cells": 275,
+     "prompt_tokens_mean": 25.0,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9616,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9603,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.965,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9626,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.962,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9634,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.962,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.96,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9609,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9618,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9604,
+       "n": 25
+      }
+     }
+    },
+    "qwen-2.5-7b": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.5901,
+     "total_tokens": 5659614,
+     "token_cells": 275,
+     "prompt_tokens_mean": 49.2549,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "llama-3.1-8b": {
+     "fok": 0.5399,
+     "ci95": [
+      0.5337,
+      0.5464
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.4825,
+      "25": 0.51,
+      "50": 0.535,
+      "75": 0.5575,
+      "95": 0.6058
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.2156,
+     "total_tokens": 3998772,
+     "token_cells": 275,
+     "prompt_tokens_mean": 31.5993,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.534,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.5436,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.5244,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.534,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.5536,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.5527,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.5504,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.523,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.549,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.5233,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.5505,
+       "n": 25
+      }
+     }
+    },
+    "mistral-nemo": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.0609,
+     "total_tokens": 2808943,
+     "token_cells": 275,
+     "prompt_tokens_mean": 23.3909,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "jev-1.13": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 1.3146,
+     "total_tokens": 33689875,
+     "token_cells": 275,
+     "prompt_tokens_mean": 314.2494,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    }
+   }
+  },
+  "sugarscape|informed": {
+   "cells": 1375,
+   "calls": 550000,
+   "cost_usd": 27.0855,
+   "models": {
+    "gpt-5-nano": {
+     "fok": 0.9948,
+     "ci95": [
+      0.9943,
+      0.9952
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9875,
+      "25": 0.9925,
+      "50": 0.995,
+      "75": 0.9975,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.1455,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 21.3786,
+     "total_tokens": 66639665,
+     "token_cells": 275,
+     "prompt_tokens_mean": 137.0789,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9953,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9958,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9939,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9954,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9936,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9942,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9946,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9955,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9948,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9942,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.995,
+       "n": 25
+      }
+     }
+    },
+    "qwen-2.5-7b": {
+     "fok": 1.0,
+     "ci95": [
+      0.9999,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.9818,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 1.8534,
+     "total_tokens": 18305521,
+     "token_cells": 275,
+     "prompt_tokens_mean": 164.3364,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9998,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    },
+    "llama-3.1-8b": {
+     "fok": 0.9998,
+     "ci95": [
+      0.9998,
+      0.9999
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9975,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 0.9309,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.8113,
+     "total_tokens": 16093811,
+     "token_cells": 275,
+     "prompt_tokens_mean": 144.3051,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9998,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9998,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9998,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9996,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9999,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9998,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9997,
+       "n": 25
+      }
+     }
+    },
+    "mistral-nemo": {
+     "fok": 0.9842,
+     "ci95": [
+      0.9833,
+      0.985
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 0.9725,
+      "25": 0.98,
+      "50": 0.985,
+      "75": 0.99,
+      "95": 0.995
+     },
+     "share_cells_fok_1": 0.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 0.3149,
+     "total_tokens": 15507518,
+     "token_cells": 275,
+     "prompt_tokens_mean": 138.8004,
+     "by_substrate": {
+      "c-native": {
+       "fok": 0.9835,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 0.9853,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 0.9837,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 0.9832,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 0.9857,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 0.9861,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 0.9836,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 0.9857,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 0.9828,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 0.9825,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 0.9837,
+       "n": 25
+      }
+     }
+    },
+    "jev-1.13": {
+     "fok": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "n_cells": 275,
+     "calls": 110000,
+     "cell_fok_quantiles": {
+      "5": 1.0,
+      "25": 1.0,
+      "50": 1.0,
+      "75": 1.0,
+      "95": 1.0
+     },
+     "share_cells_fok_1": 1.0,
+     "share_cells_fok_0": 0.0,
+     "parser_versions": [
+      "v1-strict"
+     ],
+     "cost_usd": 2.7273,
+     "total_tokens": 75914032,
+     "token_cells": 275,
+     "prompt_tokens_mean": 649.3452,
+     "by_substrate": {
+      "c-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "c-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "cpp-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "endojs-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "julia-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "python-wasm": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-native": {
+       "fok": 1.0,
+       "n": 25
+      },
+      "rust-wasm": {
+       "fok": 1.0,
+       "n": 25
+      }
+     }
+    }
+   }
+  }
+ },
+ "tests": {
+  "substrate": {
+   "schelling|contentless|gpt-5-nano": {
+    "p": 0.5902,
+    "range": 0.0038,
+    "min": 0.9825,
+    "max": 0.9863,
+    "q_bh": 1.0
+   },
+   "schelling|contentless|qwen-2.5-7b": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "schelling|contentless|llama-3.1-8b": {
+    "p": 0.7831,
+    "range": 0.0245,
+    "min": 0.5818,
+    "max": 0.6063,
+    "q_bh": 1.0
+   },
+   "schelling|contentless|mistral-nemo": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "schelling|contentless|jev-1.13": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "schelling|informed|gpt-5-nano": {
+    "p": 0.8011,
+    "range": 0.0002,
+    "min": 0.9998,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "schelling|informed|qwen-2.5-7b": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "schelling|informed|llama-3.1-8b": {
+    "p": 0.1264,
+    "range": 0.0358,
+    "min": 0.6102,
+    "max": 0.646,
+    "q_bh": 0.5057
+   },
+   "schelling|informed|mistral-nemo": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "schelling|informed|jev-1.13": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "zi|contentless|gpt-5-nano": {
+    "p": 0.2249,
+    "range": 0.0011,
+    "min": 0.9985,
+    "max": 0.9996,
+    "q_bh": 0.7496
+   },
+   "zi|contentless|qwen-2.5-7b": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "zi|contentless|llama-3.1-8b": {
+    "p": 0.0155,
+    "range": 0.0368,
+    "min": 0.5553,
+    "max": 0.5921,
+    "q_bh": 0.0689
+   },
+   "zi|contentless|mistral-nemo": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "zi|contentless|jev-1.13": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "zi|informed|gpt-5-nano": {
+    "p": 0.6057,
+    "range": 0.0148,
+    "min": 0.8655,
+    "max": 0.8803,
+    "q_bh": 1.0
+   },
+   "zi|informed|qwen-2.5-7b": {
+    "p": 0.001,
+    "range": 0.0131,
+    "min": 0.9738,
+    "max": 0.9869,
+    "q_bh": 0.0057
+   },
+   "zi|informed|llama-3.1-8b": {
+    "p": 0.0035,
+    "range": 0.0808,
+    "min": 0.2319,
+    "max": 0.3127,
+    "q_bh": 0.0175
+   },
+   "zi|informed|mistral-nemo": {
+    "p": 0.0005,
+    "range": 0.0152,
+    "min": 0.9727,
+    "max": 0.9879,
+    "q_bh": 0.0033
+   },
+   "zi|informed|jev-1.13": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "q_bh": 1.0
+   },
+   "dga|contentless|gpt-5-nano": {
+    "p": 0.0005,
+    "range": 0.1234,
+    "min": 0.8727,
+    "max": 0.9961,
+    "q_bh": 0.0033
+   },
+   "dga|contentless|qwen-2.5-7b": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "dga|contentless|llama-3.1-8b": {
+    "p": 0.0005,
+    "range": 0.0705,
+    "min": 0.5019,
+    "max": 0.5724,
+    "q_bh": 0.0033
+   },
+   "dga|contentless|mistral-nemo": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "dga|contentless|jev-1.13": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "dga|informed|gpt-5-nano": {
+    "p": 0.0005,
+    "range": 0.009,
+    "min": 0.9902,
+    "max": 0.9992,
+    "q_bh": 0.0033
+   },
+   "dga|informed|qwen-2.5-7b": {
+    "p": 1.0,
+    "range": 0.0001,
+    "min": 0.9999,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "dga|informed|llama-3.1-8b": {
+    "p": 0.0005,
+    "range": 0.0261,
+    "min": 0.9739,
+    "max": 1.0,
+    "q_bh": 0.0033
+   },
+   "dga|informed|mistral-nemo": {
+    "p": 0.0005,
+    "range": 0.0787,
+    "min": 0.9213,
+    "max": 1.0,
+    "q_bh": 0.0033
+   },
+   "dga|informed|jev-1.13": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|gpt-5-nano": {
+    "p": 0.7786,
+    "range": 0.005,
+    "min": 0.96,
+    "max": 0.965,
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|qwen-2.5-7b": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|llama-3.1-8b": {
+    "p": 0.1629,
+    "range": 0.0306,
+    "min": 0.523,
+    "max": 0.5536,
+    "q_bh": 0.5924
+   },
+   "sugarscape|contentless|mistral-nemo": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|jev-1.13": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|gpt-5-nano": {
+    "p": 0.5712,
+    "range": 0.0022,
+    "min": 0.9936,
+    "max": 0.9958,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|qwen-2.5-7b": {
+    "p": 0.6637,
+    "range": 0.0002,
+    "min": 0.9998,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|llama-3.1-8b": {
+    "p": 0.7496,
+    "range": 0.0004,
+    "min": 0.9996,
+    "max": 1.0,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|mistral-nemo": {
+    "p": 0.6372,
+    "range": 0.0036,
+    "min": 0.9825,
+    "max": 0.9861,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|jev-1.13": {
+    "p": 1.0,
+    "range": 0.0,
+    "min": 1.0,
+    "max": 1.0,
+    "q_bh": 1.0
+   }
+  },
+  "language": {
+   "schelling|contentless|gpt-5-nano": {
+    "p": 0.6347,
+    "by_lang": {
+     "python": 0.9842,
+     "c": 0.9836,
+     "cpp": 0.9839,
+     "rust": 0.9858,
+     "julia": 0.9841,
+     "endojs": 0.9843
+    },
+    "q_bh": 1.0
+   },
+   "schelling|contentless|qwen-2.5-7b": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "schelling|contentless|llama-3.1-8b": {
+    "p": 0.7341,
+    "by_lang": {
+     "python": 0.5919,
+     "c": 0.5989,
+     "cpp": 0.5923,
+     "rust": 0.5835,
+     "julia": 0.5915,
+     "endojs": 0.5903
+    },
+    "q_bh": 1.0
+   },
+   "schelling|contentless|mistral-nemo": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "schelling|contentless|jev-1.13": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|gpt-5-nano": {
+    "p": 0.9385,
+    "by_lang": {
+     "python": 0.9999,
+     "c": 0.9999,
+     "cpp": 0.9999,
+     "rust": 1.0,
+     "julia": 0.9999,
+     "endojs": 0.9999
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|qwen-2.5-7b": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|llama-3.1-8b": {
+    "p": 0.3018,
+    "by_lang": {
+     "python": 0.6149,
+     "c": 0.6287,
+     "cpp": 0.6258,
+     "rust": 0.6328,
+     "julia": 0.6415,
+     "endojs": 0.6351
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|mistral-nemo": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|jev-1.13": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "zi|contentless|gpt-5-nano": {
+    "p": 0.1799,
+    "by_lang": {
+     "python": 0.9995,
+     "c": 0.999,
+     "cpp": 0.9987,
+     "rust": 0.9992,
+     "julia": 0.9988,
+     "endojs": 0.9992
+    },
+    "q_bh": 1.0
+   },
+   "zi|contentless|qwen-2.5-7b": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "zi|contentless|llama-3.1-8b": {
+    "p": 0.8376,
+    "by_lang": {
+     "python": 0.5686,
+     "c": 0.5737,
+     "cpp": 0.576,
+     "rust": 0.5661,
+     "julia": 0.5682,
+     "endojs": 0.5676
+    },
+    "q_bh": 1.0
+   },
+   "zi|contentless|mistral-nemo": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "zi|contentless|jev-1.13": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "zi|informed|gpt-5-nano": {
+    "p": 0.5657,
+    "by_lang": {
+     "python": 0.8792,
+     "c": 0.8761,
+     "cpp": 0.8732,
+     "rust": 0.8742,
+     "julia": 0.8747,
+     "endojs": 0.8699
+    },
+    "q_bh": 1.0
+   },
+   "zi|informed|qwen-2.5-7b": {
+    "p": 0.1889,
+    "by_lang": {
+     "python": 0.9738,
+     "c": 0.9802,
+     "cpp": 0.9791,
+     "rust": 0.9806,
+     "julia": 0.9827,
+     "endojs": 0.9799
+    },
+    "q_bh": 1.0
+   },
+   "zi|informed|llama-3.1-8b": {
+    "p": 0.7081,
+    "by_lang": {
+     "python": 0.2755,
+     "c": 0.2884,
+     "cpp": 0.2848,
+     "rust": 0.2818,
+     "julia": 0.2646,
+     "endojs": 0.2802
+    },
+    "q_bh": 1.0
+   },
+   "zi|informed|mistral-nemo": {
+    "p": 0.2594,
+    "by_lang": {
+     "python": 0.9731,
+     "c": 0.9791,
+     "cpp": 0.9784,
+     "rust": 0.9781,
+     "julia": 0.9809,
+     "endojs": 0.9791
+    },
+    "q_bh": 1.0
+   },
+   "zi|informed|jev-1.13": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 0.0,
+     "c": 0.0,
+     "cpp": 0.0,
+     "rust": 0.0,
+     "julia": 0.0,
+     "endojs": 0.0
+    },
+    "q_bh": 1.0
+   },
+   "dga|contentless|gpt-5-nano": {
+    "p": 0.0005,
+    "by_lang": {
+     "python": 0.9675,
+     "c": 0.9202,
+     "cpp": 0.9215,
+     "rust": 0.9202,
+     "julia": 0.9212,
+     "endojs": 0.9816
+    },
+    "q_bh": 0.005
+   },
+   "dga|contentless|qwen-2.5-7b": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "dga|contentless|llama-3.1-8b": {
+    "p": 0.0005,
+    "by_lang": {
+     "python": 0.5159,
+     "c": 0.5128,
+     "cpp": 0.5063,
+     "rust": 0.5119,
+     "julia": 0.506,
+     "endojs": 0.5396
+    },
+    "q_bh": 0.005
+   },
+   "dga|contentless|mistral-nemo": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "dga|contentless|jev-1.13": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "dga|informed|gpt-5-nano": {
+    "p": 0.0035,
+    "by_lang": {
+     "python": 0.9921,
+     "c": 0.9955,
+     "cpp": 0.996,
+     "rust": 0.9944,
+     "julia": 0.9947,
+     "endojs": 0.993
+    },
+    "q_bh": 0.028
+   },
+   "dga|informed|qwen-2.5-7b": {
+    "p": 0.975,
+    "by_lang": {
+     "python": 0.9999,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "dga|informed|llama-3.1-8b": {
+    "p": 0.0005,
+    "by_lang": {
+     "python": 1.0,
+     "c": 0.9872,
+     "cpp": 0.9879,
+     "rust": 0.9891,
+     "julia": 0.9869,
+     "endojs": 0.9999
+    },
+    "q_bh": 0.005
+   },
+   "dga|informed|mistral-nemo": {
+    "p": 0.0005,
+    "by_lang": {
+     "python": 0.9275,
+     "c": 0.9607,
+     "cpp": 0.9622,
+     "rust": 0.9616,
+     "julia": 0.9772,
+     "endojs": 0.949
+    },
+    "q_bh": 0.005
+   },
+   "dga|informed|jev-1.13": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|gpt-5-nano": {
+    "p": 0.5112,
+    "by_lang": {
+     "python": 0.9609,
+     "c": 0.9609,
+     "cpp": 0.9638,
+     "rust": 0.9611,
+     "julia": 0.961,
+     "endojs": 0.9627
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|qwen-2.5-7b": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|llama-3.1-8b": {
+    "p": 0.2749,
+    "by_lang": {
+     "python": 0.549,
+     "c": 0.5388,
+     "cpp": 0.5292,
+     "rust": 0.5369,
+     "julia": 0.5367,
+     "endojs": 0.5532
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|mistral-nemo": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|jev-1.13": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|gpt-5-nano": {
+    "p": 0.4148,
+    "by_lang": {
+     "python": 0.9948,
+     "c": 0.9956,
+     "cpp": 0.9947,
+     "rust": 0.9946,
+     "julia": 0.995,
+     "endojs": 0.9939
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|qwen-2.5-7b": {
+    "p": 0.9055,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 0.9999
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|llama-3.1-8b": {
+    "p": 0.6057,
+    "by_lang": {
+     "python": 0.9999,
+     "c": 1.0,
+     "cpp": 0.9998,
+     "rust": 0.9998,
+     "julia": 0.9998,
+     "endojs": 0.9999
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|mistral-nemo": {
+    "p": 0.3358,
+    "by_lang": {
+     "python": 0.9828,
+     "c": 0.9844,
+     "cpp": 0.9835,
+     "rust": 0.9831,
+     "julia": 0.9847,
+     "endojs": 0.9859
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|jev-1.13": {
+    "p": 1.0,
+    "by_lang": {
+     "python": 1.0,
+     "c": 1.0,
+     "cpp": 1.0,
+     "rust": 1.0,
+     "julia": 1.0,
+     "endojs": 1.0
+    },
+    "q_bh": 1.0
+   }
+  },
+  "tooling": {
+   "schelling|contentless|gpt-5-nano": {
+    "native": 0.9841,
+    "wasm": 0.9846,
+    "diff_wasm_minus_native": 0.0005,
+    "ci95": [
+     -0.001,
+     0.0021
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.5277,
+    "per_lang": {
+     "c": {
+      "native": 0.9825,
+      "wasm": 0.9847
+     },
+     "cpp": {
+      "native": 0.9835,
+      "wasm": 0.9843
+     },
+     "rust": {
+      "native": 0.9852,
+      "wasm": 0.9863
+     },
+     "julia": {
+      "native": 0.9855,
+      "wasm": 0.9828
+     },
+     "endojs": {
+      "native": 0.9837,
+      "wasm": 0.985
+     }
+    },
+    "q_bh": 1.0
+   },
+   "schelling|contentless|qwen-2.5-7b": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "schelling|contentless|llama-3.1-8b": {
+    "native": 0.59,
+    "wasm": 0.5926,
+    "diff_wasm_minus_native": 0.0025,
+    "ci95": [
+     -0.0089,
+     0.0141
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.6667,
+    "per_lang": {
+     "c": {
+      "native": 0.6063,
+      "wasm": 0.5916
+     },
+     "cpp": {
+      "native": 0.5937,
+      "wasm": 0.5909
+     },
+     "rust": {
+      "native": 0.5818,
+      "wasm": 0.5852
+     },
+     "julia": {
+      "native": 0.5845,
+      "wasm": 0.5985
+     },
+     "endojs": {
+      "native": 0.5839,
+      "wasm": 0.5967
+     }
+    },
+    "q_bh": 1.0
+   },
+   "schelling|contentless|mistral-nemo": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "schelling|contentless|jev-1.13": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|gpt-5-nano": {
+    "native": 1.0,
+    "wasm": 0.9999,
+    "diff_wasm_minus_native": -0.0001,
+    "ci95": [
+     -0.0002,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.2929,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 0.9998
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 0.9998
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 0.9999
+     },
+     "endojs": {
+      "native": 0.9999,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 0.7321
+   },
+   "schelling|informed|qwen-2.5-7b": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|llama-3.1-8b": {
+    "native": 0.6334,
+    "wasm": 0.6321,
+    "diff_wasm_minus_native": -0.0013,
+    "ci95": [
+     -0.0135,
+     0.011
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.8536,
+    "per_lang": {
+     "c": {
+      "native": 0.627,
+      "wasm": 0.6304
+     },
+     "cpp": {
+      "native": 0.6102,
+      "wasm": 0.6413
+     },
+     "rust": {
+      "native": 0.6403,
+      "wasm": 0.6252
+     },
+     "julia": {
+      "native": 0.6435,
+      "wasm": 0.6396
+     },
+     "endojs": {
+      "native": 0.646,
+      "wasm": 0.6241
+     }
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|mistral-nemo": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "schelling|informed|jev-1.13": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "zi|contentless|gpt-5-nano": {
+    "native": 0.9988,
+    "wasm": 0.9992,
+    "diff_wasm_minus_native": 0.0003,
+    "ci95": [
+     -0.0001,
+     0.0007
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.1279,
+    "per_lang": {
+     "c": {
+      "native": 0.9988,
+      "wasm": 0.9993
+     },
+     "cpp": {
+      "native": 0.9985,
+      "wasm": 0.9989
+     },
+     "rust": {
+      "native": 0.9989,
+      "wasm": 0.9996
+     },
+     "julia": {
+      "native": 0.9987,
+      "wasm": 0.9989
+     },
+     "endojs": {
+      "native": 0.9993,
+      "wasm": 0.9991
+     }
+    },
+    "q_bh": 0.3655
+   },
+   "zi|contentless|qwen-2.5-7b": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "zi|contentless|llama-3.1-8b": {
+    "native": 0.581,
+    "wasm": 0.5596,
+    "diff_wasm_minus_native": -0.0214,
+    "ci95": [
+     -0.0314,
+     -0.0108
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0005,
+    "per_lang": {
+     "c": {
+      "native": 0.5921,
+      "wasm": 0.5553
+     },
+     "cpp": {
+      "native": 0.59,
+      "wasm": 0.562
+     },
+     "rust": {
+      "native": 0.5685,
+      "wasm": 0.5637
+     },
+     "julia": {
+      "native": 0.5753,
+      "wasm": 0.5611
+     },
+     "endojs": {
+      "native": 0.5792,
+      "wasm": 0.5561
+     }
+    },
+    "q_bh": 0.0025
+   },
+   "zi|contentless|mistral-nemo": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "zi|contentless|jev-1.13": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "zi|informed|gpt-5-nano": {
+    "native": 0.8715,
+    "wasm": 0.8757,
+    "diff_wasm_minus_native": 0.0043,
+    "ci95": [
+     -0.0008,
+     0.0095
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.1104,
+    "per_lang": {
+     "c": {
+      "native": 0.872,
+      "wasm": 0.8803
+     },
+     "cpp": {
+      "native": 0.8711,
+      "wasm": 0.8753
+     },
+     "rust": {
+      "native": 0.8735,
+      "wasm": 0.8749
+     },
+     "julia": {
+      "native": 0.8753,
+      "wasm": 0.874
+     },
+     "endojs": {
+      "native": 0.8655,
+      "wasm": 0.8742
+     }
+    },
+    "q_bh": 0.3655
+   },
+   "zi|informed|qwen-2.5-7b": {
+    "native": 0.9842,
+    "wasm": 0.9768,
+    "diff_wasm_minus_native": -0.0074,
+    "ci95": [
+     -0.0106,
+     -0.0042
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0005,
+    "per_lang": {
+     "c": {
+      "native": 0.9831,
+      "wasm": 0.9774
+     },
+     "cpp": {
+      "native": 0.9803,
+      "wasm": 0.978
+     },
+     "rust": {
+      "native": 0.9862,
+      "wasm": 0.9749
+     },
+     "julia": {
+      "native": 0.9869,
+      "wasm": 0.9784
+     },
+     "endojs": {
+      "native": 0.9844,
+      "wasm": 0.9754
+     }
+    },
+    "q_bh": 0.0025
+   },
+   "zi|informed|llama-3.1-8b": {
+    "native": 0.3018,
+    "wasm": 0.2581,
+    "diff_wasm_minus_native": -0.0438,
+    "ci95": [
+     -0.0612,
+     -0.0271
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0005,
+    "per_lang": {
+     "c": {
+      "native": 0.3127,
+      "wasm": 0.2642
+     },
+     "cpp": {
+      "native": 0.2981,
+      "wasm": 0.2714
+     },
+     "rust": {
+      "native": 0.3037,
+      "wasm": 0.26
+     },
+     "julia": {
+      "native": 0.2972,
+      "wasm": 0.2319
+     },
+     "endojs": {
+      "native": 0.2975,
+      "wasm": 0.2629
+     }
+    },
+    "q_bh": 0.0025
+   },
+   "zi|informed|mistral-nemo": {
+    "native": 0.9841,
+    "wasm": 0.9742,
+    "diff_wasm_minus_native": -0.01,
+    "ci95": [
+     -0.0129,
+     -0.0073
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0005,
+    "per_lang": {
+     "c": {
+      "native": 0.9817,
+      "wasm": 0.9766
+     },
+     "cpp": {
+      "native": 0.9835,
+      "wasm": 0.9733
+     },
+     "rust": {
+      "native": 0.9836,
+      "wasm": 0.9727
+     },
+     "julia": {
+      "native": 0.9879,
+      "wasm": 0.9739
+     },
+     "endojs": {
+      "native": 0.9839,
+      "wasm": 0.9743
+     }
+    },
+    "q_bh": 0.0025
+   },
+   "zi|informed|jev-1.13": {
+    "native": 0.0,
+    "wasm": 0.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 0.0,
+      "wasm": 0.0
+     },
+     "cpp": {
+      "native": 0.0,
+      "wasm": 0.0
+     },
+     "rust": {
+      "native": 0.0,
+      "wasm": 0.0
+     },
+     "julia": {
+      "native": 0.0,
+      "wasm": 0.0
+     },
+     "endojs": {
+      "native": 0.0,
+      "wasm": 0.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "dga|contentless|gpt-5-nano": {
+    "native": 0.9004,
+    "wasm": 0.9655,
+    "diff_wasm_minus_native": 0.0651,
+    "ci95": [
+     0.056,
+     0.0737
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0005,
+    "per_lang": {
+     "c": {
+      "native": 0.8727,
+      "wasm": 0.9677
+     },
+     "cpp": {
+      "native": 0.8766,
+      "wasm": 0.9664
+     },
+     "rust": {
+      "native": 0.8787,
+      "wasm": 0.9616
+     },
+     "julia": {
+      "native": 0.8778,
+      "wasm": 0.9646
+     },
+     "endojs": {
+      "native": 0.9961,
+      "wasm": 0.967
+     }
+    },
+    "q_bh": 0.0025
+   },
+   "dga|contentless|qwen-2.5-7b": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "dga|contentless|llama-3.1-8b": {
+    "native": 0.5202,
+    "wasm": 0.5104,
+    "diff_wasm_minus_native": -0.0098,
+    "ci95": [
+     -0.0182,
+     -0.0018
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0225,
+    "per_lang": {
+     "c": {
+      "native": 0.5184,
+      "wasm": 0.5071
+     },
+     "cpp": {
+      "native": 0.5022,
+      "wasm": 0.5105
+     },
+     "rust": {
+      "native": 0.5062,
+      "wasm": 0.5175
+     },
+     "julia": {
+      "native": 0.5019,
+      "wasm": 0.5101
+     },
+     "endojs": {
+      "native": 0.5724,
+      "wasm": 0.5069
+     }
+    },
+    "q_bh": 0.1
+   },
+   "dga|contentless|mistral-nemo": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "dga|contentless|jev-1.13": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "dga|informed|gpt-5-nano": {
+    "native": 0.9978,
+    "wasm": 0.9917,
+    "diff_wasm_minus_native": -0.0061,
+    "ci95": [
+     -0.0071,
+     -0.0051
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0005,
+    "per_lang": {
+     "c": {
+      "native": 0.9989,
+      "wasm": 0.9921
+     },
+     "cpp": {
+      "native": 0.9992,
+      "wasm": 0.9929
+     },
+     "rust": {
+      "native": 0.9987,
+      "wasm": 0.9902
+     },
+     "julia": {
+      "native": 0.9983,
+      "wasm": 0.9911
+     },
+     "endojs": {
+      "native": 0.9939,
+      "wasm": 0.9922
+     }
+    },
+    "q_bh": 0.0025
+   },
+   "dga|informed|qwen-2.5-7b": {
+    "native": 1.0,
+    "wasm": 0.9999,
+    "diff_wasm_minus_native": -0.0001,
+    "ci95": [
+     -0.0002,
+     -0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.1279,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 0.9999
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 0.9999
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 0.9999
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 0.9999
+     }
+    },
+    "q_bh": 0.3655
+   },
+   "dga|informed|llama-3.1-8b": {
+    "native": 0.9804,
+    "wasm": 0.9999,
+    "diff_wasm_minus_native": 0.0195,
+    "ci95": [
+     0.0173,
+     0.0219
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0005,
+    "per_lang": {
+     "c": {
+      "native": 0.9745,
+      "wasm": 0.9999
+     },
+     "cpp": {
+      "native": 0.9757,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 0.9783,
+      "wasm": 0.9999
+     },
+     "julia": {
+      "native": 0.9739,
+      "wasm": 0.9999
+     },
+     "endojs": {
+      "native": 0.9998,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 0.0025
+   },
+   "dga|informed|mistral-nemo": {
+    "native": 0.9941,
+    "wasm": 0.9302,
+    "diff_wasm_minus_native": -0.0639,
+    "ci95": [
+     -0.0681,
+     -0.0596
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0005,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 0.9213
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 0.9244
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 0.9231
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 0.9544
+     },
+     "endojs": {
+      "native": 0.9704,
+      "wasm": 0.9277
+     }
+    },
+    "q_bh": 0.0025
+   },
+   "dga|informed|jev-1.13": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|gpt-5-nano": {
+    "native": 0.9625,
+    "wasm": 0.9613,
+    "diff_wasm_minus_native": -0.0011,
+    "ci95": [
+     -0.0035,
+     0.0012
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.3338,
+    "per_lang": {
+     "c": {
+      "native": 0.9616,
+      "wasm": 0.9603
+     },
+     "cpp": {
+      "native": 0.965,
+      "wasm": 0.9626
+     },
+     "rust": {
+      "native": 0.9618,
+      "wasm": 0.9604
+     },
+     "julia": {
+      "native": 0.962,
+      "wasm": 0.96
+     },
+     "endojs": {
+      "native": 0.962,
+      "wasm": 0.9634
+     }
+    },
+    "q_bh": 0.7855
+   },
+   "sugarscape|contentless|qwen-2.5-7b": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|llama-3.1-8b": {
+    "native": 0.5371,
+    "wasm": 0.5408,
+    "diff_wasm_minus_native": 0.0036,
+    "ci95": [
+     -0.0083,
+     0.0164
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.5997,
+    "per_lang": {
+     "c": {
+      "native": 0.534,
+      "wasm": 0.5436
+     },
+     "cpp": {
+      "native": 0.5244,
+      "wasm": 0.534
+     },
+     "rust": {
+      "native": 0.5233,
+      "wasm": 0.5505
+     },
+     "julia": {
+      "native": 0.5504,
+      "wasm": 0.523
+     },
+     "endojs": {
+      "native": 0.5536,
+      "wasm": 0.5527
+     }
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|mistral-nemo": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|jev-1.13": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|gpt-5-nano": {
+    "native": 0.9943,
+    "wasm": 0.9952,
+    "diff_wasm_minus_native": 0.0009,
+    "ci95": [
+     -0.0001,
+     0.0018
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.08,
+    "per_lang": {
+     "c": {
+      "native": 0.9953,
+      "wasm": 0.9958
+     },
+     "cpp": {
+      "native": 0.9939,
+      "wasm": 0.9954
+     },
+     "rust": {
+      "native": 0.9942,
+      "wasm": 0.995
+     },
+     "julia": {
+      "native": 0.9946,
+      "wasm": 0.9955
+     },
+     "endojs": {
+      "native": 0.9936,
+      "wasm": 0.9942
+     }
+    },
+    "q_bh": 0.2908
+   },
+   "sugarscape|informed|qwen-2.5-7b": {
+    "native": 0.9999,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0001,
+    "ci95": [
+     0.0,
+     0.0002
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.0615,
+    "per_lang": {
+     "c": {
+      "native": 0.9999,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 0.9999,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 0.9999,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 0.9998,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 0.2459
+   },
+   "sugarscape|informed|llama-3.1-8b": {
+    "native": 0.9998,
+    "wasm": 0.9998,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     -0.0001,
+     0.0002
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.8136,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 0.9999
+     },
+     "cpp": {
+      "native": 0.9998,
+      "wasm": 0.9998
+     },
+     "rust": {
+      "native": 0.9998,
+      "wasm": 0.9997
+     },
+     "julia": {
+      "native": 0.9996,
+      "wasm": 0.9999
+     },
+     "endojs": {
+      "native": 0.9998,
+      "wasm": 0.9999
+     }
+    },
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|mistral-nemo": {
+    "native": 0.9838,
+    "wasm": 0.9848,
+    "diff_wasm_minus_native": 0.001,
+    "ci95": [
+     -0.0008,
+     0.0027
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 0.2749,
+    "per_lang": {
+     "c": {
+      "native": 0.9835,
+      "wasm": 0.9853
+     },
+     "cpp": {
+      "native": 0.9837,
+      "wasm": 0.9832
+     },
+     "rust": {
+      "native": 0.9825,
+      "wasm": 0.9837
+     },
+     "julia": {
+      "native": 0.9836,
+      "wasm": 0.9857
+     },
+     "endojs": {
+      "native": 0.9857,
+      "wasm": 0.9861
+     }
+    },
+    "q_bh": 0.7321
+   },
+   "sugarscape|informed|jev-1.13": {
+    "native": 1.0,
+    "wasm": 1.0,
+    "diff_wasm_minus_native": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_native": 125,
+    "n_wasm": 125,
+    "p": 1.0,
+    "per_lang": {
+     "c": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "cpp": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "rust": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "julia": {
+      "native": 1.0,
+      "wasm": 1.0
+     },
+     "endojs": {
+      "native": 1.0,
+      "wasm": 1.0
+     }
+    },
+    "q_bh": 1.0
+   }
+  },
+  "regime": {
+   "schelling|gpt-5-nano": {
+    "contentless": 0.9843,
+    "informed": 0.9999,
+    "delta": 0.0156,
+    "ci95": [
+     0.0148,
+     0.0163
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "schelling|qwen-2.5-7b": {
+    "contentless": 1.0,
+    "informed": 1.0,
+    "delta": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 1.0,
+    "q_bh": 1.0
+   },
+   "schelling|llama-3.1-8b": {
+    "contentless": 0.5914,
+    "informed": 0.6311,
+    "delta": 0.0398,
+    "ci95": [
+     0.0317,
+     0.0475
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "schelling|mistral-nemo": {
+    "contentless": 1.0,
+    "informed": 1.0,
+    "delta": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 1.0,
+    "q_bh": 1.0
+   },
+   "schelling|jev-1.13": {
+    "contentless": 1.0,
+    "informed": 1.0,
+    "delta": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 1.0,
+    "q_bh": 1.0
+   },
+   "zi|gpt-5-nano": {
+    "contentless": 0.999,
+    "informed": 0.8741,
+    "delta": -0.1249,
+    "ci95": [
+     -0.1274,
+     -0.1224
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "zi|qwen-2.5-7b": {
+    "contentless": 1.0,
+    "informed": 0.9799,
+    "delta": -0.0201,
+    "ci95": [
+     -0.0217,
+     -0.0185
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "zi|llama-3.1-8b": {
+    "contentless": 0.5702,
+    "informed": 0.2796,
+    "delta": -0.2906,
+    "ci95": [
+     -0.3012,
+     -0.28
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "zi|mistral-nemo": {
+    "contentless": 1.0,
+    "informed": 0.9786,
+    "delta": -0.0214,
+    "ci95": [
+     -0.0229,
+     -0.0199
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "zi|jev-1.13": {
+    "contentless": 1.0,
+    "informed": 0.0,
+    "delta": -1.0,
+    "ci95": [
+     -1.0,
+     -1.0
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "dga|gpt-5-nano": {
+    "contentless": 0.9361,
+    "informed": 0.9945,
+    "delta": 0.0584,
+    "ci95": [
+     0.0529,
+     0.0643
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "dga|qwen-2.5-7b": {
+    "contentless": 1.0,
+    "informed": 1.0,
+    "delta": -0.0,
+    "ci95": [
+     -0.0001,
+     -0.0
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0665,
+    "q_bh": 0.092
+   },
+   "dga|llama-3.1-8b": {
+    "contentless": 0.5154,
+    "informed": 0.9911,
+    "delta": 0.4757,
+    "ci95": [
+     0.4714,
+     0.48
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "dga|mistral-nemo": {
+    "contentless": 1.0,
+    "informed": 0.959,
+    "delta": -0.041,
+    "ci95": [
+     -0.0452,
+     -0.0369
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "dga|jev-1.13": {
+    "contentless": 1.0,
+    "informed": 1.0,
+    "delta": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 1.0,
+    "q_bh": 1.0
+   },
+   "sugarscape|gpt-5-nano": {
+    "contentless": 0.9618,
+    "informed": 0.9948,
+    "delta": 0.0329,
+    "ci95": [
+     0.0318,
+     0.0341
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "sugarscape|qwen-2.5-7b": {
+    "contentless": 1.0,
+    "informed": 1.0,
+    "delta": -0.0,
+    "ci95": [
+     -0.0001,
+     -0.0
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.069,
+    "q_bh": 0.092
+   },
+   "sugarscape|llama-3.1-8b": {
+    "contentless": 0.5399,
+    "informed": 0.9998,
+    "delta": 0.46,
+    "ci95": [
+     0.4533,
+     0.4657
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "sugarscape|mistral-nemo": {
+    "contentless": 1.0,
+    "informed": 0.9842,
+    "delta": -0.0158,
+    "ci95": [
+     -0.0167,
+     -0.015
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 0.0005,
+    "q_bh": 0.0008
+   },
+   "sugarscape|jev-1.13": {
+    "contentless": 1.0,
+    "informed": 1.0,
+    "delta": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n_informed": 275,
+    "n_contentless": 275,
+    "p": 1.0,
+    "q_bh": 1.0
+   }
+  }
+ },
+ "integrity": {
+  "port_equivalence": {
+   "schelling|contentless": {
+    "python-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9162,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 48.0
+    },
+    "c-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9153,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 48.0
+    },
+    "cpp-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.915,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 48.0
+    },
+    "rust-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9143,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 48.0
+    },
+    "endojs-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9147,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 48.0
+    },
+    "julia-wasm": {
+     "host": "julia-wasm-host",
+     "metric_mean": 0.9162,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 48.0
+    },
+    "c-native": {
+     "host": "native-host",
+     "metric_mean": 0.9241,
+     "decisions_mean": 1002,
+     "prompt_tokens_mean": 48.0
+    },
+    "cpp-native": {
+     "host": "native-host",
+     "metric_mean": 0.9262,
+     "decisions_mean": 984,
+     "prompt_tokens_mean": 48.0
+    },
+    "rust-native": {
+     "host": "native-host",
+     "metric_mean": 0.9233,
+     "decisions_mean": 1008,
+     "prompt_tokens_mean": 48.0
+    },
+    "julia-native": {
+     "host": "native-host",
+     "metric_mean": 0.9235,
+     "decisions_mean": 960,
+     "prompt_tokens_mean": 48.0
+    },
+    "endojs-native": {
+     "host": "native-host",
+     "metric_mean": 0.9247,
+     "decisions_mean": 1001,
+     "prompt_tokens_mean": 48.0
+    }
+   },
+   "schelling|informed": {
+    "python-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9162,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 150.0
+    },
+    "c-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9115,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 150.0
+    },
+    "cpp-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9144,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 150.0
+    },
+    "rust-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9156,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 150.0
+    },
+    "endojs-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 0.9167,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 150.0
+    },
+    "julia-wasm": {
+     "host": "julia-wasm-host",
+     "metric_mean": 0.9143,
+     "decisions_mean": 28800,
+     "prompt_tokens_mean": 150.0
+    },
+    "c-native": {
+     "host": "native-host",
+     "metric_mean": 0.9118,
+     "decisions_mean": 451,
+     "prompt_tokens_mean": 150.0
+    },
+    "cpp-native": {
+     "host": "native-host",
+     "metric_mean": 0.914,
+     "decisions_mean": 420,
+     "prompt_tokens_mean": 150.0
+    },
+    "rust-native": {
+     "host": "native-host",
+     "metric_mean": 0.9124,
+     "decisions_mean": 420,
+     "prompt_tokens_mean": 150.0
+    },
+    "julia-native": {
+     "host": "native-host",
+     "metric_mean": 0.9138,
+     "decisions_mean": 426,
+     "prompt_tokens_mean": 150.0
+    },
+    "endojs-native": {
+     "host": "native-host",
+     "metric_mean": 0.9107,
+     "decisions_mean": 423,
+     "prompt_tokens_mean": 150.0
+    }
+   },
+   "zi|contentless": {
+    "python-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 102.5938,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": null
+    },
+    "c-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 102.3678,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": null
+    },
+    "cpp-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 102.5793,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": null
+    },
+    "rust-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 102.6339,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": null
+    },
+    "endojs-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 102.462,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": null
+    },
+    "julia-wasm": {
+     "host": "julia-wasm-host",
+     "metric_mean": 102.5462,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": null
+    },
+    "c-native": {
+     "host": "native-host",
+     "metric_mean": 103.9947,
+     "decisions_mean": 146280,
+     "prompt_tokens_mean": null
+    },
+    "cpp-native": {
+     "host": "native-host",
+     "metric_mean": 104.0085,
+     "decisions_mean": 146142,
+     "prompt_tokens_mean": null
+    },
+    "rust-native": {
+     "host": "native-host",
+     "metric_mean": 104.1461,
+     "decisions_mean": 145891,
+     "prompt_tokens_mean": null
+    },
+    "julia-native": {
+     "host": "native-host",
+     "metric_mean": 103.5233,
+     "decisions_mean": 146351,
+     "prompt_tokens_mean": null
+    },
+    "endojs-native": {
+     "host": "native-host",
+     "metric_mean": 103.8576,
+     "decisions_mean": 146026,
+     "prompt_tokens_mean": null
+    }
+   },
+   "zi|informed": {
+    "python-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 106.3139,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": 78.5619
+    },
+    "c-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 105.7774,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": 78.51
+    },
+    "cpp-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 105.8026,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": 78.5591
+    },
+    "rust-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 106.0885,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": 78.5217
+    },
+    "endojs-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 105.9335,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": 78.513
+    },
+    "julia-wasm": {
+     "host": "julia-wasm-host",
+     "metric_mean": 105.6188,
+     "decisions_mean": 1600,
+     "prompt_tokens_mean": 78.524
+    },
+    "c-native": {
+     "host": "native-host",
+     "metric_mean": 104.0279,
+     "decisions_mean": 146229,
+     "prompt_tokens_mean": 78.5739
+    },
+    "cpp-native": {
+     "host": "native-host",
+     "metric_mean": 104.2508,
+     "decisions_mean": 146587,
+     "prompt_tokens_mean": 78.6043
+    },
+    "rust-native": {
+     "host": "native-host",
+     "metric_mean": 104.3061,
+     "decisions_mean": 145829,
+     "prompt_tokens_mean": 78.545
+    },
+    "julia-native": {
+     "host": "native-host",
+     "metric_mean": 104.3485,
+     "decisions_mean": 146068,
+     "prompt_tokens_mean": 78.625
+    },
+    "endojs-native": {
+     "host": "native-host",
+     "metric_mean": 104.1788,
+     "decisions_mean": 146607,
+     "prompt_tokens_mean": 78.5905
+    }
+   },
+   "dga|contentless": {
+    "python-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1649.6,
+     "decisions_mean": 30320,
+     "prompt_tokens_mean": null
+    },
+    "c-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1636.2,
+     "decisions_mean": 28742,
+     "prompt_tokens_mean": null
+    },
+    "cpp-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1616.2,
+     "decisions_mean": 28735,
+     "prompt_tokens_mean": null
+    },
+    "rust-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1607.32,
+     "decisions_mean": 30237,
+     "prompt_tokens_mean": null
+    },
+    "endojs-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1637.88,
+     "decisions_mean": 30200,
+     "prompt_tokens_mean": null
+    },
+    "julia-wasm": {
+     "host": "julia-wasm-host",
+     "metric_mean": 41.84,
+     "decisions_mean": 2944,
+     "prompt_tokens_mean": null
+    },
+    "c-native": {
+     "host": "native-host",
+     "metric_mean": 117.48,
+     "decisions_mean": 18203,
+     "prompt_tokens_mean": null
+    },
+    "cpp-native": {
+     "host": "native-host",
+     "metric_mean": 116.76,
+     "decisions_mean": 18240,
+     "prompt_tokens_mean": null
+    },
+    "rust-native": {
+     "host": "native-host",
+     "metric_mean": 115.48,
+     "decisions_mean": 18118,
+     "prompt_tokens_mean": null
+    },
+    "julia-native": {
+     "host": "native-host",
+     "metric_mean": 119.72,
+     "decisions_mean": 18174,
+     "prompt_tokens_mean": null
+    },
+    "endojs-native": {
+     "host": "native-host",
+     "metric_mean": 60.6,
+     "decisions_mean": 4672,
+     "prompt_tokens_mean": null
+    }
+   },
+   "dga|informed": {
+    "python-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1667.76,
+     "decisions_mean": 28236,
+     "prompt_tokens_mean": 213.316
+    },
+    "c-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1661.24,
+     "decisions_mean": 29454,
+     "prompt_tokens_mean": 213.272
+    },
+    "cpp-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1603.16,
+     "decisions_mean": 29860,
+     "prompt_tokens_mean": 213.0
+    },
+    "rust-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1573.68,
+     "decisions_mean": 28679,
+     "prompt_tokens_mean": 213.376
+    },
+    "endojs-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 1658.08,
+     "decisions_mean": 30263,
+     "prompt_tokens_mean": 213.252
+    },
+    "julia-wasm": {
+     "host": "julia-wasm-host",
+     "metric_mean": 47.0,
+     "decisions_mean": 2947,
+     "prompt_tokens_mean": 204.352
+    },
+    "c-native": {
+     "host": "native-host",
+     "metric_mean": 119.44,
+     "decisions_mean": 18229,
+     "prompt_tokens_mean": 90.032
+    },
+    "cpp-native": {
+     "host": "native-host",
+     "metric_mean": 118.68,
+     "decisions_mean": 18208,
+     "prompt_tokens_mean": 89.932
+    },
+    "rust-native": {
+     "host": "native-host",
+     "metric_mean": 118.56,
+     "decisions_mean": 18138,
+     "prompt_tokens_mean": 90.26
+    },
+    "julia-native": {
+     "host": "native-host",
+     "metric_mean": 114.08,
+     "decisions_mean": 18150,
+     "prompt_tokens_mean": 90.256
+    },
+    "endojs-native": {
+     "host": "native-host",
+     "metric_mean": 59.8,
+     "decisions_mean": 4628,
+     "prompt_tokens_mean": 193.824
+    }
+   },
+   "sugarscape|contentless": {
+    "python-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 252.76,
+     "decisions_mean": 12034,
+     "prompt_tokens_mean": 49.244
+    },
+    "c-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 252.96,
+     "decisions_mean": 12031,
+     "prompt_tokens_mean": 49.252
+    },
+    "cpp-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 254.0,
+     "decisions_mean": 12058,
+     "prompt_tokens_mean": 49.244
+    },
+    "rust-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 253.28,
+     "decisions_mean": 12042,
+     "prompt_tokens_mean": 49.24
+    },
+    "endojs-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 254.4,
+     "decisions_mean": 12074,
+     "prompt_tokens_mean": 49.244
+    },
+    "julia-wasm": {
+     "host": "julia-wasm-host",
+     "metric_mean": 253.0,
+     "decisions_mean": 12049,
+     "prompt_tokens_mean": 49.256
+    },
+    "c-native": {
+     "host": "native-host",
+     "metric_mean": 253.0,
+     "decisions_mean": 12023,
+     "prompt_tokens_mean": 49.272
+    },
+    "cpp-native": {
+     "host": "native-host",
+     "metric_mean": 252.92,
+     "decisions_mean": 12011,
+     "prompt_tokens_mean": 49.264
+    },
+    "rust-native": {
+     "host": "native-host",
+     "metric_mean": 255.96,
+     "decisions_mean": 12125,
+     "prompt_tokens_mean": 49.272
+    },
+    "julia-native": {
+     "host": "native-host",
+     "metric_mean": 257.36,
+     "decisions_mean": 12151,
+     "prompt_tokens_mean": 49.268
+    },
+    "endojs-native": {
+     "host": "native-host",
+     "metric_mean": 254.44,
+     "decisions_mean": 12084,
+     "prompt_tokens_mean": 49.248
+    }
+   },
+   "sugarscape|informed": {
+    "python-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 253.1379,
+     "decisions_mean": 12057,
+     "prompt_tokens_mean": 163.768
+    },
+    "c-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 254.6786,
+     "decisions_mean": 12099,
+     "prompt_tokens_mean": 163.96
+    },
+    "cpp-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 253.1667,
+     "decisions_mean": 12066,
+     "prompt_tokens_mean": 163.744
+    },
+    "rust-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 253.3704,
+     "decisions_mean": 12058,
+     "prompt_tokens_mean": 163.552
+    },
+    "endojs-wasm": {
+     "host": "wasm-host",
+     "metric_mean": 253.2963,
+     "decisions_mean": 12072,
+     "prompt_tokens_mean": 163.744
+    },
+    "julia-wasm": {
+     "host": "julia-wasm-host",
+     "metric_mean": 253.9688,
+     "decisions_mean": 12094,
+     "prompt_tokens_mean": 163.988
+    },
+    "c-native": {
+     "host": "native-host",
+     "metric_mean": 254.7857,
+     "decisions_mean": 12091,
+     "prompt_tokens_mean": 165.52
+    },
+    "cpp-native": {
+     "host": "native-host",
+     "metric_mean": 252.6071,
+     "decisions_mean": 12061,
+     "prompt_tokens_mean": 164.86
+    },
+    "rust-native": {
+     "host": "native-host",
+     "metric_mean": 255.1481,
+     "decisions_mean": 12121,
+     "prompt_tokens_mean": 165.636
+    },
+    "julia-native": {
+     "host": "native-host",
+     "metric_mean": 257.25,
+     "decisions_mean": 12180,
+     "prompt_tokens_mean": 165.024
+    },
+    "endojs-native": {
+     "host": "native-host",
+     "metric_mean": 253.3667,
+     "decisions_mean": 12065,
+     "prompt_tokens_mean": 163.904
+    }
+   }
+  },
+  "corrected": {},
+  "regime_by_host": {
+   "schelling|gpt-5-nano": {
+    "native-host": {
+     "contentless": 0.9841,
+     "informed": 1.0,
+     "delta": 0.0159,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 0.9849,
+     "informed": 0.9999,
+     "delta": 0.015,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 0.9828,
+     "informed": 0.9999,
+     "delta": 0.0171,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "schelling|qwen-2.5-7b": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "schelling|llama-3.1-8b": {
+    "native-host": {
+     "contentless": 0.59,
+     "informed": 0.6334,
+     "delta": 0.0434,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 0.5913,
+     "informed": 0.6272,
+     "delta": 0.0359,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 0.5985,
+     "informed": 0.6396,
+     "delta": 0.0411,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "schelling|mistral-nemo": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "schelling|jev-1.13": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "zi|gpt-5-nano": {
+    "native-host": {
+     "contentless": 0.9988,
+     "informed": 0.8715,
+     "delta": -0.1274,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 0.9993,
+     "informed": 0.8768,
+     "delta": -0.1225,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 0.9989,
+     "informed": 0.874,
+     "delta": -0.1249,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "zi|qwen-2.5-7b": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 0.9842,
+     "delta": -0.0158,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.9759,
+     "delta": -0.0241,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.9784,
+     "delta": -0.0216,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "zi|llama-3.1-8b": {
+    "native-host": {
+     "contentless": 0.581,
+     "informed": 0.3018,
+     "delta": -0.2792,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 0.5611,
+     "informed": 0.2668,
+     "delta": -0.2943,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 0.5611,
+     "informed": 0.2319,
+     "delta": -0.3292,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "zi|mistral-nemo": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 0.9841,
+     "delta": -0.0159,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.974,
+     "delta": -0.026,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.9739,
+     "delta": -0.0261,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "zi|jev-1.13": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 0.0,
+     "delta": -1.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.0,
+     "delta": -1.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.0,
+     "delta": -1.0,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "dga|gpt-5-nano": {
+    "native-host": {
+     "contentless": 0.9004,
+     "informed": 0.9978,
+     "delta": 0.0974,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 0.966,
+     "informed": 0.9919,
+     "delta": 0.0259,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 0.9646,
+     "informed": 0.9911,
+     "delta": 0.0265,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "dga|qwen-2.5-7b": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.9999,
+     "delta": -0.0001,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "dga|llama-3.1-8b": {
+    "native-host": {
+     "contentless": 0.5202,
+     "informed": 0.9804,
+     "delta": 0.4602,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 0.5116,
+     "informed": 1.0,
+     "delta": 0.4884,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 0.5101,
+     "informed": 0.9999,
+     "delta": 0.4898,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "dga|mistral-nemo": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 0.9941,
+     "delta": -0.0059,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.9248,
+     "delta": -0.0752,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.9544,
+     "delta": -0.0456,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "dga|jev-1.13": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "sugarscape|gpt-5-nano": {
+    "native-host": {
+     "contentless": 0.9625,
+     "informed": 0.9943,
+     "delta": 0.0318,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 0.9615,
+     "informed": 0.995,
+     "delta": 0.0335,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 0.96,
+     "informed": 0.9955,
+     "delta": 0.0355,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "sugarscape|qwen-2.5-7b": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 0.9999,
+     "delta": -0.0001,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "sugarscape|llama-3.1-8b": {
+    "native-host": {
+     "contentless": 0.5371,
+     "informed": 0.9998,
+     "delta": 0.4627,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 0.546,
+     "informed": 0.9998,
+     "delta": 0.4539,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 0.523,
+     "informed": 0.9999,
+     "delta": 0.4769,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "sugarscape|mistral-nemo": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 0.9838,
+     "delta": -0.0162,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.9842,
+     "delta": -0.0158,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 0.9857,
+     "delta": -0.0143,
+     "n": [
+      25,
+      25
+     ]
+    }
+   },
+   "sugarscape|jev-1.13": {
+    "native-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      125,
+      125
+     ]
+    },
+    "julia-wasm-host": {
+     "contentless": 1.0,
+     "informed": 1.0,
+     "delta": 0.0,
+     "n": [
+      25,
+      25
+     ]
+    }
+   }
+  }
+ },
+ "power_sugarscape_contentless_substrate": {
+  "method": "shift one random substrate by d; permutation test (300 perms); p<0.05; 300 replicates; seed 20261002",
+  "power": {
+   "llama-3.1-8b": {
+    "0.02": 0.41,
+    "0.04": 0.8533,
+    "0.06": 1.0
+   },
+   "gpt-5-nano": {
+    "0.02": 1.0,
+    "0.04": 1.0,
+    "0.06": 1.0
+   }
+  }
+ },
+ "totals": {
+  "cells_run": 11000,
+  "cells": 11000,
+  "calls": 4394634,
+  "cost_usd_canonical_cells": 189.38
+ }
+}

@@ -1,5 +1,13 @@
 # Why llama-3.1-8b Scores Higher on WASM than Native: A Response-Parser Artifact
 
+> **Update 2026-10-01 — see report #16.** The llama figures here (≈ 0.85 on every substrate) come from
+> `paid-schelling-llama-v1`, which ran with the backend's earlier default of `temperature=0.7` (see §7). The
+> final battery reran llama at temperature 0 (`paid-schelling-llama-t0-rich`), where schelling · informed is
+> 0.631. The runs also differ in date, so the cause of the drop is not established. The parser fix stands. The claim that
+> `format_ok` is now "genuinely cross-substrate comparable" needs qualifying: hosts sample decisions at
+> different rates (report #16 §5, I-3), and the non-llama schelling cells are incomplete on the old parser
+> (I-4).
+
 **Project:** LLMWorkflowReliabilityABM — multi-substrate ABM/LLM reliability battery
 **Date:** 2026-09-24
 **Author:** james@visualknowledge.us (analysis run under Claude)

@@ -1,6 +1,13 @@
 # The Prompt-Content Axis — Contentless vs Informed Decision Prompts
 
 **Project:** LLMWorkflowReliabilityABM · **Date:** 2026-09-28 · **Author:** jlcatonjr@gmail.com (under Claude)
+> **Update 2026-10-01 — see report #16.** The node informed dga and sugarscape runs are now complete. The
+> hypothesised direction is confirmed on every host path, with confounds stated (sub-type is confounded with
+> seam, answer type and an 8-token output cap). The expectation below that the ceiling models are
+> regime-invariant does not hold: gpt-5-nano loses 0.125 on role-framed zi. Figures in §4 and §6 are
+> superseded by report #16 §4.2. §5.6 (jev invariant at 1.000) is also superseded: jev scores 0.000 on zi ·
+> informed, and its scores reflect its adapter, not the model (report #16 §5, I-5).
+
 **Status:** methodology + evaluation-framework decision. The framework decision is firm; the empirical
 "direction-dependent" finding is **preliminary and awaiting same-path confirmation** (see §4, §9).
 **Written for:** the research team deciding how to evaluate battery results and structure future work.

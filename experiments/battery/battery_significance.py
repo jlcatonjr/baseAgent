@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""Axis-by-axis significance analysis of the two-regime LLM battery (report #16).
+
+Recomputes every figure in report #16 from per-cell results, using the SAME source mapping, dedupe and
+usability rule as the dashboard aggregator (refresh_dashboard.py), so the report and the dashboard
+cannot drift apart.
+
+Axes analysed: seam, prompt regime (contentless vs informed), model, language, tooling (native vs WASM).
+
+Statistics
+  - pooled format_ok  = sum(fok_i * llm_calls_i) / sum(llm_calls_i)   (per-call rate, as the dashboard)
+  - 95% CI            = cell-level percentile bootstrap (cells are the independent unit; calls within a
+                        cell share a seed/world and are not independent)
+  - axis effect tests = permutation tests on cell-level format_ok (label shuffles within a block/model)
+  - multiplicity      = Benjamini-Hochberg within each test family (substrate, language, tooling, regime)
+
+Usage: python3 experiments/battery/battery_significance.py [--repo PATH] [--boot N] [--perm N]
+Writes: Projects/LLMWorkflowReliabilityABM/data/battery-significance-analysis.json
+"""
+import argparse
+import json
+import os
+from collections import defaultdict
+
+import numpy as np
+
+SEAMS = ["schelling", "zi", "dga", "sugarscape"]
+REGIMES = ["contentless", "informed"]
+MODELS = ["gpt-5-nano", "qwen-2.5-7b", "llama-3.1-8b", "mistral-nemo", "jev-1.13"]
+LANGS = ["python", "c", "cpp", "rust", "julia", "endojs"]
+PAIRED_LANGS = ["c", "cpp", "rust", "julia", "endojs"]   # python has no node-native substrate
+
+# The single source mapping, imported by refresh_dashboard.py. The first directory listed claims each model it
+# contains; later directories fill only the remaining models.
+# 2026-10-02 reruns (tmp/by-week/2026-W40/battery-reruns.plan.md):
+#   - schelling informed: the non-llama models move from paid-schelling-rich (pre-v1 parser, temperature 0.7,
+#     coverage gaps) to paid-schelling-clean-rich-t0.
+#   - schelling contentless: qwen and mistral move to paid-schelling-clean-minimal-t0 (temperature 0); gpt and
+#     jev stay in paid-schelling-clean-minimal-v1 (temperature does not apply to them).
+SOURCES = {
+    ("schelling", "contentless"): ["paid-schelling-llama-t0-minimal", "paid-schelling-clean-minimal-t0",
+                                   "paid-schelling-clean-minimal-v1"],
+    ("schelling", "informed"): ["paid-schelling-llama-t0-rich", "paid-schelling-clean-rich-t0"],
+    ("zi", "contentless"): ["paid-zi-v1"],
+    ("zi", "informed"): ["paid-zi-nodeup"],
+    ("dga", "contentless"): ["paid-dga-v1"],
+    ("dga", "informed"): ["paid-dga-nodeup"],
+    ("sugarscape", "contentless"): ["paid-sugarscape-contentless"],
+    ("sugarscape", "informed"): ["paid-sugarscape-nodeup"],
+}
+
+
+# A "substrate" is language x tooling x HOST PATH. paid_cell.mjs routes substrates to three different hosts,
+# and the host decides which decision states are offered to the LLM (and, for dga, the ports simulate
+# differently). Grouping by host path is what makes cross-substrate comparisons interpretable.
+HOST_PATH = {
+    "python-wasm": "wasm-host", "c-wasm": "wasm-host", "cpp-wasm": "wasm-host", "rust-wasm": "wasm-host",
+    "endojs-wasm": "wasm-host",                      # model-hosts.mjs (in-process, transpiled guests)
+    "julia-wasm": "julia-wasm-host",                 # julia_wasm_host.mjs
+    "c-native": "native-host", "cpp-native": "native-host", "rust-native": "native-host",
+    "julia-native": "native-host", "endojs-native": "native-host",   # native_augmented_host.mjs (stdio)
+}
+
+# Known-contaminated (seam, regime) -> substrates, excluded from every figure.
+# Empty since 2026-10-01: the julia-wasm sugarscape-contentless cells that received the informed prompt (I-1)
+# were fixed (27f7c24), quarantined to runs.quarantine-20261001.jsonl and rerun; a julia-native bridge showed
+# no date drift. Add an entry here if a new contamination is found.
+CONTAMINATED = {}
+
+
+def usable(r):
+    return (r.get("format_ok") is not None and bool(r.get("llm_calls"))
+            and r.get("substrate") != "python-native")
+
+
+def read_rows(path):
+    if not os.path.exists(path):
+        return []
+    out = []
+    with open(path) as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return out
+
+
+def load_block(inloop, seam, regime, exclude_contaminated=True):
+    """Return (cells, provenance). cells: list of dicts, one per distinct (substrate, model, seed).
+    Contaminated substrates (CONTAMINATED) are dropped unless exclude_contaminated=False."""
+    cells, prov, claimed = [], {}, set()
+    bad = CONTAMINATED.get((seam, regime), set()) if exclude_contaminated else set()
+    for dname in SOURCES[(seam, regime)]:
+        latest = {}
+        for r in read_rows(os.path.join(inloop, dname, "runs.jsonl")):
+            if usable(r):
+                latest[(r["substrate"], r["model"], r.get("seed"))] = r
+        take = {k[1] for k in latest} - claimed
+        for (sub, model, seed), r in latest.items():
+            if model not in take or sub in bad:
+                continue
+            lang, tool = sub.rsplit("-", 1)
+            cells.append({
+                "substrate": sub, "lang": lang, "tool": tool, "model": model, "seed": seed,
+                "fok": float(r["format_ok"]), "calls": int(r["llm_calls"]),
+                "cost": float(r.get("cost") or 0.0),
+                "total_tokens": r.get("total_tokens"),
+                "prompt_tokens_mean": r.get("prompt_tokens_mean"),
+                "completion_tokens_sum": r.get("completion_tokens_sum"),
+                "parser_version": r.get("parser_version"),
+            })
+        for m in take:
+            prov[m] = dname
+        claimed |= take
+    return cells, prov
+
+
+def pooled(cs):
+    w = sum(c["fok"] * c["calls"] for c in cs)
+    n = sum(c["calls"] for c in cs)
+    return w / n if n else None
+
+
+def boot_ci(cs, rng, B):
+    if len(cs) < 2:
+        return None
+    fok = np.array([c["fok"] for c in cs])
+    calls = np.array([c["calls"] for c in cs], dtype=float)
+    idx = rng.integers(0, len(cs), size=(B, len(cs)))
+    est = (fok[idx] * calls[idx]).sum(1) / calls[idx].sum(1)
+    return [float(np.percentile(est, 2.5)), float(np.percentile(est, 97.5))]
+
+
+def boot_diff(a, b, rng, B):
+    """Bootstrap CI for pooled(a) - pooled(b), resampling cells within each group."""
+    if len(a) < 2 or len(b) < 2:
+        return None
+    def arr(cs):
+        return np.array([c["fok"] for c in cs]), np.array([c["calls"] for c in cs], dtype=float)
+    fa, ca = arr(a)
+    fb, cb = arr(b)
+    ia = rng.integers(0, len(a), size=(B, len(a)))
+    ib = rng.integers(0, len(b), size=(B, len(b)))
+    ea = (fa[ia] * ca[ia]).sum(1) / ca[ia].sum(1)
+    eb = (fb[ib] * cb[ib]).sum(1) / cb[ib].sum(1)
+    d = ea - eb
+    return [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))]
+
+
+def between_ss(values, labels):
+    grand = values.mean()
+    ss = 0.0
+    for g in np.unique(labels):
+        v = values[labels == g]
+        ss += len(v) * (v.mean() - grand) ** 2
+    return ss
+
+
+def perm_test(values, labels, rng, P):
+    """Permutation p-value for heterogeneity of group means (between-group sum of squares)."""
+    values = np.asarray(values, dtype=float)
+    labels = np.asarray(labels)
+    if len(np.unique(labels)) < 2 or values.std() == 0:
+        return 1.0
+    obs = between_ss(values, labels)
+    hits = 0
+    for _ in range(P):
+        if between_ss(values, rng.permutation(labels)) >= obs - 1e-12:
+            hits += 1
+    return (hits + 1) / (P + 1)
+
+
+def bh(pvals):
+    """Benjamini-Hochberg adjusted p-values (dict key -> q)."""
+    items = sorted(pvals.items(), key=lambda kv: kv[1])
+    m = len(items)
+    q, prev = {}, 1.0
+    for rank in range(m, 0, -1):
+        k, p = items[rank - 1]
+        prev = min(prev, p * m / rank)
+        q[k] = prev
+    return q
+
+
+def r4(x):
+    return None if x is None else round(x, 4)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", default=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--perm", type=int, default=2000)
+    args = ap.parse_args()
+    rng = np.random.default_rng(20261001)
+    inloop = os.path.join(args.repo, "experiments", "results", "inloop")
+
+    blocks, provenance = {}, {}
+    for s in SEAMS:
+        for g in REGIMES:
+            blocks[(s, g)], provenance[f"{s}|{g}"] = load_block(inloop, s, g)
+
+    out = {"meta": {"boot": args.boot, "perm": args.perm, "seed": 20261001,
+                    "sources": {f"{s}|{g}": v for (s, g), v in SOURCES.items()},
+                    "model_provenance": provenance},
+           "blocks": {}, "tests": {}}
+
+    fam = {"substrate": {}, "language": {}, "tooling": {}, "regime": {}}
+    tooling, language, substrate_detail, regime = {}, {}, {}, {}
+
+    for (s, g), cells in blocks.items():
+        key = f"{s}|{g}"
+        blk = {"cells": len(cells), "calls": sum(c["calls"] for c in cells),
+               "cost_usd": round(sum(c["cost"] for c in cells), 4), "models": {}}
+        for m in MODELS:
+            cs = [c for c in cells if c["model"] == m]
+            if not cs:
+                blk["models"][m] = None
+                continue
+            foks = np.array([c["fok"] for c in cs])
+            tok = [c["total_tokens"] for c in cs if c["total_tokens"] is not None]
+            ptm = [c["prompt_tokens_mean"] for c in cs if c["prompt_tokens_mean"] is not None]
+            blk["models"][m] = {
+                "fok": r4(pooled(cs)), "ci95": [r4(x) for x in boot_ci(cs, rng, args.boot) or []] or None,
+                "n_cells": len(cs), "calls": sum(c["calls"] for c in cs),
+                "cell_fok_quantiles": {q: r4(float(np.quantile(foks, q / 100))) for q in (5, 25, 50, 75, 95)},
+                "share_cells_fok_1": r4(float((foks == 1.0).mean())),
+                "share_cells_fok_0": r4(float((foks == 0.0).mean())),
+                "parser_versions": sorted({str(c["parser_version"]) for c in cs}),
+                "cost_usd": round(sum(c["cost"] for c in cs), 4),
+                "total_tokens": int(sum(tok)) if tok else None,
+                "token_cells": len(tok),
+                "prompt_tokens_mean": r4(float(np.mean(ptm))) if ptm else None,
+                "by_substrate": {sub: {"fok": r4(pooled([c for c in cs if c["substrate"] == sub])),
+                                       "n": sum(1 for c in cs if c["substrate"] == sub)}
+                                 for sub in sorted({c["substrate"] for c in cs})},
+            }
+
+            # --- substrate heterogeneity (11 substrates) ---
+            p = perm_test(foks, [c["substrate"] for c in cs], rng, args.perm)
+            subs = [v["fok"] for v in blk["models"][m]["by_substrate"].values() if v["fok"] is not None]
+            fam["substrate"][f"{key}|{m}"] = p
+            substrate_detail[f"{key}|{m}"] = {"p": p, "range": r4(max(subs) - min(subs)) if subs else None,
+                                              "min": r4(min(subs)) if subs else None,
+                                              "max": r4(max(subs)) if subs else None}
+
+            # --- language heterogeneity (native+wasm pooled per language) ---
+            p = perm_test(foks, [c["lang"] for c in cs], rng, args.perm)
+            fam["language"][f"{key}|{m}"] = p
+            language[f"{key}|{m}"] = {"p": p, "by_lang": {L: r4(pooled([c for c in cs if c["lang"] == L]))
+                                                         for L in LANGS}}
+
+            # --- tooling: native vs wasm over the 5 languages that have both ---
+            nat = [c for c in cs if c["lang"] in PAIRED_LANGS and c["tool"] == "native"]
+            was = [c for c in cs if c["lang"] in PAIRED_LANGS and c["tool"] == "wasm"]
+            if nat and was:
+                sub = [c for c in cs if c["lang"] in PAIRED_LANGS]
+                p = perm_test(np.array([c["fok"] for c in sub]), [c["tool"] for c in sub], rng, args.perm)
+                fam["tooling"][f"{key}|{m}"] = p
+                tooling[f"{key}|{m}"] = {
+                    "native": r4(pooled(nat)), "wasm": r4(pooled(was)),
+                    "diff_wasm_minus_native": r4(pooled(was) - pooled(nat)),
+                    "ci95": [r4(x) for x in boot_diff(was, nat, rng, args.boot) or []] or None,
+                    "n_native": len(nat), "n_wasm": len(was), "p": p,
+                    "per_lang": {L: {"native": r4(pooled([c for c in nat if c["lang"] == L])),
+                                     "wasm": r4(pooled([c for c in was if c["lang"] == L]))}
+                                 for L in PAIRED_LANGS},
+                }
+        out["blocks"][key] = blk
+
+    # --- regime: informed - contentless, same path, per seam x model ---
+    for s in SEAMS:
+        for m in MODELS:
+            a = [c for c in blocks[(s, "informed")] if c["model"] == m]
+            b = [c for c in blocks[(s, "contentless")] if c["model"] == m]
+            if not a or not b:
+                continue
+            fa = np.array([c["fok"] for c in a] + [c["fok"] for c in b])
+            lab = ["i"] * len(a) + ["c"] * len(b)
+            p = perm_test(fa, lab, rng, args.perm)
+            fam["regime"][f"{s}|{m}"] = p
+            regime[f"{s}|{m}"] = {"contentless": r4(pooled(b)), "informed": r4(pooled(a)),
+                                  "delta": r4(pooled(a) - pooled(b)),
+                                  "ci95": [r4(x) for x in boot_diff(a, b, rng, args.boot) or []] or None,
+                                  "n_informed": len(a), "n_contentless": len(b), "p": p}
+
+    for name, table in (("substrate", substrate_detail), ("language", language),
+                        ("tooling", tooling), ("regime", regime)):
+        q = bh(fam[name]) if fam[name] else {}
+        for k, v in table.items():
+            v["q_bh"] = r4(q.get(k))
+            v["p"] = r4(v["p"])
+        out["tests"][name] = table
+
+    # --- integrity: port equivalence (ABM outcome + decisions per cell) per substrate, qwen as a near-noiseless probe ---
+    integ = {"port_equivalence": {}, "corrected": {}, "regime_by_host": {}}
+    for (s, g) in SOURCES:
+        rows = []
+        for d in SOURCES[(s, g)]:
+            rows += [r for r in read_rows(os.path.join(inloop, d, "runs.jsonl"))
+                     if r.get("model") == "qwen-2.5-7b" and isinstance(r.get("metric"), (int, float))]
+        table = {}
+        for sub in HOST_PATH:
+            v = [r for r in rows if r.get("substrate") == sub]
+            if v:
+                table[sub] = {"host": HOST_PATH[sub], "metric_mean": r4(float(np.mean([r["metric"] for r in v]))),
+                              "decisions_mean": int(np.mean([r.get("calls") or 0 for r in v])),
+                              "prompt_tokens_mean": r4(float(np.mean([r["prompt_tokens_mean"] for r in v
+                                                                     if r.get("prompt_tokens_mean") is not None])))
+                              if any(r.get("prompt_tokens_mean") is not None for r in v) else None}
+        integ["port_equivalence"][f"{s}|{g}"] = table
+
+    # --- corrected sugarscape: drop the contaminated julia-wasm contentless cells everywhere it matters ---
+    for (s, g), bad in CONTAMINATED.items():
+        raw, _ = load_block(inloop, s, g, exclude_contaminated=False)
+        clean = [c for c in raw if c["substrate"] not in bad]
+        integ["corrected"][f"{s}|{g}"] = {"excluded_substrates": sorted(bad), "excluded_cells": len(raw) - len(clean),
+                                          "uncorrected_fok": {m: r4(pooled([c for c in raw if c["model"] == m]))
+                                                              for m in MODELS}, "models": {}}
+        for m in MODELS:
+            cs = [c for c in clean if c["model"] == m]
+            if not cs:
+                continue
+            foks = np.array([c["fok"] for c in cs])
+            p = perm_test(foks, [c["substrate"] for c in cs], rng, args.perm)
+            subs = [pooled([c for c in cs if c["substrate"] == u]) for u in sorted({c["substrate"] for c in cs})]
+            ia = [c for c in blocks[(s, "informed")] if c["model"] == m and c["substrate"] not in bad]
+            integ["corrected"][f"{s}|{g}"]["models"][m] = {
+                "fok": r4(pooled(cs)), "ci95": [r4(x) for x in boot_ci(cs, rng, args.boot) or []] or None,
+                "n_cells": len(cs), "substrate_range": r4(max(subs) - min(subs)), "substrate_p": r4(p),
+                "regime_delta_informed_minus_this": r4(pooled(ia) - pooled(cs)) if ia else None,
+                "regime_delta_ci95": [r4(x) for x in boot_diff(ia, cs, rng, args.boot) or []] or None,
+            }
+
+    # --- regime delta within each host path (a port is compared only with itself across regimes) ---
+    for s in SEAMS:
+        for m in MODELS:
+            per = {}
+            for hp in ("native-host", "wasm-host", "julia-wasm-host"):
+                bad = CONTAMINATED.get((s, "contentless"), set())
+                a = [c for c in blocks[(s, "informed")] if c["model"] == m and HOST_PATH.get(c["substrate"]) == hp
+                     and c["substrate"] not in bad]
+                b = [c for c in blocks[(s, "contentless")] if c["model"] == m and HOST_PATH.get(c["substrate"]) == hp
+                     and c["substrate"] not in bad]
+                if a and b:
+                    per[hp] = {"contentless": r4(pooled(b)), "informed": r4(pooled(a)),
+                               "delta": r4(pooled(a) - pooled(b)), "n": [len(b), len(a)]}
+            if per:
+                integ["regime_by_host"][f"{s}|{m}"] = per
+    out["integrity"] = integ
+
+    # --- power of the sugarscape substrate test (report #16 §4.4): shift one random substrate's cells down by d
+    # and count how often the permutation test detects heterogeneity at p < 0.05. Fixed seed, so traceable.
+    prng = np.random.default_rng(20261002)
+    power = {}
+    for m in ("llama-3.1-8b", "gpt-5-nano"):
+        cs = [c for c in blocks[("sugarscape", "contentless")] if c["model"] == m]
+        f = np.array([c["fok"] for c in cs])
+        lab = np.array([c["substrate"] for c in cs])
+        power[m] = {}
+        for d in (0.02, 0.04, 0.06):
+            hits, R = 0, 300
+            for _ in range(R):
+                g = prng.choice(np.unique(lab))
+                ff = f.copy()
+                ff[lab == g] = np.clip(ff[lab == g] - d, 0, 1)
+                hits += perm_test(ff, lab, prng, 300) < 0.05
+            power[m][f"{d:.2f}"] = r4(hits / R)
+    out["power_sugarscape_contentless_substrate"] = {
+        "method": "shift one random substrate by d; permutation test (300 perms); p<0.05; 300 replicates; seed 20261002",
+        "power": power}
+
+    run_cells = sum(len(load_block(inloop, s, g, exclude_contaminated=False)[0]) for (s, g) in SOURCES)
+    out["totals"] = {
+        "cells_run": run_cells,
+        "cells": sum(b["cells"] for b in out["blocks"].values()),
+        "calls": sum(b["calls"] for b in out["blocks"].values()),
+        "cost_usd_canonical_cells": round(sum(b["cost_usd"] for b in out["blocks"].values()), 2),
+    }
+
+    dst = os.path.join(args.repo, "Projects", "LLMWorkflowReliabilityABM", "data",
+                       "battery-significance-analysis.json")
+    with open(dst, "w") as fh:
+        json.dump(out, fh, indent=1, sort_keys=False)
+    print("wrote", dst)
+    print("totals", out["totals"])
+
+
+if __name__ == "__main__":
+    main()

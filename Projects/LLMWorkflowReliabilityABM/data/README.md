@@ -12,7 +12,12 @@ is gitignored (capture-heavy — GBs, one file >100 MB); everything needed to re
 ## 2. `cell-results/` — per-cell RESULTS, one JSONL per run (captures stripped)
 One `<run>.jsonl` per battery run; each line is one cell (substrate × model × seed) with every metric:
 `format_ok, reliability, accuracy, prompt_tokens_*, completion_tokens_*, total_tokens, context_fraction_*,
-cost, metric, prompt_regime, parser_version`. ~5 MB total, all < 100 MB. `MANIFEST.json` lists cells/sizes.
+cost, metric, prompt_regime, parser_version`. Older runs lack some fields: `prompt_regime` is absent from the
+zi/dga contentless and schelling runs (the regime is given by the run name), and token fields exist only for
+runs from 2026-09-28 on. ~10 MB total, all < 100 MB. `MANIFEST.json` lists rows and sizes, marks the runs
+that report #16 uses as canonical, and records the source mapping. `<run>.quarantine.jsonl` holds rows
+replaced by the 2026-10-01/02 reruns (report #16 v2, Appendix A), kept for audit. Rows are as written,
+duplicates included; the analysis keeps one row per (substrate, model, seed).
 This is the queryable source of truth for the numbers; captures (raw completions) are omitted here.
 
 ## 3. `captures-gz/` — full raw captures, gzipped (completed runs)
@@ -30,7 +35,12 @@ Per (model | seam | regime): the top output PATTERNS (lowercased, digit-runs →
 **non-empty** completions, with `model_calls`, `cap_denied_excluded`, and `distinct_patterns`. ~12 KB —
 the fastest way to see *why* a `format_ok` is what it is (e.g., llama zi-informed: ~30% bare number, ~24%
 prose, ~5% refusals; gpt: 100% clean number). Lossy w.r.t. per-call order; lossless for "what and how often."
+**Provenance:** these patterns come from the captured runs in `captures-gz/`, which are mostly the Python
+reference path. They are not drawn from the final node-path cells, which ran without captures (report #16
+§4.1).
 
 ## Refresh
-Regenerated on each data update as the queued informed dga/sugarscape + contentless sugarscape runs
-complete. `context-bloat-backfill.json` windows are sourced from OpenRouter `/models` (see MODELS.md).
+The battery is complete; see report #16 (v2, 2026-10-02). After the v2 reruns all 11,000 cells meet the
+protocol. The full axis analysis is `battery-significance-analysis.json`, produced by
+`experiments/battery/battery_significance.py`. The dashboard data is produced by
+`experiments/battery/refresh_dashboard.py` from the same source mapping. `context-bloat-backfill.json` windows are sourced from OpenRouter `/models` (see MODELS.md).

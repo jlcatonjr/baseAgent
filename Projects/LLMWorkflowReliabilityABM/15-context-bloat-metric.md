@@ -1,6 +1,10 @@
 # Context-Bloat Metric — Input Size as a Fraction of Each Model's Context Window
 
 **Project:** LLMWorkflowReliabilityABM · **Date:** 2026-09-28 · **Author:** jlcatonjr@gmail.com (under Claude)
+> **Update 2026-10-01 — see report #16 §4.5.** The 0.46% ceiling in §2 came from representative prompts.
+> The largest chat prompt actually observed in the battery is 361 tokens (dga · informed on a WASM host),
+> 1.1% of qwen's 32,768 window. The conclusion stands: no context pressure.
+
 **Status:** implemented — future tracking wired in; current battery backfilled exactly.
 **Written for:** the research team — a new standing measure of how much of each model's context window our
 inputs consume.
