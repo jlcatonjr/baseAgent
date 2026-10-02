@@ -6,8 +6,10 @@
 //
 // Contents: deterministic stub backends (promptDomain, makeCompareStub); the observer both legs share (makeObserver);
 // report hygiene (scrubPaths, writeReport with its absolute-path leak guard); canon (key-sorted JSON, for exact field
-// comparison); provenance helpers (sha256, fileSha, git); the flag parser (makeFlag); and the component import policy
-// (loadImportPolicy, checkImports, importSurface) pinned in wasm/allowlists/component-model-guest.json.
+// comparison); provenance helpers (sha256, fileSha, git); the flag parser (makeFlag); the in-guest-vs-native legs
+// (record, nativeLeg, guestLeg, guestClean, COMPARED: shared by compare_inguest_native.mjs and
+// compare_inguest_python.mjs, so both gates compare the same fields under the same pass rule); and the component
+// import policy (loadImportPolicy, checkImports, importSurface) pinned in wasm/allowlists/component-model-guest.json.
 //
 // What the import check is (W1/W5): the DECLARED surface read off the binary with `wasm-tools component wit`
 // (Layer 1/2). It says nothing about denial: a policy_denied interface is imported and its use is refused by the
@@ -17,6 +19,8 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runNativeAugmented } from "./native_augmented_host.mjs";
+import { runInGuestCell } from "./inguest_cell.mjs";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const HOME = process.env.HOME || "";
@@ -103,6 +107,50 @@ export function makeObserver() {
   };
   return { observe, st, digest: () => askH.digest("hex") };
 }
+
+// ---- in-guest vs native legs (G-STD v2 items 1-6) -----------------------------------------------------------------
+// The fields compared EXACTLY between the native and the in-guest leg.
+export const COMPARED = ["code", "endLine", "endLines", "metrics", "asks", "accepted", "fallbacks", "malformed", "calls",
+  "unknownPrompts", "accN", "agree", "chanceSum", "nHist", "askSha", "promptSha"];
+
+// One leg's comparable record: r = runNativeAugmented / runInGuestCell result, o = makeObserver(), rec = stub.finish().
+export const record = (r, o, rec) => ({
+  code: r.code, endLine: o.st.endLine, endLines: o.st.endLines, metrics: r.metrics, asks: r.asks, accepted: r.accepted,
+  fallbacks: r.fallbacks, malformed: r.malformed, calls: rec.calls, unknownPrompts: rec.unknownPrompts,
+  accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, nHist: o.st.nHist, askSha: o.digest(), promptSha: rec.promptSha,
+});
+
+// Native leg: `cmd argv` over the stdio ASK protocol with a fresh stub + observer. -> { rec, observerErrors, ms }
+export async function nativeLeg(cmd, argv, stubKind) {
+  const stub = makeCompareStub(stubKind), o = makeObserver();
+  const t0 = process.hrtime.bigint();
+  const r = await runNativeAugmented(cmd, argv, stub.backend, { observe: o.observe });
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  return { rec: record(r, o, stub.finish()), observerErrors: r.observerErrors, ms };
+}
+
+// In-guest leg through inguest_cell.mjs runInGuestCell. `target` = a transpiled component dir (string or { dir }) or
+// { instantiate }. Optional `wasi` = { take: () => calls, violations: (calls) => [...] }: when given, the WASI
+// function-call counter is drained before the run and read after it, and guestOnly gains wasiCalls/wasiViolations
+// (the Python gate's zero-socket/zero-filesystem evidence). -> { rec, guestOnly, ms, raw }
+export async function guestLeg(target, args, stubKind, wasi = null) {
+  const t = typeof target === "string" ? { dir: target } : target;
+  const stub = makeCompareStub(stubKind), o = makeObserver();
+  if (wasi) wasi.take();
+  const t0 = process.hrtime.bigint();
+  const r = await runInGuestCell({ ...t, args, backend: stub.backend, observe: o.observe });
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  const guestOnly = { guestError: r.guestError, rebuildErrors: r.rebuildErrors, refusedMints: r.refusedMints,
+    budgetDenied: r.budgetDenied, revokedDenied: r.revokedDenied, observerErrors: r.observerErrors,
+    minted: r.minted, charged: r.charged, agentsAsking: Object.keys(r.perAgent).length };
+  if (wasi) { const wasiCalls = wasi.take(); guestOnly.wasiCalls = wasiCalls; guestOnly.wasiViolations = wasi.violations(wasiCalls); }
+  return { rec: record(r, o, stub.finish()), guestOnly, ms, raw: r };
+}
+
+// The in-guest-only fields that must be clean (plus wasiViolations, when the leg counted WASI calls).
+export const guestClean = (g) => g.guestError === null && Object.keys(g.rebuildErrors).length === 0 && g.refusedMints === 0
+  && g.budgetDenied === 0 && g.revokedDenied === 0 && g.observerErrors === 0
+  && (g.wasiViolations === undefined || g.wasiViolations.length === 0);
 
 // ---- component import policy (wasm/allowlists/component-model-guest.json) --------------------------------------
 export const DEFAULT_IMPORT_POLICY = "wasm/allowlists/component-model-guest.json";

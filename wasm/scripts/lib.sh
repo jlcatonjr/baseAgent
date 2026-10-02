@@ -76,6 +76,22 @@ wasm_opt_free_path() {
   printf '%s' "$out"
 }
 
+# componentize_py_resolve: settle the PINNED componentize-py for the Python component builds (build-python.sh,
+# build-inguest-python.sh) -- one pin, one resolution order. EXACT pin 0.25.1 (embedded CPython 3.14.0; see
+# wasm/python/BUILD.md §1, incl. pin history 0.25.0 -> 0.25.1 and the post-hoc security verification). Resolution
+# order: $COMPONENTIZE_PY override; else the repo venv (<repo>/.venv/bin/componentize-py, git-ignored); else the CLI
+# on PATH. Sets CPY (the command), CPY_VER and CPY_PIN; dies when absent or when the version is not the pin.
+componentize_py_resolve() {
+  CPY_PIN="0.25.1"
+  if [ -n "${COMPONENTIZE_PY:-}" ]; then CPY="$COMPONENTIZE_PY"
+  elif [ -x "$REPO_ROOT/.venv/bin/componentize-py" ]; then CPY="$REPO_ROOT/.venv/bin/componentize-py"
+  else CPY="componentize-py"; fi
+  have "$CPY" || die "missing 'componentize-py' — pip install componentize-py==$CPY_PIN (ask-gated; see wasm/python/BUILD.md)"
+  CPY_VER="$("$CPY" --version 2>/dev/null | awk '{print $2}')"
+  [ "$CPY_VER" = "$CPY_PIN" ] || die "componentize-py version '$CPY_VER' != pinned $CPY_PIN (re-pin deliberately in BUILD.md + here; do not loosen)"
+  ok "componentize-py $CPY_VER (pinned; embedded CPython 3.14.0)"
+}
+
 # rebuild_native_enabled: the build-cmd scripts rebuild the NATIVE binaries from the same sources only when
 # REBUILD_NATIVE=1 (default off), so both legs of the cmd-vs-native comparison come from one tree.
 rebuild_native_enabled() { [ "${REBUILD_NATIVE:-0}" = "1" ]; }

@@ -26,56 +26,29 @@
 // the same rule picks as the port's stdout did. Engine: V8 (Layer 3); no Layer-4 bounds on node.
 //
 // Usage:
-//   node experiments/battery/compare_inguest_native.mjs --lang c|cpp [--seams schelling,sugarscape,zi]
+//   node experiments/battery/compare_inguest_native.mjs --lang c|cpp|rust|python|endojs|julia [--seams schelling,sugarscape,zi]
 //        [--seeds 1,2,3] [--steps 40] [--stubs empty,last,hash] [--dir wasm/wasm-artifacts/inguest/<lang>]
 //        [--out Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/<lang>.json]
+// --lang python delegates to compare_inguest_python.mjs (python-askline vs the one Python component; its flags apply:
+// --cases instead of --seams; same --seeds/--steps/--stubs/--dir/--out). The other languages are keyed on
+// NATIVE_AUGMENTED[`${lang}-native`].
 // Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact, a failed leg, or an import-surface violation.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NATIVE_AUGMENTED, runNativeAugmented } from "./native_augmented_host.mjs";
+import { NATIVE_AUGMENTED } from "./native_augmented_host.mjs";
 import { runInGuestCell } from "./inguest_cell.mjs";
-import { ROOT, fileSha, git, canon, makeFlag, makeCompareStub, makeObserver, writeReport, loadImportPolicy, importSurface }
-  from "./compare_common.mjs";
+import { ROOT, fileSha, git, canon, makeFlag, makeCompareStub, writeReport, loadImportPolicy, importSurface,
+  nativeLeg, guestLeg, guestClean, COMPARED } from "./compare_common.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-
-const record = (r, o, rec) => ({
-  code: r.code, endLine: o.st.endLine, endLines: o.st.endLines, metrics: r.metrics, asks: r.asks, accepted: r.accepted,
-  fallbacks: r.fallbacks, malformed: r.malformed, calls: rec.calls, unknownPrompts: rec.unknownPrompts,
-  accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, nHist: o.st.nHist, askSha: o.digest(), promptSha: rec.promptSha,
-});
-
-async function nativeLeg(cmd, argv, stubKind) {
-  const stub = makeCompareStub(stubKind), o = makeObserver();
-  const t0 = process.hrtime.bigint();
-  const r = await runNativeAugmented(cmd, argv, stub.backend, { observe: o.observe });
-  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-  return { rec: record(r, o, stub.finish()), observerErrors: r.observerErrors, ms };
-}
-
-async function guestLeg(dir, args, stubKind) {
-  const stub = makeCompareStub(stubKind), o = makeObserver();
-  const t0 = process.hrtime.bigint();
-  const r = await runInGuestCell({ dir, args, backend: stub.backend, observe: o.observe });
-  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-  const guestOnly = { guestError: r.guestError, rebuildErrors: r.rebuildErrors, refusedMints: r.refusedMints,
-    budgetDenied: r.budgetDenied, revokedDenied: r.revokedDenied, observerErrors: r.observerErrors,
-    minted: r.minted, charged: r.charged, agentsAsking: Object.keys(r.perAgent).length };
-  return { rec: record(r, o, stub.finish()), guestOnly, ms };
-}
-
-const guestClean = (g) => g.guestError === null && Object.keys(g.rebuildErrors).length === 0 && g.refusedMints === 0
-  && g.budgetDenied === 0 && g.revokedDenied === 0 && g.observerErrors === 0;
-
-const COMPARED = ["code", "endLine", "endLines", "metrics", "asks", "accepted", "fallbacks", "malformed", "calls",
-  "unknownPrompts", "accN", "agree", "chanceSum", "nHist", "askSha", "promptSha"];
 
 async function main() {
   const flag = makeFlag();
   const lang = flag("lang");
-  if (!lang) { console.error("usage: compare_inguest_native.mjs --lang <c|cpp> [--seams ..] [--seeds ..] [--steps N] [--stubs ..] [--dir ..] [--out ..]"); process.exit(2); }
+  if (!lang) { console.error("usage: compare_inguest_native.mjs --lang <c|cpp|rust|python|endojs|julia> [--seams ..] [--seeds ..] [--steps N] [--stubs ..] [--dir ..] [--out ..]"); process.exit(2); }
+  if (lang === "python") return (await import("./compare_inguest_python.mjs")).main();
   const regKey = `${lang}-native`;
   const registry = NATIVE_AUGMENTED[regKey];
   if (!registry) { console.error(`no NATIVE_AUGMENTED entry ${regKey}`); process.exit(2); }

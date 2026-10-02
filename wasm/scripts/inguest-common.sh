@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# wasm/scripts/inguest-common.sh — the component half shared by build-inguest-c.sh, build-inguest-cpp.sh and
-# build-inguest-test.sh (plans tmp/by-week/2026-W40/wasm-inguest-ccpp.plan.md, wasm-inguest-hygiene.plan.md).
+# wasm/scripts/inguest-common.sh — the component half shared by the in-guest builds: build-inguest-c.sh,
+# build-inguest-cpp.sh, build-inguest-test.sh and build-inguest-rust.sh (inguest_component), and
+# build-inguest-python.sh (inguest_import_policy only; componentize-py emits the component itself). Plans
+# tmp/by-week/2026-W40/wasm-inguest-ccpp.plan.md, wasm-inguest-hygiene.plan.md.
 # Source after lib.sh; don't execute. Sourcing exports TMPDIR (default /tmp): under the macOS sandbox clang may be
 # unable to create its module cache under the default TMPDIR.
 #
@@ -10,6 +12,8 @@
 #   the core imports wasi_snapshot_preview1) -> validate -> IMPORTS.<seam>.wit (`wasm-tools component wit`: the
 #   import surface read off the binary, W5) -> import-policy check -> jco transpile (async instantiation) into
 #   <outdir>/transpiled/<seam>/.
+# inguest_import_policy <IMPORTS.wit> <seam> [<lang>]
+#   The import-policy check alone (used by inguest_component, and directly by build-inguest-python.sh).
 #   Import policy: wasm/allowlists/component-model-guest.json, applied by experiments/battery/compare_common.mjs
 #   importPolicyCheck (the same code the compare scripts use). With <lang> pinned there (c, cpp, rust, python) every
 #   import must be in that language's set; otherwise decide + wasi:* only. baseagent:model/decide is required and
@@ -24,6 +28,17 @@ inguest_bindings() {
   mkdir -p "$out/generated"
   wit-bindgen c "$REPO_ROOT/wit-model" --world model-guest --out-dir "$out/generated" >/dev/null
   ok "bindings: $out/generated (wit-bindgen c, world model-guest)"
+}
+
+inguest_import_policy() {
+  local wit="$1" seam="$2" lang="${3:-}"
+  IP_COMMON="$REPO_ROOT/experiments/battery/compare_common.mjs" IP_WIT="$wit" IP_LANG="$lang" \
+  node --input-type=module -e '
+    const { importPolicyCheck } = await import("file://" + process.env.IP_COMMON);
+    const r = importPolicyCheck(process.env.IP_WIT, process.env.IP_LANG);
+    for (const l of r.lines) console.log("    " + l);
+    process.exit(r.ok ? 0 : 1);' || die "$seam: component import surface violates the import policy"
+  ok "$seam import surface within policy"
 }
 
 inguest_component() {
@@ -41,13 +56,7 @@ inguest_component() {
   wasm-tools validate --features component-model "$comp" && ok "$seam component validates"
   wasm-tools component wit "$comp" > "$out/IMPORTS.$seam.wit"
   sed -n '/^world root {/,/^}/p' "$out/IMPORTS.$seam.wit" | grep -E '^[[:space:]]*(import|export) ' || true
-  IP_COMMON="$REPO_ROOT/experiments/battery/compare_common.mjs" IP_WIT="$out/IMPORTS.$seam.wit" IP_LANG="$lang" \
-  node --input-type=module -e '
-    const { importPolicyCheck } = await import("file://" + process.env.IP_COMMON);
-    const r = importPolicyCheck(process.env.IP_WIT, process.env.IP_LANG);
-    for (const l of r.lines) console.log("    " + l);
-    process.exit(r.ok ? 0 : 1);' || die "$seam: component import surface violates the import policy"
-  ok "$seam import surface within policy"
+  inguest_import_policy "$out/IMPORTS.$seam.wit" "$seam" "$lang"
   rm -rf "$out/transpiled/$seam"
   jco transpile "$comp" --instantiation async -o "$out/transpiled/$seam" >/dev/null && ok "$out/transpiled/$seam"
 }

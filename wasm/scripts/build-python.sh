@@ -13,10 +13,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need wasm-tools; need jco; need node
 
-# componentize-py: prefer the CLI on PATH (`pip install componentize-py==0.25.0`); allow an override
-# (e.g. COMPONENTIZE_PY="python3 -c 'from componentize_py import script; script()'"-style wrapper).
-CPY="${COMPONENTIZE_PY:-componentize-py}"
-have "$CPY" || die "missing 'componentize-py' — pip install componentize-py==0.25.0 (ask-gated; see wasm/python/BUILD.md)"
+# componentize-py: the exact pin + resolution order live in lib.sh componentize_py_resolve (shared with
+# build-inguest-python.sh); sets CPY / CPY_VER.
+componentize_py_resolve
 
 cd "$WASM_DIR/python"
 WIT="$REPO_ROOT/wit"
