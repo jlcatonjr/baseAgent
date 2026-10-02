@@ -78,13 +78,18 @@ no paid calls. The detail is in report #17 §10.
     environment. That's the first real native-against-WebAssembly comparison with the model held fixed.
   - The C and C++ models now run entirely inside WebAssembly and match native exactly. Each component imports only
     the decision call and its language's WASI allow-list.
+- **Committed, with the final certification report to come:**
+  - the Rust models inside WebAssembly;
+  - the Python models, running in embedded CPython inside WebAssembly and matching a new native Python port exactly.
+    These are the first real Python models in the battery's WebAssembly tier. Their component can see network and
+    file interfaces, which the host blocks; none was used.
 - **Feasible, not yet certified:** a Julia zi model runs inside WebAssembly and matches native Julia on 40 of 40
   cells. It isn't yet a full component.
 - **Built, not yet committed:**
-  - the Rust, Python and Endo.js models inside WebAssembly;
+  - the Endo.js models inside WebAssembly;
   - a check that one agent's SES compartment can't reach another's inside the Endo.js component.
 - **Next, roughly in this order:**
-  1. commit and certify those;
+  1. commit the Endo.js models and certify everything above on a clean build;
   2. finish Julia: zi as a full component, then Schelling and Sugarscape;
   3. run the full certification across all 18 language × model pairs (DGA is deferred, for cost), then a rule-only
      comparison across ports;
