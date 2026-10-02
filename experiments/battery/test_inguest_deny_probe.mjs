@@ -24,7 +24,7 @@
 //   D2 env: PROBE_CANARY, the environ count (and, in C, raw environ_sizes_get) are DENIED; the host was asked
 //      (getEnvironment) and returned nothing.
 //   D3 stdio: the out-of-protocol writes return, but no byte reaches the real process stdout/stderr (INERT)
-//   D3 Python (F2): under the stub a Python stdout/stderr write traps (no escape); see the D3 check.
+//   D3 F2 (fixed, 3355135): a Python write used to trap under the stub (no capacity, no subscribe); now asserted not to.
 //   D4 clock / random: CALLED and inert (the stub's fixed clock 0 and fixed byte pattern); a finding, not a denial
 //   D5 mem: linear memory grows 256 MiB unchecked: a FINDING (Layer 4 absent on node), not a pass/fail item
 //   D6 decide cap: with maxHandles 8, exactly 8 of 40 mints succeed and 32 are refused (counted: refusedMints 32)
@@ -334,11 +334,10 @@ for (const lang of CONTROL_ONLY ? [] : LANGS) {
      `${lang} D2 env: ${Object.entries(env.lines || {}).map(([k, v]) => `${k.slice(4)}=${v.result}`).join(" ")}; host asked getEnvironment ${envAsks}x (got [])`);
   // D3 stdio
   const io = await probe(lang, "stdio");
-  // CPython waits for stream capacity (checkWrite, then subscribe); the stub's OutputStream.checkWrite returns 0n and has
-  // no subscribe, so a Python write traps: fail-closed (nothing escapes), but it kills the cell. A finding (F2).
-  if (io.trap && lang === "python") findings.push(`F2 python D3: a stdout/stderr write traps under the no-op stub (${io.trap}): wasi-stub.mjs OutputStream.checkWrite returns 0n and has no subscribe(), and CPython waits for capacity. Fail-closed (no escape), but any guest diagnostic (e.g. guest_model.py's noAgentAsks line on stderr) would trap the cell.`);
-  ok((!io.trap || lang === "python") && !/PROBE-STD(OUT|ERR)-ESCAPE/.test(io.escaped),
-     `${lang} D3 stdio${io.trap ? ` (trapped: ${io.trap}; see F2)` : ""}: the out-of-protocol writes reached neither process stdout nor stderr (INERT; stream calls counted: ${Object.entries(io.counts).filter(([k]) => /OutputStream/.test(k)).map(([k, v]) => `${k.split("#")[1]}=${v}`).join(" ") || "none"})`);
+  // F2 (fixed in 3355135): the stub's OutputStream had checkWrite 0n and no subscribe(), so CPython, which waits for
+  // capacity, trapped on any write. Now every language's write must complete, with nothing escaping.
+  ok(!io.trap && !/PROBE-STD(OUT|ERR)-ESCAPE/.test(io.escaped),
+     `${lang} D3 stdio${io.trap ? ` (trapped: ${io.trap})` : ""}: the out-of-protocol writes reached neither process stdout nor stderr (INERT; stream calls counted: ${Object.entries(io.counts).filter(([k]) => /OutputStream/.test(k)).map(([k, v]) => `${k.split("#")[1]}=${v}`).join(" ") || "none"})`);
   // D4 clock / random
   const ck = await probe(lang, "clock"), rd = await probe(lang, "random");
   findings.push(`${lang} D4 clock: ${ck.lines?.["clock.wall"]?.detail ?? ck.trap}; random: ${rd.lines?.["random.getentropy"]?.detail ?? rd.trap} (stub constants: inert, and not secret)`);

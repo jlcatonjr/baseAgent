@@ -421,7 +421,9 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
   network, http or file egress. For the in-guest builds §11.1 states which layer enforces that. For the old
   actuators it is narrower: the Endo.js actuator imports `wasi:http/outgoing-handler`, which only the host shim
   denies, and no probe has been run inside the actuators.
-- **A hostile probe now runs inside the C and C++ in-guest components** (`1f9b379`; §11.3, gap 1).
+- **A hostile probe now runs inside the C, C++, Rust and Python in-guest components, with a static check for Julia**
+  (`1f9b379`, `5cd6114`; §11.3, gap 1). It also demonstrated cross-agent handle use inside one instance (D11, §11.2)
+  and found F2 (fixed in `3355135`). A probe-test hang was traced to a Node/V8 deadlock and fixed (`7fb16cd`).
 - **A wasmtime feasibility note** for the in-guest components (`949b22e`; `wasm/inguest-wasmtime-feasibility.md`;
   §11.3, gap 2).
 
@@ -508,7 +510,7 @@ imports `baseagent:model/decide`.
 |---|---|---|---|---|---|
 | C, C++ | 14 WASI: cli (9, incl. terminal), io (2), wall-clock, filesystem types + preopens. No sockets, random or http | V8 (jco transpile; node v23.7.0) | none on node | the no-op WASI stub: no preopened directory, output streams discard, clock fixed at 0 | none |
 | Rust | 11 WASI: cli environment/exit/stdio, io (2), wall-clock, filesystem (2), random | V8 | none | as C; environment empty, random a fixed byte sequence | none |
-| Python (componentize-py) | 25 WASI, **including 7 sockets interfaces** and filesystem. The structural claim is **false for Python** | V8 | none | the stub plus `wasm/harness/wasi-sockets-deny.mjs`, which refuses every socket call. 36 runs recorded **zero** socket or filesystem calls; the only WASI calls were environment, random and terminal-stdout | none |
+| Python (componentize-py) | 25 WASI, **including 7 sockets interfaces** and filesystem. The structural claim is **false for Python** | V8 | none | the stub plus `wasm/harness/wasi-sockets-deny.mjs`, which refuses every socket call. 36 runs recorded **zero** socket or filesystem calls; the only WASI calls were environment, random and terminal-stdout. In-component probe D12 (§11.3): `socket()` is refused by `createTcpSocket` (access-denied) and a name lookup traps at `instance-network` | none |
 | js-guest (plain JS in StarlingMonkey) | **none**: `decide` only | V8 | none | nothing to deny | none |
 | endojs-guest (SES) | **none**: `decide` only | V8 + SES 1.15.0 lockdown | none | nothing to deny | **SES Compartment per agent**: HOLDS, 69/69 (`data/inguest-vs-native/endojs-ses-holds.json`), for code inside an agent's compartment only |
 | Julia (Julia-subset port) | 8 WASI: cli stdio, io (2), wall-clock, filesystem (2) | V8 | none | as C | none |
@@ -543,6 +545,9 @@ these properties:
 - **One instance holds every agent.** WebAssembly confines the **model as a whole** from the host. It does not
   confine agents from one another. The exception is SES, within the scope above. Per-agent isolation needs one
   instance per augmented agent (§6, item 4).
+  - **Demonstrated (in-component probe D11, every probe language).** Code acting for agent 0 mints deciders for
+    agents 0 and 1 and asks through agent 1's handle. The host accepts the ask and attributes it to agent 1
+    (agent 0: 0 asks; agent 1: 1 ask). Attribution follows the handle, not the code that holds it.
 - **The LLM is reachable only through `decide`.**
   - The host renders every prompt from its own templates, using typed numeric descriptors (§6.2), so the guest
     cannot place text in a prompt. The WIT `request` variant has numeric cases only. `rebuildAskLine`
@@ -566,25 +571,68 @@ these properties:
 
 ### 11.3 Gaps (what this statement cannot claim)
 
-1. **A hostile probe has run inside the C and C++ components only** (and the SES probe inside Endo.js
-   compartments). Rust, Julia and Python have none yet.
-   - **What the probe is.** `experiments/battery/test_inguest_deny_probe.mjs` runs a probe component built with the
-     language's own toolchain and adapter (`wasm/probes/inguest-*`) under the comparison host's WASI stub and
-     decide host.
-   - **What it checks.** Absolute, relative and `../` opens, a create and an opendir are all denied. Environment
-     reads find nothing. Out-of-protocol stdout/stderr writes reach no process stream (the calls are counted). The
-     clock and random are inert constants. With a cap of 8, 32 of 40 mints are refused. After revocation the ask
-     and the mint are refused. All 6 malformed requests return -1, uncharged. Forged handles have no effect. Every
-     refusal is counted by the host.
-   - **Results.** C 9/9 and C++ 9/9. A widened-grant control (a temp dir and one env var) reports ALLOWED, so the
-     probe can see a leak.
-   - **Memory.** Linear memory grows 256 MiB unchecked (gap 2).
-   - **For Rust, Julia and Python,** denial still rests on the stub granting nothing, plus (for Python) the
-     zero-call record.
-   - **Finding F1 (fixed).** The same probe found that the engine WASI used for the battery's WASM actuators
+1. **In-component hostile probes: C, C++, Rust and Python run one; Julia has a static check instead.** (The SES
+   probe runs inside Endo.js compartments; §11.1.) Commits `1f9b379`, `5cd6114`; test
+   `experiments/battery/test_inguest_deny_probe.mjs`; probes `wasm/probes/inguest-{c,cpp,rust,python}`.
+   - **What a probe is.** A model-guest component built with the language's own toolchain, flags and adapter as its
+     certified component (Rust std for Rust, componentize-py 0.25.1 for Python), run under the comparison host's
+     WASI stub and decide host. Its `run()` attempts escapes instead of running a model.
+   - **Canaries only.** The probes target only what the test plants: a temp file (by absolute path, relative name
+     and `../`), and an env var. They never name a real host path or variable, and no probe output may contain
+     the planted token (checked).
+   - **What it checks, per language.**
+     - **Denials (D1, D2, D12):**
+       - File opens, a create, an opendir and (C) raw preview1 `path_open` and `environ_sizes_get` are all denied.
+       - Each denial is attributed: the host was asked for preopens and the environment and returned nothing, and
+         no filesystem `Descriptor` method was ever called.
+       - Python's network attempts go through `_socket` (`socket` is not bundled) and are refused by the host
+         (D12; §11.1).
+     - **Inert effects (D3, D4):**
+       - Out-of-protocol stdout/stderr writes reach no process stream.
+       - Clock and random are stub constants.
+     - **Decider misuse (D6–D10):**
+       - The mint cap refuses 32 of 40.
+       - Revocation refuses the next ask and mint.
+       - 6 malformed requests return -1, uncharged.
+       - A forged handle is rejected by the host's `Decider` and a forged drop has no effect (D9).
+       - An ask through a handle after it was dropped is denied and uncharged (D10): by the host in C, C++ and
+         Rust; in Python by componentize-py's runtime, which traps before the host is asked.
+     - **Cross-agent use (D11):** see §11.2.
+   - **Results.** 11/11 checks for each of C, C++ and Rust, and 13/13 for Python.
+     - **Control, per language** (preview2-shim granting only the canary's directory as `.` and the env var): the
+       probe reports the relative canary and the env var ALLOWED, so it can see a leak. The absolute path and
+       `../` stay DENIED, so the grant stays scoped.
+     - **Repeatability:** 10/10 consecutive full runs pass, with no test process killed by the watchdog.
+   - **Julia (static check J1, no runtime probe).** In each `*_component.ll`, every function reachable from the
+     entry `ba_jl_run` calls only `arena_base`, its seam `i_ask_*` or allow-listed `llvm.*` intrinsics.
+     - It has no indirect call, no inline asm and no external global.
+     - The only other external, `ijl_box_int32`, is called only from Julia's unreachable `jfptr_*` wrapper and is
+       not imported by the linked core, whose imports are `decide` and preview1 only.
+     - **Liveness:** an injected external call, indirect call and inline asm are each flagged.
+     - **Scope of the claim.** The Julia-subset code's reach is bounded by the linked C (glue, shared transport,
+       wasi-libc), which the C probe exercises. Arena-bounds safety is a separate in-guest property, not checked
+       here.
+   - **Memory.** Linear memory (Python: CPython's heap) grows 256 MiB unchecked in every language (gap 2).
+   - **Finding F1 (fixed).** The probe found that the engine WASI used for the battery's WASM actuators
      (`buildWasiImports({full: true})`) exposed the host's process environment and real stdout to the guest.
-     `wasm/harness/wasi-stub.mjs` now clears the environment, args and cwd and routes guest stdout to stderr, and
-     the probe confirms the guest sees an empty environment.
+     `wasm/harness/wasi-stub.mjs` now clears the environment, args and cwd and routes guest stdout to stderr. The
+     test now asserts that the planted env var is invisible through it.
+   - **Finding F2 (fixed, `3355135`).** The stub's `OutputStream` reported no write capacity and had no
+     `subscribe()`. CPython waits for capacity, so any Python stdout/stderr write trapped the cell: nothing escaped,
+     but a guest diagnostic would have killed the run. The stub now accepts and discards writes. The test asserts
+     that the write completes and nothing escapes.
+   - **Test-host deadlock (root cause, `7fb16cd`).** The probe test once hung intermittently inside a component
+     instantiation. A native stack sample showed a Node v23.7.0/V8 deadlock: the main thread waits for background
+     tasks to drain while a Maglev compile job waits for the main thread to run a GC. Heap pressure from the
+     256 MiB memory-growth probe sharing the process triggers it.
+     - **Measured:** 16/30 hangs with no fix; 0/30 with a `gc()` between runs; 0/30 under `--no-maglev`.
+     - **Fix:** the memory probe runs in its own process, every test process has a hard-fail watchdog, and `gc()`
+       runs between in-process runs.
+     - **Regression check:** `--stall-check` re-measures the bug: 17/30 hangs (95% CI 39–73%) without the fix,
+       0/30 (0–11%) with it.
+     - **Not a confinement result.** The certified components run with far less memory (peak external 5–49 MiB,
+       no hang in 20 runs each), but the bug class is general. The comparison hosts now carry a per-cell watchdog
+       and `--no-maglev` (`3355135`).
 2. **Components have run only on node/V8.** There is no Layer-4 bound and no second engine. Fix: run the
    components under wasmtime with the command route's limits. A feasibility note (`wasm/inguest-wasmtime-feasibility.md`)
    recommends a route that needs no install for prompt-free stub runs: compose a small decide provider into each
@@ -595,5 +643,5 @@ these properties:
 
 Consequence for the project's requirement that each LLM-augmented agent be confined as a first-class matter (§6,
 item 3): **only endojs-guest provides per-agent confinement, and only for compartment code.** Every other in-guest
-build confines the model as a unit. Until gaps 1 and 2 close, "confined" for those builds means: **imports limited
+build confines the model as a unit. Until gap 2 closes, "confined" for those builds means: **imports limited
 as listed, and denied by the host shim, under node/V8.**
