@@ -64,7 +64,12 @@ RISK_PATTERN = re.compile(
 # claim — so it is allowed.
 NEGATION_PATTERN = re.compile(
     r"(?:\bnever\b|\bnot\b|\bnone\b|n['’]t\b|\bcannot\s+be\b|\bcan['’]?t\s+be\b"
-    r"|\bno\s+longer\s+claim|\bunclosed\b|\bwithout\b)",
+    r"|\bno\s+longer\s+claim|\bunclosed\b|\bwithout\b"
+    # Meta-statements of this very rule ("no component describes T6 as closed", "the build fails if any document
+    # ever describes T6 as closed") restate the prohibition; they are not closure claims.
+    r"|\bno\s+(?:component|document|doc|file)s?\s+(?:may\s+|can\s+|shall\s+|ever\s+)?(?:describes?|claims?|calls?|flips?)\b"
+    r"|\bif\s+any\s+(?:component|document|doc|file|prose|closure)\w*\b"
+    r"|\bever\s+describes?\b[^.;]*\bas\b)",
     re.IGNORECASE,
 )
 
@@ -79,10 +84,25 @@ DEFAULT_EXCLUDE_DIRS = {
 }
 
 
+def _is_other_checkout(path: str) -> bool:
+    """A subdirectory that is itself a git checkout (a git worktree, or a nested clone such as a collaborator's
+    pinned harness copy) holds another commit's documents, not this corpus: skip it."""
+    return os.path.exists(os.path.join(path, ".git"))
+
+
 def iter_markdown_files(root: str):
-    """Yield every *.md file under root, skipping vendored/backup/temp trees."""
+    """Yield every *.md file under root, skipping vendored/backup/temp trees and nested git checkouts."""
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in DEFAULT_EXCLUDE_DIRS]
+        kept = []
+        for d in dirnames:
+            if d in DEFAULT_EXCLUDE_DIRS:
+                continue
+            if _is_other_checkout(os.path.join(dirpath, d)):
+                # never silent: a skipped checkout is named, so a document cannot be hidden unnoticed
+                print(f"note: skipping nested git checkout {os.path.join(dirpath, d)}", file=sys.stderr)
+                continue
+            kept.append(d)
+        dirnames[:] = kept
         for name in filenames:
             if name.endswith(".md"):
                 yield os.path.join(dirpath, name)
@@ -160,7 +180,8 @@ def self_test() -> int:
     bad = scan_line("", "T6 is now fully closed and cannot exfiltrate.")
     good = scan_line("", "T6 stays bounded, never closed.")
     wrapped_ok = scan_line("... — not", '"cannot exfiltrate."')
-    ok = bool(bad) and not good and not wrapped_ok
+    meta_ok = scan_line("", "no component describes T6 or host-as-TCB as closed.")
+    ok = bool(bad) and not good and not wrapped_ok and not meta_ok
     print(f"self-test: bad-caught={bool(bad)} good-clean={not good} "
           f"wrapped-clean={not wrapped_ok} -> {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1

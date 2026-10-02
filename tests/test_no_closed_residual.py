@@ -129,3 +129,30 @@ def test_scan_line_unit():
     assert not mod.scan_line("", "T6 stays bounded, never closed")  # honest
     assert not mod.scan_line("... — not", '"cannot exfiltrate."')  # wrapped negation
     assert not mod.scan_line("", "T5 open egress is closed on Linux")  # no risk co-occurrence
+
+
+def test_meta_statements_of_the_rule_are_not_flagged_but_claims_still_are():
+    mod = _load_lint()
+    # Restating the prohibition is not a closure claim ...
+    for meta in ("no component describes T6 or host-as-TCB as closed.",
+                 'the build fails if any document ever describes T6 or host-as-TCB as finished/closed',
+                 "document ever describes T6 or host-as-TCB as closed"):
+        assert not mod.scan_line("", meta), meta
+    # ... but a genuine closure claim, including one near the word "no", is still caught.
+    for claim in ("T6 is now fully closed", "host-as-TCB is closed, with no further work",
+                  "Exfiltration via T6 is closed.",
+                  "If any doubt remained, T6 is now closed.",        # @security bypass attempts (2026-10-01)
+                  "T6 is closed, and no component remains open."):
+        assert mod.scan_line("", claim), claim
+
+
+def test_nested_git_checkouts_are_skipped(tmp_path):
+    mod = _load_lint()
+    (tmp_path / "doc.md").write_text("T6 stays bounded, never closed.\n")
+    nested = tmp_path / "worktree"
+    nested.mkdir()
+    (nested / ".git").write_text("gitdir: /elsewhere\n")      # a git worktree marker (or a nested clone's .git)
+    (nested / "old.md").write_text("T6 is now fully closed\n")
+    files = list(mod.iter_markdown_files(str(tmp_path)))
+    assert any(f.endswith("doc.md") for f in files)
+    assert not any("worktree" in f for f in files)
