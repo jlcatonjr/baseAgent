@@ -8,10 +8,9 @@
 The policy pin (the out-of-manifest sha256 of the manifest's `allowed_exceptions` block) is resolved in this order:
   1. `--pin SHA` (64 lowercase hex);
   2. else `APPROVED_POLICY_SHA256` read with `ast` (never imported) from `experiments/harness/uniformity_policy_pin.py`
-     in the repository checkout that holds the running `baseagent` package, else in the checkout that holds the
-     current directory. The manifest's own location is never used to find the pin, so a manifest cannot bring its
-     own approval;
-  3. else (installed, outside a checkout) a HIGH `pin-missing` finding: no exception is honoured without a pin.
+     in the repository checkout that holds the RUNNING `baseagent` package (and nowhere else: not the current
+     directory, a parent, or the manifest's directory, so a manifest or a directory cannot bring its own approval);
+  3. else (installed in site-packages) a HIGH `pin-missing` finding: no exception is honoured without a pin.
 PATH defaults to `experiments/harness/llm_uniformity.json` in the same checkout; with no checkout it is required.
 
 Exit: 0 PASS, 1 HALT or an error, 2 usage error. Outside SemVer (see STABILITY.md).
@@ -46,7 +45,7 @@ def _parser() -> argparse.ArgumentParser:
 def run(path: Optional[str], pin: Optional[str]) -> int:
     findings: list = []
     details: dict = {}
-    repo = find_repo(PIN_REL, [pathlib.Path.cwd()])
+    repo = find_repo(PIN_REL)
     details["checkout"] = str(repo) if repo else None
 
     if path is None:

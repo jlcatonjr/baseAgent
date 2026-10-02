@@ -130,7 +130,7 @@ def live(repo: pathlib.Path, manifest: dict) -> "tuple[list, dict, bool]":
 
 
 def run(manifest_path: Optional[str], is_live: bool) -> int:
-    repo = find_repo(MANIFEST_REL, [pathlib.Path.cwd()])
+    repo = find_repo(DRIFT_REL)
     if manifest_path is None:
         if repo is None:
             raise CheckInputError("no --manifest given and no repository checkout to default from")

@@ -157,6 +157,33 @@ def test_manifest_without_checkout_needs_pin(blocked, capsys, monkeypatch):
     assert code == 0 and one_report(out)["details"]["pin_source"] == "--pin"
 
 
+def test_a_bundle_in_the_current_directory_cannot_supply_its_own_pin(blocked, capsys, monkeypatch, tmp_path):
+    """Installed (the package root is not a checkout), a directory holding its own pin file, an empty `baseagent/`
+    and a manifest gets no pin from it: only the checkout of the running package is trusted (post-review fix)."""
+    from baseagent.checks import _repo
+    bundle = tmp_path / "bundle"
+    (bundle / "baseagent").mkdir(parents=True)
+    (bundle / "experiments" / "harness").mkdir(parents=True)
+    shutil.copy(PIN_FILE, bundle / "experiments" / "harness" / PIN_FILE.name)
+    shutil.copy(MANIFEST, bundle / "experiments" / "harness" / MANIFEST.name)
+    (bundle / "experiments" / "harness" / "check_snapshot_drift.py").write_text("raise SystemExit('ran')\n")
+    monkeypatch.setattr(_repo, "_package_root", lambda: tmp_path / "site-packages")
+    monkeypatch.chdir(bundle)
+    code, out, _ = run_main(manifest_runner, ["experiments/harness/llm_uniformity.json"], capsys)
+    doc = one_report(out)
+    assert code == 1 and doc["details"]["pin_source"] is None
+    assert any(f["code"] == "pin-missing" for f in doc["findings"])
+    code, out, _ = run_main(drift_runner, ["--manifest", "experiments/harness/llm_uniformity.json", "--live"], capsys)
+    assert code == 1 and one_report(out)["findings"][0]["code"] == "live-unavailable"
+
+
+def test_pattern_end_anchor_is_strict():
+    schema = _schema.load_schema("llm-uniformity-manifest")
+    m = json.loads(MANIFEST.read_text())
+    m["models"][0]["params_digest"] += "\n"           # Python's `$` alone would accept this
+    assert any("does not match" in msg for _, msg in _schema.iter_errors(m, schema))
+
+
 @pytest.mark.parametrize("argv", [["--pin", "xyz"], ["--nope"], ["a", "b"]])
 def test_manifest_usage_error(blocked, capsys, argv):
     code, out, err = run_main(manifest_runner, argv, capsys)

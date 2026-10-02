@@ -9,7 +9,7 @@ from __future__ import annotations
 import ast
 import pathlib
 import re
-from typing import Iterable, Optional
+from typing import Optional
 
 from baseagent.errors import CheckInputError
 
@@ -26,21 +26,16 @@ def _package_root() -> pathlib.Path:
     return pathlib.Path(__file__).resolve().parent.parent.parent
 
 
-def find_repo(marker: pathlib.Path, starts: Iterable[pathlib.Path] = ()) -> Optional[pathlib.Path]:
-    """The first directory, searching the package root and its parents and then each start and its parents, that
-    contains `marker`
-    (a relative path such as `experiments/harness/uniformity_policy_pin.py`) and a `baseagent/` directory; None
-    when there is none (e.g. installed outside a checkout)."""
-    seen = set()
-    for start in [_package_root(), *starts]:
-        start = pathlib.Path(start).resolve()
-        for d in [start, *start.parents]:
-            if d in seen:
-                continue
-            seen.add(d)
-            if (d / marker).is_file() and (d / "baseagent").is_dir():
-                return d
-    return None
+def find_repo(marker: pathlib.Path) -> Optional[pathlib.Path]:
+    """The repository checkout that holds the RUNNING `baseagent` package, if it contains `marker` (a relative path
+    such as `experiments/harness/uniformity_policy_pin.py`); else None (e.g. installed in site-packages).
+
+    Only that one directory is trusted: never the current directory, a parent directory or the manifest's directory,
+    so a directory a user merely runs from (or a manifest bundle) cannot supply its own policy pin or drift code, and
+    the manifest, the pin and the snapshots (`augment` is imported from the same tree) always come from one checkout.
+    Run from a checkout's root, `python -m` puts that checkout first on `sys.path`, so it is the running package."""
+    root = _package_root()
+    return root if (root / marker).is_file() and (root / "baseagent" / "_version.py").is_file() else None
 
 
 def read_policy_pin(path: pathlib.Path) -> str:

@@ -53,7 +53,10 @@ by an agent); in `augment.backends.*` (not covered, below): `ProfileMismatch`, `
 | 2 | usage error (argparse) |
 | 3 | CONDITIONAL_PASS, or drift found (`drift --live` blocking drift exits 3 with verdict HALT) |
 
-Each runner prints exactly one JSON document on stdout and its provenance and notes on stderr. Without `--live`,
+Each runner prints exactly one JSON document on stdout and its provenance and notes on stderr; a usage error
+(exit 2) prints argparse's usage text on stderr and nothing on stdout. The default manifest, the policy pin and
+`--live` are taken only from the repository checkout that holds the running `baseagent` package (never from the
+current directory); installed in site-packages, pass the manifest PATH and `--pin`. Without `--live`,
 no runner opens a network connection or starts a subprocess; `drift --live` makes public, unauthenticated GETs to
 `https://openrouter.ai` only, never with a key, and only from a repository checkout.
 

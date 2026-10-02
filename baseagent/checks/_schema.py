@@ -63,6 +63,13 @@ def _equal(a, b) -> bool:
     return a == b
 
 
+def _search(pattern: str, text: str) -> bool:
+    """ECMA-262 `pattern` semantics where they differ from Python's `re` in a way that matters here: a `$` anchor
+    matches only at the very end (Python's `$` also matches before a trailing newline, which would let
+    "<64 hex>\\n" pass `^[0-9a-f]{64}$`). Stricter than `jsonschema`, which uses `re.search` unchanged."""
+    return re.search(re.sub(r"(?<!\\)\$", r"\\Z", pattern), text) is not None
+
+
 def _ptr(path: tuple) -> str:
     return "/" + "/".join(str(p).replace("~", "~0").replace("/", "~1") for p in path) if path else ""
 
@@ -114,7 +121,7 @@ def iter_errors(instance, schema: dict, root: dict | None = None, path: tuple = 
     if isinstance(instance, str):
         if "minLength" in schema and len(instance) < schema["minLength"]:
             yield here, f"shorter than {schema['minLength']}"
-        if "pattern" in schema and not re.search(schema["pattern"], instance):
+        if "pattern" in schema and not _search(schema["pattern"], instance):
             yield here, f"does not match {schema['pattern']!r}"
     if isinstance(instance, (int, float)) and not isinstance(instance, bool):
         if "minimum" in schema and instance < schema["minimum"]:
@@ -152,7 +159,7 @@ def iter_errors(instance, schema: dict, root: dict | None = None, path: tuple = 
                 matched = True
                 yield from iter_errors(v, props[k], root, path + (k,))
             for pat, s in pats.items():
-                if re.search(pat, k):
+                if _search(pat, k):
                     matched = True
                     yield from iter_errors(v, s, root, path + (k,))
             if not matched and "additionalProperties" in schema:
