@@ -465,8 +465,10 @@ battery's augmented hosts. And when it did flag a problem (dga), the battery sti
    gate (`P0-CERT`) pass. As of 2026-10-02 every language's zi build is committed and certified, and `P0-CERT` is done (marked at
    about 14:28; the full seeds 0–9 run at 16:06). The follow-up instead recorded the zi prompts of the shared JavaScript model, which the battery's six
    WASM cells ran, under a sealed pre-registration addendum. Its stub-only check that the seven in-guest zi builds
-   emit their native prompts passed (175/175 cells). Its reproduction arms ran on 2 October and are sealed with
-   report #18 (report #17 §10.2).
+   emit their native prompts passed (175/175 cells). Its reproduction arms ran on 2 October. Report #18 and all
+   its results were **released** on 2 October, after llama's Experiment 1 screens were recorded and at Kevin's request:
+   `Projects/LLMWorkflowReliabilityABM/18-framing-answer-cap-substudy.md`, with the data in
+   `experiments/battery/framing_substudy/released/` (report #17 §10.2).
 5. **Record the sampling settings per row:** temperature actually applied, provider served and reasoning
    effort. Consider pinning providers.
 6. **Measure `accuracy` in the next battery run.** The measure is built and validated (Appendix B). Two things

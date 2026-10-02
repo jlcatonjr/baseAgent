@@ -1,6 +1,7 @@
 **Subject:** Spec v3.0 / v0.9: approval stands; harness-a12-v2 cut; your second message; WebAssembly progress; two notes for the analysis before the freeze
 
-*Draft for Jim to review and send. It contains no LLM outcomes, so nothing needs adding to A0's log.*
+*Draft for Jim to review and send. The message itself contains no LLM outcomes. It points to report #18, which was released
+on 2 October, and that release is covered by the A0 note.*
 
 Hi Kevin (cc John),
 
@@ -55,14 +56,16 @@ the roster is $904 to $1,427, with a ceiling of $2,613.
   - **What it doesn't use:** your prompts, panel, worlds or screen seed. Nor is it your prompt: it gives no value
     sentence, earnings or rules.
   - **Why it matters to you anyway:** its "market for one good" menu arm is the battery's nearest analogue to llama's
-    screen, and it is built like a screen. So by default the results are **sealed until llama's screens are
-    recorded**.
-    - **The run is done.** The raw results file's SHA-256 is
+    screen, and it is built like a screen. So the results were sealed until llama's screens were recorded.
+  - **Released at your request (2 October, about 19:30 EDT):** report #18 is
+    `Projects/LLMWorkflowReliabilityABM/18-framing-answer-cap-substudy.md`, and a note for your A0 log is
+    `Projects/AgenticCapital/integration/a0-log-note-report18-release-2026-10-02.md`.
+    - **Integrity:** every released file matches the hashes committed while it was sealed
+      (`experiments/battery/framing_substudy/SEALED.sha256`). The raw results file is
       `85298b76ec2d68a3e3b2b511cb03e6d4833cd7269365315ce7e07262442fa2b0`.
-    - **The manifest:** `experiments/battery/framing_substudy/SEALED.sha256` in the repository lists it with the
-      derived files (the classification, the analysis, the audit and report #18).
     - **The pre-registration** was committed before any paid call (`da997ba`).
-    - If you'd rather have the results sooner, for your disclosure, say so.
+    - **llama's own screens** came out as the sub-study's nearest analogue arm suggested: pass at T=0, fail at T=1.
+      The prompts differ, so read that as agreement in direction only (report #18 §8).
 - **The disclosure.** Could it name the commit of report #16 you read? v2 was committed at 03:45 EDT (`fc689b9`).
   Appendix B, the decision-accuracy measure, was added at 10:12 EDT (`9f8621f`), and it is closer to your outcomes than
   reply usability is.
