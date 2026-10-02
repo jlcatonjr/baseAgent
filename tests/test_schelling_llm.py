@@ -53,11 +53,14 @@ def test_llm_choice_is_always_a_legal_empty_cell():
     for a in m.agents:
         if not isinstance(a, LLMSchellingAgent) or a.happy():
             continue
-        empties = a.cap("census").empty_cells()
-        if not empties:
+        # _choose_move() takes no argument since the uniform cross-substrate decision (options = STAY plus up
+        # to 8 nearby empty cells from census.candidate_social_counts()); the rule fallback is a random one of
+        # those candidate cells, never STAY.
+        candidates = [c for (c, _s, _o) in a.cap("census").candidate_social_counts()][:8]
+        if not candidates:
             continue
-        chosen = a._choose_move(empties)
-        assert chosen in empties
+        chosen = a._choose_move()
+        assert chosen in candidates
         assert a.decided_by == "default"
         moved += 1
     assert moved > 0  # exercised at least one unhappy LLM agent

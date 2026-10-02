@@ -40,8 +40,11 @@ DEFAULT = lambda: OPTS[0]
     ("", 3, None), ("   ", 3, None),
     ("move north", 3, None), ("index two", 3, None),
     ("3", 3, None), ("99", 3, None), ("-1", 3, None),
-    ("2.5", 3, 2),          # first integer is 2 (in range) — still a legal in-set index
-    ("1; DROP TABLE", 3, 1),
+    # v1-strict (parser unification, 8b90611): only a whole-token integer, or a first whitespace token that is
+    # one, is accepted; no first-integer-anywhere scan. These were lenient expectations from before that change.
+    ("2.5", 3, None),          # "2.5" is not a whole integer token
+    ("1; DROP TABLE", 3, None),  # first token "1;" is not a whole integer token: hostile tail rejected
+    ("1 then more", 3, 1),       # a first whitespace token that IS an integer is still accepted
     ("x" * 100000 + "1", 3, None),   # bounded scan: the trailing int is past the cap -> None
     ("9999999999999", 3, None),      # >9 digits capped to a huge in-value -> out of range -> None
     ("1", 0, None),                  # empty option set
@@ -53,7 +56,8 @@ def test_parse_index(answer, n, expected):
 @pytest.mark.parametrize("answer,lo,hi,expected", [
     ("7", 5, 10, 7), ("5", 5, 10, 5), ("10", 5, 10, 10),
     ("4", 5, 10, None), ("11", 5, 10, None), ("", 5, 10, None),
-    ("price is 8 dollars", 5, 10, 8), ("nope", 5, 10, None),
+    ("price is 8 dollars", 5, 10, None),  # v1-strict: no prose interpretation (8b90611)
+    ("8 dollars", 5, 10, 8), ("nope", 5, 10, None),
 ])
 def test_parse_int_in_range(answer, lo, hi, expected):
     assert parse_int_in_range(answer, lo, hi) == expected
