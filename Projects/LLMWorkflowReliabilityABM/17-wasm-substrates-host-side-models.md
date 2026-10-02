@@ -534,6 +534,11 @@ these properties:
     (`experiments/battery/native_augmented_host.mjs`) rebuilds the native line from it and rejects a malformed
     request, for example a ctx value not already rounded to its `%.4f` text (`ctx-unrounded`).
   - Replies are an index or `-1`, so the LLM can only pick among the options the guest offered.
+  - A forged handle is rejected by the host, not by the component runtime. jco 1.32.1 does not validate a borrowed
+    import handle: a never-issued index produces an object with `Decider.prototype` but no private state. The host's
+    `Decider.ask` then fails its ES private-field brand check, inside its try/catch, and returns -1, counted as a
+    fallback; a forged drop is ignored. The defence therefore depends on the host keeping that state private
+    (in-component probe D9, below).
   - Each agent gets its own decider handle (attribution and per-handle counts); the per-guest budget is the binding
     ceiling; mints are capped. That is attribution, not isolation. §6.2's condition that "every agent has its own
     budget" is therefore met as a per-agent counter. The binding budget is per guest, because the guest chooses the
@@ -546,11 +551,25 @@ these properties:
 
 ### 11.3 Gaps (what this statement cannot claim)
 
-1. **No hostile probe has run inside a component**, except the SES probe inside Endo.js compartments.
-   - For the C, C++, Rust, Julia and Python components, denial rests on the no-op stub granting nothing, plus (for
-     Python) the zero-call record. Neither is a test of a guest that tries.
-   - Fix: a probe build per toolchain that attempts file, environment, socket and clock access through its WASI
-     imports, run under the comparison host's shim.
+1. **A hostile probe has run inside the C and C++ components only** (and the SES probe inside Endo.js
+   compartments). Rust, Julia and Python have none yet.
+   - **What the probe is.** `experiments/battery/test_inguest_deny_probe.mjs` runs a probe component built with the
+     language's own toolchain and adapter (`wasm/probes/inguest-*`) under the comparison host's WASI stub and
+     decide host.
+   - **What it checks.** Absolute, relative and `../` opens, a create and an opendir are all denied. Environment
+     reads find nothing. Out-of-protocol stdout/stderr writes reach no process stream (the calls are counted). The
+     clock and random are inert constants. With a cap of 8, 32 of 40 mints are refused. After revocation the ask
+     and the mint are refused. All 6 malformed requests return -1, uncharged. Forged handles have no effect. Every
+     refusal is counted by the host.
+   - **Results.** C 9/9 and C++ 9/9. A widened-grant control (a temp dir and one env var) reports ALLOWED, so the
+     probe can see a leak.
+   - **Memory.** Linear memory grows 256 MiB unchecked (gap 2).
+   - **For Rust, Julia and Python,** denial still rests on the stub granting nothing, plus (for Python) the
+     zero-call record.
+   - **Finding F1 (fixed).** The same probe found that the engine WASI used for the battery's WASM actuators
+     (`buildWasiImports({full: true})`) exposed the host's process environment and real stdout to the guest.
+     `wasm/harness/wasi-stub.mjs` now clears the environment, args and cwd and routes guest stdout to stderr, and
+     the probe confirms the guest sees an empty environment.
 2. **Components have run only on node/V8.** There is no Layer-4 bound and no second engine. Fix: run the
    components under wasmtime with the command route's limits.
 3. **Python's surface includes sockets.** Its network denial is host policy only. A host that wired a real network
