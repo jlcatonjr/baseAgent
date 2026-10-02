@@ -1,4 +1,4 @@
-**Subject:** Spec v3.0 / v0.9: approval stands; harness-a12-v2 next; two notes for the analysis before the freeze
+**Subject:** Spec v3.0 / v0.9: approval stands; harness-a12-v2 cut; your second message; two notes for the analysis before the freeze
 
 *Draft for Jim to review and send. It contains no LLM outcomes, so nothing needs adding to A0's log.*
 
@@ -39,6 +39,16 @@ the roster is $904 to $1,427, with a ceiling of $2,613.
    All four are where your analysis expects them at `d458a43`, and they don't change in the tag. The tag also adds a
    harness test that pins them (`tests/test_agenticcapital_analysis_contract.py`), so a rename on my side fails my
    tests before it reaches your analysis. All 166 of your tests pass here too.
+
+**On your second message.**
+
+- **The design.** Agreed: no change. Your traders choose among described offers, and the screen is the right gate for
+  the untested role-plus-menu combination.
+- **The order.** The tag came first, and it's done (item 2 above). On the battery side I'll take recommendation 4 next,
+  then items 2 and 3 with John for the ports.
+- **The disclosure.** Could it name the commit of report #16 you read? v2 was committed at 03:45 EDT (`fc689b9`).
+  Appendix B, the decision-accuracy measure, was added at 10:12 EDT (`9f8621f`), and it is closer to your outcomes than
+  reply usability is.
 
 **Two notes for the analysis.** Both are your call. If you take them, they should land before the analysis is frozen
 at the re-pin.

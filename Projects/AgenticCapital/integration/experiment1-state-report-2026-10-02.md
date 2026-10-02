@@ -9,9 +9,9 @@
   - `integration/` and Jim's 1 October reply;
   - the Struski prior-art note;
   - report #16 and its letter 16a.
-- **Not for forwarding to Kevin as is:** §5 and §7 quote LLM battery outcomes, some of which are not in A0's log of
-  outcomes Kevin's side has seen. The email to Kevin (`message-to-kevin-2026-10-02.md`) summarizes this report without
-  them.
+- **Battery outcomes (updated after Kevin's second message of 2 October):** §5 and §7 quote outcomes from LLM battery
+  report #16 and letter 16a. Kevin's side has now read report #16 v2 and the letter, and the next spec will disclose
+  that. See §7 for the one open question, which version of #16 they read.
 - **Audit status:** every factual claim below was checked against the spec, the code or the record. The checks that
   were run are marked **[verified]**. The section "Audit of the first draft" lists what changed from the chat
   version.
@@ -225,7 +225,16 @@ All from 1,000 runs per cell (`controls_v11.json`):
   - menu-index replies only.
 - **The menu-index format bears on the battery's concern.** Letter 16a found role-framed price quoting the hardest
   form of the decision for every chat model, and suggested choosing among described offers instead. Experiment 1
-  already does that. The other side of the coin: its results do not carry over to LLMs that state prices freely.
+  already does that, and Kevin's message of 2 October confirms it keeps the design.
+  - **Untested:** each prompt opens with a role ("You are a buyer…"), and the battery never tested a role opening
+    combined with a described menu. Kevin notes this himself, and notes that llama's small gain on the directive
+    Schelling prompt suggests a list alone may not rescue a weak model.
+  - **The gate is the pre-registered screen** (at most 6 unusable replies in 240, at each temperature). It bounds
+    *unusable* replies on a fixed panel; it says nothing about whether usable choices are good. That is what the
+    contrasts measure.
+  - **The other side of the coin:** the results do not carry over to LLMs that state prices freely. Kevin wants any
+    free-price Smith replication preceded by report #16's recommendation 4, which separates role-play from free prices
+    and the 8-token cap.
 
 ---
 
@@ -261,9 +270,14 @@ Both were reproduced on the branch with a short script **[verified]**.
 
 ## 7. A process note
 
-A0 records every LLM outcome Kevin's side has seen. Letter 16a and report #16 contain battery outcomes, for example
-llama-3.1-8b's 0.28 on the ZI seam. Some of these are already in A0's log; anything new that is sent to Kevin should
-be added to it.
+A0 records every LLM outcome Kevin's side has seen. On 2 October Kevin read report #16 v2 and letter 16a, and the next
+spec will disclose that this was before John approved it. So the battery outcomes quoted here are now known on his
+side.
+
+**Open question:** which version of #16 did he read? Report #16 v2 was committed at 03:45 EDT (`fc689b9`), and
+Appendix B, the decision-accuracy measure, was added at 10:12 EDT (`9f8621f`). Decision accuracy (whether a choice was
+a good one) is closer to Experiment 1's own outcomes than reply usability is. The disclosure should name the commit
+read.
 
 ---
 
@@ -281,6 +295,8 @@ Changes from the version given in chat:
   framing, the open-number answer, or the output limit.
 - **Menus:** "the legal options are fixed in advance" became the trader's legal range, no-loss or unconstrained.
 - **Argmax issue:** its severity is now stated. It is latent, because the backend sets `draw` today.
+- **After Kevin's second message (2 October):** the note on battery outcomes, the §5 caveat (the role opening and
+  what the screen does and doesn't cover) and §7 (the version question).
 - **Added:**
   - the cost figures as a table;
   - the extramarginal shares behind the TAKE result;
