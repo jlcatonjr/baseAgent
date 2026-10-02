@@ -44,20 +44,25 @@ the roster is $904 to $1,427, with a ceiling of $2,613.
 
 - **The design.** Agreed: no change. Your traders choose among described offers, and the screen is the right gate for
   the untested role-plus-menu combination.
-- **The order.** The tag came first, and it's done (item 2 above). On the battery side I'm taking recommendation 4 now,
-  then items 2 and 3 with John for the ports. It isn't on Experiment 1's path, since your screen decides whether llama
-  enters, but it touches llama, so you should know its shape:
+- **The order.** The tag came first, and it's done (item 2 above). On the battery side, recommendation 4 is done (today),
+  and items 2 and 3 come next, with John, for the ports. It isn't on Experiment 1's path, since your screen decides
+  whether llama enters, but it touches llama, so you should know its shape:
   - **What it varies:** llama only (mistral-nemo as a control), on fixed panels of zi states.
     - **Framing:** "continuous double auction" role, "market for one good" role, or no role.
     - **Answer:** a free integer, a price picked from a list, or an index into the same list.
-  - **The cap:** every 8-token failure is classified as truncation, prose or refusal. It runs at T=0 and T=1 and costs
-    well under a dollar.
+  - **The cap:** every 8-token failure is classified as truncation, prose or refusal. It ran at T=0 and T=1 and cost
+    $0.02.
   - **What it doesn't use:** your prompts, panel, worlds or screen seed. Nor is it your prompt: it gives no value
     sentence, earnings or rules.
   - **Why it matters to you anyway:** its "market for one good" menu arm is the battery's nearest analogue to llama's
-    screen, and it is built like a screen. So by default I'll keep the results **sealed until llama's screens are
-    recorded**: I'll send you the SHA-256 of the results file when it's written and release the file then. If you'd
-    rather have them sooner, for your disclosure, say so.
+    screen, and it is built like a screen. So by default the results are **sealed until llama's screens are
+    recorded**.
+    - **The run is done.** The raw results file's SHA-256 is
+      `85298b76ec2d68a3e3b2b511cb03e6d4833cd7269365315ce7e07262442fa2b0`.
+    - **The manifest:** `experiments/battery/framing_substudy/SEALED.sha256` in the repository lists it with the
+      derived files (the classification, the analysis, the audit and report #18).
+    - **The pre-registration** was committed before any paid call (`da997ba`).
+    - If you'd rather have the results sooner, for your disclosure, say so.
 - **The disclosure.** Could it name the commit of report #16 you read? v2 was committed at 03:45 EDT (`fc689b9`).
   Appendix B, the decision-accuracy measure, was added at 10:12 EDT (`9f8621f`), and it is closer to your outcomes than
   reply usability is.

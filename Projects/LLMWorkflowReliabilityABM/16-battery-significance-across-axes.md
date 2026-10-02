@@ -442,9 +442,12 @@ battery's augmented hosts. And when it did flag a problem (dga), the battery sti
    - Plan: `tmp/by-week/2026-W40/port-certification.plan.md`.
 3. **Sample LLM decisions across the run** — for example every k-th decision, with k set from the host's
    decision count — so every host exposes the model to the same phases.
-4. **Separate framing from answer type and output cap.** Run the framing sub-study (report #14 §7.6) holding
-   the seam fixed, and repeat role-framed zi with a larger output cap to measure how much of llama's drop is
-   truncation.
+4. ~~**Separate framing from answer type and output cap.**~~ **Done 2026-10-02:** a pre-registered sub-study
+   (`experiments/battery/framing_substudy/`, `PREREGISTRATION.md`; frozen in `da997ba` before any paid call;
+   7,680 calls; $0.02). It varied llama's framing (cda, market, none), answer type (free integer, listed price, index)
+   and output cap on fixed panels, with mistral-nemo as a control and a reproduction of the battery's own request.
+   Report #18 is **sealed** until llama's Experiment 1 screens are recorded (`SEALED.sha256`), because one of its arms
+   resembles Experiment 1's screen.
 5. **Record the sampling settings per row:** temperature actually applied, provider served and reasoning
    effort. Consider pinning providers.
 6. **Measure `accuracy` in the next battery run.** The measure is built and validated (Appendix B). Two things
