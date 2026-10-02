@@ -1,8 +1,9 @@
 # wasm/python/guest.py — the Python GUEST for `world augmented-agent` (Route-W, fourth spoke).
 #
-# This is the *component binding* of the same Schelling/ZI behaviour that already lives — as plain,
-# trusted, native Python — in `ports/python/` and the reference oracle `baseagent/`. It is NOT new
-# model logic: it re-expresses one augmented agent's `step()` over the FROZEN WIT surface
+# This is a *generic confined actuator*: it contains NO model logic. The model runs in the HOST
+# (`wasm/demo/model-hosts.mjs`), not in this guest; neither the Python reference models (`models/`) nor
+# `baseagent/` are compiled in, and there is no `ports/python/`. (Corrected 2026-10-02; see
+# LLMWorkflowReliabilityABM report #17.) Each `step()` runs one augmented agent over the FROZEN WIT surface
 # (`wit/baseagent-abm.wit`, world `augmented-agent`), acquiring each capability through the
 # host-minted accessor. It is byte-for-byte the same generic confined actuator as the Rust
 # (`wasm/rust/src/lib.rs`) and C (`wasm/ccpp/src/guest.c`) spokes.

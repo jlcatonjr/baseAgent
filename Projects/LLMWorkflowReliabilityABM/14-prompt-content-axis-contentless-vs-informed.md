@@ -136,7 +136,8 @@ artifacts (with the denominator defined) or not cited.
 1. **Prompt-regime toggle + `prompt_regime` field.** A `contentless` switch so either regime is runnable
    on demand from one codebase, and every row records which regime produced it. For the
    *described-index* seams (dga, sugarscape) this is host-level with no guest recompiles (the host builds
-   the bare-count prompt from `N` and ignores the emitted features; the guest still gets an index). For
+   the bare-count prompt from `N` and ignores the emitted features; a native port still gets an index, a WASM
+   guest gets an action string, report #17). For
    zi it also toggles value-vs-index answer handling.
 2. **Confirm the direction hypothesis same-path.** Once the node informed dga/sugarscape runs land,
    recompute the node contentless-vs-informed delta for all three seams. Only then publish (or retract)

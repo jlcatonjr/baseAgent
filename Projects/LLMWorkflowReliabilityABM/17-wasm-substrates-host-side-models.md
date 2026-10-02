@@ -1,0 +1,373 @@
+# The WASM Substrates Ran One JavaScript Model: Findings and Consequences for the Battery
+
+**Project:** LLMWorkflowReliabilityABM · **Date:** 2026-10-02 · **Author:** jlcatonjr (analysis under Claude)
+**Status:** findings report, **v2**. v1 was audited (a technical check against disk and an adversarial review)
+and revised; §9 records what changed.
+**Written for:** the research team, before anyone builds on report #16's language and runtime comparisons or
+starts the work of compiling each language's models to WebAssembly.
+**Method:** read-only inspection of the sources and of the compiled artifacts the battery loaded
+(`wasm-tools print`), plus offline runs with stub LLM backends (no network, no key). No builds, no paid
+calls. File and line references are to the working tree on 2026-10-02. `wasm/demo/model-hosts.mjs` was being
+edited by a concurrent session (accuracy scoring), so it is cited by symbol, with its line at the time of writing.
+
+---
+
+## 1. Summary
+
+The LLM battery reports eleven substrates: six languages compiled to WebAssembly, and five native builds. **Only
+the five native builds run a simulation written in their own language.** All six WASM substrates run the same
+simulation, written in JavaScript and executed by the host (`wasm/demo/model-hosts.mjs`). The compiled
+WebAssembly module in each language is a thin *actuator*: on each agent's turn it reads the agent's cell, asks
+the host-mediated model capability what to do, and carries out the move, bid or ask it is told. It never sees
+the options, the prompt or the LLM's reply, and it contains no model logic.
+
+Where the prompt is built was a deliberate design, and it was disclosed. Report #03 (2026-09-19) called the
+six-language WASM comparison "a C0 apparatus/placebo check … not a substrate-effect study"
+(`03-multi-substrate-battery-and-cost-study.md:49-55`). **That the simulation itself is JavaScript was never
+stated**, and the architecture documents and guest source comments say the opposite (§3). Report #03 also
+endorsed WASM-vs-native as a genuine contrast, which is where the later misreading began. Reports #12 and #16 and
+the letter to Kevin and John describe the WASM cells as builds of the simulation in each language.
+
+Consequences:
+
+1. The battery's "11 substrates" are **5 native implementations plus 1 JavaScript implementation run through two
+   drivers**. The drivers are not inert: on dga they use different settings (I-2), and an earlier driver bug sent
+   julia-wasm the wrong prompt regime (I-1). The WASM guests themselves are inert: under every test stub, all six
+   gave byte-identical results (§2.1).
+2. "WASM vs native" is not a runtime contrast. It compares the JavaScript world in the host process with each
+   native port over stdio.
+3. Two integrity findings in report #16 trace to the JavaScript world, not to WebAssembly. The dga split between
+   the WASM and julia-wasm cells (I-2) comes from one `split` flag. The different decision counts (I-3) come from
+   the JavaScript schelling world putting the decision to every agent, happy or not. With the 400-call cap, every
+   LLM decision in a WASM schelling cell was made in the first tick, on the random starting grid; ticks 2–40 ran on
+   the rule alone. That is a different decision problem from the native ports', not just a different count.
+4. Within-host results stand: the prompt-regime effect, the model ranking and cost, and the parser fix. So does
+   the sugarscape native-port result, now read as "five native ports agree, and the JavaScript world agrees with
+   them".
+
+No model has yet run inside a WebAssembly guest in any language. Making that true is a build programme of 24
+language × seam pairs. Its plan is in `tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`, and §6 below sets
+out the design choice it depends on.
+
+## 2. What each WASM substrate actually runs
+
+### 2.1 The five string-protocol guests (python, c, cpp, rust, endojs)
+
+The battery maps each of these substrates to a transpiled component (`experiments/battery/paid_cell.mjs:49-55`)
+and runs it through one shared runner. The runner builds the **host's** world and then hands each agent's turn
+to the guest (`experiments/battery/wasm_cell.mjs:38-42`):
+
+```js
+const world = host.createWorld(seam, { seed, backend, toolMode: "tool", ...worldOpts });
+...
+world.tick(() => inst.step())
+```
+
+Each guest's `step()` does the same four things, in each language (C `wasm/ccpp/src/guest.c:53-115`; C++
+`wasm/cxx/src/guest.cpp:72-127`; Rust `wasm/rust/src/lib.rs:74-125`; Python `wasm/python/guest.py:71-117`;
+Endo.js `wasm/endojs/guest.mjs:38-85`):
+
+1. It reads its own cell through the `locale` capability.
+2. It formats the string `"act X Y"` and calls `model.ask`.
+3. It reads the first character of the reply: `m X Y` moves, `b P` / `a P` post a bid or an ask, `d` dies.
+   Anything else stays put. (`y N` runs a benchmark loop.)
+4. It returns.
+
+The host's `ask()` takes no argument, so the guest's string is discarded (`class Model { ask() }`,
+`model-hosts.mjs:279-318`). It computes the rule's action for the
+current agent, builds the prompt from host-owned world state, calls the LLM backend, parses the reply with the
+host's strict parser, and falls back to the rule on failure. It then returns an action string for the guest to
+perform. Everything else is host code too:
+
+- the world state: the grid, the sugar field, the order book and the dga genomes;
+- the scheduler (`spatial().tick`, `model-hosts.mjs:1211-1218`);
+- growback, harvest, metabolism and death;
+- the dga market, herding and reproduction (dga `afterAll`, `:1154-1161`).
+
+The compiled modules agree with this. The C and C++ cores import only these 11 functions:
+
+- `locale.get-view`, `view.here` and `view.move-to`;
+- `market.get-handle`, plus the handle's `post-bid` and `post-ask`;
+- `model-access.get-model` and `model.ask`;
+- three resource drops (for the view, the handle and the model).
+
+They import none of the census, empty-cell, resource or RNG functions that a model would need (C core
+import table: `wasm/wasm-artifacts/ccpp-augmented-transpiled/ccpp-augmented.component.js:4476-4492`; the C++
+component binds the same three interfaces, `cxx-augmented.component.js:2979-3009`). The C core is 32
+functions: one `step` export plus binding glue and the allocator.
+
+**Behavioural test.** A stub that always answers `"0"` would prove little: option 0 is "stay" on three seams, so
+no guest would ever carry out a move. The test therefore used three stubs that force real moves, bids and asks:
+
+- **empty:** always answers `""`, so every decision falls back to the rule's move;
+- **last:** always picks the highest-numbered option, or the top of the price range on zi;
+- **hash:** picks an option from a hash of the prompt, so the choices vary.
+
+Each seam ran at seed 3 for 8 ticks (dga with `split=false`). There were seven drivers: the five string-protocol
+components, julia-wasm, and a ten-line JavaScript actuator with no WebAssembly at all. **On all 12 stub × seam
+combinations, all seven drivers gave byte-identical outputs and identical call and acceptance counts.** Some of
+the results:
+
+| stub | schelling segregation | sugarscape population / Gini | zi mean price | dga population |
+|---|---|---|---|---|
+| empty | 0.8667 | 347 / 0.3388 | 110.8621 | 196 |
+| last | 0.5092 | 303 / 0.3738 | 200 | 152 |
+| hash | 0.5079 | 294 / 0.3855 | 105.75 | 149 |
+
+(Script: `guest_equiv.mjs`, kept in the session scratchpad and not committed.) Within the range these stubs
+cover, the language of the guest does not affect the result, because the guest decides nothing. The stubs do
+not cover malformed actions, out-of-range coordinates, or replies that differ only in whitespace.
+
+### 2.2 julia-wasm
+
+julia-wasm is thinner still. Its compiled core is one function. It reads `here-x` and `here-y` and discards them,
+then branches on an opcode the host has staged (`move-to`, `post-bid`, `post-ask`, or `d` to die). See
+`wasm/julia/component/guest.jl:39-53`, and the driver's own header: the guest "does NOT hold the model"
+(`experiments/battery/julia_wasm_host.mjs:1-8`). The host calls `model.ask()` itself before each `step()`
+(`:63-77`). julia-wasm needs its own driver because Julia has no WIT binding generator. Its interface is a
+scalar ABI with eight imported numbers and functions (`wasm/scripts/build-julia-component.sh:18-21`).
+
+### 2.3 Is any model in any guest?
+
+No. There is no in-guest model anywhere in the repository. The only computation done inside a guest is the
+benchmark loop behind `y N` (the `compute` world, `model-hosts.mjs:229`; `wasm/bench/bench-compute.mjs`). The cda seam is
+host-side as well: "ALL state lives here, host-side" (`model-hosts.mjs:509`).
+
+### 2.4 The native substrates do run their own models
+
+`paid_cell.mjs:75-83` launches the port binary for each native substrate. The port runs its own model and, at
+each decision, writes an `ASK` line on stdout. The host builds the prompt, parses the reply, and writes back an
+option index, or −1 for "use your rule" (`experiments/battery/native_augmented_host.mjs:10-12,96-150`). An
+offline stub run gives different schelling results by language at seed 3: C 0.4820, C++ 0.5138, Rust 0.4970,
+Julia 0.5169, Endo.js 0.5068. That is what independent implementations with their own random-number generators
+should give. One qualification: the Endo.js port's starting grid matches the JavaScript world's at the same seed
+(0.5068), so the two share their initial placement. Their dynamics differ. Under the `empty` stub over 8 ticks,
+Endo.js-native ends at 0.8916 after 807 decisions, against the JavaScript world's 0.8667 after 5,760.
+
+**No Python model ran in the 11,000-cell battery.** python-wasm is the JavaScript world (§2.1). A
+`python-native` substrate does exist: the Python reference models (`models/*.py`), driven in-process by
+`run_inloop.py`, are the source of the project's earlier paid results. Report #16 excluded that path from the
+11-substrate analysis ("analysed separately", #16 §2.1). So the battery's only "Python" substrate contains no
+Python model.
+
+## 3. How this was documented, and where the documentation lapsed
+
+**Disclosed.**
+- Report #03 (`:49-55`, `:162-170`) gives the design and its consequence. Because the host builds the prompt,
+  "the guest language cannot change the prompt bytes". It instructs that such cells be reported as "null by
+  construction" (`:234-236`).
+- Report #04 repeats the point (`04-…md:22-24`).
+- So do `wasm/demo/README.md:3-17` and the header of `model-hosts.mjs`.
+
+What was disclosed is that the **host builds the prompt**. That the **host runs the whole simulation** appears in
+the demo README and in code comments, but not in any report. Report #03 itself kept a WASM-vs-native contrast as
+a place where "a genuine arrangement effect can arise" (`:53-55`).
+
+**Not carried forward.**
+- **Report #16** lists language as an axis with six levels, including python (`:66`). It says that for llama "the
+  direction is the same on every one of the 11 substrates" (`:41-42`). It describes the WASM host as
+  "in-process, transpiled guests" (`:238`). It does note that "'Native vs WASM' in this battery therefore
+  compares compilation target and host path at the same time" (`:242`). That is a correct warning about the
+  confound, but it does not say that the WASM guests contain no model.
+- **Report #12** describes llama as "uniform at ~0.85 across every language × compile-target" (`:325-327`), from a
+  table of language × {native, WASM} rows.
+- **Letter 16a:** "eleven builds of each simulation (six languages, native and WebAssembly)" (`:10`), and "the
+  language and runtime made no detectable difference" (`:29-30`).
+- **Guest source comments** describe the guests as "the component binding of the Schelling/ZI behaviour"
+  (`wasm/rust/src/lib.rs:3-6`; `wasm/python/guest.py:3-5`, which points to a `ports/python/` directory that does
+  not exist).
+- **CapabilityArchitecture doc 17** says "All five template models run as confined Wasm components … The models
+  reproduce their reference dynamics through the Wasm boundary" (`17-…md:133-138`). The reproduced dynamics are
+  the JavaScript world's.
+
+## 4. What this changes in the battery's findings
+
+| finding (report #16 unless noted) | status | corrected reading |
+|---|---|---|
+| Prompt-regime effect, within a host (§4.2) | **stands** | It never depended on the guest language. |
+| "Same direction on all 11 substrates" for llama | **restated** | Same direction on 6 separate implementations: the 5 native ports and the JavaScript world. (Endo.js-native shares the JavaScript world's starting grid, so those two are not fully independent; §2.4.) The 6 WASM cells are replicates of one implementation. |
+| Model ranking and cost (§4.1, §4.5) | **stands** | |
+| Sugarscape: no substrate effect detected (§4.4) | **narrowed in scope** | The 5 native ports agree with each other and with the JavaScript world. The tests treated 11 substrate levels as independent when 6 are one implementation. For a *language* contrast this dilutes any real effect (conservative). For the *tooling* contrast it counts one implementation six times (n inflated). A null result survives both, so the null stands, but only as "6 implementations agree". The permutation test's exchangeability assumption also fails for the WASM cells, which see identical prompts at the same seed until their LLM replies first differ. Re-analysis with the WASM cells collapsed to one level is recommended (§8). |
+| Spread among the 6 WASM cells | **new use** | Because they are one implementation, their spread measures LLM, provider and date noise directly. Any "significant" difference among them is noise or a driver effect, not a substrate effect. Example, llama on zi informed: the six WASM cells span 0.232–0.276 (julia-wasm lowest), which is the noise floor for that block. zi mean price within a regime: WASM 102.37–102.63 contentless and 105.62–106.31 informed, against native 103.52–104.15 and 104.03–104.35 (`battery-significance-analysis.json`, `integrity.port_equivalence`). The WASM and native outcome levels differ by about 1.3 (contentless, WASM lower) and about 1.8 (informed, WASM higher). The sign flips with the regime, so this is not a fixed offset. It is consistent with WASM and native being different models (one zi tick is a round, not a period; I-3), and no runtime effect can be read from it. |
+| Native vs WASM (#12 table; #16 host-path rows) | **reinterpreted** | Not a runtime comparison. It is the JavaScript world in-process versus each port's own model over stdio. Runtime was never varied with the model held fixed. |
+| #12: llama's native-vs-WASM gap came from the two hosts' parsers | **stands; re-attributed** | It was a host-versus-host difference all along, which is consistent with this report. The WASM column of #12's table is one model sampled six times. |
+| I-2, dga runs four different simulations | **re-attributed** | WASM (population ~1,600) vs julia-wasm (~45): the generic runner passes no `split` flag (`wasm_cell.mjs:38`; world default `split = false`, `model-hosts.mjs:931`), and the julia driver defaults to `split=true` (`julia_wasm_host.mjs:36`). In offline runs, swapping the flag swapped the outputs exactly. The native clusters follow the ports' own dga settings (n=2,000 or 400, evolve, split). I did not reproduce the paid dga values offline. |
+| I-3, hosts offer the LLM different decision counts | **re-attributed and widened** | The JavaScript schelling world puts the decision to every agent every tick, happy or not (720 agents × 8 ticks = 5,760 asks in the stub run); the ports ask only unhappy agents (`ports/c/schelling.c:141`). A happy agent's LLM reply can move it, which the rule never would. One zi tick is one activation round in the JavaScript world but one trading period in the native ports (`ports/c/zi_traders.c:247-259`). |
+| Where in the run the LLM decided (schelling, WASM and julia-wasm) | **new** | The per-cell cap is 400 calls (`openrouter_backend.mjs`, `mediate`); once it is reached, every decision goes to the rule. With 720 agents asked in tick 1, every LLM decision in these cells was made by the first ~400 agents of tick 1 on a random grid. Ticks 2–40 were rule-only, so their final segregation (~0.9) is close to LLM-free. Native cells spread their 400 decisions over unhappy agents across several ticks. Format faithfulness is still comparable as a property of a single reply; outcomes are not. |
+| "Language and runtime made no detectable difference" (letter) | **must be corrected** | For language: supported on sugarscape by the 5 native ports only. For runtime: untested. |
+
+## 5. Why it matters beyond the battery
+
+baseAgent's design premise is that a model can be written in any of the six languages and run confined in
+WebAssembly, with the LLM reached only through a mediated capability. The battery has tested only half of that
+premise. Mediation was exercised: budget, revocation and strict parsing happen at the host seam, and every guest
+honoured them. **Running the model in the guest has not been tested in any language.** Until it has, nothing is
+known about the following:
+
+- the confinement and performance cost of an in-guest model;
+- whether each language's toolchain can compile a whole model (not just an actuator) to a component;
+- whether a model behaves the same compiled to WebAssembly as it does natively.
+
+## 6. The design choice an in-guest build depends on
+
+Moving the model into the guest changes the contract, the confinement story and the place where prompts are
+made. The choices below are a design for the operator to decide; they are not yet adopted.
+
+1. **A model-level WIT world.** Today every world exports a per-agent `step()`, and the agent worlds import their
+   world from the host: `plain-agent` imports `locale`, `market` and `rng`; `augmented-agent` adds `model-access`;
+   `firm-agent` imports `firm` and `rng` (`wit/baseagent-abm.wit:101-125`). An in-guest model would export something like
+   `run(config) -> metrics` (or `init` / `tick`) and keep its grid, book and RNG internal. The host keeps only
+   the mediated capabilities: model access with budget and revocation, and logging.
+2. **Where the prompt is built and the reply parsed.** There are two options.
+   - **(a) The host keeps the prompt and the parser.** The guest makes a structured request mirroring the
+     native `ASK` protocol: a seam tag, option descriptors, and a reply of an index or −1. The native ports'
+     own decision code then moves into the guest unchanged at the seam. Prompt bytes, parsing, and the
+     accuracy scoring now being added to the host stay single-sourced.
+   - **(b) Each guest builds its own prompt and parses the reply.** That means six parsers in six languages.
+     Report #12 showed this kind of divergence is real (a host parser difference moved llama's score).
+
+   **Recommendation: (a), with conditions.** Under (a) the host no longer owns the world, so it gives up the
+   following:
+   - **Checking decisions.** It can no longer verify that the options it is shown are legal, or that the rule's
+     choice is what the guest says it is.
+   - **Scoring.** The rule index and the accuracy features become the guest's own reports.
+   - **Watching and steering.** The viewer's live view of state, live parameter changes and world capture all
+     go.
+
+   It also gains a risk: guest-written descriptors would be pasted into prompts sent under the host's API key,
+   which is an injection channel and a confused-deputy risk. Conditions:
+   - descriptors are typed numeric features, never free text;
+   - the host renders every prompt from its own templates;
+   - every guest and every agent has its own budget.
+3. **Confinement: what actually changes.** Agent isolation was never provided by WebAssembly memory: today one
+   guest instance already serves every agent, and the host switches `ctx.cur` between them
+   (`wasm_cell.mjs:40-42`). Agents were kept apart by **host-scoped capabilities**: each agent could reach only its
+   own cell and its own decision. With the world in the guest, that per-agent authority is no longer enforced by
+   the host. This conflicts with the project's requirement that each LLM-augmented agent be confined as a first-class
+   matter. What remains is that the guest can reach the LLM only through the imported handle, and that an
+   index-only reply bounds what the LLM can make an agent do. Any confinement claim must name which of these
+   applies.
+4. **Per-agent attribution is required, not optional.** Use one model-access handle per augmented agent, with
+   its own budget and revocation. Or, where agents must be confined from each other, run augmented agents in
+   separate instances.
+5. **A cheaper first route.** The C, C++ and Rust ports could be compiled unchanged to `wasm32-wasip1`
+   command modules that speak the same stdio `ASK` protocol as their native builds. That gives a true runtime
+   contrast (same source, native vs WebAssembly) with almost no new code, and it keeps the host owning the prompt
+   and parser. It does not give WIT-typed capabilities: confinement would come from WASI (no preopened
+   directories, no sockets, stdio only), and only under a real engine such as wasmtime (node's WASI module is not
+   a sandbox). It does not reach Julia, Endo.js or Python. The route is untested.
+
+## 7. Toolchain readiness (observed 2026-10-02)
+
+| language | status |
+|---|---|
+| C, C++ | wasi-sdk (clang 18.1.2) is at `/opt/wasi-sdk`, but `wasm/scripts/lib.sh:24-25` looks under `$HOME/.local`, so the scripts need `WASI_SDK` and `ADAPTER` exported. `wit-bindgen` and `wasm-tools 1.220.0` are present. |
+| Rust | Ready: `cargo-component 0.21.1` and the `wasm32-wasip2` target are installed. |
+| Python | **componentize-py is not installed.** Installing it requires approval (`wasm/python/BUILD.md:49`). The component embeds CPython at about 18 MB. |
+| Endo.js | `jco 1.32.1` is present. The standalone `componentize-js` CLI fails to start (a module-export error), but `jco componentize` responds. Whether SES lockdown works inside the component is an open question (`wasm/endojs/BUILD.md:127-136`). |
+| Julia | The current path compiles **one function's** LLVM IR through wasi-clang, on a scalar ABI (`build-julia-component.sh:61-68`). Compiling a whole model with arrays, GC allocation and strings is untested and is the highest-risk pair. |
+| all | `wasmtime` is not installed. Runs are in node through `jco transpile` only. |
+
+## 8. Recommendations
+
+In order:
+
+1. **Correct the letter to Kevin and John now.** Then correct reports #12 and #16 with the readings in §4, and fix
+   the guest comments and CapabilityArchitecture doc 17 (§2 `:133-138` and §6 `:418`), and report #03 `:177-179`.
+   The Appendix lists every statement found by the conflict audit and its correction. All were approved and
+   applied on 2026-10-02.
+2. **Re-analyse report #16** with the six WASM cells collapsed into one implementation and seeds blocked. Report
+   the within-WASM spread as the noise floor.
+3. **Do not cite the WASM cells as evidence about language or runtime** until in-guest builds exist and pass
+   certification.
+4. **Try the `wasm32-wasip1` stdio route first** (§6.5), for Rust and C, then C++. It is cheap, reuses the ports' own code
+   and `ASK` protocol, and gives the first real native-vs-WebAssembly runtime contrast.
+5. **Then settle the §6 component design** (model-level world, host keeps prompt and parser, conditions in §6.2,
+   one handle per agent) and build the remaining pairs in order of readiness: Rust, C and C++, then Endo.js, then
+   Python once the install is approved, then Julia.
+6. **Certify every build before any paid run.** Each WebAssembly build must match its own native port under stub
+   backends on outcome, decision count, option counts and prompt hash (see
+   `tmp/by-week/2026-W40/port-certification.plan.md`). dga must first be pinned to one configuration (I-2).
+7. **Fix or retire the JavaScript world in the battery.** Its schelling world puts the decision to happy agents
+   (a different model, not just a different count), and its zi tick is not the ports' period.
+
+## Uncertainties
+
+- The paid dga cluster values were not reproduced offline. The `split` explanation rests on the code paths
+  and on the swap test.
+- The exact wasi-sdk release installed is not known.
+- Whether `jco componentize` still builds the Endo.js component. Nothing was built.
+- Whether native C, C++, Rust or Julia ports compile unchanged to `wasm32-wasip1` as stdio command modules. This
+  would be a quicker route that keeps the `ASK` protocol, and it is untested.
+
+## 9. Audit record (v1 → v2)
+
+**Technical check against disk:** 0 blocking findings, 4 minor, all fixed:
+- line drift in `model-hosts.mjs`, which another session is editing; it is now cited by symbol;
+- the C core import list was incomplete (11 imports, including `market.get-handle` and three resource drops);
+- the WIT world description was too broad;
+- report #16's `:238` confound warning was not credited.
+
+**Adversarial review:** 5 blocking findings and 4 advisory, all accepted.
+- **B1:** the v1 behavioural test used a stub that only ever chose "stay". It was rerun with three
+  move-forcing stubs on all four seams and seven drivers; all were identical (§2.1).
+- **B2:** the 400-call cap meant WASM schelling's LLM decisions all fell in tick 1. Added to §4 and §1.
+- **B3:** the direction of the pseudo-replication effect was wrong ("optimistic"). Corrected in §4, with a
+  re-analysis recommended.
+- **B4:** §6(a)'s POLA and confused-deputy costs were not stated. They are now listed with conditions.
+- **B5:** §6.3 started from the wrong baseline, since agents never had separate guest memory. Rewritten;
+  per-agent handles are now required.
+- **Advisory:**
+  - the drivers are not inert;
+  - the report #12 row was missing;
+  - "deliberate and disclosed" was only half fair;
+  - the recommendations were in the wrong order (the `wasip1` route now comes first).
+- Two figures the reviewer quoted were checked against the analysis JSON and corrected: llama on zi informed is 0.232–0.276 across the six WASM cells. The reviewer's 0.232–0.313 is report #16's range over all 11 substrates (#16 `:270`), which is correct for that scope. The zi outcome range had pooled the two regimes; within a regime the WASM spread is not uniformly wider than the native spread.
+
+**New checks after the audit:**
+- the Endo.js port shares the JavaScript world's starting grid but not its dynamics (§2.4);
+- the call cap and the happy-agent asking were confirmed in code.
+
+**Conflict audit (step 7):** 8 must-correct and 7 should-qualify statements in other documents (Appendix). It
+also found 7 internal issues in this report, all fixed:
+- line drift in the citations to #16;
+- a broken sentence in §1;
+- the zi level gap and its sign;
+- the scope of the 0.313 figure;
+- "independent" qualified for Endo.js;
+- a C++ import citation added;
+- the fix list extended to CapArch 17 §6 and #03 `:177-179`.
+
+## Appendix. Corrections to other documents (applied 2026-10-02)
+
+These come from a conflict audit of this report against the documents below (2026-10-02). The operator
+approved all of them, and they were applied on 2026-10-02, worded to fit each document. Line numbers refer to the
+working tree before the edits.
+
+**Must correct (now false):**
+
+| where | says | proposed replacement |
+|---|---|---|
+| letter 16a `:10` | "eleven builds of each simulation (six languages, native and WebAssembly)" | "eleven configurations: five native ports, each running its own simulation, and six WebAssembly actuators driving one shared JavaScript simulation" |
+| letter 16a `:29-30` | "the language and runtime made no detectable difference" | "the five native ports and the JavaScript world agreed with each other; the runtime (native vs WebAssembly) was never actually tested" |
+| #16 `:257`, `:406` | "on all eleven ports" / "Running eleven ports of the same models" | "on all six implementations (five native ports plus the JavaScript world, run by six drivers)" |
+| #16 `:326-327` | dga clusters "follow host and guest … WASM ports (1,574–1,668)" | "follow the host and its settings: … the JavaScript world with split=false (1,574–1,668) …" |
+| CapArch 17 `:133-138` | "All five template models run as confined Wasm components … reproduce their reference dynamics through the Wasm boundary" | "Confined Wasm actuators in C, C++, Rust, Endo.js and Julia (DGA) drive the host-side JavaScript world; the dynamics reproduced are that world's. No model yet runs inside a guest." |
+| CapArch 17 `:418` | "already done for all five as components" | "not yet done: only per-agent actuators exist as components" |
+| `wasm/rust/src/lib.rs:3-5`, `wasm/python/guest.py:3-4` | "component binding of the Schelling/ZI behaviour that already lives … in `ports/…`" | "a generic confined actuator; the model runs in the host (`wasm/demo/model-hosts.mjs`), not in this guest" |
+| #03 `:177-179` | WASM-vs-native "isolates the execution substrate (SES freezing, jco transpilation, per-guest float determinism)" | "WASM-vs-native in the current build compares the host JavaScript world with each native port; it isolates no execution-substrate property" |
+
+**Should qualify (true but misleading):**
+
+| where | add or replace |
+|---|---|
+| #16 `:42`, `:196-198` ("every one of the 11 substrates") | add "(6 separate implementations; the six WASM cells replicate one)" |
+| #16 `:66` (language axis lists python) | add "python appears only as python-wasm, which contains no Python model" |
+| #16 `:238` ("in-process, transpiled guests") | "transpiled actuator guests over one host-side JavaScript world" |
+| #16 `:258` ("tooling tests … not significant") | add "(a host-path contrast, not a runtime contrast)" |
+| #12 `:325-326` ("uniform … across every language × compile-target") | add "the WASM rows are one implementation sampled six times" |
+| #12 `:46-47` ("computed independently by each engine") | holds for native vs host only; the six WASM rows share one engine |
+| letter 16a `:48` ("into all eleven builds"; wording since changed by a concurrent edit) | "the three host paths and the five native ports" |
+
+**Minor gaps:** `wasm/demo/README.md:3,15` omits the Python guest. #14 `:139` "the guest still gets an index"
+holds only for native ports; WASM guests get an action string.

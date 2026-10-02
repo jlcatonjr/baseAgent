@@ -130,7 +130,12 @@ per-agent re-authoring whose per-crossing tax the numbers show is wasteful for t
 
 ## 2. What already exists (so the question is partly settled by evidence, not speculation)
 
-Route-W is built and validated in-session. All five template models run as **confined Wasm
+Route-W is built and validated in-session. *[Correction 2026-10-02,
+`Projects/LLMWorkflowReliabilityABM/17-wasm-substrates-host-side-models.md`: what runs as confined Wasm
+components is the per-agent **actuator**, not the model. Confined Wasm actuators in C, C++, Rust, Python,
+Endo.js and Julia (DGA) drive the host-side JavaScript world in `wasm/demo/model-hosts.mjs`; the dynamics
+reproduced are that world's. No model yet runs inside a guest. The original wording follows.]* All five
+template models run as **confined Wasm
 components** driven through the shared Component-Model host, across **C, C++, Rust, Endo.js (JS-in-Wasm),
 and Julia (DGA)** (`wasm/demo/README.md`). The models reproduce their reference dynamics through the
 Wasm boundary — e.g. Schelling segregation 0.9115 (== the Rust column), Sugarscape carrying capacity
@@ -415,7 +420,7 @@ optional reference/conformance artifact or a profile-justified hot micro-kernel.
 
 | Sub-claim | Verdict | Grounds |
 |---|---|---|
-| **Coverage** — build *every* template model in Wasm | **Yes at module granularity** (already done for all five as components); **default no at per-agent granularity for trivial JS actuators**, but *yes where the agent is untrusted native code or reproducibility is the goal*. | §2, §3.4, §4.3–4.4 |
+| **Coverage** — build *every* template model in Wasm | **Yes at module granularity** (*correction 2026-10-02: not yet done; only per-agent actuators exist as components, and module-granular in-guest models are unbuilt; see LLMWorkflowReliabilityABM report #17*); **default no at per-agent granularity for trivial JS actuators**, but *yes where the agent is untrusted native code or reproducibility is the goal*. | §2, §3.4, §4.3–4.4 |
 | **Efficiency** — "extremely efficient" | **In-guest compute: yes, near-native** (C/Rust ×1.02). **Per-agent trivial actuator crossing: no** (~12× on V8; the free ~1% alternative exists **for JS agents only**). Interaction-heavy / multi-module crossover: **`[AWAITS-EMPIRICAL]`.** | §4.1–4.3 |
 | **Security** — "extremely secure" | **Yes for a confined guest** (unforgeable import surface, fail-closed mediation, `wasmtime` resource limits) **and for fault/resource isolation of any untrusted code**; **over-claimed as whole-system security** — T6 and host-as-TCB persist; clean egress-by-import-surface holds for the C component only. | §3 |
 | **Source choice** — author models *directly in WAT* rather than compile from an HLL | **No as a general authoring branch:** no speed gain (boundary dominates; assembler has no optimizer), no security gain (confinement is source-independent, §3.1–3.2) with an intra-module memory-safety loss vs Rust/AssemblyScript; narrow edges only (small binary, lightweight/deterministic build, canonical reference), all `[AWAITS-EMPIRICAL]` / optional. | §5A; doc 18 §2–5; `wasm/bench/README.md`, `wasm/boundary-evidence.md` |

@@ -1,9 +1,10 @@
 //! wasm/rust/src/lib.rs — the Rust GUEST for `world augmented-agent` (Route-W reference spoke).
 //!
-//! This is the *component binding* of the Schelling/ZI behaviour that already lives — as plain,
-//! trusted, native Rust — in `ports/rust/` (`bin/schelling.rs`, `bin/zi_traders.rs`, `space.rs`,
-//! `rng.rs`). It is NOT new model logic: it re-expresses one augmented agent's `step()` over the
-//! FROZEN WIT surface, acquiring each capability through the host-minted accessor.
+//! This is a *generic confined actuator*: it contains NO model logic. The model (world state, rules,
+//! scheduling, prompt and reply parsing) runs in the HOST (`wasm/demo/model-hosts.mjs`), not in this
+//! guest; the native Rust models in `ports/rust/` are not compiled in. Each `step()` asks the host-mediated
+//! model for an action and executes it over the FROZEN WIT surface, acquiring each capability through the
+//! host-minted accessor. (Corrected 2026-10-02; see LLMWorkflowReliabilityABM report #17.)
 //!
 //! ─────────────────────────────────────────────────────────────────────────────────────────────
 //! THE doc-08 §4.1 DUAL AXIS — TWO DISTINCT GUARANTEES, KEPT DISTINCT

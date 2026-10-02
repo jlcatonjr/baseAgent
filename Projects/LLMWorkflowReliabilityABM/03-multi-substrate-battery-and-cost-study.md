@@ -176,7 +176,9 @@ apparatus/placebo check**, not a substrate study.
   then *differs by language*, so it is a **prompt-formatting audit**, not clean substrate isolation.
 - **WASM-vs-native, same language** — isolates the execution substrate (SES freezing, jco transpilation,
   per-guest float determinism) only insofar as the prompt bytes are proven identical; otherwise it, too,
-  measures prompt formatting.
+  measures prompt formatting. *[Correction 2026-10-02, report #17: in the current build it isolates no
+  execution-substrate property. The WASM guests contain no model; WASM-vs-native compares the host-side
+  JavaScript simulation (`wasm/demo/model-hosts.mjs`) with each native port.]*
 
 **Two hidden costs the naïve matrix hides.** (a) **Julia** is scalar-decomposed, DGA-only, 954 B — not a full
 `model-access` resource caller — so it cannot run the ZI/Schelling cheap seams without a rebuilt guest, and it

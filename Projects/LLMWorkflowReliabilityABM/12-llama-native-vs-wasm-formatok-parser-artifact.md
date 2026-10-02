@@ -45,7 +45,8 @@ was "intrinsic to different per-language model implementations." One caveat is c
 (see §5, §7): the controlled probe isolates the *parser* effect but holds llama's output fixed, so it
 does not by itself measure whether the two substrates elicit llama's preamble at the *same rate* —
 the option count `n` and fraction values are computed independently by each engine, so equal
-per-substrate preamble propensity is assumed, not measured.
+per-substrate preamble propensity is assumed, not measured. *(Correction 2026-10-02, report #17: "each engine"
+holds for native vs host only; the six WASM rows share one engine, the host-side JavaScript simulation.)*
 
 Two independent corollaries fell out of the probe:
 - Raising `max_tokens` does **not** fix llama (unlike gpt-5-nano) — it emits the preamble at 8, 64,
@@ -323,7 +324,9 @@ re-run. Two python-native confounds were resolved to make the 12th substrate com
 | endojs | wasm | 1.00 | 1.00 | **0.86** | 1.00 | 1.00 |
 
 **Outcome.** The native↔WASM parser artifact is eliminated: **llama-3.1-8b is uniform at ~0.85 across
-every language × compile-target** (v0 was native 0.667 / wasm 0.999). The other four models are 1.00
+every language × compile-target** (v0 was native 0.667 / wasm 0.999). *(Correction 2026-10-02, report #17: the
+WASM rows are one implementation, the host-side JavaScript simulation, sampled six times; the native rows are
+separate implementations.)* The other four models are 1.00
 everywhere — the strict rule does not affect clean-integer responders. `format_ok` is now genuinely
 cross-substrate comparable. The A/B same-string re-parse (§5) confirmed causality: on identical strings,
 v0-wasm/python accept the step-digit that v1 rejects (llama −0.22), with zero delta for the other models.

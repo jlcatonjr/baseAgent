@@ -1,6 +1,6 @@
 # wasm/demo — ABMs whose agents are confined WASM components
 
-The augmented-agent WASM component (C, C++, Rust, or Endo.js) runs as a **generic confined actuator**:
+The augmented-agent WASM component (C, C++, Rust, Python, or Endo.js; Julia via its own scalar-ABI driver) runs as a **generic confined actuator**:
 each step it asks the mediated model for an action and executes it through its capabilities. The **model
 policy and its live parameters live in the host** (`model-hosts.mjs`, the model authority root) — so one
 component per language serves **all five models** (Schelling, Sugarscape, ZI, Axtell, and the two-good
