@@ -6,7 +6,11 @@
 // statically into the same core module; it is not a host import.
 #include <stdint.h>
 
-static int64_t ARENA[1024];
+static int64_t ARENA[16384];
 
+/* Exported from the scalar core (run-inguest.mjs reads results and option values through it). The component build
+ * (-DBA_NO_ARENA_EXPORT) keeps it internal: a component exports only its world's `run`. */
+#ifndef BA_NO_ARENA_EXPORT
 __attribute__((export_name("arena_base")))
+#endif
 int32_t arena_base(void) { return (int32_t)(intptr_t)ARENA; }
