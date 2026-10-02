@@ -611,6 +611,130 @@ def test_the_directory_analysis_needs_the_cohort_s_execution_identity():
             pass
 
 
+
+# ------------------------------------------------------------------------------------ spec v3.0, A10: robustness labels
+def test_v30_the_robustness_label_rule():
+    """Spec v3.0 (A10): 'agrees at T=0' when both temperatures resolve the same way, 'not contradicted at T=0' when
+    the temperature-zero result is unresolved (or unassessable, or not shown), 'temperature-dependent' when both are
+    resolved and differ; an unresolved temperature-1 result has no claim to qualify; C5's centering-only qualifier is a
+    safeguard note, not another class."""
+    L = Z.robustness_label
+    assert L('C1', 'equivalent', 'equivalent') == 'agrees at T=0'
+    assert L('C1', 'equivalent', 'unresolved') == 'not contradicted at T=0'
+    assert L('C1', 'equivalent', 'unassessable: fewer than two defined observations') == 'not contradicted at T=0'
+    assert L('C1', 'equivalent', 'materially higher') == 'temperature-dependent'
+    assert L('C4', 'materially lower', 'materially lower') == 'agrees at T=0'
+    assert L('C3', 'unresolved', 'equivalent') == 'no T=1 claim to qualify; the T=0 result is description'
+    assert L('C5', 'adds', 'adds (centering only)') == 'agrees at T=0'
+    assert L('C5', 'adds materially', 'adds') == 'temperature-dependent'
+    assert L('C5', 'subtracts', 'unresolved') == 'not contradicted at T=0'
+    assert L('C8', 'outperforms all informed controls', 'not shown') == 'not contradicted at T=0'
+    assert L('C8', 'outperforms all informed controls', 'outperforms all informed controls') == 'agrees at T=0'
+    assert L('C8', 'not shown', 'outperforms all informed controls') == \
+        'no T=1 claim to qualify; the T=0 result is description'
+    assert L('C2', 'not completed: LS-B has 3 of 60 planned runs', 'equivalent') == 'T=1 not completed'
+
+
+def _t0_runs(n, eff, err=1.5, seed0=630001):
+    t0 = dict(PROFILE, temperature=0.0)
+    return [_side('LS-B-t0', 'robustness', seed0 + i, model=t0, measures=m(e, p))
+            for i, (e, p) in enumerate(zip(normal(eff, 0.019, n), normal(err, 1.1, n, 0, 100)))]
+
+
+def test_v30_the_robustness_report_states_why_a_contrast_is_not_checked():
+    """Spec v3.0 (A10, A8): C6 and C7 have no temperature-zero cell; a failed temperature-zero screen is reported with
+    its count, worded apart from them; a screen closed as not completed with its reason; a screen with no recorded
+    outcome, an incomplete cell or a cell the configuration does not declare is not checked; the decisions-only model
+    has no T=0 variant. None of this changes the family."""
+    base = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'])
+    lab = base['robustness']['labels']
+    assert lab['C6'] == lab['C7'] == 'no temperature-zero cell', lab
+    assert lab['C1'] == 'not checked at T=0: the temperature-zero screen has no recorded outcome', lab
+    failed = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'],
+                             t0_status=dict(outcome='failed', unusable=9, prompts=240, cutoff=6))
+    assert failed['robustness']['labels']['C3'] == ('not checked at T=0: the temperature-zero screen failed: 9 unusable '
+                                                    'replies in 240 (the pass rule allows at most 6)'), failed['robustness']
+    closed = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'],
+                             t0_status=dict(outcome='not completed', reason='provider outage'))
+    assert closed['robustness']['labels']['C5'].endswith('was not completed: provider outage')
+    short = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'], side_runs=_t0_runs(Z.ROBUSTNESS_RUNS - 1, 0.95),
+                            t0_status=dict(outcome='passed'))
+    assert short['robustness']['labels']['C1'] == f'not checked at T=0: LS-B-t0 has {Z.ROBUSTNESS_RUNS - 1} of ' \
+                                                  f'{Z.ROBUSTNESS_RUNS} runs', short['robustness']
+    for c in ('C3', 'C4', 'C5'):
+        cell = Z.T0_CELL_OF[c]
+        if cell not in Z.ROBUSTNESS:                       # the v11 configuration declares LS-B-t0 only
+            assert short['robustness']['labels'][c] == f'not checked at T=0: {cell} is not declared in the configuration'
+    jev = Z.robustness_report({}, [], {}, dict(model=dict(PROFILE, jev_instruction='x')), dict(outcome='passed'))
+    assert set(jev['labels'].values()) == {'no T=0 variant'} and len(jev['labels']) == 8
+    for rep in (failed, closed, short):
+        assert rep['contrasts'] == base['contrasts'] and rep['labels'] == base['labels']    # the family is unchanged
+
+
+def test_v30_robustness_labels_end_to_end():
+    """Spec v3.0 (A10): with a passed temperature-zero screen and a complete LS-B-t0 cell, C1, C2 and C8 are classified
+    again at temperature 0 against the same comparators: like the temperature-1 cell they agree or are not
+    contradicted; far less efficient at temperature 0, C1 is temperature-dependent."""
+    base = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'])
+    assert base['contrasts']['C1']['classification'] == 'equivalent'
+    same = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'], side_runs=_t0_runs(Z.ROBUSTNESS_RUNS, 0.952),
+                           t0_status=dict(outcome='passed'))
+    r = same['robustness']
+    assert r['labels']['C1'] in ('agrees at T=0', 'not contradicted at T=0'), r['labels']
+    assert set(r['t0_classifications']) >= {'C1', 'C2', 'C8'}
+    low = Z.analyze_model(RUNS, CTRL, PLAN, approved_sha=PLAN['plan_sha'], side_runs=_t0_runs(Z.ROBUSTNESS_RUNS, 0.5),
+                          t0_status=dict(outcome='passed'))
+    assert low['robustness']['t0_classifications']['C1']['classification'] == 'materially lower'
+    assert low['robustness']['labels']['C1'] == 'temperature-dependent', low['robustness']['labels']
+    assert low['contrasts'] == base['contrasts'] and low['labels'] == base['labels']
+
+
+def test_v30_the_directory_reads_the_recorded_t0_screen_outcome():
+    """Spec v3.0: analyze_directory takes the temperature-zero screen's outcome from the approval (t0_screen_outcome),
+    the failed screen's count from SCREEN_RESULT.t0.json, and a closure's reason from MODEL_STATE."""
+    import json
+    with tempfile.TemporaryDirectory() as tmp:
+        pp = os.path.join(tmp, 'plan.json'); json.dump(PLAN, open(pp, 'w'))
+        ap = dict(sha=PLAN['plan_sha'], path=pp, cohort=1, t0_screen_outcome='failed')
+        _directory(tmp, RUNS, state=dict(approved_plan=ap, cohort=1, execution=EXEC))
+        json.dump(dict(passed=False, unusable=11, prompts=240, cutoff=6), open(os.path.join(tmp, 'SCREEN_RESULT.t0.json'), 'w'))
+        lab = Z.analyze_directory(tmp, CTRL)['robustness']['labels']
+        assert lab['C1'].endswith('failed: 11 unusable replies in 240 (the pass rule allows at most 6)'), lab
+        ap['t0_screen_outcome'] = 'not completed'
+        _directory(tmp, RUNS, state=dict(approved_plan=ap, cohort=1, execution=EXEC,
+                                        t0_screen_closed=dict(reason='rate limits for six hours')))
+        assert Z.analyze_directory(tmp, CTRL)['robustness']['labels']['C2'].endswith('not completed: rate limits for six hours')
+
+
+def test_v30_the_decisions_only_argmax_check():
+    """Spec v3.0 (A10): every usable reply of the decisions-only model must return a choice with the highest recorded
+    probability (ties allowed); a lower one stops the analysis, as does a journal that is missing or does not match
+    the hash its result records; a reply without a distribution is unverifiable and counted."""
+    import json, hashlib
+
+    def journal(tmp, name, recs):
+        p = os.path.join(tmp, name)
+        open(p, 'w').write('\n'.join(json.dumps(r) for r in recs) + '\n')
+        return dict(journal=name, journal_sha=hashlib.sha256(open(p, 'rb').read()).hexdigest(), cell='LS-B', seed=1)
+    recs = [{'j': 'req', 'rid': 1},
+            {'j': 'recv', 'rid': 1, 'reply': '2', 'meta': {'draw': '2', 'distribution': {'0': 0.1, '1': 0.2, '2': 0.7}}},
+            {'j': 'recv', 'rid': 2, 'reply': '0', 'meta': {'draw': '0', 'distribution': {'0': 0.5, '1': 0.5}}},   # a tie
+            {'j': 'recv', 'rid': 3, 'reply': '1', 'meta': {'draw': '1'}},                                     # no distribution
+            {'j': 'recv', 'rid': 4, 'reply': '', 'meta': {'draw': '9', 'reply_invalid': ['choice']}},        # unusable
+            {'j': 'recv', 'rid': 5, 'reply': '1', 'meta': {'provider': 'host-a'}}]                          # not Jev's
+    with tempfile.TemporaryDirectory() as tmp:
+        row = journal(tmp, 'a.journal.jsonl', recs)
+        res = Z.decisions_only_argmax(tmp, [row])
+        assert res['replies_checked'] == 2 and res['unverifiable'] == 1, res
+        bad = journal(tmp, 'b.journal.jsonl',
+                      [{'j': 'recv', 'rid': 1, 'reply': '0', 'meta': {'draw': '0', 'distribution': {'0': 0.2, '1': 0.8}}}])
+        for rows in ([bad], [dict(row, journal_sha='0' * 64)], [dict(row, journal='missing.journal.jsonl')]):
+            try:
+                Z.decisions_only_argmax(tmp, rows)
+                raise AssertionError(f'accepted {rows}')
+            except Z.AnalysisError:
+                pass
+
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
     failed = 0

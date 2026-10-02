@@ -7,11 +7,11 @@ been made; every result here comes from non-LLM control traders.
 This is version 11 (30 September 2026). It replaces version 8 (commit `84042e9`) and adds the re-pin to
 `harness-a12-v1` and the repairs from red-team rounds 6 and 7.
 
-- `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`: Part A (content), draft v2.9, with the decisions of 30 September and
+- `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`: Part A (content), draft v3.0, with the decisions of 30 September and
   1 October.
-- `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`: Parts B to D (procedure, cost, time), draft v0.8, priced from the pinned
+- `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`: Parts B to D (procedure, cost, time), draft v0.9, priced from the pinned
   endpoints' frozen snapshots (`results/pricing/snapshots_20260930/`).
-  Both are generated from their templates and the result files by `spec/build_v2_9.py` and
+  Both are generated from their templates and the result files by `spec/build_v3_0.py` and
   `spec/build_parts_bcd.py`; earlier drafts are in `spec/archive/` (the drafts sent on 29 September are v2.4.1
   and v0.3.1).
 - `sim/`: the simulation, which drives the harness's market (`models/zi_traders.py`) unmodified through its own
@@ -42,7 +42,7 @@ uniformity manifest plus the K12-converged production layer and the K13 robustne
 unmodified, for example
 `git clone https://github.com/jlcatonjr/baseAgent.git baseAgent && git -C baseAgent checkout d458a43`.
 Python 3.9 or later with scipy. Tests: `python3 sim/test_ac_sim.py`, `python3 sim/test_pipeline.py`,
-`python3 analysis/test_analysis.py` (161 in all: 57, 77 and 27; K12 added 16 production tests to `test_pipeline.py`,
+`python3 analysis/test_analysis.py` (166 in all: 57, 77 and 32; v3.0 added 5 analysis tests for the robustness labels and the argmax check; K12 added 16 production tests to `test_pipeline.py`,
 K13 eight more and one to `test_analysis.py`). `analysis/dryrun.py`,
 `analysis/bootstrap_calibration.py` and `analysis/stats_checks.py` are development scripts whose earlier-version
 inputs are not all included.
