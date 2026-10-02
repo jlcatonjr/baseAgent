@@ -2,7 +2,7 @@
 
 **Project:** LLMWorkflowReliabilityABM · **Date:** 2026-10-02 · **Author:** jlcatonjr (analysis under Claude)
 **Status:** findings report, **v2**. v1 was audited (a technical check against disk and an adversarial review)
-and revised; §9 records what changed. §10 (added 2026-10-02, about 12:20 EDT) reports the in-guest programme's
+and revised; §9 records what changed. §10 (added 2026-10-02, about 12:25 EDT) reports the in-guest programme's
 progress and trajectory.
 **Written for:** the research team, before anyone builds on report #16's language and runtime comparisons or
 starts the work of compiling each language's models to WebAssembly.
@@ -339,7 +339,7 @@ also found 7 internal issues in this report, all fixed:
 - a C++ import citation added;
 - the fix list extended to CapArch 17 §6 and #03 `:177-179`.
 
-## 10. Status update (2026-10-02, about 12:20 EDT): the in-guest programme and its trajectory
+## 10. Status update (2026-10-02, about 12:25 EDT): the in-guest programme and its trajectory
 
 Since v2 of this report (this morning), §8 is being carried out under
 `tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`. Its tracking table is
@@ -372,6 +372,17 @@ Since v2 of this report (this morning), §8 is being carried out under
   in `38931f4`).
   - The components import only `decide` and the language's WASI allow-list, and no `baseagent:abm` world imports.
   - One instance holds every agent.
+- **Rust and Python models inside the guest** (`eaf3a41`, 12:22; the clean-worktree certification report, which C and
+  C++ have in `38931f4`, is still to come).
+  - **Rust:** 27 of 27 exact, parity 9 of 9; imports `decide` and WASI 0.2.1.
+  - **Python:** a new native Python ASK-line port (`models/ask_entry.py`) is certified against `run_inloop.py`.
+    Then one componentize-py component, with CPython 3.14.0 embedded, runs the same model code: 36 of 36 exact,
+    parity 12 of 12.
+  - **Python's import surface is wider.** It imports `decide` plus 25 WASI interfaces, sockets and filesystem
+    included. The host shim denies them, which is policy (Layer 5), not the import surface. No socket or file call
+    was observed.
+  - These are the first Python models in the battery's WebAssembly tier. Until now python-wasm held no Python model
+    (§2).
 - **Julia feasibility.** An allocation-free "Julia-subset port" of zi runs in a WebAssembly core and matches
   native Julia on 40 of 40 cells (seeds 0–9 × four stubs; `905a9a1`).
   - Two other routes were ruled out.
@@ -380,7 +391,7 @@ Since v2 of this report (this morning), §8 is being carried out under
 ### 10.2 Built but not yet committed (in the working tree, owned by the WASM session)
 
 - **The tracking table marks these done:**
-  - the Rust, Python and Endo.js in-guest models for schelling, sugarscape and zi;
+  - the Endo.js in-guest models for schelling, sugarscape and zi;
   - the Endo.js SES spike.
 - **SES:**
   - **Already on record:** SES `lockdown()` denies from inside a StarlingMonkey component (deny-probe, 2026-08-30;
@@ -390,8 +401,6 @@ Since v2 of this report (this morning), §8 is being carried out under
   - **Its stated ceiling:** one instance still holds every agent, and only code evaluated in an agent's compartment
     is confined.
 - **Julia:** subset ports of schelling and sugarscape are being written.
-- **Python:** these will be the first Python models in the battery's WebAssembly tier. Until now python-wasm held no
-  Python model (§2).
 
 These count as results only once committed and certified on a clean worktree, as the C and C++ components were.
 
@@ -400,7 +409,7 @@ These count as results only once committed and certified on a clean worktree, as
 A suggested order, consistent with the plan's dependencies; no dates are claimed. Two items are independent of the
 builds: `P0-R16-REANALYSIS` can run at any time, and `P0-RECERT` belongs to the plan's source-pin chain.
 
-1. **Commit and certify** the Rust, Python and Endo.js components.
+1. **Commit** the Endo.js components, and **certify on a clean worktree** the Rust, Python and Endo.js components.
 2. **Julia:**
    - wrap zi as a component and certify it (`julia-zi`);
    - then schelling and sugarscape.
@@ -429,8 +438,12 @@ builds: `P0-R16-REANALYSIS` can run at any time, and `P0-RECERT` belongs to the 
 - **Language and runtime claims:** recommendation 3 (do not cite the WASM cells as language or runtime evidence)
   lifts only for certified builds, and only after their paid cells run.
 - **Report #18's reproduction panel** (Panel N, report #16 recommendation 4) adds the WebAssembly ports once every
-  zi pair and `P0-CERT` are certified. As of this update, five of the six zi pairs are marked done: C and C++
-  committed and certified; Rust, Python and Endo.js not yet committed. `julia-zi` and `P0-CERT` remain.
+  zi pair and `P0-CERT` are certified. As of this update, five of the six zi pairs are marked done:
+  - C and C++: committed and certified;
+  - Rust and Python: committed, with the clean-worktree report to come;
+  - Endo.js: not yet committed.
+
+  `julia-zi` and `P0-CERT` remain.
 
 ## Appendix. Corrections to other documents (applied 2026-10-02)
 

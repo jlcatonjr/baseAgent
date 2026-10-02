@@ -451,8 +451,8 @@ battery's augmented hosts. And when it did flag a problem (dga), the battery sti
    and output cap on fixed panels, with mistral-nemo as a control and a reproduction of the battery's own request.
    Report #18 is **sealed** until llama's Experiment 1 screens are recorded (`SEALED.sha256`), because one of its arms
    resembles Experiment 1's screen. Its reproduction panel adds the WebAssembly ports once every zi pair and the certification
-   gate (`P0-CERT`) pass. As of 2026-10-02, about 12:20 EDT, `julia-zi` and `P0-CERT` remain, and the Rust, Python and Endo.js zi
-   builds are not yet committed (report #17 §10.3).
+   gate (`P0-CERT`) pass. As of 2026-10-02, about 12:25 EDT, `julia-zi` and `P0-CERT` remain, and the Endo.js zi build is not yet
+   committed (report #17 §10.3).
 5. **Record the sampling settings per row:** temperature actually applied, provider served and reasoning
    effort. Consider pinning providers.
 6. **Measure `accuracy` in the next battery run.** The measure is built and validated (Appendix B). Two things

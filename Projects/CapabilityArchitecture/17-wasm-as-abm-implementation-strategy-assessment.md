@@ -135,8 +135,8 @@ Route-W is built and validated in-session. *[Correction 2026-10-02,
 components is the per-agent **actuator**, not the model. Confined Wasm actuators in C, C++, Rust, Python,
 Endo.js and Julia (DGA) drive the host-side JavaScript world in `wasm/demo/model-hosts.mjs`; the dynamics
 reproduced are that world's. No model yet runs inside a guest. The original wording follows.]* *[Update 2026-10-02,
-about 12:20 EDT: the C and C++ models now run inside certified components, and Rust, Python, Endo.js and Julia
-follow. See `Projects/LLMWorkflowReliabilityABM/17-wasm-substrates-host-side-models.md` §10.]* All five
+about 12:25 EDT: the C and C++ models now run inside certified components; Rust and Python components are committed;
+Endo.js and Julia follow. See `Projects/LLMWorkflowReliabilityABM/17-wasm-substrates-host-side-models.md` §10.]* All five
 template models run as **confined Wasm
 components** driven through the shared Component-Model host, across **C, C++, Rust, Endo.js (JS-in-Wasm),
 and Julia (DGA)** (`wasm/demo/README.md`). The models reproduce their reference dynamics through the
