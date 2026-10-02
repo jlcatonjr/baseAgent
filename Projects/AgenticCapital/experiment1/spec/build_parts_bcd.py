@@ -6,7 +6,8 @@ harness's frozen snapshots of 30 September (results/pricing/snapshots_20260930/,
 and the OpenRouter price list fetched to results/pricing/ (kept for reference). Latencies are Jim's measurements
 (baseAgent 7cc1600: Projects/LLMWorkflowReliabilityABM/09-cost-estimate.md). v0.7: the roster of 30 September. v0.8:
 gemma-3-27b in the roster; the screen at both temperatures and the temperature-zero robustness cells in every chat
-model's core. v0.9: the protocol ceiling also stated with the retry allowance. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
+model's core. v0.9: the protocol ceiling also stated with the retry allowance. v0.10: John's approval gates the pilot; the re-pin,
+the freeze and the final comparator block done. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
 and results/parts_bcd_numbers.json."""
 import os, re, sys, json, gzip, math, statistics as st
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -301,17 +302,19 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Kevin's five decisions | Kevin | made 29 September |",
        "| Model backends, metadata channel, decisions-only prompt passing (harness-a12-v1) | Jim | delivered 29 September |",
        "| Re-pin to harness-a12-v1 (v9), repairs after rounds 6 and 7 (v10, v11), control runs rerun each time | Claude | done 29 to 30 September |",
-       "| The decisions of 30 September and 1 October: parameters, roster, exceptions, temperature, gemma-3-27b, interim pins, R28, robustness labels, failed-screen rules, argmax check, reserve margin, close_t0_screen | Jim, Kevin | made 30 September and 1 October |",
+       "| The decisions of 30 September to 2 October: parameters, roster, exceptions, temperature, gemma-3-27b, interim pins, R28, robustness labels, failed-screen rules, argmax check, reserve margin, close_t0_screen, C5's nested rule, the fail-closed argmax check, John's approval before the pilot | Jim, Kevin | made 30 September to 2 October |",
        "| Snapshots for the roster, backend fixes at the source, sealed backends, later hardening | Jim | delivered 30 September and 1 October (main) |",
        "| Red-team round 8 | Kevin, Claude | held (30 September) |",
        "| Production layer moved into the harness and converged | Jim | done 30 September and 1 October |",
-       "| Approval of Parts A to D | Jim, John | Jim: v2.9 and v0.8 approved 1 October; John: his |",
+       "| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: before the pilot |",
        "| Robustness labels and the decisions-only argmax check in the analysis | Claude | done 1 October (v3.0) |",
-       "| Tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | Jim's estimate |",
-       "| Re-pin to harness-a12-v2, configuration v12, control runs rerun | Claude | about a day after the tag |",
+       "| C5's nested robustness rule; the argmax check fails closed | Claude | done 2 October (v3.1) |",
+       "| Tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | done 2 October |",
+       "| Re-pin to harness-a12-v2, configuration v12, control runs rerun | Claude | done 2 October |",
        "| Runs in parallel (D1) | Jim | from the providers' rate limits |",
-       "| Analysis hash recorded; final comparator block | Claude | under a day |",
-       "| Screen, pilot and plan, per model | Kevin, Claude | hours of machine time (D1) |",
+       "| Analysis hash recorded; final comparator block | Claude | done 2 October |",
+       "| Screens at both temperatures, per model | Kevin, Claude | hours of machine time (D1) |",
+       "| Pilot and plan, per model, after John's approval | Kevin, Claude | hours of machine time (D1) |",
        "| Confirmatory runs and diagnostics, per model | Kevin, Claude | D1 |",
        "| Replays and analysis | Claude | under a day |",
        "| Paper | John | John's estimate |"]
