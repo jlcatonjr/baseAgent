@@ -418,11 +418,13 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
   their stdout goes to stderr. The commit records that the key is in no tracked file and that the guests had no
   network, http or file egress.
 - **A hostile probe now runs inside the C and C++ in-guest components** (`1f9b379`; §11.3, gap 1).
+- **A wasmtime feasibility note** for the in-guest components (`949b22e`; `wasm/inguest-wasmtime-feasibility.md`;
+  §11.3, gap 2).
 
 ### 10.2 Expected trajectory
 
-A suggested order, consistent with the plan's dependencies; no dates are claimed. Two items are independent of the
-builds: `P0-R16-REANALYSIS` can run at any time, and `P0-RECERT` belongs to the plan's source-pin chain.
+A suggested order, consistent with the plan's dependencies; no dates are claimed. `P0-RECERT` belongs to the plan's
+source-pin chain rather than following the builds.
 
 Done since the first version of this list: every clean-worktree report; `P0-R16-REANALYSIS`; `P0-CONFINE-DOC`
 (§11); the runner wiring that `P0-NAMES` needs. What remains:
@@ -434,9 +436,10 @@ Done since the first version of this list: every clean-worktree report; `P0-R16-
    only as `-wasm-actuator` aliases.
 3. **`P0-SEC`:** security clearance, informed by F1 and by §11.3's remaining gaps.
 4. **`P0-PAID-PLAN`:** the paid re-run, phased.
-   - About $110 is approved for the first certified wave.
-   - The rest, roughly $310–325 for the 18 pairs, is a linear extrapolation from report #16's cost per cell, not a
-     measurement. It is decided after stub runs measure each substrate's decision count.
+   - About $110 is approved for the first certified wave (operator decision D16, in the plan).
+   - The full run is roughly $310–325 for all 18 pairs. That is a linear extrapolation from report #16's cost per
+     cell, not a measurement. Spending beyond the first wave is decided after stub runs measure each substrate's
+     decision count.
 
 **What this unblocks:**
 - **Language and runtime claims:** recommendation 3 (do not cite the WASM cells as language or runtime evidence)

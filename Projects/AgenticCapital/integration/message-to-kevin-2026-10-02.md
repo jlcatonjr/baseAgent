@@ -68,14 +68,13 @@ the roster is $904 to $1,427, with a ceiling of $2,613.
   reply usability is.
 
 **WebAssembly: where it stands today, and what comes next** (John, this is mostly for your porting work). Report
-#17 found that the battery's six WebAssembly builds all ran one shared JavaScript model. Today's work fixes that, pending final certification.
+#17 found that the battery's six WebAssembly builds all ran one shared JavaScript model. Today's work fixes that, pending the full certification.
 Every check below is against each language's own native port, with stub backends, requiring an exact match, and with
 no paid calls. The detail is in report #17 §10.
 
 - **Done today:** the models of all six languages now run entirely inside WebAssembly, each matching its own native
   port exactly.
-  - **C, C++, Rust and Python:** certified on a clean build.
-  - **Endo.js and Julia:** their clean-build reports are to come.
+  - **All six:** certified on a clean build.
   - **Python:** these are the first real Python models in the battery's WebAssembly tier. They run in embedded
     CPython and match a new native Python port. Their component can see network and file interfaces, which the host
     blocks; none was used.
@@ -86,16 +85,24 @@ no paid calls. The detail is in report #17 §10.
   - **The command route:** C, C++ and Rust also compile to plain WebAssembly programs that match native, including in
     a locked-down `wasmtime` sandbox with no files, network or environment. That's the first real
     native-against-WebAssembly comparison with the model held fixed.
+- **Also done this afternoon:**
+  - a per-language confinement statement (report #17 §11), saying which layer enforces what;
+  - report #16's language axis re-analysed with the six old WebAssembly cells counted as one implementation
+    (Appendix C);
+  - the certified builds wired into the battery runner, with the old names kept as aliases;
+  - a hostile probe running inside the C and C++ components.
+- **A security fix**, found by the in-component deny probe: WebAssembly guests had been handed the host's environment
+  variables, which can hold the API key, and the real stdout channel. They now get an empty environment, and their
+  stdout goes to stderr. The key is in no tracked file, and the guests had no network or file access to send it
+  anywhere.
 - **Next, roughly in this order:**
-  1. the clean-build reports for Endo.js and Julia;
-  2. the full certification across all 18 language × model pairs (DGA is deferred, for cost), then a rule-only
+  1. the full certification across all 18 language × model pairs (DGA is deferred, for cost), then a rule-only
      comparison across ports;
-  3. retire the shared JavaScript model from the language comparison;
-  4. the security clearance and a confinement statement;
-  5. re-analyse report #16, which can happen at any time.
+  2. retire the shared JavaScript model from the language comparison;
+  3. the security clearance.
 
-  A paid re-run comes last, in phases. About $110 is approved for the first certified wave; the rest is decided once
-  stub runs measure each build's decision count.
+  A paid re-run comes last, in phases. About $110 is approved for the first certified wave; anything beyond it is
+  decided once stub runs measure each build's decision count.
 - **For you, Kevin:**
   - Experiment 1 doesn't depend on any of this.
   - The sealed sub-study's reproduction panel adds the WebAssembly ports once the full certification passes.
