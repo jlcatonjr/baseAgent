@@ -5,8 +5,8 @@ Experiment 1 screens are recorded, or sooner at Kevin's request (reply to Kevin,
 committed:
 
 - `SEALED.sha256`: the SHA-256 of each sealed file, fixed when the results were written.
-- `sealed-rec4.tar.gz.gpg`: the `sealed/` folder as a gzipped tar, encrypted with gpg symmetric AES-256
-  (sha256 `b43b4088d23bb8c25cb2975cc10c14b9b0fa816ca1024c04a56103cb23629dbf`). It is a backup that travels with the repository and cannot be read without the passphrase.
+- `sealed-rec4.tar.gz.gpg`: the `sealed/` folder, including `addendum1/` since 2 October, as a gzipped tar, encrypted with gpg symmetric AES-256
+  (sha256 `38e345d4812395a811a7c029237ea359d2032d4e3a8f2b605d7275130b397abd`). It is a backup that travels with the repository and cannot be read without the passphrase.
 
 **The passphrase** is in `~/.config/baseagent/sealed-rec4.passphrase` (mode 600) on Jim's machine, and in his
 password manager. It is never committed or printed.

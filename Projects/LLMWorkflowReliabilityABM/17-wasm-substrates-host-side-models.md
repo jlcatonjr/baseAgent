@@ -480,6 +480,11 @@ source-pin chain rather than following the builds.
     that the battery's six WASM cells actually ran, and reruns the two reproduction arms on them under a
     pre-registration addendum (sealed); and it adds a stub-only check that the in-guest zi builds emit the native
     prompts on the panel's own seeds.
+  - **Done, 2 October:**
+    - **The check passed:** all seven in-guest zi builds match their native prompts on 175 of 175 cells
+      (`experiments/battery/framing_substudy/confirm_inguest_prompts.json`).
+    - **Panel J:** all six actuators are byte-identical on 25 seeds.
+    - **The reproduction arms** ran (480 calls), and their results are sealed with report #18.
 
 ## Appendix. Corrections to other documents (applied 2026-10-02)
 
