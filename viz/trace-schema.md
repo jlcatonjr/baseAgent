@@ -55,8 +55,11 @@ Endo.js, or Python model that emits this schema is visualized by the same D3 tem
      richer hover tooltip. The Endo.js **Schelling** live engine emits this form (`satisfied` 0/1,
      `intPercentSame` = integer % same-kind neighbours, `-1` when the agent has no occupied
      neighbours). Fixed 2-kind Schelling trace fixtures keep the plain `[x, y, value]` form.
-3. **`series`** arrays are aligned to `frames` order (or standalone if no frames). The D3 line-chart
-   panel plots each named series.
+3. **`series`** are named arrays of numbers (or `null`). A series lifted from per-frame `scalars` is
+   aligned to `frames` (one value per frame); a standalone series (`Trace.series()` in
+   `baseagent/trace.py`) has its own length and may appear whether or not the trace has frames (e.g.
+   a per-tick series beside frames recorded every other tick). The D3 line-chart panel plots each
+   named series.
 4. **`events`** are optional point records the D3 can overlay (used by ZI traders: a scatter of
    transaction prices over time).
 5. **Reproducibility:** include `seed`; the same seed must yield the same trace (a cross-language

@@ -4,11 +4,15 @@
    requires non-finite scalars as `null`, because `JSON.parse` rejects those tokens).
 2. It must validate against `baseagent/schemas/trace.schema.json` (each violation is a HIGH `schema` finding).
 3. Invariants the schema cannot express (only checked when the schema passes):
-   * `frames[].t` strictly increasing                                      -> MEDIUM `frame-order`
-   * with `grid`, every `cells`/`agents` coordinate inside it              -> MEDIUM `grid-bounds`
-   * categorical with a `legend`, every cell value is a legend key         -> MEDIUM `legend-key`
-   * with frames present, every `series` array has one value per frame     -> LOW `series-alignment` (rule 3; a
-     standalone series of another length is allowed by "or standalone", so this is advisory)
+   * categorical with a `legend`, every cell value is a legend key         -> MEDIUM `legend-key` (stated: rule 2,
+     "`value` keys into `legend` (categorical)")
+   * INFERRED (not stated by viz/trace-schema.md; advisory only, so LOW):
+     - `frames[].t` strictly increasing                                    -> LOW `frame-order`
+     - with `grid`, every `cells`/`agents` coordinate inside it            -> LOW `grid-bounds`
+   Series length is NOT checked: the emitter (`baseagent/trace.py` `to_dict`) merges frame-aligned series lifted
+   from frame scalars with standalone series attached by `Trace.series()`, whose length is independent of the
+   frame count, even when frames are present (e.g. `sugarscape.trace.json`). Series that are not frame-aligned are
+   listed in the report's `details.standalone_series` for information.
 
 Exit: 0 PASS, 1 HALT or an error, 2 usage error, 3 CONDITIONAL_PASS. Outside SemVer (see STABILITY.md).
 """
@@ -39,8 +43,8 @@ def invariants(doc: dict) -> list:
     frames = doc.get("frames", [])
     for i in range(1, len(frames)):
         if frames[i]["t"] <= frames[i - 1]["t"]:
-            out.append(CheckFinding("frame-order", "medium", f"frame t={frames[i]['t']} does not follow "
-                                    f"t={frames[i - 1]['t']}", f"/frames/{i}/t"))
+            out.append(CheckFinding("frame-order", "low", f"frame t={frames[i]['t']} does not follow "
+                                    f"t={frames[i - 1]['t']} (inferred check)", f"/frames/{i}/t"))
             break
     grid = doc.get("grid")
     legend = doc.get("legend")
@@ -54,17 +58,19 @@ def invariants(doc: dict) -> list:
                 if layer == "cells" and categorical and bad_key is None and _legend_key(c[2]) not in legend:
                     bad_key = (f"/frames/{i}/cells/{j}", c[2])
     if oob:
-        out.append(CheckFinding("grid-bounds", "medium", f"({oob[1]}, {oob[2]}) is outside the "
-                                f"{grid['width']}x{grid['height']} grid (first occurrence)", oob[0]))
+        out.append(CheckFinding("grid-bounds", "low", f"({oob[1]}, {oob[2]}) is outside the "
+                                f"{grid['width']}x{grid['height']} grid (first occurrence; inferred check)",
+                                oob[0]))
     if bad_key:
         out.append(CheckFinding("legend-key", "medium", f"cell value {bad_key[1]!r} is not a legend key "
                                 "(first occurrence)", bad_key[0]))
-    if frames:
-        for name, values in sorted(doc.get("series", {}).items()):
-            if len(values) != len(frames):
-                out.append(CheckFinding("series-alignment", "low", f"series {name!r} has {len(values)} value(s) "
-                                        f"for {len(frames)} frame(s)", f"/series/{name}"))
     return out
+
+
+def standalone_series(doc: dict) -> list:
+    """Names of series whose length differs from the frame count (information only; the emitter allows them)."""
+    frames = doc.get("frames", [])
+    return sorted(n for n, v in doc.get("series", {}).items() if frames and len(v) != len(frames))
 
 
 def _legend_key(v) -> str:
@@ -92,7 +98,8 @@ def run(path: str) -> int:
     if not findings:
         findings = invariants(doc)
         details.update(model=doc.get("model"), frames=len(doc.get("frames", [])),
-                       series=len(doc.get("series", {})), events=len(doc.get("events", [])))
+                       series=len(doc.get("series", {})), events=len(doc.get("events", [])),
+                       standalone_series=standalone_series(doc))
     return emit("trace", findings, details)
 
 
