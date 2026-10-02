@@ -1,348 +1,265 @@
-# Request: a public API for baseAgent, following the agentteams pattern
+# Request: baseAgent v0.1-lite — installable, with schemas and check runners (agentteams pattern)
 
-- **Status:** READY FOR AN AGENT. v2 (2026-10-01), revised after an `@adversarial` review and a
-  `@technical-validator` reference check of v1 (changes in §11).
-- **Requested by:** Jim (operator). **Repository:** `baseAgent` (this one).
-- **Written for:** an LLM coding agent that will design and build the API on a branch, and stop for review before
-  merging.
+- **Status:** READY FOR AN AGENT. v3, "lite" (2026-10-01). It narrows v2 at Jim's direction (§11).
+- **Requested by:** Jim (operator).
+- **Repository:** `baseAgent`. **Private. It stays private** (§3.8).
+- **Written for:** an LLM coding agent that will build this on a branch and stop for review before merging.
 
 Read the whole request before starting. When this request and the code disagree, the code wins: report the
-difference instead of guessing. Where this request gives a rule, follow it. Where it says "propose", write the
-proposal in your plan and in the final report before implementing it.
+difference instead of guessing. Where it says "propose", record the proposal in your plan and in the final report
+before implementing it.
 
-## 1. What you are building
+## 1. Why, and what (lite scope)
 
-baseAgent is an object-capability (POLA) agent-based-modelling framework.
-- Every agent is a plain object scheduled by a model.
-- LLM access is an optional, attenuable, revocable capability. Only that augmented tier is mediated, by
-  `augment.CapabilityManager`.
+baseAgent's own install guides tell users to run `pip install -e .` (`docs/macos-installation-protocol.md` lines
+304, 311 and 566; `docs/lima-vm-agentic-protocol.md` lines 272 and 1079). That command fails today, because
+the repository has no `pyproject.toml`.
 
-Today baseAgent has **no defined public API**:
-- it is not installable (no `pyproject.toml`, `setup.py` or `setup.cfg`);
-- only `baseagent/` declares itself a "frozen core contract";
-- the other surfaces (`augment/`, `models/`, `experiments/harness/`, `serve/`) are partly exported and partly
-  ad-hoc scripts;
-- there is no stability policy, CLI, schema set or API reference.
+v0.1-lite makes that promise true, and adds the pieces that are useful to us now:
+1. **Minimal packaging:** `baseagent` and `augment` only.
+2. **JSON Schemas** for the data contracts we already have.
+3. **Check runners** (manifest, trace, drift), in the agentteams `python -m` style, with dataclass results and a
+   fixed verdict vocabulary.
+4. **A short public-surface note** (`STABILITY.md`) and a `CHANGELOG.md`.
 
-Give baseAgent a **documented, versioned, tested public API**, modelled on agentteams (§2):
-- a minimal installable library surface;
-- a console CLI;
-- module-level runners;
-- shipped JSON Schemas;
-- one error base class;
-- a stability policy;
-- contract tests that keep the docs and the code in step.
+**Deliberately not in scope** (deferred until a concrete outside consumer exists):
+- a `baseagent` console CLI;
+- a `run_model` facade or model registry;
+- a full per-module API reference with signature-parity tests;
+- any SemVer commitment beyond "0.x, documented exports only".
 
-This is a library-and-CLI API, **not** an HTTP service. `serve/` is a separate, explicitly non-boundary tier, and it
-is out of scope (§9).
+## 2. The agentteams conventions to follow (read these; copy conventions, not code)
 
-## 2. The pattern to follow (agentteams; read these first)
+agentteams lives at `/home/jamescaton/githubrepositories/agentteams`.
 
-agentteams lives at `/home/jamescaton/githubrepositories/agentteams`. Copy its **conventions**, not its code.
-
-| Convention | Where in agentteams | Here |
+| Convention | Where | Here |
 |---|---|---|
-| The docs define the public API; undocumented names and `_names` are internal | `STABILITY.md:20-27, 38-40`; `docs_src/api-reference/index.md` | Only what `docs/api-reference/` documents is public |
-| SemVer, deprecation and release policy | `STABILITY.md:7-107` (SemVer coverage 7-70; deprecation 89-98); `CHANGELOG.md` (Keep a Changelog, `[Unreleased]`) | `STABILITY.md` and `CHANGELOG.md` at the repo root. agentteams' policy starts at 1.0.0; baseAgent starts at **0.1.0**, so state what 0.x means (§4.8) |
-| One thin console entry point | `pyproject.toml:89` (`agentteams = "build_team:main"`); `agentteams/cli/app.py:74` (`def main(argv: list[str] \| None = None, ...) -> int`) | `baseagent = "baseagent.cli:main"`, with `main(argv=None) -> int` |
-| argparse with flags, not subcommands | `agentteams/cli/parser.py`. Its mutually exclusive groups at :85 and :484 are option groups, not a mode group | baseAgent uses **one** mutually exclusive mode group (§4.3). This is a small deliberate tightening; note it in `STABILITY.md` |
-| `--json`: data only on stdout, human text on stderr | `cli/json_mode.py:50-53` | agentteams honours `--json` only with `--dry-run`. baseAgent **deliberately widens** it to every read-only mode; record this as a documented deviation |
-| Documented exit codes | the man page `agentteams.1:434-446` (0, 1, 2, 3 reserved). `cli/exit_codes.py` only finalizes 0/1 | Own table, §4.3 (exit 2 is argparse's usage error) |
-| `python -m pkg.module` runners, outside SemVer: JSON to stdout, provenance and notes to stderr | `research/__main__.py:12-15` (why runners stay outside the CLI), `:28` (`main(argv=None) -> int`), `:185-186` (`raise SystemExit(main())`); `scan.py:920-967` | Check runners (§4.4) |
-| Results as plain `@dataclass`; a fixed verdict vocabulary set by a pure function | `scan.py:110-176` (`ScanFinding`, `ScanReport`, `verdict_for_findings`; HALT / CONDITIONAL_PASS / PASS) | §4.5 |
-| JSON Schemas shipped as package data, Draft 2020-12 | `agentteams/schemas/*.schema.json`; `canonical.py:100` (`Draft202012Validator`) | `baseagent/schemas/` (§4.6) |
-| One error base class; each docstring says whether the error is fatal | `agentteams/errors.py` (`AgentTeamsError`; subclasses also inherit a builtin) | `BaseAgentError` (§4.7) |
-| Optional extras, imported only where used; a minimal base | `pyproject.toml` extras `research`, `browser`, `signing` | §4.1 |
-| Contract tests | `tests/test_api_doc_parity.py`, `test_api_doc_signatures.py`, `test_console_script_entrypoints.py`, `test_cli_output_contract.py`, `test_cli_reference_flag_parity.py`, `test_packaging_schemas.py` | Equivalents (§6) |
+| The docs define what is public; undocumented names and `_names` are internal | `STABILITY.md:20-27, 38-40` | A short `STABILITY.md` (§4.6) |
+| `python -m pkg.module` runners, outside SemVer: JSON on stdout, provenance and notes on stderr, `main(argv=None) -> int`, `raise SystemExit(main())` | `agentteams/research/__main__.py:12-15, 28, 185-186`; `agentteams/scan.py:920-967` | `python -m baseagent.checks.{manifest,trace,drift}` (§4.3) |
+| Results as plain `@dataclass`; a verdict from a pure function: HALT / CONDITIONAL_PASS / PASS | `scan.py:110-176` | §4.4 |
+| JSON Schemas shipped as package data, Draft 2020-12 | `agentteams/schemas/*.schema.json`; `canonical.py:100` | `baseagent/schemas/` (§4.2) |
+| One error base class; each docstring says whether the error is fatal | `agentteams/errors.py` | `baseagent/errors.py` (§4.5) |
+| A minimal base; optional extras imported only where used | `pyproject.toml` extras | §4.1 |
+| Exit codes documented | `agentteams.1:434-446` | §4.3 |
 
-## 3. Hard constraints (read before writing code)
+## 3. Hard constraints
 
 1. **Pinned files: never modify.** A collaborator's experiment pins these by sha256, and its paid runs refuse any
-   change. Re-read the authoritative list at the start, from `experiments/agenticcapital_production/identity.py`:
-   `HARNESS_FILES`, `HARNESS_DIRS` and `PRODUCTION_DIR`. As of today:
-   - **`HARNESS_FILES`:**
-     - `models/zi_traders.py`;
-     - `augment/llm_choice.py`, `augment/manager.py`, `augment/caveat.py`, `augment/harness.py`;
-     - `baseagent/agent.py`, `baseagent/capability.py`, `baseagent/model.py`, `baseagent/scheduler.py`;
-     - `augment/backends/__init__.py`, `augment/backends/openrouter.py`, `augment/backends/reply.py`,
-       `augment/backends/uniformity.py`, `augment/backends/uniformity_manifest.py`;
-     - `experiments/harness/llm_uniformity.json`, `experiments/harness/uniformity_policy_pin.py`.
-   - **`HARNESS_DIRS`:** `augment/backends/snapshots/`.
-   - **`PRODUCTION_DIR`:** `experiments/agenticcapital_production/`.
+   change. Re-read the authoritative list at the start, from
+   `experiments/agenticcapital_production/identity.py`: `HARNESS_FILES`, `HARNESS_DIRS` and `PRODUCTION_DIR`.
+   Today it is:
+   - `models/zi_traders.py`;
+   - `augment/llm_choice.py`, `augment/manager.py`, `augment/caveat.py`, `augment/harness.py`;
+   - `baseagent/agent.py`, `baseagent/capability.py`, `baseagent/model.py`, `baseagent/scheduler.py`;
+   - `augment/backends/__init__.py`, `augment/backends/openrouter.py`, `augment/backends/reply.py`,
+     `augment/backends/uniformity.py`, `augment/backends/uniformity_manifest.py`;
+   - `experiments/harness/llm_uniformity.json`, `experiments/harness/uniformity_policy_pin.py`;
+   - `augment/backends/snapshots/` (all of it);
+   - `experiments/agenticcapital_production/` (all of it).
 
-   Your API **wraps and re-exports** these. It never edits them. If a design needs a change in a pinned file, STOP
-   and propose it instead. Consequences:
-   - existing exceptions (`CapabilityError`, `AskError`, `ProfileMismatch`, `BackendError`, `UniformityError`, …)
-     cannot be re-parented under the new base class. Document them instead (§4.7);
-   - re-exports of `augment.backends.*` go in **new, unpinned modules**, never in the pinned
-     `augment/backends/__init__.py`. `baseagent/__init__.py` and `augment/__init__.py` are not pinned and may be
-     extended.
+   `baseagent/__init__.py` and `augment/__init__.py` are **not** pinned. If a design needs a pinned-file change,
+   STOP and propose it.
 2. **The collaborator's import isolation (critical).**
-   - The collaborator's code puts a nested harness clone first on `sys.path` and does `import models.zi_traders`
-     (`Projects/AgenticCapital/experiment1/sim/ac_sim.py` ~50-53). In that clone, `models` is a **namespace
-     package**: there is no `models/__init__.py`, although `models/cda/__init__.py` exists.
+   - The collaborator puts a nested harness clone first on `sys.path` and does `import models.zi_traders`. In that
+     clone, `models` is a **namespace package** (no `models/__init__.py`, though `models/cda/__init__.py` exists).
    - Under PEP 420, a regular `models` package anywhere on `sys.path` beats namespace portions, even earlier ones.
-     So installing a regular `models` would make the collaborator **silently import the wrong `zi_traders`**.
-   - Therefore: **do NOT add `models/__init__.py`, and do NOT package `models/` or `serve/`.** The v0.1
-     distribution contains only `baseagent` and `augment`. The model registry loads models from the repository
-     checkout, and the docs say so.
-   - Gate 5b (§6) checks this in an installed venv.
-3. **POLA and capability invariants.** The API must not create ambient authority.
-   - No public facade function returns a backend.
-   - No helper widens a grant or bypasses `CapabilityManager._ask`'s order (revocation, budget, caveats, backend).
-   - Re-exporting `CapabilityManager` and `ModelAccess`, as `augment.__all__` already does, is acceptable. The docs
-     must state the honest ceiling from `augment/README.md`: in Python this is discipline, not a runtime boundary,
-     and a manager's backend is reachable by attribute.
-4. **No network and no spend in the public API.**
-   - The base install, `baseagent.api` and the CLI make **no network calls** and **no paid model calls**.
-   - The live drift check exists **only** as the runner `python -m baseagent.checks.drift --live`, outside SemVer,
-     sending public GETs with no key.
-   - No v0.1 command spends money. The existing `--live` scripts stay as they are, behind `@security` clearance.
-5. **Keys.** Only `key=` or `OPENROUTER_API_KEY`. Never in argv, repr, results, errors, logs or JSON output. Library
-   and CLI code never read `.env`.
+   - So: **do NOT add `models/__init__.py`, and do NOT package `models/` or `serve/`.** Gate 5b checks this in an
+     installed venv.
+3. **POLA.**
+   - Nothing new returns a backend or widens a grant.
+   - Re-exports of `augment.backends.*` go in new, unpinned modules, if needed at all.
+   - The honest ceiling (`augment/README.md`) stays true: in Python this is discipline, not a runtime boundary.
+4. **No network and no spend.**
+   - Installing, importing, and every runner without `--live` make **no network calls** and **no paid calls**.
+   - `python -m baseagent.checks.drift --live` is the only network path: public unauthenticated GETs, no key.
+5. **Keys.** Never read `.env`. Never print, log, return or embed a key.
 6. **Do-not-run.** Never execute `Projects/AgenticCapital/experiment1/redteam/*/repro.py` or `spec/build_*.py`, and
-   never run any `--live` script.
-7. **No behaviour change to existing code paths.** Existing scripts, tests and the collaborator's simulation behave
-   identically. The facade only adds.
+   never run any `--live` script. The drift runner's `--live` is not run in tests.
+7. **No behaviour change.** Existing scripts, tests and the collaborator's simulation behave identically, whether or
+   not the package is installed.
+8. **Privacy: the repository is private and stays private.**
+   - Do not change repository visibility. Do not publish to PyPI or any index. Add no publish workflow, upload
+     configuration, or public links or badges.
+   - Add the trove classifier `"Private :: Do Not Upload"` to `pyproject.toml`; PyPI rejects uploads carrying it.
+   - Do not push, tag or open PRs. Pushing is the operator's step.
+   - Keep the license as it is (Apache-2.0 is already adopted); add no new license text.
 
-## 4. What to build (v0.1.0)
+## 4. What to build
 
-### 4.1 Packaging
+### 4.1 Packaging (`pyproject.toml`)
 
-- **`pyproject.toml`:**
-  - distribution `baseagent`; packages **`baseagent` and `augment` only** (see §3.2);
-  - `requires-python` set to the lowest version you verify; at minimum the local interpreter's version. Name the
-    tested versions in `STABILITY.md`;
-  - **no CI workflow change** in v0.1.
+- Distribution `baseagent`; packages **`baseagent` and `augment` only**.
+  - Find and include their subpackages: e.g. `augment.backends`, with `augment/backends/snapshots/*.json` as
+    package data, so the backends load their snapshots when installed.
+  - Verify how `augment` locates its snapshots and the manifest. If any path assumes the repo layout, e.g.
+    `experiments/harness/llm_uniformity.json`, record it in the report. Do not move pinned files.
+- `classifiers` includes `"Private :: Do Not Upload"`.
+- `requires-python`: the lowest version you verify, at least the local interpreter. Name the tested versions in
+  `STABILITY.md`.
 - **Version:** a single source, `baseagent/_version.py` (`__version__ = "0.1.0"`), read by pyproject as `dynamic`.
-  - `baseagent/__init__.py` imports it, replacing `0.0.1-reference`.
-  - A test asserts that metadata and the source agree when installed.
-  - A stale installed distribution must never override the source when the code runs from the repo.
+  `baseagent/__init__.py` imports it, replacing `0.0.1-reference`. From the repo checkout, the source wins over any
+  installed metadata.
 - **Dependencies:**
-  - The base depends only on what `baseagent/` and `augment/` import **at module level**. Audit this, and
-    note that `augment/__init__.py` imports `augmented_goose_backend`, which reaches a subprocess runner.
-  - Keep the base minimal: stdlib plus `jsonschema`, if the schemas need it at runtime.
-  - Extras: `dev` (pytest, build). Add an `llm` extra only if the backends need a third-party package (audit; likely
-    none). Each extra is imported only at the point of use, with a pyproject comment explaining why it is separate.
-- **Console script:** `baseagent = "baseagent.cli:main"`. Ship the schemas as package data.
-- **Offline build:** `pip wheel . --no-deps` (or `python -m build --no-isolation`) succeeds without network access.
+  - Audit what `baseagent/` and `augment/` import at **module level**. Note that `augment/__init__.py` imports
+    `augmented_goose_backend`, which reaches a subprocess runner.
+  - The base stays minimal: stdlib, plus `jsonschema` only if the schema checks need it at runtime.
+  - Extras: `dev` (pytest, build, jsonschema). Each extra is imported only where used, with a comment explaining
+    why it is separate.
+- No console script in v0.1-lite.
+- **Builds offline:** `pip wheel . --no-deps --no-build-isolation` (or the equivalent) succeeds without network
+  access.
 
-### 4.2 The public Python surface (documented in `docs/api-reference/`)
+### 4.2 Schemas (`baseagent/schemas/*.schema.json`, Draft 2020-12, shipped as package data)
 
-Confirm each member against the code. Drop anything that doesn't exist, or that you can't safely promise, and
-report it.
+- `trace.schema.json`: `baseagent-trace/v1`, from `viz/trace-schema.md` and `baseagent/trace.py`.
+- `check-report.schema.json`: the runners' JSON output.
+- `llm-uniformity-manifest.schema.json`: the structure `augment/backends/uniformity_manifest.py` enforces. Do not
+  change the manifest itself.
 
-| Import path | Public members | Notes |
+### 4.3 Check runners (`baseagent/checks/`, outside SemVer)
+
+| Runner | What it does | Network |
 |---|---|---|
-| `baseagent` | the current `__all__`: Agent, Capability, CapabilityError, Endowment, NO_ENDOWMENT, Grid, LocaleView, Model, RNGStream, Scheduler, RandomActivation, SimultaneousActivation; and `__version__` | The frozen core: document, don't change. Promise `Trace` (`baseagent/trace.py:19`) only if you judge it stable; propose either way |
-| `augment` | the current `__all__`: Ask, AskError, CapabilityManager, ModelAccess, ModelBackend, the caveat API, the validity API, `augmented_goose_backend` | Document the mediation order and the honest ceiling. `augmented_goose_backend` is **outside SemVer** (it reaches a subprocess) |
-| `augment.api_backends` (new, unpinned) | re-exports of `augment.backends.openrouter`: ChatBackend, JevBackend, Reply, ProfileMismatch, BackendError, canonical_json, endpoint_tariff | Advanced and outside SemVer in 0.1 (the paths are LLM and spend); documented, with that label |
-| `augment.api_uniformity` (new, unpinned) | re-exports of `augment.backends.uniformity`: check_receipt, expected_service, model_matches, check_manifest, assert_session, UniformityError, load_manifest | Public: pure checks, no network |
-| `baseagent.api` (new) | the facade: `list_models() -> list[ModelInfo]`; `run_model(name, *, seed, steps, params=None) -> RunResult`; `check_manifest(path=None) -> CheckReport`; `check_drift() -> CheckReport` (**offline**: validates the frozen snapshots locally against the manifest); `validate_trace(obj_or_path) -> CheckReport` | It must not import `augment` or `models` at module level. Import lazily inside the functions |
+| `python -m baseagent.checks.manifest [PATH] [--pin SHA]` | Validates the manifest against its schema, then calls the existing `check_manifest` (lazily imported from `augment.backends.uniformity`) with the policy pin. By default it reads `APPROVED_POLICY_SHA256` from `experiments/harness/uniformity_policy_pin.py` with `ast` (never import it) when run from the repo; installed, it needs `--pin`. Propose the exact rule | none |
+| `python -m baseagent.checks.trace PATH` | Validates a trace file against `trace.schema.json`, plus any invariants `viz/trace-schema.md` states that the schema can't express | none |
+| `python -m baseagent.checks.drift [--live]` | **Without `--live`:** validates the frozen snapshots locally (parse, the `provider_name` and pricing fields the backends read) for the roster in the manifest. **With `--live`:** delegates to `experiments/harness/check_snapshot_drift.py`'s logic. Propose how to reuse it without packaging `experiments/`, e.g. run it from the repo only, refusing when installed outside the repo | none, except `--live` |
 
-**`run_model`: the safety rules.**
-- The registry lives in `baseagent/api.py` or a private sibling module. Each entry declares:
-  - the model's import path (loaded from the repo checkout);
-  - an explicit **parameter allowlist** with types and defaults;
-  - a **`steps` adapter**, because the constructors differ. For example, `CDAMarketModel` has no `steps` but has
-    `max_ticks`, and `ZIMarketModel` runs periods.
-- Any key not on the allowlist raises `UnsafeRunRequest`. The allowlist never contains `backend`, `llm_*`, `*_cls`,
-  `budget` or anything taking a callable.
-- After construction, `run_model` asserts that **no agent is an instance of an `LLM*` class** (`LLMTrader`,
-  `LLMSchellingAgent`, `LLMFirmAgent`, `LLMSugarAgent`, …), and that the model holds no `CapabilityManager`.
-  Otherwise it raises `UnsafeRunRequest`.
-- Start the registry with the models whose plain run is clean. Propose which ones, e.g. Schelling, the ZI market,
-  Axtell firms, the CDA market and Sugarscape, after confirming each constructor.
-- LLM-augmented runs are not in the v0.1 public API. Document how they are done today, via `CapabilityManager`, as
-  "advanced, outside SemVer".
-
-### 4.3 The CLI (`baseagent`)
-
-- `baseagent.cli:main(argv: list[str] | None = None) -> int`, with argparse and **one** mutually exclusive mode group:
-  - `--version`;
-  - `--list-models`;
-  - `--run-model NAME --seed N --steps N [--param K=V ...]`;
-  - `--check-manifest [PATH]`;
-  - `--check-drift` (offline, as in §4.2);
-  - `--validate-trace PATH`.
-- `--json` (every mode): stdout carries exactly one JSON document, and all human text goes to stderr. Without
-  `--json`, the output is human-readable.
+- Each runner has `main(argv=None) -> int` and `raise SystemExit(main())`. It prints one JSON document
+  (`CheckReport`) to stdout and provenance and notes to stderr.
 - **Exit codes:**
 
   | Code | Meaning |
   |---|---|
-  | 0 | success / PASS |
-  | 1 | error, or a check verdict of HALT |
-  | 2 | usage error (argparse's own) |
-  | 3 | drift found, or a CONDITIONAL_PASS |
+  | 0 | PASS |
+  | 1 | HALT, or an error |
+  | 2 | usage error (argparse) |
+  | 3 | CONDITIONAL_PASS, or drift found |
 
-- `docs/cli-reference.md` documents the CLI, with a flag-parity test.
+  Document them in `STABILITY.md`.
 
-### 4.4 Module runners (outside SemVer)
+### 4.4 Results and verdicts (`baseagent/checks/_report.py` or similar)
 
-- `python -m baseagent.checks.manifest [PATH]`, `python -m baseagent.checks.trace PATH` and
-  `python -m baseagent.checks.drift [--live]`.
-- `--live` is the **only** network path in the package: public unauthenticated GETs, delegating to
-  `experiments/harness/check_snapshot_drift.py`'s logic. Read it as a library if it is on the path; otherwise
-  propose how to share it without packaging `experiments/`.
-- Each runner has `main(argv=None) -> int`, JSON on stdout, provenance and notes on stderr, and
-  `raise SystemExit(main())`.
-
-### 4.5 Results and verdicts
-
-- Use `@dataclass` results:
-  - `ModelInfo(name, import_path, params: dict, description)`;
-  - `RunResult(model, seed, steps, summary: dict, trace_digest)`, where **`trace_digest` = sha256 of the canonical
-    JSON of the run's trace** (sorted keys, compact separators; reuse `canonical_json` semantics);
-  - `CheckFinding(code, severity, message, location)`;
-  - `CheckReport(kind, findings, verdict, details: dict)`.
+- Dataclasses: `CheckFinding(code, severity, message, location)` and
+  `CheckReport(kind, findings, verdict, details: dict)`.
 - Serialize with `dataclasses.asdict`.
-- Verdicts: **PASS / CONDITIONAL_PASS / HALT**, set by a pure `verdict_for(findings)`: any high finding gives HALT,
-  any other finding gives CONDITIONAL_PASS, none gives PASS.
-- Map existing outputs onto it. Example: `check_manifest`'s `{'ok', 'failures', 'entries'}` gives HALT if there are
-  any failures, else PASS.
-- **Determinism:** the same name, seed, steps and params produce the same `trace_digest`, run twice in one process
-  and in two processes. Test it.
+- A pure function `verdict_for(findings)`: any high finding gives HALT; any other finding gives CONDITIONAL_PASS;
+  none gives PASS. Map existing outputs onto it; e.g. `check_manifest`'s `failures` give HALT.
 
-### 4.6 Schemas (`baseagent/schemas/*.schema.json`, Draft 2020-12)
+### 4.5 Errors (`baseagent/errors.py`)
 
-- `trace.schema.json` (`baseagent-trace/v1`, from `viz/trace-schema.md`).
-- `run-result.schema.json` and `check-report.schema.json`.
-- `llm-uniformity-manifest.schema.json`, describing what `augment/backends/uniformity_manifest.py` enforces. The
-  manifest itself is pinned: don't change it.
-- Tests validate against these: the committed manifest, a sample trace (the root `*.trace.json` or `viz/` samples),
-  and every CLI JSON output.
+- `class BaseAgentError(Exception)`, with subclasses as the runners need (e.g. `SchemaError`, `CheckInputError`).
+  Each docstring says whether the error is fatal.
+- Existing exceptions in pinned modules stay where they are. Name them in `STABILITY.md`.
 
-### 4.7 Errors
+### 4.6 Documentation
 
-- New `baseagent/errors.py`: `class BaseAgentError(Exception)`, with subclasses `ModelNotFound`,
-  `UnsafeRunRequest` and `SchemaError`, and more if needed. Each docstring says whether it is fatal.
-- `docs/api-reference/errors.md` lists these and the existing pinned-module exceptions, with their import paths.
-
-### 4.8 Documentation
-
-- `docs/api-reference/`: `index.md` names the supported import surface; one page per public module, with
-  `### name(params)` signature headings.
-- `docs/cli-reference.md`.
-- `STABILITY.md`:
-  - SemVer from 0.1.0. **0.x:** minor releases may break, always with a CHANGELOG entry and a deprecation warning
-    where feasible.
-  - **Covered:** the CLI flags and exit codes; the documented Python API; the schemas; the trace format.
-  - **Not covered:** undocumented names and `_names`; the `python -m` runners; `augment.api_backends`;
-    `augmented_goose_backend`; `serve/`; `experiments/`; `models/` internals beyond the registry names;
-    LLM-augmented paths.
-  - The `--json` and mode-group deviations from agentteams (§2).
-  - The tested Python versions.
-- `CHANGELOG.md` (Keep a Changelog), and one README paragraph pointing to all of this.
+- **`STABILITY.md`, short:**
+  - Version 0.x: anything may change in a minor release, always with a `CHANGELOG.md` entry.
+  - **Public, i.e. documented:** the current `baseagent.__all__`, `augment.__all__` (`augmented_goose_backend`
+    excepted), the schemas, and the trace format.
+  - **Not covered:**
+    - the `python -m baseagent.checks.*` runners, which are outside SemVer like agentteams' runners;
+    - `augment.backends.*`;
+    - `augmented_goose_backend`;
+    - `serve/`, `experiments/` and `models/` (not packaged);
+    - LLM-augmented paths.
+  - The exit codes, the tested Python versions, and the honest ceiling.
+  - "The repository is private; this package is never published."
+- **`CHANGELOG.md`** (Keep a Changelog), with the 0.1.0 entry.
+- **Fix the install guides** so their commands work and say what gets installed:
+  - `docs/macos-installation-protocol.md` and `docs/lima-vm-agentic-protocol.md`;
+  - mention that `models/` and `experiments/` are used from the checkout, not installed.
 
 ## 5. Process
 
-1. Branch `api-v0.1` from `main`. Work in small logical commits, each ending with
-   `Co-Authored-By: <your model> <noreply@anthropic.com>`. **Do not push, merge, tag or publish.**
-2. Rule 9 (this repo's `CLAUDE.md` and `.claude/CLAUDE.md`):
-   - before the first change, write `tmp/by-week/<YYYY-Www>/baseagent-api.plan.md` and `baseagent-api.steps.csv`
-     (`step,agent,action,inputs,outputs,status,notes,depends_on`);
-   - keep the CSV current;
-   - record every "propose" item there.
+1. Branch `api-v0.1-lite` from `main`. Work in small logical commits, each ending with
+   `Co-Authored-By: <your model> <noreply@anthropic.com>`. **No push, merge, tag or publish.**
+2. Rule 9 (this repo's `CLAUDE.md`): before the first change, write
+   `tmp/by-week/<YYYY-Www>/baseagent-api-lite.plan.md` and `.steps.csv`
+   (`step,agent,action,inputs,outputs,status,notes,depends_on`). Keep the CSV current, and record every "propose"
+   item there.
 3. **First step: measure the baseline.** Run root `pytest` on `main` and record the exact failing test IDs. The
    record says 18 (`test_serve` 9, `test_gateway` 3, `test_llm_choice` 3, and `test_composition_e2e`,
-   `test_no_closed_residual` and `test_schelling_llm` 1 each), but re-measure it. Also confirm the §4.2 surface
-   against the code.
-4. Use the project's governance agents where available: `@security` (keys, network, packaging), `@code-hygiene`
-   (before merge) and `@adversarial` (the stability promises and the run_model safety rules).
+   `test_no_closed_residual` and `test_schelling_llm` 1 each).
 
-## 6. Gates (all must pass on the branch)
+## 6. Gates (all must pass)
 
-1. Root `pytest`: the failing set is **exactly the baseline's IDs**. Nothing new; nothing masked or deleted.
-2. **Contract tests:**
-   - doc parity (every documented module and member exists);
-   - signature parity (documented signatures equal the real ones, via `ast`/`inspect`);
-   - the console script imports and runs;
-   - the CLI output contract (one JSON document on stdout, text on stderr, the documented exit codes for success,
-     usage error and each verdict);
-   - CLI flag parity with `docs/cli-reference.md`;
-   - schema conformance;
-   - packaging: an offline wheel build that contains the schemas;
+1. Root `pytest` fails **exactly the baseline's IDs**. Nothing new; nothing masked or deleted.
+2. **New tests:**
+   - each runner's JSON contract (one JSON document on stdout, text on stderr, the documented exit codes for
+     PASS, HALT, usage error and CONDITIONAL_PASS);
+   - schema conformance: the committed manifest, a sample trace (the root `*.trace.json` or `viz/` samples) and the
+     runners' outputs validate;
+   - `verdict_for`;
    - the `__version__` single source;
-   - `run_model` safety: a disallowed parameter, an LLM agent class, and an unknown model each refuse;
-   - determinism.
-3. **Clean install offline:** in a fresh venv, `pip install .`, then `baseagent --version`,
-   `baseagent --list-models --json`, `baseagent --run-model <a plain model> --seed 1 --steps 5 --json`,
-   `baseagent --check-manifest --json` and `baseagent --check-drift --json`. Run them under `unshare -rn` where it is
-   available; else under the network-blocking test fixture.
-4. **No network, subprocess or spend in the public API:**
-   - after `import baseagent.api` and `import baseagent.cli`, assert via `sys.modules` that neither `augment` nor
-     `models` was imported;
-   - a pytest fixture that blocks sockets and `subprocess` (monkeypatched to raise) runs every CLI mode and every
-     `baseagent.api` function. Only the drift runner's `--live` is exempt, and it isn't run in tests.
+   - packaging: an offline wheel build containing `baseagent/schemas/*.json` and `augment/backends/snapshots/*.json`,
+     and no `models` or `serve` package.
+3. **Offline install works:** in a fresh venv, `pip install -e .` and `pip install .` both succeed (with
+   `--no-build-isolation` if needed). Then:
+   - `python -c "import baseagent, augment; print(baseagent.__version__)"` prints `0.1.0`;
+   - each runner without `--live` exits as documented.
+
+   Use `unshare -rn` where available, else a socket-blocking fixture.
+4. **No network or subprocess** in the runners without `--live`: a pytest fixture that blocks sockets and
+   `subprocess` (monkeypatched to raise) runs all three runners.
 5. **The collaborator is unaffected:**
    - **5a:** `git diff main -- <every pinned path>` is empty. `python experiments/harness/a12_compat_check.py`
-     passes. The collaborator's three suites pass, run as they run them from `Projects/AgenticCapital/experiment1`
+     passes. The collaborator's suites pass, run as they run them from `Projects/AgenticCapital/experiment1`
      (`python3 sim/test_ac_sim.py`, `python3 sim/test_pipeline.py`, `python3 analysis/test_analysis.py`), with a
-     **real nested clone** at `./baseAgent` at the commit named by `config/experiment1_v11.json` `harness.commit`,
-     keyless, under `unshare -rn`.
-   - **5b (installed-shadowing check):** repeat 5a's three suites inside a venv where the branch is `pip install .`ed,
-     and assert that `zi_traders` is imported from the nested clone:
-     `ac_sim`'s `Z.__file__` resolves under `./baseAgent/`.
-6. `python -m agentteams.scan` over the branch diff: no high-severity findings.
+     **real nested clone** at `./baseAgent` at the commit named by `config/experiment1_v11.json`
+     `harness.commit`, keyless, under `unshare -rn`.
+   - **5b (installed-shadowing check):** repeat 5a's suites in a venv where the branch is `pip install .`ed, and
+     assert that `ac_sim`'s `Z.__file__` resolves under the nested `./baseAgent/`.
+6. **Privacy:**
+   - `pyproject.toml` carries `"Private :: Do Not Upload"`;
+   - no file adds a publish workflow, an index URL or upload credentials;
+   - `gh api repos/jlcatonjr/baseAgent --jq .private` is still `true` (read-only check).
+7. `python -m agentteams.scan` over the branch diff shows no high-severity findings.
 
-## 7. Deliverables checklist
+## 7. Deliverables
 
-- [ ] `pyproject.toml`; `baseagent/_version.py`
-- [ ] `baseagent/api.py` (plus a private registry module, if used), `baseagent/cli.py`, `baseagent/errors.py`,
-      `baseagent/results.py`
-- [ ] `baseagent/checks/{manifest,trace,drift}.py`, with their `python -m` runners
-- [ ] `baseagent/schemas/*.schema.json`
-- [ ] `augment/api_backends.py` and `augment/api_uniformity.py` (unpinned re-exports)
-- [ ] `docs/api-reference/` (index, one page per public module, errors), `docs/cli-reference.md`, `STABILITY.md`,
-      `CHANGELOG.md`, the README paragraph
-- [ ] contract, safety and determinism tests (§6, gates 2–5) and the network/subprocess-blocking fixture
+- [ ] `pyproject.toml`; `baseagent/_version.py`; `baseagent/errors.py`
+- [ ] `baseagent/schemas/{trace,check-report,llm-uniformity-manifest}.schema.json`
+- [ ] `baseagent/checks/` (`_report.py`, and `manifest.py`, `trace.py` and `drift.py`, each with `python -m`
+      support)
+- [ ] `STABILITY.md`, `CHANGELOG.md`, the corrected install guides
+- [ ] tests (§6, gates 2–4) with the blocking fixture
 - [ ] the Rule 9 plan and steps CSV
 - [ ] a final report (§8)
 
-## 8. Final report (return this when done)
+## 8. Final report (≤500 words)
 
-Keep it to at most 600 words:
 - the branch and its commits;
-- the public surface as built (a table);
-- every "propose" item and how it was resolved;
-- the gate results, with numbers:
-  - the baseline and final failing IDs;
-  - the collaborator's three suites under 5a and 5b;
-  - the clean-install commands;
-- anything that would need a pinned-file change, as **proposals only**;
-- follow-ups, e.g. the `serve/store.py:126` `_ask` override, which lacks `sampling`, `tools` and `tool_exec` and is
-  the likely cause of the serve/gateway/composition failures (confirm the count); and the stale `test_llm_choice`
-  and `test_schelling_llm` expectations.
+- what was packaged, including package data, and the dependency audit;
+- every "propose" item and its resolution;
+- the gate results, with numbers (the baseline and final failing IDs; the collaborator's suites under 5a and 5b; the
+  install commands);
+- any pinned-file proposal;
+- follow-ups (e.g. the `serve/store.py:126` `_ask` bug, the deferred CLI and `run_model`).
 
-## 9. Out of scope (do not do)
+## 9. Out of scope
 
-- An HTTP/REST server, or any change to `serve/`, including its `_ask` bug.
-- Packaging `models/` or `serve/`, or adding `models/__init__.py` (§3.2).
-- WIT (`wit/baseagent-abm.wit`) or the language ports (`ports/`, `wasm/`).
-- Any edit to a pinned file, to the collaborator's `Projects/AgenticCapital/experiment1/**`, or to the uniformity
-  manifest or policy pin.
-- Fixing the pre-existing test failures.
-- CI workflow changes; publishing to PyPI; pushing, tagging, merging.
+- A CLI; `run_model`; a model registry; a per-module API reference; signature-parity tests.
+- An HTTP server, or any change to `serve/`.
+- Packaging `models/` or `serve/`, or adding `models/__init__.py`.
+- WIT, the ports, `wasm/`.
+- Any pinned file; `Projects/AgenticCapital/experiment1/**`; the manifest; the policy pin.
+- Fixing the pre-existing test failures; CI changes.
+- Publishing, pushing, tagging, or changing repository visibility.
 
 ## 10. Stop and report, instead of improvising, when
 
-- a gate cannot pass without weakening a check;
-- a public member would expose a backend or widen authority;
-- packaging would change how the collaborator's simulation imports the harness (gate 5b);
-- a model can't be run plainly without an LLM-related parameter.
+- a gate can't pass without weakening a check;
+- packaging changes how the collaborator imports the harness;
+- an installed `augment` can't find its snapshots or manifest without moving pinned files;
+- anything would make the repository or package public.
 
-Report what you found, the options, and a recommendation.
+## 11. Revision log
 
-## 11. Revision log (v1 → v2)
-
-| Source | Finding | Change |
-|---|---|---|
-| `@adversarial` 1 (critical) | An installed regular `models` package shadows the collaborator's namespace `models` (PEP 420), and no gate caught it | Package only `baseagent` and `augment`; no `models/__init__.py`; new gate 5b in an installed venv |
-| `@adversarial` 2 | The static no-network gate could not pass: `augment/__init__` reaches a subprocess runner | Gate 4: an import-isolation assertion plus a socket/subprocess-blocking fixture; the facade imports lazily |
-| `@adversarial` 3 | `run_model` had no parameter mapping, and LLM detection was undefined | Per-model allowlist and steps adapter; a refusal list; a post-construction `LLM*` and manager check |
-| `@adversarial` 4 | Exit code 2 collides with argparse | 2 = usage error; 3 = drift or CONDITIONAL_PASS |
-| `@adversarial` 5, `@technical-validator` | `--json` misrepresented agentteams; exit-code and parser citations were imprecise | Recorded as a deliberate deviation; citations corrected |
-| `@adversarial` 6 | `check_drift(live=True)` was in the SemVer API | The facade is offline only; live only via the runner, outside SemVer |
-| `@adversarial` 7–8 | Open "decide" items; gaps (version source, Python versions, CI, digest, determinism, baseline) | Rules given, or "propose" required; `_version.py`; `requires-python`; no CI change; digest defined; determinism test; baseline re-measured |
-| `@technical-validator` | `augment.uniformity` doesn't exist (`augment.backends.uniformity` does); `PRODUCTION_DIR` was unnamed; STABILITY and runner line ranges were off; `models/cda/__init__.py` exists | Import paths, pinned list and citations corrected; the namespace detail noted in §3.2 |
+- **v1 → v2:** `@adversarial` and `@technical-validator` fixes. The main one: no `models/__init__.py`, because of PEP
+  420 shadowing of the collaborator's import, plus a gate for it. See the commit `a027dcf` message.
+- **v2 → v3 (lite, Jim 2026-10-01):**
+  - scope narrowed to packaging, schemas, check runners and a short stability note; the CLI, `run_model`, the
+    registry, the full API reference and signature parity are deferred;
+  - privacy constraints added (§3.8, gate 6);
+  - the broken `pip install -e .` in the install guides becomes the motivating fix.
