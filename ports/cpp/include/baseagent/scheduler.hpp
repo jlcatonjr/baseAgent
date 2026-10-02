@@ -13,6 +13,13 @@
 #include "agent.hpp"
 #include "rng.hpp"
 
+#ifdef BA_TRANSPORT_DECIDER
+// In-guest components only (augmented.hpp TRANSPORT SWITCH; wasm/inguest/common/decider_transport.c). Set before
+// each activation, cleared after it: an ask outside a scheduled activation has no agent (the rule answers it).
+extern "C" void ba_decider_set_agent(std::uint64_t aid);
+extern "C" void ba_decider_clear_agent(void);
+#endif
+
 namespace baseagent {
 
 /// Base scheduler. `step(agents, rng)` activates the population once.
@@ -31,7 +38,11 @@ class RandomActivation : public Scheduler {
     order_.reserve(agents.size());
     for (auto& a : agents) order_.push_back(a.get());
     rng.shuffle(order_);
+#ifdef BA_TRANSPORT_DECIDER
+    for (Agent* a : order_) { ba_decider_set_agent(a->aid()); a->step(); ba_decider_clear_agent(); }   // in-guest: asker id
+#else
     for (Agent* a : order_) a->step();
+#endif
   }
 
  private:
@@ -43,8 +54,13 @@ class RandomActivation : public Scheduler {
 class SimultaneousActivation : public Scheduler {
  public:
   void step(std::vector<std::unique_ptr<Agent>>& agents, RNGStream& /*rng*/) override {
+#ifdef BA_TRANSPORT_DECIDER
+    for (auto& a : agents) { ba_decider_set_agent(a->aid()); a->step(); ba_decider_clear_agent(); }
+    for (auto& a : agents) { ba_decider_set_agent(a->aid()); a->advance(); ba_decider_clear_agent(); }
+#else
     for (auto& a : agents) a->step();
     for (auto& a : agents) a->advance();
+#endif
   }
 };
 

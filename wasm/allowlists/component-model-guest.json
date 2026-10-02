@@ -1,0 +1,120 @@
+{
+  "schema": "component-import-policy/model-guest/v1",
+  "reader": "operator and agents certifying the in-guest model components (world model-guest, wit-model/baseagent-model.wit)",
+  "pinned": "2026-10-02",
+  "readers_of_this_file": [
+    "wasm/scripts/inguest-common.sh inguest_component (build-time gate; build-inguest-c.sh, build-inguest-cpp.sh, build-inguest-test.sh)",
+    "experiments/battery/compare_common.mjs importSurface (compare_inguest_native.mjs, compare_inguest_python.mjs)"
+  ],
+  "method": "Per-language sets = the world-root imports of the certified components, read with `wasm-tools component wit` (wasm-tools 1.220.0) from wasm/wasm-artifacts/inguest/<lang>/IMPORTS.<seam>.wit (python: IMPORTS.model.wit); the union over seams, which here equals each seam's set. Entry form: <package>:<namespace>/<interface>@<version> as printed in `world root`.",
+  "meaning": "A component PASSES iff it imports `required`, imports nothing matching `forbidden_prefixes`, exports run, and (a) for a language listed under `languages`: every import is in that language's `imports` (a subset; a missing import is not a widening), or (b) for any other language (e.g. endojs, julia, not yet pinned): every import other than `required` matches `generic_pattern` (decide + wasi:* only). This pins the DECLARED surface (Layer 1/2, read off the binary, W5). It is NOT a denial claim: the `policy_denied` interfaces are imported, and their use is denied by the host's WASI shim (wasm/harness/wasi-stub.mjs, plus compare_inguest_python.mjs SOCKETS_DENY for Python): Layer 5, a host decision, not a component property.",
+  "required": ["baseagent:model/decide@0.1.0"],
+  "forbidden_prefixes": ["baseagent:abm"],
+  "generic_pattern": "^wasi:[a-z-]+/[a-z-]+@[0-9.]+$",
+  "languages": {
+    "c": {
+      "source": "wasm/wasm-artifacts/inguest/c/IMPORTS.{schelling,sugarscape,zi}.wit (wasi-sdk clang 18.1.2, wasi_snapshot_preview1 reactor adapter 0.2.1)",
+      "imports": [
+        "baseagent:model/decide@0.1.0",
+        "wasi:cli/exit@0.2.1",
+        "wasi:io/error@0.2.1",
+        "wasi:io/streams@0.2.1",
+        "wasi:cli/stdin@0.2.1",
+        "wasi:cli/stdout@0.2.1",
+        "wasi:cli/stderr@0.2.1",
+        "wasi:cli/terminal-input@0.2.1",
+        "wasi:cli/terminal-output@0.2.1",
+        "wasi:cli/terminal-stdin@0.2.1",
+        "wasi:cli/terminal-stdout@0.2.1",
+        "wasi:cli/terminal-stderr@0.2.1",
+        "wasi:clocks/wall-clock@0.2.1",
+        "wasi:filesystem/types@0.2.1",
+        "wasi:filesystem/preopens@0.2.1"
+      ],
+      "policy_denied": ["wasi:filesystem/types@0.2.1", "wasi:filesystem/preopens@0.2.1"]
+    },
+    "cpp": {
+      "source": "wasm/wasm-artifacts/inguest/cpp/IMPORTS.{schelling,sugarscape,zi}.wit (wasi-sdk clang++ 18.1.2, same adapter); identical to c",
+      "imports": [
+        "baseagent:model/decide@0.1.0",
+        "wasi:cli/exit@0.2.1",
+        "wasi:io/error@0.2.1",
+        "wasi:io/streams@0.2.1",
+        "wasi:cli/stdin@0.2.1",
+        "wasi:cli/stdout@0.2.1",
+        "wasi:cli/stderr@0.2.1",
+        "wasi:cli/terminal-input@0.2.1",
+        "wasi:cli/terminal-output@0.2.1",
+        "wasi:cli/terminal-stdin@0.2.1",
+        "wasi:cli/terminal-stdout@0.2.1",
+        "wasi:cli/terminal-stderr@0.2.1",
+        "wasi:clocks/wall-clock@0.2.1",
+        "wasi:filesystem/types@0.2.1",
+        "wasi:filesystem/preopens@0.2.1"
+      ],
+      "policy_denied": ["wasi:filesystem/types@0.2.1", "wasi:filesystem/preopens@0.2.1"]
+    },
+    "rust": {
+      "source": "wasm/wasm-artifacts/inguest/rust/IMPORTS.{schelling,sugarscape,zi}.wit (Rust std wasm32-wasip1 + reactor adapter 0.2.1)",
+      "imports": [
+        "baseagent:model/decide@0.1.0",
+        "wasi:cli/environment@0.2.1",
+        "wasi:cli/exit@0.2.1",
+        "wasi:io/error@0.2.1",
+        "wasi:io/streams@0.2.1",
+        "wasi:cli/stdin@0.2.1",
+        "wasi:cli/stdout@0.2.1",
+        "wasi:cli/stderr@0.2.1",
+        "wasi:clocks/wall-clock@0.2.1",
+        "wasi:filesystem/types@0.2.1",
+        "wasi:filesystem/preopens@0.2.1",
+        "wasi:random/random@0.2.1"
+      ],
+      "policy_denied": ["wasi:filesystem/types@0.2.1", "wasi:filesystem/preopens@0.2.1"]
+    },
+    "python": {
+      "source": "wasm/wasm-artifacts/inguest/python/IMPORTS.model.wit (componentize-py 0.25.1: the full WASI 0.2.9 set, sockets included)",
+      "imports": [
+        "baseagent:model/decide@0.1.0",
+        "wasi:io/poll@0.2.9",
+        "wasi:clocks/monotonic-clock@0.2.9",
+        "wasi:clocks/wall-clock@0.2.9",
+        "wasi:random/random@0.2.9",
+        "wasi:io/error@0.2.9",
+        "wasi:io/streams@0.2.9",
+        "wasi:cli/stdout@0.2.9",
+        "wasi:cli/stderr@0.2.9",
+        "wasi:cli/stdin@0.2.9",
+        "wasi:cli/environment@0.2.9",
+        "wasi:cli/exit@0.2.9",
+        "wasi:cli/terminal-input@0.2.9",
+        "wasi:cli/terminal-output@0.2.9",
+        "wasi:cli/terminal-stdin@0.2.9",
+        "wasi:cli/terminal-stdout@0.2.9",
+        "wasi:cli/terminal-stderr@0.2.9",
+        "wasi:filesystem/types@0.2.9",
+        "wasi:filesystem/preopens@0.2.9",
+        "wasi:sockets/network@0.2.9",
+        "wasi:sockets/instance-network@0.2.9",
+        "wasi:sockets/udp@0.2.9",
+        "wasi:sockets/udp-create-socket@0.2.9",
+        "wasi:sockets/tcp@0.2.9",
+        "wasi:sockets/tcp-create-socket@0.2.9",
+        "wasi:sockets/ip-name-lookup@0.2.9"
+      ],
+      "policy_denied": [
+        "wasi:filesystem/types@0.2.9",
+        "wasi:filesystem/preopens@0.2.9",
+        "wasi:sockets/network@0.2.9",
+        "wasi:sockets/instance-network@0.2.9",
+        "wasi:sockets/udp@0.2.9",
+        "wasi:sockets/udp-create-socket@0.2.9",
+        "wasi:sockets/tcp@0.2.9",
+        "wasi:sockets/tcp-create-socket@0.2.9",
+        "wasi:sockets/ip-name-lookup@0.2.9"
+      ],
+      "notes": "Layer-1 structural claim FALSE for Python: sockets and filesystem are imported. compare_inguest_python.mjs requires zero socket/filesystem function calls per run (Layer 5 evidence)."
+    }
+  },
+  "test_component": "wasm/wasm-artifacts/inguest-test (build-inguest-test.sh) is checked against the c set: same toolchain and adapter."
+}

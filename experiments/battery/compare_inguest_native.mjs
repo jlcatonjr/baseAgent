@@ -1,0 +1,179 @@
+// experiments/battery/compare_inguest_native.mjs — G-STD v2 gate for the IN-GUEST model components: each language's
+// native binary vs the SAME port compiled into a model-guest component (wit-model/baseagent-model.wit).
+//
+// Reader: the operator and the agents certifying the in-guest pairs (wasm-in-guest-models.pairs.csv; plan
+// tmp/by-week/2026-W40/wasm-inguest-ccpp.plan.md). Zero spend: stub backends only, no network, no key.
+//
+// Legs (per language L, seam S, seed, stub; identical args `--steps N --seed s`):
+//   native:   NATIVE_AUGMENTED[`${L}-native`][S] through runNativeAugmented (stdio ASK lines)
+//   in-guest: <dir>/transpiled/<S>/ through inguest_cell.mjs runInGuestCell (typed decider.ask -> rebuildAskLine ->
+//             the SAME mediateAskLine), WASI = the no-op stub (no preopens, no sockets)
+// Stubs (compare_common.mjs makeCompareStub; each reads n, or lo/hi for zi, from the host-rendered prompt):
+//   empty -> "" (all fallback)   last -> n-1 (zi: hi)   hash -> sha256(prompt) mod n
+// Compared EXACTLY (G-STD v2 items 1-6): code, the END line (bytes) and its metrics, asks, accepted, fallbacks,
+// malformed, backend calls, unknownPrompts, accN, agree, chanceSum, the n histogram, sha256 over the ASK-line
+// sequence (native: the port's stdout lines; in-guest: the host's rebuilt lines) and sha256 over the prompt sequence.
+// In-guest only, must be clean: guestError, rebuildErrors, refusedMints, budgetDenied, revokedDenied, observerErrors.
+// Item 7 PARITY (per seam x seed): the in-guest END under "--no-ask" equals the native END under the empty stub.
+// Item 9 IMPORT SURFACE: the component's imports (wasm-tools component wit; recorded at build in IMPORTS.<S>.wit and
+// re-read here) checked against wasm/allowlists/component-model-guest.json (compare_common.mjs importSurface): for a
+// language with a pinned set (c, cpp, rust, python) every import must be in it; for any other (endojs, julia) decide +
+// wasi:* only. No baseagent:abm world import either way. The policy file and mode are recorded in provenance.
+// Item 8 PROVENANCE: commit + dirty files, node, sha256 of the component, the transpiled core(s), the native binary,
+// the host files, and the build record.
+//
+// Accuracy in the in-guest leg is guest-reported (inguest_cell.mjs); equality with native shows the guest reports
+// the same rule picks as the port's stdout did. Engine: V8 (Layer 3); no Layer-4 bounds on node.
+//
+// Usage:
+//   node experiments/battery/compare_inguest_native.mjs --lang c|cpp [--seams schelling,sugarscape,zi]
+//        [--seeds 1,2,3] [--steps 40] [--stubs empty,last,hash] [--dir wasm/wasm-artifacts/inguest/<lang>]
+//        [--out Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/<lang>.json]
+// Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact, a failed leg, or an import-surface violation.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { resolve, dirname, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { NATIVE_AUGMENTED, runNativeAugmented } from "./native_augmented_host.mjs";
+import { runInGuestCell } from "./inguest_cell.mjs";
+import { ROOT, fileSha, git, canon, makeFlag, makeCompareStub, makeObserver, writeReport, loadImportPolicy, importSurface }
+  from "./compare_common.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+const record = (r, o, rec) => ({
+  code: r.code, endLine: o.st.endLine, endLines: o.st.endLines, metrics: r.metrics, asks: r.asks, accepted: r.accepted,
+  fallbacks: r.fallbacks, malformed: r.malformed, calls: rec.calls, unknownPrompts: rec.unknownPrompts,
+  accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, nHist: o.st.nHist, askSha: o.digest(), promptSha: rec.promptSha,
+});
+
+async function nativeLeg(cmd, argv, stubKind) {
+  const stub = makeCompareStub(stubKind), o = makeObserver();
+  const t0 = process.hrtime.bigint();
+  const r = await runNativeAugmented(cmd, argv, stub.backend, { observe: o.observe });
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  return { rec: record(r, o, stub.finish()), observerErrors: r.observerErrors, ms };
+}
+
+async function guestLeg(dir, args, stubKind) {
+  const stub = makeCompareStub(stubKind), o = makeObserver();
+  const t0 = process.hrtime.bigint();
+  const r = await runInGuestCell({ dir, args, backend: stub.backend, observe: o.observe });
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  const guestOnly = { guestError: r.guestError, rebuildErrors: r.rebuildErrors, refusedMints: r.refusedMints,
+    budgetDenied: r.budgetDenied, revokedDenied: r.revokedDenied, observerErrors: r.observerErrors,
+    minted: r.minted, charged: r.charged, agentsAsking: Object.keys(r.perAgent).length };
+  return { rec: record(r, o, stub.finish()), guestOnly, ms };
+}
+
+const guestClean = (g) => g.guestError === null && Object.keys(g.rebuildErrors).length === 0 && g.refusedMints === 0
+  && g.budgetDenied === 0 && g.revokedDenied === 0 && g.observerErrors === 0;
+
+const COMPARED = ["code", "endLine", "endLines", "metrics", "asks", "accepted", "fallbacks", "malformed", "calls",
+  "unknownPrompts", "accN", "agree", "chanceSum", "nHist", "askSha", "promptSha"];
+
+async function main() {
+  const flag = makeFlag();
+  const lang = flag("lang");
+  if (!lang) { console.error("usage: compare_inguest_native.mjs --lang <c|cpp> [--seams ..] [--seeds ..] [--steps N] [--stubs ..] [--dir ..] [--out ..]"); process.exit(2); }
+  const regKey = `${lang}-native`;
+  const registry = NATIVE_AUGMENTED[regKey];
+  if (!registry) { console.error(`no NATIVE_AUGMENTED entry ${regKey}`); process.exit(2); }
+  const seams = flag("seams", "schelling,sugarscape,zi").split(",");
+  const seeds = flag("seeds", "1,2,3").split(",").map(Number);
+  const steps = +flag("steps", "40");
+  const stubs = flag("stubs", "empty,last,hash").split(",");
+  const dir = resolve(ROOT, flag("dir", `wasm/wasm-artifacts/inguest/${lang}`));
+  const outPath = resolve(ROOT, flag("out", `Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/${lang}.json`));
+
+  const buildInfoPath = resolve(dir, "BUILD-INFO.json");
+  const buildInfo = existsSync(buildInfoPath) ? JSON.parse(readFileSync(buildInfoPath, "utf8")) : null;
+  const buildBuilt = buildInfo ? buildInfo.built ?? null : null;
+  if (buildInfo) delete buildInfo.built;
+  const relevant = [`ports/${lang}`, "experiments/battery", "wasm/scripts", "wasm/inguest", "wit-model", "wasm/demo/decision-accuracy.mjs"];
+  const dirtyFiles = (git(["status", "--porcelain", "--", ...relevant]) || "").split("\n").filter(Boolean);
+  const hostFiles = ["native_augmented_host.mjs", "inguest_cell.mjs", "compare_inguest_native.mjs", "compare_cmd_native.mjs", "compare_common.mjs"];
+  const policy = loadImportPolicy();
+  const provenance = {
+    commit: git(["rev-parse", "HEAD"]), dirty: dirtyFiles.length > 0, dirtyFiles, dirtyPaths: relevant,
+    node: process.version, platform: `${process.platform}-${process.arch}`,
+    wasmTools: (() => { try { return execFileSync("wasm-tools", ["--version"], { encoding: "utf8" }).trim(); } catch { return null; } })(),
+    host: Object.fromEntries(hostFiles.map((f) => [`experiments/battery/${f}`, fileSha(resolve(HERE, f))])),
+    wasiShim: { path: "wasm/harness/wasi-stub.mjs", sha256: fileSha(resolve(ROOT, "wasm/harness/wasi-stub.mjs")) },
+    buildInfo, artifacts: {}, importSurface: {},
+    importPolicy: { path: policy.path, sha256: policy.sha256, lang, mode: policy.languages[lang] ? "pinned" : "generic" },
+  };
+  const config = { lang, registry: regKey, seams, seeds, steps, stubs, dir: relative(ROOT, dir), wasi: "stub" };
+
+  const results = [], parity = [], timing = [];
+  let mismatches = 0, errors = 0;
+  for (const seam of seams) {
+    const reg = registry[seam];
+    if (!reg) { console.error(`${regKey} has no seam ${seam}`); errors++; continue; }
+    // A registry cmd without a "/" is an interpreter on PATH (NATIVE_AUGMENTED: "node", "julia"): spawn it as-is and
+    // treat its first `pre` (the script) as the native artifact. A path cmd is resolved repo-relative, as before.
+    const onPath = !reg.cmd.includes("/");
+    const nat = { cmd: onPath ? reg.cmd : resolve(ROOT, reg.cmd), pre: reg.pre.map((p) => resolve(ROOT, p)), args: reg.args || [] };
+    nat.artifact = onPath ? nat.pre[0] : nat.cmd;
+    const comp = resolve(dir, `${seam}.component.wasm`);
+    const tdir = resolve(dir, "transpiled", seam);
+    const cores = existsSync(tdir) ? readdirSync(tdir).filter((f) => f.endsWith(".wasm")).sort() : [];
+    provenance.artifacts[seam] = {
+      native: { path: nat.artifact ? relative(ROOT, nat.artifact) : null, sha256: nat.artifact ? fileSha(nat.artifact) : null,
+        ...(onPath ? { interpreter: reg.cmd } : {}) },
+      component: { path: relative(ROOT, comp), sha256: fileSha(comp) },
+      transpiled: Object.fromEntries(cores.map((f) => [`${relative(ROOT, tdir)}/${f}`, fileSha(resolve(tdir, f))])),
+    };
+    const natOk = !!nat.artifact && existsSync(nat.artifact);
+    if (!natOk || !existsSync(comp) || !cores.length) {
+      console.error(`missing artifact for ${seam}: native=${natOk} component=${existsSync(comp)} transpiled=${cores.length}`);
+      errors++; continue;
+    }
+    const surf = importSurface(comp, lang, policy);
+    provenance.importSurface[seam] = surf;
+    console.log(`${surf.ok ? "IMPORTS-OK " : "IMPORTS-BAD"} ${lang} ${seam}: ${(surf.imports || []).join(" ")}${surf.error ? " " + surf.error : ""}`);
+    if (!surf.ok) errors++;
+
+    for (const seed of seeds) {
+      const tail = [...nat.args, "--steps", String(steps), "--seed", String(seed)];
+      let nativeEmptyEnd = null;
+      for (const stub of stubs) {
+        const n = await nativeLeg(nat.cmd, [...nat.pre, ...tail], stub);
+        const g = await guestLeg(tdir, tail, stub);
+        if (stub === "empty") nativeEmptyEnd = n.rec.endLine;
+        const diffs = COMPARED.filter((k) => canon(n.rec[k]) !== canon(g.rec[k]));
+        const ranOk = n.rec.code === 0 && n.rec.endLines === 1 && n.observerErrors === 0 && guestClean(g.guestOnly);
+        const pass = diffs.length === 0 && ranOk;
+        if (!ranOk) errors++;
+        if (diffs.length) mismatches++;
+        results.push({ seam, seed, stub, pass, diffs, native: n.rec, inguest: g.rec, inguestOnly: g.guestOnly });
+        timing.push({ seam, seed, stub, msNative: Math.round(n.ms), msInGuest: Math.round(g.ms) });
+        console.log(`${pass ? "PASS" : "FAIL"}  ${lang} ${seam.padEnd(10)} seed=${seed} stub=${stub.padEnd(5)} asks=${n.rec.asks}/${g.rec.asks}`
+          + ` accepted=${n.rec.accepted}/${g.rec.accepted} acc=${n.rec.agree}/${n.rec.accN} handles=${g.guestOnly.minted}`
+          + (diffs.length ? `  DIFF: ${diffs.join(",")}` : "")
+          + (ranOk ? "" : `  LEG-ERROR native code=${n.rec.code} endLines=${n.rec.endLines}; guest ${JSON.stringify(g.guestOnly)}`));
+      }
+      // Item 7 PARITY: the in-guest deterministic run (--no-ask: no decider call at all) equals the native empty-stub END.
+      const stub = makeCompareStub("empty");
+      const pr = await runInGuestCell({ dir: tdir, args: [...tail, "--no-ask"], backend: stub.backend });
+      const ref = nativeEmptyEnd ?? (await nativeLeg(nat.cmd, [...nat.pre, ...tail], "empty")).rec.endLine;
+      const pOk = pr.code === 0 && pr.asks === 0 && pr.minted === 0 && pr.endLine === ref;
+      if (!pOk) mismatches++;
+      parity.push({ seam, seed, pass: pOk, noAskEnd: pr.endLine, nativeEmptyEnd: ref, asks: pr.asks, minted: pr.minted, guestError: pr.guestError });
+      console.log(`${pOk ? "PASS" : "FAIL"}  ${lang} ${seam.padEnd(10)} seed=${seed} PARITY --no-ask == native empty  asks=${pr.asks} minted=${pr.minted}`);
+    }
+  }
+
+  const summary = { total: results.length, pass: results.filter((r) => r.pass).length, parityTotal: parity.length,
+    parityPass: parity.filter((p) => p.pass).length, mismatches, errors,
+    importSurfaceOk: Object.values(provenance.importSurface).every((s) => s.ok) };
+  const report = { schema: "inguest-vs-native/v1", config, provenance, summary, results, parity,
+    caveat: "Behavioural equivalence of the in-guest model component (jco transpile, V8; Layer 3) with the native binary under stub backends only, WASI = the no-op stub (no preopens, no sockets). The import surface (Layer 1/2) is read off each component with wasm-tools component wit; it includes the wasi:cli/io/clocks/filesystem interfaces the wasi-libc reactor adapter maps, whose use is denied by the host's WASI shim (Layer 5), not by the surface. One instance holds every agent: no per-agent confinement (plan §6). In-guest accuracy is guest-reported. No Layer-4 bounds on node. Wall times under 'volatile' are incidental, not a benchmark.",
+    volatile: { generated: new Date().toISOString(), buildBuilt, timing } };
+  writeReport(outPath, report);
+  console.log(`\n${summary.pass}/${summary.total} PASS  parity ${summary.parityPass}/${summary.parityTotal}  imports ${summary.importSurfaceOk ? "OK" : "BAD"}  mismatches=${mismatches} errors=${errors}  commit=${(provenance.commit || "?").slice(0, 7)}${provenance.dirty ? " (dirty)" : ""}`);
+  console.log(`report: ${outPath.startsWith(ROOT) ? relative(ROOT, outPath) : outPath}`);
+  process.exit(errors ? 2 : mismatches ? 1 : 0);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) await main();

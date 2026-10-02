@@ -21,9 +21,31 @@
  * run), then passes it here as `rule_pick`. With the host absent or every answer a fallback, an augmented
  * run is byte-identical to the deterministic run — the augmentation can only ever REPLACE a pick, never
  * perturb the stream.
+ *
+ * TRANSPORT SWITCH (in-guest components; plan tmp/by-week/2026-W40/wasm-inguest-ccpp.plan.md). Compiled with
+ * -DBA_TRANSPORT_DECIDER, each pick_* below keeps its guards, its arguments and its fail-closed range check, but
+ * instead of printing the ASK line and reading stdin it calls the shared in-guest transport
+ * (wasm/inguest/common/decider_transport.c), which builds the TYPED request of wit-model/baseagent-model.wit
+ * (ctx values pre-rounded to their %.4f value; descriptor features as integral f64; zi as a zi-quote) and asks the
+ * current agent's decider handle (agent id = the ba_agent.aid the scheduler is stepping; core/ba_core.c). The END
+ * metrics line goes through BA_END_PRINTF, which is printf natively and captures the line as run()'s return value
+ * in the guest, so stdout never carries protocol there. WITHOUT the switch (every native build) the preprocessed
+ * token stream of every model is unchanged (BA_END_PRINTF expands to printf), so native binaries are identical.
  * ============================================================================================ */
 #include <stdio.h>
 #include <stdlib.h>
+
+#ifdef BA_TRANSPORT_DECIDER
+/* In-guest transport (wasm/inguest/common/decider_transport.c). Each returns the host's index in [0,n), or -1 =
+ * use the rule (malformed request, refused handle, budget, revocation, backend failure, or --no-ask). */
+int ba_decider_ask_ctx(int n, const double *ctx, int rule_pick);
+int ba_decider_ask_desc(int n, const char *tag, const int *feats, int nf, int rule_idx);
+int ba_decider_ask_zi(const char *role, int lo, int hi, int bid, int ask, int ceiling);
+int ba_decider_end_printf(const char *fmt, ...);   /* captures the END line; returns chars formatted */
+#define BA_END_PRINTF ba_decider_end_printf
+#else
+#define BA_END_PRINTF printf
+#endif
 
 static int BA_AUGMENTED = 0;                       /* set by --augmented; 0 => this header is inert */
 
@@ -33,6 +55,9 @@ static int  ba_augmented_on(void)    { return BA_AUGMENTED; }
 /* Return the chosen index in [0,n): the host's pick when augmented + valid, else `rule_pick`. */
 static int ba_augmented_pick(int n, int rule_pick) {
     if (!BA_AUGMENTED || n <= 0) return rule_pick;
+#ifdef BA_TRANSPORT_DECIDER
+    return rule_pick;   /* a bare "ASK <n>" has no typed form in wit-model (no battery call site uses it): rule */
+#else
     printf("ASK %d\n", n);
     fflush(stdout);
     char buf[64];
@@ -42,6 +67,7 @@ static int ba_augmented_pick(int n, int rule_pick) {
     if (end == buf) return rule_pick;                          /* unparseable -> fail closed */
     if (v < 0 || v >= n) return rule_pick;                     /* -1 / out-of-range -> fail closed */
     return (int)v;
+#endif
 }
 
 /* Rich-context variant: emit "ASK <n> <ctx0> <ctx1> ... <ctx_{n-1}>" so the HOST can build a prompt that
@@ -51,6 +77,11 @@ static int ba_augmented_pick(int n, int rule_pick) {
  * emits the context. */
 static int ba_augmented_pick_ctx(int n, int rule_pick, const double *ctx) {
     if (!BA_AUGMENTED || n <= 0) return rule_pick;
+#ifdef BA_TRANSPORT_DECIDER
+    long v = ba_decider_ask_ctx(n, ctx, rule_pick);
+    if (v < 0 || v >= n) return rule_pick;
+    return (int)v;
+#else
     printf("ASK %d", n);
     for (int i = 0; i < n; ++i) printf(" %.4f", ctx[i]);
     printf(" rule %d\n", rule_pick);   /* the rule's own pick, for the host's accuracy score (never prompted) */
@@ -61,6 +92,7 @@ static int ba_augmented_pick_ctx(int n, int rule_pick, const double *ctx) {
     long v = strtol(buf, &end, 10);
     if (end == buf || v < 0 || v >= n) return rule_pick;
     return (int)v;
+#endif
 }
 
 /* Numeric-decision variant (e.g. a ZI bid/ask PRICE): route a value in [lo,hi] through the SAME index
@@ -82,6 +114,11 @@ static int ba_augmented_pick_range(int lo, int hi, int rule_value) {
 static int ba_augmented_pick_zi(const char *role, int lo, int hi, int bid, int ask, int ceiling, int rule_value) {
     if (!BA_AUGMENTED || hi < lo) return rule_value;
     int n = hi - lo + 1;
+#ifdef BA_TRANSPORT_DECIDER
+    long v = ba_decider_ask_zi(role, lo, hi, bid, ask, ceiling);
+    if (v < 0 || v >= n) return rule_value;
+    return lo + (int)v;
+#else
     printf("ASK %d zi %s %d %d %d %d %d\n", n, role, lo, hi, bid, ask, ceiling);
     fflush(stdout);
     char buf[64];
@@ -90,6 +127,7 @@ static int ba_augmented_pick_zi(const char *role, int lo, int hi, int bid, int a
     long v = strtol(buf, &end, 10);
     if (end == buf || v < 0 || v >= n) return rule_value;
     return lo + (int)v;
+#endif
 }
 
 /* NODE-UP described-index seam (dga/sugarscape): emit "ASK <n> <tag> <f...>" with `nf` int features per
@@ -98,6 +136,11 @@ static int ba_augmented_pick_zi(const char *role, int lo, int hi, int bid, int a
  * in [0,n); fail-closed to `rule_idx`. Mirrors pick_desc across the endojs/Julia/C++/Rust ports. */
 static int ba_augmented_pick_desc(int n, int rule_idx, const char *tag, const int *feats, int nf) {
     if (!BA_AUGMENTED || n <= 0) return rule_idx;
+#ifdef BA_TRANSPORT_DECIDER
+    long v = ba_decider_ask_desc(n, tag, feats, nf, rule_idx);
+    if (v < 0 || v >= n) return rule_idx;
+    return (int)v;
+#else
     printf("ASK %d %s", n, tag);
     for (int i = 0; i < n * nf; ++i) printf(" %d", feats[i]);
     printf(" rule %d\n", rule_idx); fflush(stdout);   /* rule pick, for the host's accuracy score only */
@@ -107,6 +150,7 @@ static int ba_augmented_pick_desc(int n, int rule_idx, const char *tag, const in
     long v = strtol(buf, &end, 10);
     if (end == buf || v < 0 || v >= n) return rule_idx;
     return (int)v;
+#endif
 }
 
 #endif /* BA_AUGMENTED_H */

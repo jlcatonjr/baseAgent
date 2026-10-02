@@ -344,7 +344,7 @@ static int sugar_augmented(int argc, char **argv) {
     for (size_t i = 0; i < m->n; ++i) wealth[i] = ((SugarAgent *)m->pop[i])->sugar;
     double g = gini(wealth, m->n);
     free(wealth);
-    printf("END population=%zu gini=%.6f\n", m->n, g);
+    BA_END_PRINTF("END population=%zu gini=%.6f\n", m->n, g);
     fflush(stdout);
     sugar_free(m);
     return 0;

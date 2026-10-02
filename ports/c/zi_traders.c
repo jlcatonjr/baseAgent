@@ -321,7 +321,7 @@ static int zi_augmented(int argc, char **argv) {
         }
     }
     double mean_price = all_trades ? (double)all_price_sum / all_trades : 0.0;
-    printf("END ce_price=%.6f mean_price=%.6f trades=%d\n", m->ce_price, mean_price, all_trades);
+    BA_END_PRINTF("END ce_price=%.6f mean_price=%.6f trades=%d\n", m->ce_price, mean_price, all_trades);
     fflush(stdout);
     zi_free(m);
     return 0;

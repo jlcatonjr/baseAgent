@@ -286,7 +286,7 @@ static int run_augmented(int argc, char** argv) {
   double seg0 = m.data("segregation").empty() ? m.mean_same_kind_fraction() : m.data("segregation")[0];
   m.run(steps);
   const auto& seg = m.data("segregation");
-  std::printf("END seg0=%.6f segF=%.6f\n", seg0, seg.empty() ? seg0 : seg.back());
+  BA_END_PRINTF("END seg0=%.6f segF=%.6f\n", seg0, seg.empty() ? seg0 : seg.back());
   std::fflush(stdout);
   return 0;
 }

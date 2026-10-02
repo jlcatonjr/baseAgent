@@ -410,7 +410,7 @@ static int run_augmented(int argc, char** argv) {
   m.run(steps);
   const auto& pop = m.data("population");
   double g = gini(m.surviving_wealth());
-  std::printf("END population=%d gini=%.6f\n", (int)pop.back(), g);
+  BA_END_PRINTF("END population=%d gini=%.6f\n", (int)pop.back(), g);
   std::fflush(stdout);
   return 0;
 }

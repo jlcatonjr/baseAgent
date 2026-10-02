@@ -157,6 +157,173 @@ export function parseAskLine(line) {
   return { parts, n, tag, ruleIndex, isZi, isDesc };
 }
 
+// P0-MEDIATE — the per-line mediation body, shared by every driver (this stdio driver, the in-guest driver
+// experiments/battery/inguest_cell.mjs, and the command-module comparison through this driver). Given one raw
+// "ASK ..." line it: counts the ask; validates the line (parseAskLine, P0-HOST-HARDEN, IN FRONT of everything);
+// renders the prompt from the host's own templates; calls the backend (fail-closed: any throw -> -1); parses the
+// reply v1-strict; scores accuracy from the stripped " rule <k>" suffix (scoreDecision); and records the capture.
+// `out` is the counter object (runNativeAugmented's shape) and is mutated exactly as the pre-refactor inline body
+// did. Returns { idx, prompt } — idx is what the binary/guest receives (0 <= idx < n, or -1 = rule); prompt is
+// the text sent to the backend, or null when none was built (a malformed line). Byte-preserving by
+// construction: this is the old body moved, with `child.stdin.write`/notify left to the caller.
+export function mediateAskLine(line, backend, { toolMode = "tool", promptMode = "rich", capture = false, contentless = false } = {}, out) {
+  out.asks++;
+  // "ASK <n> [f0 f1 ...]"  — n options + optional per-option context (same-kind fractions).
+  // "ASK <n> zi <role> <lo> <hi> <bid> <ask> <ceiling>" — NODE-UP zi price seam: the guest emits
+  //   the market state so the host builds the SAME role-framed price prompt python does; the LLM
+  //   replies a raw price in [lo,hi], parsed strictly and returned to the guest as index = price-lo
+  //   (the guest computes price = lo + idx, so its actuation is unchanged).
+  // "ASK <n> dgadesc <s0> <sp0> <d0> ..." / "ASK <n> sugdesc <s0> <d0> ..." — NODE-UP described-index
+  //   seams: the guest emits each option's DATA features so the host builds the SAME encode_choices
+  //   prompt python does (augment.llm_choice.encode_choices), and the LLM replies an index.
+  // The " rule <k>" suffix is stripped by parseAskLine BEFORE anything reads the features/fractions.
+  const v = parseAskLine(line);
+  if (v.error) {
+    // P0-HOST-HARDEN: malformed / hostile line -> rule (-1), never a prompt, never the scorer.
+    out.malformed++; out.fallbacks++;
+    if (capture) out.captures.push({ raw: "", n: 0, malformed: v.error });
+    return { idx: -1, prompt: null, error: v.error };
+  }
+  const { parts, n, tag, ruleIndex, isZi, isDesc } = v;
+  let idx = -1;
+  let rawAns = "";
+  let prompt = null;
+  // FAIL-CLOSED: any backend error (per-cell/global cap, curl failure, bad JSON) degrades this
+  // decision to the rule (-1) — never crash the mediation loop (mirrors the WASM host's try/catch).
+  try {
+    let lo = 0, hi = 0;
+    if (isZi) {
+      const role = parts[3]; lo = +parts[4]; hi = +parts[5];
+      const bid = +parts[6], ask = +parts[7], ceiling = +parts[8];
+      const q = (x) => (x < 0 ? "None" : String(x));   // guest emits -1 for None (no standing bid/ask)
+      prompt = `You are a ${role} in a continuous double auction. Public state: `
+        + `best bid=${q(bid)}, best ask=${q(ask)}, ceiling=${ceiling}.\n`
+        + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
+    } else if (isDesc && contentless) {
+      // CONTENTLESS regime: ignore the emitted features, emit the bare-count prompt (uniform
+      // format-ability reference). The guest still receives an index and actuates unchanged.
+      prompt = buildSchellingPrompt(n, [], "minimal");
+    } else if (isDesc) {
+      const feats = parts.slice(3).map(Number);        // per-option feature values, flat
+      const nf = tag === "dgadesc" ? 3 : 2;            // dga: sugar/spice/distance; sugarscape: sugar/distance
+      const lines = ["Choose ONE option. Reply with ONLY the integer index of your choice.", "index: description"];
+      for (let k = 0; k < n; k++) {
+        const b = k * nf;
+        lines.push(nf === 3
+          ? `${k}: sugar=${feats[b]} spice=${feats[b + 1]} distance=${feats[b + 2]}`
+          : `${k}: sugar=${feats[b]} distance=${feats[b + 1]}`);
+      }
+      prompt = lines.join("\n");
+    } else {
+      const fracs = parts.slice(2).map(Number).filter((x) => Number.isFinite(x));
+      prompt = buildSchellingPrompt(n, fracs, promptMode);
+    }
+    rawAns = String(backend.answer(prompt, { toolMode }) ?? "");
+    if (isZi) {
+      const pv = parseIntInRangeStrict(rawAns, lo, hi);
+      if (pv != null) {
+        idx = pv - lo; out.accepted++;
+        scoreDecision(out, { kind: "take", role: parts[3], lo, hi, bestBid: +parts[6], bestAsk: +parts[7] }, pv);
+      } else out.fallbacks++;
+    } else {
+      const p = parseIndexStrict(rawAns, n);        // v1-strict (index seam: schelling + described)
+      if (p !== "") {
+        idx = parseInt(p, 10); out.accepted++;
+        scoreDecision(out, accuracySpec(tag, isDesc, n, ruleIndex, parts), idx);
+      } else out.fallbacks++;                        // -1 => binary uses the rule (fail-closed)
+    }
+  } catch { idx = -1; out.fallbacks++; }
+  if (capture) out.captures.push({ raw: rawAns.slice(0, 512), n });  // text only, never headers/key
+  return { idx, prompt };
+}
+
+// P0-MEDIATE / P0-WIT — render a TYPED request (wit-model/baseagent-model.wit, as jco presents it) into the
+// canonical native ASK line, exactly the bytes ports/c/core/ba_augmented.h prints, so an in-guest decision is
+// mediated by the same mediateAskLine as a native one (same prompt bytes, same scoring).
+//   typed = { n, req: { tag: "ctx"|"sugdesc"|"dgadesc"|"zi", val }, rule }   rule: integer | undefined/null
+//   ctx      val: number[n]          each printed %.4f. The guest must send the double nearest its own %.4f text;
+//                                     a value that is not (Number(x.toFixed(4)) !== x) is REJECTED, not rounded,
+//                                     so host and guest never disagree on a rounding tie. -0 prints "-0.0000",
+//                                     as C does. Why this is byte-exact: for |x| < 1e9 the ulp is < 2^-23, so a
+//                                     double that round-trips its own 4-decimal text t lies within half an ulp
+//                                     of t, far from any 5th-decimal tie, and C's correctly rounded %.4f prints
+//                                     t too. Above ~2^39 a double can sit exactly ON a tie (JS rounds it up, C
+//                                     half-even), so |x| >= 1e9 is rejected; ctx values are fractions.
+//   sugdesc  val: number[2n] integral, printed %d ("-0" never arises: String(-0) === "0", as %d of int 0)
+//   dgadesc  val: number[3n] integral
+//   zi       val: { role: "buyer"|"seller", lo, hi, bid, ask, ceiling } integers; n must equal hi-lo+1
+// Returns { line } or { error }. The line is then re-validated by parseAskLine inside mediateAskLine, so a
+// typed request can never reach a prompt that a native line could not.
+const S32 = (x) => Number.isInteger(x) && x >= -2147483648 && x <= 2147483647;
+const fmt4 = (x) => (Object.is(x, -0) ? "-0.0000" : x.toFixed(4));
+export function rebuildAskLine(typed) {
+  if (!typed || typeof typed !== "object") return { error: "typed-shape" };
+  const { n, req, rule } = typed;
+  if (!(Number.isInteger(n) && n >= 1 && n <= ASK_MAX_N)) return { error: "n-range" };
+  if (!req || typeof req !== "object") return { error: "req-shape" };
+  const hasRule = rule !== undefined && rule !== null;
+  if (hasRule && !(Number.isInteger(rule) && rule >= 0 && rule < n)) return { error: "rule-range" };
+  const suffix = hasRule ? ` rule ${rule}` : "";
+  const val = req.val;
+  switch (req.tag) {
+    case "ctx": {
+      if (!(Array.isArray(val) || ArrayBuffer.isView(val)) || val.length !== n) return { error: "ctx-arity" };
+      const toks = [];
+      for (const x of val) {
+        if (typeof x !== "number" || !Number.isFinite(x) || Math.abs(x) >= 1e9) return { error: "ctx-num" };
+        const t = fmt4(x);
+        if (Number(t) !== x) return { error: "ctx-unrounded" };
+        toks.push(t);
+      }
+      return { line: `ASK ${n} ${toks.join(" ")}${suffix}` };
+    }
+    case "sugdesc":
+    case "dgadesc": {
+      const nf = req.tag === "dgadesc" ? 3 : 2;
+      if (!(Array.isArray(val) || ArrayBuffer.isView(val)) || val.length !== n * nf) return { error: "desc-arity" };
+      for (const x of val) if (!S32(x)) return { error: "desc-int" };
+      return { line: `ASK ${n} ${req.tag} ${Array.from(val, (x) => String(x)).join(" ")}${suffix}` };
+    }
+    case "zi": {
+      if (hasRule) return { error: "zi-rule" };          // the native zi line carries no rule suffix
+      if (!val || typeof val !== "object") return { error: "zi-shape" };
+      const { role, lo, hi, bid, ask, ceiling } = val;
+      if (!ZI_ROLES.has(role)) return { error: "zi-role" };
+      if (![lo, hi, bid, ask, ceiling].every(S32)) return { error: "zi-int" };
+      if (hi - lo + 1 !== n) return { error: "zi-range" };
+      return { line: `ASK ${n} zi ${role} ${lo} ${hi} ${bid} ${ask} ${ceiling}` };
+    }
+    default:
+      return { error: "req-tag" };
+  }
+}
+
+// The inverse used by tests and the mock-guest replay: a VALID native ASK line -> the typed request a guest
+// would send (ctx values parsed with Number, i.e. strtod of the %.4f text). Returns null for a line
+// parseAskLine rejects or for a bare "ASK <n>" (no typed form: no battery call site emits it).
+export function askLineToTyped(line) {
+  const v = parseAskLine(line);
+  if (v.error) return null;
+  const { parts, n, tag, ruleIndex, isZi, isDesc } = v;
+  if (isZi) {
+    const [lo, hi, bid, ask, ceiling] = parts.slice(4).map((t) => parseInt(t, 10));
+    return { n, req: { tag: "zi", val: { role: parts[3], lo, hi, bid, ask, ceiling } }, rule: undefined };
+  }
+  if (isDesc) return { n, req: { tag, val: parts.slice(3).map(Number) }, rule: ruleIndex };
+  if (parts.length === 2) return null;
+  return { n, req: { tag: "ctx", val: parts.slice(2).map(Number) }, rule: ruleIndex };
+}
+
+// Generic metrics: "END k1=v1 k2=v2 ..." -> metrics{} (mutated; also returned). (schelling: seg0/segF;
+// sugarscape: population/gini; zi: ce_price/mean_price/trades; dga: population.) Shared with inguest_cell.mjs.
+export function parseEndMetrics(line, metrics = {}) {
+  for (const tok of line.slice(4).trim().split(/\s+/)) {
+    const eq = tok.indexOf("="); if (eq < 0) continue;
+    metrics[tok.slice(0, eq)] = +tok.slice(eq + 1);
+  }
+  return metrics;
+}
+
 // opts.observe (opt-in, default off; used by compare_cmd_native.mjs): { ask(line, prompt, idx), end(line) },
 // called with the raw ASK line, the prompt sent to the backend (null when none was built), and the index
 // written back; and with the raw END line. It only observes — mediation is unchanged with or without it.
@@ -170,85 +337,13 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
     const notify = (name, ...a) => { const fn = observe && observe[name]; if (typeof fn !== "function") return; try { fn.apply(observe, a); } catch { out.observerErrors++; } };
     rl.on("line", (line) => {
       if (line.startsWith("ASK ")) {
-        out.asks++;
-        // "ASK <n> [f0 f1 ...]"  — n options + optional per-option context (same-kind fractions).
-        // "ASK <n> zi <role> <lo> <hi> <bid> <ask> <ceiling>" — NODE-UP zi price seam: the guest emits
-        //   the market state so the host builds the SAME role-framed price prompt python does; the LLM
-        //   replies a raw price in [lo,hi], parsed strictly and returned to the guest as index = price-lo
-        //   (the guest computes price = lo + idx, so its actuation is unchanged).
-        // "ASK <n> dgadesc <s0> <sp0> <d0> ..." / "ASK <n> sugdesc <s0> <d0> ..." — NODE-UP described-index
-        //   seams: the guest emits each option's DATA features so the host builds the SAME encode_choices
-        //   prompt python does (augment.llm_choice.encode_choices), and the LLM replies an index.
-        // The " rule <k>" suffix is stripped by parseAskLine BEFORE anything reads the features/fractions.
-        const v = parseAskLine(line);
-        if (v.error) {
-          // P0-HOST-HARDEN: malformed / hostile line -> rule (-1), never a prompt, never the scorer.
-          out.malformed++; out.fallbacks++;
-          if (capture) out.captures.push({ raw: "", n: 0, malformed: v.error });
-          notify("ask", line, null, -1);
-          child.stdin.write("-1\n");
-          return;
-        }
-        const { parts, n, tag, ruleIndex, isZi, isDesc } = v;
-        let idx = -1;
-        let rawAns = "";
-        let prompt = null;
-        // FAIL-CLOSED: any backend error (per-cell/global cap, curl failure, bad JSON) degrades this
-        // decision to the rule (-1) — never crash the mediation loop (mirrors the WASM host's try/catch).
-        try {
-          let lo = 0, hi = 0;
-          if (isZi) {
-            const role = parts[3]; lo = +parts[4]; hi = +parts[5];
-            const bid = +parts[6], ask = +parts[7], ceiling = +parts[8];
-            const q = (x) => (x < 0 ? "None" : String(x));   // guest emits -1 for None (no standing bid/ask)
-            prompt = `You are a ${role} in a continuous double auction. Public state: `
-              + `best bid=${q(bid)}, best ask=${q(ask)}, ceiling=${ceiling}.\n`
-              + `Reply with ONLY a single integer between ${lo} and ${hi} (inclusive).`;
-          } else if (isDesc && contentless) {
-            // CONTENTLESS regime: ignore the emitted features, emit the bare-count prompt (uniform
-            // format-ability reference). The guest still receives an index and actuates unchanged.
-            prompt = buildSchellingPrompt(n, [], "minimal");
-          } else if (isDesc) {
-            const feats = parts.slice(3).map(Number);        // per-option feature values, flat
-            const nf = tag === "dgadesc" ? 3 : 2;            // dga: sugar/spice/distance; sugarscape: sugar/distance
-            const lines = ["Choose ONE option. Reply with ONLY the integer index of your choice.", "index: description"];
-            for (let k = 0; k < n; k++) {
-              const b = k * nf;
-              lines.push(nf === 3
-                ? `${k}: sugar=${feats[b]} spice=${feats[b + 1]} distance=${feats[b + 2]}`
-                : `${k}: sugar=${feats[b]} distance=${feats[b + 1]}`);
-            }
-            prompt = lines.join("\n");
-          } else {
-            const fracs = parts.slice(2).map(Number).filter((x) => Number.isFinite(x));
-            prompt = buildSchellingPrompt(n, fracs, promptMode);
-          }
-          rawAns = String(backend.answer(prompt, { toolMode }) ?? "");
-          if (isZi) {
-            const v = parseIntInRangeStrict(rawAns, lo, hi);
-            if (v != null) {
-              idx = v - lo; out.accepted++;
-              scoreDecision(out, { kind: "take", role: parts[3], lo, hi, bestBid: +parts[6], bestAsk: +parts[7] }, v);
-            } else out.fallbacks++;
-          } else {
-            const p = parseIndexStrict(rawAns, n);        // v1-strict (index seam: schelling + described)
-            if (p !== "") {
-              idx = parseInt(p, 10); out.accepted++;
-              scoreDecision(out, accuracySpec(tag, isDesc, n, ruleIndex, parts), idx);
-            } else out.fallbacks++;                        // -1 => binary uses the rule (fail-closed)
-          }
-        } catch { idx = -1; out.fallbacks++; }
-        if (capture) out.captures.push({ raw: rawAns.slice(0, 512), n });  // text only, never headers/key
+        // P0-MEDIATE: the whole per-line body (hardening, prompt, backend, parse, scoring, capture) is shared.
+        const { idx, prompt } = mediateAskLine(line, backend, { toolMode, promptMode, capture, contentless }, out);
         notify("ask", line, prompt, idx);
         child.stdin.write(idx + "\n");
       } else if (line.startsWith("END ")) {
         notify("end", line);
-        // Generic metrics: "END k1=v1 k2=v2 ..." -> out.metrics{}. (schelling: seg0/segF; sugarscape:
-        // population/gini; zi: ce_price/mean_price/trades; dga: population.)
-        for (const tok of line.slice(4).trim().split(/\s+/)) {
-          const eq = tok.indexOf("="); if (eq < 0) continue;
-          out.metrics[tok.slice(0, eq)] = +tok.slice(eq + 1);
-        }
+        parseEndMetrics(line, out.metrics);
       }
     });
     child.on("error", rej);

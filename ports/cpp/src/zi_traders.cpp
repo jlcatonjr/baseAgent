@@ -364,7 +364,7 @@ static int run_augmented(int argc, char** argv) {
   double eff = realized / (double(m.max_surplus()) * periods);
   double mean_all = 0; for (int px : all_prices) mean_all += px;
   mean_all = all_prices.empty() ? 0.0 : mean_all / all_prices.size();
-  std::printf("END ce_price=%.6f mean_price=%.6f efficiency=%.6f trades=%d\n",
+  BA_END_PRINTF("END ce_price=%.6f mean_price=%.6f efficiency=%.6f trades=%d\n",
               m.ce_price(), mean_all, eff, (int)all_prices.size());
   std::fflush(stdout);
   return 0;

@@ -77,6 +77,13 @@ void ba_shuffle(void **items, size_t n, ba_rng *r) {
     }
 }
 
+#ifdef BA_TRANSPORT_DECIDER
+/* In-guest components only (core/ba_augmented.h TRANSPORT SWITCH; wasm/inguest/common/decider_transport.c).
+ * set before each step, clear after it: an ask outside a scheduled step has no agent (the rule answers it). */
+void ba_decider_set_agent(uint64_t aid);
+void ba_decider_clear_agent(void);
+#endif
+
 void ba_sched_random_step(ba_agent **agents, size_t n, ba_rng *order_rng) {
     /* Activate each agent once, in a fresh random order. We shuffle a scratch copy so the caller's
      * population array keeps its identity/order for reaping. */
@@ -88,7 +95,13 @@ void ba_sched_random_step(ba_agent **agents, size_t n, ba_rng *order_rng) {
     for (size_t i = 0; i < n; ++i) {
         ba_agent *a = order[i];
         if (a->alive && a->step) {
+#ifdef BA_TRANSPORT_DECIDER
+            ba_decider_set_agent(a->aid);  /* in-guest transport: the agent whose decider the step's asks use */
+#endif
             a->alive = a->step(a); /* step returns still-alive (wit contract) */
+#ifdef BA_TRANSPORT_DECIDER
+            ba_decider_clear_agent();
+#endif
         }
     }
     free(order);

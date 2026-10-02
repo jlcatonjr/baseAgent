@@ -370,7 +370,7 @@ static int schelling_augmented(int argc, char **argv) {
         int unhappy = count_unhappy(m);
         if (t > 3 && unhappy == 0) break;                 /* quiescence stop (mirrors stream) */
     }
-    printf("END seg0=%.6f segF=%.6f\n", seg0, seg);       /* the one metrics line */
+    BA_END_PRINTF("END seg0=%.6f segF=%.6f\n", seg0, seg);       /* the one metrics line */
     fflush(stdout);
     schelling_free(m);
     return 0;

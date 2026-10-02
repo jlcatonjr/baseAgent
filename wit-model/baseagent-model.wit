@@ -1,0 +1,72 @@
+// wit-model/baseagent-model.wit — the MODEL-LEVEL world for in-guest models (P0-WIT; D3: a new package, so the
+// frozen agent-level contract wit/baseagent-abm.wit is untouched).
+//
+// Reader: the agents building the language x seam in-guest components, and the host author
+// (experiments/battery/inguest_cell.mjs). Plan: tmp/by-week/2026-W40/wasm-in-guest-models.plan.md (v2) §1;
+// design: Projects/LLMWorkflowReliabilityABM/17-wasm-substrates-host-side-models.md §6.2 (host keeps the prompt
+// and the parser; typed numeric descriptors, never free text) and §6.4 (one handle per augmented agent).
+//
+// The guest holds the whole model (grid / book / RNG) and exports run(args). Its ONLY non-WASI import is
+// `decide`: a per-agent decider handle that answers one discrete decision. The guest never sees a prompt, a
+// reply, the backend or the budget; the host rebuilds the canonical native ASK line from the typed request
+// (rebuildAskLine) and mediates it exactly as the native stdio path does (mediateAskLine), so prompts are
+// rendered only from host templates and the prompt bytes match the native leg.
+//
+// Wire equivalence with ports/c/core/ba_augmented.h (the native forms the host rebuilds):
+//   ctx(v)      "ASK <n> <v0> ... <v_{n-1}> rule <k>"         v_i printed %.4f natively. The GUEST must pre-round
+//                                                             each value to the double nearest its %.4f text
+//                                                             (strtod(sprintf("%.4f", x))); the host rejects an
+//                                                             unrounded value instead of rounding it itself.
+//   sugdesc(f)  "ASK <n> sugdesc <f0> ... rule <k>"           n*2 integral features (sugar, distance), %d natively
+//   dgadesc(f)  "ASK <n> dgadesc <f0> ... rule <k>"           n*3 integral features (sugar, spice, distance)
+//   zi(q)       "ASK <n> zi <role> <lo> <hi> <bid> <ask> <ceiling>"   n = hi-lo+1; bid/ask -1 = no quote; no rule
+// `rule` is the rule's own pick, drawn BEFORE asking (D14 draw-first: the RNG stream equals a deterministic run).
+// It is never prompted; the host uses it only to score accuracy, which is therefore GUEST-REPORTED.
+//
+// Enforcement (W1): the import surface (decide + the language's WASI allow-list) is Layer 1/2, shown per
+// component by `wasm-tools component wit`; caps, budget and revocation are host policy (Layer 5). One guest
+// instance holds every agent, so this world does NOT confine agents from one another (plan §6).
+package baseagent:model@0.1.0;
+
+interface decide {
+  /// zi trader side.
+  enum role { buyer, seller }
+
+  /// The zi price-seam market state. bid/ask = -1 when there is no standing quote (the native convention).
+  record zi-quote { role: role, lo: s32, hi: s32, bid: s32, ask: s32, ceiling: s32 }
+
+  /// One decision's typed descriptor. Numbers only; there is no free-text case and no bare "plain" case
+  /// (no battery call site emits a bare "ASK <n>").
+  variant request {
+    ctx(list<f64>),
+    sugdesc(list<f64>),
+    dgadesc(list<f64>),
+    zi(zi-quote),
+  }
+
+  /// Why the host refused to mint a decider.
+  enum error {
+    /// the per-guest cap on minted handles is reached
+    handle-cap,
+    /// model access for this guest has been revoked
+    revoked,
+  }
+
+  /// One augmented agent's mediated model access. Calls on it count toward that agent's counter AND the
+  /// per-guest budget; the per-guest budget is the binding ceiling (agent ids are chosen by the guest).
+  resource decider {
+    /// n options (host-capped). Returns the chosen index in [0,n) (zi: price - lo), or -1 = use the rule.
+    /// Total: a malformed request, an exhausted budget, revocation or a backend failure all return -1.
+    ask: func(n: u32, req: request, rule: option<u32>) -> s32;
+  }
+
+  /// Mint the decider for `agent`. Errors once the host's mint cap is reached or access is revoked.
+  get-decider: func(agent: u32) -> result<decider, error>;
+}
+
+/// An in-guest model. `args` are the native CLI args (e.g. ["--steps","40","--seed","3"]; "--no-ask" disarms
+/// the seam). ok = the native END line, byte for byte ("END k=v ..."); err = a guest-side failure message.
+world model-guest {
+  import decide;
+  export run: func(args: list<string>) -> result<string, string>;
+}
