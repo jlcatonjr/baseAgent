@@ -32,6 +32,7 @@ use crate::trace::Frame;
 
 /// A plain (no-LLM) Schelling agent. Its two owned fields ARE its endowment.
 struct SchellingAgent {
+    id: u32,          // stable id (creation index), passed to the decision seam's transport
     kind: u32,        // public categorical tag (0 or 1); the ONLY thing a census reads
     threshold: f64,
     locale: Locale,   // owned capability (WIT `own` == move-in): spatial census + move
@@ -77,6 +78,7 @@ impl Agent for SchellingAgent {
             // and map to option index 1..=n. The augmented seam may override to any of the n+1 options
             // (incl. STAY), fail-closed to this rule when the host is absent.
             let rule_idx = 1 + self.rng.int_below(n as u32) as usize;
+            crate::augmented::set_agent(self.id);
             let pick = crate::augmented::pick_ctx(n + 1, rule_idx, &ctx);
             if pick > 0 {
                 self.locale.move_to(empties[pick - 1]); // pick == 0 → STAY (no move)
@@ -138,6 +140,7 @@ impl SchellingModel {
             grid.borrow_mut().place(i, kind, cells[i]); // place first — locale binds to position
             let locale = Locale::new(Rc::clone(&grid), i, kind, radius, move_radius, true);
             agents.push(SchellingAgent {
+                id: i as u32,
                 kind,
                 threshold,
                 locale,
@@ -337,7 +340,7 @@ pub fn run_augmented(args: &[String]) {
     let _ = model.run(steps, 3);
     let seg0 = model.seg.first().copied().unwrap_or(0.0);
     let segf = model.seg.last().copied().unwrap_or(0.0);
-    println!("END seg0={seg0:.6} segF={segf:.6}");
+    crate::augmented::end(&format!("END seg0={seg0:.6} segF={segf:.6}"));
 }
 
 /// The binary's full command line; returns the process exit code (the binary calls `exit`).

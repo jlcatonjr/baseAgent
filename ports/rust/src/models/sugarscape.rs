@@ -166,6 +166,7 @@ impl Agent for SugarAgent {
         let rule_idx = candidates.iter().position(|&(c, _, _)| c == rule_cell).unwrap_or(0);
         let mut feats: Vec<i64> = Vec::with_capacity(candidates.len() * 2);
         for &(_, s, d) in &candidates { feats.push(s); feats.push(d); }
+        crate::augmented::set_agent(self.view.id as u32);
         let idx = crate::augmented::pick_desc(candidates.len(), rule_idx, "sugdesc", &feats);
         let best_cell = candidates[idx].0;
 
@@ -482,7 +483,7 @@ pub fn run_augmented(args: &[String]) {
     let _ = model.run(steps, 5);
     let population = model.population.last().copied().unwrap_or(0.0) as usize;
     let gini_final = model.gini_series.last().copied().unwrap_or(0.0);
-    println!("END population={population} gini={gini_final:.6}");
+    crate::augmented::end(&format!("END population={population} gini={gini_final:.6}"));
 }
 
 /// The binary's full command line; returns the process exit code (the binary calls `exit`).

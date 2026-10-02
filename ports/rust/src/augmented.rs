@@ -21,10 +21,17 @@ use std::sync::Mutex;
 static ON: AtomicBool = AtomicBool::new(false);
 static TRANSPORT: Mutex<Option<Box<dyn Transport>>> = Mutex::new(None);
 
-/// One decision exchange: send `line` (without a trailing newline) and return the host's reply line, or
-/// `None` on end of input or error (the caller then fails closed to the rule).
+/// The host side of the seam. `exchange` is one decision: send `line` (without a trailing newline) and return
+/// the host's reply line, or `None` on end of input or error (the caller then fails closed to the rule).
 pub trait Transport: Send {
     fn exchange(&mut self, line: &str) -> Option<String>;
+    /// The stable id of the agent whose decision the next `exchange` carries (see [`set_agent`]). The stdio
+    /// protocol does not carry it, so the default ignores it.
+    fn agent(&mut self, _id: u32) {}
+    /// The run's final metrics line ("END ..."). The default prints it, as the stdio protocol does.
+    fn end(&mut self, line: &str) {
+        println!("{line}");
+    }
 }
 
 /// The default transport: the stdio `ASK` protocol.
@@ -77,6 +84,26 @@ pub fn set_transport(t: Box<dyn Transport>) {
 /// Restore the default [`Stdio`] transport.
 pub fn reset_transport() {
     *TRANSPORT.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
+/// Tell the transport which agent decides next. Called at each decision site just before its `pick*`, with
+/// the agent's stable id (schelling: creation index; sugarscape: `SugarView::id`; zi: trader aid; dga: aid).
+/// A no-op while the seam is disarmed.
+pub fn set_agent(id: u32) {
+    if !on() {
+        return;
+    }
+    if let Some(t) = TRANSPORT.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+        t.agent(id);
+    }
+}
+
+/// Emit the run's final metrics line through the transport (stdout when none is installed).
+pub fn end(line: &str) {
+    match TRANSPORT.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
+        Some(t) => t.end(line),
+        None => println!("{line}"),
+    }
 }
 
 fn exchange(line: &str) -> Option<String> {

@@ -688,6 +688,7 @@ impl Model {
         // NODE-UP: emit each option's sugar/spice/distance so the host builds python's described-index prompt.
         let mut feats: Vec<i64> = Vec::with_capacity(n * 3);
         for k in 0..n { feats.push(cand[k].2); feats.push(cand[k].3); feats.push(cand[k].4); }
+        crate::augmented::set_agent(self.agents[i].aid as u32);
         let idx = crate::augmented::pick_desc(n, rule_idx, "dgadesc", &feats);
         let pick = cand[idx];
 
@@ -1454,7 +1455,7 @@ pub fn run_augmented(args: &[String]) {
             break;
         }
     }
-    println!("END population={}", m.live_count());
+    crate::augmented::end(&format!("END population={}", m.live_count()));
 }
 
 /// The binary's full command line; returns the process exit code (the binary calls `exit`).

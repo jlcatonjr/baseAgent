@@ -200,6 +200,7 @@ impl Agent for ZITrader {
                 let rule_price = self.rng.randint(1, self.valuation);
                 // NODE-UP zi conformity: pass market state so the host builds python's role-framed prompt.
                 let (bidq, askq) = (self.market.best_bid().unwrap_or(-1), self.market.best_ask().unwrap_or(-1));
+                crate::augmented::set_agent(self.market.owner as u32);
                 let price = crate::augmented::pick_zi("buyer", 1, self.valuation, bidq, askq, self.market.ceiling(), rule_price);
                 self.market.post_bid(price)
             }
@@ -208,6 +209,7 @@ impl Agent for ZITrader {
                 let ceiling = self.market.ceiling();
                 let rule_price = self.rng.randint(self.valuation, ceiling);
                 let (bidq, askq) = (self.market.best_bid().unwrap_or(-1), self.market.best_ask().unwrap_or(-1));
+                crate::augmented::set_agent(self.market.owner as u32);
                 let price = crate::augmented::pick_zi("seller", self.valuation, ceiling, bidq, askq, ceiling, rule_price);
                 self.market.post_ask(price)
             }
@@ -524,10 +526,10 @@ pub fn run_augmented(args: &[String]) {
     let (r, _) = run_simulation(seed, periods);
     // Normalize non-finite means (zero trades under a degenerate stub) to 0 so the END line always parses.
     let mean_price = if r.mean_price_all.is_finite() { r.mean_price_all } else { 0.0 };
-    println!(
+    crate::augmented::end(&format!(
         "END ce_price={:.6} mean_price={:.6} efficiency={:.6} trades={:.6}",
         r.ce_price, mean_price, r.efficiency, r.trades_per_period_mean
-    );
+    ));
 }
 
 /// The binary's full command line; returns the process exit code (the binary calls `exit`).
