@@ -2,7 +2,7 @@
 
 **Project:** LLMWorkflowReliabilityABM · **Date:** 2026-10-02 · **Author:** jlcatonjr (analysis under Claude)
 **Status:** findings report, **v2**. v1 was audited (a technical check against disk and an adversarial review)
-and revised; §9 records what changed. §10 (added 2026-10-02, updated about 13:05 EDT) reports the in-guest programme's
+and revised; §9 records what changed. §10 (added 2026-10-02, updated about 14:00 EDT) reports the in-guest programme's
 progress and trajectory. §11 (added 2026-10-02) states, per language, which layer enforces what in the in-guest
 builds (P0-CONFINE-DOC). Only endojs-guest confines agents from one another, and only for compartment code.
 **Written for:** the research team, before anyone builds on report #16's language and runtime comparisons or
@@ -343,7 +343,7 @@ also found 7 internal issues in this report, all fixed:
 - a C++ import citation added;
 - the fix list extended to CapArch 17 §6 and #03 `:177-179`.
 
-## 10. Status update (2026-10-02, about 13:05 EDT): the in-guest programme and its trajectory
+## 10. Status update (2026-10-02, about 14:00 EDT): the in-guest programme and its trajectory
 
 Since v2 of this report (this morning), §8 is being carried out under
 `tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`. Its tracking table is
@@ -405,28 +405,35 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
 - **Already on record:** SES `lockdown()` denies from inside a component (2026-08-30;
   `Projects/CapabilityArchitecture/development/G-validation-evidence.md`).
 
-The tracking table had not yet been updated for Julia when this was written: `julia-*` still read "pending".
+**Since then** (13:05 to 14:00):
+- **Confinement statement (`P0-CONFINE-DOC`):** §11, per language and per enforcing layer (`e51c721`).
+- **Report #16 re-analysed** (`P0-R16-REANALYSIS`) over six implementations, with the WASM cells pooled
+  (`c184916`; report #16 Appendix C).
+- **The certified builds are wired into the battery runner** (`36442de`):
+  - new substrate keys, with the old WASM keys kept as `<lang>-wasm-actuator` aliases so historical rows are
+    unchanged. This is `P0-NAMES`'s work; the tracking table still reads "pending";
+  - a stub mode that never constructs a paid backend.
+- **A security fix, F1** (`36442de`). Engine guests had been handed the host process's environment, which the paid
+  launch scripts populate with the API key, and the real stdout channel. They now get an empty environment, and
+  their stdout goes to stderr. The commit records that the key is in no tracked file and that the guests had no
+  network, http or file egress.
+- **A hostile probe now runs inside the C and C++ in-guest components** (`1f9b379`; §11.3, gap 1).
 
 ### 10.2 Expected trajectory
 
 A suggested order, consistent with the plan's dependencies; no dates are claimed. Two items are independent of the
 builds: `P0-R16-REANALYSIS` can run at any time, and `P0-RECERT` belongs to the plan's source-pin chain.
 
-1. **Clean-worktree certification reports** for Endo.js and Julia, as C, C++, Rust and Python have. **Done**
-   (`2b3f20d`, `1b3fe5f`).
-2. **The certification gate (`P0-CERT`)** across all 18 pairs. Beyond the behavioural match it checks provenance
+Done since the first version of this list: every clean-worktree report; `P0-R16-REANALYSIS`; `P0-CONFINE-DOC`
+(§11); the runner wiring that `P0-NAMES` needs. What remains:
+
+1. **The certification gate (`P0-CERT`)** across all 18 pairs. Beyond the behavioural match it checks provenance
    (source commit, component hashes, toolchains) and the import surface. Then the rule-only cross-port comparison
    (`P0-RECERT`), which is report #16's recommendation 2.
-3. **Renames and the JavaScript world:**
-   - `P0-NAMES`: substrate renames, with an alias map so historical rows re-aggregate;
-   - `P0-RETIRE-JSWORLD`: the JavaScript world leaves the language axis (recommendation 8).
-4. **Security and confinement:**
-   - **`P0-SEC`:** security clearance.
-   - **`P0-CONFINE-DOC`:** the confinement statement. **Done: §11.** In-guest models are confined as a whole, not
-     per agent, except that for JavaScript the per-agent SES result holds within the scope above.
-5. **`P0-R16-REANALYSIS`:** report #16 re-analysed with the WASM cells collapsed (recommendation 2). **Done**
-   (`c184916`; report #16 Appendix C): no language or runtime effect; sugarscape unchanged and better powered.
-6. **`P0-PAID-PLAN`:** the paid re-run, phased.
+2. **`P0-RETIRE-JSWORLD`:** the JavaScript world leaves the language axis (recommendation 7). The old keys survive
+   only as `-wasm-actuator` aliases.
+3. **`P0-SEC`:** security clearance, informed by F1 and by §11.3's remaining gaps.
+4. **`P0-PAID-PLAN`:** the paid re-run, phased.
    - About $110 is approved for the first certified wave.
    - The rest, roughly $310–325 for the 18 pairs, is a linear extrapolation from report #16's cost per cell, not a
      measurement. It is decided after stub runs measure each substrate's decision count.
@@ -571,7 +578,10 @@ these properties:
      `wasm/harness/wasi-stub.mjs` now clears the environment, args and cwd and routes guest stdout to stderr, and
      the probe confirms the guest sees an empty environment.
 2. **Components have run only on node/V8.** There is no Layer-4 bound and no second engine. Fix: run the
-   components under wasmtime with the command route's limits.
+   components under wasmtime with the command route's limits. A feasibility note (`wasm/inguest-wasmtime-feasibility.md`)
+   recommends a route that needs no install for prompt-free stub runs: compose a small decide provider into each
+   component with `wasm-tools compose`, then run it on the wasmtime CLI. A Rust embedder would be needed for full
+   host semantics.
 3. **Python's surface includes sockets.** Its network denial is host policy only. A host that wired a real network
    shim would expose it.
 
