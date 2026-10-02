@@ -18,6 +18,11 @@ Statistics
                         last, from its own RNG, so adding it leaves every format_ok figure unchanged. Rows written
                         before those fields existed carry a legacy `accuracy` (schelling = format_ok, others null)
                         and are not counted.
+  - reanalysis_r17    = report #17 §8.2: the six WASM substrates drive ONE host-side JavaScript simulation, so they
+                        are collapsed into one implementation ("js-world"; per seed, their calls and accepted picks
+                        pooled), giving 6 implementations (5 native ports + js-world). The tests permute labels
+                        within each seed (blocked). The within-WASM spread is reported as the noise floor. Also
+                        computed last, from its own RNG (20261004), so every figure above is unchanged.
 
 Usage: python3 experiments/battery/battery_significance.py [--repo PATH] [--boot N] [--perm N]
 Writes: Projects/LLMWorkflowReliabilityABM/data/battery-significance-analysis.json
@@ -224,8 +229,138 @@ def bh(pvals):
     return q
 
 
+WASM_SUBS = ["python-wasm", "c-wasm", "cpp-wasm", "rust-wasm", "endojs-wasm", "julia-wasm"]
+NATIVE_SUBS = ["c-native", "cpp-native", "rust-native", "julia-native", "endojs-native"]
+IMPLS = NATIVE_SUBS + ["js-world"]
+
+
+def collapse_wasm(cs):
+    """Per seed, pool the WASM cells into one js-world cell (calls-weighted format_ok); native cells pass through.
+    Returns cells {impl, seed, fok, calls}."""
+    out, by_seed = [], defaultdict(list)
+    for c in cs:
+        if c["substrate"] in WASM_SUBS:
+            by_seed[c["seed"]].append(c)
+        elif c["substrate"] in NATIVE_SUBS:
+            out.append({"impl": c["substrate"], "seed": c["seed"], "fok": c["fok"], "calls": c["calls"]})
+    for seed, g in by_seed.items():
+        n = sum(c["calls"] for c in g)
+        if n:
+            out.append({"impl": "js-world", "seed": seed, "fok": sum(c["fok"] * c["calls"] for c in g) / n, "calls": n})
+    return out
+
+
+def perm_test_blocked(values, labels, blocks, rng, P):
+    """Permutation p for heterogeneity of label means, shuffling labels only within each block (seed)."""
+    values = np.asarray(values, dtype=float)
+    labels = np.asarray(labels)
+    blocks = np.asarray(blocks)
+    if len(np.unique(labels)) < 2 or values.std() == 0:
+        return 1.0
+    idx = [np.flatnonzero(blocks == b) for b in np.unique(blocks)]
+    obs = between_ss(values, labels)
+    hits = 0
+    for _ in range(P):
+        lab = labels.copy()
+        for ix in idx:
+            lab[ix] = rng.permutation(lab[ix])
+        if between_ss(values, lab) >= obs - 1e-12:
+            hits += 1
+    return (hits + 1) / (P + 1)
+
+
+def pooled_by(cs, key, k):
+    sel = [c for c in cs if c[key] == k]
+    n = sum(c["calls"] for c in sel)
+    return sum(c["fok"] * c["calls"] for c in sel) / n if n else None
+
+
 def r4(x):
     return None if x is None else round(x, 4)
+
+
+def reanalysis_r17(blocks, args):
+    """Report #17 §8.2 (see the module docstring)."""
+    rrng = np.random.default_rng(20261004)
+    res = {"method": "6 implementations = 5 native ports + js-world (the 6 WASM cells of each seed pooled); "
+                     "permutation tests shuffle labels within seed; noise floor = spread among the WASM substrates "
+                     "(the same JavaScript simulation); host contrast = mean over seeds of (native-pooled - js-world), "
+                     "bootstrap CI over seeds, sign-flip p",
+           "wasm_substrates": WASM_SUBS, "native_substrates": NATIVE_SUBS,
+           "noise_floor": {}, "implementation": {}, "host_contrast": {}, "power_sugarscape_contentless": {}}
+    fam = {}
+    for (s, g), cells in blocks.items():
+        key = f"{s}|{g}"
+        for m in MODELS:
+            cs = [c for c in cells if c["model"] == m]
+            if not cs:
+                continue
+            # noise floor: the WASM substrates run one simulation, so their spread is LLM/provider noise (+ driver)
+            nf = {}
+            for label, subs in (("wasm_host_5", WASM_SUBS[:5]), ("all_wasm_6", WASM_SUBS)):
+                w = [c for c in cs if c["substrate"] in subs]
+                per = [pooled([c for c in w if c["substrate"] == u]) for u in subs]
+                per = [x for x in per if x is not None]
+                nf[label] = None if len(per) < 2 else {
+                    "range": r4(max(per) - min(per)), "n_substrates": len(per),
+                    "p_blocked": r4(perm_test_blocked([c["fok"] for c in w], [c["substrate"] for c in w],
+                                                      [c["seed"] for c in w], rrng, args.perm))}
+            res["noise_floor"][f"{key}|{m}"] = nf
+            # implementation test over 6 implementations
+            ic = collapse_wasm(cs)
+            per = {i: pooled_by(ic, "impl", i) for i in IMPLS}
+            vals = [v for v in per.values() if v is not None]
+            if len(vals) >= 2:
+                p = perm_test_blocked([c["fok"] for c in ic], [c["impl"] for c in ic], [c["seed"] for c in ic],
+                                      rrng, args.perm)
+                fam[f"{key}|{m}"] = p
+                res["implementation"][f"{key}|{m}"] = {
+                    "by_impl": {i: r4(v) for i, v in per.items()}, "range": r4(max(vals) - min(vals)),
+                    "noise_floor_range": (nf["wasm_host_5"] or {}).get("range"), "p_blocked": p,
+                    "n_cells": len(ic)}
+            # host contrast: per seed, the 5 native implementations pooled vs js-world (paired over seeds)
+            seeds = sorted({c["seed"] for c in ic})
+            diffs = []
+            for sd in seeds:
+                nat = [c for c in ic if c["seed"] == sd and c["impl"] != "js-world"]
+                js = [c for c in ic if c["seed"] == sd and c["impl"] == "js-world"]
+                if nat and js:
+                    nn = sum(c["calls"] for c in nat)
+                    diffs.append(sum(c["fok"] * c["calls"] for c in nat) / nn - js[0]["fok"])
+            if len(diffs) >= 2:
+                d = np.array(diffs)
+                boot = d[rrng.integers(0, len(d), size=(args.boot, len(d)))].mean(1)
+                flips = rrng.choice([-1.0, 1.0], size=(args.perm, len(d)))
+                p_sf = ((np.abs((flips * d).mean(1)) >= abs(d.mean()) - 1e-12).sum() + 1) / (args.perm + 1)
+                res["host_contrast"][f"{key}|{m}"] = {
+                    "native_minus_jsworld": r4(float(d.mean())),
+                    "ci95": [r4(float(np.percentile(boot, 2.5))), r4(float(np.percentile(boot, 97.5)))],
+                    "p_signflip": r4(float(p_sf)), "n_seeds": len(d)}
+    q = bh(fam) if fam else {}
+    for k, v in res["implementation"].items():
+        v["q_bh"] = r4(q.get(k))
+        v["p_blocked"] = r4(v["p_blocked"])
+    # power over 6 implementations (report #16 §4.4 restated): shift one random implementation by d
+    prng = np.random.default_rng(20261005)
+    for m in ("llama-3.1-8b", "gpt-5-nano"):
+        ic = collapse_wasm([c for c in blocks[("sugarscape", "contentless")] if c["model"] == m])
+        if not ic:
+            continue
+        f = np.array([c["fok"] for c in ic])
+        lab = np.array([c["impl"] for c in ic])
+        blk = np.array([c["seed"] for c in ic])
+        res["power_sugarscape_contentless"][m] = {}
+        for dd in (0.02, 0.04, 0.06):
+            hits, R = 0, 300
+            for _ in range(R):
+                g0 = prng.choice(np.unique(lab))
+                ff = f.copy()
+                ff[lab == g0] = np.clip(ff[lab == g0] - dd, 0, 1)
+                hits += perm_test_blocked(ff, lab, blk, prng, 300) < 0.05
+            res["power_sugarscape_contentless"][m][f"{dd:.2f}"] = r4(hits / R)
+    res["power_method"] = ("shift one random implementation (of 6) by d; seed-blocked permutation test (300 perms); "
+                           "p<0.05; 300 replicates; seed 20261005")
+    return res
 
 
 def main():
@@ -440,6 +575,8 @@ def main():
                                                  "chance_contentless": r4(chc), "chance_informed": r4(chi)}
     acc_out["cells_with_accuracy"] = sum(1 for cells in blocks.values() for c in cells if c["acc_n"] > 0)
     out["accuracy"] = acc_out
+
+    out["reanalysis_r17"] = reanalysis_r17(blocks, args)
 
     run_cells = sum(len(load_block(inloop, s, g, exclude_contaminated=False)[0]) for (s, g) in SOURCES)
     out["totals"] = {

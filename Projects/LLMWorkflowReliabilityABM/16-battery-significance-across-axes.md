@@ -5,6 +5,9 @@
 errant cells set out in Appendix A, which also gives every figure that changed from v1.
 **Addendum (2026-10-02):** Appendix B adds a decision-accuracy measure to the battery's hosts and validates it
 on a small pilot. It has not been run on the 11,000 cells, and no figure in this report changes.
+**Addendum (2026-10-02):** Appendix C re-analyses the substrate axis with the six WASM substrates counted as the
+one implementation they are (report #17), and seeds blocked. No v2 figure changes; the sugarscape conclusion
+holds and gains power.
 **Written for:** the research team, including Kevin and John, deciding what the battery licenses us to claim
 about LLM-augmented agents in baseAgent and what must be fixed before the next round.
 **Data:** every number below is recomputed from per-cell results by
@@ -48,6 +51,8 @@ What it shows, in order of confidence:
 3. **On the one seam whose ports are demonstrably equivalent, no substrate effect was detected.** On
    sugarscape, a shift of 0.06 for llama or 0.02 for gpt on any single substrate would almost certainly
    have been found (a 0.04 llama shift 85% of the time), and none was. Elsewhere the substrate comparison is confounded (§4.4).
+   Counting the six WASM substrates as one implementation and blocking on seed (Appendix C) leaves this
+   unchanged and sharpens it: a 0.04 llama shift on any one of the 6 implementations is detected 99% of the time.
 
 What it does **not** show, and why (§5): cross-substrate comparisons on **dga** (the ports run different
 simulations) and on **zi** (hosts offer the LLM different decision states); and any result from jev-1.13,
@@ -270,6 +275,12 @@ So: **on sugarscape, no substrate shift larger than about 0.06 (llama) or 0.02 (
 point above about what the model sees, this mostly confirms that the sugarscape ports are equivalent. It is
 evidence for one seam, not a general result about languages or runtimes.
 
+**Re-analysed over 6 implementations (Appendix C).** The tests above count the six WASM substrates as six
+implementations, but they run one JavaScript simulation (report #17). Appendix C collapses them, blocks on seed and
+reports the spread among the WASM cells as a noise floor. Sugarscape still shows no implementation effect and no
+host contrast. On zi and dga the implementation and host differences are real, but they trace to I-2 and I-3, not
+to language.
+
 **The confounded comparisons.** On zi and dga there are statistically detectable substrate differences after
 correction — up to 0.08 for llama on zi · informed (0.232–0.313), 0.12 for gpt on dga · contentless
 (0.873–0.996) and 0.079 for mistral on dga · informed (0.921–1.000). These cannot be attributed to language or
@@ -481,7 +492,8 @@ python3 experiments/battery/battery_significance.py      # writes data/battery-s
 ```
 
 Fixed seed (20261001), 2,000 bootstrap resamples and 2,000 permutations. The accuracy section (Appendix B) is
-computed last from its own seed (20261003), so it leaves every figure above unchanged. The committed validity
+computed last from its own seed (20261003), and the six-implementation re-analysis (Appendix C) from seeds 20261004
+and 20261005 (power), so both leave every figure above unchanged. The committed validity
 tests (scorer cases, native rule picks, dga ties, oracle on all 11 substrates) run with
 `node experiments/battery/test_decision_accuracy.mjs`. The before/after invariance check in Appendix B was a
 one-off comparison against the previous commit and is not part of that script. Inputs are the per-cell `runs.jsonl`
@@ -731,3 +743,68 @@ $189. It should follow the port-certification gate (§8, recommendation 2), so t
 substrates can be interpreted. The plan to compile each language's model into its WebAssembly guest
 (`tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`) also ends in a paid run, estimated at $413–435 with dga. With dga deferred, the estimate is roughly $310–325, unmeasured (report #17 §10.2).
 Measuring accuracy in that run, instead of in a separate rerun, avoids paying twice.
+
+## Appendix C. Substrates re-analysed as six implementations (added 2026-10-02)
+
+**Why.** Report #17 found that the six WASM substrates (python-, c-, cpp-, rust-, endojs-wasm and julia-wasm) are
+actuators driving one host-side JavaScript simulation. So §4.4 and §6 counted one implementation six times. Here
+the six WASM cells of each seed are pooled into one implementation ("js-world"), next to the five native ports.
+The analysis is in `battery_significance.py` (`reanalysis_r17`). It runs after everything else from its own random
+seeds, so every figure above is unchanged.
+
+**Method.**
+- Six implementations per block × model, 25 seeds each.
+- Permutation tests shuffle implementation labels **within each seed**, with Benjamini–Hochberg correction
+  across all block × model tests.
+- **Noise floor:** the spread among the five WASM-host cells. They run the same simulation, so whatever separates
+  them is LLM and provider noise.
+- **Host contrast:** for each seed, the five native implementations pooled minus js-world, averaged over seeds,
+  with a bootstrap CI over seeds and a sign-flip p. It compares host paths, not runtimes.
+
+**Noise floor.** The five WASM-host substrates never differ significantly (every blocked p > 0.1), as expected of
+replicates. For llama the range is 0.000–0.026, largest on schelling · informed; it is 0.019 on sugarscape ·
+contentless. For gpt, qwen and mistral it is under 0.007 in every block.
+
+**Results.** Shown where an effect appears or the question is open. qwen, mistral and jev sit at the ceiling in
+most blocks; none of their cells is listed unless it differs.
+
+| block | model | range over 6 implementations | noise floor | blocked p (q) | native − js-world [95% CI] |
+|---|---|---:|---:|---|---|
+| sugarscape · contentless | llama | 0.030 | 0.019 | 0.051 (0.21) | −0.005 [−0.016, 0.006] |
+| sugarscape · contentless | gpt | 0.004 | 0.003 | 0.74 (1.0) | +0.001 [−0.001, 0.004] |
+| schelling · informed | llama | 0.036 | 0.026 | 0.052 (0.21) | +0.004 [−0.010, 0.019] |
+| zi · contentless | llama | 0.031 | 0.013 | 0.035 (0.17) | **+0.020 [0.013, 0.027]** |
+| zi · informed | llama | 0.052 | 0.016 | 0.12 (0.44) | **+0.041 [0.025, 0.058]** |
+| zi · informed | qwen | 0.011 | 0.004 | **0.006 (0.034)** | **+0.008 [0.004, 0.011]** |
+| zi · informed | mistral | 0.014 | 0.004 | **0.0005 (0.003)** | **+0.010 [0.007, 0.013]** |
+| dga · contentless | gpt | 0.123 | 0.006 | **0.0005 (0.003)** | **−0.065 [−0.069, −0.062]** |
+| dga · contentless | llama | 0.071 | 0.011 | **0.0005 (0.003)** | +0.009 [−0.001, 0.019] |
+| dga · informed | llama | 0.026 | 0.000 | **0.0005 (0.003)** | **−0.020 [−0.021, −0.018]** |
+| dga · informed | mistral | 0.070 | 0.006 | **0.0005 (0.003)** | **+0.064 [0.060, 0.069]** |
+
+**Reading.**
+- **Sugarscape**, the one seam whose ports are certified equivalent, shows no implementation effect and no host
+  contrast for any model. The power analysis was rerun on the actual cells by shifting one of the six
+  implementations by d, with seeds blocked. A shift is detected at these rates:
+
+  | model | d = 0.02 | d = 0.04 | d = 0.06 |
+  |---|---:|---:|---:|
+  | llama | 67% | 99% | 100% |
+  | gpt | 100% | 100% | 100% |
+
+  §4.4's conclusion holds and gains power (v2: a 0.04 llama shift 85% of the time).
+- **zi**: the native ports score higher than the JavaScript world for llama, qwen and mistral. The two host
+  paths offer the LLM different decision states (I-3: about 146,000 decisions per native cell against about
+  1,600 on the WASM host, of which only the first 400 are asked). So this is a difference in what the model is
+  asked, not an effect of language or runtime.
+- **dga**: the large differences are I-2. The ports run different simulations. dga is excluded from substrate
+  conclusions until it is pinned.
+- **schelling**: nothing exceeds the noise floor with significance.
+
+**Consequence.** No result in this report shows that language or runtime (native vs WebAssembly) affects LLM
+reliability.
+- The only implementation and host effects are on zi and dga, which are explained by I-3 and I-2.
+- A runtime contrast with the model held fixed needs the in-guest builds that now exist (report #17;
+  `tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`).
+- Every one of those builds is certified identical to its native port under stub backends, so any paid run on
+  them would test the runtime alone.

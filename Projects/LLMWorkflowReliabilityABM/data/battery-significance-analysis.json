@@ -37,57 +37,57 @@
     "llama-3.1-8b": "paid-schelling-llama-t0-minimal",
     "mistral-nemo": "paid-schelling-clean-minimal-t0",
     "qwen-2.5-7b": "paid-schelling-clean-minimal-t0",
-    "gpt-5-nano": "paid-schelling-clean-minimal-v1",
-    "jev-1.13": "paid-schelling-clean-minimal-v1"
+    "jev-1.13": "paid-schelling-clean-minimal-v1",
+    "gpt-5-nano": "paid-schelling-clean-minimal-v1"
    },
    "schelling|informed": {
     "llama-3.1-8b": "paid-schelling-llama-t0-rich",
-    "gpt-5-nano": "paid-schelling-clean-rich-t0",
-    "jev-1.13": "paid-schelling-clean-rich-t0",
     "mistral-nemo": "paid-schelling-clean-rich-t0",
-    "qwen-2.5-7b": "paid-schelling-clean-rich-t0"
+    "jev-1.13": "paid-schelling-clean-rich-t0",
+    "qwen-2.5-7b": "paid-schelling-clean-rich-t0",
+    "gpt-5-nano": "paid-schelling-clean-rich-t0"
    },
    "zi|contentless": {
-    "gpt-5-nano": "paid-zi-v1",
-    "qwen-2.5-7b": "paid-zi-v1",
     "jev-1.13": "paid-zi-v1",
-    "llama-3.1-8b": "paid-zi-v1",
-    "mistral-nemo": "paid-zi-v1"
+    "qwen-2.5-7b": "paid-zi-v1",
+    "gpt-5-nano": "paid-zi-v1",
+    "mistral-nemo": "paid-zi-v1",
+    "llama-3.1-8b": "paid-zi-v1"
    },
    "zi|informed": {
-    "gpt-5-nano": "paid-zi-nodeup",
-    "qwen-2.5-7b": "paid-zi-nodeup",
     "jev-1.13": "paid-zi-nodeup",
-    "llama-3.1-8b": "paid-zi-nodeup",
-    "mistral-nemo": "paid-zi-nodeup"
+    "qwen-2.5-7b": "paid-zi-nodeup",
+    "gpt-5-nano": "paid-zi-nodeup",
+    "mistral-nemo": "paid-zi-nodeup",
+    "llama-3.1-8b": "paid-zi-nodeup"
    },
    "dga|contentless": {
-    "gpt-5-nano": "paid-dga-v1",
-    "qwen-2.5-7b": "paid-dga-v1",
     "jev-1.13": "paid-dga-v1",
-    "llama-3.1-8b": "paid-dga-v1",
-    "mistral-nemo": "paid-dga-v1"
+    "qwen-2.5-7b": "paid-dga-v1",
+    "gpt-5-nano": "paid-dga-v1",
+    "mistral-nemo": "paid-dga-v1",
+    "llama-3.1-8b": "paid-dga-v1"
    },
    "dga|informed": {
-    "gpt-5-nano": "paid-dga-nodeup",
-    "qwen-2.5-7b": "paid-dga-nodeup",
     "jev-1.13": "paid-dga-nodeup",
-    "llama-3.1-8b": "paid-dga-nodeup",
-    "mistral-nemo": "paid-dga-nodeup"
+    "qwen-2.5-7b": "paid-dga-nodeup",
+    "gpt-5-nano": "paid-dga-nodeup",
+    "mistral-nemo": "paid-dga-nodeup",
+    "llama-3.1-8b": "paid-dga-nodeup"
    },
    "sugarscape|contentless": {
-    "gpt-5-nano": "paid-sugarscape-contentless",
-    "qwen-2.5-7b": "paid-sugarscape-contentless",
     "jev-1.13": "paid-sugarscape-contentless",
-    "llama-3.1-8b": "paid-sugarscape-contentless",
-    "mistral-nemo": "paid-sugarscape-contentless"
+    "qwen-2.5-7b": "paid-sugarscape-contentless",
+    "gpt-5-nano": "paid-sugarscape-contentless",
+    "mistral-nemo": "paid-sugarscape-contentless",
+    "llama-3.1-8b": "paid-sugarscape-contentless"
    },
    "sugarscape|informed": {
-    "gpt-5-nano": "paid-sugarscape-nodeup",
-    "qwen-2.5-7b": "paid-sugarscape-nodeup",
     "jev-1.13": "paid-sugarscape-nodeup",
-    "llama-3.1-8b": "paid-sugarscape-nodeup",
-    "mistral-nemo": "paid-sugarscape-nodeup"
+    "qwen-2.5-7b": "paid-sugarscape-nodeup",
+    "gpt-5-nano": "paid-sugarscape-nodeup",
+    "mistral-nemo": "paid-sugarscape-nodeup",
+    "llama-3.1-8b": "paid-sugarscape-nodeup"
    }
   }
  },
@@ -6633,6 +6633,1483 @@
   },
   "regime": {},
   "cells_with_accuracy": 0
+ },
+ "reanalysis_r17": {
+  "method": "6 implementations = 5 native ports + js-world (the 6 WASM cells of each seed pooled); permutation tests shuffle labels within seed; noise floor = spread among the WASM substrates (the same JavaScript simulation); host contrast = mean over seeds of (native-pooled - js-world), bootstrap CI over seeds, sign-flip p",
+  "wasm_substrates": [
+   "python-wasm",
+   "c-wasm",
+   "cpp-wasm",
+   "rust-wasm",
+   "endojs-wasm",
+   "julia-wasm"
+  ],
+  "native_substrates": [
+   "c-native",
+   "cpp-native",
+   "rust-native",
+   "julia-native",
+   "endojs-native"
+  ],
+  "noise_floor": {
+   "schelling|contentless|gpt-5-nano": {
+    "wasm_host_5": {
+     "range": 0.0021,
+     "n_substrates": 5,
+     "p_blocked": 0.7521
+    },
+    "all_wasm_6": {
+     "range": 0.0035,
+     "n_substrates": 6,
+     "p_blocked": 0.5627
+    }
+   },
+   "schelling|contentless|qwen-2.5-7b": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "schelling|contentless|llama-3.1-8b": {
+    "wasm_host_5": {
+     "range": 0.0115,
+     "n_substrates": 5,
+     "p_blocked": 0.924
+    },
+    "all_wasm_6": {
+     "range": 0.0133,
+     "n_substrates": 6,
+     "p_blocked": 0.9265
+    }
+   },
+   "schelling|contentless|mistral-nemo": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "schelling|contentless|jev-1.13": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "schelling|informed|gpt-5-nano": {
+    "wasm_host_5": {
+     "range": 0.0002,
+     "n_substrates": 5,
+     "p_blocked": 0.7941
+    },
+    "all_wasm_6": {
+     "range": 0.0002,
+     "n_substrates": 6,
+     "p_blocked": 0.908
+    }
+   },
+   "schelling|informed|qwen-2.5-7b": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "schelling|informed|llama-3.1-8b": {
+    "wasm_host_5": {
+     "range": 0.0264,
+     "n_substrates": 5,
+     "p_blocked": 0.3163
+    },
+    "all_wasm_6": {
+     "range": 0.0264,
+     "n_substrates": 6,
+     "p_blocked": 0.3718
+    }
+   },
+   "schelling|informed|mistral-nemo": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "schelling|informed|jev-1.13": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "zi|contentless|gpt-5-nano": {
+    "wasm_host_5": {
+     "range": 0.0007,
+     "n_substrates": 5,
+     "p_blocked": 0.1834
+    },
+    "all_wasm_6": {
+     "range": 0.0007,
+     "n_substrates": 6,
+     "p_blocked": 0.2304
+    }
+   },
+   "zi|contentless|qwen-2.5-7b": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "zi|contentless|llama-3.1-8b": {
+    "wasm_host_5": {
+     "range": 0.0133,
+     "n_substrates": 5,
+     "p_blocked": 0.7811
+    },
+    "all_wasm_6": {
+     "range": 0.0133,
+     "n_substrates": 6,
+     "p_blocked": 0.8896
+    }
+   },
+   "zi|contentless|mistral-nemo": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "zi|contentless|jev-1.13": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "zi|informed|gpt-5-nano": {
+    "wasm_host_5": {
+     "range": 0.0061,
+     "n_substrates": 5,
+     "p_blocked": 0.7086
+    },
+    "all_wasm_6": {
+     "range": 0.0063,
+     "n_substrates": 6,
+     "p_blocked": 0.7696
+    }
+   },
+   "zi|informed|qwen-2.5-7b": {
+    "wasm_host_5": {
+     "range": 0.0042,
+     "n_substrates": 5,
+     "p_blocked": 0.6877
+    },
+    "all_wasm_6": {
+     "range": 0.0046,
+     "n_substrates": 6,
+     "p_blocked": 0.6997
+    }
+   },
+   "zi|informed|llama-3.1-8b": {
+    "wasm_host_5": {
+     "range": 0.0155,
+     "n_substrates": 5,
+     "p_blocked": 0.9615
+    },
+    "all_wasm_6": {
+     "range": 0.0436,
+     "n_substrates": 6,
+     "p_blocked": 0.3773
+    }
+   },
+   "zi|informed|mistral-nemo": {
+    "wasm_host_5": {
+     "range": 0.0039,
+     "n_substrates": 5,
+     "p_blocked": 0.7446
+    },
+    "all_wasm_6": {
+     "range": 0.0039,
+     "n_substrates": 6,
+     "p_blocked": 0.8211
+    }
+   },
+   "zi|informed|jev-1.13": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "dga|contentless|gpt-5-nano": {
+    "wasm_host_5": {
+     "range": 0.0061,
+     "n_substrates": 5,
+     "p_blocked": 0.1199
+    },
+    "all_wasm_6": {
+     "range": 0.0061,
+     "n_substrates": 6,
+     "p_blocked": 0.1989
+    }
+   },
+   "dga|contentless|qwen-2.5-7b": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "dga|contentless|llama-3.1-8b": {
+    "wasm_host_5": {
+     "range": 0.0106,
+     "n_substrates": 5,
+     "p_blocked": 0.4888
+    },
+    "all_wasm_6": {
+     "range": 0.0106,
+     "n_substrates": 6,
+     "p_blocked": 0.5912
+    }
+   },
+   "dga|contentless|mistral-nemo": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "dga|contentless|jev-1.13": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "dga|informed|gpt-5-nano": {
+    "wasm_host_5": {
+     "range": 0.0027,
+     "n_substrates": 5,
+     "p_blocked": 0.2179
+    },
+    "all_wasm_6": {
+     "range": 0.0027,
+     "n_substrates": 6,
+     "p_blocked": 0.2384
+    }
+   },
+   "dga|informed|qwen-2.5-7b": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0001,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "dga|informed|llama-3.1-8b": {
+    "wasm_host_5": {
+     "range": 0.0001,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0001,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "dga|informed|mistral-nemo": {
+    "wasm_host_5": {
+     "range": 0.0064,
+     "n_substrates": 5,
+     "p_blocked": 0.2659
+    },
+    "all_wasm_6": {
+     "range": 0.0331,
+     "n_substrates": 6,
+     "p_blocked": 0.0005
+    }
+   },
+   "dga|informed|jev-1.13": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "sugarscape|contentless|gpt-5-nano": {
+    "wasm_host_5": {
+     "range": 0.0031,
+     "n_substrates": 5,
+     "p_blocked": 0.5327
+    },
+    "all_wasm_6": {
+     "range": 0.0034,
+     "n_substrates": 6,
+     "p_blocked": 0.5807
+    }
+   },
+   "sugarscape|contentless|qwen-2.5-7b": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "sugarscape|contentless|llama-3.1-8b": {
+    "wasm_host_5": {
+     "range": 0.0187,
+     "n_substrates": 5,
+     "p_blocked": 0.8481
+    },
+    "all_wasm_6": {
+     "range": 0.0297,
+     "n_substrates": 6,
+     "p_blocked": 0.4488
+    }
+   },
+   "sugarscape|contentless|mistral-nemo": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "sugarscape|contentless|jev-1.13": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "sugarscape|informed|gpt-5-nano": {
+    "wasm_host_5": {
+     "range": 0.0016,
+     "n_substrates": 5,
+     "p_blocked": 0.6092
+    },
+    "all_wasm_6": {
+     "range": 0.0016,
+     "n_substrates": 6,
+     "p_blocked": 0.7106
+    }
+   },
+   "sugarscape|informed|qwen-2.5-7b": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   },
+   "sugarscape|informed|llama-3.1-8b": {
+    "wasm_host_5": {
+     "range": 0.0002,
+     "n_substrates": 5,
+     "p_blocked": 0.7426
+    },
+    "all_wasm_6": {
+     "range": 0.0002,
+     "n_substrates": 6,
+     "p_blocked": 0.8146
+    }
+   },
+   "sugarscape|informed|mistral-nemo": {
+    "wasm_host_5": {
+     "range": 0.0033,
+     "n_substrates": 5,
+     "p_blocked": 0.3463
+    },
+    "all_wasm_6": {
+     "range": 0.0033,
+     "n_substrates": 6,
+     "p_blocked": 0.3148
+    }
+   },
+   "sugarscape|informed|jev-1.13": {
+    "wasm_host_5": {
+     "range": 0.0,
+     "n_substrates": 5,
+     "p_blocked": 1.0
+    },
+    "all_wasm_6": {
+     "range": 0.0,
+     "n_substrates": 6,
+     "p_blocked": 1.0
+    }
+   }
+  },
+  "implementation": {
+   "schelling|contentless|gpt-5-nano": {
+    "by_impl": {
+     "c-native": 0.9825,
+     "cpp-native": 0.9835,
+     "rust-native": 0.9852,
+     "julia-native": 0.9855,
+     "endojs-native": 0.9837,
+     "js-world": 0.9846
+    },
+    "range": 0.003,
+    "noise_floor_range": 0.0021,
+    "p_blocked": 0.4828,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "schelling|contentless|qwen-2.5-7b": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "schelling|contentless|llama-3.1-8b": {
+    "by_impl": {
+     "c-native": 0.6063,
+     "cpp-native": 0.5937,
+     "rust-native": 0.5818,
+     "julia-native": 0.5845,
+     "endojs-native": 0.5839,
+     "js-world": 0.5925
+    },
+    "range": 0.0245,
+    "noise_floor_range": 0.0115,
+    "p_blocked": 0.4043,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "schelling|contentless|mistral-nemo": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "schelling|contentless|jev-1.13": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "schelling|informed|gpt-5-nano": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 0.9999,
+     "js-world": 0.9999
+    },
+    "range": 0.0001,
+    "noise_floor_range": 0.0002,
+    "p_blocked": 0.1674,
+    "n_cells": 150,
+    "q_bh": 0.5581
+   },
+   "schelling|informed|qwen-2.5-7b": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "schelling|informed|llama-3.1-8b": {
+    "by_impl": {
+     "c-native": 0.627,
+     "cpp-native": 0.6102,
+     "rust-native": 0.6403,
+     "julia-native": 0.6435,
+     "endojs-native": 0.646,
+     "js-world": 0.6292
+    },
+    "range": 0.0358,
+    "noise_floor_range": 0.0264,
+    "p_blocked": 0.0515,
+    "n_cells": 150,
+    "q_bh": 0.2059
+   },
+   "schelling|informed|mistral-nemo": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "schelling|informed|jev-1.13": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "zi|contentless|gpt-5-nano": {
+    "by_impl": {
+     "c-native": 0.9988,
+     "cpp-native": 0.9985,
+     "rust-native": 0.9989,
+     "julia-native": 0.9987,
+     "endojs-native": 0.9993,
+     "js-world": 0.9992
+    },
+    "range": 0.0008,
+    "noise_floor_range": 0.0007,
+    "p_blocked": 0.4618,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "zi|contentless|qwen-2.5-7b": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "zi|contentless|llama-3.1-8b": {
+    "by_impl": {
+     "c-native": 0.5921,
+     "cpp-native": 0.59,
+     "rust-native": 0.5685,
+     "julia-native": 0.5753,
+     "endojs-native": 0.5792,
+     "js-world": 0.5611
+    },
+    "range": 0.031,
+    "noise_floor_range": 0.0133,
+    "p_blocked": 0.0345,
+    "n_cells": 150,
+    "q_bh": 0.1724
+   },
+   "zi|contentless|mistral-nemo": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "zi|contentless|jev-1.13": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "zi|informed|gpt-5-nano": {
+    "by_impl": {
+     "c-native": 0.872,
+     "cpp-native": 0.8711,
+     "rust-native": 0.8735,
+     "julia-native": 0.8753,
+     "endojs-native": 0.8655,
+     "js-world": 0.8763
+    },
+    "range": 0.0108,
+    "noise_floor_range": 0.0061,
+    "p_blocked": 0.5382,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "zi|informed|qwen-2.5-7b": {
+    "by_impl": {
+     "c-native": 0.9831,
+     "cpp-native": 0.9803,
+     "rust-native": 0.9862,
+     "julia-native": 0.9869,
+     "endojs-native": 0.9844,
+     "js-world": 0.9763
+    },
+    "range": 0.0106,
+    "noise_floor_range": 0.0042,
+    "p_blocked": 0.006,
+    "n_cells": 150,
+    "q_bh": 0.0343
+   },
+   "zi|informed|llama-3.1-8b": {
+    "by_impl": {
+     "c-native": 0.3127,
+     "cpp-native": 0.2981,
+     "rust-native": 0.3037,
+     "julia-native": 0.2972,
+     "endojs-native": 0.2975,
+     "js-world": 0.261
+    },
+    "range": 0.0517,
+    "noise_floor_range": 0.0155,
+    "p_blocked": 0.1214,
+    "n_cells": 150,
+    "q_bh": 0.4416
+   },
+   "zi|informed|mistral-nemo": {
+    "by_impl": {
+     "c-native": 0.9817,
+     "cpp-native": 0.9835,
+     "rust-native": 0.9836,
+     "julia-native": 0.9879,
+     "endojs-native": 0.9839,
+     "js-world": 0.974
+    },
+    "range": 0.0139,
+    "noise_floor_range": 0.0039,
+    "p_blocked": 0.0005,
+    "n_cells": 150,
+    "q_bh": 0.0033
+   },
+   "zi|informed|jev-1.13": {
+    "by_impl": {
+     "c-native": 0.0,
+     "cpp-native": 0.0,
+     "rust-native": 0.0,
+     "julia-native": 0.0,
+     "endojs-native": 0.0,
+     "js-world": 0.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "dga|contentless|gpt-5-nano": {
+    "by_impl": {
+     "c-native": 0.8727,
+     "cpp-native": 0.8766,
+     "rust-native": 0.8787,
+     "julia-native": 0.8778,
+     "endojs-native": 0.9961,
+     "js-world": 0.9658
+    },
+    "range": 0.1234,
+    "noise_floor_range": 0.0061,
+    "p_blocked": 0.0005,
+    "n_cells": 150,
+    "q_bh": 0.0033
+   },
+   "dga|contentless|qwen-2.5-7b": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "dga|contentless|llama-3.1-8b": {
+    "by_impl": {
+     "c-native": 0.5184,
+     "cpp-native": 0.5022,
+     "rust-native": 0.5062,
+     "julia-native": 0.5019,
+     "endojs-native": 0.5724,
+     "js-world": 0.5113
+    },
+    "range": 0.0705,
+    "noise_floor_range": 0.0106,
+    "p_blocked": 0.0005,
+    "n_cells": 150,
+    "q_bh": 0.0033
+   },
+   "dga|contentless|mistral-nemo": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "dga|contentless|jev-1.13": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "dga|informed|gpt-5-nano": {
+    "by_impl": {
+     "c-native": 0.9989,
+     "cpp-native": 0.9992,
+     "rust-native": 0.9987,
+     "julia-native": 0.9983,
+     "endojs-native": 0.9939,
+     "js-world": 0.9918
+    },
+    "range": 0.0074,
+    "noise_floor_range": 0.0027,
+    "p_blocked": 0.0005,
+    "n_cells": 150,
+    "q_bh": 0.0033
+   },
+   "dga|informed|qwen-2.5-7b": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 0.9999
+    },
+    "range": 0.0001,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "dga|informed|llama-3.1-8b": {
+    "by_impl": {
+     "c-native": 0.9745,
+     "cpp-native": 0.9757,
+     "rust-native": 0.9783,
+     "julia-native": 0.9739,
+     "endojs-native": 0.9998,
+     "js-world": 1.0
+    },
+    "range": 0.0261,
+    "noise_floor_range": 0.0001,
+    "p_blocked": 0.0005,
+    "n_cells": 150,
+    "q_bh": 0.0033
+   },
+   "dga|informed|mistral-nemo": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 0.9704,
+     "js-world": 0.9297
+    },
+    "range": 0.0703,
+    "noise_floor_range": 0.0064,
+    "p_blocked": 0.0005,
+    "n_cells": 150,
+    "q_bh": 0.0033
+   },
+   "dga|informed|jev-1.13": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|gpt-5-nano": {
+    "by_impl": {
+     "c-native": 0.9616,
+     "cpp-native": 0.965,
+     "rust-native": 0.9618,
+     "julia-native": 0.962,
+     "endojs-native": 0.962,
+     "js-world": 0.9613
+    },
+    "range": 0.0037,
+    "noise_floor_range": 0.0031,
+    "p_blocked": 0.7366,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|qwen-2.5-7b": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|llama-3.1-8b": {
+    "by_impl": {
+     "c-native": 0.534,
+     "cpp-native": 0.5244,
+     "rust-native": 0.5233,
+     "julia-native": 0.5504,
+     "endojs-native": 0.5536,
+     "js-world": 0.5421
+    },
+    "range": 0.0303,
+    "noise_floor_range": 0.0187,
+    "p_blocked": 0.0505,
+    "n_cells": 150,
+    "q_bh": 0.2059
+   },
+   "sugarscape|contentless|mistral-nemo": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|contentless|jev-1.13": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|gpt-5-nano": {
+    "by_impl": {
+     "c-native": 0.9953,
+     "cpp-native": 0.9939,
+     "rust-native": 0.9942,
+     "julia-native": 0.9946,
+     "endojs-native": 0.9936,
+     "js-world": 0.9951
+    },
+    "range": 0.0017,
+    "noise_floor_range": 0.0016,
+    "p_blocked": 0.5447,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|qwen-2.5-7b": {
+    "by_impl": {
+     "c-native": 0.9999,
+     "cpp-native": 0.9999,
+     "rust-native": 1.0,
+     "julia-native": 0.9999,
+     "endojs-native": 0.9998,
+     "js-world": 1.0
+    },
+    "range": 0.0002,
+    "noise_floor_range": 0.0,
+    "p_blocked": 0.8996,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|llama-3.1-8b": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 0.9998,
+     "rust-native": 0.9998,
+     "julia-native": 0.9996,
+     "endojs-native": 0.9998,
+     "js-world": 0.9999
+    },
+    "range": 0.0004,
+    "noise_floor_range": 0.0002,
+    "p_blocked": 0.4468,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|mistral-nemo": {
+    "by_impl": {
+     "c-native": 0.9835,
+     "cpp-native": 0.9837,
+     "rust-native": 0.9825,
+     "julia-native": 0.9836,
+     "endojs-native": 0.9857,
+     "js-world": 0.9845
+    },
+    "range": 0.0032,
+    "noise_floor_range": 0.0033,
+    "p_blocked": 0.6462,
+    "n_cells": 150,
+    "q_bh": 1.0
+   },
+   "sugarscape|informed|jev-1.13": {
+    "by_impl": {
+     "c-native": 1.0,
+     "cpp-native": 1.0,
+     "rust-native": 1.0,
+     "julia-native": 1.0,
+     "endojs-native": 1.0,
+     "js-world": 1.0
+    },
+    "range": 0.0,
+    "noise_floor_range": 0.0,
+    "p_blocked": 1.0,
+    "n_cells": 150,
+    "q_bh": 1.0
+   }
+  },
+  "host_contrast": {
+   "schelling|contentless|gpt-5-nano": {
+    "native_minus_jsworld": -0.0005,
+    "ci95": [
+     -0.0022,
+     0.0012
+    ],
+    "p_signflip": 0.5842,
+    "n_seeds": 25
+   },
+   "schelling|contentless|qwen-2.5-7b": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "schelling|contentless|llama-3.1-8b": {
+    "native_minus_jsworld": -0.0024,
+    "ci95": [
+     -0.0151,
+     0.0105
+    ],
+    "p_signflip": 0.7196,
+    "n_seeds": 25
+   },
+   "schelling|contentless|mistral-nemo": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "schelling|contentless|jev-1.13": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "schelling|informed|gpt-5-nano": {
+    "native_minus_jsworld": 0.0001,
+    "ci95": [
+     -0.0,
+     0.0002
+    ],
+    "p_signflip": 0.1849,
+    "n_seeds": 25
+   },
+   "schelling|informed|qwen-2.5-7b": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "schelling|informed|llama-3.1-8b": {
+    "native_minus_jsworld": 0.0041,
+    "ci95": [
+     -0.0099,
+     0.0186
+    ],
+    "p_signflip": 0.5902,
+    "n_seeds": 25
+   },
+   "schelling|informed|mistral-nemo": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "schelling|informed|jev-1.13": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "zi|contentless|gpt-5-nano": {
+    "native_minus_jsworld": -0.0004,
+    "ci95": [
+     -0.0008,
+     0.0
+    ],
+    "p_signflip": 0.1024,
+    "n_seeds": 25
+   },
+   "zi|contentless|qwen-2.5-7b": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "zi|contentless|llama-3.1-8b": {
+    "native_minus_jsworld": 0.0199,
+    "ci95": [
+     0.0128,
+     0.0268
+    ],
+    "p_signflip": 0.0005,
+    "n_seeds": 25
+   },
+   "zi|contentless|mistral-nemo": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "zi|contentless|jev-1.13": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "zi|informed|gpt-5-nano": {
+    "native_minus_jsworld": -0.0048,
+    "ci95": [
+     -0.0105,
+     0.0007
+    ],
+    "p_signflip": 0.1329,
+    "n_seeds": 25
+   },
+   "zi|informed|qwen-2.5-7b": {
+    "native_minus_jsworld": 0.0079,
+    "ci95": [
+     0.0043,
+     0.0113
+    ],
+    "p_signflip": 0.0005,
+    "n_seeds": 25
+   },
+   "zi|informed|llama-3.1-8b": {
+    "native_minus_jsworld": 0.0409,
+    "ci95": [
+     0.0248,
+     0.0576
+    ],
+    "p_signflip": 0.0005,
+    "n_seeds": 25
+   },
+   "zi|informed|mistral-nemo": {
+    "native_minus_jsworld": 0.0101,
+    "ci95": [
+     0.0066,
+     0.0134
+    ],
+    "p_signflip": 0.0005,
+    "n_seeds": 25
+   },
+   "zi|informed|jev-1.13": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "dga|contentless|gpt-5-nano": {
+    "native_minus_jsworld": -0.0654,
+    "ci95": [
+     -0.0685,
+     -0.0624
+    ],
+    "p_signflip": 0.0005,
+    "n_seeds": 25
+   },
+   "dga|contentless|qwen-2.5-7b": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "dga|contentless|llama-3.1-8b": {
+    "native_minus_jsworld": 0.0089,
+    "ci95": [
+     -0.0009,
+     0.019
+    ],
+    "p_signflip": 0.1034,
+    "n_seeds": 25
+   },
+   "dga|contentless|mistral-nemo": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "dga|contentless|jev-1.13": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "dga|informed|gpt-5-nano": {
+    "native_minus_jsworld": 0.006,
+    "ci95": [
+     0.0051,
+     0.007
+    ],
+    "p_signflip": 0.0005,
+    "n_seeds": 25
+   },
+   "dga|informed|qwen-2.5-7b": {
+    "native_minus_jsworld": 0.0001,
+    "ci95": [
+     0.0,
+     0.0002
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "dga|informed|llama-3.1-8b": {
+    "native_minus_jsworld": -0.0195,
+    "ci95": [
+     -0.0212,
+     -0.0178
+    ],
+    "p_signflip": 0.0005,
+    "n_seeds": 25
+   },
+   "dga|informed|mistral-nemo": {
+    "native_minus_jsworld": 0.0643,
+    "ci95": [
+     0.0601,
+     0.0688
+    ],
+    "p_signflip": 0.0005,
+    "n_seeds": 25
+   },
+   "dga|informed|jev-1.13": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "sugarscape|contentless|gpt-5-nano": {
+    "native_minus_jsworld": 0.0012,
+    "ci95": [
+     -0.0011,
+     0.0036
+    ],
+    "p_signflip": 0.3468,
+    "n_seeds": 25
+   },
+   "sugarscape|contentless|qwen-2.5-7b": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "sugarscape|contentless|llama-3.1-8b": {
+    "native_minus_jsworld": -0.005,
+    "ci95": [
+     -0.0155,
+     0.0063
+    ],
+    "p_signflip": 0.3943,
+    "n_seeds": 25
+   },
+   "sugarscape|contentless|mistral-nemo": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "sugarscape|contentless|jev-1.13": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   },
+   "sugarscape|informed|gpt-5-nano": {
+    "native_minus_jsworld": -0.0008,
+    "ci95": [
+     -0.0017,
+     0.0
+    ],
+    "p_signflip": 0.075,
+    "n_seeds": 25
+   },
+   "sugarscape|informed|qwen-2.5-7b": {
+    "native_minus_jsworld": -0.0001,
+    "ci95": [
+     -0.0002,
+     -0.0
+    ],
+    "p_signflip": 0.0635,
+    "n_seeds": 25
+   },
+   "sugarscape|informed|llama-3.1-8b": {
+    "native_minus_jsworld": -0.0,
+    "ci95": [
+     -0.0002,
+     0.0001
+    ],
+    "p_signflip": 0.6772,
+    "n_seeds": 25
+   },
+   "sugarscape|informed|mistral-nemo": {
+    "native_minus_jsworld": -0.0007,
+    "ci95": [
+     -0.0025,
+     0.0014
+    ],
+    "p_signflip": 0.5177,
+    "n_seeds": 25
+   },
+   "sugarscape|informed|jev-1.13": {
+    "native_minus_jsworld": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_signflip": 1.0,
+    "n_seeds": 25
+   }
+  },
+  "power_sugarscape_contentless": {
+   "llama-3.1-8b": {
+    "0.02": 0.6733,
+    "0.04": 0.9933,
+    "0.06": 1.0
+   },
+   "gpt-5-nano": {
+    "0.02": 1.0,
+    "0.04": 1.0,
+    "0.06": 1.0
+   }
+  },
+  "power_method": "shift one random implementation (of 6) by d; seed-blocked permutation test (300 perms); p<0.05; 300 replicates; seed 20261005"
  },
  "totals": {
   "cells_run": 11000,
