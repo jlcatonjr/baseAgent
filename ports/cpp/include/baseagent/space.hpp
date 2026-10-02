@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "agent.hpp"
+#include "invariant.hpp"
 #include "capability.hpp"
 
 namespace baseagent {
@@ -63,7 +64,7 @@ class Grid {
   }
 
   void place(Agent* agent, const Cell& cell, int tag = 0) {
-    if (occupant(cell) != nullptr) throw std::runtime_error("cell already occupied");
+    if (occupant(cell) != nullptr) BA_INVARIANT_FAIL(std::runtime_error, "cell already occupied");
     occupant_[cell_key(cell)] = agent;
     tag_[cell_key(cell)] = tag;
     pos_[agent] = cell;
@@ -72,7 +73,7 @@ class Grid {
   void move(Agent* agent, const Cell& cell) {
     Cell old = pos_.at(agent);
     if (!(cell == old) && occupant(cell) != nullptr) {
-      throw std::runtime_error("cell already occupied");
+      BA_INVARIANT_FAIL(std::runtime_error, "cell already occupied");
     }
     int tag = tag_.at(cell_key(old));
     occupant_.erase(cell_key(old));

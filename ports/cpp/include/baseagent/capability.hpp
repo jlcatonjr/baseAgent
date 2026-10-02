@@ -36,6 +36,8 @@
 #include <utility>
 #include <vector>
 
+#include "invariant.hpp"
+
 namespace baseagent {
 
 /// Raised when an agent reaches for a capability it was not endowed with (or of the wrong type).
@@ -91,8 +93,8 @@ class Endowment {
     if (it == caps_.end()) {
       std::string have;
       for (const auto& kv : caps_) { have += (have.empty() ? "" : ", "); have += kv.first; }
-      throw CapabilityError("agent is not endowed with capability '" + name +
-                            "' (has: " + (have.empty() ? "none" : have) + ")");
+      BA_INVARIANT_FAIL(CapabilityError, "agent is not endowed with capability '" + name +
+                                         "' (has: " + (have.empty() ? "none" : have) + ")");
     }
     return *it->second;
   }
@@ -102,7 +104,7 @@ class Endowment {
   T& get_as(const std::string& name) {
     T* p = dynamic_cast<T*>(&get(name));
     if (p == nullptr) {
-      throw CapabilityError("capability '" + name + "' is not of the requested type");
+      BA_INVARIANT_FAIL(CapabilityError, "capability '" + name + "' is not of the requested type");
     }
     return *p;
   }

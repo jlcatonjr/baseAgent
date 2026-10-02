@@ -218,7 +218,7 @@ class SugarscapeModel : public Model {
     for (int x = 0; x < width; ++x)
       for (int y = 0; y < height; ++y) cells.push_back(Cell{x, y});
     rng_.shuffle(cells);
-    if (n > static_cast<int>(cells.size())) throw std::runtime_error("more agents than cells");
+    if (n > static_cast<int>(cells.size())) BA_INVARIANT_FAIL(std::runtime_error, "more agents than cells");
 
     for (int i = 0; i < n; ++i) {
       int vision = rng_.randint(1, vision_max);

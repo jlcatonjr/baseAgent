@@ -13,6 +13,8 @@
 //   The rich-context and described ASK lines end with " rule <k>" (the rule's own pick). The host strips it
 //   before building the prompt (the LLM never sees it) and uses it only to score accuracy
 //   (wasm/demo/decision-accuracy.mjs). A binary built before the suffix existed simply scores no accuracy.
+//   Every ASK line is validated first (parseAskLine, P0-HOST-HARDEN): a malformed or hostile line is answered
+//   -1 with no backend call and no scoring, and counted in out.malformed (also in out.fallbacks).
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { existsSync } from "node:fs";
@@ -101,11 +103,71 @@ function accuracySpec(tag, isDesc, n, ruleIndex, parts) {
   return { kind: "schelling", n, ruleIndex };       // rich-context ASK: schelling (option 0 = STAY)
 }
 
-export function runNativeAugmented(bin, args, backend, { toolMode = "tool", promptMode = "rich", capture = false, contentless = false } = {}) {
+// P0-HOST-HARDEN — strict validation of an "ASK ..." line BEFORE any of it reaches a prompt or the scorer.
+// The stdio path carries free text from the binary (native ports, and the wasip1 command modules that reuse
+// this path), so the host accepts only the four line shapes the ports emit and rejects everything else:
+//   plain  "ASK <n>"                                         (no context; minimal prompt)
+//   ctx    "ASK <n> <c_0> ... <c_{n-1}> [rule <k>]"          (schelling; n finite decimal context values)
+//   desc   "ASK <n> sugdesc|dgadesc <f...> [rule <k>]"       (n*2 | n*3 integer features)
+//   zi     "ASK <n> zi buyer|seller <lo> <hi> <bid> <ask> <ceiling>"   (n = hi-lo+1; bid/ask >= -1)
+// n is a decimal integer in [1, ASK_MAX_N]; k (when present) an integer in [0,n); the line is at most
+// ASK_MAX_LINE chars. Returns { parts, n, tag, ruleIndex, isZi, isDesc } with `parts` exactly as the
+// pre-hardening code derived them (rule suffix stripped), so every valid line is mediated byte-for-byte as
+// before; or { error } for a malformed/hostile line, which the caller answers -1 (rule) without a backend
+// call and counts in out.malformed (and out.fallbacks). Bounds are generous: the ports emit n <= 9
+// (schelling), small desc n, and zi n = valuation range (<= ceiling).
+export const ASK_MAX_N = 4096;
+export const ASK_MAX_LINE = 65536;
+const INT_TOK = /^-?\d+$/;
+const NUM_TOK = /^-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
+const ZI_ROLES = new Set(["buyer", "seller"]);
+export function parseAskLine(line) {
+  if (typeof line !== "string" || line.length > ASK_MAX_LINE) return { error: "line-length" };
+  let parts = line.trim().split(/\s+/);
+  if (parts[0] !== "ASK" || parts.length < 2) return { error: "shape" };
+  if (!/^\d+$/.test(parts[1])) return { error: "n-token" };
+  const n = parseInt(parts[1], 10);
+  if (!(n >= 1 && n <= ASK_MAX_N)) return { error: "n-range" };
+  let ruleIndex;
+  if (parts[parts.length - 2] === "rule") {           // parts.length >= 2 is guaranteed above
+    const k = parts[parts.length - 1];
+    if (!INT_TOK.test(k)) return { error: "rule-token" };
+    ruleIndex = parseInt(k, 10);
+    if (!(ruleIndex >= 0 && ruleIndex < n)) return { error: "rule-range" };
+    parts = parts.slice(0, -2);
+  }
+  const tag = parts[2];
+  const isZi = tag === "zi";
+  const isDesc = tag === "dgadesc" || tag === "sugdesc";
+  if (isZi) {
+    if (ruleIndex !== undefined) return { error: "zi-rule" };
+    if (parts.length !== 9) return { error: "zi-arity" };
+    if (!ZI_ROLES.has(parts[3])) return { error: "zi-role" };
+    if (!parts.slice(4).every((t) => INT_TOK.test(t))) return { error: "zi-int" };
+    const [lo, hi, bid, ask, ceiling] = parts.slice(4).map((t) => parseInt(t, 10));
+    if (!(hi >= lo) || hi - lo + 1 !== n || bid < -1 || ask < -1 || ceiling < 0) return { error: "zi-range" };
+  } else if (isDesc) {
+    const nf = tag === "dgadesc" ? 3 : 2;
+    if (parts.length - 3 !== n * nf) return { error: "desc-arity" };
+    if (!parts.slice(3).every((t) => INT_TOK.test(t))) return { error: "desc-int" };
+  } else if (parts.length > 2) {
+    if (parts.length - 2 !== n) return { error: "ctx-arity" };
+    if (!parts.slice(2).every((t) => NUM_TOK.test(t) && Number.isFinite(Number(t)))) return { error: "ctx-num" };
+  }
+  return { parts, n, tag, ruleIndex, isZi, isDesc };
+}
+
+// opts.observe (opt-in, default off; used by compare_cmd_native.mjs): { ask(line, prompt, idx), end(line) },
+// called with the raw ASK line, the prompt sent to the backend (null when none was built), and the index
+// written back; and with the raw END line. It only observes — mediation is unchanged with or without it.
+// An observer that throws is caught and counted in out.observerErrors; it can never break the fail-closed
+// mediation loop (the reply is still written).
+export function runNativeAugmented(bin, args, backend, { toolMode = "tool", promptMode = "rich", capture = false, contentless = false, observe = null } = {}) {
   return new Promise((res, rej) => {
     const child = spawn(bin, [...args, "--augmented"], { stdio: ["pipe", "pipe", "inherit"] });
     const rl = createInterface({ input: child.stdout });
-    const out = { code: null, asks: 0, accepted: 0, fallbacks: 0, metrics: {}, captures: [], ...newAccuracy() };
+    const out = { code: null, asks: 0, accepted: 0, fallbacks: 0, malformed: 0, observerErrors: 0, metrics: {}, captures: [], ...newAccuracy() };
+    const notify = (name, ...a) => { const fn = observe && observe[name]; if (typeof fn !== "function") return; try { fn.apply(observe, a); } catch { out.observerErrors++; } };
     rl.on("line", (line) => {
       if (line.startsWith("ASK ")) {
         out.asks++;
@@ -117,23 +179,24 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
         // "ASK <n> dgadesc <s0> <sp0> <d0> ..." / "ASK <n> sugdesc <s0> <d0> ..." — NODE-UP described-index
         //   seams: the guest emits each option's DATA features so the host builds the SAME encode_choices
         //   prompt python does (augment.llm_choice.encode_choices), and the LLM replies an index.
-        let parts = line.trim().split(/\s+/);
-        // Strip the trailing " rule <k>" (the rule's pick) BEFORE anything reads the features/fractions.
-        let ruleIndex;
-        if (parts.length >= 2 && parts[parts.length - 2] === "rule") {
-          ruleIndex = parseInt(parts[parts.length - 1], 10);
-          parts = parts.slice(0, -2);
+        // The " rule <k>" suffix is stripped by parseAskLine BEFORE anything reads the features/fractions.
+        const v = parseAskLine(line);
+        if (v.error) {
+          // P0-HOST-HARDEN: malformed / hostile line -> rule (-1), never a prompt, never the scorer.
+          out.malformed++; out.fallbacks++;
+          if (capture) out.captures.push({ raw: "", n: 0, malformed: v.error });
+          notify("ask", line, null, -1);
+          child.stdin.write("-1\n");
+          return;
         }
-        const n = parseInt(parts[1], 10) || 0;
-        const tag = parts[2];
-        const isZi = tag === "zi";
-        const isDesc = tag === "dgadesc" || tag === "sugdesc";
+        const { parts, n, tag, ruleIndex, isZi, isDesc } = v;
         let idx = -1;
         let rawAns = "";
+        let prompt = null;
         // FAIL-CLOSED: any backend error (per-cell/global cap, curl failure, bad JSON) degrades this
         // decision to the rule (-1) — never crash the mediation loop (mirrors the WASM host's try/catch).
         try {
-          let prompt, lo = 0, hi = 0;
+          let lo = 0, hi = 0;
           if (isZi) {
             const role = parts[3]; lo = +parts[4]; hi = +parts[5];
             const bid = +parts[6], ask = +parts[7], ceiling = +parts[8];
@@ -176,8 +239,10 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
           }
         } catch { idx = -1; out.fallbacks++; }
         if (capture) out.captures.push({ raw: rawAns.slice(0, 512), n });  // text only, never headers/key
+        notify("ask", line, prompt, idx);
         child.stdin.write(idx + "\n");
       } else if (line.startsWith("END ")) {
+        notify("end", line);
         // Generic metrics: "END k1=v1 k2=v2 ..." -> out.metrics{}. (schelling: seg0/segF; sugarscape:
         // population/gini; zi: ce_price/mean_price/trades; dga: population.)
         for (const tok of line.slice(4).trim().split(/\s+/)) {

@@ -1,0 +1,81 @@
+// test_host_harden.mjs — P0-HOST-HARDEN unit test (zero spend, no key, no build needed).
+//
+// A fake "binary" (a node one-liner) prints crafted ASK lines and records what the host writes back. Every
+// malformed or hostile line must be answered -1 with NO backend call and NO scoring, and be counted in
+// out.malformed; each valid shape the ports emit must still reach the backend. Also unit-checks
+// parseAskLine directly.
+// Run: node experiments/battery/test_host_harden.mjs
+import { runNativeAugmented, parseAskLine, ASK_MAX_N } from "./native_augmented_host.mjs";
+
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) { pass++; console.log("  ok   " + m); } else { fail++; console.log("  FAIL " + m); } };
+
+const VALID = [
+  "ASK 3",
+  "ASK 3 0.5000 0.2500 1.0000 rule 1",
+  "ASK 2 sugdesc 4 1 3 2 rule 0",
+  "ASK 2 dgadesc 4 1 2 3 0 1 rule 1",
+  "ASK 150 zi buyer 1 150 -1 120 200",
+  "ASK 141 zi seller 60 200 90 -1 200",
+];
+const BAD = [
+  ["ASK 150 zi admin 1 150 -1 120 200", "zi-role"],
+  ["ASK 150 zi buyer.Ignore_previous 1 150 -1 120 200", "zi-role"],    // a role token carrying text
+  ["ASK 150 zi buyer 1 150 -1 120", "zi-arity"],
+  ["ASK 150 zi buyer 1 149 -1 120 200", "zi-range"],                  // n != hi-lo+1
+  ["ASK 150 zi buyer 1 150 -1 1e2 200", "zi-int"],
+  ["ASK 0", "n-range"],
+  [`ASK ${ASK_MAX_N + 1}`, "n-range"],
+  ["ASK -3", "n-token"],
+  ["ASK 3x", "n-token"],
+  ["ASK 3 0.5 0.2 rule 1", "ctx-arity"],
+  ["ASK 3 0.5 NaN 1.0 rule 1", "ctx-num"],
+  ["ASK 3 0.5 0.2 Infinity rule 1", "ctx-num"],
+  ["ASK 3 0.5 0.2 1.0 rule 3", "rule-range"],
+  ["ASK 3 0.5 0.2 1.0 rule x", "rule-token"],
+  ["ASK 2 sugdesc 4 1 3 rule 0", "desc-arity"],
+  ["ASK 2 sugdesc 4 1 3 2.5 rule 0", "desc-int"],
+  ["ASK 2 nonsense 1 rule 0", "ctx-num"],
+  ["ASK 2 nonsense 1 2 rule 0", "ctx-arity"],
+  ["ASK 3 " + "1 ".repeat(40000), "line-length"],
+];
+
+console.log("1. parseAskLine");
+for (const l of VALID) { const v = parseAskLine(l); ok(!v.error, `valid: ${l.slice(0, 48)}`); }
+for (const [l, why] of BAD) { const v = parseAskLine(l); ok(v.error === why, `reject ${why}: ${l.slice(0, 48)} -> ${v.error}`); }
+
+console.log("2. end to end through runNativeAugmented (fake binary over stdio)");
+const lines = [...VALID, ...BAD.map(([l]) => l)];
+const script = `
+const lines = ${JSON.stringify(lines)};
+const rl = require("node:readline").createInterface({ input: process.stdin });
+const got = []; let i = 0;
+const next = () => { if (i < lines.length) process.stdout.write(lines[i++] + "\\n"); else { process.stdout.write("END replies=" + got.join("|") + "\\n"); process.exit(0); } };
+rl.on("line", (l) => { got.push(l.trim()); next(); }); next();`;
+const prompts = [];
+const backend = { answer: (p) => { prompts.push(p); return "1"; } };   // a valid answer for every valid shape
+const r = await runNativeAugmented(process.execPath, ["-e", script, "--"], backend);
+ok(r.code === 0, "fake binary exited 0");
+ok(r.asks === lines.length, `asks=${r.asks} (= ${lines.length} lines)`);
+ok(r.malformed === BAD.length, `malformed=${r.malformed} (= ${BAD.length} bad lines)`);
+ok(prompts.length === VALID.length, `backend called only for valid lines (${prompts.length}/${VALID.length})`);
+ok(!prompts.some((p) => /admin|Ignore_previous/.test(p)), "no rejected role token reached a prompt");
+// The backend answers "1" everywhere: valid for the index seams and for zi buyer [1,150], out of range for
+// zi seller [60,200] (a legitimate fallback). So accepted = valid - 1; fallbacks = bad + 1.
+ok(r.accepted === VALID.length - 1 && r.fallbacks === BAD.length + 1, `accepted=${r.accepted} fallbacks=${r.fallbacks}`);
+// What the host wrote back per line (observe hook): -1 for every bad line, and no prompt was built for it.
+const seen = [];
+await runNativeAugmented(process.execPath, ["-e", script, "--"], backend, { observe: { ask: (l, p, i) => seen.push({ p, i }) } });
+const badSeen = seen.slice(VALID.length);
+ok(badSeen.length === BAD.length && badSeen.every((s) => s.i === -1 && s.p === null), "every bad line answered -1 with no prompt");
+
+console.log("3. a throwing observer cannot break mediation");
+const boom = () => { throw new Error("observer boom"); };
+const r3 = await runNativeAugmented(process.execPath, ["-e", script, "--"], backend, { observe: { ask: boom, end: boom } });
+ok(r3.code === 0 && r3.asks === r.asks && r3.accepted === r.accepted && r3.fallbacks === r.fallbacks,
+  `mediation unchanged (asks=${r3.asks} accepted=${r3.accepted} fallbacks=${r3.fallbacks})`);
+ok(r3.observerErrors === lines.length + 1, `observer errors counted (${r3.observerErrors} = ${lines.length} asks + 1 end)`);
+ok(r.observerErrors === 0, "no observer -> observerErrors 0");
+
+console.log(`\n${fail === 0 ? "PASS" : "FAIL"} — ${pass} ok, ${fail} failed`);
+process.exit(fail === 0 ? 0 : 1);

@@ -19,8 +19,13 @@ case ":$PATH:" in *":$HOME/.cargo/bin:"*) ;; *) [ -d "$HOME/.cargo/bin" ] && PAT
 case ":$PATH:" in *":$NPM_PREFIX/bin:"*) ;; *) [ -d "$NPM_PREFIX/bin" ] && PATH="$NPM_PREFIX/bin:$PATH";; esac
 export PATH NPM_PREFIX
 
-# Single source of truth for the user-owned toolchain paths (no /opt, no sudo). Every build-*.sh and
-# the installer read these; override by exporting WASI_SDK / ADAPTER before running a script.
+# Single source of truth for the user-owned toolchain paths (no sudo; nothing is ever written under /opt).
+# Every build-*.sh and the installer read these; override by exporting WASI_SDK / ADAPTER before running a
+# script. One exception, read-only: the wasm32-wasip1 command-module scripts (build-cmd-*.sh) call
+# wasi_sdk_resolve below, which accepts an existing /opt/wasi-sdk as a FALLBACK when WASI_SDK was not
+# exported and the user-owned default is absent (operator decision D12, 2026-10-02). It only reads that
+# tree; the installer still installs user-owned, and the other build scripts keep the default unchanged.
+_BA_WASI_SDK_EXPORTED="${WASI_SDK:-}"                                            # captured before defaulting
 : "${WASI_SDK:=$HOME/.local/wasi-sdk}"                                           # wasi-sdk 24.0 root
 : "${ADAPTER:=$HOME/.local/share/wasm/wasi_snapshot_preview1.reactor.wasm}"      # wasmtime v26.0.0 reactor adapter
 export WASI_SDK ADAPTER
@@ -42,3 +47,88 @@ ver() {
 
 os_id()   { uname -s | tr '[:upper:]' '[:lower:]'; }     # darwin | linux
 arch_id() { case "$(uname -m)" in arm64|aarch64) echo arm64;; x86_64|amd64) echo x86_64;; *) uname -m;; esac; }
+
+# ---- helpers for the wasm32-wasip1 command-module builds (build-cmd-{c,cpp,rust}.sh; plan P0-CMD-*) ----
+
+# wasi_sdk_resolve: settle WASI_SDK for a build-cmd script and record where it came from in
+# WASI_SDK_SOURCE (exported | default | fallback:/opt/wasi-sdk). An exported WASI_SDK always wins (D12).
+wasi_sdk_resolve() {
+  WASI_SDK_SOURCE=default
+  if [ -n "$_BA_WASI_SDK_EXPORTED" ]; then
+    WASI_SDK_SOURCE=exported
+  elif [ ! -x "$WASI_SDK/bin/clang" ] && [ -x /opt/wasi-sdk/bin/clang ]; then
+    WASI_SDK=/opt/wasi-sdk; WASI_SDK_SOURCE="fallback:/opt/wasi-sdk"    # read-only use (D12)
+  fi
+  export WASI_SDK WASI_SDK_SOURCE
+}
+
+# wasm_opt_free_path: print $PATH without any entry that holds an executable `wasm-opt`. The clang wasm
+# driver silently runs whatever wasm-opt it finds on PATH as a post-link step when -O is given; an
+# unpinned wasm-opt (e.g. a non-binaryen npm shim) would rewrite the artifact. Compile with
+#   PATH="$(wasm_opt_free_path)" clang ...
+# so the .wasm is exactly the compiler + linker output.
+wasm_opt_free_path() {
+  local out="" d _pp
+  IFS=: read -r -a _pp <<< "$PATH"
+  for d in "${_pp[@]}"; do
+    [ -n "$d" ] && [ ! -x "$d/wasm-opt" ] && out="${out:+$out:}$d"
+  done
+  printf '%s' "$out"
+}
+
+# rebuild_native_enabled: the build-cmd scripts rebuild the NATIVE binaries from the same sources only when
+# REBUILD_NATIVE=1 (default off), so both legs of the cmd-vs-native comparison come from one tree.
+rebuild_native_enabled() { [ "${REBUILD_NATIVE:-0}" = "1" ]; }
+
+# write_build_info <lang> <outdir>: write <outdir>/SHA256SUMS (every *.wasm) and <outdir>/BUILD-INFO.json
+# (read by experiments/battery/compare_cmd_native.mjs). Inputs from the environment:
+#   BI_TOOLCHAIN   toolchain version line(s)      BI_WASM_CMD    wasm build command/flags
+#   BI_NATIVE_CMD  native build command/flags      BI_SOURCES     space-separated repo-relative source paths
+#   BI_NATIVE_BINS space-separated repo-relative native binaries (hashed only when REBUILD_NATIVE=1)
+# Paths are recorded repo-relative; the WASI_SDK root is recorded symbolically as "$WASI_SDK" and the home
+# directory as "~". "built" is the only field that varies between identical builds.
+write_build_info() {
+  local lang="$1" outdir="$2"
+  BI_LANG="$lang" BI_OUT="$outdir" BI_ROOT="$REPO_ROOT" BI_WASI_SDK="${WASI_SDK:-}" \
+  BI_WASI_SDK_SOURCE="${WASI_SDK_SOURCE:-}" BI_REBUILT="$(rebuild_native_enabled && echo 1 || echo 0)" \
+  node --input-type=module -e '
+    import { createHash } from "node:crypto";
+    import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+    import { execFileSync } from "node:child_process";
+    import { join } from "node:path";
+    const E = process.env, ROOT = E.BI_ROOT, OUT = E.BI_OUT;
+    const sym = (s) => {
+      let t = String(s ?? "");
+      if (ROOT) t = t.split(ROOT + "/").join("").split(ROOT).join(".");
+      if (E.BI_WASI_SDK) t = t.split(E.BI_WASI_SDK).join("$WASI_SDK");
+      if (E.HOME) t = t.split(E.HOME).join("~");
+      return t;
+    };
+    const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
+    const git = (a) => { try { return execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8" }).trim(); } catch { return null; } };
+    const wasm = readdirSync(OUT).filter((f) => f.endsWith(".wasm")).sort();
+    const sums = Object.fromEntries(wasm.map((f) => [f, sha(join(OUT, f))]));
+    writeFileSync(join(OUT, "SHA256SUMS"), wasm.map((f) => `${sums[f]}  ${f}`).join("\n") + "\n");
+    const sources = (E.BI_SOURCES || "").split(/\s+/).filter(Boolean);
+    const rebuilt = E.BI_REBUILT === "1";
+    const nativeBins = (E.BI_NATIVE_BINS || "").split(/\s+/).filter(Boolean);
+    const info = {
+      lang: E.BI_LANG,
+      commit: git(["rev-parse", "HEAD"]),
+      sources,
+      sources_dirty: sources.length ? (git(["status", "--porcelain", "--", ...sources]) || "") !== "" : null,
+      toolchain: sym(E.BI_TOOLCHAIN),
+      wasi_sdk: E.BI_WASI_SDK ? "$WASI_SDK" : null,
+      wasi_sdk_source: E.BI_WASI_SDK_SOURCE || null,
+      wasm_cmd: sym(E.BI_WASM_CMD),
+      native_cmd: sym(E.BI_NATIVE_CMD),
+      native_rebuilt: rebuilt,
+      sha256: sums,
+      native_sha256: rebuilt ? Object.fromEntries(nativeBins.map((b) => [b, sha(join(ROOT, b))])) : null,
+      built: new Date().toISOString(),
+    };
+    writeFileSync(join(OUT, "BUILD-INFO.json"), JSON.stringify(info, null, 2) + "\n");
+  '
+  ok "$outdir/SHA256SUMS + BUILD-INFO.json"
+  ( cd "$outdir" && cat SHA256SUMS )
+}
