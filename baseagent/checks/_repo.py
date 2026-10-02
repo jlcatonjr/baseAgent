@@ -13,12 +13,12 @@ from typing import Optional
 
 from baseagent.errors import CheckInputError
 
-__all__ = ["find_repo", "read_policy_pin", "MANIFEST_REL", "PIN_REL", "DRIFT_REL"]
+__all__ = ["find_repo", "read_policy_pin", "MANIFEST_REL", "PIN_REL", "DRIFT_REL", "HEX64"]
 
 MANIFEST_REL = pathlib.Path("experiments/harness/llm_uniformity.json")
 PIN_REL = pathlib.Path("experiments/harness/uniformity_policy_pin.py")
 DRIFT_REL = pathlib.Path("experiments/harness/check_snapshot_drift.py")
-_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+HEX64 = re.compile(r"[0-9a-f]{64}")   # a sha256 hex digest; always used with fullmatch
 
 
 def _package_root() -> pathlib.Path:
@@ -53,7 +53,7 @@ def read_policy_pin(path: pathlib.Path) -> str:
         if any(isinstance(t, ast.Name) and t.id == "APPROVED_POLICY_SHA256" for t in targets):
             v = node.value
             values.append(v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else None)
-    if len(values) != 1 or values[0] is None or not _HEX64.match(values[0]):
+    if len(values) != 1 or values[0] is None or not HEX64.fullmatch(values[0]):
         raise CheckInputError("the policy pin file must assign APPROVED_POLICY_SHA256 exactly once, to a literal "
                               "64-hex string")
     return values[0]

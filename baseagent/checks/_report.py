@@ -17,7 +17,7 @@ from typing import Iterable, Optional
 from baseagent._version import __version__
 
 __all__ = ["CheckFinding", "CheckReport", "verdict_for", "HALT", "CONDITIONAL_PASS", "PASS", "SEVERITIES",
-           "EXIT_PASS", "EXIT_HALT", "EXIT_USAGE", "EXIT_CONDITIONAL", "exit_code_for", "emit", "REPORT_SCHEMA"]
+           "EXIT_PASS", "EXIT_HALT", "EXIT_USAGE", "EXIT_CONDITIONAL", "exit_code_for", "emit", "note", "REPORT_SCHEMA"]
 
 HALT = "HALT"
 CONDITIONAL_PASS = "CONDITIONAL_PASS"

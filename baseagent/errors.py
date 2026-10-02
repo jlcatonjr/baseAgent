@@ -24,8 +24,9 @@ class SchemaError(BaseAgentError):
 
 
 class CheckInputError(BaseAgentError):
-    """A check runner's input is missing or unusable: an unreadable or non-JSON file, no manifest path and no
-    repository checkout to default from, or `--live` outside a repository checkout.
+    """A check runner's input is missing or unusable: an unreadable or non-JSON file, or no manifest path and no
+    repository checkout to default from. (`drift --live` outside a checkout is not this error: it is reported as a
+    HIGH `live-unavailable` finding.)
 
     FATAL to that runner invocation: the runner reports it as a HIGH finding (HALT) and exits 1; an input that could
     not be checked is never reported as clean."""

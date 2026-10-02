@@ -21,15 +21,13 @@ import argparse
 import hashlib
 import json
 import pathlib
-import re
 from typing import Optional
 
 from baseagent.checks._report import CheckFinding, emit, note
-from baseagent.checks._repo import MANIFEST_REL, PIN_REL, find_repo, read_policy_pin
+from baseagent.checks._repo import HEX64, MANIFEST_REL, PIN_REL, find_repo, read_policy_pin
 from baseagent.checks._schema import iter_errors, load_schema
 from baseagent.errors import CheckInputError, SchemaError
 
-_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -88,9 +86,10 @@ def run(path: Optional[str], pin: Optional[str]) -> int:
 
 
 def main(argv: Optional[list] = None) -> int:
-    args = _parser().parse_args(argv)
-    if args.pin is not None and not _HEX64.match(args.pin):
-        _parser().error("--pin must be 64 lowercase hex characters")
+    parser = _parser()
+    args = parser.parse_args(argv)
+    if args.pin is not None and not HEX64.fullmatch(args.pin):
+        parser.error("--pin must be 64 lowercase hex characters")
     note(f"manifest check (offline, no key); baseagent at {pathlib.Path(__file__).resolve().parent.parent}")
     try:
         return run(args.path, args.pin)
