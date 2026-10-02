@@ -6,7 +6,8 @@ harness's frozen snapshots of 30 September (results/pricing/snapshots_20260930/,
 and the OpenRouter price list fetched to results/pricing/ (kept for reference). Latencies are Jim's measurements
 (baseAgent 7cc1600: Projects/LLMWorkflowReliabilityABM/09-cost-estimate.md). v0.7: the roster of 30 September. v0.8:
 gemma-3-27b in the roster; the screen at both temperatures and the temperature-zero robustness cells in every chat
-model's core. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md and results/parts_bcd_numbers.json."""
+model's core. v0.9: the protocol ceiling also stated with the retry allowance. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
+and results/parts_bcd_numbers.json."""
 import os, re, sys, json, gzip, math, statistics as st
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, 'sim'))
@@ -254,11 +255,11 @@ open_w = [l for l in roster if SLOT[l].startswith('open weights')]
 roster_names = (f"four open-weights models ({', '.join(open_w[:-1])} and {open_w[-1]}), gpt-4o-mini as the small "
                 f"closed model, claude-haiku-4.5 as the inexpensive frontier model, and jev-1.13")
 tot = lambda labs, k: sum(per[l][k][1] for l in labs)                                        # noqa: E731
-ros = ["| Models | Total, ZI-C's spread | Total, twice that | Total at the protocol ceiling | Left of $10,000 at twice that |",
-       "|---|---|---|---|---|"]
+ros = ["| Models | Total, ZI-C's spread | Total, twice that | Total at the protocol ceiling | The ceiling with the 5% retry allowance | Left of $10,000 at twice that |",
+       "|---|---|---|---|---|---|"]
 for name, labs in ((f"The roster ({len(roster)} models)", roster),):
     ros.append(f"| {name} | {usd(tot(labs, 'core1'))} | {usd(tot(labs, 'core2'))} | {usd(tot(labs, 'ceiling'))} | "
-               f"{usd(BUDGET - tot(labs, 'core2'))} |")
+               f"{usd(tot(labs, 'ceiling') * (1 + RETRY))} | {usd(BUDGET - tot(labs, 'core2'))} |")
 roster_table = "\n".join(ros)
 _ext = [f"about {usd(per[l]['ext'][1])} for {l}" for l in roster]
 ext_note = (f"The optional extensions add about {K(ext_calls)} calls and {M(ext_tok)} million input tokens per model: "
@@ -300,13 +301,14 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Kevin's five decisions | Kevin | made 29 September |",
        "| Model backends, metadata channel, decisions-only prompt passing (harness-a12-v1) | Jim | delivered 29 September |",
        "| Re-pin to harness-a12-v1 (v9), repairs after rounds 6 and 7 (v10, v11), control runs rerun each time | Claude | done 29 to 30 September |",
-       "| The decisions of 30 September and 1 October: parameters, roster, exceptions, temperature, gemma-3-27b, interim pin, R28 | Jim, Kevin | made 30 September and 1 October |",
+       "| The decisions of 30 September and 1 October: parameters, roster, exceptions, temperature, gemma-3-27b, interim pins, R28, robustness labels, failed-screen rules, argmax check, reserve margin, close_t0_screen | Jim, Kevin | made 30 September and 1 October |",
        "| Snapshots for the roster, backend fixes at the source, sealed backends, later hardening | Jim | delivered 30 September and 1 October (main) |",
        "| Red-team round 8 | Kevin, Claude | held (30 September) |",
        "| Production layer moved into the harness and converged | Jim | done 30 September and 1 October |",
-       "| Approval of Parts A to D | Jim, John | Jim: v2.8 and v0.7 approved 30 September; John: his |",
-       "| Review of v2.9 and v0.8; tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | Jim's estimate |",
-       "| Re-pin to harness-a12-v2, configuration v12, control runs rerun, robustness labels in the analysis | Claude | about a day after the tag |",
+       "| Approval of Parts A to D | Jim, John | Jim: v2.9 and v0.8 approved 1 October; John: his |",
+       "| Robustness labels and the decisions-only argmax check in the analysis | Claude | done 1 October (v3.0) |",
+       "| Tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | Jim's estimate |",
+       "| Re-pin to harness-a12-v2, configuration v12, control runs rerun | Claude | about a day after the tag |",
        "| Runs in parallel (D1) | Jim | from the providers' rate limits |",
        "| Analysis hash recorded; final comparator block | Claude | under a day |",
        "| Screen, pilot and plan, per model | Kevin, Claude | hours of machine time (D1) |",
@@ -315,7 +317,7 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Paper | John | John's estimate |"]
 calendar_table = "\n".join(cal)
 
-subs = dict(DATE='2026-10-01', RETRY_PCT=f'{round(100 * RETRY)}%', PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
+subs = dict(DATE='2026-10-02', RETRY_PCT=f'{round(100 * RETRY)}%', PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
             JEV_CHECKED=f"{jev_prompts:,}", OVER_U=f"{ls_u[0]} of {ls_u[1]:,} ({100 * ls_u[0] / ls_u[1]:.1f}%)",
             OVER_FG=f"{fg[0]} of {fg[1]} ({100 * fg[0] / fg[1]:.0f}%)", MAX_CORE_C=f"{max_core_c:,}",
             OVER_CAP=f"{over_cap[0]} of {over_cap[1]}",
