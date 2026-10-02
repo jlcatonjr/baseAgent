@@ -145,7 +145,7 @@ mod ba_augmented {
         if !ON.load(Ordering::Relaxed) || n == 0 { return rule; }
         let mut line = format!("ASK {n} {tag}");
         for v in feats { line.push_str(&format!(" {v}")); }
-        println!("{line}");
+        println!("{line} rule {rule}"); // rule pick: host accuracy score only, never prompted
         io::stdout().flush().ok();
         let mut resp = String::new();
         if io::stdin().lock().read_line(&mut resp).unwrap_or(0) == 0 { return rule; }

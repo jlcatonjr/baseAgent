@@ -13,6 +13,11 @@ Statistics
                         cell share a seed/world and are not independent)
   - axis effect tests = permutation tests on cell-level format_ok (label shuffles within a block/model)
   - multiplicity      = Benjamini-Hochberg within each test family (substrate, language, tooling, regime)
+  - accuracy          = pooled sum(acc_agree_i) / sum(acc_n_i) over cells that carry the 2026-10-02 accuracy fields
+                        (wasm/demo/decision-accuracy.mjs), with the chance baseline and a cell bootstrap CI. Computed
+                        last, from its own RNG, so adding it leaves every format_ok figure unchanged. Rows written
+                        before those fields existed carry a legacy `accuracy` (schelling = format_ok, others null)
+                        and are not counted.
 
 Usage: python3 experiments/battery/battery_significance.py [--repo PATH] [--boot N] [--perm N]
 Writes: Projects/LLMWorkflowReliabilityABM/data/battery-significance-analysis.json
@@ -112,11 +117,44 @@ def load_block(inloop, seam, regime, exclude_contaminated=True):
                 "prompt_tokens_mean": r.get("prompt_tokens_mean"),
                 "completion_tokens_sum": r.get("completion_tokens_sum"),
                 "parser_version": r.get("parser_version"),
+                **acc_fields(r),
             })
         for m in take:
             prov[m] = dname
         claimed |= take
     return cells, prov
+
+
+def acc_fields(r):
+    """The accuracy counts of one row, or zeros when the row predates them (see the module docstring)."""
+    n = r.get("acc_n")
+    if not isinstance(n, int) or n <= 0:
+        return {"acc_n": 0, "acc_agree": 0, "acc_chance": None}
+    agree = r.get("acc_agree")
+    if not isinstance(agree, int):
+        agree = int(round((r.get("accuracy") or 0.0) * n))
+    return {"acc_n": n, "acc_agree": agree, "acc_chance": r.get("accuracy_chance")}
+
+
+def pooled_acc(cs):
+    """-> (accuracy, chance, decisions, cells) over the cells that carry accuracy, or Nones when none do."""
+    cs = [c for c in cs if c["acc_n"] > 0]
+    n = sum(c["acc_n"] for c in cs)
+    if not n:
+        return None, None, 0, 0
+    chance = sum(c["acc_chance"] * c["acc_n"] for c in cs if c["acc_chance"] is not None) / n
+    return sum(c["acc_agree"] for c in cs) / n, chance, n, len(cs)
+
+
+def boot_ci_acc(cs, rng, B):
+    cs = [c for c in cs if c["acc_n"] > 0]
+    if len(cs) < 2:
+        return None
+    agree = np.array([c["acc_agree"] for c in cs], dtype=float)
+    n = np.array([c["acc_n"] for c in cs], dtype=float)
+    idx = rng.integers(0, len(cs), size=(B, len(cs)))
+    est = agree[idx].sum(1) / n[idx].sum(1)
+    return [float(np.percentile(est, 2.5)), float(np.percentile(est, 97.5))]
 
 
 def pooled(cs):
@@ -359,6 +397,8 @@ def main():
     power = {}
     for m in ("llama-3.1-8b", "gpt-5-nano"):
         cs = [c for c in blocks[("sugarscape", "contentless")] if c["model"] == m]
+        if not cs:   # a partial results tree (e.g. a smoke run) may lack this model
+            continue
         f = np.array([c["fok"] for c in cs])
         lab = np.array([c["substrate"] for c in cs])
         power[m] = {}
@@ -373,6 +413,33 @@ def main():
     out["power_sugarscape_contentless_substrate"] = {
         "method": "shift one random substrate by d; permutation test (300 perms); p<0.05; 300 replicates; seed 20261002",
         "power": power}
+
+    # --- accuracy (2026-10-02 definition; wasm/demo/decision-accuracy.mjs). Own RNG, computed last: see docstring.
+    arng = np.random.default_rng(20261003)
+    acc_out = {"definition": "share of valid picks inside the decision's optimal set; schelling/sugarscape/dga = "
+                             "the rule's optimal set, zi = TAKE agreement (only when a strictly profitable quote "
+                             "stands); chance = mean |optimal|/n over the same decisions",
+               "kind": {"schelling": "rule", "sugarscape": "rule", "dga": "rule", "zi": "take"},
+               "blocks": {}, "regime": {}}
+    for (s, g), cells in blocks.items():
+        key = f"{s}|{g}"
+        acc_out["blocks"][key] = {}
+        for m in MODELS:
+            cs = [c for c in cells if c["model"] == m]
+            a, ch, n, k = pooled_acc(cs)
+            acc_out["blocks"][key][m] = None if a is None else {
+                "accuracy": r4(a), "chance": r4(ch), "lift": r4(a - ch),
+                "ci95": [r4(x) for x in boot_ci_acc(cs, arng, args.boot) or []] or None,
+                "decisions": n, "n_cells": k, "cells_without_accuracy": len(cs) - k}
+    for s in SEAMS:
+        for m in MODELS:
+            ai, chi, ni, _ = pooled_acc([c for c in blocks[(s, "informed")] if c["model"] == m])
+            ac, chc, nc, _ = pooled_acc([c for c in blocks[(s, "contentless")] if c["model"] == m])
+            if ai is not None and ac is not None:
+                acc_out["regime"][f"{s}|{m}"] = {"contentless": r4(ac), "informed": r4(ai), "delta": r4(ai - ac),
+                                                 "chance_contentless": r4(chc), "chance_informed": r4(chi)}
+    acc_out["cells_with_accuracy"] = sum(1 for cells in blocks.values() for c in cells if c["acc_n"] > 0)
+    out["accuracy"] = acc_out
 
     run_cells = sum(len(load_block(inloop, s, g, exclude_contaminated=False)[0]) for (s, g) in SOURCES)
     out["totals"] = {

@@ -85,6 +85,8 @@ export async function runJuliaWasm(seam, seed, ticks, backend, { toolMode = "too
     metric: (METRIC[seam] || ((s) => JSON.stringify(s)))(scalars),
     backendCalls: c.backendCalls || 0, llmCalls: c.llmCalls || 0,
     llmAccepted: c.llmAccepted || 0, fallbacks: c.fallbacks || 0,
+    // accuracy counters (wasm/demo/decision-accuracy.mjs); absent when no valid pick had a defined optimum
+    accN: c.accN || 0, agree: c.agree || 0, chanceSum: c.chanceSum || 0,
   };
 }
 

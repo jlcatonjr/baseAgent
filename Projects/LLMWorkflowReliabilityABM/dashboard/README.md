@@ -15,6 +15,15 @@ dashboard for the LLM × substrate reliability battery. Open it directly in a br
 - **Token usage** (cross-seam) — `context_fraction = prompt_tokens / context_window` per prompt family ×
   model, the input-token table, and live cumulative token totals (report #15).
 
+A **Measure** switch (format_ok | accuracy) applies to Reliability, Heatmap and Prompt taxonomy.
+**accuracy** = of the valid picks whose decision has a defined optimal set, the share inside it, shown with
+its chance level (what a uniform-random valid pick scores on the same decisions) and n (scored decisions).
+schelling, sugarscape and dga score agreement with the rule's optimal set; zi scores agreement with Kevin's
+TAKE strategy, only on decisions where a strictly profitable quote stands. The hosts score it from 2026-10-02
+(`wasm/demo/decision-accuracy.mjs`); every published cell predates that, so the switch shows "not measured"
+until the battery is rerun. Rows from before 2026-10-02 carry a legacy `accuracy` field (schelling =
+format_ok, others null) that the aggregator ignores.
+
 The seam selector applies to the per-seam views (Reliability, Heatmap) and is hidden on the cross-seam
 views (Prompt taxonomy, Token usage). Seam badges: "both arms" (both regimes ≥1000 cells), "partial"
 (some cells), "contentless only", "pending".
@@ -22,7 +31,8 @@ views (Prompt taxonomy, Token usage). Seam badges: "both arms" (both regimes ≥
 ## Data
 The HTML embeds its data inline, so it is standalone. The same aggregated data is committed alongside
 for reproducibility / re-use:
-- `data/reliability-two-regime.json` — pooled `format_ok` (+ per-substrate heatmap, cell counts) per
+- `data/reliability-two-regime.json` — pooled `format_ok` (+ per-substrate heatmap, cell counts) and the
+  accuracy fields (`acc`, `acc_n`, `acc_cells`, `chance`, `heat_acc`; null until measured) per
   (seam × regime × model), node path, temperature 0, v1-strict parser, 1,375 cells per block. The zi and dga
   contentless data come from earlier port versions (report #16 §2.3). The defects found in report #16 v1 were
   rerun and fixed in v2 (Appendix A): the julia-wasm contentless prompt, and the old parser, temperature 0.7 and

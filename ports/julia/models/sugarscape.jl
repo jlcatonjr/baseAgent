@@ -58,7 +58,7 @@ function ba_augmented_pick_desc(n::Int, rule::Int, tag::String, feats::Vector{In
     (!_BA_AUG[] || n <= 0) && return rule
     print("ASK $n $tag")
     for v in feats; print(" $v"); end
-    println(); flush(stdout)
+    println(" rule $rule"); flush(stdout)   # rule pick (0-based wire): host accuracy score only, never prompted
     line = readline(stdin)
     isempty(line) && return rule
     v = tryparse(Int, strip(line))

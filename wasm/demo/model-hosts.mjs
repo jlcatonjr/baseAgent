@@ -7,6 +7,7 @@
 // Action protocol (guest ⇄ host): "m X Y" move, "b P"/"a P" post bid/ask (int price), "d" die, "s" stay.
 // Shared by the node driver and the in-browser viewer. Browser-safe (no node built-ins).
 import { wasiImports } from "../harness/wasi-stub.mjs";
+import { scoreDecision } from "./decision-accuracy.mjs";
 
 export function mulberry32(s) {
   return () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
@@ -193,7 +194,11 @@ function seamDecideDescribed(itemsFor) {
     const candidates = items.map((it) => it.action);
     const lines = ["Choose ONE option. Reply with ONLY the integer index of your choice.", "index: description"];
     items.forEach((it, k) => lines.push(`${k}: ${it.desc}`));
-    return { prompt: lines.join("\n"), candidates, ruleIndex: candidates.indexOf(ruleAction) };
+    const ruleIndex = candidates.indexOf(ruleAction);
+    // accuracy: the rule's tied winners are the options whose described features equal the rule pick's
+    // (decision-accuracy.mjs). desc is a pure function of the features, so it serves as their key.
+    return { prompt: lines.join("\n"), candidates, ruleIndex,
+             accuracy: { kind: "described", n: candidates.length, ruleIndex, features: items.map((it) => it.desc) } };
   };
 }
 
@@ -235,6 +240,14 @@ function compute({ width = 30, height = 30, seed = 42, density = 0.80, work = 0 
     setWork(w) { ctx.params.work = w; },
     tick(stepFn) { for (let i = 0; i < agents.length; i++) { ctx.cur = i; stepFn(); } return { sink: world.sink, sinkCalls: world.sinkCalls }; },
   };
+}
+
+// Per-run accuracy counters on ctx (accN / agree / chanceSum), scored only for VALID picks; a decision
+// with no accuracy spec (or an undefined optimal set) is not counted. See decision-accuracy.mjs.
+function scoreAccuracy(ctx, spec, choice) {
+  if (!spec) return;
+  if (ctx.accN === undefined) { ctx.accN = 0; ctx.agree = 0; ctx.chanceSum = 0; }
+  scoreDecision(ctx, spec, choice);
 }
 
 // -- shared capability host (the guest binds these; Model.ask is the per-model policy) ------------
@@ -283,6 +296,7 @@ function makeImports(ctx, agents, world, policy) {
         const v = parseIntInRangeStrict(vraw, lo, hi);
         if (v == null) { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
         ctx.llmAccepted = (ctx.llmAccepted || 0) + 1;
+        scoreAccuracy(ctx, d.accuracy, v);
         return d.actionFor(v);
       }
       if (!Array.isArray(d.candidates) || !d.candidates.length) return rule;
@@ -299,6 +313,7 @@ function makeImports(ctx, agents, world, policy) {
       const p = parseIndexStrict(raw, nOpt);           // v1-strict (was first-int-anywhere regex)
       if (p === "") { ctx.fallbacks = (ctx.fallbacks || 0) + 1; return rule; }
       ctx.llmAccepted = (ctx.llmAccepted || 0) + 1;
+      scoreAccuracy(ctx, d.accuracy, parseInt(p, 10));
       return d.candidates[parseInt(p, 10)];
     }
   }
@@ -364,7 +379,10 @@ function schelling({ width = 30, height = 30, seed = 42, density = 0.80, thresho
         + `0: STAY (fraction ${tot ? (s / tot).toFixed(2) : "1.00"})\n`
         + empties.map((c, k) => `${k + 1}: move (fraction ${fracAt(c).toFixed(2)})`).join("\n");
     }
-    return { prompt, candidates, ruleIndex: candidates.indexOf(ruleAction) };
+    const ruleIndex = candidates.indexOf(ruleAction);
+    // accuracy: the rule stays iff happy (ruleIndex 0), else moves to a random empty (any move option;
+    // ruleIndex -1 when its cell is beyond the 8 listed). See decision-accuracy.mjs.
+    return { prompt, candidates, ruleIndex, accuracy: { kind: "schelling", n: candidates.length, ruleIndex } };
   };
   const segregation = () => { let sum = 0, c = 0; for (const a of agents) { const [s, o] = world.census(a); if (s + o) { sum += s / (s + o); c++; } } return round(c ? sum / c : 0); };
   return spatial({ kind: "schelling", W, H, agents, ctx, world, policy, seed,
@@ -462,7 +480,9 @@ function zi({ seed = 0, ceiling = 200, periodTicks = 200, quiescence = 8 } = {})
     const hi = a.role === "buyer" ? a.val : ceiling;
     const side = a.role === "buyer" ? "b" : "a";
     const prompt = auctionPricePrompt(a.role, market.bestBid(), market.bestAsk(), ceiling, lo, hi);
-    return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction };
+    // accuracy: TAKE agreement (decision-accuracy.mjs) — defined only when a strictly profitable quote stands.
+    return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction,
+             accuracy: { kind: "take", role: a.role, lo, hi, bestBid: market.bestBid(), bestAsk: market.bestAsk() } };
   };
   const mean = (arr) => (arr.length ? arr.reduce((p, q) => p + q, 0) / arr.length : NaN);
   return {
@@ -683,7 +703,9 @@ function cdaWorld({ seed = 0, strategy = "ZI-C", values, costs, ceiling = 200, q
     const lo = a.role === "buyer" ? 1 : a.val, hi = a.role === "buyer" ? a.val : ceiling;
     const side = a.role === "buyer" ? "b" : "a";
     const prompt = auctionPricePrompt(a.role, market.bestBid(), market.bestAsk(), ceiling, lo, hi);
-    return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction };
+    // accuracy: TAKE agreement (decision-accuracy.mjs) — defined only when a strictly profitable quote stands.
+    return { prompt, valueRange: [lo, hi], actionFor: (v) => `${side} ${v}`, ruleAction,
+             accuracy: { kind: "take", role: a.role, lo, hi, bestBid: market.bestBid(), bestAsk: market.bestAsk() } };
   };
 
   const endPeriod = (stop) => {

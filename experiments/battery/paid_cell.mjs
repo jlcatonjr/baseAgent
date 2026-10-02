@@ -13,6 +13,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeLedger, makeBackend, BATTERY_MODELS } from "./openrouter_backend.mjs";
 import { runWasmCell, assertCdaSeamStrategy } from "./wasm_cell.mjs";
+import { ACCURACY_KIND } from "../../wasm/demo/decision-accuracy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -71,7 +72,8 @@ try {
   } else if (SUB === "julia-wasm") {
     const { runJuliaWasm } = await import(pathToFileURL(resolve(HERE, "julia_wasm_host.mjs")).href);
     const r = await runJuliaWasm(SEAM, SEED, TICKS, backend, { promptMode: PROMPT_MODE, contentless: CONTENTLESS });
-    result = { metric: primaryMetric(r.scalars), calls: r.backendCalls, accepted: r.llmAccepted, agree: r.agree };
+    result = { metric: primaryMetric(r.scalars), calls: r.backendCalls, accepted: r.llmAccepted,
+               accN: r.accN, agree: r.agree, chanceSum: r.chanceSum };
   } else {   // native compiled + endojs-native — stdio-mediated
     const na = await import(pathToFileURL(resolve(HERE, "native_augmented_host.mjs")).href);
     const reg = (na.NATIVE_AUGMENTED[SUB] || {})[SEAM];
@@ -80,25 +82,26 @@ try {
     const cmd = cmdIsPath ? resolve(ROOT, reg.cmd) : reg.cmd;
     const pre = reg.pre.map((p) => (p.includes("/") ? resolve(ROOT, p) : p));
     const r = await na.runNativeAugmented(cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
-    result = { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures, agree: r.agree };
+    result = { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
+               accN: r.accN, agree: r.agree, chanceSum: r.chanceSum };
   }
 } catch (e) { result = { error: String(e).slice(0, 120) }; }
 
 // LLM performance measures (free — derived from counters the run already tracks, no extra LLM calls):
 //   format_ok  = valid in-range picks / LLM calls that reached the backend (faithfulness).
 //   reliability ≡ format_ok (candidates are pre-filtered legal; parser enforces [0,n)).
-//   accuracy   = of the valid picks, fraction matching the rule's OPTIMAL. Seam-defined (mirrors
-//     run_inloop._rates): schelling ≡ format_ok (random rule → any legal pick agrees); sugarscape =
-//     agree/accepted (Rule-M argmax, needs the driver's `agree` count); zi/dga = null (not yet defined).
+//   accuracy   = of the valid picks whose decision has a defined optimal set, the share inside it; scored
+//     host-side by wasm/demo/decision-accuracy.mjs (schelling/sugarscape/dga: the rule's optimal set;
+//     zi/cda: TAKE agreement, defined only when a strictly profitable quote stands). acc_n = its
+//     denominator; accuracy_chance = the mean |optimal|/n over the same decisions (a uniform-random valid
+//     pick's expected score; acc_agree = the raw count of agreeing picks). accuracy and accuracy_chance are null
+//     when no scored decision occurred.
 const acc = result.accepted ?? 0, llmc = ledger.calls;
 const format_ok = llmc > 0 ? +(acc / llmc).toFixed(4) : null;
-let accuracy = null;
-if (SUB && format_ok !== null) {
-  accuracy = (SEAM_OF() === "schelling") ? format_ok
-    : (SEAM_OF() === "sugarscape" && result.agree != null && acc > 0) ? +(result.agree / acc).toFixed(4)
-    : null;
-}
-function SEAM_OF() { return SEAM; }
+const accN = result.accN ?? 0;
+const accuracy = accN > 0 ? +((result.agree ?? 0) / accN).toFixed(4) : null;
+const accuracy_chance = accN > 0 ? +((result.chanceSum ?? 0) / accN).toFixed(4) : null;
+const accuracy_kind = SEAM === "cda" ? "take" : (ACCURACY_KIND[SEAM] ?? null);
 // Context-bloat metric: input-token stats for this cell (from usage.prompt_tokens, collected in the
 // ledger). context_fraction = prompt_tokens / model contextWindow. jev has no chat window -> null.
 const pt = ledger.ptoks || [], ct = ledger.ctoks || [];
@@ -116,7 +119,7 @@ console.log(JSON.stringify({
   substrate: SUB, model: MODELKEY, seed: SEED, seam: SEAM, prompt_mode: PROMPT_MODE, prompt_regime: PROMPT_REGIME, parser_version: "v1-strict",
   metric: result.metric ?? null, calls: result.calls ?? 0, accepted: acc,
   llm_calls: llmc, cost: +ledger.spent.toFixed(8), denied: ledger.denied,
-  format_ok, reliability: format_ok, accuracy,
+  format_ok, reliability: format_ok, accuracy, acc_n: accN, acc_agree: result.agree ?? 0, accuracy_chance, accuracy_kind,
   prompt_tokens_mean: ptMean, prompt_tokens_max: ptMax, prompt_tokens_p95: ptP95, prompt_tokens_n: pt.length,
   prompt_tokens_sum: ptSum, completion_tokens_sum: ctSum, completion_tokens_mean: ctMean, completion_tokens_max: ctMax,
   total_tokens: ptSum + ctSum,
@@ -136,5 +139,5 @@ async function runWasm(dir) {   // the shared runner (wasm_cell.mjs) — same ho
     worldOpts: { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS, ...(SEAM === "cda" ? { strategy: STRATEGY } : {}) } });
   const c = world.ctx;
   return { metric: last ? primaryMetric(last.scalars) : null, calls: c.backendCalls || 0, accepted: c.llmAccepted || 0,
-           captures: c.captures, fallbacks: c.fallbacks || 0 };
+           captures: c.captures, fallbacks: c.fallbacks || 0, accN: c.accN || 0, agree: c.agree || 0, chanceSum: c.chanceSum || 0 };
 }

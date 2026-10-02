@@ -50,6 +50,13 @@ Aggregation per (seam, regime, model):
     or null when there are none.
   * pooled[model] is null when the model has no usable cells.
   * block "cells" = total usable cells across all models & substrates.
+  * accuracy (2026-10-02; wasm/demo/decision-accuracy.mjs), over the SAME usable cells, counting only
+    rows that carry the accuracy fields (acc_fields in battery_significance.py):
+      pooled[model].acc    = sum(acc_agree) / sum(acc_n);  .acc_n = decisions;  .acc_cells = cells
+      pooled[model].chance = acc_n-weighted mean accuracy_chance (uniform-random valid pick)
+      heat_acc[substrate][model] = the same pooled accuracy, or null
+      block "acc_cells" = cells carrying accuracy; top-level "acc_kind" = rule | take per seam.
+    Every accuracy field is null / 0 until the battery is rerun with the accuracy-scoring hosts.
 
 token-usage.json:
   * windows / input_tokens / context_fraction come from the committed
@@ -93,7 +100,7 @@ HEAT_SUBSTRATES = [s for s in SUBSTRATES if s != "python-native"]
 # Source mapping and known-contaminated substrates are shared with battery_significance.py, so the
 # dashboard and report #16 always aggregate the same cells.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from battery_significance import SOURCES, CONTAMINATED  # noqa: E402
+from battery_significance import SOURCES, CONTAMINATED, acc_fields  # noqa: E402
 
 # token-bearing live dirs feeding the token-usage "live" cumulative totals
 TOKEN_LIVE_DIRS = ["paid-zi-nodeup", "paid-dga-nodeup",
@@ -152,6 +159,18 @@ def pooled(acc):
     return round(w / c, 4), n
 
 
+# accuracy kind per seam (wasm/demo/decision-accuracy.mjs ACCURACY_KIND)
+ACC_KIND = {"schelling": "rule", "sugarscape": "rule", "dga": "rule", "zi": "take"}
+
+
+def acc_summary(a):
+    """a = [agree, acc_n, chance*acc_n, cells] -> the pooled accuracy fields (null when no scored decision)."""
+    agree, n, chance_w, cells = a
+    if n <= 0:
+        return {"acc": None, "acc_n": 0, "acc_cells": 0, "chance": None}
+    return {"acc": round(agree / n, 4), "acc_n": n, "acc_cells": cells, "chance": round(chance_w / n, 4)}
+
+
 def build_reliability(inloop):
     d = {}
     for seam in SEAMS:
@@ -161,6 +180,9 @@ def build_reliability(inloop):
             # per model accumulator and per (substrate,model) accumulator
             bym = {m: [0.0, 0, 0] for m in MODELS}
             heat = {s: {m: [0.0, 0, 0] for m in MODELS} for s in HEAT_SUBSTRATES}
+            # accuracy accumulators: [agree, acc_n, chance * acc_n, cells]
+            accm = {m: [0, 0, 0.0, 0] for m in MODELS}
+            acch = {s: {m: [0, 0, 0.0, 0] for m in MODELS} for s in HEAT_SUBSTRATES}
             claimed = set()           # models already sourced from an earlier dir
             for dname in dirs:
                 path = os.path.join(inloop, dname, "runs.jsonl")
@@ -191,6 +213,13 @@ def build_reliability(inloop):
                         heat[s][m][0] += fok * lc
                         heat[s][m][1] += lc
                         heat[s][m][2] += 1
+                    a = acc_fields(r)
+                    if a["acc_n"] > 0:
+                        for acc_acc in [accm[m]] + ([acch[s][m]] if s in acch else []):
+                            acc_acc[0] += a["acc_agree"]
+                            acc_acc[1] += a["acc_n"]
+                            acc_acc[2] += (a["acc_chance"] or 0.0) * a["acc_n"]
+                            acc_acc[3] += 1
                     seen_here.add(m)
                 claimed |= take
             # emit
@@ -198,7 +227,7 @@ def build_reliability(inloop):
             total_cells = 0
             for m in MODELS:
                 fok, n = pooled(bym[m])
-                pooled_out[m] = None if fok is None else {"fok": fok, "n": n}
+                pooled_out[m] = None if fok is None else {"fok": fok, "n": n, **acc_summary(accm[m])}
                 total_cells += bym[m][2]
             heat_out = {}
             for s in SUBSTRATES:
@@ -209,9 +238,12 @@ def build_reliability(inloop):
                     else:
                         fok, _ = pooled(heat[s][m])
                         heat_out[s][m] = fok
-            d[key] = {"pooled": pooled_out, "heat": heat_out, "cells": total_cells}
+            heat_acc = {s: {m: (None if s == "python-native" else acc_summary(acch[s][m])["acc"])
+                            for m in MODELS} for s in SUBSTRATES}
+            d[key] = {"pooled": pooled_out, "heat": heat_out, "cells": total_cells,
+                      "heat_acc": heat_acc, "acc_cells": sum(accm[m][3] for m in MODELS)}
     return {"seams": SEAMS, "models": MODELS, "langs": LANGS,
-            "substrates": SUBSTRATES, "d": d}
+            "substrates": SUBSTRATES, "acc_kind": ACC_KIND, "d": d}
 
 
 def build_tokens(inloop, backfill):

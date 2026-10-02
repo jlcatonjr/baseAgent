@@ -59,7 +59,7 @@ function ba_augmented_pick_ctx(n::Int, rule::Int, ctx::Vector{Float64})::Int
     for v in ctx
         print(@sprintf(" %.4f", v))
     end
-    println(); flush(stdout)
+    println(" rule $rule"); flush(stdout)   # rule pick (0-based wire): host accuracy score only, never prompted
     line = readline(stdin)
     isempty(line) && return rule                       # EOF -> fail closed
     v = tryparse(Int, strip(line))

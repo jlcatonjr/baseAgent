@@ -10,7 +10,9 @@
  * WASM guests via the `model-access` seam.
  *
  * Wire protocol (line-oriented; in --augmented mode the trace is NOT streamed to stdout, so stdout
- * carries only these lines):
+ * carries only these lines; the rich-context and described variants below end their line with
+ * " rule <k>", the rule's own pick, which the host strips before prompting and uses only to score
+ * accuracy — wasm/demo/decision-accuracy.mjs):
  *     binary -> host:  "ASK <n>\n"     n = number of legal options; the agent will use an index in [0,n)
  *     host -> binary:  "<idx>\n"       0 <= idx < n to choose that option; -1 or anything unparseable /
  *                                      out-of-range / EOF  => the binary uses the RULE (fail-closed)
@@ -51,7 +53,7 @@ static int ba_augmented_pick_ctx(int n, int rule_pick, const double *ctx) {
     if (!BA_AUGMENTED || n <= 0) return rule_pick;
     printf("ASK %d", n);
     for (int i = 0; i < n; ++i) printf(" %.4f", ctx[i]);
-    printf("\n");
+    printf(" rule %d\n", rule_pick);   /* the rule's own pick, for the host's accuracy score (never prompted) */
     fflush(stdout);
     char buf[64];
     if (!fgets(buf, sizeof buf, stdin)) return rule_pick;
@@ -98,7 +100,7 @@ static int ba_augmented_pick_desc(int n, int rule_idx, const char *tag, const in
     if (!BA_AUGMENTED || n <= 0) return rule_idx;
     printf("ASK %d %s", n, tag);
     for (int i = 0; i < n * nf; ++i) printf(" %d", feats[i]);
-    printf("\n"); fflush(stdout);
+    printf(" rule %d\n", rule_idx); fflush(stdout);   /* rule pick, for the host's accuracy score only */
     char buf[64];
     if (!fgets(buf, sizeof buf, stdin)) return rule_idx;
     char *end = NULL;

@@ -35,59 +35,59 @@
   "model_provenance": {
    "schelling|contentless": {
     "llama-3.1-8b": "paid-schelling-llama-t0-minimal",
-    "qwen-2.5-7b": "paid-schelling-clean-minimal-t0",
     "mistral-nemo": "paid-schelling-clean-minimal-t0",
+    "qwen-2.5-7b": "paid-schelling-clean-minimal-t0",
     "gpt-5-nano": "paid-schelling-clean-minimal-v1",
     "jev-1.13": "paid-schelling-clean-minimal-v1"
    },
    "schelling|informed": {
     "llama-3.1-8b": "paid-schelling-llama-t0-rich",
-    "qwen-2.5-7b": "paid-schelling-clean-rich-t0",
-    "mistral-nemo": "paid-schelling-clean-rich-t0",
     "gpt-5-nano": "paid-schelling-clean-rich-t0",
-    "jev-1.13": "paid-schelling-clean-rich-t0"
+    "jev-1.13": "paid-schelling-clean-rich-t0",
+    "mistral-nemo": "paid-schelling-clean-rich-t0",
+    "qwen-2.5-7b": "paid-schelling-clean-rich-t0"
    },
    "zi|contentless": {
-    "mistral-nemo": "paid-zi-v1",
-    "jev-1.13": "paid-zi-v1",
-    "qwen-2.5-7b": "paid-zi-v1",
     "gpt-5-nano": "paid-zi-v1",
-    "llama-3.1-8b": "paid-zi-v1"
+    "qwen-2.5-7b": "paid-zi-v1",
+    "jev-1.13": "paid-zi-v1",
+    "llama-3.1-8b": "paid-zi-v1",
+    "mistral-nemo": "paid-zi-v1"
    },
    "zi|informed": {
-    "mistral-nemo": "paid-zi-nodeup",
-    "jev-1.13": "paid-zi-nodeup",
-    "qwen-2.5-7b": "paid-zi-nodeup",
     "gpt-5-nano": "paid-zi-nodeup",
-    "llama-3.1-8b": "paid-zi-nodeup"
+    "qwen-2.5-7b": "paid-zi-nodeup",
+    "jev-1.13": "paid-zi-nodeup",
+    "llama-3.1-8b": "paid-zi-nodeup",
+    "mistral-nemo": "paid-zi-nodeup"
    },
    "dga|contentless": {
-    "mistral-nemo": "paid-dga-v1",
-    "jev-1.13": "paid-dga-v1",
-    "qwen-2.5-7b": "paid-dga-v1",
     "gpt-5-nano": "paid-dga-v1",
-    "llama-3.1-8b": "paid-dga-v1"
+    "qwen-2.5-7b": "paid-dga-v1",
+    "jev-1.13": "paid-dga-v1",
+    "llama-3.1-8b": "paid-dga-v1",
+    "mistral-nemo": "paid-dga-v1"
    },
    "dga|informed": {
-    "mistral-nemo": "paid-dga-nodeup",
-    "jev-1.13": "paid-dga-nodeup",
-    "qwen-2.5-7b": "paid-dga-nodeup",
     "gpt-5-nano": "paid-dga-nodeup",
-    "llama-3.1-8b": "paid-dga-nodeup"
+    "qwen-2.5-7b": "paid-dga-nodeup",
+    "jev-1.13": "paid-dga-nodeup",
+    "llama-3.1-8b": "paid-dga-nodeup",
+    "mistral-nemo": "paid-dga-nodeup"
    },
    "sugarscape|contentless": {
-    "mistral-nemo": "paid-sugarscape-contentless",
-    "jev-1.13": "paid-sugarscape-contentless",
-    "qwen-2.5-7b": "paid-sugarscape-contentless",
     "gpt-5-nano": "paid-sugarscape-contentless",
-    "llama-3.1-8b": "paid-sugarscape-contentless"
+    "qwen-2.5-7b": "paid-sugarscape-contentless",
+    "jev-1.13": "paid-sugarscape-contentless",
+    "llama-3.1-8b": "paid-sugarscape-contentless",
+    "mistral-nemo": "paid-sugarscape-contentless"
    },
    "sugarscape|informed": {
-    "mistral-nemo": "paid-sugarscape-nodeup",
-    "jev-1.13": "paid-sugarscape-nodeup",
-    "qwen-2.5-7b": "paid-sugarscape-nodeup",
     "gpt-5-nano": "paid-sugarscape-nodeup",
-    "llama-3.1-8b": "paid-sugarscape-nodeup"
+    "qwen-2.5-7b": "paid-sugarscape-nodeup",
+    "jev-1.13": "paid-sugarscape-nodeup",
+    "llama-3.1-8b": "paid-sugarscape-nodeup",
+    "mistral-nemo": "paid-sugarscape-nodeup"
    }
   }
  },
@@ -6564,6 +6564,75 @@
     "0.06": 1.0
    }
   }
+ },
+ "accuracy": {
+  "definition": "share of valid picks inside the decision's optimal set; schelling/sugarscape/dga = the rule's optimal set, zi = TAKE agreement (only when a strictly profitable quote stands); chance = mean |optimal|/n over the same decisions",
+  "kind": {
+   "schelling": "rule",
+   "sugarscape": "rule",
+   "dga": "rule",
+   "zi": "take"
+  },
+  "blocks": {
+   "schelling|contentless": {
+    "gpt-5-nano": null,
+    "qwen-2.5-7b": null,
+    "llama-3.1-8b": null,
+    "mistral-nemo": null,
+    "jev-1.13": null
+   },
+   "schelling|informed": {
+    "gpt-5-nano": null,
+    "qwen-2.5-7b": null,
+    "llama-3.1-8b": null,
+    "mistral-nemo": null,
+    "jev-1.13": null
+   },
+   "zi|contentless": {
+    "gpt-5-nano": null,
+    "qwen-2.5-7b": null,
+    "llama-3.1-8b": null,
+    "mistral-nemo": null,
+    "jev-1.13": null
+   },
+   "zi|informed": {
+    "gpt-5-nano": null,
+    "qwen-2.5-7b": null,
+    "llama-3.1-8b": null,
+    "mistral-nemo": null,
+    "jev-1.13": null
+   },
+   "dga|contentless": {
+    "gpt-5-nano": null,
+    "qwen-2.5-7b": null,
+    "llama-3.1-8b": null,
+    "mistral-nemo": null,
+    "jev-1.13": null
+   },
+   "dga|informed": {
+    "gpt-5-nano": null,
+    "qwen-2.5-7b": null,
+    "llama-3.1-8b": null,
+    "mistral-nemo": null,
+    "jev-1.13": null
+   },
+   "sugarscape|contentless": {
+    "gpt-5-nano": null,
+    "qwen-2.5-7b": null,
+    "llama-3.1-8b": null,
+    "mistral-nemo": null,
+    "jev-1.13": null
+   },
+   "sugarscape|informed": {
+    "gpt-5-nano": null,
+    "qwen-2.5-7b": null,
+    "llama-3.1-8b": null,
+    "mistral-nemo": null,
+    "jev-1.13": null
+   }
+  },
+  "regime": {},
+  "cells_with_accuracy": 0
  },
  "totals": {
   "cells_run": 11000,

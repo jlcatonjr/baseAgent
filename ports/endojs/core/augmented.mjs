@@ -43,7 +43,7 @@ export function pickCtx(n, rule, ctx) {
   if (!ON || n <= 0) return rule;
   let line = `ASK ${n}`;
   for (const v of ctx) line += ` ${Number(v).toFixed(4)}`;
-  process.stdout.write(line + "\n");
+  process.stdout.write(`${line} rule ${rule}\n`);   // rule pick: host accuracy score only, never prompted
   const resp = readLineSync();
   if (!resp) return rule;
   const v = parseInt(resp.trim(), 10);
@@ -81,7 +81,7 @@ export function pickDesc(n, rule, tag, feats) {
   if (!ON || n <= 0) return rule;
   let line = `ASK ${n} ${tag}`;
   for (const v of feats) line += ` ${v}`;
-  process.stdout.write(line + "\n");
+  process.stdout.write(`${line} rule ${rule}\n`);   // rule pick: host accuracy score only, never prompted
   const resp = readLineSync();
   if (!resp) return rule;
   const v = parseInt(resp.trim(), 10);

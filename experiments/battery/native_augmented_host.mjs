@@ -10,11 +10,15 @@
 // Protocol (see ports/c/core/ba_augmented.h):
 //   binary -> host:  "ASK <n>"                     host -> binary: "<idx>\n"  (0<=idx<n, or -1 => rule)
 //   binary -> host:  "END seg0=<f> segF=<f>"       (final metrics; other stdout is idle in this mode)
+//   The rich-context and described ASK lines end with " rule <k>" (the rule's own pick). The host strips it
+//   before building the prompt (the LLM never sees it) and uses it only to score accuracy
+//   (wasm/demo/decision-accuracy.mjs). A binary built before the suffix existed simply scores no accuracy.
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { newAccuracy, scoreDecision } from "../../wasm/demo/decision-accuracy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -85,11 +89,23 @@ export function parseIntInRangeStrict(raw, lo, hi) {
   return v;
 }
 
+// The accuracy spec (wasm/demo/decision-accuracy.mjs) for an index-seam ASK line, or null when the line
+// carries no rule pick. `parts` is the line with the rule suffix already stripped.
+function accuracySpec(tag, isDesc, n, ruleIndex, parts) {
+  if (ruleIndex === undefined || !Number.isInteger(ruleIndex)) return null;
+  if (isDesc) {
+    const nf = tag === "dgadesc" ? 3 : 2, feats = parts.slice(3);
+    const features = []; for (let k = 0; k < n; k++) features.push(feats.slice(k * nf, k * nf + nf).join(","));
+    return { kind: "described", n, ruleIndex, features };
+  }
+  return { kind: "schelling", n, ruleIndex };       // rich-context ASK: schelling (option 0 = STAY)
+}
+
 export function runNativeAugmented(bin, args, backend, { toolMode = "tool", promptMode = "rich", capture = false, contentless = false } = {}) {
   return new Promise((res, rej) => {
     const child = spawn(bin, [...args, "--augmented"], { stdio: ["pipe", "pipe", "inherit"] });
     const rl = createInterface({ input: child.stdout });
-    const out = { code: null, asks: 0, accepted: 0, fallbacks: 0, metrics: {}, captures: [] };
+    const out = { code: null, asks: 0, accepted: 0, fallbacks: 0, metrics: {}, captures: [], ...newAccuracy() };
     rl.on("line", (line) => {
       if (line.startsWith("ASK ")) {
         out.asks++;
@@ -101,7 +117,13 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
         // "ASK <n> dgadesc <s0> <sp0> <d0> ..." / "ASK <n> sugdesc <s0> <d0> ..." — NODE-UP described-index
         //   seams: the guest emits each option's DATA features so the host builds the SAME encode_choices
         //   prompt python does (augment.llm_choice.encode_choices), and the LLM replies an index.
-        const parts = line.trim().split(/\s+/);
+        let parts = line.trim().split(/\s+/);
+        // Strip the trailing " rule <k>" (the rule's pick) BEFORE anything reads the features/fractions.
+        let ruleIndex;
+        if (parts.length >= 2 && parts[parts.length - 2] === "rule") {
+          ruleIndex = parseInt(parts[parts.length - 1], 10);
+          parts = parts.slice(0, -2);
+        }
         const n = parseInt(parts[1], 10) || 0;
         const tag = parts[2];
         const isZi = tag === "zi";
@@ -141,11 +163,16 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
           rawAns = String(backend.answer(prompt, { toolMode }) ?? "");
           if (isZi) {
             const v = parseIntInRangeStrict(rawAns, lo, hi);
-            if (v != null) { idx = v - lo; out.accepted++; } else out.fallbacks++;
+            if (v != null) {
+              idx = v - lo; out.accepted++;
+              scoreDecision(out, { kind: "take", role: parts[3], lo, hi, bestBid: +parts[6], bestAsk: +parts[7] }, v);
+            } else out.fallbacks++;
           } else {
             const p = parseIndexStrict(rawAns, n);        // v1-strict (index seam: schelling + described)
-            if (p !== "") { idx = parseInt(p, 10); out.accepted++; }
-            else out.fallbacks++;                          // -1 => binary uses the rule (fail-closed)
+            if (p !== "") {
+              idx = parseInt(p, 10); out.accepted++;
+              scoreDecision(out, accuracySpec(tag, isDesc, n, ruleIndex, parts), idx);
+            } else out.fallbacks++;                        // -1 => binary uses the rule (fail-closed)
           }
         } catch { idx = -1; out.fallbacks++; }
         if (capture) out.captures.push({ raw: rawAns.slice(0, 512), n });  // text only, never headers/key

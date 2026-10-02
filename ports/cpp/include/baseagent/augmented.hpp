@@ -31,7 +31,7 @@ namespace ba_augmented {
     if (!flag() || n <= 0) return rule_pick;
     std::printf("ASK %d", n);
     for (int i = 0; i < n; ++i) std::printf(" %.4f", ctx[i]);
-    std::printf("\n"); std::fflush(stdout);
+    std::printf(" rule %d\n", rule_pick); std::fflush(stdout);   // rule pick: host accuracy score only, never prompted
     char buf[64];
     if (!std::fgets(buf, sizeof buf, stdin)) return rule_pick;      // EOF -> fail closed
     char* end = nullptr; long v = std::strtol(buf, &end, 10);
@@ -71,7 +71,7 @@ namespace ba_augmented {
     if (!flag() || n <= 0) return rule_idx;
     std::printf("ASK %d %s", n, tag);
     for (int i = 0; i < n * nf; ++i) std::printf(" %d", feats[i]);
-    std::printf("\n"); std::fflush(stdout);
+    std::printf(" rule %d\n", rule_idx); std::fflush(stdout);   // rule pick: host accuracy score only, never prompted
     char buf[64];
     if (!std::fgets(buf, sizeof buf, stdin)) return rule_idx;
     char* end = nullptr; long v = std::strtol(buf, &end, 10);

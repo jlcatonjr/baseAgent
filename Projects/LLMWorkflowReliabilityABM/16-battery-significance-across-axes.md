@@ -3,6 +3,8 @@
 **Project:** LLMWorkflowReliabilityABM · **Date:** 2026-10-02 (v2; v1 2026-10-01) · **Author:** jlcatonjr@gmail.com (analysis under Claude)
 **Status:** findings report, **v2**. v1 was audited and revised (§10). v2 incorporates the reruns of failed and
 errant cells set out in Appendix A, which also gives every figure that changed from v1.
+**Addendum (2026-10-02):** Appendix B adds a decision-accuracy measure to the battery's hosts and validates it
+on a small pilot. It has not been run on the 11,000 cells, and no figure in this report changes.
 **Written for:** the research team, including Kevin and John, deciding what the battery licenses us to claim
 about LLM-augmented agents in baseAgent and what must be fixed before the next round.
 **Data:** every number below is recomputed from per-cell results by
@@ -26,7 +28,9 @@ changed**: no affected rate moved by more than 0.0032.
 
 The battery measures one thing: **format faithfulness** (`format_ok`), the share of an LLM's answers to an
 agent's decision that are legal answers the simulation can act on. It does not measure whether a decision was
-a good one (§7).
+a good one (§7). An accuracy measure has now been built into the battery's hosts and tested, including on a 40-cell
+pilot (Appendix B), but the battery itself has not been rerun with it, and what schelling should be scored
+against is still open (§8, recommendation 6).
 
 What it shows, in order of confidence:
 
@@ -35,7 +39,8 @@ What it shows, in order of confidence:
    **0.46–0.48** on the two seams that describe each option neutrally, and lowers it by **0.29** on the seam
    that casts the model in a role and asks for an open number. The role-framed prompt lowers every chat
    model; the neutral described prompts raise the two weaker ones. For llama the direction is the same on
-   every one of the 11 substrates (§4.2). This confirms the direction report #14 hypothesised, but the design cannot separate framing from
+   every one of the 11 substrates (§4.2), which are 6 separate implementations: the six WASM substrates run one
+   host-side JavaScript simulation (report #17). This confirms the direction report #14 hypothesised, but the design cannot separate framing from
    answer type, seam or a short output cap (§4.2).
 2. **Model choice dominates reliability and cost.** qwen-2.5-7b and mistral-nemo are at or above 0.959
    in every block, and at or near 1.00 outside role-framed zi and (for mistral) dga; llama-3.1-8b ranges from 0.28 to 1.00 depending on the prompt;
@@ -59,7 +64,7 @@ concealed both real differences and real data problems.
 | **seam** (the decision handed to the LLM) | schelling (relocation), zi (zero-intelligence double-auction price), dga (resource-gathering move), sugarscape (resource move) | 40 ticks per run |
 | **prompt regime** | *contentless*: "Choose one of N legal options; reply ONLY an integer index"; *informed*: the real decision, as the Python reference model words it | each seam has exactly **one** informed sub-type: **directive described-index** (schelling), **neutral described-index** (dga, sugarscape), **role-framed open value** (zi) — report #14 |
 | **model** | gpt-5-nano, qwen-2.5-7b-instruct, llama-3.1-8b-instruct, mistral-nemo, jev-1.13 | via OpenRouter, no provider pinned; jev is a structured-decision endpoint (§5, I-5) |
-| **language** | python, c, cpp, rust, julia, endojs | |
+| **language** | python, c, cpp, rust, julia, endojs | python appears only as python-wasm, which contains no Python model; no WASM substrate contains a model in its language (report #17) |
 | **tooling** | native, WASM | python has no node-native substrate; the Python reference path is analysed separately and excluded here |
 
 A cell is one (seam, regime, model, substrate, seed) run: **11 substrates × 5 models × 25 seeds = 1,375
@@ -189,7 +194,8 @@ Entries without a p or q value are at the permutation floor (p ≈ 0.0005, q < 0
   "describing the options" is not by itself what helps llama.
 - **The ceiling models are not regime-invariant**, contrary to report #14's expectation: gpt loses 12.5
   points on role-framed zi, and mistral loses 1.6–4.1 points on the neutral described seams.
-- **The direction is the same on every individual substrate for llama**: negative on all 11 for zi and
+- **The direction is the same on every individual substrate for llama** (11 substrates, 6 separate implementations;
+  the six WASM cells replicate one; report #17): negative on all 11 for zi and
   positive on all 11 for dga and for sugarscape. The same holds for gpt on zi (all 11 negative) and on
   sugarscape (all 11 positive), and for mistral on sugarscape (all 11 negative). It also holds on every host path. Each port is compared only with itself across
   regimes, so the difference can be computed within each host. llama on zi: −0.28 / −0.29 / −0.33 (native / WASM /
@@ -231,7 +237,7 @@ battery is therefore first of all **evidence about the ports**, and that is how 
 
 | host path | substrates | mechanism |
 |---|---|---|
-| WASM host (`model-hosts.mjs`) | python-, c-, cpp-, rust-, endojs-wasm | in-process, transpiled guests |
+| WASM host (`model-hosts.mjs`) | python-, c-, cpp-, rust-, endojs-wasm | in-process, transpiled actuator guests over one host-side JavaScript simulation (report #17) |
 | julia-wasm host (`julia_wasm_host.mjs`) | julia-wasm | its own host |
 | native host (`native_augmented_host.mjs`) | c-, cpp-, rust-, julia-, endojs-native | separate process over stdio |
 
@@ -250,9 +256,11 @@ model to the first 0.3% of a zi run, while one that asks 1,600 times exposes it 
 the outcome agrees, the LLM answers different questions on different hosts.
 
 **The clean comparison.** Sugarscape is the only seam where both the outcome and the decision count match on
-all eleven ports. There, with the corrected julia-wasm cells included:
+all eleven substrates, which are six separate implementations (the five native ports plus the JavaScript
+simulation that the six WASM drivers run; report #17). There, with the corrected julia-wasm cells included:
 - llama's substrate range is 0.031 (permutation p = 0.16) and gpt's 0.005 (p = 0.78); the tooling tests
-  (native vs WASM) are not significant for any model, in either regime;
+  (native vs WASM) are not significant for any model, in either regime (a host-path contrast, not a runtime
+  contrast: report #17);
 - a power simulation on the actual cells shows that a shift of **0.06 or more for llama, or 0.02 or more for
   gpt,** on any single substrate would have been detected with near certainty (a 0.04 llama shift 85% of the
   time);
@@ -320,10 +328,25 @@ block introduces no detectable drift. The rerun julia-wasm cells now score llama
 other substrates.
 
 **I-2. The dga ports are not the same simulation.** Under qwen the dga outcome splits into four clusters that
-follow host and guest: compiled native ports (114–120), WASM ports (1,574–1,668), endojs-native (≈ 60) and
-julia-wasm (42–47). The informed prompt also differs in size, about 90 tokens on compiled native against about
+follow the host and its settings: compiled native ports (114–120), the JavaScript simulation on the WASM host with
+split=false (1,574–1,668), endojs-native (≈ 60), and the same JavaScript simulation on the julia-wasm host with
+split=true (42–47). The WASM guests decide nothing (report #17). The informed prompt also differs in size, about 90 tokens on compiled native against about
 213 on WASM (qwen tokenizer), consistent with the ports offering different numbers of options.
 Cross-substrate dga comparisons compare different models of the world.
+
+*This was known before the battery ran (correction, 2026-10-02).* A rule-only, no-LLM check on 2026-09-19
+(`viz/docs/cross-port-equivalence-battery.md`, `viz/docs/axis-a-equivalence-50seed.md`) found that DGA was
+not comparable across the command-line ports. It traced the cause to a default-configuration mismatch: each
+port boots a different agent `breeds` setting (Python `optimizer`, the compiled binaries `evolve`, Endo.js
+`basic`). It concluded that DGA "must not be used for cross-substrate comparison until a single canonical
+`breeds` default is pinned across ports". The pin was never made, and the DGA arm of this battery ran
+regardless.
+
+The battery's divergence is much larger than the one measured then. The 2026-09-19 check found 7–26% spreads;
+the battery shows about 10× between host clusters. So `breeds` may not be the only difference on the
+battery's augmented hosts; that is being investigated before the pin
+(`tmp/by-week/2026-W40/port-certification.plan.md`). v1 of this report presented I-2 as a battery finding. It
+is a confirmation of the earlier one, on a path the earlier check did not cover.
 
 **I-3. Hosts sample decisions at different granularities.** The native host asks about ninety times more
 often than the WASM host on zi, and about 20 to 76 times less often on schelling. On schelling the native
@@ -370,8 +393,9 @@ capability layered on top. The battery says three things about that capability.
 - **The fail-closed mediation design held up in operation.** Provider failures, cap refusals and malformed
   answers stayed out of the measurement and never stopped a run.
 - **Substrate effects arrive only through the ports.** This makes a multi-substrate battery a sensitive test of
-  port fidelity. That is how it caught the julia-wasm configuration bug, the dga divergence and the
-  differences in decision sampling.
+  port fidelity. That is how it caught the julia-wasm configuration bug and the differences in decision
+  sampling. It also confirmed, on the battery's own hosts, the dga divergence that a rule-only check had
+  already found on 2026-09-19 (I-2).
 
 **For anyone building LLM-augmented agents.** Prompt design changes reliability by large margins, and the
 direction depends on the kind of prompt. Two numbers from the same seams show the scale:
@@ -384,15 +408,23 @@ cheaper per decision than llama. Redesigning the prompt is the only fix that kee
 a reasoning model bought little here: gpt-5-nano cost about 20–130 times as much per decision, was never more
 usable than qwen, and fell below both qwen and mistral on the role-framed seam.
 
-**For the battery as an instrument.** Running eleven ports of the same models side by side surfaced port
-divergences and a configuration bug that a single-substrate study would never have shown. The same feature
-means the substrate axis needs a certification step before differences between substrates are interpreted:
-proof that two ports are the same simulation and offer the same decisions.
+**For the battery as an instrument.** Running six implementations of the same models (eleven substrates) side by side surfaced a
+configuration bug and host-sampling differences that a single-substrate study would never have shown. The
+dga episode shows why the substrate axis needs a certification step before differences between substrates are
+interpreted: proof that two ports are the same simulation and offer the same decisions.
+
+That certification should run without an LLM, and it should be a gate. A rule-only check existed before this
+battery, but it compared only final outcomes on the plain command-line ports. It did not compare the decision
+stream the LLM receives (how many decisions, how many options, which prompt), and it did not cover the
+battery's augmented hosts. And when it did flag a problem (dga), the battery still went ahead.
 
 ## 7. What the battery does not show
 
-- **Decision quality.** `accuracy` is recorded only for schelling, where it is defined to equal `format_ok`.
-  The node-path zi, dga and sugarscape runs do not record whether a usable answer was a good one.
+- **Decision quality.** None of the 11,000 cells measures whether a usable answer was a good decision. The
+  `accuracy` field in their rows is not such a measure: on schelling it was set equal to `format_ok`, and on
+  zi, dga and sugarscape it is empty. A valid accuracy measure now exists in the hosts (Appendix B), but it
+  needs a rerun. Until then the battery can say how often a model's answer was usable, not how often it was
+  right.
 - **Behaviour beyond these settings:** above temperature 0 (if honoured at all, §2.1), with a longer output
   cap, with a pinned provider, or across model versions over time.
 - **Behaviour across a whole run.** The LLM decides only the opening of each run; the rule decides the rest.
@@ -401,9 +433,13 @@ proof that two ports are the same simulation and offer the same decisions.
 ## 8. Recommendations
 
 1. ~~**Fix I-1 and re-run the 125 cells.**~~ **Done in v2** (`27f7c24`; Appendix A).
-2. **Certify port equivalence before comparing substrates.** For each seam, require that every port produce
-   the same outcome distribution and the same decision count for a fixed seed under the rule alone. dga fails
-   today; zi and schelling need their decision points aligned.
+2. **Certify port equivalence before comparing substrates, as a gate.** For each seam, run the battery's
+   actual hosts with no LLM and require that every port produce the same outcome distribution, the same
+   decision count, the same option-count distribution and the same prompt in each regime.
+   - The 2026-09-19 rule-only check covered outcomes on the command-line ports only.
+   - dga failed it, and the recommended `breeds` pin was never made; making it is the first step.
+   - zi and schelling need their decision points aligned.
+   - Plan: `tmp/by-week/2026-W40/port-certification.plan.md`.
 3. **Sample LLM decisions across the run** — for example every k-th decision, with k set from the host's
    decision count — so every host exposes the model to the same phases.
 4. **Separate framing from answer type and output cap.** Run the framing sub-study (report #14 §7.6) holding
@@ -411,7 +447,15 @@ proof that two ports are the same simulation and offer the same decisions.
    truncation.
 5. **Record the sampling settings per row:** temperature actually applied, provider served and reasoning
    effort. Consider pinning providers.
-6. **Wire `accuracy` on the node path**, starting with sugarscape (report #14 §7.5).
+6. **Measure `accuracy` in the next battery run.** The measure is built and validated (Appendix B). Two things
+   should come first:
+   - **Run it after the certification gate (2).** Accuracy across substrates inherits every port and host
+     difference that format faithfulness does. The pilot already shows dga's chance level differing about
+     fourfold between host clusters.
+   - **Decide what schelling accuracy should score.** The informed schelling prompt asks for "the highest
+     same-kind fraction", but the rule stays when the agent is happy and otherwise moves at random. Agreement
+     with the rule therefore scores something the prompt does not ask for. Either the prompt should state the
+     rule, or schelling should also be scored against the prompt's own objective.
 7. ~~**Complete schelling · informed.**~~ **Done in v2:** all models at temperature 0 on the strict parser,
    1,375 cells (Appendix A).
 8. **Treat jev as a control.** Report it separately, or give its adapter real options on contentless prompts.
@@ -428,7 +472,11 @@ proof that two ports are the same simulation and offer the same decisions.
 python3 experiments/battery/battery_significance.py      # writes data/battery-significance-analysis.json
 ```
 
-Fixed seed (20261001), 2,000 bootstrap resamples and 2,000 permutations. Inputs are the per-cell `runs.jsonl`
+Fixed seed (20261001), 2,000 bootstrap resamples and 2,000 permutations. The accuracy section (Appendix B) is
+computed last from its own seed (20261003), so it leaves every figure above unchanged. The committed validity
+tests (scorer cases, native rule picks, dga ties, oracle on all 11 substrates) run with
+`node experiments/battery/test_decision_accuracy.mjs`. The before/after invariance check in Appendix B was a
+one-off comparison against the previous commit and is not part of that script. Inputs are the per-cell `runs.jsonl`
 files under `experiments/results/inloop/` listed in §2.3; committed per-cell results are in
 `Projects/LLMWorkflowReliabilityABM/data/cell-results/`. The power simulation in §4.4 shifted one substrate's
 cells by a fixed amount and re-ran the permutation test (150 replicates × 300 permutations per shift).
@@ -562,3 +610,116 @@ drive the findings. It also means the battery's headline numbers now rest on dat
 - **Run manifests.** Each rerun directory carries a `RERUN-MANIFEST.json` with the git commit, command and date.
   The manifests record `a21168e`, the fix commit as it existed when the runs were executed. It was later
   rebased onto `main` as `27f7c24`, with identical content.
+
+## Appendix B. A decision-accuracy measure (added 2026-10-02)
+
+**Why it is needed.** `format_ok` says whether the simulation could act on an answer, not whether the answer
+was a good decision. A model that always picks option 0 scores `format_ok` = 1.00. Every row in the battery
+has an `accuracy` field, but none of them measures decision quality:
+- **schelling:** `paid_cell.mjs` set accuracy equal to `format_ok`. Its premise was that the rule moves at
+  random, so any legal pick agrees with it. That ignores the rule's other branch: a happy agent stays. The WASM
+  hosts offer happy agents to the LLM, and on those decisions a move disagrees with the rule.
+- **sugarscape:** accuracy was meant to be agreement with Rule M, but it needed a count that no host
+  reported. It is empty in all 2,750 cells.
+- **zi and dga:** no accuracy was defined.
+
+The battery could therefore not say whether the informed prompt that made llama usable also made it
+choose well. That is the question a modeller using LLM agents needs answered.
+
+**Definition.** For each decision where the LLM gave a valid answer and an optimal set is defined, accuracy
+asks whether the answer is in that set. Each cell records `accuracy`, its denominator `acc_n`, the raw count
+`acc_agree` and `accuracy_chance`. `accuracy_chance` is the mean of |optimal| ÷ n over the same decisions:
+what a model picking uniformly at random among valid answers would score. Accuracy is only meaningful
+against chance, because chance varies widely across seams and hosts.
+
+| seam | optimal set | kind |
+|---|---|---|
+| schelling | {stay} if the rule stays (the agent is happy), otherwise every move option | rule agreement |
+| sugarscape | the options tied with the rule's pick: most sugar, then nearest (Rule M) | rule agreement |
+| dga | the options tied with the rule's pick: the best site given the agent's own holdings and preferences, then nearest | rule agreement |
+| zi | prices that cross a strictly profitable standing quote (buyer: ask < value; seller: bid > cost); undefined when no such quote stands | TAKE agreement |
+
+zi is scored differently because ZI-C has no optimum: it draws a random price within the no-loss range. The
+benchmark is Kevin's TAKE strategy (`models/cda/strategies.py::Take`), which takes a strictly profitable
+standing quote when one exists. Any crossing price trades at the standing price, so it earns the same surplus
+TAKE does. This measures market rationality, not agreement with the seam's rule.
+
+**How it works.** One scorer, `wasm/demo/decision-accuracy.mjs`, is shared by every host, so every substrate
+uses the same definition. The rule pick it scores against has two sources. On the six WASM substrates it comes
+from the host itself: those substrates all run one JavaScript simulation in the host
+(report #17), whose rule the host computes. On the five native ports it is reported by the port.
+- **Native ports.** Each port already computes the rule's own pick before it asks the host. The five native
+  ports (C, C++, Rust, Julia, Endo.js) now append that pick (` rule <k>`) to the line that asks for the
+  decision. The host strips it before building the prompt, so the LLM never sees it.
+- **WASM and julia-wasm.** These hosts own the rule, so they score from it directly.
+- **Ties.** The optimal set is every option whose described features (sugar, spice, distance) equal the
+  rule pick's.
+
+**Validation (zero-spend, then a small paid pilot).**
+
+| check | result |
+|---|---|
+| Prompts and trajectories unchanged: 11 substrates × 4 seams × 2 regimes × 2 seeds under a stub backend, before vs after | 176 of 176 cells identical (every prompt, outcome and accepted count) |
+| An oracle backend that answers the optimum (from the prompt for sugarscape and zi; for schelling it also applies the rule's 0.55 happiness threshold, which the prompt does not show) | accuracy exactly 1.00 on schelling, sugarscape and zi, on all 11 substrates. These are six implementations: the five native ports, and the host's JavaScript world, which all six WASM substrates share (report #17) |
+| Native rule picks (5 ports × 3 seams) | every ASK line carries the pick, and every pick passes its check: a move (schelling), Rule M exactly (sugarscape), not beaten on every feature (dga) |
+| dga feature-match set vs the rule's exact ties, recomputed from agent state on the WASM host | basic breed: identical in all 10,244 decisions; optimizer breed: 4 of 4,650 and 3 of 5,692 differ (0.09%, 0.05%); evolving breeds: identical in 4,650 |
+| Existing fail-closed, CDA, convergence and parser suites | all pass |
+| Aggregators on the real 11,000 cells | every `format_ok` figure and test unchanged; accuracy empty, as it should be |
+
+The dga gaps come from the optimizer breed's Cobb-Douglas welfare, which is flat at zero when an agent holds
+none of one good. Sites with different goods can then tie, and the feature match misses them. In those cases
+the measured set is a subset of the true one, so accuracy can only be understated.
+
+**Pilot.** 40 paid cells, for $0.01:
+- substrates c-wasm, julia-wasm, c-native and endojs-native (all three host paths);
+- all four seams, informed, with llama-3.1-8b and mistral-nemo;
+- schelling and sugarscape contentless with llama;
+- seed 7, 5 ticks, at most 60 LLM calls per cell.
+
+These numbers check the instrument and are not findings.
+
+| block | model | accuracy | chance | scored decisions |
+|---|---|---:|---:|---:|
+| sugarscape · informed | mistral-nemo | 0.43 | 0.12 | 233 |
+| sugarscape · informed | llama-3.1-8b | 0.17 | 0.12 | 240 |
+| sugarscape · contentless | llama-3.1-8b | 0.21 | 0.11 | 133 |
+| dga · informed | mistral-nemo | 0.48 | 0.19 | 231 |
+| dga · informed | llama-3.1-8b | 0.25 | 0.19 | 239 |
+| schelling · informed | mistral-nemo | 0.77 | 0.70 | 240 |
+| schelling · informed | llama-3.1-8b | 0.80 | 0.70 | 143 |
+| schelling · contentless | llama-3.1-8b | 0.73 | 0.72 | 141 |
+| zi · informed | mistral-nemo | 0.32 | 0.37 | 73 |
+| zi · informed | llama-3.1-8b | 0.46 | 0.34 | 13 |
+
+What the pilot shows about the instrument:
+- **It can separate models that `format_ok` cannot.** On sugarscape, mistral and llama are both usable on
+  the informed prompt (0.95–1.00 in this pilot). In this one-seed pilot mistral picks the Rule-M site well
+  above chance and llama only slightly above. Whether that holds is for the full run to say.
+- **Chance assumes a uniform pick, and llama's picks are not uniform.** llama scores higher with no
+  information (contentless, 0.21 against chance 0.11) than with the informed prompt (0.17). A model that favours
+  certain positions, such as low indices, will beat chance whenever those positions are optimal more often
+  than the rest. So beating chance alone does not show that a model used the option descriptions, and the
+  contentless arm is the better reference for that.
+- **Chance differs sharply by host, so raw accuracy must not be compared across hosts.**
+  - Schelling's native hosts ask only unhappy agents. Every move is then optimal, and chance is 0.89. The
+    WASM hosts ask every agent, and chance is about 0.5.
+  - dga's chance is 0.42–0.43 on the c-native host and 0.10–0.12 on the other three. That is the I-2
+    divergence again.
+- **zi is scored on few decisions.** A strictly profitable standing quote was present on only 1 to 20 of
+  60 decisions per cell. A full run gives more, but zi accuracy will rest on fewer decisions than the other
+  seams.
+
+**Limits.**
+- On dga the rule's optimum depends on the agent's holdings and preferences, which the prompt does not show,
+  so a model is not guaranteed to reach 1.00 from the prompt alone.
+- On schelling, rule agreement conflicts with the informed prompt's instruction (§8, recommendation 6).
+- The python-native reference path (`run_inloop.py`) keeps its own older definition (schelling = format_ok).
+- On the native ports, and on any future in-guest WebAssembly model, accuracy rests on the rule pick the port
+  reports; the host cannot check it. The tests in this appendix check those picks offline (every pick is a
+  rule winner), but a live run trusts them.
+
+**Cost of measuring it.** A full rerun of the 11,000 cells would cost on the order of the original
+$189. It should follow the port-certification gate (§8, recommendation 2), so that accuracy differences between
+substrates can be interpreted. The plan to compile each language's model into its WebAssembly guest
+(`tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`) also ends in a paid run, estimated at $413–435.
+Measuring accuracy in that run, instead of in a separate rerun, avoids paying twice.
