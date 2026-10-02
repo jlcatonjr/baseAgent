@@ -1,7 +1,9 @@
-# Re-pin manifest — `harness-a12-v2` (DRAFT until the tag is cut)
+# Re-pin manifest — `harness-a12-v2` (final)
 
 - **For:** Kevin Vallier (simulation) · **Date:** 2026-10-01 · **Plan:** K13 step 5 (K5)
-- **Tag:** `harness-a12-v2` → the commit containing this file (tagged on Jim's approval). Prepared at `d6a1512`.
+- **Tag:** `harness-a12-v2` → the commit containing this file Prepared at `d6a1512`; cut on 2026-10-02, after Kevin approved the K13 items without edits (Part A v3.0, item 14).
+  Every pinned file below was re-verified at the tagged commit (35 of 35), and the live drift check was clean (7
+  snapshots, 0 blocking).
 - **Replaces** the interim pins `ac-k9-test-pin` (35af68a), `ac-k12-test-pin` (4112786) and `ac-k13-test-pin` (d458a43).
 
 ## What you do (one re-pin, to v12)

@@ -1,6 +1,6 @@
 # K13: Spec v2.9 / v0.8 approval, T=0 robustness in the harness, and the harness-a12-v2 tag
 
-- **Parent:** `00-metaplan.md` · **Date:** 2026-10-01 · **Status:** IN PROGRESS
+- **Parent:** `00-metaplan.md` · **Date:** 2026-10-01 · **Status:** DONE (2026-10-02)
 - **Source:** Kevin's two letters of 1 October:
   - approvals of the K12 interim pin (`ac-k12-test-pin`, `4112786`) and of R28; the screen pass rule at both
     temperatures is ≤6/240;
@@ -41,3 +41,19 @@
   so Kevin re-pins once. Re-pin manifest draft: `../harness-a12-v2-repin.md`.
 - **Drift-check scope:** it defaults to the roster; dropped models' snapshots stay as evidence (`--all` checks them).
   Done; the live check is clean: 7 snapshots, 0 blocking.
+
+## Close-out (2026-10-02)
+
+- **Kevin's approval:** his message of 2 October approves the K13 items without edits: the 1.25 margin,
+  `close_t0_screen`, the analysis change and the interim pin (Part A v3.0, item 14). He sends spec v3.0 / v0.9 on
+  `agentic-capital-experiment1-spec-v3-0` (`7ed5cf6`), which makes Jim's three corrections. The branch is merged as
+  sent.
+- **Step 5:** `harness-a12-v2` is cut. Before the tag:
+  - the manifest was re-verified (35 of 35);
+  - the live drift check was clean (7 snapshots, 0 blocking);
+  - a harness contract test pinning the four names the analysis reads was added
+    (`tests/test_agenticcapital_analysis_contract.py`).
+
+  The follow-up is `tmp/by-week/2026-W40/ac-kevin-v3-0-response.plan.md`; the reply is `../message-to-kevin-2026-10-02.md`.
+- **Step 6 (Kevin):** the re-pin to v12. Two optional notes on the analysis precede its freeze (the reply, and
+  `../experiment1-state-report-2026-10-02.md` §6).
