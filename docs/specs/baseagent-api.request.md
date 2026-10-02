@@ -1,6 +1,6 @@
 # Request: baseAgent v0.1-lite — installable, with schemas and check runners (agentteams pattern)
 
-- **Status:** READY FOR AN AGENT. v3, "lite" (2026-10-01). It narrows v2 at Jim's direction (§11).
+- **Status:** IMPLEMENTED (v0.1-lite merged to `main` 2026-10-01, tag `ac-api-lite-pre-merge` marks the commit before it). **Do not implement the deferred full-API items** (the CLI, `run_model`, the registry, the full API reference): they are switched off by decision, to be reopened only for a concrete outside consumer and a new request. v3, "lite", narrowed v2 at Jim's direction (§11).
 - **Requested by:** Jim (operator).
 - **Repository:** `baseAgent`. **Private. It stays private** (§3.8).
 - **Written for:** an LLM coding agent that will build this on a branch and stop for review before merging.
@@ -30,7 +30,7 @@ v0.1-lite makes that promise true, and adds the pieces that are useful to us now
 
 ## 2. The agentteams conventions to follow (read these; copy conventions, not code)
 
-agentteams lives at `/home/jamescaton/githubrepositories/agentteams`.
+agentteams lives at `~/githubrepositories/agentteams`.
 
 | Convention | Where | Here |
 |---|---|---|
