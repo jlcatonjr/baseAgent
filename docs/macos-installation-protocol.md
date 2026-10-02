@@ -318,6 +318,12 @@ check runners (`python -m baseagent.checks.manifest | trace | drift`). `models/`
 and `ports/` are **not installed**: they are used from the checkout, so run the tests and scripts from the
 repository root. The package is private and is never published; see `STABILITY.md`.
 
+> **Editable installs and pinned harness clones.** With `pip install -e .`, `augment` and `baseagent` are
+> importable from anywhere, resolving to this checkout. Code that must use a pinned harness clone instead
+> (e.g. Experiment 1's nested `./baseAgent` at its declared commit) has to put that clone FIRST on
+> `sys.path` before importing, as `Projects/AgenticCapital/experiment1/sim/ac_sim.py` does; a path entry
+> earlier on `sys.path` wins over the editable install.
+
 > Offline (no index reachable): `pip install -e . --no-build-isolation` works with the `setuptools` already in
 > the environment (>= 64); the `[dev]` extra needs an index or pre-downloaded wheels.
 

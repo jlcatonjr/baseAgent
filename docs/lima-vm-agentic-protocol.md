@@ -278,6 +278,12 @@ the `python -m baseagent.checks.*` runners) plus the `dev` extra (pytest, build,
 tests and scripts from `~/baseAgent`. The package is private and is never published (see `STABILITY.md`).
 Check with `python3 -c "import baseagent, augment; print(baseagent.__version__)"` (prints `0.1.0`).
 
+> **Editable installs and pinned harness clones.** With `pip install -e .`, `augment` and `baseagent` are
+> importable from anywhere, resolving to this checkout. Code that must use a pinned harness clone instead
+> (e.g. Experiment 1's nested `./baseAgent` at its declared commit) has to put that clone FIRST on
+> `sys.path` before importing, as `Projects/AgenticCapital/experiment1/sim/ac_sim.py` does; a path entry
+> earlier on `sys.path` wins over the editable install.
+
 ### 4.2 Install Rust + wasmtime
 
 ```bash
