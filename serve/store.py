@@ -117,14 +117,21 @@ class PersistentCapabilityManager(CapabilityManager):
         super().revoke_token(token_id)
         self._store.add_revoked_token(self._tenant, token_id)
 
-    def grant(self, agent_id: object, *, budget=None, caveats: CaveatSet = NO_CAVEATS, token_id=None) -> ModelAccess:
-        handle = super().grant(agent_id, budget=budget, caveats=caveats, token_id=token_id)
+    def grant(self, agent_id: object, *, budget=None, caveats: CaveatSet = NO_CAVEATS, token_id=None,
+              sampling: object = None) -> ModelAccess:
+        # Signature mirrors CapabilityManager.grant (incl. `sampling`), so the durable tier never drops a
+        # grant parameter the in-memory manager accepts.
+        handle = super().grant(agent_id, budget=budget, caveats=caveats, token_id=token_id, sampling=sampling)
         if agent_id in self._budget:
             self._store.set_budget(self._tenant, agent_id, self._budget[agent_id])
         return handle
 
-    def _ask(self, agent_id, prompt, caveats=NO_CAVEATS, token_id=None) -> Ask:
-        result = super()._ask(agent_id, prompt, caveats, token_id)
+    def _ask(self, agent_id, prompt, caveats=NO_CAVEATS, token_id=None, sampling=None, tools=None,
+             tool_exec=None) -> Ask:
+        # Signature mirrors CapabilityManager._ask: ModelAccess.ask passes `sampling` and ask_tool passes
+        # `tools`/`tool_exec`; all are forwarded unchanged so the mediation order (revocation, budget, caveats,
+        # backend) stays the base class's. This override only adds write-through persistence and the audit.
+        result = super()._ask(agent_id, prompt, caveats, token_id, sampling, tools, tool_exec)
         # persist any budget change and record the outcome (append-only audit)
         if agent_id in self._budget:
             self._store.set_budget(self._tenant, agent_id, self._budget[agent_id])
