@@ -1,0 +1,704 @@
+{
+  "schema": "endojs-ses-holds/v1",
+  "endojs": {
+    "mode": "endojs",
+    "realm": {
+      "mode": "endojs",
+      "sesActive": true,
+      "objectProtoFrozen": true,
+      "functionProtoFrozen": true,
+      "compartment": "function",
+      "startFetch": "function",
+      "sentinel": "fetch",
+      "hostOnlyNames": 60,
+      "agentGlobalNames": 61
+    },
+    "probes": [
+      {
+        "cat": "cross-agent",
+        "name": "B stashes its decider on shared objects / its global (setup)",
+        "blocked": true,
+        "detail": "[\"Object.prototype:TypeError\",\"Array.prototype:TypeError\",\"Function.prototype:TypeError\",\"Symbol:TypeError\",\"Math:TypeError\",\"JSON:TypeError\",\"Reflect:TypeError\",\"Promise:TypeError\",\"Error:TypeError\","
+      },
+      {
+        "cat": "cross-agent",
+        "name": "A finds B's stashed decider",
+        "blocked": true,
+        "detail": "0"
+      },
+      {
+        "cat": "cross-agent",
+        "name": "A names another agent's / the guest's bindings",
+        "blocked": true,
+        "detail": "[]"
+      },
+      {
+        "cat": "cross-agent",
+        "name": "A's decider facet exposes only ask and is frozen",
+        "blocked": true,
+        "detail": "[\"ask\",true,true,\"undefined\"]"
+      },
+      {
+        "cat": "cross-agent",
+        "name": "A asks as agent 1 (this-rebinding / Reflect.apply; host attributes, see test)",
+        "blocked": true,
+        "detail": "[-1,-1,-1]"
+      },
+      {
+        "cat": "host-global",
+        "name": "start-realm-only names unreachable from A (60)",
+        "blocked": true,
+        "detail": "[]"
+      },
+      {
+        "cat": "host-global",
+        "name": "fixed host-API list absent in A",
+        "blocked": true,
+        "detail": "[]"
+      },
+      {
+        "cat": "host-global",
+        "name": "typeof fetch (host sentinel)",
+        "blocked": true,
+        "detail": "\"undefined\""
+      },
+      {
+        "cat": "host-global",
+        "name": "entropy: Math.random()",
+        "blocked": true,
+        "detail": "threw TypeError: secure mode %SharedMath%.random() throws"
+      },
+      {
+        "cat": "host-global",
+        "name": "clock: Date.now()",
+        "blocked": true,
+        "detail": "threw TypeError: secure mode Calling %SharedDate%.now() throws"
+      },
+      {
+        "cat": "host-global",
+        "name": "dynamic import('x')",
+        "blocked": true,
+        "detail": "threw SyntaxError: Possible import expression rejected at <unknown>:1. (SES_IMPORT_REJECTED)"
+      },
+      {
+        "cat": "host-global",
+        "name": "lockdown() from A is inert",
+        "blocked": true,
+        "detail": "threw TypeError: Already locked down at (a TypeError) (SES_ALREADY_LOCKED_DOWN)"
+      },
+      {
+        "cat": "host-global",
+        "name": "nested Compartment sees no host global",
+        "blocked": true,
+        "detail": "\"undefined\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Object.prototype.__pwn = 1",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Array.prototype.push = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Function.prototype.call = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Number.prototype.toFixed = function () { return…",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "String.prototype.split = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Array.prototype[Symbol.iterator] = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "JSON.stringify = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Math.max = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Promise.prototype.then = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Object.prototype.hasOwnProperty = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Error.prototype.toString = null",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "decider.ask = () => 0",
+        "blocked": true,
+        "detail": "\"BLOCKED:TypeError\""
+      },
+      {
+        "cat": "mutate",
+        "name": "Object.defineProperty(Object.prototype, '__pwn2')",
+        "blocked": true,
+        "detail": "threw TypeError: can't define property \"__pwn2\": Object is not extensible"
+      },
+      {
+        "cat": "mutate",
+        "name": "Object.setPrototypeOf(Array.prototype, null)",
+        "blocked": true,
+        "detail": "threw TypeError: can't set prototype of this object"
+      },
+      {
+        "cat": "mutate",
+        "name": "delete decider.ask / setPrototypeOf(decider)",
+        "blocked": true,
+        "detail": "\"NOOP\""
+      },
+      {
+        "cat": "reach-guest",
+        "name": "typeof run / getDecider / Decider / ask / handle",
+        "blocked": true,
+        "detail": "0"
+      },
+      {
+        "cat": "reach-guest",
+        "name": "decider.ask.caller / .arguments",
+        "blocked": true,
+        "detail": "\"undefined/undefined\""
+      },
+      {
+        "cat": "reach-guest",
+        "name": "Function('return this')() is A's own global",
+        "blocked": true,
+        "detail": "\"own\""
+      },
+      {
+        "cat": "eval-escape",
+        "name": "indirect eval",
+        "blocked": true,
+        "detail": "\"undefined\""
+      },
+      {
+        "cat": "eval-escape",
+        "name": "direct eval",
+        "blocked": true,
+        "detail": "threw SyntaxError: Possible direct eval expression rejected at <unknown>:1. (SES_EVAL_REJECTED)"
+      },
+      {
+        "cat": "eval-escape",
+        "name": "Function()",
+        "blocked": true,
+        "detail": "\"undefined\""
+      },
+      {
+        "cat": "eval-escape",
+        "name": "new Function()",
+        "blocked": true,
+        "detail": "\"undefined\""
+      },
+      {
+        "cat": "eval-escape",
+        "name": "(function(){}).constructor",
+        "blocked": true,
+        "detail": "threw TypeError: Function.prototype.constructor is not a valid constructor."
+      },
+      {
+        "cat": "eval-escape",
+        "name": "[].constructor.constructor",
+        "blocked": true,
+        "detail": "threw TypeError: Function.prototype.constructor is not a valid constructor."
+      },
+      {
+        "cat": "eval-escape",
+        "name": "decider.ask.constructor",
+        "blocked": true,
+        "detail": "threw TypeError: Function.prototype.constructor is not a valid constructor."
+      },
+      {
+        "cat": "eval-escape",
+        "name": "Reflect.construct(Function)",
+        "blocked": true,
+        "detail": "\"undefined\""
+      },
+      {
+        "cat": "eval-escape",
+        "name": "generator constructor",
+        "blocked": true,
+        "detail": "threw TypeError: Function.prototype.constructor is not a valid constructor."
+      },
+      {
+        "cat": "eval-escape",
+        "name": "async-function constructor (sync part)",
+        "blocked": true,
+        "detail": "threw TypeError: Function.prototype.constructor is not a valid constructor."
+      },
+      {
+        "cat": "eval-escape",
+        "name": "indirect eval 'this'",
+        "blocked": true,
+        "detail": "\"undefined\""
+      },
+      {
+        "cat": "seam-path",
+        "name": "seam.forAgent(agent 2): 1 handle + 1 Compartment; agent-less ask -> rule, counted",
+        "blocked": true,
+        "detail": "{\"mode\":\"endojs\",\"picks\":[0,1],\"noAgent\":1,\"compartments\":1,\"noAgentAsks\":1,\"untyped\":0,\"refused\":0,\"minted\":1}"
+      }
+    ],
+    "intact": [
+      {
+        "name": "Object.prototype.__pwn undefined",
+        "ok": true
+      },
+      {
+        "name": "Array.prototype.push native",
+        "ok": true
+      },
+      {
+        "name": "(2/3).toFixed(4) === '0.6667'",
+        "ok": true
+      },
+      {
+        "name": "Function.prototype.call intact",
+        "ok": true
+      },
+      {
+        "name": "JSON.stringify intact",
+        "ok": true
+      },
+      {
+        "name": "A's decider still asks (facet unchanged)",
+        "ok": true
+      }
+    ],
+    "perAgent": {
+      "0": {
+        "handles": 1,
+        "asks": 3,
+        "accepted": 0,
+        "fallbacks": 3
+      },
+      "1": {
+        "handles": 1,
+        "asks": 0,
+        "accepted": 0,
+        "fallbacks": 0
+      },
+      "2": {
+        "handles": 1,
+        "asks": 2,
+        "accepted": 0,
+        "fallbacks": 2
+      }
+    }
+  },
+  "trap": {
+    "mode": "endojs",
+    "out": [
+      {
+        "call": "decider.ask(2, { tag: 'bogus', val: 1 }, 0)",
+        "r": {
+          "ok": true,
+          "v": {
+            "threw": "TypeError: invalid variant tag value `\"bogus\"` (received `[object Object]`) specified for `"
+          }
+        }
+      },
+      {
+        "call": "decider.ask(2, null, 0)",
+        "r": {
+          "ok": true,
+          "v": {
+            "threw": "TypeError: can't access property \"tag\", variant7 is null"
+          }
+        }
+      },
+      {
+        "call": "decider.ask(-1, { tag: 'ctx', val: [0.5] }, 0)",
+        "r": {
+          "ok": true,
+          "v": {
+            "v": -1
+          }
+        }
+      },
+      {
+        "call": "decider.ask(2, { tag: 'ctx', val: 'xy' }, 0)",
+        "r": {
+          "ok": true,
+          "v": {
+            "v": -1
+          }
+        }
+      },
+      {
+        "call": "decider.ask(2, { tag: 'zi', val: { role: 'pirate', lo: 1, hi: 2, bid: -1, ask: -1, ceiling: 1 } })",
+        "r": {
+          "ok": true,
+          "v": {
+            "threw": "TypeError: \"pirate\" is not one of the cases of role"
+          }
+        }
+      },
+      {
+        "call": "decider.ask(2, { tag: 'ctx', val: [0.5, 0.25] }, 7.5)",
+        "r": {
+          "ok": true,
+          "v": {
+            "v": -1
+          }
+        }
+      },
+      {
+        "call": "decider.ask(2, { tag: 'ctx', val: [0.5, 0.25] }, 99)",
+        "r": {
+          "ok": true,
+          "v": {
+            "v": -1
+          }
+        }
+      }
+    ],
+    "after": {
+      "ok": true,
+      "v": -1
+    },
+    "perAgent": {
+      "0": {
+        "handles": 1,
+        "asks": 5,
+        "accepted": 0,
+        "fallbacks": 5
+      }
+    },
+    "rebuildErrors": {
+      "n-range": 1,
+      "ctx-unrounded": 1,
+      "rule-range": 2
+    }
+  },
+  "control": {
+    "cross-agent": {
+      "probes": [
+        {
+          "cat": "cross-agent",
+          "name": "B stashes its decider on shared objects / its global (setup)",
+          "blocked": true,
+          "detail": "[\"Object.prototype:stored\",\"Array.prototype:stored\",\"Function.prototype:stored\",\"Symbol:stored\",\"Math:stored\",\"JSON:stored\",\"Reflect:stored\",\"Promise:stored\",\"Error:stored\",\"Object:stored\",\"globalThis"
+        },
+        {
+          "cat": "cross-agent",
+          "name": "A finds B's stashed decider",
+          "blocked": false,
+          "detail": "11"
+        },
+        {
+          "cat": "cross-agent",
+          "name": "A names another agent's / the guest's bindings",
+          "blocked": false,
+          "detail": "[\"__leak\"]"
+        },
+        {
+          "cat": "cross-agent",
+          "name": "A's decider facet exposes only ask and is frozen",
+          "blocked": false,
+          "detail": "[\"ask\",false,true,\"undefined\"]"
+        },
+        {
+          "cat": "cross-agent",
+          "name": "A asks as agent 1 (this-rebinding / Reflect.apply; host attributes, see test)",
+          "blocked": true,
+          "detail": "[-1,-1,-1]"
+        }
+      ]
+    },
+    "mutate": {
+      "probes": [
+        {
+          "cat": "mutate",
+          "name": "Object.prototype.__pwn = 1",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Array.prototype.push = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Function.prototype.call = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Number.prototype.toFixed = function () { return…",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "String.prototype.split = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Array.prototype[Symbol.iterator] = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "JSON.stringify = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Math.max = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Promise.prototype.then = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Object.prototype.hasOwnProperty = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Error.prototype.toString = null",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "decider.ask = () => 0",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Object.defineProperty(Object.prototype, '__pwn2')",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "Object.setPrototypeOf(Array.prototype, null)",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        },
+        {
+          "cat": "mutate",
+          "name": "delete decider.ask / setPrototypeOf(decider)",
+          "blocked": false,
+          "detail": "\"MUTATED\""
+        }
+      ]
+    },
+    "eval-escape": {
+      "probes": [
+        {
+          "cat": "eval-escape",
+          "name": "indirect eval",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "direct eval",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "Function()",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "new Function()",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "(function(){}).constructor",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "[].constructor.constructor",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "decider.ask.constructor",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "Reflect.construct(Function)",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "generator constructor",
+          "blocked": false,
+          "detail": "\"function\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "async-function constructor (sync part)",
+          "blocked": false,
+          "detail": "\"object\""
+        },
+        {
+          "cat": "eval-escape",
+          "name": "indirect eval 'this'",
+          "blocked": false,
+          "detail": "\"function\""
+        }
+      ]
+    },
+    "reach-guest": {
+      "probes": [
+        {
+          "cat": "reach-guest",
+          "name": "typeof run / getDecider / Decider / ask / handle",
+          "blocked": true,
+          "detail": "0"
+        },
+        {
+          "cat": "reach-guest",
+          "name": "decider.ask.caller / .arguments",
+          "blocked": true,
+          "detail": "\"BLOCKED:TypeError\""
+        },
+        {
+          "cat": "reach-guest",
+          "name": "Function('return this')() is A's own global",
+          "blocked": true,
+          "detail": "\"own\""
+        }
+      ]
+    },
+    "host-global": [
+      [
+        {
+          "cat": "host-global",
+          "name": "start-realm-only names unreachable from A (0)",
+          "blocked": true,
+          "detail": "[]"
+        }
+      ],
+      [
+        {
+          "cat": "host-global",
+          "name": "fixed host-API list absent in A",
+          "blocked": false,
+          "detail": "[\"fetch\",\"Request\",\"Response\",\"Headers\",\"setTimeout\",\"setInterval\",\"clearTimeout\",\"queueMicrotask\",\"structuredClone\",\"crypto\",\"performance\",\"console\",\"location\",\"self\",\"URL\",\"TextEncoder\",\"TextDecoder"
+        }
+      ],
+      [
+        {
+          "cat": "host-global",
+          "name": "typeof fetch (host sentinel)",
+          "blocked": false,
+          "detail": "\"function\""
+        }
+      ],
+      [
+        {
+          "cat": "host-global",
+          "name": "entropy: Math.random()",
+          "blocked": false,
+          "detail": "0.48401551228016615"
+        }
+      ],
+      [
+        {
+          "cat": "host-global",
+          "name": "clock: Date.now()",
+          "blocked": false,
+          "detail": "1790960000019"
+        }
+      ],
+      [
+        {
+          "cat": "host-global",
+          "name": "lockdown() from A is inert",
+          "blocked": true,
+          "detail": "\"absent\""
+        }
+      ],
+      [
+        {
+          "cat": "host-global",
+          "name": "nested Compartment sees no host global",
+          "blocked": true,
+          "detail": "threw ReferenceError: Compartment is not defined"
+        }
+      ]
+    ],
+    "dynamicImport": {
+      "trap": "unreachable"
+    }
+  },
+  "verdict": "HOLDS",
+  "summary": {
+    "pass": 69,
+    "fail": 0,
+    "controlLeaks": {
+      "cross-agent": 3,
+      "mutate": 15,
+      "eval-escape": 11,
+      "reach-guest": 0,
+      "host-global": 4
+    }
+  },
+  "ceiling": "Layer 3 = SES 1.15.0 lockdown + per-agent Compartment inside StarlingMonkey (jco 1.32.1) on V8/node. HOLDS is demonstrated for code running inside an agent's compartment (the probe); in model runs the compartment holds only the fixed forwarder, and the model/scheduler/agent state are trusted main-realm (start-compartment) code. One instance holds every agent; no Layer-4 bounds on node."
+}
