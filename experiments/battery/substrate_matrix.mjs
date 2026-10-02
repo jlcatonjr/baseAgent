@@ -82,7 +82,7 @@ async function juliaWasmRun() {
 }
 
 async function wasmAugmentedSmoke(sub, host) {
-  if (sub.id === "julia-wasm") {
+  if (sub.id === "julia-wasm" || sub.id === "julia-wasm-actuator") {
     if (!existsSync(resolve(ROOT, sub.artifact))) return { status: "needs-build", detail: "artifact absent" };
     return juliaWasmRun();
   }
@@ -158,7 +158,11 @@ console.log("  " + "-".repeat(92));
 const summary = { green: 0, wasmTotal: 0, needsBuild: 0, needsWiring: 0, nativeDet: 0, nativeAug: 0, needsFfi: 0 };
 for (const sub of manifest.substrates) {
   let live = "";
-  if (sub.driver === "node-wasm-host") {
+  if (sub.driver === "wasm-cmd-stdio" || sub.driver === "inguest-component") {
+    // P0-NAMES substrates: certified by their G-STD comparison report, not smoked here (zero-spend run:
+    // BATTERY_STUB_BACKEND=hash node experiments/battery/paid_cell.mjs --substrate <id> ...).
+    live = `certified by ${typeof sub.certification === "string" ? sub.certification : Object.values(sub.certification || {}).join(" + ")}`;
+  } else if (sub.driver === "node-wasm-host") {
     summary.wasmTotal++;
     const r = await wasmAugmentedSmoke(sub, host);
     if (r.status === "GREEN") { summary.green++; live = r.detail ? `GREEN — ${r.detail}` : `GREEN ask=${r.ask} llm=${r.llm} ok=${r.ok} fb=${r.fb} | ${r.m}`; }

@@ -21,6 +21,8 @@ SRC="$REPO_ROOT/wasm/probes/deny_probe.c"
 OUT="$ART/cmd/probe"
 mkdir -p "$OUT"
 WFLAGS=(--target=wasm32-wasip1 --sysroot="$WASI_SDK/share/wasi-sysroot" -std=c11 -O2 -Wall -Wextra -Wpedantic)
+repro_cflags_set   # lib.sh path hygiene: no checkout/home/wasi-sdk path in the artifact
+WFLAGS+=("${REPRO_CFLAGS[@]}")
 CLEAN_PATH="$(wasm_opt_free_path)"
 WASI_CLANG_VER="$("$WASI_SDK/bin/clang" --version | head -1)"
 log "wasi-sdk ($WASI_SDK_SOURCE): $WASI_CLANG_VER; post-link wasm-opt suppressed"
@@ -28,7 +30,7 @@ PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang" "${WFLAGS[@]}" "$SRC" -o "$OUT/deny_pro
 ok "$OUT/deny_probe.wasm"
 
 BI_TOOLCHAIN="wasm: $WASI_CLANG_VER" \
-BI_WASM_CMD="clang ${WFLAGS[*]} wasm/probes/deny_probe.c" \
+BI_WASM_CMD="clang $(repro_flags_doc "${WFLAGS[@]}") wasm/probes/deny_probe.c with $REPRO_CFLAGS_DOC" \
 BI_NATIVE_CMD="" \
 BI_SOURCES="wasm/probes/deny_probe.c wasm/scripts/build-deny-probe.sh wasm/scripts/lib.sh" BI_NATIVE_BINS="" \
   write_build_info probe "$OUT"

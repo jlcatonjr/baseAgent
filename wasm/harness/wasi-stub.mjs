@@ -139,8 +139,25 @@ export async function buildWasiImports({ full = false } = {}) {
   const shim = await import((await import("node:url")).pathToFileURL(await resolvePreview2Shim()).href);
   try { shim.filesystem?._clearPreopens?.(); shim.filesystem?._setPreopens?.([]); } catch { /* no preopens by default */ }
   try { shim.sockets?._denyTcp?.(); shim.sockets?._denyUdp?.(); shim.sockets?._denyDnsLookup?.(); } catch { /* deny helpers absent */ }
+  // Finding F1 (2026-10-02, in-component deny probe): preview2-shim's environment defaults to the HOST
+  // process.env (the paid battery exports the API key there) and its stdout/stderr are the real process
+  // streams (paid_cell's stdout is the result channel). Strip both: empty env, no args, root cwd, and the
+  // guest's stdout routed to stderr so it can never write a result row. Fail closed if the setters are gone.
+  const cli = shim.cli;
+  // All four setters are required (fail closed): without _setCwd the guest would see the host's cwd path.
+  // Runtime-checked 2026-10-02 (preview2-shim dist/nodejs): stdout and stderr then share ONE OutputStream object.
+  // That is safe: stdio writes go straight to process.stderr and never consult the handle's dispose state, and
+  // stdio dispose is a no-op io call, so a guest dropping one handle leaves the other writable (as it already did
+  // when getStdout handed every caller the same singleton). The setters are process-wide; every call sets the same
+  // stripped values, so concurrent guests in one process all see empty env/args, cwd "/" and stdout -> stderr.
+  const SETTERS = ["_setEnv", "_setArgs", "_setCwd", "_setStdout"];
+  const missing = SETTERS.filter((k) => typeof cli?.[k] !== "function");
+  if (missing.length || typeof cli?.stderr?.getStderr !== "function")
+    throw new Error(`preview2-shim lacks ${missing.join("/") || "stderr.getStderr"}: cannot strip host env/cwd/stdio (refusing full WASI)`);
+  cli._setEnv({}); cli._setArgs([]); cli._setCwd("/");
+  cli._setStdout(cli.stderr.getStderr());
   return {
     imports: shimToWasiImports(shim),
-    backend: "@bytecodealliance/preview2-shim (engine guest; authority-stripped: no preopens, network denied)",
+    backend: "@bytecodealliance/preview2-shim (engine guest; authority-stripped: no preopens, network denied, empty env/args, guest stdout -> stderr)",
   };
 }

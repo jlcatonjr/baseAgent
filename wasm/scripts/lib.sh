@@ -92,6 +92,55 @@ componentize_py_resolve() {
   ok "componentize-py $CPY_VER (pinned; embedded CPython 3.14.0)"
 }
 
+# ---- path hygiene (plan tmp/by-week/2026-W40/wasm-path-hygiene.plan.md) ----
+# Keep the checkout path, $HOME and machine temp dirs out of the .wasm artifacts, so an artifact does not leak a
+# personal path and does not depend on where the repo is checked out. WASM legs only: native build flags are never
+# changed (the cmd-vs-native comparison keeps its native leg exactly as ports/*/run.sh builds it). Path maps only
+# rewrite recorded file names (__FILE__, debug info, panic locations); they do not change code generation.
+# Both clang (LLVM >= 17) and rustc apply the LAST matching prefix map, so the maps run general -> specific.
+#
+# repro_cflags_set: set the array REPRO_CFLAGS (clang -ffile-prefix-map, which implies -fdebug-prefix-map and
+#   -fmacro-prefix-map): $HOME -> ~, $WASI_SDK -> /wasi-sdk, $REPO_ROOT -> . (call after wasi_sdk_resolve, if used).
+#   Use: "$WASI_SDK/bin/clang" "${REPRO_CFLAGS[@]}" ...
+repro_cflags_set() {
+  REPRO_CFLAGS=("-ffile-prefix-map=$HOME=~")
+  [ -n "${WASI_SDK:-}" ] && REPRO_CFLAGS+=("-ffile-prefix-map=$WASI_SDK=/wasi-sdk")
+  REPRO_CFLAGS+=("-ffile-prefix-map=$REPO_ROOT=.")
+}
+REPRO_CFLAGS_DOC="-ffile-prefix-map {~=~, \$WASI_SDK=/wasi-sdk, <repo>=.} (lib.sh repro_cflags_set)"
+# repro_flags_doc <flag>...: print the flags for BI_WASM_CMD with every -ffile-prefix-map=... entry dropped (the
+#   caller appends "with $REPRO_CFLAGS_DOC", as the Rust scripts do with $REPRO_RUSTFLAGS_DOC). Recording the
+#   expanded maps would be misleading: write_build_info's path symbolisation turns "<repo>=." into ".=.".
+repro_flags_doc() {
+  local a out=()
+  for a in "$@"; do case "$a" in -ffile-prefix-map=*) ;; *) out+=("$a") ;; esac; done
+  printf '%s' "${out[*]-}"
+}
+
+# repro_rustflags_export: export CARGO_ENCODED_RUSTFLAGS (0x1f-separated, so a path with spaces survives) = any
+#   incoming CARGO_ENCODED_RUSTFLAGS / RUSTFLAGS + --remap-path-prefix $HOME -> ~, ~/.cargo -> /cargo,
+#   ~/.rustup -> /rustup, $REPO_ROOT -> . (a path dependency outside the crate, e.g. ports/rust from
+#   wasm/rust-inguest, is otherwise recorded absolute in panic locations).
+repro_rustflags_export() {
+  local sep=$'\x1f' out="${CARGO_ENCODED_RUSTFLAGS:-}" a
+  for a in ${RUSTFLAGS:-} "--remap-path-prefix=$HOME=~" "--remap-path-prefix=$HOME/.cargo=/cargo" \
+           "--remap-path-prefix=$HOME/.rustup=/rustup" "--remap-path-prefix=$REPO_ROOT=."; do
+    out="${out:+$out$sep}$a"
+  done
+  export CARGO_ENCODED_RUSTFLAGS="$out"
+}
+REPRO_RUSTFLAGS_DOC="--remap-path-prefix {~=~, ~/.cargo=/cargo, ~/.rustup=/rustup, <repo>=.} (lib.sh repro_rustflags_export)"
+
+# componentize_js_tmpdir: print the TMPDIR for `jco componentize`. componentize-js makes its work dir under
+#   os.tmpdir() and Wizer snapshots that path into the component (--initializer-script-path); the macOS default
+#   (/var/folders/<per-user>/T) is machine-specific. /tmp when writable, else the current TMPDIR (warned). The
+#   12-hex work-dir name is Math.random() inside componentize-js and stays (the snapshot is not bit-reproducible
+#   anyway).
+componentize_js_tmpdir() {
+  if [ -d /tmp ] && [ -w /tmp ]; then printf '/tmp'
+  else warn "/tmp not writable; componentize-js work dir stays under ${TMPDIR:-<unset>}" >&2; printf '%s' "${TMPDIR:-/tmp}"; fi
+}
+
 # rebuild_native_enabled: the build-cmd scripts rebuild the NATIVE binaries from the same sources only when
 # REBUILD_NATIVE=1 (default off), so both legs of the cmd-vs-native comparison come from one tree.
 rebuild_native_enabled() { [ "${REBUILD_NATIVE:-0}" = "1" ]; }

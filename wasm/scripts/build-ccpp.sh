@@ -10,6 +10,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need wasm-tools; need jco; need node
 have wit-bindgen || die "missing 'wit-bindgen' CLI — cargo install wit-bindgen-cli (00-install adds it)"
 
+# BUILD_OUT: optional output dir (default lib.sh $ART), e.g. a scratch dir for a rebuild-and-compare that must not
+# replace the committed actuator artifacts.
+ART="${BUILD_OUT:-$ART}"; case "$ART" in /*) ;; *) die "BUILD_OUT must be an absolute path (the script cd's)";; esac
+CLEAN_PATH="$(wasm_opt_free_path)"   # lib.sh: no post-link wasm-opt (the .wasm is exactly clang + wasm-ld output)
 cd "$WASM_DIR/ccpp"
 mkdir -p src/generated "$ART"
 log "generate C bindings from the frozen WIT (wit-bindgen c)"
@@ -19,14 +23,16 @@ wit-bindgen c "$REPO_ROOT/wit" --world augmented-agent --out-dir src/generated &
 # The .o MUST be linked (it defines __component_type_object_force_link_*). (Validated in-session.)
 GEN=src/generated
 CFLAGS=(--target=wasm32-wasi --sysroot="$WASI_SDK/share/wasi-sysroot" -mexec-model=reactor -Wall -Wextra -std=c11 -I src -I "$GEN")
+repro_cflags_set   # lib.sh path hygiene: no checkout/home/wasi-sdk path in the artifact
+CFLAGS+=("${REPRO_CFLAGS[@]}")
 log "compile honest guest -> core module"
-"$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O2 src/guest.c "$GEN/augmented_agent.c" "$GEN/augmented_agent_component_type.o" -o "$ART/ccpp-augmented.core.wasm"
+PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O2 src/guest.c "$GEN/augmented_agent.c" "$GEN/augmented_agent_component_type.o" -o "$ART/ccpp-augmented.core.wasm"
 ok "core -> $ART/ccpp-augmented.core.wasm"
 log "compile containment probe -> STANDALONE core module (-O1 preserves the deliberate UB)"
 # The probe is standalone (its own exports; NOT the augmented-agent world) — do NOT link the generated
 # bindings (they demand the honest `step` export). Its one forged capability call is left as an
 # undefined wasm import (--allow-undefined); the point is that the boundary denies it, not that it links.
-"$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O1 -Wl,--allow-undefined containment-probe.c -o "$ART/ccpp-probe.core.wasm" || warn "probe build failed (non-fatal, diagnostic only)"
+PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang" "${CFLAGS[@]}" -O1 -Wl,--allow-undefined containment-probe.c -o "$ART/ccpp-probe.core.wasm" || warn "probe build failed (non-fatal, diagnostic only)"
 
 log "core -> component (adapt wasi_snapshot_preview1 with the reactor adapter)"
 wasm-tools component new "$ART/ccpp-augmented.core.wasm" --adapt "wasi_snapshot_preview1=$ADAPTER" -o "$ART/ccpp-augmented.component.wasm"

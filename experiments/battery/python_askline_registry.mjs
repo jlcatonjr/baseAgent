@@ -1,9 +1,8 @@
 // experiments/battery/python_askline_registry.mjs — the python-askline substrate entries (P0-PY-ASK, P0-NAMES).
 //
-// This is a STAGING registry. It has the same shape as NATIVE_AUGMENTED in native_augmented_host.mjs
-// ({ cmd, pre, args } per seam). That file is owned by another session, so this entry is NOT merged there
-// yet: the orchestrator folds `PYTHON_ASKLINE_AUGMENTED["python-askline"]` into NATIVE_AUGMENTED later, as
-// one key, with no other change. Until then, drivers that want python-askline import it from here.
+// The single source of the python-askline entries. Same shape as NATIVE_AUGMENTED ({ cmd, pre, args } per seam);
+// MERGED into NATIVE_AUGMENTED (native_augmented_host.mjs spreads this object, 2026-10-02, P0-NAMES), so
+// paid_cell.mjs dispatches `--substrate python-askline` like any native cell. Edit the entries HERE only.
 //
 // The substrate is `python-askline` (CPython running models/ask_entry.py over the stdio ASK protocol). It is
 // distinct from `python-native` (run_inloop.py, manifest :15-24), which mediates in-process and

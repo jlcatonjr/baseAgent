@@ -9,11 +9,30 @@
 // flags (defaults leave every existing cell unchanged): --provider <slug> (pin one upstream provider, fallbacks off),
 // --temperature-null (omit temperature), --metadata (X-OpenRouter-Metadata receipts: served provider, response model,
 // reported cost; emitted as `receipts`).
+//
+// Substrate keys (P0-NAMES; table in substrate_keys.mjs). Every row is stamped `substrate_kind` (native |
+// wasm-actuator | wasm-cmd | wasm-inguest), appended AFTER the historical fields:
+//   <lang>-wasm-actuator   the six report-#16 WASM cells; the old keys (c-wasm, ..., julia-wasm) are aliases and run
+//                          the identical path (a row keeps the key it was run with; an alias row adds substrate_canonical).
+//   c|cpp|rust-wasm-cmd    wasip1 command module over the stdio ASK protocol; --runner node (default; node:wasi, NOT a
+//                          sandbox) | wasmtime (pinned grant + fuel/memory/timeout). Stamped `runner`.
+//   c|cpp|rust|julia|python-wasm-inguest, js-guest, endojs-guest
+//                          in-guest model component via inguest_cell.mjs (runner node-jco; accuracy guest-reported;
+//                          per-cell counters under `inguest`).
+//   python-askline         CPython models/ask_entry.py over stdio (NATIVE_AUGMENTED).
+// wasm-cmd / wasm-inguest run schelling, sugarscape and zi only: dga is deferred and cda is actuator-only (refused,
+// exit 2, before any backend exists).
+// Zero-spend dry run: BATTERY_STUB_BACKEND=empty|last|hash (stub_backend.mjs) replaces the OpenRouter backend
+// entirely (no backend constructed, no key, no network); refused when any OpenRouter env var is set; rows carry
+// `stub_backend`.
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeLedger, makeBackend, BATTERY_MODELS } from "./openrouter_backend.mjs";
 import { runWasmCell, assertCdaSeamStrategy } from "./wasm_cell.mjs";
 import { ACCURACY_KIND } from "../../wasm/demo/decision-accuracy.mjs";
+import { existsSync, readFileSync } from "node:fs";
+import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric } from "./substrate_keys.mjs";
+import { stubModeFromEnv, makeStubBackend } from "./stub_backend.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -22,15 +41,27 @@ const SUB = flag("substrate"), MODELKEY = flag("model"), SEED = +flag("seed", 0)
 const TICKS = +flag("ticks", 40), PERCELL = +flag("percell", 400), CAP = +flag("cap", 30);
 const SEAM = flag("seam", "schelling");   // schelling | sugarscape | zi | dga (node path) | cda (WASM substrates)
 const STRATEGY = flag("strategy", "ZI-C"); // cda only
+// Stub mode (fail-closed; see stub_backend.mjs) is decided before anything else, so a bad setting runs nothing.
+let STUB = null;
+try { STUB = stubModeFromEnv(); }
+catch (e) { console.log(JSON.stringify({ substrate: SUB ?? null, seam: SEAM, error: String(e.message), calls: 0, cost: 0 })); process.exit(2); }
+// P0-NAMES: canonical key, kind and the legacy dispatch key (an actuator's new name runs its old key's path).
+const RES = SUB ? resolveSubstrate(SUB) : null;
+const KIND = RES ? RES.kind : null;
+const DISPATCH = Object.hasOwn(LEGACY_ANALYSIS_ID, SUB ?? "") ? LEGACY_ANALYSIS_ID[SUB] : SUB;   // own keys only
+const RUNNER = flag("runner", "node");     // wasm-cmd only: node | wasmtime
+if (KIND === "wasm-cmd" || KIND === "wasm-inguest") {
+  const refuse = (msg) => { console.log(JSON.stringify({ substrate: SUB, seam: SEAM, substrate_kind: KIND, error: msg, calls: 0, cost: 0 })); process.exit(2); };
+  if (SEAM === "dga") refuse(`seam dga on ${KIND} substrates is deferred (not wired; no certified dga leg) — use a native or wasm-actuator substrate`);
+  if (!RES.spec.seams.includes(SEAM)) refuse(`seam ${SEAM} is not available on ${KIND} substrates (${RES.spec.seams.join(", ")})`);
+  if (KIND === "wasm-cmd" && !RES.spec.runners.includes(RUNNER)) refuse(`--runner must be ${RES.spec.runners.join(" or ")}, not ${RUNNER}`);
+}
 // The cda LLM seam is ZI-C only (see wasm_cell.mjs assertCdaSeamStrategy): refuse anything else before any call.
 if (SEAM === "cda") {
   try { assertCdaSeamStrategy(STRATEGY); }
   catch (e) { console.log(JSON.stringify({ seam: SEAM, strategy: STRATEGY, error: String(e.message), calls: 0, cost: 0 })); process.exit(2); }
 }
-// primary headline metric per seam, from the driver's generic metrics/scalars dict (best-effort). cda: the mean
-// per-period efficiency so far (null until a period completes).
-const primaryMetric = (o) => !o ? null : ("mean_efficiency" in o) ? o.mean_efficiency
-  : (o.segF ?? o.segregation ?? o.population ?? o.mean_price ?? o.ce_price ?? o.gini ?? Object.values(o)[0]);
+// primary headline metric per seam: primaryMetric (substrate_keys.mjs; shared with test_substrate_dispatch.mjs).
 // Backend opt-ins (A12/P2; absent = the historical request body).
 const PROVIDER = flag("provider", null);
 const TEMPERATURE_NULL = process.argv.includes("--temperature-null");
@@ -61,22 +92,28 @@ const ledger = makeLedger({ capUSD: CAP, perCellCap: PERCELL });
 ledger.startCell();
 const backendOpts = { ...(PROVIDER ? { provider: PROVIDER } : {}), ...(TEMPERATURE_NULL ? { temperature: null } : {}),
                       ...(METADATA ? { metadata: true } : {}) };
-const backend = makeBackend(model, ledger, backendOpts);   // per-model maxTokens from BATTERY_MODELS; opt-ins above
+const backend = STUB ? makeStubBackend(STUB, ledger)       // zero-spend: makeBackend is never called (no key, no network)
+  : makeBackend(model, ledger, backendOpts);   // per-model maxTokens from BATTERY_MODELS; opt-ins above
 
 let result;
 try {
-  if (SUB in WASM_DIR) {
-    result = await runWasm(WASM_DIR[SUB]);
+  if (KIND === "wasm-cmd") {
+    result = await runCmd(RES.spec);
+  } else if (KIND === "wasm-inguest") {
+    result = await runInGuest(RES.spec);
+  } else if (Object.hasOwn(WASM_DIR, DISPATCH ?? "")) {
+    result = await runWasm(WASM_DIR[DISPATCH]);
   } else if (SEAM === "cda") {
     throw new Error(`seam cda runs on the WASM substrates only (${Object.keys(WASM_DIR).join(", ")})`);
-  } else if (SUB === "julia-wasm") {
+  } else if (DISPATCH === "julia-wasm") {
     const { runJuliaWasm } = await import(pathToFileURL(resolve(HERE, "julia_wasm_host.mjs")).href);
     const r = await runJuliaWasm(SEAM, SEED, TICKS, backend, { promptMode: PROMPT_MODE, contentless: CONTENTLESS });
     result = { metric: primaryMetric(r.scalars), calls: r.backendCalls, accepted: r.llmAccepted,
                accN: r.accN, agree: r.agree, chanceSum: r.chanceSum };
   } else {   // native compiled + endojs-native — stdio-mediated
     const na = await import(pathToFileURL(resolve(HERE, "native_augmented_host.mjs")).href);
-    const reg = (na.NATIVE_AUGMENTED[SUB] || {})[SEAM];
+    if (!RES) throw new Error(`unknown substrate ${SUB}`);   // not in substrate_keys.mjs (own keys; toString etc. too)
+    const reg = Object.hasOwn(na.NATIVE_AUGMENTED, SUB) && Object.hasOwn(na.NATIVE_AUGMENTED[SUB], SEAM) ? na.NATIVE_AUGMENTED[SUB][SEAM] : undefined;
     if (!reg) throw new Error(`no native-augmented ${SEAM} for ${SUB}`);
     const cmdIsPath = reg.cmd.includes("/");
     const cmd = cmdIsPath ? resolve(ROOT, reg.cmd) : reg.cmd;
@@ -131,6 +168,13 @@ console.log(JSON.stringify({
   ...(SEAM === "cda" ? { strategy: STRATEGY, fallbacks: result.fallbacks ?? 0, denied_kind: ledger.deniedKind } : {}),
   ...(PROVIDER || TEMPERATURE_NULL || METADATA ? { provider_pin: PROVIDER, temperature: TEMPERATURE_NULL ? null : 0 } : {}),
   ...(METADATA ? { receipts: ledger.receipts } : {}),
+  // P0-NAMES stamps (appended; the fields above are unchanged for every existing key)
+  substrate_kind: KIND,
+  ...(RES && RES.alias ? { substrate_canonical: RES.canonical } : {}),
+  ...(KIND === "wasm-cmd" ? { runner: RUNNER } : KIND === "wasm-inguest" ? { runner: RES.spec.runner } : {}),
+  ...(result.exitCode !== undefined ? { exit_code: result.exitCode } : {}),
+  ...(result.inguest ? { inguest: result.inguest } : {}),
+  ...(STUB ? { stub_backend: STUB } : {}),
 }));
 
 // --- WASM (string-ABI guest via the node host) ---------------------------------------------------
@@ -140,4 +184,58 @@ async function runWasm(dir) {   // the shared runner (wasm_cell.mjs) — same ho
   const c = world.ctx;
   return { metric: last ? primaryMetric(last.scalars) : null, calls: c.backendCalls || 0, accepted: c.llmAccepted || 0,
            captures: c.captures, fallbacks: c.fallbacks || 0, accN: c.accN || 0, agree: c.agree || 0, chanceSum: c.chanceSum || 0 };
+}
+
+// --- wasm-cmd (wasip1 command module over the stdio ASK protocol; P0-CMD-*) -------------------------------------------
+// Same mediation as the native branch (runNativeAugmented), same per-seam args as the native port (spec.argsFrom).
+// node: node:wasi via wasi_cmd_runner.mjs — NOT a sandbox (Node docs); empty env, no preopens is runner policy.
+// wasmtime: the pinned grant + fuel/memory/timeout of wasmtime_cmd_runner.mjs (assertGrantFlags checks the shape).
+async function runCmd(spec) {
+  const na = await import(pathToFileURL(resolve(HERE, "native_augmented_host.mjs")).href);
+  const reg = (na.NATIVE_AUGMENTED[spec.argsFrom] || {})[SEAM];
+  if (!reg) throw new Error(`no ${spec.argsFrom} ${SEAM} registry entry for ${SUB}`);
+  const wasm = resolve(ROOT, spec.dir, `${SEAM}.wasm`);
+  if (!existsSync(wasm)) throw new Error(`wasm-cmd artifact absent: ${spec.dir}/${SEAM}.wasm`);
+  const tail = [...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)];
+  let bin, argv;
+  if (RUNNER === "wasmtime") {
+    const { wasmtimeInvocation } = await import(pathToFileURL(resolve(HERE, "wasmtime_cmd_runner.mjs")).href);
+    ({ bin, argv } = wasmtimeInvocation(wasm, tail));
+  } else { bin = process.execPath; argv = [resolve(HERE, "wasi_cmd_runner.mjs"), wasm, ...tail]; }
+  const r = await na.runNativeAugmented(bin, argv, backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
+  return { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
+           accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, exitCode: r.code,
+           ...(r.code !== 0 ? { error: `wasm-cmd exit ${r.code}` } : {}) };
+}
+
+// --- wasm-inguest (model-guest component via inguest_cell.mjs; P0-HOST) ------------------------------------------------
+// The guest runs the port with the native port's per-seam args; each decider.ask is rebuilt into the canonical ASK
+// line and mediated by the shared mediateAskLine. The BUILD-INFO.json `lang` must match the key (fail closed: a js
+// build never runs as endojs-guest). The ledger's per-cell cap binds every ask (per-process = per-guest; Layer 5);
+// handle cap = inguest_cell.mjs default (1024 >= the 720 the schelling components need).
+async function runInGuest(spec) {
+  const ig = await import(pathToFileURL(resolve(HERE, "inguest_cell.mjs")).href);
+  const na = await import(pathToFileURL(resolve(HERE, "native_augmented_host.mjs")).href);
+  const reg = (na.NATIVE_AUGMENTED[spec.argsFrom] || {})[SEAM];
+  if (!reg) throw new Error(`no ${spec.argsFrom} ${SEAM} registry entry for ${SUB}`);
+  const infoPath = resolve(ROOT, spec.dir, "BUILD-INFO.json");
+  const info = existsSync(infoPath) ? JSON.parse(readFileSync(infoPath, "utf8")) : null;
+  if (!info || info.lang !== spec.buildLang) throw new Error(`${spec.dir}/BUILD-INFO.json lang ${JSON.stringify(info && info.lang)} != ${spec.buildLang}`);
+  const tdir = resolve(ROOT, spec.dir, "transpiled", spec.singleComponent ? "model" : SEAM);
+  if (!existsSync(tdir)) throw new Error(`in-guest artifact absent: ${spec.dir}/transpiled/${spec.singleComponent ? "model" : SEAM}`);
+  const base = await ig.loadModelGuest(tdir);
+  let instantiate = base;
+  if (spec.socketsDeny) {   // componentize-py imports wasi:sockets/*; deny-only entries (Layer 5), as compare_inguest_python.mjs
+    const { makeSocketsDeny } = await import(pathToFileURL(resolve(ROOT, "wasm/harness/wasi-sockets-deny.mjs")).href);
+    const deny = makeSocketsDeny();
+    instantiate = (imports) => base({ ...deny, ...imports });
+  }
+  const tail = [...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)];
+  const r = await ig.runInGuestCell({ instantiate, args: tail, backend, promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
+  return { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
+           accN: r.accN, agree: r.agree, chanceSum: r.chanceSum,
+           inguest: { code: r.code, guest_error: r.guestError, accuracy_provenance: r.accuracyProvenance, minted: r.minted,
+                      refused_mints: r.refusedMints, charged: r.charged, budget_denied: r.budgetDenied,
+                      revoked_denied: r.revokedDenied, malformed: r.malformed, rebuild_errors: r.rebuildErrors },
+           ...(r.code !== 0 ? { error: `guest: ${String(r.guestError).slice(0, 100)}` } : {}) };
 }

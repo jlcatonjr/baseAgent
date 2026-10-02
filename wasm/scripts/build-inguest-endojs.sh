@@ -41,6 +41,10 @@ SES_HAVE="$(node -p 'try{require(process.argv[1]).version}catch(e){""}' "$WASM_D
 JCO_HAVE="$(jco --version 2>/dev/null || true)"
 [ "$JCO_HAVE" = "1.32.1" ] && ok "jco $JCO_HAVE" || warn "jco $JCO_HAVE (1.32.1 verified) — re-certify"
 
+# Path hygiene (lib.sh componentize_js_tmpdir): componentize-js snapshots its work-dir path (under os.tmpdir()) into
+# the component; keep the machine-specific macOS /var/folders/... out of it.
+CJS_TMP="$(componentize_js_tmpdir)"
+
 log "typed mirror: wasm/endojs-inguest/typed.mjs == native_augmented_host.mjs (parseAskLine, askLineToTyped)"
 node "$SRC/check-typed-mirror.mjs"
 
@@ -48,7 +52,7 @@ build_one() {   # <mode> <out> <name> <entry>
   local mode="$1" out="$2" name="$3" entry="$4" comp="$2/$3.component.wasm" imports policy_lang
   case "$mode" in js) policy_lang=js-guest;; endojs) policy_lang=endojs;; *) die "unknown mode '$mode'";; esac
   log "[$mode/$name] jco componentize --bundle -d all"
-  INGUEST_MODE="$mode" jco componentize "$entry" --wit "$WIT" --world-name model-guest \
+  TMPDIR="$CJS_TMP" INGUEST_MODE="$mode" jco componentize "$entry" --wit "$WIT" --world-name model-guest \
     --bundle --bundle-config "$SRC/bundle.config.mjs" -d all -o "$comp" >/dev/null
   wasm-tools validate --features component-model "$comp" || die "[$mode/$name] component does not validate"
   ok "[$mode/$name] component validates"

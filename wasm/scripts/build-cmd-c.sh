@@ -45,6 +45,8 @@ export TMPDIR="${TMPDIR:-/tmp}"
 COMMON=(-std=c11 -O2 -Wall -Wextra -Wpedantic -I "$SRC")
 WFLAGS=(--target=wasm32-wasip1 --sysroot="$WASI_SDK/share/wasi-sysroot" -ffp-contract=on -D_DEFAULT_SOURCE)
 [ -n "${CMD_C_STACK:-}" ] && WFLAGS+=("-Wl,-z,stack-size=$CMD_C_STACK")
+repro_cflags_set   # lib.sh path hygiene: no checkout/home/wasi-sdk path in the artifact
+WFLAGS+=("${REPRO_CFLAGS[@]}")
 CORE=("$SRC/core/ba_core.c" "$SRC/core/ba_trace.c")
 CLEAN_PATH="$(wasm_opt_free_path)"
 log "post-link wasm-opt suppressed (PATH filtered)"
@@ -74,7 +76,7 @@ if rebuild_native_enabled; then
 fi
 
 BI_TOOLCHAIN="wasm: $WASI_CLANG_VER; native: $("$CC" --version | head -1)" \
-BI_WASM_CMD="clang ${WFLAGS[*]} ${COMMON[*]} <model>.c core/ba_core.c core/ba_trace.c -lm" \
+BI_WASM_CMD="clang $(repro_flags_doc "${WFLAGS[@]}") ${COMMON[*]} <model>.c core/ba_core.c core/ba_trace.c -lm with $REPRO_CFLAGS_DOC" \
 BI_NATIVE_CMD="$CC ${COMMON[*]} <model>.c core/ba_core.c core/ba_trace.c -lm" \
 BI_SOURCES="ports/c wasm/scripts/build-cmd-c.sh wasm/scripts/lib.sh" BI_NATIVE_BINS="$NATIVE_BINS" \
   write_build_info c "$OUT"

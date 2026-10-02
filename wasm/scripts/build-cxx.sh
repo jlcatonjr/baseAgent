@@ -11,6 +11,10 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 need wasm-tools; need jco; need node
 have wit-bindgen || die "missing 'wit-bindgen' CLI — cargo install wit-bindgen-cli (00-install adds it)"
 
+# BUILD_OUT: optional output dir (default lib.sh $ART), e.g. a scratch dir for a rebuild-and-compare that must not
+# replace the committed actuator artifacts.
+ART="${BUILD_OUT:-$ART}"; case "$ART" in /*) ;; *) die "BUILD_OUT must be an absolute path (the script cd's)";; esac
+CLEAN_PATH="$(wasm_opt_free_path)"   # lib.sh: no post-link wasm-opt (the .wasm is exactly clang + wasm-ld output)
 cd "$WASM_DIR/cxx"
 mkdir -p src/generated "$ART"
 log "generate C bindings from the frozen WIT (wit-bindgen c) — shared C ABI, consumed from C++"
@@ -21,14 +25,16 @@ wit-bindgen c "$REPO_ROOT/wit" --world augmented-agent --out-dir src/generated &
 GEN=src/generated
 # -mexec-model=reactor is a LINK-time option (rejected at -c), so keep it out of the compile flags.
 COMPILE=(--target=wasm32-wasi --sysroot="$WASI_SDK/share/wasi-sysroot" -Wall -Wextra -O2 -I src -I "$GEN")
+repro_cflags_set   # lib.sh path hygiene: no checkout/home/wasi-sdk path in the artifact
+COMPILE+=("${REPRO_CFLAGS[@]}")
 CXXFLAGS=("${COMPILE[@]}" -std=c++17 -fno-exceptions -fno-rtti)   # freestanding-safe: keep imports = the 4 caps
 CFLAGS=("${COMPILE[@]}" -std=c11)
 LINK=(--target=wasm32-wasi --sysroot="$WASI_SDK/share/wasi-sysroot" -mexec-model=reactor -O2)
 
 log "compile C++ guest (clang++) + C bindings (clang) -> objects, then link -> core module"
-"$WASI_SDK/bin/clang++" "${CXXFLAGS[@]}" -c src/guest.cpp -o "$ART/cxx-guest.o"
-"$WASI_SDK/bin/clang"   "${CFLAGS[@]}"   -c "$GEN/augmented_agent.c" -o "$ART/cxx-bindings.o"
-"$WASI_SDK/bin/clang++" "${LINK[@]}" "$ART/cxx-guest.o" "$ART/cxx-bindings.o" "$GEN/augmented_agent_component_type.o" -o "$ART/cxx-augmented.core.wasm"
+PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang++" "${CXXFLAGS[@]}" -c src/guest.cpp -o "$ART/cxx-guest.o"
+PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang"   "${CFLAGS[@]}"   -c "$GEN/augmented_agent.c" -o "$ART/cxx-bindings.o"
+PATH="$CLEAN_PATH" "$WASI_SDK/bin/clang++" "${LINK[@]}" "$ART/cxx-guest.o" "$ART/cxx-bindings.o" "$GEN/augmented_agent_component_type.o" -o "$ART/cxx-augmented.core.wasm"
 rm -f "$ART/cxx-guest.o" "$ART/cxx-bindings.o"
 ok "core -> $ART/cxx-augmented.core.wasm"
 

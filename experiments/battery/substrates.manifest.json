@@ -9,7 +9,9 @@
     "python-inproc": "experiments/battery/run_inloop.py drives models/*.py in-process (real augmented battery today; deterministic via --stub).",
     "node-wasm-host": "wasm/demo/model-hosts.mjs owns the model policy and the mediated Model.ask seam; instantiates a jco-transpiled WASM guest and injects backend + toolMode. Proven by wasm/demo/llm-seam-check.mjs.",
     "native-stream": "ports/<lang> native binary emitting baseagent-trace/v1 (deterministic). Route-C.",
-    "native-augmented-ffi": "PLANNED: a Route-C model-access adapter \u2014 the native binary requests each decision from a host over stdio and fails closed to the rule. Not built."
+    "native-augmented-ffi": "PLANNED: a Route-C model-access adapter \u2014 the native binary requests each decision from a host over stdio and fails closed to the rule. Not built.",
+    "wasm-cmd-stdio": "experiments/battery/paid_cell.mjs runCmd: a wasm32-wasip1 COMMAND module on the unchanged stdio ASK protocol through native_augmented_host.mjs runNativeAugmented. --runner node (default): experiments/battery/wasi_cmd_runner.mjs (node:wasi; NOT a sandbox; empty env and no preopens are runner policy). --runner wasmtime: experiments/battery/wasmtime_cmd_runner.mjs pinned grant (no --dir/--env/network; Layer 5) + fuel/memory/timeout (Layer 4).",
+    "inguest-component": "experiments/battery/paid_cell.mjs runInGuest: a model-guest component (wit-model/baseagent-model.wit, jco-transpiled, V8) through experiments/battery/inguest_cell.mjs runInGuestCell; typed decider.ask -> rebuildAskLine -> the shared mediateAskLine. WASI = the no-op stub (python: + deny-only sockets). One instance holds every agent: no per-agent confinement. Accuracy guest-reported."
   },
   "substrates": [
     {
@@ -20,17 +22,22 @@
       "artifact": "experiments/battery/run_inloop.py",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "The reference augmented battery (all paid results to date). tool/no-tool + tuning live here."
+      "notes": "The reference augmented battery (all paid results to date). tool/no-tool + tuning live here.",
+      "substrate_kind": "native"
     },
     {
-      "id": "python-wasm",
+      "id": "python-wasm-actuator",
+      "aliases": [
+        "python-wasm"
+      ],
       "language": "python",
       "compilation": "wasm",
       "driver": "node-wasm-host",
       "artifact": "wasm/wasm-artifacts/python-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "componentize-py multi-core engine component; needs the FULL WASI import set (buildWasiImports({full:true}) \u2014 authority-stripped preview2-shim, network denied). Wired 2026-09-23; GREEN in substrate_matrix.mjs."
+      "notes": "componentize-py multi-core engine component; needs the FULL WASI import set (buildWasiImports({full:true}) \u2014 authority-stripped preview2-shim, network denied). Wired 2026-09-23; GREEN in substrate_matrix.mjs.",
+      "substrate_kind": "wasm-actuator"
     },
     {
       "id": "c-native",
@@ -40,17 +47,22 @@
       "artifact": "ports/c/build/{seam}",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "Route-C augmented seam BUILT for ALL 4 models (schelling/sugarscape/zi/dga) via shared ports/c/core/ba_augmented.h (+ pick_range for the ZI price). AUG-GREEN 2026-09-23; deterministic parity preserved (len==1 RNG fast-path kept)."
+      "notes": "Route-C augmented seam BUILT for ALL 4 models (schelling/sugarscape/zi/dga) via shared ports/c/core/ba_augmented.h (+ pick_range for the ZI price). AUG-GREEN 2026-09-23; deterministic parity preserved (len==1 RNG fast-path kept).",
+      "substrate_kind": "native"
     },
     {
-      "id": "c-wasm",
+      "id": "c-wasm-actuator",
+      "aliases": [
+        "c-wasm"
+      ],
       "language": "c",
       "compilation": "wasm",
       "driver": "node-wasm-host",
       "artifact": "wasm/wasm-artifacts/ccpp-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "ccpp guest bundles C and C++; in LANGS as 'ccpp'."
+      "notes": "ccpp guest bundles C and C++; in LANGS as 'ccpp'.",
+      "substrate_kind": "wasm-actuator"
     },
     {
       "id": "cpp-native",
@@ -60,17 +72,22 @@
       "artifact": "ports/cpp/build/{seam}",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "Route-C augmented seam BUILT for ALL 4 models via shared ports/cpp/include/baseagent/augmented.hpp. AUG-GREEN 2026-09-23; cpp-dga pop==c-dga pop (cross-lang agreement)."
+      "notes": "Route-C augmented seam BUILT for ALL 4 models via shared ports/cpp/include/baseagent/augmented.hpp. AUG-GREEN 2026-09-23; cpp-dga pop==c-dga pop (cross-lang agreement).",
+      "substrate_kind": "native"
     },
     {
-      "id": "cpp-wasm",
+      "id": "cpp-wasm-actuator",
+      "aliases": [
+        "cpp-wasm"
+      ],
       "language": "cpp",
       "compilation": "wasm",
       "driver": "node-wasm-host",
       "artifact": "wasm/wasm-artifacts/cxx-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "cxx guest (separate C++ transpile); ccpp also serves C++."
+      "notes": "cxx guest (separate C++ transpile); ccpp also serves C++.",
+      "substrate_kind": "wasm-actuator"
     },
     {
       "id": "rust-native",
@@ -80,17 +97,22 @@
       "artifact": "ports/rust/target/release/{seam}",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "Route-C augmented seam BUILT for ALL 4 models (mod ba_augmented per bin). AUG-GREEN 2026-09-23; byte-identical determinism parity verified (git-stash compare); rust==julia on schelling/sugarscape."
+      "notes": "Route-C augmented seam BUILT for ALL 4 models (mod ba_augmented per bin). AUG-GREEN 2026-09-23; byte-identical determinism parity verified (git-stash compare); rust==julia on schelling/sugarscape.",
+      "substrate_kind": "native"
     },
     {
-      "id": "rust-wasm",
+      "id": "rust-wasm-actuator",
+      "aliases": [
+        "rust-wasm"
+      ],
       "language": "rust",
       "compilation": "wasm",
       "driver": "node-wasm-host",
       "artifact": "wasm/wasm-artifacts/rust-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "in LANGS as 'rust'."
+      "notes": "in LANGS as 'rust'.",
+      "substrate_kind": "wasm-actuator"
     },
     {
       "id": "julia-native",
@@ -100,17 +122,22 @@
       "artifact": "ports/julia/models/{seam}.jl",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "Route-C augmented seam BUILT for ALL 4 models (ba_augmented_* per model; interpreted). AUG-GREEN 2026-09-23; byte-identical parity verified."
+      "notes": "Route-C augmented seam BUILT for ALL 4 models (ba_augmented_* per model; interpreted). AUG-GREEN 2026-09-23; byte-identical parity verified.",
+      "substrate_kind": "native"
     },
     {
-      "id": "julia-wasm",
+      "id": "julia-wasm-actuator",
+      "aliases": [
+        "julia-wasm"
+      ],
       "language": "julia",
       "compilation": "wasm",
       "driver": "node-wasm-host",
       "artifact": "wasm/wasm-artifacts/julia-dga-augmented-transpiled",
       "deterministic": "dga-only",
       "augmented": "ready",
-      "notes": "FULL Julia DGA compiled to WASM as a MODEL-AGNOSTIC scalar-ABI actuator (dispatches move/bid/ask/die/stay). Drives ALL 4 seams via experiments/battery/julia_wasm_host.mjs (the model-hosts policy computes each decision; the guest actuates; backend injected on model.ask) \u2014 NO new WASM build. AUG-GREEN 2026-09-23 all seams (zi even reaches mean_price near CE under the rule policy). Only the DGA guest is compiled, but its actuator is seam-agnostic; a full julia MODEL-in-wasm (vs actuator) is blocked by the Julia string/resource ABI gap and covered by julia-native."
+      "notes": "FULL Julia DGA compiled to WASM as a MODEL-AGNOSTIC scalar-ABI actuator (dispatches move/bid/ask/die/stay). Drives ALL 4 seams via experiments/battery/julia_wasm_host.mjs (the model-hosts policy computes each decision; the guest actuates; backend injected on model.ask) \u2014 NO new WASM build. AUG-GREEN 2026-09-23 all seams (zi even reaches mean_price near CE under the rule policy). Only the DGA guest is compiled, but its actuator is seam-agnostic; a full julia MODEL-in-wasm (vs actuator) is blocked by the Julia string/resource ABI gap and covered by julia-native.",
+      "substrate_kind": "wasm-actuator"
     },
     {
       "id": "endojs-native",
@@ -120,17 +147,237 @@
       "artifact": "ports/endojs/run.mjs",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "JS in-process under node; Route-C augmented seam BUILT for ALL 4 seams (schelling/sugarscape/zi + dga via the sugarscape_exchange two-good model) through ports/endojs/core/augmented.mjs + the augmented.mjs entry (stdio ASK/idx via readSync). AUG-GREEN 2026-09-23; deterministic run.mjs ASSERTs still PASS."
+      "notes": "JS in-process under node; Route-C augmented seam BUILT for ALL 4 seams (schelling/sugarscape/zi + dga via the sugarscape_exchange two-good model) through ports/endojs/core/augmented.mjs + the augmented.mjs entry (stdio ASK/idx via readSync). AUG-GREEN 2026-09-23; deterministic run.mjs ASSERTs still PASS.",
+      "substrate_kind": "native"
     },
     {
-      "id": "endojs-wasm",
+      "id": "endojs-wasm-actuator",
+      "aliases": [
+        "endojs-wasm"
+      ],
       "language": "endojs",
       "compilation": "wasm",
       "driver": "node-wasm-host",
       "artifact": "wasm/wasm-artifacts/endojs-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "Endo.js/SES canonical augmented guest; in LANGS as 'endojs'."
+      "notes": "Endo.js/SES canonical augmented guest; in LANGS as 'endojs'.",
+      "substrate_kind": "wasm-actuator"
+    },
+    {
+      "id": "python-askline",
+      "language": "python",
+      "compilation": "native",
+      "driver": "native-stream",
+      "artifact": "models/ask_entry.py",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "native",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "certification": "Projects/LLMWorkflowReliabilityABM/data/python-askline/certification.json",
+      "notes": "CPython over the stdio ASK protocol (NATIVE_AUGMENTED['python-askline'], merged from python_askline_registry.mjs). Distinct from python-native (run_inloop.py). Sugarscape runs --config ports. dga deferred (P0-PY-DGA-SEAM)."
+    },
+    {
+      "id": "c-wasm-cmd",
+      "language": "c",
+      "compilation": "wasm-cmd",
+      "driver": "wasm-cmd-stdio",
+      "artifact": "wasm/wasm-artifacts/cmd/c/{seam}.wasm",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-cmd",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "runners": [
+        "node",
+        "wasmtime"
+      ],
+      "certification": {
+        "node": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/c.json",
+        "wasmtime": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/c-wasmtime.json"
+      },
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27 under each runner. Per-seam args from c-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
+    },
+    {
+      "id": "cpp-wasm-cmd",
+      "language": "cpp",
+      "compilation": "wasm-cmd",
+      "driver": "wasm-cmd-stdio",
+      "artifact": "wasm/wasm-artifacts/cmd/cpp/{seam}.wasm",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-cmd",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "runners": [
+        "node",
+        "wasmtime"
+      ],
+      "certification": {
+        "node": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/cpp.json",
+        "wasmtime": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/cpp-wasmtime.json"
+      },
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27 under each runner. Per-seam args from cpp-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
+    },
+    {
+      "id": "rust-wasm-cmd",
+      "language": "rust",
+      "compilation": "wasm-cmd",
+      "driver": "wasm-cmd-stdio",
+      "artifact": "wasm/wasm-artifacts/cmd/rust/{seam}.wasm",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-cmd",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "runners": [
+        "node",
+        "wasmtime"
+      ],
+      "certification": {
+        "node": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/rust.json",
+        "wasmtime": "Projects/LLMWorkflowReliabilityABM/data/cmd-vs-native/rust-wasmtime.json"
+      },
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27 under each runner. Per-seam args from rust-native. dga refused in paid_cell.mjs (deferred). node:wasi is not a sandbox; confinement claims need --runner wasmtime."
+    },
+    {
+      "id": "c-wasm-inguest",
+      "language": "c",
+      "compilation": "wasm-inguest",
+      "driver": "inguest-component",
+      "artifact": "wasm/wasm-artifacts/inguest/c/transpiled/{seam}",
+      "build_info_lang": "c-inguest",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-inguest",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/c.json",
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9. Per-seam args from c-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+    },
+    {
+      "id": "cpp-wasm-inguest",
+      "language": "cpp",
+      "compilation": "wasm-inguest",
+      "driver": "inguest-component",
+      "artifact": "wasm/wasm-artifacts/inguest/cpp/transpiled/{seam}",
+      "build_info_lang": "cpp-inguest",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-inguest",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/cpp.json",
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9. Per-seam args from cpp-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+    },
+    {
+      "id": "rust-wasm-inguest",
+      "language": "rust",
+      "compilation": "wasm-inguest",
+      "driver": "inguest-component",
+      "artifact": "wasm/wasm-artifacts/inguest/rust/transpiled/{seam}",
+      "build_info_lang": "rust-inguest",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-inguest",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/rust.json",
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9. Per-seam args from rust-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+    },
+    {
+      "id": "julia-wasm-inguest",
+      "language": "julia",
+      "compilation": "wasm-inguest",
+      "driver": "inguest-component",
+      "artifact": "wasm/wasm-artifacts/inguest/julia/transpiled/{seam}",
+      "build_info_lang": "julia-inguest",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-inguest",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/julia.json",
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9. Per-seam args from julia-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+    },
+    {
+      "id": "python-wasm-inguest",
+      "language": "python",
+      "compilation": "wasm-inguest",
+      "driver": "inguest-component",
+      "artifact": "wasm/wasm-artifacts/inguest/python/transpiled/model",
+      "build_info_lang": "python-inguest",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-inguest",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/python.json",
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 36/36, parity 12/12 (vs python-askline). Per-seam args from python-askline. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+    },
+    {
+      "id": "js-guest",
+      "language": "js",
+      "compilation": "wasm-inguest",
+      "driver": "inguest-component",
+      "artifact": "wasm/wasm-artifacts/inguest/js/transpiled/{seam}",
+      "build_info_lang": "endojs-inguest-js",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-inguest",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/js-guest.json",
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9 (plain JS in StarlingMonkey; NOT Endo.js). Per-seam args from endojs-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
+    },
+    {
+      "id": "endojs-guest",
+      "language": "endojs",
+      "compilation": "wasm-inguest",
+      "driver": "inguest-component",
+      "artifact": "wasm/wasm-artifacts/inguest/endojs/transpiled/{seam}",
+      "build_info_lang": "endojs-inguest-endojs",
+      "deterministic": "ready",
+      "augmented": "ready",
+      "substrate_kind": "wasm-inguest",
+      "seams": [
+        "schelling",
+        "sugarscape",
+        "zi"
+      ],
+      "certification": "Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/endojs-guest.json",
+      "notes": "certified 2026-10-02 (G-STD, stub backends, exact vs native): 27/27, parity 9/9; SES holds: Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/endojs-ses-holds.json. Per-seam args from endojs-native. dga refused in paid_cell.mjs (deferred). Accuracy guest-reported; one instance holds every agent."
     }
   ],
   "seams": [
@@ -139,5 +386,12 @@
     "zi",
     "dga"
   ],
-  "cheapest_seam_hint": "schelling \u2014 fewest LLM calls/cell and simplest decision; the intended first paid 50-sim/setting battery seam."
+  "cheapest_seam_hint": "schelling \u2014 fewest LLM calls/cell and simplest decision; the intended first paid 50-sim/setting battery seam.",
+  "substrate_kinds": {
+    "native": "host-side process over the stdio ASK protocol (compiled ports, Julia, Endo.js, python-askline) or python in-process (python-native)",
+    "wasm-actuator": "report-#16 WASM cells: a jco guest actuates decisions made by ONE host-side JS world (or the Julia scalar actuator); a single-implementation control, not six languages (report 17 sec. 8.2)",
+    "wasm-cmd": "the port compiled to a wasip1 command module on the stdio ASK protocol",
+    "wasm-inguest": "the port compiled into a model-guest component; decisions via the typed decide import"
+  },
+  "aliases_note": "P0-NAMES (2026-10-02): the six WASM ids were renamed <lang>-wasm-actuator; each lists its old id under 'aliases'. Aliases are one-way: paid_cell.mjs accepts both and runs the identical path; a row keeps the key it was run with (historical rows keep the old ids) and an alias row adds substrate_canonical. Analysis scripts aggregate a new-name actuator row under its old id (battery_significance.py analysis_id). Source table: experiments/battery/substrate_keys.mjs."
 }

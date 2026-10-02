@@ -49,8 +49,9 @@ refuses it.
 the augmented world from `../../wit/baseagent-abm.wit`.
 
 ```bash
-# from repo root
-jco componentize wasm/endojs/entry.mjs \
+# from repo root. TMPDIR=/tmp: componentize-js snapshots its os.tmpdir() work-dir path into the component, and
+# the macOS default (/var/folders/...) is machine-specific (lib.sh componentize_js_tmpdir; build-endojs.sh does this).
+TMPDIR=/tmp jco componentize wasm/endojs/entry.mjs \
     --wit wit/baseagent-abm.wit \
     --world-name augmented-agent \
     --out wasm/wasm-artifacts/endojs-augmented.component.wasm
@@ -112,7 +113,8 @@ bash serve/deploy/denyprobe/run-denyprobe.sh --out serve/deploy/denyprobe/denypr
 Or run the componentize/transpile steps by hand, then invoke the harness:
 
 ```bash
-jco componentize wasm/endojs/probe-entry.mjs --wit wit/baseagent-abm.wit \
+# TMPDIR=/tmp keeps the machine temp dir out of the component (see the build recipe above / build-endojs.sh)
+TMPDIR=/tmp jco componentize wasm/endojs/probe-entry.mjs --wit wit/baseagent-abm.wit \
     --world-name augmented-agent --out wasm/wasm-artifacts/endojs-probe.component.wasm
 jco transpile wasm/wasm-artifacts/endojs-probe.component.wasm -o wasm/wasm-artifacts/endojs-probe.transpiled
 node serve/deploy/denyprobe/deny_probe.mjs \

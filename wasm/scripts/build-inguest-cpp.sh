@@ -30,6 +30,8 @@ inguest_bindings "$OUT"
 GEN="$OUT/generated"
 
 TARGET=(--target=wasm32-wasip1 --sysroot="$WASI_SDK/share/wasi-sysroot")   # -mexec-model=reactor is link-only (below)
+repro_cflags_set   # lib.sh path hygiene: no checkout/home/wasi-sdk path in the artifact
+TARGET+=("${REPRO_CFLAGS[@]}")
 CFLAGS=("${TARGET[@]}" -std=c11 -O2 -Wall -Wextra -I "$GEN")
 CXXFLAGS=("${TARGET[@]}" -std=c++17 -O2 -Wall -Wextra -ffp-contract=on -fno-exceptions -DBA_TRANSPORT_DECIDER
           -I "$SRC/include" -I "$SRC/src")
@@ -52,6 +54,6 @@ for seam in $SEAMS; do
 done
 
 BI_TOOLCHAIN="$WASI_CXX_VER; $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version)" \
-BI_WASM_CMD="clang++ ${CXXFLAGS[*]} -mexec-model=reactor wasm/inguest/cpp/<seam>_guest.cpp decider_transport.<seam>.o model_guest.o model_guest_component_type.o (C TUs: clang ${CFLAGS[*]} [-DBA_GUEST_SEAM=<seam>]); wasm-tools component new --adapt (reactor); jco transpile --instantiation async" \
+BI_WASM_CMD="clang++ $(repro_flags_doc "${CXXFLAGS[@]}") -mexec-model=reactor wasm/inguest/cpp/<seam>_guest.cpp decider_transport.<seam>.o model_guest.o model_guest_component_type.o (C TUs: clang $(repro_flags_doc "${CFLAGS[@]}") [-DBA_GUEST_SEAM=<seam>]) with $REPRO_CFLAGS_DOC; wasm-tools component new --adapt (reactor); jco transpile --instantiation async" \
 BI_SOURCES="ports/cpp/src ports/cpp/include wasm/inguest/cpp wasm/inguest/common wit-model/baseagent-model.wit wasm/scripts/build-inguest-cpp.sh wasm/scripts/inguest-common.sh wasm/scripts/lib.sh wasm/allowlists/component-model-guest.json experiments/battery/compare_common.mjs" \
   write_build_info cpp-inguest "$OUT"

@@ -50,6 +50,8 @@ COMMON=(-std=c++17 -O2 -Wall -Wextra)
 CXXFLAGS=(--target=wasm32-wasip1 --sysroot="$WASI_SDK/share/wasi-sysroot"
           "${COMMON[@]}" -ffp-contract=on -fno-exceptions
           -I "$SRC/include")
+repro_cflags_set   # lib.sh path hygiene: no checkout/home/wasi-sdk path in the artifact
+CXXFLAGS+=("${REPRO_CFLAGS[@]}")
 CLEAN_PATH="$(wasm_opt_free_path)"
 log "post-link wasm-opt suppressed (PATH filtered)"
 WASI_CXX_VER="$("$WASI_SDK/bin/clang++" --version | head -1)"
@@ -78,7 +80,7 @@ if rebuild_native_enabled; then
 fi
 
 BI_TOOLCHAIN="wasm: $WASI_CXX_VER; native: $("$CXX" --version | head -1)" \
-BI_WASM_CMD="clang++ ${CXXFLAGS[*]} src/<model>.cpp" \
+BI_WASM_CMD="clang++ $(repro_flags_doc "${CXXFLAGS[@]}") src/<model>.cpp with $REPRO_CFLAGS_DOC" \
 BI_NATIVE_CMD="$CXX ${COMMON[*]} -I ports/cpp/include src/<model>.cpp" \
 BI_SOURCES="ports/cpp/src ports/cpp/include wasm/scripts/build-cmd-cpp.sh wasm/scripts/lib.sh" BI_NATIVE_BINS="$NATIVE_BINS" \
   write_build_info cpp "$OUT"

@@ -71,6 +71,43 @@ HOST_PATH = {
     "julia-native": "native-host", "endojs-native": "native-host",   # native_augmented_host.mjs (stdio)
 }
 
+# P0-NAMES (2026-10-02; experiments/battery/substrate_keys.mjs is the source table, mirrored here). These substrates
+# are NOT part of report #16: usable() drops their rows (substrate_kind wasm-cmd / wasm-inguest, and python-askline),
+# so they can never enter a report-16 figure even if a row lands in a SOURCES directory. P0-PAID output must be
+# written to NEW directories outside SOURCES and analysed separately; this map is for that analysis.
+P0_HOST_PATH = {
+    "python-askline": "native-host",                 # CPython ask_entry.py over the same stdio host
+    "c-wasm-cmd": "native-host", "cpp-wasm-cmd": "native-host", "rust-wasm-cmd": "native-host",   # stdio host, wasip1
+    "c-wasm-inguest": "inguest-host", "cpp-wasm-inguest": "inguest-host", "rust-wasm-inguest": "inguest-host",
+    "julia-wasm-inguest": "inguest-host", "python-wasm-inguest": "inguest-host", "js-guest": "inguest-host",
+    "endojs-guest": "inguest-host",                  # inguest_cell.mjs (typed decider -> the shared mediation)
+}
+
+# P0-NAMES aliases: the six report-#16 WASM keys were renamed <lang>-wasm-actuator; the OLD key stays the analysis id
+# (historical rows keep their names), and a row written under the new name is read as its old key, so both pool.
+SUBSTRATE_ALIASES = {"python-wasm": "python-wasm-actuator", "c-wasm": "c-wasm-actuator", "cpp-wasm": "cpp-wasm-actuator",
+                     "rust-wasm": "rust-wasm-actuator", "endojs-wasm": "endojs-wasm-actuator",
+                     "julia-wasm": "julia-wasm-actuator"}
+LEGACY_ANALYSIS_ID = {new: old for old, new in SUBSTRATE_ALIASES.items()}
+# (lang, tool) for keys whose name is not "<lang>-<tool>"; tool "wasm-cmd"/"wasm-inguest" keeps them out of the
+# native-vs-wasm tooling test and the js-world collapse (both select tool == "wasm" / WASM_SUBS).
+LANG_TOOL = {"python-askline": ("python", "askline"),
+             "c-wasm-cmd": ("c", "wasm-cmd"), "cpp-wasm-cmd": ("cpp", "wasm-cmd"), "rust-wasm-cmd": ("rust", "wasm-cmd"),
+             "c-wasm-inguest": ("c", "wasm-inguest"), "cpp-wasm-inguest": ("cpp", "wasm-inguest"),
+             "rust-wasm-inguest": ("rust", "wasm-inguest"), "julia-wasm-inguest": ("julia", "wasm-inguest"),
+             "python-wasm-inguest": ("python", "wasm-inguest"), "js-guest": ("js", "wasm-inguest"),
+             "endojs-guest": ("endojs", "wasm-inguest")}
+NEW_SUBSTRATES = list(LANG_TOOL)
+
+
+def analysis_id(sub):
+    """The id a row's substrate is aggregated under (a <lang>-wasm-actuator row -> its historical key)."""
+    return LEGACY_ANALYSIS_ID.get(sub, sub)
+
+
+def lang_tool(sub):
+    return LANG_TOOL.get(sub) or tuple(sub.rsplit("-", 1))
+
 # Known-contaminated (seam, regime) -> substrates, excluded from every figure.
 # Empty since 2026-10-01: the julia-wasm sugarscape-contentless cells that received the informed prompt (I-1)
 # were fixed (27f7c24), quarantined to runs.quarantine-20261001.jsonl and rerun; a julia-native bridge showed
@@ -78,9 +115,19 @@ HOST_PATH = {
 CONTAMINATED = {}
 
 
+# Report #16 analyses only these kinds (historical rows carry no substrate_kind: they are native or wasm-actuator).
+REPORT16_KINDS = {None, "native", "wasm-actuator"}
+
+
+def in_report16(r):
+    return r.get("substrate_kind") in REPORT16_KINDS and analysis_id(r.get("substrate")) not in NEW_SUBSTRATES
+
+
 def usable(r):
     return (r.get("format_ok") is not None and bool(r.get("llm_calls"))
-            and r.get("substrate") != "python-native")
+            and r.get("substrate") != "python-native"
+            and not r.get("stub_backend")           # a zero-spend stub row (stub_backend.mjs) never enters a figure
+            and in_report16(r))                     # P0-NAMES wasm-cmd / wasm-inguest / python-askline rows never do
 
 
 def read_rows(path):
@@ -108,12 +155,12 @@ def load_block(inloop, seam, regime, exclude_contaminated=True):
         latest = {}
         for r in read_rows(os.path.join(inloop, dname, "runs.jsonl")):
             if usable(r):
-                latest[(r["substrate"], r["model"], r.get("seed"))] = r
+                latest[(analysis_id(r["substrate"]), r["model"], r.get("seed"))] = r
         take = {k[1] for k in latest} - claimed
         for (sub, model, seed), r in latest.items():
             if model not in take or sub in bad:
                 continue
-            lang, tool = sub.rsplit("-", 1)
+            lang, tool = lang_tool(sub)
             cells.append({
                 "substrate": sub, "lang": lang, "tool": tool, "model": model, "seed": seed,
                 "fok": float(r["format_ok"]), "calls": int(r["llm_calls"]),
@@ -478,7 +525,7 @@ def main():
                      if r.get("model") == "qwen-2.5-7b" and isinstance(r.get("metric"), (int, float))]
         table = {}
         for sub in HOST_PATH:
-            v = [r for r in rows if r.get("substrate") == sub]
+            v = [r for r in rows if analysis_id(r.get("substrate")) == sub and not r.get("stub_backend") and in_report16(r)]
             if v:
                 table[sub] = {"host": HOST_PATH[sub], "metric_mean": r4(float(np.mean([r["metric"] for r in v]))),
                               "decisions_mean": int(np.mean([r.get("calls") or 0 for r in v])),

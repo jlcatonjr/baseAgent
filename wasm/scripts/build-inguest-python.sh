@@ -42,8 +42,10 @@ cp "$WASM_DIR/inguest/python/guest_model.py" "$SRC/"
 ok "staged $(find "$SRC" -name '*.py' | wc -l | tr -d ' ') .py files into $SRC"
 
 # The staged closure must import and run with ONLY $SRC on the path (catches a missing module before componentize).
-# Host python3 is the python-askline baseline interpreter; -I -S: isolated, no site-packages.
-python3 -I -S -c "
+# Host python3 is the python-askline baseline interpreter; -I -S: isolated, no site-packages; -B: write no .pyc into
+# the staged tree (a host .pyc carries the ABSOLUTE staged path as co_filename, and the guest CPython 3.14 would load
+# it as-is -- the checkout path then ends up in the component; plan wasm-path-hygiene).
+python3 -B -I -S -c "
 import sys; sys.path.insert(0, '$SRC')
 import models.ask_entry as E
 from augment.ask_line import AskLine
@@ -59,8 +61,14 @@ ok "staged closure runs in isolation (no sklearn/numpy imported)"
 # only the staged tree is bundled from the repo side.
 COMP="$OUT/model.component.wasm"
 log "componentize guest_model (world model-guest) -> $COMP"
+# Path hygiene (lib.sh, plan wasm-path-hygiene): componentize from the staged dir with a RELATIVE python path
+# (`-p .`), so componentize-py mounts it at a guest path (/0/...) instead of the absolute host path, and start from a
+# tree with no __pycache__ (the guest writes its own .pyc back into the mount: cleared again afterwards, so src/ stays
+# source-only).
+find "$SRC" -name __pycache__ -type d -prune -exec rm -rf {} +
 ( cd "$SRC" && env -u VIRTUAL_ENV PYTHONDONTWRITEBYTECODE=1 \
-    "$CPY" -d "$REPO_ROOT/wit-model" -w model-guest componentize guest_model -p "$SRC" -o "$COMP" )
+    "$CPY" -d "$REPO_ROOT/wit-model" -w model-guest componentize guest_model -p . -o "$COMP" )
+find "$SRC" -name __pycache__ -type d -prune -exec rm -rf {} +
 ok "component: $(wc -c < "$COMP" | tr -d ' ') bytes"
 
 wasm-tools validate --features component-model "$COMP" || die "component does not validate"
@@ -73,6 +81,6 @@ rm -rf "$OUT/transpiled/model"
 jco transpile "$COMP" --instantiation async -o "$OUT/transpiled/model" >/dev/null && ok "$OUT/transpiled/model"
 
 BI_TOOLCHAIN="componentize-py $CPY_VER (embedded CPython 3.14.0); $(wasm-tools --version); jco $(jco --version); host $(python3 --version)" \
-BI_WASM_CMD="componentize-py -d wit-model -w model-guest componentize guest_model -p <out>/src (VIRTUAL_ENV unset); jco transpile --instantiation async" \
+BI_WASM_CMD="componentize-py -d wit-model -w model-guest componentize guest_model -p . from cwd <out>/src (no __pycache__; VIRTUAL_ENV unset); jco transpile --instantiation async" \
 BI_SOURCES="models augment baseagent wasm/inguest/python wit-model/baseagent-model.wit wasm/scripts/build-inguest-python.sh wasm/scripts/inguest-common.sh wasm/scripts/lib.sh wasm/allowlists/component-model-guest.json experiments/battery/compare_common.mjs" \
   write_build_info python-inguest "$OUT"

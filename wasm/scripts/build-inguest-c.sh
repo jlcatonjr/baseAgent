@@ -36,6 +36,8 @@ GEN="$OUT/generated"
 CFLAGS=(--target=wasm32-wasip1 --sysroot="$WASI_SDK/share/wasi-sysroot" -mexec-model=reactor
         -std=c11 -O2 -Wall -Wextra -Wpedantic -ffp-contract=on -D_DEFAULT_SOURCE -DBA_TRANSPORT_DECIDER
         -I "$SRC" -I "$GEN")
+repro_cflags_set   # lib.sh path hygiene: no checkout/home/wasi-sdk path in the artifact
+CFLAGS+=("${REPRO_CFLAGS[@]}")
 CLEAN_PATH="$(wasm_opt_free_path)"
 WASI_CLANG_VER="$("$WASI_SDK/bin/clang" --version | head -1)"
 log "wasi-sdk ($WASI_SDK_SOURCE): $WASI_CLANG_VER; post-link wasm-opt suppressed"
@@ -51,6 +53,6 @@ for seam in $SEAMS; do
 done
 
 BI_TOOLCHAIN="$WASI_CLANG_VER; $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version)" \
-BI_WASM_CMD="clang ${CFLAGS[*]} -DBA_GUEST_SEAM=<seam> wasm/inguest/c/<seam>_guest.c core/ba_core.c core/ba_trace.c wasm/inguest/common/decider_transport.c model_guest.c model_guest_component_type.o -lm; wasm-tools component new --adapt (reactor); jco transpile --instantiation async" \
+BI_WASM_CMD="clang $(repro_flags_doc "${CFLAGS[@]}") -DBA_GUEST_SEAM=<seam> wasm/inguest/c/<seam>_guest.c core/ba_core.c core/ba_trace.c wasm/inguest/common/decider_transport.c model_guest.c model_guest_component_type.o -lm with $REPRO_CFLAGS_DOC; wasm-tools component new --adapt (reactor); jco transpile --instantiation async" \
 BI_SOURCES="ports/c wasm/inguest/c wasm/inguest/common wit-model/baseagent-model.wit wasm/scripts/build-inguest-c.sh wasm/scripts/inguest-common.sh wasm/scripts/lib.sh wasm/allowlists/component-model-guest.json experiments/battery/compare_common.mjs" \
   write_build_info c-inguest "$OUT"

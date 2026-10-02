@@ -21,6 +21,7 @@ import { existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { newAccuracy, scoreDecision } from "../../wasm/demo/decision-accuracy.mjs";
+import { PYTHON_ASKLINE_AUGMENTED } from "./python_askline_registry.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -388,6 +389,10 @@ export const NATIVE_AUGMENTED = {
     zi:         { cmd: "node", pre: ["ports/endojs/augmented.mjs"], args: ["--seam", "zi"] },
     dga:        { cmd: "node", pre: ["ports/endojs/augmented.mjs"], args: ["--seam", "dga"] },
   },
+  // python-askline (P0-PY-ASK / P0-NAMES): CPython models/ask_entry.py over the same stdio seam. Merged from the
+  // staging registry python_askline_registry.mjs (single source; dga absent: deferred). Iterators that must stay on
+  // the five compiled/JS native hosts (framing_substudy/build_panel_N.mjs) pin their own key list.
+  ...PYTHON_ASKLINE_AUGMENTED,
 };
 
 // CLI: node native_augmented_host.mjs [--bin ports/c/build/schelling] [--steps 20] [--seed 42] [--stub first|bad]

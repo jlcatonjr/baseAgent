@@ -48,13 +48,15 @@ log "unit tests (native host target): ASK line -> typed"
 for seam in "${SEAMS[@]}"; do
   case "$seam" in schelling|sugarscape|zi) ;; *) die "unknown seam '$seam' (schelling | sugarscape | zi)";; esac
   log "[$seam] cargo build --release --offline --target wasm32-wasip1 --features $seam"
-  ( cd "$CRATE" && PATH="$CLEAN_PATH" cargo build --release --offline --target wasm32-wasip1 --features "$seam" --quiet )
+  # repro_rustflags_export (lib.sh): ports/rust is a path dependency OUTSIDE this crate, so without the remap its
+  # panic-location file names are recorded absolute (the checkout path). Scoped to this subshell (wasm leg only).
+  ( cd "$CRATE" && repro_rustflags_export && PATH="$CLEAN_PATH" cargo build --release --offline --target wasm32-wasip1 --features "$seam" --quiet )
   cp "$CRATE/target/wasm32-wasip1/release/rust_inguest_model.wasm" "$OUT/$seam.core.wasm"
   inguest_component "$OUT" "$seam" rust
 done
 
 BI_TOOLCHAIN="$(rustc --version) / $(cargo --version); $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version); adapter $(basename "$AD") sha256 $(shasum -a 256 "$AD" | cut -c1-16)" \
-BI_WASM_CMD="wit-bindgen rust wit-model --world model-guest --runtime-path crate::rt; cargo build --release --offline --target wasm32-wasip1 --features <seam>; wasm-tools component new --adapt wasi_snapshot_preview1=reactor" \
+BI_WASM_CMD="wit-bindgen rust wit-model --world model-guest --runtime-path crate::rt; cargo build --release --offline --target wasm32-wasip1 --features <seam> with $REPRO_RUSTFLAGS_DOC; wasm-tools component new --adapt wasi_snapshot_preview1=reactor" \
 BI_NATIVE_CMD="cargo build --release --offline (ports/rust; not rebuilt here)" \
 BI_SOURCES="wasm/rust-inguest/src wasm/rust-inguest/Cargo.toml ports/rust/src ports/rust/Cargo.toml wit-model/baseagent-model.wit wasm/scripts/build-inguest-rust.sh wasm/scripts/inguest-common.sh wasm/scripts/lib.sh wasm/allowlists/component-model-guest.json experiments/battery/compare_common.mjs" \
   write_build_info rust-inguest "$OUT"

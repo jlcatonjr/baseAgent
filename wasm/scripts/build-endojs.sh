@@ -67,7 +67,8 @@ case " $* ${JCO_COMPONENTIZE_FLAGS:-} ${JCO_FLAGS:-} " in
   *" --aot"*|*"--enable-aot"*|*enableAot*) die "AOT componentize is forbidden here (@security C2)";;
 esac
 log "componentize the SES agent with jco's built-in bundler (--bundle), -d all (no WASI imports)"
-jco componentize "$EJS/entry.mjs" \
+# Path hygiene (lib.sh componentize_js_tmpdir): the componentize-js work dir path is snapshotted into the component.
+TMPDIR="$(componentize_js_tmpdir)" jco componentize "$EJS/entry.mjs" \
   --wit wit/baseagent-abm.wit --world-name augmented-agent \
   --bundle -d all \
   --out "$ART/endojs-augmented.component.wasm" || {

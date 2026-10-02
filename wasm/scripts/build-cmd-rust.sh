@@ -37,7 +37,7 @@ BINS=(schelling sugarscape zi_traders dga)
 BIN_ARGS=(); for b in "${BINS[@]}"; do BIN_ARGS+=(--bin "$b"); done
 
 log "wasm32-wasip1 command modules"
-PATH="$CLEAN_PATH" cargo build --release --offline --target wasm32-wasip1 "${BIN_ARGS[@]}"
+( repro_rustflags_export && PATH="$CLEAN_PATH" cargo build --release --offline --target wasm32-wasip1 "${BIN_ARGS[@]}" )   # lib.sh path hygiene; wasm leg only
 
 # seam:bin pairs (the seam names follow NATIVE_AUGMENTED in native_augmented_host.mjs)
 for pair in schelling:schelling sugarscape:sugarscape zi:zi_traders dga:dga; do
@@ -55,7 +55,7 @@ if rebuild_native_enabled; then
 fi
 
 BI_TOOLCHAIN="$TOOLCHAIN" \
-BI_WASM_CMD="cargo build --release --offline --target wasm32-wasip1 ${BIN_ARGS[*]}" \
+BI_WASM_CMD="cargo build --release --offline --target wasm32-wasip1 ${BIN_ARGS[*]} with $REPRO_RUSTFLAGS_DOC" \
 BI_NATIVE_CMD="cargo build --release --offline ${BIN_ARGS[*]}" \
 BI_SOURCES="ports/rust/src ports/rust/Cargo.toml wasm/scripts/build-cmd-rust.sh wasm/scripts/lib.sh" BI_NATIVE_BINS="$NATIVE_BINS" \
   write_build_info rust "$OUT"

@@ -28,6 +28,8 @@ inguest_bindings "$OUT"
 GEN="$OUT/generated"
 
 CFLAGS=(--target=wasm32-wasip1 --sysroot="$WASI_SDK/share/wasi-sysroot" -mexec-model=reactor -O2 -Wall -Wextra -std=c11 -I "$GEN")
+repro_cflags_set   # lib.sh path hygiene: no checkout/home/wasi-sdk path in the artifact
+CFLAGS+=("${REPRO_CFLAGS[@]}")
 log "compile guest -> core module (wasm-opt suppressed)"
 PATH="$(wasm_opt_free_path)" "$WASI_SDK/bin/clang" "${CFLAGS[@]}" "$SRC/guest.c" "$GEN/model_guest.c" \
   "$GEN/model_guest_component_type.o" -o "$OUT/$SEAM.core.wasm"
@@ -35,6 +37,6 @@ ok "$OUT/$SEAM.core.wasm"
 inguest_component "$OUT" "$SEAM" c
 
 BI_TOOLCHAIN="$("$WASI_SDK/bin/clang" --version | head -1); $(wit-bindgen --version); $(wasm-tools --version); jco $(jco --version)" \
-BI_WASM_CMD="clang ${CFLAGS[*]} guest.c model_guest.c model_guest_component_type.o; wasm-tools component new [--adapt reactor]; jco transpile --instantiation async" \
+BI_WASM_CMD="clang $(repro_flags_doc "${CFLAGS[@]}") guest.c model_guest.c model_guest_component_type.o with $REPRO_CFLAGS_DOC; wasm-tools component new [--adapt reactor]; jco transpile --instantiation async" \
 BI_SOURCES="wasm/inguest-test/src/guest.c wit-model/baseagent-model.wit wasm/scripts/build-inguest-test.sh wasm/scripts/inguest-common.sh wasm/scripts/lib.sh wasm/allowlists/component-model-guest.json experiments/battery/compare_common.mjs" \
 write_build_info inguest-test "$OUT"

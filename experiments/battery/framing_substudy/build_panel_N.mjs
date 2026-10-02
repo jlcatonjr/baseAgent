@@ -21,8 +21,10 @@ const RE = /^You are a (buyer|seller) in a continuous double auction\. Public st
 const num = (x) => (x === "None" ? null : +x);
 const sha = (s) => createHash("sha256").update(s).digest("hex");
 
+// The five native hosts this panel was built from, pinned: NATIVE_AUGMENTED also holds python-askline since P0-NAMES.
+const PANEL_SUBS = ["c-native", "cpp-native", "rust-native", "julia-native", "endojs-native"];
 const pool = [];
-for (const sub of Object.keys(NATIVE_AUGMENTED)) {
+for (const sub of PANEL_SUBS) {
   const reg = NATIVE_AUGMENTED[sub].zi;
   const cmd = reg.cmd.includes("/") ? resolve(ROOT, reg.cmd) : reg.cmd;
   const pre = reg.pre.map((p) => (p.includes("/") ? resolve(ROOT, p) : p));
@@ -43,7 +45,7 @@ for (const sub of Object.keys(NATIVE_AUGMENTED)) {
 }
 const states = [...pool].sort((a, b) => (a.key < b.key ? -1 : 1)).slice(0, N)
   .map(({ key, ...s }, i) => ({ id: `N${String(i).padStart(3, "0")}`, ...s }));
-const body = { panel: "N", source: "battery native hosts, rule-only stub", substrates: Object.keys(NATIVE_AUGMENTED),
+const body = { panel: "N", source: "battery native hosts, rule-only stub", substrates: PANEL_SUBS,
                seeds: [0, SEEDS - 1], steps: STEPS, percell: PERCELL, panel_seed: PANEL_SEED, pool_size: pool.length,
                states };
 const text = JSON.stringify(body, null, 1);

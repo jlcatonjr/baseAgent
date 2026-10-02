@@ -2,14 +2,17 @@
 // node-driven substrates (the 11 non-python cells; python-native runs via run_inloop.py separately).
 // Each cell runs in its own child process (paid_cell.mjs) so within-cell curl stays synchronous while the
 // pool runs N cells concurrently. HARD stops: a global USD cap (stop dispatching) + a per-cell call cap.
-// Resume-safe: skips (substrate,model,seed) already in runs.jsonl.
+// Resume-safe: skips (canonical substrate, runner, model, seed) already in runs.jsonl (stub rows never count).
 //
 // Usage: node paid_schelling.mjs --out experiments/results/inloop/paid-schelling --seeds 1 \
 //        [--concurrency 12] [--percell 300] [--cap 35] [--ticks 40] [--substrates a,b] [--models x,y]
+//        [--runner node|wasmtime] [--stub empty|last|hash   (zero-spend pool; its own --out)]
 import { mkdirSync, existsSync, readFileSync, appendFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SUBSTRATES as KNOWN_SUBS, SUBSTRATE_ALIASES, resolveSubstrate, canonicalSubstrate } from "./substrate_keys.mjs";
+import { STUB_ENV, STUB_KINDS } from "./stub_backend.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
@@ -25,23 +28,53 @@ const SEAM = flag("seam", "schelling");               // schelling | sugarscape 
 const ALL_SUBS = ["python-wasm","c-wasm","cpp-wasm","rust-wasm","endojs-wasm","julia-wasm",
                   "c-native","cpp-native","rust-native","julia-native","endojs-native"];
 const ALL_MODELS = ["gpt-5-nano","qwen-2.5-7b","llama-3.1-8b","mistral-nemo","jev-1.13"];
+// ALL_SUBS stays the report-#16 set (old key names, so resume and re-aggregation match the historical rows). The
+// P0-NAMES keys (substrate_keys.mjs: <lang>-wasm-actuator, c|cpp|rust-wasm-cmd, *-wasm-inguest, js-guest,
+// endojs-guest, python-askline) are opt-in via --substrates; an unknown key is refused before any cell runs.
+// --runner node|wasmtime is forwarded to paid_cell.mjs (wasm-cmd cells only).
 const SUBS = (flag("substrates") ? flag("substrates").split(",") : ALL_SUBS);
+const RUNNER = flag("runner", null);
+{ const unknown = SUBS.filter((k) => !Object.hasOwn(KNOWN_SUBS, k) && !Object.hasOwn(SUBSTRATE_ALIASES, k));
+  if (unknown.length) { console.error(`unknown substrate(s): ${unknown.join(",")}`); process.exit(2); } }
 const MODELS = (flag("models") ? flag("models").split(",") : ALL_MODELS);
+
+// Stub (zero-spend) vs live runs — fail closed, so stub rows and live rows never share an --out:
+//   --stub empty|last|hash   explicit stub pool: every child gets BATTERY_STUB_BACKEND=<kind> (stub_backend.mjs);
+//                            refused when an OpenRouter-named env var is present or --out already holds live rows.
+//   no --stub                live pool: refused when BATTERY_STUB_BACKEND is set in this environment (no silent
+//                            inheritance) or when --out already holds stub rows; children get an env WITHOUT it.
+const STUB = flag("stub", null);
+const refuse = (msg) => { console.error(`paid_schelling: REFUSED — ${msg}`); process.exit(2); };
+if (STUB !== null && !STUB_KINDS.includes(STUB)) refuse(`--stub must be ${STUB_KINDS.join("|")}`);
+if (STUB === null && process.env[STUB_ENV]) refuse(`${STUB_ENV} is set but this is a LIVE run; unset it, or pass --stub <kind> for a zero-spend pool`);
+if (STUB !== null && Object.keys(process.env).some((k) => /openrouter/i.test(k))) refuse("--stub with an OpenRouter-named env var present; unset it for a stub pool");
+const CHILD_ENV = (() => { const e = { ...process.env }; delete e[STUB_ENV]; if (STUB !== null) e[STUB_ENV] = STUB; return e; })();
+// The runner a row is stamped with (paid_cell.mjs): wasm-cmd -> --runner (default node); wasm-inguest -> node-jco.
+const runnerOf = (sub) => { const r = resolveSubstrate(sub); return !r ? "" : r.kind === "wasm-cmd" ? (RUNNER ?? "node") : r.kind === "wasm-inguest" ? r.spec.runner : ""; };
+// Resume key: canonical id (an alias and its <lang>-wasm-actuator name are the same cell) + runner + model + seed.
+const cellKey = (sub, runner, model, seed) => `${canonicalSubstrate(sub)}|${runner || ""}|${model}|${seed}`;
 
 mkdirSync(OUT, { recursive: true });
 const RUNS = resolve(OUT, "runs.jsonl");
 const done = new Set();
-// Resume: a cell counts as DONE only if it succeeded AND actually made LLM decisions (accepted>0).
+// Resume: a cell counts as DONE only if it succeeded AND actually made LLM decisions (accepted>0) AND is not a stub row.
 // Errored cells AND contaminated cells (0 accepted — e.g. the gpt-5-nano max_tokens bug, or an egress
 // outage where every call fell back to the rule) are RE-RUN, not skipped.
+let stubRows = 0, liveRows = 0;
 if (existsSync(RUNS)) for (const l of readFileSync(RUNS, "utf8").split(/\n/)) {
   if (!l.trim()) continue;
-  try { const r = JSON.parse(l); if (!r.error && (r.accepted || 0) > 0) done.add(`${r.substrate}|${r.model}|${r.seed}`); } catch {}
+  try {
+    const r = JSON.parse(l);
+    if (r.stub_backend) stubRows++; else liveRows++;
+    if (!r.error && (r.accepted || 0) > 0 && !r.stub_backend) done.add(cellKey(r.substrate, r.runner, r.model, r.seed));
+  } catch {}
 }
+if (STUB === null && stubRows) refuse(`${RUNS} holds ${stubRows} stub row(s); a live run needs a clean --out`);
+if (STUB !== null && liveRows) refuse(`${RUNS} holds ${liveRows} live row(s); a stub pool needs its own --out`);
 
 const cells = [];
 for (const s of SUBS) for (const m of MODELS) for (let seed = 0; seed < SEEDS; seed++)
-  if (!done.has(`${s}|${m}|${seed}`)) cells.push({ s, m, seed });
+  if (STUB !== null || !done.has(cellKey(s, runnerOf(s), m, seed))) cells.push({ s, m, seed });
 // Optional seeded shuffle: if the global cap binds mid-run, an UNBIASED uniform subsample remains
 // (nested sub×model×seed order would otherwise drop whole trailing substrates/seeds). Deterministic.
 if (process.argv.includes("--shuffle")) {
@@ -52,14 +85,15 @@ if (process.argv.includes("--shuffle")) {
 
 let spent = 0, ran = 0, active = 0, i = 0, stopped = false;
 console.log(`paid-schelling: ${cells.length} cells to run (${SUBS.length} subs × ${MODELS.length} models × ${SEEDS} seeds), `
-  + `concurrency=${CONC} percell=${PERCELL} cap=$${CAP}  out=${OUT}`);
+  + `concurrency=${CONC} percell=${PERCELL} cap=$${CAP}  out=${OUT}` + (STUB !== null ? `  STUB=${STUB} (zero-spend)` : ""));
 
 function runCell(cell) {
   return new Promise((res) => {
     const args = ["experiments/battery/paid_cell.mjs", "--substrate", cell.s, "--model", cell.m,
       "--seed", String(cell.seed), "--ticks", String(TICKS), "--percell", String(PERCELL), "--cap", String(CAP),
-      "--prompt-mode", PROMPT_MODE, "--seam", SEAM, ...(CAPTURE ? ["--capture"] : []), ...(CONTENTLESS ? ["--contentless"] : [])];
-    const ch = spawn("node", args, { cwd: resolve(HERE, "..", ".."), encoding: "utf8" });
+      "--prompt-mode", PROMPT_MODE, "--seam", SEAM, ...(CAPTURE ? ["--capture"] : []), ...(CONTENTLESS ? ["--contentless"] : []),
+      ...(RUNNER ? ["--runner", RUNNER] : [])];
+    const ch = spawn("node", args, { cwd: resolve(HERE, "..", ".."), encoding: "utf8", env: CHILD_ENV });
     let out = "";
     ch.stdout.on("data", (d) => { out += d; });
     ch.stderr.on("data", () => {});

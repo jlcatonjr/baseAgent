@@ -32,9 +32,12 @@ export function assertCdaSeamStrategy(strategy) {
 export async function runWasmCell({ dir, instantiate, seam, seed, ticks, backend, worldOpts = {} }) {
   if (seam === "cda" && backend) assertCdaSeamStrategy(worldOpts.strategy);
   const host = await import(pathToFileURL(resolve(ROOT, "wasm/demo/model-hosts.mjs")).href);
-  let WASI = {};
+  // Fail closed: an error from buildWasiImports (preview2-shim missing, or the F1 refusal when the shim cannot strip
+  // the host env/stdio) is re-thrown, never replaced by an empty WASI object that would hide it.
+  let WASI;
   try { const w = await import(pathToFileURL(resolve(ROOT, "wasm/harness/wasi-stub.mjs")).href);
-        WASI = (await w.buildWasiImports({ full: true })).imports; } catch { WASI = {}; }
+        WASI = (await w.buildWasiImports({ full: true })).imports; }
+  catch (e) { throw new Error(`wasm_cell: engine WASI unavailable (refusing to run with none): ${e && e.message ? e.message : e}`); }
   const world = host.createWorld(seam, { seed, backend, toolMode: "tool", ...worldOpts });
   const make = instantiate || (await loadComponent(dir));
   const inst = await make({ ...WASI, ...world.imports });

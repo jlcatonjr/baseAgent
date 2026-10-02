@@ -100,7 +100,7 @@ HEAT_SUBSTRATES = [s for s in SUBSTRATES if s != "python-native"]
 # Source mapping and known-contaminated substrates are shared with battery_significance.py, so the
 # dashboard and report #16 always aggregate the same cells.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from battery_significance import SOURCES, CONTAMINATED, acc_fields  # noqa: E402
+from battery_significance import SOURCES, CONTAMINATED, acc_fields, analysis_id, in_report16  # noqa: E402
 
 # token-bearing live dirs feeding the token-usage "live" cumulative totals
 TOKEN_LIVE_DIRS = ["paid-zi-nodeup", "paid-dga-nodeup",
@@ -148,6 +148,10 @@ def usable(r):
         return False
     if r.get("substrate") == "python-native":
         return False
+    if r.get("stub_backend"):                 # zero-spend stub row (stub_backend.mjs)
+        return False
+    if not in_report16(r):                    # P0-NAMES wasm-cmd / wasm-inguest / python-askline: not report #16
+        return False
     return True
 
 
@@ -193,8 +197,8 @@ def build_reliability(inloop):
                 latest = {}
                 bad = CONTAMINATED.get((seam, regime), set())
                 for r in read_rows(path):
-                    if usable(r) and r.get("substrate") not in bad:
-                        latest[(r.get("substrate"), r.get("model"), r.get("seed"))] = r
+                    if usable(r) and analysis_id(r.get("substrate")) not in bad:
+                        latest[(analysis_id(r.get("substrate")), r.get("model"), r.get("seed"))] = r
                 rows = list(latest.values())
                 # which models does this dir actually supply (usable rows)?
                 supplies = {r.get("model") for r in rows if usable(r)}
@@ -203,7 +207,7 @@ def build_reliability(inloop):
                     m = r.get("model")
                     if m not in take or not usable(r):
                         continue
-                    s = r.get("substrate")
+                    s = analysis_id(r.get("substrate"))   # a <lang>-wasm-actuator row pools under its old key
                     fok = r["format_ok"]
                     lc = r["llm_calls"]
                     bym[m][0] += fok * lc
