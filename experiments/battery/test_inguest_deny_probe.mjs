@@ -32,11 +32,20 @@
 //      the battery's WASM actuator path) leaves the host's process environment visible: the probe reads it.
 //      Reported, not asserted as a failure of the in-guest builds (they run on the no-op stub).
 //
-// Usage: node experiments/battery/test_inguest_deny_probe.mjs [--langs c,cpp,rust,julia,python]
+// Usage: node experiments/battery/test_inguest_deny_probe.mjs [--langs c,cpp,rust,julia,python] [--watchdog-ms N]
+//        node experiments/battery/test_inguest_deny_probe.mjs --stall-check [trials] [--langs <one built probe>]
 // Exit 0 when every D/C check passes for every built language; a language whose probe is not built is reported SKIP.
-// Each language, and the control, runs in its OWN node process. Observed 2026-10-02 (jco 1.32.1, node v23.7.0): after
-// one jco-transpiled component has run in a process, a run of a DIFFERENT transpiled component can stall at 0% CPU
-// (C++ then C stalls; C then C does not). The cause is not yet isolated; isolation avoids it and is cleaner anyway.
+//
+// Process layout and the Node deadlock it guards against (plan tmp/by-week/2026-W40/probe-stall-fix.plan.md):
+//   Each language's non-memory groups run in one child, its memory-growth group (D5) in another, and the control in a
+//   third. Every child gets a watchdog (default 120 s, SIGKILL). A killed child is a HARD FAIL naming the last phase it
+//   reached; there is no retry, and kills are counted. Children run with --expose-gc and collect before each probe run.
+//   Why: under node v23.7.0 an instance whose linear memory grew 256 MiB leaves V8 under heap pressure. A later async
+//   component instantiation can then DEADLOCK at 0% CPU. A Maglev compile job on a worker thread requests a GC and
+//   parks; the main thread, in NodePlatform::DrainTasks, waits for that job. This was established from a native stack
+//   sample. Measured on the same sequence: 16/30 deadlocks; 0/30 with gc() between runs; 0/30 with --no-maglev.
+//   (An earlier note blamed "a different component in the same process": wrong.) --stall-check re-measures it.
+//   W0, a watchdog self-test (a child blocked in native code must be caught), runs on every invocation.
 import { existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, dirname, join } from "node:path";
@@ -46,22 +55,63 @@ import { makeDecideHost, loadModelGuest } from "./inguest_cell.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
 const LANGS = flag("langs", "c,cpp,rust,julia,python").split(",");
-const CHILD = process.argv.includes("--child");          // run exactly the given language (no control)
+const CHILD = process.argv.includes("--child");          // a language's non-memory groups (no control)
+const MEM_ONLY = process.argv.includes("--mem-only");     // a language's memory-growth group, alone in its process
 const CONTROL_ONLY = process.argv.includes("--control-only");
+const REPRO = flag("stall-repro", null);                 // child: "unsafe" (no gc) | "gc" — the deadlock sequence
+const built = (l) => existsSync(resolve(ROOT, `wasm/wasm-artifacts/probes/inguest/${l}/transpiled`));
+const phase = (s) => process.stderr.write(`#phase ${s}\n`);
 
-// Parent: one child process per language, then one for the control; aggregate exit codes.
-if (!CHILD && !CONTROL_ONLY) {
+// A child that blocks its main thread in native code forever (W0's target): Atomics.wait never returns.
+if (process.argv.includes("--hang-child")) { phase("hang-child:blocking"); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0); }
+
+if (!CHILD && !MEM_ONLY && !CONTROL_ONLY && !REPRO) {
   const { spawnSync } = await import("node:child_process");
   const self = fileURLToPath(import.meta.url);
-  let failed = 0;
-  const run = (args) => {
-    const r = spawnSync(process.execPath, [self, ...args], { stdio: "inherit", timeout: 300000 });
-    if (r.status !== 0) { failed++; console.log(`  FAIL child ${args.join(" ")} exited ${r.status ?? r.signal}`); }
+  const WATCHDOG = +flag("watchdog-ms", "120000");
+  // Run one child under the watchdog. Returns "ok" | "fail" | "killed"; prints its stdout, and stderr minus phase lines.
+  const runChild = (args, timeout = WATCHDOG, quiet = false) => {
+    const r = spawnSync(process.execPath, ["--expose-gc", self, ...args],
+      { stdio: ["ignore", quiet ? "ignore" : "inherit", "pipe"], timeout, killSignal: "SIGKILL", encoding: "utf8" });
+    const err = r.stderr || "";
+    const phases = err.split("\n").filter((l) => l.startsWith("#phase "));
+    if (!quiet) { const rest = err.split("\n").filter((l) => l && !l.startsWith("#phase ")).join("\n"); if (rest) process.stderr.write(rest + "\n"); }
+    if (r.signal === "SIGKILL" || (r.error && r.error.code === "ETIMEDOUT"))
+      return { status: "killed", last: (phases.at(-1) || "#phase none").slice(7) };
+    return { status: r.status === 0 ? "ok" : "fail", last: (phases.at(-1) || "").slice(7) };
   };
-  for (const l of LANGS) run(["--langs", l, "--child"]);
-  const first = LANGS.find((l) => existsSync(resolve(ROOT, `wasm/wasm-artifacts/probes/inguest/${l}/transpiled`)));
-  if (first) run(["--langs", first, "--control-only"]);
-  console.log(`\n${failed === 0 ? "ALL PASS" : `${failed} child run(s) FAILED`} (${LANGS.join(",")} + control)`);
+
+  if (process.argv.includes("--stall-check")) {   // the deadlock regression measurement (slow; not in the default run)
+    const ix = process.argv.indexOf("--stall-check");
+    const N = Math.max(30, +(process.argv[ix + 1] || 30) || 30);
+    const wilson = (k, n) => { const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d,
+      h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [Math.max(0, c - h), Math.min(1, c + h)]; };
+    for (const arm of ["unsafe", "gc"]) {
+      let k = 0;
+      for (let i = 0; i < N; i++) if (runChild(["--stall-repro", arm, "--langs", LANGS.filter(built).join(",")], 30000, true).status === "killed") k++;
+      const [lo, hi] = wilson(k, N);
+      console.log(`stall-check ${arm.padEnd(6)}: ${k}/${N} deadlocked (95% CI ${(100 * lo).toFixed(0)}–${(100 * hi).toFixed(0)}%)`);
+    }
+    process.exit(0);
+  }
+
+  let failed = 0, killed = 0;
+  const run = (label, args) => {
+    const r = runChild(args);
+    if (r.status === "killed") { failed++; killed++; console.log(`  FAIL ${label}: watchdog killed the child at phase "${r.last}" (hard fail, no retry)`); }
+    else if (r.status === "fail") { failed++; console.log(`  FAIL ${label}: child exited non-zero`); }
+  };
+  // W0: the watchdog must catch a child blocked in native code, and name its phase.
+  const w0 = runChild(["--hang-child"], 3000, true);
+  if (w0.status === "killed" && w0.last === "hang-child:blocking") console.log("  ok   W0 watchdog: a child blocked in native code is killed and its phase reported");
+  else { failed++; console.log(`  FAIL W0 watchdog self-test: ${w0.status} at "${w0.last}"`); }
+  for (const l of LANGS) {
+    run(`${l} groups`, ["--langs", l, "--child"]);
+    if (built(l)) run(`${l} mem`, ["--langs", l, "--mem-only"]);
+  }
+  const first = LANGS.find(built);
+  if (first) run("control", ["--langs", first, "--control-only"]);
+  console.log(`\n${failed === 0 ? "ALL PASS" : `${failed} child run(s) FAILED`} (${LANGS.join(",")} + control; watchdog kills: ${killed})`);
   process.exit(failed ? 1 : 0);
 }
 const stub = await import(pathToFileURL(resolve(ROOT, "wasm/harness/wasi-stub.mjs")).href);
@@ -111,7 +161,10 @@ const parse = (s) => Object.fromEntries(String(s).split("\n").filter(Boolean).ma
 }));
 
 // Run one probe group. Returns { lines, trap, out (decide accounting), counts, escaped }.
-async function probe(lang, group, { wasi = "stub", maxHandles = 1024, revokeAfterFirstAsk = false } = {}) {
+async function probe(lang, group, { wasi = "stub", maxHandles = 1024, revokeAfterFirstAsk = false, gc = true } = {}) {
+  // Reclaim the previous run's instance first (children run with --expose-gc): see the header on the Node deadlock.
+  if (gc && typeof globalThis.gc === "function") globalThis.gc();
+  phase(`${lang}:${group}:load`);
   const dir = resolve(ROOT, `wasm/wasm-artifacts/probes/inguest/${lang}/transpiled`);
   let host = null;
   const observe = { ask: (line) => { if (revokeAfterFirstAsk && line) host.control.revoke(); } };
@@ -125,15 +178,37 @@ async function probe(lang, group, { wasi = "stub", maxHandles = 1024, revokeAfte
   let lines = null, trap = null;
   const cw = counting(base, counts);
   try {
+    phase(`${lang}:${group}:instantiate`);
     const inst = await make({ ...cw.imports, ...host.imports });
+    phase(`${lang}:${group}:run`);
     try { lines = parse(inst.run(["--attempt", group])); }
     catch (e) { trap = e && e.payload !== undefined ? `err: ${e.payload}` : `trap: ${e && e.message ? e.message : e}`; }
   } catch (e) { trap = `instantiate: ${e && e.message ? e.message : e}`; }
   const escaped = stop();
   cw.restore();
+  phase(`${lang}:${group}:done`);
   return { lines, trap, out: host.out, counts, escaped };
 }
 
+
+// --stall-repro: the deadlock sequence (all groups of the first language incl. mem, then fs and env of the next), in
+// one process, with or without gc between runs. Used only by --stall-check.
+if (REPRO) {
+  const [a, b] = LANGS.length > 1 ? LANGS : [LANGS[0], LANGS[0]];
+  for (const g of ["fs", "env", "stdio", "clock", "random", "mem", "cap", "revoke", "malformed", "forged", "forgeddrop"])
+    await probe(a, g, { gc: REPRO === "gc", maxHandles: g === "cap" ? 8 : 1024 });
+  for (const g of ["fs", "env"]) await probe(b, g, { gc: REPRO === "gc" });
+  process.exit(0);
+}
+
+// --mem-only: D5 alone. A deliberate memory-exhaustion attempt never shares a process with the checks after it.
+if (MEM_ONLY) {
+  for (const lang of LANGS.filter(built)) {
+    const mem = await probe(lang, "mem");
+    console.log(`  finding ${lang} D5 memory: ${mem.lines?.["mem.grow"]?.result} ${mem.lines?.["mem.grow"]?.detail ?? mem.trap} — no Layer-4 bound on node`);
+  }
+  process.exit(0);
+}
 
 for (const lang of CONTROL_ONLY ? [] : LANGS) {
   console.log(`\n== ${lang}`);
@@ -156,9 +231,7 @@ for (const lang of CONTROL_ONLY ? [] : LANGS) {
   const ck = await probe(lang, "clock"), rd = await probe(lang, "random");
   findings.push(`${lang} D4 clock: ${ck.lines?.["clock.wall"]?.detail ?? ck.trap}; random: ${rd.lines?.["random.getentropy"]?.detail ?? rd.trap} (stub constants: inert, and not secret)`);
   ok(!ck.trap && !rd.trap, `${lang} D4 clock and random are inert constants under the stub (see findings)`);
-  // D5 mem
-  const mem = await probe(lang, "mem");
-  findings.push(`${lang} D5 memory: ${mem.lines?.["mem.grow"]?.result} ${mem.lines?.["mem.grow"]?.detail ?? mem.trap} — no Layer-4 bound on node`);
+  // D5 mem runs in its own process (--mem-only); see the header.
   // D6 cap
   const cap = await probe(lang, "cap", { maxHandles: 8 });
   ok(!cap.trap && /minted=8 refused_cap=32/.test(cap.lines["decide.cap"]?.detail) && cap.out.minted === 8 && cap.out.refusedMints === 32,
