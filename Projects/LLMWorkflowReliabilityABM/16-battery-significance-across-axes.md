@@ -482,9 +482,13 @@ battery's augmented hosts. And when it did flag a problem (dga), the battery sti
 9. **Aggregator: partly done in v2.** `experiments/battery/refresh_dashboard.py` is now in the repository and
    imports its source mapping and contamination list from `battery_significance.py`, so the two cannot drift.
    Still open: the heat map averages across models; per-model views would be clearer.
-10. **Fix the regime stamp.** `paid_cell.mjs` stamps `prompt_regime: "informed"` on every run without
-    `--contentless`, including schelling's minimal-prompt runs, so the stamp is wrong there. The analysis maps
-    the regime by directory, so no figure is affected.
+10. **Fix the regime stamp.** `paid_cell.mjs` stamped `prompt_regime: "informed"` on every run without
+    `--contentless`, including schelling's minimal-prompt runs, so the stamp was wrong there. The analysis maps
+    the regime by directory, so no figure is affected. **Fixed 2026-10-02:** the stamp is now the regime the
+    prompt actually had. Schelling with `--prompt-mode minimal` is stamped contentless. The value seams (zi,
+    cda) are always stamped informed, because `--contentless` does not change their price prompt on any
+    current host, and a warning says so. A future zi "contentless" cell therefore needs a contentless
+    value-seam prompt first.
 
 ## 9. Reproduction
 

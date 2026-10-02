@@ -76,7 +76,12 @@ const CAPTURE = process.argv.includes("--capture");
 // python-native). "--contentless" forces the bare-count "Choose one of N legal options" prompt — the
 // uniform format-ability reference. Stamped as `prompt_regime` on every result row for traceability.
 const CONTENTLESS = process.argv.includes("--contentless");
-const PROMPT_REGIME = CONTENTLESS ? "contentless" : "informed";
+// The stamp is the regime the prompt ACTUALLY had (report #16 rec 10): schelling's `--prompt-mode minimal` sends the same
+// bare-count prompt as --contentless, and the value seams (zi, cda) ignore --contentless on every host (their price
+// prompt is always role-framed; wasm/demo/model-hosts.mjs ask(), native_augmented_host.mjs mediateAskLine).
+const VALUE_SEAM = SEAM === "zi" || SEAM === "cda";
+const PROMPT_REGIME = (CONTENTLESS && !VALUE_SEAM) || (SEAM === "schelling" && PROMPT_MODE === "minimal") ? "contentless" : "informed";
+if (CONTENTLESS && VALUE_SEAM) console.error(`warning: --contentless has no effect on the ${SEAM} price seam; the prompt is informed and stamped so`);
 
 const WASM_DIR = {   // transpiled guest bundles (jco) for the string-ABI WASM guests
   "python-wasm": "wasm/wasm-artifacts/python-augmented-transpiled",
