@@ -8,6 +8,7 @@ tests (`dev` extra) check that every shipped schema is a valid Draft 2020-12 sch
 """
 from __future__ import annotations
 
+import functools
 import json
 import pathlib
 import re
@@ -15,7 +16,7 @@ from typing import Iterator
 
 from baseagent.errors import SchemaError
 
-__all__ = ["SCHEMA_DIR", "SCHEMAS", "load_schema", "iter_errors"]
+__all__ = ["SCHEMA_DIR", "SCHEMAS", "load_schema", "iter_errors", "check_supported"]
 
 SCHEMA_DIR = pathlib.Path(__file__).resolve().parent.parent / "schemas"
 SCHEMAS = ("trace", "check-report", "llm-uniformity-manifest")
@@ -31,14 +32,17 @@ _TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "null":
 
 
 def load_schema(name: str) -> dict:
-    """The shipped schema `<name>.schema.json` (raises SchemaError when missing or not JSON)."""
+    """The shipped schema `<name>.schema.json` (raises SchemaError when missing, not JSON, or using anything the
+    validator does not support)."""
     if name not in SCHEMAS:
         raise SchemaError(f"unknown schema {name!r} (known: {list(SCHEMAS)})")
     p = SCHEMA_DIR / f"{name}.schema.json"
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        schema = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise SchemaError(f"schema {p.name} unreadable: {type(exc).__name__}") from None
+    check_supported(schema)          # the whole schema, up front (fail-closed)
+    return schema
 
 
 def _is_type(v, t: str) -> bool:
@@ -63,11 +67,87 @@ def _equal(a, b) -> bool:
     return a == b
 
 
+@functools.lru_cache(maxsize=None)
+def _compile(pattern: str) -> "re.Pattern":
+    """The pattern with ECMA-262 `$` semantics: a bare `$` anchor matches only at the very end (Python's `$` also
+    matches before a trailing newline, which would let "<64 hex>\\n" pass `^[0-9a-f]{64}$`). Stricter than
+    `jsonschema`, which uses `re.search` unchanged. Fail-closed: a `$` inside a character class or an escaped `\\$`
+    (which a rewrite could get wrong) and a pattern Python cannot compile raise SchemaError."""
+    if not isinstance(pattern, str):
+        raise SchemaError(f"a pattern must be a string, not {type(pattern).__name__}")
+    out, i, in_class = [], 0, False
+    while i < len(pattern):
+        c = pattern[i]
+        if c == "\\":
+            if i + 1 < len(pattern) and pattern[i + 1] == "$":
+                raise SchemaError(f"unsupported pattern {pattern!r}: an escaped '\\$' (fail-closed)")
+            out.append(pattern[i:i + 2])
+            i += 2
+            continue
+        if in_class:
+            if c == "$":
+                raise SchemaError(f"unsupported pattern {pattern!r}: '$' inside a character class (fail-closed)")
+            if c == "]":
+                in_class = False
+            out.append(c)
+        elif c == "[":
+            in_class = True
+            out.append(c)
+            if pattern[i + 1:i + 2] == "^":          # a negation, then a literal leading ']' stays in the class
+                out.append("^")
+                i += 1
+            if pattern[i + 1:i + 2] == "]":
+                out.append("]")
+                i += 1
+        else:
+            out.append(r"\Z" if c == "$" else c)
+        i += 1
+    try:
+        return re.compile("".join(out))
+    except re.error as exc:
+        raise SchemaError(f"pattern {pattern!r} does not compile: {exc}") from None
+
+
 def _search(pattern: str, text: str) -> bool:
-    """ECMA-262 `pattern` semantics where they differ from Python's `re` in a way that matters here: a `$` anchor
-    matches only at the very end (Python's `$` also matches before a trailing newline, which would let
-    "<64 hex>\\n" pass `^[0-9a-f]{64}$`). Stricter than `jsonschema`, which uses `re.search` unchanged."""
-    return re.search(re.sub(r"(?<!\\)\$", r"\\Z", pattern), text) is not None
+    return _compile(pattern).search(text) is not None
+
+
+_SUBSCHEMA = ("additionalProperties", "items", "propertyNames", "not")
+_SUBSCHEMA_MAP = ("properties", "patternProperties", "$defs")
+_SUBSCHEMA_LIST = ("prefixItems", "allOf", "anyOf", "oneOf")
+
+
+def check_supported(schema, root=None, where: str = "#") -> None:
+    """Walk the WHOLE schema (every subschema, whether or not an instance would reach it) and raise SchemaError on
+    any unsupported keyword, unknown type name, unresolvable `$ref` or unsupported pattern. `load_schema` calls it, so
+    fail-closed does not depend on which parts of a schema an instance happens to visit."""
+    root = schema if root is None else root
+    if isinstance(schema, bool):
+        return
+    if not isinstance(schema, dict):
+        raise SchemaError(f"{where}: a schema must be an object or a boolean")
+    unknown = set(schema) - _ANNOTATIONS - _ASSERTIONS
+    if unknown:
+        raise SchemaError(f"{where}: unsupported schema keyword(s) {sorted(unknown)} (fail-closed)")
+    if "type" in schema:
+        for t in schema["type"] if isinstance(schema["type"], list) else [schema["type"]]:
+            if t not in _TYPES and t not in ("integer", "number"):
+                raise SchemaError(f"{where}: unknown type {t!r}")
+    if "$ref" in schema:
+        _resolve(root, schema["$ref"])
+    if "pattern" in schema:
+        _compile(schema["pattern"])
+    for pat in schema.get("patternProperties", {}):
+        _compile(pat)
+    for k in _SUBSCHEMA:
+        if k in schema:
+            check_supported(schema[k], root, f"{where}/{k}")
+    for k in _SUBSCHEMA_MAP:
+        for name, sub in schema.get(k, {}).items():
+            check_supported(sub, root, f"{where}/{k}/{name}")
+    for k in _SUBSCHEMA_LIST:
+        for i, sub in enumerate(schema.get(k, [])):
+            check_supported(sub, root, f"{where}/{k}/{i}")
 
 
 def _ptr(path: tuple) -> str:
