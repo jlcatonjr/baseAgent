@@ -27,10 +27,11 @@
 //! `&mut`/move mechanically enforce the endowment discipline the other anchors only assert — and for
 //! the two honest ceilings that remain (Route-C FFI forgeability; interior-sharing runtime checks).
 //!
-//! ## Guardrail
+//! ## The augmentation seam
 //!
-//! Plain-agent models ONLY — no LLM `model-access` capability, no wasm component build. The
-//! augmentation seam (doc 01 §4) is documented in [`capability`] but not exercised.
+//! The core holds no LLM capability. The models' optional decision seam ([`augmented`], armed only by
+//! `--augmented`) asks a host for each discrete choice and fails closed to the rule; the host, never this
+//! crate, holds the model access (doc 01 §4).
 //!
 //! ## Layout
 //!
@@ -40,13 +41,18 @@
 //! - [`space`]      — the model-owned `Grid` + the scoped `Locale` capability (WIT `locale`).
 //! - [`scheduler`]  — capability-blind activation order.
 //! - [`trace`]      — the `baseagent-trace/v1` JSON emitter (hand-rolled; no serde).
+//! - [`augmented`]  — the decision seam shared by every model, with a pluggable transport.
+//! - [`models`]     — schelling, sugarscape, zi_traders and dga (two-good Sugarscape with exchange).
 //!
-//! The three models live in `src/bin/{schelling,sugarscape,zi_traders}.rs`. Each defines its *own*
-//! model-specific capability (a neighbour census, a sugar view, a market handle) on top of this
-//! frozen core — exactly as the Python `models/` build on `baseagent/` without editing it.
+//! The models live in [`models`], so the native binaries (`src/bin/*.rs`, thin entry points) and in-guest
+//! WebAssembly builds link the same code. Each defines its *own* model-specific capability on top of this
+//! frozen core — exactly as the Python `models/` build on `baseagent/` without editing it. (`axtell_firms`
+//! has no decision seam and stays a standalone binary.)
 
 pub mod agent;
+pub mod augmented;
 pub mod capability;
+pub mod models;
 pub mod rng;
 pub mod scheduler;
 pub mod space;

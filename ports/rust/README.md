@@ -1,7 +1,8 @@
 # baseAgent — Rust port (the dual-axis anchor)
 
-A POLA-structured agent-based-modeling core plus the three canonical models
-(**Schelling**, **Sugarscape**, **ZI traders**), in **std-only, dependency-free** Rust.
+A POLA-structured agent-based-modeling core plus the canonical models (**Schelling**, **Sugarscape**,
+**ZI traders**, **DGA** — two-good Sugarscape with exchange — and **Axtell firms**), in **std-only,
+dependency-free** Rust.
 
 This is the port doc `08` §4.1 calls the **dual-axis maximum**: the one target where POLA fidelity
 and low-level performance coincide, because Rust's ownership model maps directly onto the WIT
@@ -12,15 +13,15 @@ capability model. It binds to the same two language-neutral spines every port bi
 - **Data spine** — `viz/trace-schema.md` (`baseagent-trace/v1`); each model emits one conforming
   JSON trace that the shared D3 template (`viz/index.html`) renders with no knowledge of Rust.
 
-## ⚠️ Build/run status: OPERATOR-OUT-OF-BAND (not validated in-session)
+## Build/run status
 
-The Rust toolchain (`rustc`/`cargo`) is **absent from the authoring session**, and this crate was
-therefore **authored complete and idiomatic but NOT compiled or run here**. The commands below are a
-runbook for an operator who has Rust installed; the author's claim is **source correctness + idiom**,
-not in-session validation. Nothing in this port depends on the network — there are **zero external
-crates** (the trace JSON is hand-rolled, no `serde`) — so it builds **fully offline**.
+The crate builds and runs in-session (`cargo build --release --offline`, rustc/cargo 1.98). Nothing in
+this port depends on the network — there are **zero external crates** (the trace JSON is hand-rolled, no
+`serde`) — so it builds **fully offline**. The models also compile unchanged to `wasm32-wasip1` command
+modules (`wasm/scripts/build-cmd-rust.sh`), certified against these native binaries by
+`experiments/battery/compare_cmd_native.mjs`.
 
-## Build & run (operator, out-of-band)
+## Build & run
 
 Requires a stable Rust toolchain (`rustup`/`cargo`, edition 2021). From this directory:
 
@@ -100,8 +101,6 @@ Concretely in this port:
 
 ## Honest ceilings
 
-- **Not built/run in-session.** The toolchain is absent (above). Correctness is by construction and
-  review, not by execution here.
 - **Route-C forgeability still applies to any raw-pointer/FFI path.** doc `08` §4.1 gives Rust two
   routes: Route W (wit-bindgen, memory-safe components) and Route C (a raw C-ABI/FFI path). These
   models use **only safe Rust (no `unsafe`)**, so they sit on the Route-W side. The moment a
@@ -115,14 +114,15 @@ Concretely in this port:
   the "no aliasing" half of the guarantee is a `RefCell` runtime invariant here, not a static one. A
   full component-model port (Route W, operator-OOB) would replace it with lent `&mut` world access
   per activation and recover the fully-static form.
-- **Guardrail respected.** Plain-agent models only — no LLM `model-access` capability is exercised
-  and no wasm component is built. The augmentation relation is documented, not instantiated.
+- **The decision seam holds no model access.** `src/augmented.rs`, armed only by `--augmented`, asks a
+  host for each discrete choice over a pluggable transport (stdio by default) and fails closed to the
+  rule; the host, never this crate, holds the LLM capability.
 
 ## Layout
 
 ```
 ports/rust/
-  Cargo.toml               # no dependencies; [lib] + 3 [[bin]]
+  Cargo.toml               # no dependencies; [lib] + [[bin]] entry points
   README.md                # this file
   src/
     lib.rs                 # crate root + the WIT↔Rust mapping table
@@ -132,11 +132,17 @@ ports/rust/
     space.rs               # model-owned Grid + scoped Locale capability (WIT locale)
     scheduler.rs           # capability-blind activation order
     trace.rs               # baseagent-trace/v1 emitter (hand-rolled JSON, no serde)
-    bin/
+    augmented.rs           # the decision seam shared by every model (pluggable transport; --no-ask)
+    models/
       schelling.rs         # Schelling segregation  (owns Locale + Rng)
       sugarscape.rs        # Sugarscape carrying capacity (defines SugarField + SugarView here)
       zi_traders.rs        # ZI-C continuous double auction (defines Market + MarketHandle here)
+      dga.rs               # two-good Sugarscape with exchange (DGA)
+    bin/
+      {schelling,sugarscape,zi_traders,dga}.rs   # thin entry points: models::<m>::main_with_args
+      axtell_firms.rs      # Axtell firms (standalone; no decision seam)
 ```
 
-Each model binary defines its *own* model-specific capability on top of the frozen core — exactly as
-the Python `models/` build on `baseagent/` without editing it.
+Each model module defines its *own* model-specific capability on top of the frozen core — exactly as
+the Python `models/` build on `baseagent/` without editing it. The models are library modules so the
+native binaries and in-guest WebAssembly builds link the same code.

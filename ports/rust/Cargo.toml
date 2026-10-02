@@ -4,7 +4,7 @@
 # JSON emitter is hand-rolled (no `serde`) for exactly this reason — see src/trace.rs.
 #
 # STATUS: rustc/cargo 1.98 ARE available in this session — the crate builds+runs in-session
-# (`cargo build --release --offline`). The DGA binary `src/bin/dga.rs` is built and run here and its
+# (`cargo build --release --offline`). The DGA model `src/models/dga.rs` (binary `dga`) is built and run here and its
 # fixture (viz/samples/rust-dga.trace.json) is fidelity-gated by viz/check_dga_native.mjs. (Earlier
 # single-good ports predate cargo availability; this note supersedes the old operator-OOB caveat.)
 
