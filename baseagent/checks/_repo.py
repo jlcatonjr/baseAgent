@@ -1,0 +1,64 @@
+"""baseagent.checks._repo — find the repository checkout and read the policy pin without importing it.
+
+`experiments/` and `models/` are not packaged: they are used from a checkout. A runner that needs them (the default
+manifest path, the policy pin, the `--live` drift logic) looks for the checkout and, installed outside one, refuses
+rather than guessing.
+"""
+from __future__ import annotations
+
+import ast
+import pathlib
+import re
+from typing import Iterable, Optional
+
+from baseagent.errors import CheckInputError
+
+__all__ = ["find_repo", "read_policy_pin", "MANIFEST_REL", "PIN_REL", "DRIFT_REL"]
+
+MANIFEST_REL = pathlib.Path("experiments/harness/llm_uniformity.json")
+PIN_REL = pathlib.Path("experiments/harness/uniformity_policy_pin.py")
+DRIFT_REL = pathlib.Path("experiments/harness/check_snapshot_drift.py")
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _package_root() -> pathlib.Path:
+    """The directory that holds the `baseagent` package being run (a checkout, or site-packages when installed)."""
+    return pathlib.Path(__file__).resolve().parent.parent.parent
+
+
+def find_repo(marker: pathlib.Path, starts: Iterable[pathlib.Path] = ()) -> Optional[pathlib.Path]:
+    """The first directory, searching the package root and its parents and then each start and its parents, that
+    contains `marker`
+    (a relative path such as `experiments/harness/uniformity_policy_pin.py`) and a `baseagent/` directory; None
+    when there is none (e.g. installed outside a checkout)."""
+    seen = set()
+    for start in [_package_root(), *starts]:
+        start = pathlib.Path(start).resolve()
+        for d in [start, *start.parents]:
+            if d in seen:
+                continue
+            seen.add(d)
+            if (d / marker).is_file() and (d / "baseagent").is_dir():
+                return d
+    return None
+
+
+def read_policy_pin(path: pathlib.Path) -> str:
+    """`APPROVED_POLICY_SHA256` from the pin file, read with `ast` (the file is never imported or executed): the
+    value of a module-level `APPROVED_POLICY_SHA256 = "<64 lowercase hex>"` assignment, which must occur exactly
+    once. Anything else raises CheckInputError."""
+    try:
+        tree = ast.parse(pathlib.Path(path).read_text(encoding="utf-8"), filename=str(path))
+    except (OSError, SyntaxError, ValueError) as exc:
+        raise CheckInputError(f"policy pin file unreadable: {type(exc).__name__}") from None
+    values = []
+    for node in tree.body:
+        targets = node.targets if isinstance(node, ast.Assign) else \
+            [node.target] if isinstance(node, ast.AnnAssign) else []
+        if any(isinstance(t, ast.Name) and t.id == "APPROVED_POLICY_SHA256" for t in targets):
+            v = node.value
+            values.append(v.value if isinstance(v, ast.Constant) and isinstance(v.value, str) else None)
+    if len(values) != 1 or values[0] is None or not _HEX64.match(values[0]):
+        raise CheckInputError("the policy pin file must assign APPROVED_POLICY_SHA256 exactly once, to a literal "
+                              "64-hex string")
+    return values[0]
