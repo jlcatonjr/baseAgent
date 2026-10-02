@@ -451,8 +451,8 @@ battery's augmented hosts. And when it did flag a problem (dga), the battery sti
    and output cap on fixed panels, with mistral-nemo as a control and a reproduction of the battery's own request.
    Report #18 is **sealed** until llama's Experiment 1 screens are recorded (`SEALED.sha256`), because one of its arms
    resembles Experiment 1's screen. Its reproduction panel adds the WebAssembly ports once every zi pair and the certification
-   gate (`P0-CERT`) pass. As of 2026-10-02, about 12:25 EDT, `julia-zi` and `P0-CERT` remain, and the Endo.js zi build is not yet
-   committed (report #17 §10.3).
+   gate (`P0-CERT`) pass. As of 2026-10-02, about 13:05 EDT, every language's zi build is committed and matches its native port.
+   The Endo.js and Julia clean-worktree reports and `P0-CERT` remain (report #17 §10.2).
 5. **Record the sampling settings per row:** temperature actually applied, provider served and reasoning
    effort. Consider pinning providers.
 6. **Measure `accuracy` in the next battery run.** The measure is built and validated (Appendix B). Two things
@@ -729,5 +729,5 @@ What the pilot shows about the instrument:
 **Cost of measuring it.** A full rerun of the 11,000 cells would cost on the order of the original
 $189. It should follow the port-certification gate (§8, recommendation 2), so that accuracy differences between
 substrates can be interpreted. The plan to compile each language's model into its WebAssembly guest
-(`tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`) also ends in a paid run, estimated at $413–435 with dga. With dga deferred, the estimate is roughly $310–325, unmeasured (report #17 §10.3).
+(`tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`) also ends in a paid run, estimated at $413–435 with dga. With dga deferred, the estimate is roughly $310–325, unmeasured (report #17 §10.2).
 Measuring accuracy in that run, instead of in a separate rerun, avoids paying twice.

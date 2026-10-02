@@ -68,41 +68,37 @@ the roster is $904 to $1,427, with a ceiling of $2,613.
   reply usability is.
 
 **WebAssembly: where it stands today, and what comes next** (John, this is mostly for your porting work). Report
-#17 found that the battery's six WebAssembly builds all ran one shared JavaScript model. Today we started fixing that.
+#17 found that the battery's six WebAssembly builds all ran one shared JavaScript model. Today's work fixes that, pending final certification.
 Every check below is against each language's own native port, with stub backends, requiring an exact match, and with
 no paid calls. The detail is in report #17 §10.
 
-- **Done and certified:**
-  - C and Rust compile unchanged to WebAssembly, and C++ with one change that leaves its native build identical. All
-    three match their native ports exactly, including in a locked-down `wasmtime` sandbox with no files, network or
-    environment. That's the first real native-against-WebAssembly comparison with the model held fixed.
-  - The C and C++ models now run entirely inside WebAssembly and match native exactly. Each component imports only
-    the decision call and its language's WASI allow-list.
-- **Committed, with the final certification report to come:**
-  - the Rust models inside WebAssembly;
-  - the Python models, running in embedded CPython inside WebAssembly and matching a new native Python port exactly.
-    These are the first real Python models in the battery's WebAssembly tier. Their component can see network and
-    file interfaces, which the host blocks; none was used.
-- **Feasible, not yet certified:** a Julia zi model runs inside WebAssembly and matches native Julia on 40 of 40
-  cells. It isn't yet a full component.
-- **Built, not yet committed:**
-  - the Endo.js models inside WebAssembly;
-  - a check that one agent's SES compartment can't reach another's inside the Endo.js component.
+- **Done today:** the models of all six languages now run entirely inside WebAssembly, each matching its own native
+  port exactly.
+  - **C, C++, Rust and Python:** certified on a clean build.
+  - **Endo.js and Julia:** their clean-build reports are to come.
+  - **Python:** these are the first real Python models in the battery's WebAssembly tier. They run in embedded
+    CPython and match a new native Python port. Their component can see network and file interfaces, which the host
+    blocks; none was used.
+  - **Endo.js:** it comes in two builds, plain and SES-hardened. In the SES build, code in one agent's compartment
+    cannot reach another agent's decider or the host.
+  - **Julia:** a restatement of each model in a small allocation-free subset of Julia, compiled without the Julia
+    runtime.
+  - **The command route:** C, C++ and Rust also compile to plain WebAssembly programs that match native, including in
+    a locked-down `wasmtime` sandbox with no files, network or environment. That's the first real
+    native-against-WebAssembly comparison with the model held fixed.
 - **Next, roughly in this order:**
-  1. commit the Endo.js models and certify everything above on a clean build;
-  2. finish Julia: zi as a full component, then Schelling and Sugarscape;
-  3. run the full certification across all 18 language × model pairs (DGA is deferred, for cost), then a rule-only
+  1. the clean-build reports for Endo.js and Julia;
+  2. the full certification across all 18 language × model pairs (DGA is deferred, for cost), then a rule-only
      comparison across ports;
-  4. retire the shared JavaScript model from the language comparison;
-  5. the security clearance and a confinement statement;
-  6. re-analyse report #16, which can happen at any time.
+  3. retire the shared JavaScript model from the language comparison;
+  4. the security clearance and a confinement statement;
+  5. re-analyse report #16, which can happen at any time.
 
   A paid re-run comes last, in phases. About $110 is approved for the first certified wave; the rest is decided once
   stub runs measure each build's decision count.
 - **For you, Kevin:**
   - Experiment 1 doesn't depend on any of this.
-  - The sealed sub-study's reproduction panel adds the WebAssembly ports once Julia zi and the full certification
-    pass.
+  - The sealed sub-study's reproduction panel adds the WebAssembly ports once the full certification passes.
 
 **Two notes for the analysis.** Both are your call. If you take them, they should land before the analysis is frozen
 at the re-pin.

@@ -2,7 +2,7 @@
 
 **Project:** LLMWorkflowReliabilityABM · **Date:** 2026-10-02 · **Author:** jlcatonjr (analysis under Claude)
 **Status:** findings report, **v2**. v1 was audited (a technical check against disk and an adversarial review)
-and revised; §9 records what changed. §10 (added 2026-10-02, about 12:25 EDT) reports the in-guest programme's
+and revised; §9 records what changed. §10 (added 2026-10-02, updated about 13:05 EDT) reports the in-guest programme's
 progress and trajectory.
 **Written for:** the research team, before anyone builds on report #16's language and runtime comparisons or
 starts the work of compiling each language's models to WebAssembly.
@@ -339,7 +339,7 @@ also found 7 internal issues in this report, all fixed:
 - a C++ import citation added;
 - the fix list extended to CapArch 17 §6 and #03 `:177-179`.
 
-## 10. Status update (2026-10-02, about 12:25 EDT): the in-guest programme and its trajectory
+## 10. Status update (2026-10-02, about 13:05 EDT): the in-guest programme and its trajectory
 
 Since v2 of this report (this morning), §8 is being carried out under
 `tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`. Its tracking table is
@@ -356,80 +356,71 @@ Since v2 of this report (this morning), §8 is being carried out under
 - componentize-py and wasmtime "not installed" (§7);
 - the 24-pair count (§1): dga is deferred, which leaves 18.
 
-### 10.1 Committed and certified
+### 10.1 Every language's models now run inside the guest
 
-- **The command route (recommendation 4).** C and Rust compiled unchanged to `wasm32-wasip1` command modules, and
-  C++ with one change, match their native ports on 27 of 27 checks each (`5888c96`, certified in `1a47f40`).
-  - The C++ change is an abort macro used only under WebAssembly (D13), which leaves the native build identical.
-  - Rust was re-certified twice: after its models moved into library modules (`e14dc11`, `621e2c0`), and after the
-    transport hooks (`2da77e5`, `48a3b6f`).
-  - The three modules also match under `wasmtime` 36.0.16, with no directories, environment or network granted and
-    with fuel, timeout and memory caps (`38931f4`).
-  - **This is the first real native-against-WebAssembly runtime contrast with the model held fixed.** §4 noted the
-    battery never had one.
-- **Models inside the guest (recommendation 5).** The C and C++ models now run inside WebAssembly components and
-  match native 27 of 27, with the deterministic-mode parity check 9 of 9 (`52c69de`, certified on a clean worktree
-  in `38931f4`).
-  - The components import only `decide` and the language's WASI allow-list, and no `baseagent:abm` world imports.
-  - One instance holds every agent.
-- **Rust and Python models inside the guest** (`eaf3a41`, 12:22; the clean-worktree certification report, which C and
-  C++ have in `38931f4`, is still to come).
-  - **Rust:** 27 of 27 exact, parity 9 of 9; imports `decide` and WASI 0.2.1.
-  - **Python:** a new native Python ASK-line port (`models/ask_entry.py`) is certified against `run_inloop.py`.
-    Then one componentize-py component, with CPython 3.14.0 embedded, runs the same model code: 36 of 36 exact,
-    parity 12 of 12.
-  - **Python's import surface is wider.** It imports `decide` plus 25 WASI interfaces, sockets and filesystem
-    included. The host shim denies them, which is policy (Layer 5), not the import surface. No socket or file call
-    was observed.
-  - These are the first Python models in the battery's WebAssembly tier. Until now python-wasm held no Python model
-    (§2).
-- **Julia feasibility.** An allocation-free "Julia-subset port" of zi runs in a WebAssembly core and matches
-  native Julia on 40 of 40 cells (seeds 0–9 × four stubs; `905a9a1`).
-  - Two other routes were ruled out.
-  - It is not yet a component.
+All six languages have committed in-guest components for schelling, sugarscape and zi. Each matches its own native
+port exactly under stub backends (§5 of the plan: END line, ask count, option-count histogram, ASK-line and prompt
+hashes, accepted and fallback counts) and passes the deterministic-mode parity check.
 
-### 10.2 Built but not yet committed (in the working tree, owned by the WASM session)
+| Language | Commit | Match vs native | Imports | Clean-worktree certification |
+|---|---|---|---|---|
+| C, C++ | `52c69de` | 27/27, parity 9/9 | `decide` + WASI cli/io/clocks/filesystem (filesystem denied by host policy, Layer 5) | done (`38931f4`) |
+| Rust | `eaf3a41` | 27/27, parity 9/9 | `decide` + WASI 0.2.1 | done (`676d430`) |
+| Python | `eaf3a41` | 36/36, parity 12/12, against a new native Python port certified against `run_inloop.py` | `decide` + 25 WASI interfaces, incl. sockets and filesystem, denied by host policy (Layer 5); none called | done (`676d430`) |
+| Endo.js, two builds | `ff7ab6b` | 27/27, parity 9/9 each | `decide` only, no WASI | to come |
+| Julia | `cd71a09` | 27/27, parity 9/9; scalar cores 120/120 cells | core: the decision seam only; component: passes its import policy | to come |
 
-- **The tracking table marks these done:**
-  - the Endo.js in-guest models for schelling, sugarscape and zi;
-  - the Endo.js SES spike.
-- **SES:**
-  - **Already on record:** SES `lockdown()` denies from inside a StarlingMonkey component (deny-probe, 2026-08-30;
-    `Projects/CapabilityArchitecture/development/G-validation-evidence.md`).
-  - **New today, uncommitted:** a per-agent spike (`P0-SES-SPIKE`, `experiments/battery/test_endojs_ses_holds.mjs`)
-    probes from inside one agent's SES Compartment against another's, and the tracking table marks it done.
-  - **Its stated ceiling:** one instance still holds every agent, and only code evaluated in an agent's compartment
-    is confined.
-- **Julia:** subset ports of schelling and sugarscape are being written.
+**About the builds:**
+- **Python:** the component embeds CPython 3.14.0. These are the first Python models in the battery's WebAssembly
+  tier; until now python-wasm held no Python model (§2).
+- **Endo.js:**
+  - The unmodified `ports/endojs` models are bundled with jco.
+  - One build is plain JavaScript in StarlingMonkey (`js-guest`). The other is SES-hardened, with one Compartment per
+    agent (`endojs-guest`).
+- **Julia:**
+  - A "Julia-subset port" restates each model in an allocation-free Julia subset, compiled through Julia's LLVM IR
+    with no Julia runtime.
+  - Its Schelling index reproduces native Julia's aarch64 summation order bit-exactly. On x86-64, native Julia can
+    differ in the last digit.
 
-These count as results only once committed and certified on a clean worktree, as the C and C++ components were.
+**The command route** (recommendation 4), committed earlier today:
+- C and Rust compiled unchanged to `wasm32-wasip1` command modules, and C++ with one change, match their native ports
+  27/27 each (`5888c96`, certified in `1a47f40`; Rust re-certified in `621e2c0` and `48a3b6f`).
+- The C++ change is an abort macro used only under WebAssembly (D13), which leaves the native build identical.
+- They also match under `wasmtime` 36.0.16, with no directories, environment or network granted and with fuel,
+  timeout and memory caps (`38931f4`).
+- This is the first real native-against-WebAssembly runtime contrast with the model held fixed. §4 noted the battery
+  never had one.
 
-### 10.3 Expected trajectory
+**SES** (`ff7ab6b`; `test_endojs_ses_holds`, 69/69):
+- **What holds:** from inside an agent's compartment, every attempt to reach another agent's decider, host globals,
+  clock or randomness, `import()`, shared prototypes, the run or handle, and 11 eval routes fails. The non-SES
+  control leaks.
+- **Scope:** this covers code inside an agent's compartment. In model runs the compartment holds a fixed forwarder,
+  the model and scheduler are trusted main-realm code, and one instance holds every agent.
+- **Already on record:** SES `lockdown()` denies from inside a component (2026-08-30;
+  `Projects/CapabilityArchitecture/development/G-validation-evidence.md`).
+
+The tracking table had not yet been updated for Julia when this was written: `julia-*` still read "pending".
+
+### 10.2 Expected trajectory
 
 A suggested order, consistent with the plan's dependencies; no dates are claimed. Two items are independent of the
 builds: `P0-R16-REANALYSIS` can run at any time, and `P0-RECERT` belongs to the plan's source-pin chain.
 
-1. **Commit** the Endo.js components, and **certify on a clean worktree** the Rust, Python and Endo.js components.
-2. **Julia:**
-   - wrap zi as a component and certify it (`julia-zi`);
-   - then schelling and sugarscape.
-3. **The certification gate (`P0-CERT`)** across all 18 pairs. It checks:
-   - the END line, the ask count and the option-count histogram;
-   - the ASK-line and prompt hashes, and the accepted and fallback counts;
-   - parity with the deterministic mode;
-   - provenance (source commit, component hashes, toolchains) and the import surface.
-
-   Then the rule-only cross-port comparison (`P0-RECERT`), which is report #16's recommendation 2.
-4. **Renames and the JavaScript world:**
+1. **Clean-worktree certification reports** for Endo.js and Julia, as C, C++, Rust and Python have.
+2. **The certification gate (`P0-CERT`)** across all 18 pairs. Beyond the behavioural match it checks provenance
+   (source commit, component hashes, toolchains) and the import surface. Then the rule-only cross-port comparison
+   (`P0-RECERT`), which is report #16's recommendation 2.
+3. **Renames and the JavaScript world:**
    - `P0-NAMES`: substrate renames, with an alias map so historical rows re-aggregate;
    - `P0-RETIRE-JSWORLD`: the JavaScript world leaves the language axis (recommendation 7).
-5. **Security and confinement:**
+4. **Security and confinement:**
    - **`P0-SEC`:** security clearance.
    - **`P0-CONFINE-DOC`:** the confinement statement. In-guest models are confined as a whole, not per agent,
-     unless each agent runs in its own instance or, for JavaScript, the per-agent Compartment result holds once it
-     is committed and certified, within its stated ceiling.
-6. **`P0-R16-REANALYSIS`:** report #16 re-analysed with the WASM cells collapsed (recommendation 2).
-7. **`P0-PAID-PLAN`:** the paid re-run, phased.
+     except that for JavaScript the per-agent SES result now holds within the scope above.
+5. **`P0-R16-REANALYSIS`:** report #16 re-analysed with the WASM cells collapsed (recommendation 2).
+6. **`P0-PAID-PLAN`:** the paid re-run, phased.
    - About $110 is approved for the first certified wave.
    - The rest, roughly $310–325 for the 18 pairs, is a linear extrapolation from report #16's cost per cell, not a
      measurement. It is decided after stub runs measure each substrate's decision count.
@@ -438,12 +429,8 @@ builds: `P0-R16-REANALYSIS` can run at any time, and `P0-RECERT` belongs to the 
 - **Language and runtime claims:** recommendation 3 (do not cite the WASM cells as language or runtime evidence)
   lifts only for certified builds, and only after their paid cells run.
 - **Report #18's reproduction panel** (Panel N, report #16 recommendation 4) adds the WebAssembly ports once every
-  zi pair and `P0-CERT` are certified. As of this update, five of the six zi pairs are marked done:
-  - C and C++: committed and certified;
-  - Rust and Python: committed, with the clean-worktree report to come;
-  - Endo.js: not yet committed.
-
-  `julia-zi` and `P0-CERT` remain.
+  zi pair and `P0-CERT` are certified. Every zi build now exists and matches native. The Endo.js and Julia
+  clean-worktree reports and `P0-CERT` remain.
 
 ## Appendix. Corrections to other documents (applied 2026-10-02)
 
