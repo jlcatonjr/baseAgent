@@ -389,9 +389,9 @@ the model. jev should be treated as a control, not a subject.
 **I-6. A correction to earlier informal reporting.** During the run, tables that averaged each substrate
 across all five models were used to report that substrate was "invariant". That averaging concealed I-1 (a
 0.48 swing for one model on one substrate), I-2 and I-4. The per-model tests in §4.4 are the correct basis.
-The dashboard's substrate heat map averages across models, so it mixes ceiling models with the one
-format-sensitive model and should not be read as a substrate test. In v1 it also mixed unequal coverage; that
-was fixed by the v2 reruns.
+The dashboard does not average this way. Its heat map has shown one column per model (substrate × model)
+since its first commit (`756768f`). An earlier version of this paragraph said it averaged across models; that
+was wrong (corrected 2026-10-02). In v1 its cells mixed unequal coverage, which the v2 reruns fixed.
 
 ## 6. Significance
 
@@ -481,7 +481,8 @@ battery's augmented hosts. And when it did flag a problem (dga), the battery sti
 8. **Treat jev as a control.** Report it separately, or give its adapter real options on contentless prompts.
 9. **Aggregator: partly done in v2.** `experiments/battery/refresh_dashboard.py` is now in the repository and
    imports its source mapping and contamination list from `battery_significance.py`, so the two cannot drift.
-   Still open: the heat map averages across models; per-model views would be clearer.
+   The heat map is already per model (substrate × model), and has been since `756768f`. The earlier "still
+   open" note here was wrong (corrected 2026-10-02).
 10. **Fix the regime stamp.** `paid_cell.mjs` stamped `prompt_regime: "informed"` on every run without
     `--contentless`, including schelling's minimal-prompt runs, so the stamp was wrong there. The analysis maps
     the regime by directory, so no figure is affected. **Fixed 2026-10-02:** the stamp is now the regime the
