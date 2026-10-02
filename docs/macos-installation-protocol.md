@@ -298,18 +298,34 @@ cd baseAgent
 
 ### 4.2 Install Python Dependencies
 
-Using Anaconda (no venv needed):
+Using Anaconda (no venv needed), from the repository root:
 
 ```bash
-pip install -e .
+pip install -e .            # the baseagent and augment packages (stdlib only, no dependencies)
+pip install -e ".[dev]"     # or: also pytest, build and jsonschema, for running the tests
 ```
 
 > If using a virtualenv:
 > ```bash
 > python3 -m venv .venv
 > source .venv/bin/activate
-> pip install -e .
+> pip install -e ".[dev]"
 > ```
+
+What gets installed (v0.1, `pyproject.toml`): the `baseagent` and `augment` packages (with `augment.backends`),
+the JSON Schemas (`baseagent/schemas/`) and the frozen endpoint snapshots (`augment/backends/snapshots/`), and the
+check runners (`python -m baseagent.checks.manifest | trace | drift`). `models/`, `experiments/`, `serve/`, `viz/`
+and `ports/` are **not installed**: they are used from the checkout, so run the tests and scripts from the
+repository root. The package is private and is never published; see `STABILITY.md`.
+
+> Offline (no index reachable): `pip install -e . --no-build-isolation` works with the `setuptools` already in
+> the environment (>= 64); the `[dev]` extra needs an index or pre-downloaded wheels.
+
+Check:
+
+```bash
+python3 -c "import baseagent, augment; print(baseagent.__version__)"   # 0.1.0
+```
 
 ### 4.3 Verify pytest is Available
 
@@ -816,6 +832,10 @@ cd ~/githubrepositories/baseAgent
 pip install -e .
 ```
 
+`pip install -e .` makes `baseagent` and `augment` importable from anywhere. A `ModuleNotFoundError` for
+`models` or `experiments` is different: those are not installed, so run the script or test from the
+repository root.
+
 ### 11.8 Goose Returns Empty Output
 
 **Symptom:** Live tests fail with "empty response from Goose."
@@ -944,7 +964,7 @@ ollama pull qwen3:8b
 cd ~/githubrepositories
 git clone https://github.com/<org>/baseAgent.git
 cd baseAgent
-pip install -e .
+pip install -e ".[dev]"          # baseagent + augment, plus pytest/build/jsonschema (models/ etc. stay in the checkout)
 
 # Verify
 sw_vers                          # macOS version

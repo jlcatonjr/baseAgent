@@ -268,10 +268,15 @@ limactl shell baseagent-vm -- bash -c '
   python3 -m venv ~/venv
   source ~/venv/bin/activate
   pip install --upgrade pip
-  pip install pytest
-  pip install -e ~/baseAgent
+  pip install -e "$HOME/baseAgent[dev]"
 '
 ```
+
+This installs the `baseagent` and `augment` packages (with the JSON Schemas, the frozen endpoint snapshots and
+the `python -m baseagent.checks.*` runners) plus the `dev` extra (pytest, build, jsonschema). `models/`,
+`experiments/`, `serve/`, `viz/` and `ports/` are **not installed**: they are used from the checkout, so run the
+tests and scripts from `~/baseAgent`. The package is private and is never published (see `STABILITY.md`).
+Check with `python3 -c "import baseagent, augment; print(baseagent.__version__)"` (prints `0.1.0`).
 
 ### 4.2 Install Rust + wasmtime
 
@@ -1076,7 +1081,7 @@ limactl shell baseagent-vm -- git clone "https://x-access-token:${GH_TOKEN}@gith
 # === Install tools ===
 limactl shell baseagent-vm -- bash -c 'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y'
 limactl shell baseagent-vm -- bash -c 'source "$HOME/.cargo/env" && cargo install wasmtime-cli'
-limactl shell baseagent-vm -- bash -c 'python3 -m venv ~/venv && source ~/venv/bin/activate && pip install pytest && pip install -e ~/baseAgent'
+limactl shell baseagent-vm -- bash -c 'python3 -m venv ~/venv && source ~/venv/bin/activate && pip install -e "$HOME/baseAgent[dev]"'
 
 # === Goose + Ollama ===
 limactl shell baseagent-vm -- bash -c 'curl -fsSL https://ollama.com/install.sh | sh'
