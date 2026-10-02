@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "baseagent/schemas/llm-uniformity-manifest.schema.json",
+  "title": "baseagent.llm-uniformity/v1",
+  "description": "The STRUCTURE of the LLM uniformity manifest (experiments/harness/llm_uniformity.json) that augment/backends/uniformity_manifest.py enforces: the allowed keys at every level, the required keys and their types. The semantic rules (the offline backend rebuild and its digests, snapshot hashes, the policy pin, R1/R2/R11 conformance) stay in check_manifest, which `python -m baseagent.checks.manifest` runs after this schema. Dates are the dashed ISO form (YYYY-MM-DD), slightly stricter than check_manifest's date.fromisoformat.",
+  "type": "object",
+  "required": ["schema", "standard", "precision", "models"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "baseagent.llm-uniformity/v1"},
+    "note": {"type": "string"},
+    "standard": {
+      "type": "object",
+      "required": ["provisional", "conditions"],
+      "additionalProperties": false,
+      "properties": {
+        "provisional": {"type": "boolean"},
+        "decided_by": {"type": "string"},
+        "note": {"type": "string"},
+        "ga_decided": {"type": "array", "items": {"$ref": "#/$defs/parameter"}},
+        "conditions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/condition"}
+        }
+      }
+    },
+    "precision": {
+      "type": "object",
+      "required": ["open_weights"],
+      "additionalProperties": false,
+      "properties": {
+        "open_weights": {"type": "string", "minLength": 1, "not": {"const": "unknown"}},
+        "note": {"type": "string"}
+      }
+    },
+    "models": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/entry"}},
+    "provider_fixed": {"type": "array", "items": {"$ref": "#/$defs/fixed"}},
+    "policy_exceptions": {"type": "array", "items": {"$ref": "#/$defs/exception"}},
+    "allowed_exceptions": {"$ref": "#/$defs/policy"},
+    "modeler_blessing": {"type": "array", "items": {"$ref": "#/$defs/blessing"}},
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "declared_outside": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["slug"],
+            "properties": {
+              "slug": {"$ref": "#/$defs/slug"},
+              "backend": {"type": "string"},
+              "conditions": {"$ref": "#/$defs/conditions"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "parameter": {
+      "enum": ["temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p", "seed_policy",
+               "max_tokens", "reasoning"]
+    },
+    "known": {"not": {"enum": ["unknown", "", null]}},
+    "text": {"type": "string", "pattern": "\\S"},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "slug": {"type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$"},
+    "conditions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "condition": {
+      "type": "object",
+      "required": ["temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p", "seed_policy",
+                   "max_tokens", "reasoning"],
+      "propertyNames": {"$ref": "#/$defs/parameter"},
+      "additionalProperties": {"$ref": "#/$defs/known"}
+    },
+    "entry": {
+      "type": "object",
+      "required": ["model", "condition", "backend", "slug", "endpoint", "open_weights", "snapshot", "profile",
+                   "params_digest", "context_digest"],
+      "additionalProperties": false,
+      "properties": {
+        "model": {"$ref": "#/$defs/text"},
+        "condition": {"type": "string", "minLength": 1},
+        "backend": {"enum": ["chat", "jev"]},
+        "slug": {"$ref": "#/$defs/slug"},
+        "endpoint": {"$ref": "#/$defs/text"},
+        "open_weights": {"type": "boolean"},
+        "snapshot": {
+          "type": "object",
+          "required": ["file", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "file": {"type": "string", "pattern": "^[^/\\\\]+$"},
+            "sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "profile": {
+          "type": "object",
+          "required": ["provider", "slug"],
+          "properties": {
+            "provider": {"$ref": "#/$defs/text"},
+            "slug": {"$ref": "#/$defs/slug"}
+          }
+        },
+        "params_digest": {"$ref": "#/$defs/sha256"},
+        "context_digest": {"$ref": "#/$defs/sha256"},
+        "note": {"type": "string"}
+      }
+    },
+    "fixed": {
+      "type": "object",
+      "required": ["model", "endpoint", "parameter", "value", "source", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type": "string"},
+        "endpoint": {"type": "string"},
+        "parameter": {"$ref": "#/$defs/parameter"},
+        "value": {"$ref": "#/$defs/known"},
+        "source": {"$ref": "#/$defs/text"},
+        "date": {"$ref": "#/$defs/date"},
+        "not_sendable_reason": {"$ref": "#/$defs/text"},
+        "approver": {"$ref": "#/$defs/text"},
+        "conditions": {"$ref": "#/$defs/conditions"}
+      }
+    },
+    "exception": {
+      "type": "object",
+      "required": ["parameter", "provider_names", "reason", "approver", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "parameter": {"$ref": "#/$defs/parameter"},
+        "provider_names": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "reason": {"$ref": "#/$defs/text"},
+        "approver": {"$ref": "#/$defs/text"},
+        "date": {"$ref": "#/$defs/date"},
+        "conditions": {"$ref": "#/$defs/conditions"},
+        "value": {"$ref": "#/$defs/known"},
+        "source": {"$ref": "#/$defs/text"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["approver", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "note": {"type": "string"},
+        "approver": {"$ref": "#/$defs/text"},
+        "date": {"$ref": "#/$defs/date"},
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["parameter", "provider_name", "slug_rule"],
+            "additionalProperties": false,
+            "properties": {
+              "parameter": {"$ref": "#/$defs/parameter"},
+              "provider_name": {"$ref": "#/$defs/text"},
+              "slug_rule": {"type": "string", "pattern": "^[^/\\s]+/[^/\\s]*$"},
+              "decision": {"type": "string"}
+            }
+          }
+        },
+        "condition_scoped": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/parameter"},
+          "additionalProperties": {"$ref": "#/$defs/conditions"}
+        }
+      }
+    },
+    "blessing": {
+      "type": "object",
+      "required": ["parameter", "blessed_by", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "parameter": {"$ref": "#/$defs/parameter"},
+        "value": true,
+        "blessed_by": {"$ref": "#/$defs/text"},
+        "date": {"$ref": "#/$defs/date"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}
