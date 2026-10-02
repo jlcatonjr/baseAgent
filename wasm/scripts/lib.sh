@@ -101,6 +101,9 @@ rebuild_native_enabled() { [ "${REBUILD_NATIVE:-0}" = "1" ]; }
 #   BI_TOOLCHAIN   toolchain version line(s)      BI_WASM_CMD    wasm build command/flags
 #   BI_NATIVE_CMD  native build command/flags      BI_SOURCES     space-separated repo-relative source paths
 #   BI_NATIVE_BINS space-separated repo-relative native binaries (hashed only when REBUILD_NATIVE=1)
+#   BI_EXTRA_WASM  optional: space-separated paths of further .wasm files OUTSIDE <outdir> to hash too, recorded
+#                  relative to <outdir> (so `shasum -c SHA256SUMS` works there). Unset = unchanged behaviour.
+#                  build-endojs.sh: its component sits in the shared drop-zone next to other builds' components.
 # Paths are recorded repo-relative; the WASI_SDK root is recorded symbolically as "$WASI_SDK" and the home
 # directory as "~". "built" is the only field that varies between identical builds.
 write_build_info() {
@@ -111,7 +114,7 @@ write_build_info() {
     import { createHash } from "node:crypto";
     import { readFileSync, readdirSync, writeFileSync } from "node:fs";
     import { execFileSync } from "node:child_process";
-    import { join } from "node:path";
+    import { join, relative, resolve } from "node:path";
     const E = process.env, ROOT = E.BI_ROOT, OUT = E.BI_OUT;
     const sym = (s) => {
       let t = String(s ?? "");
@@ -122,8 +125,9 @@ write_build_info() {
     };
     const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
     const git = (a) => { try { return execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8" }).trim(); } catch { return null; } };
-    const wasm = readdirSync(OUT).filter((f) => f.endsWith(".wasm")).sort();
-    const sums = Object.fromEntries(wasm.map((f) => [f, sha(join(OUT, f))]));
+    const extra = (E.BI_EXTRA_WASM || "").split(/\s+/).filter(Boolean).map((p) => relative(OUT, resolve(p)));
+    const wasm = [...readdirSync(OUT).filter((f) => f.endsWith(".wasm")), ...extra].sort();
+    const sums = Object.fromEntries(wasm.map((f) => [f, sha(resolve(OUT, f))]));
     writeFileSync(join(OUT, "SHA256SUMS"), wasm.map((f) => `${sums[f]}  ${f}`).join("\n") + "\n");
     const sources = (E.BI_SOURCES || "").split(/\s+/).filter(Boolean);
     const rebuilt = E.BI_REBUILT === "1";

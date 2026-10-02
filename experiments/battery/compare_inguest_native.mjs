@@ -17,8 +17,8 @@
 // Item 7 PARITY (per seam x seed): the in-guest END under "--no-ask" equals the native END under the empty stub.
 // Item 9 IMPORT SURFACE: the component's imports (wasm-tools component wit; recorded at build in IMPORTS.<S>.wit and
 // re-read here) checked against wasm/allowlists/component-model-guest.json (compare_common.mjs importSurface): for a
-// language with a pinned set (c, cpp, rust, python) every import must be in it; for any other (endojs, julia) decide +
-// wasi:* only. No baseagent:abm world import either way. The policy file and mode are recorded in provenance.
+// language with a pinned set (c, cpp, rust, python; endojs / js-guest by substrate key) every import must be in it; for
+// any other (julia) decide + wasi:* only. No baseagent:abm world import either way. The policy file and mode are recorded in provenance.
 // Item 8 PROVENANCE: commit + dirty files, node, sha256 of the component, the transpiled core(s), the native binary,
 // the host files, and the build record.
 //
@@ -28,10 +28,15 @@
 // Usage:
 //   node experiments/battery/compare_inguest_native.mjs --lang c|cpp|rust|python|endojs|julia [--seams schelling,sugarscape,zi]
 //        [--seeds 1,2,3] [--steps 40] [--stubs empty,last,hash] [--dir wasm/wasm-artifacts/inguest/<lang>]
-//        [--out Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/<lang>.json]
+//        [--out Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/<lang | endojs substrate key>.json]
 // --lang python delegates to compare_inguest_python.mjs (python-askline vs the one Python component; its flags apply:
 // --cases instead of --seams; same --seeds/--steps/--stubs/--dir/--out). The other languages are keyed on
 // NATIVE_AUGMENTED[`${lang}-native`].
+// --lang endojs: the build's substrate key comes from <dir>/BUILD-INFO.json `lang` (build-inguest-endojs.sh:
+// endojs-inguest-js -> js-guest, endojs-inguest-endojs -> endojs-guest), never from the caller, so a js build cannot
+// be reported as endojs-guest; a missing or unknown record exits 2. The key names the default --out
+// (<key>.json) and the import-policy entry (js-guest / endojs). Other languages: key = policy = lang.
+// Native interpreter: a registry cmd "node" runs as process.execPath (this node), recorded with its version.
 // Exit: 0 all PASS; 1 any mismatch; 2 a missing artifact, a failed leg, or an import-surface violation.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -57,26 +62,42 @@ async function main() {
   const steps = +flag("steps", "40");
   const stubs = flag("stubs", "empty,last,hash").split(",");
   const dir = resolve(ROOT, flag("dir", `wasm/wasm-artifacts/inguest/${lang}`));
-  const outPath = resolve(ROOT, flag("out", `Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/${lang}.json`));
 
   const buildInfoPath = resolve(dir, "BUILD-INFO.json");
   const buildInfo = existsSync(buildInfoPath) ? JSON.parse(readFileSync(buildInfoPath, "utf8")) : null;
   const buildBuilt = buildInfo ? buildInfo.built ?? null : null;
   if (buildInfo) delete buildInfo.built;
-  const relevant = [`ports/${lang}`, "experiments/battery", "wasm/scripts", "wasm/inguest", "wit-model", "wasm/demo/decision-accuracy.mjs"];
+  // Substrate key (header): derived from the build record for endojs, so a js build cannot be written as endojs.
+  const ENDOJS_KEYS = { "endojs-inguest-js": { key: "js-guest", policy: "js-guest" },
+    "endojs-inguest-endojs": { key: "endojs-guest", policy: "endojs" } };
+  let substrate = lang, policyLang = lang;
+  if (lang === "endojs") {
+    const k = buildInfo && ENDOJS_KEYS[buildInfo.lang];
+    if (!k) { console.error(`--lang endojs needs ${relative(ROOT, buildInfoPath)} with lang endojs-inguest-js|endojs-inguest-endojs (got ${buildInfo ? JSON.stringify(buildInfo.lang) : "no record"})`); process.exit(2); }
+    ({ key: substrate, policy: policyLang } = k);
+  }
+  const outPath = resolve(ROOT, flag("out", `Projects/LLMWorkflowReliabilityABM/data/inguest-vs-native/${substrate}.json`));
+  const relevant = [`ports/${lang}`, `wasm/${lang}-inguest`, "experiments/battery", "wasm/scripts", "wasm/inguest", "wasm/allowlists",
+    "wit-model", "wasm/demo/decision-accuracy.mjs", ...(lang === "endojs" ? ["wasm/endojs/package-lock.json"] : [])];
   const dirtyFiles = (git(["status", "--porcelain", "--", ...relevant]) || "").split("\n").filter(Boolean);
   const hostFiles = ["native_augmented_host.mjs", "inguest_cell.mjs", "compare_inguest_native.mjs", "compare_cmd_native.mjs", "compare_common.mjs"];
   const policy = loadImportPolicy();
+  // The native interpreter actually spawned (registry cmds without a "/"): node = this process's binary.
+  const interpreters = [...new Set(seams.map((s) => registry[s] && registry[s].cmd).filter((c) => c && !c.includes("/")))];
+  const which = (c) => { try { return execFileSync("which", [c], { encoding: "utf8" }).trim() || null; } catch { return null; } };
+  const nativeInterpreters = Object.fromEntries(interpreters.map((c) => [c, c === "node"
+    ? { path: process.execPath, version: process.version }
+    : { path: which(c), version: null }]));
   const provenance = {
     commit: git(["rev-parse", "HEAD"]), dirty: dirtyFiles.length > 0, dirtyFiles, dirtyPaths: relevant,
-    node: process.version, platform: `${process.platform}-${process.arch}`,
+    node: process.version, nodePath: process.execPath, nativeInterpreters, platform: `${process.platform}-${process.arch}`,
     wasmTools: (() => { try { return execFileSync("wasm-tools", ["--version"], { encoding: "utf8" }).trim(); } catch { return null; } })(),
     host: Object.fromEntries(hostFiles.map((f) => [`experiments/battery/${f}`, fileSha(resolve(HERE, f))])),
     wasiShim: { path: "wasm/harness/wasi-stub.mjs", sha256: fileSha(resolve(ROOT, "wasm/harness/wasi-stub.mjs")) },
     buildInfo, artifacts: {}, importSurface: {},
-    importPolicy: { path: policy.path, sha256: policy.sha256, lang, mode: policy.languages[lang] ? "pinned" : "generic" },
+    importPolicy: { path: policy.path, sha256: policy.sha256, lang: policyLang, mode: policy.languages[policyLang] ? "pinned" : "generic" },
   };
-  const config = { lang, registry: regKey, seams, seeds, steps, stubs, dir: relative(ROOT, dir), wasi: "stub" };
+  const config = { lang, substrate, registry: regKey, seams, seeds, steps, stubs, dir: relative(ROOT, dir), wasi: "stub" };
 
   const results = [], parity = [], timing = [];
   let mismatches = 0, errors = 0;
@@ -86,7 +107,7 @@ async function main() {
     // A registry cmd without a "/" is an interpreter on PATH (NATIVE_AUGMENTED: "node", "julia"): spawn it as-is and
     // treat its first `pre` (the script) as the native artifact. A path cmd is resolved repo-relative, as before.
     const onPath = !reg.cmd.includes("/");
-    const nat = { cmd: onPath ? reg.cmd : resolve(ROOT, reg.cmd), pre: reg.pre.map((p) => resolve(ROOT, p)), args: reg.args || [] };
+    const nat = { cmd: onPath ? (reg.cmd === "node" ? process.execPath : reg.cmd) : resolve(ROOT, reg.cmd), pre: reg.pre.map((p) => resolve(ROOT, p)), args: reg.args || [] };
     nat.artifact = onPath ? nat.pre[0] : nat.cmd;
     const comp = resolve(dir, `${seam}.component.wasm`);
     const tdir = resolve(dir, "transpiled", seam);
@@ -102,9 +123,9 @@ async function main() {
       console.error(`missing artifact for ${seam}: native=${natOk} component=${existsSync(comp)} transpiled=${cores.length}`);
       errors++; continue;
     }
-    const surf = importSurface(comp, lang, policy);
+    const surf = importSurface(comp, policyLang, policy);
     provenance.importSurface[seam] = surf;
-    console.log(`${surf.ok ? "IMPORTS-OK " : "IMPORTS-BAD"} ${lang} ${seam}: ${(surf.imports || []).join(" ")}${surf.error ? " " + surf.error : ""}`);
+    console.log(`${surf.ok ? "IMPORTS-OK " : "IMPORTS-BAD"} ${substrate} ${seam}: ${(surf.imports || []).join(" ")}${surf.error ? " " + surf.error : ""}`);
     if (!surf.ok) errors++;
 
     for (const seed of seeds) {
@@ -121,7 +142,7 @@ async function main() {
         if (diffs.length) mismatches++;
         results.push({ seam, seed, stub, pass, diffs, native: n.rec, inguest: g.rec, inguestOnly: g.guestOnly });
         timing.push({ seam, seed, stub, msNative: Math.round(n.ms), msInGuest: Math.round(g.ms) });
-        console.log(`${pass ? "PASS" : "FAIL"}  ${lang} ${seam.padEnd(10)} seed=${seed} stub=${stub.padEnd(5)} asks=${n.rec.asks}/${g.rec.asks}`
+        console.log(`${pass ? "PASS" : "FAIL"}  ${substrate} ${seam.padEnd(10)} seed=${seed} stub=${stub.padEnd(5)} asks=${n.rec.asks}/${g.rec.asks}`
           + ` accepted=${n.rec.accepted}/${g.rec.accepted} acc=${n.rec.agree}/${n.rec.accN} handles=${g.guestOnly.minted}`
           + (diffs.length ? `  DIFF: ${diffs.join(",")}` : "")
           + (ranOk ? "" : `  LEG-ERROR native code=${n.rec.code} endLines=${n.rec.endLines}; guest ${JSON.stringify(g.guestOnly)}`));
@@ -133,7 +154,7 @@ async function main() {
       const pOk = pr.code === 0 && pr.asks === 0 && pr.minted === 0 && pr.endLine === ref;
       if (!pOk) mismatches++;
       parity.push({ seam, seed, pass: pOk, noAskEnd: pr.endLine, nativeEmptyEnd: ref, asks: pr.asks, minted: pr.minted, guestError: pr.guestError });
-      console.log(`${pOk ? "PASS" : "FAIL"}  ${lang} ${seam.padEnd(10)} seed=${seed} PARITY --no-ask == native empty  asks=${pr.asks} minted=${pr.minted}`);
+      console.log(`${pOk ? "PASS" : "FAIL"}  ${substrate} ${seam.padEnd(10)} seed=${seed} PARITY --no-ask == native empty  asks=${pr.asks} minted=${pr.minted}`);
     }
   }
 

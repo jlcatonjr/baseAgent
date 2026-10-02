@@ -19,7 +19,8 @@
  * run() returns. A refused mint (handle-cap / revoked) is remembered: that agent's asks use the rule. Agent ids are
  * the ports' ba_agent.aid / Agent::aid(): the agent's index at model construction (0..n-1); none of the three
  * seams adds agents after setup, so ids are unique per run. No current agent (uniform rule, operator default; the
- * same in the C, C++, Python and Rust in-guest components): an ask outside a scheduled step (the scheduler clears the
+ * same in the C, C++, Python, Rust and Endo.js (js-guest, endojs-guest: wasm/endojs-inguest/seam.mjs) in-guest
+ * components): an ask outside a scheduled step (the scheduler clears the
  * agent after every step) or with an id > UINT32_MAX is answered by the rule (-1) without a host call, never billed
  * to another agent, and counted (noAgentAsks; the `unattributed` counter below): run() reports a nonzero count on
  * stderr ("guest: N unattributed ask(s) ..."; diagnostic only, the END line is unchanged). None of the battery seams

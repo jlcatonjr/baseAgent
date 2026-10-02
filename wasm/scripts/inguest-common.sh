@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # wasm/scripts/inguest-common.sh — the component half shared by the in-guest builds: build-inguest-c.sh,
 # build-inguest-cpp.sh, build-inguest-test.sh and build-inguest-rust.sh (inguest_component), and
-# build-inguest-python.sh (inguest_import_policy only; componentize-py emits the component itself). Plans
+# build-inguest-python.sh and build-inguest-endojs.sh (inguest_import_policy only; componentize-py / jco componentize
+# emit the component themselves). Plans
 # tmp/by-week/2026-W40/wasm-inguest-ccpp.plan.md, wasm-inguest-hygiene.plan.md.
 # Source after lib.sh; don't execute. Sourcing exports TMPDIR (default /tmp): under the macOS sandbox clang may be
 # unable to create its module cache under the default TMPDIR.
@@ -13,11 +14,12 @@
 #   import surface read off the binary, W5) -> import-policy check -> jco transpile (async instantiation) into
 #   <outdir>/transpiled/<seam>/.
 # inguest_import_policy <IMPORTS.wit> <seam> [<lang>]
-#   The import-policy check alone (used by inguest_component, and directly by build-inguest-python.sh).
+#   The import-policy check alone (used by inguest_component, and directly by build-inguest-python.sh and
+#   build-inguest-endojs.sh).
 #   Import policy: wasm/allowlists/component-model-guest.json, applied by experiments/battery/compare_common.mjs
-#   importPolicyCheck (the same code the compare scripts use). With <lang> pinned there (c, cpp, rust, python) every
-#   import must be in that language's set; otherwise decide + wasi:* only. baseagent:model/decide is required and
-#   baseagent:abm is forbidden either way. A violation fails the build.
+#   importPolicyCheck (the same code the compare scripts use). With <lang> pinned there (c, cpp, rust, python,
+#   endojs, js-guest) every import must be in that language's set; otherwise decide + wasi:* only.
+#   baseagent:model/decide is required and baseagent:abm is forbidden either way. A violation fails the build.
 # Adapter: $ADAPTER, or /opt/wasm/wasi_snapshot_preview1.reactor.wasm as a read-only fallback (D12). Local tools
 # only (wit-bindgen, wasm-tools, jco); no network.
 
@@ -53,7 +55,8 @@ inguest_component() {
     log "$seam core has NO WASI imports -> component without an adapter"
     wasm-tools component new "$core" -o "$comp"
   fi
-  wasm-tools validate --features component-model "$comp" && ok "$seam component validates"
+  wasm-tools validate --features component-model "$comp" || die "$seam component does not validate"
+  ok "$seam component validates"
   wasm-tools component wit "$comp" > "$out/IMPORTS.$seam.wit"
   sed -n '/^world root {/,/^}/p' "$out/IMPORTS.$seam.wit" | grep -E '^[[:space:]]*(import|export) ' || true
   inguest_import_policy "$out/IMPORTS.$seam.wit" "$seam" "$lang"

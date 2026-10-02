@@ -3,11 +3,11 @@
   "reader": "operator and agents certifying the in-guest model components (world model-guest, wit-model/baseagent-model.wit)",
   "pinned": "2026-10-02",
   "readers_of_this_file": [
-    "wasm/scripts/inguest-common.sh inguest_import_policy (build-time gate; via inguest_component in build-inguest-c.sh, build-inguest-cpp.sh, build-inguest-test.sh, build-inguest-rust.sh; called directly by build-inguest-python.sh)",
+    "wasm/scripts/inguest-common.sh inguest_import_policy (build-time gate; via inguest_component in build-inguest-c.sh, build-inguest-cpp.sh, build-inguest-test.sh, build-inguest-rust.sh; called directly by build-inguest-python.sh and build-inguest-endojs.sh)",
     "experiments/battery/compare_common.mjs importSurface (compare_inguest_native.mjs, compare_inguest_python.mjs)"
   ],
   "method": "Per-language sets = the world-root imports of the certified components, read with `wasm-tools component wit` (wasm-tools 1.220.0) from wasm/wasm-artifacts/inguest/<lang>/IMPORTS.<seam>.wit (python: IMPORTS.model.wit); the union over seams, which here equals each seam's set. Entry form: <package>:<namespace>/<interface>@<version> as printed in `world root`.",
-  "meaning": "A component PASSES iff it imports `required`, imports nothing matching `forbidden_prefixes`, exports run, and (a) for a language listed under `languages`: every import is in that language's `imports` (a subset; a missing import is not a widening), or (b) for any other language (e.g. endojs, julia, not yet pinned): every import other than `required` matches `generic_pattern` (decide + wasi:* only). This pins the DECLARED surface (Layer 1/2, read off the binary, W5). It is NOT a denial claim: the `policy_denied` interfaces are imported, and their use is denied by the host's WASI shim (wasm/harness/wasi-stub.mjs, plus wasm/harness/wasi-sockets-deny.mjs for Python, wired in by compare_inguest_python.mjs): Layer 5, a host decision, not a component property.",
+  "meaning": "A component PASSES iff it imports `required`, imports nothing matching `forbidden_prefixes`, exports run, and (a) for a language listed under `languages`: every import is in that language's `imports` (a subset; a missing import is not a widening), or (b) for any other language (e.g. julia, not yet pinned): every import other than `required` matches `generic_pattern` (decide + wasi:* only). This pins the DECLARED surface (Layer 1/2, read off the binary, W5). It is NOT a denial claim: the `policy_denied` interfaces are imported, and their use is denied by the host's WASI shim (wasm/harness/wasi-stub.mjs, plus wasm/harness/wasi-sockets-deny.mjs for Python, wired in by compare_inguest_python.mjs): Layer 5, a host decision, not a component property.",
   "required": ["baseagent:model/decide@0.1.0"],
   "forbidden_prefixes": ["baseagent:abm"],
   "generic_pattern": "^wasi:[a-z-]+/[a-z-]+@[0-9.]+$",
@@ -114,6 +114,18 @@
         "wasi:sockets/ip-name-lookup@0.2.9"
       ],
       "notes": "Layer-1 structural claim FALSE for Python: sockets and filesystem are imported. compare_inguest_python.mjs requires zero socket/filesystem function calls per run (Layer 5 evidence)."
+    },
+    "endojs": {
+      "source": "wasm/wasm-artifacts/inguest/endojs/IMPORTS.{schelling,sugarscape,zi,probe}.wit (jco 1.32.1 componentize -d all, StarlingMonkey; SES lockdown + per-agent Compartment)",
+      "imports": ["baseagent:model/decide@0.1.0"],
+      "policy_denied": [],
+      "notes": "No wasi:* import at all: egress closed by the import surface (Layer 1/2), not by a host stub. compare_inguest_native.mjs --lang endojs checks a build under the key derived from its BUILD-INFO.json lang (endojs-inguest-endojs -> endojs)."
+    },
+    "js-guest": {
+      "source": "wasm/wasm-artifacts/inguest/js/IMPORTS.{schelling,sugarscape,zi,probe}.wit (jco 1.32.1 componentize -d all, StarlingMonkey; plain JS, no SES)",
+      "imports": ["baseagent:model/decide@0.1.0"],
+      "policy_denied": [],
+      "notes": "Same surface as endojs. compare_inguest_native.mjs --lang endojs checks a build whose BUILD-INFO.json lang is endojs-inguest-js under this key."
     }
   },
   "test_component": "wasm/wasm-artifacts/inguest-test (build-inguest-test.sh) is checked against the c set: same toolchain and adapter."

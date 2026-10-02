@@ -63,7 +63,8 @@ log "componentize guest_model (world model-guest) -> $COMP"
     "$CPY" -d "$REPO_ROOT/wit-model" -w model-guest componentize guest_model -p "$SRC" -o "$COMP" )
 ok "component: $(wc -c < "$COMP" | tr -d ' ') bytes"
 
-wasm-tools validate --features component-model "$COMP" && ok "component validates (world-binding, wasm-tools)"
+wasm-tools validate --features component-model "$COMP" || die "component does not validate"
+ok "component validates (world-binding, wasm-tools)"
 wasm-tools component wit "$COMP" > "$OUT/IMPORTS.model.wit"
 sed -n '/^world root {/,/^}/p' "$OUT/IMPORTS.model.wit" | grep -E '^[[:space:]]*import ' || true
 inguest_import_policy "$OUT/IMPORTS.model.wit" model python
