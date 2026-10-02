@@ -1,0 +1,3 @@
+Public state: best bid=60, best ask=120, ceiling=200.
+Choose a bid price for one unit.
+Reply with ONLY a single integer between 98 and 118 (inclusive).

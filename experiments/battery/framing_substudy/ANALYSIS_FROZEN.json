@@ -1,0 +1,50 @@
+{
+ "frozen_at": "2026-10-02T15:30:58Z",
+ "note": "Pre-registration of the recommendation-4 sub-study: the analysis, classifier, arms, runner and panels as frozen before any paid call. A later change to any of these files is a deviation and is reported.",
+ "decision_rules": {
+  "attribute": "|paired diff| >= 0.10 and Holm-adjusted exact McNemar p < 0.05",
+  "reproduction_band": [
+   0.18,
+   0.38
+  ],
+  "families": [
+   "framing (6)",
+   "answer strict (6)",
+   "answer echo-tolerant (6)",
+   "temperature (9)"
+  ]
+ },
+ "calls": 7680,
+ "cap_usd": 2,
+ "sha256": {
+  "PREREGISTRATION.md": "850d38eff03341c4cf905a97f4968520f7bf17b4eee38dcdf7cee4d1fe9f4f61",
+  "arms.mjs": "4e9edc73f2607a9e0d64fe8b6e118e95089e84d8340dab78c0cbb558d338b417",
+  "classify.mjs": "ffb2a08e3f207dc4d4e597c980bb6b78c00c94383606d86405e0c1b37e970626",
+  "analyze_framing.py": "f8c2eb6b35d81ae50f514cafe42d913a595f6d445ee72faddfbd203637b658e5",
+  "run.mjs": "a00fa652a0bb2384d6ac007303ea1c82a719dba2e18ea44c1801c052cfbd7d04",
+  "panel_P.json": "18677d4a143245df4988d2e1f3911803df1cd05b199a07f05a59e36acda43733",
+  "panel_N.json": "c3e125a29cc8d6d7b7070c9b3b573b9c7af9a94ad08822c78531612f0f627073",
+  "build_panel_P.py": "32f5d89d98556c7212fb3b088b57b226f1f635d29e89916de11921698acd3298",
+  "build_panel_N.mjs": "1052a74ddcb6b973438e54f34f1cb470ada04e0b137407e35a135e8efd0a46fe",
+  "test_arms.mjs": "ca6b8ade19d67d7bba685222aeb51963c7c541d64ae3bfd445a9371334be6376",
+  "test_analyze_framing.py": "ace3498708ecfefc312b78478e27448a1c14bf509724ba536e201896001de8a4",
+  "golden/buyer_cda_free.txt": "3c4f5fd8bde9afc99b35a0834367aaf3371f322f9faccc7485a99b86496d9ce1",
+  "golden/buyer_cda_grid.txt": "a9286a94850bee1aab509bdd7b84e1b101d965ffce015719706d892cc358b359",
+  "golden/buyer_cda_menu.txt": "62551a0e91c668db5e6edcf143071fac93e662d1f7d2acd07ec53c7b55817464",
+  "golden/buyer_market_free.txt": "beff623d314affa8189ac71731fbe9bd4e2b9a9e6bf280246a297e43695a32de",
+  "golden/buyer_market_grid.txt": "0b83fa27085f6ffed63e5782aef13a20c9695f5219d808e7ed58647d2294e216",
+  "golden/buyer_market_menu.txt": "0578a219c9cd9b5ef1e270677194fb1565cd3d907f24c8b2041ffb352852af9b",
+  "golden/buyer_none_free.txt": "d2e0ebb03353ba819f08b4669ad834e74971e92aeee0827964be536fca007d75",
+  "golden/buyer_none_grid.txt": "bcd315014e6de4f735d94851f77d3f3c3c8ab8f7e3a52f6b45ef3be59cd7aac5",
+  "golden/buyer_none_menu.txt": "52d343f741e68b63539a51708e85082fde086ef914edcb3bc1e3d2e5e7213378",
+  "golden/seller_cda_free.txt": "2785df8581c9042d061a4e31cbbb54f85d47cf9e7e6bf3e20c32d31769b51892",
+  "golden/seller_cda_grid.txt": "f9de48763c73486addd28936d867d35ca66c951a864c9230cc19113df7ac9e18",
+  "golden/seller_cda_menu.txt": "a0cec83a6dba9d8987c8d92952f583cc82e44d0145f69ba8035acb36501c32c0",
+  "golden/seller_market_free.txt": "f82b3956fbdf63504c39157a2bf7888cb395728522182c0f13b230b6653c81e9",
+  "golden/seller_market_grid.txt": "73e5bacf7ee6247d6474b2fc5302058e99c1b57be381ab3960bfda721995fd74",
+  "golden/seller_market_menu.txt": "12f81caf130cbc2131d0cb88822c7f84521cb9c48e9ee9d26eee77c0eaa7426f",
+  "golden/seller_none_free.txt": "89670c5f197ca449ceb5cebc116ecf5b72bc80601d779c9ed3728fdc42102413",
+  "golden/seller_none_grid.txt": "e812033c37ff1555f472803b7252627b0ab864f9bd064b0bd4b078991866935f",
+  "golden/seller_none_menu.txt": "ddef605937f52ddcea0bce1891832e19d5fd747971c3dd1dc2656c38417de1f1"
+ }
+}
