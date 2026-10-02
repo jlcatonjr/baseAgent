@@ -217,7 +217,10 @@ export function mediateAskLine(line, backend, { toolMode = "tool", promptMode = 
       prompt = lines.join("\n");
     } else {
       const fracs = parts.slice(2).map(Number).filter((x) => Number.isFinite(x));
-      prompt = buildSchellingPrompt(n, fracs, promptMode);
+      // CONTENTLESS on a ctx (schelling) line = the bare-count prompt, as on the actuator path (ctx.contentless)
+      // and byte-identical to --prompt-mode minimal (how report #16's schelling contentless data were made).
+      // Before 2026-10-02 the native path ignored `contentless` here (found by baseagent-93).
+      prompt = buildSchellingPrompt(n, fracs, contentless ? "minimal" : promptMode);
     }
     rawAns = String(backend.answer(prompt, { toolMode }) ?? "");
     if (isZi) {
