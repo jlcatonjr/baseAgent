@@ -1,9 +1,9 @@
 # Re-pin manifest — `harness-a12-v2` (final)
 
 - **For:** Kevin Vallier (simulation) · **Date:** 2026-10-01 · **Plan:** K13 step 5 (K5)
-- **Tag:** `harness-a12-v2` → the commit containing this file Prepared at `d6a1512`; cut on 2026-10-02, after Kevin approved the K13 items without edits (Part A v3.0, item 14).
-  Every pinned file below was re-verified at the tagged commit (35 of 35), and the live drift check was clean (7
-  snapshots, 0 blocking).
+- **Tag:** `harness-a12-v2` → the commit containing this file. Prepared at `d6a1512`; cut on 2026-10-02, after Kevin
+  approved the K13 items without edits (Part A v3.0, item 14). Every pinned file below was re-verified at the tagged
+  commit (35 of 35).
 - **Replaces** the interim pins `ac-k9-test-pin` (35af68a), `ac-k12-test-pin` (4112786) and `ac-k13-test-pin` (d458a43).
 
 ## What you do (one re-pin, to v12)
@@ -17,6 +17,8 @@
 Every chat model's profile in the manifest passes v12's required-key and declared-key checks; a K13 test checks this.
 
 **Live drift check (2026-10-01):** none of the seven roster models shows blocking drift. gemma and mistral-nemo have advisory price or status changes only. The only blocking drift is on gpt-5-nano, which is not in the roster.
+
+**Final drift check (2026-10-02, before the tag):** 7 snapshots, 0 blocking. Two advisories, both on gemma-3-27b: status changes at `nebius/fp8` and `novita/bf16`, neither of which is the pinned endpoint (`deepinfra/fp8`).
 
 ## Pinned files at the tag (`HARNESS_FILES`, the snapshots and the production package)
 
@@ -77,10 +79,10 @@ Every chat model's profile in the manifest passes v12's required-key and declare
 
 Jev (`typesafe/jev-1.13`) is a declared condition outside the manifest; its identity is recorded at its screen.
 
-## Items in this tag that need your approval (see the breadcrumbs)
+## Items in this tag and their approvals (see the breadcrumbs)
 
 - **R28:** the haiku Bedrock tariff rule. Approved by you on 1 October.
-- **K13:**
+- **K13**, approved by you without edits (recorded in Part A v3.0, item 14):
   - the T=0 robustness entry point (`run_robustness`);
   - the plan reserve, with its 1.25 margin (`T0_COST_MARGIN`);
   - `close_t0_screen`, for a T=0 screen stopped by infrastructure;

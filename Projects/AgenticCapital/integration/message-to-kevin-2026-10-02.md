@@ -24,11 +24,12 @@ the roster is $904 to $1,427, with a ceiling of $2,613.
 **My responses:**
 
 1. **The spec.** My three corrections are in, and the $2,613 ceiling is stated, so my approval carries over to v3.0
-   and v0.9. I'm merging your branch into `main` as sent.
-2. **The tag.** You approved the K13 items without edits, which was the condition for the tag, so I'm cutting
-   `harness-a12-v2` now.
-   - All 35 pinned files still match the re-pin manifest, so its hashes and steps stand as written.
-   - I'll confirm once the tag is pushed and the final drift check has run.
+   and v0.9. Your branch is merged into `main` as sent.
+2. **The tag.** You approved the K13 items without edits, which was the condition for the tag, so
+   `harness-a12-v2` is cut and pushed. You can re-pin to v12 whenever you're ready.
+   - All 35 pinned files match the re-pin manifest at the tag, so its hashes and steps stand as written.
+   - The final live drift check was clean: 7 snapshots, 0 blocking. The only advisories are two status changes for
+     gemma-3-27b at providers we don't pin.
 3. **The four names.** They are:
    - `approved_plan.t0_screen_outcome`
    - `t0_screen_closed.reason`

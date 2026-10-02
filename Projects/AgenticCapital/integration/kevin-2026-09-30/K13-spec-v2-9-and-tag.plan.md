@@ -44,8 +44,9 @@
 
 ## Close-out (2026-10-02)
 
-- **Kevin's approval:** his message of 2 October approves the K13 items without edits: the 1.25 margin,
-  `close_t0_screen`, the analysis change and the interim pin (Part A v3.0, item 14). He sends spec v3.0 / v0.9 on
+- **Kevin's approval:** the K13 items are approved without edits: the 1.25 margin, `close_t0_screen`, the analysis
+  change and the interim pin. Part A v3.0, item 14, records the approval; A0 dates the interim pin's approval to
+  1 October. Kevin's message of 2 October delivers that record. He sends spec v3.0 / v0.9 on
   `agentic-capital-experiment1-spec-v3-0` (`7ed5cf6`), which makes Jim's three corrections. The branch is merged as
   sent.
 - **Step 5:** `harness-a12-v2` is cut. Before the tag:
