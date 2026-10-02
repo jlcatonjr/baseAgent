@@ -51,7 +51,11 @@ by an agent); in `augment.backends.*` (not covered, below): `ProfileMismatch`, `
 | 0 | PASS |
 | 1 | HALT, or an error (an input that could not be checked is never reported as clean) |
 | 2 | usage error (argparse) |
-| 3 | CONDITIONAL_PASS, or drift found (`drift --live` blocking drift exits 3 with verdict HALT) |
+| 3 | CONDITIONAL_PASS, or drift found |
+
+**The JSON `verdict` field, not the exit code, decides whether to block.** Drift found means exit 3 even when
+the verdict is HALT: `drift --live` with blocking drift prints verdict HALT and exits 3. Any consumer that gates
+on a runner must read `verdict` (HALT blocks); an exit code of 3 only says "look at the report".
 
 Each runner prints exactly one JSON document on stdout and its provenance and notes on stderr; a usage error
 (exit 2) prints argparse's usage text on stderr and nothing on stdout. The default manifest, the policy pin and

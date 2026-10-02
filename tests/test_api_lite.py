@@ -210,28 +210,60 @@ def test_trace_pass(blocked, capsys):
     assert code == 0 and doc["verdict"] == "PASS" and doc["kind"] == "trace" and err.strip()
 
 
-def test_trace_conditional_pass(blocked, capsys, tmp_path):
+def test_trace_standalone_series_with_frames_pass(blocked, capsys, tmp_path):
+    """The emitter (baseagent/trace.py to_dict) merges standalone series of any length into framed traces."""
     p = tmp_path / "t.trace.json"
     p.write_text(json.dumps({"schema": "baseagent-trace/v1", "model": "m", "frames": [{"t": 0}, {"t": 1}],
                              "series": {"x": [1, 2, 3]}}))
     code, out, _ = run_main(trace_runner, [str(p)], capsys)
     doc = one_report(out)
+    assert code == 0 and doc["verdict"] == "PASS" and doc["details"]["standalone_series"] == ["x"]
+
+
+def test_trace_emitter_output_passes(blocked, capsys, tmp_path):
+    from baseagent.trace import Trace
+    tr = Trace("m", seed=1, grid=(3, 3), cell_kind="categorical", legend={0: ("e", "#000"), 1: ("a", "#111")})
+    for t in (0, 2):
+        tr.frame(t, cells=[(0, 0, 1), (2, 2, 0)], scalars={"s": 0.5}, agents=[(1, 1)])
+    tr.series("per_tick", [1, 2, 3])
+    tr.event(1, "trade", price=1.0)
+    p = pathlib.Path(tr.write(str(tmp_path / "e.trace.json")))
+    code, out, _ = run_main(trace_runner, [str(p)], capsys)
+    assert code == 0 and one_report(out)["verdict"] == "PASS"
+
+
+def test_sugarscape_sample_passes(blocked, capsys):
+    code, out, _ = run_main(trace_runner, [str(REPO / "sugarscape.trace.json")], capsys)
+    doc = one_report(out)
+    assert code == 0 and doc["verdict"] == "PASS", doc["findings"]
+
+
+def test_trace_conditional_pass(blocked, capsys, tmp_path):
+    p = tmp_path / "t.trace.json"
+    p.write_text(json.dumps({"schema": "baseagent-trace/v1", "model": "m", "cell_kind": "categorical",
+                             "legend": {"1": {"label": "a", "color": "#000"}},
+                             "frames": [{"t": 0, "cells": [[0, 0, 2]]}]}))
+    code, out, _ = run_main(trace_runner, [str(p)], capsys)
+    doc = one_report(out)
     assert code == 3 and doc["verdict"] == "CONDITIONAL_PASS"
-    assert [f["code"] for f in doc["findings"]] == ["series-alignment"]
+    assert [(f["code"], f["severity"]) for f in doc["findings"]] == [("legend-key", "medium")]
 
 
-@pytest.mark.parametrize("doc,code", [
-    ({"schema": "baseagent-trace/v1", "model": "m", "frames": [{"t": 1}, {"t": 1}]}, "frame-order"),
+@pytest.mark.parametrize("doc,code,severity", [
+    ({"schema": "baseagent-trace/v1", "model": "m", "frames": [{"t": 1}, {"t": 1}]}, "frame-order", "low"),
     ({"schema": "baseagent-trace/v1", "model": "m", "grid": {"width": 2, "height": 2},
-      "frames": [{"t": 0, "agents": [[2, 0]]}]}, "grid-bounds"),
+      "frames": [{"t": 0, "agents": [[2, 0]]}]}, "grid-bounds", "low"),
     ({"schema": "baseagent-trace/v1", "model": "m", "cell_kind": "categorical",
-      "legend": {"1": {"label": "a", "color": "#000"}}, "frames": [{"t": 0, "cells": [[0, 0, 2]]}]}, "legend-key"),
+      "legend": {"1": {"label": "a", "color": "#000"}}, "frames": [{"t": 0, "cells": [[0, 0, 2]]}]}, "legend-key",
+     "medium"),
 ])
-def test_trace_invariants(blocked, capsys, tmp_path, doc, code):
+def test_trace_invariants(blocked, capsys, tmp_path, doc, code, severity):
+    """frame-order and grid-bounds are inferred (the doc does not state them): LOW. legend-key is stated: MEDIUM."""
     p = tmp_path / "t.trace.json"
     p.write_text(json.dumps(doc))
     rc, out, _ = run_main(trace_runner, [str(p)], capsys)
-    assert rc == 3 and [f["code"] for f in one_report(out)["findings"]] == [code]
+    findings = one_report(out)["findings"]
+    assert rc == 3 and [(f["code"], f["severity"]) for f in findings] == [(code, severity)]
 
 
 @pytest.mark.parametrize("text,code", [
@@ -273,15 +305,45 @@ def test_drift_roster_matches_the_harness_rule():
     assert drift_runner.roster(json.loads(MANIFEST.read_text())) == harness_drift._roster_slugs()
 
 
-def test_drift_offline_halts_on_bad_entry(blocked, capsys, tmp_path):
+def test_drift_offline_halts_on_a_missing_snapshot(blocked, capsys, tmp_path):
     m = json.loads(MANIFEST.read_text())
-    m["models"][0]["snapshot"]["sha256"] = "0" * 64
     m["coverage"]["declared_outside"].append({"slug": "nobody/none"})
     p = tmp_path / "m.json"
     p.write_text(json.dumps(m))
     code, out, _ = run_main(drift_runner, ["--manifest", str(p)], capsys)
-    codes = {f["code"] for f in one_report(out)["findings"]}
-    assert code == 1 and codes == {"entry-snapshot", "snapshot"}
+    findings = one_report(out)["findings"]
+    assert code == 1 and [(f["code"], f["location"]) for f in findings] == [("snapshot", "nobody__none.endpoints.json")]
+
+
+def _harness_roster(manifest: dict, tmp_path) -> list:
+    sys.path.insert(0, str(REPO))
+    try:
+        from experiments.harness import check_snapshot_drift as harness_drift
+    finally:
+        sys.path.remove(str(REPO))
+    p = tmp_path / "roster.json"
+    p.write_text(json.dumps(manifest))
+    return harness_drift._roster_slugs(p)
+
+
+def test_drift_roster_drops_empty_slugs_like_the_harness(tmp_path):
+    m = {"models": [{"slug": "a/b"}, {"slug": ""}, {"model": "x"}, "junk"],
+         "coverage": {"declared_outside": [{"slug": ""}, {"slug": "c/d"}, {"backend": "jev"}, 7]}}
+    assert drift_runner.roster(m) == _harness_roster(m, tmp_path) == ["a/b", "c/d"]
+    m2 = {"models": [], "coverage": "not-an-object"}
+    assert drift_runner.roster(m2) == _harness_roster(m2, tmp_path) == []
+
+
+def test_drift_live_exit_code_contract():
+    """Without any network: the pure exit rule `--live` uses. Drift found -> 3 even when the verdict is HALT."""
+    blocking = CheckFinding("drift-blocking", "high", "x")
+    advisory = CheckFinding("drift-advisory", "low", "x")
+    unchecked = CheckFinding("unchecked", "high", "x")
+    assert verdict_for([blocking]) == "HALT" and drift_runner.live_exit_code([blocking], True) == 3
+    assert verdict_for([advisory]) == "CONDITIONAL_PASS" and drift_runner.live_exit_code([advisory], False) == 3
+    assert drift_runner.live_exit_code([blocking, unchecked], True) == 1
+    assert drift_runner.live_exit_code([], False) is None            # -> the verdict's own code (PASS -> 0)
+    assert "verdict` field, not the exit code, decides" in (REPO / "STABILITY.md").read_text()
 
 
 def test_blocked_fixture_really_blocks(blocked):
@@ -308,7 +370,7 @@ def test_drift_usage_error(blocked, capsys):
 def test_runners_as_modules_one_json_document_on_stdout():
     """`python -m` end to end: stdout is one JSON document, the notes are on stderr (gate 2)."""
     for argv, want in ((["baseagent.checks.manifest"], 0), (["baseagent.checks.drift"], 0),
-                       (["baseagent.checks.trace", str(REPO / "sugarscape.trace.json")], 3),
+                       (["baseagent.checks.trace", str(REPO / "sugarscape.trace.json")], 0),
                        (["baseagent.checks.trace"], 2)):
         r = subprocess.run([sys.executable, "-m", *argv], cwd=REPO, capture_output=True, text=True, timeout=120,
                            env={k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")})
@@ -397,6 +459,72 @@ def test_manifest_schema_rejects_mutations_like_jsonschema(bad):
 ])
 def test_trace_schema_rejects_like_jsonschema(bad):
     assert not _agree(bad, _schema.load_schema("trace"))
+
+
+KNOWN = _schema._ANNOTATIONS | _schema._ASSERTIONS
+
+
+def _walk_keywords(node, found, path="#"):
+    """Every keyword used anywhere in a schema document (independent of the validator's own walker)."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in ("properties", "patternProperties", "$defs"):
+                for name, sub in v.items():
+                    _walk_keywords(sub, found, f"{path}/{k}/{name}")
+            elif k in ("enum", "const", "required", "examples", "default"):
+                pass                                    # values, not schemas
+            else:
+                found.add(k)
+                _walk_keywords(v, found, f"{path}/{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            _walk_keywords(v, found, f"{path}/{i}")
+    return found
+
+
+@pytest.mark.parametrize("name", _schema.SCHEMAS)
+def test_every_keyword_in_every_shipped_schema_is_supported(name):
+    raw = json.loads((_schema.SCHEMA_DIR / f"{name}.schema.json").read_text())
+    used = _walk_keywords(raw, set())
+    assert used - KNOWN == set(), f"{name}: unsupported keyword(s) {sorted(used - KNOWN)}"
+    _schema.check_supported(raw)                               # and the validator's own whole-schema walk
+
+
+def test_load_schema_walks_the_whole_schema(monkeypatch, tmp_path):
+    """An unsupported keyword deep in an unvisited branch still fails at load time, not only when visited."""
+    bad = {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
+           "properties": {"rare": {"$ref": "#/$defs/x"}}, "$defs": {"x": {"dependentRequired": {}}}}
+    with pytest.raises(SchemaError):
+        _schema.check_supported(bad)
+    assert list(_schema.iter_errors({}, {"type": "object", "properties": {"rare": {"type": "string"}}})) == []
+
+
+@pytest.mark.parametrize("pattern", ["[$]", "[^/$]+", "a\\$", "(", "[a-"])
+def test_pattern_rewrite_refuses_what_it_cannot_rewrite_safely(pattern):
+    with pytest.raises(SchemaError):
+        _schema._compile(pattern)
+
+
+def test_pattern_rewrite_keeps_classes_and_anchors():
+    assert _schema._search("^[^/\\s]+/[^/\\s]*$", "a/b") and not _schema._search("^[^/\\s]+/[^/\\s]*$", "a/b\n")
+    assert _schema._search("^[]a]+$", "]a]") and not _schema._search("^x$", "x\n")
+
+
+def test_manifest_schema_key_sets_match_the_checker():
+    """The schema's property names equal uniformity_manifest.py's key sets (read only; the module is pinned)."""
+    from augment.backends import uniformity_manifest as U
+    s = _schema.load_schema("llm-uniformity-manifest")
+    d = s["$defs"]
+    pairs = {"_TOP_KEYS": s["properties"], "_STANDARD_KEYS": s["properties"]["standard"]["properties"],
+             "_PRECISION_KEYS": s["properties"]["precision"]["properties"], "_ENTRY_KEYS": d["entry"]["properties"],
+             "_SNAPSHOT_KEYS": d["entry"]["properties"]["snapshot"]["properties"], "_FIXED_KEYS": d["fixed"]["properties"],
+             "_EXC_KEYS": d["exception"]["properties"], "_POLICY_KEYS": d["policy"]["properties"],
+             "_RULE_KEYS": d["policy"]["properties"]["rules"]["items"]["properties"],
+             "_BLESS_KEYS": d["blessing"]["properties"]}
+    for attr, props in pairs.items():
+        assert set(props) == set(getattr(U, attr)), attr
+    assert set(d["parameter"]["enum"]) == set(U.STANDARD_PARAMS)
+    assert s["properties"]["schema"]["const"] == U.MANIFEST_SCHEMA
 
 
 def test_stdlib_validator_fails_closed_on_unknown_keyword():
