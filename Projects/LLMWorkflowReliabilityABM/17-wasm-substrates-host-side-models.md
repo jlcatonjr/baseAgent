@@ -2,7 +2,7 @@
 
 **Project:** LLMWorkflowReliabilityABM · **Date:** 2026-10-02 · **Author:** jlcatonjr (analysis under Claude)
 **Status:** findings report, **v2**. v1 was audited (a technical check against disk and an adversarial review)
-and revised; §9 records what changed. §10 (added 2026-10-02, updated about 14:00 EDT) reports the in-guest programme's
+and revised; §9 records what changed. §10 (added 2026-10-02, updated about 18:20 EDT) reports the in-guest programme's
 progress and trajectory. §11 (added 2026-10-02) states, per language, which layer enforces what in the in-guest
 builds (P0-CONFINE-DOC). Only endojs-guest confines agents from one another, and only for compartment code.
 **Written for:** the research team, before anyone builds on report #16's language and runtime comparisons or
@@ -343,7 +343,7 @@ also found 7 internal issues in this report, all fixed:
 - a C++ import citation added;
 - the fix list extended to CapArch 17 §6 and #03 `:177-179`.
 
-## 10. Status update (2026-10-02, about 14:00 EDT): the in-guest programme and its trajectory
+## 10. Status update (2026-10-02, about 18:20 EDT): the in-guest programme and its trajectory
 
 Since v2 of this report (this morning), §8 is being carried out under
 `tmp/by-week/2026-W40/wasm-in-guest-models.plan.md`. Its tracking table is
@@ -407,7 +407,7 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
 - **Already on record:** SES `lockdown()` denies from inside a component (2026-08-30;
   `Projects/CapabilityArchitecture/development/G-validation-evidence.md`).
 
-**Since then** (13:05 to 14:00):
+**Since then** (13:05 to about 16:10):
 - **Confinement statement (`P0-CONFINE-DOC`):** §11, per language and per enforcing layer (`e51c721`).
 - **Report #16 re-analysed** (`P0-R16-REANALYSIS`) over six implementations, with the WASM cells pooled
   (`c184916`; report #16 Appendix C).
@@ -427,21 +427,43 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
 - **A wasmtime feasibility note** for the in-guest components (`949b22e`; `wasm/inguest-wasmtime-feasibility.md`;
   §11.3, gap 2).
 
+**The certification gate (`P0-CERT`) is done.**
+- **Timing:** it was marked done at about 14:28, on the evidence regenerated at `95c3071` for seeds 1–3.
+- **The full G-STD v2 run followed at 16:06,** on seeds 0–9, on a clean worktree at `95c3071` (`a5a9792`),
+  superseding the seeds 1–3 evidence:
+  - command modules: 90/90 under node and 90/90 under wasmtime;
+  - in-guest C, C++, Rust, Julia, js-guest and endojs-guest: 90/90, parity 30/30 each;
+  - Python: 120/120, parity 40/40;
+  - python-askline green; SES holds 69/69; deny probe 10/10.
+- **No mismatches** and no stalls; stub backends only.
+- **`P0-NAMES`** is marked done.
+- **`P0-RECERT` is deferred together with dga,** because it re-certifies the native ports after the dga pin.
+
+**Two caveats travel with the certificate:**
+- **A shared bug can pass.** An exact match against the native port cannot detect a bug both share (in
+  `mediateAskLine`, `rebuildAskLine` or `ask_entry.py`). Correctness rests on the native ports' rule-only comparison
+  with the reference.
+- **Build and certify in one checkout.** The Rust, Python and JavaScript component binaries are not bit-reproducible
+  across checkouts (a path-derived hash; Wizer snapshots). A paid run must use artifacts built and certified in the
+  same clean checkout (`95c3071`).
+
 ### 10.2 Expected trajectory
 
 A suggested order, consistent with the plan's dependencies; no dates are claimed. `P0-RECERT` belongs to the plan's
 source-pin chain rather than following the builds.
 
-Done since the first version of this list: every clean-worktree report; `P0-R16-REANALYSIS`; `P0-CONFINE-DOC`
-(§11); the runner wiring that `P0-NAMES` needs. What remains:
+**Done since the first version of this list:**
+- every clean-worktree report;
+- `P0-CERT` and `P0-NAMES`;
+- `P0-R16-REANALYSIS`;
+- `P0-CONFINE-DOC` (§11).
 
-1. **The certification gate (`P0-CERT`)** across all 18 pairs. Beyond the behavioural match it checks provenance
-   (source commit, component hashes, toolchains) and the import surface. Then the rule-only cross-port comparison
-   (`P0-RECERT`), which is report #16's recommendation 2.
-2. **`P0-RETIRE-JSWORLD`:** the JavaScript world leaves the language axis (recommendation 8). The old keys survive
+`P0-RECERT` is deferred with dga. What remains:
+
+1. **`P0-RETIRE-JSWORLD`:** the JavaScript world leaves the language axis (recommendation 8). The old keys survive
    only as aliases of the `<lang>-wasm-actuator` keys.
-3. **`P0-SEC`:** security clearance, informed by F1 and by §11.3's remaining gaps.
-4. **`P0-PAID-PLAN`:** the paid re-run, phased.
+2. **`P0-SEC`:** security clearance, informed by F1 and by §11.3's remaining gaps.
+3. **`P0-PAID-PLAN`:** the paid re-run, phased.
    - About $110 is approved for the first certified wave (operator decision D16, in the plan).
    - The full run is roughly $310–325 for all 18 pairs. That is a linear extrapolation from report #16's cost per
      cell, not a measurement. Spending beyond the first wave is decided after stub runs measure each substrate's
@@ -451,8 +473,13 @@ Done since the first version of this list: every clean-worktree report; `P0-R16-
 - **Language and runtime claims:** recommendation 3 (do not cite the WASM cells as language or runtime evidence)
   lifts only for certified builds, and only after their paid cells run.
 - **Report #18's reproduction panel** (Panel N, report #16 recommendation 4) adds the WebAssembly ports once every
-  zi pair and `P0-CERT` are certified. Every zi build now exists and matches native, and every language has its
-  clean-worktree report. `P0-CERT` remains.
+  zi pair and `P0-CERT` are certified. That condition held at about 14:28.
+  - **The certificate makes the follow-up's original form redundant:** each certified build emits its native port's
+    prompts byte for byte.
+  - **So the follow-up (Jim, 2 October) does two things:** it records the zi prompts of the shared JavaScript model
+    that the battery's six WASM cells actually ran, and reruns the two reproduction arms on them under a
+    pre-registration addendum (sealed); and it adds a stub-only check that the in-guest zi builds emit the native
+    prompts on the panel's own seeds.
 
 ## Appendix. Corrections to other documents (applied 2026-10-02)
 

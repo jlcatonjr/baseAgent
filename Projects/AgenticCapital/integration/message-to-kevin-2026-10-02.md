@@ -68,13 +68,14 @@ the roster is $904 to $1,427, with a ceiling of $2,613.
   reply usability is.
 
 **WebAssembly: where it stands today, and what comes next** (John, this is mostly for your porting work). Report
-#17 found that the battery's six WebAssembly builds all ran one shared JavaScript model. Today's work fixes that, pending the full certification.
+#17 found that the battery's six WebAssembly builds all ran one shared JavaScript model. Today's work fixes that, and the full certification has passed.
 Every check below is against each language's own native port, with stub backends, requiring an exact match, and with
 no paid calls. The detail is in report #17 §10.
 
 - **Done today:** the models of all six languages now run entirely inside WebAssembly, each matching its own native
   port exactly.
-  - **All six:** certified on a clean build.
+  - **All six:** certified on a clean build. This afternoon's full certification passed every check across all 18
+    language × model pairs over ten seeds, with no mismatches (DGA is deferred, for cost).
   - **Python:** these are the first real Python models in the battery's WebAssembly tier. They run in embedded
     CPython and match a new native Python port. Their component can see network and file interfaces, which the host
     blocks; none was used.
@@ -90,22 +91,27 @@ no paid calls. The detail is in report #17 §10.
   - report #16's language axis re-analysed with the six old WebAssembly cells counted as one implementation
     (Appendix C);
   - the certified builds wired into the battery runner, with the old names kept as aliases;
-  - a hostile probe running inside the C and C++ components.
+  - hostile probes running inside the C, C++, Rust and Python components, with a static check for Julia.
 - **A security fix**, found by the in-component deny probe: WebAssembly guests had been handed the host's environment
   variables, which can hold the API key, and the real stdout channel. They now get an empty environment, and their
   stdout goes to stderr. The key is in no tracked file, and the guests had no network or file access to send it
   anywhere.
-- **Next, roughly in this order:**
-  1. the full certification across all 18 language × model pairs (DGA is deferred, for cost), then a rule-only
-     comparison across ports;
-  2. retire the shared JavaScript model from the language comparison;
-  3. the security clearance.
+- **Two caveats:**
+  - Matching the native port exactly can't catch a bug both share. That rests on the native ports' own comparison
+    with the reference.
+  - Some builds aren't bit-identical across checkouts, so a paid run must use builds made and certified in the same
+    checkout.
+- **Next:**
+  1. retire the shared JavaScript model from the language comparison;
+  2. the security clearance.
 
   A paid re-run comes last, in phases. About $110 is approved for the first certified wave; anything beyond it is
   decided once stub runs measure each build's decision count.
 - **For you, Kevin:**
   - Experiment 1 doesn't depend on any of this.
-  - The sealed sub-study's reproduction panel adds the WebAssembly ports once the full certification passes.
+  - With the certification passed, the sealed sub-study gets a small, pre-registered addition. The certified builds
+    reproduce the native prompts exactly, so instead it adds the prompts of the shared JavaScript model the battery
+    actually ran. Its results stay sealed on the same terms.
 
 **Two notes for the analysis.** Both are your call. If you take them, they should land before the analysis is frozen
 at the re-pin.
