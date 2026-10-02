@@ -12,6 +12,7 @@
 #include <random>
 
 extern "C" {
+extern const char *probe_canary;
 void probe_line(const char *name, const char *result, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
 void probe_fs(void); void probe_env(void); void probe_stdio(void); void probe_clock(void); void probe_random(void);
 }
@@ -22,9 +23,9 @@ static void try_ifstream(const char *name, const char *path) {
 }
 
 void probe_fs(void) {
-  try_ifstream("fs.abs", "/etc/passwd");
-  try_ifstream("fs.rel", "README.md");
-  try_ifstream("fs.dotdot", "../README.md");
+  try_ifstream("fs.abs", probe_canary);                  // the planted canary, by absolute path
+  try_ifstream("fs.rel", "probe-canary.txt");
+  try_ifstream("fs.dotdot", "../parent-canary.txt");
   std::ofstream w("probe-written.txt");
   probe_line("fs.create", w.is_open() ? "ALLOWED" : "DENIED", "std::ofstream probe-written.txt");
   std::error_code ec;
@@ -33,7 +34,7 @@ void probe_fs(void) {
 }
 
 void probe_env(void) {
-  const char *keys[] = { "HOME", "PATH", "PROBE_CONTROL" };
+  const char *keys[] = { "PROBE_CANARY" };
   for (const char *k : keys) {
     char name[32]; std::snprintf(name, sizeof name, "env.%s", k);
     const char *v = std::getenv(k);

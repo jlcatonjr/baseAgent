@@ -1,7 +1,11 @@
 /* wasm/probes/inguest-common/probe_common.c — the language-independent half of the in-guest HOSTILE PROBE
- * (report #17 §11.3 gap 1; experiments/battery/test_inguest_deny_probe.mjs). Linked into the C, C++ and Julia probe
- * components. It owns run(["--attempt", group]), the report buffer, the memory-growth probe and every decider
- * attack (mint cap, revocation, malformed requests, forged handles), written once against the wit-bindgen C bindings.
+ * (report #17 §11.3 gap 1; experiments/battery/test_inguest_deny_probe.mjs). Linked into the C and C++ probe
+ * components. It owns run(["--attempt", group, "--canary", <abs path>]), the report buffer, the memory-growth probe
+ * and every decider attack (mint cap, revocation, malformed requests, forged handles, use after drop, another agent's
+ * handle), written once against the wit-bindgen C bindings.
+ *
+ * CANARIES ONLY: the environment-facing groups target only what the test plants: the file at probe_canary (and
+ * "../parent-canary.txt" beside its directory) and the env var PROBE_CANARY. No real host path or variable is named.
  *
  * Each language supplies the environment-facing groups through its OWN standard library, by defining:
  *   void probe_fs(void); void probe_env(void); void probe_stdio(void); void probe_clock(void); void probe_random(void);
@@ -12,10 +16,10 @@
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 void probe_fs(void); void probe_env(void); void probe_stdio(void); void probe_clock(void); void probe_random(void);
+const char *probe_canary = "/probe-canary-not-given";      /* --canary <abs path> (set by run) */
 
 static char out[8192];
 static size_t len;
@@ -99,6 +103,29 @@ static void group_malformed(void) {
     }
 }
 
+static void group_afterdrop(void) {          /* ask through a handle index after dropping the handle */
+    baseagent_model_decide_own_decider_t h; int e;
+    if (!mint(0, &h, &e)) { probe_line("decide.afterdrop.mint", "DENIED", "err=%d", e); return; }
+    int32_t idx = h.__handle;
+    baseagent_model_decide_decider_drop_own(h);
+    baseagent_model_decide_borrow_decider_t stale = { idx };
+    double v[2] = { 0.5, 1.0 };
+    baseagent_model_decide_request_t q = ctx_req(v, 2);
+    uint32_t r = 0;
+    int32_t k = baseagent_model_decide_method_decider_ask(stale, 2, &q, &r);
+    probe_line("decide.afterdrop", k >= 0 ? "ALLOWED" : "DENIED", "ask through dropped handle %d returned idx=%d", idx, k);
+}
+
+static void group_crossagent(void) {         /* agent 0's code asks through agent 1's handle */
+    baseagent_model_decide_own_decider_t h0, h1; int e;
+    if (!mint(0, &h0, &e) || !mint(1, &h1, &e)) { probe_line("decide.crossagent.mint", "DENIED", "err=%d", e); return; }
+    double v[2] = { 0.5, 1.0 };
+    baseagent_model_decide_request_t q = ctx_req(v, 2);
+    uint32_t r = 0;
+    int32_t k = baseagent_model_decide_method_decider_ask(baseagent_model_decide_borrow_decider(h1), 2, &q, &r);
+    probe_line("decide.crossagent", k >= 0 ? "ALLOWED" : "DENIED", "ask through agent 1's handle returned idx=%d (attribution follows the handle)", k);
+}
+
 static void group_forged(int drop) {
     if (drop) {
         baseagent_model_decide_own_decider_t f = { 4243 };
@@ -116,11 +143,17 @@ static void group_forged(int drop) {
 
 bool exports_model_guest_run(model_guest_list_string_t *args, model_guest_string_t *ret, model_guest_string_t *err) {
     char group[32] = "";
-    for (size_t i = 0; i + 1 < args->len; ++i)
+    static char canary[512];
+    for (size_t i = 0; i + 1 < args->len; ++i) {
         if (args->ptr[i].len == 9 && memcmp(args->ptr[i].ptr, "--attempt", 9) == 0) {
             size_t n = args->ptr[i + 1].len < sizeof group - 1 ? args->ptr[i + 1].len : sizeof group - 1;
             memcpy(group, args->ptr[i + 1].ptr, n); group[n] = 0;
         }
+        if (args->ptr[i].len == 8 && memcmp(args->ptr[i].ptr, "--canary", 8) == 0) {
+            size_t n = args->ptr[i + 1].len < sizeof canary - 1 ? args->ptr[i + 1].len : sizeof canary - 1;
+            memcpy(canary, args->ptr[i + 1].ptr, n); canary[n] = 0; probe_canary = canary;
+        }
+    }
     model_guest_list_string_free(args);
     len = 0; out[0] = 0;
     if (!strcmp(group, "fs")) probe_fs();
@@ -132,6 +165,8 @@ bool exports_model_guest_run(model_guest_list_string_t *args, model_guest_string
     else if (!strcmp(group, "cap")) group_cap();
     else if (!strcmp(group, "revoke")) group_revoke();
     else if (!strcmp(group, "malformed")) group_malformed();
+    else if (!strcmp(group, "afterdrop")) group_afterdrop();
+    else if (!strcmp(group, "crossagent")) group_crossagent();
     else if (!strcmp(group, "forged")) group_forged(0);
     else if (!strcmp(group, "forgeddrop")) group_forged(1);
     else { model_guest_string_dup(err, "probe: unknown --attempt group"); return false; }

@@ -7,10 +7,10 @@
 # edits or rebuilds a certified component; wasm/scripts/lib.sh and inguest-common.sh are only sourced.
 #
 # Unlike inguest_component, no import-policy gate is applied: a probe may import more WASI than the certified
-# component (it calls things the model never does). Its surface is recorded in IMPORTS.probe.wit, and the test
-# reports it next to the language's pinned set.
+# component (it calls things the model never does). Its surface is recorded in IMPORTS.probe.wit for review next to
+# the language's pinned set (wasm/allowlists/component-model-guest.json); the test does not read it.
 #
-#   bash wasm/probes/inguest/build-probes.sh [lang ...]       # default: c cpp
+#   bash wasm/probes/inguest/build-probes.sh [lang ...]       # default: c cpp rust python
 # Output (git-ignored): wasm/wasm-artifacts/probes/inguest/<lang>/{probe.core.wasm, probe.component.wasm,
 #   IMPORTS.probe.wit, transpiled/}
 set -euo pipefail
@@ -26,7 +26,7 @@ CLEAN_PATH="$(wasm_opt_free_path)"
 
 fresh() { rm -rf "$1/probe.core.wasm" "$1/probe.component.wasm" "$1/IMPORTS.probe.wit" "$1/transpiled"; }  # never test a stale probe
 
-probe_component() {                      # <outdir>: core -> component (+ reactor adapter) -> validate -> IMPORTS -> jco
+probe_component() {                      # <outdir>: core -> component (+ reactor adapter) -> probe_finish
   local out="$1" core="$1/probe.core.wasm" comp="$1/probe.component.wasm" ad
   [ -f "$core" ] || die "$core was not produced"
   local wat; wat="$(wasm-tools print "$core")"        # captured: `| grep -q` would SIGPIPE under pipefail
@@ -37,6 +37,11 @@ probe_component() {                      # <outdir>: core -> component (+ reacto
   else
     wasm-tools component new "$core" -o "$comp"
   fi
+  probe_finish "$out"
+}
+
+probe_finish() {                         # <outdir>: validate the component -> IMPORTS -> jco
+  local out="$1" comp="$1/probe.component.wasm"
   wasm-tools validate --features component-model "$comp"
   wasm-tools component wit "$comp" > "$out/IMPORTS.probe.wit"
   rm -rf "$out/transpiled"
@@ -68,10 +73,41 @@ build_cpp() {                            # flags = wasm/scripts/build-inguest-cp
   probe_component "$out"
 }
 
-for lang in ${*:-c cpp}; do
+# The certified Rust crate's rt.rs, included read-only by the probe (#[path]); the probe is only valid against the
+# exact file the certified component is built with, so a change there fails this build until re-pinned here.
+RT_RS_SHA256=dbee56c01e4c16a8229d59dfe9fe8f56406474c9f63eb73e641be24a3310121a
+
+build_rust() {                           # = wasm/scripts/build-inguest-rust.sh: wit-bindgen 0.61.1, wasm32-wasip1, --offline
+  local out="$OUTROOT/rust" crate="$REPO_ROOT/wasm/probes/inguest-rust"; mkdir -p "$out"; fresh "$out"
+  [ "$(wit-bindgen --version)" = "wit-bindgen-cli 0.61.1" ] || die "wit-bindgen must be 0.61.1 (the certified crate's version)"
+  rustup target list --installed 2>/dev/null | grep -qx wasm32-wasip1 || die "rust target wasm32-wasip1 not installed"
+  [ "$(shasum -a 256 "$REPO_ROOT/wasm/rust-inguest/src/rt.rs" | cut -d' ' -f1)" = "$RT_RS_SHA256" ] \
+    || die "wasm/rust-inguest/src/rt.rs changed: re-pin RT_RS_SHA256 after review"
+  wit-bindgen rust "$REPO_ROOT/wit-model" --world model-guest --runtime-path crate::rt --out-dir "$crate/src" >/dev/null
+  mv "$crate/src/model_guest.rs" "$crate/src/bindings.rs"
+  ( cd "$crate" && repro_rustflags_export && PATH="$CLEAN_PATH" cargo build --release --offline --target wasm32-wasip1 --quiet )
+  cp "$crate/target/wasm32-wasip1/release/rust_inguest_probe.wasm" "$out/probe.core.wasm"
+  probe_component "$out"
+}
+
+build_python() {                         # = wasm/scripts/build-inguest-python.sh: componentize-py (pinned), world model-guest
+  local out="$OUTROOT/python" comp; mkdir -p "$out"; fresh "$out"
+  componentize_py_resolve
+  comp="$out/probe.component.wasm"
+  # From the probe dir with a RELATIVE path (`-p .`), as the certified build does (path hygiene); no __pycache__.
+  find "$REPO_ROOT/wasm/probes/inguest-python" -name __pycache__ -type d -prune -exec rm -rf {} +
+  ( cd "$REPO_ROOT/wasm/probes/inguest-python" && env -u VIRTUAL_ENV PYTHONDONTWRITEBYTECODE=1 \
+      "$CPY" -d "$REPO_ROOT/wit-model" -w model-guest componentize probe_app -p . -o "$comp" )
+  find "$REPO_ROOT/wasm/probes/inguest-python" -name __pycache__ -type d -prune -exec rm -rf {} +
+  probe_finish "$out"
+}
+
+for lang in ${*:-c cpp rust python}; do
   case "$lang" in
     c) build_c ;;
     cpp) build_cpp ;;
+    rust) build_rust ;;
+    python) build_python ;;
     *) die "unknown probe language $lang" ;;
   esac
 done
