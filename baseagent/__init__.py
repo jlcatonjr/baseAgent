@@ -16,6 +16,7 @@ POLA is *by construction of the object graph* (an agent reaches only its endowme
 it is discipline+trust in Python, not a runtime boundary (doc 01 §2). The augmented (LLM) tier is
 where the runtime boundary lives; plain agents are trusted. See `capability.py` and the tests.
 """
+from ._version import __version__
 from .agent import Agent
 from .capability import Capability, CapabilityError, Endowment, NO_ENDOWMENT
 from .model import Model, RNGStream
@@ -37,4 +38,3 @@ __all__ = [
     "SimultaneousActivation",
 ]
 
-__version__ = "0.0.1-reference"
