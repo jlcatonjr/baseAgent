@@ -251,7 +251,8 @@ made. The choices below are a design for the operator to decide; they are not ye
    applies. §11 does so for every in-guest build, now built.
 4. **Per-agent attribution is required, not optional.** Use one model-access handle per augmented agent, with
    its own budget and revocation. Or, where agents must be confined from each other, run augmented agents in
-   separate instances.
+   separate instances. A design for the latter, with the threat models it serves, is CapabilityArchitecture doc 19
+   (`19-per-agent-confinement-for-in-guest-models.md`, 2026-10-02).
 5. **A cheaper first route.** The C, C++ and Rust ports could be compiled unchanged to `wasm32-wasip1`
    command modules that speak the same stdio `ASK` protocol as their native builds. That gives a true runtime
    contrast (same source, native vs WebAssembly) with almost no new code, and it keeps the host owning the prompt
@@ -580,6 +581,10 @@ these properties:
   - **Demonstrated (in-component probe D11, every probe language).** Code acting for agent 0 mints deciders for
     agents 0 and 1 and asks through agent 1's handle. The host accepts the ask and attributes it to agent 1
     (agent 0: 0 asks; agent 1: 1 ask). Attribution follows the handle, not the code that holds it.
+  - **Design for per-agent confinement:** `Projects/CapabilityArchitecture/19-per-agent-confinement-for-in-guest-models.md`.
+    It covers when this matters (an untrusted reply vs untrusted agent code vs an untrusted model) and one
+    instance per augmented agent with an instantiation-time decider grant. Measured: a few milliseconds and the
+    toolchain's initial linear memory per instance on node.
 - **The LLM is reachable only through `decide`.**
   - The host renders every prompt from its own templates, using typed numeric descriptors (§6.2), so the guest
     cannot place text in a prompt. The WIT `request` variant has numeric cases only. `rebuildAskLine`

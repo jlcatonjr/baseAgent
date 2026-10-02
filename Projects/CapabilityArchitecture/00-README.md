@@ -43,6 +43,7 @@ preserving POLA via the boundary and low-level fidelity where the language is na
 | `12-xs-wasm-ses-engine-investigation.md` | XS-in-wasm as a SES host | XS-in-wasm is browser/Emscripten only; **StarlingMonkey is the only in-component SES host today** (its SES support still UNVERIFIED) |
 | `13-caveat-datalog-termination.md` | Caveat evaluator termination (G2) | Biscuit = positive Datalog with a **RunLimits fuel backstop, no decidability theorem**; pin a smaller fragment + prove/fuzz |
 | `14-architecture-graphs-and-integration.md` | Directed graphs + integration report | Four directed graphs (planes, layers, capability flow, ports) + architectural choices across languages + security integration by level |
+| `19-per-agent-confinement-for-in-guest-models.md` | Per-agent confinement when the model runs in one guest (D11) | **T0 (untrusted reply) needs attribution only; T1 (untrusted agent code) needs one instance per augmented agent with an instantiation-time decider grant (≈3.5 ms and the toolchain's initial linear memory per instance, node/V8, C/Rust); T2 needs a host-owned schedule** |
 
 ## Open questions these investigations CLOSED (back-references)
 
