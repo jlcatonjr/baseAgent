@@ -3,7 +3,8 @@
 **Project:** LLMWorkflowReliabilityABM · **Date:** 2026-10-02 · **Author:** jlcatonjr (analysis under Claude)
 **Status:** findings report, **v2**. v1 was audited (a technical check against disk and an adversarial review)
 and revised; §9 records what changed. §10 (added 2026-10-02, updated about 13:05 EDT) reports the in-guest programme's
-progress and trajectory.
+progress and trajectory. §11 (added 2026-10-02) states, per language, which layer enforces what in the in-guest
+builds (P0-CONFINE-DOC). Only endojs-guest confines agents from one another, and only for compartment code.
 **Written for:** the research team, before anyone builds on report #16's language and runtime comparisons or
 starts the work of compiling each language's models to WebAssembly.
 **Method:** read-only inspection of the sources and of the compiled artifacts the battery loaded
@@ -247,7 +248,7 @@ made. The choices below are a design for the operator to decide; they are not ye
    the host. This conflicts with the project's requirement that each LLM-augmented agent be confined as a first-class
    matter. What remains is that the guest can reach the LLM only through the imported handle, and that an
    index-only reply bounds what the LLM can make an agent do. Any confinement claim must name which of these
-   applies.
+   applies. §11 does so for every in-guest build, now built.
 4. **Per-agent attribution is required, not optional.** Use one model-access handle per augmented agent, with
    its own budget and revocation. Or, where agents must be confined from each other, run augmented agents in
    separate instances.
@@ -286,10 +287,13 @@ In order:
 5. **Then settle the §6 component design** (model-level world, host keeps prompt and parser, conditions in §6.2,
    one handle per agent) and build the remaining pairs in order of readiness: Rust, C and C++, then Endo.js, then
    Python once the install is approved, then Julia.
-6. **Certify every build before any paid run.** Each WebAssembly build must match its own native port under stub
+6. **State confinement per layer, and close the probe gaps.** For each in-guest build, say which layer enforces
+   what (§11). Before any build is called confined, run a hostile probe inside each component and run the
+   components under wasmtime (§11.3).
+7. **Certify every build before any paid run.** Each WebAssembly build must match its own native port under stub
    backends on outcome, decision count, option counts and prompt hash (see
    `tmp/by-week/2026-W40/port-certification.plan.md`). dga must first be pinned to one configuration (I-2).
-7. **Fix or retire the JavaScript world in the battery.** Its schelling world puts the decision to happy agents
+8. **Fix or retire the JavaScript world in the battery.** Its schelling world puts the decision to happy agents
    (a different model, not just a different count), and its zi tick is not the ports' period.
 
 ## Uncertainties
@@ -367,8 +371,8 @@ hashes, accepted and fallback counts) and passes the deterministic-mode parity c
 | C, C++ | `52c69de` | 27/27, parity 9/9 | `decide` + WASI cli/io/clocks/filesystem (filesystem denied by host policy, Layer 5) | done (`38931f4`) |
 | Rust | `eaf3a41` | 27/27, parity 9/9 | `decide` + WASI 0.2.1 | done (`676d430`) |
 | Python | `eaf3a41` | 36/36, parity 12/12, against a new native Python port certified against `run_inloop.py` | `decide` + 25 WASI interfaces, incl. sockets and filesystem, denied by host policy (Layer 5); none called | done (`676d430`) |
-| Endo.js, two builds | `ff7ab6b` | 27/27, parity 9/9 each | `decide` only, no WASI | to come |
-| Julia | `cd71a09` | 27/27, parity 9/9; scalar cores 120/120 cells | core: the decision seam only; component: passes its import policy | to come |
+| Endo.js, two builds | `ff7ab6b` | 27/27, parity 9/9 each | `decide` only, no WASI | done (`2b3f20d`) |
+| Julia | `cd71a09` | 27/27, parity 9/9; scalar cores 120/120 cells | `decide` + 8 WASI (cli stdio, io, wall-clock, filesystem), denied by host policy (Layer 5) | done (`1b3fe5f`) |
 
 **About the builds:**
 - **Python:** the component embeds CPython 3.14.0. These are the first Python models in the battery's WebAssembly
@@ -408,18 +412,20 @@ The tracking table had not yet been updated for Julia when this was written: `ju
 A suggested order, consistent with the plan's dependencies; no dates are claimed. Two items are independent of the
 builds: `P0-R16-REANALYSIS` can run at any time, and `P0-RECERT` belongs to the plan's source-pin chain.
 
-1. **Clean-worktree certification reports** for Endo.js and Julia, as C, C++, Rust and Python have.
+1. **Clean-worktree certification reports** for Endo.js and Julia, as C, C++, Rust and Python have. **Done**
+   (`2b3f20d`, `1b3fe5f`).
 2. **The certification gate (`P0-CERT`)** across all 18 pairs. Beyond the behavioural match it checks provenance
    (source commit, component hashes, toolchains) and the import surface. Then the rule-only cross-port comparison
    (`P0-RECERT`), which is report #16's recommendation 2.
 3. **Renames and the JavaScript world:**
    - `P0-NAMES`: substrate renames, with an alias map so historical rows re-aggregate;
-   - `P0-RETIRE-JSWORLD`: the JavaScript world leaves the language axis (recommendation 7).
+   - `P0-RETIRE-JSWORLD`: the JavaScript world leaves the language axis (recommendation 8).
 4. **Security and confinement:**
    - **`P0-SEC`:** security clearance.
-   - **`P0-CONFINE-DOC`:** the confinement statement. In-guest models are confined as a whole, not per agent,
-     except that for JavaScript the per-agent SES result now holds within the scope above.
-5. **`P0-R16-REANALYSIS`:** report #16 re-analysed with the WASM cells collapsed (recommendation 2).
+   - **`P0-CONFINE-DOC`:** the confinement statement. **Done: §11.** In-guest models are confined as a whole, not
+     per agent, except that for JavaScript the per-agent SES result holds within the scope above.
+5. **`P0-R16-REANALYSIS`:** report #16 re-analysed with the WASM cells collapsed (recommendation 2). **Done**
+   (`c184916`; report #16 Appendix C): no language or runtime effect; sugarscape unchanged and better powered.
 6. **`P0-PAID-PLAN`:** the paid re-run, phased.
    - About $110 is approved for the first certified wave.
    - The rest, roughly $310–325 for the 18 pairs, is a linear extrapolation from report #16's cost per cell, not a
@@ -429,8 +435,8 @@ builds: `P0-R16-REANALYSIS` can run at any time, and `P0-RECERT` belongs to the 
 - **Language and runtime claims:** recommendation 3 (do not cite the WASM cells as language or runtime evidence)
   lifts only for certified builds, and only after their paid cells run.
 - **Report #18's reproduction panel** (Panel N, report #16 recommendation 4) adds the WebAssembly ports once every
-  zi pair and `P0-CERT` are certified. Every zi build now exists and matches native. The Endo.js and Julia
-  clean-worktree reports and `P0-CERT` remain.
+  zi pair and `P0-CERT` are certified. Every zi build now exists and matches native, and every language has its
+  clean-worktree report. `P0-CERT` remains.
 
 ## Appendix. Corrections to other documents (applied 2026-10-02)
 
@@ -465,3 +471,92 @@ working tree before the edits.
 
 **Minor gaps:** `wasm/demo/README.md:3,15` omits the Python guest. #14 `:139` "the guest still gets an index"
 holds only for native ports; WASM guests get an action string.
+
+## 11. Confinement statement for the in-guest builds (P0-CONFINE-DOC, added 2026-10-02)
+
+**Written for:** anyone citing the WebAssembly builds as confined. It states, for each language, which layer
+enforces what. Every entry is read from evidence on disk, and it claims no more than that evidence shows.
+
+**The layers** (as used in the plan and the certification reports):
+- **Layer 1/2 (structural):** the component's import surface, read off the binary with `wasm-tools component wit`.
+  It says what the guest can name, not what the host lets it do.
+- **Layer 3 (engine):** the WebAssembly engine.
+- **Layer 4 (resource bounds):** fuel, timeout and memory caps.
+- **Layer 5 (host policy):** what the host grants or refuses when the guest calls an import.
+
+### 11.1 Per language
+
+The import surfaces are read from `wasm/wasm-artifacts/inguest/<lang>/IMPORTS.*.wit`. They are identical across the
+three seams of each language and pinned in `wasm/allowlists/component-model-guest.json`. Every component also
+imports `baseagent:model/decide`.
+
+| build | Layer 1/2: what it imports besides `decide` | Layer 3 | Layer 4 | Layer 5: host denial | per-agent |
+|---|---|---|---|---|---|
+| C, C++ | 14 WASI: cli (9, incl. terminal), io (2), wall-clock, filesystem types + preopens. No sockets, random or http | V8 (jco transpile; node v23.7.0) | none on node | the no-op WASI stub: no preopened directory, output streams discard, clock fixed at 0 | none |
+| Rust | 11 WASI: cli environment/exit/stdio, io (2), wall-clock, filesystem (2), random | V8 | none | as C; environment empty, random a fixed byte sequence | none |
+| Python (componentize-py) | 25 WASI, **including 7 sockets interfaces** and filesystem. The structural claim is **false for Python** | V8 | none | the stub plus `wasm/harness/wasi-sockets-deny.mjs`, which refuses every socket call. 36 runs recorded **zero** socket or filesystem calls; the only WASI calls were environment, random and terminal-stdout | none |
+| js-guest (plain JS in StarlingMonkey) | **none**: `decide` only | V8 | none | nothing to deny | none |
+| endojs-guest (SES) | **none**: `decide` only | V8 + SES 1.15.0 lockdown | none | nothing to deny | **SES Compartment per agent**: HOLDS, 69/69 (`data/inguest-vs-native/endojs-ses-holds.json`), for code inside an agent's compartment only |
+| Julia (Julia-subset port) | 8 WASI: cli stdio, io (2), wall-clock, filesystem (2) | V8 | none | as C | none |
+
+Notes:
+- **Where the WASI imports come from.** For C, C++ and Julia they come from wasi-libc and the reactor adapter, not
+  from the models. The shared transport (`wasm/inguest/common/decider_transport.c`) writes to stderr only for an
+  unattributed-ask diagnostic, which fired in no gate run. Rust's come from its standard library and Python's from
+  embedded CPython. Only Python's calls were recorded: environment, random and terminal-stdout.
+- **Both JavaScript builds are decide-only**, and each is pinned to that in the allowlist (`js-guest`, `endojs`).
+  They are the only components whose structural surface alone rules out file, clock and stdio access.
+- **The SES scope.** In model runs, an agent's compartment holds only a fixed forwarder to its decider. The model,
+  scheduler and agent state are trusted main-realm code. So the per-agent result constrains code placed in a
+  compartment, not the model's own code.
+
+**Command modules** (C, C++ and Rust compiled unchanged to `wasm32-wasip1`, §10.1) are a separate route, with
+these properties:
+- **Layer 1/2: none.** They import `path_open`, `fd_*`, `environ_*` and more; see `wasm/allowlists/cmd-wasip1.json`.
+- **Under wasmtime 36.0.16:**
+  - **Layer 3:** Cranelift.
+  - **Layer 4:** fuel 10^10, a 120 s timeout and a 64 MiB memory cap.
+  - **Layer 5:** no directories, an empty environment, and no tcp, udp, DNS or http.
+  - **Probe evidence:** a hostile probe (`experiments/battery/test_deny_probe.mjs`, `wasm/probes/deny_probe.c`) is
+    denied every file, environment, socket and fd attempt, and hits each limit. The plan's P0-DENY-PROBE record
+    gives 21 attempts and 10/10 checks; the test's run output is not committed.
+- **Under node:wasi:** denial comes from configuration only. Node documents that node:wasi is not a sandbox. It
+  has no memory bound, and the probe crashed the host process on `sock_accept`.
+
+### 11.2 What holds for every in-guest build
+
+- **One instance holds every agent.** WebAssembly confines the **model as a whole** from the host. It does not
+  confine agents from one another. The exception is SES, within the scope above. Per-agent isolation needs one
+  instance per augmented agent (§6, item 4).
+- **The LLM is reachable only through `decide`.**
+  - The host renders every prompt from its own templates, using typed numeric descriptors (§6.2), so the guest
+    cannot place text in a prompt. The WIT `request` variant has numeric cases only. `rebuildAskLine`
+    (`experiments/battery/native_augmented_host.mjs`) rebuilds the native line from it and rejects a malformed
+    request, for example a ctx value not already rounded to its `%.4f` text (`ctx-unrounded`).
+  - Replies are an index or `-1`, so the LLM can only pick among the options the guest offered.
+  - Each agent gets its own decider handle (attribution and per-handle counts); the per-guest budget is the binding
+    ceiling; mints are capped. That is attribution, not isolation. §6.2's condition that "every agent has its own
+    budget" is therefore met as a per-agent counter. The binding budget is per guest, because the guest chooses the
+    agent ids.
+- **Accuracy is guest-reported.** The rule pick that accuracy is scored against comes from the guest; the host
+  cannot check it in a live run. This is also true of the native ports. The offline tests check the picks
+  (`experiments/battery/test_decision_accuracy.mjs`).
+- **No Layer-4 bounds apply to any component.** Components run on node/V8, and no component has been run under
+  wasmtime.
+
+### 11.3 Gaps (what this statement cannot claim)
+
+1. **No hostile probe has run inside a component**, except the SES probe inside Endo.js compartments.
+   - For the C, C++, Rust, Julia and Python components, denial rests on the no-op stub granting nothing, plus (for
+     Python) the zero-call record. Neither is a test of a guest that tries.
+   - Fix: a probe build per toolchain that attempts file, environment, socket and clock access through its WASI
+     imports, run under the comparison host's shim.
+2. **Components have run only on node/V8.** There is no Layer-4 bound and no second engine. Fix: run the
+   components under wasmtime with the command route's limits.
+3. **Python's surface includes sockets.** Its network denial is host policy only. A host that wired a real network
+   shim would expose it.
+
+Consequence for the project's requirement that each LLM-augmented agent be confined as a first-class matter (§6,
+item 3): **only endojs-guest provides per-agent confinement, and only for compartment code.** Every other in-guest
+build confines the model as a unit. Until gaps 1 and 2 close, "confined" for those builds means: **imports limited
+as listed, and denied by the host shim, under node/V8.**

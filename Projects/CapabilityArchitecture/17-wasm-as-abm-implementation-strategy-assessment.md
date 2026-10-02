@@ -124,7 +124,7 @@ holds for JavaScript agents only.**
   small AOT module + TS-familiar** (§5). Its adoption should be gated on demand for that niche.
 
 The verdict, in one line: **use Wasm as the confinement/isolation/portability boundary at the tier
-and granularity the measurements justify — which baseAgent already does for the augmented tier — and
+and granularity the measurements justify — which baseAgent already does for the augmented tier (*2026-10-02: as a whole-module boundary; per-agent only for endojs-guest compartment code, report #17 §11*) — and
 extend it to plain agents deliberately (untrusted native code; reproducibility), not as a blanket
 per-agent re-authoring whose per-crossing tax the numbers show is wasteful for trivial JS actuators.**
 
@@ -136,7 +136,7 @@ components is the per-agent **actuator**, not the model. Confined Wasm actuators
 Endo.js and Julia (DGA) drive the host-side JavaScript world in `wasm/demo/model-hosts.mjs`; the dynamics
 reproduced are that world's. No model yet runs inside a guest. The original wording follows.]* *[Update 2026-10-02,
 about 13:05 EDT: the models of all six languages now run inside committed components (C, C++, Rust and Python
-certified on a clean worktree; Endo.js and Julia to follow). See `Projects/LLMWorkflowReliabilityABM/17-wasm-substrates-host-side-models.md` §10.]* All five
+certified on a clean worktree; Endo.js and Julia since certified, `2b3f20d`, `1b3fe5f`). See `Projects/LLMWorkflowReliabilityABM/17-wasm-substrates-host-side-models.md` §10.]* All five
 template models run as **confined Wasm
 components** driven through the shared Component-Model host, across **C, C++, Rust, Endo.js (JS-in-Wasm),
 and Julia (DGA)** (`wasm/demo/README.md`). The models reproduce their reference dynamics through the
@@ -199,6 +199,12 @@ tier that needs a confinement boundary.
 ### 3.3 The honest security ceiling (carried from `boundary-evidence.md`)
 
 Three limits bound the security claim and must travel with it:
+
+*[Update 2026-10-02: items 1 and 3 describe the per-agent **actuator** components. For the in-guest model
+components, report #17 §11 gives the per-layer statement: there, the two JavaScript builds are the only
+decide-only surfaces; C, C++, Rust and Julia import WASI interfaces denied by the host shim; Python also imports
+sockets. SES holds inside StarlingMonkey for code in an agent's compartment (69/69). No in-guest component has
+yet run under `wasmtime`, so its resource limits apply to the command modules only.]*
 
 1. **The clean "import surface closes egress" claim holds for the C component only.** Per
    `wasm-tools component wit`, the **C/C++** component imports nothing beyond `locale/market/
@@ -422,9 +428,9 @@ optional reference/conformance artifact or a profile-justified hot micro-kernel.
 
 | Sub-claim | Verdict | Grounds |
 |---|---|---|
-| **Coverage** — build *every* template model in Wasm | **Yes at module granularity** (*correction 2026-10-02: not yet done; only per-agent actuators exist as components, and module-granular in-guest models are unbuilt; see LLMWorkflowReliabilityABM report #17*); **default no at per-agent granularity for trivial JS actuators**, but *yes where the agent is untrusted native code or reproducibility is the goal*. | §2, §3.4, §4.3–4.4 |
+| **Coverage** — build *every* template model in Wasm | **Yes at module granularity** (*update 2026-10-02: done for schelling, sugarscape and zi in C, C++, Rust, Python, Endo.js (plain and SES) and Julia (a Julia-subset port). Each is a module-granular model-guest component certified identical to its native port under stub backends. They are confined as a whole module, not per agent, except SES compartments in endojs-guest, and only under node/V8 (with host-shim denial for the builds that import WASI); see LLMWorkflowReliabilityABM report #17 §10–§11. dga is deferred*); **default no at per-agent granularity for trivial JS actuators**, but *yes where the agent is untrusted native code or reproducibility is the goal*. | §2, §3.4, §4.3–4.4 |
 | **Efficiency** — "extremely efficient" | **In-guest compute: yes, near-native** (C/Rust ×1.02). **Per-agent trivial actuator crossing: no** (~12× on V8; the free ~1% alternative exists **for JS agents only**). Interaction-heavy / multi-module crossover: **`[AWAITS-EMPIRICAL]`.** | §4.1–4.3 |
-| **Security** — "extremely secure" | **Yes for a confined guest** (unforgeable import surface, fail-closed mediation, `wasmtime` resource limits) **and for fault/resource isolation of any untrusted code**; **over-claimed as whole-system security** — T6 and host-as-TCB persist; clean egress-by-import-surface holds for the C component only. | §3 |
+| **Security** — "extremely secure" | **Yes for a confined guest** (unforgeable import surface, fail-closed mediation, `wasmtime` resource limits; *2026-10-02: for the in-guest model components, `wasmtime` limits are not yet applied, they run on node/V8, and per-agent confinement holds only for endojs-guest compartment code; see report #17 §11*) **and for fault/resource isolation of any untrusted code**; **over-claimed as whole-system security** — T6 and host-as-TCB persist; clean egress-by-import-surface holds for the C component only. | §3 |
 | **Source choice** — author models *directly in WAT* rather than compile from an HLL | **No as a general authoring branch:** no speed gain (boundary dominates; assembler has no optimizer), no security gain (confinement is source-independent, §3.1–3.2) with an intra-module memory-safety loss vs Rust/AssemblyScript; narrow edges only (small binary, lightweight/deterministic build, canonical reference), all `[AWAITS-EMPIRICAL]` / optional. | §5A; doc 18 §2–5; `wasm/bench/README.md`, `wasm/boundary-evidence.md` |
 
 ## 7. Honesty ceiling (restated, carried from source artifacts)
