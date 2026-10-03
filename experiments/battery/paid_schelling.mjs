@@ -10,6 +10,8 @@
 //        [--cell-timeout <s>  (per-child watchdog, default 3600, max 86400)] [--maglev  (children run --no-maglev by default)]
 //        [--max-body-bytes B  (per-call request-body bound behind the kill charge, default 32768)]
 //        [--plan-only  (print the resolved substrates, bounds and cells as JSON; run nothing)]
+//        [--metadata  (live only: forwarded to every paid_cell child, which sends X-OpenRouter-Metadata, pushes receipts,
+//                      and books the API's reported usage.cost when present; ignored by a --stub pool)]
 // --cap must be a finite number > 0; --seeds, --concurrency, --ticks, --percell positive integers (else refused).
 //
 // Spend cap (pre-paid-readiness step 1, 2026-10-02). Before this change every child got `--cap <CAP>` on its OWN ledger,
@@ -96,6 +98,11 @@ const NODE_FLAGS = process.argv.includes("--maglev") ? [] : ["--no-maglev"];
 const PROMPT_MODE = flag("prompt-mode", "rich");
 const CAPTURE = process.argv.includes("--capture");   // opt-in raw-completion capture (A/B re-parse)
 const CONTENTLESS = process.argv.includes("--contentless"); // prompt-content regime (report #14): bare-count
+// --metadata (live only). Cap accounting with it on: the child's ledger books the REPORTED usage.cost, and admits a call
+// only while spent + unsettled + reservation <= U, so a cell can exceed U by at most ONE call's (reported cost -
+// reservation) overshoot (each earlier overshoot is already in `spent` at the next admission); the pool books the
+// cell's reported cost as actual, so the pool can exceed --cap by at most one such overshoot per in-flight cell.
+const METADATA = process.argv.includes("--metadata");
 const SEAM = flag("seam", "schelling");               // schelling | sugarscape | zi | dga
 // The report-#16 set (old key names, so resume and re-aggregation match the historical rows). Kept as the record of
 // what that battery ran; the DEFAULT for new launches drops its retired wasm-actuator keys (P0-RETIRE-JSWORLD).
@@ -242,7 +249,8 @@ if (PLAN_ONLY) {
   // exit only once the line is flushed: process.exit right after a large write to a pipe truncates it (macOS pipes are
   // asynchronous in Node), and launch_wave.mjs parses this line for pools of 1,600 cells.
   await new Promise((res) => process.stdout.write(JSON.stringify({ substrates: SUBS, stub: STUB, upper_bound_usd: UPPER,
-    max_body_bytes: MAX_BODY_BYTES, cells, prior_usd: STUB === null ? +prior.toFixed(8) : 0, cap_usd: CAP }) + "\n", res));
+    max_body_bytes: MAX_BODY_BYTES, cells, prior_usd: STUB === null ? +prior.toFixed(8) : 0, cap_usd: CAP,
+    metadata: METADATA && STUB === null }) + "\n", res));
   process.exit(0);
 }
 // A live pool whose --out already holds charges >= --cap would only ever halt: refuse it before any cell (and say why).
@@ -280,6 +288,7 @@ function runCell(cell, U) {
       // live: the child's own ledger is capped at its pool reservation U and bounded per call; stub: unchanged
       ...(STUB === null ? ["--cap", String(U), "--max-body-bytes", String(MAX_BODY_BYTES)] : ["--cap", String(CAP)]),
       "--prompt-mode", PROMPT_MODE, "--seam", SEAM, ...(CAPTURE ? ["--capture"] : []), ...(CONTENTLESS ? ["--contentless"] : []),
+      ...(METADATA && STUB === null ? ["--metadata"] : []),
       ...(RUNNER ? ["--runner", RUNNER] : [])];
     const argv = TEST_CHILD !== null && TEST_CHILD !== "spawn-error" ? ["-e", testChildSrc(cell)] : args;
     const bin = TEST_CHILD === "spawn-error" ? resolve(HERE, ".no-such-executable") : process.execPath;

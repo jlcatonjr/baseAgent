@@ -34,6 +34,7 @@ import { ACCURACY_KIND } from "../../wasm/demo/decision-accuracy.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric, RETIRED_NOTE, accuracySource, accuracyBasis } from "./substrate_keys.mjs";
 import { stubModeFromEnv, makeStubBackend } from "./stub_backend.mjs";
+import { observeDiagnostics } from "./cell_diagnostics.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -109,8 +110,13 @@ const ledger = makeLedger({ capUSD: CAP, perCellCap: PERCELL, maxReserveUSD: MAX
 ledger.startCell();
 const backendOpts = { ...(PROVIDER ? { provider: PROVIDER } : {}), ...(TEMPERATURE_NULL ? { temperature: null } : {}),
                       ...(METADATA ? { metadata: true } : {}) };
-const backend = STUB ? makeStubBackend(STUB, ledger)       // zero-spend: makeBackend is never called (no key, no network)
+const inner = STUB ? makeStubBackend(STUB, ledger)       // zero-spend: makeBackend is never called (no key, no network)
   : makeBackend(model, ledger, backendOpts);   // per-model maxTokens from BATTERY_MODELS; opt-ins above
+// P4 row diagnostics (cell_diagnostics.mjs): a pass-through observer over the backend (arguments and reply unchanged)
+// that runs failure_labels.mjs rowDiagnostics per answered call, from that call's receipt (if any) and the prompt's
+// option count / value range; maxTokens is the model profile's (as makeBackend uses it; jev has none).
+const DIAG = observeDiagnostics(inner, ledger, { maxTokens: model.jev ? null : (model.maxTokens || 8) });
+const backend = DIAG.backend;
 
 let result;
 try {
@@ -206,6 +212,13 @@ console.log(JSON.stringify({
   // native / wasm-cmd: stdout is the ASK channel, so a port could print a second (fake) END line; the metric is the LAST
   // END line's (native_augmented_host.mjs) and a row whose port printed more than one is flagged (absent otherwise).
   ...(result.endLines > 1 ? { anomaly: { end_lines: result.endLines } } : {}),
+  // P4 per-cell aggregates of rowDiagnostics (cell_diagnostics.mjs header): finish_reason_counts,
+  // native_finish_reason_counts, reasoning_tokens_sum, reasoning_tokens_reported, reasoning_present_calls,
+  // failure_label_counts. null = unknowable here (no receipts: stub, or live without --metadata), never 0.
+  ...DIAG.aggregate(),
+  // calls whose prompt shape cell_diagnostics.promptShape did not recognise (failure_label null for them); absent when 0.
+  // Not an `anomaly` (that field flags cell integrity and is counted by the aggregators).
+  ...(DIAG.unknownPrompts() > 0 ? { diag_unknown_prompts: DIAG.unknownPrompts() } : {}),
 }));
 
 // --- WASM (string-ABI guest via the node host) ---------------------------------------------------

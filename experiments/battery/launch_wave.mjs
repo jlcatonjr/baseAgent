@@ -98,6 +98,7 @@ const MANIFEST_PATH = resolve(ROOT, flag("manifest", "experiments/battery/waves/
 let M;
 try { M = JSON.parse(readFileSync(MANIFEST_PATH, "utf8")); } catch (e) { refuse(`cannot read manifest ${MANIFEST_PATH}: ${e.message}`); }
 if (M.schema !== "baseagent-battery-wave/v1") refuse(`manifest schema ${JSON.stringify(M.schema)} (want baseagent-battery-wave/v1)`);
+if (M.metadata !== undefined && typeof M.metadata !== "boolean") refuse(`manifest "metadata" must be true or false`);
 const posNum = makePosNum(flag, refuse);   // env_safety.mjs (shared with paid_schelling.mjs)
 const CAP = posNum("cap", M.cap_usd, false);
 // S2: a live wave may lower the cap, never raise it above the checked-in manifest's (the operator's budget line).
@@ -480,13 +481,17 @@ const POOLS = WAVE.pools.filter((p) => !pickBlocks || pickBlocks.has(p.block))
   .map((p) => ({ ...p, substrates: pickSubs ? p.substrates.filter((s) => pickSubs.has(s)) : p.substrates }))
   .filter((p) => p.substrates.length);
 const childEnv = (() => { const e = scrubEnv(process.env); delete e.BATTERY_STUB_BACKEND; return e; })();   // env_safety.mjs
-const poolArgs = (p, { seeds, cap, planOnly }) => [resolve(HERE, "paid_schelling.mjs"), "--out", join(OUT_ROOT, p.out),
+const poolArgs = (p, { seeds, cap, planOnly, live = LIVE }) => [resolve(HERE, "paid_schelling.mjs"), "--out", join(OUT_ROOT, p.out),
   "--seam", p.seam, ...(p.contentless ? ["--contentless"] : []), "--substrates", p.substrates.join(","), "--models", p.models.join(","),
   "--seeds", String(seeds), "--concurrency", String(CONC), "--percell", String(M.percell), "--ticks", String(M.ticks),
   "--cap", String(cap), "--cell-timeout", String(M.cell_timeout_s), "--max-body-bytes", String(M.max_body_bytes),
   "--runner", cmdRunner, "--prompt-mode", M.prompt_mode || "rich", ...(M.shuffle ? ["--shuffle"] : []), ...(M.maglev ? ["--maglev"] : []),
-  ...(LIVE ? [] : ["--stub", STUB_KIND]), ...(planOnly ? ["--plan-only"] : [])];
+  ...(live ? (METADATA ? ["--metadata"] : []) : ["--stub", STUB_KIND]), ...(planOnly ? ["--plan-only"] : [])];
 const NODE = [process.execPath, M.maglev ? [] : ["--no-maglev"]];
+// Manifest "metadata": true -> every LIVE pool gets --metadata (paid_cell sends X-OpenRouter-Metadata, pushes receipts,
+// books the reported usage.cost; cell_diagnostics.mjs then has finish_reason etc.). A --dry-run keeps stub behaviour
+// (stub pools never get it) but records the setting and the exact live argv of every pool in the run manifest.
+const METADATA = M.metadata === true;
 
 // Cross-check (dry-run and live): paid_schelling's own --plan-only for each pool reproduces the manifest cells. Live:
 // the plan excludes cells already done in that --out (resume), so it must be a subset; dry-run plans a fresh --out.
@@ -502,7 +507,11 @@ for (const p of POOLS) {
 }
 say(`  dispatch cross-check: paid_schelling --plan-only reproduces the manifest cells for ${POOLS.length} pool(s) (${planCells} cell(s) to run${LIVE ? " after resume" : ""})`);
 runManifest.pools = POOLS.map((p) => ({ out: relative(ROOT, join(OUT_ROOT, p.out)) || join(OUT_ROOT, p.out), seam: p.seam, contentless: p.contentless,
-  substrates: p.substrates, models: p.models, seeds: p.seeds, cells: p.cells, planned_now: p.planned }));
+  substrates: p.substrates, models: p.models, seeds: p.seeds, cells: p.cells, planned_now: p.planned,
+  // the paid_schelling argv this pool gets in a LIVE launch (dry-run: what --live would pass; the cap is the wave cap)
+  live_argv: poolArgs(p, { seeds: p.seeds, cap: CAP, planOnly: false, live: true }).slice(1) }));
+runManifest.metadata = { enabled: METADATA, applied_to_pools: LIVE && METADATA,
+  note: LIVE ? "live pools get --metadata when enabled" : "dry-run: stub pools never get --metadata; live_argv shows what --live passes" };
 const RM = writeRunManifest();
 say(`  run manifest: ${RM}`);
 if (LIVE && process.env.BATTERY_WAVE_TEST_NO_SPAWN === "1") { say("TEST HOOK BATTERY_WAVE_TEST_NO_SPAWN=1: gates passed; no pool spawned"); process.exit(0); }

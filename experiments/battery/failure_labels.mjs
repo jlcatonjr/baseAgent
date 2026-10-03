@@ -65,8 +65,8 @@
 //   - reasoning_tokens is OMITTED in both (receipt and row) unless reported as a non-negative integer
 //     (absent != 0: neither a 0 nor a null stands in for "not reported").
 //
-// Status: rowDiagnostics() is STAGED, not wired. Row wiring is done by baseagent-26 in paid_cell.mjs after P4 merges
-// (agreed 2 Oct), appending the fields after accuracy_source / accuracy_basis; nothing in this branch calls it.
+// Status: rowDiagnostics() is wired: cell_diagnostics.mjs aggregates rowDiagnostics per cell, and paid_cell.mjs
+// appends the aggregates after accuracy_source / accuracy_basis.
 import { parseIndex } from "./tests/parse_index_ref.mjs";
 
 export const LABELS = ["reasoning_leak", "empty_at_cap", "empty_other", "out_of_range_grid_price", "out_of_range_ambiguous",

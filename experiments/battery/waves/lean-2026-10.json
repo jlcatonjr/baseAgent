@@ -15,6 +15,8 @@
   "runner_cmd": "wasmtime",
   "shuffle": true,
   "prompt_mode": "rich",
+  "metadata": true,
+  "metadata_note": "every live pool gets --metadata: X-OpenRouter-Metadata receipts (served provider, reported usage.cost, finish_reason, native_finish_reason, reasoning tokens) feed the cell_diagnostics.mjs row aggregates; the ledger books the reported usage.cost when present (a cell may exceed its U by at most one call's overshoot)",
   "out_root": "experiments/results/inloop/wave-lean-2026-10",
   "substrate_sets_note": "r1min12 is a subset of main16: the 5 natives + the 7 in-guest substrates (no wasm-cmd, no python-askline), per R1-min",
   "substrate_sets": {

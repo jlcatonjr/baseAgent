@@ -216,6 +216,32 @@ try {
     let man = null; try { man = JSON.parse(readFileSync(join(DO, rm[0]), "utf8")); } catch {}
     ok(man && man.gates.G7.ok && man.accuracy_labels["schelling-contentless|c-native"].accuracy_basis === SCHELLING_ACCURACY_BASIS
       && man.dry_run && man.dry_run.problems.length === 0 && man.gates.G6.stubbed === true, "dry run: run manifest records gates, labels and the dry-run result");
+    // metadata (manifest "metadata": true): every pool's LIVE argv carries --metadata (and no --stub); the dry run records
+    // the setting but keeps stub behaviour (no stub row carries receipts)
+    ok(MANIFEST.metadata === true && man && man.metadata && man.metadata.enabled === true && man.metadata.applied_to_pools === false
+      && man.pools.length > 0 && man.pools.every((p) => p.live_argv.includes("--metadata") && !p.live_argv.includes("--stub")),
+      `metadata: live pool args include --metadata (${man && man.pools.map((p) => p.live_argv.includes("--metadata")).join(",")})`);
+    const dryRows = ["main/zi-informed", "main/schelling-contentless"].flatMap((d) => { const f = join(DO, d, "runs.jsonl");
+      return existsSync(f) ? readFileSync(f, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []; });
+    ok(dryRows.length > 0 && dryRows.every((x) => x.stub_backend && !("receipts" in x) && !("provider_pin" in x)),
+      `metadata: dry-run stub rows unchanged (no receipts, ${dryRows.length} rows)`);
+    const DF = join(T, "dry-nometa");
+    r = run(LW, ["--dry-run", "--sample", "1", "--blocks", "zi-informed", "--substrates", "c-native", "--out-root", DF,
+      "--manifest", writeManifest("m-nometa.json", (m) => ({ ...m, metadata: false }))], {}, { timeout: 900000 });
+    const rmF = existsSync(DF) ? readdirSync(DF).filter((f) => f.startsWith("run-manifest-")) : [];
+    let manF = null; try { manF = JSON.parse(readFileSync(join(DF, rmF[0]), "utf8")); } catch {}
+    ok(r.status === 0 && manF && manF.metadata.enabled === false && manF.pools.every((p) => !p.live_argv.includes("--metadata")),
+      "metadata: \"metadata\": false -> no --metadata in the live argv");
+  }
+  {   // a non-boolean "metadata" is refused; paid_schelling forwards --metadata to live children only
+    const rb = run(LW, ["--plan", "--manifest", writeManifest("m-badmeta.json", (m) => ({ ...m, metadata: "yes" }))]);
+    ok(rb.status === 2 && /"metadata" must be true or false/.test(rb.stderr), "metadata: a non-boolean manifest value is refused");
+    const pp = (extra) => { const x = spawnSync(process.execPath, [resolve(HERE, "paid_schelling.mjs"), "--out", join(T, "pp-meta"), "--substrates", "c-native",
+      "--models", "mistral-nemo", "--seeds", "1", "--cap", "1", "--plan-only", ...extra], { cwd: ROOT, env: env(), encoding: "utf8" });
+      try { return JSON.parse(x.stdout.trim().split("\n").pop()); } catch { return null; } };
+    const live = pp(["--metadata"]), stub = pp(["--metadata", "--stub", "hash"]), none = pp([]);
+    ok(live && live.metadata === true && stub && stub.metadata === false && none && none.metadata === false,
+      "metadata: paid_schelling --plan-only reports --metadata forwarded for a live pool only");
   }
 
   ok(!existsSync(MARK), "tripwire: curl never ran");

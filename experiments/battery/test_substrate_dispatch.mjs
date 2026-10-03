@@ -30,6 +30,11 @@
 //      contentless, dga informed / contentless, cda informed / contentless; a jev model (stub) on one substrate per
 //      kind; schelling notool in-process (actuator world). Family "other" fails; the prompt_regime stamp is
 //      "contentless" exactly when every prompt was bare-count.
+//  13. P4 row diagnostics (cell_diagnostics.mjs): the six aggregate fields follow accuracy_basis in order on stub rows
+//      (null where no receipt exists; failure labels from the reply alone); promptShape reads n / [lo,hi] from the
+//      hosts' own prompt builders; a live-shape fake (receipts built by the real chatReplyMeta from fake responses, no
+//      key, no curl) aggregates exactly the per-call rowDiagnostics; the observer forwards arguments and replies
+//      unchanged and skips denied calls.
 //  12. money safety: paid_cell reports unsettled + reserve_basis; the pool charges a finished cell's unsettled (B1);
 //      bad --cap / --concurrency / --seeds / --ticks / --percell values are refused (B2); a spawn error and a SIGTERM
 //      are charged U per cell (A5); a lock refuses a second pool on the same --out and is released on exit (A6);
@@ -44,9 +49,13 @@ import { tmpdir, hostname } from "node:os";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SUBSTRATES, SUBSTRATE_ALIASES, resolveSubstrate, primaryMetric, RETIRED_FROM_DEFAULT, isRetiredFromDefault } from "./substrate_keys.mjs";
-import { BATTERY_MODELS, maxCallReserveUSD, reserveChat, reserveJev, chatBody, makeLedger, makeChatBackend } from "./openrouter_backend.mjs";
+import { BATTERY_MODELS, maxCallReserveUSD, reserveChat, reserveJev, chatBody, makeLedger, makeChatBackend, chatReplyMeta } from "./openrouter_backend.mjs";
 import { stubModeFromEnv, promptFamily } from "./stub_backend.mjs";
 import { resolveWasmtime } from "./wasmtime_cmd_runner.mjs";
+import { rowDiagnostics } from "./failure_labels.mjs";
+import { observeDiagnostics, promptShape } from "./cell_diagnostics.mjs";
+import { buildSchellingPrompt } from "./native_augmented_host.mjs";
+import { auctionPricePrompt } from "../../wasm/demo/model-hosts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -166,6 +175,79 @@ try {
   ok(n && JSON.stringify(Object.keys(n).slice(HIST.length, HIST.length + 4)) === JSON.stringify(["substrate_kind", "stub_backend", "stub_prompt", "unsettled"])
     && n.substrate_kind === "native" && n.accuracy_source === "port-reported", "c-native: stamps appended");
   console.log(`alias  c-wasm: calls=${a && a.calls} metric=${a && a.metric} | c-wasm-actuator: calls=${b && b.calls} metric=${b && b.metric} | c-native: calls=${n && n.calls} metric=${n && n.metric}`);
+
+  // ---- 13. P4 row diagnostics ------------------------------------------------------------------------------------------
+  {
+    const DIAG_FIELDS = ["finish_reason_counts", "native_finish_reason_counts", "reasoning_tokens_sum", "reasoning_tokens_reported",
+      "reasoning_present_calls", "failure_label_counts"];
+    const tailAfterBasis = (r) => { const k = Object.keys(r); const i = k.indexOf("accuracy_basis"); return k.slice(i + 1).filter((x) => x !== "anomaly"); };
+    ok(n && JSON.stringify(tailAfterBasis(n)) === JSON.stringify(DIAG_FIELDS), `diag: fields follow accuracy_basis in order (${n && tailAfterBasis(n)})`);
+    ok(n && n.finish_reason_counts === null && n.native_finish_reason_counts === null && n.reasoning_tokens_sum === null
+      && n.reasoning_tokens_reported === 0 && n.reasoning_present_calls === null && JSON.stringify(n.failure_label_counts) === "{}",
+      "diag: stub hash row (no receipts, every reply usable): nulls, 0 reported, no labels");
+    for (const [seam, stub, want] of [["schelling", "empty", "empty_other"], ["zi", "empty", "empty_other"], ["zi", "last", null]]) {
+      const r = cell(["--substrate", "c-native", "--seam", seam, "--seed", "1", "--ticks", "5"], { BATTERY_STUB_BACKEND: stub }).row;
+      const exp = want ? { [want]: r && r.llm_calls } : {};
+      ok(r && r.llm_calls > 0 && JSON.stringify(r.failure_label_counts) === JSON.stringify(exp) && r.finish_reason_counts === null
+        && !("diag_unknown_prompts" in r), `diag: stub ${stub} ${seam}: failure_label_counts ${JSON.stringify(r && r.failure_label_counts)}`);
+    }
+    // promptShape against the hosts' own prompt builders
+    ok(JSON.stringify(promptShape(buildSchellingPrompt(7, [], "minimal"))) === '{"kind":"index","n":7}', "diag: shape bare-count");
+    ok(JSON.stringify(promptShape(buildSchellingPrompt(3, [0.5, 0.25, 1], "rich"))) === '{"kind":"index","n":3}', "diag: shape rich");
+    ok(JSON.stringify(promptShape(auctionPricePrompt("buyer", null, 40, 200, 1, 120))) === '{"kind":"value","lo":1,"hi":120}', "diag: shape zi/cda price");
+    const described = ["Choose ONE option. Reply with ONLY the integer index of your choice.", "index: description", "0: sugar=1 distance=2", "1: sugar=3 distance=1"].join("\n");
+    const notool = "Schelling agent kind=1, threshold=0.55. Current same/other=1/3. Options:\n0: STAY\n1: move to (2,3)\n2: move to (4,4)\nCompute the same-kind fraction each option yields and reply with ONLY the index that maximizes it.";
+    ok(promptShape(described).n === 2 && promptShape(notool).n === 3 && promptShape("hello") === null, "diag: shape described / notool / unknown");
+    // live-shape fake: receipts as makeChatBackend pushes them (real chatReplyMeta over fake responses); no key, no curl
+    const L = makeLedger({ capUSD: 1, perCellCap: 6 });
+    L.startCell();
+    const resp = (content, fr, nfr, rt, extra = {}) => ({ choices: [{ finish_reason: fr, ...(nfr ? { native_finish_reason: nfr } : {}), message: { content, ...extra } }],
+      usage: { prompt_tokens: 10, completion_tokens: 8, ...(rt === undefined ? {} : { completion_tokens_details: { reasoning_tokens: rt } }) } });
+    const P_RICH = buildSchellingPrompt(3, [0.5, 0.25, 1], "rich"), P_ZI = auctionPricePrompt("seller", 50, null, 200, 30, 120);
+    const script = [   // [prompt, response, shape for the independent per-call rowDiagnostics]
+      [P_RICH, resp("2", "stop", "stop", 0), { n: 3 }],
+      [P_RICH, resp("", "length", "MAX_TOKENS", 7, { reasoning: "thinking..." }), { n: 3 }],
+      [P_RICH, resp("**1**", "stop", null, undefined), { n: 3 }],
+      [P_ZI, resp("95", "stop", "stop", undefined), { lo: 30, hi: 120 }],
+      [P_ZI, resp("140", "stop", "stop", 0), { lo: 30, hi: 120 }],   // reasoning_tokens 0: no reasoning_leak
+      [P_ZI, resp("The price", "length", null, undefined), { lo: 30, hi: 120 }],
+      [P_RICH, resp("0", "stop", "stop", 0), { n: 3 }],     // 7th call: per-cell cap 6 -> denied, not diagnosed
+    ];
+    const queue = [...script];
+    const seen = [];
+    const fake = { slug: "fake/live-shape", answer(prompt, ident) {
+      seen.push(ident);
+      if (L.cell.calls >= L.perCellCap) { L.deny("per-cell-cap"); queue.shift(); return ""; }
+      const [, j] = queue.shift();
+      L.note(0, 10, 8);
+      L.receipts.push({ slug: "fake/live-shape", provider: "p", cost: 0, ...chatReplyMeta(j) });
+      return j.choices[0].message.content;
+    } };
+    const D = observeDiagnostics(fake, L, { maxTokens: 8 });
+    const outs = script.map(([p], i) => D.backend.answer(p, { toolMode: "tool", i }));
+    ok(JSON.stringify(outs) === JSON.stringify(script.map(([, j], i) => (i < 6 ? j.choices[0].message.content : ""))) && seen.every((x, i) => x.i === i),
+      "diag: observer forwards arguments and returns replies unchanged");
+    const per = script.slice(0, 6).map(([, j, sh]) => {
+      const meta = { slug: "fake/live-shape", provider: "p", cost: 0, ...chatReplyMeta(j) }, reply = j.choices[0].message.content;
+      if (sh.n) return rowDiagnostics(meta, reply, sh.n, { maxTokens: 8 });
+      const d = rowDiagnostics(meta, reply, 0, { maxTokens: 8, grid: { low: sh.lo, high: sh.hi, step: 1 }, maxIndex: sh.hi - sh.lo });
+      const v = /^\d+$/.test(reply) ? +reply : null;
+      if (v !== null && v >= sh.lo && v <= sh.hi) d.failure_label = null;
+      return d;
+    });
+    const tally = (k) => { const o = {}; for (const d of per) if (typeof d[k] === "string") o[d[k]] = (o[d[k]] || 0) + 1; return o; };
+    const rts = per.filter((d) => "reasoning_tokens" in d);
+    const expect = { finish_reason_counts: tally("finish_reason"), native_finish_reason_counts: tally("native_finish_reason"),
+      reasoning_tokens_sum: rts.length ? rts.reduce((a, d) => a + d.reasoning_tokens, 0) : null, reasoning_tokens_reported: rts.length,
+      reasoning_present_calls: per.filter((d) => d.reasoning_present === true).length, failure_label_counts: tally("failure_label") };
+    const got = D.aggregate();
+    ok(JSON.stringify(got) === JSON.stringify(expect), `diag: live-shape aggregates == per-call rowDiagnostics (${JSON.stringify(got)})`);
+    ok(got.reasoning_tokens_reported === 3 && got.reasoning_tokens_sum === 7 && got.reasoning_present_calls === 1
+      && JSON.stringify(got.failure_label_counts) === JSON.stringify({ reasoning_leak: 1, marked_up_number: 1, out_of_range_other: 1, visible_reasoning_cut: 1 })
+      && got.finish_reason_counts.stop === 4 && got.finish_reason_counts.length === 2 && got.native_finish_reason_counts.MAX_TOKENS === 1
+      && D.records.length === 6 && L.denied === 1 && D.unknownPrompts() === 0,
+      "diag: live-shape hand-checked values (absent reasoning_tokens not counted; usable 2 and 95 unlabelled; denied call skipped)");
+  }
 
   // ---- 7. manifest == substrate_keys.mjs (single source of truth) -----------------------------------------------------
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
