@@ -134,6 +134,24 @@ def test_sent_value_differs_from_the_standard(manifest):
     assert has(failures(manifest), "top_p is sent as 0.9")
 
 
+def test_an_int31_seed_rule_passes_the_standard_seed_check(manifest):
+    """`call-identity-v1-int31` (the same identity hash, top bit cleared, for int32-seed providers) is
+    standard-comparable to `call-identity-v1`: with its digests rebuilt the entry passes."""
+    e = _entry(manifest)
+    e["profile"]["seed_policy"] = {"rule": "call-identity-v1-int31"}
+    assert has(failures(manifest), "llama-3.1-8b/core", "params_digest mismatch")    # the rule is sealed
+    be = OR.ChatBackend.from_profile(e["profile"], key=None, transport=U._refusing_transport)
+    e["params_digest"], e["context_digest"] = be.params_digest, be.context_digest
+    assert failures(manifest) == []
+    assert UM._sent_value("seed_policy", e["profile"]) == {"rule": "call-identity-v1"}
+
+
+def test_an_unknown_seed_rule_is_not_standard_comparable(manifest):
+    assert UM._sent_value("seed_policy", {"seed_policy": {"rule": "h32-v1"}}) == {"rule": "h32-v1"}
+    _entry(manifest)["profile"]["seed_policy"] = {"rule": "h32-v1"}
+    assert not U.check_manifest(manifest, approved_policy_sha256=PIN)["ok"]
+
+
 def test_t0_entry_with_core_temperature(manifest):
     e = _entry(manifest, cond="t0")
     e["profile"]["temperature"] = 1.0

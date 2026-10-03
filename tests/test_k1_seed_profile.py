@@ -252,3 +252,70 @@ def test_build_request_matches_the_sent_body_with_a_seed():
 def test_llama_real_snapshot_accepts_the_full_standard_profile():
     be = OR.ChatBackend.from_profile(dict(FULL, max_tokens=8), key=None, transport=lambda *a: (0, b""))
     assert be.effective_settings()["request"]["top_k"] == 0 and be.profile["slug"] == LLAMA
+
+
+# ------------------------------------------------------------------------------------------ the int31 seed rule
+INT31 = dict(FULL, seed_policy={"rule": "call-identity-v1-int31"})
+
+
+def test_call_seed_v1_is_byte_identical_to_the_pre_int31_formula():
+    """`call-identity-v1` is unchanged by the int31 rule: the default and the explicit rule give the old value, which
+    can be >= 2**31 (the P3 probe's gemini seeds, run seed 20261002, identity (model, 0, n))."""
+    for n, want in ((0, 3700680798), (1, 4232715356)):
+        got = OR.call_seed(20261002, "gemini-2.5-flash-lite", 0, n)
+        assert got == OR.call_seed(20261002, "gemini-2.5-flash-lite", 0, n, rule="call-identity-v1")
+        assert got == want == expected_seed(20261002, "gemini-2.5-flash-lite", 0, n) and got >= 2 ** 31
+
+
+def test_call_seed_int31_masks_the_top_bit_of_v1():
+    for ident in [(20261002, "gemini-2.5-flash-lite", 0, n) for n in range(4)] + \
+                 [(r, f"agent-{r}", r % 7, 3 * r) for r in range(200)] + [("run-é ", "käufer-\U0001F600", 0, 0)]:
+        v1 = OR.call_seed(*ident)
+        s = OR.call_seed(*ident, rule="call-identity-v1-int31")
+        assert s == v1 & 0x7FFFFFFF and 0 <= s < 2 ** 31
+    assert OR.call_seed(20261002, "gemini-2.5-flash-lite", 0, 0, rule="call-identity-v1-int31") == 1553197150
+
+
+@pytest.mark.parametrize("rule", ["h32-v1", "call-identity-v2", "", None, "CALL-IDENTITY-V1"])
+def test_call_seed_refuses_an_unknown_rule(rule):
+    with pytest.raises(ValueError, match="unknown seed rule"):
+        OR.call_seed(1, "a", 0, 0, rule=rule)
+
+
+def test_the_int31_rule_is_a_declared_seed_rule():
+    assert OR.SEED_RULES == {"call-identity-v1", "call-identity-v1-int31"}
+
+
+def test_an_int31_profile_validates_and_sends_seeds_below_2_31():
+    be, t = full(INT31)
+    be.bind_run(20261002)
+    for n in range(4):
+        with be.call_identity("gemini-2.5-flash-lite", 0, n):
+            r = be.answer(PROMPT)
+        want = OR.call_seed(20261002, "gemini-2.5-flash-lite", 0, n, rule="call-identity-v1-int31")
+        assert t.calls[-1]["body"]["seed"] == r.meta["seed"] == want < 2 ** 31
+        assert want == OR.call_seed(20261002, "gemini-2.5-flash-lite", 0, n) & 0x7FFFFFFF
+
+
+def test_the_int31_rule_is_sealed_and_moves_params_digest():
+    be, _ = full(INT31)
+    v1, _ = full()
+    assert json.loads(be._frozen)["seed_policy"] == {"rule": "call-identity-v1-int31"}
+    assert be.params_digest != v1.params_digest and be.context_digest == v1.context_digest
+
+
+def test_an_int31_profile_refuses_a_v1_seed_before_the_transport():
+    """The recomputation uses the profile's rule: an unmasked (v1) seed on an int31 profile is a tampered seed."""
+    class V1Seed(OR.ChatBackend):
+        __slots__ = ()
+
+        def _post(self, body):
+            ident = self._bound_identity()
+            return super()._post(dict(body, seed=OR.call_seed(self._run_seed, *ident)))
+    t = Transport(CHAT_OK)
+    be = V1Seed.from_profile(INT31, key=FAKE_KEY, transport=t, endpoint_snapshot=snap(supported_parameters=SUP))
+    be.bind_run(20261002)
+    with be.call_identity("gemini-2.5-flash-lite", 0, 0):           # v1 seed 3700680798 != int31 seed 1553197150
+        with pytest.raises(OR.ProfileMismatch, match="seed"):
+            be.answer(PROMPT)
+    assert t.calls == []

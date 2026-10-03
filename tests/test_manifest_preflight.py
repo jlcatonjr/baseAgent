@@ -111,14 +111,14 @@ def NOSLEEP(_s):
 
 
 def run(manifest, tmp_path, t, only, *, probe=False, drafts=None, cap=0.25, condition="core", ev="ev", date=DATE,
-        control=None, stats=None):
+        control=None, stats=None, label=None):
     return M.run_live(manifest, FAKE_KEY, t, condition=condition, date=date, only=only,
                       evidence_dir=tmp_path / ev, ledger_path=tmp_path / "ledger.jsonl", cap=cap, probe=probe,
-                      drafts=drafts, control=control, stats_get=stats or Stats(), sleep=NOSLEEP)
+                      drafts=drafts, control=control, stats_get=stats or Stats(), sleep=NOSLEEP, label=label)
 
 
-def _read(evdir, condition="core", probe=False, date=DATE):
-    gz, md = M.evidence_paths(evdir, date, condition, probe)
+def _read(evdir, condition="core", probe=False, date=DATE, label=None):
+    gz, md = M.evidence_paths(evdir, date, condition, probe, label)
     return gzip.decompress(gz.read_bytes()).decode(), md.read_text()
 
 
@@ -177,6 +177,12 @@ def test_cap_above_ceiling_is_refused(cap, no_spend):
 @pytest.mark.parametrize("argv,match", [
     (["--date", "2026-13-01", "--condition", "core", "--only", "llama-3.1-8b"], "calendar date"),
     (["--date", DATE, "--condition", "core", "--only", "no-such-model"], "no 'core' chat entry"),
+    (["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--label", "Gemini"], "--label"),
+    (["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--label", "a/b"], "--label"),
+    (["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--label", "a_b"], "--label"),
+    (["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--label", ""], "--label"),
+    (["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--label", "x" * 25], "--label"),
+    (["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--label", "ab\n"], "--label"),
 ])
 def test_bad_arguments_abort(argv, match, no_spend):
     with pytest.raises(SystemExit, match=match):
@@ -649,3 +655,70 @@ def test_env_file_must_be_named_dot_env(name, no_spend, tmp_path, capsys):
     rc = M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--live",
                  "--env-file", str(tmp_path / name)])
     assert rc == 2 and "must name a file called .env" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------------------------------ --label, int31 seeds
+INT31 = {"rule": "call-identity-v1-int31"}
+
+
+def test_label_names_and_records_the_evidence(manifest, tmp_path):
+    run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"], probe=True)
+    t = Scripted()
+    with pytest.raises(FileExistsError):                           # the same-day re-probe collides without a label
+        run(manifest, tmp_path, t, ["llama-3.1-8b"], probe=True)
+    out = run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"], probe=True, label="gemini-int31")
+    assert t.calls == [] and out["label"] == "gemini-int31"
+    names = sorted(p.name for p in (tmp_path / "ev").iterdir())
+    assert names == sorted(f"manifest_preflight_{DATE}_core_probe{x}" for x in (
+        ".json.gz", ".strings.md", "_gemini-int31.json.gz", "_gemini-int31.strings.md"))
+    text, md = _read(tmp_path / "ev", probe=True, label="gemini-int31")
+    assert json.loads(text)["label"] == "gemini-int31" and "label gemini-int31" in md.splitlines()[0]
+    assert json.loads(_read(tmp_path / "ev", probe=True)[0])["label"] is None
+    with pytest.raises(FileExistsError):                           # a label is opened exclusively too
+        run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"], probe=True, label="gemini-int31")
+
+
+@pytest.mark.parametrize("label", ["", "UP", "a_b", "a.b", "../x", "x" * 25, "ab\n", 7])
+def test_a_bad_label_is_refused_before_any_call(label, manifest, tmp_path):
+    t = Scripted()
+    with pytest.raises(SystemExit, match="--label"):
+        run(manifest, tmp_path, t, ["llama-3.1-8b"], label=label)
+    with pytest.raises(SystemExit, match="--label"):
+        M.evidence_paths(tmp_path, DATE, "core", True, label)
+    assert t.calls == [] and not (tmp_path / "ev").exists() and not (tmp_path / "ledger.jsonl").exists()
+
+
+def test_a_label_of_24_characters_is_accepted(tmp_path):
+    gz, md = M.evidence_paths(tmp_path, DATE, "core", True, "a" * 22 + "-9")
+    assert gz.name == f"manifest_preflight_{DATE}_core_probe_{'a' * 22}-9.json.gz"
+
+
+def test_an_int31_draft_sends_seeds_below_2_31(manifest, tmp_path):
+    """The P3 probe's gemini seeds (call-identity-v1: 3700680798, 4232715356) were >= 2**31, which Google AI Studio
+    refuses (signed int32); the int31 rule sends the same hash with the top bit cleared."""
+    v1 = M.planned_seeds(M.plan(manifest, "core", ["gemini-2.5-flash-lite"], probe=True, drafts=[gemini_draft()]),
+                         20261002)
+    assert [s for _, _, s in v1] == [3700680798, 4232715356]
+    d = gemini_draft()
+    d["profile"]["seed_policy"] = INT31
+    drafts = M.validate_drafts([d], manifest)
+    rows = M.planned_seeds(M.plan(manifest, "core", ["gemini-2.5-flash-lite"], probe=True, drafts=drafts), 20261002)
+    assert [s for _, _, s in rows] == [s & 0x7FFFFFFF for _, _, s in v1] == [1553197150, 2085231708]
+    t = Scripted()
+    out = run(manifest, tmp_path, t, ["gemini-2.5-flash-lite"], probe=True, drafts=drafts, label="gemini-int31")
+    assert [c["body"]["seed"] for c in t.calls] == [1553197150, 2085231708]
+    assert out["drafts_report"][0]["would_pass"] is not None
+
+
+def test_dry_run_prints_seeds_and_the_labelled_evidence_names(no_spend, tmp_path, capsys):
+    d = gemini_draft()
+    d["profile"]["seed_policy"] = INT31
+    ctl = control_entry(seed_policy=INT31)
+    rc = M.main(["--date", DATE, "--condition", "core", "--probe", "--label", "gemini-int31", "--entries",
+                 json.dumps([d]), "--control", json.dumps(ctl), "--only", "gemini-2.5-flash-lite"],
+                transport=Scripted())
+    out = capsys.readouterr().out
+    assert rc == 0 and "seed 1553197150" in out and "seed 2085231708" in out
+    assert f"manifest_preflight_{DATE}_core_probe_gemini-int31.json.gz" in out
+    assert "seed 3700680798" not in out and "seed 4232715356" not in out
+    assert not (tmp_path / "ledger").exists() and not (tmp_path / "evidence").exists()

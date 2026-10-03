@@ -104,10 +104,13 @@ def _unknown_keys(obj, allowed, where, fail) -> bool:
 
 def _sent_value(param: str, profile: dict):
     """The standard-comparable value a profile SENDS for `param`, or None when it sends nothing. A reasoning
-    setting that turns reasoning off (`{'effort': 'none'}` or `{'enabled': False}`) compares as "none"."""
+    setting that turns reasoning off (`{'effort': 'none'}` or `{'enabled': False}`) compares as "none"; the int31 seed
+    rule compares as the standard `call-identity-v1` (the same identity hash, range-narrowed)."""
     v = profile.get(param)
     if param == "reasoning" and isinstance(v, dict) and (v == {"effort": "none"} or v == {"enabled": False}):
         return "none"
+    if param == "seed_policy" and v == {"rule": "call-identity-v1-int31"}:
+        return {"rule": "call-identity-v1"}      # the same per-call identity hash, top bit cleared (int32 providers)
     return v
 
 

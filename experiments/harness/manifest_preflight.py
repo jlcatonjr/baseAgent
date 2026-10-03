@@ -42,6 +42,9 @@ Usage
                       at the root of a baseAgent checkout (its directory holds `augment/backends/openrouter.py`), so
                       another project's `.env` (e.g. Goose's) cannot be named. A departure from `k2_preflight.py` (which reads the
                       repo-root `.env` only): a git worktree has no `.env`, so the main checkout's is named here.
+  --label TEXT        optional, [a-z0-9-]{1,24}: appended to the evidence base name
+                      (`manifest_preflight_<date>_<condition>[_probe][_<label>]`) and recorded in the evidence
+                      (`label`), so a same-day re-probe does not collide with the exclusively opened evidence.
   --live              make the paid calls (default: dry run).
 
 The ledger is PER CHECKOUT: `tmp/manifest-preflight/ledger.jsonl` under this file's repository root. Run all AC-G2
@@ -61,8 +64,8 @@ What `--live` does
    `generation_id`, GET `/api/v1/generation?id=<id>` (free; retried with a short backoff, since the stats lag a
    few seconds) and records the provider's own `native_tokens_reasoning`, `native_tokens_completion`,
    `provider_name`, `model`, `finish_reason` and `native_finish_reason` (`generation_stats`).
-5. Writes `experiments/harness/evidence/manifest_preflight_<date>_<condition>[_probe].json.gz` and a `.strings.md`
-   summary, opened exclusively (never overwritten; checked before any call too).
+5. Writes `experiments/harness/evidence/manifest_preflight_<date>_<condition>[_probe][_<label>].json.gz` and a
+   `.strings.md` summary, opened exclusively (never overwritten; checked before any call too).
 
 Spend control (enforced in code BEFORE every transport attempt; retries included)
 --------------------------------------------------------------------------------
@@ -147,6 +150,7 @@ GEN_BACKOFF_S = (2, 4, 8)               # then up to 3 retries
 _GEN_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 DRAFT_KEYS = _ENTRY_KEYS - {"params_digest", "context_digest"}
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_LABEL = re.compile(r"[a-z0-9-]{1,24}\Z")
 _RID = itertools.count()
 
 
@@ -350,6 +354,15 @@ def run_seed_for(date: str) -> int:
     return int(date.replace("-", ""))
 
 
+def check_label(label) -> Optional[str]:
+    """None, or a label of 1-24 characters from [a-z0-9-] (it becomes part of an evidence file name)."""
+    if label is None:
+        return None
+    if not isinstance(label, str) or not _LABEL.match(label):
+        raise SystemExit(f"ABORT: --label {label!r} must match [a-z0-9-]{{1,24}}")
+    return label
+
+
 def _snapshot(fname: str) -> dict:
     return json.loads((OR.SNAPSHOT_DIR / fname).read_text())
 
@@ -512,6 +525,19 @@ def planned_worst(specs: list, run_seed: int) -> list:
             with be.call_identity(spec["model"], PERIOD, n):
                 body = be.build_request(_prompt(fname))
             rows.append((spec["model"], n, fname, worst_case(snap, pin, body, mt)))
+    return rows
+
+
+def planned_seeds(specs: list, run_seed: int) -> list:
+    """[(model, call_number, seed sent or None)], offline, in `planned_worst`'s row order: the seed each built
+    request carries (the profile's seed rule applied to the call identity)."""
+    rows = []
+    for spec in specs:
+        be = build(spec, None, _refusing_transport)[0]
+        be.bind_run(run_seed)
+        for fname, _, n in spec["calls"]:
+            with be.call_identity(spec["model"], PERIOD, n):
+                rows.append((spec["model"], n, be.build_request(_prompt(fname)).get("seed")))
     return rows
 
 
@@ -794,7 +820,9 @@ def control_spec(control: dict) -> dict:
 def run_live(manifest: dict, key: str, transport: Callable, *, condition: str, date: str, only: list,
              evidence_dir: pathlib.Path, ledger_path: pathlib.Path, cap: float = DEFAULT_CAP_USD,
              probe: bool = False, drafts: Optional[list] = None, control: Optional[dict] = None,
-             stats_get: Optional[Callable] = None, sleep: Callable = time.sleep) -> dict:
+             stats_get: Optional[Callable] = None, sleep: Callable = time.sleep,
+             label: Optional[str] = None) -> dict:
+    label = check_label(label)
     if (drafts or control) and not probe:
         raise SystemExit("ABORT: draft and control entries are allowed under --probe only")
     run_seed = run_seed_for(date)
@@ -802,11 +830,11 @@ def run_live(manifest: dict, key: str, transport: Callable, *, condition: str, d
     cspec = control_spec(control) if control else None
     rows = planned_worst(specs + ([cspec] if cspec else []), run_seed)
     budget = Budget(cap, Ledger(ledger_path, cap))
-    for p in evidence_paths(evidence_dir, date, condition, probe):     # before any call
+    for p in evidence_paths(evidence_dir, date, condition, probe, label):     # before any call
         if p.exists():
             raise FileExistsError(f"{p.name} exists; evidence is never overwritten")
     out = {"schema": "baseagent.manifest-preflight/v1", "date": date, "run_seed": run_seed, "condition": condition,
-           "probe": probe, "manifest_sha256": hashlib.sha256(canonical(manifest)).hexdigest(),
+           "probe": probe, "label": label, "manifest_sha256": hashlib.sha256(canonical(manifest)).hexdigest(),
            "drafts_sha256": hashlib.sha256(canonical(drafts)).hexdigest() if drafts else None,
            "cap_usd": budget.cap, "ceiling_usd": CEILING_USD, "planned_worst_case_usd": sum(r[3] for r in rows),
            "ledger_committed_before_usd": budget.ledger.committed(),
@@ -838,13 +866,16 @@ def run_live(manifest: dict, key: str, transport: Callable, *, condition: str, d
 
 
 # ------------------------------------------------------------------------------------------ evidence
-def evidence_paths(evidence_dir: pathlib.Path, date: str, condition: str, probe: bool):
-    name = f"manifest_preflight_{date}_{condition}" + ("_probe" if probe else "")
+def evidence_paths(evidence_dir: pathlib.Path, date: str, condition: str, probe: bool,
+                   label: Optional[str] = None):
+    name = (f"manifest_preflight_{date}_{condition}" + ("_probe" if probe else "")
+            + (f"_{check_label(label)}" if label is not None else ""))
     return evidence_dir / f"{name}.json.gz", evidence_dir / f"{name}.strings.md"
 
 
 def strings_table(out: dict) -> str:
-    lines = [f"# Manifest preflight ({out['date']}, {out['condition']}{', probe' if out['probe'] else ''})", "",
+    lines = [f"# Manifest preflight ({out['date']}, {out['condition']}{', probe' if out['probe'] else ''}"
+             f"{', label ' + out['label'] if out.get('label') else ''})", "",
              f"Run seed {out['run_seed']}; cap ${out['cap_usd']:.6f} (ceiling ${out['ceiling_usd']:.2f}); "
              f"actual spend (usage.cost) ${out['actual_spend_usd']:.8f}; committed this run "
              f"${out['committed_usd']:.8f}; ledger ${out['ledger_committed_before_usd']:.8f} -> "
@@ -910,7 +941,7 @@ def write_evidence(out: dict, key: Optional[str], evidence_dir: pathlib.Path) ->
             raise SystemExit("ABORT: the evidence would contain the key; nothing written")
         if str(pathlib.Path.home()) in t:
             raise SystemExit("ABORT: the evidence would contain a home path; nothing written")
-    gz, mdp = evidence_paths(evidence_dir, out["date"], out["condition"], out["probe"])
+    gz, mdp = evidence_paths(evidence_dir, out["date"], out["condition"], out["probe"], out.get("label"))
     evidence_dir.mkdir(parents=True, exist_ok=True)
     with open(gz, "xb") as f:                               # never overwrite evidence
         f.write(gzip.compress(text.encode("utf-8"), mtime=0))
@@ -934,6 +965,8 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
     g.add_argument("--dry-run", action="store_true", help="print the plan, worst cases and cap (default)")
     g.add_argument("--live", action="store_true", help="make the paid calls")
     ap.add_argument("--cap-usd", type=float, default=DEFAULT_CAP_USD, help=f"hard cap, at most {CEILING_USD}")
+    ap.add_argument("--label", default=None,
+                    help="optional [a-z0-9-]{1,24}: appended to the evidence base name and recorded in it")
     ap.add_argument("--env-file", default=str(REPO / ".env"),
                     help="the .env at the root of a baseAgent checkout (e.g. the main checkout's, from a worktree); "
                          "reads only the simulation key")
@@ -953,6 +986,7 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
         return 2
     cap = check_cap(a.cap_usd)
     run_seed = run_seed_for(a.date)
+    label = check_label(a.label)
     manifest = U.load_manifest(MANIFEST)
     verdict = U.check_manifest(manifest, approved_policy_sha256=APPROVED_POLICY_SHA256)
     print(f"manifest: check_manifest ok={verdict['ok']} entries={verdict['entries']}")
@@ -968,18 +1002,21 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
     specs = plan(manifest, a.condition, a.only, probe=a.probe, drafts=drafts)
     rows = planned_worst(specs, run_seed)
     crows = planned_worst([control_spec(control)], run_seed) if control else []
+    seeds = [s for _, _, s in planned_seeds(specs + ([control_spec(control)] if control else []), run_seed)]
     total = sum(r[3] for r in rows + crows)
     have = Ledger.peek(LEDGER)
     n_id, n_diff = N_PROBE if a.probe else N_NORMAL
     print(f"plan: run seed {run_seed}, condition {a.condition!r}{' (probe)' if a.probe else ''}, {len(rows)} calls "
           f"({n_id} identical {IDENTICAL_PROMPT} + {n_diff} different {DIFFERENT_PROMPT} per model); "
           f"at most {MAX_RETRIES} retry per call")
-    for model, n, fname, usd in rows:
-        print(f"  {model:32s} call {n}  {fname:26s} worst case ${usd:.8f}")
-    for model, n, fname, usd in crows:
-        print(f"  {model + ' (CONTROL)':32s} call {n}  {fname:26s} worst case ${usd:.8f}  "
+    for (model, n, fname, usd), seed in zip(rows, seeds):
+        print(f"  {model:32s} call {n}  {fname:26s} worst case ${usd:.8f}  seed {seed}")
+    for (model, n, fname, usd), seed in zip(crows, seeds[len(rows):]):
+        print(f"  {model + ' (CONTROL)':32s} call {n}  {fname:26s} worst case ${usd:.8f}  seed {seed}  "
               f"(reasoning {control['profile']['reasoning']}, max_tokens {control['profile'].get('max_tokens')})")
     print(f"total worst case ${total:.8f}; cap ${cap:.6f}; ledger ({LEDGER.name}) committed so far ${have:.8f}")
+    names = evidence_paths(EVIDENCE_DIR, a.date, a.condition, a.probe, label)
+    print(f"evidence names (opened exclusively): {', '.join(p.name for p in names)}")
     if not a.live:
         print("dry run: no key read, no call made (offline refusing transport); pass --live after review")
         return 0
@@ -990,14 +1027,14 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
         print(f"ABORT: shared-ledger check: committed ${have:.8f} + planned worst case ${total:.8f} exceeds the "
               f"${cap:.6f} cap; no key read, no call made")
         return 2
-    for p in evidence_paths(EVIDENCE_DIR, a.date, a.condition, a.probe):
+    for p in evidence_paths(EVIDENCE_DIR, a.date, a.condition, a.probe, label):
         if p.exists():
             print(f"ABORT: {p.name} exists; evidence is never overwritten (no key read, no call made)")
             return 2
     key = read_env_key(pathlib.Path(a.env_file))
     out = run_live(manifest, key, transport or OR.curl_transport, condition=a.condition, date=a.date, only=a.only,
                    evidence_dir=EVIDENCE_DIR, ledger_path=LEDGER, cap=cap, probe=a.probe, drafts=drafts,
-                   control=control, stats_get=stats_get, sleep=sleep)
+                   control=control, stats_get=stats_get, sleep=sleep, label=label)
     del key
     print(f"actual spend (usage.cost) ${out['actual_spend_usd']:.8f}; committed ${out['committed_usd']:.8f}; "
           f"ledger ${out['ledger_committed_after_usd']:.8f} of ${cap:.6f}; stopped: {out['stopped']}")
@@ -1008,7 +1045,7 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
         wb = m["summary"]["would_breach"]
         print(f"  {'INFO':12s} {m['model']}{tag}: would_breach {wb['calls']} of {wb['of']}; native_tokens_reasoning "
               f"{m['summary'].get('native_tokens_reasoning')}")
-    print(f"evidence: {', '.join(p.name for p in evidence_paths(EVIDENCE_DIR, a.date, a.condition, a.probe))}")
+    print(f"evidence: {', '.join(p.name for p in evidence_paths(EVIDENCE_DIR, a.date, a.condition, a.probe, label))}")
     return 0 if out["stopped"] is None else 1
 
 

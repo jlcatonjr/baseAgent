@@ -52,9 +52,10 @@ Python the seal is discipline against accident and drift, not unforgeability aga
 
 Sampling keys and the seed (K6-D3c, R15): a chat profile may also set `top_p`, `frequency_penalty`,
 `presence_penalty`, `top_k`, `min_p` (each sent only when not None, and refused unless the pinned endpoint lists it
-in `supported_parameters`) and `seed_policy: {"rule": "call-identity-v1"}`. With a seed_policy every call sends
-`seed = call_seed(run_seed, agent_id, period, call_number)`: the run seed is bound once with `bind_run(run_seed)`
-(recorded in `effective_settings()`, not in `params_digest`) and the call identity with the context-local (per
+in `supported_parameters`) and `seed_policy: {"rule": "call-identity-v1"}` (or `"call-identity-v1-int31"`, the same
+hash with the top bit cleared, for providers whose seed is a signed int32). With a seed_policy every call sends
+`seed = call_seed(run_seed, agent_id, period, call_number, rule=<the rule>)`: the run seed is bound once with
+`bind_run(run_seed)` (recorded in `effective_settings()`, not in `params_digest`) and the call identity with the context-local (per
 thread and per asyncio task) context manager `call_identity(agent_id, period, call_number)`. The seal covers the
 RULE, never the per-call value; before the transport the sent seed is recomputed from the bound identity, and a
 mismatch — or no bound identity — refuses the call. `Reply.meta` then also carries `seed` and `call_identity`; without a seed_policy it is unchanged.
@@ -97,7 +98,10 @@ CHAT_PROFILE_KEYS = frozenset({"provider", "slug", "temperature", "max_tokens", 
 SAMPLING_KEYS = ("temperature", "top_p", "frequency_penalty", "presence_penalty", "top_k", "min_p")
 _SAMPLING_RANGE = {"temperature": (0, 2), "top_p": (0, 1), "frequency_penalty": (-2, 2),
                    "presence_penalty": (-2, 2), "min_p": (0, 1)}
-SEED_RULES = frozenset({"call-identity-v1"})   # R15: seed = H(run seed, agent id, period, call number)
+# R15: seed = H(run seed, agent id, period, call number). `-int31` is the same identity hash with the top bit cleared,
+# for providers whose `seed` is a signed 32-bit integer (Google AI Studio rejects seeds >= 2**31 with HTTP 400; P3 probe,
+# 2 Oct 2026). Both satisfy A5's "a seed per call, a hash of the run seed, the trader, the period and the call number".
+SEED_RULES = frozenset({"call-identity-v1", "call-identity-v1-int31"})
 JEV_PROFILE_KEYS = frozenset({"provider", "slug", "temperature", "max_tokens", "jev_instruction"})
 REASONING_KEYS = frozenset({"effort", "max_tokens", "exclude", "enabled"})
 # The `reasoning.effort` values OpenRouter documents (OpenRouter API docs, "Reasoning Tokens"); any other value is
@@ -171,11 +175,14 @@ def canonical_json(obj) -> bytes:
                       allow_nan=False).encode("utf-8")
 
 
-def call_seed(run_seed, agent_id, period: int, call_number: int) -> int:
+def call_seed(run_seed, agent_id, period: int, call_number: int, rule: str = "call-identity-v1") -> int:
     """R15 (`call-identity-v1`): the first 4 bytes, big-endian, of sha256(canonical_json([run_seed, agent_id,
-    period, call_number])). Deterministic across processes and resumptions; no counter state."""
-    return int.from_bytes(hashlib.sha256(canonical_json([run_seed, agent_id, period, call_number])).digest()[:4],
-                          "big")
+    period, call_number])). Deterministic across processes and resumptions; no counter state.
+    `call-identity-v1-int31`: the same value with the top bit cleared (0 <= seed < 2**31)."""
+    if rule not in SEED_RULES:
+        raise ValueError(f"unknown seed rule {rule!r}")
+    v = int.from_bytes(hashlib.sha256(canonical_json([run_seed, agent_id, period, call_number])).digest()[:4], "big")
+    return v & 0x7FFFFFFF if rule == "call-identity-v1-int31" else v
 
 
 _ABSENT = object()
@@ -468,7 +475,7 @@ class _Base:
         if self._run_seed is None or ident is None:
             raise ProfileMismatch("the profile has a seed_policy but no run seed / call identity is bound "
                                   "(bind_run + call_identity); no call made")
-        return call_seed(self._run_seed, *ident), ident
+        return call_seed(self._run_seed, *ident, rule=self._seed_policy()["rule"]), ident
 
     def _prompt_paths(self, body: dict) -> list:
         """The paths (tuples of keys/indices) of the body's prompt-derived values; the subclass names them."""
