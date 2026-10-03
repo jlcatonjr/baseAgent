@@ -34,24 +34,19 @@ Thanks for your reply. Everything you agreed to is either done or built and wait
 **Eight decisions before we tag it** (details and evidence in `harness-a12-v3-approval-request.md`; a word each is
 enough):
 
-1. **Sampling settings the new endpoints don't offer** (Nebius: `min_p`; Google AI Studio and OpenAI: the penalties,
-   `top_k` and `min_p`), each recorded per model as gpt-4o-mini's is. Also two new fp8 endpoints for A5. *We
-   recommend: approve.*
-2. **gemini's `top_k` is fixed at 64** by Google, against the standard of off. Either (a) admit gemini with the
-   deviation recorded, or (b) use gpt-4.1-mini as the inexpensive frontier model. The cut could slightly favour
-   gemini on the screen. *Your call; it is the biggest of the eight.*
-3. **gemma-3-12b has only a bf16 endpoint,** and A5 requires fp8. *We recommend: drop it as a reserve.*
-4. **A seed rule for 32-bit providers:** the same per-call hash with the top bit cleared, used by the new profiles
-   only. *We recommend: approve, and register it in v3.2 (A5).*
-5. **A new halt, `reasoning-breach`.** Any sign of reasoning on a chat reply stops that model's directory. The reply
-   never reaches the market, so counts are unchanged. Jev, earlier cohorts and your offline fixtures are exempt.
-   *We recommend: approve, and register it in v3.2 (A5, A12).*
-6. **All four new providers recorded as reporting reasoning tokens.** This is fail-closed: a missing count halts.
-   *We recommend: approve.*
-7. **Five places where the build departs from report #19 §6** (listed in the request). The main one: the request side
-   keeps the existing manifest rule, so no request changes. *We recommend: approve as listed.*
-8. **Screen failure labels,** a descriptive file written beside each screen result. It never changes counts or the
-   pass rule. *We recommend: approve.*
+| # | Decision | Brief description | Our recommendation |
+|---|---|---|---|
+| 1 | Sampling settings the new endpoints don't offer | Nebius lacks `min_p`; Google AI Studio and OpenAI (gpt-4.1-mini) lack both penalties, `top_k` and `min_p`. Each is recorded as a per-model exception, as gpt-4o-mini's is. A5 also gains two new fp8 endpoints (`deepinfra/turbo`, `nebius/fp8`). | Approve |
+| 2 | gemini's fixed `top_k` | Google fixes gemini's `top_k` at 64; the standard is off. The cut could slightly favour gemini on the screen (untested). | Your call: (a) admit gemini with the deviation recorded, or (b) use gpt-4.1-mini as the inexpensive frontier model |
+| 3 | gemma-3-12b reserve | Its only endpoint is bf16, and A5 requires fp8. | Drop it as a reserve |
+| 4 | Seed rule for 32-bit providers | The same per-call seed hash with the top bit cleared, because Google evidently rejects seeds of 2³¹ or more. Only the new profiles use it. | Approve; register in v3.2 (A5) |
+| 5 | New `reasoning-breach` halt | Any sign of reasoning on a chat reply stops that model's directory. The reply never reaches the market, so counts are unchanged. Jev, earlier cohorts and your offline fixtures are exempt. | Approve; register in v3.2 (A5, A12) |
+| 6 | Reasoning-token reporting | All four new providers are recorded as reporting reasoning tokens. This is fail-closed: a missing count halts. | Approve |
+| 7 | Departures from report #19 §6 | Five, listed in the request. The main one: the request side keeps the existing manifest rule, so requests don't change. | Approve as listed |
+| 8 | Screen failure labels | A descriptive file written beside each screen result. It never changes counts or the pass rule. | Approve |
+
+Decision 2 is the biggest of the eight. Option (a) keeps the roster we agreed; option (b) keeps the sampling
+standard exact, but leaves no Google closed model.
 
 **After your answers,** we apply them, re-pin with a fresh security review, and run the live preflight at both
 temperatures (under $0.10). Then we merge, tag `harness-a12-v3` and send the re-pin document, and you can switch over
