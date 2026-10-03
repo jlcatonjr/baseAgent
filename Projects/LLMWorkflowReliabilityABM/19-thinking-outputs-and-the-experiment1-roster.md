@@ -283,7 +283,8 @@ screens for every model, including the three that passed. The roster change need
   (§11 item 5). We still have not read them, and R1's step of reading them before A8 records the exclusions remains
   open.)*
 - **Anything inside the harness for the new models.** No snapshot, preflight or screen exists yet for gemini,
-  llama-3.3-70b or qwen3-30b-a3b-instruct-2507.
+  llama-3.3-70b or qwen3-30b-a3b-instruct-2507. *(v3: snapshots and a conformance probe now exist on branch
+  `ac-harness-a12-v3`; see the approval request. No screen has run.)*
 - **Any thinking model under §5.** No such run exists. The battery's gpt-5-nano ran without structured output, with
   reasoning at the provider default.
 - **Temperature 1 in the battery.** The battery ran at temperature 0. *(v3: report #18's sub-study also ran
@@ -375,7 +376,7 @@ consistency with the spec and sealing terms. Changes:
      `not_sendable_reason` stays the exception, as for haiku. So no request changes.
    - A "reports / doesn't report" flag per provider replaces §6.2's authoritative-usage-field pin. All four new
      providers are recorded as reporting, so the "missing count is tallied" departure noted earlier does not arise.
-   - The qwen3-14b test fixture is synthetic, since no raw responses were recorded.
+   - The qwen3-14b test fixture is built from its recorded token counts, since no raw responses were kept.
    - gemini's fixed `top_k` (64, per Google's Vertex documentation) triggers R2's fallback only if Kevin chooses it.
    - A breach halts the model's directory, not just the run.
    - The final design will be recorded in the `harness-a12-v3` re-pin document.
