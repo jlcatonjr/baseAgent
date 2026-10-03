@@ -1,6 +1,6 @@
 {
  "experiment": "Experiment 1 (pre-replication): zero-intelligence traders versus LLM traders, fixed roster",
- "version": "v12 (2026-10-01, DRAFT for Jim's review; activated at the re-pin to harness-a12-v2, when ac_sim's CONFIG_PATH moves to this file and harness.commit becomes the tag's commit): the decisions of 30 September and 1 October (spec Part A v2.9): the uniform sealed parameter set (new optional profile keys top_p, frequency_penalty, presence_penalty, top_k, min_p and seed_policy); the screen at both temperatures, each condition its own screen of the same 240 prompts with the same pass rule; the temperature-zero robustness cells LT-B-t0 and LL-B-t0 beside LS-B-t0, with their seeds; gemma-3-27b in the roster; the production layer in the harness (experiments/agenticcapital_production)",
+ "version": "v12 (2026-10-01; activated on 2026-10-02 at the re-pin to harness-a12-v2, commit c748d41, when the simulation's CONFIG_PATH, the analysis and the planner moved to this file): the decisions of 30 September and 1 October (spec Part A v2.9): the uniform sealed parameter set (new optional profile keys top_p, frequency_penalty, presence_penalty, top_k, min_p and seed_policy); the screen at both temperatures, each condition its own screen of the same 240 prompts with the same pass rule; the temperature-zero robustness cells LT-B-t0 and LL-B-t0 beside LS-B-t0, with their seeds; gemma-3-27b in the roster; the production layer in the harness (experiments/agenticcapital_production)",
  "worlds": {
   "symmetric": {
    "values": [
@@ -333,12 +333,12 @@
  "events_sample_seeds_per_cell": 3,
  "harness": {
   "repo": "jlcatonjr/baseAgent",
-  "tag": "interim pin ac-k12-test-pin (4112786: main's harness with the sealed backends and the uniformity manifest, plus the K12-converged production layer), approved by Kevin on 2026-10-01; at the re-pin this file pins harness-a12-v2 (with gemma-3-27b's snapshot) instead",
-  "commit": "4112786e547a5be7ee235f7179ddf1a87e04381a",
+  "tag": "harness-a12-v2",
+  "commit": "c748d410e9cc1556ff14dcbc4dc8c29d377b2dcb",
   "model": "models/zi_traders.py (unmodified); the period driver in sim/ac_sim.py reproduces ZIMarketModel.run_period and adds the capacity stop",
   "model_access": "augment/backends/openrouter.py: ChatBackend (provider pinned, fallbacks off) and JevBackend (the whole prompt as state, one fixed instruction, the options as criteria), each built from the frozen profile and checked against a frozen endpoint snapshot (augment/backends/snapshots/) before any call; reached only through CapabilityManager"
  },
- "analysis_config": "config/analysis_v6.json (decision rules; not read by the simulation); the temperature-zero robustness labels (spec Part A, A10) are added to the analysis before the freeze",
+ "analysis_config": "config/analysis_v6.json (decision rules; not read by the simulation); the temperature-zero robustness labels (spec Part A, A10) were added to the analysis in spec v3.0, and C5's nested rule and the fail-closed argmax check in v3.1, before the freeze",
  "finer_grid_cells": [
   {
    "arm": "ZI-C",

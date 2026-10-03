@@ -2,11 +2,12 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v3.0, 2026-10-02. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, which
-this draft makes; John's approval is pending. Revised also for the decisions of the evening of 1 October (items 11
-to 14, below): three robustness labels, the rules for a failed temperature-zero screen, the decisions-only model's
-argmax check, and Jim's engineering items; the robustness labels and the argmax check are now implemented in the
-analysis.
+*Draft v3.1, 2026-10-02. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, made in
+v3.0, and his approval carried over to v3.0 and v0.9 on 2 October; John's approval is pending, and since 2 October it
+gates the pilot rather than the screens (Part B, B1). Revised for the decisions of 2 October (item 15, below): the
+experiment is re-pinned to the harness's final tag, `harness-a12-v2`, with configuration v12, the control runs are
+rerun and the analysis is frozen; the decisions-only model's argmax check fails closed; C5's nested verdicts get
+their own robustness rule; and the authors' reading of Jim's battery report is disclosed (A0).
 Red-team round 8 is held (A13); the dispositions of rounds 1 to 7 are in `redteam/ROUND1_ADJUDICATION.md` to
 `ROUND7_ADJUDICATION.md`. Written by Claude with Kevin Vallier
 (simulation), for James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and D (time) are
@@ -27,11 +28,11 @@ collapse-sensitivity statement beside the claims it could reverse, as both round
 study. A procedure robust to such mixtures would first need its own robustness target (which mixtures, which
 guarantee), and then its own sizing.
 
-**The decisions of 30 September and 1 October.** Items 1 to 6 were proposed by Jim in his memo of 30 September
+**The decisions of 30 September to 2 October.** Items 1 to 6 were proposed by Jim in his memo of 30 September
 (K8a; in the harness repository, `Projects/AgenticCapital/integration/memo-to-kevin-2026-09-30-early.md`, with the
 options he considered in `Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-30.md`) and
-approved by Kevin the same day; items 7 to 14 followed on 30 September and 1 October, each proposed by Jim and
-agreed or approved by Kevin:
+approved by Kevin the same day; items 7 to 15 followed on 30 September, 1 October and 2 October, each agreed or
+approved by Kevin and all but the order of John's approval proposed by Jim:
 
 1. **One uniform, sealed set of model parameters** (A5): temperature 1.0 in the core cells and 0 in the
    temperature-zero cells; `top_p` 1; frequency and presence penalties 0; `top_k` and `min_p` off; at most 8 output
@@ -49,8 +50,8 @@ agreed or approved by Kevin:
 6. **The harness takes over the production layer** (A12): the journal, coordinator, spending control, service
    identity and call records moved into the harness on 30 September, with the simulation's tests as the acceptance
    gate, and converged with the harness's own equivalents on 1 October. Five small changes on the science side (K-a
-   to K-e) are approved, two of them with conditions, both met. The experiment re-pins once more, to the harness's next
-   tag, and the analysis is re-frozen once, before any screen.
+   to K-e) are approved, two of them with conditions, both met. The experiment re-pinned once more, on 2 October, to the
+   harness's final tag, and the analysis was then frozen, before any screen.
 7. **Temperature** (A5, A6, A8, A10; Jim's evaluation
    `Projects/AgenticCapital/integration/kevin-2026-09-30/K10-temperature-evaluation.md`): the core cells keep
    temperature 1.0, and the estimand is stated (A2); a temperature-zero robustness rule over LS-B-t0, LT-B-t0 and
@@ -72,6 +73,13 @@ agreed or approved by Kevin:
     margin of 1.25; `close_t0_screen`, which closes a temperature-zero screen stopped by infrastructure as not
     completed, with its reason; his change to the analysis, which validates the robustness runs by one definition
     shared with the production layer; and the interim pin `ac-k13-test-pin` (`d458a43`).
+15. **The decisions of 2 October** (A0, A10, A12, Part B): the experiment re-pins to `harness-a12-v2` (`c748d41`)
+    with configuration v12, which the simulation, the analysis and the planner all read; the decisions-only model's
+    argmax check fails closed (Jim's note of that day): a usable reply without a recorded choice is unverifiable,
+    never skipped, and runs whose usable replies cannot be checked at all stop the analysis; C5's verdicts are nested
+    ("adds materially" implies "adds"; Jim's question, Kevin's rule), so a temperature-zero "adds materially" agrees
+    with a temperature-1 "adds", and a temperature-zero "adds" leaves a temperature-1 "adds materially" not
+    contradicted; and, Kevin's own change, John's approval gates the pilot rather than the screens.
 
 These change what is sent to the models, which robustness cells run, and who maintains the code that sends the
 calls. They change no hypothesis, margin, contrast, cell of the confirmatory family, control or decision rule; the
@@ -81,9 +89,9 @@ robustness rule adds a label beside the confirmatory results and never a claim.
 
 ## A0. What this is built from
 
-- **The harness**, jlcatonjr/baseAgent. Until its next tag the experiment is pinned to the interim commit `d458a43`
-  (tag `ac-k13-test-pin`, approved by Kevin on 1 October): the harness's main branch, with the sealed model backends
-  and the uniformity manifest, plus the experiment's production layer and its robustness entry point (A12). It holds the market
+- **The harness**, jlcatonjr/baseAgent, at its final tag for this experiment, `harness-a12-v2` (commit `c748d41`,
+  2 October): the sealed model backends and the uniformity manifest, gemma-3-27b's snapshot, the experiment's
+  production layer and its robustness entry point (A12). It holds the market
   (`models/zi_traders.py`, unchanged), the strict reply parser (`augment/llm_choice.py`), mediated model access
   (`augment/manager.py`, whose result carries the call's metadata), the sealed model backends built from frozen
   profiles (`augment/backends/openrouter.py`, with the frozen endpoint snapshots they check profiles against), the
@@ -91,28 +99,29 @@ robustness rule adds a label beside the confirmatory results and never a claim.
   (`experiments/agenticcapital_production/`), the experiment taxonomy and registry, the model roster, and the
   reliability study's two prompt regimes. The pinned harness files, the snapshot folder and the production package
   are pinned: a checkout that is not the declared commit, or that changes any of them, is refused for paid runs and
-  for the final comparator block. The experiment re-pins once more, to the harness's next tag (`harness-a12-v2`,
-  which adds gemma-3-27b's snapshot), with configuration v12 (A12). Earlier pins: `7cc1600`, `harness-a12-v1`
-  (`06fdbc7`) and the interims `ac-k9-test-pin` (`35af68a`) and `ac-k12-test-pin` (`4112786`).
+  for the final comparator block. The experiment re-pinned to it on 2 October, with configuration v12 (A12). Earlier pins: `7cc1600`,
+  `harness-a12-v1` (`06fdbc7`) and the interims `ac-k9-test-pin` (`35af68a`), `ac-k12-test-pin` (`4112786`) and
+  `ac-k13-test-pin` (`d458a43`).
 - **The mathematics**, the Lean layer in `Projects/AgenticCapital/lean/`: the certified round and its profit and
   cap theorems (`ZITCDAInterface.lean`), the draw scheme (`ZITCallAuction.lean`), the price grid and the
   constrained and unconstrained treatments (`ZITSinglePair.lean`).
 - **Earlier design decisions**: the pre-registration skeleton (9/9), the Strategic Evolution test map, the
   constitution proposal, and the Section 3 pre-registration draft (9/27).
-- **The simulation** (`sim/ac_sim.py` v11, with `sim/prompts.py`): it drives Jim's unmodified market, records every
+- **The simulation** (`sim/ac_sim.py` v12, with `sim/prompts.py`, under configuration v12): it drives Jim's unmodified market, records every
   run as an event stream, runs every non-LLM control, renders every LLM prompt and classifies every reply; the
   reliability screen's prompt panel (`sim/screen.py`) and the diagnostics' state selection (`sim/diagnostics.py`)
   are here too. The production layer the paid runs use (the journal with its resumption, reconciliation and
   finalization; the decider; the paid-run coordinator and writer; the durable call records; the service-identity
   rule; the code identity) moved into the harness on 30 September (`experiments/agenticcapital_production/`) and
-  converged with the harness's own parts on 1 October (A12). 166 (57 simulation, 77 pipeline, 32 analysis) tests, all passing at the interim pin.
+  converged with the harness's own parts on 1 October (A12). 167 (57 simulation, 77 pipeline, 33 analysis) tests, all passing at `harness-a12-v2`.
 - **Zero-cost control runs**: 44,000 runs, 1,000 per cell, including two finer-grid cells
-  (`results/controls_v11.json`; every run's record, with the simulation identity it was made with, in
-  `results/controls_v11_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
+  (`results/controls_v12.json`; every run's record, with the simulation identity it was made with, in
+  `results/controls_v12_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
   unchanged. Their seed block was held
   out from ZIP fitting and has since been used to develop and calibrate the analysis, so the confirmatory comparator
-  is a fresh block (300001 to 301000), generated only after the analysis code is frozen, by the control runner's
-  final-comparator mode (`sim/run_controls.py --final`), which refuses to run before the freeze is recorded.
+  is a fresh block (300001 to 301000), generated on 2 October after the analysis code was frozen, by the control
+  runner's final-comparator mode (`sim/run_controls.py --final`, into `results/final/`), which refuses to run before
+  the freeze is recorded.
 - **The analysis code** (`analysis/analysis.py` v4, the decision procedure, and `analysis/analyze.py` v5, its driver), written before any LLM run; its
   calibration (`analysis/calibration.py`), the check at the analysis's own settings (`analysis/production_check.py`)
   and the simulation-based planner with its pilot-to-plan entry point (`analysis/planner.py`).
@@ -159,6 +168,20 @@ agent reliability and accuracy would follow; his email and his temperature evalu
 reader instructed to withhold any outcome, which found none in the email and withheld one quoted reply from an earlier
 project run in the evaluation. The bodies of his battery commits of 1 October (`59c4c16`, `bcc267e`) were not read.
 His three emails of the evening of 1 October were read the same way, and held no outcome.
+Also seen, on 2 October from about 10:06 EDT, by Kevin's decision and before John's approval: Jim's report #16 v2 on
+his reliability battery and his letter to Kevin and John
+(`Projects/LLMWorkflowReliabilityABM/16-battery-significance-across-axes.md` and `16a-letter-kevin-john.md`, at
+commit `fc689b9`, committed at 03:45 EDT), read in full by Kevin's Claude and discussed with Kevin. (Earlier that
+morning a reader instructed to withhold any outcome had summarized the letter and the report's structure; it passed on
+none.) They report usable-reply rates only, not decision quality, for five models, two prompt regimes, four seams and
+eleven builds, with the chat models at temperature 0. Among them: on Jim's ZI seam with its role-framed price prompt,
+llama-3.1-8b at 0.28, gpt-5-nano at 0.87, and qwen-2.5-7b and mistral-nemo at 0.98; with neutrally described options
+(his DGA and Sugarscape seams), llama-3.1-8b at 0.99 and 1.00; and mistral-nemo at 0.96 to 1.00 across the prompts
+that list options. The only market figure in them is the ZI seam's run outcome under qwen-2.5-7b across builds (102.4
+to 106.3), from runs in which the model made only each run's opening decisions. Not read: the report's Appendix B on
+decision accuracy (added at 10:12 EDT, commit `9f8621f`), the battery's dashboard and per-cell results, and the sealed
+results of the framing sub-study that followed. No element of the design was changed after this reading: Kevin's
+reply of 2 October keeps the prompts and the screen as registered. Jim's emails of 2 October held no other LLM outcome.
 
 ## A1. Purpose
 
@@ -710,8 +733,8 @@ at the capping trade, before the traders whose standing orders were just filled 
 period). For 132 sampled runs, 0 replay mismatches, 0 mismatches between the recorded
 and the evaluated hash, and 0 mismatches on rerun in fresh processes; any mismatch would have stopped
 the runner before it wrote a summary. The simulation changed in rounds 4 and 5 (the journal, its reconciliation,
-resumption, run identity and the coordinator's hooks), with the harness re-pin and in rounds 6 and 7, not the market:
-rerun for v11, 1,692 cell means over every measure are unchanged from the previous runs (largest difference
+resumption, run identity and the coordinator's hooks), with the harness re-pins and in rounds 6 and 7, not the market:
+rerun for v12 at `harness-a12-v2`, 1,692 cell means over every measure are unchanged from the previous runs (largest difference
 0).
 
 **LLM operation.**
@@ -758,7 +781,7 @@ rerun for v11, 1,692 cell means over every measure are unchanged from the previo
 
 ## A9. Expected results for the controls
 
-1,000 runs of five periods per cell (`results/controls_v11.json`). Efficiency is the run
+1,000 runs of five periods per cell (`results/controls_v12.json`). Efficiency is the run
 mean with its run-to-run standard deviation; "first / later" is the first period against periods two to five;
 price is the mean of run prices over runs that traded; "price error" is the mean absolute distance of run prices
 from the midpoint; "extramarginal" is the share of trades made by traders outside the efficient set.
@@ -1115,10 +1138,13 @@ error.
 - **Temperature-zero robustness** (decided 30 September, from Jim's evaluation; three labels from 1 October). Each of
   C1 to C5 and C8 is also classified, by the same procedure and against the same comparators, on the model's
   temperature-zero cell of the same world: C1, C2 and C8 on LS-B-t0; C3 and C4 on LT-B-t0; C5 on LL-B-t0; 60 runs
-  each. A contrast **agrees at T=0** if both classifications are resolved and the same; it is **not contradicted at
-  T=0** if the temperature-zero classification is unresolved (or unassessable, or, for C8, not shown): with 60 runs
-  an unresolved result does not count against the headline; it is **temperature-dependent** if both are resolved and
-  differ, and it is reported as such beside its confirmatory result. Classifications are compared as classes, with
+  each. A contrast **agrees at T=0** if both classifications are resolved and the same, or if the temperature-zero
+  class implies the temperature-1 class (C5's verdicts are nested: "adds materially" implies "adds"); it is **not
+  contradicted at T=0** if the temperature-zero classification is unresolved (or unassessable, or, for C8, not shown),
+  since with 60 runs an unresolved result does not count against the headline, or if it points the same way more
+  weakly (a temperature-zero "adds" beside a temperature-1 "adds materially"); it is **temperature-dependent** if
+  both are resolved and neither is or implies the other (for C5, opposite directions), and it is reported as such
+  beside its confirmatory result. Classifications are compared as classes, with
   C5's centering-only qualifier set aside as a safeguard note. A temperature-1 contrast that is unresolved has no
   claim to qualify: it stays as it is, and the temperature-zero classification is reported beside it as description.
   C6 and C7 have no temperature-zero cell (C7 would need LS-A-t0) and are reported as "no temperature-zero cell"; the
@@ -1134,8 +1160,9 @@ error.
   temperature-zero cells, for context only. Its temperature-zero entries read "no T=0 variant". The analysis checks
   every usable reply in its runs' journals, each journal verified against the hash its result records: the returned
   choice must have the highest recorded probability (ties allowed); a lower one stops the analysis as an execution
-  defect, and a reply without a recorded distribution is counted as unverifiable and reported
-  (`decisions_only_argmax`).
+  defect; a usable reply without a recorded choice or distribution is counted as unverifiable and reported, never
+  skipped; and if the runs hold usable replies but none could be checked, the analysis stops, so a renamed field
+  cannot pass unseen (`decisions_only_argmax`, failing closed since 2 October, on Jim's note).
 
 **Scope of the guarantee.** Each model's family protects that model's claims. A statement across models, such as
 "at least one model adds", is not protected by the per-model families and is reported as description unless a
@@ -1174,8 +1201,9 @@ further split across models is declared before the runs.
 The simulation drives Jim's unmodified market through its own period driver and contains the LLM adapter, the
 journal and the paid-run writer, so the harness's part is the model access. Jim delivered items 1 to 6 on 29
 September under the tag `harness-a12-v1` (commit `06fdbc7`), tested offline against this simulation's own client,
-journal, reconciliation, replay and coordinator, and in a live preflight with inexpensive models. The simulation is
-now pinned to that tag (v11); the same checks run here offline, with the harness's backends on scripted transports.
+journal, reconciliation, replay and coordinator, and in a live preflight with inexpensive models. The simulation was
+pinned to that tag in v9 to v11, and is now pinned to `harness-a12-v2` (v12); the same checks run here offline, with
+the harness's backends on scripted transports.
 From 30 September the harness's part also includes the production layer (below).
 
 1. **A backend per model** (`augment/backends/openrouter.py`: `ChatBackend` and `JevBackend`), reached only through
@@ -1245,11 +1273,16 @@ them with a margin of 1.25, the requirement that the plan's approval record the 
 `close_t0_screen`, one definition of the robustness cells and runs shared by the production layer and the analysis,
 a check that each robustness run carries the temperature-zero profile recorded at its screen (for haiku, the
 manifest's carve-out), and `temperature: null` in haiku's core manifest profile, so that every profile passes v12's
-key check; the robustness labels and the argmax check were then added to the analysis (A10). Next: Jim tags
-`harness-a12-v2` with gemma-3-27b's snapshot (the re-pin manifest is
-`Projects/AgenticCapital/integration/harness-a12-v2-repin.md`); the experiment then re-pins to that tag once, with
-configuration v12 (the new profile keys, the temperature-zero robustness cells and their seeds, and the screen at
-both temperatures), the control runs are rerun, and the analysis is re-frozen once. A simulation test that edited a pinned harness file and
+key check; the robustness labels and the argmax check were then added to the analysis (A10). On 2 October Jim tagged
+`harness-a12-v2` (`c748d41`) with gemma-3-27b's snapshot, after verifying its re-pin manifest
+(`Projects/AgenticCapital/integration/harness-a12-v2-repin.md`, 35 of 35 pinned files), and added a harness test that
+pins the four names the analysis reads (`tests/test_agenticcapital_analysis_contract.py`). The experiment re-pinned
+to that tag the same day, with configuration v12 (the new profile keys, the temperature-zero robustness cells and
+their seeds, and the screen at both temperatures), which the simulation, the analysis and the planner now all read:
+the manifest named only the simulation's configuration path, and the analysis and the planner, which still read v11
+and would have refused the new temperature-zero cells, were moved in the same change. Three tests that took v11 as the
+active configuration were updated; the control runs were rerun (1,692 cell means unchanged); the analysis
+was frozen (`plan/ANALYSIS_FROZEN.json`); and the final comparator block was generated (A6). A simulation test that edited a pinned harness file and
 restored it with `git checkout`, which could discard uncommitted edits in a working repository, now restores the
 file's bytes itself.
 

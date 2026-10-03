@@ -626,7 +626,10 @@ def test_v30_the_robustness_label_rule():
     assert L('C4', 'materially lower', 'materially lower') == 'agrees at T=0'
     assert L('C3', 'unresolved', 'equivalent') == 'no T=1 claim to qualify; the T=0 result is description'
     assert L('C5', 'adds', 'adds (centering only)') == 'agrees at T=0'
-    assert L('C5', 'adds materially', 'adds') == 'temperature-dependent'
+    assert L('C5', 'adds materially', 'adds') == 'not contradicted at T=0'          # v3.1: nested, same direction
+    assert L('C5', 'adds', 'adds materially') == 'agrees at T=0'                    # v3.1: the T=0 class implies it
+    assert L('C5', 'adds materially', 'subtracts') == 'temperature-dependent'
+    assert L('C5', 'subtracts', 'adds materially') == 'temperature-dependent'
     assert L('C5', 'subtracts', 'unresolved') == 'not contradicted at T=0'
     assert L('C8', 'outperforms all informed controls', 'not shown') == 'not contradicted at T=0'
     assert L('C8', 'outperforms all informed controls', 'outperforms all informed controls') == 'agrees at T=0'
@@ -721,11 +724,11 @@ def test_v30_the_decisions_only_argmax_check():
             {'j': 'recv', 'rid': 2, 'reply': '0', 'meta': {'draw': '0', 'distribution': {'0': 0.5, '1': 0.5}}},   # a tie
             {'j': 'recv', 'rid': 3, 'reply': '1', 'meta': {'draw': '1'}},                                     # no distribution
             {'j': 'recv', 'rid': 4, 'reply': '', 'meta': {'draw': '9', 'reply_invalid': ['choice']}},        # unusable
-            {'j': 'recv', 'rid': 5, 'reply': '1', 'meta': {'provider': 'host-a'}}]                          # not Jev's
+            {'j': 'recv', 'rid': 5, 'reply': '1', 'meta': {'provider': 'host-a'}}]                          # no choice recorded
     with tempfile.TemporaryDirectory() as tmp:
         row = journal(tmp, 'a.journal.jsonl', recs)
         res = Z.decisions_only_argmax(tmp, [row])
-        assert res['replies_checked'] == 2 and res['unverifiable'] == 1, res
+        assert res['replies_checked'] == 2 and res['unverifiable'] == 2, res                 # v3.1: fails closed
         bad = journal(tmp, 'b.journal.jsonl',
                       [{'j': 'recv', 'rid': 1, 'reply': '0', 'meta': {'draw': '0', 'distribution': {'0': 0.2, '1': 0.8}}}])
         for rows in ([bad], [dict(row, journal_sha='0' * 64)], [dict(row, journal='missing.journal.jsonl')]):
@@ -734,6 +737,36 @@ def test_v30_the_decisions_only_argmax_check():
                 raise AssertionError(f'accepted {rows}')
             except Z.AnalysisError:
                 pass
+
+
+def test_v31_the_argmax_check_fails_closed():
+    """Spec v3.1 (A10; Jim's note of 2 October, adopted by Kevin): with the choice's field renamed and every choice
+    deliberately not the argmax, the check stops instead of passing with nothing checked; a usable reply without a
+    recorded choice is unverifiable, never skipped; and runs whose usable replies are all unverifiable stop the
+    analysis, while runs with no usable reply at all have nothing to check."""
+    import json, hashlib
+
+    def journal(tmp, name, recs):
+        p = os.path.join(tmp, name)
+        open(p, 'w').write('\n'.join(json.dumps(r) for r in recs) + '\n')
+        return dict(journal=name, journal_sha=hashlib.sha256(open(p, 'rb').read()).hexdigest(), cell='LS-B', seed=1)
+    renamed = [{'j': 'recv', 'rid': i, 'reply': '0', 'meta': {'choice': '0', 'distribution': {'0': 0.1, '1': 0.9}}}
+               for i in range(1, 6)]                                         # 'draw' renamed; never the argmax
+    bare = [{'j': 'recv', 'rid': 1, 'reply': '1'}]                           # no metadata at all
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, recs in (('renamed.journal.jsonl', renamed), ('bare.journal.jsonl', bare)):
+            try:
+                Z.decisions_only_argmax(tmp, [journal(tmp, name, recs)])
+                raise AssertionError(f'{name}: passed with nothing checked')
+            except Z.AnalysisError:
+                pass
+        unusable = [{'j': 'req', 'rid': 1}, {'j': 'recv', 'rid': 1, 'reply': '', 'meta': {'reply_invalid': ['choice']}}]
+        res = Z.decisions_only_argmax(tmp, [journal(tmp, 'unusable.journal.jsonl', unusable)])
+        assert res['replies_checked'] == 0 and res['unverifiable'] == 0, res
+        mixed = renamed[:1] + [{'j': 'recv', 'rid': 9, 'reply': '1',
+                                'meta': {'draw': '1', 'distribution': {'0': 0.1, '1': 0.9}}}]
+        res = Z.decisions_only_argmax(tmp, [journal(tmp, 'mixed.journal.jsonl', mixed)])
+        assert res['replies_checked'] == 1 and res['unverifiable'] == 1, res
 
 if __name__ == '__main__':
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
