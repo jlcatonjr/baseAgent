@@ -140,13 +140,32 @@ export function wasmtimeComponentInvocation(compPath, args = [], limits = {}) {
   assertInvokeExpr(expr);
   return { bin, flags, expr, argv: ["run", ...flags, "--invoke", expr, compPath] };
 }
-// Parse the CLI's printout of run()'s result: { ok: "<END line>" } | { err: "<message>" } | { error: "<why>" }.
+// Parse the CLI's printout of run()'s result: { ok: "<END line>", guestLines } | { err: "<message>", guestLines }
+// | { error: "<why>", anomaly?: "<kind>", resultLines? }.
+// Stdio 0/1/2 is in the pinned grant, so the GUEST's stdout shares this stream with the CLI's result line, and a guest
+// can print text shaped like `ok("END ...")` before the real one. The CLI prints the result LAST (after run() returns),
+// and it escapes the returned string (no raw newline or quote can appear inside it), so a guest cannot splice into or
+// follow the real line on a clean exit. The rule: only the FINAL invoke-result-shaped line is a candidate; it must be the
+// last non-empty stdout line; and a stdout with MORE THAN ONE such line is rejected as a guest-output anomaly (a forged
+// earlier line is never read as the result, and the run is not trusted). Other guest stdout lines are counted
+// (guestLines), not parsed; a caller certifying a silent model should require guestLines === 0. This parser cannot see
+// the exit code: a trap after a forged line leaves one shaped, final line, so callers MUST also require exit 0.
+const INVOKE_RESULT_LINE = /^(ok|err)\("((?:[^"\\\n]|\\.)*)"\)$/;
 export function parseInvokeResult(stdout) {
-  const t = String(stdout).trim();
-  const m = /^(ok|err)\("((?:[^"\\]|\\.)*)"\)$/.exec(t);
-  if (!m) return { error: `unrecognised --invoke output: ${t.slice(0, 200)}` };
+  const lines = String(stdout).split(/\r?\n/).map((l) => l.trim());
+  while (lines.length && lines[lines.length - 1] === "") lines.pop();
+  const shaped = lines.flatMap((l, i) => (INVOKE_RESULT_LINE.test(l) ? [i] : []));
+  const tail = lines.slice(-3).join("\\n").slice(0, 200);
+  if (shaped.length === 0) return { error: `unrecognised --invoke output: ${tail}` };
+  if (shaped.length > 1) return { error: `guest-output anomaly: ${shaped.length} invoke-result-shaped lines on stdout (a guest printed a forged result line)`,
+    anomaly: "multiple-invoke-result-lines", resultLines: shaped.length };
+  const at = shaped[0];
+  if (at !== lines.length - 1) return { error: `guest-output anomaly: the invoke-result-shaped line is not the final stdout line: ${tail}`,
+    anomaly: "result-line-not-final", resultLines: 1 };
+  const m = INVOKE_RESULT_LINE.exec(lines[at]);
   const v = m[2].replace(/\\(.)/g, (_, c) => (c === "n" ? "\n" : c === "t" ? "\t" : c));
-  return m[1] === "ok" ? { ok: v } : { err: v };
+  const guestLines = lines.slice(0, at).filter((l) => l !== "").length;
+  return m[1] === "ok" ? { ok: v, guestLines } : { err: v, guestLines };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

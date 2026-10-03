@@ -29,6 +29,9 @@
 // one byte); its END should differ from the wasmtime END, showing END equality discriminates hash functions. The count of
 // rows where it does is summary.reqhashSensitivity; summary.distinctEndsPerRowSet counts distinct ENDs across policies.
 // Gate per row: both legs exit 0, exactly one END line natively, run() returned ok, and the END lines are byte-equal.
+// The wasmtime END is read ONLY from the CLI's final invoke-result line (parseInvokeResult); a stdout carrying a second
+// result-shaped line (a guest-forged ok(...)) or any other guest output is a guest-output anomaly, counted as an error
+// (summary.guestOutputAnomalies) and never compared. Test: experiments/battery/test_wasmtime_invoke_parse.mjs.
 // PARITY per seam x seed: the wasmtime END of <S>.last.wasm run with "--no-ask" equals the native empty END. The `last`
 // provider is used on purpose: had any ask reached it, the END would carry its answers.
 // What this does NOT certify (the provider has no host): prompt bytes, prompt hashes, accuracy, accepted/fallback counts,
@@ -104,7 +107,12 @@ function nativeDirect(cmd, argv, policy) {
 }
 
 // wasmtime leg: spawn the pinned invocation; parse run()'s printed result.
-function wasmtimeLeg(comp, args, limits) {
+// Guest-output anomaly (stdio 1 is in the grant, so a guest shares stdout with the CLI's result line): parseInvokeResult
+// takes only the final invoke-result-shaped line and rejects a stdout with more than one (a forged earlier ok(...)), or
+// one that is not the last line. The in-guest models print nothing to stdout under --invoke, so this gate is stricter
+// still: ANY other guest stdout line is also an anomaly. An anomalous leg has ok = null (never compared) and
+// `anomaly` set; the gate counts it as an error (summary.guestOutputAnomalies).
+export function wasmtimeLeg(comp, args, limits) {
   const { bin, argv } = wasmtimeComponentInvocation(comp, args, limits);
   return new Promise((res) => {
     const t0 = process.hrtime.bigint();
@@ -114,9 +122,11 @@ function wasmtimeLeg(comp, args, limits) {
     child.stderr.on("data", (d) => { se += d; });
     child.on("close", (code, signal) => {
       const r = parseInvokeResult(so);
+      const anomaly = r.anomaly ?? (r.guestLines > 0 ? "extra-guest-stdout" : null);
       const engine = (se.split("\n").map((l) => l.trim()).filter((l) => /fuel|memory|interrupt|limit|trap|error/i.test(l)).pop()) || null;
-      res({ code, signal, ok: r.ok ?? null, err: r.err ?? null, parseError: r.error ?? null, engineMessage: code === 0 ? null : engine,
-        ms: Math.round(Number(process.hrtime.bigint() - t0) / 1e6) });
+      res({ code, signal, ok: anomaly ? null : r.ok ?? null, err: anomaly ? null : r.err ?? null,
+        parseError: r.error ?? (anomaly ? `guest-output anomaly: ${r.guestLines} guest stdout line(s) before the result` : null),
+        anomaly, engineMessage: code === 0 ? null : engine, ms: Math.round(Number(process.hrtime.bigint() - t0) / 1e6) });
     });
   });
 }
@@ -213,7 +223,7 @@ async function main() {
             const equal = ranOk && w.ok === n.endLine;
             const pass = equal && (!med || (med.code === 0 && med.equal));
             rows.push({ lang, seam, seed, policy, pass, ranOk, native: { code: n.code, endLine: n.endLine, endLines: n.endLines, asks: n.asks, invalid: n.invalid },
-              wasmtime: { code: w.code, endLine: w.ok, err: w.err, parseError: w.parseError, engineMessage: w.engineMessage }, mediated: med, control, ms: w.ms });
+              wasmtime: { code: w.code, endLine: w.ok, err: w.err, parseError: w.parseError, anomaly: w.anomaly, engineMessage: w.engineMessage }, mediated: med, control, ms: w.ms });
             console.log(`${pass ? "PASS" : "FAIL"}  ${lang.padEnd(6)} ${seam.padEnd(10)} seed=${seed} ${policy.padEnd(7)} asks=${n.asks} ${w.ms}ms`
               + (pass ? "" : `  native=${JSON.stringify(n.endLine)} wasmtime=${JSON.stringify(w.ok ?? w.err ?? w.engineMessage ?? w.parseError)}${med && !med.equal ? " MEDIATED-DIFF" : ""}`));
           }
@@ -221,13 +231,13 @@ async function main() {
           const pr = await wasmtimeLeg(comps.last, [...tail, "--no-ask"], L);
           const pOk = pr.code === 0 && pr.ok === nativeEmptyEnd;
           console.log(`${pOk ? "PASS" : "FAIL"}  ${lang.padEnd(6)} ${seam.padEnd(10)} seed=${seed} PARITY --no-ask (last provider) == native empty`);
-          return { rows, parity: { lang, seam, seed, pass: pOk, noAskEnd: pr.ok, nativeEmptyEnd, code: pr.code, err: pr.err ?? pr.parseError ?? pr.engineMessage } };
+          return { rows, parity: { lang, seam, seed, pass: pOk, noAskEnd: pr.ok, nativeEmptyEnd, code: pr.code, anomaly: pr.anomaly, err: pr.err ?? pr.parseError ?? pr.engineMessage } };
         });
       }
     }
     for (const r of await pool(tasks, jobs)) {
       for (const row of r.rows) { results.push(row); if (!row.ranOk) errors++; else if (!row.pass) mismatches++; }
-      parity.push(r.parity); if (!r.parity.pass) mismatches++;
+      parity.push(r.parity); if (r.parity.anomaly) errors++; else if (!r.parity.pass) mismatches++;
     }
     const key = (x) => `${langs.indexOf(x.lang)}|${seams.indexOf(x.seam)}|${String(x.seed).padStart(4, "0")}|${policies.indexOf(x.policy ?? "")}`;
     results.sort((a, b) => key(a).localeCompare(key(b))); parity.sort((a, b) => key(a).localeCompare(key(b)));
@@ -256,13 +266,14 @@ async function main() {
     }
     for (const r of await pool(tasks, jobs)) {
       const trapped = r.code !== 0 && r.ok === null;
-      layer4.push({ lang: r.lang, check: r.check, limits: r.limits, trapped, exit: r.code, engineMessage: r.engineMessage, result: r.ok ?? r.err, ms: r.ms });
+      layer4.push({ lang: r.lang, check: r.check, limits: r.limits, trapped, exit: r.code, engineMessage: r.engineMessage, result: r.ok ?? r.err, anomaly: r.anomaly, ms: r.ms });
       console.log(`${trapped ? "TRAP" : "RAN "}  ${r.lang.padEnd(13)} ${r.check.padEnd(40)} exit=${r.code} ${r.engineMessage ?? (r.ok ?? r.err ?? "").slice(0, 80)}`);
     }
   }
 
   const summary = { total: results.length, pass: results.filter((r) => r.pass).length, parityTotal: parity.length,
     parityPass: parity.filter((p) => p.pass).length, mismatches, errors,
+    guestOutputAnomalies: results.filter((r) => r.wasmtime.anomaly).length + parity.filter((p) => p.anomaly).length + layer4.filter((x) => x.anomaly).length,
     byLang: Object.fromEntries(langs.map((l) => [l, { rows: results.filter((r) => r.lang === l).length, pass: results.filter((r) => r.lang === l && r.pass).length,
       parity: parity.filter((p) => p.lang === l && p.pass).length + "/" + parity.filter((p) => p.lang === l).length }])),
     layer4Trapped: layer4.filter((x) => x.trapped).length + "/" + layer4.length,
@@ -274,7 +285,7 @@ async function main() {
     provenance, summary, results, parity, layer4,
     caveat: "Second-engine (wasmtime/Cranelift, Layer 3) equivalence of the in-guest model components with the native binaries under deterministic stub answers, with Layer-4 bounds (fuel, timeout, per-memory max-memory-size, instance/memory/table counts) and the command route's pinned WASI grant (no --dir, no --env, no network). The decide import is satisfied INSIDE the composed component by a stub provider that imports nothing; it has no prompt, parser, scorer, mint cap, budget, revocation or per-agent accounting, so this certifies the model and the engine, not the host's mediation (node-only). reqhash keys on the canonical ASK line, not the host prompt. Wall times are incidental, not a benchmark." };
   writeReport(resolve(outPath), report);
-  console.log(`\n${summary.pass}/${summary.total} PASS  parity ${summary.parityPass}/${summary.parityTotal}  layer4 trapped ${summary.layer4Trapped}  mismatches=${mismatches} errors=${errors}`);
+  console.log(`\n${summary.pass}/${summary.total} PASS  parity ${summary.parityPass}/${summary.parityTotal}  layer4 trapped ${summary.layer4Trapped}  mismatches=${mismatches} errors=${errors}  guest-output anomalies=${summary.guestOutputAnomalies}`);
   console.log(JSON.stringify(summary.byLang));
   process.exit(errors ? 2 : mismatches ? 1 : 0);
 }
