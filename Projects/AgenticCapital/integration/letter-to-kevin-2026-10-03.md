@@ -34,19 +34,28 @@ Thanks for your reply. Everything you agreed to is either done or built and wait
 **Eight decisions before we tag it** (details and evidence in `harness-a12-v3-approval-request.md`; a word each is
 enough):
 
-| # | Decision | Brief description | Our recommendation |
-|---|---|---|---|
-| 1 | Sampling settings the new endpoints don't offer | Nebius lacks `min_p`; Google AI Studio and OpenAI (gpt-4.1-mini) lack both penalties, `top_k` and `min_p`. Each is recorded as a per-model exception, as gpt-4o-mini's is. A5 also gains two new fp8 endpoints (`deepinfra/turbo`, `nebius/fp8`). | Approve |
-| 2 | gemini's fixed `top_k` | Google fixes gemini's `top_k` at 64; the standard is off. The cut could slightly favour gemini on the screen (untested). | Your call: (a) admit gemini with the deviation recorded, or (b) use gpt-4.1-mini as the inexpensive frontier model |
-| 3 | gemma-3-12b reserve | Its only endpoint is bf16, and A5 requires fp8. | Drop it as a reserve |
-| 4 | Seed rule for 32-bit providers | The same per-call seed hash with the top bit cleared, because Google evidently rejects seeds of 2³¹ or more. Only the new profiles use it. | Approve; register in v3.2 (A5) |
-| 5 | New `reasoning-breach` halt | Any sign of reasoning on a chat reply stops that model's directory. The reply never reaches the market, so counts are unchanged. Jev, earlier cohorts and your offline fixtures are exempt. | Approve; register in v3.2 (A5, A12) |
-| 6 | Reasoning-token reporting | All four new providers are recorded as reporting reasoning tokens. This is fail-closed: a missing count halts. | Approve |
-| 7 | Departures from report #19 §6 | Five, listed in the request. The main one: the request side keeps the existing manifest rule, so requests don't change. | Approve as listed |
-| 8 | Screen failure labels | A descriptive file written beside each screen result. It never changes counts or the pass rule. | Approve |
+Where a decision would carve out an exception to the uniform standard, the table also gives a standard-compliant
+option. A5 already allows a setting an endpoint doesn't offer, provided its fixed value is known (documented or
+reported) and equals the standard; otherwise the provider is not used. The compliant options follow that rule.
 
-Decision 2 is the biggest of the eight. Option (a) keeps the roster we agreed; option (b) keeps the sampling
-standard exact, but leaves no Google closed model.
+| # | Decision | Brief description | Carve-out? | Standard-compliant option | Our recommendation |
+|---|---|---|---|---|---|
+| 1 | Sampling settings the new endpoints don't offer | Nebius lacks `min_p`. Google AI Studio and OpenAI (gpt-4.1-mini) lack both penalties, `top_k` and `min_p`. A5 also gains two new fp8 endpoints (`deepinfra/turbo`, `nebius/fp8`); that is not a carve-out. | Yes, if recorded as policy exceptions | Record each as a provider-fixed value, documented and equal to the standard (A5's own rule), and drop any provider whose value can't be documented. **OpenAI:** penalties default to 0 (documented); it applies no top-k or min-p truncation at all, which equals "off" in effect, as for gpt-4o-mini. **Nebius:** qwen stays only if Nebius documents `min_p` as off. No qwen endpoint offers `min_p`, so otherwise qwen is dropped and gemma-3-27b fills the open-weights slot. | The compliant option |
+| 2 | gemini's fixed `top_k` | Google fixes gemini's `top_k` at 64; the standard is off. The cut could slightly favour gemini on the screen (untested). | Yes | (b) Use gpt-4.1-mini as the inexpensive frontier model, under the OpenAI route in row 1. No documented value can make 64 equal "off". The cost: no Google closed model. | Your call. (b) is the standard-compliant option; (a), admitting gemini with the deviation recorded, keeps the roster we agreed |
+| 3 | gemma-3-12b reserve | Its only endpoint is bf16, and A5 requires fp8. | Yes, if kept | Drop it as a reserve. No screened open model has an fp8 endpoint with every setting, other than those already on the roster. | Drop it (compliant) |
+| 4 | Seed rule for 32-bit providers | The same per-call seed hash with the top bit cleared, because Google evidently rejects seeds of 2³¹ or more. | Yes, if only the new profiles use it | Use the int31 rule for every chat model, gpt-4o-mini and gemma-3-27b included, so seeding is uniform. Every model is re-screened under v3 anyway. If gemini is dropped (row 2), keeping the old rule everywhere is also uniform. | Uniform int31 for all chat models (compliant); register in v3.2 (A5) |
+| 5 | New `reasoning-breach` halt | Any sign of reasoning on a chat reply stops that model's directory. The reply never reaches the market, so counts are unchanged. Jev (a declared non-chat condition) and cohorts made before v3 are outside it by definition. | Offline fixture cohorts are exempt | Check fixture cohorts too. Your test fixtures' scripted replies would then carry `reasoning_present: false` and `reasoning_tokens: 0`. | Approve; register in v3.2 (A5, A12). Fixture checking is your choice: it costs a small fixture update but makes the check uniform |
+| 6 | Reasoning-token reporting | All four new providers are recorded as reporting reasoning tokens. This is fail-closed: a missing count halts. | No | — | Approve |
+| 7 | Departures from report #19 §6 | Five, listed in the request. The main one: the request side keeps the existing manifest rule, so requests don't change. That rule's only exception route (an approved `not_sendable_reason`) is used by no model on the v3 roster. | No | — | Approve as listed |
+| 8 | Screen failure labels | A descriptive file written beside each screen result. It never changes counts or the pass rule. | No | — | Approve |
+
+**If you take every standard-compliant option, the roster is:**
+- gpt-4o-mini, gemma-3-27b and Jev, as now;
+- llama-3.3-70b;
+- qwen, provided Nebius documents `min_p` as off;
+- gpt-4.1-mini as the inexpensive frontier model.
+
+There would be no gemini and no gemma-3-12b, and every chat model would run under one seed rule and one halt.
 
 **After your answers,** we apply them, re-pin with a fresh security review, and run the live preflight at both
 temperatures (under $0.10). Then we merge, tag `harness-a12-v3` and send the re-pin document, and you can switch over

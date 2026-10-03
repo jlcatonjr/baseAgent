@@ -47,7 +47,14 @@ one-word answer per item is enough. Nothing changes the prompts, the parser or t
 Each is recorded as a policy exception for that model only, as gpt-4o-mini's R18 is. Separately, llama, qwen and
 gpt-4.1-mini have no reasoning setting at their endpoints, so each carries a recorded "reasoning: none" entry, as the
 current models do; these need your approval too.
-*Recommendation: approve.* Two related points:
+*Standard-compliant option (recommended):* record each as a provider-fixed value, documented and equal to the
+standard (A5's own rule), not as a policy exception, and drop any provider whose value can't be documented.
+- **OpenAI:** penalties default to 0 (documented). OpenAI applies no top-k or min-p truncation, which equals "off" in
+  effect, as for gpt-4o-mini.
+- **Nebius:** qwen stays only if Nebius documents `min_p` as off. No qwen endpoint offers `min_p`, so otherwise qwen
+  is dropped and gemma-3-27b fills the open-weights slot.
+
+Two related points:
 - A5's wording says the OpenAI exception covers "every OpenAI-hosted model", but the rule as built covers only the
   named model, so gpt-4.1-mini needs its own.
 - A5 names only DeepInfra's fp8 endpoints. `deepinfra/turbo` (fp8) and `nebius/fp8` would be added.
@@ -62,18 +69,23 @@ current models do; these need your approval too.
   - **(a)** admit gemini with the deviation recorded (A5, limitations), or
   - **(b)** use gpt-4.1-mini as the inexpensive frontier model. Note that this leaves no Google closed model.
 
+*Standard-compliant option:* (b). No documented value can make 64 equal "off".
 *Recommendation: your call.* (a) keeps the roster as agreed; (b) keeps the standard exact.
 
 **3. gemma-3-12b (reserve) has no fp8 endpoint.** Its only endpoint is DeepInfra bf16, and A5 requires fp8.
-*Recommendation: drop it as a reserve,* unless you want a declared precision exception. It is not in the manifest.
+*Recommendation (standard-compliant): drop it as a reserve.* Keeping it would need a declared precision exception.
+It is not in the manifest.
 
 **4. A seed rule for providers that take 32-bit seeds.**
 - **The rule:** `call-identity-v1-int31` is the same per-call identity hash with the top bit cleared.
-- **Who uses it:** every new profile. The existing profiles keep their seeds.
+- **Who uses it:** as built, every new profile; the existing profiles keep their seeds. That leaves two seed rules
+  in one roster.
 - **Why it still meets A5:** A5's wording ("a seed per call, a hash of the run seed, the trader, the period and the
   call number") holds. The rule is recorded as equivalent in the manifest check.
 
-*Recommendation: approve,* and register it in spec v3.2 (A5).
+*Standard-compliant option (recommended):* use the int31 rule for every chat model, gpt-4o-mini and gemma-3-27b
+included, so seeding is uniform. Every model is re-screened under v3 anyway. If gemini is dropped (item 2), keeping
+the old rule everywhere is also uniform. Register the rule in spec v3.2 (A5).
 
 **5. A new halt, `reasoning-breach` (register in spec v3.2, A5 and A12).**
 - **What trips it,** on any chat reply in a v3 cohort:
@@ -91,7 +103,12 @@ current models do; these need your approval too.
   - cohorts made before v3;
   - offline fixture cohorts, so your v13 tests need no new fields.
 
-*Recommendation: approve.*
+Jev (a declared non-chat condition) and pre-v3 cohorts are outside the check by definition. The fixture exemption is
+a carve-out.
+*Standard-compliant option:* check fixture cohorts too. Your fixtures' scripted replies would then carry
+`reasoning_present: false` and `reasoning_tokens: 0`.
+*Recommendation: approve the halt.* Fixture checking is your choice: it costs a small fixture update but makes the
+check uniform.
 
 **6. Which providers report reasoning tokens.** All four new providers are recorded as reporting them, which is
 fail-closed: a missing count halts. No provider is exempted, so nothing switches the check off.
