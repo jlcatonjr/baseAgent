@@ -99,6 +99,23 @@ export const RETIRED_NOTE = (key) => `note: ${key} (${canonicalSubstrate(key)}) 
   + `P0-RETIRE-JSWORLD): it runs the shared host-side JS world (report #17), a single-implementation control, not its `
   + `language. Kept for historical comparison; running it because it was requested explicitly.`;
 
+// Accuracy labels (battery-wave-launch step 1(b), 2026-10-02; P0-SEC condition 7). Stamped on every paid_cell.mjs row
+// (appended after the existing fields) and recorded in launch_wave.mjs's run manifest (gate G7), from ONE definition:
+//   accuracy_source  WHO supplied the rule pick the accuracy is scored against:
+//     host-computed   wasm-actuator: the host-side JS world computes the decision and its optimal set;
+//     port-reported   native, wasm-cmd, python-askline: the port prints the rule pick on the ASK line (" rule <k>");
+//     guest-reported  wasm-inguest (incl. js-guest, endojs-guest): the guest component supplies it over decider.ask.
+//   The scoring itself is host-side in every case (wasm/demo/decision-accuracy.mjs); a port or guest that misreports
+//   its rule pick moves the score. Under T0 the ports and guests are trusted code.
+//   accuracy_basis   schelling: rule agreement, labelled provisional (the scoring rule is pending Kevin and John);
+//                    other seams: the accuracy_kind ("rule" | "take", wasm/demo/decision-accuracy.mjs ACCURACY_KIND).
+export const ACCURACY_SOURCE_BY_KIND = Object.freeze({
+  "native": "port-reported", "wasm-cmd": "port-reported", "wasm-inguest": "guest-reported", "wasm-actuator": "host-computed",
+});
+export const SCHELLING_ACCURACY_BASIS = "rule-agreement (provisional; scoring rule pending Kevin/John)";
+export const accuracySource = (kind) => (Object.hasOwn(ACCURACY_SOURCE_BY_KIND, kind ?? "") ? ACCURACY_SOURCE_BY_KIND[kind] : null);
+export const accuracyBasis = (seam, accuracyKind) => (seam === "schelling" ? SCHELLING_ACCURACY_BASIS : (accuracyKind ?? null));
+
 // -> { key, canonical, alias, kind, spec } for a CLI substrate key, or null when the key is unknown.
 export function resolveSubstrate(key) {
   const canonical = canonicalSubstrate(key);

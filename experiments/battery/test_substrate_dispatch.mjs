@@ -161,7 +161,10 @@ try {
   ok(a && b && strip(a) === strip(b) && a.error === null && a.calls > 0, "alias c-wasm == c-wasm-actuator");
   const n = cell(["--substrate", "c-native", "--seam", "schelling", "--seed", "1", "--ticks", "10"]).row;
   ok(n && JSON.stringify(Object.keys(n).slice(0, HIST.length)) === JSON.stringify(HIST), "c-native: historical field order preserved");
-  ok(n && JSON.stringify(Object.keys(n).slice(HIST.length)) === JSON.stringify(["substrate_kind", "stub_backend", "stub_prompt", "unsettled"]) && n.substrate_kind === "native", "c-native: stamps appended");
+  // the P0-NAMES stamps follow the historical fields in order; later appended fields (accuracy_source/accuracy_basis,
+  // battery-wave-launch 1(b); others may follow) come after them, so only the prefix is asserted
+  ok(n && JSON.stringify(Object.keys(n).slice(HIST.length, HIST.length + 4)) === JSON.stringify(["substrate_kind", "stub_backend", "stub_prompt", "unsettled"])
+    && n.substrate_kind === "native" && n.accuracy_source === "port-reported", "c-native: stamps appended");
   console.log(`alias  c-wasm: calls=${a && a.calls} metric=${a && a.metric} | c-wasm-actuator: calls=${b && b.calls} metric=${b && b.metric} | c-native: calls=${n && n.calls} metric=${n && n.metric}`);
 
   // ---- 7. manifest == substrate_keys.mjs (single source of truth) -----------------------------------------------------

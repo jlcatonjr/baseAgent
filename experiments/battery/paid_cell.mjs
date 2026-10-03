@@ -32,7 +32,7 @@ import { makeLedger, makeBackend, BATTERY_MODELS, maxCallReserveUSD } from "./op
 import { runWasmCell, assertCdaSeamStrategy } from "./wasm_cell.mjs";
 import { ACCURACY_KIND } from "../../wasm/demo/decision-accuracy.mjs";
 import { existsSync, readFileSync } from "node:fs";
-import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric, RETIRED_NOTE } from "./substrate_keys.mjs";
+import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric, RETIRED_NOTE, accuracySource, accuracyBasis } from "./substrate_keys.mjs";
 import { stubModeFromEnv, makeStubBackend } from "./stub_backend.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -137,7 +137,7 @@ try {
     const pre = reg.pre.map((p) => (p.includes("/") ? resolve(ROOT, p) : p));
     const r = await na.runNativeAugmented(cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
     result = { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
-               accN: r.accN, agree: r.agree, chanceSum: r.chanceSum };
+               accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, endLines: r.endLines };
   }
 } catch (e) { result = { error: String(e).slice(0, 120) }; }
 
@@ -199,6 +199,13 @@ console.log(JSON.stringify({
   unsettled: ledger.unsettled,   // unrounded: rounding must never shrink a charge
   ...(MAX_RESERVE !== null ? { reserve_basis: { max_body_bytes: +MAX_BODY_BYTES, max_call_reserve_usd: +MAX_RESERVE.toFixed(10),
                                                 per_cell_cap: PERCELL, cap_usd: CAP } } : {}),
+  // Accuracy labels (battery-wave-launch 1(b); substrate_keys.mjs accuracySource/accuracyBasis), appended last: who
+  // supplied the rule pick (host-computed | port-reported | guest-reported) and the scoring basis (schelling: rule
+  // agreement, provisional; else accuracy_kind).
+  accuracy_source: accuracySource(KIND), accuracy_basis: accuracyBasis(SEAM, accuracy_kind),
+  // native / wasm-cmd: stdout is the ASK channel, so a port could print a second (fake) END line; the metric is the LAST
+  // END line's (native_augmented_host.mjs) and a row whose port printed more than one is flagged (absent otherwise).
+  ...(result.endLines > 1 ? { anomaly: { end_lines: result.endLines } } : {}),
 }));
 
 // --- WASM (string-ABI guest via the node host) ---------------------------------------------------
@@ -228,7 +235,7 @@ async function runCmd(spec) {
   } else { bin = process.execPath; argv = [resolve(HERE, "wasi_cmd_runner.mjs"), wasm, ...tail]; }
   const r = await na.runNativeAugmented(bin, argv, backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
   return { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
-           accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, exitCode: r.code,
+           accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, exitCode: r.code, endLines: r.endLines,
            ...(r.code !== 0 ? { error: `wasm-cmd exit ${r.code}` } : {}) };
 }
 

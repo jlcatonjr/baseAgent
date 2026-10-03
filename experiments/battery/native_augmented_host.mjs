@@ -9,7 +9,8 @@
 //
 // Protocol (see ports/c/core/ba_augmented.h):
 //   binary -> host:  "ASK <n>"                     host -> binary: "<idx>\n"  (0<=idx<n, or -1 => rule)
-//   binary -> host:  "END seg0=<f> segF=<f>"       (final metrics; other stdout is idle in this mode)
+//   binary -> host:  "END seg0=<f> segF=<f>"       (final metrics; other stdout is idle in this mode; if a port prints
+//                                                   several, the LAST one is used and out.endLines counts them)
 //   The rich-context and described ASK lines end with " rule <k>" (the rule's own pick). The host strips it
 //   before building the prompt (the LLM never sees it) and uses it only to score accuracy
 //   (wasm/demo/decision-accuracy.mjs). A binary built before the suffix existed simply scores no accuracy.
@@ -22,6 +23,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { newAccuracy, scoreDecision } from "../../wasm/demo/decision-accuracy.mjs";
 import { PYTHON_ASKLINE_AUGMENTED } from "./python_askline_registry.mjs";
+import { scrubEnv } from "./env_safety.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -337,10 +339,10 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
   return new Promise((res, rej) => {
     // P0-SEC condition 4 (F1): a native port needs no credentials. Never hand it OpenRouter or other key/secret
     // variables from the host environment (the native binary runs outside any WASM sandbox).
-    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/(openrouter|api[_-]?key|secret|token|password)/i.test(k)));
+    const env = scrubEnv(process.env);   // env_safety.mjs SECRET_NAME_RE (the same regex as before)
     const child = spawn(bin, [...args, "--augmented"], { stdio: ["pipe", "pipe", "inherit"], env });
     const rl = createInterface({ input: child.stdout });
-    const out = { code: null, asks: 0, accepted: 0, fallbacks: 0, malformed: 0, observerErrors: 0, metrics: {}, captures: [], ...newAccuracy() };
+    const out = { code: null, asks: 0, accepted: 0, fallbacks: 0, malformed: 0, observerErrors: 0, metrics: {}, captures: [], endLines: 0, ...newAccuracy() };
     const notify = (name, ...a) => { const fn = observe && observe[name]; if (typeof fn !== "function") return; try { fn.apply(observe, a); } catch { out.observerErrors++; } };
     rl.on("line", (line) => {
       if (line.startsWith("ASK ")) {
@@ -349,8 +351,11 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
         notify("ask", line, prompt, idx);
         child.stdin.write(idx + "\n");
       } else if (line.startsWith("END ")) {
+        // stdout is the ASK channel, so a port can print more than one END line (under T0 the ports are trusted).
+        // The metrics are the LAST END line's alone; out.endLines counts them (paid_cell.mjs flags > 1 as an anomaly).
         notify("end", line);
-        parseEndMetrics(line, out.metrics);
+        out.endLines++;
+        out.metrics = parseEndMetrics(line, {});
       }
     });
     child.on("error", rej);
