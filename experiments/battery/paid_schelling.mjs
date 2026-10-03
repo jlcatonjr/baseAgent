@@ -120,7 +120,11 @@ const STUB = flag("stub", null);
 if (STUB !== null && !STUB_KINDS.includes(STUB)) refuse(`--stub must be ${STUB_KINDS.join("|")}`);
 if (STUB === null && process.env[STUB_ENV]) refuse(`${STUB_ENV} is set but this is a LIVE run; unset it, or pass --stub <kind> for a zero-spend pool`);
 if (STUB !== null && Object.keys(process.env).some((k) => /openrouter/i.test(k))) refuse("--stub with an OpenRouter-named env var present; unset it for a stub pool");
-const CHILD_ENV = (() => { const e = { ...process.env }; delete e[STUB_ENV]; if (STUB !== null) e[STUB_ENV] = STUB; return e; })();
+// P0-SEC condition 4 (F1): children never inherit an OpenRouter key from the launching shell; paid_cell reads it
+// from .env. Only an explicit BATTERY_ALLOW_ENV_KEY=1 lets an env key through (readKey honours the same opt-in).
+const CHILD_ENV = (() => { const e = { ...process.env }; delete e[STUB_ENV]; if (STUB !== null) e[STUB_ENV] = STUB;
+  if (process.env.BATTERY_ALLOW_ENV_KEY !== "1") for (const k of Object.keys(e)) if (/openrouter/i.test(k)) delete e[k];
+  return e; })();
 const TEST_CHILD_ENV = "BATTERY_PAID_TEST_CHILD";
 const TEST_CHILD_KINDS = ["hang", "crash", "spawn-error", "unsettled"];
 const TEST_CHILD = process.env[TEST_CHILD_ENV] || null;

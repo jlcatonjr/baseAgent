@@ -335,7 +335,10 @@ export function parseEndMetrics(line, metrics = {}) {
 // mediation loop (the reply is still written).
 export function runNativeAugmented(bin, args, backend, { toolMode = "tool", promptMode = "rich", capture = false, contentless = false, observe = null } = {}) {
   return new Promise((res, rej) => {
-    const child = spawn(bin, [...args, "--augmented"], { stdio: ["pipe", "pipe", "inherit"] });
+    // P0-SEC condition 4 (F1): a native port needs no credentials. Never hand it OpenRouter or other key/secret
+    // variables from the host environment (the native binary runs outside any WASM sandbox).
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/(openrouter|api[_-]?key|secret|token|password)/i.test(k)));
+    const child = spawn(bin, [...args, "--augmented"], { stdio: ["pipe", "pipe", "inherit"], env });
     const rl = createInterface({ input: child.stdout });
     const out = { code: null, asks: 0, accepted: 0, fallbacks: 0, malformed: 0, observerErrors: 0, metrics: {}, captures: [], ...newAccuracy() };
     const notify = (name, ...a) => { const fn = observe && observe[name]; if (typeof fn !== "function") return; try { fn.apply(observe, a); } catch { out.observerErrors++; } };
