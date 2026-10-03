@@ -6,6 +6,15 @@ The A0 note below covers them.*
 
 Hi Kevin (cc John),
 
+**In brief:**
+- **Report #18 is released** as you asked, with a note for your A0 log. llama's official screens agree in direction
+  with its nearest analogue.
+- **Thanks for v3.1 and the re-pin.** An approval request for the next tag (`harness-a12-v3`) comes to you before
+  it is cut.
+- **WebAssembly:** the models of all six languages now run inside WebAssembly and are certified against their native
+  ports. A paid re-run waits on a budget.
+- **Other work under way** is listed at the end, including a few scoring questions coming to you both.
+
 **Report #18 is released, as you asked.**
 - **The report:** `Projects/LLMWorkflowReliabilityABM/18-framing-answer-cap-substudy.md`. Its data is in
   `experiments/battery/framing_substudy/released/`. Every file matches the hashes we committed while it was sealed.
