@@ -53,8 +53,24 @@ def _kevins_classify_reply():
 CLASSIFY = _kevins_classify_reply()
 
 
+# The shared fixture's bytes are PINNED, fail-closed. experiments/battery/test_failure_labels.mjs (main, P4's JS port)
+# pins the SAME sha256 over the SAME bytes, so both languages are held to one hand-labelled fixture: the P4
+# cross-language substitute for running one test against both implementations. Changing the fixture means re-pinning
+# it in BOTH files together.
+SHARED_SHA256 = 'd0a5814a65eb1e0d12e6c9820953985afff252cb96e15878b63b104fdb5c624e'
+
+
+def _shared_raw():
+    raw = SHARED.read_bytes()
+    got = hashlib.sha256(raw).hexdigest()
+    if got != SHARED_SHA256:                     # fail closed: no shared-fixture test runs on unpinned bytes
+        pytest.fail(f'{SHARED} hashes to {got}, not the pinned {SHARED_SHA256} (also pinned in '
+                    'experiments/battery/test_failure_labels.mjs); re-pin both together or restore the fixture')
+    return raw
+
+
 def _shared():
-    return json.loads(SHARED.read_text())['cases']
+    return json.loads(_shared_raw())['cases']
 
 
 def _explore():
@@ -92,6 +108,11 @@ def test_the_unusable_set_is_classify_replys():
 
 
 # ------------------------------------------------------------------------------------------------ the shared fixture
+def test_the_shared_fixture_bytes_are_pinned():
+    """Same pin as experiments/battery/test_failure_labels.mjs: both languages test the same bytes (P4)."""
+    assert hashlib.sha256(_shared_raw()).hexdigest() == SHARED_SHA256
+
+
 def test_the_shared_fixture_is_hand_labelled_and_matches():
     cases = _shared()
     assert len(cases) >= 25
@@ -107,7 +128,7 @@ def test_the_shared_fixture_covers_every_label_and_base():
     assert {c['label'] for c in cases if c['label']} == set(FL.LABELS)
     assert {c['base'] for c in cases if c['base']} == set(FL.BASES)
     assert any(c['base'] is None for c in cases)
-    assert json.loads(SHARED.read_text())['precedence'][0] == FL.LABELS[0]
+    assert json.loads(_shared_raw())['precedence'][0] == FL.LABELS[0]
 
 
 def test_the_quoted_exploratory_examples():
