@@ -39,6 +39,7 @@
     "policy_exceptions": {"type": "array", "items": {"$ref": "#/$defs/exception"}},
     "allowed_exceptions": {"$ref": "#/$defs/policy"},
     "modeler_blessing": {"type": "array", "items": {"$ref": "#/$defs/blessing"}},
+    "reasoning_reporting": {"type": "array", "items": {"$ref": "#/$defs/reasoning_reporting"}},
     "coverage": {
       "type": "object",
       "properties": {
@@ -172,6 +173,27 @@
           "propertyNames": {"$ref": "#/$defs/parameter"},
           "additionalProperties": {"$ref": "#/$defs/conditions"}
         }
+      }
+    },
+    "reasoning_reporting": {
+      "type": "object",
+      "required": ["provider_name", "reports_reasoning_tokens", "evidence", "approver", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "provider_name": {"$ref": "#/$defs/text"},
+        "reports_reasoning_tokens": {"type": "boolean"},
+        "evidence": {
+          "type": "object",
+          "required": ["path", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "path": {"$ref": "#/$defs/text"},
+            "sha256": {"$ref": "#/$defs/sha256"}
+          }
+        },
+        "approver": {"$ref": "#/$defs/text"},
+        "date": {"$ref": "#/$defs/date"},
+        "note": {"type": "string"}
       }
     },
     "blessing": {

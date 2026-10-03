@@ -592,3 +592,100 @@ def test_uniformity_reexports_the_manifest_checker():
     for n in ("check_manifest", "assert_session", "load_manifest", "UniformityError", "STANDARD_PARAMS",
               "MANIFEST_SCHEMA"):
         assert getattr(U, n) is getattr(UM, n)
+
+
+# ------------------------------------------------------------------------------------------ reasoning contract (P3)
+LLAMA_FILE = "meta-llama__llama-3.1-8b-instruct.endpoints.json"
+
+
+def _mark_llama_mandatory(manifest, tmp_path, where="endpoint", mandatory=True):
+    """Copy the snapshots, mark reasoning mandatory on llama's pinned deepinfra/fp8 endpoint (or on the model), and
+    re-pin both llama entries (snapshot sha256 and the digests rebuilt from the edited snapshot)."""
+    d = tmp_path / "snaps"
+    d.mkdir()
+    for f in OR.SNAPSHOT_DIR.glob("*.endpoints.json"):
+        shutil.copy(f, d / f.name)
+    snap = json.loads((d / LLAMA_FILE).read_text())
+    data = OR.snapshot_data(snap)
+    target = OR.pinned_endpoint(data, "deepinfra/fp8") if where == "endpoint" else data
+    target["reasoning"] = {"mandatory": mandatory}
+    raw = json.dumps(snap).encode()
+    (d / LLAMA_FILE).write_bytes(raw)
+    for cond in ("core", "t0"):
+        e = _entry(manifest, cond=cond)
+        e["snapshot"]["sha256"] = hashlib.sha256(raw).hexdigest()
+        be = OR.ChatBackend.from_profile(e["profile"], key=None, transport=UM._refusing_transport,
+                                         endpoint_snapshot=json.loads(raw))
+        e["params_digest"], e["context_digest"] = be.params_digest, be.context_digest
+    return d
+
+
+@pytest.mark.parametrize("where", ["endpoint", "model"])
+def test_provider_fixed_reasoning_none_refused_when_mandatory(manifest, tmp_path, where):
+    d = _mark_llama_mandatory(manifest, tmp_path, where=where)
+    fs = failures(manifest, snapshots_dir=d)
+    for cond in ("core", "t0"):
+        assert has(fs, f"llama-3.1-8b/{cond}", "provider-fixed 'none'", "mandatory")
+    assert not has(fs, "mistral-nemo")                                    # other entries are untouched
+
+
+def test_reasoning_not_mandatory_passes(manifest, tmp_path):
+    d = _mark_llama_mandatory(manifest, tmp_path, mandatory=False)
+    assert failures(manifest, snapshots_dir=d) == []
+
+
+def _row(**over):
+    r = {"provider_name": "DeepInfra", "reports_reasoning_tokens": False,
+         "evidence": {"path": "experiments/harness/evidence/probe.json", "sha256": "a" * 64},
+         "approver": "Jim", "date": "2026-10-02", "note": "probe"}
+    r.update(over)
+    return r
+
+
+def test_committed_manifest_has_no_reasoning_reporting_yet(manifest):
+    assert "reasoning_reporting" not in manifest                          # rows come after the paid probe
+
+
+def test_reasoning_reporting_accepts_well_formed_rows(manifest):
+    manifest["reasoning_reporting"] = [_row(), _row(provider_name="OpenAI", reports_reasoning_tokens=True)]
+    assert failures(manifest) == []
+    manifest["reasoning_reporting"] = []
+    assert failures(manifest) == []
+
+
+@pytest.mark.parametrize("over,why", [
+    ({"provider_name": "Nebius"}, "is not the snapshot provider_name of any entry"),
+    ({"provider_name": ""}, "'provider_name' is required"),
+    ({"reports_reasoning_tokens": 0}, "'reports_reasoning_tokens' must be true or false"),
+    ({"reports_reasoning_tokens": "false"}, "'reports_reasoning_tokens' must be true or false"),
+    ({"evidence": {"path": "", "sha256": "a" * 64}}, "'path' must be a non-empty string"),
+    ({"evidence": {"path": "x", "sha256": "A" * 64}}, "'sha256' must be a sha256 hex digest"),
+    ({"evidence": {"path": "x", "sha256": "a" * 64, "url": "y"}}, "unknown key(s) ['url']"),
+    ({"evidence": "x"}, "evidence: must be an object"),
+    ({"approver": " "}, "'approver' is required"),
+    ({"date": "2 Oct"}, "'date' must be an ISO date"),
+    ({"extra": 1}, "unknown key(s) ['extra']"),
+])
+def test_reasoning_reporting_rejects_malformed_rows(manifest, over, why):
+    manifest["reasoning_reporting"] = [_row(**over)]
+    assert has(failures(manifest), "reasoning_reporting[0]", why)
+
+
+def test_reasoning_reporting_rejects_duplicates_and_non_list(manifest):
+    manifest["reasoning_reporting"] = [_row(), _row(reports_reasoning_tokens=True)]
+    assert has(failures(manifest), "reasoning_reporting[1]", "duplicate provider_name 'DeepInfra'")
+    manifest["reasoning_reporting"] = {"DeepInfra": False}
+    assert has(failures(manifest), "reasoning_reporting: must be a list")
+
+
+def test_reports_reasoning_tokens_is_fail_closed(manifest):
+    assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True     # no table: treated as reporting
+    manifest["reasoning_reporting"] = [_row(), _row(provider_name="OpenAI", reports_reasoning_tokens=True)]
+    assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is False
+    assert UM.reports_reasoning_tokens(manifest, "OpenAI") is True
+    assert UM.reports_reasoning_tokens(manifest, "Nebius") is True        # no row: treated as reporting
+    manifest["reasoning_reporting"] = [_row(), _row()]                    # ambiguous: reporting
+    assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True
+    manifest["reasoning_reporting"] = [_row(reports_reasoning_tokens=0)]  # malformed: reporting
+    assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True
+    assert UM.reports_reasoning_tokens(None, "DeepInfra") is True

@@ -33,8 +33,8 @@ import re
 from augment.backends.openrouter import (SNAPSHOT_DIR, BackendError, ChatBackend, JevBackend, ProfileMismatch,
                                          canonical_json, pinned_endpoint, snapshot_data)
 
-__all__ = ["check_manifest", "assert_session", "load_manifest", "policy_sha256", "UniformityError",
-           "STANDARD_PARAMS", "MANIFEST_SCHEMA"]
+__all__ = ["check_manifest", "assert_session", "load_manifest", "policy_sha256", "reports_reasoning_tokens",
+           "UniformityError", "STANDARD_PARAMS", "MANIFEST_SCHEMA"]
 
 MANIFEST_SCHEMA = "baseagent.llm-uniformity/v1"
 # The full standard set (R1): every condition must give exactly these parameters.
@@ -46,7 +46,7 @@ _ENDPOINT_NAMES = {"seed_policy": ("seed",), "reasoning": ("reasoning", "include
 _UNKNOWN = ("unknown", "", None)
 
 _TOP_KEYS = frozenset({"schema", "note", "standard", "precision", "models", "provider_fixed", "policy_exceptions",
-                       "allowed_exceptions", "modeler_blessing", "coverage"})
+                       "allowed_exceptions", "modeler_blessing", "coverage", "reasoning_reporting"})
 _STANDARD_KEYS = frozenset({"provisional", "decided_by", "note", "ga_decided", "conditions"})
 _ENTRY_KEYS = frozenset({"model", "condition", "backend", "slug", "endpoint", "open_weights", "snapshot",
                          "profile", "params_digest", "context_digest", "note"})
@@ -58,6 +58,8 @@ _BLESS_KEYS = frozenset({"parameter", "value", "blessed_by", "date", "note"})
 _PRECISION_KEYS = frozenset({"open_weights", "note"})
 _POLICY_KEYS = frozenset({"note", "approver", "date", "rules", "condition_scoped"})
 _RULE_KEYS = frozenset({"parameter", "provider_name", "slug_rule", "decision"})
+_REPORTING_KEYS = frozenset({"provider_name", "reports_reasoning_tokens", "evidence", "approver", "date", "note"})
+_EVIDENCE_KEYS = frozenset({"path", "sha256"})
 _BACKENDS = {"chat": ChatBackend, "jev": JevBackend}
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 # A slug rule is a vendor prefix ("anthropic/") or one exact slug ("openai/gpt-4o-mini"): never a bare wildcard.
@@ -242,6 +244,68 @@ def _exception_allows(policy: dict, par: str, provider_name, slug) -> bool:
     return False
 
 
+# ------------------------------------------------------------------------------------------ reasoning contract
+def _reasoning_mandatory(ep: dict, data: dict) -> bool:
+    """True when the snapshot marks reasoning mandatory, on the pinned endpoint or on the model: the same notion as
+    `ChatBackend.check_profile` (openrouter.py), which refuses a profile that SENDS reasoning off in that case."""
+    return any(isinstance(x.get("reasoning"), dict) and bool(x["reasoning"].get("mandatory")) for x in (ep, data))
+
+
+def _check_reasoning_reporting(manifest: dict, provider_names: set, fail) -> None:
+    """The optional `reasoning_reporting` table (P3 harness-a12-v3): which providers report `reasoning_tokens`.
+
+    Each row is {'provider_name' (a pinned endpoint's snapshot `provider_name` used by some entry),
+    'reports_reasoning_tokens' (bool), 'evidence': {'path', 'sha256' (64 hex)}, 'approver', 'date' (ISO), 'note'?}.
+    A row switches part of the reasoning halt off (a missing count is then tolerated), so it is operator-approved
+    data; an unknown or duplicate provider_name fails. Absent table: every provider counts as reporting."""
+    if "reasoning_reporting" not in manifest:
+        return
+    rows = manifest["reasoning_reporting"]
+    if not isinstance(rows, list):
+        fail("reasoning_reporting: must be a list")
+        return
+    seen: set = set()
+    for i, r in enumerate(rows):
+        where = f"reasoning_reporting[{i}]"
+        if not _unknown_keys(r, _REPORTING_KEYS, where, fail):
+            continue
+        name = r.get("provider_name")
+        if not _nonempty(name):
+            fail(f"{where}: 'provider_name' is required (a snapshot provider_name)")
+        elif name in seen:
+            fail(f"{where}: duplicate provider_name {name!r}")
+        else:
+            seen.add(name)
+            if name not in provider_names:
+                fail(f"{where}: provider_name {name!r} is not the snapshot provider_name of any entry's pinned "
+                     f"endpoint ({sorted(n for n in provider_names if isinstance(n, str))})")
+        if not isinstance(r.get("reports_reasoning_tokens"), bool):
+            fail(f"{where}: 'reports_reasoning_tokens' must be true or false")
+        ev = r.get("evidence")
+        if _unknown_keys(ev, _EVIDENCE_KEYS, f"{where}.evidence", fail):
+            if not _nonempty(ev.get("path")):
+                fail(f"{where}.evidence: 'path' must be a non-empty string")
+            if not isinstance(ev.get("sha256"), str) or not _HEX64.match(ev["sha256"]):
+                fail(f"{where}.evidence: 'sha256' must be a sha256 hex digest")
+        if not _nonempty(r.get("approver")):
+            fail(f"{where}: 'approver' is required")
+        if not _date_ok(r.get("date")):
+            fail(f"{where}: 'date' must be an ISO date")
+
+
+def reports_reasoning_tokens(manifest: dict, provider_name) -> bool:
+    """Whether `provider_name` reports `reasoning_tokens`, per the manifest's `reasoning_reporting` table.
+
+    Fail-closed: True (the provider is treated as reporting, so a missing count halts later) unless exactly one row
+    names the provider and its `reports_reasoning_tokens` is literally false. It does not re-validate the table:
+    run `check_manifest` first."""
+    rows = manifest.get("reasoning_reporting") if isinstance(manifest, dict) else None
+    if not isinstance(rows, list):
+        return True
+    hits = [r for r in rows if isinstance(r, dict) and r.get("provider_name") == provider_name]
+    return not (len(hits) == 1 and hits[0].get("reports_reasoning_tokens") is False)
+
+
 # ------------------------------------------------------------------------------------------ sections
 def _check_standard(manifest: dict, fail) -> "tuple[dict, list]":
     """(conditions {name: parameter set}, ga_decided) from `standard`; each condition must be the FULL set (R1)."""
@@ -407,8 +471,14 @@ def _load_entry_snapshot(m: dict, where: str, snapshots_dir: pathlib.Path, fail)
         return None
 
 
-def _check_params(m: dict, where: str, be, cset: dict, ep: dict, ctx: dict, fail) -> None:
-    """Every standard parameter is sent at the standard value, provider-fixed at it, or an allowed exception."""
+def _check_params(m: dict, where: str, be, cset: dict, ep: dict, ctx: dict, fail, *, mandatory: bool = False) -> None:
+    """Every standard parameter is sent at the standard value, provider-fixed at it, or an allowed exception.
+
+    The reasoning rows here ARE the request side of the reasoning contract (report #19 §6.1 as implemented in P3
+    harness-a12-v3, with no request change): a profile that sends no reasoning setting needs a `provider_fixed`
+    reasoning row, which is stale while the endpoint accepts a reasoning setting unless it carries an approved
+    `not_sendable_reason` (`_index_fixed`, N1). `mandatory` (the snapshot marks reasoning mandatory) refuses a
+    provider-fixed reasoning "none": the provider cannot fix off what it requires on."""
     profile, endpoint, slug, cond = m["profile"], m.get("endpoint"), m.get("slug"), m.get("condition")
     sup = set(ep.get("supported_parameters") or [])
     provider_name = ep.get("provider_name")
@@ -434,6 +504,9 @@ def _check_params(m: dict, where: str, be, cset: dict, ep: dict, ctx: dict, fail
             if not _same(fx.get("value"), std_v):
                 fail(f"{where}: provider-fixed {par} = {fx.get('value')!r} != the standard {std_v!r} "
                      "(does not conform: substitute the model)")
+            if par == "reasoning" and mandatory and _same(fx.get("value"), "none"):
+                fail(f"{where}: reasoning is recorded as provider-fixed 'none' but the snapshot marks reasoning "
+                     f"mandatory for {endpoint} (contradictory: substitute the model)")
             names = _ENDPOINT_NAMES.get(par, (par,))
             if any(n in sup for n in names) and not _nonempty(fx.get("not_sendable_reason")):
                 fail(f"{where}: {par} is recorded as provider-fixed but {endpoint} accepts it "
@@ -497,12 +570,13 @@ def _check_entry(i: int, m, ctx: dict, fail) -> None:
     except ProfileMismatch as exc:
         fail(f"{where}: {exc}")
         return
+    ctx["provider_names"].add(ep.get("provider_name"))
     want_q = ctx["want_q"]
     if m.get("open_weights") is True and (want_q is None or ep.get("quantization") != want_q):
         fail(f"{where}: open-weights quantization {ep.get('quantization')!r} != required {want_q!r} (R2)")
     if cset is None:
         return
-    _check_params(m, where, be, cset, ep, ctx, fail)
+    _check_params(m, where, be, cset, ep, ctx, fail, mandatory=_reasoning_mandatory(ep, snapshot_data(snapshot)))
 
 
 # ------------------------------------------------------------------------------------------ X4 manifest
@@ -536,6 +610,10 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
       * a `provider_fixed` entry for a parameter the profile sends, or for one the endpoint accepts without a
         `not_sendable_reason`, is contradictory/stale and fails; a `not_sendable_reason` row needs an `approver` and
         an ISO `date` (N1); an entry matching no model entry within its scope fails;
+      * a `provider_fixed` reasoning "none" for an endpoint whose snapshot marks reasoning mandatory fails;
+      * the optional `reasoning_reporting` table: rows {provider_name, reports_reasoning_tokens (bool),
+        evidence {path, sha256}, approver, date (ISO), note?}; each provider_name must be some entry's pinned
+        endpoint snapshot `provider_name`, and appear once (see `reports_reasoning_tokens`, fail-closed);
       * a GA-decided parameter (`standard.ga_decided`) needs a `modeler_blessing` for its standard value; a
         blessing for anything else fails.
     """
@@ -554,7 +632,7 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
 
     conditions, ga_decided = _check_standard(manifest, fail)
     ctx = {"conditions": conditions, "ga_decided": ga_decided, "want_q": _check_precision(manifest, fail),
-           "snapshots_dir": pathlib.Path(snapshots_dir), "seen": set(), "used_fixed": set()}
+           "snapshots_dir": pathlib.Path(snapshots_dir), "seen": set(), "used_fixed": set(), "provider_names": set()}
     ctx["fixed_idx"] = _index_fixed(manifest, conditions, fail)
     ctx["policy"] = _check_policy(manifest, fail)
     if not _policy_pinned(manifest, approved_policy_sha256, allow_unpinned_policy, fail):
@@ -572,6 +650,7 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
         for j, _sc, _f in rows:
             if j not in ctx["used_fixed"]:
                 fail(f"provider_fixed {key} (provider_fixed[{j}]): matches no model entry in its conditions")
+    _check_reasoning_reporting(manifest, ctx["provider_names"], fail)
     return {"ok": not failures, "failures": failures, "entries": len(models)}
 
 

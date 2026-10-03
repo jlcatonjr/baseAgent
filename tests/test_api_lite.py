@@ -520,7 +520,9 @@ def test_manifest_schema_key_sets_match_the_checker():
              "_SNAPSHOT_KEYS": d["entry"]["properties"]["snapshot"]["properties"], "_FIXED_KEYS": d["fixed"]["properties"],
              "_EXC_KEYS": d["exception"]["properties"], "_POLICY_KEYS": d["policy"]["properties"],
              "_RULE_KEYS": d["policy"]["properties"]["rules"]["items"]["properties"],
-             "_BLESS_KEYS": d["blessing"]["properties"]}
+             "_BLESS_KEYS": d["blessing"]["properties"],
+             "_REPORTING_KEYS": d["reasoning_reporting"]["properties"],
+             "_EVIDENCE_KEYS": d["reasoning_reporting"]["properties"]["evidence"]["properties"]}
     for attr, props in pairs.items():
         assert set(props) == set(getattr(U, attr)), attr
     assert set(d["parameter"]["enum"]) == set(U.STANDARD_PARAMS)
