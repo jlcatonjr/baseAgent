@@ -183,12 +183,12 @@ def test_non_json_profile_values_fail_closed():
 
 
 # ------------------------------------------------------------------------------------------ byte-identity vs the tag
-def _tag_module():
+def _tag_module(tag="harness-a12-v1"):
     try:
-        src = subprocess.run(["git", "show", "harness-a12-v1:augment/backends/openrouter.py"], check=True,
+        src = subprocess.run(["git", "show", f"{tag}:augment/backends/openrouter.py"], check=True,
                              capture_output=True, text=True).stdout
     except (subprocess.CalledProcessError, FileNotFoundError):
-        pytest.skip("tag harness-a12-v1 not available in this checkout")
+        pytest.skip(f"tag {tag} not available in this checkout")
     spec = importlib.util.spec_from_loader("openrouter_at_tag", loader=None)
     mod = importlib.util.module_from_spec(spec)
     mod.__file__ = OR.__file__                                     # the tag module hashes its own file at import
@@ -202,12 +202,28 @@ def _meta(mod, cls, profile, snapshot, reply):
     return str(r), dict(r.meta), be
 
 
-@pytest.mark.parametrize("cls,profile,snapshot,reply", [
+_WELL_FORMED = [
     ("ChatBackend", PROFILE, snap(), CHAT_OK),
     ("ChatBackend", PROFILE, snap(), {k: v for k, v in CHAT_OK.items() if k not in ("usage", "system_fingerprint")}),
     ("JevBackend", JEV_PROFILE, JEV_SNAP, JEV_OK),
     ("JevBackend", JEV_PROFILE, JEV_SNAP, dict(JEV_OK, usage={})),
-])
+]
+_V3 = ("finish_reason", "native_finish_reason", "reasoning_present")
+
+
+def _check_v3_fields(cls, ours, reply):
+    """The v3 chat fields, by key AND by value: `finish_reason` is the fixture's own, `reasoning_present` is False
+    (none of the well-formed fixtures carries reasoning); a Jev reply carries none of them."""
+    added = [k for k in ours if k in _V3]
+    if cls == "ChatBackend":
+        assert added == ["finish_reason", "reasoning_present"]
+        assert ours["finish_reason"] == reply["choices"][0]["finish_reason"]
+        assert ours["reasoning_present"] is False
+    else:
+        assert added == []
+
+
+@pytest.mark.parametrize("cls,profile,snapshot,reply", _WELL_FORMED)
 def test_well_formed_replies_keep_the_tag_meta_byte_identical(cls, profile, snapshot, reply):
     """K1 (K6-D3b, always on): `meta` is the tag's meta, byte-identical and in the same order, PLUS exactly
     `params_digest` and `context_digest` appended at the end. v3: a chat reply also carries exactly the v3 fields
@@ -216,11 +232,23 @@ def test_well_formed_replies_keep_the_tag_meta_byte_identical(cls, profile, snap
     text, ours, be = _meta(OR, cls, profile, snapshot, reply)
     tag_text, theirs, _ = _meta(tag, cls, profile, snapshot, reply)
     assert text == tag_text
-    v3 = ("finish_reason", "native_finish_reason", "reasoning_present")
-    added = [k for k in ours if k in v3]
-    assert added == (["finish_reason", "reasoning_present"] if cls == "ChatBackend" else [])
-    ours_v1 = {k: v for k, v in ours.items() if k not in v3}
+    _check_v3_fields(cls, ours, reply)
+    ours_v1 = {k: v for k, v in ours.items() if k not in _V3}
     assert list(ours_v1) == list(theirs) + ["params_digest", "context_digest"]
     assert ours["params_digest"] == be.params_digest and ours["context_digest"] == be.context_digest
     stripped = {k: v for k, v in ours_v1.items() if k not in ("params_digest", "context_digest")}
+    assert json.dumps(stripped, sort_keys=False) == json.dumps(theirs, sort_keys=False)
+
+
+@pytest.mark.parametrize("cls,profile,snapshot,reply", _WELL_FORMED)
+def test_well_formed_replies_are_the_v2_tag_meta_plus_exactly_the_v3_fields(cls, profile, snapshot, reply):
+    """v3 against the immediate predecessor `harness-a12-v2` (c748d41): with the v3 fields removed, `meta` is the v2
+    tag's meta byte-identical, in the same order, digests included (the tag module is loaded with this module's
+    `__file__`, so it hashes the same source and computes the same `context_digest`)."""
+    tag = _tag_module("harness-a12-v2")
+    text, ours, _ = _meta(OR, cls, profile, snapshot, reply)
+    tag_text, theirs, _ = _meta(tag, cls, profile, snapshot, reply)
+    assert text == tag_text
+    _check_v3_fields(cls, ours, reply)
+    stripped = {k: v for k, v in ours.items() if k not in _V3}
     assert json.dumps(stripped, sort_keys=False) == json.dumps(theirs, sort_keys=False)
