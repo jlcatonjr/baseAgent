@@ -37,13 +37,19 @@ Hi Kevin (cc John),
 - **The re-pin manifest:** thanks for catching that it named only the simulation's configuration path. `analyze.py`
   and `planner.py` read the configuration too. Future manifests will list every file that reads it.
 - **The new tag:** `harness-a12-v3` (your R5 items, the new roster's snapshots, and `finish_reason` recorded on every
-  call) is under way. Before it is cut, a short approval request comes to you. It covers:
-  - its four departures from report #19 §6 (listed in §11 item 7);
-  - a few new sampling-policy exceptions for the new providers;
-  - gemma-3-12b's precision (its only endpoint is bf16);
-  - a new reasoning-breach halt for spec v3.2.
+  call) is under way. Before it is cut, an approval request comes to you
+  (`Projects/AgenticCapital/integration/harness-a12-v3-approval-request.md`). It asks for eight decisions, each with
+  a recommendation:
+  - sampling exceptions for the new providers;
+  - gemini's fixed `top_k`;
+  - dropping gemma-3-12b as a reserve, since its only endpoint is bf16;
+  - the seed rule;
+  - a reasoning-breach halt;
+  - how reasoning tokens are reported;
+  - five departures from report #19 §6;
+  - the screen failure labels.
 
-  The final design goes in the re-pin document. Then you can switch over as you planned.
+  Once you've answered, the tag is cut, and you can switch over as you planned.
 
 **WebAssembly** (John, for your porting work): the full progress table is
 `Projects/LLMWorkflowReliabilityABM/wasm-remediation-progress-2026-10-02.md`.
