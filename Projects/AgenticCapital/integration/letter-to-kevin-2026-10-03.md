@@ -34,9 +34,11 @@ Thanks for your reply. Everything you agreed to is either done or built and wait
 **Eight decisions before we tag it** (details and evidence in `harness-a12-v3-approval-request.md`; a word each is
 enough):
 
-Where a decision would carve out an exception to the uniform standard, the table also gives a standard-compliant
-option. A5 already allows a setting an endpoint doesn't offer, provided its fixed value is known (documented or
+The table is also attached as a spreadsheet (`harness-a12-v3-decisions.csv`). Where a decision would carve out an
+exception to the uniform standard, the table also gives a standard-compliant option. A5 already allows a setting an endpoint doesn't offer, provided its fixed value is known (documented or
 reported) and equals the standard; otherwise the provider is not used. The compliant options follow that rule.
+
+<!-- BEGIN decisions table: generated from harness-a12-v3-decisions.csv by render_decisions_table.py; edit the CSV, not this -->
 
 | # | Decision | Brief description | Carve-out? | Standard-compliant option | Our recommendation |
 |---|---|---|---|---|---|
@@ -48,6 +50,8 @@ reported) and equals the standard; otherwise the provider is not used. The compl
 | 6 | Reasoning-token reporting | All four new providers are recorded as reporting reasoning tokens. This is fail-closed: a missing count halts. | No | — | Approve |
 | 7 | Departures from report #19 §6 | Five, listed in the request. The main one: the request side keeps the existing manifest rule, so requests don't change. That rule's only exception route (an approved `not_sendable_reason`) is used by no model on the v3 roster. | No | — | Approve as listed |
 | 8 | Screen failure labels | A descriptive file written beside each screen result. It never changes counts or the pass rule. | No | — | Approve |
+
+<!-- END decisions table -->
 
 **If you take every standard-compliant option, the roster is:**
 - gpt-4o-mini, gemma-3-27b and Jev, as now;
