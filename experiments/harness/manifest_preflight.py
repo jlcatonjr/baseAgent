@@ -46,6 +46,17 @@ Usage
                       (`manifest_preflight_<date>_<condition>[_probe][_<label>]`) and recorded in the evidence
                       (`label`), so a same-day re-probe does not collide with the exclusively opened evidence.
   --live              make the paid calls (default: dry run).
+  --stats-for GZ      a separate, FREE mode (no paid call, no ledger): for every recorded `generation_id` in the
+                      committed evidence file GZ (a `manifest_preflight_*.json.gz` in experiments/harness/evidence/),
+                      GET `/api/v1/generation` again (the in-run lookup can come back 404 because the stats lag) and
+                      write a NEW labelled file `<GZ base>_stats.json.gz` + `.strings.md` beside it, opened
+                      exclusively; the original evidence is never edited. The key is read exactly as for --live
+                      (`--env-file`, which must be a baseAgent checkout's `.env`). Takes no --date/--condition/--only
+                      and refuses every run option.
+
+    python3 experiments/harness/manifest_preflight.py \\
+        --stats-for experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz \\
+        --env-file /path/to/baseAgent/.env
 
 The ledger is PER CHECKOUT: `tmp/manifest-preflight/ledger.jsonl` under this file's repository root. Run all AC-G2
 spend from ONE worktree (P3 steps 7 and 15 share the $0.25); a second checkout starts its own empty ledger.
@@ -949,14 +960,175 @@ def write_evidence(out: dict, key: Optional[str], evidence_dir: pathlib.Path) ->
         f.write(md)
 
 
+# ------------------------------------------------------------------------------------------ --stats-for (free)
+STATS_SCHEMA = "baseagent.manifest-preflight-stats/v1"
+
+
+def stats_source(path, evidence_dir: pathlib.Path = None) -> pathlib.Path:
+    """The evidence file a --stats-for run reads: a `manifest_preflight_*.json.gz` directly inside `evidence_dir`
+    (no symlink out of it), and not itself a `_stats` file. Raises SystemExit otherwise."""
+    evidence_dir = pathlib.Path(evidence_dir or EVIDENCE_DIR).resolve()
+    p = pathlib.Path(path)
+    if p.is_symlink():
+        raise SystemExit("ABORT: --stats-for must not be a symlink")
+    rp = p.resolve()
+    name = rp.name
+    if rp.parent != evidence_dir or not name.startswith("manifest_preflight_") or not name.endswith(".json.gz") \
+            or name.endswith("_stats.json.gz") or not rp.is_file():
+        raise SystemExit("ABORT: --stats-for must name an existing manifest_preflight_*.json.gz evidence file in "
+                         "experiments/harness/evidence/ (not a _stats file)")
+    return rp
+
+
+def stats_paths(src: pathlib.Path):
+    base = src.name[:-len(".json.gz")] + "_stats"
+    return src.with_name(base + ".json.gz"), src.with_name(base + ".strings.md")
+
+
+def generation_ids(evidence: dict) -> list:
+    """[(worker index, model, source, call_number, kind, generation_id)] for every recorded generation_id, in the
+    evidence's order (roster workers, then the control)."""
+    workers = list(evidence.get("models") or []) + ([evidence["control"]] if evidence.get("control") else [])
+    rows = []
+    for i, w in enumerate(workers):
+        for c in w.get("calls", []):
+            gid = (c.get("meta") or {}).get("generation_id")
+            if gid is not None:
+                rows.append((i, w.get("model"), w.get("source"), c.get("call_number"), c.get("kind"), gid))
+    return rows
+
+
+def run_stats(src: pathlib.Path, key: Optional[str], *, get: Optional[Callable] = None,
+              sleep: Callable = time.sleep) -> dict:
+    """Fetch OpenRouter's generation stats for every generation_id in `src` (free GETs) and write the NEW stats
+    file pair beside it (exclusive). Returns the written record."""
+    gz, md = stats_paths(src)
+    for p in (gz, md):
+        if p.exists():
+            raise FileExistsError(f"{p.name} exists; evidence is never overwritten")
+    raw = src.read_bytes()
+    evidence = json.loads(gzip.decompress(raw).decode("utf-8"))
+    rows = generation_ids(evidence)
+    workers: dict = {}
+    for i, model, source, n, kind, gid in rows:
+        w = workers.setdefault(i, {"model": model, "source": source, "calls": []})
+        w["calls"].append({"call_number": n, "kind": kind, "generation_id": gid,
+                           "generation": generation_stats(gid, key, get, sleep=sleep)})
+    for w in workers.values():
+        g = [c["generation"] for c in w["calls"]]
+        w["summary"] = {
+            "generation_ids": len(g), "generation_stats_ok": sum(bool(x.get("ok")) for x in g),
+            "http_statuses": [x.get("http_status") for x in g],
+            "native_tokens_reasoning": [x.get("fields", {}).get("native_tokens_reasoning") for x in g],
+            "native_tokens_completion": [x.get("fields", {}).get("native_tokens_completion") for x in g],
+            "native_provider_names": sorted({x["fields"]["provider_name"] for x in g if x.get("ok")
+                                             and isinstance(x["fields"].get("provider_name"), str)})}
+    out = {"schema": STATS_SCHEMA,
+           "source": {"path": src.relative_to(REPO.resolve()).as_posix() if src.is_relative_to(REPO.resolve())
+                      else src.name, "sha256": hashlib.sha256(raw).hexdigest()},
+           "source_date": evidence.get("date"), "source_condition": evidence.get("condition"),
+           "source_label": evidence.get("label"),
+           "fetched_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "note": "free GET /api/v1/generation for every recorded generation_id of the source evidence; no paid "
+                   "call; the source file is not edited",
+           "workers": [workers[i] for i in sorted(workers)]}
+    out = _deep_scrub(out, key, None)
+    text = json.dumps(out, sort_keys=True, indent=1, ensure_ascii=False)
+    mdt = stats_table(out)
+    for t in (text, mdt):
+        if key and key in t:
+            raise SystemExit("ABORT: the stats evidence would contain the key; nothing written")
+        if str(pathlib.Path.home()) in t:
+            raise SystemExit("ABORT: the stats evidence would contain a home path; nothing written")
+    with open(gz, "xb") as f:
+        f.write(gzip.compress(text.encode("utf-8"), mtime=0))
+    with open(md, "x", encoding="utf-8") as f:
+        f.write(mdt)
+    return out
+
+
+def stats_table(out: dict) -> str:
+    src = out["source"]
+    lines = [f"# Generation stats for {_cell(src['path'])}", "",
+             f"Source sha256 {src['sha256']} (date {out.get('source_date')}, condition {out.get('source_condition')}"
+             f"{', label ' + str(out['source_label']) if out.get('source_label') else ''}); fetched "
+             f"{out['fetched_utc']}. Free GET /api/v1/generation; no paid call; the source file is not edited.", "",
+             "| model | source | generation ids | stats ok | HTTP statuses | native_tokens_reasoning | "
+             "native_tokens_completion | native provider(s) |",
+             "|---|---|---|---|---|---|---|---|"]
+    for w in out["workers"]:
+        s = w["summary"]
+        lines.append("| " + " | ".join(_cell(x) for x in (
+            w["model"], w["source"], s["generation_ids"], s["generation_stats_ok"], s["http_statuses"],
+            s["native_tokens_reasoning"], s["native_tokens_completion"],
+            ", ".join(s["native_provider_names"]) or "-")) + " |")
+    errs = [(w["model"], c["generation_id"], c["generation"].get("error")) for w in out["workers"]
+            for c in w["calls"] if not c["generation"].get("ok")]
+    if errs:
+        lines += ["", "## Not returned", ""]
+        lines += [f"- {_cell(m)} `{_cell(g)}`: {_cell(e)}" for m, g, e in errs]
+    return "\n".join(lines) + "\n"
+
+
+def _check_env_file(env_file) -> Optional[str]:
+    """None if `env_file` may be read (a file literally named .env at the root of a baseAgent checkout), else the
+    refusal text."""
+    if pathlib.Path(env_file).name != ".env":
+        return "ABORT: --env-file must name a file called .env"
+    if not (pathlib.Path(env_file).resolve().parent / "augment" / "backends" / "openrouter.py").is_file():
+        return "ABORT: --env-file must be the .env at the root of a baseAgent checkout"
+    return None
+
+
+def main_stats(a, *, stats_get: Optional[Callable] = None, sleep: Callable = time.sleep) -> int:
+    for flag, bad in (("--live", a.live), ("--dry-run", a.dry_run), ("--probe", a.probe),
+                      ("--entries", a.entries is not None), ("--control", a.control is not None),
+                      ("--only", a.only is not None), ("--date", a.date is not None),
+                      ("--condition", a.condition is not None), ("--label", a.label is not None)):
+        if bad:
+            print(f"ABORT: --stats-for takes no {flag} (it makes no paid call and names its output from the source)")
+            return 2
+    refusal = _check_env_file(a.env_file)
+    if refusal:
+        print(refusal)
+        return 2
+    src = stats_source(a.stats_for)
+    gz, md = stats_paths(src)
+    for p in (gz, md):
+        if p.exists():
+            print(f"ABORT: {p.name} exists; evidence is never overwritten (no key read)")
+            return 2
+    try:
+        evidence = json.loads(gzip.decompress(src.read_bytes()).decode("utf-8"))
+    except (OSError, ValueError, EOFError) as exc:
+        print(f"ABORT: {src.name} is not readable gzip JSON ({type(exc).__name__}); no key read")
+        return 2
+    n = len(generation_ids(evidence))
+    print(f"stats-for: {src.name}: {n} generation id(s); output {gz.name}, {md.name}")
+    if n == 0:
+        print("ABORT: no generation_id recorded; nothing to fetch (no key read)")
+        return 2
+    key = read_env_key(pathlib.Path(a.env_file))
+    out = run_stats(src, key, get=stats_get, sleep=sleep)
+    del key
+    for w in out["workers"]:
+        s = w["summary"]
+        print(f"  {w['model']} ({w['source']}): stats {s['generation_stats_ok']} of {s['generation_ids']}; HTTP "
+              f"{s['http_statuses']}; native_tokens_reasoning {s['native_tokens_reasoning']}")
+    print(f"evidence: {gz.name}, {md.name}")
+    return 0
+
+
 # ------------------------------------------------------------------------------------------ main
 def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional[Callable] = None,
          sleep: Callable = time.sleep) -> int:
     ap = argparse.ArgumentParser(description=f"Generic manifest preflight (hard cap <= ${CEILING_USD}). "
                                              "Dry run by default.")
-    ap.add_argument("--date", required=True, help="YYYY-MM-DD: names the evidence; run seed = YYYYMMDD")
-    ap.add_argument("--condition", required=True, choices=CONDITIONS)
-    ap.add_argument("--only", nargs="+", required=True, help="manifest (or draft) model names or slugs")
+    ap.add_argument("--date", help="YYYY-MM-DD: names the evidence; run seed = YYYYMMDD (required except with "
+                                   "--stats-for)")
+    ap.add_argument("--condition", choices=CONDITIONS, help="required except with --stats-for")
+    ap.add_argument("--only", nargs="+", help="manifest (or draft) model names or slugs (required except with "
+                                              "--stats-for)")
     ap.add_argument("--probe", action="store_true", help="2 calls per model; evidence keeps raw reasoning fields")
     ap.add_argument("--entries", default=None, help="--probe only: draft entries (JSON file path or inline JSON)")
     ap.add_argument("--control", default=None,
@@ -970,7 +1142,15 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
     ap.add_argument("--env-file", default=str(REPO / ".env"),
                     help="the .env at the root of a baseAgent checkout (e.g. the main checkout's, from a worktree); "
                          "reads only the simulation key")
+    ap.add_argument("--stats-for", default=None, metavar="EVIDENCE_GZ",
+                    help="FREE mode: re-fetch generation stats for every generation_id in this committed evidence "
+                         "file and write a new <base>_stats file pair (no paid call)")
     a = ap.parse_args(argv)
+    if a.stats_for is not None:
+        return main_stats(a, stats_get=stats_get, sleep=sleep)
+    for flag, v in (("--date", a.date), ("--condition", a.condition), ("--only", a.only)):
+        if v is None:
+            ap.error(f"the following arguments are required: {flag}")
 
     if a.entries is not None and not a.probe:
         print("ABORT: --entries requires --probe (draft entries are for the probe only)")
@@ -978,11 +1158,9 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
     if a.control is not None and not a.probe:
         print("ABORT: --control requires --probe (the positive control is for the probe only)")
         return 2
-    if pathlib.Path(a.env_file).name != ".env":
-        print("ABORT: --env-file must name a file called .env")
-        return 2
-    if not (pathlib.Path(a.env_file).resolve().parent / "augment" / "backends" / "openrouter.py").is_file():
-        print("ABORT: --env-file must be the .env at the root of a baseAgent checkout")
+    refusal = _check_env_file(a.env_file)
+    if refusal:
+        print(refusal)
         return 2
     cap = check_cap(a.cap_usd)
     run_seed = run_seed_for(a.date)

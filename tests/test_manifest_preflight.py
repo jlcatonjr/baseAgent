@@ -754,3 +754,114 @@ def test_dry_run_prints_seeds_and_the_labelled_evidence_names(no_spend, tmp_path
     assert f"manifest_preflight_{DATE}_core_probe_gemini-int31.json.gz" in out
     assert "seed 3700680798" not in out and "seed 4232715356" not in out
     assert not (tmp_path / "ledger").exists() and not (tmp_path / "evidence").exists()
+
+
+# ------------------------------------------------------------------------------------------ --stats-for (free)
+def _probe_evidence(manifest, tmp_path, **kw):
+    """A probe evidence file written by run_live with the stats lookup answering 404 (as on 2 Oct)."""
+    run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"], probe=True, stats=Stats(lag=99), **kw)
+    gz, _ = M.evidence_paths(tmp_path / "ev", DATE, "core", True, kw.get("label"))
+    return gz
+
+
+@pytest.fixture()
+def stats_env(monkeypatch, tmp_path):
+    env = _checkout_root(tmp_path / "checkout") / ".env"
+    env.write_text(f"OPENROUTER_API_KEY={FAKE_KEY}\n")
+    monkeypatch.setattr(M, "EVIDENCE_DIR", tmp_path / "ev")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    return env
+
+
+def test_stats_for_writes_a_new_labelled_file_and_never_edits_the_original(manifest, tmp_path, stats_env, capsys):
+    gz = _probe_evidence(manifest, tmp_path)
+    before = {p.name: p.read_bytes() for p in (tmp_path / "ev").iterdir()}
+    st = Stats(fields={"native_tokens_reasoning": 0, "native_tokens_completion": 1, "provider_name": "DeepInfra",
+                       "model": "meta-llama/llama-3.1-8b-instruct"})
+    led = tmp_path / "ledger.jsonl"
+    led_before = led.read_bytes()
+    rc = M.main(["--stats-for", str(gz), "--env-file", str(stats_env)], stats_get=st, sleep=NOSLEEP)
+    assert rc == 0
+    assert {p.name: p.read_bytes() for p in (tmp_path / "ev").iterdir() if p.name in before} == before
+    assert led.read_bytes() == led_before                                   # no paid call, no ledger entry
+    sgz, smd = M.stats_paths(gz.resolve())
+    assert sgz.name == f"manifest_preflight_{DATE}_core_probe_stats.json.gz"
+    assert smd.name == f"manifest_preflight_{DATE}_core_probe_stats.strings.md"
+    out = json.loads(gzip.decompress(sgz.read_bytes()))
+    assert out["schema"] == M.STATS_SCHEMA and out["source"]["sha256"] == hashlib.sha256(before[gz.name]).hexdigest()
+    (w,) = out["workers"]
+    assert w["model"] == "llama-3.1-8b" and w["summary"]["generation_stats_ok"] == 2
+    assert w["summary"]["native_tokens_reasoning"] == [0, 0] and w["summary"]["native_provider_names"] == ["DeepInfra"]
+    assert len(st.calls) == 2 and all(c["key"] == FAKE_KEY for c in st.calls)
+    text, md = gzip.decompress(sgz.read_bytes()).decode(), smd.read_text()
+    assert FAKE_KEY not in text + md and FAKE_KEY not in capsys.readouterr().out
+    assert "| llama-3.1-8b | manifest | 2 | 2 |" in md
+    # a second run never overwrites the stats file, and reads no key
+    rc = M.main(["--stats-for", str(gz), "--env-file", str(stats_env)], stats_get=Stats(), sleep=NOSLEEP)
+    assert rc == 2 and "never overwritten" in capsys.readouterr().out
+
+
+def test_stats_for_records_a_404_again(manifest, tmp_path, stats_env, capsys):
+    gz = _probe_evidence(manifest, tmp_path, label="x1")
+    rc = M.main(["--stats-for", str(gz), "--env-file", str(stats_env)], stats_get=Stats(lag=99), sleep=NOSLEEP)
+    assert rc == 0
+    out = json.loads(gzip.decompress(M.stats_paths(gz.resolve())[0].read_bytes()))
+    s = out["workers"][0]["summary"]
+    assert s["generation_stats_ok"] == 0 and s["http_statuses"] == [404, 404]
+    assert s["native_tokens_reasoning"] == [None, None]
+    assert out["source_label"] == "x1"
+    assert "## Not returned" in M.stats_paths(gz.resolve())[1].read_text()
+
+
+@pytest.mark.parametrize("extra", [["--live"], ["--probe"], ["--only", "llama-3.1-8b"], ["--date", DATE],
+                                   ["--condition", "core"], ["--label", "x"], ["--dry-run"],
+                                   ["--entries", "[]"], ["--control", "{}"]])
+def test_stats_for_refuses_run_options(extra, manifest, tmp_path, stats_env, capsys, monkeypatch):
+    gz = _probe_evidence(manifest, tmp_path)
+    monkeypatch.setattr(M, "read_env_key", lambda *_a: (_ for _ in ()).throw(AssertionError("key read")))
+    rc = M.main(["--stats-for", str(gz), "--env-file", str(stats_env)] + extra, stats_get=Stats(), sleep=NOSLEEP)
+    assert rc == 2 and "--stats-for takes no" in capsys.readouterr().out
+
+
+def test_stats_for_env_file_rules_are_the_live_rules(manifest, tmp_path, stats_env, capsys, monkeypatch):
+    gz = _probe_evidence(manifest, tmp_path)
+    monkeypatch.setattr(M, "read_env_key", lambda *_a: (_ for _ in ()).throw(AssertionError("key read")))
+    other = tmp_path / "goose"
+    other.mkdir()
+    (other / ".env").write_text("OPENROUTER_API_KEY=sk-not-ours\n")
+    rc = M.main(["--stats-for", str(gz), "--env-file", str(other / ".env")], stats_get=Stats(), sleep=NOSLEEP)
+    assert rc == 2 and "root of a baseAgent checkout" in capsys.readouterr().out
+    rc = M.main(["--stats-for", str(gz), "--env-file", str(tmp_path / "secrets")], stats_get=Stats(), sleep=NOSLEEP)
+    assert rc == 2 and "must name a file called .env" in capsys.readouterr().out
+
+
+def test_stats_for_source_must_be_preflight_evidence_in_the_evidence_dir(manifest, tmp_path, stats_env,
+                                                                         monkeypatch):
+    gz = _probe_evidence(manifest, tmp_path)
+    monkeypatch.setattr(M, "read_env_key", lambda *_a: (_ for _ in ()).throw(AssertionError("key read")))
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / gz.name).write_bytes(gz.read_bytes())
+    link = tmp_path / "ev" / "manifest_preflight_link.json.gz"
+    link.symlink_to(elsewhere / gz.name)
+    other = tmp_path / "ev" / "k2_preflight_2026-09-30.json.gz"
+    other.write_bytes(gz.read_bytes())
+    for bad in (elsewhere / gz.name, link, other, tmp_path / "ev" / "manifest_preflight_missing.json.gz",
+                M.stats_paths(gz)[0]):
+        with pytest.raises(SystemExit, match="--stats-for"):
+            M.main(["--stats-for", str(bad), "--env-file", str(stats_env)], stats_get=Stats(), sleep=NOSLEEP)
+
+
+def test_stats_for_with_no_generation_id_reads_no_key(manifest, tmp_path, stats_env, capsys, monkeypatch):
+    run(manifest, tmp_path, Scripted(status=400), ["llama-3.1-8b"], probe=True)        # every call failed
+    gz, _ = M.evidence_paths(tmp_path / "ev", DATE, "core", True)
+    monkeypatch.setattr(M, "read_env_key", lambda *_a: (_ for _ in ()).throw(AssertionError("key read")))
+    rc = M.main(["--stats-for", str(gz), "--env-file", str(stats_env)], stats_get=Stats(), sleep=NOSLEEP)
+    assert rc == 2 and "no generation_id recorded" in capsys.readouterr().out
+    assert not M.stats_paths(gz.resolve())[0].exists()
+
+
+def test_without_stats_for_the_run_arguments_are_still_required(no_spend):
+    for argv in (["--condition", "core", "--only", "x"], ["--date", DATE, "--only", "x"]):
+        with pytest.raises(SystemExit):
+            M.main(argv)
