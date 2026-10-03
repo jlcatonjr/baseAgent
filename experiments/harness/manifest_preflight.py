@@ -14,21 +14,36 @@ Usage
 -----
     python3 experiments/harness/manifest_preflight.py --date 2026-10-02 --condition core --only llama-3.1-8b
     python3 experiments/harness/manifest_preflight.py --date 2026-10-02 --condition core --probe \\
-        --entries drafts.json --only llama-3.3-70b qwen/qwen3-30b-a3b-instruct-2507 [--live]
+        --entries drafts.json [--control control.json] --only llama-3.3-70b qwen/qwen3-30b-a3b-instruct-2507 [--live]
 
   --date YYYY-MM-DD   names the evidence; the run seed is the date as YYYYMMDD (k2's convention).
   --condition         core | t0 (core and t0 are run separately and write separate evidence).
   --only NAME...      required: manifest model names or slugs (draft entries included).
   --probe             2 calls per model (1 identical + 1 different) instead of 4 (3 identical + 1 different); the
-                      evidence ALSO keeps the raw `message.reasoning`, `message.reasoning_details` and the reply text,
-                      because the probe exists to check the `reasoning_present` predicate on real responses.
+                      evidence ALSO keeps the raw `message.reasoning`, `message.reasoning_details`, the reply text
+                      and the raw `usage` block, because the probe exists to check the `reasoning_present` predicate
+                      and the reasoning-token report on real responses.
   --entries JSON      --probe only: draft `models[]` entries (the manifest schema minus `params_digest` and
                       `context_digest`), as a JSON file path or inline JSON. Each is validated against its frozen
                       snapshot (sha256, then `ChatBackend.from_profile`'s profile checks); its digests are recorded,
-                      not asserted (there is nothing to assert them against yet).
+                      not asserted (there is nothing to assert them against yet). Each draft is ALSO run through the
+                      manifest's own entry checks (`check_manifest` on the manifest with the draft appended, digests
+                      filled in) and the result is REPORTED, never blocking (`draft_report`): which standard
+                      parameters are not sent and would need a `provider_fixed` row or a policy exception. Its
+                      `params_digest` and `context_digest` go into the evidence, so the later manifest entry (step
+                      10) can be required to be equal.
+  --control JSON      --probe only: ONE extra call with ONE draft entry whose profile turns reasoning ON (validated
+                      like a draft; e.g. gemini with {"effort": "low"} and max_tokens 512): a positive control that
+                      `reasoning_present` and `reasoning_tokens` do fire. Its worst case is reserved against the same
+                      cap and ledger; it is reported separately (`control`) and is NOT a roster profile.
   --cap-usd X         hard cap (default and maximum 0.25: raising it needs a code change, `CEILING_USD`).
   --env-file PATH     default: the repo-root `.env`; only `OPENROUTER_API_KEY` is read (`_live_spend.read_env_key`).
+                      The file must be literally named `.env`. A departure from `k2_preflight.py` (which reads the
+                      repo-root `.env` only): a git worktree has no `.env`, so the main checkout's is named here.
   --live              make the paid calls (default: dry run).
+
+The ledger is PER CHECKOUT: `tmp/manifest-preflight/ledger.jsonl` under this file's repository root. Run all AC-G2
+spend from ONE worktree (P3 steps 7 and 15 share the $0.25); a second checkout starts its own empty ledger.
 
 What `--live` does
 ------------------
@@ -40,7 +55,11 @@ What `--live` does
 3. Per selected chat entry of the condition: builds the backend from the entry's profile and frozen snapshot,
    `bind_run(run seed)`, `assert_session` for manifest entries (draft entries: digests recorded), then makes the
    calls under `call_identity(model, 0, n)`.
-4. Writes `experiments/harness/evidence/manifest_preflight_<date>_<condition>[_probe].json.gz` and a `.strings.md`
+4. After the calls, still inside the run (the key already read; nothing re-reads it): for every recorded
+   `generation_id`, GET `/api/v1/generation?id=<id>` (free; retried with a short backoff, since the stats lag a
+   few seconds) and records the provider's own `native_tokens_reasoning`, `native_tokens_completion`,
+   `provider_name`, `model`, `finish_reason` and `native_finish_reason` (`generation_stats`).
+5. Writes `experiments/harness/evidence/manifest_preflight_<date>_<condition>[_probe].json.gz` and a `.strings.md`
    summary, opened exclusively (never overwritten; checked before any call too).
 
 Spend control (enforced in code BEFORE every transport attempt; retries included)
@@ -54,12 +73,15 @@ Spend control (enforced in code BEFORE every transport attempt; retries included
   * a settled call counts at its reported `usage.cost`, else at its reservation.
   * per model at most 4 calls, at most 1 retry per call, never after an HTTP 4xx other than 429.
 
-Recorded per call: k2's META_FIELDS plus `finish_reason`, `native_finish_reason`, `reasoning_present` (as reported
-by the backend's meta; an unreported field is absent) and `reasoning_tokens_reported` (explicit bool), plus
-text-free derived facts of the raw response. Model checks (reported in the summary; they never halt the run):
-the reported model equals the slug EXACTLY (#19-R3: qwen must be `qwen/qwen3-30b-a3b-instruct-2507`); the reported
-provider equals the snapshot `provider_name`; for a profile that sends reasoning off, `reasoning_tokens == 0` and
-`reasoning_present` false on every call (#19-R2); the new meta fields are present.
+Recorded per call: k2's META_FIELDS plus `finish_reason`, `native_finish_reason`, `reasoning_present`,
+`generation_id` (as reported by the backend's meta; an unreported field is absent) and `reasoning_tokens_reported`
+(explicit bool), plus text-free derived facts of the raw response, and `would_breach` (informational, EVERY profile):
+reasoning_tokens > 0, or reasoning_present not false, or reasoning_tokens unreported -- what the v3 halt would see.
+Model checks (reported in the summary; they never halt the run): `model_exact` -- the reported model equals the
+slug EXACTLY -- only for the slugs in `STRICT_MODEL` (#19-R3: qwen must be `qwen/qwen3-30b-a3b-instruct-2507`); for
+every other slug `model_reported` (status `info`) lists the reported names beside the slug and the snapshot's
+`model_id`s; the reported provider equals the snapshot `provider_name`; for a profile that sends reasoning off,
+`reasoning_tokens == 0` and `reasoning_present` false on every call (#19-R2); the new meta fields are present.
 """
 from __future__ import annotations
 
@@ -77,7 +99,9 @@ import pathlib
 import re
 import socket
 import sys
+import subprocess
 import time
+import urllib.parse
 from typing import Callable, Optional
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -110,8 +134,15 @@ DIFFERENT_PROMPT = "A_seller.txt"
 RAW_MAX_CHARS = 20_000                  # per string in probe raw fields (lengths are recorded untruncated)
 ERR_MAX_CHARS = 300
 
-# k2's evidence fields plus the v3 chat meta (P3 step 2).
-META_FIELDS = K2_META_FIELDS + ("finish_reason", "native_finish_reason", "reasoning_present")
+# k2's evidence fields plus the v3 chat meta (P3 step 2) and the id the generation-stats lookup needs.
+META_FIELDS = K2_META_FIELDS + ("finish_reason", "native_finish_reason", "reasoning_present", "generation_id")
+STRICT_MODEL = frozenset({"qwen/qwen3-30b-a3b-instruct-2507"})   # #19-R3: the reported model must be exactly this
+GEN_URL = "https://openrouter.ai/api/v1/generation"
+GEN_FIELDS = ("native_tokens_reasoning", "native_tokens_completion", "provider_name", "model", "finish_reason",
+              "native_finish_reason")
+GEN_INITIAL_WAIT_S = 3                  # the stats lag a few seconds behind the call
+GEN_BACKOFF_S = (2, 4, 8)               # then up to 3 retries
+_GEN_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
 DRAFT_KEYS = _ENTRY_KEYS - {"params_digest", "context_digest"}
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _RID = itertools.count()
@@ -250,7 +281,7 @@ class Budget:
 # ------------------------------------------------------------------------------------------ transport guard
 class Capture:
     """What the guard keeps of the last raw response: text-free derived facts always; under --probe also the raw
-    reasoning fields and the reply text. Never headers, never the key."""
+    reasoning fields, the reply text and the raw `usage` block. Never headers, never the key."""
 
     def __init__(self, raw: bool) -> None:
         self.raw = raw
@@ -288,7 +319,8 @@ def derive(status, out, keep_raw: bool) -> "tuple[dict, Optional[dict]]":
     if keep_raw:
         raw = {"reasoning": r, "reasoning_details": rd, "content": c,
                "finish_reason": ch.get("finish_reason") if isinstance(ch, dict) else None,
-               "native_finish_reason": ch.get("native_finish_reason") if isinstance(ch, dict) else None}
+               "native_finish_reason": ch.get("native_finish_reason") if isinstance(ch, dict) else None,
+               "usage": d.get("usage") if isinstance(d, dict) else None}
     return facts, raw
 
 
@@ -385,6 +417,52 @@ def validate_drafts(drafts, manifest: dict, snapshots_dir: pathlib.Path = OR.SNA
     return out
 
 
+def validate_control(control, manifest: dict, snapshots_dir: pathlib.Path = OR.SNAPSHOT_DIR) -> dict:
+    """The --control entry: exactly ONE draft entry, validated like a draft, whose profile turns reasoning ON (a
+    `reasoning` setting that is not off). Raises `DraftInvalid` before any key is read."""
+    if isinstance(control, list):
+        if len(control) != 1:
+            raise DraftInvalid("ABORT: --control must be exactly one draft entry")
+        control = control[0]
+    e = validate_drafts([control], manifest, snapshots_dir)[0]
+    r = e["profile"].get("reasoning")
+    if not isinstance(r, dict) or reasoning_off(e["profile"]):
+        raise DraftInvalid("ABORT: --control: the profile must turn reasoning ON (it is a positive control)")
+    return e
+
+
+_UNSENT = re.compile(r"^\([^)]*\): (\w+) is neither sent, nor provider-fixed")
+
+
+def draft_report(drafts, manifest: dict, snapshots_dir: pathlib.Path = OR.SNAPSHOT_DIR) -> list:
+    """REPORT (never blocking) how each validated draft would fare as a manifest entry: its `params_digest` and
+    `context_digest` (from `ChatBackend.from_profile` against the frozen snapshot), and the failures that
+    `check_manifest` (with the approved policy pin) reports for it when it is appended to the manifest with those
+    digests -- the manifest's per-parameter standard check among them. `unsent_standard_params` are the standard
+    parameters the profile does not send and nothing yet covers: each needs a `provider_fixed` row or a policy
+    exception. `other_failures` are the entry's remaining failures; `new_manifest_failures` any manifest-level
+    failure the draft adds."""
+    base = set(U.check_manifest(manifest, snapshots_dir, approved_policy_sha256=APPROVED_POLICY_SHA256)["failures"])
+    rows = []
+    for e in drafts or []:
+        snap = json.loads((pathlib.Path(snapshots_dir) / e["snapshot"]["file"]).read_text())
+        be = OR.ChatBackend.from_profile(e["profile"], key=None, transport=_refusing_transport, endpoint_snapshot=snap)
+        trial = json.loads(json.dumps(manifest))
+        idx = len(trial["models"])
+        trial["models"].append(dict(json.loads(json.dumps(e)), params_digest=be.params_digest,
+                                    context_digest=be.context_digest))
+        fails = U.check_manifest(trial, snapshots_dir, approved_policy_sha256=APPROVED_POLICY_SHA256)["failures"]
+        pre = f"models[{idx}] "
+        mine = [f[len(pre):] for f in fails if f.startswith(pre)]
+        unsent = [m.group(1) for m in map(_UNSENT.match, mine) if m]
+        rows.append({"model": e["model"], "condition": e["condition"], "params_digest": be.params_digest,
+                     "context_digest": be.context_digest, "would_pass": not mine and set(fails) <= base,
+                     "unsent_standard_params": unsent,
+                     "other_failures": [f for f in mine if not _UNSENT.match(f)],
+                     "new_manifest_failures": sorted(f for f in set(fails) - base if not f.startswith(pre))})
+    return rows
+
+
 def plan(manifest: dict, condition: str, only: list, *, probe: bool, drafts: Optional[list] = None) -> list:
     """One worker spec per selected chat entry of `condition` (manifest entries, then drafts)."""
     if condition not in CONDITIONS:
@@ -440,6 +518,98 @@ def reasoning_off(profile: dict) -> bool:
     return isinstance(r, dict) and (r.get("effort") == "none" or r.get("enabled") is False)
 
 
+def _positive(v) -> bool:
+    return not isinstance(v, bool) and isinstance(v, (int, float)) and v > 0
+
+
+def would_breach(meta: dict) -> list:
+    """INFORMATIONAL, every profile: the reasons the v3 reasoning halt would fire on this receipt (empty: it would
+    not). reasoning_tokens > 0; reasoning_present not false (true or missing); reasoning_tokens unreported."""
+    why = []
+    if "reasoning_tokens" not in meta:
+        why.append("reasoning_tokens unreported")
+    elif _positive(meta["reasoning_tokens"]):
+        why.append("reasoning_tokens > 0")
+    if meta.get("reasoning_present") is not False:
+        why.append("reasoning_present " + ("missing" if "reasoning_present" not in meta else "true"))
+    return why
+
+
+# ------------------------------------------------------------------------------------------ generation stats
+def curl_get(url: str, key: Optional[str], timeout: float):
+    """A GET with the key's discipline of `OR.curl_transport`: `-q` first (no .curlrc), the key on a curl config
+    on stdin (never argv), no body. Returns (status, bytes)."""
+    if not key:
+        raise OR.BackendError("no OpenRouter key")
+    if any(c in key for c in '"\\\r\n'):
+        raise OR.BackendError("the OpenRouter key has characters a curl config cannot carry safely")
+    argv = ["curl", "-q", "-sS", "-m", str(int(timeout)), url, "--config", "-", "-w", "\n%{http_code}"]
+    r = subprocess.run(argv, input=f'header = "Authorization: Bearer {key}"\n', capture_output=True, text=True)
+    if r.returncode != 0:
+        raise OR.BackendError(f"curl exit {r.returncode}: {OR.scrub(r.stderr, key)[:160]}")
+    out, _, code = r.stdout.rpartition("\n")
+    try:
+        status = int(code)
+    except ValueError:
+        status = None
+    return status, out.encode("utf-8")
+
+
+def generation_stats(gen_id, key: Optional[str], get: Optional[Callable] = None, *, sleep: Callable = time.sleep,
+                     backoff=GEN_BACKOFF_S, timeout: float = 20) -> dict:
+    """OpenRouter's own record of one call: GET `/api/v1/generation?id=<id>` (free). The stats lag a few seconds,
+    so a missing (404), throttled (429), failed (5xx, transport error) or unreadable answer is retried after each
+    `backoff` step; 400/401/403 are not retried. Returns {'ok', 'attempts', 'http_status', 'fields'} or, on
+    failure, {'ok': False, ..., 'error'}: `fields` keeps only the JSON scalars of `GEN_FIELDS` (an absent field is
+    absent). The key is passed to `get` only; every error text is scrubbed."""
+    if not isinstance(gen_id, str) or not _GEN_ID.match(gen_id):
+        return {"ok": False, "attempts": 0, "http_status": None, "error": "no usable generation_id"}
+    get = get or curl_get
+    url = f"{GEN_URL}?id={urllib.parse.quote(gen_id, safe='')}"
+    res: dict = {"ok": False, "attempts": 0, "http_status": None}
+    for i in range(1 + len(backoff)):
+        if i:
+            sleep(backoff[i - 1])
+        res["attempts"] += 1
+        try:
+            status, out = get(url, key, timeout)
+        except Exception as exc:                             # noqa: BLE001  (a transport error is retried)
+            res.update(http_status=None, error=_scrub(f"{type(exc).__name__}: {exc}", key))
+            continue
+        res["http_status"] = status if isinstance(status, int) else None
+        try:
+            data = json.loads(out.decode("utf-8") if isinstance(out, (bytes, bytearray)) else out)["data"]
+            if not isinstance(data, dict):
+                raise ValueError
+        except Exception:                                    # noqa: BLE001
+            data = None
+        if status == 200 and data is not None:
+            res.pop("error", None)
+            res.update(ok=True, fields={k: data[k] for k in GEN_FIELDS if k in data
+                                        and (data[k] is None or isinstance(data[k], (str, int, float)))})
+            return res
+        res["error"] = f"HTTP {status}: " + ("no stats yet" if data is None else "not 200")
+        if status in (400, 401, 403):
+            break
+    return res
+
+
+def _attach_generation_stats(worker: dict, key: Optional[str], get: Optional[Callable], sleep: Callable) -> None:
+    ok = []
+    for c in worker["calls"]:
+        gid = c.get("meta", {}).get("generation_id")
+        if c.get("ok") and gid is not None:
+            c["generation"] = generation_stats(gid, key, get, sleep=sleep)
+        if c.get("ok"):
+            ok.append(c)
+    g = [c.get("generation", {}) for c in ok]
+    worker["summary"]["generation_stats_ok"] = sum(bool(x.get("ok")) for x in g)
+    worker["summary"]["native_tokens_reasoning"] = [x.get("fields", {}).get("native_tokens_reasoning") for x in g]
+    worker["summary"]["native_tokens_completion"] = [x.get("fields", {}).get("native_tokens_completion") for x in g]
+    worker["summary"]["native_provider_names"] = sorted({x["fields"]["provider_name"] for x in g if x.get("ok")
+                                                         and isinstance(x["fields"].get("provider_name"), str)})
+
+
 # ------------------------------------------------------------------------------------------ run
 def _scrub(text, key: Optional[str], limit: Optional[int] = ERR_MAX_CHARS) -> str:
     text = OR.scrub(str(text), key)
@@ -469,6 +639,8 @@ def run_worker(spec: dict, manifest: dict, key: Optional[str], transport: Callab
     if spec["source"] == "manifest":
         U.assert_session(be, manifest, spec["model"], condition, run_seed=run_seed)
         session = "assert_session: ok"
+    elif spec["source"] == "control":
+        session = "positive control (reasoning ON; not a roster profile): digests recorded, not asserted"
     else:
         session = "draft entry (not in the manifest): digests recorded, not asserted"
     expected = U.expected_service(profile, snap)
@@ -512,8 +684,10 @@ def run_worker(spec: dict, manifest: dict, key: Optional[str], transport: Callab
                 if verdict["system_fingerprint"] is not None:
                     prior_fp = verdict["system_fingerprint"]
                 verdict.pop("system_fingerprint", None)
+                why = would_breach(r.meta)
                 rec.update({"ok": True, "meta": meta, "verdict": verdict,
                             "reasoning_tokens_reported": "reasoning_tokens" in r.meta,
+                            "would_breach": bool(why), "would_breach_reasons": why,
                             "derived": dict(cap.derived)})
                 if probe and cap.raw_fields is not None:
                     rec["raw"] = _deep_scrub(cap.raw_fields, key, RAW_MAX_CHARS)
@@ -521,12 +695,15 @@ def run_worker(spec: dict, manifest: dict, key: Optional[str], transport: Callab
         rec.setdefault("ok", False)
         rec["actual_cost_usd"] = rec.get("meta", {}).get("cost")
         calls.append(rec)
+    snap_ids = sorted({x.get("model_id") for x in OR.snapshot_data(snap).get("endpoints") or []
+                       if isinstance(x, dict) and isinstance(x.get("model_id"), str)})
     return {"model": spec["model"], "source": spec["source"], "slug": profile["slug"], "endpoint_requested": pin,
             "snapshot_file": spec["entry"]["snapshot"]["file"], "snapshot_provider_name": snap_name,
             "snapshot_quantization": ep.get("quantization"), "profile": profile, "session": session,
             "reasoning_off_profile": reasoning_off(profile),
             "params_digest": be.params_digest, "context_digest": be.context_digest,
-            "calls": calls, "summary": summarize(calls, profile["slug"], snap_name, reasoning_off(profile))}
+            "calls": calls, "summary": summarize(calls, profile["slug"], snap_name, reasoning_off(profile),
+                                                 snap_model_ids=snap_ids, control=spec["source"] == "control")}
 
 
 def _status(ok_calls: list, pred) -> str:
@@ -535,12 +712,21 @@ def _status(ok_calls: list, pred) -> str:
     return "pass" if all(pred(c) for c in ok_calls) else "fail"
 
 
-def model_checks(ok: list, slug: str, snap_name: Optional[str], rsn_off: bool) -> dict:
-    """The P3 step-4 model checks (pass | fail | undetermined; reported, never halting)."""
+def model_checks(ok: list, slug: str, snap_name: Optional[str], rsn_off: bool, *, snap_model_ids=(),
+                 control: bool = False) -> dict:
+    """The P3 step-4 model checks (pass | fail | undetermined | info; reported, never halting). The model name is
+    checked EXACTLY only for `STRICT_MODEL` (#19-R3); for any other slug it is reported (`info`)."""
     metas = [c["meta"] for c in ok]
-    checks = {
-        "model_exact": {"expected": slug, "reported": sorted({str(m.get("model")) for m in metas}),
-                        "status": _status(ok, lambda c: c["meta"].get("model") == slug)},
+    reported = sorted({str(m.get("model")) for m in metas})
+    if slug in STRICT_MODEL:
+        checks = {"model_exact": {"expected": slug, "reported": reported,
+                                  "status": _status(ok, lambda c: c["meta"].get("model") == slug)}}
+    else:
+        checks = {"model_reported": {"status": "info", "slug": slug, "snapshot_model_ids": list(snap_model_ids),
+                                     "reported": reported,
+                                     "equals_slug": [m.get("model") == slug for m in metas],
+                                     "slug_or_dated_slug": [U.model_matches(m.get("model"), slug) for m in metas]}}
+    checks.update({
         "provider_exact": {"expected": snap_name, "reported": sorted({str(m.get("provider")) for m in metas}),
                            "status": _status(ok, lambda c: isinstance(snap_name, str)
                                              and c["meta"].get("provider") == snap_name)},
@@ -550,7 +736,14 @@ def model_checks(ok: list, slug: str, snap_name: Optional[str], rsn_off: bool) -
                         "finish_reason": sum("finish_reason" in m for m in metas),
                         "native_finish_reason": sum("native_finish_reason" in m for m in metas),
                         "reasoning_tokens": sum("reasoning_tokens" in m for m in metas),
-                        "calls_ok": len(ok)}}
+                        "calls_ok": len(ok)}})
+    if control:
+        checks["positive_control"] = {
+            "rule": "reasoning ON: reasoning_present true AND reasoning_tokens > 0 on every call (the predicates fire)",
+            "reasoning_present_fired": sum(m.get("reasoning_present") is True for m in metas),
+            "reasoning_tokens_fired": sum(_positive(m.get("reasoning_tokens")) for m in metas),
+            "status": _status(ok, lambda c: c["meta"].get("reasoning_present") is True
+                              and _positive(c["meta"].get("reasoning_tokens")))}
     if rsn_off:
         checks["reasoning_off"] = {
             "rule": "profile sends reasoning off: reasoning_tokens == 0 and reasoning_present false on every call",
@@ -560,7 +753,8 @@ def model_checks(ok: list, slug: str, snap_name: Optional[str], rsn_off: bool) -
     return checks
 
 
-def summarize(calls: list, slug: str, snap_name: Optional[str], rsn_off: bool) -> dict:
+def summarize(calls: list, slug: str, snap_name: Optional[str], rsn_off: bool, *, snap_model_ids=(),
+              control: bool = False) -> dict:
     ok = [c for c in calls if c.get("ok")]
     metas = [c["meta"] for c in ok]
     ver = [c["verdict"] for c in ok]
@@ -579,22 +773,32 @@ def summarize(calls: list, slug: str, snap_name: Optional[str], rsn_off: bool) -
             "reasoning_present": [m.get("reasoning_present") for m in metas],
             "reasoning_tokens": [m.get("reasoning_tokens") for m in metas],
             "reasoning_tokens_reported": [c["reasoning_tokens_reported"] for c in ok],
+            "would_breach": {"calls": sum(c["would_breach"] for c in ok), "of": len(ok),
+                             "reasons": sorted({w for c in ok for w in c["would_breach_reasons"]})},
             "usage_invalid": sum("usage_invalid" in m for m in metas),
             "reply_invalid": sum("reply_invalid" in m for m in metas),
             "actual_cost_usd": sum(m["cost"] for m in metas if isinstance(m.get("cost"), (int, float))),
             "reserved_usd": sum(c["reserved_usd"] for c in calls),
             "errors": [e["text"] for c in calls for e in c["errors"]],
-            "checks": model_checks(ok, slug, snap_name, rsn_off)}
+            "checks": model_checks(ok, slug, snap_name, rsn_off, snap_model_ids=snap_model_ids, control=control)}
+
+
+def control_spec(control: dict) -> dict:
+    """The --control worker: ONE call (the identical prompt), separate from the roster's specs."""
+    return {"model": control["model"], "entry": control, "source": "control",
+            "calls": [(IDENTICAL_PROMPT, "control", 0)]}
 
 
 def run_live(manifest: dict, key: str, transport: Callable, *, condition: str, date: str, only: list,
              evidence_dir: pathlib.Path, ledger_path: pathlib.Path, cap: float = DEFAULT_CAP_USD,
-             probe: bool = False, drafts: Optional[list] = None) -> dict:
-    if drafts and not probe:
-        raise SystemExit("ABORT: draft entries are allowed under --probe only")
+             probe: bool = False, drafts: Optional[list] = None, control: Optional[dict] = None,
+             stats_get: Optional[Callable] = None, sleep: Callable = time.sleep) -> dict:
+    if (drafts or control) and not probe:
+        raise SystemExit("ABORT: draft and control entries are allowed under --probe only")
     run_seed = run_seed_for(date)
     specs = plan(manifest, condition, only, probe=probe, drafts=drafts)
-    rows = planned_worst(specs, run_seed)
+    cspec = control_spec(control) if control else None
+    rows = planned_worst(specs + ([cspec] if cspec else []), run_seed)
     budget = Budget(cap, Ledger(ledger_path, cap))
     for p in evidence_paths(evidence_dir, date, condition, probe):     # before any call
         if p.exists():
@@ -605,17 +809,28 @@ def run_live(manifest: dict, key: str, transport: Callable, *, condition: str, d
            "cap_usd": budget.cap, "ceiling_usd": CEILING_USD, "planned_worst_case_usd": sum(r[3] for r in rows),
            "ledger_committed_before_usd": budget.ledger.committed(),
            "estimates_note": "reserved_usd values are ESTIMATES (worst case); actual_cost_usd is usage.cost",
-           "models": [], "stopped": None}
-    for spec in specs:
+           "drafts_report": draft_report(drafts, manifest) if drafts else [],
+           "control_report": draft_report([control], manifest) if control else [],
+           "models": [], "control": None, "stopped": None}
+    for spec in specs + ([cspec] if cspec else []):
         try:
-            out["models"].append(run_worker(spec, manifest, key, transport, budget, condition=condition,
-                                            run_seed=run_seed, probe=probe))
+            w = run_worker(spec, manifest, key, transport, budget, condition=condition, run_seed=run_seed,
+                           probe=probe)
         except (CapExceeded, CeilingExceeded) as exc:
             out["stopped"] = _scrub(str(exc), key)
             break
+        if spec is cspec:
+            out["control"] = w
+        else:
+            out["models"].append(w)
+    workers = out["models"] + ([out["control"]] if out["control"] else [])
+    if any(c.get("ok") and c["meta"].get("generation_id") for w in workers for c in w["calls"]):
+        sleep(GEN_INITIAL_WAIT_S)
+    for w in workers:                                       # free lookups; the key read once, above
+        _attach_generation_stats(w, key, stats_get, sleep)
     out["committed_usd"] = budget.committed()
     out["ledger_committed_after_usd"] = budget.ledger.committed()
-    out["actual_spend_usd"] = sum(m["summary"]["actual_cost_usd"] for m in out["models"])
+    out["actual_spend_usd"] = sum(m["summary"]["actual_cost_usd"] for m in workers)
     write_evidence(out, key, evidence_dir)
     return out
 
@@ -636,7 +851,7 @@ def strings_table(out: dict) -> str:
              "finish reasons | reasoning_present | reasoning tokens (reported?) | usage/reply invalid | "
              "actual $ vs reserved $ |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
-    for m in out["models"]:
+    for m in out["models"] + ([out["control"]] if out.get("control") else []):
         s = m["summary"]
         lines.append("| " + " | ".join(_cell(x) for x in (
             m["model"], m["source"], m["endpoint_requested"], m["snapshot_provider_name"],
@@ -645,19 +860,43 @@ def strings_table(out: dict) -> str:
             f"{s['reasoning_tokens']} ({s['reasoning_tokens_reported']})",
             f"{s['usage_invalid']} / {s['reply_invalid']}",
             f"{s['actual_cost_usd']:.8f} vs {s['reserved_usd']:.8f}")) + " |")
+    ctl = [out["control"]] if out.get("control") else []
     lines += ["", "## Model checks (reported; they do not halt the run)", ""]
-    for m in out["models"]:
+    for m in out["models"] + ctl:
+        who = _cell(m["model"]) + (" (CONTROL, reasoning on)" if m["source"] == "control" else "")
         for name, c in m["summary"]["checks"].items():
             extra = "; ".join(f"{k} = {v}" for k, v in c.items() if k != "status")
-            lines.append(f"- **{c['status'].upper()}** {_cell(m['model'])} `{name}`: {_cell(extra)}")
+            lines.append(f"- **{c['status'].upper()}** {who} `{name}`: {_cell(extra)}")
         for e in m["summary"]["errors"]:
-            lines.append(f"- error ({_cell(m['model'])}): {_cell(e)}")
+            lines.append(f"- error ({who}): {_cell(e)}")
+    lines += ["", "## Informational (every profile): the v3 halt's view, and OpenRouter's generation stats", ""]
+    for m in out["models"] + ctl:
+        s, who = m["summary"], _cell(m["model"]) + (" (CONTROL)" if m["source"] == "control" else "")
+        wb = s["would_breach"]
+        lines.append(f"- {who}: would_breach {wb['calls']} of {wb['of']} ({_cell(', '.join(wb['reasons']) or '-')}); "
+                     f"generation stats {s.get('generation_stats_ok', 0)} of {s['calls_ok']}; native_tokens_reasoning "
+                     f"{s.get('native_tokens_reasoning')}; native_tokens_completion "
+                     f"{s.get('native_tokens_completion')}; native provider(s) "
+                     f"{_cell(', '.join(s.get('native_provider_names') or []) or '-')}")
+    for title, rep in (("Draft parameter check", out.get("drafts_report")),
+                       ("Control parameter check", out.get("control_report"))):
+        if rep:
+            lines += ["", f"## {title} (reported, not blocking)", ""]
+            lines += [f"- {_cell(r['model'])}/{r['condition']}: " + _cell(draft_line(r)) for r in rep]
     if out["probe"]:
-        lines += ["", "Probe evidence: the .json.gz also keeps each call's raw `reasoning`, `reasoning_details` and "
-                      "reply text (`raw`); this table does not."]
+        lines += ["", "Probe evidence: the .json.gz also keeps each call's raw `reasoning`, `reasoning_details`, "
+                      "reply text and `usage` block (`raw`); this table does not."]
     if out["stopped"]:
         lines += ["", f"**Stopped:** {_cell(out['stopped'])}"]
     return "\n".join(lines) + "\n"
+
+
+def draft_line(r: dict) -> str:
+    """One line of `draft_report` for the console and the strings table."""
+    return (f"would pass: {r['would_pass']}; not sent and uncovered: {r['unsent_standard_params'] or 'none'}"
+            + (f"; other: {r['other_failures']}" if r["other_failures"] else "")
+            + (f"; manifest-level: {r['new_manifest_failures']}" if r["new_manifest_failures"] else "")
+            + f"; params_digest {r['params_digest']}; context_digest {r['context_digest']}")
 
 
 def write_evidence(out: dict, key: Optional[str], evidence_dir: pathlib.Path) -> None:
@@ -678,7 +917,8 @@ def write_evidence(out: dict, key: Optional[str], evidence_dir: pathlib.Path) ->
 
 
 # ------------------------------------------------------------------------------------------ main
-def main(argv=None, *, transport: Optional[Callable] = None) -> int:
+def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional[Callable] = None,
+         sleep: Callable = time.sleep) -> int:
     ap = argparse.ArgumentParser(description=f"Generic manifest preflight (hard cap <= ${CEILING_USD}). "
                                              "Dry run by default.")
     ap.add_argument("--date", required=True, help="YYYY-MM-DD: names the evidence; run seed = YYYYMMDD")
@@ -686,15 +926,24 @@ def main(argv=None, *, transport: Optional[Callable] = None) -> int:
     ap.add_argument("--only", nargs="+", required=True, help="manifest (or draft) model names or slugs")
     ap.add_argument("--probe", action="store_true", help="2 calls per model; evidence keeps raw reasoning fields")
     ap.add_argument("--entries", default=None, help="--probe only: draft entries (JSON file path or inline JSON)")
+    ap.add_argument("--control", default=None,
+                    help="--probe only: ONE draft entry with reasoning ON, one call (a positive control)")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--dry-run", action="store_true", help="print the plan, worst cases and cap (default)")
     g.add_argument("--live", action="store_true", help="make the paid calls")
     ap.add_argument("--cap-usd", type=float, default=DEFAULT_CAP_USD, help=f"hard cap, at most {CEILING_USD}")
-    ap.add_argument("--env-file", default=str(REPO / ".env"), help="reads only OPENROUTER_API_KEY")
+    ap.add_argument("--env-file", default=str(REPO / ".env"),
+                    help="a file named .env (e.g. the main checkout's, from a worktree); reads only OPENROUTER_API_KEY")
     a = ap.parse_args(argv)
 
     if a.entries is not None and not a.probe:
         print("ABORT: --entries requires --probe (draft entries are for the probe only)")
+        return 2
+    if a.control is not None and not a.probe:
+        print("ABORT: --control requires --probe (the positive control is for the probe only)")
+        return 2
+    if pathlib.Path(a.env_file).name != ".env":
+        print("ABORT: --env-file must name a file called .env")
         return 2
     cap = check_cap(a.cap_usd)
     run_seed = run_seed_for(a.date)
@@ -704,11 +953,16 @@ def main(argv=None, *, transport: Optional[Callable] = None) -> int:
     for f in verdict["failures"]:
         print(f"  FAIL {f}")
     drafts = validate_drafts(load_entries_arg(a.entries), manifest) if a.entries is not None else None
+    control = validate_control(load_entries_arg(a.control), manifest) if a.control is not None else None
     if drafts:
         print(f"drafts: {len(drafts)} entr{'y' if len(drafts) == 1 else 'ies'} validated against frozen snapshots")
+    for title, ents in (("draft", drafts), ("control", [control] if control else None)):
+        for r in draft_report(ents, manifest) if ents else []:
+            print(f"  {title} parameter check (reported, not blocking) {r['model']}/{r['condition']}: {draft_line(r)}")
     specs = plan(manifest, a.condition, a.only, probe=a.probe, drafts=drafts)
     rows = planned_worst(specs, run_seed)
-    total = sum(r[3] for r in rows)
+    crows = planned_worst([control_spec(control)], run_seed) if control else []
+    total = sum(r[3] for r in rows + crows)
     have = Ledger.peek(LEDGER)
     n_id, n_diff = N_PROBE if a.probe else N_NORMAL
     print(f"plan: run seed {run_seed}, condition {a.condition!r}{' (probe)' if a.probe else ''}, {len(rows)} calls "
@@ -716,6 +970,9 @@ def main(argv=None, *, transport: Optional[Callable] = None) -> int:
           f"at most {MAX_RETRIES} retry per call")
     for model, n, fname, usd in rows:
         print(f"  {model:32s} call {n}  {fname:26s} worst case ${usd:.8f}")
+    for model, n, fname, usd in crows:
+        print(f"  {model + ' (CONTROL)':32s} call {n}  {fname:26s} worst case ${usd:.8f}  "
+              f"(reasoning {control['profile']['reasoning']}, max_tokens {control['profile'].get('max_tokens')})")
     print(f"total worst case ${total:.8f}; cap ${cap:.6f}; ledger ({LEDGER.name}) committed so far ${have:.8f}")
     if not a.live:
         print("dry run: no key read, no call made (offline refusing transport); pass --live after review")
@@ -733,13 +990,18 @@ def main(argv=None, *, transport: Optional[Callable] = None) -> int:
             return 2
     key = read_env_key(pathlib.Path(a.env_file))
     out = run_live(manifest, key, transport or OR.curl_transport, condition=a.condition, date=a.date, only=a.only,
-                   evidence_dir=EVIDENCE_DIR, ledger_path=LEDGER, cap=cap, probe=a.probe, drafts=drafts)
+                   evidence_dir=EVIDENCE_DIR, ledger_path=LEDGER, cap=cap, probe=a.probe, drafts=drafts,
+                   control=control, stats_get=stats_get, sleep=sleep)
     del key
     print(f"actual spend (usage.cost) ${out['actual_spend_usd']:.8f}; committed ${out['committed_usd']:.8f}; "
           f"ledger ${out['ledger_committed_after_usd']:.8f} of ${cap:.6f}; stopped: {out['stopped']}")
-    for m in out["models"]:
+    for m in out["models"] + ([out["control"]] if out["control"] else []):
+        tag = " (CONTROL)" if m["source"] == "control" else ""
         for name, c in m["summary"]["checks"].items():
-            print(f"  {c['status'].upper():12s} {m['model']}: {name}")
+            print(f"  {c['status'].upper():12s} {m['model']}{tag}: {name}")
+        wb = m["summary"]["would_breach"]
+        print(f"  {'INFO':12s} {m['model']}{tag}: would_breach {wb['calls']} of {wb['of']}; native_tokens_reasoning "
+              f"{m['summary'].get('native_tokens_reasoning')}")
     print(f"evidence: {', '.join(p.name for p in evidence_paths(EVIDENCE_DIR, a.date, a.condition, a.probe))}")
     return 0 if out["stopped"] is None else 1
 

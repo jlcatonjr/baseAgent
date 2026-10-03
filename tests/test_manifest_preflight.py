@@ -11,6 +11,8 @@ import pytest
 
 from experiments.harness import manifest_preflight as M
 
+REAL_CURL_GET = M.curl_get                       # kept before the autouse guard replaces it
+
 FAKE_KEY = "sk-or-v1-FAKE0123456789abcdefFAKEKEY"
 DATE = "2026-10-02"
 
@@ -56,7 +58,7 @@ class Scripted:
         self.echo_key, self.content = echo_key, content
 
     def __call__(self, url, body, headers, key, timeout):
-        self.calls.append({"url": url, "headers": dict(headers), "key": key})
+        self.calls.append({"url": url, "headers": dict(headers), "key": key, "body": json.loads(body)})
         leak = f" {key}" if self.echo_key else ""
         if self.status != 200:
             return self.status, json.dumps({"error": {"code": self.status,
@@ -75,10 +77,44 @@ class Scripted:
             "openrouter_metadata": {"attempts": [{"provider": self.provider, "status": 200}]}}).encode()
 
 
-def run(manifest, tmp_path, t, only, *, probe=False, drafts=None, cap=0.25, condition="core", ev="ev", date=DATE):
+class Stats:
+    """A scripted /api/v1/generation transport: `lag` answers 404 before the stats appear; `fields` is the data."""
+
+    def __init__(self, *, lag=0, status=200, fields=None, body=None):
+        self.calls, self.lag, self.status, self.body = [], lag, status, body
+        self.fields = {"native_tokens_reasoning": 0, "native_tokens_completion": 1, "provider_name": "DeepInfra",
+                       "model": "meta-llama/llama-3.1-8b-instruct", "finish_reason": "stop",
+                       "native_finish_reason": "stop", "tokens_prompt": 790, "moderation": {"x": 1}} \
+            if fields is None else fields
+
+    def __call__(self, url, key, timeout):
+        self.calls.append({"url": url, "key": key})
+        if len(self.calls) <= self.lag:
+            return 404, b'{"error": {"code": 404, "message": "Generation not found"}}'
+        if self.body is not None:
+            return self.status, self.body
+        return self.status, json.dumps({"data": dict(self.fields, id=url.split("id=")[1])}).encode()
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """No test reaches the real generation endpoint: the default GET is replaced by a recorder that must stay
+    unused (generation_stats swallows transport errors, so an exception would not surface)."""
+    used = []
+    monkeypatch.setattr(M, "curl_get", lambda *a, **k: used.append(a) or (599, b""))
+    yield
+    assert used == [], "the real generation-stats GET was reached"
+
+
+def NOSLEEP(_s):
+    return None
+
+
+def run(manifest, tmp_path, t, only, *, probe=False, drafts=None, cap=0.25, condition="core", ev="ev", date=DATE,
+        control=None, stats=None):
     return M.run_live(manifest, FAKE_KEY, t, condition=condition, date=date, only=only,
                       evidence_dir=tmp_path / ev, ledger_path=tmp_path / "ledger.jsonl", cap=cap, probe=probe,
-                      drafts=drafts)
+                      drafts=drafts, control=control, stats_get=stats or Stats(), sleep=NOSLEEP)
 
 
 def _read(evdir, condition="core", probe=False, date=DATE):
@@ -166,9 +202,11 @@ def test_live_reads_the_key_from_the_env_file_only(monkeypatch, tmp_path, capsys
     monkeypatch.setattr(M, "EVIDENCE_DIR", tmp_path / "evidence")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     t = Scripted()
+    st = Stats()
     rc = M.main(["--date", DATE, "--condition", "t0", "--only", "llama-3.1-8b", "--live", "--env-file", str(env)],
-                transport=t)
+                transport=t, stats_get=st, sleep=NOSLEEP)
     assert rc == 0 and len(t.calls) == 4 and all(c["key"] == FAKE_KEY for c in t.calls)
+    assert len(st.calls) == 4 and all(c["key"] == FAKE_KEY for c in st.calls)
     assert "OPENROUTER_API_KEY" not in M.os.environ
     assert FAKE_KEY not in capsys.readouterr().out
     text, md = _read(tmp_path / "evidence", "t0")
@@ -286,7 +324,7 @@ def test_evidence_holds_parsed_meta_only(manifest, tmp_path):
     for c in ev["models"][0]["calls"]:
         assert set(c) <= {"call_number", "kind", "prompt_file", "prompt_sha256", "attempts", "reserved_usd",
                           "errors", "ok", "meta", "verdict", "derived", "reasoning_tokens_reported",
-                          "actual_cost_usd"}
+                          "actual_cost_usd", "would_breach", "would_breach_reasons", "generation"}
         assert c["reasoning_tokens_reported"] is True and c["meta"]["reasoning_tokens"] == 0
     assert "You are a buyer" not in text and ev["models"][0]["session"] == "assert_session: ok"
     assert ev["run_seed"] == 20261002
@@ -296,8 +334,11 @@ def test_evidence_holds_parsed_meta_only(manifest, tmp_path):
 def test_checks_pass_on_a_conforming_reply(manifest, tmp_path):
     out = run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"])
     ch = out["models"][0]["summary"]["checks"]
-    assert {k: v["status"] for k, v in ch.items()} == {"model_exact": "pass", "provider_exact": "pass",
+    assert {k: v["status"] for k, v in ch.items()} == {"model_reported": "info", "provider_exact": "pass",
                                                       "meta_fields": "pass"}
+    mr = ch["model_reported"]
+    assert mr["reported"] == ["meta-llama/llama-3.1-8b-instruct"] and mr["equals_slug"] == [True] * 4
+    assert mr["snapshot_model_ids"] == ["meta-llama/llama-3.1-8b-instruct"]
 
 
 def test_model_check_is_exact_and_flags_a_dated_or_other_build(manifest, tmp_path):
@@ -384,3 +425,210 @@ def test_import_does_not_run():
     import importlib
     importlib.reload(M)
     assert callable(M.main)
+
+
+# ------------------------------------------------------------------------------------------ pre-probe fixes (5a-5g)
+def control_entry(**prof):
+    e = gemini_draft()
+    e["profile"] = dict(e["profile"], reasoning={"effort": "low"}, max_tokens=512, **prof)
+    return e
+
+
+def test_probe_keeps_the_raw_usage_block(manifest, tmp_path):
+    run(manifest, tmp_path, Scripted(reasoning_tokens=7), ["llama-3.1-8b"], probe=True)
+    run(manifest, tmp_path, Scripted(reasoning_tokens=7), ["llama-3.1-8b"])
+    pc = json.loads(_read(tmp_path / "ev", probe=True)[0])["models"][0]["calls"]
+    assert pc[0]["raw"]["usage"] == {"prompt_tokens": 790, "completion_tokens": 1, "cost": 0.00001,
+                                     "completion_tokens_details": {"reasoning_tokens": 7}}
+    assert all("raw" not in c for c in json.loads(_read(tmp_path / "ev")[0])["models"][0]["calls"])
+
+
+@pytest.mark.parametrize("kw,n,reasons", [
+    ({}, 0, []),
+    ({"reasoning_tokens": 3}, 4, ["reasoning_tokens > 0"]),
+    ({"reasoning_tokens": None}, 4, ["reasoning_tokens unreported"]),
+    ({"reasoning": "hmm"}, 4, ["reasoning_present true"]),
+])
+def test_would_breach_is_reported_for_every_profile(kw, n, reasons, manifest, tmp_path):
+    out = run(manifest, tmp_path, Scripted(**kw), ["llama-3.1-8b"])          # a profile that sends no reasoning
+    m = out["models"][0]
+    assert m["reasoning_off_profile"] is False and "reasoning_off" not in m["summary"]["checks"]
+    assert m["summary"]["would_breach"] == {"calls": n, "of": 4, "reasons": reasons}
+    assert all(c["would_breach"] is bool(reasons) and c["would_breach_reasons"] == reasons for c in m["calls"])
+    assert out["stopped"] is None                                             # informational: never halting
+    assert f"would_breach {n} of 4" in _read(tmp_path / "ev")[1]
+
+
+def test_would_breach_counts_a_missing_reasoning_present():
+    assert M.would_breach({"reasoning_tokens": 0}) == ["reasoning_present missing"]
+    assert M.would_breach({"reasoning_tokens": 0, "reasoning_present": False}) == []
+    assert M.would_breach({"reasoning_tokens": True, "reasoning_present": False}) == []    # a bool is not a count
+
+
+def test_generation_stats_are_fetched_with_retries_and_recorded(manifest, tmp_path):
+    st = Stats(lag=2, fields={"native_tokens_reasoning": 9, "native_tokens_completion": 10,
+                              "provider_name": "DeepInfra", "model": "meta-llama/llama-3.1-8b-instruct",
+                              "finish_reason": "length", "native_finish_reason": "MAX_TOKENS",
+                              "moderation": {"flagged": False}, "tokens_prompt": 790})
+    slept = []
+    out = M.run_live(manifest, FAKE_KEY, Scripted(), condition="core", date=DATE, only=["llama-3.1-8b"],
+                     evidence_dir=tmp_path / "ev", ledger_path=tmp_path / "l.jsonl", stats_get=st,
+                     sleep=slept.append)
+    calls = out["models"][0]["calls"]
+    assert slept[0] == M.GEN_INITIAL_WAIT_S and slept[1:3] == list(M.GEN_BACKOFF_S[:2])   # the lag was retried
+    assert len(st.calls) == 2 + 4 and all(c["key"] == FAKE_KEY for c in st.calls)
+    assert st.calls[0]["url"] == f"{M.GEN_URL}?id=gen-1"
+    g = calls[0]["generation"]
+    assert g["ok"] is True and g["attempts"] == 3 and g["http_status"] == 200
+    assert g["fields"] == {"native_tokens_reasoning": 9, "native_tokens_completion": 10, "provider_name": "DeepInfra",
+                           "model": "meta-llama/llama-3.1-8b-instruct", "finish_reason": "length",
+                           "native_finish_reason": "MAX_TOKENS"}                   # only GEN_FIELDS, scalars only
+    s = out["models"][0]["summary"]
+    assert s["native_tokens_reasoning"] == [9] * 4 and s["generation_stats_ok"] == 4
+    assert s["native_provider_names"] == ["DeepInfra"]
+    assert calls[0]["meta"]["generation_id"] == "gen-1"
+    text, md = _read(tmp_path / "ev")
+    assert FAKE_KEY not in text + md and "native_tokens_reasoning [9, 9, 9, 9]" in md
+
+
+def test_generation_stats_unit():
+    slept = []
+    g = M.generation_stats("gen-1", FAKE_KEY, Stats(lag=99), sleep=slept.append)       # never appears
+    assert g["ok"] is False and g["attempts"] == 1 + len(M.GEN_BACKOFF_S) and slept == list(M.GEN_BACKOFF_S)
+    assert g["http_status"] == 404 and "no stats yet" in g["error"]
+    st = Stats(status=401, body=b'{"error": {"code": 401}}')
+    g = M.generation_stats("gen-1", FAKE_KEY, st, sleep=NOSLEEP)                          # 401: not retried
+    assert g["ok"] is False and g["attempts"] == 1 and len(st.calls) == 1
+    st = Stats(status=200, body=b"<html>")                                                 # unreadable: retried
+    assert M.generation_stats("gen-1", FAKE_KEY, st, sleep=NOSLEEP)["attempts"] == 4
+    for bad in (None, "", "gen 1", "gen-1&x=y", "../x", 7, "x" * 129):                    # never a crafted URL
+        st = Stats()
+        assert M.generation_stats(bad, FAKE_KEY, st, sleep=NOSLEEP)["attempts"] == 0 and st.calls == []
+
+    def leaky(url, key, timeout):
+        raise OSError(f"boom Bearer {key} {key}")
+    g = M.generation_stats("gen-1", FAKE_KEY, leaky, sleep=NOSLEEP)
+    assert g["ok"] is False and FAKE_KEY not in json.dumps(g) and g["error"].startswith("OSError")
+
+
+def test_curl_get_keeps_the_key_off_argv(monkeypatch):
+    seen = {}
+
+    def fake_run(argv, input, capture_output, text):
+        seen.update(argv=argv, input=input)
+        return type("R", (), {"returncode": 0, "stdout": '{"data": {}}\n200', "stderr": ""})()
+    monkeypatch.setattr(M.subprocess, "run", fake_run)
+    assert REAL_CURL_GET(f"{M.GEN_URL}?id=gen-1", FAKE_KEY, 5) == (200, b'{"data": {}}')
+    assert seen["argv"][:2] == ["curl", "-q"] and FAKE_KEY not in " ".join(seen["argv"])
+    assert "-d" not in seen["argv"] and FAKE_KEY in seen["input"]
+    for bad in (None, "", 'a"b', "a\nb"):
+        with pytest.raises(M.OR.BackendError):
+            REAL_CURL_GET("u", bad, 5)
+
+
+def test_model_name_is_strict_only_for_qwen_2507(manifest, tmp_path):
+    out = run(manifest, tmp_path, Scripted(model="meta-llama/llama-3.1-8b-instruct-20250101"), ["llama-3.1-8b"])
+    ch = out["models"][0]["summary"]["checks"]
+    assert "model_exact" not in ch and ch["model_reported"]["status"] == "info"
+    mr = ch["model_reported"]
+    assert mr["equals_slug"] == [False] * 4 and mr["slug_or_dated_slug"] == [True] * 4
+    assert "**INFO** llama-3.1-8b `model_reported`" in _read(tmp_path / "ev")[1]
+    out = run(manifest, tmp_path, Scripted(model="google/gemini-2.5-flash-lite-preview", provider="Google AI Studio"),
+              ["gemini-2.5-flash-lite"], probe=True, drafts=[gemini_draft()], ev="g")
+    assert out["models"][0]["summary"]["checks"]["model_reported"]["status"] == "info"     # reported, not FAIL
+    assert M.STRICT_MODEL == {"qwen/qwen3-30b-a3b-instruct-2507"}
+
+
+def test_control_is_one_call_reported_separately_under_the_same_ledger(manifest, tmp_path):
+    t = Scripted(provider="Google AI Studio", reasoning="thinking", reasoning_tokens=40)
+    out = run(manifest, tmp_path, t, ["gemini-2.5-flash-lite"], probe=True, drafts=[gemini_draft()],
+              control=control_entry())
+    assert len(t.calls) == 3 and [m["model"] for m in out["models"]] == ["gemini-2.5-flash-lite"]
+    c = out["control"]
+    assert c["source"] == "control" and len(c["calls"]) == 1 and c["calls"][0]["kind"] == "control"
+    assert c["session"].startswith("positive control") and c["reasoning_off_profile"] is False
+    assert c["summary"]["checks"]["positive_control"]["status"] == "pass"
+    assert t.calls[2]["body"]["reasoning"] == {"effort": "low"} and t.calls[2]["body"]["max_tokens"] == 512
+    assert all("reasoning" in x["body"] and x["body"]["max_tokens"] == 8 for x in t.calls[:2])
+    lines = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text().splitlines()]
+    assert [x["j"] for x in lines].count("reserve") == 3                            # the control reserved too
+    assert out["planned_worst_case_usd"] == pytest.approx(sum(r[3] for r in M.planned_worst(
+        M.plan(manifest, "core", ["gemini-2.5-flash-lite"], probe=True, drafts=[gemini_draft()])
+        + [M.control_spec(control_entry())], 20261002)))
+    assert out["actual_spend_usd"] == pytest.approx(3 * 0.00001)
+    assert out["control_report"][0]["params_digest"] == c["params_digest"]
+    md = _read(tmp_path / "ev", probe=True)[1]
+    assert "(CONTROL, reasoning on) `positive_control`" in md
+
+
+def test_control_check_fails_when_the_predicates_do_not_fire(manifest, tmp_path):
+    out = run(manifest, tmp_path, Scripted(provider="Google AI Studio"), ["gemini-2.5-flash-lite"], probe=True,
+              drafts=[gemini_draft()], control=control_entry())
+    assert out["control"]["summary"]["checks"]["positive_control"]["status"] == "fail"
+
+
+@pytest.mark.parametrize("ctl,match", [
+    (lambda: gemini_draft(), "reasoning ON"),                                   # reasoning off is not a control
+    (lambda: dict(control_entry(), profile=dict(control_entry()["profile"], reasoning=None)), "reasoning ON"),
+    (lambda: [control_entry(), control_entry()], "exactly one"),
+    (lambda: dict(control_entry(), params_digest="0" * 64), "not-allowed"),
+])
+def test_control_validation_fails_closed(ctl, match, manifest):
+    with pytest.raises(SystemExit, match=match):
+        M.validate_control(ctl(), manifest)
+
+
+def test_control_requires_probe(no_spend, capsys):
+    rc = M.main(["--date", DATE, "--condition", "core", "--control", json.dumps(control_entry()),
+                 "--only", "llama-3.1-8b"])
+    assert rc == 2 and "--control requires --probe" in capsys.readouterr().out
+
+
+def test_run_live_refuses_a_control_without_probe(manifest, tmp_path):
+    t = Scripted()
+    with pytest.raises(SystemExit, match="--probe only"):
+        run(manifest, tmp_path, t, ["llama-3.1-8b"], control=control_entry())
+    assert t.calls == []
+
+
+def test_dry_run_with_control_and_draft_report(no_spend, tmp_path, capsys):
+    drafts = json.dumps([gemini_draft(), qwen_draft()])
+    rc = M.main(["--date", DATE, "--condition", "core", "--probe", "--entries", drafts,
+                 "--control", json.dumps(control_entry()), "--only", "gemini-2.5-flash-lite",
+                 "qwen3-30b-a3b-instruct-2507"], transport=Scripted())
+    out = capsys.readouterr().out
+    assert rc == 0 and "(CONTROL)" in out and "4 calls" in out
+    assert "draft parameter check (reported, not blocking) gemini-2.5-flash-lite/core" in out
+    assert "control parameter check (reported, not blocking) gemini-2.5-flash-lite/core" in out
+    assert not (tmp_path / "ledger").exists() and not (tmp_path / "evidence").exists()
+
+
+def test_draft_report_lists_the_uncovered_standard_params(manifest):
+    g, q = M.draft_report([gemini_draft(), qwen_draft()], manifest)
+    assert set(g["unsent_standard_params"]) >= {"frequency_penalty", "presence_penalty", "top_k", "min_p"}
+    # qwen sends no reasoning setting, so it needs a provider_fixed reasoning row too (the request-side rule)
+    assert q["unsent_standard_params"] == ["min_p", "reasoning"] and not g["would_pass"] and not q["would_pass"]
+    snap = json.loads((M.OR.SNAPSHOT_DIR / "google__gemini-2.5-flash-lite.endpoints.json").read_text())
+    be = M.OR.ChatBackend.from_profile(gemini_draft()["profile"], key=None, transport=M._refusing_transport,
+                                       endpoint_snapshot=snap)
+    assert (g["params_digest"], g["context_digest"]) == (be.params_digest, be.context_digest)
+    assert M.draft_report([], manifest) == []
+
+
+def test_draft_report_passes_an_entry_the_manifest_already_has(manifest):
+    e = next(json.loads(json.dumps(x)) for x in manifest["models"] if x["model"] == "llama-3.1-8b"
+             and x["condition"] == "core")
+    want = (e.pop("params_digest"), e.pop("context_digest"))
+    e.pop("note", None)
+    trimmed = dict(manifest, models=[x for x in manifest["models"] if x["model"] != "llama-3.1-8b"
+                                     or x["condition"] != "core"])
+    r, = M.draft_report([e], trimmed)
+    assert r["would_pass"] is True and r["unsent_standard_params"] == [] and r["other_failures"] == []
+    assert (r["params_digest"], r["context_digest"]) == want                        # step 10 can require equality
+
+
+@pytest.mark.parametrize("name", ["env", ".env.local", "secrets", ".envrc"])
+def test_env_file_must_be_named_dot_env(name, no_spend, tmp_path, capsys):
+    rc = M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--live",
+                 "--env-file", str(tmp_path / name)])
+    assert rc == 2 and "must name a file called .env" in capsys.readouterr().out
