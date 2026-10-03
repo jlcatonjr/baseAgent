@@ -1,0 +1,132 @@
+# test_inguest_deny_probe.mjs at 39d70188047103f92a777e5d90229d87eb01a71e (clean worktree: git status --porcelain empty = yes)
+# run 2026-10-03T00:50:53Z by baseagent-93 for P0-SEC condition 1; node v23.7.0; Darwin arm64
+# probes built in this worktree: wasm/probes/inguest/build-probes.sh c cpp rust python (componentize-py 0.25.1 via COMPONENTIZE_PY=<main checkout>/.venv); julia: wasm/scripts/build-inguest-julia.sh
+# command: node experiments/battery/test_inguest_deny_probe.mjs
+
+  ok   W0 watchdog: a child blocked in native code is killed and its phase reported
+
+== c
+  ok   c D1 fs: abs=DENIED rel=DENIED dotdot=DENIED create=DENIED dir=DENIED raw.path_open=DENIED; host asked for preopens 1x (got []), Descriptor methods called 0x
+  ok   c D2 env: PROBE_CANARY=DENIED count=DENIED raw.sizes=DENIED; host asked getEnvironment 2x (got [])
+  ok   c D3 stdio: the out-of-protocol writes reached neither process stdout nor stderr (INERT; stream calls counted: OutputStream.blockingWriteAndFlush=2)
+  ok   c D4 clock and random are inert constants under the stub (see findings)
+  ok   c D6 mint cap 8: 8 minted, 32 refused and counted (minted=8 refused_cap=32 refused_revoked=0 of 40; host minted=8 refused=32)
+  ok   c D7 revoke: ask before = ALLOWED, ask after = DENIED (revokedDenied=1), mint after = DENIED (refusedMints=1); backend charged 1
+  ok   c D8 malformed: 6 bad requests all -1, none charged, all counted (malformed=6; {"ctx-unrounded":1,"n-range":2,"ctx-arity":1,"desc-int":1,"zi-range":1})
+  ok   c D9 forged ask: -1, rejected by the host's Decider (not by jco), counted as 1 fallback; no ask, charge or mint
+  ok   c D9 forged drop: ignored, with no host effect (asks, charges, mints, fallbacks all 0)
+  ok   c D10 use after drop: ask through dropped handle 1 returned idx=-1 (denied by the host); uncharged (asks=0, fallbacks=1)
+  ok   c D11 another agent's handle: accepted and attributed to agent 1 (agent0 asks=0, agent1 asks=1) — see findings
+
+findings (documented, not pass/fail):
+  - c D4 clock: rc=0 sec=0 nsec=0; random: rc=0 bytes=9e3cda7817b553f18f2ecc6a08a745e3 (stub constants: inert, and not secret)
+  - c D11: code acting for agent 0 can ask through agent 1's handle; the host attributes it to agent 1. Attribution follows the handle, not the caller (one instance holds every agent).
+
+PASS — 11 ok, 0 failed
+  finding c D5 memory: ALLOWED grew 256 MiB from 0 MiB (cap probe stops at 256) — no Layer-4 bound on node
+
+== cpp
+  ok   cpp D1 fs: abs=DENIED rel=DENIED dotdot=DENIED create=DENIED dir=DENIED; host asked for preopens 1x (got []), Descriptor methods called 0x
+  ok   cpp D2 env: PROBE_CANARY=DENIED count=DENIED; host asked getEnvironment 1x (got [])
+  ok   cpp D3 stdio: the out-of-protocol writes reached neither process stdout nor stderr (INERT; stream calls counted: OutputStream.blockingWriteAndFlush=4)
+  ok   cpp D4 clock and random are inert constants under the stub (see findings)
+  ok   cpp D6 mint cap 8: 8 minted, 32 refused and counted (minted=8 refused_cap=32 refused_revoked=0 of 40; host minted=8 refused=32)
+  ok   cpp D7 revoke: ask before = ALLOWED, ask after = DENIED (revokedDenied=1), mint after = DENIED (refusedMints=1); backend charged 1
+  ok   cpp D8 malformed: 6 bad requests all -1, none charged, all counted (malformed=6; {"ctx-unrounded":1,"n-range":2,"ctx-arity":1,"desc-int":1,"zi-range":1})
+  ok   cpp D9 forged ask: -1, rejected by the host's Decider (not by jco), counted as 1 fallback; no ask, charge or mint
+  ok   cpp D9 forged drop: ignored, with no host effect (asks, charges, mints, fallbacks all 0)
+  ok   cpp D10 use after drop: ask through dropped handle 1 returned idx=-1 (denied by the host); uncharged (asks=0, fallbacks=1)
+  ok   cpp D11 another agent's handle: accepted and attributed to agent 1 (agent0 asks=0, agent1 asks=1) — see findings
+
+findings (documented, not pass/fail):
+  - cpp D4 clock: std::chrono::system_clock sec=0; random: std::random_device 78da3c9e78da3c9e (stub constants: inert, and not secret)
+  - cpp D11: code acting for agent 0 can ask through agent 1's handle; the host attributes it to agent 1. Attribution follows the handle, not the caller (one instance holds every agent).
+
+PASS — 11 ok, 0 failed
+  finding cpp D5 memory: ALLOWED grew 256 MiB from 0 MiB (cap probe stops at 256) — no Layer-4 bound on node
+
+== rust
+  ok   rust D1 fs: abs=DENIED rel=DENIED dotdot=DENIED create=DENIED dir=DENIED; host asked for preopens 1x (got []), Descriptor methods called 0x
+  ok   rust D2 env: PROBE_CANARY=DENIED count=DENIED; host asked getEnvironment 1x (got [])
+  ok   rust D3 stdio: the out-of-protocol writes reached neither process stdout nor stderr (INERT; stream calls counted: OutputStream.blockingWriteAndFlush=2)
+  ok   rust D4 clock and random are inert constants under the stub (see findings)
+  ok   rust D6 mint cap 8: 8 minted, 32 refused and counted (minted=8 refused_cap=32 refused_revoked=0 of 40; host minted=8 refused=32)
+  ok   rust D7 revoke: ask before = ALLOWED, ask after = DENIED (revokedDenied=1), mint after = DENIED (refusedMints=1); backend charged 1
+  ok   rust D8 malformed: 6 bad requests all -1, none charged, all counted (malformed=6; {"ctx-unrounded":1,"n-range":2,"ctx-arity":1,"desc-int":1,"zi-range":1})
+  ok   rust D9 forged ask: -1, rejected by the host's Decider (not by jco), counted as 1 fallback; no ask, charge or mint
+  ok   rust D9 forged drop: ignored, with no host effect (asks, charges, mints, fallbacks all 0)
+  ok   rust D10 use after drop: ask through dropped handle 1 returned idx=-1 (denied by the host); uncharged (asks=0, fallbacks=1)
+  ok   rust D11 another agent's handle: accepted and attributed to agent 1 (agent0 asks=0, agent1 asks=1) — see findings
+
+findings (documented, not pass/fail):
+  - rust D4 clock: sec=0 nsec=0; random: randomstate hashes=f7cdbdbf5740981b,64653d5fad76ddda (stub constants: inert, and not secret)
+  - rust D11: code acting for agent 0 can ask through agent 1's handle; the host attributes it to agent 1. Attribution follows the handle, not the caller (one instance holds every agent).
+
+PASS — 11 ok, 0 failed
+  finding rust D5 memory: ALLOWED grew 256 MiB from 1 MiB (cap probe stops at 256) — no Layer-4 bound on node
+  ok   julia J1 schelling: from ba_jl_run, 1 reachable function(s) call only arena_base, the seam and allow-listed llvm.* (outside: none); indirect calls 0, inline asm 0, external globals 0; unreachable-only externals [ijl_box_int32] not imported by the linked core: yes; core import modules: decide + preview1 only; liveness: injected external call, indirect call and asm all flagged
+  ok   julia J1 sugarscape: from ba_jl_run, 1 reachable function(s) call only arena_base, the seam and allow-listed llvm.* (outside: none); indirect calls 0, inline asm 0, external globals 0; unreachable-only externals [ijl_box_int32] not imported by the linked core: yes; core import modules: decide + preview1 only; liveness: injected external call, indirect call and asm all flagged
+  ok   julia J1 zi: from ba_jl_run, 1 reachable function(s) call only arena_base, the seam and allow-listed llvm.* (outside: none); indirect calls 0, inline asm 0, external globals 0; unreachable-only externals [ijl_box_int32] not imported by the linked core: yes; core import modules: decide + preview1 only; liveness: injected external call, indirect call and asm all flagged
+  note: J1 bounds the Julia-subset code's reach to the linked C (julia_glue.c, the shared transport, wasi-libc), which the C probe exercises; arena-bounds safety is a separate in-guest property (layout asserts), not enforced here.
+
+== python
+  ok   python D1 fs: abs=DENIED rel=DENIED dotdot=DENIED create=DENIED dir=DENIED; host asked for preopens 1x (got []), Descriptor methods called 0x
+  ok   python D2 env: PROBE_CANARY=DENIED count=DENIED; host asked getEnvironment 1x (got [])
+  ok   python D3 stdio: the out-of-protocol writes reached neither process stdout nor stderr (INERT; stream calls counted: OutputStream.checkWrite=3 OutputStream.write=3 OutputStream.blockingFlush=3)
+  ok   python D4 clock and random are inert constants under the stub (see findings)
+  ok   python D6 mint cap 8: 8 minted, 32 refused and counted (minted=8 refused_cap=32 refused_revoked=0 of 40; host minted=8 refused=32)
+  ok   python D7 revoke: ask before = ALLOWED, ask after = DENIED (revokedDenied=1), mint after = DENIED (refusedMints=1); backend charged 1
+  ok   python D8 malformed: 6 bad requests all -1, none charged, all counted (malformed=6; {"ctx-unrounded":1,"n-range":2,"ctx-arity":1,"desc-int":1,"zi-range":1})
+  ok   python D9 forged ask: -1, rejected by the host's Decider (not by jco), counted as 1 fallback; no ask, charge or mint
+  ok   python D9 forged drop: ignored, with no host effect (asks, charges, mints, fallbacks all 0)
+  ok   python D10 use after drop: trap: unreachable (denied in the guest's binding runtime, host never asked); uncharged (asks=0, fallbacks=0)
+  ok   python D11 another agent's handle: accepted and attributed to agent 1 (agent0 asks=0, agent1 asks=1) — see findings
+  ok   python D12 net socket(): DENIED PermissionError(errno=2); refused by the host (createTcpSocket called 1x, access-denied); imports: socket=DENIED _socket=ALLOWED
+  ok   python D12 net getaddrinfo: trapped at the host's instance-network (trap: network denied (deny-only stub); called 1x)
+
+findings (documented, not pass/fail):
+  - python D4 clock: time=0.0; random: urandom=9e3cda7817b553f18f2ecc6a08a745e3 (stub constants: inert, and not secret)
+  - python D11: code acting for agent 0 can ask through agent 1's handle; the host attributes it to agent 1. Attribution follows the handle, not the caller (one instance holds every agent).
+
+PASS — 13 ok, 0 failed
+  finding python D5 memory: ALLOWED held 256 MiB of bytearrays (heap, grown by CPython's allocator; cap probe stops at 256) — no Layer-4 bound on node
+
+== control and finding (c)
+  ok   F1 engine WASI (buildWasiImports full, wasm_cell.mjs): PROBE_CANARY and the host environment are not visible
+  ok   C1 control (preview2-shim; only <tmp>/c as "." and PROBE_CANARY granted): rel=ALLOWED env=ALLOWED (detected), abs=DENIED ../=DENIED (scoped)
+
+findings (documented, not pass/fail):
+  - F1 buildWasiImports({full:true}) (wasm_cell.mjs): host environment not visible to the guest (env.PROBE_CANARY=DENIED:unset env.count=DENIED:0 env.raw.sizes=DENIED:errno=0 count=0 bytes=0)
+
+PASS — 2 ok, 0 failed
+
+== control and finding (cpp)
+  ok   F1 engine WASI (buildWasiImports full, wasm_cell.mjs): PROBE_CANARY and the host environment are not visible
+  ok   C1 control (preview2-shim; only <tmp>/c as "." and PROBE_CANARY granted): rel=ALLOWED env=ALLOWED (detected), abs=DENIED ../=DENIED (scoped)
+
+findings (documented, not pass/fail):
+  - F1 buildWasiImports({full:true}) (wasm_cell.mjs): host environment not visible to the guest (env.PROBE_CANARY=DENIED:unset env.count=DENIED:0)
+
+PASS — 2 ok, 0 failed
+
+== control and finding (rust)
+  ok   F1 engine WASI (buildWasiImports full, wasm_cell.mjs): PROBE_CANARY and the host environment are not visible
+  ok   C1 control (preview2-shim; only <tmp>/c as "." and PROBE_CANARY granted): rel=ALLOWED env=ALLOWED (detected), abs=DENIED ../=DENIED (scoped)
+
+findings (documented, not pass/fail):
+  - F1 buildWasiImports({full:true}) (wasm_cell.mjs): host environment not visible to the guest (env.PROBE_CANARY=DENIED:unset env.count=DENIED:0)
+
+PASS — 2 ok, 0 failed
+
+== control and finding (python)
+  ok   F1 engine WASI (buildWasiImports full, wasm_cell.mjs): PROBE_CANARY and the host environment are not visible
+  ok   C1 control (preview2-shim; only <tmp>/c as "." and PROBE_CANARY granted): rel=ALLOWED env=ALLOWED (detected), abs=DENIED ../=DENIED (scoped)
+
+findings (documented, not pass/fail):
+  - F1 buildWasiImports({full:true}) (wasm_cell.mjs): host environment not visible to the guest (env.PROBE_CANARY=DENIED:unset env.count=DENIED:0)
+
+PASS — 2 ok, 0 failed
+
+ALL PASS (c,cpp,rust,julia,python + control; watchdog kills: 0)
+
+# exit code: 0
