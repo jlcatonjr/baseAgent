@@ -820,11 +820,12 @@ def test_committed_reasoning_reporting_rows(committed):
     for name, r in rows.items():
         assert r["reports_reasoning_tokens"] is True and r["approver"] == "pending AC-G1"
         assert r["date"] == "2026-10-02"
-        assert "field present via OpenRouter normalisation; native provenance unverified" in r["note"]
+        assert "field present via OpenRouter normalisation" in r["note"]
+        assert "native_tokens_reasoning" in r["note"] and "_stats.json.gz" in r["note"]   # the provider's own count
         f = ROOT / r["evidence"]["path"]
         assert hashlib.sha256(f.read_bytes()).hexdigest() == r["evidence"]["sha256"]
     assert rows["Google AI Studio"]["evidence"]["path"].endswith("_core_probe_gemini-int31.json.gz")
-    assert "406 reasoning tokens" in rows["Google AI Studio"]["note"]
+    assert "406 on the reasoning-on control" in rows["Google AI Studio"]["note"]
     assert {rows[n]["evidence"]["path"] for n in ("DeepInfra", "Nebius", "OpenAI")} == {
         "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz"}
 

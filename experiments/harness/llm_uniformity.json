@@ -970,7 +970,7 @@
       },
       "approver": "pending AC-G1",
       "date": "2026-10-02",
-      "note": "field present via OpenRouter normalisation; native provenance unverified (llama-3.3-70b-instruct @ deepinfra/turbo: reasoning_tokens reported on 2 of 2 probe calls)"
+      "note": "field present via OpenRouter normalisation; the provider's own count (OpenRouter generation stats, native_tokens_reasoning) is 0 on both probe calls (evidence/manifest_preflight_2026-10-02_core_probe_stats.json.gz) (llama-3.3-70b-instruct @ deepinfra/turbo: reasoning_tokens reported on 2 of 2 probe calls)"
     },
     {
       "provider_name": "Nebius",
@@ -981,7 +981,7 @@
       },
       "approver": "pending AC-G1",
       "date": "2026-10-02",
-      "note": "field present via OpenRouter normalisation; native provenance unverified (qwen3-30b-a3b-instruct-2507 @ nebius/fp8: reasoning_tokens reported on 2 of 2 probe calls)"
+      "note": "field present via OpenRouter normalisation; the provider's own count (OpenRouter generation stats, native_tokens_reasoning) is 0 on both probe calls (evidence/manifest_preflight_2026-10-02_core_probe_stats.json.gz) (qwen3-30b-a3b-instruct-2507 @ nebius/fp8: reasoning_tokens reported on 2 of 2 probe calls)"
     },
     {
       "provider_name": "OpenAI",
@@ -992,7 +992,7 @@
       },
       "approver": "pending AC-G1",
       "date": "2026-10-02",
-      "note": "field present via OpenRouter normalisation; native provenance unverified (gpt-4.1-mini @ openai: reasoning_tokens reported on 2 of 2 probe calls)"
+      "note": "field present via OpenRouter normalisation; the provider's own count (OpenRouter generation stats, native_tokens_reasoning) is 0 on both probe calls (evidence/manifest_preflight_2026-10-02_core_probe_stats.json.gz) (gpt-4.1-mini @ openai: reasoning_tokens reported on 2 of 2 probe calls)"
     },
     {
       "provider_name": "Google AI Studio",
@@ -1003,7 +1003,7 @@
       },
       "approver": "pending AC-G1",
       "date": "2026-10-02",
-      "note": "field present via OpenRouter normalisation; native provenance unverified; count shown genuine by the positive control (406 reasoning tokens) (gemini-2.5-flash-lite @ google-ai-studio: reasoning_tokens reported on 2 of 2 int31 probe calls and the control)"
+      "note": "field present via OpenRouter normalisation; the provider's own count (OpenRouter generation stats, native_tokens_reasoning) is 0 on both roster calls and 406 on the reasoning-on control, matching usage (evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31_stats.json.gz) (gemini-2.5-flash-lite @ google-ai-studio: reasoning_tokens reported on 2 of 2 int31 probe calls and the control)"
     }
   ]
 }
