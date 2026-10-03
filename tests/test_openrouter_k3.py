@@ -210,12 +210,17 @@ def _meta(mod, cls, profile, snapshot, reply):
 ])
 def test_well_formed_replies_keep_the_tag_meta_byte_identical(cls, profile, snapshot, reply):
     """K1 (K6-D3b, always on): `meta` is the tag's meta, byte-identical and in the same order, PLUS exactly
-    `params_digest` and `context_digest` appended at the end."""
+    `params_digest` and `context_digest` appended at the end. v3: a chat reply also carries exactly the v3 fields
+    (`finish_reason` when reported, `reasoning_present` always); a Jev reply carries none of them."""
     tag = _tag_module()
     text, ours, be = _meta(OR, cls, profile, snapshot, reply)
     tag_text, theirs, _ = _meta(tag, cls, profile, snapshot, reply)
     assert text == tag_text
-    assert list(ours) == list(theirs) + ["params_digest", "context_digest"]
+    v3 = ("finish_reason", "native_finish_reason", "reasoning_present")
+    added = [k for k in ours if k in v3]
+    assert added == (["finish_reason", "reasoning_present"] if cls == "ChatBackend" else [])
+    ours_v1 = {k: v for k, v in ours.items() if k not in v3}
+    assert list(ours_v1) == list(theirs) + ["params_digest", "context_digest"]
     assert ours["params_digest"] == be.params_digest and ours["context_digest"] == be.context_digest
-    stripped = {k: v for k, v in ours.items() if k not in ("params_digest", "context_digest")}
+    stripped = {k: v for k, v in ours_v1.items() if k not in ("params_digest", "context_digest")}
     assert json.dumps(stripped, sort_keys=False) == json.dumps(theirs, sort_keys=False)

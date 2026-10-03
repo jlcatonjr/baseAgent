@@ -174,6 +174,63 @@ def test_unreported_accounting_is_omitted_not_none():
     assert m["provider"] is None                       # unknown served provider is explicit (drift check halts)
 
 
+# ------------------------------------------------------------------------------------------ meta (v3 reasoning contract)
+def _meta_with(choice_over=None, msg_over=None):
+    d = copy.deepcopy(CHAT_OK)
+    d["choices"][0].update(choice_over or {})
+    d["choices"][0]["message"].update(msg_over or {})
+    return chat(reply=d)[0].answer(PROMPT).meta
+
+
+def test_finish_reasons_are_recorded_as_strings():
+    m = _meta_with({"finish_reason": "length", "native_finish_reason": "MAX_TOKENS"})
+    assert m["finish_reason"] == "length" and m["native_finish_reason"] == "MAX_TOKENS"
+    assert chat()[0].answer(PROMPT).meta["finish_reason"] == "stop"
+
+
+@pytest.mark.parametrize("val", [None, 3, ["stop"], {"a": 1}, True])
+def test_finish_reasons_absent_or_non_string_are_omitted_not_none(val):
+    m = _meta_with({"finish_reason": val, "native_finish_reason": val})
+    assert "finish_reason" not in m and "native_finish_reason" not in m
+    d = copy.deepcopy(CHAT_OK)
+    del d["choices"][0]["finish_reason"]
+    m = chat(reply=d)[0].answer(PROMPT).meta
+    assert "finish_reason" not in m and "native_finish_reason" not in m
+
+
+def test_reasoning_present_is_always_written_and_false_for_a_plain_reply():
+    m = chat()[0].answer(PROMPT).meta
+    assert m["reasoning_present"] is False
+    d = copy.deepcopy(CHAT_OK)
+    d["usage"] = {}
+    del d["choices"][0]["finish_reason"]
+    m = chat(reply=d)[0].answer(PROMPT).meta                       # even with nothing else reported
+    assert m["reasoning_present"] is False
+    r = CapabilityManager(chat()[0]).grant("t1").ask(PROMPT)       # and it survives the manager's JSON copy
+    assert r.meta["reasoning_present"] is False
+
+
+@pytest.mark.parametrize("msg_over, expected", [
+    ({"reasoning": "Let me think about the bids."}, True),
+    ({"reasoning": ""}, False),
+    ({"reasoning": None}, False),
+    ({"reasoning": 7}, False),
+    ({"reasoning_details": [{"type": "reasoning.encrypted", "data": "xyz"}]}, True),
+    ({"reasoning_details": []}, False),
+    ({"reasoning_details": None}, False),
+    ({"reasoning_details": {"type": "reasoning.text"}}, False),
+    ({"reasoning": "", "reasoning_details": [{"type": "reasoning.text", "text": "t"}]}, True),
+    ({"content": "<think>hmm</think>1"}, True),
+    ({"content": "<THINK>\nhmm"}, True),                          # case-insensitive, unclosed tag
+    ({"content": "think 1"}, False),
+    ({"content": None}, False),
+])
+def test_reasoning_present_variants(msg_over, expected):
+    m = _meta_with(msg_over=msg_over)
+    assert m["reasoning_present"] is expected
+    assert "reasoning" not in m and "reasoning_details" not in m   # the raw fields are never stored
+
+
 def test_served_provider_falls_back_to_selected_endpoint_and_summary():
     d = copy.deepcopy(CHAT_OK)
     d["openrouter_metadata"] = {"endpoints": {"available": [{"provider": "Groq", "selected": False},

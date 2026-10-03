@@ -31,7 +31,9 @@ value (a non-integer or negative token count, a non-numeric, negative or non-fin
 AND named in `meta['usage_invalid']` (a sorted list of `meta` field names), so a caller can tell an invalid report
 from a missing one; the key appears only when something is invalid. A Jev reply whose choice or distribution does
 not match the criteria sent is surfaced as `meta['reply_invalid']` with an EMPTY reply text — the returned value
-never enters `meta`, the reply or an error message (K3, red-team rounds 6–7).
+never enters `meta`, the reply or an error message (K3, red-team rounds 6–7). A chat reply's `finish_reason` and
+`native_finish_reason` (strings from `choices[0]`) are omitted the same way when unreported; its boolean
+`reasoning_present` (any reasoning text, reasoning details or `<think` tag in the reply) is ALWAYS written (v3).
 
 Parameter uniformity (K1 X1–X3): the profile and the endpoint snapshot are held as deep JSON copies and every
 accessor hands out fresh copies. Two digests are fixed at construction and carried by `effective_settings()` and by
@@ -725,6 +727,15 @@ class ChatBackend(_Base):
         meta = {"provider": served_provider(d), "provider_requested": self._profile["provider"],
                 "model": d.get("model") if isinstance(d.get("model"), str) else None}
         _put(meta, "system_fingerprint", d.get("system_fingerprint") if isinstance(d.get("system_fingerprint"), str) else None)
+        ch = d["choices"][0]
+        for k in ("finish_reason", "native_finish_reason"):     # strings only; unreported -> omitted (v3)
+            _put(meta, k, ch.get(k) if isinstance(ch.get(k), str) else None)
+        # v3 reasoning contract: ALWAYS written for a chat reply. Only this boolean is kept, never the raw reasoning
+        # fields (they may be large or encrypted); the token count is `reasoning_tokens` below.
+        rsn = msg.get("reasoning") if isinstance(msg, dict) else None
+        rdt = msg.get("reasoning_details") if isinstance(msg, dict) else None
+        meta["reasoning_present"] = bool((isinstance(rsn, str) and rsn) or (isinstance(rdt, list) and rdt)
+                                         or "<think" in text.lower())
         for k in ("prompt_tokens", "completion_tokens"):
             _usage_field(meta, invalid, k, u, k, _count_ok)
         _usage_field(meta, invalid, "reasoning_tokens", det, "reasoning_tokens", _count_ok)

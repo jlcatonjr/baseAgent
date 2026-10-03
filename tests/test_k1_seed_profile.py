@@ -237,7 +237,7 @@ def test_meta_is_unchanged_without_a_seed_policy():
     assert "seed" not in r.meta and "call_identity" not in r.meta
     assert set(r.meta) == {"provider", "provider_requested", "model", "system_fingerprint", "prompt_tokens",
                            "completion_tokens", "reasoning_tokens", "cost", "request_bytes", "generation_id",
-                           "params_digest", "context_digest"}
+                           "params_digest", "context_digest", "finish_reason", "reasoning_present"}
 
 
 def test_build_request_matches_the_sent_body_with_a_seed():
