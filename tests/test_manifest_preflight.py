@@ -195,8 +195,15 @@ def test_live_aborts_before_the_key_when_the_ledger_is_full(no_spend, tmp_path, 
     assert rc == 2 and "shared-ledger check" in capsys.readouterr().out
 
 
+def _checkout_root(tmp_path):
+    """A stand-in baseAgent checkout root: --env-file must sit beside augment/backends/openrouter.py."""
+    (tmp_path / "augment" / "backends").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "augment" / "backends" / "openrouter.py").write_text("")
+    return tmp_path
+
+
 def test_live_reads_the_key_from_the_env_file_only(monkeypatch, tmp_path, capsys):
-    env = tmp_path / ".env"
+    env = _checkout_root(tmp_path) / ".env"
     env.write_text(f"OTHER=x\nOPENROUTER_API_KEY={FAKE_KEY}\n")
     monkeypatch.setattr(M, "LEDGER", tmp_path / "ledger.jsonl")
     monkeypatch.setattr(M, "EVIDENCE_DIR", tmp_path / "evidence")
@@ -625,6 +632,16 @@ def test_draft_report_passes_an_entry_the_manifest_already_has(manifest):
     r, = M.draft_report([e], trimmed)
     assert r["would_pass"] is True and r["unsent_standard_params"] == [] and r["other_failures"] == []
     assert (r["params_digest"], r["context_digest"]) == want                        # step 10 can require equality
+
+
+def test_env_file_must_be_a_baseagent_checkouts_dot_env(no_spend, tmp_path, capsys):
+    other = tmp_path / "goose-project"                     # e.g. another project's .env (Goose's key lives elsewhere)
+    other.mkdir()
+    (other / ".env").write_text("OPENROUTER_API_KEY=sk-not-ours\n")
+    rc = M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--live",
+                 "--env-file", str(other / ".env")])
+    out = capsys.readouterr().out
+    assert rc == 2 and "root of a baseAgent checkout" in out and "sk-not-ours" not in out
 
 
 @pytest.mark.parametrize("name", ["env", ".env.local", "secrets", ".envrc"])

@@ -3,14 +3,14 @@
 
 Stdlib only; no network. Nothing here runs on import, and nothing here reads or writes `os.environ`.
 
-  * `read_env_key(env_path)` — ONLY `OPENROUTER_API_KEY` from a `.env` file, parsed in-process (an optional
+  * `read_env_key(env_path)` — ONLY the simulation key from a `.env` file, parsed in-process: `OPENROUTER_API_KEY`
+    or its `.env` spelling `openrouter_API_KEY`, the first non-empty line in file order winning (an optional
     `export ` prefix and surrounding quotes are accepted). Every other line is discarded without being kept. The key
     is returned to the caller, which passes it to a backend as `key=`; it is never exported, printed or logged, and
-    an abort message never contains it.
-    The A12 script used to accept the lower-case variant `openrouter_API_KEY` too. Its behaviour does not depend on
-    it: it is a one-shot whose evidence (`a12_preflight_2026-09-29.json`) is already written, and the K2 preflight,
-    run later against the same `.env`, read the upper-case name only. So the variant is dropped: one name, one
-    reader.
+    an abort message never contains it. The process environment is never read: it may hold Goose's key, which is
+    deliberately separate from baseAgent's simulation key.
+    K10 step 4 dropped the lower-case spelling ("one name, one reader"); the operator reinstated it on 2 Oct 2026
+    because the repo-root `.env` uses it (`@security` CONDITIONAL PASS, security-decisions.log.csv).
   * `committed(reserved, settled)` — the spend a cap is checked against: every reservation counts at its settled
     cost when settled, else at the reservation itself (a crash or an error mid-call keeps its reservation).
   * `over_cap(have, usd, cap)` — True when committing `usd` more on top of `have` would pass `cap` (1e-12 slack

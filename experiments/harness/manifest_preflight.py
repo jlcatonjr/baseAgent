@@ -37,8 +37,10 @@ Usage
                       `reasoning_present` and `reasoning_tokens` do fire. Its worst case is reserved against the same
                       cap and ledger; it is reported separately (`control`) and is NOT a roster profile.
   --cap-usd X         hard cap (default and maximum 0.25: raising it needs a code change, `CEILING_USD`).
-  --env-file PATH     default: the repo-root `.env`; only `OPENROUTER_API_KEY` is read (`_live_spend.read_env_key`).
-                      The file must be literally named `.env`. A departure from `k2_preflight.py` (which reads the
+  --env-file PATH     default: the repo-root `.env`; only the simulation key is read (`_live_spend.read_env_key`:
+                      `OPENROUTER_API_KEY` or `openrouter_API_KEY`). The file must be literally named `.env` AND sit
+                      at the root of a baseAgent checkout (its directory holds `augment/backends/openrouter.py`), so
+                      another project's `.env` (e.g. Goose's) cannot be named. A departure from `k2_preflight.py` (which reads the
                       repo-root `.env` only): a git worktree has no `.env`, so the main checkout's is named here.
   --live              make the paid calls (default: dry run).
 
@@ -50,7 +52,7 @@ What `--live` does
 1. `check_manifest` (with the out-of-manifest policy pin); any failure aborts before a key is read. Draft entries
    are validated next, the evidence names are checked free, and the ledger is checked to have room for the whole
    planned worst case (the shared-ledger check) -- all before the key is read.
-2. Reads ONLY `OPENROUTER_API_KEY` from the env file in-process. The key is passed to each backend as `key=`; it is
+2. Reads ONLY the simulation key (`OPENROUTER_API_KEY` or `openrouter_API_KEY`) from the env file in-process. The key is passed to each backend as `key=`; it is
    never put in `os.environ`, printed or written, and nothing that touches the request headers is recorded.
 3. Per selected chat entry of the condition: builds the backend from the entry's profile and frozen snapshot,
    `bind_run(run seed)`, `assert_session` for manifest entries (draft entries: digests recorded), then makes the
@@ -933,7 +935,8 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
     g.add_argument("--live", action="store_true", help="make the paid calls")
     ap.add_argument("--cap-usd", type=float, default=DEFAULT_CAP_USD, help=f"hard cap, at most {CEILING_USD}")
     ap.add_argument("--env-file", default=str(REPO / ".env"),
-                    help="a file named .env (e.g. the main checkout's, from a worktree); reads only OPENROUTER_API_KEY")
+                    help="the .env at the root of a baseAgent checkout (e.g. the main checkout's, from a worktree); "
+                         "reads only the simulation key")
     a = ap.parse_args(argv)
 
     if a.entries is not None and not a.probe:
@@ -944,6 +947,9 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
         return 2
     if pathlib.Path(a.env_file).name != ".env":
         print("ABORT: --env-file must name a file called .env")
+        return 2
+    if not (pathlib.Path(a.env_file).resolve().parent / "augment" / "backends" / "openrouter.py").is_file():
+        print("ABORT: --env-file must be the .env at the root of a baseAgent checkout")
         return 2
     cap = check_cap(a.cap_usd)
     run_seed = run_seed_for(a.date)
