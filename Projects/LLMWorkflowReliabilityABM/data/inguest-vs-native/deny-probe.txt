@@ -1,6 +1,6 @@
-# test_inguest_deny_probe.mjs at 39d70188047103f92a777e5d90229d87eb01a71e (clean worktree: git status --porcelain empty = yes)
-# run 2026-10-03T00:50:53Z by baseagent-93 for P0-SEC condition 1; node v23.7.0; Darwin arm64
-# probes built in this worktree: wasm/probes/inguest/build-probes.sh c cpp rust python (componentize-py 0.25.1 via COMPONENTIZE_PY=<main checkout>/.venv); julia: wasm/scripts/build-inguest-julia.sh
+# test_inguest_deny_probe.mjs at 2b86af348de3349d7ac4ac52b3b576cda1910398 (clean worktree: git status --porcelain empty = yes)
+# run 2026-10-03T02:37:02Z by baseagent-93 for P0-SEC condition 1 / launch gate G3 (lean wave launch HEAD); node v23.7.0; Darwin arm64
+# built in this worktree at this commit: wasm/probes/inguest/build-probes.sh c cpp rust python (componentize-py 0.25.1 via COMPONENTIZE_PY=<main checkout>/.venv); wasm/scripts/build-inguest-julia.sh
 # command: node experiments/battery/test_inguest_deny_probe.mjs
 
   ok   W0 watchdog: a child blocked in native code is killed and its phase reported

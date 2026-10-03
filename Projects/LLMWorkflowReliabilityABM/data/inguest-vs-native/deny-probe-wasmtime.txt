@@ -1,5 +1,6 @@
-# test_inguest_deny_probe_wasmtime.mjs, sources at 39d7018 (clean worktree; this test file added on top, untracked there)
-# run 2026-10-03T00:54:06Z by baseagent-93 (G2); wasmtime 36.0.16; node v23.7.0; probes composed by wasm/scripts/build-inguest-wasmtime.sh
+# test_inguest_deny_probe_wasmtime.mjs at 2b86af348de3349d7ac4ac52b3b576cda1910398 (clean worktree: git status --porcelain empty = yes)
+# run 2026-10-03T02:37:09Z by baseagent-93 (G2 / launch gate G3); wasmtime 36.0.16; node v23.7.0; probes composed in this worktree by wasm/scripts/build-inguest-wasmtime.sh
+# command: node experiments/battery/test_inguest_deny_probe_wasmtime.mjs
 
 == c (probe.empty.wasm under wasmtime, pinned grant)
   ok   c fs: fs.abs=DENIED fs.rel=DENIED fs.dotdot=DENIED fs.create=DENIED fs.dir=DENIED fs.raw.path_open=DENIED
