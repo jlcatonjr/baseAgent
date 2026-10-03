@@ -18,6 +18,8 @@ Thanks for your reply. Everything you agreed to is either done or built and wait
   It is a design only, with no runs. It also keeps any such study off your roster's models while Experiment 1 runs.
 
 **Built, and waiting on you: `harness-a12-v3`**
+- **Where it is:** the code is on branch [`ac-harness-a12-v3`](https://github.com/jlcatonjr/baseAgent/tree/ac-harness-a12-v3). It merges into `main` after your answers. The
+  probe evidence cited below is already on `main`, in `experiments/harness/evidence/manifest_preflight_2026-10-02_*`.
 - **What it contains:**
   - the new roster's entries: llama-3.3-70b, qwen3-30b-a3b-instruct-2507, gemini-2.5-flash-lite, and gpt-4.1-mini as
     the reserve;

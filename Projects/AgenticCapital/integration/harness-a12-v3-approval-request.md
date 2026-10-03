@@ -1,7 +1,7 @@
 **Subject:** `harness-a12-v3`: the approval request before the tag (8 decisions)
 
 *Draft for Jim to send. Prepared by baseagent-6d on 2 October from plan P3 (`tmp/by-week/2026-W40/ac-v3/`). The
-code is on branch `ac-harness-a12-v3` (not yet on `main`). This message contains no new LLM results about Experiment
+code is on branch [`ac-harness-a12-v3`](https://github.com/jlcatonjr/baseAgent/tree/ac-harness-a12-v3) (not yet on `main`); the probe evidence is on `main`. This message contains no new LLM results about Experiment
 1's prompts. It reports a small conformance probe of the new models, below, which belongs in your A0 log.*
 
 Hi Kevin (cc John),
@@ -32,7 +32,7 @@ one-word answer per item is enough. Nothing changes the prompts, the parser or t
     shown to fire.
   - OpenRouter's generation stats, fetched afterwards at no cost, give the providers' own counts: 0 on all 8 roster
     calls and 406 on the control. The manifest notes are updated to match.
-  - Evidence: `experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe*` on the branch.
+  - Evidence: `experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe*`, on `main` and on the branch.
 
 ## The decisions
 
