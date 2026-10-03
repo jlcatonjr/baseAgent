@@ -56,6 +56,9 @@ Aggregation per (seam, regime, model):
       pooled[model].chance = acc_n-weighted mean accuracy_chance (uniform-random valid pick)
       heat_acc[substrate][model] = the same pooled accuracy, or null
       block "acc_cells" = cells carrying accuracy; top-level "acc_kind" = rule | take per seam.
+      block "acc_basis" / "acc_sources" = sorted accuracy_basis / accuracy_source values over scored cells (rows
+      from the lean wave on); "acc_provisional" = any basis marked provisional (the dashboard labels it);
+      "anomaly_cells" = usable rows carrying an `anomaly` field (e.g. more than one END line).
     Every accuracy field is null / 0 until the battery is rerun with the accuracy-scoring hosts.
 
 token-usage.json:
@@ -188,6 +191,7 @@ def build_reliability(inloop):
             accm = {m: [0, 0, 0.0, 0] for m in MODELS}
             acch = {s: {m: [0, 0, 0.0, 0] for m in MODELS} for s in HEAT_SUBSTRATES}
             claimed = set()           # models already sourced from an earlier dir
+            bases, sources, anomalies = set(), set(), 0
             for dname in dirs:
                 path = os.path.join(inloop, dname, "runs.jsonl")
                 seen_here = set()
@@ -218,7 +222,13 @@ def build_reliability(inloop):
                         heat[s][m][1] += lc
                         heat[s][m][2] += 1
                     a = acc_fields(r)
+                    if r.get("anomaly"):
+                        anomalies += 1
                     if a["acc_n"] > 0:
+                        if a["acc_basis"]:
+                            bases.add(a["acc_basis"])
+                        if a["acc_source"]:
+                            sources.add(a["acc_source"])
                         for acc_acc in [accm[m]] + ([acch[s][m]] if s in acch else []):
                             acc_acc[0] += a["acc_agree"]
                             acc_acc[1] += a["acc_n"]
@@ -245,7 +255,9 @@ def build_reliability(inloop):
             heat_acc = {s: {m: (None if s == "python-native" else acc_summary(acch[s][m])["acc"])
                             for m in MODELS} for s in SUBSTRATES}
             d[key] = {"pooled": pooled_out, "heat": heat_out, "cells": total_cells,
-                      "heat_acc": heat_acc, "acc_cells": sum(accm[m][3] for m in MODELS)}
+                      "heat_acc": heat_acc, "acc_cells": sum(accm[m][3] for m in MODELS),
+                      "acc_basis": sorted(bases), "acc_sources": sorted(sources),
+                      "acc_provisional": any("provisional" in b for b in bases), "anomaly_cells": anomalies}
     return {"seams": SEAMS, "models": MODELS, "langs": LANGS,
             "substrates": SUBSTRATES, "acc_kind": ACC_KIND, "d": d}
 

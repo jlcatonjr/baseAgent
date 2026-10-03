@@ -181,11 +181,22 @@ def acc_fields(r):
     """The accuracy counts of one row, or zeros when the row predates them (see the module docstring)."""
     n = r.get("acc_n")
     if not isinstance(n, int) or n <= 0:
-        return {"acc_n": 0, "acc_agree": 0, "acc_chance": None}
+        return {"acc_n": 0, "acc_agree": 0, "acc_chance": None, "acc_basis": None, "acc_source": None}
     agree = r.get("acc_agree")
     if not isinstance(agree, int):
         agree = int(round((r.get("accuracy") or 0.0) * n))
-    return {"acc_n": n, "acc_agree": agree, "acc_chance": r.get("accuracy_chance")}
+    # accuracy_basis / accuracy_source (rows from the lean wave on; absent = None): what the score is measured
+    # against (e.g. schelling "rule-agreement (provisional; ...)") and who computed it (host / port / guest).
+    return {"acc_n": n, "acc_agree": agree, "acc_chance": r.get("accuracy_chance"),
+            "acc_basis": r.get("accuracy_basis"), "acc_source": r.get("accuracy_source")}
+
+
+def acc_basis_summary(cs):
+    """-> (sorted bases, sorted sources, provisional?) over the cells that carry accuracy."""
+    scored = [c for c in cs if c["acc_n"] > 0]
+    bases = sorted({c["acc_basis"] for c in scored if c.get("acc_basis")})
+    sources = sorted({c["acc_source"] for c in scored if c.get("acc_source")})
+    return bases, sources, any("provisional" in b for b in bases)
 
 
 def pooled_acc(cs):
@@ -609,10 +620,12 @@ def main():
         for m in MODELS:
             cs = [c for c in cells if c["model"] == m]
             a, ch, n, k = pooled_acc(cs)
+            bases, sources, prov = acc_basis_summary(cs)
             acc_out["blocks"][key][m] = None if a is None else {
                 "accuracy": r4(a), "chance": r4(ch), "lift": r4(a - ch),
                 "ci95": [r4(x) for x in boot_ci_acc(cs, arng, args.boot) or []] or None,
-                "decisions": n, "n_cells": k, "cells_without_accuracy": len(cs) - k}
+                "decisions": n, "n_cells": k, "cells_without_accuracy": len(cs) - k,
+                "basis": bases, "source": sources, "provisional": prov}
     for s in SEAMS:
         for m in MODELS:
             ai, chi, ni, _ = pooled_acc([c for c in blocks[(s, "informed")] if c["model"] == m])
