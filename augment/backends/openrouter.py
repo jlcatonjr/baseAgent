@@ -33,7 +33,8 @@ from a missing one; the key appears only when something is invalid. A Jev reply 
 not match the criteria sent is surfaced as `meta['reply_invalid']` with an EMPTY reply text — the returned value
 never enters `meta`, the reply or an error message (K3, red-team rounds 6–7). A chat reply's `finish_reason` and
 `native_finish_reason` (strings from `choices[0]`) are omitted the same way when unreported; its boolean
-`reasoning_present` (any reasoning text, reasoning details or `<think` tag in the reply) is ALWAYS written (v3).
+`reasoning_present` (fail-closed: any non-empty reasoning field of any type, or a `<think` tag or reasoning
+content part in the reply) is ALWAYS written (v3).
 
 Parameter uniformity (K1 X1–X3): the profile and the endpoint snapshot are held as deep JSON copies and every
 accessor hands out fresh copies. Two digests are fixed at construction and carried by `effective_settings()` and by
@@ -732,10 +733,7 @@ class ChatBackend(_Base):
             _put(meta, k, ch.get(k) if isinstance(ch.get(k), str) else None)
         # v3 reasoning contract: ALWAYS written for a chat reply. Only this boolean is kept, never the raw reasoning
         # fields (they may be large or encrypted); the token count is `reasoning_tokens` below.
-        rsn = msg.get("reasoning") if isinstance(msg, dict) else None
-        rdt = msg.get("reasoning_details") if isinstance(msg, dict) else None
-        meta["reasoning_present"] = bool((isinstance(rsn, str) and rsn) or (isinstance(rdt, list) and rdt)
-                                         or "<think" in text.lower())
+        meta["reasoning_present"] = _reasoning_present(msg, text)
         for k in ("prompt_tokens", "completion_tokens"):
             _usage_field(meta, invalid, k, u, k, _count_ok)
         _usage_field(meta, invalid, "reasoning_tokens", det, "reasoning_tokens", _count_ok)
@@ -745,6 +743,34 @@ class ChatBackend(_Base):
         meta["request_bytes"] = nbytes
         _put(meta, "generation_id", d.get("id") if isinstance(d.get("id"), str) else None)
         return Reply(text, meta)
+
+
+def _filled(v) -> bool:
+    # fail-closed: only None, "", [] and {} count as empty; any other value (a malformed int, bool or dict too) counts
+    return v is not None and not (isinstance(v, (str, list, dict)) and len(v) == 0)
+
+
+def _reasoning_present(msg, text: str) -> bool:
+    """v3 (fail-closed): a `reasoning` / `reasoning_content` / `reasoning_details` field that is not empty, of ANY
+    type; a case-insensitive `<think` in the content; or a list content with a part whose type names reasoning or
+    thinking (or whose text carries `<think`)."""
+    if "<think" in text.lower():
+        return True
+    if not isinstance(msg, dict):
+        return False
+    if any(_filled(msg.get(k)) for k in ("reasoning", "reasoning_content", "reasoning_details")):
+        return True
+    parts = msg.get("content")
+    if isinstance(parts, list):
+        for x in parts:
+            if not isinstance(x, dict):
+                continue
+            t = x.get("type")
+            if isinstance(t, str) and ("reasoning" in t.lower() or "thinking" in t.lower()):
+                return True
+            if isinstance(x.get("text"), str) and "<think" in x["text"].lower():
+                return True
+    return False
 
 
 # ------------------------------------------------------------------------------------------ Jev (decisions)

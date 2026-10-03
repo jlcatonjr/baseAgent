@@ -65,7 +65,7 @@
         "max_tokens": 8
       },
       "params_digest": "fe6818559df6556b7fd7324092c48f240f65a7d558a68bc0e32526ab5b264a81",
-      "context_digest": "1dba6e3146d0e6ffab6c7c884cb7a76c4e52a5cc14dca52131cbd78982d6ab83"
+      "context_digest": "9f73b9836c27a91cdc742dc34657d0840b537939fc07e34b5d30ba669a804ece"
     },
     {
       "model": "llama-3.1-8b",
@@ -93,7 +93,7 @@
         "max_tokens": 8
       },
       "params_digest": "838e2ddc7495da0f1300cde184dda370485ebc91a64cac9419c3239b9ec2af03",
-      "context_digest": "1dba6e3146d0e6ffab6c7c884cb7a76c4e52a5cc14dca52131cbd78982d6ab83"
+      "context_digest": "9f73b9836c27a91cdc742dc34657d0840b537939fc07e34b5d30ba669a804ece"
     },
     {
       "model": "mistral-nemo",
@@ -121,7 +121,7 @@
         "max_tokens": 8
       },
       "params_digest": "01c1bd7fa0ff5bc2cecf006052bb9e5d5fd077e1e5741926936ebabb11a4bb3e",
-      "context_digest": "f3d03014c3e4405ed1648c1a0e720d15255ede12053ce7b170317896ef26490b"
+      "context_digest": "f3c77d6d1eecaaba86fce50ce2a985e9d0fb10bfc5ed9351357759961874784c"
     },
     {
       "model": "mistral-nemo",
@@ -149,7 +149,7 @@
         "max_tokens": 8
       },
       "params_digest": "a655e2a2444ebfd26fae583156c11af970600ec85dca14641aff6b1a7fc07820",
-      "context_digest": "f3d03014c3e4405ed1648c1a0e720d15255ede12053ce7b170317896ef26490b"
+      "context_digest": "f3c77d6d1eecaaba86fce50ce2a985e9d0fb10bfc5ed9351357759961874784c"
     },
     {
       "model": "mistral-small-3.2-24b-instruct",
@@ -177,7 +177,7 @@
         "max_tokens": 8
       },
       "params_digest": "fd8e2b5b9ecaa6973a05eb1912b97829dca6c8513cc8f11170ec353bb12428e2",
-      "context_digest": "9b5a531a6ee18eb30777c426ec6f2d2b2e78df85e1b9eaa9d396202cc0b79cb6"
+      "context_digest": "8b01998afb2bfab8df2189c92509c239a9ba67cd6849e358eaffbda962f3effd"
     },
     {
       "model": "mistral-small-3.2-24b-instruct",
@@ -205,7 +205,7 @@
         "max_tokens": 8
       },
       "params_digest": "c9dec3cc3d350108f320607e15c51384abd212ffa04c07e8275d65909f35609a",
-      "context_digest": "9b5a531a6ee18eb30777c426ec6f2d2b2e78df85e1b9eaa9d396202cc0b79cb6"
+      "context_digest": "8b01998afb2bfab8df2189c92509c239a9ba67cd6849e358eaffbda962f3effd"
     },
     {
       "model": "gpt-4o-mini",
@@ -231,7 +231,7 @@
         "max_tokens": 8
       },
       "params_digest": "dff53ea1edc8dd6e187c0a7c63c26a6092f12b1430fe9bb7e039ac705ef3424c",
-      "context_digest": "5401ecd0ea663a57c251e9a7f77be245b970a3b13919db140532dbd010099d0b",
+      "context_digest": "bcf11a9994dcab1fceaa2dab136c1249aca60bd71e27a8b596b818b3ba5888fa",
       "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception."
     },
     {
@@ -258,7 +258,7 @@
         "max_tokens": 8
       },
       "params_digest": "023e4d57b00c7354f22de76be2718f28ed6dd9d9961ef416db2ae3243a312b5a",
-      "context_digest": "5401ecd0ea663a57c251e9a7f77be245b970a3b13919db140532dbd010099d0b",
+      "context_digest": "bcf11a9994dcab1fceaa2dab136c1249aca60bd71e27a8b596b818b3ba5888fa",
       "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception."
     },
     {
@@ -280,7 +280,7 @@
         "max_tokens": 8
       },
       "params_digest": "dde0724eed75fcd560eafddfc8b36ea15a701c9a7d214cc61f2d8d1b3f23f124",
-      "context_digest": "0f0e86ac26f50b4b7a2e0970d0a986efdc325d443fe821592e0860abd3f03363",
+      "context_digest": "c828ef08a7501eb3fcdbada1a1c77dd4eb4ba615b6f1349a16250cd6734837a3",
       "note": "R17: pinned to amazon-bedrock/global; sends top_p 1 only (Haiku 4.5 rejects temperature with top_p); temperature is provider-fixed 1.0 for core only, resting on the AWS documented default. The K2 live preflight P3 PASSED on 2026-09-30: Bedrock accepted top_p alone without a 400 and returned no thinking output (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md); the default temperature itself is not observable in any response field. R20: the t0 variant is a separate entry; its live check also passed on 2026-09-30 (experiments/harness/evidence/k10_haiku_t0_2026-09-30.strings.md). K13: the profile states temperature null explicitly, because the experiment's configuration requires the key (v11 and v12 profile_keys); the chat backend omits a null setting, so the request and both digests are unchanged."
     },
     {
@@ -301,7 +301,7 @@
         "max_tokens": 8
       },
       "params_digest": "e63c2904ced12f3b6d398d5b1e076d573ed9d6f0d03fe1886222e24dcac80da3",
-      "context_digest": "0f0e86ac26f50b4b7a2e0970d0a986efdc325d443fe821592e0860abd3f03363",
+      "context_digest": "c828ef08a7501eb3fcdbada1a1c77dd4eb4ba615b6f1349a16250cd6734837a3",
       "note": "R20 (Jim, 2026-09-30): the haiku t0 carve-out. Sends temperature 0 alone and no top_p (Haiku 4.5 rejects temperature with top_p); top_p then takes Bedrock's documented default 0.999, not the standard's 1, covered by the t0-scoped top_p policy exception (Anthropic models on Amazon Bedrock only)."
     },
     {
@@ -330,7 +330,7 @@
         "max_tokens": 8
       },
       "params_digest": "c17affde3069b0988dec885a370271bfd7d1f3c8a849c3823810f5b7eeff1748",
-      "context_digest": "ac41af252f81bdbb0d9d6bc68cc96ecaea6573274b6212c4599f17f818938e51",
+      "context_digest": "16ca55653546bbf75a8ae72d7f2ebdb38faaa543ba70504ce828bdc3c2b3258b",
       "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism)."
     },
     {
@@ -359,7 +359,7 @@
         "max_tokens": 8
       },
       "params_digest": "4b18e80864ff6cdf202c3d604ed45478507838daf3e1de5e2175155bf89f04e3",
-      "context_digest": "ac41af252f81bdbb0d9d6bc68cc96ecaea6573274b6212c4599f17f818938e51",
+      "context_digest": "16ca55653546bbf75a8ae72d7f2ebdb38faaa543ba70504ce828bdc3c2b3258b",
       "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism)."
     }
   ],

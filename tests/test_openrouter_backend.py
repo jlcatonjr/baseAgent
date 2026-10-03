@@ -214,16 +214,34 @@ def test_reasoning_present_is_always_written_and_false_for_a_plain_reply():
     ({"reasoning": "Let me think about the bids."}, True),
     ({"reasoning": ""}, False),
     ({"reasoning": None}, False),
-    ({"reasoning": 7}, False),
+    ({"reasoning": []}, False),
+    ({"reasoning": {}}, False),
+    ({"reasoning": 7}, True),                                      # fail-closed: a malformed value counts as present
+    ({"reasoning": 0}, True),
+    ({"reasoning": False}, True),
+    ({"reasoning": {"text": "t"}}, True),
+    ({"reasoning": ["t"]}, True),
+    ({"reasoning_content": "Let me think."}, True),               # the alternative field name
+    ({"reasoning_content": ""}, False),
+    ({"reasoning_content": None}, False),
+    ({"reasoning_content": 1}, True),
     ({"reasoning_details": [{"type": "reasoning.encrypted", "data": "xyz"}]}, True),
     ({"reasoning_details": []}, False),
     ({"reasoning_details": None}, False),
-    ({"reasoning_details": {"type": "reasoning.text"}}, False),
+    ({"reasoning_details": {}}, False),
+    ({"reasoning_details": {"type": "reasoning.text"}}, True),     # non-empty of any type
+    ({"reasoning_details": "opaque"}, True),
     ({"reasoning": "", "reasoning_details": [{"type": "reasoning.text", "text": "t"}]}, True),
     ({"content": "<think>hmm</think>1"}, True),
     ({"content": "<THINK>\nhmm"}, True),                          # case-insensitive, unclosed tag
     ({"content": "think 1"}, False),
     ({"content": None}, False),
+    ({"content": [{"type": "text", "text": "1"}]}, False),
+    ({"content": [{"type": "text", "text": "1"}, {"type": "reasoning", "text": "t"}]}, True),
+    ({"content": [{"type": "Thinking", "thinking": "t"}]}, True),
+    ({"content": [{"type": "redacted_thinking", "data": "x"}]}, True),
+    ({"content": [{"type": "text", "text": "<think>t"}]}, True),
+    ({"content": ["1", 2, None]}, False),
 ])
 def test_reasoning_present_variants(msg_over, expected):
     m = _meta_with(msg_over=msg_over)
