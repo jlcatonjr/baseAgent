@@ -85,7 +85,7 @@ def test_base_is_classify_reply_on_every_fixture(n):
 
 def test_the_unusable_set_is_classify_replys():
     for c in _shared():
-        b, lab = FL.label(c['reply'], c['n'], c['meta'], c['max_tokens'], c['grid'])
+        b, lab = FL.label(c['reply'], c['n'], c['meta'], c['max_tokens'], c['grid'], c.get('max_index', FL.MAX_INDEX))
         assert (b is None) == (CLASSIFY(c['reply'], c['n'])[1] is None)
         assert b == CLASSIFY(c['reply'], c['n'])[1]
         assert (lab is None) == (b is None)
@@ -97,7 +97,8 @@ def test_the_shared_fixture_is_hand_labelled_and_matches():
     assert len(cases) >= 25
     for c in cases:
         assert c['base'] == CLASSIFY(c['reply'], c['n'])[1], c
-        got = FL.label(c['reply'], c['n'], meta=c['meta'], max_tokens=c['max_tokens'], grid=c['grid'])
+        got = FL.label(c['reply'], c['n'], meta=c['meta'], max_tokens=c['max_tokens'], grid=c['grid'],
+                       max_index=c.get('max_index', FL.MAX_INDEX))
         assert list(got) == [c['base'], c['label']], c
 
 
@@ -119,10 +120,22 @@ def test_the_quoted_exploratory_examples():
     assert FL.label('110', 12, grid=GRID) == ('out_of_range', 'out_of_range_grid_price')
     assert FL.label('110', 12, grid=list(range(10, 111, 5))) == ('out_of_range', 'out_of_range_grid_price')
     assert FL.label('7', 5, grid=GRID) == ('out_of_range', 'out_of_range_other')
+    assert FL.label('10', 1, grid=GRID) == ('out_of_range', 'out_of_range_ambiguous')     # a price, or index 10?
     assert FL.label('', 12, m) == ('empty', 'empty_at_cap')
     assert FL.label('', 12) == ('empty', 'empty_other')
     assert FL.label('None of the options provided would allow me', 12, m) == ('unparseable', 'visible_reasoning_cut')
     assert FL.label('3', 12) == (None, None)
+
+
+def test_the_grid_price_threshold_is_max_index():
+    for v in range(10, 111, 5):                                       # every grid point
+        want = 'out_of_range_grid_price' if v > 20 else 'out_of_range_ambiguous'
+        assert FL.label(str(v), 1, grid=GRID) == ('out_of_range', want)
+        assert FL.label(str(v), 1, grid=GRID, max_index=v) == ('out_of_range', 'out_of_range_ambiguous')
+        assert FL.label(str(v), 1, grid=GRID, max_index=v - 1) == ('out_of_range', 'out_of_range_grid_price')
+    assert FL.MAX_INDEX == 20
+    assert FL.label('12', 5, grid=GRID) == ('out_of_range', 'out_of_range_other')       # <= 20 but not a grid point
+    assert FL.label('20', 12) == ('out_of_range', 'out_of_range_other')                 # no grid
 
 
 def test_the_cap_rule():
@@ -162,8 +175,9 @@ def test_every_unusable_exploratory_reply_is_labelled():
         if r['unusable'] in ('unparseable', 'empty'):      # n-independent: safe without the panel's counts
             assert FL.base(r['reply'], 1)[1] == FL.base(r['reply'], 10 ** 6)[1] == r['unusable']
     # the 72 unusable replies of the exploratory screens (no meta was recorded there)
-    assert hist == {'visible_reasoning_cut': 31, 'out_of_range_other': 24, 'out_of_range_grid_price': 13,
-                    'echoed_option_line': 3, 'marked_up_number': 1}
+    # (three qwen3-30b-a3b-instruct-2507 replies '10' to one-option menus are ambiguous: price 10 or index 10)
+    assert hist == {'visible_reasoning_cut': 31, 'out_of_range_other': 24, 'out_of_range_grid_price': 10,
+                    'out_of_range_ambiguous': 3, 'echoed_option_line': 3, 'marked_up_number': 1}
 
 
 # ------------------------------------------------------------------------------------------------ the labels file

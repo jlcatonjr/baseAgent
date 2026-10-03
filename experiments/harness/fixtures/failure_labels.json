@@ -1,10 +1,10 @@
 {
  "schema": "screen failure labels fixtures v1",
- "about": "Shared cases for experiments/agenticcapital_production/failure_labels.py label(reply, n, meta, max_tokens, grid) -> (base, label), index answers only; for P4's JS port. base is ac_sim.classify_reply's reason (null when usable); label is the descriptive second axis (null when usable). grid is {low, high, step} or null. Hand-labelled; replies quoted from the 2 October 2026 exploratory screens where marked in the module's tests.",
+ "about": "Shared cases for experiments/agenticcapital_production/failure_labels.py label(reply, n, meta, max_tokens, grid, max_index) -> (base, label), index answers only; for P4's JS port. base is ac_sim.classify_reply's reason (null when usable); label is the descriptive second axis (null when usable). grid is {low, high, step} or null. max_index is 20 (Experiment 1's largest option index) unless a case states it: a grid price <= max_index is out_of_range_ambiguous (it could be an index), above it out_of_range_grid_price. Hand-labelled; replies quoted from the 2 October 2026 exploratory screens where marked in the module's tests.",
  "precedence": [
   "reasoning_leak",
   "empty_at_cap|empty_other",
-  "out_of_range_grid_price|out_of_range_other",
+  "out_of_range_grid_price|out_of_range_ambiguous|out_of_range_other",
   "echoed_option_line",
   "index_with_punctuation",
   "marked_up_number",
@@ -407,6 +407,63 @@
    "base": "out_of_range",
    "label": "out_of_range_grid_price",
    "note": "first token read by the strict parser"
+  },
+  {
+   "reply": "10",
+   "n": 1,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_ambiguous",
+   "note": "a grid price that could be an index (2 Oct exploratory, qwen3-30b-a3b-instruct-2507)"
+  },
+  {
+   "reply": "20",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_ambiguous",
+   "note": "at max_index: still ambiguous"
+  },
+  {
+   "reply": "25",
+   "n": 13,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_grid_price",
+   "note": "the smallest grid price above max_index"
+  },
+  {
+   "reply": "15",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "max_index": 9,
+   "base": "out_of_range",
+   "label": "out_of_range_grid_price",
+   "note": "max_index stated by the case"
   },
   {
    "reply": "7",
