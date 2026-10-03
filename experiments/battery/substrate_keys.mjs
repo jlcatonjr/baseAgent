@@ -89,6 +89,16 @@ export const SUBSTRATES = Object.freeze({
   "endojs-guest": inguest("endojs", "wasm/wasm-artifacts/inguest/endojs", "endojs-native", "endojs-inguest-endojs", "endojs-guest"),
 });
 
+// P0-RETIRE-JSWORLD (2026-10-02): the six wasm-actuator substrates (and their aliases) run ONE shared host-side JS
+// world (report #17), so they leave the DEFAULT substrate set of future launches (paid_schelling.mjs with no
+// --substrates). An explicit request still runs, with RETIRED_NOTE on stderr; the keys, aliases, LEGACY_ANALYSIS_ID
+// and historical analysis are unchanged. Kept for historical comparison.
+export const RETIRED_FROM_DEFAULT = Object.freeze(Object.keys(SUBSTRATES).filter((k) => SUBSTRATES[k].kind === "wasm-actuator"));
+export const isRetiredFromDefault = (key) => RETIRED_FROM_DEFAULT.includes(canonicalSubstrate(key));
+export const RETIRED_NOTE = (key) => `note: ${key} (${canonicalSubstrate(key)}) is retired from default runs (2026-10-02, `
+  + `P0-RETIRE-JSWORLD): it runs the shared host-side JS world (report #17), a single-implementation control, not its `
+  + `language. Kept for historical comparison; running it because it was requested explicitly.`;
+
 // -> { key, canonical, alias, kind, spec } for a CLI substrate key, or null when the key is unknown.
 export function resolveSubstrate(key) {
   const canonical = canonicalSubstrate(key);

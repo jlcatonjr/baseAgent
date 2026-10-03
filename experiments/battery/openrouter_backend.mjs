@@ -7,11 +7,12 @@
 // /api/v1/chat/completions and jev via /api/alpha/decisions. Mirrors run_inloop.py's request shapes and
 // its @security discipline: the API key lives ONLY in the Authorization header (never on argv/proctable);
 // it is read once from .env (openrouter_API_KEY), lazily on the first live call (never at import), and never
-// echoed. EXACT cost from the API's usage tokens x per-million prices. A shared LEDGER enforces a HARD global spend cap and a per-cell call cap —
+// echoed; the process environment is consulted only with BATTERY_ALLOW_ENV_KEY=1 (see readKey).
+// EXACT cost from the API's usage tokens x per-million prices. A shared LEDGER enforces a HARD global spend cap and a per-cell call cap —
 // fail-closed: once the cap is hit, `answer` throws and the caller degrades to the rule. Each call first
-// RESERVES a conservative cost (prompt bytes + 64 as input tokens x the prompt price, plus maxTokens x the
-// completion price; Jev: the request bytes x the prompt price) and is refused if spent + unsettled + that
-// reservation would exceed capUSD.
+// RESERVES a conservative cost (request bytes + 64 as input tokens x the prompt price, plus maxTokens x the
+// completion price; Jev: (request bytes + JEV_INPUT_OVERHEAD_TOKENS) x the prompt price) and is refused if
+// spent + unsettled + that reservation would exceed capUSD. All in LIST-price USD (the ppM/cpM below).
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -20,29 +21,39 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
+// The key source is ROOT/.env, read first. The process environment (OPENROUTER_API_KEY) is a fallback ONLY when the
+// operator opts in with BATTERY_ALLOW_ENV_KEY=1 (F1: an ambient env key must not silently fund a battery run);
+// otherwise a missing .env key is refused with a pointer to .env.
+export const ALLOW_ENV_KEY_ENV = "BATTERY_ALLOW_ENV_KEY";
 function readKey() {   // call only through liveKey(): importing this module must not read .env
   // .env line: openrouter_API_KEY=... (also accept OPENROUTER_API_KEY). Never logged.
-  const env = readFileSync(resolve(ROOT, ".env"), "utf8");
+  let env = "";
+  try { env = readFileSync(resolve(ROOT, ".env"), "utf8"); } catch {}
   for (const line of env.split(/\r?\n/)) {
     const m = line.match(/^\s*(?:export\s+)?(openrouter_API_KEY|OPENROUTER_API_KEY)\s*=\s*(.+?)\s*$/);
     if (m) return m[2].replace(/^["']|["']$/g, "");
   }
-  if (process.env.OPENROUTER_API_KEY) return process.env.OPENROUTER_API_KEY;
-  throw new Error("no OpenRouter key in .env (openrouter_API_KEY) or env");
+  if (process.env[ALLOW_ENV_KEY_ENV] === "1" && process.env.OPENROUTER_API_KEY) return process.env.OPENROUTER_API_KEY;
+  throw new Error(`no OpenRouter key in ${resolve(ROOT, ".env")} (openrouter_API_KEY=...); the environment is used only with ${ALLOW_ENV_KEY_ENV}=1`);
 }
 
 // Shared spend/limit ledger. capUSD is a HARD stop; perCellCap limits calls within one cell.
 // `deniedKind` records WHY a call was refused (global-cap / per-cell-cap / backend-unavailable / error) —
 // observability so a run that silently degrades to the rule is visible, not hidden (mirrors run_inloop's
 // CapabilityManager denial accounting).
-export function makeLedger({ capUSD = 30, perCellCap = 400 } = {}) {
+// maxReserveUSD (opt-in; null = the historical ledger): a call whose pre-call reservation exceeds it is refused
+// ("reserve-over-bound"). paid_schelling.mjs sets it (via paid_cell.mjs --max-body-bytes) to maxCallReserveUSD, so a
+// cell's spend is bounded by perCellCap x maxReserveUSD, the amount the pool charges a killed cell.
+export function makeLedger({ capUSD = 30, perCellCap = 400, maxReserveUSD = null } = {}) {
   // receipts: filled ONLY by backends built with the opt-in `metadata: true` (served provider, model version,
   // the API's reported usage.cost) — empty otherwise, so default runs are unchanged.
-  return { capUSD, perCellCap, spent: 0, calls: 0, denied: 0, deniedKind: {}, cell: { calls: 0 }, ptoks: [], ctoks: [],
+  return { capUSD, perCellCap, maxReserveUSD, spent: 0, calls: 0, denied: 0, deniedKind: {}, cell: { calls: 0 }, ptoks: [], ctoks: [],
            receipts: [],
            // unsettled: reservations of calls that failed after being attempted (the provider may have billed
            // them). Counted against capUSD with `spent`; `spent` itself stays the reported/priced actual cost.
            unsettled: 0,
+           // unpriced: answered calls whose response carried no usable `usage` (booked into `unsettled`, cost 0).
+           unpriced: 0,
            startCell() { this.cell = { calls: 0 }; this.ptoks = []; this.ctoks = []; },
            // ptok/ctok = usage.prompt_tokens / completion_tokens for this call. Collected per cell for the
            // context-bloat metric (input) AND full token accounting per model (input+output). Both are
@@ -64,10 +75,13 @@ function mediate(ledger, reserveUSD, callFn) {
   if (ledger.tripped()) { ledger.deny("global-cap"); return ""; }
   if (ledger.cell.calls >= ledger.perCellCap) { ledger.deny("per-cell-cap"); return ""; }
   if (!(Number.isFinite(reserveUSD) && reserveUSD >= 0)) { ledger.deny("no-price"); return ""; }
+  if (ledger.maxReserveUSD != null && !(reserveUSD <= ledger.maxReserveUSD)) { ledger.deny("reserve-over-bound"); return ""; }
   if (!ledger.fits(reserveUSD)) { ledger.deny("global-cap-reserve"); return ""; }
   try {
-    const { text, cost, promptTokens, completionTokens, receipt } = callFn();
-    ledger.note(cost, promptTokens, completionTokens);
+    const { text, cost, promptTokens, completionTokens, receipt, unpriced } = callFn();
+    if (unpriced) {   // answered, but no usable usage: the spend is unknown -> booked as unsettled at its reservation
+      ledger.unsettled += reserveUSD; ledger.unpriced++; ledger.note(0, 0, 0);
+    } else ledger.note(cost, promptTokens, completionTokens);
     if (receipt) ledger.receipts.push(receipt);   // opt-in metadata only
     return text;
   } catch (e) {
@@ -83,8 +97,23 @@ export function reserveChat(body, ppM, cpM, maxTokens) {
   const bytes = Buffer.byteLength(JSON.stringify(body), "utf8");
   return ((bytes + 64) * Number(ppM) + Number(maxTokens) * Number(cpM)) / 1e6;
 }
+// Jev bills input tokens only (recorded jev cells: cost == input_tokens x ppM to within 1e-6, completion unbilled), but
+// its input_tokens include a fixed server-side overhead beyond the request body: recorded means are ~314-327 tokens/call
+// for ~223-byte contentless sugarscape bodies and ~343 for ~321-byte zi bodies (pre-paid-readiness B3, 2026-10-02). So
+// "input tokens <= body bytes" is FALSE for short bodies; the reservation adds this margin (about 5x the largest mean excess seen, ~100 tokens; per-call maxima are not recorded).
+export const JEV_INPUT_OVERHEAD_TOKENS = 512;
 export function reserveJev(body, ppM) {
-  return (Buffer.byteLength(JSON.stringify(body), "utf8") * Number(ppM)) / 1e6;
+  return ((Buffer.byteLength(JSON.stringify(body), "utf8") + JEV_INPUT_OVERHEAD_TOKENS) * Number(ppM)) / 1e6;
+}
+// The largest reservation one call of BATTERY_MODELS entry `m` can make when its request body is at most
+// maxBodyBytes (UTF-8): reserveChat / reserveJev evaluated at bytes = maxBodyBytes, with makeBackend's maxTokens.
+//   chat: ((maxBodyBytes + 64) x ppM + maxTokens x cpM) / 1e6     jev: (maxBodyBytes + JEV_INPUT_OVERHEAD_TOKENS) x ppM / 1e6
+// NaN for a missing price (the backend refuses such a call: "no-price"). Both reservations increase with bytes.
+export function maxCallReserveUSD(m, maxBodyBytes) {
+  const B = Number(maxBodyBytes);
+  if (!m || !(Number.isInteger(B) && B > 0)) return NaN;
+  if (m.jev) return m.ppM > 0 ? ((B + JEV_INPUT_OVERHEAD_TOKENS) * Number(m.ppM)) / 1e6 : NaN;
+  return (m.ppM > 0 && m.cpM > 0) ? ((B + 64) * Number(m.ppM) + Number(m.maxTokens || 8) * Number(m.cpM)) / 1e6 : NaN;
 }
 
 // K10 step 4 (P6 follow-up): the key is read on the FIRST live call, not at module load, so importing this module
@@ -242,6 +271,16 @@ export function strictChatBody(profile, prompt, seed = null) {
 
 // Jev accounting (bug fix): the decisions API reports usage.{input_tokens, output_tokens, cost} — NOT the chat
 // keys — so the old reader recorded $0. Prefer the reported usage.cost; else input tokens x the prompt price.
+// Whether a successful response carries usage the backend can price (pre-paid-readiness re-audit 3). Chat: a numeric
+// usage.prompt_tokens or usage.completion_tokens, or a numeric usage.cost. Jev: a numeric usage.input_tokens /
+// prompt_tokens, or usage.cost. Otherwise mediate() books the call as unsettled at its reservation, never as $0.
+export function usagePriced(j, jev = false) {
+  const u = j && j.usage;
+  if (!u || typeof u !== "object") return false;
+  const num = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+  if (num(u.cost)) return true;
+  return jev ? (num(u.input_tokens) || num(u.prompt_tokens)) : (num(u.prompt_tokens) || num(u.completion_tokens));
+}
 export function jevAccounting(j, ppM) {
   const u = (j && j.usage) || {};
   const promptTokens = u.input_tokens ?? u.prompt_tokens ?? 0;
@@ -304,7 +343,8 @@ export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temper
                       cost: reported, prompt_tokens: u.prompt_tokens ?? null, completion_tokens: u.completion_tokens ?? null,
                       generation_id: scrubKey(j.id ?? null) };
         }
-        return { text, cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, receipt };
+        return { text, cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, receipt,
+                 unpriced: !usagePriced(j, false) };
       });
     },
   };
@@ -336,7 +376,8 @@ export function makeJevBackend(slug, ppM, ledger, { timeoutMs = 40000, stateLimi
                                      cost: (j.usage && typeof j.usage.cost === "number") ? j.usage.cost : null,
                                      input_tokens: promptTokens, draw: ans ? (ans.choice ?? null) : null,
                                      distribution: ans ? (ans.probabilities ?? null) : null, generation_id: scrubKey(j.id ?? null) } : null;
-        return { text: ans && (ans.choice != null) ? String(ans.choice) : "", cost, promptTokens, completionTokens, receipt };
+        return { text: ans && (ans.choice != null) ? String(ans.choice) : "", cost, promptTokens, completionTokens, receipt,
+                 unpriced: !usagePriced(j, true) };
       });
     },
   };

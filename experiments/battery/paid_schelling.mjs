@@ -1,31 +1,93 @@
 // paid_schelling.mjs — concurrent, resumable, cap-guarded pool for the paid schelling battery across the
-// node-driven substrates (the 11 non-python cells; python-native runs via run_inloop.py separately).
+// node-driven substrates (python-native runs via run_inloop.py separately).
 // Each cell runs in its own child process (paid_cell.mjs) so within-cell curl stays synchronous while the
-// pool runs N cells concurrently. HARD stops: a global USD cap (stop dispatching) + a per-cell call cap.
+// pool runs N cells concurrently. HARD stops: a pool-level USD cap (authoritative; see "Spend cap") + a per-cell call cap.
 // Resume-safe: skips (canonical substrate, runner, model, seed) already in runs.jsonl (stub rows never count).
 //
 // Usage: node paid_schelling.mjs --out experiments/results/inloop/paid-schelling --seeds 1 \
 //        [--concurrency 12] [--percell 300] [--cap 35] [--ticks 40] [--substrates a,b] [--models x,y]
 //        [--runner node|wasmtime] [--stub empty|last|hash   (zero-spend pool; its own --out)]
-//        [--cell-timeout <s>  (per-child watchdog, default 3600)] [--maglev  (children run --no-maglev by default)]
+//        [--cell-timeout <s>  (per-child watchdog, default 3600, max 86400)] [--maglev  (children run --no-maglev by default)]
+//        [--max-body-bytes B  (per-call request-body bound behind the kill charge, default 32768)]
+//        [--plan-only  (print the resolved substrates, bounds and cells as JSON; run nothing)]
+// --cap must be a finite number > 0; --seeds, --concurrency, --ticks, --percell positive integers (else refused).
+//
+// Spend cap (pre-paid-readiness step 1, 2026-10-02). Before this change every child got `--cap <CAP>` on its OWN ledger,
+// so the cap was per-child, and the pool only stopped dispatching once the reported costs of FINISHED cells reached CAP:
+// in-flight cells were unbounded by it, and a killed cell counted $0. Now, in a live pool:
+//   U(model) = percell x maxCallReserveUSD(model, B)    (openrouter_backend.mjs; the backend's own reservation formula
+//              chat: ((B + 64) x ppM + maxTokens x cpM) / 1e6     jev: (B + JEV_INPUT_OVERHEAD_TOKENS) x ppM / 1e6
+//              at a request body of B bytes)
+//   (B default 32768: about 7x the largest prompt any recorded cell sent, 1154 prompt tokens: jev, dga, paid-dga-nodeup)
+//   bounds one cell's spend: the child gets `--max-body-bytes B` (a call whose reservation exceeds the per-call bound is
+//   refused, "reserve-over-bound") and `--cap U` (its ledger refuses a call that would take spent + unsettled +
+//   reservation past U).
+//   The pool tracks actual (finished cells' reported cost) + charged (U of every live cell that ended WITHOUT a usable
+//   result row: watchdog kill, crash, spawn error, interrupt, unparseable output; PLUS the `unsettled` reservations a
+//   finished cell reports, i.e. calls attempted but failed that the provider may have billed) + inflight (U of every
+//   running cell), and launches the next cell only if actual + charged + inflight + U(next) <= CAP. If it does not fit,
+//   the pool waits for running cells (a cell's reservation is released only after its actual cost and unsettled are
+//   booked); with nothing running, dispatch halts (cells are never skipped, so a --shuffle subsample stays a prefix).
+//   WHAT THIS BOUNDS: spend in LIST-price USD (the hard-coded ppM/cpM in BATTERY_MODELS). Provider routing to a pricier
+//   provider, or a metadata usage.cost above the reservation, can exceed it; the backstop is a provider-side credit
+//   limit on the key. The cap is per INVOCATION: spend and charges already recorded in --out are reported at start,
+//   not counted (as before).
+//   A live cell without a usable result gets the row: error, cost 0 with cost_status "unknown" (its real spend was not
+//   observed), and charged_upper_bound U with charge_basis. Its error row is never "done", so resume re-runs it.
+//   An orphaned curl of a killed child can still complete one billed call; that call is inside the cell's percell x
+//   per-call bound, so it is covered by U.
+//   Stub pools (--stub) are zero-spend and unchanged: children keep `--cap <CAP>`, nothing is charged, and dispatch stops
+//   only if the summed (zero) cost reaches CAP.
+// Robustness (A5): children are spawned with process.execPath; a spawn error is charged like a kill. On SIGINT, SIGTERM,
+// SIGHUP or SIGQUIT (exit 130/143/129/131), an uncaught exception or unhandled rejection (exit 1), and in the exit
+// handler, the pool SIGKILLs every running child and books a charged error row for each BEFORE releasing the lock. A
+// failed runs.jsonl append keeps the charge in memory, prints the row on stderr AND appends it to
+// <out>.charges-fallback.jsonl (a sibling of --out), halts dispatch, and makes the exit code 1 (also on an interrupt).
+// Logging never aborts the accounting (a console write that throws, e.g. EPIPE, is ignored).
+// Lock (A6): a pool takes <out>/.paid_schelling.lock (O_EXCL; JSON pid/host/start) BEFORE reading runs.jsonl and
+// removes it on exit; a second pool on the same --out is refused. A STALE lock (left by a pool that was SIGKILLed or
+// lost its host) is never removed automatically: the refusal says whether the recorded pid is alive on this host; once
+// no pool is writing that --out, delete the lock file by hand. --plan-only takes no lock.
 // Hang guard: a paid_cell child still running after --cell-timeout seconds is SIGKILLed and an ERROR row is appended
-// ({substrate, model, seed, error: "watchdog: ...", cost: 0}, plus stub_backend in a stub pool), never a done row, so
-// resume re-runs it. Its cost is unknown (recorded 0): the global cap does not see spend made by a killed cell.
-// Children get --no-maglev: a Node/V8 deadlock (Maglev compile job vs GC) can hang a child at 0% CPU.
-import { mkdirSync, existsSync, readFileSync, appendFileSync } from "node:fs";
+// (never a done row, so resume re-runs it). Children get --no-maglev: a Node/V8 deadlock (Maglev compile job vs GC) can
+// hang a child at 0% CPU.
+// Test-only: BATTERY_PAID_TEST_CHILD=hang|crash|spawn-error|unsettled replaces every paid_cell child by a node child
+// that blocks its main thread (Atomics.wait, like the deadlock), exits 3 with no output, or prints a finished row with
+// cost 0.001 and unsettled 0.002; spawn-error spawns a nonexistent executable. No paid_cell runs, so no backend, key or
+// network. BATTERY_PAID_TEST_POOL_THROW=<ms> throws an uncaught error in the pool after <ms> (the shutdown path).
+//
+// Default substrate set (P0-RETIRE-JSWORLD, 2026-10-02): the five report-#16 native substrates. The six report-#16
+// WASM keys (<lang>-wasm-actuator, old names c-wasm, ...) run ONE shared host-side JS world (report #17) and are
+// retired from default runs; an explicit --substrates request still runs them, with a note on stderr. Their keys,
+// aliases, resume keys and historical analysis are unchanged.
+import { mkdirSync, existsSync, readFileSync, appendFileSync, openSync, writeSync, closeSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { hostname } from "node:os";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SUBSTRATES as KNOWN_SUBS, SUBSTRATE_ALIASES, resolveSubstrate, canonicalSubstrate } from "./substrate_keys.mjs";
+import { SUBSTRATES as KNOWN_SUBS, SUBSTRATE_ALIASES, resolveSubstrate, canonicalSubstrate,
+         isRetiredFromDefault, RETIRED_NOTE } from "./substrate_keys.mjs";
 import { STUB_ENV, STUB_KINDS } from "./stub_backend.mjs";
+import { BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
+const refuse = (msg) => { console.error(`paid_schelling: REFUSED — ${msg}`); process.exit(2); };
+// B2: a bad or missing numeric value is refused (a NaN cap would never halt the pool).
+const posNum = (k, d, integer) => {
+  const v = flag(k, d), x = typeof v === "string" && v.trim() !== "" ? Number(v) : (typeof v === "number" ? v : NaN);
+  if (!(Number.isFinite(x) && x > 0 && (!integer || Number.isInteger(x))))
+    refuse(`--${k} must be a ${integer ? "positive integer" : "finite number > 0"} (got ${JSON.stringify(v)})`);
+  return x;
+};
 const OUT = resolve(flag("out", "experiments/results/inloop/paid-schelling"));
-const SEEDS = +flag("seeds", 1), CONC = +flag("concurrency", 12), PERCELL = +flag("percell", 300);
-const CAP = +flag("cap", 35), TICKS = +flag("ticks", 40);
-const CELL_TIMEOUT_MS = Math.round(+flag("cell-timeout", 3600) * 1000);
-if (!(CELL_TIMEOUT_MS > 0)) { console.error("paid_schelling: --cell-timeout must be a positive number of seconds"); process.exit(2); }
+const SEEDS = posNum("seeds", 1, true), CONC = posNum("concurrency", 12, true), PERCELL = posNum("percell", 300, true);
+const CAP = posNum("cap", 35, false), TICKS = posNum("ticks", 40, true);
+const MAX_BODY_BYTES = posNum("max-body-bytes", 32768, true);
+// --cell-timeout <= 86400 s (24 h): setTimeout overflows above 2^31-1 ms and Node then fires it after 1 ms.
+const CELL_TIMEOUT_MAX_S = 86400;
+const CELL_TIMEOUT_MS = Math.round(posNum("cell-timeout", 3600, false) * 1000);
+if (CELL_TIMEOUT_MS > CELL_TIMEOUT_MAX_S * 1000) refuse(`--cell-timeout must be <= ${CELL_TIMEOUT_MAX_S} s (24 h)`);
 const NODE_FLAGS = process.argv.includes("--maglev") ? [] : ["--no-maglev"];
 // Cross-substrate prompt uniformity axis (default "rich"): passed through to every paid_cell child so the
 // whole battery runs one prompt regime. Run a "minimal" pass to a SEPARATE --out dir for the comparison arm.
@@ -33,17 +95,20 @@ const PROMPT_MODE = flag("prompt-mode", "rich");
 const CAPTURE = process.argv.includes("--capture");   // opt-in raw-completion capture (A/B re-parse)
 const CONTENTLESS = process.argv.includes("--contentless"); // prompt-content regime (report #14): bare-count
 const SEAM = flag("seam", "schelling");               // schelling | sugarscape | zi | dga
-const ALL_SUBS = ["python-wasm","c-wasm","cpp-wasm","rust-wasm","endojs-wasm","julia-wasm",
-                  "c-native","cpp-native","rust-native","julia-native","endojs-native"];
+// The report-#16 set (old key names, so resume and re-aggregation match the historical rows). Kept as the record of
+// what that battery ran; the DEFAULT for new launches drops its retired wasm-actuator keys (P0-RETIRE-JSWORLD).
+const REPORT16_SUBS = ["python-wasm","c-wasm","cpp-wasm","rust-wasm","endojs-wasm","julia-wasm",
+                       "c-native","cpp-native","rust-native","julia-native","endojs-native"];
+const DEFAULT_SUBS = REPORT16_SUBS.filter((k) => !isRetiredFromDefault(k));
 const ALL_MODELS = ["gpt-5-nano","qwen-2.5-7b","llama-3.1-8b","mistral-nemo","jev-1.13"];
-// ALL_SUBS stays the report-#16 set (old key names, so resume and re-aggregation match the historical rows). The
-// P0-NAMES keys (substrate_keys.mjs: <lang>-wasm-actuator, c|cpp|rust-wasm-cmd, *-wasm-inguest, js-guest,
+// The P0-NAMES keys (substrate_keys.mjs: <lang>-wasm-actuator, c|cpp|rust-wasm-cmd, *-wasm-inguest, js-guest,
 // endojs-guest, python-askline) are opt-in via --substrates; an unknown key is refused before any cell runs.
 // --runner node|wasmtime is forwarded to paid_cell.mjs (wasm-cmd cells only).
-const SUBS = (flag("substrates") ? flag("substrates").split(",") : ALL_SUBS);
+const SUBS = (flag("substrates") ? flag("substrates").split(",") : DEFAULT_SUBS);
 const RUNNER = flag("runner", null);
 { const unknown = SUBS.filter((k) => !Object.hasOwn(KNOWN_SUBS, k) && !Object.hasOwn(SUBSTRATE_ALIASES, k));
   if (unknown.length) { console.error(`unknown substrate(s): ${unknown.join(",")}`); process.exit(2); } }
+for (const k of SUBS) if (isRetiredFromDefault(k)) console.error(RETIRED_NOTE(k));
 const MODELS = (flag("models") ? flag("models").split(",") : ALL_MODELS);
 
 // Stub (zero-spend) vs live runs — fail closed, so stub rows and live rows never share an --out:
@@ -52,11 +117,19 @@ const MODELS = (flag("models") ? flag("models").split(",") : ALL_MODELS);
 //   no --stub                live pool: refused when BATTERY_STUB_BACKEND is set in this environment (no silent
 //                            inheritance) or when --out already holds stub rows; children get an env WITHOUT it.
 const STUB = flag("stub", null);
-const refuse = (msg) => { console.error(`paid_schelling: REFUSED — ${msg}`); process.exit(2); };
 if (STUB !== null && !STUB_KINDS.includes(STUB)) refuse(`--stub must be ${STUB_KINDS.join("|")}`);
 if (STUB === null && process.env[STUB_ENV]) refuse(`${STUB_ENV} is set but this is a LIVE run; unset it, or pass --stub <kind> for a zero-spend pool`);
 if (STUB !== null && Object.keys(process.env).some((k) => /openrouter/i.test(k))) refuse("--stub with an OpenRouter-named env var present; unset it for a stub pool");
 const CHILD_ENV = (() => { const e = { ...process.env }; delete e[STUB_ENV]; if (STUB !== null) e[STUB_ENV] = STUB; return e; })();
+const TEST_CHILD_ENV = "BATTERY_PAID_TEST_CHILD";
+const TEST_CHILD_KINDS = ["hang", "crash", "spawn-error", "unsettled"];
+const TEST_CHILD = process.env[TEST_CHILD_ENV] || null;
+if (TEST_CHILD !== null && !TEST_CHILD_KINDS.includes(TEST_CHILD)) refuse(`${TEST_CHILD_ENV} must be ${TEST_CHILD_KINDS.join("|")}`);
+if (TEST_CHILD !== null) console.error(`paid_schelling: TEST HOOK ${TEST_CHILD_ENV}=${TEST_CHILD} — no paid_cell child runs`);
+const testChildSrc = (cell) => TEST_CHILD === "hang" ? "Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0)"
+  : TEST_CHILD === "crash" ? "process.exit(3)"
+  : `console.log(${JSON.stringify(JSON.stringify({ substrate: cell.s, model: cell.m, seed: cell.seed, accepted: 0, cost: 0.001,
+      error: "test hook: unsettled", unsettled: 0.002, ...(STUB !== null ? { stub_backend: STUB } : {}) }))})`;
 // The runner a row is stamped with (paid_cell.mjs): wasm-cmd -> --runner (default node); wasm-inguest -> node-jco.
 const runnerOf = (sub) => { const r = resolveSubstrate(sub); return !r ? "" : r.kind === "wasm-cmd" ? (RUNNER ?? "node") : r.kind === "wasm-inguest" ? r.spec.runner : ""; };
 // Resume key: canonical id (an alias and its <lang>-wasm-actuator name are the same cell) + runner + model + seed.
@@ -64,23 +137,87 @@ const cellKey = (sub, runner, model, seed) => `${canonicalSubstrate(sub)}|${runn
 
 mkdirSync(OUT, { recursive: true });
 const RUNS = resolve(OUT, "runs.jsonl");
+const PLAN_ONLY = process.argv.includes("--plan-only");
+const LOCK = resolve(OUT, ".paid_schelling.lock");
+const LOCK_TEXT = JSON.stringify({ pid: process.pid, host: hostname(), started: new Date().toISOString(), stub: STUB }) + "\n";
+// Fallback charge record when runs.jsonl cannot be appended (a sibling of --out, so a broken --out does not take it too).
+const FALLBACK = `${OUT}.charges-fallback.jsonl`;
+
+// Pool state (declared before the lock and the exit/signal handlers, which read it).
+// actual: reported cost of finished cells; charged: U of live cells without a usable result + reported unsettled;
+// inflight: U of running cells.
+let actual = 0, charged = 0, inflight = 0, ran = 0, active = 0, i = 0, stopped = false, finished = false;
+let writeFailed = false, shuttingDown = false, LOCK_HELD = false, cells = [];
+const running = new Set();   // { ch, finalize } of every running cell
+const committed = () => actual + charged;
+const say = (m) => { try { console.log(m); } catch {} };     // logging must never abort the accounting (EPIPE)
+const warn = (m) => { try { console.error(m); } catch {} };
+// Shutdown (synchronous, idempotent): SIGKILL every running child and book each as charged (row + charge) BEFORE the
+// lock is released. Reached from a signal, an uncaught exception / unhandled rejection, and the exit handler.
+function shutdown(reason) {
+  if (shuttingDown) return;
+  shuttingDown = true; stopped = true;
+  if (running.size) warn(`paid_schelling: ${reason}: killing ${running.size} running cell(s); each is charged its upper bound`);
+  for (const e of [...running]) { try { if (e.ch) e.ch.kill("SIGKILL"); } catch {} try { e.finalize("interrupted", null, reason); } catch {} }
+}
+function releaseLock() {
+  if (!LOCK_HELD) return;
+  LOCK_HELD = false;
+  try { if (readFileSync(LOCK, "utf8") === LOCK_TEXT) rmSync(LOCK, { force: true }); } catch {}
+}
+function abort(reason, code) {   // shutdown, summary, exit; a failed append makes the exit code 1
+  shutdown(reason);
+  if (!finished) { finished = true; finish(); }
+  releaseLock();
+  process.exit(writeFailed ? 1 : code);
+}
+process.on("exit", () => { shutdown("pool exiting"); releaseLock(); });
+const SIGNAL_EXIT = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129, SIGQUIT: 131 };
+for (const sig of Object.keys(SIGNAL_EXIT)) process.on(sig, () => abort(sig, SIGNAL_EXIT[sig]));
+for (const ev of ["uncaughtException", "unhandledRejection"]) process.on(ev, (e) => {
+  warn(`paid_schelling: ${ev}: ${(e && e.stack) || e}`);
+  abort(`${ev}: ${String((e && e.message) || e).slice(0, 80)}`, 1);
+});
+
+// A6: one pool per --out (O_EXCL lock; removed on exit; a stale lock is never auto-removed, see the header). Taken
+// BEFORE runs.jsonl is read (resume set, stub/live check), so two pools can never both plan from the same rows.
+if (!PLAN_ONLY) try { const fd = openSync(LOCK, "wx"); writeSync(fd, LOCK_TEXT); closeSync(fd); LOCK_HELD = true; }
+catch (e) {
+  if (!e || e.code !== "EEXIST") refuse(`cannot create ${LOCK}: ${e && e.message}`);
+  let held = null; try { held = JSON.parse(readFileSync(LOCK, "utf8")); } catch {}
+  let alive = "unknown";
+  if (held && held.host === hostname() && Number.isInteger(held.pid)) {
+    try { process.kill(held.pid, 0); alive = "alive"; } catch (err) { alive = err && err.code === "EPERM" ? "alive" : "not running"; }
+  }
+  refuse(`${LOCK} exists (${held ? `pid ${held.pid} on ${held.host}, started ${held.started}` : "unreadable"}; that pid is ${alive} on this host). `
+    + `Another pool may be writing this --out. If none is (a stale lock from a SIGKILLed pool), delete the lock file by hand.`);
+}
 const done = new Set();
 // Resume: a cell counts as DONE only if it succeeded AND actually made LLM decisions (accepted>0) AND is not a stub row.
 // Errored cells AND contaminated cells (0 accepted — e.g. the gpt-5-nano max_tokens bug, or an egress
 // outage where every call fell back to the rule) are RE-RUN, not skipped.
-let stubRows = 0, liveRows = 0;
+let stubRows = 0, liveRows = 0, priorActual = 0, priorCharged = 0;
 if (existsSync(RUNS)) for (const l of readFileSync(RUNS, "utf8").split(/\n/)) {
   if (!l.trim()) continue;
   try {
     const r = JSON.parse(l);
-    if (r.stub_backend) stubRows++; else liveRows++;
+    if (r.stub_backend) stubRows++;
+    else { liveRows++; priorActual += +r.cost || 0; priorCharged += (+r.charged_upper_bound || 0) + (+r.unsettled || 0); }
     if (!r.error && (r.accepted || 0) > 0 && !r.stub_backend) done.add(cellKey(r.substrate, r.runner, r.model, r.seed));
   } catch {}
 }
 if (STUB === null && stubRows) refuse(`${RUNS} holds ${stubRows} stub row(s); a live run needs a clean --out`);
 if (STUB !== null && liveRows) refuse(`${RUNS} holds ${liveRows} live row(s); a stub pool needs its own --out`);
 
-const cells = [];
+// Live: every model needs a finite per-cell upper bound U (refused before any cell otherwise). Stub: U = 0.
+const UPPER = {};
+for (const m of MODELS) {
+  if (STUB !== null) { UPPER[m] = 0; continue; }
+  const per = maxCallReserveUSD(BATTERY_MODELS.find((x) => x.key === m), MAX_BODY_BYTES);
+  if (!(Number.isFinite(per) && per > 0)) refuse(`no finite spend upper bound for model ${m} (unknown model or missing price)`);
+  UPPER[m] = PERCELL * per;
+}
+
 for (const s of SUBS) for (const m of MODELS) for (let seed = 0; seed < SEEDS; seed++)
   if (STUB !== null || !done.has(cellKey(s, runnerOf(s), m, seed))) cells.push({ s, m, seed });
 // Optional seeded shuffle: if the global cap binds mid-run, an UNBIASED uniform subsample remains
@@ -91,48 +228,121 @@ if (process.argv.includes("--shuffle")) {
   for (let k = cells.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [cells[k], cells[j]] = [cells[j], cells[k]]; }
 }
 
-let spent = 0, ran = 0, active = 0, i = 0, stopped = false;
+// --plan-only: print the resolved plan (substrates, per-model bound, cells) as one JSON line and exit; spawns nothing.
+if (PLAN_ONLY) {
+  console.log(JSON.stringify({ substrates: SUBS, stub: STUB, upper_bound_usd: UPPER, max_body_bytes: MAX_BODY_BYTES, cells }));
+  process.exit(0);
+}
+
 console.log(`paid-schelling: ${cells.length} cells to run (${SUBS.length} subs × ${MODELS.length} models × ${SEEDS} seeds), `
   + `concurrency=${CONC} percell=${PERCELL} cap=$${CAP}  out=${OUT}` + (STUB !== null ? `  STUB=${STUB} (zero-spend)` : "")
   + `  cell-timeout=${CELL_TIMEOUT_MS / 1000}s node ${process.version} ${NODE_FLAGS.join(" ") || "(maglev on)"}`);
+if (STUB === null) {
+  console.log(`  pool-level cap (list-price USD): per-cell upper bound U = percell x maxCallReserveUSD(model, ${MAX_BODY_BYTES} B): `
+    + MODELS.map((m) => `${m} $${UPPER[m].toFixed(6)}`).join(", "));
+  if (liveRows) console.log(`  already in ${RUNS}: actual $${priorActual.toFixed(4)}, charged upper bounds + unsettled $${priorCharged.toFixed(4)} (not counted against this invocation's cap)`);
+}
 
-function runCell(cell) {
+// A5: a failed append must not crash the pool (orphaning running children uncharged): the charge stays booked in memory,
+// the row goes to stderr AND to the fallback file next to --out, dispatch halts, and the pool exits 1.
+function persist(rec) {
+  try { appendFileSync(RUNS, JSON.stringify(rec) + "\n"); }
+  catch (e) {
+    writeFailed = true;
+    warn(`paid_schelling: runs.jsonl append FAILED (${e && e.message}); row: ${JSON.stringify(rec)}`);
+    try { appendFileSync(FALLBACK, JSON.stringify({ ...rec, runs_jsonl_write_error: String(e && e.message) }) + "\n");
+          warn(`paid_schelling: row written to ${FALLBACK}`); }
+    catch (e2) { warn(`paid_schelling: fallback ${FALLBACK} also failed (${e2 && e2.message}); the stderr line above is the only record`); }
+    halt("a row could not be appended to runs.jsonl", "RUNS.JSONL WRITE FAILED");
+  }
+}
+
+function runCell(cell, U) {
   return new Promise((res) => {
     const args = ["experiments/battery/paid_cell.mjs", "--substrate", cell.s, "--model", cell.m,
-      "--seed", String(cell.seed), "--ticks", String(TICKS), "--percell", String(PERCELL), "--cap", String(CAP),
+      "--seed", String(cell.seed), "--ticks", String(TICKS), "--percell", String(PERCELL),
+      // live: the child's own ledger is capped at its pool reservation U and bounded per call; stub: unchanged
+      ...(STUB === null ? ["--cap", String(U), "--max-body-bytes", String(MAX_BODY_BYTES)] : ["--cap", String(CAP)]),
       "--prompt-mode", PROMPT_MODE, "--seam", SEAM, ...(CAPTURE ? ["--capture"] : []), ...(CONTENTLESS ? ["--contentless"] : []),
       ...(RUNNER ? ["--runner", RUNNER] : [])];
-    const ch = spawn("node", [...NODE_FLAGS, ...args], { cwd: resolve(HERE, "..", ".."), encoding: "utf8", env: CHILD_ENV });
-    let out = "", killed = false;
+    const argv = TEST_CHILD !== null && TEST_CHILD !== "spawn-error" ? ["-e", testChildSrc(cell)] : args;
+    const bin = TEST_CHILD === "spawn-error" ? resolve(HERE, ".no-such-executable") : process.execPath;
+    let out = "", killed = false, settled = false, timer = null, ch = null;
+    const entry = { ch: null, finalize: null };
+    // how: "exit" (the child closed) | "killed" (watchdog) | "spawn-error" | "interrupted" (pool shutdown; signal = reason)
+    const finalize = (how, code, signal, detail) => {
+      if (settled) return;
+      settled = true; clearTimeout(timer); running.delete(entry);
+      let rec = null;
+      if (how === "exit") {
+        const line = out.trim().split(/\n/).filter(Boolean).pop();
+        try { rec = JSON.parse(line); } catch {}
+        const okNum = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+        // usable only if its spend is reported: cost, and (live) the unsettled reservations (B1)
+        if (!rec || typeof rec !== "object" || !okNum(rec.cost) || (STUB === null && !okNum(rec.unsettled))) rec = null;
+      }
+      let charge = 0;
+      if (rec) { if (STUB === null) charge = rec.unsettled; }   // B1: attempted-but-failed calls may have been billed
+      else {
+        const error = how === "killed" ? `watchdog: killed after ${CELL_TIMEOUT_MS / 1000}s (no result)`
+          : how === "spawn-error" ? `spawn error: ${detail} (no result)`
+          : how === "interrupted" ? `pool interrupted (${signal}); cell killed (no result)`
+          : `no result (exit ${code}${signal ? " " + signal : ""})`;
+        rec = { substrate: cell.s, model: cell.m, seed: cell.seed, error, cost: 0 };
+        if (STUB !== null) rec.stub_backend = STUB;
+        else {   // live: spend unobserved; charge the cell's upper bound against the pool cap
+          charge = U;
+          Object.assign(rec, { cost_status: "unknown", charged_upper_bound: +U.toFixed(8),
+            charge_basis: { percell: PERCELL, max_call_reserve_usd: +(U / PERCELL).toFixed(10), max_body_bytes: MAX_BODY_BYTES } });
+        }
+      }
+      actual += rec.cost || 0; charged += charge; ran++;   // booked BEFORE the reservation is released (res -> pump)
+      persist(rec);
+      say(`  [${ran}/${cells.length}] ${cell.s}/${cell.m}/s${cell.seed}: metric=${rec.metric} `
+        + `llm=${rec.llm_calls} $${(rec.cost||0).toFixed(5)}${charge ? ` charged $${charge.toFixed(5)}` : ""} | total $${committed().toFixed(4)}`
+        + `${rec.error ? " ERR:"+rec.error : ""}`);
+      res();
+    };
+    entry.finalize = finalize;
+    running.add(entry);
+    try { ch = spawn(bin, [...NODE_FLAGS, ...argv], { cwd: resolve(HERE, "..", ".."), encoding: "utf8", env: CHILD_ENV }); }
+    catch (e) { finalize("spawn-error", null, null, String((e && e.code) || e)); return; }
+    entry.ch = ch;
     // The watchdog lives in this (idle) parent: a deadlocked child cannot block it.
-    const timer = setTimeout(() => { killed = true; ch.kill("SIGKILL"); }, CELL_TIMEOUT_MS);
+    timer = setTimeout(() => { killed = true; try { ch.kill("SIGKILL"); } catch {} }, CELL_TIMEOUT_MS);
     ch.stdout.on("data", (d) => { out += d; });
     ch.stderr.on("data", () => {});
-    ch.on("close", () => {
-      clearTimeout(timer);
-      let rec = null;
-      const line = out.trim().split(/\n/).filter(Boolean).pop();
-      if (killed) rec = { substrate: cell.s, model: cell.m, seed: cell.seed,
-        error: `watchdog: killed after ${CELL_TIMEOUT_MS / 1000}s (no result)`, cost: 0, ...(STUB !== null ? { stub_backend: STUB } : {}) };
-      else try { rec = JSON.parse(line); } catch { rec = { substrate: cell.s, model: cell.m, seed: cell.seed, error: "no result", cost: 0 }; }
-      appendFileSync(RUNS, JSON.stringify(rec) + "\n");
-      spent += rec.cost || 0; ran++;
-      console.log(`  [${ran}/${cells.length}] ${cell.s}/${cell.m}/s${cell.seed}: metric=${rec.metric} `
-        + `llm=${rec.llm_calls} $${(rec.cost||0).toFixed(5)} | total $${spent.toFixed(4)}${rec.error ? " ERR:"+rec.error : ""}`);
-      res();
-    });
+    ch.on("error", (e) => { try { ch.kill("SIGKILL"); } catch {} finalize("spawn-error", null, null, String((e && e.code) || e)); });
+    ch.on("close", (code, signal) => finalize(killed ? "killed" : "exit", code, signal));
   });
 }
 
-async function pump() {
-  while (i < cells.length && active < CONC) {
-    if (spent >= CAP) { if (!stopped) { stopped = true; console.log(`\n*** GLOBAL CAP $${CAP} reached — dispatch halted (running cells finish) ***`); } break; }
-    const cell = cells[i++]; active++;
-    runCell(cell).then(() => { active--; pump(); });
+function halt(why, label = `GLOBAL CAP $${CAP}`) {
+  if (!stopped) { stopped = true; say(`\n*** ${label}: ${why} — dispatch halted ***`); }
+}
+function pump() {
+  while (!stopped && i < cells.length && active < CONC) {
+    const cell = cells[i], U = UPPER[cell.m];
+    if (STUB !== null) { if (committed() >= CAP) { halt("reached"); break; } }
+    else if (committed() >= CAP || committed() + inflight + U > CAP) {
+      if (active > 0) break;   // wait: running cells release their reservation when they end
+      halt(`actual $${actual.toFixed(4)} + charged $${charged.toFixed(4)} + next cell's bound $${U.toFixed(4)} exceeds it`);
+      break;
+    }
+    i++; active++; inflight += U;
+    runCell(cell, U).then(() => { active--; inflight -= U; pump(); });
   }
-  if (active === 0) finish();
+  if (active === 0 && !finished) { finished = true; finish(); }
 }
 function finish() {
-  console.log(`\nDONE: ran ${ran} cells, total spend $${spent.toFixed(4)} (cap $${CAP}).  runs.jsonl -> ${RUNS}`);
+  say(`\nDONE: ran ${ran} cells, total spend $${actual.toFixed(4)} actual + $${charged.toFixed(4)} charged (upper bounds + unsettled) `
+    + `= $${committed().toFixed(4)} (cap $${CAP})${stopped ? `; ${cells.length - i} cell(s) not launched` : ""}.  runs.jsonl -> ${RUNS}`);
+  if (writeFailed) { warn(`paid_schelling: runs.jsonl could not be written for some cells (rows on stderr and in ${FALLBACK})`); process.exitCode = 1; }
+}
+// Test-only: BATTERY_PAID_TEST_POOL_THROW=<ms> throws an uncaught error in the pool after <ms> (the shutdown path).
+if (process.env.BATTERY_PAID_TEST_POOL_THROW) {
+  const ms = Number(process.env.BATTERY_PAID_TEST_POOL_THROW);
+  if (!(Number.isInteger(ms) && ms >= 0)) refuse("BATTERY_PAID_TEST_POOL_THROW must be a non-negative integer (ms)");
+  setTimeout(() => { throw new Error("test hook: forced pool throw"); }, ms);
 }
 pump();

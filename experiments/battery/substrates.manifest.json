@@ -36,8 +36,9 @@
       "artifact": "wasm/wasm-artifacts/python-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "componentize-py multi-core engine component; needs the FULL WASI import set (buildWasiImports({full:true}) \u2014 authority-stripped preview2-shim (env/args/stdout stripped since 36442de, F1), network denied). Wired 2026-09-23; GREEN in substrate_matrix.mjs.",
-      "substrate_kind": "wasm-actuator"
+      "notes": "componentize-py multi-core engine component; needs the FULL WASI import set (buildWasiImports({full:true}) \u2014 authority-stripped preview2-shim (env/args/stdout stripped since 36442de, F1), network denied). Wired 2026-09-23; GREEN in substrate_matrix.mjs. Status (P0-RETIRE-JSWORLD): retired from default runs 2026-10-02; kept for historical comparison \u2014 it runs the shared host-side JS world (report #17); paid_schelling.mjs omits it unless named in --substrates (then with a stderr note).",
+      "substrate_kind": "wasm-actuator",
+      "status": "retired from default runs 2026-10-02; kept for historical comparison"
     },
     {
       "id": "c-native",
@@ -61,8 +62,9 @@
       "artifact": "wasm/wasm-artifacts/ccpp-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "ccpp guest bundles C and C++; in LANGS as 'ccpp'.",
-      "substrate_kind": "wasm-actuator"
+      "notes": "ccpp guest bundles C and C++; in LANGS as 'ccpp'. Status (P0-RETIRE-JSWORLD): retired from default runs 2026-10-02; kept for historical comparison \u2014 it runs the shared host-side JS world (report #17); paid_schelling.mjs omits it unless named in --substrates (then with a stderr note).",
+      "substrate_kind": "wasm-actuator",
+      "status": "retired from default runs 2026-10-02; kept for historical comparison"
     },
     {
       "id": "cpp-native",
@@ -86,8 +88,9 @@
       "artifact": "wasm/wasm-artifacts/cxx-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "cxx guest (separate C++ transpile); ccpp also serves C++.",
-      "substrate_kind": "wasm-actuator"
+      "notes": "cxx guest (separate C++ transpile); ccpp also serves C++. Status (P0-RETIRE-JSWORLD): retired from default runs 2026-10-02; kept for historical comparison \u2014 it runs the shared host-side JS world (report #17); paid_schelling.mjs omits it unless named in --substrates (then with a stderr note).",
+      "substrate_kind": "wasm-actuator",
+      "status": "retired from default runs 2026-10-02; kept for historical comparison"
     },
     {
       "id": "rust-native",
@@ -111,8 +114,9 @@
       "artifact": "wasm/wasm-artifacts/rust-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "in LANGS as 'rust'.",
-      "substrate_kind": "wasm-actuator"
+      "notes": "in LANGS as 'rust'. Status (P0-RETIRE-JSWORLD): retired from default runs 2026-10-02; kept for historical comparison \u2014 it runs the shared host-side JS world (report #17); paid_schelling.mjs omits it unless named in --substrates (then with a stderr note).",
+      "substrate_kind": "wasm-actuator",
+      "status": "retired from default runs 2026-10-02; kept for historical comparison"
     },
     {
       "id": "julia-native",
@@ -136,8 +140,9 @@
       "artifact": "wasm/wasm-artifacts/julia-dga-augmented-transpiled",
       "deterministic": "dga-only",
       "augmented": "ready",
-      "notes": "FULL Julia DGA compiled to WASM as a MODEL-AGNOSTIC scalar-ABI actuator (dispatches move/bid/ask/die/stay). Drives ALL 4 seams via experiments/battery/julia_wasm_host.mjs (the model-hosts policy computes each decision; the guest actuates; backend injected on model.ask) \u2014 NO new WASM build. AUG-GREEN 2026-09-23 all seams (zi even reaches mean_price near CE under the rule policy). Only the DGA guest is compiled, but its actuator is seam-agnostic; a full julia MODEL-in-wasm (vs actuator) is blocked by the Julia string/resource ABI gap and covered by julia-native.",
-      "substrate_kind": "wasm-actuator"
+      "notes": "FULL Julia DGA compiled to WASM as a MODEL-AGNOSTIC scalar-ABI actuator (dispatches move/bid/ask/die/stay). Drives ALL 4 seams via experiments/battery/julia_wasm_host.mjs (the model-hosts policy computes each decision; the guest actuates; backend injected on model.ask) \u2014 NO new WASM build. AUG-GREEN 2026-09-23 all seams (zi even reaches mean_price near CE under the rule policy). Only the DGA guest is compiled, but its actuator is seam-agnostic; a full julia MODEL-in-wasm (vs actuator) is blocked by the Julia string/resource ABI gap and covered by julia-native. Status (P0-RETIRE-JSWORLD): retired from default runs 2026-10-02; kept for historical comparison \u2014 it runs the shared host-side JS world (report #17); paid_schelling.mjs omits it unless named in --substrates (then with a stderr note).",
+      "substrate_kind": "wasm-actuator",
+      "status": "retired from default runs 2026-10-02; kept for historical comparison"
     },
     {
       "id": "endojs-native",
@@ -161,8 +166,9 @@
       "artifact": "wasm/wasm-artifacts/endojs-augmented-transpiled",
       "deterministic": "ready",
       "augmented": "ready",
-      "notes": "Endo.js/SES canonical augmented guest; in LANGS as 'endojs'.",
-      "substrate_kind": "wasm-actuator"
+      "notes": "Endo.js/SES canonical augmented guest; in LANGS as 'endojs'. Status (P0-RETIRE-JSWORLD): retired from default runs 2026-10-02; kept for historical comparison \u2014 it runs the shared host-side JS world (report #17); paid_schelling.mjs omits it unless named in --substrates (then with a stderr note).",
+      "substrate_kind": "wasm-actuator",
+      "status": "retired from default runs 2026-10-02; kept for historical comparison"
     },
     {
       "id": "python-askline",
@@ -393,5 +399,5 @@
     "wasm-cmd": "the port compiled to a wasip1 command module on the stdio ASK protocol",
     "wasm-inguest": "the port compiled into a model-guest component; decisions via the typed decide import"
   },
-  "aliases_note": "P0-NAMES (2026-10-02): the six WASM ids were renamed <lang>-wasm-actuator; each lists its old id under 'aliases'. Aliases are one-way: paid_cell.mjs accepts both and runs the identical path; a row keeps the key it was run with (historical rows keep the old ids) and an alias row adds substrate_canonical. Analysis scripts aggregate a new-name actuator row under its old id (battery_significance.py analysis_id). Source table: experiments/battery/substrate_keys.mjs."
+  "aliases_note": "P0-NAMES (2026-10-02): the six WASM ids were renamed <lang>-wasm-actuator; each lists its old id under 'aliases'. Aliases are one-way: paid_cell.mjs accepts both and runs the identical path; a row keeps the key it was run with (historical rows keep the old ids) and an alias row adds substrate_canonical. Analysis scripts aggregate a new-name actuator row under its old id (battery_significance.py analysis_id). Source table: experiments/battery/substrate_keys.mjs. P0-RETIRE-JSWORLD (2026-10-02): the six <lang>-wasm-actuator ids carry status 'retired from default runs 2026-10-02; kept for historical comparison'; they and their aliases are not in paid_schelling.mjs's default substrate set (substrate_keys.mjs RETIRED_FROM_DEFAULT) but still run when requested explicitly."
 }
