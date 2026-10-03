@@ -1,0 +1,386 @@
+"""Offline tests of experiments/harness/manifest_preflight.py (zero spend, no real key, no .env read, no network):
+a scripted transport stands in for OpenRouter. The dry run makes no call; the in-process cap and the persistent
+ledger refuse before the transport, across runs; evidence is opened exclusively; the probe keeps the raw reasoning
+fields and normal mode does not; the key never reaches the evidence; the model/provider/reasoning checks flag
+mismatches; --entries requires --probe."""
+import gzip
+import hashlib
+import json
+
+import pytest
+
+from experiments.harness import manifest_preflight as M
+
+FAKE_KEY = "sk-or-v1-FAKE0123456789abcdefFAKEKEY"
+DATE = "2026-10-02"
+
+
+@pytest.fixture()
+def manifest():
+    return M.U.load_manifest(M.MANIFEST)
+
+
+def _snap(fname):
+    return {"file": fname, "sha256": hashlib.sha256((M.OR.SNAPSHOT_DIR / fname).read_bytes()).hexdigest()}
+
+
+def gemini_draft(**over):
+    e = {"model": "gemini-2.5-flash-lite", "condition": "core", "backend": "chat",
+         "slug": "google/gemini-2.5-flash-lite", "endpoint": "google-ai-studio", "open_weights": False,
+         "snapshot": _snap("google__gemini-2.5-flash-lite.endpoints.json"),
+         "profile": {"provider": "google-ai-studio", "slug": "google/gemini-2.5-flash-lite", "temperature": 1.0,
+                     "top_p": 1, "seed_policy": {"rule": "call-identity-v1"}, "max_tokens": 8,
+                     "reasoning": {"effort": "none"}}}
+    e.update(over)
+    return e
+
+
+def qwen_draft():
+    return {"model": "qwen3-30b-a3b-instruct-2507", "condition": "core", "backend": "chat",
+            "slug": "qwen/qwen3-30b-a3b-instruct-2507", "endpoint": "nebius/fp8", "open_weights": True,
+            "snapshot": _snap("qwen__qwen3-30b-a3b-instruct-2507.endpoints.json"),
+            "profile": {"provider": "nebius/fp8", "slug": "qwen/qwen3-30b-a3b-instruct-2507", "temperature": 1.0,
+                        "top_p": 1, "frequency_penalty": 0, "presence_penalty": 0, "top_k": 0,
+                        "seed_policy": {"rule": "call-identity-v1"}, "max_tokens": 8}}
+
+
+class Scripted:
+    """A scripted OpenRouter chat transport. Per call it answers from the request's model; knobs override the
+    served model/provider, the reasoning fields, the status, and whether the key is echoed back."""
+
+    def __init__(self, *, status=200, model=None, provider="DeepInfra", reasoning=None, details=None,
+                 reasoning_tokens=0, echo_key=False, content="12"):
+        self.calls = []
+        self.status, self.model, self.provider = status, model, provider
+        self.reasoning, self.details, self.rt = reasoning, details, reasoning_tokens
+        self.echo_key, self.content = echo_key, content
+
+    def __call__(self, url, body, headers, key, timeout):
+        self.calls.append({"url": url, "headers": dict(headers), "key": key})
+        leak = f" {key}" if self.echo_key else ""
+        if self.status != 200:
+            return self.status, json.dumps({"error": {"code": self.status,
+                                                      "message": f"bad param{leak} Bearer {key}"}}).encode()
+        b = json.loads(body)
+        msg = {"role": "assistant", "content": self.content + leak, "reasoning": self.reasoning}
+        if self.details is not None:
+            msg["reasoning_details"] = self.details
+        usage = {"prompt_tokens": 790, "completion_tokens": 1, "cost": 0.00001}
+        if self.rt is not None:
+            usage["completion_tokens_details"] = {"reasoning_tokens": self.rt}
+        return 200, json.dumps({
+            "id": "gen-1", "model": (self.model or b["model"]) + leak, "system_fingerprint": "fp_x",
+            "choices": [{"message": msg, "finish_reason": "stop", "native_finish_reason": "STOP"}],
+            "usage": usage,
+            "openrouter_metadata": {"attempts": [{"provider": self.provider, "status": 200}]}}).encode()
+
+
+def run(manifest, tmp_path, t, only, *, probe=False, drafts=None, cap=0.25, condition="core", ev="ev", date=DATE):
+    return M.run_live(manifest, FAKE_KEY, t, condition=condition, date=date, only=only,
+                      evidence_dir=tmp_path / ev, ledger_path=tmp_path / "ledger.jsonl", cap=cap, probe=probe,
+                      drafts=drafts)
+
+
+def _read(evdir, condition="core", probe=False, date=DATE):
+    gz, md = M.evidence_paths(evdir, date, condition, probe)
+    return gzip.decompress(gz.read_bytes()).decode(), md.read_text()
+
+
+# ------------------------------------------------------------------------------------------ dry run / CLI
+@pytest.fixture()
+def no_spend(monkeypatch, tmp_path):
+    def no_key(*_a):
+        raise AssertionError("the key was read")
+
+    def no_curl(*_a, **_k):
+        raise AssertionError("curl was reached")
+
+    monkeypatch.setattr(M, "read_env_key", no_key)
+    monkeypatch.setattr(M.OR, "curl_transport", no_curl)
+    monkeypatch.setattr(M, "run_live", lambda *a, **k: (_ for _ in ()).throw(AssertionError("run_live")))
+    monkeypatch.setattr(M, "LEDGER", tmp_path / "ledger" / "ledger.jsonl")
+    monkeypatch.setattr(M, "EVIDENCE_DIR", tmp_path / "evidence")
+
+
+@pytest.mark.parametrize("extra", [[], ["--dry-run"], ["--probe"]])
+def test_dry_run_makes_no_calls(extra, no_spend, tmp_path, capsys):
+    t = Scripted()
+    rc = M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "openai/gpt-4o-mini"] + extra,
+                transport=t)
+    assert rc == 0 and t.calls == []
+    out = capsys.readouterr().out
+    assert "dry run: no key read, no call made" in out and "gpt-4o-mini" in out
+    assert not (tmp_path / "ledger").exists() and not (tmp_path / "evidence").exists()   # nothing written
+
+
+def test_dry_run_with_draft_entries(no_spend, tmp_path, capsys):
+    p = tmp_path / "drafts.json"
+    p.write_text(json.dumps([gemini_draft()]))
+    rc = M.main(["--date", DATE, "--condition", "core", "--probe", "--entries", str(p), "--only",
+                 "google/gemini-2.5-flash-lite"], transport=Scripted())
+    assert rc == 0 and "2 calls" in capsys.readouterr().out
+
+
+def test_entries_require_probe(no_spend, tmp_path, capsys):
+    rc = M.main(["--date", DATE, "--condition", "core", "--entries", json.dumps([gemini_draft()]),
+                 "--only", "gemini-2.5-flash-lite"])
+    assert rc == 2 and "--entries requires --probe" in capsys.readouterr().out
+
+
+def test_run_live_refuses_drafts_without_probe(manifest, tmp_path):
+    with pytest.raises(SystemExit, match="--probe only"):
+        run(manifest, tmp_path, Scripted(), ["gemini-2.5-flash-lite"], drafts=[gemini_draft()])
+
+
+@pytest.mark.parametrize("cap", ["0.26", "0", "-1", "nan"])
+def test_cap_above_ceiling_is_refused(cap, no_spend):
+    with pytest.raises(SystemExit, match="is not in"):
+        M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--cap-usd", cap])
+
+
+@pytest.mark.parametrize("argv,match", [
+    (["--date", "2026-13-01", "--condition", "core", "--only", "llama-3.1-8b"], "calendar date"),
+    (["--date", DATE, "--condition", "core", "--only", "no-such-model"], "no 'core' chat entry"),
+])
+def test_bad_arguments_abort(argv, match, no_spend):
+    with pytest.raises(SystemExit, match=match):
+        M.main(argv)
+
+
+def test_only_is_required(no_spend):
+    with pytest.raises(SystemExit):
+        M.main(["--date", DATE, "--condition", "core"])
+
+
+def test_live_aborts_before_the_key_when_the_ledger_is_full(no_spend, tmp_path, capsys):
+    led = M.Ledger(M.LEDGER, 0.25)
+    led.reserve(0.2499999, "earlier run")
+    rc = M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--live"], transport=Scripted())
+    assert rc == 2 and "shared-ledger check" in capsys.readouterr().out
+
+
+def test_live_reads_the_key_from_the_env_file_only(monkeypatch, tmp_path, capsys):
+    env = tmp_path / ".env"
+    env.write_text(f"OTHER=x\nOPENROUTER_API_KEY={FAKE_KEY}\n")
+    monkeypatch.setattr(M, "LEDGER", tmp_path / "ledger.jsonl")
+    monkeypatch.setattr(M, "EVIDENCE_DIR", tmp_path / "evidence")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    t = Scripted()
+    rc = M.main(["--date", DATE, "--condition", "t0", "--only", "llama-3.1-8b", "--live", "--env-file", str(env)],
+                transport=t)
+    assert rc == 0 and len(t.calls) == 4 and all(c["key"] == FAKE_KEY for c in t.calls)
+    assert "OPENROUTER_API_KEY" not in M.os.environ
+    assert FAKE_KEY not in capsys.readouterr().out
+    text, md = _read(tmp_path / "evidence", "t0")
+    assert FAKE_KEY not in text + md
+
+
+# ------------------------------------------------------------------------------------------ spend
+def test_cap_refuses_before_the_transport(manifest, tmp_path):
+    t = Scripted()
+    rows = M.planned_worst(M.plan(manifest, "core", ["claude-haiku-4.5"], probe=False), 20261002)
+    out = run(manifest, tmp_path, t, ["claude-haiku-4.5"], cap=rows[0][3] * 0.5)
+    assert t.calls == [] and "would exceed" in out["stopped"] and out["committed_usd"] == 0
+
+
+def test_ledger_cap_holds_across_runs(manifest, tmp_path):
+    rows = M.planned_worst(M.plan(manifest, "core", ["llama-3.1-8b"], probe=False), 20261002)
+    per_call = max(r[3] for r in rows)
+    cap = per_call * 6.5                          # room for 6 failed attempts in total, across runs
+    t1 = Scripted(status=503)                     # errors settle at their reservation: 2 attempts per call
+    o1 = run(manifest, tmp_path, t1, ["llama-3.1-8b"], cap=cap, ev="ev1")
+    assert len(t1.calls) == 6 and "would exceed" in o1["stopped"]
+    t2 = Scripted()
+    o2 = run(manifest, tmp_path, t2, ["llama-3.1-8b"], cap=cap, condition="t0", ev="ev2")
+    assert t2.calls == [] and "ledger committed" in o2["stopped"]     # the in-process budget was fresh; the ledger
+    assert o2["ledger_committed_before_usd"] == pytest.approx(o1["ledger_committed_after_usd"])
+    assert M.Ledger(tmp_path / "ledger.jsonl", cap).committed() <= cap + 1e-12
+
+
+def test_ledger_settles_at_reported_cost(manifest, tmp_path):
+    o = run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"])
+    assert o["stopped"] is None and o["ledger_committed_after_usd"] == pytest.approx(4 * 0.00001)
+    lines = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text().splitlines()]
+    assert [x["j"] for x in lines] == ["reserve", "settle"] * 4
+
+
+def test_guarded_transport_refuses_without_a_reservation(tmp_path):
+    b = M.Budget(0.01, M.Ledger(tmp_path / "l.jsonl", 0.01))
+    t = M.guarded(Scripted(), b, M.Capture(raw=False))
+    with pytest.raises(M.OR.BackendError, match="no spend reservation"):
+        t(M.OR.CHAT_URL, b"{}", {}, None, 1)
+
+
+def test_no_retry_after_a_4xx(manifest, tmp_path):
+    t = Scripted(status=400)
+    out = run(manifest, tmp_path, t, ["llama-3.1-8b"])
+    assert len(t.calls) == 4 and out["stopped"] is None
+
+
+# ------------------------------------------------------------------------------------------ evidence
+def test_evidence_is_opened_exclusively(manifest, tmp_path):
+    run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"])
+    t = Scripted()
+    with pytest.raises(FileExistsError):
+        run(manifest, tmp_path, t, ["llama-3.1-8b"])
+    assert t.calls == []                                           # refused before any call
+    run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"], condition="t0")   # core and t0 coexist the same day
+    run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"], probe=True)       # and the probe has its own name
+    names = sorted(p.name for p in (tmp_path / "ev").iterdir())
+    assert names == sorted(f"manifest_preflight_{DATE}_{s}" for s in (
+        "core.json.gz", "core.strings.md", "t0.json.gz", "t0.strings.md", "core_probe.json.gz",
+        "core_probe.strings.md"))
+    gz, md = M.evidence_paths(tmp_path / "ev", DATE, "core", False)
+    gz.unlink()                                                    # even one half present blocks the write
+    with pytest.raises(FileExistsError):
+        M.write_evidence({"date": DATE, "condition": "core", "probe": False, "models": [], "stopped": None,
+                          "run_seed": 1, "cap_usd": 0.1, "ceiling_usd": 0.25, "actual_spend_usd": 0,
+                          "committed_usd": 0, "ledger_committed_before_usd": 0, "ledger_committed_after_usd": 0},
+                         FAKE_KEY, tmp_path / "ev")
+
+
+def test_key_never_appears_in_the_evidence(manifest, tmp_path):
+    t = Scripted(echo_key=True, reasoning=f"thinking {FAKE_KEY}")
+    run(manifest, tmp_path, t, ["llama-3.1-8b"], probe=True)
+    assert t.calls and all(c["key"] == FAKE_KEY for c in t.calls)
+    assert all("Authorization" not in c["headers"] for c in t.calls)
+    text, md = _read(tmp_path / "ev", probe=True)
+    assert FAKE_KEY not in text and FAKE_KEY not in md
+    for banned in ("headers", "Authorization", "Bearer sk-", str(M.pathlib.Path.home()), "X-OpenRouter-Metadata"):
+        assert banned not in text and banned not in md
+    t4 = Scripted(echo_key=True, status=400)
+    run(manifest, tmp_path, t4, ["llama-3.1-8b"], ev="err")
+    text, md = _read(tmp_path / "err")
+    assert FAKE_KEY not in text and FAKE_KEY not in md and "bad param" in text
+
+
+def test_probe_keeps_raw_reasoning_and_normal_mode_does_not(manifest, tmp_path):
+    details = [{"type": "reasoning.encrypted", "data": "ENCRYPTED-BLOB"}]
+    kw = dict(reasoning="SECRET-THOUGHTS", details=details, reasoning_tokens=None, content="17")
+    run(manifest, tmp_path, Scripted(**kw), ["llama-3.1-8b"], probe=True)
+    run(manifest, tmp_path, Scripted(**kw), ["llama-3.1-8b"])
+    ptext, pmd = _read(tmp_path / "ev", probe=True)
+    ntext, nmd = _read(tmp_path / "ev")
+    pc = json.loads(ptext)["models"][0]["calls"]
+    nc = json.loads(ntext)["models"][0]["calls"]
+    assert len(pc) == 2 and len(nc) == 4                            # probe: 2 calls; normal: 3 + 1
+    assert pc[0]["raw"]["reasoning"] == "SECRET-THOUGHTS" and pc[0]["raw"]["reasoning_details"] == details
+    assert pc[0]["raw"]["content"] == "17" and pc[0]["raw"]["native_finish_reason"] == "STOP"
+    assert all("raw" not in c for c in nc)
+    for banned in ("SECRET-THOUGHTS", "ENCRYPTED-BLOB"):
+        assert banned not in ntext and banned not in nmd and banned not in pmd
+    d = nc[0]["derived"]                                            # text-free facts in both modes
+    assert d["reasoning_text_present"] and d["reasoning_details_present"]
+    assert d["reasoning_details_types"] == ["reasoning.encrypted"]
+    # the new meta fields, and reasoning_tokens' presence recorded explicitly when unreported
+    m = nc[0]["meta"]
+    assert m["reasoning_present"] is True and m["finish_reason"] == "stop" and m["native_finish_reason"] == "STOP"
+    assert "reasoning_tokens" not in m and nc[0]["reasoning_tokens_reported"] is False
+    assert set(m) <= set(M.META_FIELDS)
+
+
+def test_evidence_holds_parsed_meta_only(manifest, tmp_path):
+    run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"])
+    text, md = _read(tmp_path / "ev")
+    ev = json.loads(text)
+    for c in ev["models"][0]["calls"]:
+        assert set(c) <= {"call_number", "kind", "prompt_file", "prompt_sha256", "attempts", "reserved_usd",
+                          "errors", "ok", "meta", "verdict", "derived", "reasoning_tokens_reported",
+                          "actual_cost_usd"}
+        assert c["reasoning_tokens_reported"] is True and c["meta"]["reasoning_tokens"] == 0
+    assert "You are a buyer" not in text and ev["models"][0]["session"] == "assert_session: ok"
+    assert ev["run_seed"] == 20261002
+
+
+# ------------------------------------------------------------------------------------------ model checks
+def test_checks_pass_on_a_conforming_reply(manifest, tmp_path):
+    out = run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"])
+    ch = out["models"][0]["summary"]["checks"]
+    assert {k: v["status"] for k, v in ch.items()} == {"model_exact": "pass", "provider_exact": "pass",
+                                                      "meta_fields": "pass"}
+
+
+def test_model_check_is_exact_and_flags_a_dated_or_other_build(manifest, tmp_path):
+    t = Scripted(model="qwen/qwen3-30b-a3b-instruct-2507-20250801", provider="Nebius")
+    out = run(manifest, tmp_path, t, ["qwen3-30b-a3b-instruct-2507"], probe=True, drafts=[qwen_draft()])
+    ch = out["models"][0]["summary"]["checks"]
+    assert ch["model_exact"]["status"] == "fail" and ch["provider_exact"]["status"] == "pass"
+    assert out["models"][0]["session"].startswith("draft entry")
+    t2 = Scripted(model="qwen/qwen3-30b-a3b", provider="Nebius")     # #19-R3: not the 2507 instruct build
+    out = run(manifest, tmp_path, t2, ["qwen/qwen3-30b-a3b-instruct-2507"], probe=True, drafts=[qwen_draft()],
+              ev="ev2")
+    assert out["models"][0]["summary"]["checks"]["model_exact"]["status"] == "fail"
+    t3 = Scripted(provider="Nebius")
+    out = run(manifest, tmp_path, t3, ["qwen3-30b-a3b-instruct-2507"], probe=True, drafts=[qwen_draft()],
+              ev="ev3")
+    assert out["models"][0]["summary"]["checks"]["model_exact"]["status"] == "pass"
+
+
+def test_provider_check_flags_a_mismatch(manifest, tmp_path):
+    out = run(manifest, tmp_path, Scripted(provider="Together"), ["llama-3.1-8b"])
+    ch = out["models"][0]["summary"]["checks"]
+    assert ch["provider_exact"]["status"] == "fail" and out["stopped"] is None     # reported, not halting
+    _, md = _read(tmp_path / "ev")
+    assert "**FAIL** llama-3.1-8b `provider_exact`" in md
+
+
+@pytest.mark.parametrize("kw,status", [
+    ({}, "pass"),
+    ({"reasoning_tokens": 3}, "fail"),
+    ({"reasoning_tokens": None}, "fail"),                      # unreported is not 0
+    ({"details": [{"type": "reasoning.text", "text": "x"}]}, "fail"),
+    ({"content": "<think>x</think>12"}, "fail"),
+])
+def test_reasoning_off_check_for_gemini(kw, status, manifest, tmp_path):
+    t = Scripted(provider="Google AI Studio", **kw)
+    out = run(manifest, tmp_path, t, ["gemini-2.5-flash-lite"], probe=True, drafts=[gemini_draft()])
+    m = out["models"][0]
+    assert m["reasoning_off_profile"] is True and m["summary"]["checks"]["reasoning_off"]["status"] == status
+    assert m["summary"]["checks"]["provider_exact"]["status"] == "pass"
+
+
+def test_reasoning_off_check_only_for_reasoning_off_profiles(manifest, tmp_path):
+    out = run(manifest, tmp_path, Scripted(), ["llama-3.1-8b"])
+    assert "reasoning_off" not in out["models"][0]["summary"]["checks"]
+
+
+def test_meta_fields_check_flags_missing_finish_reason(manifest, tmp_path):
+    class NoFinish(Scripted):
+        def __call__(self, *a):
+            s, out = super().__call__(*a)
+            d = json.loads(out)
+            del d["choices"][0]["finish_reason"]
+            return s, json.dumps(d).encode()
+
+    out = run(manifest, tmp_path, NoFinish(), ["llama-3.1-8b"])
+    assert out["models"][0]["summary"]["checks"]["meta_fields"]["status"] == "fail"
+
+
+# ------------------------------------------------------------------------------------------ drafts
+@pytest.mark.parametrize("mutate,match", [
+    (lambda e: e.update(params_digest="0" * 64), "not-allowed"),
+    (lambda e: e["snapshot"].update(sha256="0" * 64), "sha256 mismatch"),
+    (lambda e: e["profile"].update(top_k=0), "does not build"),            # google-ai-studio offers no top_k
+    (lambda e: e.update(endpoint="google-vertex"), "slug/provider"),
+    (lambda e: e.update(model="llama-3.1-8b", slug="meta-llama/llama-3.1-8b-instruct"), "slug/provider|shadow"),
+    (lambda e: e["snapshot"].update(file="../x.json"), "bare file name"),
+])
+def test_draft_validation_fails_closed(mutate, match, manifest):
+    e = gemini_draft()
+    mutate(e)
+    with pytest.raises(SystemExit, match=match):
+        M.validate_drafts([e], manifest)
+
+
+def test_draft_may_not_shadow_a_manifest_entry(manifest):
+    e = next(dict(x) for x in manifest["models"] if x["model"] == "llama-3.1-8b" and x["condition"] == "core")
+    for k in ("params_digest", "context_digest", "note"):
+        e.pop(k, None)
+    with pytest.raises(SystemExit, match="shadow"):
+        M.validate_drafts([e], manifest)
+
+
+def test_import_does_not_run():
+    import importlib
+    importlib.reload(M)
+    assert callable(M.main)
