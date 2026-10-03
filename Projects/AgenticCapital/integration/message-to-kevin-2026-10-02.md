@@ -46,5 +46,24 @@ Hi Kevin (cc John),
 - **A security fix:** WebAssembly guests had been handed the host's environment variables, and they no longer are.
 - **Your experiment:** Experiment 1 doesn't depend on any of this.
 
+**What else is under way here:**
+- **Experiment 1's next tag** (`harness-a12-v3`): endpoint snapshots for the new roster; `finish_reason` and a
+  reasoning check on every call; failure labels for unusable replies; and a preflight. The approval request above
+  comes first.
+- **WebAssembly:**
+  - retire the old shared JavaScript model;
+  - a security review before any paid run on the new builds;
+  - running the components under the `wasmtime` sandbox;
+  - a design for confining each augmented agent separately (one instance per agent, or compartments).
+- **The battery:**
+  - one combined paid wave, once I set a budget. It re-runs the battery measuring decision accuracy, and it covers
+    the new WebAssembly builds;
+  - a stricter spending cap, and fixes to the aggregators and the dashboard;
+  - a difference between the native Rust and Julia ports, being tracked down.
+- **Coming to you both:** a few questions about how decision accuracy should be scored (the TAKE benchmark and
+  Schelling).
+- **Future work, no runs:** a design note on testing thinking models under structured output (report #20), as you
+  suggested for spec v3.2.
+
 Best,
 Jim
