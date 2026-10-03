@@ -208,7 +208,7 @@ visible-reasoning models such as haiku is a separate question (§9).
 
 ## 6. A general reasoning contract for every model
 
-*(v3: Kevin accepted this contract (R5). The implementation departs from items 1 and 2 in four places, all going to
+*(v3: Kevin accepted this contract (R5). The implementation departs from items 1 and 2 in five places, all going to
 Kevin before the tag; see §11 item 7.)*
 
 **Today's mechanisms are piecemeal.**
@@ -368,13 +368,14 @@ consistency with the spec and sealing terms. Changes:
    This is consistent with treating llama-3.1-8b's exclusion as a format failure, distinct from haiku's and
    mistral-small's visible reasoning. But it comes from the analogue, not from llama's screen replies, and report #18
    §4 says it does not predict Experiment 1's own screen. mistral-nemo's failures have not been inspected.
-7. **How R5 is being implemented** (plan `harness-a12-v3`).
+7. **How R5 is being implemented** (plan `harness-a12-v3`). *(Updated 2 Oct, later: superseded by the approval
+   request to Kevin, `Projects/AgenticCapital/integration/harness-a12-v3-approval-request.md`, item 7, which lists
+   five departures from §6.)*
    - The request side keeps the existing manifest rule instead of §6.1's "derive the request". An approved
      `not_sendable_reason` stays the exception, as for haiku. So no request changes.
-   - That makes four departures from §6 in all, and every one goes to Kevin for approval before the tag. The other
-     three are:
-     - a missing reasoning count is tallied rather than halted, for providers recorded as not reporting it;
-     - the qwen3-14b test fixture is synthetic, since no raw responses were recorded;
-     - gemini's fixed `top_k`, if it is not "off", becomes a trigger for R2's fallback.
+   - A "reports / doesn't report" flag per provider replaces §6.2's authoritative-usage-field pin. All four new
+     providers are recorded as reporting, so the "missing count is tallied" departure noted earlier does not arise.
+   - The qwen3-14b test fixture is synthetic, since no raw responses were recorded.
+   - gemini's fixed `top_k` (64, per Google's Vertex documentation) triggers R2's fallback only if Kevin chooses it.
+   - A breach halts the model's directory, not just the run.
    - The final design will be recorded in the `harness-a12-v3` re-pin document.
-
