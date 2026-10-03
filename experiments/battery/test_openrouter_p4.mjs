@@ -4,14 +4,18 @@
 //      the Python function at ac-harness-a12-v3 e8a0595) and chatReplyMeta() keeps "absent != 0";
 //   3. old (2bb3a63) vs new module, each in a temp tree with a DUMMY .env and a fake `curl` on PATH: the same curl argv
 //      and stdin (request bodies), the same answer() returns and the same ledger, for default and opt-in callers; the
-//      metadata / strictProfile receipts keep every historical key, in order, and only APPEND the P4 fields.
+//      metadata / strictProfile receipts keep every historical key, in order, and only APPEND the P4 fields. The
+//      strict runs include a SEEDED profile (seed_policy call-identity-v1, a bound runSeed, a per-call callIdentity),
+//      so the seeded answer() path (seed in the body; "no-call-identity" denial) is compared too.
+// Needs a FULL (non-shallow) checkout containing 2bb3a63: section 1 and the old tree read the module via
+// `git show 2bb3a63:...` (a shallow CI clone without that commit fails closed at the first step).
 // Run: node experiments/battery/test_openrouter_p4.mjs
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, chmodSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { reasoningPresent, chatReplyMeta } from "./openrouter_backend.mjs";
+import { reasoningPresent, chatReplyMeta, callSeed } from "./openrouter_backend.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -99,14 +103,20 @@ const llama = B.BATTERY_MODELS.find((m) => m.key === "llama-3.1-8b");
 const nano = B.BATTERY_MODELS.find((m) => m.key === "gpt-5-nano");
 const jev = B.BATTERY_MODELS.find((m) => m.jev);
 const strict = { slug: nano.slug, provider: "openai", max_tokens: 2000, temperature: null, reasoning: { effort: "low" } };
+const seeded = { ...strict, seed_policy: { rule: "call-identity-v1" } };
 const KEYS = ${J(Object.keys(RESP))};
+// Seeded call identities: integer and string agent ids, distinct (period, callNumber); the last key has NO identity
+// (denied "no-call-identity", never reaches curl).
+const SEEDED_ID = (k, i) => (i === KEYS.length - 1 ? null : { agentId: i % 2 ? "agent-" + i : i, period: i >> 1, callNumber: i });
 const CONFIGS = [["default", llama, {}], ["default-nano", nano, {}], ["metadata", llama, { metadata: true }],
   ["pinned", llama, { provider: "deepinfra/fp8", temperature: null, metadata: true }], ["strict", nano, { strictProfile: strict }],
+  ["strict-seeded", nano, { strictProfile: seeded, runSeed: 20261002 }, null, SEEDED_ID],
+  ["strict-seeded-str", nano, { strictProfile: seeded, runSeed: "run-p4" }, null, SEEDED_ID],
   ["bounded", llama, { metadata: true }, { maxReserveUSD: 1e-3 }]];
-for (const [name, m, opts, lopts] of CONFIGS) {
+for (const [name, m, opts, lopts, idf] of CONFIGS) {
   const L = B.makeLedger(lopts || {});
   const be = B.makeBackend(m, L, opts);
-  const answers = KEYS.map((k) => be.answer(k));
+  const answers = KEYS.map((k, i) => (idf ? be.answer(k, idf(k, i)) : be.answer(k)));
   out.push({ name, answers, ledger: { spent: L.spent, calls: L.calls, denied: L.denied, deniedKind: L.deniedKind, unsettled: L.unsettled,
              unpriced: L.unpriced, ptoks: L.ptoks, ctoks: L.ctoks }, receipts: L.receipts });
 }
@@ -161,6 +171,23 @@ for (let i = 0; i < OLD.out.length; i++) {
   ok(!("reasoning_tokens" in list) && list.reasoning_present === true, "strict: list content with a thinking part; reasoning_tokens absent");
   ok(!("finish_reason" in plain) && !("reasoning_tokens" in plain) && plain.reasoning_present === false, "strict: unreported fields absent");
   ok(NEW.out.find((x) => x.name === "default").receipts.length === 0, "default caller: no receipts");
+}
+// The seeded path was really exercised: every seeded body carries the call's seed (callSeed of the bound identity, as
+// recomputed here from the module under test), and the identity-less call was denied before curl.
+{
+  const ids = Object.keys(RESP).map((k, i, a) => (i === a.length - 1 ? null
+    : { agentId: i % 2 ? "agent-" + i : i, period: i >> 1, callNumber: i }));
+  const seededBodies = NEW.calls.map((c) => JSON.parse(c.argv[c.argv.indexOf("-d") + 1])).filter((b) => "seed" in b);
+  ok(seededBodies.length === 2 * (ids.length - 1), `seeded bodies sent: ${seededBodies.length}`);
+  const want = [20261002, "run-p4"].flatMap((rs) => ids.filter(Boolean).map((c) => callSeed(rs, c.agentId, c.period, c.callNumber)));
+  ok(J(seededBodies.map((b) => b.seed)) === J(want), "seeded bodies carry callSeed(runSeed, agentId, period, callNumber)");
+  for (const nm of ["strict-seeded", "strict-seeded-str"]) {
+    const o = NEW.out.find((x) => x.name === nm);
+    ok(o.answers[o.answers.length - 1] === "" && o.ledger.denied >= 1 && o.ledger.deniedKind && "no-call-identity" in o.ledger.deniedKind,
+      `${nm}: the identity-less call is denied no-call-identity (${J(o.ledger.deniedKind)})`);
+    ok(o.receipts.length > 0 && o.receipts.every((r) => typeof r.reasoning_present === "boolean"),
+      `${nm}: P4 receipts recorded on the seeded path (${o.receipts.length})`);
+  }
 }
 
 console.log(`\nOPENROUTER P4 PARITY: ${pass} passed, ${fail} failed`);

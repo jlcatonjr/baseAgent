@@ -3,13 +3,15 @@
 //      harness branch's file, which the Python labeller's tests run on) gives exactly its base and label;
 //   2. base() agrees with the battery's strict parser (tests/parse_index_ref.mjs) on its own fixtures and edge cases:
 //      a reply is labelled exactly when the battery rejects it;
-//   3. rowDiagnostics(): reasoning_tokens absent unless reported (absent != 0), failure_label null for usable replies.
+//   3. rowDiagnostics(): reasoning_tokens absent unless reported (absent != 0), failure_label null for usable replies;
+//   4. drift guard: the duplicated token rule strictToken() agrees with parseIndex() (no range limit) over the shared
+//      fixture, the parser's fixtures and edge strings.
 // Run: node experiments/battery/test_failure_labels.mjs
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { base, label, rowDiagnostics, atCap, LABELS, MAX_INDEX } from "./failure_labels.mjs";
+import { base, label, rowDiagnostics, atCap, strictToken, LABELS, MAX_INDEX } from "./failure_labels.mjs";
 import { parseIndex } from "./tests/parse_index_ref.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -75,6 +77,29 @@ ok(atCap({ finish_reason: "" , completion_tokens: 9 }, 8) === true && atCap(null
   ok(none.finish_reason === null && none.failure_label === "empty_other", "no meta");
   const leak = rowDiagnostics({ reasoning_tokens: 300, finish_reason: "length" }, "", 12, { maxTokens: 2000 });
   ok(leak.reasoning_tokens === 300 && leak.failure_label === "reasoning_leak", "reasoning tokens -> reasoning_leak");
+}
+
+// --- 4. strictToken() cannot drift from parseIndex() ------------------------------------------------------------------
+// parseIndex(r, 1e18) is the parser with the range check effectively lifted. Forward: whenever it accepts, strictToken
+// finds the same token. Converse (where applicable): a strict token parseIndex can range-accept — non-negative (or
+// "-0"), with a finite value below 1e18 — is accepted, as that value.
+{
+  const DRIFT = ["", " ", "\t", "3", " 3", "3 ", "03", "-0", "-3", "+3", "3.", "3.0", "1e3", "0x3", "3abc", "3 abc", "abc 3",
+    "\u00a03", "3\u00a0", "\u20283", "٣", "３", "**3**", "`3`", "<think>a</think>3", "<thinking>a</thinking> 4", "<THINK>a</think>5",
+    "<think>a", "<think>a</think><think>b</think>6", "```\n7\n```", "```json\n8\n```", "```9", "9```", "``` 10 ```",
+    "999999999999999999", "1000000000000000000", "12345678901234567890", "9".repeat(400), "9".repeat(5000), "-" + "9".repeat(40),
+    "3\n4", "3\r\n", "\n\n12\n", "x".repeat(1000), null, undefined, 3, 0];
+  const pool = [...FX.cases.map((c) => c.reply), ...PI.map((c) => c.raw), ...EDGE, ...DRIFT];
+  for (const r of pool) {
+    const p = parseIndex(r, 1e18), t = strictToken(r);
+    ok(p === "" || (t !== null && String(parseInt(t, 10)) === p), `strictToken finds parseIndex's token on ${J(r)?.slice(0, 40)}`);
+    if (t !== null) {
+      const v = parseInt(t, 10);
+      const applicable = Number.isFinite(v) && v >= 0 && v < 1e18;
+      ok(!applicable || p === String(v), `parseIndex accepts strictToken's in-range token on ${J(r)?.slice(0, 40)}`);
+    }
+  }
+  ok(pool.length > 100, `drift pool size ${pool.length}`);
 }
 
 console.log(`\nFAILURE LABELS (P4 JS port): ${pass} passed, ${fail} failed`);

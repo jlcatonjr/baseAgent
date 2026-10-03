@@ -44,12 +44,29 @@
 //   arms "refusal"           -> prose_complete or visible_reasoning_cut (no refusal label; REFUSAL is not ported)
 //   arms "cut_structure"     -> reasoning_leak for an unclosed <think> tag; an unclosed ``` fence -> other
 //                               (or marked_up_number / prose labels by its first token)
-//   arms "cut_before_number" -> visible_reasoning_cut (finish_reason "length", prose-led)
+//   arms "cut_before_number" -> visible_reasoning_cut when prose-led; reasoning_leak when the receipt reports
+//                               reasoning (reasoning_present / reasoning_tokens > 0, which takes precedence); else other
 //   arms "prose"             -> prose_complete / visible_reasoning_cut, index_with_punctuation, marked_up_number,
 //                               out_of_range_* or other, by the reply's shape
 //   arms flags "menu_reply_is_a_price" ~ out_of_range_grid_price (a listed price above maxIndex) or
 //              out_of_range_ambiguous (a price that is also a possible index); "price_reply_is_an_index" has no
 //              counterpart (this port labels index answers only).
+//
+// Import of the parser: parseIndex is imported from ./tests/parse_index_ref.mjs DELIBERATELY. That file is the
+// canonical cross-host reference (the source of truth that native_augmented_host.mjs and wasm/demo/model-hosts.mjs
+// inline), so usability here is by construction the battery's rule; it is not a test-only helper leaking into
+// production code. strictToken() below duplicates its token rule (without the range check, which out_of_range
+// needs); test_failure_labels.mjs asserts the two agree so they cannot drift.
+//
+// Null vs omitted (the convention the P4 fields follow end to end):
+//   - receipts (openrouter_backend.mjs chatReplyMeta) OMIT finish_reason / native_finish_reason / reasoning_tokens
+//     when the API does not report them; reasoning_present is always present on a metadata receipt;
+//   - rowDiagnostics() returns finish_reason / native_finish_reason / reasoning_present as NULL when absent;
+//   - reasoning_tokens is OMITTED in both (receipt and row) unless reported as a non-negative integer
+//     (absent != 0: neither a 0 nor a null stands in for "not reported").
+//
+// Status: rowDiagnostics() is STAGED, not wired. Row wiring is done by baseagent-26 in paid_cell.mjs after P4 merges
+// (agreed 2 Oct), appending the fields after accuracy_source / accuracy_basis; nothing in this branch calls it.
 import { parseIndex } from "./tests/parse_index_ref.mjs";
 
 export const LABELS = ["reasoning_leak", "empty_at_cap", "empty_other", "out_of_range_grid_price", "out_of_range_ambiguous",
@@ -75,8 +92,8 @@ const isInt = (v) => typeof v === "number" && Number.isInteger(v);
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 // The battery parser's strict token (same rule as parseIndex, no range check): the /^-?\d+$/ token string,
-// or null when the reply has no strict integer.
-function strictToken(raw) {
+// or null when the reply has no strict integer. Exported for the drift test only.
+export function strictToken(raw) {
   if (raw == null) return null;
   let s = String(raw);
   if (s === "") return null;
