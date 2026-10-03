@@ -64,6 +64,8 @@ _BACKENDS = {"chat": ChatBackend, "jev": JevBackend}
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 # A slug rule is a vendor prefix ("anthropic/") or one exact slug ("openai/gpt-4o-mini"): never a bare wildcard.
 _SLUG_RULE = re.compile(r"^[^/\s]+/[^/\s]*$")
+# The repository root a `reasoning_reporting` evidence path is relative to (this file is augment/backends/...).
+EVIDENCE_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 class UniformityError(ProfileMismatch):
@@ -254,11 +256,42 @@ def _reasoning_mandatory(ep: dict, data: dict) -> bool:
     return any(isinstance(x.get("reasoning"), dict) and bool(x["reasoning"].get("mandatory")) for x in (ep, data))
 
 
-def _check_reasoning_reporting(manifest: dict, provider_names: set, fail) -> None:
+def _check_evidence_file(ev: dict, where: str, root: pathlib.Path, fail) -> None:
+    """The evidence file must exist under `root` at the stated relative path, and its sha256 must match (fail-closed).
+    The path is a relative POSIX path with no '..' or '.' part, resolved inside `root` (no symlink out of it)."""
+    path, want = ev.get("path"), ev.get("sha256")
+    if not _nonempty(path) or not isinstance(want, str) or not _HEX64.match(want):
+        return                                  # already reported by the shape checks
+    parts = path.split("/")
+    if path.startswith("/") or "\\" in path or any(x in ("", ".", "..") for x in parts):
+        fail(f"{where}.evidence: 'path' must be a plain relative path inside the repository (no '..', '.', "
+             f"leading '/' or backslash): {path!r}")
+        return
+    root = pathlib.Path(root).resolve()
+    f = root.joinpath(*parts)
+    try:
+        inside = f.resolve().is_relative_to(root)
+        raw = f.read_bytes() if inside and f.resolve().is_file() else None
+    except OSError:
+        inside, raw = True, None                # unreadable: reported as not found
+    if not inside:
+        fail(f"{where}.evidence: {path!r} resolves outside the repository (fail-closed)")
+        return
+    if raw is None:
+        fail(f"{where}.evidence: file {path!r} not found (fail-closed)")
+        return
+    got = hashlib.sha256(raw).hexdigest()
+    if got != want:
+        fail(f"{where}.evidence: sha256 mismatch for {path!r} (the file hashes to {got})")
+
+
+def _check_reasoning_reporting(manifest: dict, provider_names: set, fail,
+                               evidence_root: pathlib.Path = EVIDENCE_ROOT) -> None:
     """The optional `reasoning_reporting` table (P3 harness-a12-v3): which providers report `reasoning_tokens`.
 
     Each row is {'provider_name' (a pinned endpoint's snapshot `provider_name` used by some entry),
     'reports_reasoning_tokens' (bool), 'evidence': {'path', 'sha256' (64 hex)}, 'approver', 'date' (ISO), 'note'?}.
+    The evidence file must exist at `path` relative to `evidence_root` (the repository root) and hash to `sha256`.
     A row switches part of the reasoning halt off (a missing count is then tolerated), so it is operator-approved
     data; an unknown or duplicate provider_name fails. Absent table: every provider counts as reporting."""
     if "reasoning_reporting" not in manifest:
@@ -290,6 +323,7 @@ def _check_reasoning_reporting(manifest: dict, provider_names: set, fail) -> Non
                 fail(f"{where}.evidence: 'path' must be a non-empty string")
             if not isinstance(ev.get("sha256"), str) or not _HEX64.match(ev["sha256"]):
                 fail(f"{where}.evidence: 'sha256' must be a sha256 hex digest")
+            _check_evidence_file(ev, where, evidence_root, fail)
         if not _nonempty(r.get("approver")):
             fail(f"{where}: 'approver' is required")
         if not _date_ok(r.get("date")):
@@ -424,7 +458,12 @@ def _index_exceptions(manifest: dict, conditions: dict, policy: dict, fail) -> d
                 fail(f"{where}: a {par} exception must state the documented 'value' and its 'source' (R11)")
                 continue
         elif "value" in e or "source" in e:
-            fail(f"{where}: 'value'/'source' apply only to a scoped exception ({sorted(scoped)})")
+            # P3 (harness-a12-v3): an unscoped exception may RECORD a documented provider value that differs from
+            # the standard (gemini's fixed top_k 64), but only as a pair: a known value and its source (R11).
+            if e.get("value") in _UNKNOWN or not _nonempty(e.get("source")):
+                fail(f"{where}: an exception that records a 'value' must state a known 'value' and its 'source' "
+                     "together (R11)")
+                continue
         exc_idx.setdefault(par, []).append((set(names), scope))
     return exc_idx
 
@@ -584,8 +623,11 @@ def _check_entry(i: int, m, ctx: dict, fail) -> None:
 
 # ------------------------------------------------------------------------------------------ X4 manifest
 def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha256=None,
-                   allow_unpinned_policy: bool = False) -> dict:
+                   allow_unpinned_policy: bool = False, evidence_root=EVIDENCE_ROOT) -> dict:
     """The verdict {'ok': bool, 'failures': [str], 'entries': n} for a uniformity manifest (dict or path).
+
+    `evidence_root` is the directory `reasoning_reporting` evidence paths are relative to (default: this
+    repository's root).
 
     `approved_policy_sha256` is the out-of-manifest pin of the `allowed_exceptions` block (B2; for this project
     `experiments.harness.uniformity_policy_pin.APPROVED_POLICY_SHA256`). A mismatch fails; a present block with no pin
@@ -609,14 +651,16 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
         absent means every condition. An entry applies to a (model, condition) only when the condition is in scope;
         two provider_fixed entries for one (model, endpoint, parameter) must have disjoint scopes. A parameter in
         the policy's `condition_scoped` must be scoped to exactly its listed conditions and state a known `value`
-        and a `source`;
+        and a `source`; an exception for any other parameter may record a differing documented provider `value`,
+        but only together with its `source`;
       * a `provider_fixed` entry for a parameter the profile sends, or for one the endpoint accepts without a
         `not_sendable_reason`, is contradictory/stale and fails; a `not_sendable_reason` row needs an `approver` and
         an ISO `date` (N1); an entry matching no model entry within its scope fails;
       * a `provider_fixed` reasoning "none" for an endpoint whose snapshot marks reasoning mandatory fails;
       * the optional `reasoning_reporting` table: rows {provider_name, reports_reasoning_tokens (bool),
         evidence {path, sha256}, approver, date (ISO), note?}; each provider_name must be some entry's pinned
-        endpoint snapshot `provider_name`, and appear once (see `reports_reasoning_tokens`, fail-closed);
+        endpoint snapshot `provider_name`, and appear once (see `reports_reasoning_tokens`, fail-closed); its
+        evidence file must exist under `evidence_root` at the stated relative path with the stated sha256;
       * a GA-decided parameter (`standard.ga_decided`) needs a `modeler_blessing` for its standard value; a
         blessing for anything else fails.
     """
@@ -653,7 +697,7 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
         for j, _sc, _f in rows:
             if j not in ctx["used_fixed"]:
                 fail(f"provider_fixed {key} (provider_fixed[{j}]): matches no model entry in its conditions")
-    _check_reasoning_reporting(manifest, ctx["provider_names"], fail)
+    _check_reasoning_reporting(manifest, ctx["provider_names"], fail, pathlib.Path(evidence_root))
     return {"ok": not failures, "failures": failures, "entries": len(models)}
 
 

@@ -19,13 +19,21 @@ HAIKU = "anthropic/claude-haiku-4.5"
 HAIKU_FILE = "anthropic__claude-haiku-4.5.endpoints.json"
 
 
+# P3 step 10 (harness-a12-v3) staged new allowed_exceptions rules that await AC-G1, so the committed block's sha256
+# (CANDIDATE) differs from the code-reviewed pin (PIN) until AC-G1 re-approves it. The mechanism tests below check
+# the manifest AS IF its block were approved (CANDIDATE); the pin itself is gated by
+# test_committed_manifest_passes and test_the_pin_equals_the_committed_policy, which stay on PIN and are expected
+# to fail until the re-pin. After the re-pin CANDIDATE == PIN.
+CANDIDATE = UM.policy_sha256(json.loads(MANIFEST_PATH.read_text()))
+
+
 @pytest.fixture()
 def manifest():
     return json.loads(MANIFEST_PATH.read_text())
 
 
 def failures(m, **kw):
-    kw.setdefault("approved_policy_sha256", PIN)
+    kw.setdefault("approved_policy_sha256", CANDIDATE)
     v = U.check_manifest(m, **kw)
     assert v["ok"] is (not v["failures"])
     return v["failures"]
@@ -38,12 +46,37 @@ def has(fs, *needles):
 # ------------------------------------------------------------------------------------------ the committed manifest
 ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
           ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"), ("gemma-3-27b-it", "deepinfra/fp8"),
-          ("gpt-4o-mini", "openai"), ("claude-haiku-4.5", "amazon-bedrock/global")}
+          ("gpt-4o-mini", "openai"), ("claude-haiku-4.5", "amazon-bedrock/global"),
+          # P3 harness-a12-v3 (step 10), pending AC-G1
+          ("llama-3.3-70b-instruct", "deepinfra/turbo"), ("qwen3-30b-a3b-instruct-2507", "nebius/fp8"),
+          ("gemini-2.5-flash-lite", "google-ai-studio"), ("gpt-4.1-mini", "openai")}
+V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
+EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "claude-haiku-4.5"}
 
 
 def test_committed_manifest_passes():
+    """The real gate: RED until AC-G1 re-approves the policy pin (P3 step 10 staged new rules)."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
-    assert v == {"ok": True, "failures": [], "entries": 12}
+    assert v == {"ok": True, "failures": [], "entries": 20}
+
+
+def test_committed_manifest_passes_as_if_the_policy_were_approved():
+    v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=CANDIDATE)
+    assert v == {"ok": True, "failures": [], "entries": 20}
+
+
+def test_under_the_current_pin_only_the_pin_fails():
+    """Every failure under the committed pin is the pin mismatch or its fail-closed cascade (an unpinned policy
+    allows no exception); nothing else is wrong with the manifest."""
+    fs = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)["failures"]
+    if CANDIDATE == PIN:
+        assert fs == []
+        return
+    assert sum("differs from the approved policy pin" in f for f in fs) == 1
+    rest = [f for f in fs if "differs from the approved policy pin" not in f]
+    assert rest and all("no policy exception is allowed for" in f
+                        or "is neither sent, nor provider-fixed with a source, nor a policy exception" in f
+                        for f in rest)
 
 
 # ------------------------------------------------------------------------------------------ B2: the policy pin
@@ -98,6 +131,7 @@ def test_committed_manifest_is_the_k2_provisional_roster(manifest):
     assert manifest["standard"]["conditions"]["core"]["temperature"] == 1.0
     assert manifest["standard"]["conditions"]["t0"]["temperature"] == 0.0
     assert {(m["model"], m["endpoint"]) for m in manifest["models"]} == ROSTER
+    assert len(manifest["models"]) == 2 * len(ROSTER)
     # every roster model has a core and a t0 entry (haiku t0: the R20 carve-out, temperature 0 sent, no top_p)
     assert {m["model"] for m in manifest["models"] if m["condition"] == "core"} == {r[0] for r in ROSTER}
     assert {m["model"] for m in manifest["models"] if m["condition"] == "t0"} == {r[0] for r in ROSTER}
@@ -296,6 +330,7 @@ def _haiku_manifest(manifest, tmp_path, exception=True):
     starter = ("llama-3.1-8b", "mistral-nemo")
     manifest["models"] = [e for e in manifest["models"] if e["condition"] == "core" and e["model"] in starter]
     manifest["provider_fixed"] = [f for f in manifest["provider_fixed"] if f["model"] in starter]
+    manifest.pop("reasoning_reporting", None)          # its providers (Nebius, OpenAI, ...) are no longer pinned here
     manifest["models"].append({"model": "claude-haiku-4.5", "condition": "core", "backend": "chat", "slug": HAIKU,
                                "endpoint": "anthropic", "open_weights": False,
                                "snapshot": {"file": HAIKU_FILE, "sha256": hashlib.sha256(raw).hexdigest()},
@@ -328,7 +363,7 @@ def test_without_the_exception_the_anthropic_seed_fails(manifest, tmp_path):
 @pytest.mark.parametrize("exc,why", [
     ({"parameter": "temperature", "provider_names": ["Anthropic"]}, "no policy exception is allowed for 'temperature'"),
     ({"parameter": "seed_policy", "provider_names": ["DeepInfra"]}, "subset of ['Amazon Bedrock', 'Anthropic']"),
-    ({"parameter": "top_k", "provider_names": ["Anthropic"]}, "subset of ['OpenAI']"),
+    ({"parameter": "top_k", "provider_names": ["Anthropic"]}, "subset of ['Google AI Studio', 'OpenAI']"),
     ({"parameter": "seed_policy", "provider_names": ["Anthropic"], "approver": ""}, "'approver' is required"),
 ])
 def test_policy_exception_defects(manifest, tmp_path, exc, why):
@@ -537,9 +572,15 @@ def test_the_committed_policy_equals_the_former_framework_tables(manifest):
     """The allowed-exception tables that K10 step 4 moved out of augment/ into the manifest, unchanged."""
     anthropic = {("Anthropic", "anthropic/"), ("Amazon Bedrock", "anthropic/")}
     mini = {("OpenAI", "openai/gpt-4o-mini")}
+    # P3 step 10 (harness-a12-v3): exact-slug rules pending AC-G1, added on top of the former tables
+    gem, m41 = ("Google AI Studio", "google/gemini-2.5-flash-lite"), ("OpenAI", "openai/gpt-4.1-mini")
+    qwen = ("Nebius", "qwen/qwen3-30b-a3b-instruct-2507")
     pol = _policy(manifest)
-    assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic | mini, "top_k": mini,
-                              "top_p": {("Amazon Bedrock", "anthropic/")}}
+    assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic | mini | {gem, m41, qwen},
+                              "top_k": mini | {gem, m41}, "frequency_penalty": {gem, m41},
+                              "presence_penalty": {gem, m41}, "top_p": {("Amazon Bedrock", "anthropic/")}}
+    pending = [r for r in manifest["allowed_exceptions"]["rules"] if r.get("decision") == "pending AC-G1"]
+    assert len(pending) == 9 and all(not r["slug_rule"].endswith("/") for r in pending)    # exact slugs only
     assert pol["scoped"] == {"top_p": ("t0",)}
     assert not any(hasattr(M, n) for M in (U, UM) for n in ("POLICY_EXCEPTIONS_ALLOWED", "POLICY_EXCEPTIONS_SCOPE"))
 
@@ -601,9 +642,11 @@ def test_condition_scoping_is_policy_data(manifest):
     pol["condition_scoped"] = {"top_p": ["core"]}                         # widening the scope is a policy change
     repinned = lambda: failures(manifest, approved_policy_sha256=UM.policy_sha256(manifest))   # as if re-approved
     assert has(repinned(), "a top_p exception must be scoped to exactly conditions ['core']")
-    # without the scope rule the t0-scoped value/source exception is refused: value/source need a scoped parameter
+    # without the scope rule an exception may still RECORD a documented value, but only with its source (P3)
     pol["condition_scoped"] = {}
-    assert has(repinned(), "'value'/'source' apply only to a scoped exception")
+    assert not has(repinned(), "top_p exception")
+    del _top_p_exc(manifest)["source"]
+    assert has(repinned(), "must state a known 'value' and its 'source' together")
 
 
 def test_uniformity_reexports_the_manifest_checker():
@@ -652,27 +695,87 @@ def test_reasoning_not_mandatory_passes(manifest, tmp_path):
     assert failures(manifest, snapshots_dir=d) == []
 
 
+EV_REL = "experiments/harness/evidence/probe.json"
+EV_BYTES = b'{"probe": true}\n'
+EV_SHA = hashlib.sha256(EV_BYTES).hexdigest()
+
+
+@pytest.fixture()
+def ev_root(tmp_path):
+    """A stand-in repository root holding one evidence file at EV_REL."""
+    root = tmp_path / "repo"
+    (root / "experiments" / "harness" / "evidence").mkdir(parents=True)
+    (root / EV_REL).write_bytes(EV_BYTES)
+    return root
+
+
 def _row(**over):
     r = {"provider_name": "DeepInfra", "reports_reasoning_tokens": False,
-         "evidence": {"path": "experiments/harness/evidence/probe.json", "sha256": "a" * 64},
+         "evidence": {"path": EV_REL, "sha256": EV_SHA},
          "approver": "Jim", "date": "2026-10-02", "note": "probe"}
     r.update(over)
     return r
 
 
-def test_committed_manifest_has_no_reasoning_reporting_yet(manifest):
-    assert "reasoning_reporting" not in manifest                          # rows come after the paid probe
+def test_committed_reasoning_reporting_rows(manifest):
+    """P3 step 10: explicit TRUE rows for the four v3 providers, each bound to committed probe evidence whose file
+    exists and hashes to the stated sha256 (check_manifest verifies it); approval pending AC-G1."""
+    rows = {r["provider_name"]: r for r in manifest["reasoning_reporting"]}
+    assert set(rows) == {"DeepInfra", "Nebius", "OpenAI", "Google AI Studio"}
+    for name, r in rows.items():
+        assert r["reports_reasoning_tokens"] is True and r["approver"] == "pending AC-G1"
+        assert r["date"] == "2026-10-02"
+        assert "field present via OpenRouter normalisation; native provenance unverified" in r["note"]
+        f = ROOT / r["evidence"]["path"]
+        assert hashlib.sha256(f.read_bytes()).hexdigest() == r["evidence"]["sha256"]
+    assert rows["Google AI Studio"]["evidence"]["path"].endswith("_core_probe_gemini-int31.json.gz")
+    assert "406 reasoning tokens" in rows["Google AI Studio"]["note"]
+    assert {rows[n]["evidence"]["path"] for n in ("DeepInfra", "Nebius", "OpenAI")} == {
+        "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz"}
 
 
-def test_reasoning_reporting_accepts_well_formed_rows(manifest):
+def test_reasoning_reporting_accepts_well_formed_rows(manifest, ev_root):
     manifest["reasoning_reporting"] = [_row(), _row(provider_name="OpenAI", reports_reasoning_tokens=True)]
-    assert failures(manifest) == []
+    assert failures(manifest, evidence_root=ev_root) == []
     manifest["reasoning_reporting"] = []
-    assert failures(manifest) == []
+    assert failures(manifest, evidence_root=ev_root) == []
+
+
+def test_reasoning_reporting_evidence_must_exist_and_match(manifest, ev_root, tmp_path):
+    manifest["reasoning_reporting"] = [_row()]
+    assert has(failures(manifest), "reasoning_reporting[0].evidence", "not found")        # not in the real repo
+    manifest["reasoning_reporting"] = [_row(evidence={"path": EV_REL, "sha256": "a" * 64})]
+    assert has(failures(manifest, evidence_root=ev_root), "reasoning_reporting[0].evidence", "sha256 mismatch",
+               EV_SHA)
+    (ev_root / EV_REL).write_bytes(b"edited")                                              # the file changed
+    manifest["reasoning_reporting"] = [_row()]
+    assert has(failures(manifest, evidence_root=ev_root), "sha256 mismatch")
+    (ev_root / EV_REL).unlink()
+    (ev_root / EV_REL).mkdir()                                                              # a directory is no file
+    assert has(failures(manifest, evidence_root=ev_root), "not found")
+
+
+@pytest.mark.parametrize("path", ["../outside.json", "/etc/hosts", "experiments/../x.json", "./" + EV_REL,
+                                  "experiments//harness/evidence/probe.json", "experiments\\harness\\x.json",
+                                  "experiments/harness/evidence/"])
+def test_reasoning_reporting_evidence_path_must_be_plain_relative(manifest, ev_root, path):
+    manifest["reasoning_reporting"] = [_row(evidence={"path": path, "sha256": EV_SHA})]
+    assert has(failures(manifest, evidence_root=ev_root), "reasoning_reporting[0].evidence",
+               "must be a plain relative path")
+
+
+def test_reasoning_reporting_evidence_symlink_out_of_the_root_fails(manifest, ev_root, tmp_path):
+    outside = tmp_path / "outside.json"
+    outside.write_bytes(EV_BYTES)
+    link = ev_root / "experiments" / "harness" / "evidence" / "link.json"
+    link.symlink_to(outside)
+    manifest["reasoning_reporting"] = [_row(evidence={"path": "experiments/harness/evidence/link.json",
+                                                      "sha256": EV_SHA})]
+    assert has(failures(manifest, evidence_root=ev_root), "resolves outside the repository")
 
 
 @pytest.mark.parametrize("over,why", [
-    ({"provider_name": "Nebius"}, "is not the snapshot provider_name of any entry"),
+    ({"provider_name": "Together"}, "is not the snapshot provider_name of any entry"),
     ({"provider_name": ""}, "'provider_name' is required"),
     ({"reports_reasoning_tokens": 0}, "'reports_reasoning_tokens' must be true or false"),
     ({"reports_reasoning_tokens": "false"}, "'reports_reasoning_tokens' must be true or false"),
@@ -684,9 +787,9 @@ def test_reasoning_reporting_accepts_well_formed_rows(manifest):
     ({"date": "2 Oct"}, "'date' must be an ISO date"),
     ({"extra": 1}, "unknown key(s) ['extra']"),
 ])
-def test_reasoning_reporting_rejects_malformed_rows(manifest, over, why):
+def test_reasoning_reporting_rejects_malformed_rows(manifest, ev_root, over, why):
     manifest["reasoning_reporting"] = [_row(**over)]
-    assert has(failures(manifest), "reasoning_reporting[0]", why)
+    assert has(failures(manifest, evidence_root=ev_root), "reasoning_reporting[0]", why)
 
 
 def test_reasoning_reporting_rejects_duplicates_and_non_list(manifest):
@@ -697,6 +800,8 @@ def test_reasoning_reporting_rejects_duplicates_and_non_list(manifest):
 
 
 def test_reports_reasoning_tokens_is_fail_closed(manifest):
+    assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True     # the committed row: reporting
+    del manifest["reasoning_reporting"]
     assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True     # no table: treated as reporting
     manifest["reasoning_reporting"] = [_row(), _row(provider_name="OpenAI", reports_reasoning_tokens=True)]
     assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is False
@@ -707,3 +812,46 @@ def test_reports_reasoning_tokens_is_fail_closed(manifest):
     manifest["reasoning_reporting"] = [_row(reports_reasoning_tokens=0)]  # malformed: reporting
     assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True
     assert UM.reports_reasoning_tokens(None, "DeepInfra") is True
+
+
+# ------------------------------------------------------------------------------------------ P3 step 10 (harness-a12-v3)
+def test_v3_entries_use_the_int31_seed_rule_and_t0_differs_only_in_temperature(manifest):
+    for model in V3_MODELS:
+        core, t0 = _entry(manifest, model, "core"), _entry(manifest, model, "t0")
+        assert core["profile"]["seed_policy"] == t0["profile"]["seed_policy"] == {"rule": "call-identity-v1-int31"}
+        assert core["profile"]["temperature"] == 1.0 and t0["profile"]["temperature"] == 0.0
+        assert dict(core["profile"], temperature=0.0) == t0["profile"]
+        assert {k: v for k, v in core.items() if k not in ("condition", "profile", "params_digest")} == \
+            {k: v for k, v in t0.items() if k not in ("condition", "profile", "params_digest")}
+
+
+def test_gemini_top_k_exception_records_googles_fixed_64_not_the_standard(manifest):
+    """Google documents top_k FIXED at 64 (not the standard's 0): the exception records that value and its source
+    rather than presenting a conforming one; it and the rule allowing it are pending AC-G1."""
+    x = next(e for e in manifest["policy_exceptions"]
+             if e["parameter"] == "top_k" and e["provider_names"] == ["Google AI Studio"])
+    assert x["value"] == 64 and x["value"] != manifest["standard"]["conditions"]["core"]["top_k"]
+    assert "topK: 64 (fixed)" in x["source"] and "docs.cloud.google.com" in x["source"]
+    assert x["approver"].startswith("pending AC-G1") and "conditions" not in x
+    assert not any(f["model"] == "gemini-2.5-flash-lite" and f["parameter"] == "top_k"
+                   for f in manifest["provider_fixed"])                  # no fabricated provider-fixed 0
+    assert failures(manifest) == []
+
+
+def test_v3_rows_are_pending_ac_g1(manifest):
+    new_fixed = [f for f in manifest["provider_fixed"] if f["model"] in V3_MODELS]
+    assert {(f["model"], f["parameter"], f["value"]) for f in new_fixed} == {
+        ("llama-3.3-70b-instruct", "reasoning", "none"), ("qwen3-30b-a3b-instruct-2507", "reasoning", "none"),
+        ("gpt-4.1-mini", "reasoning", "none")}
+    new_exc = [e for e in manifest["policy_exceptions"] if e["date"] == "2026-10-02"]
+    assert len(new_exc) == 9
+    for row in new_fixed + new_exc:
+        assert row["approver"] == "pending AC-G1 (Kevin, Jim)" and row["date"] == "2026-10-02"
+
+
+def test_excluded_models_are_annotated_not_deleted(manifest):
+    for model in EXCLUDED:
+        for cond in ("core", "t0"):
+            assert _entry(manifest, model, cond)["note"].startswith(
+                "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending")
+    assert "R17: pinned to amazon-bedrock/global" in _entry(manifest, "claude-haiku-4.5", "core")["note"]

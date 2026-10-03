@@ -9,6 +9,7 @@ import json
 
 import pytest
 
+from augment.backends import uniformity_manifest as UM
 from experiments.harness import manifest_preflight as M
 
 REAL_CURL_GET = M.curl_get                       # kept before the autouse guard replaces it
@@ -17,9 +18,40 @@ FAKE_KEY = "sk-or-v1-FAKE0123456789abcdefFAKEKEY"
 DATE = "2026-10-02"
 
 
+V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
+
+
+def pre_step10(m):
+    """The committed manifest WITHOUT the P3 step 10 entries (the probe-era view these tests were written against):
+    the v3 models and their provider_fixed rows are dropped, and reasoning_reporting keeps only the rows whose
+    provider is still pinned. Drafts for the v3 models would otherwise shadow manifest entries."""
+    m = json.loads(json.dumps(m))
+    m["models"] = [e for e in m["models"] if e["model"] not in V3_MODELS]
+    m["provider_fixed"] = [f for f in m["provider_fixed"] if f["model"] not in V3_MODELS]
+    m["reasoning_reporting"] = [r for r in m.get("reasoning_reporting", [])
+                                if r["provider_name"] in ("DeepInfra", "OpenAI")]
+    return m
+
+
 @pytest.fixture()
 def manifest():
-    return M.U.load_manifest(M.MANIFEST)
+    return pre_step10(M.U.load_manifest(M.MANIFEST))
+
+
+@pytest.fixture()
+def view_file(monkeypatch, tmp_path):
+    """M.MANIFEST pointed at the pre-step-10 view, for the main()-driven tests."""
+    p = tmp_path / "llm_uniformity.view.json"
+    p.write_text(json.dumps(pre_step10(M.U.load_manifest(M.MANIFEST))))
+    monkeypatch.setattr(M, "MANIFEST", p)
+    return p
+
+
+@pytest.fixture()
+def as_if_approved(monkeypatch, view_file):
+    """P3 step 10 staged allowed_exceptions rules pending AC-G1, so the committed pin does not match and --live
+    aborts on check_manifest (the intended gate). The --live mechanism tests run as if AC-G1 had re-approved it."""
+    monkeypatch.setattr(M, "APPROVED_POLICY_SHA256", UM.policy_sha256(M.U.load_manifest(view_file)))
 
 
 def _snap(fname):
@@ -124,7 +156,7 @@ def _read(evdir, condition="core", probe=False, date=DATE, label=None):
 
 # ------------------------------------------------------------------------------------------ dry run / CLI
 @pytest.fixture()
-def no_spend(monkeypatch, tmp_path):
+def no_spend(monkeypatch, tmp_path, view_file):
     def no_key(*_a):
         raise AssertionError("the key was read")
 
@@ -194,7 +226,7 @@ def test_only_is_required(no_spend):
         M.main(["--date", DATE, "--condition", "core"])
 
 
-def test_live_aborts_before_the_key_when_the_ledger_is_full(no_spend, tmp_path, capsys):
+def test_live_aborts_before_the_key_when_the_ledger_is_full(no_spend, as_if_approved, tmp_path, capsys):
     led = M.Ledger(M.LEDGER, 0.25)
     led.reserve(0.2499999, "earlier run")
     rc = M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--live"], transport=Scripted())
@@ -208,7 +240,7 @@ def _checkout_root(tmp_path):
     return tmp_path
 
 
-def test_live_reads_the_key_from_the_env_file_only(monkeypatch, tmp_path, capsys):
+def test_live_reads_the_key_from_the_env_file_only(monkeypatch, as_if_approved, tmp_path, capsys):
     env = _checkout_root(tmp_path) / ".env"
     env.write_text(f"OTHER=x\nOPENROUTER_API_KEY={FAKE_KEY}\n")
     monkeypatch.setattr(M, "LEDGER", tmp_path / "ledger.jsonl")

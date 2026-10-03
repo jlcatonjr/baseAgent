@@ -83,6 +83,7 @@ STRICT_DRIVER = textwrap.dedent("""\
     r.noMax = tryMake(noMax);
     r.unknown = tryMake({ ...P0, repetition_penalty: 1 });
     r.badSeed = tryMake({ ...P0, seed_policy: { rule: "h32-v1" } });
+    r.int31 = tryMake({ ...P0, seed_policy: { rule: "call-identity-v1-int31" } });
     let L = B.makeLedger();
     r.noIdent = [B.makeChatBackend(P0.slug, 0.05, 0.08, L, { strictProfile: P0, runSeed: 1 }).answer("x"), L.deniedKind];
     try { B.makeChatBackend(P0.slug, 0.05, 0.08, B.makeLedger(), { strictProfile: P0 }); r.noRunSeed = "ok"; }
@@ -146,11 +147,16 @@ ALL_SUP = ["max_tokens", "temperature", "top_p", "frequency_penalty", "presence_
            "reasoning", "include_reasoning"]
 
 
+INT31 = {"rule": "call-identity-v1-int31"}
+
+
 def _cases():
     """Every manifest variant (with its committed snapshot), plus synthetic profiles that exercise the other keys."""
     m = json.loads(MANIFEST.read_text())
     cases = []
     for i, e in enumerate(m["models"]):
+        if e["profile"].get("seed_policy") == INT31:
+            continue                    # Node strictProfile does not implement the int31 rule: it refuses it
         snap = json.loads((OR.SNAPSHOT_DIR / e["snapshot"]["file"]).read_text())
         cases.append({"name": f"{e['model']}/{e['condition']}", "profile": e["profile"], "snapshot": snap,
                       "run_seed": 20260930 + i, "ident": [f"agent-{i}", i, 3 * i + 1], "prompt": PROMPT})
@@ -238,3 +244,6 @@ def test_strict_refusals(strict_run):
     assert "max_tokens" in r["noMax"] and "unknown key" in r["unknown"] and "seed_policy" in r["badSeed"]
     assert r["noIdent"] == ["", {"no-call-identity": 1}]
     assert "runSeed" in r["noRunSeed"]
+    # P3 harness-a12-v3: the int31 seed rule (every v3 manifest entry) is Python-only; Node strict refuses it
+    # (fail-closed) instead of sending a different seed, so those entries are outside this parity check.
+    assert "seed_policy" in r["int31"]
