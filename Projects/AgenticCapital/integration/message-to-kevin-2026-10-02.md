@@ -27,6 +27,10 @@ Hi Kevin (cc John),
   own rule).
 - **The re-pin manifest:** thanks for catching that it named only the simulation's configuration path. `analyze.py`
   and `planner.py` read the configuration too. Future manifests will list every file that reads it.
+- **The new tag:** `harness-a12-v3` (your R5 items, the new roster's snapshots, and `finish_reason` recorded on every
+  call) is under way. Before it is cut, its four departures from report #19 §6 come to you for approval. They are
+  listed in §11 item 7 of report #19, and the final design goes in the re-pin document. Then you can switch over as
+  you planned.
 
 **WebAssembly** (John, for your porting work): the full progress table is
 `Projects/LLMWorkflowReliabilityABM/wasm-remediation-progress-2026-10-02.md`.
