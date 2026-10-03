@@ -17,12 +17,28 @@ When the model cannot be reached after the declared retries, or the call cap or 
 InfrastructureInterrupt (not a model decision). The decider also writes the run's limits and runtime when a fresh
 journal starts, and is the sink of the run's events (from `journal_from` on)."""
 import contextlib
+import contextvars
 import time
 from collections import defaultdict
 
 from . import science
 
 PENDING_KEYS = ('oid', 'p', 't', 's', 'a', 'bk', 'n', 'st')   # the opportunity context a resumption must match
+
+# P3 deliverable 6 (harness-a12-v3): the reasoning contract. HARNESS_CONTRACT is this production layer's monotonic
+# contract version (an integer, never a tag name): llm_runner.execution_identity records it in every execution identity,
+# so a cohort's contract is the one recorded at its screen. The per-call reasoning check applies only to cohorts whose
+# recorded contract is at least REASONING_CHECK_FROM (harness-a12-v3 and later); a cohort recorded without it (v2 and
+# earlier, and fixture cohorts, which record no execution identity) is never judged by it.
+HARNESS_CONTRACT = 3
+REASONING_CHECK_FROM = 3
+REASONING_BREACH = 'reasoning-breach'                    # the error kind; its receipt keeps the reply's meta as evidence
+META_KEEPING_ERRORS = (REASONING_BREACH,)                # error kinds whose receipt carries the reply's meta
+
+# Whether the call being made is in a cohort under the reasoning contract: set by the decider and the call log around
+# each call from the coordinator's own verdict (reasoning_scope), read by MediatedClient.ask. Context-local, like the
+# call identity, so concurrent worker threads never see each other's setting; off outside a scope.
+_REASONING_CHECK = contextvars.ContextVar('reasoning_check', default=False)
 
 
 class InfrastructureInterrupt(Exception):
@@ -107,7 +123,7 @@ class Decider:
             self.calls_session += 1
             t0 = time.time()
             try:
-                with call_identity(cl, aid, ctx['p'], rid):   # R15: the seed's call identity (agent, period, request id)
+                with call_identity(cl, aid, ctx['p'], rid), reasoning_scope(self.gate):   # R15; P3 deliverable 6
                     res = cl.ask(aid, oid, ps, text)
             except S.ReplayMismatch:
                 raise
@@ -122,6 +138,7 @@ class Decider:
             if err is not None:
                 attempts.append(err)
                 recv = {'j': 'recv', 'rid': rid, 'oid': oid, 'err': err, 'latency_ms': round(1000 * (time.time() - t0))}
+                keep_error_meta(recv, res)                # a reasoning breach keeps the reply's meta as evidence
                 if self.gate is not None:
                     recv.update(self.gate.settle(run, req, recv))
                 self._j(recv)
@@ -180,6 +197,73 @@ def call_identity(client, aid, period, number):
     return fn(aid, period, number) if fn is not None else contextlib.nullcontext()
 
 
+@contextlib.contextmanager
+def reasoning_scope(gate):
+    """P3 deliverable 6: the context of one call, carrying whether its cohort is under the reasoning contract. The
+    verdict is the coordinator's (`gate.reasoning_check()`: the cohort's recorded execution identity names a contract of
+    at least REASONING_CHECK_FROM); without a gate, or a gate without that verdict, the check is off."""
+    fn = getattr(gate, 'reasoning_check', None)
+    tok = _REASONING_CHECK.set(bool(fn()) if fn is not None else False)
+    try:
+        yield
+    finally:
+        _REASONING_CHECK.reset(tok)
+
+
+def keep_error_meta(recv, res):
+    """An error receipt of a kind in META_KEEPING_ERRORS keeps the reply's meta (unlike invalid-usage, whose meta is
+    None): the breach's evidence, settled like a billed reply (llm_runner._settle_receipt). Other kinds are unchanged."""
+    if (recv.get('err') or {}).get('kind') in META_KEEPING_ERRORS and isinstance(getattr(res, 'meta', None), dict):
+        recv['meta'] = res.meta
+
+
+def _valid_count(v):
+    return isinstance(v, int) and not isinstance(v, bool) and v >= 0
+
+
+def reasoning_breach(meta, reports_tokens):
+    """P3 deliverable 6: the reason a chat reply's metadata breaches the reasoning contract, or None. Fail-closed:
+      * `reasoning_present` missing (the v3 backend always writes it), or anything but False;
+      * `reasoning_tokens` above 0, or present but not a count;
+      * `reasoning_tokens` missing for a provider that reports it (`reports_tokens(provider_name)`: the uniformity
+        manifest's `reasoning_reporting` table, where a provider with no row counts as reporting).
+    The served provider is `meta['provider']`; `reports_tokens` receives it (None when unreported) and supplies the
+    expected service itself. Call it only for a chat reply in a cohort under the contract; Jev is exempt by kind."""
+    if not isinstance(meta, dict):
+        return 'the reply carries no metadata (reasoning_present is not reported)'
+    if 'reasoning_present' not in meta:
+        return 'reasoning_present is not reported'
+    if meta['reasoning_present'] is not False:
+        return f"reasoning_present is {meta['reasoning_present']!r}"
+    if 'reasoning_tokens' in meta:
+        rt = meta['reasoning_tokens']
+        if not _valid_count(rt):
+            return f'reasoning_tokens is not a count: {rt!r}'
+        if rt > 0:
+            return f'reasoning_tokens {rt} > 0'
+        return None
+    prov = meta.get('provider') if isinstance(meta.get('provider'), str) and meta.get('provider').strip() else None
+    if reports_tokens(prov):
+        return f'reasoning_tokens is not reported by {prov or "the expected provider"}, which reports it'
+    return None
+
+
+def provider_reports_tokens(manifest_loader, expected_name):
+    """`reports_tokens` for reasoning_breach: the provider name (the served one, else `expected_name`) looked up in the
+    manifest's `reasoning_reporting` table (augment.backends.uniformity_manifest.reports_reasoning_tokens). Fail-closed:
+    a manifest that cannot be read, or no name at all, counts as reporting."""
+    def reports(served):
+        name = served or expected_name
+        if not name:
+            return True
+        try:
+            from augment.backends import uniformity_manifest as UM
+            return bool(UM.reports_reasoning_tokens(manifest_loader(), name))
+        except Exception:                               # noqa: BLE001  (fail-closed: treated as reporting)
+            return True
+    return reports
+
+
 class _Ok:
     __slots__ = ('is_ok', 'value', 'error', 'meta')
 
@@ -222,6 +306,23 @@ class _InvalidUsage:
 
     def __init__(self, reason):
         self.is_ok = False; self.value = None; self.error = _InvalidUsage._E(reason); self.meta = None
+
+
+class _ReasoningBreach:
+    """P3 deliverable 6: a chat reply that breaches the reasoning contract in a cohort under it: recorded as an error
+    receipt of kind reasoning-breach that KEEPS the reply's meta as evidence (keep_error_meta); the reply never reaches
+    the simulation (it is neither usable nor unusable), its cost is settled from that meta like a billed reply, and the
+    coordinator halts the directory (llm_runner.ReasoningBreach)."""
+    __slots__ = ('is_ok', 'value', 'error', 'meta')
+
+    class _E:
+        kind = REASONING_BREACH
+
+        def __init__(self, reason):
+            self.reason = reason
+
+    def __init__(self, reason, meta):
+        self.is_ok = False; self.value = None; self.error = _ReasoningBreach._E(reason); self.meta = meta
 
 
 class RecordedClient:
@@ -272,6 +373,37 @@ class MediatedClient:
         self.manager = CapabilityManager(backend); self.caps = {}; self.budget = budget
         self.backend = backend
         self.profile = dict(profile); self.used = defaultdict(int)
+        self._manifest = None
+
+    @property
+    def is_chat(self):
+        """P3 deliverable 6: whether this client's backend is a chat model. Jev (the decisions-only model) is exempt from
+        the reasoning check by kind: its profile carries the fixed instruction sentence (the same discriminator by which
+        llm_runner.backend_for builds a JevBackend and the coordinator treats a backend as unpinned), or its backend is a
+        JevBackend."""
+        if 'jev_instruction' in self.profile:
+            return False
+        try:
+            from augment.backends import openrouter as OR
+            return not isinstance(self.backend, OR.JevBackend)
+        except Exception:                               # noqa: BLE001  (no harness backend module: a chat client)
+            return True
+
+    def _expected_provider_name(self):
+        """The pinned endpoint's provider name in the backend's frozen snapshot (the expected service), or None."""
+        try:
+            return self.backend._pinned_endpoints()[0].get('provider_name')
+        except Exception:                               # noqa: BLE001  (unknown: reasoning_breach treats it as reporting)
+            return None
+
+    def _load_manifest(self):
+        if self._manifest is None:
+            from . import conformance as CF
+            self._manifest = CF.load()
+        return self._manifest
+
+    def _breach(self, meta):
+        return reasoning_breach(meta, provider_reports_tokens(self._load_manifest, self._expected_provider_name()))
 
     def bind_run(self, run_seed):
         fn = getattr(self.backend, 'bind_run', None)
@@ -292,5 +424,16 @@ class MediatedClient:
             b = None if self.budget is None else max(0, self.budget - self.used[aid])
             cap = self.caps[aid] = self.manager.grant(aid, budget=b)
         res = cap.ask(text)                          # inside the caller's call_identity, on this same thread
-        bad = invalid_response(getattr(res, 'meta', None)) if getattr(res, 'is_ok', False) else None
-        return _InvalidUsage(bad) if bad else res
+        if not getattr(res, 'is_ok', False):
+            return res
+        meta = getattr(res, 'meta', None)
+        bad = invalid_response(meta)
+        if bad:
+            return _InvalidUsage(bad)
+        # P3 deliverable 6: in a cohort under the reasoning contract (the caller's reasoning_scope), a chat reply that
+        # breaches it becomes a reasoning-breach error receipt, its meta kept; Jev is exempt by kind.
+        if _REASONING_CHECK.get() and self.is_chat:
+            why = self._breach(meta)
+            if why:
+                return _ReasoningBreach(why, meta)
+        return res

@@ -96,6 +96,12 @@ class AccountingHalt(Exception):
     """A receipt reported an invalid accounting value, or a settled cost above its request's reservation."""
 
 
+class ReasoningBreach(Halted):
+    """P3 deliverable 6 (harness-a12-v3): a chat reply in a cohort under the reasoning contract reported reasoning
+    (reasoning_tokens > 0, reasoning_present not False, or a field the contract requires left unreported). The directory
+    is halted; the receipt (an error receipt of kind reasoning-breach, its meta kept) and a halt record are on disk."""
+
+
 class LedgerMismatch(Exception):
     """A receipt's recorded settled cost is not the one its metadata and reservation give."""
 
@@ -346,6 +352,8 @@ def _settle_receipt(pricing, reserve, recv):
                 + acct.get('completion_tokens', 0) * pricing['output_usd_per_mtok']) / 1e6, 'tokens'
     if 'err' in recv and recv['err'].get('kind') == 'invalid-usage':
         return reserve, 'invalid'                                      # caught by the mediated client (round 7; K12 (f))
+    if 'err' in recv and recv['err'].get('kind') == DC.REASONING_BREACH:
+        return reserve, 'reservation'                                  # P3 d6: billed; its kept meta settled it above if it could
     if 'err' in recv and recv['err'].get('kind') in J.MEDIATION_DENIALS:
         return 0.0, 'denied'                                           # denied before the provider was reached
     return reserve, 'reservation'
@@ -393,6 +401,16 @@ def validate_pricing(p):
 
 def _valid_allocation(a):
     return _valid_usd(a) and a > 0
+
+
+def _handle_journal(run):
+    """P3 deliverable 6: the journal a handle writes its records into (a market run's decider journal, a call log's
+    record), or None."""
+    if run is None:
+        return None
+    if getattr(run, 'kind', None) == 'market run':
+        return getattr(getattr(run, 'decider', None), 'journal', None)
+    return getattr(run, 'journal', None)
 
 
 class Coordinator:
@@ -518,6 +536,7 @@ class Coordinator:
         revs = self.state.get('pricing_revisions') or []
         expected = (self.state.get('execution') or {}).get('expected_service')
         current = set(_current_record_files(self.out_dir))
+        check_reasoning = self.reasoning_check()          # P3 d6: only a cohort recorded under the reasoning contract
         pairs, problems = [], []
         for p in _record_files(self.out_dir):
             recs, _, _ = J.scan_journal(p)
@@ -544,8 +563,13 @@ class Coordinator:
                 if r.get('usage_invalid') or r.get('bound_exceeded') or r.get('usage_unreachable') or \
                         (r.get('err') or {}).get('kind') == 'invalid-usage':
                     problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: an accounting halt")
+                if (r.get('err') or {}).get('kind') == DC.REASONING_BREACH:
+                    problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: a reasoning breach")
                 if 'err' in r:
                     continue
+                why = self._reasoning_breach_of(r) if check_reasoning else None
+                if why:                                  # the second layer, on reopening: an unchecked receipt
+                    problems.append(f"{os.path.basename(p)} receipt {r.get('rid')}: a reasoning breach ({why})")
                 meta = r.get('meta') if isinstance(r.get('meta'), dict) else None
                 missing, unexpected = service_verdict(meta, expected, self.pinned)          # K12 (d)
                 if missing:
@@ -576,6 +600,40 @@ class Coordinator:
     def current_cohort(self):
         with self.lock:
             return self.state.get('cohort', 1)
+
+    def reasoning_check(self):
+        """P3 deliverable 6: whether the current cohort is under the reasoning contract, i.e. an execution identity
+        recorded in it (the core one or the temperature-zero one) names a harness contract (decider.HARNESS_CONTRACT, a
+        monotonic integer recorded by execution_identity) of at least decider.REASONING_CHECK_FROM. A cohort recorded
+        without it (harness-a12-v2 and earlier) is never judged by the check, nor is a fixture cohort (no execution
+        identity). The verdict reaches each call through decider.reasoning_scope."""
+        with self.lock:
+            for key in EXECUTION_KEYS.values():
+                c = (self.state.get(key) or {}).get('harness_contract')
+                if isinstance(c, int) and not isinstance(c, bool) and c >= DC.REASONING_CHECK_FROM:
+                    return True
+            return False
+
+    def _expected_provider_name(self):
+        for key in EXECUTION_KEYS.values():
+            name = ((self.state.get(key) or {}).get('expected_service') or {}).get('provider')
+            if name:
+                return name
+        return None
+
+    def _reasoning_breach_of(self, recv):
+        """The second layer (after_receipt, _rebuild): the reason a successful chat receipt breaches the reasoning
+        contract, or None. The caller decides whether the cohort is under it; Jev (an unpinned backend) is exempt."""
+        if not self.pinned or 'err' in recv:
+            return None
+        if not hasattr(self, '_manifest_cache'):
+            self._manifest_cache = []
+
+        def load():
+            if not self._manifest_cache:
+                self._manifest_cache.append(CF.load())
+            return self._manifest_cache[0]
+        return DC.reasoning_breach(recv.get('meta'), DC.provider_reports_tokens(load, self._expected_provider_name()))
 
     def record_execution(self, ident, key='execution'):
         """The model's execution identity (the frozen profile, the backend's effective settings, the snapshot's
@@ -688,8 +746,17 @@ class Coordinator:
                 out['bound_exceeded'] = True
             return out
 
-    def _halt(self, reason, where, exc):
-        self.state['halt'] = dict(reason=reason, at=where, wall=time.time()); self._save()
+    def _halt(self, reason, where, exc, run=None, recv=None):
+        self.state['halt'] = dict(reason=reason, at=where, wall=time.time())
+        if exc is ReasoningBreach:
+            # P3 deliverable 6: this kind is named in the directory state and recorded in the handle's own journal (a
+            # halt record beside the receipt, whose meta is the evidence); the record is written before the raise.
+            self.state['halt']['kind'] = DC.REASONING_BREACH
+            j = _handle_journal(run)
+            if j is not None:
+                j.write({'j': 'halt', 'kind': DC.REASONING_BREACH, 'rid': (recv or {}).get('rid'), 'reason': reason,
+                         'at': where, 'wall': self.state['halt']['wall']})
+        self._save()
         raise exc(f'{where}: {reason}')
 
     def after_error(self, run, recv):
@@ -700,6 +767,13 @@ class Coordinator:
             where = f"{(getattr(run, 'run_info', None) or {}).get('cell')} seed {getattr(run, 'seed', None)}, request {recv['rid']}"
             with self.lock:
                 self._halt(f"invalid usage reported: {(recv.get('err') or {}).get('detail')}", where, AccountingHalt)
+        if (recv.get('err') or {}).get('kind') == DC.REASONING_BREACH:
+            # P3 deliverable 6: the mediated client caught a reasoning breach (its receipt keeps the meta); the reply
+            # never reached the simulation. The directory halts, and a halt record goes into the handle's journal.
+            where = f"{(getattr(run, 'run_info', None) or {}).get('cell')} seed {getattr(run, 'seed', None)}, request {recv['rid']}"
+            with self.lock:
+                self._halt(f"reasoning breach: {(recv.get('err') or {}).get('detail')}", where, ReasoningBreach,
+                           run=run, recv=recv)
 
     def after_receipt(self, run, recv):
         """After a successful receipt is on disk: an accounting halt (an invalid value, a settled cost above its
@@ -718,6 +792,12 @@ class Coordinator:
                     if flag]
             if acct:
                 self._halt('; '.join(acct), where, AccountingHalt)
+            # P3 deliverable 6, the second layer: a chat receipt the mediated client did not turn into a breach (a client
+            # outside the mediation layer, or one called outside a reasoning scope) is re-checked here; the receipt is
+            # kept, the halt raised before the reply reaches the simulation.
+            why = self._reasoning_breach_of(recv) if self.reasoning_check() else None
+            if why:
+                self._halt(f'reasoning breach: {why}', where, ReasoningBreach, run=run, recv=recv)
             cohort = self._handle_cohort(run)
             if cohort is not None and cohort != self.state.get('cohort', 1):
                 return
@@ -2090,8 +2170,9 @@ def execution_identity(profile):
     """The model's execution identity: the frozen profile, the backend's effective settings (the serialized request
     without the prompt, the backend module's hash, the snapshot's date), the seal's params_digest and context_digest
     (K12 (c)), the snapshot's content hash, the expected
-    service (the provider named for the pinned endpoint in the snapshot, and the model slug), the pricing recipe, and
-    the simulation identity."""
+    service (the provider named for the pinned endpoint in the snapshot, and the model slug), the pricing recipe, the
+    simulation identity and (P3 deliverable 6) the harness contract version, which puts the cohort under the per-call
+    reasoning check (Coordinator.reasoning_check)."""
     from augment.backends import openrouter as OR
     frozen = canonical(profile)
     snap = OR.load_snapshot(frozen['slug'])
@@ -2110,4 +2191,5 @@ def execution_identity(profile):
                                   'provider_aliases': sorted(set(al['provider'].get(provider, []))
                                                              | set(names[1:])),
                                   'model_aliases': sorted(al['model'].get(frozen['slug'], []))},
-                pricing=pricing_for(frozen), code_sha=code_sha())
+                pricing=pricing_for(frozen), code_sha=code_sha(),
+                harness_contract=DC.HARNESS_CONTRACT)          # P3 d6: the cohort's reasoning contract (reasoning_check)

@@ -124,7 +124,7 @@ class CallLog:
             self.f.write(req)
             t0 = time.time()
             try:
-                with DC.call_identity(client, self.aid, 0, rid):     # R15: period 0, call number = the request id
+                with DC.call_identity(client, self.aid, 0, rid), DC.reasoning_scope(self.gate):   # R15; P3 deliv. 6
                     res = client.ask(self.aid, key, ps, text)
             except Exception as exc:                        # noqa: BLE001  (transport failure: infrastructure)
                 res = None; err = {'kind': 'exception', 'detail': type(exc).__name__, 'rid': rid}
@@ -136,6 +136,7 @@ class CallLog:
                     err = {'kind': getattr(e, 'kind', 'unknown'), 'detail': getattr(e, 'reason', ''), 'rid': rid}
             if err is not None:
                 rec = {'j': 'recv', 'rid': rid, 'key': key, 'err': err, 'latency_ms': round(1000 * (time.time() - t0))}
+                DC.keep_error_meta(rec, res)                # P3 deliverable 6: a reasoning breach keeps its meta
                 if self.gate is not None:
                     rec.update(self.gate.settle(self, req, rec))
                 self.f.write(rec)
@@ -156,6 +157,11 @@ class CallLog:
                 self.gate.after_receipt(self, rec)
             return reply, list(self.attempts[key])
         return None, list(self.attempts[key])
+
+    @property
+    def journal(self):
+        """The record's journal (the coordinator writes a halt record into it: P3 deliverable 6)."""
+        return self.f
 
     def close(self):
         self.f.close()
