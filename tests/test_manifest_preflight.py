@@ -47,10 +47,31 @@ def view_file(monkeypatch, tmp_path):
     return p
 
 
+def _approve_placeholders(m):
+    """`m` with every "pending" approver (and pending rule decision) replaced by a real-name test approver."""
+    pend = lambda v: isinstance(v, str) and "pending" in v.lower()
+    who = "Kevin, Jim (test fixture: as if AC-G1 approved)"
+    pol = m.get("allowed_exceptions", {})
+    if pend(pol.get("approver")):
+        pol["approver"] = who
+    for r in pol.get("rules", []):
+        if pend(r.get("decision")):
+            r["decision"] = who
+    for key, field in (("policy_exceptions", "approver"), ("provider_fixed", "approver"),
+                       ("reasoning_reporting", "approver"), ("modeler_blessing", "blessed_by")):
+        for row in m.get(key, []):
+            if pend(row.get(field)):
+                row[field] = who
+    return m
+
+
 @pytest.fixture()
 def as_if_approved(monkeypatch, view_file):
-    """P3 step 10 staged allowed_exceptions rules pending AC-G1, so the committed pin does not match and --live
-    aborts on check_manifest (the intended gate). The --live mechanism tests run as if AC-G1 had re-approved it."""
+    """P3 step 10 staged rows pending AC-G1: their approvers still read "pending" (check_manifest: "not yet
+    approved") and the committed pin (over allowed_exceptions + reasoning_reporting) does not match, so --live aborts
+    on check_manifest (the intended gate). The --live mechanism tests run as if AC-G1 had approved the rows and
+    re-pinned: the view's placeholders are replaced by a real-name approver and the pin is the view's own."""
+    view_file.write_text(json.dumps(_approve_placeholders(M.U.load_manifest(view_file))))
     monkeypatch.setattr(M, "APPROVED_POLICY_SHA256", UM.policy_sha256(M.U.load_manifest(view_file)))
 
 

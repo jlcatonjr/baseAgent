@@ -5,7 +5,8 @@
 2. Then the existing `check_manifest` (imported lazily from `augment.backends.uniformity`) runs with the policy pin;
    each of its `failures` is a HIGH `manifest-rule` finding.
 
-The policy pin (the out-of-manifest sha256 of the manifest's `allowed_exceptions` block) is resolved in this order:
+The policy pin (the out-of-manifest sha256 of the manifest's policy blocks, `allowed_exceptions` and
+`reasoning_reporting`: `uniformity_manifest.policy_sha256`) is resolved in this order:
   1. `--pin SHA` (64 lowercase hex);
   2. else `APPROVED_POLICY_SHA256` read with `ast` (never imported) from `experiments/harness/uniformity_policy_pin.py`
      in the repository checkout that holds the RUNNING `baseagent` package (and nowhere else: not the current

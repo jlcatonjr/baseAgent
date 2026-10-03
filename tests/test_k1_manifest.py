@@ -19,24 +19,66 @@ HAIKU = "anthropic/claude-haiku-4.5"
 HAIKU_FILE = "anthropic__claude-haiku-4.5.endpoints.json"
 
 
-# P3 step 10 (harness-a12-v3) staged new allowed_exceptions rules that await AC-G1, so the committed block's sha256
-# (CANDIDATE) differs from the code-reviewed pin (PIN) until AC-G1 re-approves it. The mechanism tests below check
-# the manifest AS IF its block were approved (CANDIDATE); the pin itself is gated by
-# test_committed_manifest_passes and test_the_pin_equals_the_committed_policy, which stay on PIN and are expected
-# to fail until the re-pin. After the re-pin CANDIDATE == PIN.
-CANDIDATE = UM.policy_sha256(json.loads(MANIFEST_PATH.read_text()))
+# The policy pin covers BOTH policy blocks, `allowed_exceptions` and `reasoning_reporting` (UM.POLICY_BLOCKS,
+# UM.policy_object; @security's AC-G1 conditions). P3 step 10 (harness-a12-v3) staged rows that await AC-G1: their
+# approvers (and the new rules' decisions) still read "pending", which check_manifest refuses as "not yet approved",
+# and the committed blocks' sha256 (CANDIDATE) differs from the code-reviewed pin (PIN). Both gates stay RED until
+# AC-G1 replaces the placeholders and re-pins (test_committed_manifest_passes, test_the_pin_equals_the_committed_policy
+# and the api_lite manifest runner tests are expected to fail until then).
+#
+# The mechanism tests therefore run on a FIXTURE: the committed manifest with every "pending" placeholder replaced by
+# a real-name approver (`approved`), checked under that fixture's own pin (FIXTURE_PIN), i.e. AS IF AC-G1 had
+# approved the staged rows unchanged. Tests about the committed placeholders use the `committed` fixture.
+COMMITTED = json.loads(MANIFEST_PATH.read_text())
+CANDIDATE = UM.policy_sha256(COMMITTED)
+AS_IF_APPROVED = "Kevin, Jim (test fixture: as if AC-G1 approved)"
+
+
+def approved(m):
+    """A deep copy of `m` with every "pending" approver placeholder (and pending rule decision) replaced by a real
+    name: the rows check_manifest honours (allowed_exceptions + its rules, policy_exceptions, provider_fixed,
+    reasoning_reporting, modeler_blessing)."""
+    m = copy.deepcopy(m)
+    pend = lambda v: isinstance(v, str) and "pending" in v.lower()
+    pol = m.get("allowed_exceptions")
+    if isinstance(pol, dict):
+        if pend(pol.get("approver")):
+            pol["approver"] = "Jim (2026-09-30: R12, R17, R18, R20); " + AS_IF_APPROVED
+        for r in pol.get("rules", []):
+            if pend(r.get("decision")):
+                r["decision"] = AS_IF_APPROVED
+    for key, field in (("policy_exceptions", "approver"), ("provider_fixed", "approver"),
+                       ("reasoning_reporting", "approver"), ("modeler_blessing", "blessed_by")):
+        for row in m.get(key, []):
+            if pend(row.get(field)):
+                row[field] = AS_IF_APPROVED
+    return m
+
+
+FIXTURE = approved(COMMITTED)
+FIXTURE_PIN = UM.policy_sha256(FIXTURE)
 
 
 @pytest.fixture()
 def manifest():
+    return copy.deepcopy(FIXTURE)
+
+
+@pytest.fixture()
+def committed():
     return json.loads(MANIFEST_PATH.read_text())
 
 
 def failures(m, **kw):
-    kw.setdefault("approved_policy_sha256", CANDIDATE)
+    kw.setdefault("approved_policy_sha256", FIXTURE_PIN)
     v = U.check_manifest(m, **kw)
     assert v["ok"] is (not v["failures"])
     return v["failures"]
+
+
+def repinned(m, **kw):
+    """`failures` under `m`'s OWN policy pin: as if the edited policy blocks had been re-approved."""
+    return failures(m, approved_policy_sha256=UM.policy_sha256(m), **kw)
 
 
 def has(fs, *needles):
@@ -55,34 +97,70 @@ EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "c
 
 
 def test_committed_manifest_passes():
-    """The real gate: RED until AC-G1 re-approves the policy pin (P3 step 10 staged new rules)."""
+    """The real gate: RED until AC-G1 replaces the pending approvers and re-approves the policy pin."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
     assert v == {"ok": True, "failures": [], "entries": 20}
 
 
-def test_committed_manifest_passes_as_if_the_policy_were_approved():
-    v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=CANDIDATE)
+def test_the_fixture_passes_as_if_the_policy_were_approved():
+    v = U.check_manifest(FIXTURE, approved_policy_sha256=FIXTURE_PIN)
     assert v == {"ok": True, "failures": [], "entries": 20}
 
 
-def test_under_the_current_pin_only_the_pin_fails():
-    """Every failure under the committed pin is the pin mismatch or its fail-closed cascade (an unpinned policy
-    allows no exception); nothing else is wrong with the manifest."""
+CASCADE = ("no policy exception is allowed for", "is neither sent, nor provider-fixed with a source, nor a policy "
+           "exception", "provider_names must be a non-empty subset of")
+
+
+def test_under_the_candidate_pin_only_the_pending_approvals_fail():
+    """Under its own pin the committed manifest fails ONLY on the "pending" placeholders and their fail-closed
+    cascade (an unapproved row covers nothing); nothing else is wrong with it."""
+    fs = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=CANDIDATE)["failures"]
+    assert not has(fs, "differs from the approved policy pin")
+    pending = [f for f in fs if "is not yet approved" in f]
+    assert {f.split(":")[0] for f in pending} == (
+        {"allowed_exceptions"} | {f"allowed_exceptions.rules[{i}]" for i in range(7, 16)}
+        | {f"provider_fixed[{i}]" for i in (10, 11, 12)} | {f"policy_exceptions[{i}]" for i in range(5, 14)}
+        | {f"reasoning_reporting[{i}]" for i in range(4)})
+    assert all(any(c in f for c in CASCADE) for f in fs if f not in pending)
+
+
+def test_under_the_current_pin_only_the_pin_and_the_pending_approvals_fail():
+    """Every failure under the committed pin is the pin mismatch, a pending approval, or their fail-closed cascade."""
     fs = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)["failures"]
     if CANDIDATE == PIN:
-        assert fs == []
-        return
-    assert sum("differs from the approved policy pin" in f for f in fs) == 1
+        assert not has(fs, "differs from the approved policy pin")
+    else:
+        assert sum("differs from the approved policy pin" in f for f in fs) == 1
     rest = [f for f in fs if "differs from the approved policy pin" not in f]
-    assert rest and all("no policy exception is allowed for" in f
-                        or "is neither sent, nor provider-fixed with a source, nor a policy exception" in f
-                        for f in rest)
+    assert all("is not yet approved" in f or any(c in f for c in CASCADE) for f in rest)
 
 
 # ------------------------------------------------------------------------------------------ B2: the policy pin
-def test_the_pin_equals_the_committed_policy(manifest):
-    assert UM.policy_sha256(manifest) == PIN
-    assert PIN == hashlib.sha256(OR.canonical_json(manifest["allowed_exceptions"])).hexdigest()
+def test_the_pin_equals_the_committed_policy(committed):
+    """RED until AC-G1 re-pins: the pin must equal the sha256 of BOTH committed policy blocks."""
+    assert UM.policy_sha256(committed) == PIN
+    both = {"allowed_exceptions": committed["allowed_exceptions"],
+            "reasoning_reporting": committed["reasoning_reporting"]}
+    assert PIN == hashlib.sha256(OR.canonical_json(both)).hexdigest()
+
+
+def test_the_pinned_object_is_both_policy_blocks(manifest):
+    """policy_sha256 = sha256(canonical_json({block: manifest[block]} for the present POLICY_BLOCKS)); an absent
+    block is left out, so absent and empty differ."""
+    assert UM.POLICY_BLOCKS == ("allowed_exceptions", "reasoning_reporting")
+    assert UM.policy_object(manifest) == {"allowed_exceptions": manifest["allowed_exceptions"],
+                                          "reasoning_reporting": manifest["reasoning_reporting"]}
+    assert UM.policy_sha256(manifest) == hashlib.sha256(OR.canonical_json(UM.policy_object(manifest))).hexdigest()
+    before = UM.policy_sha256(manifest)
+    manifest["reasoning_reporting"][0]["note"] += " (edited)"
+    assert UM.policy_sha256(manifest) != before
+    del manifest["reasoning_reporting"]
+    assert UM.policy_object(manifest) == {"allowed_exceptions": manifest["allowed_exceptions"]}
+    absent = UM.policy_sha256(manifest)
+    manifest["reasoning_reporting"] = []
+    assert UM.policy_sha256(manifest) != absent
+    del manifest["reasoning_reporting"], manifest["allowed_exceptions"]
+    assert UM.policy_object(manifest) == {}
 
 
 def test_without_a_pin_the_manifest_fails_closed(manifest):
@@ -99,24 +177,38 @@ def test_a_wrong_pin_fails(manifest):
     assert has(fs, "claude-haiku-4.5/t0", "top_p is neither sent")
 
 
-@pytest.mark.parametrize("edit", ["widen", "note", "approver"])
+@pytest.mark.parametrize("edit", ["widen", "note", "approver", "reasoning_flip", "reasoning_approver",
+                                  "reasoning_drop"])
 def test_the_manifest_author_cannot_approve_their_own_exception(manifest, edit):
     pol = manifest["allowed_exceptions"]
     if edit == "widen":                  # a self-approved new carve-out: temperature for anything on DeepInfra
         pol["rules"].append({"parameter": "temperature", "provider_name": "DeepInfra", "slug_rule": "meta-llama/"})
     elif edit == "note":
         pol["note"] += " (edited)"
-    else:
+    elif edit == "approver":
         pol["approver"] = "someone else"
+    elif edit == "reasoning_flip":       # a self-approved "does not report": switches part of the reasoning halt off
+        manifest["reasoning_reporting"][0]["reports_reasoning_tokens"] = False
+    elif edit == "reasoning_approver":
+        manifest["reasoning_reporting"][0]["approver"] = "someone else"
+    else:
+        del manifest["reasoning_reporting"]
     fs = failures(manifest)
     assert has(fs, "differs from the approved policy pin")
     assert has(fs, "no policy exception is allowed for 'seed_policy'") or has(fs, "seed_policy is neither sent")
 
 
 def test_without_a_block_no_pin_is_needed(manifest):
-    del manifest["allowed_exceptions"]
+    del manifest["allowed_exceptions"], manifest["reasoning_reporting"]
     fs = U.check_manifest(manifest)["failures"]
     assert not has(fs, "policy pin") and has(fs, "no policy exception is allowed for 'top_k'")
+
+
+def test_a_reasoning_reporting_table_alone_needs_the_pin(manifest):
+    del manifest["allowed_exceptions"]
+    fs = U.check_manifest(manifest)["failures"]
+    assert has(fs, "policy (allowed_exceptions + reasoning_reporting)", "no approved policy pin was given")
+    assert not has(repinned(manifest), "policy pin")
 
 
 def test_every_caller_passes_the_pin():
@@ -350,14 +442,17 @@ def _haiku_manifest(manifest, tmp_path, exception=True):
     return d
 
 
+# _haiku_manifest drops the reasoning_reporting table (a policy block), so these run under the edited manifest's own
+# pin (`repinned`): as if that policy had been approved.
 def test_anthropic_seed_policy_exception_passes(manifest, tmp_path):
     d = _haiku_manifest(manifest, tmp_path)
-    assert failures(manifest, snapshots_dir=d) == []
+    assert repinned(manifest, snapshots_dir=d) == []
 
 
 def test_without_the_exception_the_anthropic_seed_fails(manifest, tmp_path):
     d = _haiku_manifest(manifest, tmp_path, exception=False)
-    assert has(failures(manifest, snapshots_dir=d), "claude-haiku-4.5/core", "seed_policy is neither sent")
+    fs = repinned(manifest, snapshots_dir=d)
+    assert has(fs, "claude-haiku-4.5/core", "seed_policy is neither sent") and not has(fs, "policy pin")
 
 
 @pytest.mark.parametrize("exc,why", [
@@ -369,13 +464,14 @@ def test_without_the_exception_the_anthropic_seed_fails(manifest, tmp_path):
 def test_policy_exception_defects(manifest, tmp_path, exc, why):
     d = _haiku_manifest(manifest, tmp_path)
     manifest["policy_exceptions"][0].update(exc)
-    assert has(failures(manifest, snapshots_dir=d), why)
+    assert has(repinned(manifest, snapshots_dir=d), why)
 
 
 def test_the_exception_does_not_cover_a_non_anthropic_endpoint(manifest, tmp_path):
     d = _haiku_manifest(manifest, tmp_path)
     del _entry(manifest)["profile"]["seed_policy"]
-    assert has(failures(manifest, snapshots_dir=d), "llama-3.1-8b/core", "seed_policy is neither sent")
+    fs = repinned(manifest, snapshots_dir=d)
+    assert has(fs, "llama-3.1-8b/core", "seed_policy is neither sent") and not has(fs, "claude-haiku-4.5")
 
 
 def test_ga_decided_parameter_needs_a_blessing(manifest):
@@ -568,7 +664,7 @@ def test_overlapping_scoped_provider_fixed_is_a_duplicate(manifest):
 
 
 # ------------------------------------------------------------------------------------------ the policy is data (K10)
-def test_the_committed_policy_equals_the_former_framework_tables(manifest):
+def test_the_committed_policy_equals_the_former_framework_tables(manifest, committed):
     """The allowed-exception tables that K10 step 4 moved out of augment/ into the manifest, unchanged."""
     anthropic = {("Anthropic", "anthropic/"), ("Amazon Bedrock", "anthropic/")}
     mini = {("OpenAI", "openai/gpt-4o-mini")}
@@ -579,7 +675,7 @@ def test_the_committed_policy_equals_the_former_framework_tables(manifest):
     assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic | mini | {gem, m41, qwen},
                               "top_k": mini | {gem, m41}, "frequency_penalty": {gem, m41},
                               "presence_penalty": {gem, m41}, "top_p": {("Amazon Bedrock", "anthropic/")}}
-    pending = [r for r in manifest["allowed_exceptions"]["rules"] if r.get("decision") == "pending AC-G1"]
+    pending = [r for r in committed["allowed_exceptions"]["rules"] if r.get("decision") == "pending AC-G1"]
     assert len(pending) == 9 and all(not r["slug_rule"].endswith("/") for r in pending)    # exact slugs only
     assert pol["scoped"] == {"top_p": ("t0",)}
     assert not any(hasattr(M, n) for M in (U, UM) for n in ("POLICY_EXCEPTIONS_ALLOWED", "POLICY_EXCEPTIONS_SCOPE"))
@@ -640,13 +736,12 @@ def test_condition_scoping_is_policy_data(manifest):
     assert has(fs, "allowed_exceptions.condition_scoped.top_p", "non-empty list")
     assert has(fs, "no policy exception is allowed for 'top_p'")         # a malformed scope allows nothing
     pol["condition_scoped"] = {"top_p": ["core"]}                         # widening the scope is a policy change
-    repinned = lambda: failures(manifest, approved_policy_sha256=UM.policy_sha256(manifest))   # as if re-approved
-    assert has(repinned(), "a top_p exception must be scoped to exactly conditions ['core']")
+    assert has(repinned(manifest), "a top_p exception must be scoped to exactly conditions ['core']")
     # without the scope rule an exception may still RECORD a documented value, but only with its source (P3)
     pol["condition_scoped"] = {}
-    assert not has(repinned(), "top_p exception")
+    assert not has(repinned(manifest), "top_p exception")
     del _top_p_exc(manifest)["source"]
-    assert has(repinned(), "must state a known 'value' and its 'source' together")
+    assert has(repinned(manifest), "must state a known 'value' and its 'source' together")
 
 
 def test_uniformity_reexports_the_manifest_checker():
@@ -717,10 +812,10 @@ def _row(**over):
     return r
 
 
-def test_committed_reasoning_reporting_rows(manifest):
+def test_committed_reasoning_reporting_rows(committed):
     """P3 step 10: explicit TRUE rows for the four v3 providers, each bound to committed probe evidence whose file
     exists and hashes to the stated sha256 (check_manifest verifies it); approval pending AC-G1."""
-    rows = {r["provider_name"]: r for r in manifest["reasoning_reporting"]}
+    rows = {r["provider_name"]: r for r in committed["reasoning_reporting"]}
     assert set(rows) == {"DeepInfra", "Nebius", "OpenAI", "Google AI Studio"}
     for name, r in rows.items():
         assert r["reports_reasoning_tokens"] is True and r["approver"] == "pending AC-G1"
@@ -736,9 +831,11 @@ def test_committed_reasoning_reporting_rows(manifest):
 
 def test_reasoning_reporting_accepts_well_formed_rows(manifest, ev_root):
     manifest["reasoning_reporting"] = [_row(), _row(provider_name="OpenAI", reports_reasoning_tokens=True)]
-    assert failures(manifest, evidence_root=ev_root) == []
+    assert repinned(manifest, evidence_root=ev_root) == []
     manifest["reasoning_reporting"] = []
-    assert failures(manifest, evidence_root=ev_root) == []
+    assert repinned(manifest, evidence_root=ev_root) == []
+    # unapproved (not re-pinned), the same edit fails on the pin
+    assert has(failures(manifest, evidence_root=ev_root), "differs from the approved policy pin")
 
 
 def test_reasoning_reporting_evidence_must_exist_and_match(manifest, ev_root, tmp_path):
@@ -811,6 +908,9 @@ def test_reports_reasoning_tokens_is_fail_closed(manifest):
     assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True
     manifest["reasoning_reporting"] = [_row(reports_reasoning_tokens=0)]  # malformed: reporting
     assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True
+    for approver in ("pending AC-G1", "PENDING", "", None):              # unapproved: reporting
+        manifest["reasoning_reporting"] = [_row(approver=approver)]
+        assert UM.reports_reasoning_tokens(manifest, "DeepInfra") is True
     assert UM.reports_reasoning_tokens(None, "DeepInfra") is True
 
 
@@ -825,10 +925,10 @@ def test_v3_entries_use_the_int31_seed_rule_and_t0_differs_only_in_temperature(m
             {k: v for k, v in t0.items() if k not in ("condition", "profile", "params_digest")}
 
 
-def test_gemini_top_k_exception_records_googles_fixed_64_not_the_standard(manifest):
+def test_gemini_top_k_exception_records_googles_fixed_64_not_the_standard(manifest, committed):
     """Google documents top_k FIXED at 64 (not the standard's 0): the exception records that value and its source
     rather than presenting a conforming one; it and the rule allowing it are pending AC-G1."""
-    x = next(e for e in manifest["policy_exceptions"]
+    x = next(e for e in committed["policy_exceptions"]
              if e["parameter"] == "top_k" and e["provider_names"] == ["Google AI Studio"])
     assert x["value"] == 64 and x["value"] != manifest["standard"]["conditions"]["core"]["top_k"]
     assert "topK: 64 (fixed)" in x["source"] and "docs.cloud.google.com" in x["source"]
@@ -838,7 +938,8 @@ def test_gemini_top_k_exception_records_googles_fixed_64_not_the_standard(manife
     assert failures(manifest) == []
 
 
-def test_v3_rows_are_pending_ac_g1(manifest):
+def test_v3_rows_are_pending_ac_g1(committed):
+    manifest = committed
     new_fixed = [f for f in manifest["provider_fixed"] if f["model"] in V3_MODELS]
     assert {(f["model"], f["parameter"], f["value"]) for f in new_fixed} == {
         ("llama-3.3-70b-instruct", "reasoning", "none"), ("qwen3-30b-a3b-instruct-2507", "reasoning", "none"),
@@ -855,3 +956,59 @@ def test_excluded_models_are_annotated_not_deleted(manifest):
             assert _entry(manifest, model, cond)["note"].startswith(
                 "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending")
     assert "R17: pinned to amazon-bedrock/global" in _entry(manifest, "claude-haiku-4.5", "core")["note"]
+
+
+# ------------------------------------------------------------------------------------------ pending approvers (AC-G1)
+def _pend_policy_approver(m):
+    m["allowed_exceptions"]["approver"] = "Pending AC-G1"
+
+
+def _pend_rule(m):
+    next(r for r in m["allowed_exceptions"]["rules"] if r["provider_name"] == "OpenAI"
+         and r["parameter"] == "top_k" and r["slug_rule"] == "openai/gpt-4o-mini")["decision"] = "PENDING review"
+
+
+def _pend_exception(m):
+    next(x for x in m["policy_exceptions"] if x["parameter"] == "top_p")["approver"] = "pending AC-G1 (Kevin, Jim)"
+
+
+def _pend_fixed(m):
+    next(f for f in m["provider_fixed"] if f["model"] == "claude-haiku-4.5" and f["parameter"] == "top_k")[
+        "approver"] = "Jim (pending)"
+
+
+def _pend_reporting(m):
+    m["reasoning_reporting"][0]["approver"] = "pending AC-G1"
+
+
+def _pend_blessing(m):
+    m["standard"]["ga_decided"] = ["temperature"]
+    m["models"] = [e for e in m["models"] if e["condition"] == "core"]
+    m["modeler_blessing"] = [{"parameter": "temperature", "value": 1.0, "blessed_by": "Kevin (pending)",
+                              "date": "2026-09-30"}]
+
+
+@pytest.mark.parametrize("edit,where,cascade", [
+    (_pend_policy_approver, "allowed_exceptions:", None),
+    (_pend_rule, "allowed_exceptions.rules[", ("gpt-4o-mini/core", "top_k is neither sent")),
+    (_pend_exception, "policy_exceptions[", ("claude-haiku-4.5/t0", "top_p is neither sent")),
+    (_pend_fixed, "provider_fixed[", ("claude-haiku-4.5/core", "top_k is neither sent")),
+    (_pend_reporting, "reasoning_reporting[0]:", None),
+    (_pend_blessing, "modeler_blessing[0]:", ("temperature is GA-decided",)),
+])
+def test_a_pending_approver_fails_as_not_yet_approved(manifest, edit, where, cascade):
+    """Any honoured row whose approver (blessed_by, rule decision) contains "pending", in any case, fails
+    check_manifest as "not yet approved" even under its own pin; an unapproved rule/exception/row/blessing covers
+    nothing."""
+    assert failures(manifest) == []
+    edit(manifest)
+    fs = repinned(manifest)
+    assert has(fs, where, "is not yet approved")
+    assert not has(fs, "policy pin")
+    if cascade:
+        assert has(fs, *cascade)
+
+
+def test_a_real_approver_mentioning_no_placeholder_passes(manifest):
+    manifest["reasoning_reporting"][0]["approver"] = "Jim, Kevin"
+    assert repinned(manifest) == []

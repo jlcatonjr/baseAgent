@@ -16,11 +16,19 @@ This module holds the MECHANISM only. Which policy exceptions are allowed is a p
 manifest's operator-approved `allowed_exceptions` block (see `_check_policy`). A manifest without that block allows no
 policy exception at all (fail-closed).
 
-The manifest's author must not be able to approve their own exceptions (post-merge @adversarial B2), so the block is
-honoured only when the sha256 of `canonical_json(allowed_exceptions)` equals a pin held OUTSIDE the manifest in a
+The manifest's author must not be able to approve their own exceptions (post-merge @adversarial B2), so the manifest's
+POLICY BLOCKS (`POLICY_BLOCKS`: `allowed_exceptions` and the `reasoning_reporting` table, which switches part of the
+reasoning halt off) are honoured only when `policy_sha256(manifest)` equals a pin held OUTSIDE the manifest in a
 code-reviewed file (for this project `experiments/harness/uniformity_policy_pin.py`, `APPROVED_POLICY_SHA256`), which
-the caller passes as `check_manifest(..., approved_policy_sha256=...)`. A mismatch fails and allows no exception; a
-present block with NO pin fails too (fail-closed), unless the caller passes `allow_unpinned_policy=True` (tests only).
+the caller passes as `check_manifest(..., approved_policy_sha256=...)`. The pinned object is `policy_object(manifest)`:
+`{block: manifest[block]}` for each policy block PRESENT in the manifest (an absent block is left out, so absent and
+empty differ). A mismatch fails and allows no exception; a present policy block with NO pin fails too (fail-closed),
+unless the caller passes `allow_unpinned_policy=True` (tests only).
+
+An approver that still contains "pending" (any case) is a placeholder, not an approval: any row the checker honours
+(the `allowed_exceptions` block's approver and its rules' `decision`, `policy_exceptions`, `provider_fixed`,
+`reasoning_reporting`, `modeler_blessing.blessed_by`) fails `check_manifest` as "not yet approved"; such a rule,
+exception, provider-fixed row or blessing is also not honoured.
 """
 from __future__ import annotations
 
@@ -33,8 +41,8 @@ import re
 from augment.backends.openrouter import (SNAPSHOT_DIR, BackendError, ChatBackend, JevBackend, ProfileMismatch,
                                          canonical_json, pinned_endpoint, snapshot_data)
 
-__all__ = ["check_manifest", "assert_session", "load_manifest", "policy_sha256", "reports_reasoning_tokens",
-           "UniformityError", "STANDARD_PARAMS", "MANIFEST_SCHEMA"]
+__all__ = ["check_manifest", "assert_session", "load_manifest", "policy_sha256", "policy_object",
+           "reports_reasoning_tokens", "UniformityError", "STANDARD_PARAMS", "MANIFEST_SCHEMA", "POLICY_BLOCKS"]
 
 MANIFEST_SCHEMA = "baseagent.llm-uniformity/v1"
 # The full standard set (R1): every condition must give exactly these parameters.
@@ -44,6 +52,8 @@ STANDARD_PARAMS = ("temperature", "top_p", "frequency_penalty", "presence_penalt
 _ENDPOINT_NAMES = {"seed_policy": ("seed",), "reasoning": ("reasoning", "include_reasoning")}
 
 _UNKNOWN = ("unknown", "", None)
+# The operator-approved blocks covered by the out-of-manifest policy pin (B2), in this fixed order.
+POLICY_BLOCKS = ("allowed_exceptions", "reasoning_reporting")
 
 _TOP_KEYS = frozenset({"schema", "note", "standard", "precision", "models", "provider_fixed", "policy_exceptions",
                        "allowed_exceptions", "modeler_blessing", "coverage", "reasoning_reporting"})
@@ -92,6 +102,15 @@ def _date_ok(v) -> bool:
 
 def _nonempty(v) -> bool:
     return isinstance(v, str) and bool(v.strip())
+
+
+def _pending(v) -> bool:
+    """True when an approver (or a rule's decision) still holds a placeholder: a string containing "pending"."""
+    return isinstance(v, str) and "pending" in v.lower()
+
+
+def _not_yet_approved(where: str, field: str, v) -> str:
+    return f"{where}: {field} {v!r} is not yet approved (a value containing 'pending' is a placeholder; fail-closed)"
 
 
 def _unknown_keys(obj, allowed, where, fail) -> bool:
@@ -148,28 +167,38 @@ def _empty_policy() -> dict:
     return {"allowed": {}, "scoped": {}}
 
 
+def policy_object(manifest: dict) -> dict:
+    """The object the policy pin covers: `{block: manifest[block]}` for each of `POLICY_BLOCKS` present in the
+    manifest (`allowed_exceptions`, `reasoning_reporting`). An absent block is left out (absent and empty differ)."""
+    return {k: manifest[k] for k in POLICY_BLOCKS if k in manifest}
+
+
 def policy_sha256(manifest: dict) -> str:
-    """sha256 of `canonical_json(manifest['allowed_exceptions'])`: the value a code-reviewed pin must equal (B2)."""
-    return hashlib.sha256(canonical_json(manifest["allowed_exceptions"])).hexdigest()
+    """sha256 of `canonical_json(policy_object(manifest))`, i.e. of
+    `canonical_json({"allowed_exceptions": ..., "reasoning_reporting": ...})` over the blocks present: the value a
+    code-reviewed pin must equal (B2). Editing either block (a row, an approver, a note) changes it."""
+    return hashlib.sha256(canonical_json(policy_object(manifest))).hexdigest()
 
 
 def _policy_pinned(manifest: dict, approved_policy_sha256, allow_unpinned_policy: bool, fail) -> bool:
-    """True iff the manifest's `allowed_exceptions` block may be honoured: it is absent (nothing is allowed anyway),
-    or its sha256 equals the caller's out-of-manifest pin, or (tests only) the caller explicitly waives the pin."""
-    if "allowed_exceptions" not in manifest:
+    """True iff the manifest's policy blocks (`POLICY_BLOCKS`) may be honoured: none is present (nothing is allowed
+    anyway), or `policy_sha256` equals the caller's out-of-manifest pin, or (tests only) the caller explicitly waives
+    the pin."""
+    where = "policy (" + " + ".join(POLICY_BLOCKS) + ")"
+    if not policy_object(manifest):
         return True
     if approved_policy_sha256 is None:
         if allow_unpinned_policy:
             return True
-        fail("allowed_exceptions: no approved policy pin was given (approved_policy_sha256); the manifest cannot "
-             "approve its own exceptions, so none is allowed (fail-closed)")
+        fail(f"{where}: no approved policy pin was given (approved_policy_sha256); the manifest cannot approve its "
+             "own exceptions, so none is allowed (fail-closed)")
         return False
     try:
         got = policy_sha256(manifest)
     except (TypeError, ValueError):
         got = None
     if got != approved_policy_sha256:
-        fail(f"allowed_exceptions: sha256 {got} differs from the approved policy pin; a policy change needs operator "
+        fail(f"{where}: sha256 {got} differs from the approved policy pin; a policy change needs operator "
              "approval and @security review of the pin, so no exception is allowed (fail-closed)")
         return False
     return True
@@ -195,6 +224,10 @@ def _check_policy(manifest: dict, fail) -> dict:
     if not _nonempty(pol.get("approver")) or not _date_ok(pol.get("date")):
         fail(f"{where}: an 'approver' and an ISO 'date' are required (the policy is operator-approved)")
         return out
+    if _pending(pol.get("approver")):
+        # The verdict fails; the rules are still parsed (each 'pending' rule decision fails and allows nothing) so
+        # the diagnostics name exactly what awaits approval rather than cascading over every approved rule.
+        fail(_not_yet_approved(where, "approver", pol.get("approver")))
     rules = pol.get("rules", [])
     if not isinstance(rules, list):
         fail(f"{where}.rules: must be a list")
@@ -205,6 +238,9 @@ def _check_policy(manifest: dict, fail) -> dict:
         if not _unknown_keys(r, _RULE_KEYS, rw, fail) or set(r) - _RULE_KEYS:
             continue                            # a rule with an unknown key (e.g. a scope it cannot hold) allows nothing
         par, name, rule = r.get("parameter"), r.get("provider_name"), r.get("slug_rule")
+        if _pending(r.get("decision")):
+            fail(_not_yet_approved(rw, "decision", r.get("decision")))
+            continue
         if par not in STANDARD_PARAMS:
             fail(f"{rw}: parameter {par!r} is not a standard parameter")
             continue
@@ -326,6 +362,8 @@ def _check_reasoning_reporting(manifest: dict, provider_names: set, fail,
             _check_evidence_file(ev, where, evidence_root, fail)
         if not _nonempty(r.get("approver")):
             fail(f"{where}: 'approver' is required")
+        elif _pending(r.get("approver")):
+            fail(_not_yet_approved(where, "approver", r.get("approver")))
         if not _date_ok(r.get("date")):
             fail(f"{where}: 'date' must be an ISO date")
 
@@ -334,13 +372,14 @@ def reports_reasoning_tokens(manifest: dict, provider_name) -> bool:
     """Whether `provider_name` reports `reasoning_tokens`, per the manifest's `reasoning_reporting` table.
 
     Fail-closed: True (the provider is treated as reporting, so a missing count halts later) unless exactly one row
-    names the provider and its `reports_reasoning_tokens` is literally false. It does not re-validate the table:
-    run `check_manifest` first."""
+    names the provider, its `reports_reasoning_tokens` is literally false, and its approver is not a "pending"
+    placeholder. It does not re-validate the table or its pin: run `check_manifest` first."""
     rows = manifest.get("reasoning_reporting") if isinstance(manifest, dict) else None
     if not isinstance(rows, list):
         return True
     hits = [r for r in rows if isinstance(r, dict) and r.get("provider_name") == provider_name]
-    return not (len(hits) == 1 and hits[0].get("reports_reasoning_tokens") is False)
+    return not (len(hits) == 1 and hits[0].get("reports_reasoning_tokens") is False
+                and _nonempty(hits[0].get("approver")) and not _pending(hits[0].get("approver")))
 
 
 # ------------------------------------------------------------------------------------------ sections
@@ -419,6 +458,9 @@ def _index_fixed(manifest: dict, conditions: dict, fail) -> dict:
             fail(f"{where}: a not_sendable_reason row needs an 'approver' and an ISO 'date' (it skips a sendable "
                  "parameter)")
             continue
+        if _pending(f.get("approver")):
+            fail(_not_yet_approved(where, "approver", f.get("approver")))
+            continue
         fixed_idx.setdefault(key, []).append((i, scope, f))
     return fixed_idx
 
@@ -436,6 +478,9 @@ def _index_exceptions(manifest: dict, conditions: dict, policy: dict, fail) -> d
         if not _unknown_keys(e, _EXC_KEYS, where, fail):
             continue
         par, names = e.get("parameter"), e.get("provider_names")
+        if _pending(e.get("approver")):
+            fail(_not_yet_approved(where, "approver", e.get("approver")))
+            continue
         if par not in allowed_by_par:
             fail(f"{where}: no policy exception is allowed for {par!r}")
             continue
@@ -484,6 +529,9 @@ def _index_blessings(manifest: dict, ga_decided: list, fail) -> dict:
             continue
         if not _nonempty(b.get("blessed_by")) or not _date_ok(b.get("date")):
             fail(f"{where}: 'blessed_by' and an ISO 'date' are required")
+            continue
+        if _pending(b.get("blessed_by")):
+            fail(_not_yet_approved(where, "blessed_by", b.get("blessed_by")))
             continue
         blessed[b["parameter"]] = b.get("value")
     return blessed
@@ -629,9 +677,10 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
     `evidence_root` is the directory `reasoning_reporting` evidence paths are relative to (default: this
     repository's root).
 
-    `approved_policy_sha256` is the out-of-manifest pin of the `allowed_exceptions` block (B2; for this project
-    `experiments.harness.uniformity_policy_pin.APPROVED_POLICY_SHA256`). A mismatch fails; a present block with no pin
-    fails unless `allow_unpinned_policy=True` (tests only). Either failure allows no policy exception.
+    `approved_policy_sha256` is the out-of-manifest pin of the policy blocks, `allowed_exceptions` AND
+    `reasoning_reporting` (`policy_sha256`; B2; for this project
+    `experiments.harness.uniformity_policy_pin.APPROVED_POLICY_SHA256`). A mismatch fails; a present policy block with
+    no pin fails unless `allow_unpinned_policy=True` (tests only). Either failure allows no policy exception.
 
     Rules (every one fails closed):
       * no unknown key at any level; `schema` is `MANIFEST_SCHEMA`;
@@ -662,7 +711,9 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
         endpoint snapshot `provider_name`, and appear once (see `reports_reasoning_tokens`, fail-closed); its
         evidence file must exist under `evidence_root` at the stated relative path with the stated sha256;
       * a GA-decided parameter (`standard.ga_decided`) needs a `modeler_blessing` for its standard value; a
-        blessing for anything else fails.
+        blessing for anything else fails;
+      * an approver (or `blessed_by`, or an `allowed_exceptions` rule's `decision`) containing "pending" (any case)
+        is a placeholder: the row fails as "not yet approved" and is not honoured.
     """
     failures: list = []
     fail = failures.append

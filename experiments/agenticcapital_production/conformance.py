@@ -7,7 +7,8 @@ checkout this package is loaded from (identity.HARNESS_FILES hashes them and the
 read as data (the one literal assignment), never imported, so no code of that file runs here.
 
   * `verdict()` is `uniformity.check_manifest(manifest, approved_policy_sha256=<the pin>)`: every entry's backend is
-    rebuilt offline and must reproduce its digests, and the policy exceptions count only under the approved pin.
+    rebuilt offline and must reproduce its digests, and the policy blocks (`allowed_exceptions` and
+    `reasoning_reporting`, `uniformity_manifest.policy_sha256`) count only under the approved pin.
   * `entry(manifest, profile, condition)` is the manifest's entry whose profile is exactly this frozen profile for this
     condition ('core' or 't0'), or None.
   * `condition_profile(manifest, profile, condition)` is the profile the SAME model runs under in another condition, as

@@ -258,9 +258,16 @@ def test_missing_reasoning_tokens_halts_for_a_reporting_provider_only(M, tmp_pat
         with pytest.raises(M.R.ReasoningBreach, match='DeepInfra, which reports it'):
             log.ask(qwen_client(M, [chat_response(details=False)]), 'item-0', PS, PROMPT)
         log.close()
-    table = {'reasoning_reporting': [{'provider_name': 'DeepInfra', 'reports_reasoning_tokens': False}]}
+    row = {'provider_name': 'DeepInfra', 'reports_reasoning_tokens': False, 'approver': 'pending AC-G1'}
+    table = {'reasoning_reporting': [row]}
     monkeypatch.setattr(M.CF, 'load', lambda: table)
-    with coordinator(M, tmp_path / 'quiet') as co:                                     # a row saying it does not
+    with coordinator(M, tmp_path / 'pending') as co:                                   # an unapproved row: reporting
+        log = calllog(M, tmp_path / 'pending', co)
+        with pytest.raises(M.R.ReasoningBreach, match='DeepInfra, which reports it'):
+            log.ask(qwen_client(M, [chat_response(details=False)]), 'item-0', PS, PROMPT)
+        log.close()
+    row['approver'] = 'Jim'
+    with coordinator(M, tmp_path / 'quiet') as co:                       # an approved row saying it does not
         log = calllog(M, tmp_path / 'quiet', co)
         assert log.ask(qwen_client(M, [chat_response(details=False)]), 'item-0', PS, PROMPT)[0] == '1'
         assert not co.halted()
