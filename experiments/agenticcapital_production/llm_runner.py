@@ -1101,6 +1101,25 @@ def _screen_grid():
     return dict(low=g['low'], high=g['high'], step=g['step'])
 
 
+def write_screen_labels(out_dir, condition, record_path, prompts):
+    """P3 step 5, NON-FATAL: write the screen's labels file. The labels are descriptive only, so a failure here never
+    changes what the screen returns or raises: if building the labels raises, the file holds
+    {"error": "<type>: <message>"} instead (recompute_labels then reports it as not the rebuilt one); if even that
+    write fails, the file is skipped. Returns True when the labels themselves were written."""
+    path = screen_labels_path(out_dir, condition)
+    try:
+        _write_atomic(path, FL.screen_labels(record_path, [len(p['options']) for p in prompts], condition,
+                                             grid=_screen_grid()))
+        return True
+    except Exception as exc:                                     # noqa: BLE001 -- descriptive file; never fatal
+        err = f"{type(exc).__name__}: {exc}"[:500]
+    try:
+        _write_atomic(path, {'error': err})
+    except Exception:                                            # noqa: BLE001
+        pass
+    return False
+
+
 def recompute_labels(record_path, condition=None, labels_path=None):
     """P3 step 5: rebuild a screen's labels file from its call record (the receipts' replies and meta) and say whether
     the stored file is the rebuilt one. The condition is read from the record's name (SCREEN.t0.c<k>... is 't0')
@@ -1393,8 +1412,7 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
                            record=os.path.basename(rec), record_sha=_sha(rec), panel=res['panel'],
                            cohort=co.state['cohort'], fixture=fixture, code_sha=code_sha()))
         # P3 step 5: the descriptive labels of the unusable replies, from the record's receipts (never the count).
-        _write_atomic(screen_labels_path(out_dir, condition),
-                      FL.screen_labels(rec, [len(p['options']) for p in prompts], condition, grid=_screen_grid()))
+        write_screen_labels(out_dir, condition, rec, prompts)
     return res
 
 

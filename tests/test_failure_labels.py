@@ -234,8 +234,45 @@ def test_the_runner_writes_the_labels_file_under_the_screen_result_prefix_and_ne
         body = ast.unparse(_runner_function(name))
         assert 'FL.' not in body and 'labels' not in body
     run = ast.unparse(_runner_function('run_screen_for_model'))
-    assert run.index('screen_result_path(out_dir, condition)') < run.index('screen_labels_path(out_dir, condition)')
+    assert run.index('screen_result_path(out_dir, condition)') < run.index('write_screen_labels(out_dir, condition')
+    assert 'FL.' not in run                                           # only through the non-fatal writer
+    assert 'screen_labels_path(out_dir, condition)' in ast.unparse(_runner_function('write_screen_labels'))
     assert 'recompute_labels' in src
+
+
+def _labels_writer(screen_labels, write_atomic):
+    """The runner's write_screen_labels, compiled from its source with stand-ins for FL, _write_atomic and the grid."""
+    fns = [_runner_function(n) for n in ('screen_result_path', 'screen_labels_path', 'write_screen_labels')]
+    ns = {'os': os, 'FL': type('FL', (), {'screen_labels': staticmethod(screen_labels)}),
+          '_write_atomic': write_atomic, '_screen_grid': lambda: dict(GRID)}
+    exec(compile(ast.Module(body=fns, type_ignores=[]), str(RUNNER), 'exec'), ns)
+    return ns['write_screen_labels']
+
+
+def _json_writer(path, obj):
+    pathlib.Path(path).write_text(json.dumps(obj, sort_keys=True, separators=(',', ':')))
+
+
+def test_the_labels_write_is_non_fatal(tmp_path):
+    rec = tmp_path / 'SCREEN.t0.c2.calllog.jsonl'
+    _record(rec, ['3', 'x'])
+    prompts = [{'options': list(range(12))}] * 2
+    lp = tmp_path / 'SCREEN_RESULT.t0.labels.json'
+    ok = _labels_writer(FL.screen_labels, _json_writer)(str(tmp_path), 't0', str(rec), prompts)     # the real labeller
+    assert ok is True and FL.recompute(str(lp), str(rec), [12, 12], 't0', grid=GRID)[0] is True
+
+    def boom(*a, **k):
+        raise KeyError('options')
+    assert _labels_writer(boom, _json_writer)(str(tmp_path), 't0', str(rec), prompts) is False      # never raises
+    assert json.loads(lp.read_text()) == {'error': "KeyError: 'options'"}
+    assert FL.recompute(str(lp), str(rec), [12, 12], 't0', grid=GRID)[0] is False                  # not the rebuilt one
+    assert _labels_writer(FL.screen_labels, _json_writer)(str(tmp_path), 't0', str(rec), [{}, {}]) is False
+    assert json.loads(lp.read_text())['error'].startswith('KeyError')                               # a bad panel too
+
+    def disk_full(path, obj):
+        raise OSError(28, 'No space left on device')
+    assert _labels_writer(FL.screen_labels, disk_full)(str(tmp_path), 'core', str(rec), prompts) is False  # skipped
+    assert not (tmp_path / 'SCREEN_RESULT.labels.json').exists()
 
 
 # ------------------------------------------------------------------------------------------------ untouched identities
