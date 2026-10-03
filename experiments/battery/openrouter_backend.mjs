@@ -289,6 +289,48 @@ export function jevAccounting(j, ppM) {
   return { cost, promptTokens, completionTokens };
 }
 
+// P4 (battery backend parity with augment/backends/openrouter.py v3; receipts only, so the request bodies and what
+// answer() returns are unchanged). reasoningPresent: fail-closed, as the Python `_reasoning_present` — a
+// `reasoning` / `reasoning_content` / `reasoning_details` field that is not null, "", [] or {} (any other value of any
+// type counts); a case-insensitive `<think` in a string content; or a list content with a part whose type names
+// reasoning or thinking, or whose text carries `<think`. Only the boolean is kept, never the reasoning itself.
+const filled = (v) => v !== null && v !== undefined
+  && !((typeof v === "string" || Array.isArray(v)) ? v.length === 0
+    : (typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype && Object.keys(v).length === 0));
+export function reasoningPresent(msg) {
+  const isMsg = msg !== null && typeof msg === "object" && !Array.isArray(msg);
+  const text = isMsg && typeof msg.content === "string" ? msg.content : "";
+  if (text.toLowerCase().includes("<think")) return true;
+  if (!isMsg) return false;
+  if (["reasoning", "reasoning_content", "reasoning_details"].some((k) => filled(msg[k]))) return true;
+  if (Array.isArray(msg.content)) {
+    for (const x of msg.content) {
+      if (!x || typeof x !== "object" || Array.isArray(x)) continue;
+      const t = x.type;
+      if (typeof t === "string" && (t.toLowerCase().includes("reasoning") || t.toLowerCase().includes("thinking"))) return true;
+      if (typeof x.text === "string" && x.text.toLowerCase().includes("<think")) return true;
+    }
+  }
+  return false;
+}
+// The receipt fields a chat reply adds on the metadata / strictProfile path, as the Python meta records them:
+// finish_reason and native_finish_reason (strings from choices[0]; OMITTED when unreported), reasoning_tokens
+// (usage.completion_tokens_details.reasoning_tokens when a non-negative integer; OMITTED otherwise: absent != 0), and
+// reasoning_present (always). Total: never throws on any parsed response.
+export function chatReplyMeta(j) {
+  const out = {};
+  const ch = j && Array.isArray(j.choices) ? j.choices[0] : undefined;
+  const chOk = ch !== null && typeof ch === "object" && !Array.isArray(ch);
+  for (const k of ["finish_reason", "native_finish_reason"])
+    if (chOk && typeof ch[k] === "string") out[k] = scrubKey(ch[k]);
+  const u = j && j.usage;
+  const det = u && typeof u === "object" ? u.completion_tokens_details : undefined;
+  const rt = det && typeof det === "object" && !Array.isArray(det) ? det.reasoning_tokens : undefined;
+  if (Number.isInteger(rt) && rt >= 0) out.reasoning_tokens = rt;
+  out.reasoning_present = reasoningPresent(chOk ? ch.message : undefined);
+  return out;
+}
+
 // A chat model: answer(prompt) -> completion text. ppM/cpM = $/million prompt/completion tokens.
 // temperature DEFAULT is 0 (deterministic) — battery policy: temp 0 everywhere EXCEPT where an
 // evolutionary seam's GA selects sampling. The node path has no LLM-sampling genome (its DGA genome
@@ -341,7 +383,7 @@ export function makeChatBackend(slug, ppM, cpM, ledger, { maxTokens = 64, temper
           if (reported !== null) cost = reported;
           receipt = { slug, provider_requested: provider, provider: scrubKey(servedProvider(j)), model: scrubKey(j.model ?? null),
                       cost: reported, prompt_tokens: u.prompt_tokens ?? null, completion_tokens: u.completion_tokens ?? null,
-                      generation_id: scrubKey(j.id ?? null) };
+                      generation_id: scrubKey(j.id ?? null), ...chatReplyMeta(j) };   // P4 fields appended last
         }
         return { text, cost, promptTokens: u.prompt_tokens || 0, completionTokens: u.completion_tokens || 0, receipt,
                  unpriced: !usagePriced(j, false) };
