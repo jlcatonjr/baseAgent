@@ -142,9 +142,12 @@ def test_evidence_is_never_overwritten(manifest, tmp_path):
 # ------------------------------------------------------------------------------------------ key parsing
 def test_env_parser_reads_only_the_openrouter_key(tmp_path):
     env = tmp_path / ".env"
+    # Operator decision (2 Oct 2026): the .env spelling openrouter_API_KEY is accepted too, first line wins
     env.write_text("OTHER_SECRET=nope\nopenrouter_API_KEY=lower\nexport OPENROUTER_API_KEY=\"sk-or-x\"\n")
+    assert K.read_env_key(env) == "lower"
+    env.write_text("OTHER_SECRET=nope\nexport OPENROUTER_API_KEY=\"sk-or-x\"\n")
     assert K.read_env_key(env) == "sk-or-x"
-    env.write_text("openrouter_API_KEY=lower\n")
+    env.write_text("OTHER_SECRET=nope\nOPENROUTER_api_key=other-case\n")
     with pytest.raises(SystemExit, match="no OPENROUTER_API_KEY"):
         K.read_env_key(env)
 

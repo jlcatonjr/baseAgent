@@ -21,18 +21,18 @@ def test_both_preflights_use_the_shared_reader_and_core():
 
 def test_reader_takes_only_the_openrouter_key_and_leaves_the_environment_alone(tmp_path, monkeypatch):
     env = tmp_path / ".env"
-    env.write_text("OTHER_SECRET=nope\nopenrouter_API_KEY=lower\n# OPENROUTER_API_KEY=commented\n"
-                   "OPENROUTER_API_KEY=\nexport OPENROUTER_API_KEY='sk-or-x'\nOPENROUTER_API_KEY=second\n")
+    env.write_text("OTHER_SECRET=nope\nopenrouter_API_KEY=\n# OPENROUTER_API_KEY=commented\n"
+                   "OPENROUTER_API_KEY=\nexport OPENROUTER_API_KEY='sk-or-x'\nopenrouter_API_KEY=second\n")
     before = dict(os.environ)
     touched = []
     monkeypatch.setattr(os, "putenv", lambda *a: touched.append(a))
     monkeypatch.setattr(os, "unsetenv", lambda *a: touched.append(a))
-    assert LS.read_env_key(env) == "sk-or-x"               # the first non-empty OPENROUTER_API_KEY line
+    assert LS.read_env_key(env) == "sk-or-x"               # the first non-empty key line, either spelling
     assert dict(os.environ) == before and touched == []
     assert "OTHER_SECRET" not in os.environ
 
 
-@pytest.mark.parametrize("body", ["", "OTHER=1\n", "openrouter_API_KEY=sk-lower\n", "OPENROUTER_API_KEY=\"\"\n"])
+@pytest.mark.parametrize("body", ["", "OTHER=1\n", "OPENROUTER_api_key=sk-other-case\n", "OPENROUTER_API_KEY=\"\"\n"])
 def test_reader_fails_closed_without_leaking(tmp_path, body):
     (tmp_path / ".env").write_text(body)
     with pytest.raises(SystemExit) as ei:
@@ -40,6 +40,20 @@ def test_reader_fails_closed_without_leaking(tmp_path, body):
     assert "no OPENROUTER_API_KEY" in str(ei.value) and "sk-" not in str(ei.value)
     with pytest.raises(SystemExit, match="not found"):
         LS.read_env_key(tmp_path / "missing" / ".env")
+
+
+def test_reader_accepts_the_env_spelling_first_in_file_order(tmp_path, monkeypatch):
+    # Operator decision (2 Oct 2026): the .env spelling `openrouter_API_KEY` is baseAgent's simulation key, distinct
+    # from Goose's; accepted exactly as the Node backend does. The process environment is never consulted.
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-from-environment")
+    env = tmp_path / ".env"
+    env.write_text("openrouter_API_KEY=sk-lower\nOPENROUTER_API_KEY=sk-upper\n")
+    assert LS.read_env_key(env) == "sk-lower"
+    env.write_text("OPENROUTER_API_KEY=sk-upper\nopenrouter_API_KEY=sk-lower\n")
+    assert LS.read_env_key(env) == "sk-upper"
+    env.write_text("OTHER=1\n")
+    with pytest.raises(SystemExit):
+        LS.read_env_key(env)                                # never falls back to the environment
 
 
 def test_committed_counts_unsettled_reservations():

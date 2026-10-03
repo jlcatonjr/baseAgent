@@ -67,11 +67,13 @@ def test_key_check_is_explicit_not_an_assert():
 
 
 def test_env_key_parsing_variants(tmp_path):
-    for line in ("OPENROUTER_API_KEY=sk-a", 'export OPENROUTER_API_KEY="sk-a"', "OPENROUTER_API_KEY='sk-a'"):
+    for line in ("OPENROUTER_API_KEY=sk-a", 'export OPENROUTER_API_KEY="sk-a"', "OPENROUTER_API_KEY='sk-a'",
+                 "openrouter_API_KEY='sk-a'"):
         (tmp_path / ".env").write_text("OTHER=1\n" + line + "\n")
         assert P.read_env_key(tmp_path / ".env") == "sk-a"
-    # K10 step 4: the shared reader takes ONLY OPENROUTER_API_KEY; the old lower-case variant is refused
-    for body in ("OTHER=1\n", "OTHER=1\nopenrouter_API_KEY='sk-a'\n"):
+    # K10 step 4 refused the lower-case spelling; the operator reversed that on 2 Oct 2026 (the .env spelling is
+    # baseAgent's simulation key, distinct from Goose's). Any other spelling is still refused.
+    for body in ("OTHER=1\n", "OTHER=1\nOpenRouter_API_KEY='sk-a'\n"):
         (tmp_path / ".env").write_text(body)
         with pytest.raises(SystemExit) as ei:
             P.read_env_key(tmp_path / ".env")

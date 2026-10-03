@@ -26,11 +26,17 @@ import pathlib
 __all__ = ["KEY_NAME", "read_env_key", "committed", "over_cap", "settled_cost"]
 
 KEY_NAME = "OPENROUTER_API_KEY"
+# The repo-root .env spells baseAgent's simulation key `openrouter_API_KEY`. That key is deliberately separate from
+# the one in Goose's config, so it is read from .env only, never from the process environment. Both spellings are
+# accepted, the first non-empty line in file order winning, exactly as experiments/battery/openrouter_backend.mjs
+# (readKey) does. Operator decision, 2 Oct 2026; reviewed by @security.
+KEY_NAMES = (KEY_NAME, "openrouter_API_KEY")
 CAP_SLACK = 1e-12
 
 
 def read_env_key(env_path: pathlib.Path) -> str:
-    """ONLY `OPENROUTER_API_KEY` from `.env`, parsed in-process. Never exported, printed or logged."""
+    """ONLY the simulation key (`OPENROUTER_API_KEY` or `openrouter_API_KEY`) from `.env`, parsed in-process.
+    Never read from the environment; never exported, printed or logged."""
     env_path = pathlib.Path(env_path)
     if not env_path.is_file():
         raise SystemExit(f"ABORT: {env_path.name} not found at the repository root")
@@ -39,7 +45,7 @@ def read_env_key(env_path: pathlib.Path) -> str:
         if s.startswith("export "):
             s = s[len("export "):].lstrip()
         name, sep, value = s.partition("=")
-        if sep and name.strip() == KEY_NAME:
+        if sep and name.strip() in KEY_NAMES:
             v = value.strip().strip('"').strip("'")
             if v:
                 return v
