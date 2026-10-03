@@ -131,8 +131,9 @@ def usable(r):
 
 
 # ---- the lean wave (2026-10): a SEPARATE block set, never pooled with report #16 ---------------------------------
-# Layout from the wave launcher (baseagent-26): <inloop>/wave-lean-2026-10/<pool>/runs.jsonl, plus an optional
-# <pool>/runs.charges-fallback.jsonl holding charged rows only (spend records of killed cells, never in a figure).
+# Layout from the wave launcher (baseagent-26): <inloop>/wave-lean-2026-10/<pool>/runs.jsonl, plus an optional SIBLING
+# <inloop>/wave-lean-2026-10/<pool>.charges-fallback.jsonl, written only when the runs.jsonl append failed (so the two
+# never overlap). Spend follows experiments/battery/prior_spend.mjs exactly (wave_spend below).
 # main/*: qwen, llama, mistral, jev x seeds 0-24 x 16 substrates; r1min/*: gpt-5-nano x seeds 0-9 x 12 substrates.
 WAVE_LEAN_ROOT = "wave-lean-2026-10"
 WAVE_LEAN_POOLS = {
@@ -154,6 +155,42 @@ def usable_wave(r):
     return r.get("format_ok") is not None and bool(r.get("llm_calls")) and not r.get("stub_backend")
 
 
+def _num(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return 0.0
+    return x if x > 0 and x == x and x != float("inf") else 0.0
+
+
+def wave_spend(path):
+    """Spend recorded in one file, as prior_spend.mjs readSpendFile: per LIVE row (stub rows skipped),
+    actual = cost and charged = charged_upper_bound + unsettled (a killed/crashed cell's bound; it is never usable,
+    so this is the only place its spend appears). An unparseable line is counted: its spend is unknown."""
+    t = {"actual": 0.0, "charged": 0.0, "live_rows": 0, "stub_rows": 0, "unparsed": 0}
+    if not os.path.exists(path):
+        return t
+    with open(path) as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                t["unparsed"] += 1
+                continue
+            if not isinstance(r, dict):
+                t["unparsed"] += 1
+                continue
+            if r.get("stub_backend"):
+                t["stub_rows"] += 1
+                continue
+            t["live_rows"] += 1
+            t["actual"] += _num(r.get("cost"))
+            t["charged"] += _num(r.get("charged_upper_bound")) + _num(r.get("unsettled"))
+    return t
+
+
 def load_wave_lean(inloop):
     """-> (blocks {(seam, regime): [cell]}, info). The latest usable row per (substrate, model, seed) within a pool
     (a resumed pool can re-emit a cell). info: per pool, rows read / usable cells / duplicates dropped, and the
@@ -168,11 +205,15 @@ def load_wave_lean(inloop):
             for r in rows:
                 if usable_wave(r):
                     latest[(r.get("substrate"), r.get("model"), r.get("seed"))] = r
-            charged = read_rows(os.path.join(root, pool, "runs.charges-fallback.jsonl"))
+            sr = wave_spend(os.path.join(root, pool, "runs.jsonl"))
+            sf = wave_spend(os.path.join(root, pool + ".charges-fallback.jsonl"))
+            actual, charged = sr["actual"] + sf["actual"], sr["charged"] + sf["charged"]
             info["pools"][pool] = {"rows": len(rows), "cells": len(latest),
                                    "duplicates_dropped": sum(1 for r in rows if usable_wave(r)) - len(latest),
-                                   "charges_fallback_rows": len(charged),
-                                   "charges_fallback_cost_usd": round(sum(float(r.get("cost") or 0) for r in charged), 4)}
+                                   "spend_usd": {"actual": round(actual, 4), "charged_upper_bound_and_unsettled":
+                                                 round(charged, 4), "total": round(actual + charged, 4)},
+                                   "charges_fallback_rows": sf["live_rows"],
+                                   "unparsed_lines": sr["unparsed"] + sf["unparsed"]}
             for (sub, model, seed), r in latest.items():
                 cells.append({"substrate": sub, "kind": r.get("substrate_kind"), "model": model, "seed": seed,
                               "pool": pool, "fok": float(r["format_ok"]), "calls": int(r["llm_calls"]),
@@ -187,6 +228,7 @@ def wave_lean_summary(blocks, info, rng, B):
     if not any(blocks.values()):
         return {"status": "no data", "root": info["root"], "pools": info["pools"]}
     out = {"status": "data", "root": info["root"], "pools": info["pools"], "substrates": WAVE_LEAN_SUBSTRATES,
+           "spend_usd_total": round(sum(p["spend_usd"]["total"] for p in info["pools"].values()), 4),
            "blocks": {}}
     for (s, g), cells in blocks.items():
         blk = {"cells": len(cells), "calls": sum(c["calls"] for c in cells),
