@@ -64,6 +64,7 @@ from . import journal as J
 from . import decider as DC
 from . import plans as PLANS
 from . import conformance as CF
+from . import failure_labels as FL   # P3 step 5: descriptive labels of the screen's unusable replies (never the count)
 from augment.backends import uniformity as U   # K12: the harness's receipt and manifest checks (pinned harness files)
 
 S = science()                                   # the experiment's simulation (bound when ac_sim was imported)
@@ -1087,6 +1088,32 @@ def screen_result_path(out_dir, condition='core'):
     return os.path.join(out_dir, 'SCREEN_RESULT.json' if condition == 'core' else f'SCREEN_RESULT.{condition}.json')
 
 
+def screen_labels_path(out_dir, condition='core'):
+    """P3 step 5: the screen's failure labels beside its result: SCREEN_RESULT.labels.json (core),
+    SCREEN_RESULT.t0.labels.json (temperature 0). The SCREEN_RESULT prefix makes _new_cohort move it with the result.
+    The file is descriptive only: verify_screen, the pass rule and the counts never read it."""
+    return screen_result_path(out_dir, condition)[:-len('.json')] + '.labels.json'
+
+
+def _screen_grid():
+    """The screen's price grid (the configuration's price_grid), for the labels' out-of-range split."""
+    g = S.CFG['price_grid']
+    return dict(low=g['low'], high=g['high'], step=g['step'])
+
+
+def recompute_labels(record_path, condition=None, labels_path=None):
+    """P3 step 5: rebuild a screen's labels file from its call record (the receipts' replies and meta) and say whether
+    the stored file is the rebuilt one. The condition is read from the record's name (SCREEN.t0.c<k>... is 't0')
+    unless given; the labels file is the condition's screen_labels_path in the record's directory unless given."""
+    if condition is None:
+        bn = os.path.basename(record_path)
+        condition = bn.split('.')[1] if bn.startswith('SCREEN.') and not bn.split('.')[1].startswith('c') else 'core'
+    if labels_path is None:
+        labels_path = screen_labels_path(os.path.dirname(os.path.abspath(record_path)), condition)
+    prompts, _ = science_module('screen').select_prompts()
+    return FL.recompute(labels_path, record_path, [len(p['options']) for p in prompts], condition, grid=_screen_grid())[0]
+
+
 EXECUTION_KEYS = {'core': 'execution', 't0': 'extension_execution'}   # where each condition's execution identity is kept
 # K13: the t0 key's name 'extension_execution' is kept ON PURPOSE. It is part of the MODEL_STATE.json format (written by
 # every coordinator since round 7, read by analyze_directory and withdrawn by _new_cohort), so renaming it would orphan
@@ -1365,6 +1392,9 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
                            prompts=res['prompts'], cutoff=res['cutoff'], shortfall=shortfall,
                            record=os.path.basename(rec), record_sha=_sha(rec), panel=res['panel'],
                            cohort=co.state['cohort'], fixture=fixture, code_sha=code_sha()))
+        # P3 step 5: the descriptive labels of the unusable replies, from the record's receipts (never the count).
+        _write_atomic(screen_labels_path(out_dir, condition),
+                      FL.screen_labels(rec, [len(p['options']) for p in prompts], condition, grid=_screen_grid()))
     return res
 
 

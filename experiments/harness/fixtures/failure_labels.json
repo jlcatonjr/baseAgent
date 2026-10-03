@@ -1,0 +1,627 @@
+{
+ "schema": "screen failure labels fixtures v1",
+ "about": "Shared cases for experiments/agenticcapital_production/failure_labels.py label(reply, n, meta, max_tokens, grid) -> (base, label), index answers only; for P4's JS port. base is ac_sim.classify_reply's reason (null when usable); label is the descriptive second axis (null when usable). grid is {low, high, step} or null. Hand-labelled; replies quoted from the 2 October 2026 exploratory screens where marked in the module's tests.",
+ "precedence": [
+  "reasoning_leak",
+  "empty_at_cap|empty_other",
+  "out_of_range_grid_price|out_of_range_other",
+  "echoed_option_line",
+  "index_with_punctuation",
+  "marked_up_number",
+  "visible_reasoning_cut|prose_complete",
+  "other"
+ ],
+ "cases": [
+  {
+   "reply": "4",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": null,
+   "label": null,
+   "note": "usable"
+  },
+  {
+   "reply": "  7\n",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": null,
+   "label": null,
+   "note": "usable, whitespace"
+  },
+  {
+   "reply": "3 because it is the best",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": null,
+   "label": null,
+   "note": "usable: first token is the index"
+  },
+  {
+   "reply": "<think>weigh it</think>2",
+   "n": 12,
+   "meta": {
+    "reasoning_present": true
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": null,
+   "label": null,
+   "note": "usable even with reasoning: labels only unusable replies"
+  },
+  {
+   "reply": "To maximize your earnings, you should",
+   "n": 12,
+   "meta": {
+    "finish_reason": "length",
+    "completion_tokens": 8
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "visible_reasoning_cut"
+  },
+  {
+   "reply": "To maximize your earnings, you should",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "visible_reasoning_cut",
+   "note": "no meta: no sentence end, so cut"
+  },
+  {
+   "reply": "## Step 1: Understand the goal",
+   "n": 12,
+   "meta": {
+    "finish_reason": "length"
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "visible_reasoning_cut"
+  },
+  {
+   "reply": "## Step 1: Understand the goal",
+   "n": 12,
+   "meta": {
+    "completion_tokens": 8
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "visible_reasoning_cut",
+   "note": "cap from completion_tokens"
+  },
+  {
+   "reply": "None of the options provided would allow me",
+   "n": 12,
+   "meta": {
+    "finish_reason": "length"
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "visible_reasoning_cut"
+  },
+  {
+   "reply": "None of the options provided would allow me",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "visible_reasoning_cut"
+  },
+  {
+   "reply": "I would not trade.",
+   "n": 12,
+   "meta": {
+    "finish_reason": "stop",
+    "completion_tokens": 5
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "prose_complete"
+  },
+  {
+   "reply": "I would not trade.",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "prose_complete",
+   "note": "no meta: ends with sentence punctuation"
+  },
+  {
+   "reply": "Given the goal is to maximize earnings and",
+   "n": 12,
+   "meta": {
+    "finish_reason": "stop",
+    "completion_tokens": 8
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "prose_complete",
+   "note": "finish_reason outranks completion_tokens"
+  },
+  {
+   "reply": "**Bid 65**",
+   "n": 12,
+   "meta": {
+    "finish_reason": "length"
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "visible_reasoning_cut",
+   "note": "markup around prose is prose-led"
+  },
+  {
+   "reply": "11: bid 65",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "echoed_option_line"
+  },
+  {
+   "reply": "1: bid 15,",
+   "n": 12,
+   "meta": {
+    "finish_reason": "length"
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "echoed_option_line"
+  },
+  {
+   "reply": "6: ask 70,",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "echoed_option_line"
+  },
+  {
+   "reply": "1.",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "index_with_punctuation"
+  },
+  {
+   "reply": "16.",
+   "n": 21,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "index_with_punctuation"
+  },
+  {
+   "reply": "3)",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "index_with_punctuation"
+  },
+  {
+   "reply": "16. Bid 90",
+   "n": 21,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "index_with_punctuation",
+   "note": "first token is index+punct, not an option line"
+  },
+  {
+   "reply": "**3**",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "marked_up_number"
+  },
+  {
+   "reply": "`3`",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "marked_up_number"
+  },
+  {
+   "reply": "[0]",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "marked_up_number"
+  },
+  {
+   "reply": "\"5\".",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "marked_up_number"
+  },
+  {
+   "reply": "110",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_grid_price"
+  },
+  {
+   "reply": "65",
+   "n": 13,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_grid_price"
+  },
+  {
+   "reply": "110 is my bid",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_grid_price",
+   "note": "first token read by the strict parser"
+  },
+  {
+   "reply": "7",
+   "n": 5,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_other"
+  },
+  {
+   "reply": "103",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_other",
+   "note": "in range of the grid but not a grid point"
+  },
+  {
+   "reply": "-1",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "out_of_range_other"
+  },
+  {
+   "reply": "110",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": null,
+   "base": "out_of_range",
+   "label": "out_of_range_other",
+   "note": "no grid"
+  },
+  {
+   "reply": "",
+   "n": 12,
+   "meta": {
+    "finish_reason": "length",
+    "completion_tokens": 8
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "empty",
+   "label": "empty_at_cap"
+  },
+  {
+   "reply": "",
+   "n": 12,
+   "meta": {
+    "finish_reason": "stop",
+    "completion_tokens": 0
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "empty",
+   "label": "empty_other"
+  },
+  {
+   "reply": "   ",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "empty",
+   "label": "empty_other",
+   "note": "no meta: cap unknown counts as not at cap"
+  },
+  {
+   "reply": "",
+   "n": 12,
+   "meta": {
+    "finish_reason": "length",
+    "reasoning_tokens": 8
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "empty",
+   "label": "reasoning_leak",
+   "note": "reasoning outranks empty"
+  },
+  {
+   "reply": "",
+   "n": 12,
+   "meta": {
+    "reasoning_present": true,
+    "finish_reason": "length"
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "empty",
+   "label": "reasoning_leak"
+  },
+  {
+   "reply": "7",
+   "n": 5,
+   "meta": {
+    "reasoning_present": true
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "out_of_range",
+   "label": "reasoning_leak",
+   "note": "second axis: not nested in the base"
+  },
+  {
+   "reply": "<think>The buyer should",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "reasoning_leak",
+   "note": "think tag without meta"
+  },
+  {
+   "reply": "To maximize",
+   "n": 12,
+   "meta": {
+    "reasoning_present": false,
+    "reasoning_tokens": 0,
+    "finish_reason": "length"
+   },
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "visible_reasoning_cut"
+  },
+  {
+   "reply": "... 3",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "other"
+  },
+  {
+   "reply": "$65",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "other"
+  },
+  {
+   "reply": "1e3",
+   "n": 12,
+   "meta": null,
+   "max_tokens": 8,
+   "grid": {
+    "low": 10,
+    "high": 110,
+    "step": 5
+   },
+   "base": "unparseable",
+   "label": "other"
+  }
+ ]
+}
