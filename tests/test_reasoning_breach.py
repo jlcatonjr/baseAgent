@@ -120,10 +120,10 @@ class Scripted:
         return self.M.DC._Ok('1', dict(self.meta))
 
 
-def coordinator(M, tmp, execution=V3_EXEC, profile=QWEN, pricing=True):
+def coordinator(M, tmp, execution=V3_EXEC, profile=QWEN, pricing=True, **kw):
     pr = {'input_usd_per_mtok': 0.06, 'output_usd_per_mtok': 0.24, 'max_output_tokens': 8, 'input_copies': 1,
           'overhead_tokens': 64} if pricing else None
-    co = M.R.Coordinator(str(tmp), profile, pricing=pr)
+    co = M.R.Coordinator(str(tmp), profile, pricing=pr, **kw)
     if execution is not None:
         co.record_execution(execution)
     return co
@@ -396,6 +396,90 @@ def test_other_error_receipts_keep_no_meta(M):
         recv = {'err': {'kind': kind}}
         M.DC.keep_error_meta(recv, types.SimpleNamespace(meta={'cost': 1.0}))
         assert 'meta' not in recv
+
+
+# ------------------------------------------------------------------------------------------------ fixture cohorts (AC-G1 item 5)
+NO_REASONING = {'provider': 'DeepInfra', 'model': QWEN['slug'], 'cost': 1e-07}                    # v12-style scripted meta
+V13_META = dict(NO_REASONING, reasoning_present=False, reasoning_tokens=0)                       # v13 scripted meta
+
+
+def test_a_marked_fixture_cohort_halts_on_a_reply_without_the_reasoning_fields(M, tmp_path):
+    with coordinator(M, tmp_path, execution=None, fixture_contract=M.DC.HARNESS_CONTRACT) as co:
+        assert co.reasoning_check() is True
+        assert co.state['fixture_contract']['harness_contract'] == M.DC.HARNESS_CONTRACT
+        log = calllog(M, tmp_path, co)
+        with pytest.raises(M.R.ReasoningBreach, match='reasoning_present is not reported'):
+            log.ask(Scripted(M, NO_REASONING), 'item-0', PS, PROMPT)
+        assert co.state['halt']['kind'] == 'reasoning-breach'
+        log.close()
+    with M.R.Coordinator(str(tmp_path), QWEN) as co:                                   # reopened: still halted
+        assert co.halted()
+
+
+def test_a_marked_fixture_cohort_passes_v13_replies(M, tmp_path):
+    with coordinator(M, tmp_path, execution=None, fixture_contract=M.DC.HARNESS_CONTRACT) as co:
+        log = calllog(M, tmp_path, co)
+        assert [log.ask(Scripted(M, V13_META), f'item-{i}', PS, PROMPT)[0] for i in range(3)] == ['1'] * 3
+        assert not co.halted()
+        log.close()
+    with M.R.Coordinator(str(tmp_path), QWEN) as co:                                   # the rebuild re-checks: clean
+        assert not co.halted() and co.reasoning_check() is True
+
+
+def test_an_unmarked_fixture_cohort_is_not_judged_and_is_never_re_judged(M, tmp_path):
+    with coordinator(M, tmp_path, execution=None) as co:                                # a v12-style fixture
+        assert co.reasoning_check() is False
+        log = calllog(M, tmp_path, co)
+        assert log.ask(Scripted(M, NO_REASONING), 'item-0', PS, PROMPT)[0] == '1'
+        assert log.ask(qwen_client(M, [chat_response(8)]), 'item-1', PS, PROMPT)[0] == '1'
+        assert not co.halted() and 'fixture_contract' not in co.state
+        log.close()
+    with M.R.Coordinator(str(tmp_path), QWEN) as co:                                   # reopened unmarked: not judged
+        assert not co.halted() and co.reasoning_check() is False
+    with pytest.raises(M.R.IdentityConflict, match='already recorded calls'):           # nor marked after the fact
+        M.R.Coordinator(str(tmp_path), QWEN, fixture_contract=M.DC.HARNESS_CONTRACT)
+    with M.R.Coordinator(str(tmp_path), QWEN) as co:
+        assert not co.halted() and co.state.get('fixture_contract') is None
+        co.new_cohort('the v13 switch-over')                                           # a new cohort may be marked
+        assert co.state['resolutions'][-1]['withdrawn_fixture_contract'] is None
+        co.record_fixture_contract(M.DC.HARNESS_CONTRACT)
+        assert co.reasoning_check() is True
+
+
+def test_the_marker_is_withdrawn_by_the_next_cohort_and_validated(M, tmp_path):
+    with coordinator(M, tmp_path, execution=None, fixture_contract=3) as co:
+        co.record_fixture_contract(3)                                                  # the same contract: a no-op
+        for bad in (True, 0, '3', 3.0, M.DC.HARNESS_CONTRACT + 1):
+            with pytest.raises(ValueError):
+                co.record_fixture_contract(bad)
+        co.new_cohort('next')
+        assert co.state['fixture_contract'] is None and co.reasoning_check() is False
+        assert co.state['resolutions'][-1]['withdrawn_fixture_contract']['harness_contract'] == 3
+    with pytest.raises(ValueError):
+        M.R.Coordinator(str(tmp_path / 'b'), QWEN, fixture_contract=False)
+    if M.DC.REASONING_CHECK_FROM > 1:                                                  # a pre-contract marker: off
+        with coordinator(M, tmp_path / 'old', execution=None, fixture_contract=M.DC.REASONING_CHECK_FROM - 1) as co:
+            assert co.reasoning_check() is False
+
+
+def test_the_production_path_is_keyed_on_the_execution_identity_alone(M, tmp_path):
+    with coordinator(M, tmp_path / 'v3') as co:                                        # a production cohort refuses it
+        with pytest.raises(M.R.IdentityConflict, match='production cohort'):
+            co.record_fixture_contract(M.DC.HARNESS_CONTRACT)
+        assert co.reasoning_check() is True and 'fixture_contract' not in co.state
+    with coordinator(M, tmp_path / 'v2', execution=V2_EXEC) as co:                     # a v2 production cohort stays off
+        with pytest.raises(M.R.IdentityConflict, match='production cohort'):
+            co.record_fixture_contract(M.DC.HARNESS_CONTRACT)
+        assert co.reasoning_check() is False
+    with coordinator(M, tmp_path / 'marked', execution=None, fixture_contract=3) as co:  # a marked cohort refuses one
+        for key in M.R.EXECUTION_KEYS.values():
+            with pytest.raises(M.R.IdentityConflict, match='fixture contract'):
+                co.record_execution(V2_EXEC, key=key)
+            assert co.state.get(key) is None
+    with pytest.raises(M.R.IdentityConflict, match='production cohort'):                # nor through the constructor
+        M.R.Coordinator(str(tmp_path / 'v3'), QWEN, fixture_contract=3)
+    src = (ROOT / 'experiments' / 'agenticcapital_production' / 'llm_runner.py').read_text()
+    assert "if not fixture and coord.get('fixture_contract') is not None:" in src      # the production screen refuses it
 
 
 # ------------------------------------------------------------------------------------------------ the analysis identity

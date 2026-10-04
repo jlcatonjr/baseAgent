@@ -29,7 +29,8 @@ PENDING_KEYS = ('oid', 'p', 't', 's', 'a', 'bk', 'n', 'st')   # the opportunity 
 # contract version (an integer, never a tag name): llm_runner.execution_identity records it in every execution identity,
 # so a cohort's contract is the one recorded at its screen. The per-call reasoning check applies only to cohorts whose
 # recorded contract is at least REASONING_CHECK_FROM (harness-a12-v3 and later); a cohort recorded without it (v2 and
-# earlier, and fixture cohorts, which record no execution identity) is never judged by it.
+# earlier) is never judged by it. A fixture cohort (no execution identity) is judged only when its driver recorded the
+# contract at the cohort's start (llm_runner.Coordinator.record_fixture_contract, AC-G1 item 5).
 HARNESS_CONTRACT = 3
 REASONING_CHECK_FROM = 3
 REASONING_BREACH = 'reasoning-breach'                    # the error kind; its receipt keeps the reply's meta as evidence

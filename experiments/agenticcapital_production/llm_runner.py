@@ -414,7 +414,8 @@ def _handle_journal(run):
 
 
 class Coordinator:
-    def __init__(self, out_dir, profile, call_ceiling=None, allocation_usd=None, pricing=None, amend_reason=None):
+    def __init__(self, out_dir, profile, call_ceiling=None, allocation_usd=None, pricing=None, amend_reason=None,
+                 fixture_contract=None):
         os.makedirs(out_dir, exist_ok=True)
         self.out_dir = out_dir
         self._lockf = open(os.path.join(out_dir, 'LOCK'), 'a')
@@ -468,6 +469,8 @@ class Coordinator:
         self._save()
         try:
             self._rebuild()
+            if fixture_contract is not None:                     # AC-G1 item 5: a fixture cohort's marker, at its start
+                self.record_fixture_contract(fixture_contract)
         except BaseException:
             self.close(); raise
         self.calls_recorded, self.usd_recorded = recorded_usage(out_dir)
@@ -605,14 +608,44 @@ class Coordinator:
         """P3 deliverable 6: whether the current cohort is under the reasoning contract, i.e. an execution identity
         recorded in it (the core one or the temperature-zero one) names a harness contract (decider.HARNESS_CONTRACT, a
         monotonic integer recorded by execution_identity) of at least decider.REASONING_CHECK_FROM. A cohort recorded
-        without it (harness-a12-v2 and earlier) is never judged by the check, nor is a fixture cohort (no execution
-        identity). The verdict reaches each call through decider.reasoning_scope."""
+        without it (harness-a12-v2 and earlier) is never judged by the check. A fixture cohort (no execution identity) is
+        judged when it recorded the contract at its start (FIXTURE_KEY, record_fixture_contract: AC-G1 item 5, from
+        Kevin's v13 switch-over); an unmarked fixture cohort is not. The fixture marker can only turn the check on, and it
+        never coexists with an execution identity (record_fixture_contract and record_execution refuse each other), so a
+        production cohort's verdict is its execution identity's alone. The verdict reaches each call through
+        decider.reasoning_scope."""
         with self.lock:
-            for key in EXECUTION_KEYS.values():
-                c = (self.state.get(key) or {}).get('harness_contract')
-                if isinstance(c, int) and not isinstance(c, bool) and c >= DC.REASONING_CHECK_FROM:
+            for key in tuple(EXECUTION_KEYS.values()) + (FIXTURE_KEY,):
+                if _under_contract((self.state.get(key) or {}).get('harness_contract')):
                     return True
             return False
+
+    def record_fixture_contract(self, contract):
+        """AC-G1 item 5: record, at the start of a fixture cohort, the harness contract its scripted replies are written
+        to (an integer, at most decider.HARNESS_CONTRACT; pass DC.HARNESS_CONTRACT), so that reasoning_check judges the
+        cohort's replies. Refused (IdentityConflict) in a cohort that recorded an execution identity (a production
+        cohort), in a cohort that already recorded calls without the marker (an old fixture directory reopened is never
+        re-judged: start a new cohort), and when another contract is already recorded. Recording the same contract
+        again is a no-op. The marker is withdrawn by the next cohort (_new_cohort), like the execution identities."""
+        if not (isinstance(contract, int) and not isinstance(contract, bool) and 1 <= contract <= DC.HARNESS_CONTRACT):
+            raise ValueError(f'the fixture contract must be a whole number from 1 to {DC.HARNESS_CONTRACT} '
+                             f'(decider.HARNESS_CONTRACT), not {contract!r}')
+        with self.lock:
+            have = self.state.get(FIXTURE_KEY)
+            if have is not None:
+                if have.get('harness_contract') != contract:
+                    raise IdentityConflict(f"this cohort recorded fixture contract {have.get('harness_contract')}, "
+                                           f'not {contract}')
+                return
+            if any(self.state.get(k) is not None for k in EXECUTION_KEYS.values()):
+                raise IdentityConflict('this cohort recorded an execution identity (a production cohort): a fixture '
+                                       'contract cannot be recorded in it')
+            if any(any(r.get('j') == 'req' for r in J.scan_journal(p)[0]) for p in _current_record_files(self.out_dir)):
+                raise IdentityConflict('this cohort already recorded calls without a fixture contract: it is recorded '
+                                       'only at a cohort\'s start (new_cohort starts the next one)')
+            self.state[FIXTURE_KEY] = dict(harness_contract=contract, cohort=self.state.get('cohort', 1),
+                                           wall=time.time())
+            self._save()
 
     def _expected_provider_name(self):
         for key in EXECUTION_KEYS.values():
@@ -640,6 +673,9 @@ class Coordinator:
         content hash, the expected service, the pricing recipe and the simulation identity), recorded once per
         cohort; a different one is refused (a code correction starts a new cohort: new_cohort)."""
         with self.lock:
+            if self.state.get(FIXTURE_KEY) is not None:
+                raise IdentityConflict(f'this cohort recorded a fixture contract: the {key} identity of a production '
+                                       'run cannot be recorded in it')
             if self.state.get(key) is None:
                 self.state[key] = ident; self._save()
             elif self.state[key] != ident:
@@ -895,9 +931,10 @@ class Coordinator:
                                               cohort_to=k + 1, withdrawn_plan=self.state.get('approved_plan'),
                                               withdrawn_execution=self.state.get('execution'),
                                               withdrawn_extension_execution=self.state.get('extension_execution'),
+                                              withdrawn_fixture_contract=self.state.get(FIXTURE_KEY),
                                               moved=len(moved)))
         self.state['halt'] = None; self.state['served_by'] = None; self.state['approved_plan'] = None
-        self.state['execution'] = None; self.state['extension_execution'] = None
+        self.state['execution'] = None; self.state['extension_execution'] = None; self.state[FIXTURE_KEY] = None
         self.state['cohort'] = k + 1
         self._save()
 
@@ -1124,11 +1161,14 @@ def collect_results(out_dir):
 
 # ------------------------------------------------------------------------------------------------ low-level interface
 def run_cell(profile, cell, phase, seeds, client_factory, out_dir, max_calls_per_run=J.KEEP, periods=None,
-             amend_reason=None, call_ceiling=None, allocation_usd=None, pricing=None, fixture=False, workers=1):
+             amend_reason=None, call_ceiling=None, allocation_usd=None, pricing=None, fixture=False, workers=1,
+             fixture_contract=None):
     """Run (or finish) the listed seeds of one cell for one model through a coordinator (serial when workers is 1).
     max_calls_per_run: the cap for fresh runs (KEEP means none); for a resumed run the recorded cap holds, and a
-    different value needs amend_reason. Not a production entry point: it checks no screen or plan."""
-    with Coordinator(out_dir, profile, call_ceiling, allocation_usd, pricing, amend_reason) as co:
+    different value needs amend_reason. fixture_contract: Coordinator.record_fixture_contract. Not a production entry
+    point: it checks no screen or plan."""
+    with Coordinator(out_dir, profile, call_ceiling, allocation_usd, pricing, amend_reason,
+                     fixture_contract=fixture_contract) as co:
         sts = co.run(profile, [(cell, phase, s) for s in seeds], client_factory, workers=workers,
                      max_calls_per_run=max_calls_per_run, periods=periods, amend_reason=amend_reason, fixture=fixture)
     bad = [s for s in sts if s['status'] != 'complete']
@@ -1142,11 +1182,12 @@ def interleave(seeds_by_cell, order=None):
 
 
 def run_interleaved(profile, seeds_by_cell, phase, client_factory, out_dir, order=None, workers=1, call_ceiling=None,
-                    allocation_usd=None, pricing=None, amend_reason=None, **kw):
+                    allocation_usd=None, pricing=None, amend_reason=None, fixture_contract=None, **kw):
     """Runs started in the fixed interleaved order of Part B (run 1 of each cell, then run 2 of each, ...), by
-    `workers` threads under one coordinator."""
+    `workers` threads under one coordinator. fixture_contract: Coordinator.record_fixture_contract."""
     tasks = [(c, phase, s) for c, s in interleave(seeds_by_cell, order)]
-    with Coordinator(out_dir, profile, call_ceiling, allocation_usd, pricing, amend_reason) as co:
+    with Coordinator(out_dir, profile, call_ceiling, allocation_usd, pricing, amend_reason,
+                     fixture_contract=fixture_contract) as co:
         sts = co.run(profile, tasks, client_factory, workers=workers, amend_reason=amend_reason, **kw)
     bad = [s for s in sts if s['status'] != 'complete']
     return bad[0] if bad else dict(status='complete', phase=phase)
@@ -1214,6 +1255,14 @@ def recompute_labels(record_path, condition=None, labels_path=None):
 
 
 EXECUTION_KEYS = {'core': 'execution', 't0': 'extension_execution'}   # where each condition's execution identity is kept
+# AC-G1 item 5: where a fixture cohort's harness contract is kept (Coordinator.record_fixture_contract); never alongside an
+# execution identity.
+FIXTURE_KEY = 'fixture_contract'
+
+
+def _under_contract(c):
+    """Whether a recorded harness contract is one the reasoning check applies to (an integer, never a bool or string)."""
+    return isinstance(c, int) and not isinstance(c, bool) and c >= DC.REASONING_CHECK_FROM
 # K13: the t0 key's name 'extension_execution' is kept ON PURPOSE. It is part of the MODEL_STATE.json format (written by
 # every coordinator since round 7, read by analyze_directory and withdrawn by _new_cohort), so renaming it would orphan
 # recorded directories; it now holds the robustness cells' (temperature-zero) execution identity (R34).
@@ -1460,6 +1509,9 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
                                   '(close_t0_screen); a new screen needs a new cohort')
     fixture = offline_client is not None
     refuse_production_fixture(offline_client)                    # F1
+    if not fixture and coord.get('fixture_contract') is not None:
+        raise IdentityConflict('a fixture contract is recorded only by a fixture (offline) screen; a production screen '
+                               'records the contract in its execution identity')
     ident = None
     if fixture:
         client = offline_client
