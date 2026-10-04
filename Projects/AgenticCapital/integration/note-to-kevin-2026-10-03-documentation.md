@@ -1,3 +1,6 @@
+> **SUPERSEDED, do not send.** At Jim's choice this notice was folded, unchanged, into §1 of the combined email
+> `message-to-kevin-2026-10-04-combined.md` (baseagent-a0, 4 Oct 2026). Send that file instead. Kept for the record.
+
 **Subject:** `harness-a12-v3`: what the providers document, a correction, and how we're proceeding (object by Tuesday 6 October)
 
 *Draft for Jim to send. Prepared by baseagent-6d on 3 October, after Kevin's answers to the eight decisions
