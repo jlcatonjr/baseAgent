@@ -52,6 +52,11 @@ const RES = SUB ? resolveSubstrate(SUB) : null;
 const KIND = RES ? RES.kind : null;
 const DISPATCH = Object.hasOwn(LEGACY_ANALYSIS_ID, SUB ?? "") ? LEGACY_ANALYSIS_ID[SUB] : SUB;   // own keys only
 const RUNNER = flag("runner", "node");     // wasm-cmd only: node | wasmtime
+// wasm-cmd under wasmtime: the engine's wall-clock -W timeout must outlast a LIVE cell (400 LLM calls take minutes;
+// the pinned 120 s default is sized for stub certification). Default 3300 s, inside paid_schelling's 3600 s per-cell
+// watchdog, so the watchdog stays the outer bound. Found 2026-10-03: the 120 s timeout interrupted live cells mid-ask.
+const WASMTIME_TIMEOUT = flag("wasmtime-timeout", "3300s");
+if (!/^\d+(ms|s)$/.test(WASMTIME_TIMEOUT)) { console.error(`--wasmtime-timeout must be <n>s or <n>ms, not ${WASMTIME_TIMEOUT}`); process.exit(2); }
 if (KIND === "wasm-cmd" || KIND === "wasm-inguest") {
   const refuse = (msg) => { console.log(JSON.stringify({ substrate: SUB, seam: SEAM, substrate_kind: KIND, error: msg, calls: 0, cost: 0, unsettled: 0 })); process.exit(2); };
   if (SEAM === "dga") refuse(`seam dga on ${KIND} substrates is deferred (not wired; no certified dga leg) — use a native or wasm-actuator substrate`);
@@ -244,7 +249,7 @@ async function runCmd(spec) {
   let bin, argv;
   if (RUNNER === "wasmtime") {
     const { wasmtimeInvocation } = await import(pathToFileURL(resolve(HERE, "wasmtime_cmd_runner.mjs")).href);
-    ({ bin, argv } = wasmtimeInvocation(wasm, tail));
+    ({ bin, argv } = wasmtimeInvocation(wasm, tail, { timeout: WASMTIME_TIMEOUT }));
   } else { bin = process.execPath; argv = [resolve(HERE, "wasi_cmd_runner.mjs"), wasm, ...tail]; }
   const r = await na.runNativeAugmented(bin, argv, backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
   return { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
