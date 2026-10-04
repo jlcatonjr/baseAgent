@@ -1,3 +1,5 @@
+**SUPERSEDED 4 October by `message-to-kevin-2026-10-04-combined.md`. Do not send this draft.**
+
 **Subject:** Report #18 released; thanks for v3.1; WebAssembly status
 
 *Draft for Jim to send, rewritten at about 19:45 EDT on 2 October. The earlier draft, which Kevin's re-pin and v3.1
