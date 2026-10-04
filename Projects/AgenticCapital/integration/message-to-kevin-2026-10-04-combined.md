@@ -129,7 +129,9 @@ The full progress table is `Projects/LLMWorkflowReliabilityABM/wasm-remediation-
 ## 4. What else is under way here
 
 - **Experiment 1's next tag** (`harness-a12-v3`): your eight decisions are being applied.
-  - The live preflight at both temperatures has run.
+  - The live preflight passed today. All six roster and reserve chat models passed at both temperatures, with zero
+    reasoning tokens by the providers' own counts, and with the providers and model strings exact. Six calls hit
+    DeepInfra rate limits, a capacity matter; $0.005 in all.
   - `finish_reason` is recorded on every chat reply that reports one.
   - The tag waits for your answer in §1.
 - **WebAssembly:**
