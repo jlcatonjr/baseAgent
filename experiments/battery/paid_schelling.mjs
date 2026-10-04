@@ -38,7 +38,8 @@
 //   <out>.charges-fallback.jsonl) is printed as a breakdown at start and counts toward --cap: a live pool whose prior
 //   charges are already >= --cap is refused (exit 2) before any cell, and dispatch uses prior + actual + charged +
 //   inflight + U(next) <= CAP. Unparseable lines in either file (spend unknown) are reported, not counted.
-//   (Before 1(a) prior spend was reported but not counted.)
+//   (Before 1(a) prior spend was reported but not counted.) A wave-level spend reconciliation (prior_spend.mjs,
+//   reconcile_spend.mjs) is printed at start but never lowers this pool's own prior; launch_wave applies it via --cap.
 //   A live cell without a usable result gets the row: error, cost 0 with cost_status "unknown" (its real spend was not
 //   observed), and charged_upper_bound U with charge_basis. Its error row is never "done", so resume re-runs it.
 //   An orphaned curl of a killed child can still complete one billed call; that call is inside the cell's percell x
@@ -76,7 +77,7 @@ import { SUBSTRATES as KNOWN_SUBS, SUBSTRATE_ALIASES, resolveSubstrate, canonica
          isRetiredFromDefault, RETIRED_NOTE } from "./substrate_keys.mjs";
 import { STUB_ENV, STUB_KINDS } from "./stub_backend.mjs";
 import { BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
-import { priorSpend, fmtSpend } from "./prior_spend.mjs";
+import { priorSpend, fmtSpend, findWaveReconciliation, fmtRecon } from "./prior_spend.mjs";
 import { KEY_NAME_RE, scrubEnv, makePosNum } from "./env_safety.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -265,6 +266,12 @@ if (STUB === null) {
   console.log(`  pool-level cap (list-price USD): per-cell upper bound U = percell x maxCallReserveUSD(model, ${MAX_BODY_BYTES} B): `
     + MODELS.map((m) => `${m} $${UPPER[m].toFixed(6)}`).join(", "));
   console.log(`  prior charges in --out (counted toward --cap): ${fmtSpend(PRIOR)}; remaining under the cap $${(CAP - prior).toFixed(4)}`);
+  // A wave-level spend reconciliation (prior_spend.mjs) is REPORTED, never applied to this pool's prior: the full
+  // recorded figure above counts here (conservative when run alone); under launch_wave, --cap already carries the
+  // reconciled wave remainder (--cap = this pool's full prior + cap - reconciled wave total).
+  const WR = findWaveReconciliation(OUT);
+  if (WR) console.log(`  wave ${WR.w ? fmtRecon(WR.w, { scope: "covered pools only" }) : `spend reconciliation: ${WR.note}`} — NOT applied to this pool's prior `
+    + `(the full figure counts here; launch_wave's --cap carries the reconciled wave remainder)`);
 }
 
 // A5: a failed append must not crash the pool (orphaning running children uncharged): the charge stays booked in memory,

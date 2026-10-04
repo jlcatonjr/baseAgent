@@ -36,6 +36,9 @@ function readKey() {   // call only through liveKey(): importing this module mus
   if (process.env[ALLOW_ENV_KEY_ENV] === "1" && process.env.OPENROUTER_API_KEY) return process.env.OPENROUTER_API_KEY;
   throw new Error(`no OpenRouter key in ${resolve(ROOT, ".env")} (openrouter_API_KEY=...); the environment is used only with ${ALLOW_ENV_KEY_ENV}=1`);
 }
+// The same reader, for reconcile_spend.mjs's single key-info GET (additive export, 2026-10-04: no request here changes).
+// Never log its result; pass it to curl only via `--config -` on stdin, as postJSON does.
+export const readOpenRouterKey = () => readKey();
 
 // Shared spend/limit ledger. capUSD is a HARD stop; perCellCap limits calls within one cell.
 // `deniedKind` records WHY a call was refused (global-cap / per-cell-cap / backend-unavailable / error) —

@@ -13,6 +13,9 @@
 //     --cap = (that pool's prior) + (wave cap - wave total). paid_schelling counts its own prior toward --cap (step
 //     1(a)), so after the pool: wave total <= wave cap. When nothing remains, the wave stops.
 //   - resume = re-run the same command: each pool skips its done cells and every prior charge still counts.
+//   - spend reconciliation (prior_spend.mjs; reconcile_spend.mjs writes it): a valid <out_root>/spend-reconciliation.jsonl
+//     record replaces the charges of the rows it covers by its provider-observed upper bound in the WAVE total; the
+//     pool's --cap is then (pool's full prior) + (cap - reconciled wave total). --plan prints the counted spend.
 //   POOL ORDER (H2): manifest parts[] in order, and within a part its blocks[] in order. For lean-2026-10: main/
 //   schelling-contentless, main/schelling-informed, main/sugarscape-contentless, main/sugarscape-informed, main/zi-informed,
 //   r1min/sugarscape-informed, r1min/zi-informed. If the wave cap binds, the LATER pools are starved first: main/zi-informed
@@ -78,7 +81,7 @@ import { fileURLToPath } from "node:url";
 import { SUBSTRATES, resolveSubstrate, accuracySource, accuracyBasis } from "./substrate_keys.mjs";
 import { BATTERY_MODELS } from "./openrouter_backend.mjs";
 import { ACCURACY_KIND } from "../../wasm/demo/decision-accuracy.mjs";
-import { priorSpend, fmtSpend } from "./prior_spend.mjs";
+import { priorSpend, fmtSpend, waveSpend as waveSpendOf, fmtRecon } from "./prior_spend.mjs";
 import { resolveWasmtime } from "./wasmtime_cmd_runner.mjs";
 import { keyNamedVars, scrubEnv, makePosNum } from "./env_safety.mjs";
 
@@ -159,6 +162,12 @@ if (MODE === "plan") {
     + `concurrency ${CONC}; cap $${CAP}; ${WAVE_SUBS.length} substrates`);
   say("  pools in run order (parts[] then blocks[]); if the wave cap binds, the LAST pools are starved first:");
   WAVE.pools.forEach((p, k) => say(`  ${String(k + 1).padStart(2)}. ${p.out.padEnd(30)} seam=${p.seam}${p.contentless ? " --contentless" : ""}  ${p.substrates.length} subs x ${p.models.length} models x ${p.seeds} seeds = ${p.cells}`));
+  {   // read-only: the spend a live resume would count (prior_spend.mjs waveSpend, with any spend reconciliation)
+    const root = resolve(ROOT, flag("out-root", M.out_root)), w = waveSpendOf(root, WAVE.pools.map((p) => p.out));
+    say(`  wave spend counted on resume (${relative(ROOT, root) || root}): $${w.total.toFixed(4)} of cap $${CAP}`
+      + `${w.unparsed ? `; ${w.unparsed} UNPARSEABLE line(s): a live resume STOPS` : ""}`);
+    say(`  ${fmtRecon(w)}`);
+  }
   say(JSON.stringify({ wave_id: M.wave_id, cells: WAVE.cells.length, pools: WAVE.pools.map(({ out, cells }) => ({ out, cells })), substrates: WAVE_SUBS }));
   process.exit(0);
 }
@@ -475,6 +484,14 @@ for (const sig of Object.keys(SIG_EXIT)) process.on(sig, () => {
 process.on("exit", () => { if (!WAVE_LOCK_HELD) return; WAVE_LOCK_HELD = false;
   try { if (readFileSync(WAVE_LOCK, "utf8") === WAVE_LOCK_TEXT) rmSync(WAVE_LOCK, { force: true }); } catch {} });
 
+// Wave spend (prior_spend.mjs waveSpend): every pool's recorded charges, with a valid spend reconciliation applied
+// (observed upper bound + rows after its covered prefixes); an invalid one is ignored (everything counts).
+const waveSpend = () => waveSpendOf(OUT_ROOT, WAVE.pools.map((p) => p.out));
+{ const w = waveSpend();
+  runManifest.spend_reconciliation = { status: w.recon.status, why: w.recon.why, record_ts: w.recon.record ? w.recon.record.ts ?? null : null,
+    counted_usd: +w.total.toFixed(6), unreconciled_usd: +w.unreconciled.toFixed(6) };
+  say(`  wave spend at start: $${w.total.toFixed(4)} of cap $${CAP}; ${fmtRecon(w)}`); }
+
 // ---- pools ------------------------------------------------------------------------------------------------------------
 const pickSubs = FILTER_SUBS ? new Set(FILTER_SUBS.split(",")) : null, pickBlocks = FILTER_BLOCKS ? new Set(FILTER_BLOCKS.split(",")) : null;
 const POOLS = WAVE.pools.filter((p) => !pickBlocks || pickBlocks.has(p.block))
@@ -517,7 +534,6 @@ say(`  run manifest: ${RM}`);
 if (LIVE && process.env.BATTERY_WAVE_TEST_NO_SPAWN === "1") { say("TEST HOOK BATTERY_WAVE_TEST_NO_SPAWN=1: gates passed; no pool spawned"); process.exit(0); }
 
 // ---- run the pools one at a time --------------------------------------------------------------------------------------
-const waveSpend = () => { let t = 0, unparsed = 0; for (const p of WAVE.pools) { const s = priorSpend(join(OUT_ROOT, p.out)); t += s.total; unparsed += s.unparsed; } return { total: t, unparsed }; };
 const runPool = (args) => new Promise((res) => {
   current = spawn(NODE[0], [...NODE[1], ...args], { cwd: ROOT, env: childEnv, stdio: "inherit" });
   current.on("error", (e) => { current = null; res({ code: -1, err: String(e) }); });
@@ -531,8 +547,11 @@ for (const p of POOLS) {
   if (LIVE) {
     const w = waveSpend(), mine = priorSpend(join(OUT_ROOT, p.out));
     if (w.unparsed) { say(`launch_wave: STOP — ${w.unparsed} unparseable line(s) in the wave's runs/fallback files (spend unknown); inspect before resuming`); break; }
+    // The pool's --cap = its FULL recorded prior (paid_schelling counts that, never the reconciled figure) + the wave
+    // remainder (reconciled): the pool's allowance is exactly the reconciled remainder.
     const remaining = CAP - w.total;
-    say(`\n== pool ${p.out}: wave spend so far $${w.total.toFixed(4)} of cap $${CAP}; this --out: ${fmtSpend(mine)}`);
+    say(`\n== pool ${p.out}: wave spend so far $${w.total.toFixed(4)} of cap $${CAP}`
+      + `${w.recon.status === "valid" ? ` (reconciled; unreconciled $${w.unreconciled.toFixed(4)})` : ""}; this --out: ${fmtSpend(mine)}`);
     if (remaining <= 0) { say(`launch_wave: wave cap $${CAP} reached; stopping before ${p.out}`); break; }
     cap = +(mine.total + remaining).toFixed(8);
   } else say(`\n== stub pool ${p.out}: seeds 0..${seeds - 1} (${p.substrates.length} subs x ${p.models.length} models)`);
@@ -541,7 +560,7 @@ for (const p of POOLS) {
   if (r.code !== 0) { say(`launch_wave: pool ${p.out} exited ${r.code}${r.signal ? " " + r.signal : ""}; stopping the wave`); break; }
 }
 runManifest.results = results; runManifest.finished = new Date().toISOString();
-if (LIVE) runManifest.wave_spend_usd = +waveSpend().total.toFixed(6);
+if (LIVE) { const w = waveSpend(); runManifest.wave_spend_usd = +w.total.toFixed(6); runManifest.wave_spend_unreconciled_usd = +w.unreconciled.toFixed(6); }
 
 // ---- dry-run: check every row --------------------------------------------------------------------------------------
 let exitCode = results.length === POOLS.length && results.every((r) => r.code === 0) && !interrupted ? 0 : 1;
