@@ -66,7 +66,7 @@
       },
       "params_digest": "f9ac5619ea6b3897f21003840294e8ca1ae51f669ecbf380b3d4a857a86fa8fa",
       "context_digest": "730eba84b49c151d3ad07c5b991365990de2ef8bd7d9d4aac1319e0efd9f3956",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "llama-3.1-8b",
@@ -95,7 +95,7 @@
       },
       "params_digest": "f3f1a9f6394ad9ff3c2e02016aed3346e2f63298910c5e3baf408f652b7e3764",
       "context_digest": "730eba84b49c151d3ad07c5b991365990de2ef8bd7d9d4aac1319e0efd9f3956",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "mistral-nemo",
@@ -124,7 +124,7 @@
       },
       "params_digest": "7a25ed42f5275a11d7fc700a0bb32b8254175a09d348e9a7d588890879a4a80e",
       "context_digest": "6f5ce919da8684411f3ee227fa9eb96badc4319a064914264b155c083b1dbfe1",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "mistral-nemo",
@@ -153,7 +153,7 @@
       },
       "params_digest": "0b42090eeaee5e4785907a12a55d6fbc38fe92faed32324207b7990cd4a416f4",
       "context_digest": "6f5ce919da8684411f3ee227fa9eb96badc4319a064914264b155c083b1dbfe1",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "mistral-small-3.2-24b-instruct",
@@ -182,7 +182,7 @@
       },
       "params_digest": "60554882c4c58dbe0964468fab639e98e523463218ce18eee4ad2d08fe79b4bf",
       "context_digest": "8cf952e60a2361565a3f680d9fb7ab40a2f34c8d1b4ee70c7c3058b968c37c4d",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "mistral-small-3.2-24b-instruct",
@@ -211,7 +211,7 @@
       },
       "params_digest": "f823e7b9b43bf04cedd002e6c3e2b8dec0da774cccd75613a7bdf98cd4250604",
       "context_digest": "8cf952e60a2361565a3f680d9fb7ab40a2f34c8d1b4ee70c7c3058b968c37c4d",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "gpt-4o-mini",

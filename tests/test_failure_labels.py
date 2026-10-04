@@ -22,6 +22,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -273,6 +274,17 @@ def test_the_runner_writes_the_labels_file_under_the_screen_result_prefix_and_ne
     assert 'FL.' not in run                                           # only through the non-fatal writer
     assert 'screen_labels_path(out_dir, condition)' in ast.unparse(_runner_function('write_screen_labels'))
     assert 'recompute_labels' in src
+
+
+def test_grid_is_the_runners_screen_grid():
+    """GRID is the price grid the runner hands the labeller: llm_runner._screen_grid() (compiled from its source, since
+    llm_runner refuses to import without the simulation) over the configuration ac_sim loads (its CONFIG_PATH)."""
+    m = re.search(r"CONFIG_PATH = os\.path\.join\(ROOT, 'config', '([^']+\.json)'\)", AC_SIM.read_text())
+    assert m, 'ac_sim.py no longer names its configuration the expected way'
+    cfg = json.loads((AC_SIM.parents[1] / 'config' / m.group(1)).read_text())
+    ns = {'S': type('S', (), {'CFG': cfg})}
+    exec(compile(ast.Module(body=[_runner_function('_screen_grid')], type_ignores=[]), str(RUNNER), 'exec'), ns)
+    assert ns['_screen_grid']() == GRID
 
 
 def _labels_writer(screen_labels, write_atomic):

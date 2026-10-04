@@ -155,8 +155,7 @@ def label(reply, n, meta=None, max_tokens=8, grid=None, max_index=MAX_INDEX):
 # ------------------------------------------------------------------------------------------------ the screen's file
 def labeller_sha():
     """The sha256 of this module's file, recorded in every labels file."""
-    with open(os.path.abspath(__file__), 'rb') as f:
-        return hashlib.sha256(f.read()).hexdigest()
+    return _sha(__file__)
 
 
 def _sha(path):

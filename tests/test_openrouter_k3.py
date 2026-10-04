@@ -3,7 +3,8 @@ augment/backends/openrouter.py — F1 prices, F2 invalid usage, F3 Jev replies o
 
 Each finding has a test that fails at `harness-a12-v1` and passes now; well-formed replies keep a `meta` that is
 byte-identical to the tag's (checked against the tag's own module, loaded from git) plus exactly the two K1
-digests `params_digest` and `context_digest`."""
+digests `params_digest` and `context_digest`, and, for a chat reply, the harness-a12-v3 fields: `finish_reason` and
+`native_finish_reason` when reported, and `reasoning_present` always (a Jev reply carries none of them)."""
 import copy
 import importlib.util
 import json

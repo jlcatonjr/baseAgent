@@ -124,7 +124,8 @@ class CallLog:
             self.f.write(req)
             t0 = time.time()
             try:
-                with DC.call_identity(client, self.aid, 0, rid), DC.reasoning_scope(self.gate):   # R15; P3 deliv. 6
+                # R15; P3 deliverable 6
+                with DC.call_identity(client, self.aid, 0, rid), DC.reasoning_scope(self.gate):
                     res = client.ask(self.aid, key, ps, text)
             except Exception as exc:                        # noqa: BLE001  (transport failure: infrastructure)
                 res = None; err = {'kind': 'exception', 'detail': type(exc).__name__, 'rid': rid}

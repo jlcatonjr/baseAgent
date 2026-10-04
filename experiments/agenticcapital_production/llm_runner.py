@@ -353,7 +353,7 @@ def _settle_receipt(pricing, reserve, recv):
     if 'err' in recv and recv['err'].get('kind') == 'invalid-usage':
         return reserve, 'invalid'                                      # caught by the mediated client (round 7; K12 (f))
     if 'err' in recv and recv['err'].get('kind') == DC.REASONING_BREACH:
-        return reserve, 'reservation'                                  # P3 d6: billed; its kept meta settled it above if it could
+        return reserve, 'reservation'          # P3 deliverable 6: billed; its kept meta settled it above if it could
     if 'err' in recv and recv['err'].get('kind') in J.MEDIATION_DENIALS:
         return 0.0, 'denied'                                           # denied before the provider was reached
     return reserve, 'reservation'
@@ -466,6 +466,7 @@ class Coordinator:
             st.setdefault(k, v)
         self.state = st
         self.pinned = 'jev_instruction' not in profile                # the chat backend pins its provider; Jev cannot
+        self._manifest = None                                         # the uniformity manifest, loaded on first use
         self._save()
         try:
             self._rebuild()
@@ -539,7 +540,8 @@ class Coordinator:
         revs = self.state.get('pricing_revisions') or []
         expected = (self.state.get('execution') or {}).get('expected_service')
         current = set(_current_record_files(self.out_dir))
-        check_reasoning = self.reasoning_check()          # P3 d6: only a cohort recorded under the reasoning contract
+        # P3 deliverable 6: only a cohort recorded under the reasoning contract
+        check_reasoning = self.reasoning_check()
         pairs, problems = [], []
         for p in _record_files(self.out_dir):
             recs, _, _ = J.scan_journal(p)
@@ -659,14 +661,13 @@ class Coordinator:
         contract, or None. The caller decides whether the cohort is under it; Jev (an unpinned backend) is exempt."""
         if not self.pinned or 'err' in recv:
             return None
-        if not hasattr(self, '_manifest_cache'):
-            self._manifest_cache = []
+        return DC.reasoning_breach(recv.get('meta'),
+                                   DC.provider_reports_tokens(self._load_manifest, self._expected_provider_name()))
 
-        def load():
-            if not self._manifest_cache:
-                self._manifest_cache.append(CF.load())
-            return self._manifest_cache[0]
-        return DC.reasoning_breach(recv.get('meta'), DC.provider_reports_tokens(load, self._expected_provider_name()))
+    def _load_manifest(self):
+        if self._manifest is None:
+            self._manifest = CF.load()
+        return self._manifest
 
     def record_execution(self, ident, key='execution'):
         """The model's execution identity (the frozen profile, the backend's effective settings, the snapshot's
@@ -2244,4 +2245,4 @@ def execution_identity(profile):
                                                              | set(names[1:])),
                                   'model_aliases': sorted(al['model'].get(frozen['slug'], []))},
                 pricing=pricing_for(frozen), code_sha=code_sha(),
-                harness_contract=DC.HARNESS_CONTRACT)          # P3 d6: the cohort's reasoning contract (reasoning_check)
+                harness_contract=DC.HARNESS_CONTRACT)   # P3 deliverable 6: the cohort's reasoning contract

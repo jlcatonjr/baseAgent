@@ -91,8 +91,12 @@ Spend control (enforced in code BEFORE every transport attempt; retries included
 
 Recorded per call: k2's META_FIELDS plus `finish_reason`, `native_finish_reason`, `reasoning_present`,
 `generation_id` (as reported by the backend's meta; an unreported field is absent) and `reasoning_tokens_reported`
-(explicit bool), plus text-free derived facts of the raw response, and `would_breach` (informational, EVERY profile):
-reasoning_tokens > 0, or reasoning_present not false, or reasoning_tokens unreported -- what the v3 halt would see.
+(explicit bool), plus text-free derived facts of the raw response, and `would_breach` (INFORMATIONAL only, on EVERY
+profile; it never halts this run): reasoning_tokens > 0, or reasoning_present not false, or reasoning_tokens
+unreported. It is an upper bound on the v3 halt, not the halt itself: the real check
+(`experiments.agenticcapital_production.decider.reasoning_breach`) treats an unreported reasoning_tokens as a breach
+only after consulting the manifest's `reasoning_reporting` table first (a provider whose row says it does not report
+the count is not halted for its absence).
 Model checks (reported in the summary; they never halt the run): `model_exact` -- the reported model equals the
 slug EXACTLY -- only for the slugs in `STRICT_MODEL` (#19-R3: qwen must be `qwen/qwen3-30b-a3b-instruct-2507`); for
 every other slug `model_reported` (status `info`) lists the reported names beside the slug and the snapshot's
@@ -114,8 +118,8 @@ import os
 import pathlib
 import re
 import socket
-import sys
 import subprocess
+import sys
 import time
 import urllib.parse
 from typing import Callable, Optional

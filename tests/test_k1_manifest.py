@@ -19,18 +19,17 @@ HAIKU = "anthropic/claude-haiku-4.5"
 HAIKU_FILE = "anthropic__claude-haiku-4.5.endpoints.json"
 
 
-# The policy pin covers BOTH policy blocks, `allowed_exceptions` and `reasoning_reporting` (UM.POLICY_BLOCKS,
-# UM.policy_object; @security's AC-G1 conditions). P3 step 10 (harness-a12-v3) staged rows pending AC-G1; step 13b
-# applied AC-G1 (Kevin Vallier, 3 Oct 2026) and AC-G1b option (b) (Jim Caton, 4 Oct 2026), so no "pending"
-# placeholder remains and the committed manifest passes under its own policy sha256 (CANDIDATE). The code-reviewed
-# pin (PIN) is re-pinned only after @security reviews the blocks (step 13d): until then test_committed_manifest_passes,
-# test_the_pin_equals_the_committed_policy and the api_lite manifest runner tests are expected to fail.
+# The policy pin (PIN, experiments/harness/uniformity_policy_pin.py) covers the three policy blocks,
+# `allowed_exceptions`, `reasoning_reporting` and `provider_fixed` (UM.POLICY_BLOCKS, UM.policy_object). The committed
+# manifest carries no "pending" placeholder (AC-G1, Kevin Vallier, 3 Oct 2026; AC-G1b option (b), Jim Caton, 4 Oct
+# 2026), and it passes under PIN with no failure at all. PIN changes only with the operator's approval and an
+# @security review of all three blocks; until a policy edit is re-pinned that way, test_committed_manifest_passes,
+# test_the_pin_equals_the_committed_policy and the api_lite manifest runner tests fail (fail-closed, by design).
 #
 # The mechanism tests run on a FIXTURE: the committed manifest with any "pending" placeholder replaced by a real-name
-# approver (`approved`; a no-op since step 13b, kept so a future staged row is handled the same way), checked under
-# that fixture's own pin (FIXTURE_PIN).
+# approver (`approved`; a no-op today, kept so a future staged row is handled the same way), checked under that
+# fixture's own pin (FIXTURE_PIN).
 COMMITTED = json.loads(MANIFEST_PATH.read_text())
-CANDIDATE = UM.policy_sha256(COMMITTED)
 AS_IF_APPROVED = "Kevin, Jim (test fixture: as if AC-G1 approved)"
 
 
@@ -43,7 +42,7 @@ def approved(m):
     pol = m.get("allowed_exceptions")
     if isinstance(pol, dict):
         if pend(pol.get("approver")):
-            pol["approver"] = "Jim (2026-09-30: R12, R17, R18, R20); " + AS_IF_APPROVED
+            pol["approver"] = "Jim (2026-09-30: R12, R17, R20); " + AS_IF_APPROVED
         for r in pol.get("rules", []):
             if pend(r.get("decision")):
                 r["decision"] = AS_IF_APPROVED
@@ -97,7 +96,7 @@ EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "c
 
 
 def test_committed_manifest_passes():
-    """The real gate: RED until the policy pin is re-approved after @security review (P3 step 13d)."""
+    """The real gate: the committed manifest passes under the code-reviewed pin, with no failure at all."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
     assert v == {"ok": True, "failures": [], "entries": 20}
 
@@ -107,18 +106,6 @@ def test_the_fixture_passes_as_if_the_policy_were_approved():
     assert v == {"ok": True, "failures": [], "entries": 20}
 
 
-CASCADE = ("no policy exception is allowed for", "is neither sent, nor provider-fixed with a source, nor a policy "
-           "exception", "provider_names must be a non-empty subset of")
-
-
-def test_under_the_candidate_pin_the_committed_manifest_passes():
-    """P3 step 13b: with AC-G1 and AC-G1b applied, the committed manifest passes under its own policy sha256 with no
-    failure at all; only the re-pin (step 13d, after @security review) is outstanding."""
-    assert U.check_manifest(MANIFEST_PATH, approved_policy_sha256=CANDIDATE) == {"ok": True, "failures": [],
-                                                                                   "entries": 20}
-    assert COMMITTED == FIXTURE                                       # no "pending" placeholder is left
-
-
 def test_no_honoured_row_reads_pending(committed):
     pend = lambda v: isinstance(v, str) and "pending" in v.lower()
     pol = committed["allowed_exceptions"]
@@ -126,24 +113,13 @@ def test_no_honoured_row_reads_pending(committed):
     for key, field in (("policy_exceptions", "approver"), ("provider_fixed", "approver"),
                        ("reasoning_reporting", "approver"), ("modeler_blessing", "blessed_by")):
         assert not any(pend(r.get(field)) for r in committed.get(key, [])), key
-
-
-def test_under_the_current_pin_only_the_pin_and_the_pending_approvals_fail():
-    """Every failure under the committed pin is the pin mismatch or its fail-closed cascade (no pending approval is
-    left since step 13b)."""
-    fs = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)["failures"]
-    if CANDIDATE == PIN:
-        assert not has(fs, "differs from the approved policy pin")
-    else:
-        assert sum("differs from the approved policy pin" in f for f in fs) == 1
-    rest = [f for f in fs if "differs from the approved policy pin" not in f]
-    assert not has(fs, "is not yet approved")
-    assert all(any(c in f for c in CASCADE) for f in rest)
+    assert committed == FIXTURE                                       # so the fixture is the committed manifest
 
 
 # ------------------------------------------------------------------------------------------ B2: the policy pin
 def test_the_pin_equals_the_committed_policy(committed):
-    """RED until the step 13d re-pin: the pin must equal the sha256 of BOTH committed policy blocks."""
+    """The pin equals the sha256 of the three committed policy blocks (allowed_exceptions, reasoning_reporting,
+    provider_fixed)."""
     assert UM.policy_sha256(committed) == PIN
     blocks = {"allowed_exceptions": committed["allowed_exceptions"],
               "reasoning_reporting": committed["reasoning_reporting"], "provider_fixed": committed["provider_fixed"]}
