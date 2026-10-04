@@ -67,10 +67,10 @@ def _approve_placeholders(m):
 
 @pytest.fixture()
 def as_if_approved(monkeypatch, view_file):
-    """P3 step 10 staged rows pending AC-G1: their approvers still read "pending" (check_manifest: "not yet
-    approved") and the committed pin (over allowed_exceptions + reasoning_reporting) does not match, so --live aborts
-    on check_manifest (the intended gate). The --live mechanism tests run as if AC-G1 had approved the rows and
-    re-pinned: the view's placeholders are replaced by a real-name approver and the pin is the view's own."""
+    """Until the policy pin is re-approved (P3 step 13d, after @security review of the AC-G1/AC-G1b blocks applied in
+    step 13b) the committed pin (over allowed_exceptions + reasoning_reporting) does not match, so --live aborts on
+    check_manifest (the intended gate). The --live mechanism tests run as if re-pinned: any "pending" placeholder
+    (none since step 13b) is replaced by a real-name approver and the pin is the view's own."""
     view_file.write_text(json.dumps(_approve_placeholders(M.U.load_manifest(view_file))))
     monkeypatch.setattr(M, "APPROVED_POLICY_SHA256", UM.policy_sha256(M.U.load_manifest(view_file)))
 

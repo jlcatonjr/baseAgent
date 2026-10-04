@@ -20,15 +20,15 @@ HAIKU_FILE = "anthropic__claude-haiku-4.5.endpoints.json"
 
 
 # The policy pin covers BOTH policy blocks, `allowed_exceptions` and `reasoning_reporting` (UM.POLICY_BLOCKS,
-# UM.policy_object; @security's AC-G1 conditions). P3 step 10 (harness-a12-v3) staged rows that await AC-G1: their
-# approvers (and the new rules' decisions) still read "pending", which check_manifest refuses as "not yet approved",
-# and the committed blocks' sha256 (CANDIDATE) differs from the code-reviewed pin (PIN). Both gates stay RED until
-# AC-G1 replaces the placeholders and re-pins (test_committed_manifest_passes, test_the_pin_equals_the_committed_policy
-# and the api_lite manifest runner tests are expected to fail until then).
+# UM.policy_object; @security's AC-G1 conditions). P3 step 10 (harness-a12-v3) staged rows pending AC-G1; step 13b
+# applied AC-G1 (Kevin Vallier, 3 Oct 2026) and AC-G1b option (b) (Jim Caton, 4 Oct 2026), so no "pending"
+# placeholder remains and the committed manifest passes under its own policy sha256 (CANDIDATE). The code-reviewed
+# pin (PIN) is re-pinned only after @security reviews the blocks (step 13d): until then test_committed_manifest_passes,
+# test_the_pin_equals_the_committed_policy and the api_lite manifest runner tests are expected to fail.
 #
-# The mechanism tests therefore run on a FIXTURE: the committed manifest with every "pending" placeholder replaced by
-# a real-name approver (`approved`), checked under that fixture's own pin (FIXTURE_PIN), i.e. AS IF AC-G1 had
-# approved the staged rows unchanged. Tests about the committed placeholders use the `committed` fixture.
+# The mechanism tests run on a FIXTURE: the committed manifest with any "pending" placeholder replaced by a real-name
+# approver (`approved`; a no-op since step 13b, kept so a future staged row is handled the same way), checked under
+# that fixture's own pin (FIXTURE_PIN).
 COMMITTED = json.loads(MANIFEST_PATH.read_text())
 CANDIDATE = UM.policy_sha256(COMMITTED)
 AS_IF_APPROVED = "Kevin, Jim (test fixture: as if AC-G1 approved)"
@@ -89,7 +89,7 @@ def has(fs, *needles):
 ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
           ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"), ("gemma-3-27b-it", "deepinfra/fp8"),
           ("gpt-4o-mini", "openai"), ("claude-haiku-4.5", "amazon-bedrock/global"),
-          # P3 harness-a12-v3 (step 10), pending AC-G1
+          # P3 harness-a12-v3 (step 10), approved: AC-G1 (Kevin, 3 Oct 2026) and AC-G1b (Jim, 4 Oct 2026)
           ("llama-3.3-70b-instruct", "deepinfra/turbo"), ("qwen3-30b-a3b-instruct-2507", "nebius/fp8"),
           ("gemini-2.5-flash-lite", "google-ai-studio"), ("gpt-4.1-mini", "openai")}
 V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
@@ -97,7 +97,7 @@ EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "c
 
 
 def test_committed_manifest_passes():
-    """The real gate: RED until AC-G1 replaces the pending approvers and re-approves the policy pin."""
+    """The real gate: RED until the policy pin is re-approved after @security review (P3 step 13d)."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
     assert v == {"ok": True, "failures": [], "entries": 20}
 
@@ -111,33 +111,39 @@ CASCADE = ("no policy exception is allowed for", "is neither sent, nor provider-
            "exception", "provider_names must be a non-empty subset of")
 
 
-def test_under_the_candidate_pin_only_the_pending_approvals_fail():
-    """Under its own pin the committed manifest fails ONLY on the "pending" placeholders and their fail-closed
-    cascade (an unapproved row covers nothing); nothing else is wrong with it."""
-    fs = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=CANDIDATE)["failures"]
-    assert not has(fs, "differs from the approved policy pin")
-    pending = [f for f in fs if "is not yet approved" in f]
-    assert {f.split(":")[0] for f in pending} == (
-        {"allowed_exceptions"} | {f"allowed_exceptions.rules[{i}]" for i in range(7, 16)}
-        | {f"provider_fixed[{i}]" for i in (10, 11, 12)} | {f"policy_exceptions[{i}]" for i in range(5, 14)}
-        | {f"reasoning_reporting[{i}]" for i in range(4)})
-    assert all(any(c in f for c in CASCADE) for f in fs if f not in pending)
+def test_under_the_candidate_pin_the_committed_manifest_passes():
+    """P3 step 13b: with AC-G1 and AC-G1b applied, the committed manifest passes under its own policy sha256 with no
+    failure at all; only the re-pin (step 13d, after @security review) is outstanding."""
+    assert U.check_manifest(MANIFEST_PATH, approved_policy_sha256=CANDIDATE) == {"ok": True, "failures": [],
+                                                                                   "entries": 20}
+    assert COMMITTED == FIXTURE                                       # no "pending" placeholder is left
+
+
+def test_no_honoured_row_reads_pending(committed):
+    pend = lambda v: isinstance(v, str) and "pending" in v.lower()
+    pol = committed["allowed_exceptions"]
+    assert not pend(pol["approver"]) and not any(pend(r.get("decision")) for r in pol["rules"])
+    for key, field in (("policy_exceptions", "approver"), ("provider_fixed", "approver"),
+                       ("reasoning_reporting", "approver"), ("modeler_blessing", "blessed_by")):
+        assert not any(pend(r.get(field)) for r in committed.get(key, [])), key
 
 
 def test_under_the_current_pin_only_the_pin_and_the_pending_approvals_fail():
-    """Every failure under the committed pin is the pin mismatch, a pending approval, or their fail-closed cascade."""
+    """Every failure under the committed pin is the pin mismatch or its fail-closed cascade (no pending approval is
+    left since step 13b)."""
     fs = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)["failures"]
     if CANDIDATE == PIN:
         assert not has(fs, "differs from the approved policy pin")
     else:
         assert sum("differs from the approved policy pin" in f for f in fs) == 1
     rest = [f for f in fs if "differs from the approved policy pin" not in f]
-    assert all("is not yet approved" in f or any(c in f for c in CASCADE) for f in rest)
+    assert not has(fs, "is not yet approved")
+    assert all(any(c in f for c in CASCADE) for f in rest)
 
 
 # ------------------------------------------------------------------------------------------ B2: the policy pin
 def test_the_pin_equals_the_committed_policy(committed):
-    """RED until AC-G1 re-pins: the pin must equal the sha256 of BOTH committed policy blocks."""
+    """RED until the step 13d re-pin: the pin must equal the sha256 of BOTH committed policy blocks."""
     assert UM.policy_sha256(committed) == PIN
     both = {"allowed_exceptions": committed["allowed_exceptions"],
             "reasoning_reporting": committed["reasoning_reporting"]}
@@ -167,7 +173,7 @@ def test_without_a_pin_the_manifest_fails_closed(manifest):
     v = U.check_manifest(MANIFEST_PATH)
     assert v["ok"] is False
     assert has(v["failures"], "no approved policy pin was given")
-    assert has(v["failures"], "gpt-4o-mini/core", "top_k is neither sent")     # an unpinned policy allows nothing
+    assert has(v["failures"], "gemini-2.5-flash-lite/core", "top_k is neither sent")   # an unpinned policy allows nothing
     assert U.check_manifest(manifest, allow_unpinned_policy=True)["ok"] is True  # tests-only waiver
 
 
@@ -495,7 +501,7 @@ def test_without_the_exception_the_anthropic_seed_fails(manifest, tmp_path):
 @pytest.mark.parametrize("exc,why", [
     ({"parameter": "temperature", "provider_names": ["Anthropic"]}, "no policy exception is allowed for 'temperature'"),
     ({"parameter": "seed_policy", "provider_names": ["DeepInfra"]}, "subset of ['Amazon Bedrock', 'Anthropic']"),
-    ({"parameter": "top_k", "provider_names": ["Anthropic"]}, "subset of ['Google AI Studio', 'OpenAI']"),
+    ({"parameter": "top_k", "provider_names": ["Anthropic"]}, "subset of ['Google AI Studio']"),
     ({"parameter": "seed_policy", "provider_names": ["Anthropic"], "approver": ""}, "'approver' is required"),
 ])
 def test_policy_exception_defects(manifest, tmp_path, exc, why):
@@ -590,20 +596,28 @@ def _allows(manifest, *a):
 
 
 def test_exceptions_bind_the_model_not_only_the_provider(manifest):
-    """R17/R18 carve-outs are keyed on (snapshot provider_name, slug rule): gpt-4o-mini's top_k exception covers
-    OpenAI for that slug only, and the Anthropic seed exception on Amazon Bedrock covers anthropic/* slugs only."""
-    assert _allows(manifest, "top_k", "OpenAI", "openai/gpt-4o-mini")
-    assert not _allows(manifest, "top_k", "OpenAI", "openai/gpt-4o-mini-search-preview")
-    assert not _allows(manifest, "top_k", "OpenAI", "openai/gpt-4o")
+    """Carve-outs are keyed on (snapshot provider_name, slug rule): gemini's top_k exception (AC-G1 item 2(a)) covers
+    Google AI Studio for that exact slug only, and the Anthropic seed exception on Amazon Bedrock covers anthropic/*
+    slugs only. R18 is withdrawn (AC-G1b): no exception covers any OpenAI model."""
+    assert _allows(manifest, "top_k", "Google AI Studio", "google/gemini-2.5-flash-lite")
+    assert not _allows(manifest, "top_k", "Google AI Studio", "google/gemini-2.5-flash-lite-preview-09-2025")
+    assert not _allows(manifest, "top_k", "Google AI Studio", "google/gemini-2.5-flash")
+    assert not _allows(manifest, "top_k", "Google Vertex", "google/gemini-2.5-flash-lite")
+    for par in ("top_k", "min_p", "frequency_penalty", "presence_penalty"):
+        for slug in ("openai/gpt-4o-mini", "openai/gpt-4.1-mini"):
+            assert not _allows(manifest, par, "OpenAI", slug)
     assert _allows(manifest, "seed_policy", "Amazon Bedrock", "anthropic/claude-haiku-4.5")
     assert not _allows(manifest, "seed_policy", "Amazon Bedrock", "meta-llama/llama-3.1-8b-instruct")
     assert not _allows(manifest, "seed_policy", "OpenAI", "openai/gpt-4o-mini")
 
 
-def test_without_the_r18_exception_gpt_4o_mini_fails(manifest):
-    manifest["policy_exceptions"] = [x for x in manifest["policy_exceptions"] if x["provider_names"] != ["OpenAI"]]
+def test_without_the_gemini_exceptions_gemini_fails(manifest):
+    manifest["policy_exceptions"] = [x for x in manifest["policy_exceptions"]
+                                     if x["provider_names"] != ["Google AI Studio"]]
     fs = failures(manifest)
-    assert has(fs, "gpt-4o-mini/core", "top_k is neither sent") and has(fs, "gpt-4o-mini/core", "min_p is neither")
+    for par in ("top_k", "frequency_penalty", "presence_penalty"):
+        assert has(fs, "gemini-2.5-flash-lite/core", f"{par} is neither sent")
+    assert not has(fs, "min_p")                                          # min_p is provider_fixed (absent-sampler)
 
 
 # ------------------------------------------------------------------------------------------ R20 condition scoping
@@ -704,16 +718,20 @@ def test_overlapping_scoped_provider_fixed_is_a_duplicate(manifest):
 def test_the_committed_policy_equals_the_former_framework_tables(manifest, committed):
     """The allowed-exception tables that K10 step 4 moved out of augment/ into the manifest, unchanged."""
     anthropic = {("Anthropic", "anthropic/"), ("Amazon Bedrock", "anthropic/")}
-    mini = {("OpenAI", "openai/gpt-4o-mini")}
-    # P3 step 10 (harness-a12-v3): exact-slug rules pending AC-G1, added on top of the former tables
-    gem, m41 = ("Google AI Studio", "google/gemini-2.5-flash-lite"), ("OpenAI", "openai/gpt-4.1-mini")
-    qwen = ("Nebius", "qwen/qwen3-30b-a3b-instruct-2507")
+    # R18 (gpt-4o-mini top_k/min_p) is WITHDRAWN by AC-G1b (absent-sampler rule: provider_fixed rows instead); P3
+    # adds gemini's three recorded deviations, exact slug only (AC-G1 item 2(a), AC-G1b option (b))
+    gem = ("Google AI Studio", "google/gemini-2.5-flash-lite")
     pol = _policy(manifest)
-    assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic | mini | {gem, m41, qwen},
-                              "top_k": mini | {gem, m41}, "frequency_penalty": {gem, m41},
-                              "presence_penalty": {gem, m41}, "top_p": {("Amazon Bedrock", "anthropic/")}}
-    pending = [r for r in committed["allowed_exceptions"]["rules"] if r.get("decision") == "pending AC-G1"]
-    assert len(pending) == 9 and all(not r["slug_rule"].endswith("/") for r in pending)    # exact slugs only
+    assert pol["allowed"] == {"seed_policy": anthropic, "min_p": anthropic, "top_k": {gem},
+                              "frequency_penalty": {gem}, "presence_penalty": {gem},
+                              "top_p": {("Amazon Bedrock", "anthropic/")}}
+    v3 = [r for r in committed["allowed_exceptions"]["rules"] if r["provider_name"] == "Google AI Studio"]
+    assert {r["parameter"]: r["decision"] for r in v3} == {
+        "top_k": "AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026)",
+        "frequency_penalty": "AC-G1b option (b) (Jim Caton, 4 Oct 2026)",
+        "presence_penalty": "AC-G1b option (b) (Jim Caton, 4 Oct 2026)"}
+    assert all(r["slug_rule"] == gem[1] for r in v3)                      # exact slugs only
+    assert not any(r["provider_name"] in ("OpenAI", "Nebius") for r in committed["allowed_exceptions"]["rules"])
     assert pol["scoped"] == {"top_p": ("t0",)}
     assert not any(hasattr(M, n) for M in (U, UM) for n in ("POLICY_EXCEPTIONS_ALLOWED", "POLICY_EXCEPTIONS_SCOPE"))
 
@@ -723,22 +741,24 @@ def test_without_a_policy_no_exception_is_allowed(manifest):
     fs = failures(manifest)
     for par in ("seed_policy", "min_p", "top_k", "top_p"):
         assert has(fs, f"no policy exception is allowed for {par!r}")
-    assert has(fs, "gpt-4o-mini/core", "top_k is neither sent") and has(fs, "claude-haiku-4.5/t0", "top_p is neither")
+    assert has(fs, "gemini-2.5-flash-lite/core", "top_k is neither sent")
+    assert has(fs, "claude-haiku-4.5/t0", "top_p is neither")
 
 
 def test_a_policy_rule_widened_to_another_provider_is_what_the_manifest_says(manifest):
-    """The mechanism enforces whatever the approved policy states: dropping the R18 rules removes the carve-out."""
+    """The mechanism enforces whatever the approved policy states: dropping gemini's rules removes its carve-out."""
     pol = manifest["allowed_exceptions"]
-    pol["rules"] = [r for r in pol["rules"] if r["provider_name"] != "OpenAI"]
+    pol["rules"] = [r for r in pol["rules"] if r["provider_name"] != "Google AI Studio"]
     fs = failures(manifest)
-    assert has(fs, "no policy exception is allowed for 'top_k'") and has(fs, "gpt-4o-mini/core", "top_k is neither")
+    assert has(fs, "no policy exception is allowed for 'top_k'")
+    assert has(fs, "gemini-2.5-flash-lite/core", "top_k is neither")
 
 
 @pytest.mark.parametrize("rule,why", [
     ({"slug_rule": ""}, "'slug_rule' must be a vendor prefix"),
     ({"slug_rule": "/"}, "'slug_rule' must be a vendor prefix"),
     ({"slug_rule": "*"}, "'slug_rule' must be a vendor prefix"),
-    ({"slug_rule": "openai/gpt-4o-mini/x"}, "'slug_rule' must be a vendor prefix"),
+    ({"slug_rule": "google/gemini-2.5-flash-lite/x"}, "'slug_rule' must be a vendor prefix"),
     ({"provider_name": ""}, "'provider_name' is required"),
     ({"parameter": "repetition_penalty"}, "not a standard parameter"),
     ({"scope": "all"}, "unknown key(s) ['scope']"),
@@ -748,7 +768,7 @@ def test_malformed_policy_rules_fail_and_allow_nothing(manifest, rule, why):
     r.update(rule)
     fs = failures(manifest)
     assert has(fs, "allowed_exceptions.rules[", why)
-    assert has(fs, "gpt-4o-mini/core", "top_k is neither sent")          # the malformed rule covers nothing
+    assert has(fs, "gemini-2.5-flash-lite/core", "top_k is neither sent")   # the malformed rule covers nothing
 
 
 def test_the_policy_must_be_approved(manifest):
@@ -778,7 +798,7 @@ def test_condition_scoping_is_policy_data(manifest):
     pol["condition_scoped"] = {}
     assert not has(repinned(manifest), "top_p exception")
     del _top_p_exc(manifest)["source"]
-    assert has(repinned(manifest), "must state a known 'value' and its 'source' together")
+    assert has(repinned(manifest), "must state a known 'value'", "and its 'source' together")
 
 
 def test_uniformity_reexports_the_manifest_checker():
@@ -856,11 +876,12 @@ def _row(**over):
 
 def test_committed_reasoning_reporting_rows(committed):
     """P3 step 10: explicit TRUE rows for the four v3 providers, each bound to committed probe evidence whose file
-    exists and hashes to the stated sha256 (check_manifest verifies it); approval pending AC-G1."""
+    exists and hashes to the stated sha256 (check_manifest verifies it); approved by AC-G1 item 6 (Kevin, 3 Oct 2026)."""
     rows = {r["provider_name"]: r for r in committed["reasoning_reporting"]}
     assert set(rows) == {"DeepInfra", "Nebius", "OpenAI", "Google AI Studio"}
     for name, r in rows.items():
-        assert r["reports_reasoning_tokens"] is True and r["approver"] == "pending AC-G1"
+        assert r["reports_reasoning_tokens"] is True
+        assert r["approver"] == "Kevin Vallier (AC-G1 item 6, 3 Oct 2026, email via Jim Caton)"
         assert r["date"] == "2026-10-02"
         assert "field present via OpenRouter normalisation" in r["note"]
         assert "native_tokens_reasoning" in r["note"] and "_stats.json.gz" in r["note"]   # the provider's own count
@@ -985,27 +1006,106 @@ def test_every_seeded_chat_entry_uses_the_int31_seed_rule(committed):
 
 def test_gemini_top_k_exception_records_googles_fixed_64_not_the_standard(manifest, committed):
     """Google documents top_k FIXED at 64 (not the standard's 0): the exception records that value and its source
-    rather than presenting a conforming one; it and the rule allowing it are pending AC-G1."""
+    rather than presenting a conforming one: a deviation Kevin approved (AC-G1 item 2(a), 3 Oct 2026)."""
     x = next(e for e in committed["policy_exceptions"]
              if e["parameter"] == "top_k" and e["provider_names"] == ["Google AI Studio"])
     assert x["value"] == 64 and x["value"] != manifest["standard"]["conditions"]["core"]["top_k"]
     assert "topK: 64 (fixed)" in x["source"] and "docs.cloud.google.com" in x["source"]
-    assert x["approver"].startswith("pending AC-G1") and "conditions" not in x
+    assert x["approver"] == "Kevin Vallier, AC-G1 item 2(a), 3 Oct 2026 (email via Jim Caton)" and "conditions" not in x
     assert not any(f["model"] == "gemini-2.5-flash-lite" and f["parameter"] == "top_k"
                    for f in manifest["provider_fixed"])                  # no fabricated provider-fixed 0
     assert failures(manifest) == []
 
 
-def test_v3_rows_are_pending_ac_g1(committed):
-    manifest = committed
-    new_fixed = [f for f in manifest["provider_fixed"] if f["model"] in V3_MODELS]
-    assert {(f["model"], f["parameter"], f["value"]) for f in new_fixed} == {
-        ("llama-3.3-70b-instruct", "reasoning", "none"), ("qwen3-30b-a3b-instruct-2507", "reasoning", "none"),
-        ("gpt-4.1-mini", "reasoning", "none")}
-    new_exc = [e for e in manifest["policy_exceptions"] if e["date"] == "2026-10-02"]
-    assert len(new_exc) == 9
-    for row in new_fixed + new_exc:
-        assert row["approver"] == "pending AC-G1 (Kevin, Jim)" and row["date"] == "2026-10-02"
+KEVIN_1 = "Kevin Vallier (AC-G1 item 1, 3 Oct 2026, email via Jim Caton)"
+JIM_B = "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026"
+ABSENT = "absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026)"
+ABSENT_ROWS = {("gpt-4o-mini", "top_k"), ("gpt-4o-mini", "min_p"), ("gpt-4.1-mini", "top_k"), ("gpt-4.1-mini", "min_p"),
+               ("qwen3-30b-a3b-instruct-2507", "min_p"), ("gemini-2.5-flash-lite", "min_p")}
+
+
+def test_v3_rows_are_approved_under_ac_g1_and_ac_g1b(committed):
+    """P3 step 13b: the v3 'reasoning: none' rows and gpt-4.1-mini's documented penalties (AC-G1 item 1, Kevin);
+    the absent-sampler rows (AC-G1b, Jim); the policy exceptions are only gemini's three recorded deviations."""
+    fixed = {(f["model"], f["parameter"]): f for f in committed["provider_fixed"]
+             if f["model"] in V3_MODELS | {"gpt-4o-mini"} and f["parameter"] != "reasoning"}
+    assert set(fixed) == ABSENT_ROWS | {("gpt-4.1-mini", "frequency_penalty"), ("gpt-4.1-mini", "presence_penalty")}
+    for key in ABSENT_ROWS:
+        f = fixed[key]
+        assert f["value"] == 0 and ABSENT in f["source"] and f["approver"] == JIM_B and f["date"] == "2026-10-04"
+        assert "not_sendable_reason" not in f and "conditions" not in f
+    for par in ("frequency_penalty", "presence_penalty"):
+        f = fixed[("gpt-4.1-mini", par)]
+        assert f["value"] == 0 and f["approver"] == KEVIN_1 and '"default: 0"' in f["source"]
+        assert "openai/openai-openapi/manual_spec/openapi.yaml" in f["source"]
+    for model in ("gpt-4o-mini",):                     # gpt-4o-mini's endpoint accepts the penalties: it sends them
+        for cond in ("core", "t0"):
+            assert _entry(committed, model, cond)["profile"]["frequency_penalty"] == 0
+    reasoning = [f for f in committed["provider_fixed"] if f["model"] in V3_MODELS and f["parameter"] == "reasoning"]
+    assert {f["model"] for f in reasoning} == {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gpt-4.1-mini"}
+    assert all(f["approver"] == KEVIN_1 for f in reasoning)
+    exc = {e["parameter"]: e for e in committed["policy_exceptions"] if e["provider_names"] == ["Google AI Studio"]}
+    assert set(exc) == {"top_k", "frequency_penalty", "presence_penalty"}
+    assert [e for e in committed["policy_exceptions"] if e["provider_names"] not in (["Google AI Studio"],
+                                                                                     ["Amazon Bedrock"])] == []
+    for par in ("frequency_penalty", "presence_penalty"):
+        e = exc[par]
+        assert e["value"] == UM.UNDOCUMENTED and e["approver"] == JIM_B and "conditions" not in e
+        assert "https://ai.google.dev/api/generate-content#generationconfig" in e["source"]
+
+
+@pytest.mark.parametrize("model,par", sorted(ABSENT_ROWS))
+def test_an_absent_sampler_row_is_needed(manifest, model, par):
+    """Each absent-sampler provider_fixed row is what covers its parameter: without it the entry fails."""
+    manifest["provider_fixed"] = [f for f in manifest["provider_fixed"]
+                                  if (f["model"], f["parameter"]) != (model, par)]
+    fs = failures(manifest)
+    assert has(fs, f"{model}/core", f"{par} is neither sent") and has(fs, f"{model}/t0", f"{par} is neither sent")
+
+
+def test_an_absent_sampler_row_must_equal_the_standard(manifest):
+    next(f for f in manifest["provider_fixed"] if (f["model"], f["parameter"]) == ("gpt-4o-mini", "top_k"))[
+        "value"] = 40
+    assert has(failures(manifest), "gpt-4o-mini/core", "provider-fixed top_k = 40 != the standard 0")
+
+
+# AC-G1b: an unscoped exception may record UNDOCUMENTED (the provider documents no default), with its source only.
+def _gem_exc(m, par):
+    return next(x for x in m["policy_exceptions"] if x["parameter"] == par and x["provider_names"] == ["Google AI Studio"])
+
+
+@pytest.mark.parametrize("value", ["Undocumented", "undocumentd", "none", "0", "64", True, {"v": 0}, [0]])
+def test_a_recorded_value_must_be_the_sentinel_or_of_the_standard_kind(manifest, value):
+    for par in ("frequency_penalty", "top_k"):
+        _gem_exc(manifest, par)["value"] = value
+        fs = failures(manifest)
+        assert has(fs, "policy_exceptions[", "must state a known 'value' (of the standard value's kind")
+        assert has(fs, "gemini-2.5-flash-lite/core", f"{par} is neither sent")       # the bad exception covers nothing
+        manifest = copy.deepcopy(FIXTURE)
+
+
+def test_the_undocumented_sentinel_needs_its_source(manifest):
+    del _gem_exc(manifest, "presence_penalty")["source"]
+    fs = failures(manifest)
+    assert has(fs, "must state a known 'value'", "and its 'source' together")
+    assert has(fs, "gemini-2.5-flash-lite/t0", "presence_penalty is neither sent")
+
+
+def test_the_undocumented_sentinel_is_accepted_unscoped_for_any_parameter(manifest):
+    _gem_exc(manifest, "top_k")["value"] = UM.UNDOCUMENTED      # the mechanism accepts it; the data says 64
+    assert failures(manifest) == []
+    _gem_exc(manifest, "top_k")["value"] = 64.0                  # any number is of the standard's kind
+    assert failures(manifest) == []
+
+
+def test_a_condition_scoped_exception_cannot_be_undocumented(manifest):
+    """R11: a condition-scoped exception (haiku's t0 top_p) must state the DOCUMENTED value, never the sentinel."""
+    _top_p_exc(manifest)["value"] = UM.UNDOCUMENTED
+    fs = failures(manifest)
+    assert has(fs, "a top_p exception must state the documented 'value' and its 'source'")
+    assert has(fs, "claude-haiku-4.5/t0", "top_p is neither sent")
+    _top_p_exc(manifest)["value"] = "0.999"
+    assert has(failures(manifest), "a top_p exception must state the documented 'value'")
 
 
 def test_excluded_models_are_annotated_not_deleted(manifest):
@@ -1022,8 +1122,8 @@ def _pend_policy_approver(m):
 
 
 def _pend_rule(m):
-    next(r for r in m["allowed_exceptions"]["rules"] if r["provider_name"] == "OpenAI"
-         and r["parameter"] == "top_k" and r["slug_rule"] == "openai/gpt-4o-mini")["decision"] = "PENDING review"
+    next(r for r in m["allowed_exceptions"]["rules"] if r["provider_name"] == "Google AI Studio"
+         and r["parameter"] == "top_k")["decision"] = "PENDING review"
 
 
 def _pend_exception(m):
@@ -1048,7 +1148,7 @@ def _pend_blessing(m):
 
 @pytest.mark.parametrize("edit,where,cascade", [
     (_pend_policy_approver, "allowed_exceptions:", None),
-    (_pend_rule, "allowed_exceptions.rules[", ("gpt-4o-mini/core", "top_k is neither sent")),
+    (_pend_rule, "allowed_exceptions.rules[", ("gemini-2.5-flash-lite/core", "top_k is neither sent")),
     (_pend_exception, "policy_exceptions[", ("claude-haiku-4.5/t0", "top_p is neither sent")),
     (_pend_fixed, "provider_fixed[", ("claude-haiku-4.5/core", "top_k is neither sent")),
     (_pend_reporting, "reasoning_reporting[0]:", None),

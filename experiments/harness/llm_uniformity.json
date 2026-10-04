@@ -1,6 +1,6 @@
 {
   "schema": "baseagent.llm-uniformity/v1",
-  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned. P3 harness-a12-v3 (2026-10-02, step 10): core and t0 entries for llama-3.3-70b-instruct @ deepinfra/turbo, qwen3-30b-a3b-instruct-2507 @ nebius/fp8, gemini-2.5-flash-lite @ google-ai-studio and gpt-4.1-mini @ openai (#19-R2's reserve), every new profile on the call-identity-v1-int31 seed rule; their provider_fixed rows, policy exceptions, allowed_exceptions rules and the reasoning_reporting table are PENDING AC-G1, so the policy pin (uniformity_policy_pin.py) does not match until AC-G1 re-approves it. Excluded models are annotated, not deleted. AC-G1 item 4 (Kevin, 3 Oct 2026): EVERY seeded chat entry (gpt-4o-mini and gemma-3-27b-it included, and the excluded llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b-instruct) is on call-identity-v1-int31; their params_digest values were re-pinned; standard.conditions keeps call-identity-v1 (the int31 rule compares equal to it: same identity hash, top bit cleared). claude-haiku-4.5 sends no seed (R12).",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned. P3 harness-a12-v3 (2026-10-02, step 10): core and t0 entries for llama-3.3-70b-instruct @ deepinfra/turbo, qwen3-30b-a3b-instruct-2507 @ nebius/fp8, gemini-2.5-flash-lite @ google-ai-studio and gpt-4.1-mini @ openai (#19-R2's reserve), every new profile on the call-identity-v1-int31 seed rule; their provider_fixed rows, policy exceptions, allowed_exceptions rules and the reasoning_reporting table were staged pending AC-G1. Excluded models are annotated, not deleted. AC-G1 item 4 (Kevin, 3 Oct 2026): EVERY seeded chat entry (gpt-4o-mini and gemma-3-27b-it included, and the excluded llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b-instruct) is on call-identity-v1-int31; their params_digest values were re-pinned; standard.conditions keeps call-identity-v1 (the int31 rule compares equal to it: same identity hash, top bit cleared). claude-haiku-4.5 sends no seed (R12). P3 step 13b (2026-10-04): AC-G1 (Kevin Vallier, 3 Oct 2026, email via Jim Caton) and AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) applied: no 'pending' approver remains. The absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied) makes OpenAI top_k/min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p and Google min_p provider_fixed rows equal to the standard, and R18 is withdrawn; gpt-4.1-mini's penalties are provider_fixed at OpenAI's documented 0; gemini's top_k 64 (AC-G1 item 2(a)) and its undocumented penalties (AC-G1b) remain recorded deviations (policy exceptions with value and source). gemma-3-12b stays out (AC-G1 item 3). The policy pin (uniformity_policy_pin.py) is re-pinned separately after @security review (step 13d); until then it does not match (fail-closed).",
   "standard": {
     "provisional": true,
     "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
@@ -238,7 +238,7 @@
       },
       "params_digest": "726a658f03eb5a6b0667c09d7f162fd6e0e3c479c1bf90625909a2927beeb2b9",
       "context_digest": "de7b8169243f5fe27a5eebbe6a73cb5ee2f8dd34552bda7e92fba5636ff852b0",
-      "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "note": "R13: top_k and min_p are not accepted by any OpenAI-hosted endpoint; since AC-G1b (Jim Caton, 4 Oct 2026; option (b)) they are provider_fixed rows equal to the standard under the absent-sampler rule (OpenAI's API has no such setting), and the former R18 policy exception is withdrawn. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "gpt-4o-mini",
@@ -265,7 +265,7 @@
       },
       "params_digest": "4ab20babd20a83338b61a080beba45e4cd7ca46fd509e94311e2e740b26973f4",
       "context_digest": "de7b8169243f5fe27a5eebbe6a73cb5ee2f8dd34552bda7e92fba5636ff852b0",
-      "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "note": "R13: top_k and min_p are not accepted by any OpenAI-hosted endpoint; since AC-G1b (Jim Caton, 4 Oct 2026; option (b)) they are provider_fixed rows equal to the standard under the absent-sampler rule (OpenAI's API has no such setting), and the former R18 policy exception is withdrawn. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "claude-haiku-4.5",
@@ -395,7 +395,7 @@
       },
       "params_digest": "879200c71ae924037add7a6c12a7ccf962c2a05163c3d1435a65b0b2c2382251",
       "context_digest": "fa29f34bed8f55f7edfa194cc34205cb3d53d612e2072ee21d83a141f8348b2a",
-      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to deepinfra/turbo (fp8, all eight sampling parameters listed, no reasoning parameter); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider DeepInfra and model meta-llama/llama-3.3-70b-instruct reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls (probed with call-identity-v1 seeds). Entry pending AC-G1."
+      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to deepinfra/turbo (fp8, all eight sampling parameters listed, no reasoning parameter); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider DeepInfra and model meta-llama/llama-3.3-70b-instruct reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls (probed with call-identity-v1 seeds). Entry approved: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026)."
     },
     {
       "model": "llama-3.3-70b-instruct",
@@ -424,7 +424,7 @@
       },
       "params_digest": "bfdea0f13d80d331ef0a8c3ad2e3c9436825c5f634ac820b13fe5c4f5f8e9604",
       "context_digest": "fa29f34bed8f55f7edfa194cc34205cb3d53d612e2072ee21d83a141f8348b2a",
-      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to deepinfra/turbo (fp8, all eight sampling parameters listed, no reasoning parameter); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider DeepInfra and model meta-llama/llama-3.3-70b-instruct reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls (probed with call-identity-v1 seeds). Entry pending AC-G1."
+      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to deepinfra/turbo (fp8, all eight sampling parameters listed, no reasoning parameter); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider DeepInfra and model meta-llama/llama-3.3-70b-instruct reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls (probed with call-identity-v1 seeds). Entry approved: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026)."
     },
     {
       "model": "qwen3-30b-a3b-instruct-2507",
@@ -452,7 +452,7 @@
       },
       "params_digest": "5164bf295e0740782194b40cb9ee453220571f753d24ad9f0e73cd914105623e",
       "context_digest": "8e5f1917b536d11a62eda38a6a72e15fe7717bf9a1b91e3937f71f26f755968e",
-      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to nebius/fp8 (fp8); min_p is not listed by the endpoint (policy exception pending AC-G1); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles; Nebius never received a seed >= 2^31). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider Nebius and model exactly qwen/qwen3-30b-a3b-instruct-2507 reported (#19-R3), 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry pending AC-G1."
+      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to nebius/fp8 (fp8); min_p is not listed by the endpoint and Nebius's API has no such setting: provider_fixed 0 under the absent-sampler rule (AC-G1b, Jim Caton, 4 Oct 2026); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles; Nebius never received a seed >= 2^31). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider Nebius and model exactly qwen/qwen3-30b-a3b-instruct-2507 reported (#19-R3), 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry approved: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026) and AC-G1b (Jim Caton, 4 Oct 2026)."
     },
     {
       "model": "qwen3-30b-a3b-instruct-2507",
@@ -480,7 +480,7 @@
       },
       "params_digest": "599da8849ae954de58aa75b779622af988cefb26be6afd9bf291ba73f55a4c19",
       "context_digest": "8e5f1917b536d11a62eda38a6a72e15fe7717bf9a1b91e3937f71f26f755968e",
-      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to nebius/fp8 (fp8); min_p is not listed by the endpoint (policy exception pending AC-G1); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles; Nebius never received a seed >= 2^31). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider Nebius and model exactly qwen/qwen3-30b-a3b-instruct-2507 reported (#19-R3), 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry pending AC-G1."
+      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to nebius/fp8 (fp8); min_p is not listed by the endpoint and Nebius's API has no such setting: provider_fixed 0 under the absent-sampler rule (AC-G1b, Jim Caton, 4 Oct 2026); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles; Nebius never received a seed >= 2^31). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider Nebius and model exactly qwen/qwen3-30b-a3b-instruct-2507 reported (#19-R3), 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry approved: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026) and AC-G1b (Jim Caton, 4 Oct 2026)."
     },
     {
       "model": "gemini-2.5-flash-lite",
@@ -508,7 +508,7 @@
       },
       "params_digest": "9c73c892a6a6f383f253f5779ce6facd682b8ce05bc25a5d00c4f98b09198a0f",
       "context_digest": "8755f83ba830ad71f88bfb61643fe6381ced3ba8dc4cb2246e219531fd9e3913",
-      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to google-ai-studio (closed weights); sends reasoning {enabled: false}; frequency_penalty, presence_penalty, top_k and min_p are not listed by the endpoint (policy exceptions pending AC-G1); top_k is documented by Google as 64 (fixed) on Vertex, not the standard's 0 (AC-G1 decides an exception or #19-R2's fallback, gpt-4.1-mini). Seed rule call-identity-v1-int31: Google AI Studio refused call-identity-v1 seeds >= 2^31 (HTTP 400, manifest_preflight_2026-10-02_core_probe.strings.md); the int31 re-probe (manifest_preflight_2026-10-02_core_probe_gemini-int31.strings.md) passed: provider Google AI Studio, model google/gemini-2.5-flash-lite, 0 reasoning tokens and reasoning_present false on 2 of 2 calls; the positive control (reasoning on) reported 406 reasoning tokens. Entry pending AC-G1."
+      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to google-ai-studio (closed weights); sends reasoning {enabled: false}; frequency_penalty, presence_penalty, top_k and min_p are not listed by the endpoint. top_k is documented by Google as 64 (fixed) on Vertex, not the standard's 0: a recorded deviation (AC-G1 item 2(a), Kevin Vallier, 3 Oct 2026); the penalties have no documented default: recorded deviations (AC-G1b option (b), Jim Caton, 4 Oct 2026); min_p does not exist in Google's API: provider_fixed 0 under the absent-sampler rule (AC-G1b). Seed rule call-identity-v1-int31: Google AI Studio refused call-identity-v1 seeds >= 2^31 (HTTP 400, manifest_preflight_2026-10-02_core_probe.strings.md); the int31 re-probe (manifest_preflight_2026-10-02_core_probe_gemini-int31.strings.md) passed: provider Google AI Studio, model google/gemini-2.5-flash-lite, 0 reasoning tokens and reasoning_present false on 2 of 2 calls; the positive control (reasoning on) reported 406 reasoning tokens. Entry approved: AC-G1 items 1, 2(a) and 4 (Kevin Vallier, 3 Oct 2026) and AC-G1b option (b) (Jim Caton, 4 Oct 2026)."
     },
     {
       "model": "gemini-2.5-flash-lite",
@@ -536,7 +536,7 @@
       },
       "params_digest": "f60ef12af5fecfbcadfd9ca109a7bbe84be38784eafd509c285c10a5579821ba",
       "context_digest": "8755f83ba830ad71f88bfb61643fe6381ced3ba8dc4cb2246e219531fd9e3913",
-      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to google-ai-studio (closed weights); sends reasoning {enabled: false}; frequency_penalty, presence_penalty, top_k and min_p are not listed by the endpoint (policy exceptions pending AC-G1); top_k is documented by Google as 64 (fixed) on Vertex, not the standard's 0 (AC-G1 decides an exception or #19-R2's fallback, gpt-4.1-mini). Seed rule call-identity-v1-int31: Google AI Studio refused call-identity-v1 seeds >= 2^31 (HTTP 400, manifest_preflight_2026-10-02_core_probe.strings.md); the int31 re-probe (manifest_preflight_2026-10-02_core_probe_gemini-int31.strings.md) passed: provider Google AI Studio, model google/gemini-2.5-flash-lite, 0 reasoning tokens and reasoning_present false on 2 of 2 calls; the positive control (reasoning on) reported 406 reasoning tokens. Entry pending AC-G1."
+      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to google-ai-studio (closed weights); sends reasoning {enabled: false}; frequency_penalty, presence_penalty, top_k and min_p are not listed by the endpoint. top_k is documented by Google as 64 (fixed) on Vertex, not the standard's 0: a recorded deviation (AC-G1 item 2(a), Kevin Vallier, 3 Oct 2026); the penalties have no documented default: recorded deviations (AC-G1b option (b), Jim Caton, 4 Oct 2026); min_p does not exist in Google's API: provider_fixed 0 under the absent-sampler rule (AC-G1b). Seed rule call-identity-v1-int31: Google AI Studio refused call-identity-v1 seeds >= 2^31 (HTTP 400, manifest_preflight_2026-10-02_core_probe.strings.md); the int31 re-probe (manifest_preflight_2026-10-02_core_probe_gemini-int31.strings.md) passed: provider Google AI Studio, model google/gemini-2.5-flash-lite, 0 reasoning tokens and reasoning_present false on 2 of 2 calls; the positive control (reasoning on) reported 406 reasoning tokens. Entry approved: AC-G1 items 1, 2(a) and 4 (Kevin Vallier, 3 Oct 2026) and AC-G1b option (b) (Jim Caton, 4 Oct 2026)."
     },
     {
       "model": "gpt-4.1-mini",
@@ -561,7 +561,7 @@
       },
       "params_digest": "fdd5c67bdcb4d6ff3d583b4a74055e291bf3f67412b18b8d5a05021ca86f81ea",
       "context_digest": "16e00cc5b5eba6f31f7f03a0b5777ecbe38bd435a028b279362e086ab7c6f54a",
-      "note": "P3 harness-a12-v3: #19-R2's fallback reserve, pinned to openai (closed weights). The openai endpoint for this slug lists neither frequency_penalty, presence_penalty, top_k nor min_p (unlike gpt-4o-mini's, which lists the penalties): its own exact-slug policy exceptions, pending AC-G1 (the gpt-4o-mini R18 rule is an exact-slug rule). Seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider OpenAI and model openai/gpt-4.1-mini reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry pending AC-G1."
+      "note": "P3 harness-a12-v3: #19-R2's fallback reserve, pinned to openai (closed weights). The openai endpoint for this slug lists neither frequency_penalty, presence_penalty, top_k nor min_p (unlike gpt-4o-mini's, which lists the penalties): all four are provider_fixed rows equal to the standard: the penalties documented 0 in OpenAI's OpenAPI spec (AC-G1 item 1, Kevin Vallier, 3 Oct 2026), top_k and min_p under the absent-sampler rule (AC-G1b, Jim Caton, 4 Oct 2026). Seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider OpenAI and model openai/gpt-4.1-mini reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry approved as the reserve: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026)."
     },
     {
       "model": "gpt-4.1-mini",
@@ -586,7 +586,7 @@
       },
       "params_digest": "9102dcb6bfd5e2b357d51f92385fcc2d77eb0d733ae5a8ee2b329000d0b1cb6b",
       "context_digest": "16e00cc5b5eba6f31f7f03a0b5777ecbe38bd435a028b279362e086ab7c6f54a",
-      "note": "P3 harness-a12-v3: #19-R2's fallback reserve, pinned to openai (closed weights). The openai endpoint for this slug lists neither frequency_penalty, presence_penalty, top_k nor min_p (unlike gpt-4o-mini's, which lists the penalties): its own exact-slug policy exceptions, pending AC-G1 (the gpt-4o-mini R18 rule is an exact-slug rule). Seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider OpenAI and model openai/gpt-4.1-mini reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry pending AC-G1."
+      "note": "P3 harness-a12-v3: #19-R2's fallback reserve, pinned to openai (closed weights). The openai endpoint for this slug lists neither frequency_penalty, presence_penalty, top_k nor min_p (unlike gpt-4o-mini's, which lists the penalties): all four are provider_fixed rows equal to the standard: the penalties documented 0 in OpenAI's OpenAPI spec (AC-G1 item 1, Kevin Vallier, 3 Oct 2026), top_k and min_p under the absent-sampler rule (AC-G1b, Jim Caton, 4 Oct 2026). Seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider OpenAI and model openai/gpt-4.1-mini reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry approved as the reserve: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026)."
     }
   ],
   "provider_fixed": [
@@ -685,7 +685,7 @@
       "parameter": "reasoning",
       "value": "none",
       "source": "snapshot meta-llama__llama-3.3-70b-instruct.endpoints.json (sha256 231fde55e293d361…, fetched 2026-10-02T23:54:40Z): the deepinfra/turbo endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model; the snapshot marks no mandatory reasoning); observed: 0 reasoning tokens and reasoning_present false on 2 of 2 probe calls (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md)",
-      "approver": "pending AC-G1 (Kevin, Jim)",
+      "approver": "Kevin Vallier (AC-G1 item 1, 3 Oct 2026, email via Jim Caton)",
       "date": "2026-10-02"
     },
     {
@@ -694,7 +694,7 @@
       "parameter": "reasoning",
       "value": "none",
       "source": "snapshot qwen__qwen3-30b-a3b-instruct-2507.endpoints.json (sha256 1a3592605664c77b…, fetched 2026-10-02T23:54:41Z): the nebius/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model; the snapshot marks no mandatory reasoning); observed: 0 reasoning tokens and reasoning_present false on 2 of 2 probe calls (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md)",
-      "approver": "pending AC-G1 (Kevin, Jim)",
+      "approver": "Kevin Vallier (AC-G1 item 1, 3 Oct 2026, email via Jim Caton)",
       "date": "2026-10-02"
     },
     {
@@ -703,8 +703,80 @@
       "parameter": "reasoning",
       "value": "none",
       "source": "snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z): the openai endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model; the snapshot marks no mandatory reasoning); observed: 0 reasoning tokens and reasoning_present false on 2 of 2 probe calls (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md)",
-      "approver": "pending AC-G1 (Kevin, Jim)",
+      "approver": "Kevin Vallier (AC-G1 item 1, 3 Oct 2026, email via Jim Caton)",
       "date": "2026-10-02"
+    },
+    {
+      "model": "gpt-4o-mini",
+      "endpoint": "openai",
+      "parameter": "top_k",
+      "value": 0,
+      "source": "OpenAI, API reference, Create chat completion (https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) and OpenAI's official OpenAPI spec, CreateChatCompletionRequest (https://raw.githubusercontent.com/openai/openai-openapi/manual_spec/openapi.yaml): no 'top_k' parameter (checked 2026-10-03); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The openai endpoint lists no 'top_k' (snapshot openai__gpt-4o-mini.endpoints.json (sha256 382808cc8abf2cb4…, fetched 2026-09-30T14:08:28Z))",
+      "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
+      "date": "2026-10-04"
+    },
+    {
+      "model": "gpt-4o-mini",
+      "endpoint": "openai",
+      "parameter": "min_p",
+      "value": 0,
+      "source": "OpenAI, API reference, Create chat completion (https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) and OpenAI's official OpenAPI spec, CreateChatCompletionRequest (https://raw.githubusercontent.com/openai/openai-openapi/manual_spec/openapi.yaml): no 'min_p' parameter (checked 2026-10-03); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The openai endpoint lists no 'min_p' (snapshot openai__gpt-4o-mini.endpoints.json (sha256 382808cc8abf2cb4…, fetched 2026-09-30T14:08:28Z))",
+      "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
+      "date": "2026-10-04"
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "endpoint": "openai",
+      "parameter": "top_k",
+      "value": 0,
+      "source": "OpenAI, API reference, Create chat completion (https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) and OpenAI's official OpenAPI spec, CreateChatCompletionRequest (https://raw.githubusercontent.com/openai/openai-openapi/manual_spec/openapi.yaml): no 'top_k' parameter (checked 2026-10-03); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The openai endpoint lists no 'top_k' (snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z))",
+      "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
+      "date": "2026-10-04"
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "endpoint": "openai",
+      "parameter": "min_p",
+      "value": 0,
+      "source": "OpenAI, API reference, Create chat completion (https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) and OpenAI's official OpenAPI spec, CreateChatCompletionRequest (https://raw.githubusercontent.com/openai/openai-openapi/manual_spec/openapi.yaml): no 'min_p' parameter (checked 2026-10-03); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The openai endpoint lists no 'min_p' (snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z))",
+      "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
+      "date": "2026-10-04"
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "endpoint": "openai",
+      "parameter": "frequency_penalty",
+      "value": 0,
+      "source": "OpenAI's official OpenAPI spec, CreateChatCompletionRequest: frequency_penalty \"default: 0\" (https://raw.githubusercontent.com/openai/openai-openapi/manual_spec/openapi.yaml, checked 2026-10-03; the API reference page https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create shows the range only); not sent, because the openai endpoint for this slug lists no 'frequency_penalty' (snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z))",
+      "approver": "Kevin Vallier (AC-G1 item 1, 3 Oct 2026, email via Jim Caton)",
+      "date": "2026-10-04"
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "endpoint": "openai",
+      "parameter": "presence_penalty",
+      "value": 0,
+      "source": "OpenAI's official OpenAPI spec, CreateChatCompletionRequest: presence_penalty \"default: 0\" (https://raw.githubusercontent.com/openai/openai-openapi/manual_spec/openapi.yaml, checked 2026-10-03; the API reference page https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create shows the range only); not sent, because the openai endpoint for this slug lists no 'presence_penalty' (snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z))",
+      "approver": "Kevin Vallier (AC-G1 item 1, 3 Oct 2026, email via Jim Caton)",
+      "date": "2026-10-04"
+    },
+    {
+      "model": "qwen3-30b-a3b-instruct-2507",
+      "endpoint": "nebius/fp8",
+      "parameter": "min_p",
+      "value": 0,
+      "source": "Nebius Token Factory, API reference, Create chat completion (https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion): no 'min_p' parameter, and none in Nebius's sample request of all supported fields (https://docs.tokenfactory.nebius.com/api-reference/examples/text-generation) (checked 2026-10-03); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The nebius/fp8 endpoint lists no 'min_p' (snapshot qwen__qwen3-30b-a3b-instruct-2507.endpoints.json (sha256 1a3592605664c77b…, fetched 2026-10-02T23:54:41Z))",
+      "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
+      "date": "2026-10-04"
+    },
+    {
+      "model": "gemini-2.5-flash-lite",
+      "endpoint": "google-ai-studio",
+      "parameter": "min_p",
+      "value": 0,
+      "source": "Google, Gemini API reference, GenerationConfig (https://ai.google.dev/api/generate-content#generationconfig): no min_p field; Google describes its sampling as top-k, then top-p, then temperature (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/content-generation-parameters) (checked 2026-10-03); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The google-ai-studio endpoint lists no 'min_p' (snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z))",
+      "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
+      "date": "2026-10-04"
     }
   ],
   "policy_exceptions": [
@@ -727,24 +799,6 @@
       "date": "2026-09-30"
     },
     {
-      "parameter": "top_k",
-      "provider_names": [
-        "OpenAI"
-      ],
-      "reason": "R18: no OpenAI-hosted model accepts top_k (OpenRouter: 'Not available for OpenAI models', https://openrouter.ai/docs/api_reference/overview); gpt-4o-mini @ openai is kept with a carve-out",
-      "approver": "Jim",
-      "date": "2026-09-30"
-    },
-    {
-      "parameter": "min_p",
-      "provider_names": [
-        "OpenAI"
-      ],
-      "reason": "R18: no OpenAI-hosted model accepts min_p (the openai endpoint lists none, snapshot openai__gpt-4o-mini.endpoints.json); gpt-4o-mini @ openai is kept with a carve-out",
-      "approver": "Jim",
-      "date": "2026-09-30"
-    },
-    {
       "parameter": "top_p",
       "provider_names": [
         "Amazon Bedrock"
@@ -759,93 +813,43 @@
       "date": "2026-09-30"
     },
     {
-      "parameter": "min_p",
-      "provider_names": [
-        "Nebius"
-      ],
-      "reason": "P3 (AC-G1 request item 1): snapshot qwen__qwen3-30b-a3b-instruct-2507.endpoints.json (sha256 1a3592605664c77b…, fetched 2026-10-02T23:54:41Z): the nebius/fp8 endpoint's supported_parameters do not list 'min_p', so it is not sent for qwen/qwen3-30b-a3b-instruct-2507 @ nebius/fp8; no documented Nebius default is relied on. Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02"
-    },
-    {
       "parameter": "frequency_penalty",
       "provider_names": [
         "Google AI Studio"
       ],
-      "reason": "P3 (AC-G1 request item 1): snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z): the google-ai-studio endpoint's supported_parameters do not list 'frequency_penalty', so it is not sent for google/gemini-2.5-flash-lite @ google-ai-studio; no documented default is relied on. Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02"
+      "reason": "AC-G1b option (b) (Jim Caton, 4 Oct 2026): a recorded DEVIATION, like gemini's top_k. Snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z): the google-ai-studio endpoint's supported_parameters do not list 'frequency_penalty', so it cannot be sent for google/gemini-2.5-flash-lite @ google-ai-studio, and Google documents no default for it, so the value applied is not known and is NOT presented as the standard's 0. Exact-slug rule",
+      "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
+      "date": "2026-10-04",
+      "value": "undocumented",
+      "source": "Google, Gemini API reference, GenerationConfig (https://ai.google.dev/api/generate-content#generationconfig, checked 2026-10-03): frequency_penalty is described with its range and effect but no default value (the Vertex AI reference likewise gives a range, not a default)"
     },
     {
       "parameter": "presence_penalty",
       "provider_names": [
         "Google AI Studio"
       ],
-      "reason": "P3 (AC-G1 request item 1): snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z): the google-ai-studio endpoint's supported_parameters do not list 'presence_penalty', so it is not sent for google/gemini-2.5-flash-lite @ google-ai-studio; no documented default is relied on. Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02"
-    },
-    {
-      "parameter": "min_p",
-      "provider_names": [
-        "Google AI Studio"
-      ],
-      "reason": "P3 (AC-G1 request item 1): snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z): the google-ai-studio endpoint's supported_parameters do not list 'min_p', so it is not sent for google/gemini-2.5-flash-lite @ google-ai-studio; no documented default is relied on. Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02"
+      "reason": "AC-G1b option (b) (Jim Caton, 4 Oct 2026): a recorded DEVIATION, like gemini's top_k. Snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z): the google-ai-studio endpoint's supported_parameters do not list 'presence_penalty', so it cannot be sent for google/gemini-2.5-flash-lite @ google-ai-studio, and Google documents no default for it, so the value applied is not known and is NOT presented as the standard's 0. Exact-slug rule",
+      "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
+      "date": "2026-10-04",
+      "value": "undocumented",
+      "source": "Google, Gemini API reference, GenerationConfig (https://ai.google.dev/api/generate-content#generationconfig, checked 2026-10-03): presence_penalty is described with its range and effect but no default value (the Vertex AI reference likewise gives a range, not a default)"
     },
     {
       "parameter": "top_k",
       "provider_names": [
         "Google AI Studio"
       ],
-      "reason": "P3 (AC-G1 request items 1 and 2): snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z): the google-ai-studio endpoint's supported_parameters do not list 'top_k', so it cannot be sent. Google documents top_k as FIXED at 64, which DIFFERS from the standard's 0 (off): a deviation from A2's untruncated sampling, recorded with its value and source, not presented as conforming. AC-G1 decides an exception or #19-R2's fallback (gpt-4.1-mini). Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02",
+      "reason": "P3 (AC-G1 request items 1 and 2): snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z): the google-ai-studio endpoint's supported_parameters do not list 'top_k', so it cannot be sent. Google documents top_k as FIXED at 64, which DIFFERS from the standard's 0 (off): a deviation from A2's untruncated sampling, recorded with its value and source, not presented as conforming. AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026): gemini is admitted with this deviation recorded in A5 and in the limitations. Exact-slug rule",
+      "approver": "Kevin Vallier, AC-G1 item 2(a), 3 Oct 2026 (email via Jim Caton)",
+      "date": "2026-10-03",
       "value": 64,
-      "source": "Google Cloud, Gemini 2.5 Flash-Lite model page, 'Parameter defaults': \"Temperature: 0.0-2.0 (default 1.0) topP: 0.0-1.0 (default 0.95) topK: 64 (fixed)\" (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-lite, checked 2026-10-02). Caveat: this is Vertex/Gemini Enterprise documentation; the Google AI Studio page (https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-lite) states no top_k value, so the AI Studio value is presumed the same, not verified"
-    },
-    {
-      "parameter": "frequency_penalty",
-      "provider_names": [
-        "OpenAI"
-      ],
-      "reason": "P3 (AC-G1 request item 1): snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z): the openai endpoint's supported_parameters do not list 'frequency_penalty', so it is not sent for openai/gpt-4.1-mini @ openai (#19-R2's fallback reserve); the gpt-4o-mini R18 rule is an exact-slug rule, so gpt-4.1-mini needs its own. Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02"
-    },
-    {
-      "parameter": "presence_penalty",
-      "provider_names": [
-        "OpenAI"
-      ],
-      "reason": "P3 (AC-G1 request item 1): snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z): the openai endpoint's supported_parameters do not list 'presence_penalty', so it is not sent for openai/gpt-4.1-mini @ openai (#19-R2's fallback reserve); the gpt-4o-mini R18 rule is an exact-slug rule, so gpt-4.1-mini needs its own. Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02"
-    },
-    {
-      "parameter": "top_k",
-      "provider_names": [
-        "OpenAI"
-      ],
-      "reason": "P3 (AC-G1 request item 1): snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z): the openai endpoint's supported_parameters do not list 'top_k', so it is not sent for openai/gpt-4.1-mini @ openai (#19-R2's fallback reserve); the gpt-4o-mini R18 rule is an exact-slug rule, so gpt-4.1-mini needs its own. Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02"
-    },
-    {
-      "parameter": "min_p",
-      "provider_names": [
-        "OpenAI"
-      ],
-      "reason": "P3 (AC-G1 request item 1): snapshot openai__gpt-4.1-mini.endpoints.json (sha256 2692bf032cee3a2f…, fetched 2026-10-02T23:54:41Z): the openai endpoint's supported_parameters do not list 'min_p', so it is not sent for openai/gpt-4.1-mini @ openai (#19-R2's fallback reserve); the gpt-4o-mini R18 rule is an exact-slug rule, so gpt-4.1-mini needs its own. Exact-slug rule; pending AC-G1",
-      "approver": "pending AC-G1 (Kevin, Jim)",
-      "date": "2026-10-02"
+      "source": "Google Cloud, Gemini 2.5 Flash-Lite model page, 'Parameter defaults': \"Temperature: 0.0-2.0 (default 1.0) topP: 0.0-1.0 (default 0.95) topK: 64 (fixed)\" (https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-lite, checked 2026-10-02). Caveat: this is Vertex/Gemini Enterprise documentation; the Google AI Studio page (https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash-lite) states no top_k value, so the AI Studio value is presumed the same, not verified; the same value on the Vertex AI model page (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/2-5-flash-lite), as cited in the note to Kevin of 3 Oct 2026"
     }
   ],
   "allowed_exceptions": {
-    "note": "The operator-approved policy: the ONLY policy exceptions check_manifest accepts (moved out of augment/backends/uniformity.py in K10 step 4 as manifest data; since the post-merge @adversarial B2 fix this block is honoured only when the sha256 of its canonical JSON equals APPROVED_POLICY_SHA256 in the code-reviewed experiments/harness/uniformity_policy_pin.py, so editing it here without re-approving that pin allows no exception). Each rule binds a standard parameter to a pinned endpoint's snapshot provider_name AND a model slug rule (a rule ending in '/' is a vendor prefix; any other rule is one exact slug), never free text. R12 + R17: the Anthropic carve-out, seed and min_p, for Anthropic models on Anthropic's own endpoint or on Amazon Bedrock; R18: top_k and min_p for gpt-4o-mini on OpenAI; R20: top_p for Anthropic models on Amazon Bedrock at condition t0 ONLY. condition_scoped pins a parameter's exception to exactly those conditions, and such an exception must state the documented value and its source (R11). P3 harness-a12-v3 (2026-10-02), PENDING AC-G1 (Kevin, Jim) and @security: rules with decision 'pending AC-G1' add min_p for qwen/qwen3-30b-a3b-instruct-2507 on Nebius; frequency_penalty, presence_penalty, top_k and min_p for google/gemini-2.5-flash-lite on Google AI Studio (top_k is Google's documented fixed 64, not the standard's 0); and the same four for openai/gpt-4.1-mini on OpenAI. Until the pin is re-approved, this block allows no exception (fail-closed).",
-    "approver": "Jim (2026-09-30: R12, R17, R18, R20); the rules marked 'pending AC-G1' are NOT yet approved",
-    "date": "2026-09-30",
+    "note": "The operator-approved policy: the ONLY policy exceptions check_manifest accepts (moved out of augment/backends/uniformity.py in K10 step 4 as manifest data; since the post-merge @adversarial B2 fix this block is honoured only when the sha256 of the policy blocks' canonical JSON equals APPROVED_POLICY_SHA256 in the code-reviewed experiments/harness/uniformity_policy_pin.py, so editing it here without re-approving that pin allows no exception). Each rule binds a standard parameter to a pinned endpoint's snapshot provider_name AND a model slug rule (a rule ending in '/' is a vendor prefix; any other rule is one exact slug), never free text. R12 + R17: the Anthropic carve-out, seed and min_p, for Anthropic models on Anthropic's own endpoint or on Amazon Bedrock; R20: top_p for Anthropic models on Amazon Bedrock at condition t0 ONLY. condition_scoped pins a parameter's exception to exactly those conditions, and such an exception must state the documented value and its source (R11). P3 harness-a12-v3, approved: AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026) admits google/gemini-2.5-flash-lite on Google AI Studio with top_k = Google's documented fixed 64 recorded as a deviation (not the standard's 0); AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) records gemini's frequency_penalty and presence_penalty, whose Google AI Studio defaults are undocumented, as deviations the same way. AC-G1b's absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied, the standard's off) turns every setting a provider's API does not have into a provider_fixed row equal to the standard: OpenAI top_k and min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p (qwen3-30b-a3b-instruct-2507), Google min_p (gemini-2.5-flash-lite). R18 (top_k and min_p for gpt-4o-mini on OpenAI, Jim 2026-09-30) is therefore WITHDRAWN as a policy exception, so every OpenAI model rests on the same documented basis; gpt-4.1-mini's documented penalties (0, OpenAI's OpenAPI spec) are provider_fixed rows too (AC-G1 item 1).",
+    "approver": "Jim (2026-09-30: R12, R17, R20); Kevin Vallier (AC-G1 item 2(a), 3 Oct 2026, email via Jim Caton: gemini's top_k 64, a recorded deviation); Jim Caton (AC-G1b option (b), 4 Oct 2026: gemini's undocumented frequency_penalty and presence_penalty, recorded deviations, and the absent-sampler rule that retires R18; Kevin notified c1252ae, objection window to 6 Oct 2026)",
+    "date": "2026-10-04",
     "rules": [
       {
         "parameter": "seed_policy",
@@ -872,76 +876,28 @@
         "decision": "R17"
       },
       {
-        "parameter": "min_p",
-        "provider_name": "OpenAI",
-        "slug_rule": "openai/gpt-4o-mini",
-        "decision": "R18"
-      },
-      {
-        "parameter": "top_k",
-        "provider_name": "OpenAI",
-        "slug_rule": "openai/gpt-4o-mini",
-        "decision": "R18"
-      },
-      {
         "parameter": "top_p",
         "provider_name": "Amazon Bedrock",
         "slug_rule": "anthropic/",
         "decision": "R20"
       },
       {
-        "parameter": "min_p",
-        "provider_name": "Nebius",
-        "slug_rule": "qwen/qwen3-30b-a3b-instruct-2507",
-        "decision": "pending AC-G1"
-      },
-      {
         "parameter": "frequency_penalty",
         "provider_name": "Google AI Studio",
         "slug_rule": "google/gemini-2.5-flash-lite",
-        "decision": "pending AC-G1"
+        "decision": "AC-G1b option (b) (Jim Caton, 4 Oct 2026)"
       },
       {
         "parameter": "presence_penalty",
         "provider_name": "Google AI Studio",
         "slug_rule": "google/gemini-2.5-flash-lite",
-        "decision": "pending AC-G1"
+        "decision": "AC-G1b option (b) (Jim Caton, 4 Oct 2026)"
       },
       {
         "parameter": "top_k",
         "provider_name": "Google AI Studio",
         "slug_rule": "google/gemini-2.5-flash-lite",
-        "decision": "pending AC-G1"
-      },
-      {
-        "parameter": "min_p",
-        "provider_name": "Google AI Studio",
-        "slug_rule": "google/gemini-2.5-flash-lite",
-        "decision": "pending AC-G1"
-      },
-      {
-        "parameter": "frequency_penalty",
-        "provider_name": "OpenAI",
-        "slug_rule": "openai/gpt-4.1-mini",
-        "decision": "pending AC-G1"
-      },
-      {
-        "parameter": "presence_penalty",
-        "provider_name": "OpenAI",
-        "slug_rule": "openai/gpt-4.1-mini",
-        "decision": "pending AC-G1"
-      },
-      {
-        "parameter": "top_k",
-        "provider_name": "OpenAI",
-        "slug_rule": "openai/gpt-4.1-mini",
-        "decision": "pending AC-G1"
-      },
-      {
-        "parameter": "min_p",
-        "provider_name": "OpenAI",
-        "slug_rule": "openai/gpt-4.1-mini",
-        "decision": "pending AC-G1"
+        "decision": "AC-G1 item 2(a) (Kevin Vallier, 3 Oct 2026)"
       }
     ],
     "condition_scoped": {
@@ -968,7 +924,7 @@
         "path": "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz",
         "sha256": "f233cd5210d04a643667538eca8384d304da58878709aafdce90435d6d52d02c"
       },
-      "approver": "pending AC-G1",
+      "approver": "Kevin Vallier (AC-G1 item 6, 3 Oct 2026, email via Jim Caton)",
       "date": "2026-10-02",
       "note": "field present via OpenRouter normalisation; the provider's own count (OpenRouter generation stats, native_tokens_reasoning) is 0 on both probe calls (evidence/manifest_preflight_2026-10-02_core_probe_stats.json.gz) (llama-3.3-70b-instruct @ deepinfra/turbo: reasoning_tokens reported on 2 of 2 probe calls)"
     },
@@ -979,7 +935,7 @@
         "path": "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz",
         "sha256": "f233cd5210d04a643667538eca8384d304da58878709aafdce90435d6d52d02c"
       },
-      "approver": "pending AC-G1",
+      "approver": "Kevin Vallier (AC-G1 item 6, 3 Oct 2026, email via Jim Caton)",
       "date": "2026-10-02",
       "note": "field present via OpenRouter normalisation; the provider's own count (OpenRouter generation stats, native_tokens_reasoning) is 0 on both probe calls (evidence/manifest_preflight_2026-10-02_core_probe_stats.json.gz) (qwen3-30b-a3b-instruct-2507 @ nebius/fp8: reasoning_tokens reported on 2 of 2 probe calls)"
     },
@@ -990,7 +946,7 @@
         "path": "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.json.gz",
         "sha256": "f233cd5210d04a643667538eca8384d304da58878709aafdce90435d6d52d02c"
       },
-      "approver": "pending AC-G1",
+      "approver": "Kevin Vallier (AC-G1 item 6, 3 Oct 2026, email via Jim Caton)",
       "date": "2026-10-02",
       "note": "field present via OpenRouter normalisation; the provider's own count (OpenRouter generation stats, native_tokens_reasoning) is 0 on both probe calls (evidence/manifest_preflight_2026-10-02_core_probe_stats.json.gz) (gpt-4.1-mini @ openai: reasoning_tokens reported on 2 of 2 probe calls)"
     },
@@ -1001,7 +957,7 @@
         "path": "experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31.json.gz",
         "sha256": "7bdff974576648d02c1be299fd8f566c9f334e4fa8d38ae0449e837fee65c3ed"
       },
-      "approver": "pending AC-G1",
+      "approver": "Kevin Vallier (AC-G1 item 6, 3 Oct 2026, email via Jim Caton)",
       "date": "2026-10-02",
       "note": "field present via OpenRouter normalisation; the provider's own count (OpenRouter generation stats, native_tokens_reasoning) is 0 on both roster calls and 406 on the reasoning-on control, matching usage (evidence/manifest_preflight_2026-10-02_core_probe_gemini-int31_stats.json.gz) (gemini-2.5-flash-lite @ google-ai-studio: reasoning_tokens reported on 2 of 2 int31 probe calls and the control)"
     }

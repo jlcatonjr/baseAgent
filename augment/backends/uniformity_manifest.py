@@ -42,7 +42,8 @@ from augment.backends.openrouter import (SNAPSHOT_DIR, BackendError, ChatBackend
                                          canonical_json, pinned_endpoint, snapshot_data)
 
 __all__ = ["check_manifest", "assert_session", "load_manifest", "policy_sha256", "policy_object",
-           "reports_reasoning_tokens", "UniformityError", "STANDARD_PARAMS", "MANIFEST_SCHEMA", "POLICY_BLOCKS"]
+           "reports_reasoning_tokens", "UniformityError", "STANDARD_PARAMS", "MANIFEST_SCHEMA", "POLICY_BLOCKS",
+           "UNDOCUMENTED"]
 
 MANIFEST_SCHEMA = "baseagent.llm-uniformity/v1"
 # The full standard set (R1): every condition must give exactly these parameters.
@@ -52,6 +53,11 @@ STANDARD_PARAMS = ("temperature", "top_p", "frequency_penalty", "presence_penalt
 _ENDPOINT_NAMES = {"seed_policy": ("seed",), "reasoning": ("reasoning", "include_reasoning")}
 
 _UNKNOWN = ("unknown", "", None)
+# AC-G1b (Jim Caton, 4 Oct 2026, option (b)): an UNSCOPED policy exception may record that the provider's value for a
+# parameter it cannot be sent is not documented at all (gemini's penalties on Google AI Studio). Only this exact
+# sentinel, always with a `source` (the documentation that gives no default); a condition-scoped exception must still
+# state the documented value (R11), and any other recorded value must be of the standard value's kind (fail-closed).
+UNDOCUMENTED = "undocumented"
 # The operator-approved blocks covered by the out-of-manifest policy pin (B2), in this fixed order.
 POLICY_BLOCKS = ("allowed_exceptions", "reasoning_reporting")
 
@@ -153,6 +159,25 @@ def _scope(obj, where, known, fail):
 
 def _in_scope(scope, condition) -> bool:
     return scope is None or condition in scope
+
+
+def _kind(v) -> str:
+    """The JSON kind of a value for the recorded-value check: every non-bool number is one kind."""
+    if isinstance(v, bool):
+        return "bool"
+    return "number" if isinstance(v, (int, float)) else type(v).__name__
+
+
+def _recorded_value_ok(par, v, conditions: dict, *, undocumented_ok: bool) -> bool:
+    """A policy exception's recorded provider `value`: known, and either the `UNDOCUMENTED` sentinel (only where
+    `undocumented_ok`) or of the same kind as the standard's value for `par` in every condition (a number for a
+    numeric parameter): a mistyped sentinel or a free-text value fails closed."""
+    if v in _UNKNOWN:
+        return False
+    if isinstance(v, str) and v == UNDOCUMENTED:
+        return undocumented_ok
+    std = [c[par] for c in conditions.values() if isinstance(c, dict) and par in c]
+    return all(_kind(v) == _kind(s) for s in std)
 
 
 def _same(a, b) -> bool:
@@ -542,15 +567,19 @@ def _index_exceptions(manifest: dict, conditions: dict, policy: dict, fail) -> d
             if scope != want:
                 fail(f"{where}: a {par} exception must be scoped to exactly conditions {sorted(want)}")
                 continue
-            if e.get("value") in _UNKNOWN or not _nonempty(e.get("source")):
+            if not _recorded_value_ok(par, e.get("value"), conditions, undocumented_ok=False) \
+                    or not _nonempty(e.get("source")):
                 fail(f"{where}: a {par} exception must state the documented 'value' and its 'source' (R11)")
                 continue
         elif "value" in e or "source" in e:
             # P3 (harness-a12-v3): an unscoped exception may RECORD a documented provider value that differs from
-            # the standard (gemini's fixed top_k 64), but only as a pair: a known value and its source (R11).
-            if e.get("value") in _UNKNOWN or not _nonempty(e.get("source")):
-                fail(f"{where}: an exception that records a 'value' must state a known 'value' and its 'source' "
-                     "together (R11)")
+            # the standard (gemini's fixed top_k 64), but only as a pair: a known value and its source (R11). AC-G1b:
+            # the value may instead be the UNDOCUMENTED sentinel (the provider documents no default), still with the
+            # source that shows it; any other value must be of the standard value's kind.
+            if not _recorded_value_ok(par, e.get("value"), conditions, undocumented_ok=True) \
+                    or not _nonempty(e.get("source")):
+                fail(f"{where}: an exception that records a 'value' must state a known 'value' (of the standard "
+                     f"value's kind, or {UNDOCUMENTED!r}) and its 'source' together (R11)")
                 continue
         exc_idx.setdefault(par, []).append((set(names), scope))
     return exc_idx
@@ -744,7 +773,8 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
         two provider_fixed entries for one (model, endpoint, parameter) must have disjoint scopes. A parameter in
         the policy's `condition_scoped` must be scoped to exactly its listed conditions and state a known `value`
         and a `source`; an exception for any other parameter may record a differing documented provider `value`,
-        but only together with its `source`;
+        or `UNDOCUMENTED` ("undocumented": the provider documents no default; AC-G1b), but only together with its
+        `source`; a recorded value other than that sentinel must be of the standard value's kind;
       * a `provider_fixed` entry for a parameter the profile sends, or for one the endpoint accepts without a
         `not_sendable_reason`, is contradictory/stale and fails; a `not_sendable_reason` row needs an `approver` and
         an ISO `date` (N1); an entry matching no model entry within its scope fails;
