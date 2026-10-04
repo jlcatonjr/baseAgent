@@ -262,14 +262,16 @@ def test_sent_value_differs_from_the_standard(manifest):
 
 def test_an_int31_seed_rule_passes_the_standard_seed_check(manifest):
     """`call-identity-v1-int31` (the same identity hash, top bit cleared, for int32-seed providers) is
-    standard-comparable to `call-identity-v1`: with its digests rebuilt the entry passes."""
+    standard-comparable to `call-identity-v1`: with its digests rebuilt the entry passes either way. (AC-G1 item 4: the
+    committed entry is on int31; switching it back to v1 is the other direction of the same check.)"""
     e = _entry(manifest)
-    e["profile"]["seed_policy"] = {"rule": "call-identity-v1-int31"}
+    assert e["profile"]["seed_policy"] == {"rule": "call-identity-v1-int31"}
+    assert UM._sent_value("seed_policy", e["profile"]) == {"rule": "call-identity-v1"}
+    e["profile"]["seed_policy"] = {"rule": "call-identity-v1"}
     assert has(failures(manifest), "llama-3.1-8b/core", "params_digest mismatch")    # the rule is sealed
     be = OR.ChatBackend.from_profile(e["profile"], key=None, transport=U._refusing_transport)
     e["params_digest"], e["context_digest"] = be.params_digest, be.context_digest
     assert failures(manifest) == []
-    assert UM._sent_value("seed_policy", e["profile"]) == {"rule": "call-identity-v1"}
 
 
 def test_an_unknown_seed_rule_is_not_standard_comparable(manifest):
@@ -924,6 +926,21 @@ def test_v3_entries_use_the_int31_seed_rule_and_t0_differs_only_in_temperature(m
         assert dict(core["profile"], temperature=0.0) == t0["profile"]
         assert {k: v for k, v in core.items() if k not in ("condition", "profile", "params_digest")} == \
             {k: v for k, v in t0.items() if k not in ("condition", "profile", "params_digest")}
+
+
+def test_every_seeded_chat_entry_uses_the_int31_seed_rule(committed):
+    """AC-G1 item 4 (Kevin, 3 Oct 2026): the int31 rule for every chat model, gpt-4o-mini and gemma-3-27b-it included
+    (and the excluded entries kept in the manifest). Only claude-haiku-4.5 sends no seed (R12). standard.conditions
+    keeps call-identity-v1, which the int31 rule compares equal to."""
+    chat = [e for e in committed["models"] if e["backend"] == "chat"]
+    seeded = [e for e in chat if "seed_policy" in e["profile"]]
+    assert {e["model"] for e in chat if e not in seeded} == {"claude-haiku-4.5"}
+    assert {e["model"] for e in seeded} >= {"gpt-4o-mini", "gemma-3-27b-it", "llama-3.1-8b", "mistral-nemo",
+                                            "mistral-small-3.2-24b-instruct"} | V3_MODELS
+    for e in seeded:
+        assert e["profile"]["seed_policy"] == {"rule": "call-identity-v1-int31"}, (e["model"], e["condition"])
+    for cond in ("core", "t0"):
+        assert committed["standard"]["conditions"][cond]["seed_policy"] == {"rule": "call-identity-v1"}
 
 
 def test_gemini_top_k_exception_records_googles_fixed_64_not_the_standard(manifest, committed):

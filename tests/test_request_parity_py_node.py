@@ -76,7 +76,7 @@ STRICT_DRIVER = textwrap.dedent("""\
     }
     // refusals
     const r = {};
-    const P0 = cases[0].profile;
+    const P0 = cases.find((c) => c.profile.seed_policy).profile;   // a seeded profile (AC-G1 item 4: a synthetic one)
     const tryMake = (p) => { try { B.makeChatBackend(p.slug, 0.05, 0.08, B.makeLedger(), { strictProfile: p, runSeed: 1 }); return "ok"; }
                              catch (e) { return String(e.message); } };
     const { max_tokens, ...noMax } = P0;
@@ -148,6 +148,10 @@ ALL_SUP = ["max_tokens", "temperature", "top_p", "frequency_penalty", "presence_
 
 
 INT31 = {"rule": "call-identity-v1-int31"}
+# AC-G1 item 4: every seeded chat entry is on the int31 rule, which Node strictProfile refuses, so the manifest entries
+# inside this parity check are exactly the unseeded ones. Asserted (test_the_covered_manifest_set_is_exact) so that the
+# manifest part of the check can never silently become empty or change.
+COVERED = {"claude-haiku-4.5/core", "claude-haiku-4.5/t0"}
 
 
 def _cases():
@@ -157,6 +161,7 @@ def _cases():
     for i, e in enumerate(m["models"]):
         if e["profile"].get("seed_policy") == INT31:
             continue                    # Node strictProfile does not implement the int31 rule: it refuses it
+        assert e["profile"].get("seed_policy") is None, (e["model"], e["condition"])   # no third kind of entry
         snap = json.loads((OR.SNAPSHOT_DIR / e["snapshot"]["file"]).read_text())
         cases.append({"name": f"{e['model']}/{e['condition']}", "profile": e["profile"], "snapshot": snap,
                       "run_seed": 20260930 + i, "ident": [f"agent-{i}", i, 3 * i + 1], "prompt": PROMPT})
@@ -176,6 +181,16 @@ def _cases():
          "ident": None, "prompt": PROMPT},
     ]
     return cases
+
+
+def test_the_covered_manifest_set_is_exact():
+    """The manifest entries the parity check covers (every entry not on the int31 rule), exactly."""
+    m = json.loads(MANIFEST.read_text())
+    covered = {f"{e['model']}/{e['condition']}" for e in m["models"] if e["profile"].get("seed_policy") != INT31}
+    assert covered == COVERED
+    names = [c["name"] for c in _cases()]
+    assert set(names[:len(COVERED)]) == COVERED and len(names) == len(COVERED) + 3     # + the synthetic profiles
+    assert "the unseeded claude-haiku-4.5 core and t0 entries" in m["coverage"]["node makeChatBackend strictProfile"]
 
 
 def _python_request(case):
@@ -244,6 +259,6 @@ def test_strict_refusals(strict_run):
     assert "max_tokens" in r["noMax"] and "unknown key" in r["unknown"] and "seed_policy" in r["badSeed"]
     assert r["noIdent"] == ["", {"no-call-identity": 1}]
     assert "runSeed" in r["noRunSeed"]
-    # P3 harness-a12-v3: the int31 seed rule (every v3 manifest entry) is Python-only; Node strict refuses it
-    # (fail-closed) instead of sending a different seed, so those entries are outside this parity check.
+    # P3 harness-a12-v3, AC-G1 item 4: the int31 seed rule (every seeded manifest entry) is Python-only; Node strict
+    # refuses it (fail-closed) instead of sending a different seed, so those entries are outside this parity check.
     assert "seed_policy" in r["int31"]

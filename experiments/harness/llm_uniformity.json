@@ -1,6 +1,6 @@
 {
   "schema": "baseagent.llm-uniformity/v1",
-  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned. P3 harness-a12-v3 (2026-10-02, step 10): core and t0 entries for llama-3.3-70b-instruct @ deepinfra/turbo, qwen3-30b-a3b-instruct-2507 @ nebius/fp8, gemini-2.5-flash-lite @ google-ai-studio and gpt-4.1-mini @ openai (#19-R2's reserve), every new profile on the call-identity-v1-int31 seed rule; their provider_fixed rows, policy exceptions, allowed_exceptions rules and the reasoning_reporting table are PENDING AC-G1, so the policy pin (uniformity_policy_pin.py) does not match until AC-G1 re-approves it. Excluded models are annotated, not deleted.",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned. P3 harness-a12-v3 (2026-10-02, step 10): core and t0 entries for llama-3.3-70b-instruct @ deepinfra/turbo, qwen3-30b-a3b-instruct-2507 @ nebius/fp8, gemini-2.5-flash-lite @ google-ai-studio and gpt-4.1-mini @ openai (#19-R2's reserve), every new profile on the call-identity-v1-int31 seed rule; their provider_fixed rows, policy exceptions, allowed_exceptions rules and the reasoning_reporting table are PENDING AC-G1, so the policy pin (uniformity_policy_pin.py) does not match until AC-G1 re-approves it. Excluded models are annotated, not deleted. AC-G1 item 4 (Kevin, 3 Oct 2026): EVERY seeded chat entry (gpt-4o-mini and gemma-3-27b-it included, and the excluded llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b-instruct) is on call-identity-v1-int31; their params_digest values were re-pinned; standard.conditions keeps call-identity-v1 (the int31 rule compares equal to it: same identity hash, top bit cleared). claude-haiku-4.5 sends no seed (R12).",
   "standard": {
     "provisional": true,
     "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
@@ -60,13 +60,13 @@
         "top_k": 0,
         "min_p": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "fe6818559df6556b7fd7324092c48f240f65a7d558a68bc0e32526ab5b264a81",
+      "params_digest": "f9ac5619ea6b3897f21003840294e8ca1ae51f669ecbf380b3d4a857a86fa8fa",
       "context_digest": "730eba84b49c151d3ad07c5b991365990de2ef8bd7d9d4aac1319e0efd9f3956",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending"
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "llama-3.1-8b",
@@ -89,13 +89,13 @@
         "top_k": 0,
         "min_p": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "838e2ddc7495da0f1300cde184dda370485ebc91a64cac9419c3239b9ec2af03",
+      "params_digest": "f3f1a9f6394ad9ff3c2e02016aed3346e2f63298910c5e3baf408f652b7e3764",
       "context_digest": "730eba84b49c151d3ad07c5b991365990de2ef8bd7d9d4aac1319e0efd9f3956",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending"
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "mistral-nemo",
@@ -118,13 +118,13 @@
         "top_k": 0,
         "min_p": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "01c1bd7fa0ff5bc2cecf006052bb9e5d5fd077e1e5741926936ebabb11a4bb3e",
+      "params_digest": "7a25ed42f5275a11d7fc700a0bb32b8254175a09d348e9a7d588890879a4a80e",
       "context_digest": "6f5ce919da8684411f3ee227fa9eb96badc4319a064914264b155c083b1dbfe1",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending"
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "mistral-nemo",
@@ -147,13 +147,13 @@
         "top_k": 0,
         "min_p": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "a655e2a2444ebfd26fae583156c11af970600ec85dca14641aff6b1a7fc07820",
+      "params_digest": "0b42090eeaee5e4785907a12a55d6fbc38fe92faed32324207b7990cd4a416f4",
       "context_digest": "6f5ce919da8684411f3ee227fa9eb96badc4319a064914264b155c083b1dbfe1",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending"
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "mistral-small-3.2-24b-instruct",
@@ -176,13 +176,13 @@
         "top_k": 0,
         "min_p": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "fd8e2b5b9ecaa6973a05eb1912b97829dca6c8513cc8f11170ec353bb12428e2",
+      "params_digest": "60554882c4c58dbe0964468fab639e98e523463218ce18eee4ad2d08fe79b4bf",
       "context_digest": "8cf952e60a2361565a3f680d9fb7ab40a2f34c8d1b4ee70c7c3058b968c37c4d",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending"
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "mistral-small-3.2-24b-instruct",
@@ -205,13 +205,13 @@
         "top_k": 0,
         "min_p": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "c9dec3cc3d350108f320607e15c51384abd212ffa04c07e8275d65909f35609a",
+      "params_digest": "f823e7b9b43bf04cedd002e6c3e2b8dec0da774cccd75613a7bdf98cd4250604",
       "context_digest": "8cf952e60a2361565a3f680d9fb7ab40a2f34c8d1b4ee70c7c3058b968c37c4d",
-      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending"
+      "note": "excluded at the 2 Oct 2026 screens (harness-a12-v2); A8 record pending AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "gpt-4o-mini",
@@ -232,13 +232,13 @@
         "frequency_penalty": 0,
         "presence_penalty": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "dff53ea1edc8dd6e187c0a7c63c26a6092f12b1430fe9bb7e039ac705ef3424c",
+      "params_digest": "726a658f03eb5a6b0667c09d7f162fd6e0e3c479c1bf90625909a2927beeb2b9",
       "context_digest": "de7b8169243f5fe27a5eebbe6a73cb5ee2f8dd34552bda7e92fba5636ff852b0",
-      "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception."
+      "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "gpt-4o-mini",
@@ -259,13 +259,13 @@
         "frequency_penalty": 0,
         "presence_penalty": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "023e4d57b00c7354f22de76be2718f28ed6dd9d9961ef416db2ae3243a312b5a",
+      "params_digest": "4ab20babd20a83338b61a080beba45e4cd7ca46fd509e94311e2e740b26973f4",
       "context_digest": "de7b8169243f5fe27a5eebbe6a73cb5ee2f8dd34552bda7e92fba5636ff852b0",
-      "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception."
+      "note": "R13/R18: top_k and min_p are not accepted by any OpenAI-hosted endpoint and are covered by the R18 policy exception. AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "claude-haiku-4.5",
@@ -331,13 +331,13 @@
         "top_k": 0,
         "min_p": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "c17affde3069b0988dec885a370271bfd7d1f3c8a849c3823810f5b7eeff1748",
+      "params_digest": "9f82e76ad1348f108c20ad3ebc826e4095f3e71b58335a4757f11571ce17e7d6",
       "context_digest": "3bfb8326402d0799881e45e66082432e92e5c9be8a8865599e639dd0e99c4fe5",
-      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism)."
+      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism). AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "gemma-3-27b-it",
@@ -360,13 +360,13 @@
         "top_k": 0,
         "min_p": 0,
         "seed_policy": {
-          "rule": "call-identity-v1"
+          "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "4b18e80864ff6cdf202c3d604ed45478507838daf3e1de5e2175155bf89f04e3",
+      "params_digest": "139b3563e21ef1f3f56e998c0363997d3bfa12d286dc7cd0f189cd5ec5fb1bf1",
       "context_digest": "3bfb8326402d0799881e45e66082432e92e5c9be8a8865599e639dd0e99c4fe5",
-      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism)."
+      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism). AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
     },
     {
       "model": "llama-3.3-70b-instruct",
@@ -954,7 +954,7 @@
   "coverage": {
     "python ChatBackend/JevBackend": "covered: seal (message structure included), digests (K1 X1-X3); check_manifest and assert_session (K1 X4-X5) cover the chat entries of this manifest only",
     "jev (typesafe/jev-1.13)": "NOT in this manifest: a declared condition (decisions API, no sampling parameters); check_manifest and assert_session do not cover it; the K2 preflight records its digests",
-    "node makeChatBackend strictProfile": "request parameters match the Python ChatBackend (tests/test_request_parity_py_node.py, K1 X6) and the profile VALUES are range-checked; NO endpoint-snapshot check, NO supported_parameters check and NO seal on the node side; it does NOT implement the call-identity-v1-int31 seed rule and refuses those profiles (fail-closed), so the P3 harness-a12-v3 entries are outside the parity check (Python only)",
+    "node makeChatBackend strictProfile": "request parameters match the Python ChatBackend (tests/test_request_parity_py_node.py, K1 X6) and the profile VALUES are range-checked; NO endpoint-snapshot check, NO supported_parameters check and NO seal on the node side; it does NOT implement the call-identity-v1-int31 seed rule and refuses those profiles (fail-closed). Since AC-G1 item 4 every seeded chat entry is on that rule, so the manifest entries inside the parity check are exactly the unseeded claude-haiku-4.5 core and t0 entries (the test asserts that set), plus the test's synthetic profiles, which exercise the call-identity-v1 seed path; every seeded entry is Python only",
     "node battery default path": "NOT covered: frozen byte-identical for battery reproducibility (golden test)",
     "declared_outside": [
       {"slug": "typesafe/jev-1.13", "backend": "jev", "conditions": ["core"]}
