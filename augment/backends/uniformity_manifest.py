@@ -17,8 +17,9 @@ manifest's operator-approved `allowed_exceptions` block (see `_check_policy`). A
 policy exception at all (fail-closed).
 
 The manifest's author must not be able to approve their own exceptions (post-merge @adversarial B2), so the manifest's
-POLICY BLOCKS (`POLICY_BLOCKS`: `allowed_exceptions` and the `reasoning_reporting` table, which switches part of the
-reasoning halt off) are honoured only when `policy_sha256(manifest)` equals a pin held OUTSIDE the manifest in a
+POLICY BLOCKS (`POLICY_BLOCKS`: `allowed_exceptions`; the `reasoning_reporting` table, which switches part of the
+reasoning halt off; and `provider_fixed`, whose rows let a parameter go unsent at a recorded provider value) are
+honoured only when `policy_sha256(manifest)` equals a pin held OUTSIDE the manifest in a
 code-reviewed file (for this project `experiments/harness/uniformity_policy_pin.py`, `APPROVED_POLICY_SHA256`), which
 the caller passes as `check_manifest(..., approved_policy_sha256=...)`. The pinned object is `policy_object(manifest)`:
 `{block: manifest[block]}` for each policy block PRESENT in the manifest (an absent block is left out, so absent and
@@ -59,7 +60,7 @@ _UNKNOWN = ("unknown", "", None)
 # state the documented value (R11), and any other recorded value must be of the standard value's kind (fail-closed).
 UNDOCUMENTED = "undocumented"
 # The operator-approved blocks covered by the out-of-manifest policy pin (B2), in this fixed order.
-POLICY_BLOCKS = ("allowed_exceptions", "reasoning_reporting")
+POLICY_BLOCKS = ("allowed_exceptions", "reasoning_reporting", "provider_fixed")
 
 _TOP_KEYS = frozenset({"schema", "note", "standard", "precision", "models", "provider_fixed", "policy_exceptions",
                        "allowed_exceptions", "modeler_blessing", "coverage", "reasoning_reporting"})
@@ -194,14 +195,16 @@ def _empty_policy() -> dict:
 
 def policy_object(manifest: dict) -> dict:
     """The object the policy pin covers: `{block: manifest[block]}` for each of `POLICY_BLOCKS` present in the
-    manifest (`allowed_exceptions`, `reasoning_reporting`). An absent block is left out (absent and empty differ)."""
+    manifest (`allowed_exceptions`, `reasoning_reporting`, `provider_fixed`). An absent block is left out (absent and
+    empty differ)."""
     return {k: manifest[k] for k in POLICY_BLOCKS if k in manifest}
 
 
 def policy_sha256(manifest: dict) -> str:
     """sha256 of `canonical_json(policy_object(manifest))`, i.e. of
-    `canonical_json({"allowed_exceptions": ..., "reasoning_reporting": ...})` over the blocks present: the value a
-    code-reviewed pin must equal (B2). Editing either block (a row, an approver, a note) changes it."""
+    `canonical_json({"allowed_exceptions": ..., "reasoning_reporting": ..., "provider_fixed": ...})` over the blocks
+    present: the value a code-reviewed pin must equal (B2). Editing any block (a row, an approver, a note, a source)
+    changes it."""
     return hashlib.sha256(canonical_json(policy_object(manifest))).hexdigest()
 
 
@@ -663,6 +666,11 @@ def _check_params(m: dict, where: str, be, cset: dict, ep: dict, ctx: dict, fail
                 fail(f"{where}: {par} is sent AND recorded as provider-fixed (contradictory)")
             continue
         if fx is not None:
+            # @security follow-up (P3 step 14): every non-reasoning provider_fixed row is an approved reading of the
+            # provider's documentation, so it needs a real approver; reasoning rows rest on the cited snapshot
+            # (`_check_fixed_sources`). A "pending" approver never reaches here (`_index_fixed` drops the row).
+            if par != "reasoning" and not _nonempty(fx.get("approver")):
+                fail(f"{where}: provider-fixed {par} has no approver (a non-reasoning provider_fixed row needs one)")
             if not _same(fx.get("value"), std_v):
                 fail(f"{where}: provider-fixed {par} = {fx.get('value')!r} != the standard {std_v!r} "
                      "(does not conform: substitute the model)")
@@ -749,8 +757,8 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
     `evidence_root` is the directory `reasoning_reporting` evidence paths are relative to (default: this
     repository's root).
 
-    `approved_policy_sha256` is the out-of-manifest pin of the policy blocks, `allowed_exceptions` AND
-    `reasoning_reporting` (`policy_sha256`; B2; for this project
+    `approved_policy_sha256` is the out-of-manifest pin of the policy blocks, `allowed_exceptions`,
+    `reasoning_reporting` AND `provider_fixed` (`policy_sha256`; B2; for this project
     `experiments.harness.uniformity_policy_pin.APPROVED_POLICY_SHA256`). A mismatch fails; a present policy block with
     no pin fails unless `allow_unpinned_policy=True` (tests only). Either failure allows no policy exception.
 
@@ -778,6 +786,9 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
       * a `provider_fixed` entry for a parameter the profile sends, or for one the endpoint accepts without a
         `not_sendable_reason`, is contradictory/stale and fails; a `not_sendable_reason` row needs an `approver` and
         an ISO `date` (N1); an entry matching no model entry within its scope fails;
+      * a `provider_fixed` row that covers a non-reasoning parameter needs a real approver (non-empty, not
+        "pending"): its value rests on a documentation reading someone approved. A reasoning row is backed by the
+        cited endpoint snapshot instead (`_check_fixed_sources`);
       * a `provider_fixed` reasoning "none" for an endpoint whose snapshot marks reasoning mandatory fails;
       * the optional `reasoning_reporting` table: rows {provider_name, reports_reasoning_tokens (bool),
         evidence {path, sha256}, approver, date (ISO), note?}; each provider_name must be some entry's pinned

@@ -651,6 +651,7 @@
       "parameter": "frequency_penalty",
       "value": 0,
       "source": "Anthropic, OpenAI SDK compatibility: frequency_penalty \"Ignored\" (https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk); counted as a documented 0 by Jim's ruling R17 (the page documents the compatibility surface, not the Messages API)",
+      "approver": "Jim",
       "date": "2026-09-30"
     },
     {
@@ -659,6 +660,7 @@
       "parameter": "presence_penalty",
       "value": 0,
       "source": "Anthropic, OpenAI SDK compatibility: presence_penalty \"Ignored\" (https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk); counted as a documented 0 by Jim's ruling R17 (the page documents the compatibility surface, not the Messages API)",
+      "approver": "Jim",
       "date": "2026-09-30"
     },
     {

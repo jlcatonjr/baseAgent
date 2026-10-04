@@ -145,27 +145,32 @@ def test_under_the_current_pin_only_the_pin_and_the_pending_approvals_fail():
 def test_the_pin_equals_the_committed_policy(committed):
     """RED until the step 13d re-pin: the pin must equal the sha256 of BOTH committed policy blocks."""
     assert UM.policy_sha256(committed) == PIN
-    both = {"allowed_exceptions": committed["allowed_exceptions"],
-            "reasoning_reporting": committed["reasoning_reporting"]}
-    assert PIN == hashlib.sha256(OR.canonical_json(both)).hexdigest()
+    blocks = {"allowed_exceptions": committed["allowed_exceptions"],
+              "reasoning_reporting": committed["reasoning_reporting"], "provider_fixed": committed["provider_fixed"]}
+    assert PIN == hashlib.sha256(OR.canonical_json(blocks)).hexdigest()
 
 
-def test_the_pinned_object_is_both_policy_blocks(manifest):
+def test_the_pinned_object_is_the_three_policy_blocks(manifest):
     """policy_sha256 = sha256(canonical_json({block: manifest[block]} for the present POLICY_BLOCKS)); an absent
     block is left out, so absent and empty differ."""
-    assert UM.POLICY_BLOCKS == ("allowed_exceptions", "reasoning_reporting")
+    assert UM.POLICY_BLOCKS == ("allowed_exceptions", "reasoning_reporting", "provider_fixed")
     assert UM.policy_object(manifest) == {"allowed_exceptions": manifest["allowed_exceptions"],
-                                          "reasoning_reporting": manifest["reasoning_reporting"]}
+                                          "reasoning_reporting": manifest["reasoning_reporting"],
+                                          "provider_fixed": manifest["provider_fixed"]}
     assert UM.policy_sha256(manifest) == hashlib.sha256(OR.canonical_json(UM.policy_object(manifest))).hexdigest()
     before = UM.policy_sha256(manifest)
     manifest["reasoning_reporting"][0]["note"] += " (edited)"
     assert UM.policy_sha256(manifest) != before
+    before = UM.policy_sha256(manifest)
+    manifest["provider_fixed"][0]["source"] += " (edited)"
+    assert UM.policy_sha256(manifest) != before
     del manifest["reasoning_reporting"]
-    assert UM.policy_object(manifest) == {"allowed_exceptions": manifest["allowed_exceptions"]}
+    assert UM.policy_object(manifest) == {"allowed_exceptions": manifest["allowed_exceptions"],
+                                          "provider_fixed": manifest["provider_fixed"]}
     absent = UM.policy_sha256(manifest)
     manifest["reasoning_reporting"] = []
     assert UM.policy_sha256(manifest) != absent
-    del manifest["reasoning_reporting"], manifest["allowed_exceptions"]
+    del manifest["reasoning_reporting"], manifest["allowed_exceptions"], manifest["provider_fixed"]
     assert UM.policy_object(manifest) == {}
 
 
@@ -205,15 +210,23 @@ def test_the_manifest_author_cannot_approve_their_own_exception(manifest, edit):
 
 
 def test_without_a_block_no_pin_is_needed(manifest):
-    del manifest["allowed_exceptions"], manifest["reasoning_reporting"]
+    del manifest["allowed_exceptions"], manifest["reasoning_reporting"], manifest["provider_fixed"]
     fs = U.check_manifest(manifest)["failures"]
     assert not has(fs, "policy pin") and has(fs, "no policy exception is allowed for 'top_k'")
+
+
+def test_a_provider_fixed_block_alone_needs_the_pin(manifest):
+    del manifest["allowed_exceptions"], manifest["reasoning_reporting"]
+    fs = U.check_manifest(manifest)["failures"]
+    assert has(fs, "policy (allowed_exceptions + reasoning_reporting + provider_fixed)", "no approved policy pin")
+    assert not has(repinned(manifest), "policy pin")
 
 
 def test_a_reasoning_reporting_table_alone_needs_the_pin(manifest):
     del manifest["allowed_exceptions"]
     fs = U.check_manifest(manifest)["failures"]
-    assert has(fs, "policy (allowed_exceptions + reasoning_reporting)", "no approved policy pin was given")
+    assert has(fs, "policy (allowed_exceptions + reasoning_reporting + provider_fixed)",
+               "no approved policy pin was given")
     assert not has(repinned(manifest), "policy pin")
 
 
@@ -359,25 +372,58 @@ def test_a_provider_fixed_source_must_cite_its_own_snapshot(manifest, committed)
     bad = next(f for f in manifest["provider_fixed"] if f["model"] == "gemma-3-27b-it" and f["parameter"] == "reasoning")
     good = bad["source"]
     bad["source"] = good.replace(gemma["sha256"][:16], "4d364aca1e763d6e")
-    fs = failures(manifest)
+    fs = repinned(manifest)
     assert has(fs, "provider_fixed[", "cites snapshot sha256 4d364aca1e763d6e", "gemma-3-27b-it/core")
     assert has(fs, "gemma-3-27b-it/t0")
     bad["source"] = good.replace(fetched, "2026-09-30T13:19:12Z")
-    assert has(failures(manifest), "fetched 2026-09-30T13:19:12Z", "was fetched " + fetched)
+    assert has(repinned(manifest), "fetched 2026-09-30T13:19:12Z", "was fetched " + fetched)
     bad["source"] = good.replace("google__gemma-3-27b-it.endpoints.json", "mistralai__mistral-nemo.endpoints.json")
-    assert has(failures(manifest), "cites snapshot 'mistralai__mistral-nemo.endpoints.json'")
+    assert has(repinned(manifest), "cites snapshot 'mistralai__mistral-nemo.endpoints.json'")
     bad["source"] = good.replace(gemma["sha256"][:16], gemma["sha256"])            # a full hash is a prefix too
-    assert failures(manifest) == []
+    assert repinned(manifest) == []
     bad["source"] = "OpenRouter models catalog: reasoning null"                     # no snapshot cited: not checked
-    assert failures(manifest) == []
+    assert repinned(manifest) == []
 
 
-def test_the_provider_fixed_fix_leaves_the_policy_pin_alone(committed):
-    """provider_fixed is not a policy block: correcting a row's source does not move policy_sha256."""
-    assert "provider_fixed" not in UM.POLICY_BLOCKS
+def test_a_provider_fixed_edit_moves_the_policy_pin(committed):
+    """provider_fixed is a policy block (@security's step-13d follow-up): editing a row's source moves policy_sha256,
+    so a self-approved provider-fixed value fails the pin."""
+    assert "provider_fixed" in UM.POLICY_BLOCKS
     before = UM.policy_sha256(committed)
     committed["provider_fixed"][0]["source"] += " (edited)"
-    assert UM.policy_sha256(committed) == before
+    assert UM.policy_sha256(committed) != before
+    assert has(failures(committed, approved_policy_sha256=before), "differs from the approved policy pin")
+
+
+def _fixed(m, model, par):
+    return next(f for f in m["provider_fixed"] if f["model"] == model and f["parameter"] == par)
+
+
+def test_every_non_reasoning_provider_fixed_row_has_a_real_approver(committed):
+    pend = lambda v: isinstance(v, str) and "pending" in v.lower()
+    for f in committed["provider_fixed"]:
+        if f["parameter"] != "reasoning":
+            assert isinstance(f.get("approver"), str) and f["approver"].strip() and not pend(f["approver"]), f
+    # the two haiku penalty rows rest on Jim's ruling R17 (K6-decisions-2026-09-30.md §5)
+    assert _fixed(committed, "claude-haiku-4.5", "frequency_penalty")["approver"] == "Jim"
+    assert _fixed(committed, "claude-haiku-4.5", "presence_penalty")["approver"] == "Jim"
+
+
+@pytest.mark.parametrize("approver", [None, "", "  "])
+def test_a_non_reasoning_provider_fixed_row_without_an_approver_fails(manifest, approver):
+    row = _fixed(manifest, "claude-haiku-4.5", "frequency_penalty")
+    if approver is None:
+        del row["approver"]
+    else:
+        row["approver"] = approver
+    fs = repinned(manifest)
+    assert has(fs, "claude-haiku-4.5/core", "provider-fixed frequency_penalty has no approver")
+
+
+def test_a_reasoning_provider_fixed_row_needs_no_approver(manifest):
+    row = _fixed(manifest, "gemma-3-27b-it", "reasoning")
+    assert "approver" not in row                                    # backed by its cited snapshot instead
+    assert not has(repinned(manifest), "has no approver")
 
 
 def test_orphan_provider_fixed_fails(manifest):
@@ -475,7 +521,8 @@ def _haiku_manifest(manifest, tmp_path, exception=True):
                                     "value": v, "source": "test fixture", "date": "2026-09-30"}, **kw)
     manifest["provider_fixed"] += [
         fx("temperature", 1.0, not_sendable_reason="the endpoint refuses temperature with top_p", approver="Jim"),
-        fx("frequency_penalty", 0), fx("presence_penalty", 0), fx("min_p", 0),
+        fx("frequency_penalty", 0, approver="Jim"), fx("presence_penalty", 0, approver="Jim"),
+        fx("min_p", 0, approver="Jim"),
         fx("top_k", 0, not_sendable_reason="test: documented default", approver="Jim"),
         fx("reasoning", "none", not_sendable_reason="test: default off", approver="Jim")]
     if exception:
@@ -485,8 +532,8 @@ def _haiku_manifest(manifest, tmp_path, exception=True):
     return d
 
 
-# _haiku_manifest drops the reasoning_reporting table (a policy block), so these run under the edited manifest's own
-# pin (`repinned`): as if that policy had been approved.
+# _haiku_manifest drops the reasoning_reporting table and rewrites provider_fixed (both policy blocks), so these run
+# under the edited manifest's own pin (`repinned`): as if that policy had been approved.
 def test_anthropic_seed_policy_exception_passes(manifest, tmp_path):
     d = _haiku_manifest(manifest, tmp_path)
     assert repinned(manifest, snapshots_dir=d) == []
@@ -695,7 +742,7 @@ def test_scoped_provider_fixed_out_of_scope_does_not_cover(manifest):
 def test_scope_naming_an_unknown_condition_fails(manifest):
     _haiku_temp_fixed(manifest)["conditions"] = ["hot"]
     _top_p_exc(manifest)["conditions"] = ["t1"]
-    fs = failures(manifest)
+    fs = repinned(manifest)                                 # provider_fixed is a policy block: as if re-approved
     assert has(fs, "provider_fixed[", "unknown condition(s) ['hot']")
     assert has(fs, "policy_exceptions[", "unknown condition(s) ['t1']")
 
@@ -849,7 +896,7 @@ def test_provider_fixed_reasoning_none_refused_when_mandatory(manifest, tmp_path
 
 def test_reasoning_not_mandatory_passes(manifest, tmp_path):
     d = _mark_llama_mandatory(manifest, tmp_path, mandatory=False)
-    assert failures(manifest, snapshots_dir=d) == []
+    assert repinned(manifest, snapshots_dir=d) == []          # the cited sha moved: provider_fixed is pinned
 
 
 EV_REL = "experiments/harness/evidence/probe.json"

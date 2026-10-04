@@ -1,16 +1,19 @@
 """experiments.harness.uniformity_policy_pin — the approved policy pin for the uniformity manifest (post-merge
 @adversarial B2).
 
-WHAT THE PIN COVERS. `experiments/harness/llm_uniformity.json` carries two operator-approved POLICY BLOCKS
+WHAT THE PIN COVERS. `experiments/harness/llm_uniformity.json` carries three operator-approved POLICY BLOCKS
 (`augment.backends.uniformity_manifest.POLICY_BLOCKS`):
   * `allowed_exceptions` — the policy exceptions `check_manifest` may accept;
   * `reasoning_reporting` — which providers report `reasoning_tokens` (a `false` row switches part of the reasoning
-    halt off, so it is policy too; P3 harness-a12-v3, brought under this pin by @security's AC-G1 conditions).
-Checked only for a non-empty approver and date, either block would let the manifest's author approve their own
-policy. `check_manifest` therefore honours them only when
+    halt off, so it is policy too; P3 harness-a12-v3, brought under this pin by @security's AC-G1 conditions);
+  * `provider_fixed` — the provider-fixed values that let a parameter go unsent (each non-reasoning row needs a real
+    approver; brought under this pin by @security's step-13d follow-up, P3 step 14).
+Checked only for a non-empty approver and date, any of these blocks would let the manifest's author approve their
+own policy. `check_manifest` therefore honours them only when
 
     policy_sha256(manifest) == sha256(canonical_json(policy_object(manifest)))
-    policy_object(manifest) == {block: manifest[block] for block in ("allowed_exceptions", "reasoning_reporting")
+    policy_object(manifest) == {block: manifest[block]
+                                for block in ("allowed_exceptions", "reasoning_reporting", "provider_fixed")
                                 if block in manifest}
 
 (`augment.backends.uniformity_manifest.policy_sha256`; an absent block is left out of the object) equals the value
@@ -34,14 +37,18 @@ Approved by:
 Computed at branch commit 4e9f33c in a clean detached worktree and recomputed independently (check_manifest ok, 0
 failures, 20 entries).
 
+STALE since P3 step 14: `provider_fixed` joined POLICY_BLOCKS after the value below was computed (over two blocks),
+so it no longer matches the manifest and `check_manifest` fails closed until it is re-pinned under a new @security
+review.
+
 PROVISIONAL until Kevin's objection window on AC-G1b closes (the end of 6 Oct 2026, or later if the notice was sent
 later). Until then: no tag, and no experiment run on this policy. If Kevin chooses (a) or (c), revert or re-pin under
 a new @security review.
 
 RULE: changing APPROVED_POLICY_SHA256 is a policy change. It needs the operator's explicit approval AND an
-`@security` review of BOTH policy blocks (`allowed_exceptions` and `reasoning_reporting`), recorded before the commit.
-Never re-pin merely to make a failing check pass. (Rewording either block's `note`, or any row's approver, also
-changes the hash and needs the same review.)
+`@security` review of ALL THREE policy blocks (`allowed_exceptions`, `reasoning_reporting` and `provider_fixed`),
+recorded before the commit. Never re-pin merely to make a failing check pass. (Rewording any block's `note`, or any
+row's approver or source, also changes the hash and needs the same review.)
 """
 
 APPROVED_POLICY_SHA256 = "0fcc538ce4ef116f42a54f7c7a14da81b1af8f7b763130d2f5f9d26bf1ee1aeb"
