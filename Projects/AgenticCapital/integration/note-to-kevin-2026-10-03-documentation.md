@@ -30,7 +30,7 @@ can't source that: OpenAI's documentation doesn't mention `top_k` or `min_p` at 
   today under the 30 September exception R18, so this would remove a current model.
 - **gemini:** its penalties and `min_p` are undocumented. You asked us to tell you before tagging, so we are.
 
-The strict roster would be gemma-3-27b, llama-3.3-70b and Jev, plus gemini if you keep it under (b) below.
+The strict roster would be gemma-3-27b, llama-3.3-70b and Jev.
 
 **How a setting that isn't part of the provider's API should count.** There are three cases:
 1. **The setting doesn't exist in the provider's API** (OpenAI `top_k` and `min_p`; Google and Nebius `min_p`). The
@@ -42,7 +42,7 @@ The strict roster would be gemma-3-27b, llama-3.3-70b and Jev, plus gemini if yo
 
 **Options:**
 - **(a) Strict.** Only an explicit statement of the value counts. The roster becomes gemma-3-27b, llama-3.3-70b and
-  Jev. gemini is dropped too, unless you take (b) for case 2.
+  Jev.
 - **(b) Case 1 counts as documented-off, and case 2 is recorded as a deviation for gemini, as with `top_k`.** The
   roster stays gpt-4o-mini, gemma-3-27b, Jev, llama-3.3-70b, gemini and qwen, with gpt-4.1-mini in reserve. A5 and the
   limitations would record:
