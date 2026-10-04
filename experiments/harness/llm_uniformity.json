@@ -676,7 +676,7 @@
       "endpoint": "deepinfra/fp8",
       "parameter": "reasoning",
       "value": "none",
-      "source": "snapshot google__gemma-3-27b-it.endpoints.json (sha256 4d364aca1e763d6e…, fetched 2026-09-30T13:19:12Z): the deepinfra/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model); re-verified by the K1 X7 drift check",
+      "source": "snapshot google__gemma-3-27b-it.endpoints.json (sha256 029ddf1327e86abb…, fetched 2026-09-30T20:42:42Z): the deepinfra/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model); re-verified by the K1 X7 drift check",
       "date": "2026-09-30"
     },
     {

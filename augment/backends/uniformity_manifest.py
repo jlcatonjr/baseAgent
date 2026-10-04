@@ -465,6 +465,49 @@ def _index_fixed(manifest: dict, conditions: dict, fail) -> dict:
     return fixed_idx
 
 
+# A provider_fixed source citing an endpoint snapshot: "snapshot <file> (sha256 <hex prefix>…, fetched <timestamp>)".
+_SNAPSHOT_CITATION = re.compile(r"snapshot (?P<file>[^\s()]+\.endpoints\.json) \(sha256 (?P<sha>[0-9a-f]{8,64})"
+                                r"(?:…|\.\.\.)?(?:, fetched (?P<fetched>[0-9][0-9T:.\-]*Z))?")
+
+
+def _check_fixed_sources(manifest: dict, snapshots_dir: pathlib.Path, fail) -> None:
+    """AC-G1 follow-up: a `provider_fixed` row whose source cites an endpoint snapshot must cite the snapshot of the
+    model entries it covers (same model and endpoint): the same file, a prefix of that entry's snapshot sha256, and,
+    when it gives one, the snapshot's own `fetched_at`. A row citing another model's snapshot (a copied source) would
+    otherwise pass, since R11 only asks for a non-empty source. Every row is checked, pending or not."""
+    fixed = manifest.get("provider_fixed")
+    models = manifest.get("models")
+    if not isinstance(fixed, list) or not isinstance(models, list):
+        return
+    for i, f in enumerate(fixed):
+        if not isinstance(f, dict) or not isinstance(f.get("source"), str):
+            continue
+        cites = list(_SNAPSHOT_CITATION.finditer(f["source"]))
+        if not cites:
+            continue
+        where = f"provider_fixed[{i}]"
+        entries = [m for m in models if isinstance(m, dict) and m.get("model") == f.get("model")
+                   and m.get("endpoint") == f.get("endpoint") and isinstance(m.get("snapshot"), dict)]
+        for m in entries:
+            sn = m["snapshot"]
+            fname, sha = sn.get("file"), sn.get("sha256")
+            for c in cites:
+                if c["file"] != fname:
+                    fail(f"{where}: its source cites snapshot {c['file']!r}, not {m.get('model')}/"
+                         f"{m.get('condition')}'s snapshot {fname!r}")
+                if not (isinstance(sha, str) and sha.startswith(c["sha"])):
+                    fail(f"{where}: its source cites snapshot sha256 {c['sha']}…, not {m.get('model')}/"
+                         f"{m.get('condition')}'s snapshot sha256 {str(sha)[:16]}…")
+                if c["fetched"] and c["file"] == fname and _nonempty(fname) and pathlib.Path(fname).name == fname:
+                    try:
+                        got = json.loads((snapshots_dir / fname).read_bytes()).get("fetched_at")
+                    except (OSError, ValueError, AttributeError):
+                        continue                         # the entry check reports an unreadable snapshot
+                    if got != c["fetched"]:
+                        fail(f"{where}: its source cites a snapshot fetched {c['fetched']}; {fname!r} was fetched "
+                             f"{got}")
+
+
 def _index_exceptions(manifest: dict, conditions: dict, policy: dict, fail) -> dict:
     """{parameter: [(provider_names set, scope)]} from `policy_exceptions`, each checked against `policy`."""
     excs = manifest.get("policy_exceptions", [])
@@ -748,6 +791,7 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
         for j, _sc, _f in rows:
             if j not in ctx["used_fixed"]:
                 fail(f"provider_fixed {key} (provider_fixed[{j}]): matches no model entry in its conditions")
+    _check_fixed_sources(manifest, ctx["snapshots_dir"], fail)
     _check_reasoning_reporting(manifest, ctx["provider_names"], fail, pathlib.Path(evidence_root))
     return {"ok": not failures, "failures": failures, "entries": len(models)}
 

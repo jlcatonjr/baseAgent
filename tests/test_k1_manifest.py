@@ -339,6 +339,41 @@ def test_not_sendable_reason_needs_approver_and_date(manifest, field, value):
     assert has(fs, "claude-haiku-4.5/core", "top_k is neither sent")     # the unapproved row covers nothing
 
 
+def test_a_provider_fixed_source_must_cite_its_own_snapshot(manifest, committed):
+    """A provider_fixed row citing an endpoint snapshot must cite the snapshot of the entries it covers: the file, a
+    prefix of their snapshot sha256 and, when given, the snapshot's fetched_at. (gemma-3-27b-it's reasoning row once
+    cited mistral-nemo's sha 4d364aca… and fetch time.)"""
+    row = next(f for f in committed["provider_fixed"] if f["model"] == "gemma-3-27b-it" and f["parameter"] == "reasoning")
+    gemma = _entry(committed, "gemma-3-27b-it", "core")["snapshot"]
+    fetched = json.loads((OR.SNAPSHOT_DIR / gemma["file"]).read_text())["fetched_at"]
+    assert f"snapshot {gemma['file']} (sha256 {gemma['sha256'][:16]}…, fetched {fetched})" in row["source"]
+    assert failures(manifest) == []
+    every = [f for f in manifest["provider_fixed"] if "(sha256 " in f["source"]]
+    assert len(every) >= 8                                         # the check has rows to bite on
+    bad = next(f for f in manifest["provider_fixed"] if f["model"] == "gemma-3-27b-it" and f["parameter"] == "reasoning")
+    good = bad["source"]
+    bad["source"] = good.replace(gemma["sha256"][:16], "4d364aca1e763d6e")
+    fs = failures(manifest)
+    assert has(fs, "provider_fixed[", "cites snapshot sha256 4d364aca1e763d6e", "gemma-3-27b-it/core")
+    assert has(fs, "gemma-3-27b-it/t0")
+    bad["source"] = good.replace(fetched, "2026-09-30T13:19:12Z")
+    assert has(failures(manifest), "fetched 2026-09-30T13:19:12Z", "was fetched " + fetched)
+    bad["source"] = good.replace("google__gemma-3-27b-it.endpoints.json", "mistralai__mistral-nemo.endpoints.json")
+    assert has(failures(manifest), "cites snapshot 'mistralai__mistral-nemo.endpoints.json'")
+    bad["source"] = good.replace(gemma["sha256"][:16], gemma["sha256"])            # a full hash is a prefix too
+    assert failures(manifest) == []
+    bad["source"] = "OpenRouter models catalog: reasoning null"                     # no snapshot cited: not checked
+    assert failures(manifest) == []
+
+
+def test_the_provider_fixed_fix_leaves_the_policy_pin_alone(committed):
+    """provider_fixed is not a policy block: correcting a row's source does not move policy_sha256."""
+    assert "provider_fixed" not in UM.POLICY_BLOCKS
+    before = UM.policy_sha256(committed)
+    committed["provider_fixed"][0]["source"] += " (edited)"
+    assert UM.policy_sha256(committed) == before
+
+
 def test_orphan_provider_fixed_fails(manifest):
     manifest["provider_fixed"].append({"model": "ghost", "endpoint": "x", "parameter": "top_k", "value": 0,
                                        "source": "doc", "date": "2026-09-30"})
@@ -758,7 +793,8 @@ LLAMA_FILE = "meta-llama__llama-3.1-8b-instruct.endpoints.json"
 
 def _mark_llama_mandatory(manifest, tmp_path, where="endpoint", mandatory=True):
     """Copy the snapshots, mark reasoning mandatory on llama's pinned deepinfra/fp8 endpoint (or on the model), and
-    re-pin both llama entries (snapshot sha256 and the digests rebuilt from the edited snapshot)."""
+    re-pin both llama entries (snapshot sha256 and the digests rebuilt from the edited snapshot) and the sha256 its
+    provider_fixed reasoning row cites."""
     d = tmp_path / "snaps"
     d.mkdir()
     for f in OR.SNAPSHOT_DIR.glob("*.endpoints.json"):
@@ -769,6 +805,10 @@ def _mark_llama_mandatory(manifest, tmp_path, where="endpoint", mandatory=True):
     target["reasoning"] = {"mandatory": mandatory}
     raw = json.dumps(snap).encode()
     (d / LLAMA_FILE).write_bytes(raw)
+    old_sha = _entry(manifest)["snapshot"]["sha256"]
+    for f in manifest["provider_fixed"]:
+        if f["model"] == "llama-3.1-8b":
+            f["source"] = f["source"].replace(old_sha[:16], hashlib.sha256(raw).hexdigest()[:16])
     for cond in ("core", "t0"):
         e = _entry(manifest, cond=cond)
         e["snapshot"]["sha256"] = hashlib.sha256(raw).hexdigest()
