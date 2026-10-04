@@ -30,7 +30,7 @@
     "wasi": "no-op stub + deny-only sockets"
   },
   "provenance": {
-    "commit": "95c307188ccce1454f860beb4271c7e06045337a",
+    "commit": "2b86af348de3349d7ac4ac52b3b576cda1910398",
     "dirty": false,
     "dirtyFiles": [],
     "dirtyPaths": [
@@ -56,16 +56,16 @@
     },
     "wasmTools": "wasm-tools 1.220.0",
     "host": {
-      "experiments/battery/native_augmented_host.mjs": "031274e8fd33a79ea7ec55dfad9b5d77c9e189d9e80d1b64a31e0d906b9a52d9",
+      "experiments/battery/native_augmented_host.mjs": "4c4480e55844c7bc9c553e7572afb7ce62d38df364c2f6696605c3d1fe310d93",
       "experiments/battery/inguest_cell.mjs": "d4a468be3e54358cb5bda98268e6aad1b43ef9a4e4cd16493dd52961b54612da",
-      "experiments/battery/compare_inguest_python.mjs": "6df7a9f01ee9b72e37a0cf3363c823ad442410091fbb2f5355c96ffc36ad52be",
-      "experiments/battery/compare_cmd_native.mjs": "08fbd1a64b713a0095d68474b9b24dd3f4c3f86f76832728b749d52c78e5ac6c",
+      "experiments/battery/compare_inguest_python.mjs": "c6b36170bd6b0f40ae9d13cf8dd042871d07ae6aa224c4c9d531c40b0dff8e80",
+      "experiments/battery/compare_cmd_native.mjs": "44e587d6b8b02f731b15110442ce3ee097121fd6435a093dca516add9c1d8e11",
       "experiments/battery/python_askline_registry.mjs": "f2a05bb1a64321230e1da01b5203dfef9d903e9155aa146ac784e660ef4c688a",
-      "experiments/battery/compare_common.mjs": "cdae3857c0bce71ab8d04dc827947af41fecf0a165da68773925f03f137dca5b"
+      "experiments/battery/compare_common.mjs": "7356c02a419042055ee388f0c49ac083ffabe9e696e786de4d845e0de256bfb2"
     },
     "wasiShim": {
       "path": "wasm/harness/wasi-stub.mjs",
-      "sha256": "0ec73159460f796d2bcf354b2e1c0be3fcc221ee2004ba9118c9fd71dd338b75",
+      "sha256": "a1378f42d177f5b8ce0b503801ef6d4659887af19eadc8835d21dd9de61fddbc",
       "plus": {
         "path": "wasm/harness/wasi-sockets-deny.mjs",
         "sha256": "79502471a79c81ca01fb6b66ed8f6b4c0e64f2a00868196252631c8d82e84726"
@@ -73,7 +73,7 @@
     },
     "buildInfo": {
       "lang": "python-inguest",
-      "commit": "95c307188ccce1454f860beb4271c7e06045337a",
+      "commit": "2b86af348de3349d7ac4ac52b3b576cda1910398",
       "sources": [
         "models",
         "augment",
@@ -94,24 +94,24 @@
       "native_cmd": "",
       "native_rebuilt": false,
       "sha256": {
-        "model.component.wasm": "29c7a39646eeb5e173364c85bdc5adedb64c85d62798319f7bd4e97ce236387e"
+        "model.component.wasm": "ba669519ad7b132beddcd005fa703c5cacee54aea402836a560f692276fc61a1"
       },
       "native_sha256": null
     },
     "artifacts": {
       "component": {
         "path": "wasm/wasm-artifacts/inguest/python/model.component.wasm",
-        "sha256": "29c7a39646eeb5e173364c85bdc5adedb64c85d62798319f7bd4e97ce236387e",
-        "bytes": 19190631
+        "sha256": "ba669519ad7b132beddcd005fa703c5cacee54aea402836a560f692276fc61a1",
+        "bytes": 19196804
       },
       "transpiled": {
-        "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core.wasm": "c6692b15c30fab401fabe30bb5f83600d165bf08b465d6b5fd25cce767da0f47",
+        "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core.wasm": "a9cf1619c61f8a6889f1db22ad93ac614f22514976c220477afea73a906be335",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core10.wasm": "00878b15a0af22c2ac2bc56e36a8a3028dababcf4ff07caa797a2992a621592b",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core11.wasm": "d61006db077da9d937bb1c324fc0cafa013273036d3c2f59cfca0bcb7a85e915",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core12.wasm": "2b3c4663345ebf6b0cdbb9c7c339c923fe268de05c3a5ad71667cc3f40880ad9",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core13.wasm": "f4c1a87e6455c568a7484791344abb1c82b639f0dd904d7e35a0ec3484e4a763",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core14.wasm": "cab1207fd9abc7ae6bf204b12b90256c2918397ea9332527a46d4ec6ce7588cd",
-        "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core2.wasm": "af1ab6bbf228dbd4972935535d0b7afaaea0a4d52c7554c83d893cbfe81092dc",
+        "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core2.wasm": "d5ab21a1aa51cba8dee04bd798d675c2aaf643491f65dbed0f826aecfffdf9ac",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core3.wasm": "8950692cd28d11d495fea88d024f6b7a662d8e89cb44415ed424a4d4747e7f17",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core4.wasm": "424efa550f2719c6753cb1ec6f2711f291f29b80e6a1a436f4a9e4b346a7d99c",
         "wasm/wasm-artifacts/inguest/python/transpiled/model/model.component.core5.wasm": "33fc5cc003ee068fe323aa7c73d226b6f7a927316458e1345ad6f25ad2de762d",
@@ -177,9 +177,16 @@
     },
     "importPolicy": {
       "path": "wasm/allowlists/component-model-guest.json",
-      "sha256": "f5d1d3e9e5418225957e076e81583a0f21f64ab94a56abde9bf2630bb2173017",
+      "sha256": "a1d5603e3ec0f31eb66103925f28ca5b32a35571e2f4d0e9e67454616e8b5301",
       "lang": "python",
       "mode": "pinned"
+    },
+    "watchdog": {
+      "mode": "child-per-case",
+      "timeoutMs": 900000,
+      "childNodeFlags": [
+        "--no-maglev"
+      ]
     }
   },
   "summary": {
@@ -13411,64 +13418,64 @@
   ],
   "caveat": "Behavioural equivalence of the Python in-guest model component (componentize-py 0.25.1, embedded CPython; jco transpile; V8, Layer 3) with python-askline (host CPython over stdio) under stub backends only. WASI = the no-op stub (no preopens, empty env) plus deny-only sockets. The component IMPORTS the full WASI 0.2 set, sockets and filesystem included (Layer-1 structural claim FALSE for Python); their denial is the host shim (Layer 5), and the gate shows no socket/filesystem function was called during any run. One instance holds every agent: no per-agent confinement (plan §6). In-guest accuracy is guest-reported. No Layer-4 bounds on node. The native leg's CPython (host) and the embedded CPython differ in patch version; exact equality is the evidence that this did not matter for these runs. Wall times under 'volatile' are incidental, not a benchmark.",
   "volatile": {
-    "generated": "2026-10-02T20:03:40.274Z",
-    "buildBuilt": "2026-10-02T18:32:30.034Z",
+    "generated": "2026-10-03T04:25:51.292Z",
+    "buildBuilt": "2026-10-03T02:39:36.571Z",
     "timing": [
       {
         "case": "schelling",
         "seed": 0,
         "stub": "empty",
         "asks": 904,
-        "msNative": 401,
-        "msInGuest": 689
+        "msNative": 415,
+        "msInGuest": 687
       },
       {
         "case": "schelling",
         "seed": 0,
         "stub": "last",
         "asks": 972,
-        "msNative": 378,
-        "msInGuest": 683
+        "msNative": 379,
+        "msInGuest": 708
       },
       {
         "case": "schelling",
         "seed": 0,
         "stub": "hash",
         "asks": 1047,
-        "msNative": 389,
-        "msInGuest": 704
+        "msNative": 399,
+        "msInGuest": 716
       },
       {
         "case": "schelling",
         "seed": 1,
         "stub": "empty",
         "asks": 1146,
-        "msNative": 414,
-        "msInGuest": 739
+        "msNative": 397,
+        "msInGuest": 732
       },
       {
         "case": "schelling",
         "seed": 1,
         "stub": "last",
         "asks": 1070,
-        "msNative": 390,
-        "msInGuest": 713
+        "msNative": 399,
+        "msInGuest": 706
       },
       {
         "case": "schelling",
         "seed": 1,
         "stub": "hash",
         "asks": 1106,
-        "msNative": 395,
-        "msInGuest": 709
+        "msNative": 399,
+        "msInGuest": 722
       },
       {
         "case": "schelling",
         "seed": 2,
         "stub": "empty",
         "asks": 975,
-        "msNative": 374,
-        "msInGuest": 673
+        "msNative": 362,
+        "msInGuest": 694
       },
       {
         "case": "schelling",
@@ -13476,207 +13483,207 @@
         "stub": "last",
         "asks": 1146,
         "msNative": 399,
-        "msInGuest": 714
+        "msInGuest": 733
       },
       {
         "case": "schelling",
         "seed": 2,
         "stub": "hash",
         "asks": 1209,
-        "msNative": 422,
-        "msInGuest": 741
+        "msNative": 405,
+        "msInGuest": 770
       },
       {
         "case": "schelling",
         "seed": 3,
         "stub": "empty",
         "asks": 1052,
-        "msNative": 384,
-        "msInGuest": 692
+        "msNative": 389,
+        "msInGuest": 708
       },
       {
         "case": "schelling",
         "seed": 3,
         "stub": "last",
         "asks": 1056,
-        "msNative": 389,
-        "msInGuest": 710
+        "msNative": 398,
+        "msInGuest": 807
       },
       {
         "case": "schelling",
         "seed": 3,
         "stub": "hash",
         "asks": 1131,
-        "msNative": 402,
-        "msInGuest": 718
+        "msNative": 392,
+        "msInGuest": 748
       },
       {
         "case": "schelling",
         "seed": 4,
         "stub": "empty",
         "asks": 1107,
-        "msNative": 392,
-        "msInGuest": 704
+        "msNative": 387,
+        "msInGuest": 791
       },
       {
         "case": "schelling",
         "seed": 4,
         "stub": "last",
         "asks": 1201,
-        "msNative": 401,
-        "msInGuest": 730
+        "msNative": 405,
+        "msInGuest": 745
       },
       {
         "case": "schelling",
         "seed": 4,
         "stub": "hash",
         "asks": 1429,
-        "msNative": 439,
-        "msInGuest": 797
+        "msNative": 434,
+        "msInGuest": 828
       },
       {
         "case": "schelling",
         "seed": 5,
         "stub": "empty",
         "asks": 1066,
-        "msNative": 395,
-        "msInGuest": 727
+        "msNative": 381,
+        "msInGuest": 712
       },
       {
         "case": "schelling",
         "seed": 5,
         "stub": "last",
         "asks": 1279,
-        "msNative": 411,
-        "msInGuest": 746
+        "msNative": 416,
+        "msInGuest": 771
       },
       {
         "case": "schelling",
         "seed": 5,
         "stub": "hash",
         "asks": 1037,
-        "msNative": 419,
-        "msInGuest": 784
+        "msNative": 379,
+        "msInGuest": 705
       },
       {
         "case": "schelling",
         "seed": 6,
         "stub": "empty",
         "asks": 1015,
-        "msNative": 383,
-        "msInGuest": 683
+        "msNative": 373,
+        "msInGuest": 690
       },
       {
         "case": "schelling",
         "seed": 6,
         "stub": "last",
         "asks": 1147,
-        "msNative": 438,
-        "msInGuest": 716
+        "msNative": 411,
+        "msInGuest": 749
       },
       {
         "case": "schelling",
         "seed": 6,
         "stub": "hash",
         "asks": 1294,
-        "msNative": 414,
-        "msInGuest": 757
+        "msNative": 424,
+        "msInGuest": 778
       },
       {
         "case": "schelling",
         "seed": 7,
         "stub": "empty",
         "asks": 923,
-        "msNative": 361,
-        "msInGuest": 660
+        "msNative": 366,
+        "msInGuest": 665
       },
       {
         "case": "schelling",
         "seed": 7,
         "stub": "last",
         "asks": 918,
-        "msNative": 366,
-        "msInGuest": 653
+        "msNative": 375,
+        "msInGuest": 685
       },
       {
         "case": "schelling",
         "seed": 7,
         "stub": "hash",
         "asks": 1165,
-        "msNative": 401,
-        "msInGuest": 717
+        "msNative": 398,
+        "msInGuest": 726
       },
       {
         "case": "schelling",
         "seed": 8,
         "stub": "empty",
         "asks": 903,
-        "msNative": 357,
-        "msInGuest": 649
+        "msNative": 369,
+        "msInGuest": 656
       },
       {
         "case": "schelling",
         "seed": 8,
         "stub": "last",
         "asks": 1011,
-        "msNative": 379,
-        "msInGuest": 681
+        "msNative": 377,
+        "msInGuest": 705
       },
       {
         "case": "schelling",
         "seed": 8,
         "stub": "hash",
         "asks": 1085,
-        "msNative": 390,
-        "msInGuest": 704
+        "msNative": 401,
+        "msInGuest": 718
       },
       {
         "case": "schelling",
         "seed": 9,
         "stub": "empty",
         "asks": 1131,
-        "msNative": 391,
-        "msInGuest": 704
+        "msNative": 400,
+        "msInGuest": 730
       },
       {
         "case": "schelling",
         "seed": 9,
         "stub": "last",
         "asks": 1157,
-        "msNative": 395,
-        "msInGuest": 714
+        "msNative": 394,
+        "msInGuest": 737
       },
       {
         "case": "schelling",
         "seed": 9,
         "stub": "hash",
         "asks": 1181,
-        "msNative": 399,
-        "msInGuest": 730
+        "msNative": 408,
+        "msInGuest": 741
       },
       {
         "case": "sugarscape",
         "seed": 0,
         "stub": "empty",
         "asks": 12010,
-        "msNative": 448,
-        "msInGuest": 585
+        "msNative": 474,
+        "msInGuest": 658
       },
       {
         "case": "sugarscape",
         "seed": 0,
         "stub": "last",
         "asks": 9632,
-        "msNative": 403,
-        "msInGuest": 542
+        "msNative": 426,
+        "msInGuest": 572
       },
       {
         "case": "sugarscape",
         "seed": 0,
         "stub": "hash",
         "asks": 9100,
-        "msNative": 402,
-        "msInGuest": 530
+        "msNative": 411,
+        "msInGuest": 558
       },
       {
         "case": "sugarscape",
@@ -13684,190 +13691,190 @@
         "stub": "empty",
         "asks": 12282,
         "msNative": 437,
-        "msInGuest": 583
+        "msInGuest": 594
       },
       {
         "case": "sugarscape",
         "seed": 1,
         "stub": "last",
         "asks": 9807,
-        "msNative": 414,
-        "msInGuest": 536
+        "msNative": 429,
+        "msInGuest": 556
       },
       {
         "case": "sugarscape",
         "seed": 1,
         "stub": "hash",
         "asks": 9458,
-        "msNative": 419,
-        "msInGuest": 542
+        "msNative": 406,
+        "msInGuest": 567
       },
       {
         "case": "sugarscape",
         "seed": 2,
         "stub": "empty",
         "asks": 11878,
-        "msNative": 436,
-        "msInGuest": 578
+        "msNative": 446,
+        "msInGuest": 584
       },
       {
         "case": "sugarscape",
         "seed": 2,
         "stub": "last",
         "asks": 9268,
-        "msNative": 403,
-        "msInGuest": 525
+        "msNative": 392,
+        "msInGuest": 537
       },
       {
         "case": "sugarscape",
         "seed": 2,
         "stub": "hash",
         "asks": 8837,
-        "msNative": 399,
-        "msInGuest": 525
+        "msNative": 404,
+        "msInGuest": 553
       },
       {
         "case": "sugarscape",
         "seed": 3,
         "stub": "empty",
         "asks": 12291,
-        "msNative": 443,
-        "msInGuest": 585
+        "msNative": 436,
+        "msInGuest": 588
       },
       {
         "case": "sugarscape",
         "seed": 3,
         "stub": "last",
         "asks": 9142,
-        "msNative": 407,
-        "msInGuest": 516
+        "msNative": 386,
+        "msInGuest": 526
       },
       {
         "case": "sugarscape",
         "seed": 3,
         "stub": "hash",
         "asks": 9237,
-        "msNative": 410,
-        "msInGuest": 541
+        "msNative": 398,
+        "msInGuest": 540
       },
       {
         "case": "sugarscape",
         "seed": 4,
         "stub": "empty",
         "asks": 12328,
-        "msNative": 460,
-        "msInGuest": 593
+        "msNative": 450,
+        "msInGuest": 615
       },
       {
         "case": "sugarscape",
         "seed": 4,
         "stub": "last",
         "asks": 9823,
-        "msNative": 424,
-        "msInGuest": 562
+        "msNative": 418,
+        "msInGuest": 567
       },
       {
         "case": "sugarscape",
         "seed": 4,
         "stub": "hash",
         "asks": 9722,
-        "msNative": 438,
-        "msInGuest": 571
+        "msNative": 436,
+        "msInGuest": 585
       },
       {
         "case": "sugarscape",
         "seed": 5,
         "stub": "empty",
         "asks": 12397,
-        "msNative": 460,
-        "msInGuest": 593
+        "msNative": 457,
+        "msInGuest": 613
       },
       {
         "case": "sugarscape",
         "seed": 5,
         "stub": "last",
         "asks": 9701,
-        "msNative": 420,
-        "msInGuest": 553
+        "msNative": 416,
+        "msInGuest": 557
       },
       {
         "case": "sugarscape",
         "seed": 5,
         "stub": "hash",
         "asks": 9261,
-        "msNative": 413,
-        "msInGuest": 536
+        "msNative": 393,
+        "msInGuest": 544
       },
       {
         "case": "sugarscape",
         "seed": 6,
         "stub": "empty",
         "asks": 12006,
-        "msNative": 441,
-        "msInGuest": 583
+        "msNative": 459,
+        "msInGuest": 587
       },
       {
         "case": "sugarscape",
         "seed": 6,
         "stub": "last",
         "asks": 9492,
-        "msNative": 410,
-        "msInGuest": 540
+        "msNative": 425,
+        "msInGuest": 584
       },
       {
         "case": "sugarscape",
         "seed": 6,
         "stub": "hash",
         "asks": 9401,
-        "msNative": 413,
-        "msInGuest": 553
+        "msNative": 425,
+        "msInGuest": 555
       },
       {
         "case": "sugarscape",
         "seed": 7,
         "stub": "empty",
         "asks": 12007,
-        "msNative": 425,
-        "msInGuest": 576
+        "msNative": 441,
+        "msInGuest": 586
       },
       {
         "case": "sugarscape",
         "seed": 7,
         "stub": "last",
         "asks": 9656,
-        "msNative": 408,
-        "msInGuest": 542
+        "msNative": 411,
+        "msInGuest": 533
       },
       {
         "case": "sugarscape",
         "seed": 7,
         "stub": "hash",
         "asks": 9211,
-        "msNative": 438,
-        "msInGuest": 567
+        "msNative": 400,
+        "msInGuest": 535
       },
       {
         "case": "sugarscape",
         "seed": 8,
         "stub": "empty",
         "asks": 12179,
-        "msNative": 454,
-        "msInGuest": 589
+        "msNative": 444,
+        "msInGuest": 586
       },
       {
         "case": "sugarscape",
         "seed": 8,
         "stub": "last",
         "asks": 9483,
-        "msNative": 396,
-        "msInGuest": 533
+        "msNative": 401,
+        "msInGuest": 548
       },
       {
         "case": "sugarscape",
         "seed": 8,
         "stub": "hash",
         "asks": 9168,
-        "msNative": 408,
+        "msNative": 409,
         "msInGuest": 531
       },
       {
@@ -13875,264 +13882,264 @@
         "seed": 9,
         "stub": "empty",
         "asks": 12438,
-        "msNative": 452,
-        "msInGuest": 608
+        "msNative": 442,
+        "msInGuest": 598
       },
       {
         "case": "sugarscape",
         "seed": 9,
         "stub": "last",
         "asks": 10061,
-        "msNative": 412,
-        "msInGuest": 600
+        "msNative": 440,
+        "msInGuest": 573
       },
       {
         "case": "sugarscape",
         "seed": 9,
         "stub": "hash",
         "asks": 9797,
-        "msNative": 419,
-        "msInGuest": 579
+        "msNative": 494,
+        "msInGuest": 569
       },
       {
         "case": "zi",
         "seed": 0,
         "stub": "empty",
         "asks": 145357,
-        "msNative": 2271,
-        "msInGuest": 2526
+        "msNative": 2352,
+        "msInGuest": 2619
       },
       {
         "case": "zi",
         "seed": 0,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4817,
-        "msInGuest": 5413
+        "msNative": 5019,
+        "msInGuest": 5218
       },
       {
         "case": "zi",
         "seed": 0,
         "stub": "hash",
         "asks": 175713,
-        "msNative": 3151,
-        "msInGuest": 3329
+        "msNative": 3217,
+        "msInGuest": 3374
       },
       {
         "case": "zi",
         "seed": 1,
         "stub": "empty",
         "asks": 145729,
-        "msNative": 2322,
-        "msInGuest": 2517
+        "msNative": 2331,
+        "msInGuest": 2534
       },
       {
         "case": "zi",
         "seed": 1,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4804,
-        "msInGuest": 5223
+        "msNative": 5237,
+        "msInGuest": 5344
       },
       {
         "case": "zi",
         "seed": 1,
         "stub": "hash",
         "asks": 173327,
-        "msNative": 3023,
-        "msInGuest": 3304
+        "msNative": 3020,
+        "msInGuest": 3245
       },
       {
         "case": "zi",
         "seed": 2,
         "stub": "empty",
         "asks": 146966,
-        "msNative": 2361,
-        "msInGuest": 2538
+        "msNative": 2329,
+        "msInGuest": 2546
       },
       {
         "case": "zi",
         "seed": 2,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4739,
-        "msInGuest": 5226
+        "msNative": 4882,
+        "msInGuest": 5189
       },
       {
         "case": "zi",
         "seed": 2,
         "stub": "hash",
         "asks": 167838,
-        "msNative": 2964,
-        "msInGuest": 3173
+        "msNative": 2965,
+        "msInGuest": 3207
       },
       {
         "case": "zi",
         "seed": 3,
         "stub": "empty",
         "asks": 145329,
-        "msNative": 2310,
-        "msInGuest": 2558
+        "msNative": 2307,
+        "msInGuest": 2521
       },
       {
         "case": "zi",
         "seed": 3,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4893,
-        "msInGuest": 5226
+        "msNative": 4918,
+        "msInGuest": 5262
       },
       {
         "case": "zi",
         "seed": 3,
         "stub": "hash",
         "asks": 171441,
-        "msNative": 3011,
-        "msInGuest": 3280
+        "msNative": 2995,
+        "msInGuest": 3212
       },
       {
         "case": "zi",
         "seed": 4,
         "stub": "empty",
         "asks": 145219,
-        "msNative": 2325,
-        "msInGuest": 2553
+        "msNative": 2446,
+        "msInGuest": 2569
       },
       {
         "case": "zi",
         "seed": 4,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4795,
-        "msInGuest": 5386
+        "msNative": 4873,
+        "msInGuest": 5200
       },
       {
         "case": "zi",
         "seed": 4,
         "stub": "hash",
         "asks": 168641,
-        "msNative": 3141,
-        "msInGuest": 3303
+        "msNative": 3009,
+        "msInGuest": 3204
       },
       {
         "case": "zi",
         "seed": 5,
         "stub": "empty",
         "asks": 146660,
-        "msNative": 2330,
-        "msInGuest": 2625
+        "msNative": 2359,
+        "msInGuest": 2541
       },
       {
         "case": "zi",
         "seed": 5,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4889,
-        "msInGuest": 5320
+        "msNative": 4840,
+        "msInGuest": 5350
       },
       {
         "case": "zi",
         "seed": 5,
         "stub": "hash",
         "asks": 171104,
-        "msNative": 2973,
-        "msInGuest": 3376
+        "msNative": 3070,
+        "msInGuest": 3224
       },
       {
         "case": "zi",
         "seed": 6,
         "stub": "empty",
         "asks": 146117,
-        "msNative": 2649,
-        "msInGuest": 2637
+        "msNative": 2358,
+        "msInGuest": 2578
       },
       {
         "case": "zi",
         "seed": 6,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4843,
-        "msInGuest": 5339
+        "msNative": 4913,
+        "msInGuest": 5167
       },
       {
         "case": "zi",
         "seed": 6,
         "stub": "hash",
         "asks": 168221,
-        "msNative": 3022,
-        "msInGuest": 3262
+        "msNative": 3043,
+        "msInGuest": 3265
       },
       {
         "case": "zi",
         "seed": 7,
         "stub": "empty",
         "asks": 148074,
-        "msNative": 2288,
-        "msInGuest": 2632
+        "msNative": 2399,
+        "msInGuest": 2547
       },
       {
         "case": "zi",
         "seed": 7,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4926,
-        "msInGuest": 5423
+        "msNative": 4830,
+        "msInGuest": 5181
       },
       {
         "case": "zi",
         "seed": 7,
         "stub": "hash",
         "asks": 176128,
-        "msNative": 3063,
-        "msInGuest": 3459
+        "msNative": 3045,
+        "msInGuest": 3300
       },
       {
         "case": "zi",
         "seed": 8,
         "stub": "empty",
         "asks": 147662,
-        "msNative": 2310,
-        "msInGuest": 2640
+        "msNative": 2350,
+        "msInGuest": 2559
       },
       {
         "case": "zi",
         "seed": 8,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4854,
-        "msInGuest": 5424
+        "msNative": 4927,
+        "msInGuest": 5146
       },
       {
         "case": "zi",
         "seed": 8,
         "stub": "hash",
         "asks": 172583,
-        "msNative": 3063,
-        "msInGuest": 3480
+        "msNative": 3049,
+        "msInGuest": 3246
       },
       {
         "case": "zi",
         "seed": 9,
         "stub": "empty",
         "asks": 146701,
-        "msNative": 2283,
-        "msInGuest": 2586
+        "msNative": 2410,
+        "msInGuest": 2536
       },
       {
         "case": "zi",
         "seed": 9,
         "stub": "last",
         "asks": 304080,
-        "msNative": 4791,
-        "msInGuest": 5261
+        "msNative": 4838,
+        "msInGuest": 5212
       },
       {
         "case": "zi",
         "seed": 9,
         "stub": "hash",
         "asks": 172149,
-        "msNative": 3001,
-        "msInGuest": 3375
+        "msNative": 3449,
+        "msInGuest": 3320
       },
       {
         "case": "sugarscape-inloop",
@@ -14140,222 +14147,222 @@
         "stub": "empty",
         "asks": 3058,
         "msNative": 141,
-        "msInGuest": 153
+        "msInGuest": 190
       },
       {
         "case": "sugarscape-inloop",
         "seed": 0,
         "stub": "last",
         "asks": 2906,
-        "msNative": 132,
-        "msInGuest": 161
+        "msNative": 142,
+        "msInGuest": 165
       },
       {
         "case": "sugarscape-inloop",
         "seed": 0,
         "stub": "hash",
         "asks": 2405,
-        "msNative": 140,
-        "msInGuest": 154
+        "msNative": 125,
+        "msInGuest": 146
       },
       {
         "case": "sugarscape-inloop",
         "seed": 1,
         "stub": "empty",
         "asks": 3035,
-        "msNative": 138,
-        "msInGuest": 154
+        "msNative": 120,
+        "msInGuest": 148
       },
       {
         "case": "sugarscape-inloop",
         "seed": 1,
         "stub": "last",
         "asks": 2822,
-        "msNative": 133,
-        "msInGuest": 161
+        "msNative": 135,
+        "msInGuest": 159
       },
       {
         "case": "sugarscape-inloop",
         "seed": 1,
         "stub": "hash",
         "asks": 2423,
-        "msNative": 120,
-        "msInGuest": 148
+        "msNative": 125,
+        "msInGuest": 145
       },
       {
         "case": "sugarscape-inloop",
         "seed": 2,
         "stub": "empty",
         "asks": 2891,
-        "msNative": 123,
-        "msInGuest": 151
+        "msNative": 116,
+        "msInGuest": 150
       },
       {
         "case": "sugarscape-inloop",
         "seed": 2,
         "stub": "last",
         "asks": 2606,
-        "msNative": 125,
-        "msInGuest": 150
+        "msNative": 120,
+        "msInGuest": 153
       },
       {
         "case": "sugarscape-inloop",
         "seed": 2,
         "stub": "hash",
         "asks": 2274,
-        "msNative": 112,
-        "msInGuest": 145
+        "msNative": 111,
+        "msInGuest": 139
       },
       {
         "case": "sugarscape-inloop",
         "seed": 3,
         "stub": "empty",
         "asks": 2971,
-        "msNative": 248,
-        "msInGuest": 220
+        "msNative": 119,
+        "msInGuest": 148
       },
       {
         "case": "sugarscape-inloop",
         "seed": 3,
         "stub": "last",
         "asks": 2863,
-        "msNative": 133,
-        "msInGuest": 154
+        "msNative": 116,
+        "msInGuest": 156
       },
       {
         "case": "sugarscape-inloop",
         "seed": 3,
         "stub": "hash",
         "asks": 2377,
-        "msNative": 122,
-        "msInGuest": 142
+        "msNative": 121,
+        "msInGuest": 148
       },
       {
         "case": "sugarscape-inloop",
         "seed": 4,
         "stub": "empty",
         "asks": 2976,
-        "msNative": 118,
-        "msInGuest": 157
+        "msNative": 120,
+        "msInGuest": 151
       },
       {
         "case": "sugarscape-inloop",
         "seed": 4,
         "stub": "last",
         "asks": 2811,
-        "msNative": 146,
-        "msInGuest": 162
+        "msNative": 120,
+        "msInGuest": 152
       },
       {
         "case": "sugarscape-inloop",
         "seed": 4,
         "stub": "hash",
         "asks": 2444,
-        "msNative": 123,
-        "msInGuest": 153
+        "msNative": 108,
+        "msInGuest": 149
       },
       {
         "case": "sugarscape-inloop",
         "seed": 5,
         "stub": "empty",
         "asks": 2853,
-        "msNative": 124,
-        "msInGuest": 146
+        "msNative": 117,
+        "msInGuest": 155
       },
       {
         "case": "sugarscape-inloop",
         "seed": 5,
         "stub": "last",
         "asks": 2757,
-        "msNative": 135,
-        "msInGuest": 158
+        "msNative": 119,
+        "msInGuest": 154
       },
       {
         "case": "sugarscape-inloop",
         "seed": 5,
         "stub": "hash",
         "asks": 2404,
-        "msNative": 124,
-        "msInGuest": 146
+        "msNative": 116,
+        "msInGuest": 142
       },
       {
         "case": "sugarscape-inloop",
         "seed": 6,
         "stub": "empty",
         "asks": 2963,
-        "msNative": 134,
-        "msInGuest": 154
+        "msNative": 123,
+        "msInGuest": 157
       },
       {
         "case": "sugarscape-inloop",
         "seed": 6,
         "stub": "last",
         "asks": 2637,
-        "msNative": 122,
-        "msInGuest": 153
+        "msNative": 125,
+        "msInGuest": 151
       },
       {
         "case": "sugarscape-inloop",
         "seed": 6,
         "stub": "hash",
         "asks": 2392,
-        "msNative": 120,
-        "msInGuest": 147
+        "msNative": 115,
+        "msInGuest": 148
       },
       {
         "case": "sugarscape-inloop",
         "seed": 7,
         "stub": "empty",
         "asks": 2919,
-        "msNative": 118,
-        "msInGuest": 148
+        "msNative": 114,
+        "msInGuest": 151
       },
       {
         "case": "sugarscape-inloop",
         "seed": 7,
         "stub": "last",
         "asks": 2741,
-        "msNative": 124,
-        "msInGuest": 152
+        "msNative": 122,
+        "msInGuest": 150
       },
       {
         "case": "sugarscape-inloop",
         "seed": 7,
         "stub": "hash",
         "asks": 2384,
-        "msNative": 126,
-        "msInGuest": 148
+        "msNative": 115,
+        "msInGuest": 142
       },
       {
         "case": "sugarscape-inloop",
         "seed": 8,
         "stub": "empty",
         "asks": 3001,
-        "msNative": 128,
-        "msInGuest": 160
+        "msNative": 120,
+        "msInGuest": 147
       },
       {
         "case": "sugarscape-inloop",
         "seed": 8,
         "stub": "last",
         "asks": 2895,
-        "msNative": 130,
-        "msInGuest": 158
+        "msNative": 119,
+        "msInGuest": 162
       },
       {
         "case": "sugarscape-inloop",
         "seed": 8,
         "stub": "hash",
         "asks": 2345,
-        "msNative": 125,
-        "msInGuest": 147
+        "msNative": 116,
+        "msInGuest": 145
       },
       {
         "case": "sugarscape-inloop",
         "seed": 9,
         "stub": "empty",
         "asks": 2951,
-        "msNative": 132,
+        "msNative": 112,
         "msInGuest": 150
       },
       {
@@ -14363,16 +14370,16 @@
         "seed": 9,
         "stub": "last",
         "asks": 2731,
-        "msNative": 129,
-        "msInGuest": 153
+        "msNative": 122,
+        "msInGuest": 148
       },
       {
         "case": "sugarscape-inloop",
         "seed": 9,
         "stub": "hash",
         "asks": 2390,
-        "msNative": 120,
-        "msInGuest": 147
+        "msNative": 123,
+        "msInGuest": 148
       }
     ]
   }

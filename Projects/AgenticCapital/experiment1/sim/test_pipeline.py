@@ -582,13 +582,13 @@ def test_final_comparator_mode_needs_the_freeze_and_never_overwrites():
     with tempfile.TemporaryDirectory() as tmp:
         out, marker = os.path.join(tmp, 'out'), os.path.join(tmp, 'frozen.json')
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v11.json'))
+        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v12.json'))
         json.dump({'analysis_code': '0' * 64}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'differs from the frozen analysis' in r.stdout + r.stderr
         json.dump({'analysis_code': Z.analysis_code_hash()}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        res = json.load(open(os.path.join(out, 'controls_final_v11.json')))
+        res = json.load(open(os.path.join(out, 'controls_final_v12.json')))
         assert r.returncode == 0 and res['seeds'] == '300001-300001' and res['violations_total'] == 0 and len(res['cells']) == 44
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'never overwritten' in r.stdout + r.stderr
@@ -642,7 +642,9 @@ def test_every_receipt_records_the_source_of_its_settled_cost():
 def test_the_pinned_backends_run_a_market_offline_through_the_mediation_layer():
     """v9: the chat and decisions backends of harness-a12-v1, built from frozen profiles by client_for, with scripted
     transports (no network, no key): metadata reaches every receipt, costs settle as reported, the served provider is
-    recorded, and an undeclared profile key or another instruction sentence is refused before any backend exists."""
+    recorded, and an undeclared profile key or another instruction sentence is refused before any backend exists
+    (v12 declares top_p and the other keys of the uniform standard, so the probe is repetition_penalty, which no
+    configuration declares)."""
     import re
     opt = re.compile(r'^(\d+): ', re.M)
     llama = 'meta-llama/llama-3.1-8b-instruct'
@@ -676,7 +678,7 @@ def test_the_pinned_backends_run_a_market_offline_through_the_mediation_layer():
             assert row['unreported']['receipts_with_meta'] == row['model_calls'] > 0
             assert R.load_state(tmp)['served_by']['provider'] == served
             assert 'offline' not in open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]).read()
-    for bad in (dict(chat_profile, top_p=0.9), dict(jev_profile, jev_instruction='Pick the best option.')):
+    for bad in (dict(chat_profile, repetition_penalty=1.1), dict(jev_profile, jev_instruction='Pick the best option.')):
         try:
             R.backend_for(bad)
             raise AssertionError('a profile the configuration does not declare was accepted')
@@ -2137,14 +2139,15 @@ def test_k13_the_plan_reserves_the_temperature_zero_cells_when_their_screen_pass
     Z, restore = _freeze_marker()
     cpr = {'LS-B': 0.01, 'LT-B': 0.02, 'LL-B': 0.04, 'LS-A': 0.01, 'LS-U': 0.01}
     M = R.T0_COST_MARGIN
-    want = 60 * 0.01 * M                                          # v11 declares LS-B-t0 only
+    want = 60 * (0.01 + 0.02 + 0.04) * M                          # v12 (active since the re-pin): all three cells
     try:
-        assert R.robustness_cells() == ('LS-B-t0',) and R.robustness_runs() == 60 and M == 1.25
-        assert abs(R.robustness_reserve_usd(cpr) - want) < 1e-12
-        assert abs(R.robustness_reserve_usd(cpr, done={'LS-B-t0': 20}) - 40 * 0.01 * M) < 1e-12   # no double count
-        assert R.robustness_reserve_usd(cpr, done={'LS-B-t0': 60}) == 0
+        assert R.robustness_cells() == R.T0_CELLS and R.robustness_runs() == 60 and M == 1.25
+        assert abs(R.robustness_reserve_usd(cpr) - want) < 1e-9
+        assert abs(R.robustness_reserve_usd(cpr, done={'LS-B-t0': 20}) - (want - 20 * 0.01 * M)) < 1e-9   # no double count
+        assert abs(R.robustness_reserve_usd(cpr, done={'LS-B-t0': 60}) - 60 * (0.02 + 0.04) * M) < 1e-9
+        assert R.robustness_reserve_usd(cpr, done={c: 60 for c in R.T0_CELLS}) == 0
         with _V12Robustness(runs=60):
-            assert abs(R.robustness_reserve_usd(cpr) - 60 * (0.01 + 0.02 + 0.04) * M) < 1e-12
+            assert abs(R.robustness_reserve_usd(cpr) - want) < 1e-9
         with tempfile.TemporaryDirectory() as tmp:
             R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
             assert R.plan_reserve_usd(tmp, PROFILE, cpr, 2.0, fixture=True) == 2.0          # no t0 screen yet
@@ -2243,13 +2246,15 @@ def test_k13_an_infrastructure_stopped_t0_screen_needs_a_resolution_before_the_p
 def test_k13_one_definition_of_the_robustness_cells_in_production_and_analysis():
     """Merge review #3: the production layer (llm_runner.robustness_spec) and the analysis (analyze._robustness_spec)
     derive the same robustness cells and runs from the configuration, under v11 (LS-B-t0, from the temperature-0
-    extension cells) and v12 (seed_blocks.temperature_zero), and the analysis's module constants are the v11 ones."""
+    extension cells) and v12 (seed_blocks.temperature_zero). Since the re-pin to harness-a12-v2, v12 is the active
+    configuration, so the analysis's module constants are its three cells."""
     sys.path.insert(0, os.path.join(S.ROOT, 'analysis'))
     import analyze as Z
-    for cfg in (S.CFG, V12):
+    v11 = json.load(open(os.path.join(S.ROOT, 'config', 'experiment1_v11.json')))
+    for cfg in (v11, V12, S.CFG):
         assert R.robustness_spec(cfg) == Z._robustness_spec(cfg)
-    assert R.robustness_spec(S.CFG) == (('LS-B-t0',), 60) == (Z.ROBUSTNESS, Z.ROBUSTNESS_RUNS)
-    assert R.robustness_spec(V12) == (R.T0_CELLS, 60)
+    assert R.robustness_spec(v11) == (('LS-B-t0',), 60)
+    assert R.robustness_spec(S.CFG) == R.robustness_spec(V12) == (R.T0_CELLS, 60) == (Z.ROBUSTNESS, Z.ROBUSTNESS_RUNS)
     assert not set(Z.EXTENSIONS) & set(Z.ROBUSTNESS) and set(Z.EXTENSIONS) == set(R.EXTENSION_CELLS)
     with _V12Robustness(runs=60):
         assert R.robustness_spec() == R.robustness_spec(V12) and R.robustness_cells() == R.T0_CELLS

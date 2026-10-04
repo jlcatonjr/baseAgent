@@ -3,6 +3,7 @@
 // OpenRouter calls are synchronous (curl). Hard per-cell call cap + a cap-USD guard keep a cell bounded.
 //
 // Usage: node paid_cell.mjs --substrate c-wasm --model mistral-nemo --seed 3 [--ticks 40] [--percell 400] [--cap 30]
+//        [--max-body-bytes B  (refuse a call whose reservation exceeds maxCallReserveUSD(model, B); the pool sets it)]
 //
 // cda seam (P5, WASM substrates only): --seam cda [--strategy ZI-C] (ZI-C only; any other strategy is refused). One cda tick = one activation
 // round (40 traders; each active trader's quote is one value-seam call). The A12/P2 backend opt-ins are exposed as
@@ -27,12 +28,13 @@
 // `stub_backend`.
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { makeLedger, makeBackend, BATTERY_MODELS } from "./openrouter_backend.mjs";
+import { makeLedger, makeBackend, BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
 import { runWasmCell, assertCdaSeamStrategy } from "./wasm_cell.mjs";
 import { ACCURACY_KIND } from "../../wasm/demo/decision-accuracy.mjs";
 import { existsSync, readFileSync } from "node:fs";
-import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric } from "./substrate_keys.mjs";
+import { resolveSubstrate, LEGACY_ANALYSIS_ID, primaryMetric, RETIRED_NOTE, accuracySource, accuracyBasis } from "./substrate_keys.mjs";
 import { stubModeFromEnv, makeStubBackend } from "./stub_backend.mjs";
+import { observeDiagnostics } from "./cell_diagnostics.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -44,14 +46,19 @@ const STRATEGY = flag("strategy", "ZI-C"); // cda only
 // Stub mode (fail-closed; see stub_backend.mjs) is decided before anything else, so a bad setting runs nothing.
 let STUB = null;
 try { STUB = stubModeFromEnv(); }
-catch (e) { console.log(JSON.stringify({ substrate: SUB ?? null, seam: SEAM, error: String(e.message), calls: 0, cost: 0 })); process.exit(2); }
+catch (e) { console.log(JSON.stringify({ substrate: SUB ?? null, seam: SEAM, error: String(e.message), calls: 0, cost: 0, unsettled: 0 })); process.exit(2); }
 // P0-NAMES: canonical key, kind and the legacy dispatch key (an actuator's new name runs its old key's path).
 const RES = SUB ? resolveSubstrate(SUB) : null;
 const KIND = RES ? RES.kind : null;
 const DISPATCH = Object.hasOwn(LEGACY_ANALYSIS_ID, SUB ?? "") ? LEGACY_ANALYSIS_ID[SUB] : SUB;   // own keys only
 const RUNNER = flag("runner", "node");     // wasm-cmd only: node | wasmtime
+// wasm-cmd under wasmtime: the engine's wall-clock -W timeout must outlast a LIVE cell (400 LLM calls take minutes;
+// the pinned 120 s default is sized for stub certification). Default 3300 s, inside paid_schelling's 3600 s per-cell
+// watchdog, so the watchdog stays the outer bound. Found 2026-10-03: the 120 s timeout interrupted live cells mid-ask.
+const WASMTIME_TIMEOUT = flag("wasmtime-timeout", "3300s");
+if (!/^\d+(ms|s)$/.test(WASMTIME_TIMEOUT)) { console.error(`--wasmtime-timeout must be <n>s or <n>ms, not ${WASMTIME_TIMEOUT}`); process.exit(2); }
 if (KIND === "wasm-cmd" || KIND === "wasm-inguest") {
-  const refuse = (msg) => { console.log(JSON.stringify({ substrate: SUB, seam: SEAM, substrate_kind: KIND, error: msg, calls: 0, cost: 0 })); process.exit(2); };
+  const refuse = (msg) => { console.log(JSON.stringify({ substrate: SUB, seam: SEAM, substrate_kind: KIND, error: msg, calls: 0, cost: 0, unsettled: 0 })); process.exit(2); };
   if (SEAM === "dga") refuse(`seam dga on ${KIND} substrates is deferred (not wired; no certified dga leg) — use a native or wasm-actuator substrate`);
   if (!RES.spec.seams.includes(SEAM)) refuse(`seam ${SEAM} is not available on ${KIND} substrates (${RES.spec.seams.join(", ")})`);
   if (KIND === "wasm-cmd" && !RES.spec.runners.includes(RUNNER)) refuse(`--runner must be ${RES.spec.runners.join(" or ")}, not ${RUNNER}`);
@@ -59,7 +66,7 @@ if (KIND === "wasm-cmd" || KIND === "wasm-inguest") {
 // The cda LLM seam is ZI-C only (see wasm_cell.mjs assertCdaSeamStrategy): refuse anything else before any call.
 if (SEAM === "cda") {
   try { assertCdaSeamStrategy(STRATEGY); }
-  catch (e) { console.log(JSON.stringify({ seam: SEAM, strategy: STRATEGY, error: String(e.message), calls: 0, cost: 0 })); process.exit(2); }
+  catch (e) { console.log(JSON.stringify({ seam: SEAM, strategy: STRATEGY, error: String(e.message), calls: 0, cost: 0, unsettled: 0 })); process.exit(2); }
 }
 // primary headline metric per seam: primaryMetric (substrate_keys.mjs; shared with test_substrate_dispatch.mjs).
 // Backend opt-ins (A12/P2; absent = the historical request body).
@@ -93,12 +100,28 @@ const WASM_DIR = {   // transpiled guest bundles (jco) for the string-ABI WASM g
 
 const model = BATTERY_MODELS.find((m) => m.key === MODELKEY);
 if (!model) { console.error("unknown model " + MODELKEY); process.exit(2); }
-const ledger = makeLedger({ capUSD: CAP, perCellCap: PERCELL });
+// P0-RETIRE-JSWORLD: an explicitly requested wasm-actuator key still runs; say what it is (stderr only).
+if (KIND === "wasm-actuator") console.error(RETIRED_NOTE(SUB));
+// --max-body-bytes B (opt-in; paid_schelling.mjs passes it on every live cell): refuse any call whose reservation
+// exceeds maxCallReserveUSD(model, B), so this cell's spend is <= --percell x that bound (the pool's kill charge).
+// Absent: the historical ledger (no per-call bound).
+const MAX_BODY_BYTES = flag("max-body-bytes", null);
+let MAX_RESERVE = null;
+if (MAX_BODY_BYTES !== null) {
+  MAX_RESERVE = maxCallReserveUSD(model, +MAX_BODY_BYTES);
+  if (!Number.isFinite(MAX_RESERVE)) { console.error(`--max-body-bytes ${MAX_BODY_BYTES}: no finite per-call bound for ${MODELKEY}`); process.exit(2); }
+}
+const ledger = makeLedger({ capUSD: CAP, perCellCap: PERCELL, maxReserveUSD: MAX_RESERVE });
 ledger.startCell();
 const backendOpts = { ...(PROVIDER ? { provider: PROVIDER } : {}), ...(TEMPERATURE_NULL ? { temperature: null } : {}),
                       ...(METADATA ? { metadata: true } : {}) };
-const backend = STUB ? makeStubBackend(STUB, ledger)       // zero-spend: makeBackend is never called (no key, no network)
+const inner = STUB ? makeStubBackend(STUB, ledger)       // zero-spend: makeBackend is never called (no key, no network)
   : makeBackend(model, ledger, backendOpts);   // per-model maxTokens from BATTERY_MODELS; opt-ins above
+// P4 row diagnostics (cell_diagnostics.mjs): a pass-through observer over the backend (arguments and reply unchanged)
+// that runs failure_labels.mjs rowDiagnostics per answered call, from that call's receipt (if any) and the prompt's
+// option count / value range; maxTokens is the model profile's (as makeBackend uses it; jev has none).
+const DIAG = observeDiagnostics(inner, ledger, { maxTokens: model.jev ? null : (model.maxTokens || 8) });
+const backend = DIAG.backend;
 
 let result;
 try {
@@ -125,7 +148,7 @@ try {
     const pre = reg.pre.map((p) => (p.includes("/") ? resolve(ROOT, p) : p));
     const r = await na.runNativeAugmented(cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
     result = { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
-               accN: r.accN, agree: r.agree, chanceSum: r.chanceSum };
+               accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, endLines: r.endLines };
   }
 } catch (e) { result = { error: String(e).slice(0, 120) }; }
 
@@ -180,6 +203,27 @@ console.log(JSON.stringify({
   ...(result.exitCode !== undefined ? { exit_code: result.exitCode } : {}),
   ...(result.inguest ? { inguest: result.inguest } : {}),
   ...(STUB ? { stub_backend: STUB } : {}),
+  // stub only: the families of the prompts actually sent (stub_backend.mjs promptFamily), to check prompt_regime against
+  ...(STUB ? { stub_prompt: backend.prompts } : {}),
+  // B1 (pre-paid-readiness): reservations of calls that were attempted but failed (the provider may have billed them;
+  // NOT in `cost`); the pool adds them to its charged total. reserve_basis: the per-call bound and this cell's cap.
+  unsettled: ledger.unsettled,   // unrounded: rounding must never shrink a charge
+  ...(MAX_RESERVE !== null ? { reserve_basis: { max_body_bytes: +MAX_BODY_BYTES, max_call_reserve_usd: +MAX_RESERVE.toFixed(10),
+                                                per_cell_cap: PERCELL, cap_usd: CAP } } : {}),
+  // Accuracy labels (battery-wave-launch 1(b); substrate_keys.mjs accuracySource/accuracyBasis), appended last: who
+  // supplied the rule pick (host-computed | port-reported | guest-reported) and the scoring basis (schelling: rule
+  // agreement, provisional; else accuracy_kind).
+  accuracy_source: accuracySource(KIND), accuracy_basis: accuracyBasis(SEAM, accuracy_kind),
+  // native / wasm-cmd: stdout is the ASK channel, so a port could print a second (fake) END line; the metric is the LAST
+  // END line's (native_augmented_host.mjs) and a row whose port printed more than one is flagged (absent otherwise).
+  ...(result.endLines > 1 ? { anomaly: { end_lines: result.endLines } } : {}),
+  // P4 per-cell aggregates of rowDiagnostics (cell_diagnostics.mjs header): finish_reason_counts,
+  // native_finish_reason_counts, reasoning_tokens_sum, reasoning_tokens_reported, reasoning_present_calls,
+  // failure_label_counts. null = unknowable here (no receipts: stub, or live without --metadata), never 0.
+  ...DIAG.aggregate(),
+  // calls whose prompt shape cell_diagnostics.promptShape did not recognise (failure_label null for them); absent when 0.
+  // Not an `anomaly` (that field flags cell integrity and is counted by the aggregators).
+  ...(DIAG.unknownPrompts() > 0 ? { diag_unknown_prompts: DIAG.unknownPrompts() } : {}),
 }));
 
 // --- WASM (string-ABI guest via the node host) ---------------------------------------------------
@@ -205,11 +249,11 @@ async function runCmd(spec) {
   let bin, argv;
   if (RUNNER === "wasmtime") {
     const { wasmtimeInvocation } = await import(pathToFileURL(resolve(HERE, "wasmtime_cmd_runner.mjs")).href);
-    ({ bin, argv } = wasmtimeInvocation(wasm, tail));
+    ({ bin, argv } = wasmtimeInvocation(wasm, tail, { timeout: WASMTIME_TIMEOUT }));
   } else { bin = process.execPath; argv = [resolve(HERE, "wasi_cmd_runner.mjs"), wasm, ...tail]; }
   const r = await na.runNativeAugmented(bin, argv, backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
   return { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
-           accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, exitCode: r.code,
+           accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, exitCode: r.code, endLines: r.endLines,
            ...(r.code !== 0 ? { error: `wasm-cmd exit ${r.code}` } : {}) };
 }
 

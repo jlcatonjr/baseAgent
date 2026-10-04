@@ -3,7 +3,8 @@
 hash of the analysis code (analyze.analysis_files(): analysis.py, analyze.py, config/analysis_v6.json, the experiment
 configuration and service.py, followed to the harness's production layer, K-e, as analyze.analysis_code_hash) and
 each file's own hash. The final comparator block (run_controls.py --final) and every model's plan require it. It is
-published atomically and never overwritten. Run only after Kevin's decisions and the approval of Parts A to D."""
+published atomically and never overwritten. Run only after Kevin's decisions and Jim's approval of Parts A to D;
+John's approval gates the pilot instead (moved from before the screens by Kevin on 2 October; Part B, B1)."""
 import os, sys, json, time, hashlib, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)

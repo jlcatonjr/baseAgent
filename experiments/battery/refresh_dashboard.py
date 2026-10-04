@@ -56,6 +56,9 @@ Aggregation per (seam, regime, model):
       pooled[model].chance = acc_n-weighted mean accuracy_chance (uniform-random valid pick)
       heat_acc[substrate][model] = the same pooled accuracy, or null
       block "acc_cells" = cells carrying accuracy; top-level "acc_kind" = rule | take per seam.
+      block "acc_basis" / "acc_sources" = sorted accuracy_basis / accuracy_source values over scored cells (rows
+      from the lean wave on); "acc_provisional" = any basis marked provisional (the dashboard labels it);
+      "anomaly_cells" = usable rows carrying an `anomaly` field (e.g. more than one END line).
     Every accuracy field is null / 0 until the battery is rerun with the accuracy-scoring hosts.
 
 token-usage.json:
@@ -101,6 +104,7 @@ HEAT_SUBSTRATES = [s for s in SUBSTRATES if s != "python-native"]
 # dashboard and report #16 always aggregate the same cells.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from battery_significance import SOURCES, CONTAMINATED, acc_fields, analysis_id, in_report16  # noqa: E402
+from battery_significance import load_wave_lean, WAVE_LEAN_SUBSTRATES, WAVE_LEAN_ROOT  # noqa: E402
 
 # token-bearing live dirs feeding the token-usage "live" cumulative totals
 TOKEN_LIVE_DIRS = ["paid-zi-nodeup", "paid-dga-nodeup",
@@ -188,6 +192,7 @@ def build_reliability(inloop):
             accm = {m: [0, 0, 0.0, 0] for m in MODELS}
             acch = {s: {m: [0, 0, 0.0, 0] for m in MODELS} for s in HEAT_SUBSTRATES}
             claimed = set()           # models already sourced from an earlier dir
+            bases, sources, anomalies = set(), set(), 0
             for dname in dirs:
                 path = os.path.join(inloop, dname, "runs.jsonl")
                 seen_here = set()
@@ -218,7 +223,13 @@ def build_reliability(inloop):
                         heat[s][m][1] += lc
                         heat[s][m][2] += 1
                     a = acc_fields(r)
+                    if r.get("anomaly"):
+                        anomalies += 1
                     if a["acc_n"] > 0:
+                        if a["acc_basis"]:
+                            bases.add(a["acc_basis"])
+                        if a["acc_source"]:
+                            sources.add(a["acc_source"])
                         for acc_acc in [accm[m]] + ([acch[s][m]] if s in acch else []):
                             acc_acc[0] += a["acc_agree"]
                             acc_acc[1] += a["acc_n"]
@@ -245,9 +256,54 @@ def build_reliability(inloop):
             heat_acc = {s: {m: (None if s == "python-native" else acc_summary(acch[s][m])["acc"])
                             for m in MODELS} for s in SUBSTRATES}
             d[key] = {"pooled": pooled_out, "heat": heat_out, "cells": total_cells,
-                      "heat_acc": heat_acc, "acc_cells": sum(accm[m][3] for m in MODELS)}
+                      "heat_acc": heat_acc, "acc_cells": sum(accm[m][3] for m in MODELS),
+                      "acc_basis": sorted(bases), "acc_sources": sorted(sources),
+                      "acc_provisional": any("provisional" in b for b in bases), "anomaly_cells": anomalies}
     return {"seams": SEAMS, "models": MODELS, "langs": LANGS,
             "substrates": SUBSTRATES, "acc_kind": ACC_KIND, "d": d}
+
+
+def build_wave_reliability(inloop):
+    """The lean wave (2026-10) as its own dashboard dataset, in the SAME block shape as build_reliability so the
+    views can switch between the two. Loaded by battery_significance.load_wave_lean (one definition of the pools,
+    the usable rule and the dedupe). Never pooled with report #16."""
+    blocks, info = load_wave_lean(inloop)
+    d = {}
+    for seam in SEAMS:
+        for regime in REGIMES:
+            cells = blocks.get((seam, regime), [])
+            bym = {m: [0.0, 0, 0] for m in MODELS}
+            accm = {m: [0, 0, 0.0, 0] for m in MODELS}
+            heat = {s: {m: [0.0, 0, 0] for m in MODELS} for s in WAVE_LEAN_SUBSTRATES}
+            acch = {s: {m: [0, 0, 0.0, 0] for m in MODELS} for s in WAVE_LEAN_SUBSTRATES}
+            bases, sources = set(), set()
+            for c in cells:
+                m, s = c["model"], c["substrate"]
+                if m not in bym:
+                    continue
+                for acc in [bym[m]] + ([heat[s][m]] if s in heat else []):
+                    acc[0] += c["fok"] * c["calls"]; acc[1] += c["calls"]; acc[2] += 1
+                if c["acc_n"] > 0:
+                    if c["acc_basis"]:
+                        bases.add(c["acc_basis"])
+                    if c["acc_source"]:
+                        sources.add(c["acc_source"])
+                    for a in [accm[m]] + ([acch[s][m]] if s in acch else []):
+                        a[0] += c["acc_agree"]; a[1] += c["acc_n"]; a[2] += (c["acc_chance"] or 0.0) * c["acc_n"]; a[3] += 1
+            pooled_out = {}
+            for m in MODELS:
+                fok, n = pooled(bym[m])
+                pooled_out[m] = None if fok is None else {"fok": fok, "n": n, **acc_summary(accm[m])}
+            d[f"{seam}|{regime}"] = {
+                "pooled": pooled_out, "cells": len(cells),
+                "heat": {s: {m: pooled(heat[s][m])[0] for m in MODELS} for s in WAVE_LEAN_SUBSTRATES},
+                "heat_acc": {s: {m: acc_summary(acch[s][m])["acc"] for m in MODELS} for s in WAVE_LEAN_SUBSTRATES},
+                "acc_cells": sum(accm[m][3] for m in MODELS), "acc_basis": sorted(bases),
+                "acc_sources": sorted(sources), "acc_provisional": any("provisional" in b for b in bases),
+                "anomaly_cells": sum(1 for c in cells if c["anomaly"])}
+    return {"seams": SEAMS, "models": MODELS, "substrates": WAVE_LEAN_SUBSTRATES, "acc_kind": ACC_KIND,
+            "root": f"experiments/results/inloop/{WAVE_LEAN_ROOT}",
+            "status": "data" if any(blocks.values()) else "no data", "pools": info["pools"], "d": d}
 
 
 def build_tokens(inloop, backfill):
@@ -293,11 +349,16 @@ def build_tokens(inloop, backfill):
             "live": live}
 
 
-def inject_html(template_html, rel, tok):
-    """Replace the `const DATA = ...;` and `const TOKENS = ...;` lines with the
+def inject_html(template_html, rel, tok, wave=None):
+    """Replace the `const DATA = ...;`, `const TOKENS = ...;` and `const WAVE = ...;` lines with the
     freshly aggregated objects (compact JSON, matching the committed inline style)."""
     data_js = "const DATA = " + json.dumps(rel, separators=(",", ":")) + ";"
     tok_js = "const TOKENS = " + json.dumps(tok, separators=(",", ":")) + ";"
+    if wave is not None:
+        wave_js = "const WAVE = " + json.dumps(wave, separators=(",", ":")) + ";"
+        template_html, n3 = re.subn(r"(?m)^const WAVE = .*$", lambda _m: wave_js, template_html, count=1)
+        if n3 != 1:
+            raise SystemExit("HTML injection marker not found: expected exactly one 'const WAVE = ...;' line.")
     out, n1 = re.subn(r"(?m)^const DATA = .*$",
                       lambda _m: data_js, template_html, count=1)
     out, n2 = re.subn(r"(?m)^const TOKENS = .*$",
@@ -343,10 +404,11 @@ def main():
 
     rel = build_reliability(inloop)
     tok = build_tokens(inloop, backfill)
+    wave = build_wave_reliability(inloop)
 
     with open(template_path) as fh:
         template_html = fh.read()
-    html = inject_html(template_html, rel, tok)
+    html = inject_html(template_html, rel, tok, wave)
 
     # write outputs (default json.dumps separators -> matches committed .json style)
     with open(rel_path, "w") as fh:

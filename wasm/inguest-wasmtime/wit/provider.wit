@@ -1,0 +1,14 @@
+// wasm/inguest-wasmtime/wit/provider.wit — the world of the stub decide PROVIDER that is composed into an in-guest
+// model component so the result runs on the wasmtime CLI (report #17 §11.3 gap 2, feasibility option A;
+// wasm/inguest-wasmtime-feasibility.md). The provider EXPORTS what every model component imports.
+//
+// The interface itself is not restated here: build-inguest-wasmtime.sh copies wit-model/baseagent-model.wit
+// (the single source) into a scratch deps/ dir next to this file before running wit-bindgen, so the provider and
+// the model components are bound to the identical baseagent:model/decide@0.1.0 interface. The world imports
+// nothing: the provider adds no authority to the composed component (Layer 1, read off the binary with
+// `wasm-tools component wit` and recorded at build time).
+package baseagent:inguest-wasmtime@0.1.0;
+
+world decide-provider {
+  export baseagent:model/decide@0.1.0;
+}

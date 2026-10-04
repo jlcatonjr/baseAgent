@@ -2,14 +2,14 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v0.9, {{DATE}}. Companion to Part A (content), draft v3.0. Written by Claude with Kevin Vallier (simulation),
+*Draft v0.10, {{DATE}}. Companion to Part A (content), draft v3.1. Written by Claude with Kevin Vallier (simulation),
 for James Caton (harness) and John Schuler (drafting). Every figure below is computed by `spec/build_parts_bcd.py`
 from the control runs, the planning results, prompts rendered on recorded market states, and the prices of each
 model's pinned endpoint in the harness's frozen snapshots of 30 September (copied to
 `results/pricing/snapshots_20260930/`); none is typed by hand. Latencies are Jim's measurements, cited where used.
 Prices change: they are checked again before any purchase.*
 
-**Settled** (Part A, the decisions of 30 September and 1 October), each by Kevin and Jim: the roster, with
+**Settled** (Part A, the decisions of 30 September to 2 October), each by Kevin and Jim: the roster, with
 gemma-3-27b (C3); the uniform model parameters; the temperature-zero robustness cells, the screen at both
 temperatures and the rules for a failed temperature-zero screen (B2); the decisions-only model's instruction sentence;
 the allocations, by the rule of C4, and the reserve (adopted by Jim on 30 September), with the reserve for the
@@ -33,8 +33,11 @@ paid calls; none was a study call.
 1. **Part A frozen.** The dispositions of red-team rounds 1 to 7 applied (round 8 is held: Part A, A13); Kevin's
    five decisions made (29 September: the efficiency margin, the price-equivalence margin, the discipline tolerance,
    the family of eight contrasts, and the protection sought against unseen failure mixtures, all as the reviewers
-   recommended); the decisions of 30 September and 1 October made; Jim and John approve Parts A to D (Jim approved
-   v2.9 and v0.8 on 1 October, with corrections made in v3.0 and v0.9; John's approval is pending).
+   recommended); the decisions of 30 September to 2 October made; Jim approves Parts A to D (he approved v2.9 and
+   v0.8 on 1 October, with corrections made in v3.0 and v0.9, and his approval carried over to them on 2 October).
+   John's approval is required before the pilot (B2, item 2) rather than before any study call: Kevin moved it there
+   on 2 October, because the screens cost a few dollars, test only whether replies are usable on a fixed panel, and
+   are rerun if John's review changes anything they depend on.
 2. **Harness pieces from Jim** (Part A, A12): items 1 to 6 delivered on 29 September in `harness-a12-v1`: a backend
    for each model behind the harness's `CapabilityManager`, built from the frozen profile and checked against it and
    a frozen endpoint snapshot before any call; the call's metadata on its result (tokens, cost, the served provider
@@ -65,13 +68,13 @@ paid calls; none was a study call.
    same day.
 4. **Harness and simulation frozen, then the analysis.** Jim's integration (item 2) came first and was tested with
    real calls in bounded preflights. The development control runs were rerun for every change of the simulation's
-   identity (v9 to v11, and the production move), every cell mean unchanged. The harness took over the production
-   layer on 30 September and converged it on 1 October (Part A, A12); the experiment is pinned to the interim
-   `ac-k13-test-pin` (`d458a43`) until the harness tags `harness-a12-v2`, with gemma-3-27b's snapshot. The
-   experiment then re-pins to that tag once, the configuration becomes v12 (the new profile keys, the temperature-zero
-   robustness cells and their seeds, the screen at both temperatures), and the control runs are rerun; the robustness
-   labels and the decisions-only model's argmax check are already in the analysis (v3.0). Then
-   `analysis/freeze_analysis.py` records the analysis identity (`analysis/analysis.py`, `analysis/analyze.py`, the
+   identity (v9 to v12, and the production move), every cell mean unchanged. The harness took over the production
+   layer on 30 September and converged it on 1 October (Part A, A12). On 2 October it tagged `harness-a12-v2`
+   (`c748d41`), with gemma-3-27b's snapshot, and the experiment re-pinned to it once: the configuration became v12
+   (the new profile keys, the temperature-zero robustness cells and their seeds, the screen at both temperatures),
+   read by the simulation, the analysis and the planner alike, and the control runs were rerun; the robustness labels
+   and the decisions-only model's argmax check are in the analysis (v3.0; v3.1 makes the check fail closed and adds
+   C5's nested robustness rule). Then `analysis/freeze_analysis.py` recorded the analysis identity (`analysis/analysis.py`, `analysis/analyze.py`, the
    analysis configuration, the experiment configuration, which the analysis reads, and the service-identity rule it
    shares with the production layer, `service.py` in the production package); nothing in them changes afterwards.
 5. **One frozen execution configuration per model**: the profile (with the pinned provider and the reasoning
@@ -83,8 +86,9 @@ paid calls; none was a study call.
    exact seeds and the per-run call cap. Changes after that need a recorded reason.
 6. **Final comparator block** generated after the analysis hash is recorded (`analysis/freeze_analysis.py` writes
    the freeze marker): `sim/run_controls.py --final` runs every control cell of A6, 1,000 runs each, seeds 300001 to
-   301000 (44,000 runs; no model calls, no cost), into `results/final/`. It refuses to run without the marker, with
-   analysis code that differs from the frozen code, or without a verified harness checkout, and never overwrites.
+   301000 (44,000 runs; no model calls, no cost), into `results/final/` (generated on 2 October). It refuses to run
+   without the marker, with analysis code that differs from the frozen code, or without a verified harness checkout,
+   and never overwrites.
 
 ## B2. For each model, in this order
 
@@ -102,7 +106,8 @@ paid calls; none was a study call.
    completed, with its reason (`close_t0_screen`); the core cells then go ahead. The decisions-only model is screened
    once.
 2. **Planning pilot** (`llm_runner.run_pilot`): 10 runs in each of the five core cells (LS-B, LT-B, LL-B, LS-A, LS-U), on the pilot seeds
-   (B4). Used only for planning and for the reversed-menu diagnostic's states; never in a confirmatory test.
+   (B4). Used only for planning and for the reversed-menu diagnostic's states; never in a confirmatory test. It
+   starts only after John's approval of Parts A to D (B1, item 1).
 3. **Plan frozen** (`planner.plan_model`, Part A, A6 item 3): the pilot validated; each cell's confirmatory size
    from the pilot's spreads, trading shares and loss rates (at least 60 runs; C6 by attainment), rechecked at the
    analysis settings; the cap rule (C4) limiting the sizes to the model's allocation at the pilot's measured cost per

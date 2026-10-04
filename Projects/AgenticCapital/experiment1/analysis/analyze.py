@@ -50,7 +50,7 @@ from experiments.agenticcapital_production import service as SV   # noqa: E402  
                                                                   # with the coordinator; moved into the harness, K9)
 from experiments.agenticcapital_production import plans as PLANS  # noqa: E402  (where the approved plan lies, K-d/B2)
 
-CONFIG = os.path.join(ROOT, 'config', 'experiment1_v11.json')
+CONFIG = os.path.join(ROOT, 'config', 'experiment1_v12.json')
 CFG = json.load(open(CONFIG))
 FREEZE_MARKER = os.path.join(ROOT, 'plan', 'ANALYSIS_FROZEN.json')          # tests point this elsewhere
 def analysis_files():
@@ -423,18 +423,31 @@ def resolved(contrast, cls):
     return base_class(cls) in RESOLVED.get(contrast, ())
 
 
+IMPLIES = {'C5': frozenset({('adds materially', 'adds')})}   # spec v3.1, A10: (stronger, weaker); D <= -5 implies D < 0
+
+
 def robustness_label(contrast, t1_cls, t0_cls):
-    """The A10 label of one contrast whose temperature-zero cell is complete: 'agrees at T=0' (both resolved, the
-    same), 'not contradicted at T=0' (the T=0 result unresolved), 'temperature-dependent' (both resolved, different).
-    An unresolved, unassessable or not-shown temperature-1 result has no claim to qualify: the confirmatory result
-    stays as it is and the temperature-zero classification is reported beside it as description."""
+    """The A10 label of one contrast whose temperature-zero cell is complete: 'agrees at T=0' (both resolved, and the
+    T=0 class is the T=1 class or implies it), 'not contradicted at T=0' (the T=0 result unresolved, or resolved the
+    same way but weaker: C5's "adds" against a T=1 "adds materially"), 'temperature-dependent' (both resolved, and the
+    T=0 class neither is, implies nor is implied by the T=1 class). Spec v3.1 (Kevin, 2 October, on Jim's note): C5's
+    verdicts are nested, "adds materially" implying "adds"; the three-way classes and C8's are disjoint, so for them
+    the rule is unchanged. An unresolved, unassessable or not-shown temperature-1 result has no claim to qualify: the
+    confirmatory result stays as it is and the temperature-zero classification is reported beside it as
+    description."""
     if isinstance(t1_cls, str) and t1_cls.startswith('not completed'):
         return 'T=1 not completed'
     if not resolved(contrast, t1_cls):
         return 'no T=1 claim to qualify; the T=0 result is description'
     if not resolved(contrast, t0_cls):
         return 'not contradicted at T=0'
-    return 'agrees at T=0' if base_class(t0_cls) == base_class(t1_cls) else 'temperature-dependent'
+    one, zero = base_class(t1_cls), base_class(t0_cls)
+    nested = IMPLIES.get(contrast, frozenset())
+    if zero == one or (zero, one) in nested:
+        return 'agrees at T=0'
+    if (one, zero) in nested:
+        return 'not contradicted at T=0'
+    return 'temperature-dependent'
 
 
 def _three_rows(rows, comp, key, delta, bounds):
@@ -505,10 +518,13 @@ def robustness_report(C, side_runs, ctrl, plan, t0_status=None):
 
 
 def decisions_only_argmax(out_dir, rows):
-    """Spec v3.0, A10: every usable reply of the decisions-only model in the runs' journals (each journal verified
+    """Spec v3.1, A10: every usable reply of the decisions-only model in the runs' journals (each journal verified
     against the hash its result records) must return a choice with the highest recorded probability (ties allowed);
-    a choice with a lower probability stops the analysis. A reply without a recorded distribution, or whose choice the
-    distribution does not list, is counted as unverifiable and reported."""
+    a choice with a lower probability stops the analysis. A usable reply without a recorded choice or distribution, or
+    whose choice the distribution does not list, is counted as unverifiable and reported. The check fails closed (Jim's
+    note of 2 October, adopted by Kevin): a usable reply missing its recorded choice is unverifiable, never skipped, so
+    a renamed field cannot pass unseen; and if the runs hold usable replies but none could be checked, the analysis
+    stops."""
     checked = unverifiable = 0
     for r in rows:
         jp = os.path.join(out_dir, os.path.basename(r.get('journal') or ''))
@@ -521,19 +537,22 @@ def decisions_only_argmax(out_dir, rows):
             if not line.strip():
                 continue
             rec = json.loads(line)
-            meta = rec.get('meta') if isinstance(rec, dict) else None
-            if rec.get('j') != 'recv' or not isinstance(meta, dict) or 'draw' not in meta:
+            if not isinstance(rec, dict) or rec.get('j') != 'recv':
                 continue
+            meta = rec.get('meta') if isinstance(rec.get('meta'), dict) else {}
             if meta.get('reply_invalid') or not rec.get('reply'):
                 continue                                             # an unusable reply: nothing returned to check
             dist, draw = meta.get('distribution'), meta.get('draw')
-            if not isinstance(dist, dict) or not dist or draw not in dist:
-                unverifiable += 1
+            if 'draw' not in meta or not isinstance(dist, dict) or not dist or draw not in dist:
+                unverifiable += 1                                    # fails closed: counted, never skipped
                 continue
             if dist[draw] < max(dist.values()) - 1e-12:
                 raise AnalysisError(f"{r.get('cell')} {r.get('seed')} request {rec.get('rid')}: the decisions-only model "
                                     f"returned {draw!r}, which is not an argmax of its recorded probabilities")
             checked += 1
+    if unverifiable and not checked:
+        raise AnalysisError(f"the decisions-only model's runs hold {unverifiable} usable replies and none could be "
+                            "checked against its recorded probabilities (a missing or renamed choice or distribution)")
     return dict(replies_checked=checked, unverifiable=unverifiable,
                 note='every checked choice is an argmax of its recorded probabilities (ties allowed)')
 

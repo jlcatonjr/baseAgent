@@ -130,6 +130,132 @@ def usable(r):
             and in_report16(r))                     # P0-NAMES wasm-cmd / wasm-inguest / python-askline rows never do
 
 
+# ---- the lean wave (2026-10): a SEPARATE block set, never pooled with report #16 ---------------------------------
+# Layout from the wave launcher (baseagent-26): <inloop>/wave-lean-2026-10/<pool>/runs.jsonl, plus an optional SIBLING
+# <inloop>/wave-lean-2026-10/<pool>.charges-fallback.jsonl, written only when the runs.jsonl append failed (so the two
+# never overlap). Spend follows experiments/battery/prior_spend.mjs exactly (wave_spend below).
+# main/*: qwen, llama, mistral, jev x seeds 0-24 x 16 substrates; r1min/*: gpt-5-nano x seeds 0-9 x 12 substrates.
+WAVE_LEAN_ROOT = "wave-lean-2026-10"
+WAVE_LEAN_POOLS = {
+    ("schelling", "contentless"): ["main/schelling-contentless"],
+    ("schelling", "informed"): ["main/schelling-informed"],
+    ("sugarscape", "contentless"): ["main/sugarscape-contentless"],
+    ("sugarscape", "informed"): ["main/sugarscape-informed", "r1min/sugarscape-informed"],
+    ("zi", "informed"): ["main/zi-informed", "r1min/zi-informed"],
+}
+WAVE_LEAN_SUBSTRATES = ["c-native", "cpp-native", "rust-native", "julia-native", "endojs-native",
+                        "c-wasm-cmd", "cpp-wasm-cmd", "rust-wasm-cmd",
+                        "c-wasm-inguest", "cpp-wasm-inguest", "rust-wasm-inguest", "julia-wasm-inguest",
+                        "python-wasm-inguest", "js-guest", "endojs-guest", "python-askline"]
+
+
+def usable_wave(r):
+    """A lean-wave cell counts iff it has a real format_ok and >0 provider calls and is not a stub row. Unlike
+    usable(), every substrate kind is admitted: that is the point of the wave."""
+    return r.get("format_ok") is not None and bool(r.get("llm_calls")) and not r.get("stub_backend")
+
+
+def _num(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return 0.0
+    return x if x > 0 and x == x and x != float("inf") else 0.0
+
+
+def wave_spend(path):
+    """Spend recorded in one file, as prior_spend.mjs readSpendFile: per LIVE row (stub rows skipped),
+    actual = cost and charged = charged_upper_bound + unsettled (a killed/crashed cell's bound; it is never usable,
+    so this is the only place its spend appears). An unparseable line is counted: its spend is unknown."""
+    t = {"actual": 0.0, "charged": 0.0, "live_rows": 0, "stub_rows": 0, "unparsed": 0}
+    if not os.path.exists(path):
+        return t
+    with open(path) as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                t["unparsed"] += 1
+                continue
+            if not isinstance(r, dict):
+                t["unparsed"] += 1
+                continue
+            if r.get("stub_backend"):
+                t["stub_rows"] += 1
+                continue
+            t["live_rows"] += 1
+            t["actual"] += _num(r.get("cost"))
+            t["charged"] += _num(r.get("charged_upper_bound")) + _num(r.get("unsettled"))
+    return t
+
+
+def load_wave_lean(inloop):
+    """-> (blocks {(seam, regime): [cell]}, info). The latest usable row per (substrate, model, seed) within a pool
+    (a resumed pool can re-emit a cell). info: per pool, rows read / usable cells / duplicates dropped, and the
+    charges-fallback rows (count and cost; spend only)."""
+    root = os.path.join(inloop, WAVE_LEAN_ROOT)
+    blocks, info = {}, {"root": os.path.relpath(root, os.path.dirname(os.path.dirname(inloop))), "pools": {}}
+    for (seam, regime), pools in WAVE_LEAN_POOLS.items():
+        cells = []
+        for pool in pools:
+            rows = read_rows(os.path.join(root, pool, "runs.jsonl"))
+            latest = {}
+            for r in rows:
+                if usable_wave(r):
+                    latest[(r.get("substrate"), r.get("model"), r.get("seed"))] = r
+            sr = wave_spend(os.path.join(root, pool, "runs.jsonl"))
+            sf = wave_spend(os.path.join(root, pool + ".charges-fallback.jsonl"))
+            actual, charged = sr["actual"] + sf["actual"], sr["charged"] + sf["charged"]
+            info["pools"][pool] = {"rows": len(rows), "cells": len(latest),
+                                   "duplicates_dropped": sum(1 for r in rows if usable_wave(r)) - len(latest),
+                                   "spend_usd": {"actual": round(actual, 4), "charged_upper_bound_and_unsettled":
+                                                 round(charged, 4), "total": round(actual + charged, 4)},
+                                   "charges_fallback_rows": sf["live_rows"],
+                                   "unparsed_lines": sr["unparsed"] + sf["unparsed"]}
+            for (sub, model, seed), r in latest.items():
+                cells.append({"substrate": sub, "kind": r.get("substrate_kind"), "model": model, "seed": seed,
+                              "pool": pool, "fok": float(r["format_ok"]), "calls": int(r["llm_calls"]),
+                              "cost": float(r.get("cost") or 0.0), "anomaly": bool(r.get("anomaly")),
+                              **acc_fields(r)})
+        blocks[(seam, regime)] = cells
+    return blocks, info
+
+
+def wave_lean_summary(blocks, info, rng, B):
+    """The lean wave's own figures: per block x model, format_ok and accuracy, with the accuracy basis carried."""
+    if not any(blocks.values()):
+        return {"status": "no data", "root": info["root"], "pools": info["pools"]}
+    out = {"status": "data", "root": info["root"], "pools": info["pools"], "substrates": WAVE_LEAN_SUBSTRATES,
+           "spend_usd_total": round(sum(p["spend_usd"]["total"] for p in info["pools"].values()), 4),
+           "blocks": {}}
+    for (s, g), cells in blocks.items():
+        blk = {"cells": len(cells), "calls": sum(c["calls"] for c in cells),
+               "cost_usd": round(sum(c["cost"] for c in cells), 4),
+               "anomaly_cells": sum(1 for c in cells if c["anomaly"]), "models": {}}
+        for m in MODELS:
+            cs = [c for c in cells if c["model"] == m]
+            if not cs:
+                blk["models"][m] = None
+                continue
+            a, ch, n, k = pooled_acc(cs)
+            bases, sources, prov = acc_basis_summary(cs)
+            kinds = sorted({c["kind"] or "unknown" for c in cs})
+            blk["models"][m] = {
+                "fok": r4(pooled(cs)), "ci95": [r4(x) for x in boot_ci(cs, rng, B) or []] or None,
+                "n_cells": len(cs), "calls": sum(c["calls"] for c in cs),
+                "seeds": sorted({c["seed"] for c in cs}), "pools": sorted({c["pool"] for c in cs}),
+                "accuracy": None if a is None else {"accuracy": r4(a), "chance": r4(ch), "lift": r4(a - ch),
+                                                    "decisions": n, "n_cells": k,
+                                                    "basis": bases, "source": sources, "provisional": prov},
+                "by_kind": {kd: {"fok": r4(pooled([c for c in cs if (c["kind"] or "unknown") == kd])),
+                                 "n": sum(1 for c in cs if (c["kind"] or "unknown") == kd)} for kd in kinds},
+            }
+        out["blocks"][f"{s}|{g}"] = blk
+    return out
+
+
 def read_rows(path):
     if not os.path.exists(path):
         return []
@@ -181,11 +307,22 @@ def acc_fields(r):
     """The accuracy counts of one row, or zeros when the row predates them (see the module docstring)."""
     n = r.get("acc_n")
     if not isinstance(n, int) or n <= 0:
-        return {"acc_n": 0, "acc_agree": 0, "acc_chance": None}
+        return {"acc_n": 0, "acc_agree": 0, "acc_chance": None, "acc_basis": None, "acc_source": None}
     agree = r.get("acc_agree")
     if not isinstance(agree, int):
         agree = int(round((r.get("accuracy") or 0.0) * n))
-    return {"acc_n": n, "acc_agree": agree, "acc_chance": r.get("accuracy_chance")}
+    # accuracy_basis / accuracy_source (rows from the lean wave on; absent = None): what the score is measured
+    # against (e.g. schelling "rule-agreement (provisional; ...)") and who computed it (host / port / guest).
+    return {"acc_n": n, "acc_agree": agree, "acc_chance": r.get("accuracy_chance"),
+            "acc_basis": r.get("accuracy_basis"), "acc_source": r.get("accuracy_source")}
+
+
+def acc_basis_summary(cs):
+    """-> (sorted bases, sorted sources, provisional?) over the cells that carry accuracy."""
+    scored = [c for c in cs if c["acc_n"] > 0]
+    bases = sorted({c["acc_basis"] for c in scored if c.get("acc_basis")})
+    sources = sorted({c["acc_source"] for c in scored if c.get("acc_source")})
+    return bases, sources, any("provisional" in b for b in bases)
 
 
 def pooled_acc(cs):
@@ -609,10 +746,12 @@ def main():
         for m in MODELS:
             cs = [c for c in cells if c["model"] == m]
             a, ch, n, k = pooled_acc(cs)
+            bases, sources, prov = acc_basis_summary(cs)
             acc_out["blocks"][key][m] = None if a is None else {
                 "accuracy": r4(a), "chance": r4(ch), "lift": r4(a - ch),
                 "ci95": [r4(x) for x in boot_ci_acc(cs, arng, args.boot) or []] or None,
-                "decisions": n, "n_cells": k, "cells_without_accuracy": len(cs) - k}
+                "decisions": n, "n_cells": k, "cells_without_accuracy": len(cs) - k,
+                "basis": bases, "source": sources, "provisional": prov}
     for s in SEAMS:
         for m in MODELS:
             ai, chi, ni, _ = pooled_acc([c for c in blocks[(s, "informed")] if c["model"] == m])
@@ -632,6 +771,10 @@ def main():
         "calls": sum(b["calls"] for b in out["blocks"].values()),
         "cost_usd_canonical_cells": round(sum(b["cost_usd"] for b in out["blocks"].values()), 2),
     }
+
+    # The lean wave: its own section, never pooled into any figure above.
+    wb, winfo = load_wave_lean(inloop)
+    out["lean_wave"] = wave_lean_summary(wb, winfo, np.random.default_rng(20261004), args.boot)
 
     dst = os.path.join(args.repo, "Projects", "LLMWorkflowReliabilityABM", "data",
                        "battery-significance-analysis.json")

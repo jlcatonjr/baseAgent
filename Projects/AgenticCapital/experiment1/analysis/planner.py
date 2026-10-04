@@ -51,7 +51,7 @@ TARGET = A.AN['power']
 FLOOR = A.AN['min_confirmatory_runs_per_cell']
 dE, dP, MAT = A.AN['delta_efficiency'], A.AN['delta_price_equivalence'], A.AN['price_materiality']
 R_EFF = tuple(A.AN['outcome_ranges']['efficiency']); R_ERR = tuple(A.AN['outcome_ranges']['abs_price_error'])
-CFG = json.load(open(os.path.join(ROOT, 'config', 'experiment1_v11.json')))
+CFG = json.load(open(os.path.join(ROOT, 'config', 'experiment1_v12.json')))
 CORE = CFG['core_cells']
 WORLD = {c: CFG['llm_cells'][c]['world'] for c in CORE}
 

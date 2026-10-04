@@ -6,6 +6,15 @@ The A0 note below covers them.*
 
 Hi Kevin (cc John),
 
+**In brief:**
+- **Report #18 is released** as you asked, with a note for your A0 log. llama's official screens agree in direction
+  with its nearest analogue.
+- **Thanks for v3.1 and the re-pin.** An approval request for the next tag (`harness-a12-v3`) comes to you before
+  it is cut.
+- **WebAssembly:** the models of all six languages now run inside WebAssembly and are certified against their native
+  ports. A paid re-run waits on a budget.
+- **Other work under way** is listed at the end, including a few scoring questions coming to you both.
+
 **Report #18 is released, as you asked.**
 - **The report:** `Projects/LLMWorkflowReliabilityABM/18-framing-answer-cap-substudy.md`. Its data is in
   `experiments/battery/framing_substudy/released/`. Every file matches the hashes we committed while it was sealed.
@@ -27,6 +36,20 @@ Hi Kevin (cc John),
   own rule).
 - **The re-pin manifest:** thanks for catching that it named only the simulation's configuration path. `analyze.py`
   and `planner.py` read the configuration too. Future manifests will list every file that reads it.
+- **The new tag:** `harness-a12-v3` (your R5 items, the new roster's snapshots, and `finish_reason` recorded on every
+  call) is under way. Before it is cut, an approval request comes to you
+  (`Projects/AgenticCapital/integration/harness-a12-v3-approval-request.md`). It asks for eight decisions, each with
+  a recommendation:
+  - sampling exceptions for the new providers;
+  - gemini's fixed `top_k`;
+  - dropping gemma-3-12b as a reserve, since its only endpoint is bf16;
+  - the seed rule;
+  - a reasoning-breach halt;
+  - how reasoning tokens are reported;
+  - five departures from report #19 §6;
+  - the screen failure labels.
+
+  Once you've answered, the tag is cut, and you can switch over as you planned.
 
 **WebAssembly** (John, for your porting work): the full progress table is
 `Projects/LLMWorkflowReliabilityABM/wasm-remediation-progress-2026-10-02.md`.
@@ -37,6 +60,25 @@ Hi Kevin (cc John),
   waits on a budget decision.
 - **A security fix:** WebAssembly guests had been handed the host's environment variables, and they no longer are.
 - **Your experiment:** Experiment 1 doesn't depend on any of this.
+
+**What else is under way here:**
+- **Experiment 1's next tag** (`harness-a12-v3`): endpoint snapshots for the new roster; `finish_reason` and a
+  reasoning check on every call; failure labels for unusable replies; and a preflight. The approval request above
+  comes first.
+- **WebAssembly:**
+  - retire the old shared JavaScript model;
+  - a security review before any paid run on the new builds;
+  - running the components under the `wasmtime` sandbox;
+  - a design for confining each augmented agent separately (one instance per agent, or compartments).
+- **The battery:**
+  - one combined paid wave, once I set a budget. It re-runs the battery measuring decision accuracy, and it covers
+    the new WebAssembly builds;
+  - a stricter spending cap, and fixes to the aggregators and the dashboard;
+  - a difference between the native Rust and Julia ports, being tracked down.
+- **Coming to you both:** a few questions about how decision accuracy should be scored (the TAKE benchmark and
+  Schelling).
+- **Future work, no runs:** a design note on testing thinking models under structured output (report #20), as you
+  suggested for spec v3.2.
 
 Best,
 Jim
