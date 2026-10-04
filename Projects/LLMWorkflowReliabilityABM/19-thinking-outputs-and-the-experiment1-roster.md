@@ -380,3 +380,7 @@ consistency with the spec and sealing terms. Changes:
    - gemini's fixed `top_k` (64, per Google's Vertex documentation) triggers R2's fallback only if Kevin chooses it.
    - A breach halts the model's directory, not just the run.
    - The final design will be recorded in the `harness-a12-v3` re-pin document.
+   - *(Later, 3–4 Oct.)* Kevin approved the five departures (AC-G1 item 7) and chose item 2(a), admitting gemini with
+     `top_k` 64 recorded as a deviation (`kevin-reply-2026-10-03-ac-g1.md`). Jim then chose AC-G1b (b): a setting a
+     provider's API lacks counts as off, and gemini's undocumented penalties are recorded as a deviation
+     (`jim-decision-2026-10-04-ac-g1b.md`). The design is in `Projects/AgenticCapital/integration/harness-a12-v3-repin.md`.

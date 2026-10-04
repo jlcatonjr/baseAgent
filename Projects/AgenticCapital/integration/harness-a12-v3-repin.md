@@ -1,18 +1,29 @@
 # Re-pin manifest — `harness-a12-v3` (PROVISIONAL, NOT YET TAGGED)
 
 - **For:** Kevin Vallier (simulation) · **Date:** 2026-10-04 · **Plan:** P3 step 16 (`tmp/by-week/2026-W40/ac-v3/P3-harness-a12-v3.plan.md`, gitignored)
-- **Tag:** `harness-a12-v3` → the commit containing this file.
+- **Tag:** `harness-a12-v3` → the commit that finalises this document (the last edit, which records the notice's send time and the window's outcome). All 41 pinned hashes are re-verified at that commit before the tag.
 - **STATUS: PROVISIONAL, NOT YET TAGGED.** The tag is cut only after two things:
-  - your objection window on AC-G1b closes (the end of Tue 6 Oct 2026, or later if the notice was sent later; the window runs from the send);
+  - your objection window on AC-G1b closes. It runs from the send of the combined email
+    (`message-to-kevin-2026-10-04-combined.md`, §1), and closes on the date the email states as sent: the end of
+    Tue 6 Oct 2026 as drafted. If it goes out later, Jim sets the date in the email. **Sent:** _to be recorded by
+    Jim, with the closing date_;
   - Jim approves (AC-G3).
 
-  Until then, no experiment is run on this policy. If you choose (a) or (c) instead of (b), the policy is reverted or re-pinned under a new `@security` review, and this document is redone.
+  Until then, no experiment is run on this policy. If you choose AC-G1b (a) or AC-G1b (c) instead of AC-G1b (b), the policy is reverted or re-pinned under a new `@security` review, and this document is redone.
 - **Hashes computed at** `b0d6983` (the merge of `origin/main` into `ac-harness-a12-v3`). Every pinned file there is byte-identical to `bd3eeb4`, the commit the live preflight ran at.
-  - The tag must point at the commit that adds this document.
-  - No pinned file may change between `b0d6983` and that commit. Re-verify all 41 at the tag.
+  - No pinned file may change between `b0d6983` and the tag commit. Re-verify all 41 at the tag.
+  - **The notice.** The pinned rows cite "Kevin notified c1252ae". c1252ae holds the notice's wording; the standalone
+    note is now marked superseded, and the notice was sent unchanged as §1 of the combined email. The send time is
+    recorded above.
+  - **Known stale notes inside pinned files,** left as they are so the preflight evidence stays valid:
+    - the manifest's top-level note says the pin "does not match (fail-closed)", but it now matches;
+    - the pin file's docstring omits Kevin's AC-G1 item 1 approvals ("reasoning: none" rows; gpt-4.1-mini's
+      penalties), which this document lists.
+
+    Correct both at the next re-pin.
 - **Decisions:**
   - your AC-G1 answers (3 Oct): `Projects/AgenticCapital/integration/kevin-reply-2026-10-03-ac-g1.md`;
-  - Jim's AC-G1b, option (b) (4 Oct): `Projects/AgenticCapital/integration/jim-decision-2026-10-04-ac-g1b.md`.
+  - Jim's AC-G1b (b) (4 Oct): `Projects/AgenticCapital/integration/jim-decision-2026-10-04-ac-g1b.md`.
 - **Replaces** `harness-a12-v2` (`c748d41`) for Experiment 1 from configuration v13.
 
 **The plan, in brief.** P3 adds the following:
@@ -220,7 +231,7 @@ Jev (`typesafe/jev-1.13`) is a declared condition outside the manifest. Its iden
   1. The request side keeps the existing manifest rule. Approved `not_sendable_reason` stays the only exception, and no request changes.
   2. A per-provider "reports / doesn't report" flag (`reasoning_reporting`) replaces "the authoritative usage field". All four providers are "reports", and a missing row counts as reporting (fail-closed).
   3. The qwen3-14b test fixture is synthetic, built from its recorded token counts.
-  4. gemini's `top_k` was a fallback trigger only under option (b) of item 2. You chose (a).
+  4. gemini's `top_k` was a fallback trigger only under item 2(b). You chose item 2(a).
   5. A breach halts the model's directory, not just the run.
 - **The absent-sampler rule** (AC-G1b): where a provider's documented API has no such setting, the sampler is taken as not applied. It is recorded as a `provider_fixed` row equal to the standard, with a real approver; `provider_fixed` is now under the pin.
 - **`experiments/harness/manifest_preflight.py`:** the reviewed, generic successor to `k2_preflight.py`, which is untouched.
@@ -243,6 +254,6 @@ Jev (`typesafe/jev-1.13`) is a declared condition outside the manifest. Its iden
     - qwen also passes `model_exact`, and gemini passes `reasoning_off`.
     - `reasoning_present` was false and reasoning tokens were 0 on every successful call. OpenRouter's native reasoning count was 0 throughout.
     - `would_breach` was 0 on every model.
-  - **HTTP 429 at DeepInfra:** 6 at core (gemma 4, llama 2) and 6 at t0 (gemma 6). This is capacity, not conformance. gemma completed 2 calls at core and 1 at t0.
+  - **HTTP 429 at DeepInfra:** 12 responses across 6 calls, each call tried twice: core, gemma 2 calls and llama 1 (6 responses); t0, gemma 3 calls (6 responses). This is capacity, not conformance. gemma completed 2 calls at core and 1 at t0.
   - **Spend:** $0.00248706 (core) + $0.00249546 (t0) = $0.0050, under the AC-G2 cap of $0.25. The ledger went to $0.01027582.
 - **Drift check, 4 Oct:** 6 snapshots, 0 blocking; the advisories were on endpoints that are not pinned.

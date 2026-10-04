@@ -1,3 +1,15 @@
+> **SUPERSEDED in part, 4 Oct 2026.** Kevin answered these decisions on 3 Oct (`kevin-reply-2026-10-03-ac-g1.md`).
+> Jim then chose AC-G1b (b) after the documentation search (`jim-decision-2026-10-04-ac-g1b.md`; sent as §1 of
+> `message-to-kevin-2026-10-04-combined.md`). Several statements below are no longer current:
+> - the claim that OpenAI applies no top-k or min-p truncation is withdrawn;
+> - qwen stays under the absent-sampler rule;
+> - R18 is retired;
+> - every seeded model now uses int31;
+> - fixtures are checked from v13;
+> - the tag waits for Kevin's objection window.
+>
+> The current design is in `harness-a12-v3-repin.md`.
+
 **Subject:** Progress on your 2 October decisions, and eight decisions before `harness-a12-v3`
 
 *Draft for Jim to send. It reports progress since Kevin's reply of 2 October and presents the approval request
