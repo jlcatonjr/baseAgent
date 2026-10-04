@@ -143,6 +143,8 @@ The full progress table is `Projects/LLMWorkflowReliabilityABM/wasm-remediation-
   Schelling).
 - **Future work, no runs:** a design note on testing thinking models under structured output (report #20), as you
   suggested for spec v3.2.
+- **Housekeeping, a quick yes or no:** your 11 `agentic-capital-*` branches on our repository are all fully merged
+  into `main`. May we delete them, or would you rather delete them yourself?
 
 Best,
 Jim

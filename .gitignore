@@ -109,3 +109,6 @@ ports/rust/Cargo.lock
 # Battery pool/wave locks (paid_schelling.mjs, launch_wave.mjs): transient, and they record the hostname and pid.
 **/.paid_schelling.lock
 **/.launch_wave.lock
+
+# agentteams[research] retrieval cache (hash-named JSON; regenerable, machine-local).
+references/research-cache/
