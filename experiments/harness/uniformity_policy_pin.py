@@ -33,13 +33,13 @@ Approved by:
   * Jim, AC-G1b (4 Oct 2026; Projects/AgenticCapital/integration/jim-decision-2026-10-04-ac-g1b.md) — option (b):
     gemini's undocumented frequency/presence penalties recorded as deviations; the absent-sampler rule, which retires
     R18 (gpt-4o-mini's top_k/min_p exception; those settings are now provider_fixed rows under the rule).
-@security: CONDITIONAL PASS for this re-pin (P3 step 13d, 4 Oct 2026; references/security-decisions.log.csv).
-Computed at branch commit 4e9f33c in a clean detached worktree and recomputed independently (check_manifest ok, 0
-failures, 20 entries).
-
-STALE since P3 step 14: `provider_fixed` joined POLICY_BLOCKS after the value below was computed (over two blocks),
-so it no longer matches the manifest and `check_manifest` fails closed until it is re-pinned under a new @security
-review.
+  * Jim, 2026-09-30 — R17 (as above) also approves haiku's two provider_fixed penalty rows (documented 0;
+    K6-decisions-2026-09-30.md §5). R17/R20 remain provisional subject to Kevin; haiku is excluded from the roster
+    and must not run until Kevin's approval of R17/R20 is recorded (@security, step-14 re-pin, condition 3).
+@security: CONDITIONAL PASS for the re-pin over three blocks (P3 step 14, 4 Oct 2026, after the step-13d review;
+references/security-decisions.log.csv). Computed at branch commit eb78850 in a clean detached worktree and recomputed
+independently: check_manifest ok, 0 failures, 20 entries. The two previously pinned blocks are unchanged (their
+two-block hash at eb78850 is still 0fcc538c..., the step-13d value); only `provider_fixed` is newly pinned.
 
 PROVISIONAL until Kevin's objection window on AC-G1b closes (the end of 6 Oct 2026, or later if the notice was sent
 later). Until then: no tag, and no experiment run on this policy. If Kevin chooses (a) or (c), revert or re-pin under
@@ -51,4 +51,4 @@ recorded before the commit. Never re-pin merely to make a failing check pass. (R
 row's approver or source, also changes the hash and needs the same review.)
 """
 
-APPROVED_POLICY_SHA256 = "0fcc538ce4ef116f42a54f7c7a14da81b1af8f7b763130d2f5f9d26bf1ee1aeb"
+APPROVED_POLICY_SHA256 = "67183e9d827ab2e208d977ee3170626390693803b02bfadae0afb21ac5a0e632"
