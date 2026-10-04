@@ -21,11 +21,22 @@ pinned HERE, in a code-reviewed file outside the manifest. Every caller passes i
 An approver (or rule decision) containing "pending" is a placeholder and fails `check_manifest` as "not yet approved"
 whatever the pin says.
 
-Approved by: Jim, 2026-09-30 — decisions R12 (the Anthropic seed carve-out), R17 (the Anthropic carve-out narrowed
-to seed and min_p), R18 (top_k and min_p for gpt-4o-mini on OpenAI) and R20 (top_p for Anthropic models on Amazon
-Bedrock, condition t0 only). NOTE: the value below was computed under the EARLIER definition (the sha256 of
-`canonical_json(manifest["allowed_exceptions"])` alone); it no longer matches any manifest under the definition above
-and is left unchanged on purpose until AC-G1 re-approves the pin (fail-closed meanwhile).
+Approved by:
+  * Jim, 2026-09-30 — R12 (the Anthropic seed carve-out), R17 (the Anthropic carve-out narrowed to seed and min_p)
+    and R20 (top_p for Anthropic models on Amazon Bedrock, condition t0 only).
+  * Kevin Vallier, AC-G1 (3 Oct 2026; Projects/AgenticCapital/integration/kevin-reply-2026-10-03-ac-g1.md) —
+    item 2(a): gemini-2.5-flash-lite's documented top_k = 64 admitted as a recorded deviation; item 6: the four
+    `reasoning_reporting` rows (all `true`).
+  * Jim, AC-G1b (4 Oct 2026; Projects/AgenticCapital/integration/jim-decision-2026-10-04-ac-g1b.md) — option (b):
+    gemini's undocumented frequency/presence penalties recorded as deviations; the absent-sampler rule, which retires
+    R18 (gpt-4o-mini's top_k/min_p exception; those settings are now provider_fixed rows under the rule).
+@security: CONDITIONAL PASS for this re-pin (P3 step 13d, 4 Oct 2026; references/security-decisions.log.csv).
+Computed at branch commit 4e9f33c in a clean detached worktree and recomputed independently (check_manifest ok, 0
+failures, 20 entries).
+
+PROVISIONAL until Kevin's objection window on AC-G1b closes (the end of 6 Oct 2026, or later if the notice was sent
+later). Until then: no tag, and no experiment run on this policy. If Kevin chooses (a) or (c), revert or re-pin under
+a new @security review.
 
 RULE: changing APPROVED_POLICY_SHA256 is a policy change. It needs the operator's explicit approval AND an
 `@security` review of BOTH policy blocks (`allowed_exceptions` and `reasoning_reporting`), recorded before the commit.
@@ -33,4 +44,4 @@ Never re-pin merely to make a failing check pass. (Rewording either block's `not
 changes the hash and needs the same review.)
 """
 
-APPROVED_POLICY_SHA256 = "121655d0bd85f92895dd442580598506a3f4a07d74d57c32dc0e678a2d5d925c"
+APPROVED_POLICY_SHA256 = "0fcc538ce4ef116f42a54f7c7a14da81b1af8f7b763130d2f5f9d26bf1ee1aeb"
