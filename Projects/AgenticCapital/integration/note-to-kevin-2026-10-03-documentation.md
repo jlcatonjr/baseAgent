@@ -1,8 +1,8 @@
-**Subject:** `harness-a12-v3`: what the providers document, a correction, and one question before the tag
+**Subject:** `harness-a12-v3`: what the providers document, a correction, and how we're proceeding (object by Tuesday 6 October)
 
 *Draft for Jim to send. Prepared by baseagent-6d on 3 October, after Kevin's answers to the eight decisions
-(`kevin-reply-2026-10-03-ac-g1.md`). The merge and the tag are on hold until Kevin replies. Quotes were fetched on
-3 October.*
+(`kevin-reply-2026-10-03-ac-g1.md`). Revised on 4 October as a notice: Jim chose option (b). Work proceeds up to the
+tag; the tag waits until Kevin agrees or the objection window closes. Quotes were fetched on 3 October.*
 
 Hi Kevin (cc John),
 
@@ -32,7 +32,7 @@ can't source that: OpenAI's documentation doesn't mention `top_k` or `min_p` at 
 
 The strict roster would be gemma-3-27b, llama-3.3-70b and Jev, plus gemini if you keep it under (b) below.
 
-**The question: how should a setting that isn't part of the provider's API count?** There are three cases:
+**How a setting that isn't part of the provider's API should count.** There are three cases:
 1. **The setting doesn't exist in the provider's API** (OpenAI `top_k` and `min_p`; Google and Nebius `min_p`). The
    documented sampling pipeline has no such stage, but no document says "not applied".
 2. **The setting exists, but its default isn't documented** (Google's penalties). OpenRouter doesn't pass them to
@@ -51,9 +51,20 @@ The strict roster would be gemma-3-27b, llama-3.3-70b and Jev, plus gemini if yo
 - **(c) Case 1 counts as documented-off, but case 2 drops gemini.** The roster becomes gpt-4o-mini, gemma-3-27b, Jev,
   llama-3.3-70b and qwen, with gpt-4.1-mini taking the frontier role.
 
-*Our recommendation:* (b) or (c). In case 1 there is no setting to differ from the standard, which isn't the same
-risk as a documented different value. If you take (b) or (c), we'll also move gpt-4o-mini from its R18 exception to
-the same documented basis, so all OpenAI models are treated alike.
+**We're proceeding with (b), unless you object by the end of Tuesday 6 October.**
+- **Why (b):** it keeps exactly the roster you chose. In case 1 there is no setting that could differ from the
+  standard, which is a different risk from a documented different value, and the rule applies to every provider
+  alike. gemini's penalties are recorded as a deviation, as its `top_k` already is.
+- **What it adds to the spec:** A5 and the limitations record two things:
+  - "where a provider's API has no such setting, the sampler is taken as not applied";
+  - gemini's undocumented penalties.
+
+  We also move gpt-4o-mini from its R18 exception to the same documented basis, so all OpenAI models are treated
+  alike.
+- **What happens meanwhile:** everything up to the tag goes ahead (the manifest, the re-pin, the live preflight, the
+  merge). The tag waits until you agree or the window closes.
+- **If you'd rather have (a) or (c),** say so and we'll switch before tagging. (c) drops gemini, and gpt-4.1-mini
+  takes the frontier role. (a) leaves gemma-3-27b, llama-3.3-70b and Jev.
 
 **Everything else proceeds as you decided:**
 - int31 seeds for every chat model;
