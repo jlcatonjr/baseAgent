@@ -66,6 +66,20 @@ Entries for repositories whose agent infrastructure no longer exists at the regi
 
 > Log entries are stored in [`adjacent-repos-changelog.csv`](adjacent-repos-changelog.csv). Append one row per update: `date,repo_name,action,files_changed,summary`
 
+### mathAgents (mathagents)
+
+| Field                | Value |
+|----------------------|-------|
+| **Local path**       | `~/githubrepositories/mathAgents` |
+| **Agent infra path** | `~/githubrepositories/mathAgents/.github/agents` |
+| **Relationship**     | Upstream dependency. baseAgent installs the private `mathagents` package (the `proofs` extra, pinned to commit `3959c55`, tagged `v0.2.0`) and runs its Lean gates against the `Projects/AgenticCapital` instance. Its nine pipeline agents (edit/execute grants) are held until Jim's signed decision, then rendered into `.github/agents/` by `mathagents sync --write`; baseAgent keeps its own `interpretation-advisor` and `lean-informalization`. A harness fix goes upstream in mathAgents, never as a local patch. A collaborator switches it off per machine with `MATHAGENTS_ENABLED=0` in `.env`. Guide: `docs/mathagents-integration-startup.md`. |
+| **Registered**       | 2026-10-05 |
+| **Orchestrator**     | `yes` |
+
+#### Changelog
+
+> Log entries are stored in [`adjacent-repos-changelog.csv`](adjacent-repos-changelog.csv). Append one row per update: `date,repo_name,action,files_changed,summary`
+
 ---
 
 ## Cross-Orchestrator Coordination Log

@@ -1,0 +1,17 @@
+# A mathAgents instance (D35): lean/, reports/dossiers/ and references/ here are checked by the
+# mathagents harness. Gates: `mathagents run <gate>`. After `pip install -U mathagents`:
+# `mathagents sync` (dry run), then `mathagents sync --write`.
+[instance]
+name = "AgenticCapital"
+created_with = "0.2.0"
+
+[agents]
+# where `mathagents sync` keeps the pipeline agents (relative to this file)
+# export_to = "../../.github/agents"   # HELD: the nine pipeline agents carry edit/execute grants; export only after
+#                                       Jim's signed decision (docs/mathagents-integration-startup.md §11)
+# the team name in the agents' `name:` lines (default: mathAgents)
+team = "baseAgent"
+# agents not to export, e.g. one the consumer already maintains
+# baseAgent keeps its own interpretation-advisor (generated) and lean-informalization (canonical here; mathAgents
+# copied it from baseAgent). Phase 0 decisions 2 and 3, 2026-10-05.
+exclude = ["lean-informalization", "interpretation-advisor"]

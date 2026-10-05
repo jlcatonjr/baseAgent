@@ -1,0 +1,4 @@
+# mathAgents workspace pointer: repository-level agents and the `mathagents` CLI resolve the proof instance here.
+# The instance itself is Projects/AgenticCapital (its mathagents.toml). See docs/mathagents-integration-startup.md.
+[workspace]
+default = "Projects/AgenticCapital"

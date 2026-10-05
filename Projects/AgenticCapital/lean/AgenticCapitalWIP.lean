@@ -1,0 +1,2 @@
+-- Root of the open-work library: import every AgenticCapitalWIP module here.
+-- Empty for now. AgenticCapital (the proved library) must never import this library.
