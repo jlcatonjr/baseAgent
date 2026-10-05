@@ -152,8 +152,8 @@ Keep the line in the repository-root `.env` only. `mathagents run` and `doctor` 
 
 **What the switch doesn't do.** It governs only your own machine.
 - It doesn't stop someone else running the gates on their machine.
-- It doesn't affect CI. The repository's `lean-gates.yml` workflow is inert until Jim enables it (§8). Once
-  enabled, it runs the gates on Lean changes whatever any machine's `.env` says.
+- It doesn't affect CI. The repository's `lean-gates.yml` workflow has been enabled since 2026-10-05 (§8). It
+  runs the gates on Lean changes whatever any machine's `.env` says.
 
 These behaviours were checked on 2026-10-05:
 - `0`, `off`, `false` and `no` give exit 3;
@@ -206,12 +206,16 @@ Expect the same on a fresh machine. Anything else is a finding to report, not a 
 | `Projects/AgenticCapital/reports/dossiers/` | dossiers for new results (none yet) | through the pipeline |
 | `Projects/AgenticCapital/lean/` | Kevin's Lean project (v4.32.1), plus the empty `AgenticCapitalWIP` library | Kevin's work; keep the Lean version |
 | `.claude/CLAUDE.md`, "mathAgents proof pipeline" | rules and on/off routing | yes |
-| `.github/workflows/lean-gates.yml` | CI for the gates, inert until enabled | Jim |
+| `.github/workflows/lean-gates.yml` | CI for the gates; enabled 2026-10-05, advisory | Jim |
 
 baseAgent keeps its own `@interpretation-advisor` and `@lean-informalization`, so mathAgents' versions of those are
 excluded.
 
 ## 8. CI (Jim, one time; best after Kevin agrees)
+
+**Done on 2026-10-05,** after Kevin agreed to an advisory check: a read-only deploy key on mathAgents, the secret
+and the variable are set, and the first run passed (run 37349823865). Branch protection isn't available on this
+plan, so the check can't be made required. The steps below are kept for re-keying.
 
 Both repositories are private, so CI needs read access to mathAgents:
 1. **Make a key pair for CI only, outside the repository:**
@@ -256,9 +260,13 @@ Both repositories are private, so CI needs read access to mathAgents:
 4. Re-run G-KERNEL.
 5. Commit on a feature branch, under `@security` clearance.
 
-## 11. Governance, and the held agents
+## 11. Governance, and the pipeline agents
 
-**The nine pipeline agents are held back.** They are `@statement-formalizer`, `@fidelity-auditor`,
+**Status (2026-10-05): exported to Copilot and Claude under Jim's signed decision.** Goose and Codex copies wait
+for mathAgents' grant-scoped projection, since agentteams' projections to those two grant more than the source.
+The history below is how it was done.
+
+**The nine pipeline agents were held back.** They are `@statement-formalizer`, `@fidelity-auditor`,
 `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`,
 `@axiom-auditor` and `@engine-advisor`.
 - Several carry `edit` and `execute` grants.

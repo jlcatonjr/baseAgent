@@ -35,6 +35,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `agent-refactor` | governance | No | edit, search, agent |
 | `agent-updater` | governance | No | edit, search, execute, agent |
 | `architecture-specification-expert` | workstream_expert | No | read, search, agent |
+| `axiom-auditor` | unknown | No | read, search, execute |
 | `cleanup` | governance | No | edit, search, execute |
 | `code-hygiene` | governance | No | read, search |
 | `cohesion-repairer` | domain | No | read, edit |
@@ -42,11 +43,16 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `conflict-auditor` | governance | No | read, search |
 | `conflict-resolution` | governance | No | edit, search, read |
 | `content-enricher` | domain | Yes | read, edit, search |
+| `counterexample-hunter` | unknown | No | read, search, execute, agent |
+| `engine-advisor` | unknown | No | read, search |
+| `fidelity-auditor` | unknown | No | read, search |
 | `format-converter` | domain | No | read, edit, execute |
 | `git-operations` | governance | Yes | read, execute, search |
 | `interpretation-advisor` | unknown | No | read, search, agent |
 | `lean-informalization` | unknown | No | read, search, edit |
+| `lean-prover` | unknown | No | read, search, edit, execute, agent |
 | `literature-review-expert` | workstream_expert | No | read, search, agent |
+| `logic-articulator` | unknown | No | read, search, edit, agent |
 | `main-analysis-expert` | workstream_expert | No | read, search, agent |
 | `module-doc-author` | domain | No | read, edit, search |
 | `module-doc-validator` | domain | No | read, search |
@@ -55,13 +61,16 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `output-compiler` | domain | No | read, edit, execute |
 | `post-production-auditor` | unknown | No | read, search, execute |
 | `primary-producer` | domain | No | read, edit, search |
+| `proof-strategist` | unknown | No | read, search, edit, agent |
 | `quality-auditor` | domain | No | read, search |
 | `reference-manager` | domain | No | read, edit, search, retrieval |
 | `repo-liaison` | governance | No | read, edit, search, execute, agent |
 | `research-analyst` | unknown | Yes | read, edit, search, execute |
 | `retrieval-integrator` | unknown | No | read, search, execute |
 | `security` | governance | No | read, search |
+| `statement-formalizer` | unknown | No | read, search, edit, execute, agent |
 | `style-guardian` | domain | No | read, edit, search |
+| `tactic-planner` | unknown | No | read, search, edit, agent |
 | `team-builder` | governance | Yes | read, edit, search, execute, todo |
 | `technical-validator` | domain | No | read, search |
 | `tool-doc-researcher` | tool_specialist | No | read, search, retrieval |
@@ -78,10 +87,11 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 
 | Agent | Receives from | Hands off to |
 | --- | --- | --- |
-| `adversarial` | `agent-updater`, `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `topic-scoping-expert`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `conflict-auditor`, `orchestrator` |
+| `adversarial` | `agent-updater`, `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `orchestrator`, `post-production-auditor`, `proof-strategist`, `research-analyst`, `retrieval-integrator`, `statement-formalizer`, `topic-scoping-expert`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `conflict-auditor`, `orchestrator` |
 | `agent-refactor` | `agent-updater`, `code-hygiene`, `orchestrator` | `conflict-auditor`, `orchestrator` |
 | `agent-updater` | `conflict-auditor`, `conflict-resolution`, `git-operations`, `orchestrator`, `tool-doc-researcher` | `adversarial`, `agent-refactor`, `conflict-auditor`, `orchestrator` |
 | `architecture-specification-expert` | — | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
+| `axiom-auditor` | — | `lean-prover`, `orchestrator`, `statement-formalizer` |
 | `cleanup` | `code-hygiene`, `orchestrator` | `orchestrator` |
 | `code-hygiene` | `orchestrator` | `agent-refactor`, `cleanup`, `conflict-auditor`, `orchestrator`, `security` |
 | `cohesion-repairer` | `orchestrator`, `primary-producer`, `quality-auditor` | `orchestrator`, `quality-auditor`, `style-guardian` |
@@ -89,26 +99,34 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `conflict-auditor` | `adversarial`, `agent-refactor`, `agent-updater`, `code-hygiene`, `interpretation-advisor`, `module-doc-author`, `module-doc-validator`, `orchestrator`, `post-production-auditor`, `primary-producer`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `technical-validator`, `work-summarizer` | `agent-updater`, `conflict-resolution`, `orchestrator`, `technical-validator` |
 | `conflict-resolution` | `conflict-auditor`, `git-operations`, `orchestrator` | `agent-updater`, `orchestrator` |
 | `content-enricher` | `interpretation-advisor` | `orchestrator`, `primary-producer`, `technical-validator` |
+| `counterexample-hunter` | `lean-prover`, `proof-strategist` | `lean-prover`, `orchestrator` |
+| `engine-advisor` | — | — |
+| `fidelity-auditor` | — | `orchestrator`, `statement-formalizer` |
 | `format-converter` | `orchestrator`, `output-compiler`, `visual-designer` | `orchestrator`, `output-compiler`, `quality-auditor` |
 | `git-operations` | `orchestrator` | `agent-updater`, `conflict-resolution`, `orchestrator`, `security` |
-| `interpretation-advisor` | `orchestrator` | `adversarial`, `conflict-auditor`, `content-enricher`, `orchestrator`, `primary-producer`, `reference-manager`, `technical-validator` |
+| `interpretation-advisor` | `orchestrator`, `statement-formalizer` | `adversarial`, `conflict-auditor`, `content-enricher`, `orchestrator`, `primary-producer`, `reference-manager`, `technical-validator` |
 | `lean-informalization` | — | `orchestrator`, `reference-manager`, `technical-validator` |
+| `lean-prover` | `axiom-auditor`, `counterexample-hunter`, `tactic-planner` | `counterexample-hunter`, `orchestrator`, `statement-formalizer`, `tactic-planner` |
 | `literature-review-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
+| `logic-articulator` | `proof-strategist`, `tactic-planner` | `adversarial`, `orchestrator`, `proof-strategist`, `tactic-planner` |
 | `main-analysis-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
 | `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `counterexample-hunter`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
 | `output-compiler` | `format-converter`, `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
 | `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
 | `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor`, `style-guardian` |
+| `proof-strategist` | `logic-articulator` | `adversarial`, `counterexample-hunter`, `logic-articulator`, `orchestrator`, `statement-formalizer`, `tactic-planner` |
 | `quality-auditor` | `cohesion-repairer`, `format-converter`, `orchestrator`, `primary-producer`, `visual-designer` | `cohesion-repairer`, `orchestrator`, `primary-producer`, `style-guardian` |
 | `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert`, `wasm-wat-expert`, `ztree-expert` | `conflict-auditor`, `orchestrator` |
 | `repo-liaison` | `orchestrator` | `conflict-auditor`, `orchestrator`, `security` |
 | `research-analyst` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 | `retrieval-integrator` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 | `security` | `code-hygiene`, `git-operations`, `orchestrator`, `post-production-auditor`, `repo-liaison`, `tool-pandoc`, `ztree-expert` | `orchestrator` |
+| `statement-formalizer` | `axiom-auditor`, `fidelity-auditor`, `lean-prover`, `proof-strategist` | `adversarial`, `interpretation-advisor`, `orchestrator` |
 | `style-guardian` | `cohesion-repairer`, `orchestrator`, `primary-producer`, `quality-auditor` | `orchestrator`, `primary-producer` |
+| `tactic-planner` | `lean-prover`, `logic-articulator`, `proof-strategist` | `lean-prover`, `logic-articulator`, `orchestrator` |
 | `team-builder` | — | — |
 | `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `lean-informalization`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `tool-doc-researcher` | `orchestrator` | `agent-updater`, `orchestrator` |
@@ -141,6 +159,8 @@ flowchart LR
     class agent_updater governance
     architecture_specification_expert["Architecture and Object-Capability Specification Expert"]
     class architecture_specification_expert workstream_expert
+    axiom_auditor["Axiom Auditor"]
+    class axiom_auditor unknown
     cleanup["Cleanup"]
     class cleanup governance
     code_hygiene["Code Hygiene"]
@@ -155,6 +175,12 @@ flowchart LR
     class conflict_resolution governance
     content_enricher["Content Enricher"]
     class content_enricher domain
+    counterexample_hunter["Counterexample Hunter"]
+    class counterexample_hunter unknown
+    engine_advisor["Engine Advisor"]
+    class engine_advisor unknown
+    fidelity_auditor["Fidelity Auditor"]
+    class fidelity_auditor unknown
     format_converter["Format Converter"]
     class format_converter domain
     git_operations["Git Operations"]
@@ -163,8 +189,12 @@ flowchart LR
     class interpretation_advisor unknown
     lean_informalization["Lean Informalization"]
     class lean_informalization unknown
+    lean_prover["Lean Prover"]
+    class lean_prover unknown
     literature_review_expert["Literature Review Expert"]
     class literature_review_expert workstream_expert
+    logic_articulator["Logic Articulator"]
+    class logic_articulator unknown
     main_analysis_expert["Main Analysis Expert"]
     class main_analysis_expert workstream_expert
     module_doc_author["Module Doc Author"]
@@ -181,6 +211,8 @@ flowchart LR
     class post_production_auditor unknown
     primary_producer["Primary Producer"]
     class primary_producer domain
+    proof_strategist["Proof Strategist"]
+    class proof_strategist unknown
     quality_auditor["Quality Auditor"]
     class quality_auditor domain
     reference_manager["Reference Manager"]
@@ -193,8 +225,12 @@ flowchart LR
     class retrieval_integrator unknown
     security["Security"]
     class security governance
+    statement_formalizer["Statement Formalizer"]
+    class statement_formalizer unknown
     style_guardian["Style Guardian"]
     class style_guardian domain
+    tactic_planner["Tactic Planner"]
+    class tactic_planner unknown
     team_builder["Team Builder"]
     class team_builder governance
     technical_validator["Technical Validator"]
@@ -231,6 +267,12 @@ flowchart LR
     architecture_specification_expert -.-> adversarial
     architecture_specification_expert -.-> primary_producer
     architecture_specification_expert -.-> reference_manager
+    axiom_auditor -->|"Kernel Findings to the Prover"| lean_prover
+    axiom_auditor -->|"Return to Orchestrator"| orchestrator
+    axiom_auditor -->|"Statement Findings to the Formalizer"| statement_formalizer
+    axiom_auditor -.-> lean_prover
+    axiom_auditor -.-> orchestrator
+    axiom_auditor -.-> statement_formalizer
     cleanup -->|"Return to Orchestrator"| orchestrator
     code_hygiene -->|"Agent Refactor (Structural Violations)"| agent_refactor
     code_hygiene -->|"Cleanup Agent"| cleanup
@@ -261,6 +303,14 @@ flowchart LR
     content_enricher -->|"Validate Enriched Content"| technical_validator
     content_enricher -.-> primary_producer
     content_enricher -.-> technical_validator
+    counterexample_hunter -->|"Request a Lean Witness"| lean_prover
+    counterexample_hunter -->|"Return to Orchestrator for G-CX"| orchestrator
+    counterexample_hunter -.-> lean_prover
+    counterexample_hunter -.-> orchestrator
+    fidelity_auditor -->|"Return to Orchestrator"| orchestrator
+    fidelity_auditor -->|"Report Drift to Drafter"| statement_formalizer
+    fidelity_auditor -.-> orchestrator
+    fidelity_auditor -.-> statement_formalizer
     format_converter -->|"Return to Orchestrator"| orchestrator
     format_converter -->|"Pass to Output Compiler"| output_compiler
     format_converter -->|"Quality Check After Conversion"| quality_auditor
@@ -286,6 +336,14 @@ flowchart LR
     lean_informalization -->|"Return to Orchestrator"| orchestrator
     lean_informalization -->|"Verify / add external citations"| reference_manager
     lean_informalization -->|"Verify narration against the code"| technical_validator
+    lean_prover -->|"Suspect a Counterexample"| counterexample_hunter
+    lean_prover -->|"Return to Orchestrator"| orchestrator
+    lean_prover -->|"Statement Looks Wrong"| statement_formalizer
+    lean_prover -->|"Ask for a New Plan"| tactic_planner
+    lean_prover -.-> counterexample_hunter
+    lean_prover -.-> orchestrator
+    lean_prover -.-> statement_formalizer
+    lean_prover -.-> tactic_planner
     literature_review_expert -->|"Vet Brief Before Drafting"| adversarial
     literature_review_expert -->|"Return to Orchestrator"| orchestrator
     literature_review_expert -->|"Send to Primary Producer"| primary_producer
@@ -293,6 +351,14 @@ flowchart LR
     literature_review_expert -.-> adversarial
     literature_review_expert -.-> primary_producer
     literature_review_expert -.-> reference_manager
+    logic_articulator -->|"Audit Derivations"| adversarial
+    logic_articulator -->|"Return to Orchestrator"| orchestrator
+    logic_articulator -->|"Report a Strategy Gap"| proof_strategist
+    logic_articulator -->|"Hand to Tactic Planning"| tactic_planner
+    logic_articulator -.-> adversarial
+    logic_articulator -.-> orchestrator
+    logic_articulator -.-> proof_strategist
+    logic_articulator -.-> tactic_planner
     main_analysis_expert -->|"Vet Brief Before Drafting"| adversarial
     main_analysis_expert -->|"Return to Orchestrator"| orchestrator
     main_analysis_expert -->|"Send to Primary Producer"| primary_producer
@@ -380,6 +446,18 @@ flowchart LR
     primary_producer -.-> cohesion_repairer
     primary_producer -.-> conflict_auditor
     primary_producer -.-> quality_auditor
+    proof_strategist -->|"Adversarial Strategy Review"| adversarial
+    proof_strategist -->|"Probe for Counterexamples"| counterexample_hunter
+    proof_strategist -->|"Derive the Logical Spine"| logic_articulator
+    proof_strategist -->|"Return to Orchestrator"| orchestrator
+    proof_strategist -->|"Loop Back to Stage 1"| statement_formalizer
+    proof_strategist -->|"Plan Tactics"| tactic_planner
+    proof_strategist -.-> adversarial
+    proof_strategist -.-> counterexample_hunter
+    proof_strategist -.-> logic_articulator
+    proof_strategist -.-> orchestrator
+    proof_strategist -.-> statement_formalizer
+    proof_strategist -.-> tactic_planner
     quality_auditor -->|"Route Cohesion Failures"| cohesion_repairer
     quality_auditor -->|"Return to Orchestrator"| orchestrator
     quality_auditor -->|"Route Corrections to Primary Producer"| primary_producer
@@ -406,9 +484,21 @@ flowchart LR
     retrieval_integrator -.-> conflict_auditor
     retrieval_integrator -.-> technical_validator
     security -->|"Return to Orchestrator"| orchestrator
+    statement_formalizer -->|"Audit Hidden Hypotheses"| adversarial
+    statement_formalizer -->|"Ask for Readings"| interpretation_advisor
+    statement_formalizer -->|"Return to Orchestrator for G-FID"| orchestrator
+    statement_formalizer -.-> adversarial
+    statement_formalizer -.-> interpretation_advisor
+    statement_formalizer -.-> orchestrator
     style_guardian -->|"Return to Orchestrator"| orchestrator
     style_guardian -->|"Route Style Corrections"| primary_producer
     style_guardian -.-> primary_producer
+    tactic_planner -->|"Hand to Lean Prover"| lean_prover
+    tactic_planner -->|"Ask for a Derivation"| logic_articulator
+    tactic_planner -->|"Return to Orchestrator"| orchestrator
+    tactic_planner -.-> lean_prover
+    tactic_planner -.-> logic_articulator
+    tactic_planner -.-> orchestrator
     technical_validator -->|"Log Conflict"| conflict_auditor
     technical_validator -->|"Return to Orchestrator"| orchestrator
     technical_validator -->|"Route Corrections to Primary Producer"| primary_producer
@@ -463,6 +553,7 @@ digraph "baseAgent Agent Team" {
     "agent-refactor" [label="Agent Refactor", fillcolor="#e8e8ff"];
     "agent-updater" [label="Agent Updater", fillcolor="#e8e8ff"];
     "architecture-specification-expert" [label="Architecture and Object-Capability Specification Expert", fillcolor="#fff8e8"];
+    "axiom-auditor" [label="Axiom Auditor", fillcolor="#f5f5f5"];
     "cleanup" [label="Cleanup", fillcolor="#e8e8ff"];
     "code-hygiene" [label="Code Hygiene", fillcolor="#e8e8ff"];
     "cohesion-repairer" [label="Cohesion Repairer", fillcolor="#e8ffe8"];
@@ -470,11 +561,16 @@ digraph "baseAgent Agent Team" {
     "conflict-auditor" [label="Conflict Auditor", fillcolor="#e8e8ff"];
     "conflict-resolution" [label="Conflict Resolution", fillcolor="#e8e8ff"];
     "content-enricher" [label="Content Enricher", fillcolor="#e8ffe8"];
+    "counterexample-hunter" [label="Counterexample Hunter", fillcolor="#f5f5f5"];
+    "engine-advisor" [label="Engine Advisor", fillcolor="#f5f5f5"];
+    "fidelity-auditor" [label="Fidelity Auditor", fillcolor="#f5f5f5"];
     "format-converter" [label="Format Converter", fillcolor="#e8ffe8"];
     "git-operations" [label="Git Operations", fillcolor="#e8e8ff"];
     "interpretation-advisor" [label="Interpretation Advisor", fillcolor="#f5f5f5"];
     "lean-informalization" [label="Lean Informalization", fillcolor="#f5f5f5"];
+    "lean-prover" [label="Lean Prover", fillcolor="#f5f5f5"];
     "literature-review-expert" [label="Literature Review Expert", fillcolor="#fff8e8"];
+    "logic-articulator" [label="Logic Articulator", fillcolor="#f5f5f5"];
     "main-analysis-expert" [label="Main Analysis Expert", fillcolor="#fff8e8"];
     "module-doc-author" [label="Module Doc Author", fillcolor="#e8ffe8"];
     "module-doc-validator" [label="Module Doc Validator", fillcolor="#e8ffe8"];
@@ -483,13 +579,16 @@ digraph "baseAgent Agent Team" {
     "output-compiler" [label="Output Compiler", fillcolor="#e8ffe8"];
     "post-production-auditor" [label="Post-Production Auditor", fillcolor="#f5f5f5"];
     "primary-producer" [label="Primary Producer", fillcolor="#e8ffe8"];
+    "proof-strategist" [label="Proof Strategist", fillcolor="#f5f5f5"];
     "quality-auditor" [label="Quality Auditor", fillcolor="#e8ffe8"];
     "reference-manager" [label="Reference Manager", fillcolor="#e8ffe8"];
     "repo-liaison" [label="Repo Liaison", fillcolor="#e8e8ff"];
     "research-analyst" [label="Research Analyst", fillcolor="#f5f5f5"];
     "retrieval-integrator" [label="Retrieval Integrator", fillcolor="#f5f5f5"];
     "security" [label="Security", fillcolor="#e8e8ff"];
+    "statement-formalizer" [label="Statement Formalizer", fillcolor="#f5f5f5"];
     "style-guardian" [label="Style Guardian", fillcolor="#e8ffe8"];
+    "tactic-planner" [label="Tactic Planner", fillcolor="#f5f5f5"];
     "team-builder" [label="Team Builder", fillcolor="#e8e8ff"];
     "technical-validator" [label="Technical Validator", fillcolor="#e8ffe8"];
     "tool-doc-researcher" [label="Tool Documentation Researcher", fillcolor="#ffe8e8"];
@@ -511,6 +610,9 @@ digraph "baseAgent Agent Team" {
     "architecture-specification-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "architecture-specification-expert" -> "primary-producer" [style=solid, label="Send to Primary Producer"];
     "architecture-specification-expert" -> "reference-manager" [style=solid, label="Verify Citations"];
+    "axiom-auditor" -> "lean-prover" [style=solid, label="Kernel Findings to the Prover"];
+    "axiom-auditor" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "axiom-auditor" -> "statement-formalizer" [style=solid, label="Statement Findings to the Formalizer"];
     "cleanup" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "code-hygiene" -> "agent-refactor" [style=solid, label="Agent Refactor (Structural Violations)"];
     "code-hygiene" -> "cleanup" [style=solid, label="Cleanup Agent"];
@@ -533,6 +635,10 @@ digraph "baseAgent Agent Team" {
     "content-enricher" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "content-enricher" -> "technical-validator" [style=solid, label="Validate Enriched Content"];
     "content-enricher" -> "primary-producer" [style=dashed];
+    "counterexample-hunter" -> "lean-prover" [style=solid, label="Request a Lean Witness"];
+    "counterexample-hunter" -> "orchestrator" [style=solid, label="Return to Orchestrator for G-CX"];
+    "fidelity-auditor" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "fidelity-auditor" -> "statement-formalizer" [style=solid, label="Report Drift to Drafter"];
     "format-converter" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "format-converter" -> "output-compiler" [style=solid, label="Pass to Output Compiler"];
     "format-converter" -> "quality-auditor" [style=solid, label="Quality Check After Conversion"];
@@ -550,10 +656,18 @@ digraph "baseAgent Agent Team" {
     "lean-informalization" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "lean-informalization" -> "reference-manager" [style=solid, label="Verify / add external citations"];
     "lean-informalization" -> "technical-validator" [style=solid, label="Verify narration against the code"];
+    "lean-prover" -> "counterexample-hunter" [style=solid, label="Suspect a Counterexample"];
+    "lean-prover" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "lean-prover" -> "statement-formalizer" [style=solid, label="Statement Looks Wrong"];
+    "lean-prover" -> "tactic-planner" [style=solid, label="Ask for a New Plan"];
     "literature-review-expert" -> "adversarial" [style=solid, label="Vet Brief Before Drafting"];
     "literature-review-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "literature-review-expert" -> "primary-producer" [style=solid, label="Send to Primary Producer"];
     "literature-review-expert" -> "reference-manager" [style=solid, label="Verify Citations"];
+    "logic-articulator" -> "adversarial" [style=solid, label="Audit Derivations"];
+    "logic-articulator" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "logic-articulator" -> "proof-strategist" [style=solid, label="Report a Strategy Gap"];
+    "logic-articulator" -> "tactic-planner" [style=solid, label="Hand to Tactic Planning"];
     "main-analysis-expert" -> "adversarial" [style=solid, label="Vet Brief Before Drafting"];
     "main-analysis-expert" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "main-analysis-expert" -> "primary-producer" [style=solid, label="Send to Primary Producer"];
@@ -606,6 +720,12 @@ digraph "baseAgent Agent Team" {
     "primary-producer" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "primary-producer" -> "quality-auditor" [style=solid, label="Quality Audit"];
     "primary-producer" -> "style-guardian" [style=solid, label="Style Audit"];
+    "proof-strategist" -> "adversarial" [style=solid, label="Adversarial Strategy Review"];
+    "proof-strategist" -> "counterexample-hunter" [style=solid, label="Probe for Counterexamples"];
+    "proof-strategist" -> "logic-articulator" [style=solid, label="Derive the Logical Spine"];
+    "proof-strategist" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "proof-strategist" -> "statement-formalizer" [style=solid, label="Loop Back to Stage 1"];
+    "proof-strategist" -> "tactic-planner" [style=solid, label="Plan Tactics"];
     "quality-auditor" -> "cohesion-repairer" [style=solid, label="Route Cohesion Failures"];
     "quality-auditor" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "quality-auditor" -> "primary-producer" [style=solid, label="Route Corrections to Primary Producer"];
@@ -624,8 +744,14 @@ digraph "baseAgent Agent Team" {
     "retrieval-integrator" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "retrieval-integrator" -> "technical-validator" [style=solid, label="Technical Validation"];
     "security" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
+    "statement-formalizer" -> "adversarial" [style=solid, label="Audit Hidden Hypotheses"];
+    "statement-formalizer" -> "interpretation-advisor" [style=solid, label="Ask for Readings"];
+    "statement-formalizer" -> "orchestrator" [style=solid, label="Return to Orchestrator for G-FID"];
     "style-guardian" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "style-guardian" -> "primary-producer" [style=solid, label="Route Style Corrections"];
+    "tactic-planner" -> "lean-prover" [style=solid, label="Hand to Lean Prover"];
+    "tactic-planner" -> "logic-articulator" [style=solid, label="Ask for a Derivation"];
+    "tactic-planner" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "technical-validator" -> "conflict-auditor" [style=solid, label="Log Conflict"];
     "technical-validator" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "technical-validator" -> "primary-producer" [style=solid, label="Route Corrections to Primary Producer"];
@@ -709,6 +835,16 @@ digraph "baseAgent Agent Team" {
         "agent"
       ]
     },
+    "axiom-auditor": {
+      "display_name": "Axiom Auditor",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "execute"
+      ]
+    },
     "cleanup": {
       "display_name": "Cleanup",
       "agent_type": "governance",
@@ -776,6 +912,35 @@ digraph "baseAgent Agent Team" {
         "search"
       ]
     },
+    "counterexample-hunter": {
+      "display_name": "Counterexample Hunter",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "execute",
+        "agent"
+      ]
+    },
+    "engine-advisor": {
+      "display_name": "Engine Advisor",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search"
+      ]
+    },
+    "fidelity-auditor": {
+      "display_name": "Fidelity Auditor",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search"
+      ]
+    },
     "format-converter": {
       "display_name": "Format Converter",
       "agent_type": "domain",
@@ -816,6 +981,18 @@ digraph "baseAgent Agent Team" {
         "edit"
       ]
     },
+    "lean-prover": {
+      "display_name": "Lean Prover",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "edit",
+        "execute",
+        "agent"
+      ]
+    },
     "literature-review-expert": {
       "display_name": "Literature Review Expert",
       "agent_type": "workstream_expert",
@@ -823,6 +1000,17 @@ digraph "baseAgent Agent Team" {
       "tools": [
         "read",
         "search",
+        "agent"
+      ]
+    },
+    "logic-articulator": {
+      "display_name": "Logic Articulator",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "edit",
         "agent"
       ]
     },
@@ -908,6 +1096,17 @@ digraph "baseAgent Agent Team" {
         "search"
       ]
     },
+    "proof-strategist": {
+      "display_name": "Proof Strategist",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "edit",
+        "agent"
+      ]
+    },
     "quality-auditor": {
       "display_name": "Quality Auditor",
       "agent_type": "domain",
@@ -970,6 +1169,18 @@ digraph "baseAgent Agent Team" {
         "search"
       ]
     },
+    "statement-formalizer": {
+      "display_name": "Statement Formalizer",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "edit",
+        "execute",
+        "agent"
+      ]
+    },
     "style-guardian": {
       "display_name": "Style Guardian",
       "agent_type": "domain",
@@ -978,6 +1189,17 @@ digraph "baseAgent Agent Team" {
         "read",
         "edit",
         "search"
+      ]
+    },
+    "tactic-planner": {
+      "display_name": "Tactic Planner",
+      "agent_type": "unknown",
+      "user_invokable": false,
+      "tools": [
+        "read",
+        "search",
+        "edit",
+        "agent"
       ]
     },
     "team-builder": {
@@ -1188,6 +1410,42 @@ digraph "baseAgent Agent Team" {
       "label": null
     },
     {
+      "source": "axiom-auditor",
+      "target": "lean-prover",
+      "edge_type": "handoff",
+      "label": "Kernel Findings to the Prover"
+    },
+    {
+      "source": "axiom-auditor",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "axiom-auditor",
+      "target": "statement-formalizer",
+      "edge_type": "handoff",
+      "label": "Statement Findings to the Formalizer"
+    },
+    {
+      "source": "axiom-auditor",
+      "target": "lean-prover",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "axiom-auditor",
+      "target": "orchestrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "axiom-auditor",
+      "target": "statement-formalizer",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
       "source": "cleanup",
       "target": "orchestrator",
       "edge_type": "handoff",
@@ -1368,6 +1626,54 @@ digraph "baseAgent Agent Team" {
       "label": null
     },
     {
+      "source": "counterexample-hunter",
+      "target": "lean-prover",
+      "edge_type": "handoff",
+      "label": "Request a Lean Witness"
+    },
+    {
+      "source": "counterexample-hunter",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator for G-CX"
+    },
+    {
+      "source": "counterexample-hunter",
+      "target": "lean-prover",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "counterexample-hunter",
+      "target": "orchestrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "fidelity-auditor",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "fidelity-auditor",
+      "target": "statement-formalizer",
+      "edge_type": "handoff",
+      "label": "Report Drift to Drafter"
+    },
+    {
+      "source": "fidelity-auditor",
+      "target": "orchestrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "fidelity-auditor",
+      "target": "statement-formalizer",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
       "source": "format-converter",
       "target": "orchestrator",
       "edge_type": "handoff",
@@ -1518,6 +1824,54 @@ digraph "baseAgent Agent Team" {
       "label": "Verify narration against the code"
     },
     {
+      "source": "lean-prover",
+      "target": "counterexample-hunter",
+      "edge_type": "handoff",
+      "label": "Suspect a Counterexample"
+    },
+    {
+      "source": "lean-prover",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "lean-prover",
+      "target": "statement-formalizer",
+      "edge_type": "handoff",
+      "label": "Statement Looks Wrong"
+    },
+    {
+      "source": "lean-prover",
+      "target": "tactic-planner",
+      "edge_type": "handoff",
+      "label": "Ask for a New Plan"
+    },
+    {
+      "source": "lean-prover",
+      "target": "counterexample-hunter",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "lean-prover",
+      "target": "orchestrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "lean-prover",
+      "target": "statement-formalizer",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "lean-prover",
+      "target": "tactic-planner",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
       "source": "literature-review-expert",
       "target": "adversarial",
       "edge_type": "handoff",
@@ -1556,6 +1910,54 @@ digraph "baseAgent Agent Team" {
     {
       "source": "literature-review-expert",
       "target": "reference-manager",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "logic-articulator",
+      "target": "adversarial",
+      "edge_type": "handoff",
+      "label": "Audit Derivations"
+    },
+    {
+      "source": "logic-articulator",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "logic-articulator",
+      "target": "proof-strategist",
+      "edge_type": "handoff",
+      "label": "Report a Strategy Gap"
+    },
+    {
+      "source": "logic-articulator",
+      "target": "tactic-planner",
+      "edge_type": "handoff",
+      "label": "Hand to Tactic Planning"
+    },
+    {
+      "source": "logic-articulator",
+      "target": "adversarial",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "logic-articulator",
+      "target": "orchestrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "logic-articulator",
+      "target": "proof-strategist",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "logic-articulator",
+      "target": "tactic-planner",
       "edge_type": "agents-list",
       "label": null
     },
@@ -2082,6 +2484,78 @@ digraph "baseAgent Agent Team" {
       "label": null
     },
     {
+      "source": "proof-strategist",
+      "target": "adversarial",
+      "edge_type": "handoff",
+      "label": "Adversarial Strategy Review"
+    },
+    {
+      "source": "proof-strategist",
+      "target": "counterexample-hunter",
+      "edge_type": "handoff",
+      "label": "Probe for Counterexamples"
+    },
+    {
+      "source": "proof-strategist",
+      "target": "logic-articulator",
+      "edge_type": "handoff",
+      "label": "Derive the Logical Spine"
+    },
+    {
+      "source": "proof-strategist",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "proof-strategist",
+      "target": "statement-formalizer",
+      "edge_type": "handoff",
+      "label": "Loop Back to Stage 1"
+    },
+    {
+      "source": "proof-strategist",
+      "target": "tactic-planner",
+      "edge_type": "handoff",
+      "label": "Plan Tactics"
+    },
+    {
+      "source": "proof-strategist",
+      "target": "adversarial",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "proof-strategist",
+      "target": "counterexample-hunter",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "proof-strategist",
+      "target": "logic-articulator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "proof-strategist",
+      "target": "orchestrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "proof-strategist",
+      "target": "statement-formalizer",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "proof-strategist",
+      "target": "tactic-planner",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
       "source": "quality-auditor",
       "target": "cohesion-repairer",
       "edge_type": "handoff",
@@ -2238,6 +2712,42 @@ digraph "baseAgent Agent Team" {
       "label": "Return to Orchestrator"
     },
     {
+      "source": "statement-formalizer",
+      "target": "adversarial",
+      "edge_type": "handoff",
+      "label": "Audit Hidden Hypotheses"
+    },
+    {
+      "source": "statement-formalizer",
+      "target": "interpretation-advisor",
+      "edge_type": "handoff",
+      "label": "Ask for Readings"
+    },
+    {
+      "source": "statement-formalizer",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator for G-FID"
+    },
+    {
+      "source": "statement-formalizer",
+      "target": "adversarial",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "statement-formalizer",
+      "target": "interpretation-advisor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "statement-formalizer",
+      "target": "orchestrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
       "source": "style-guardian",
       "target": "orchestrator",
       "edge_type": "handoff",
@@ -2252,6 +2762,42 @@ digraph "baseAgent Agent Team" {
     {
       "source": "style-guardian",
       "target": "primary-producer",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "tactic-planner",
+      "target": "lean-prover",
+      "edge_type": "handoff",
+      "label": "Hand to Lean Prover"
+    },
+    {
+      "source": "tactic-planner",
+      "target": "logic-articulator",
+      "edge_type": "handoff",
+      "label": "Ask for a Derivation"
+    },
+    {
+      "source": "tactic-planner",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
+    },
+    {
+      "source": "tactic-planner",
+      "target": "lean-prover",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "tactic-planner",
+      "target": "logic-articulator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "tactic-planner",
+      "target": "orchestrator",
       "edge_type": "agents-list",
       "label": null
     },
@@ -2535,6 +3081,11 @@ digraph "baseAgent Agent Team" {
       "primary-producer",
       "reference-manager"
     ],
+    "axiom-auditor": [
+      "lean-prover",
+      "orchestrator",
+      "statement-formalizer"
+    ],
     "cleanup": [
       "orchestrator"
     ],
@@ -2571,6 +3122,15 @@ digraph "baseAgent Agent Team" {
       "primary-producer",
       "technical-validator"
     ],
+    "counterexample-hunter": [
+      "lean-prover",
+      "orchestrator"
+    ],
+    "engine-advisor": [],
+    "fidelity-auditor": [
+      "orchestrator",
+      "statement-formalizer"
+    ],
     "format-converter": [
       "orchestrator",
       "output-compiler",
@@ -2596,11 +3156,23 @@ digraph "baseAgent Agent Team" {
       "reference-manager",
       "technical-validator"
     ],
+    "lean-prover": [
+      "counterexample-hunter",
+      "orchestrator",
+      "statement-formalizer",
+      "tactic-planner"
+    ],
     "literature-review-expert": [
       "adversarial",
       "orchestrator",
       "primary-producer",
       "reference-manager"
+    ],
+    "logic-articulator": [
+      "adversarial",
+      "orchestrator",
+      "proof-strategist",
+      "tactic-planner"
     ],
     "main-analysis-expert": [
       "adversarial",
@@ -2670,6 +3242,14 @@ digraph "baseAgent Agent Team" {
       "quality-auditor",
       "style-guardian"
     ],
+    "proof-strategist": [
+      "adversarial",
+      "counterexample-hunter",
+      "logic-articulator",
+      "orchestrator",
+      "statement-formalizer",
+      "tactic-planner"
+    ],
     "quality-auditor": [
       "cohesion-repairer",
       "orchestrator",
@@ -2700,9 +3280,19 @@ digraph "baseAgent Agent Team" {
     "security": [
       "orchestrator"
     ],
+    "statement-formalizer": [
+      "adversarial",
+      "interpretation-advisor",
+      "orchestrator"
+    ],
     "style-guardian": [
       "orchestrator",
       "primary-producer"
+    ],
+    "tactic-planner": [
+      "lean-prover",
+      "logic-articulator",
+      "orchestrator"
     ],
     "team-builder": [],
     "technical-validator": [
