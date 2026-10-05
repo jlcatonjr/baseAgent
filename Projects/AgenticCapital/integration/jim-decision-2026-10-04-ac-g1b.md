@@ -40,4 +40,8 @@ closes at the end of Tuesday 6 October 2026, or later if the note is sent later;
 **Update (4 Oct, late):** neither that note nor the combined email that replaced it was sent. The notice is §1 of
 `message-to-kevin-2026-10-04-update.md`. Its window now closes at the end of Thursday 8 October 2026; it runs from
 the send.
-**Sent:** _to be confirmed by Jim (date and time)._
+**Sent:** not emailed. Kevin read the update letter in the repository (as of `da4d57a`).
+**Outcome (5 Oct):** Kevin answered in `kevin-reply-2026-10-05-update.md` (`b312a57`), item 1. He has no objection to
+(b), which he had already agreed to by email on 4 October (11:14 PM EDT), and he asks for the tag when ready. This
+closes the window early. Jim approved the tag (AC-G3) on 5 October 2026, in a Claude Code session. In Jim's words:
+*"Approve, tag now"*.

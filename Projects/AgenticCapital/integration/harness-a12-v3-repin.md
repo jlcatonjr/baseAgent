@@ -1,15 +1,17 @@
-# Re-pin manifest — `harness-a12-v3` (PROVISIONAL, NOT YET TAGGED)
+# Re-pin manifest — `harness-a12-v3` (final)
 
-- **For:** Kevin Vallier (simulation) · **Date:** 2026-10-04 · **Plan:** P3 step 16 (`tmp/by-week/2026-W40/ac-v3/P3-harness-a12-v3.plan.md`, gitignored)
-- **Tag:** `harness-a12-v3` → the commit that finalises this document (the last edit, which records the notice's send time and the window's outcome). All 41 pinned hashes are re-verified at that commit before the tag.
-- **STATUS: PROVISIONAL, NOT YET TAGGED.** The tag is cut only after two things:
-  - your objection window on AC-G1b closes. It runs from the send of the update letter
-    (`message-to-kevin-2026-10-04-update.md`, §1; the combined email was never sent). It closes on the date the
-    letter states: the end of Thu 8 Oct 2026 as drafted, moved from Tue 6 Oct because the send is later. If it goes out
-    later still, Jim sets the date in the letter. **Sent:** _to be recorded by Jim, with the closing date_;
-  - Jim approves (AC-G3).
+- **For:** Kevin Vallier (simulation) · **Date:** 2026-10-04, finalised 2026-10-05 · **Plan:** P3 step 16 (`tmp/by-week/2026-W40/ac-v3/P3-harness-a12-v3.plan.md`, gitignored)
+- **Tag:** `harness-a12-v3` → the commit that finalises this document (the last edit, which records how the notice reached you and the window's outcome). All 41 pinned hashes are re-verified at that commit before the tag.
+- **STATUS: FINAL.** Both conditions for the tag are met:
+  - **The AC-G1b window is closed: you agreed to (b).**
+    - **The notice was not emailed.** You read the update letter (`message-to-kevin-2026-10-04-update.md`, §1, as of
+      `da4d57a`) in the repository. The combined email was never sent either.
+    - **You answered on 5 October:** `kevin-reply-2026-10-05-update.md` (`b312a57`), item 1. It says there was no
+      objection to (b), which you had already agreed to by email on 4 October (11:14 PM EDT), and asks us to tag when
+      ready. The Thursday 8 October date no longer applies.
+  - **Jim approved the tag (AC-G3)** on 5 October 2026.
 
-  Until then, no experiment is run on this policy. If you choose AC-G1b (a) or AC-G1b (c) instead of AC-G1b (b), the policy is reverted or re-pinned under a new `@security` review, and this document is redone.
+  AC-G1b (b) stands, so the policy is not reverted and nothing needs re-pinning. As your reply says, spec v3.2 will record the absent-sampler rule, gemini's two recorded deviations (`top_k` = 64 and the undocumented penalties), the retirement of R18, and that this rule replaces R11 of 30 September.
 - **Hashes computed at** `b0d6983` (the merge of `origin/main` into `ac-harness-a12-v3`). Every pinned file there is byte-identical to `bd3eeb4`, the commit the live preflight ran at.
   - No pinned file may change between `b0d6983` and the tag commit. Re-verify all 41 at the tag.
   - **The notice.** The pinned rows cite "Kevin notified c1252ae". c1252ae holds the notice's wording; the standalone
@@ -19,7 +21,7 @@
     - the merge is described as done;
     - the window closes at the end of Thu 8 Oct.
 
-    The send time is recorded above.
+    How the notice reached you is recorded above (read in the repository; not emailed).
   - **Known stale notes inside pinned files,** left as they are so the preflight evidence stays valid:
     - the manifest's top-level note says the pin "does not match (fail-closed)", but it now matches;
     - the pin file's docstring omits Kevin's AC-G1 item 1 approvals ("reasoning: none" rows; gpt-4.1-mini's
@@ -28,7 +30,9 @@
     Correct both at the next re-pin.
 - **Decisions:**
   - your AC-G1 answers (3 Oct): `Projects/AgenticCapital/integration/kevin-reply-2026-10-03-ac-g1.md`;
-  - Jim's AC-G1b (b) (4 Oct): `Projects/AgenticCapital/integration/jim-decision-2026-10-04-ac-g1b.md`.
+  - Jim's AC-G1b (b) (4 Oct): `Projects/AgenticCapital/integration/jim-decision-2026-10-04-ac-g1b.md`;
+  - your answers to the update letter (5 Oct), including no objection to AC-G1b (b):
+    `Projects/AgenticCapital/integration/kevin-reply-2026-10-05-update.md`.
 - **Replaces** `harness-a12-v2` (`c748d41`) for Experiment 1 from configuration v13.
 
 **The plan, in brief.** P3 adds the following:

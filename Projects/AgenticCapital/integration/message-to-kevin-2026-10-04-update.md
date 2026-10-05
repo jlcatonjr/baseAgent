@@ -1,6 +1,8 @@
 **Subject:** `harness-a12-v3`: how we're proceeding (object by Thursday 8 October); your Lean project and Lean 4.34.1, your call; mathAgents proof checks added (switch them off if you prefer); progress
 
 *Draft for Jim to send. Strip this paragraph before sending.*
+*Outcome (5 Oct): not emailed. Kevin read this letter in the repository (as of `da4d57a`) and answered all four
+requests in `kevin-reply-2026-10-05-update.md` (`b312a57`).*
 - *It replaces the combined email of 4 October (`message-to-kevin-2026-10-04-combined.md`), which was never sent, and
   so also its two sources (the 2 October message and the 3 October documentation note).*
 - *§1 is the AC-G1b notice (wording at `c1252ae`), with three corrections made after review:
