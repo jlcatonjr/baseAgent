@@ -3,7 +3,7 @@ name: Lean gates (mathAgents G-KERNEL, G-NAME, registries)
 # Runs the mathAgents proof gates against the Projects/AgenticCapital instance (mathAgents
 # docs/baseagent-integration-plan.md, Phase 7). Operator guide: docs/mathagents-integration-startup.md.
 #
-# INERT UNTIL ENABLED. The `mathagents` package lives in a private repository, which the default
+# ENABLED 2026-10-05 (advisory; not a required check). The `mathagents` package lives in a private repository, which the default
 # GITHUB_TOKEN cannot read. The job runs only when the operator has:
 #   1. added a read-only deploy key for github.com/jlcatonjr/mathAgents, with its private half stored as
 #      the repository secret MATHAGENTS_DEPLOY_KEY; and

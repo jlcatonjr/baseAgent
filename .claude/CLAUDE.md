@@ -292,21 +292,36 @@ decides departures*.
   - `@wasm-wat-expert`: runtime confinement of augmented subjects;
   - `@orchestrator`: close-out.
 
-### mathAgents proof pipeline (`mathagents` module; gates live, agents held)
+### mathAgents proof pipeline (`mathagents` module; gates live, agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
   extra in `pyproject.toml`, pinned to commit `ec704b5`, tagged `v0.2.1`). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
-- **Agents: HELD.** The nine pipeline agents carry edit and execute grants: `@statement-formalizer`,
-  `@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@lean-prover`,
-  `@counterexample-hunter`, `@axiom-auditor` and `@engine-advisor`.
-  - They are **not exported** until Jim records a signed decision (`enforce_decision_signing: true`; there is no
-    record-now-sign-later path). The steps are in the guide's §11.
-  - Once exported, they are rendered into `.github/agents/` by `mathagents sync --write` and never hand-edited.
+- **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
+  `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`,
+  `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and `@engine-advisor`.
+  - **Surfaces.** Copilot (`.github/agents/`, rendered by `mathagents sync --write`) and Claude (`.claude/agents/`,
+    derived with `agentteams --interop-from`). Each derived copy grants no more than its source `tools:`.
+  - **Not yet on Goose or Codex.** Their projections grant more than the source (`developer` on every Goose recipe;
+    `workspace-write` on Codex for edit-only agents). The scoped projection is being remediated through mathAgents;
+    don't generate those copies by hand.
+  - **Never hand-edit these files**, and don't add `AGENTTEAMS-LEARNED` blocks to them yet. `mathagents sync` and
+    `doctor` treat any change, including a learned block projected by `agentteams --sync-agent-docs`, as a local
+    edit, and `doctor` runs in CI. Record what they learn in the dossier instead, until the mathAgents fix ships.
   - baseAgent keeps its own `@interpretation-advisor` and `@lean-informalization`; both are in the instance's
     `exclude` list.
-- **On/off.** Before running a gate (or, later, dispatching a pipeline agent), run `mathagents status`.
+  - **Routing** (until the `@orchestrator` roster fold-in, which needs its own `@security` review): send new-result
+    proof work to `@statement-formalizer` (Stage 1); the agents hand off to each other along the pipeline. Close out
+    with `@orchestrator`.
+- **Paths and versions.** The agents' paths (`lean/`, `references/`, `reports/`) are relative to the instance root,
+  `Projects/AgenticCapital`. Run every gate as `mathagents run <gate>` from the repository root. `@lean-prover`'s
+  note about Lean v4.34.1 and `.claude/skills/tool-lean-4` describes mathAgents' own repository: baseAgent is on
+  v4.32.1 and has no such skills.
+- **The kernel-as-judge override (DD-30) is disabled in baseAgent.** Whatever an agent file says, no agent writes a
+  G-FID approval, a G-AX record (including `references/axiom-allowlist.json`), a waiver or a G-CX verdict, even on
+  an in-session directive. Only the operator writes them.
+- **On/off.** Before running a gate or dispatching a pipeline agent, run `mathagents status`.
   - Exit 3 means the pipeline is switched off on this machine (`MATHAGENTS_ENABLED=0` in the gitignored
     repository-root `.env`). If `mathagents` is not installed (the `proofs` extra was skipped), it is off there too.
   - When off, do no pipeline work, and label no result as proved by the pipeline.

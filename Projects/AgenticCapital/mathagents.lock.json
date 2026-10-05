@@ -1,5 +1,14 @@
 {
   "files": {
+    "../../.github/agents/axiom-auditor.agent.md": "9d7c533d4b3d062179e9e27f7cd9a79ec12f4aa60ba34137f85dc89193c1d014",
+    "../../.github/agents/counterexample-hunter.agent.md": "7916e8d6dc92690ac3467ac2d8707b2f3996fce1ab134b9fc37cd01110d9f17d",
+    "../../.github/agents/engine-advisor.agent.md": "84922ec7e3e238479f2a75026e2a534cfa804a570ca56580363ad9c5f723f9b7",
+    "../../.github/agents/fidelity-auditor.agent.md": "a3364902f0e7ddc41b704b68dd6d8d01d43f955d03153da6b84daa0e3abae5f5",
+    "../../.github/agents/lean-prover.agent.md": "959d3b23ca7f1a10d9084fc054ffb1ce5c1c80d2a4328bbca565f4f88b1043db",
+    "../../.github/agents/logic-articulator.agent.md": "6584f84e435fe726161f3b8c15e2f414f1a63455062b805bc84c833e7a69805a",
+    "../../.github/agents/proof-strategist.agent.md": "6383c90a7473a068187e587bd68d731ee73d9f116ca565d30dfcd3ad94fde331",
+    "../../.github/agents/statement-formalizer.agent.md": "5f3d4cfc3ab900463b996bdcc0913fb9b805bd05f9c72a0a67c6756a3fefdd96",
+    "../../.github/agents/tactic-planner.agent.md": "e741ab5c976ddf68942018906ae8808ab8fd5c2fa39ab925735a1ed19a481573",
     "docs/charter/03-decisions.md": "d2b34368bd95ef3515f49418386d30d49ee74ebf389f7f6164c08499db0f2ad4",
     "docs/kernel-gate.md": "3750ce75d4d42d03187c95c0d426ff3ae322bbf2598b4f351fe16d14a2f14037",
     "references/object-logics.json": "ddf222a7dc9248d6157da13b83799f73359211e7c09fe5dc7f5efe51a094edfd",
