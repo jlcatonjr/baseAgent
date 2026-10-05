@@ -15,6 +15,7 @@ import screen as SC
 import diagnostics as D
 from experiments.agenticcapital_production import calllog as CL, llm_runner as R
 from test_ac_sim import PROFILE, MiddleBackend, ScriptBackend, n_options
+from augment.backends.reply import Reply
 
 CHAT = {'provider': 'deepinfra/fp8', 'slug': 'meta-llama/llama-3.1-8b-instruct', 'temperature': 1.0, 'max_tokens': 8}
 
@@ -26,7 +27,7 @@ class Fixed:
 
     def ask(self, aid, oid, ps, text):
         self.calls += 1
-        return DC._Ok(self.rule(text))
+        return DC._Ok(self.rule(text), meta=fx())
 
 
 class Down:
@@ -37,7 +38,7 @@ class Down:
         self.calls += 1
         if self.calls > self.after:
             raise TimeoutError('down')
-        return DC._Ok('0')
+        return DC._Ok('0', meta=fx())
 
 
 class CrashNow(BaseException):
@@ -56,7 +57,79 @@ class CrashAfter:
 
 
 def factory(be, profile=PROFILE):
-    return lambda: DC.MediatedClient(be, profile)
+    return lambda: DC.MediatedClient(Fielded(be), profile)
+
+
+# ------------------------------------------------------------------------------------ v13: fixture cohorts are checked
+# AC-G1 item 5 (Kevin, 3 October) and step 8 of the harness-a12-v3 re-pin: from v13 every fixture (offline) cohort
+# records the harness contract at its start (fixture_contract=DC.HARNESS_CONTRACT), so the per-call reasoning check
+# judges its scripted chat replies, which carry the two v3 fields reporting no reasoning (FIX). The drivers below pass
+# the marker for fixture work only, by the harness's own test of a fixture (an offline client or factory that is not a
+# production one); production-path calls stay unmarked, because a production cohort records the contract in its
+# execution identity and the harness refuses the marker there. A new cohort withdraws the marker, and every driver
+# call passes it again (recording the same contract twice is a no-op). Tests that record an execution identity
+# themselves call R directly.
+MARK = DC.HARNESS_CONTRACT
+FIX = {'reasoning_present': False, 'reasoning_tokens': 0}
+
+
+def fx(meta=None):
+    """A scripted chat reply's metadata: the given fields plus the v3 reasoning fields, reporting no reasoning."""
+    return {**FIX, **(meta or {})}
+
+
+class Fielded:
+    """A scripted backend (answer(prompt)) whose text replies carry the v3 reasoning fields, as the sealed backends'
+    replies do (augment.backends.reply.Reply); every other attribute is the wrapped backend's."""
+    def __init__(self, be):
+        self.be = be
+
+    def __getattr__(self, name):
+        return getattr(self.be, name)
+
+    def answer(self, prompt, **kw):
+        v = self.be.answer(prompt)
+        return Reply(v, fx()) if type(v) is str else v
+
+
+def _fixture_factory(fac):
+    return fac is not None and not getattr(fac, 'production', False)
+
+
+def _fixture_client(client):
+    return client is not None and not R.is_production(client)
+
+
+def _marking(fn, is_fixture):
+    def driver(*a, **kw):
+        if 'fixture_contract' not in kw and is_fixture(a, kw):
+            kw['fixture_contract'] = MARK
+        return fn(*a, **kw)
+    driver.__name__ = fn.__name__
+    return driver
+
+
+def _arg(a, kw, i, name):
+    return kw[name] if name in kw else (a[i] if len(a) > i else None)
+
+
+run_cell = _marking(R.run_cell, lambda a, kw: _fixture_factory(_arg(a, kw, 4, 'client_factory')))
+run_interleaved = _marking(R.run_interleaved, lambda a, kw: _fixture_factory(_arg(a, kw, 3, 'client_factory')))
+run_screen_for_model = _marking(R.run_screen_for_model, lambda a, kw: _fixture_client(_arg(a, kw, 2, 'offline_client')))
+run_reversed_menu_for_model = _marking(R.run_reversed_menu_for_model,
+                                       lambda a, kw: _fixture_client(_arg(a, kw, 2, 'offline_client')))
+run_pilot = _marking(R.run_pilot, lambda a, kw: _fixture_factory(_arg(a, kw, 2, 'offline_factory')))
+run_confirmatory = _marking(R.run_confirmatory, lambda a, kw: _fixture_factory(_arg(a, kw, 2, 'offline_factory')))
+run_finer_grid = _marking(R.run_finer_grid, lambda a, kw: _fixture_factory(_arg(a, kw, 2, 'offline_factory')))
+run_robustness = _marking(R.run_robustness, lambda a, kw: _fixture_factory(_arg(a, kw, 3, 'offline_factory')))
+run_extensions = _marking(R.run_extensions, lambda a, kw: _fixture_factory(_arg(a, kw, 3, 'offline_factory'))
+                          or any(_fixture_factory(f) for f in (kw.get('offline_factories') or {}).values()))
+
+
+def Coordinator(out_dir, profile, **kw):
+    """A fixture cohort's coordinator: the marker is recorded at its start (a no-op if already recorded)."""
+    kw.setdefault('fixture_contract', MARK)
+    return R.Coordinator(out_dir, profile, **kw)
 
 
 # ------------------------------------------------------------------------------------ the screen
@@ -204,14 +277,14 @@ def _rows(tmp):
 def test_run_cell_publishes_replayed_results_and_skips_done_runs():
     with tempfile.TemporaryDirectory() as tmp:
         be = MiddleBackend()
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1, 2], factory(be), tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [1, 2], factory(be), tmp, periods=1)
         assert st['status'] == 'complete'
         recs = _rows(tmp)
         assert [r['seed'] for r in recs] == [1, 2] and all(r['model'] == PROFILE for r in recs)
         assert all(r['replay'] == 'ok' and r['world'] == 'symmetric' and r['grid_step'] == 5 and r['periods'] == 1
                    and r['tier'] == 'B' and not r['unconstrained'] and r['fixture'] for r in recs)   # injected: fixtures
         calls = be.calls
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [1, 2], factory(be), tmp, periods=1)
+        run_cell(PROFILE, 'LS-B', 'pilot', [1, 2], factory(be), tmp, periods=1)
         assert be.calls == calls                                                  # nothing was asked again
 
 
@@ -221,13 +294,13 @@ def test_run_cell_resumes_after_a_process_stop_during_a_call():
                         client=DC.MediatedClient(MiddleBackend(), PROFILE))
         crash = CrashAfter(150)
         try:
-            R.run_cell(PROFILE, 'LS-B', 'confirmatory', [3], factory(crash), tmp, periods=1)
+            run_cell(PROFILE, 'LS-B', 'confirmatory', [3], factory(crash), tmp, periods=1)
             raise AssertionError('expected the simulated process stop')
         except CrashNow:
             pass
         assert not os.path.exists(os.path.join(tmp, 'LS-B_confirmatory_3.result.json'))
         live = MiddleBackend()
-        st = R.run_cell(PROFILE, 'LS-B', 'confirmatory', [3], factory(live), tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'confirmatory', [3], factory(live), tmp, periods=1)
         assert st['status'] == 'complete'
         rec = _rows(tmp)[0]
         assert rec['measures'] == S.run_measures(ref) and rec['model_calls'] == ref['model_calls'] + 1
@@ -239,46 +312,46 @@ def test_run_cell_resumes_after_a_process_stop_during_a_call():
 def test_run_cell_keeps_the_recorded_cap_unless_amended_with_a_reason():
     with tempfile.TemporaryDirectory() as tmp:
         be = MiddleBackend()
-        st = R.run_cell(PROFILE, 'LS-B', 'confirmatory', [4], factory(be), tmp, max_calls_per_run=40, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'confirmatory', [4], factory(be), tmp, max_calls_per_run=40, periods=1)
         assert st['status'] == 'halted' and st['budget'] and be.calls == 40
-        st = R.run_cell(PROFILE, 'LS-B', 'confirmatory', [4], factory(be), tmp, periods=1)   # the cap omitted
+        st = run_cell(PROFILE, 'LS-B', 'confirmatory', [4], factory(be), tmp, periods=1)   # the cap omitted
         assert st['status'] == 'halted' and be.calls == 40
         try:
-            R.run_cell(PROFILE, 'LS-B', 'confirmatory', [4], factory(be), tmp, max_calls_per_run=10 ** 6, periods=1)
+            run_cell(PROFILE, 'LS-B', 'confirmatory', [4], factory(be), tmp, max_calls_per_run=10 ** 6, periods=1)
             raise AssertionError('a larger cap without a reason was accepted')
         except S.ReplayMismatch:
             assert be.calls == 40
-        st = R.run_cell(PROFILE, 'LS-B', 'confirmatory', [4], factory(be), tmp, max_calls_per_run=10 ** 6, periods=1,
+        st = run_cell(PROFILE, 'LS-B', 'confirmatory', [4], factory(be), tmp, max_calls_per_run=10 ** 6, periods=1,
                         amend_reason='test: authorized increase')
         assert st['status'] == 'complete' and _rows(tmp)[0]['limits']['max_calls'] == 10 ** 6
 
 
 def test_run_cell_refuses_another_model_or_run_under_a_recorded_key():
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [8], factory(MiddleBackend()), tmp, periods=1)
+        run_cell(PROFILE, 'LS-B', 'pilot', [8], factory(MiddleBackend()), tmp, periods=1)
         other = dict(PROFILE, slug='another-model'); be = MiddleBackend()
         try:
-            R.run_cell(other, 'LS-B', 'pilot', [8], factory(be, other), tmp, periods=1)
+            run_cell(other, 'LS-B', 'pilot', [8], factory(be, other), tmp, periods=1)
             raise AssertionError('another model was skipped as done')
         except R.IdentityConflict:
             assert be.calls == 0
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [8], factory(be), tmp, periods=2)
+            run_cell(PROFILE, 'LS-B', 'pilot', [8], factory(be), tmp, periods=2)
             raise AssertionError('a run with other settings was skipped as done')
         except R.IdentityConflict:
             assert be.calls == 0
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(CrashAfter(30)), tmp, periods=1)
+            run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(CrashAfter(30)), tmp, periods=1)
         except CrashNow:
             pass
         be = MiddleBackend()
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(be), tmp, periods=2)   # journal says one period
+            run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(be), tmp, periods=2)   # journal says one period
             raise AssertionError('a journal of another run was resumed under this request')
         except R.IdentityConflict:
             assert be.calls == 0
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(be), tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(be), tmp, periods=1)
         rec = _rows(tmp)[0]
         start, _ = J.journal_header(os.path.join(tmp, 'LS-B_pilot_9.journal.jsonl'))
         assert st['status'] == 'complete' and rec['grid_step'] == start['grid_step'] == 5 and rec['periods'] == 1
@@ -286,13 +359,14 @@ def test_run_cell_refuses_another_model_or_run_under_a_recorded_key():
 
 def test_a_complete_journal_without_a_result_is_published_by_replay():
     with tempfile.TemporaryDirectory() as tmp:
+        Coordinator(tmp, PROFILE).close()                                         # v13: the fixture cohort is marked first
         jpath = os.path.join(tmp, 'LS-B_pilot_7.journal.jsonl'); j = J.Journal(jpath)
         out = S.run_one('symmetric', S.llm_arm('LLM-B', PROFILE), None, 7, periods=1, journal=j,
-                        client=DC.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'},
-                        fixture=True)
+                        client=DC.MediatedClient(Fielded(MiddleBackend()), PROFILE),
+                        run_info={'cell': 'LS-B', 'phase': 'pilot'}, fixture=True)
         j.close()                                                                 # the process stopped before publishing
         be = MiddleBackend()
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [7], factory(be), tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [7], factory(be), tmp, periods=1)
         rec = _rows(tmp)[0]
         assert st['status'] == 'complete' and be.calls == 0 and rec['trace_sha'] == out['trace_sha'] and rec['fixture']
     with tempfile.TemporaryDirectory() as tmp:                                    # round 7: provenance on publication
@@ -300,7 +374,7 @@ def test_a_complete_journal_without_a_result_is_published_by_replay():
         S.run_one('symmetric', S.llm_arm('LLM-B', PROFILE), None, 7, periods=1, journal=j,
                   client=DC.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'})
         j.close()                                                                 # recorded as a production run
-        try:
+        try:                                                  # unmarked: the directory holds a production journal
             R.run_cell(PROFILE, 'LS-B', 'pilot', [7], factory(MiddleBackend()), tmp, periods=1)
             raise AssertionError('a fixture request published a production journal')
         except R.IdentityConflict:
@@ -314,7 +388,7 @@ def test_a_journal_stopped_before_its_first_call_is_set_aside_and_restarted():
                       client=DC.MediatedClient(MiddleBackend(), PROFILE), run_info={'cell': 'LS-B', 'phase': 'pilot'},
                       record=True).events[0]
         open(jpath, 'w').write(S.canon(start) + '\n{"j":"lim')                   # stopped while writing the limits
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [5], factory(MiddleBackend()), tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [5], factory(MiddleBackend()), tmp, periods=1)
         assert st['status'] == 'complete' and os.path.exists(jpath + '.unstarted-1')
         assert _rows(tmp)[0]['sessions'][0]['kind'] == 'start'
 
@@ -322,18 +396,18 @@ def test_a_journal_stopped_before_its_first_call_is_set_aside_and_restarted():
 def test_the_model_call_ceiling_stops_before_asking():
     with tempfile.TemporaryDirectory() as tmp:
         be = MiddleBackend()
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(be), tmp, periods=1, max_calls_per_run=1000,
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(be), tmp, periods=1, max_calls_per_run=1000,
                         call_ceiling=1500)
         assert st['status'] == 'complete'
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [2], factory(be), tmp, periods=1, max_calls_per_run=1000)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [2], factory(be), tmp, periods=1, max_calls_per_run=1000)
         assert st['status'] == 'ceiling' and be.calls == _rows(tmp)[0]['model_calls']
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [2], factory(be), tmp, periods=1, max_calls_per_run=1000,
+            run_cell(PROFILE, 'LS-B', 'pilot', [2], factory(be), tmp, periods=1, max_calls_per_run=1000,
                        call_ceiling=10 ** 6)
             raise AssertionError('the ceiling was changed without a reason')
         except R.IdentityConflict:
             pass
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [2], factory(be), tmp, periods=1, max_calls_per_run=1000,
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [2], factory(be), tmp, periods=1, max_calls_per_run=1000,
                         call_ceiling=10 ** 6, amend_reason='test: reserve released')
         assert st['status'] == 'complete'
 
@@ -341,7 +415,7 @@ def test_the_model_call_ceiling_stops_before_asking():
 def test_run_interleaved_runs_one_of_each_cell_in_turn():
     with tempfile.TemporaryDirectory() as tmp:
         seeds = {'LS-B': [500001, 500002], 'LT-B': [510001], 'LS-A': [530001, 530002]}
-        st = R.run_interleaved(PROFILE, seeds, 'confirmatory', factory(MiddleBackend()), tmp, periods=1)
+        st = run_interleaved(PROFILE, seeds, 'confirmatory', factory(MiddleBackend()), tmp, periods=1)
         assert st['status'] == 'complete'
         order = [r['seed'] for r in sorted(R.collect_results(tmp), key=lambda r: r['published'])]
         assert order == [500001, 510001, 530001, 500002, 530002]
@@ -353,12 +427,12 @@ def test_paid_runs_need_a_verified_harness_and_fixture_runs_are_labelled():
     try:
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT), tmp, periods=1)   # the production client
+                run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT), tmp, periods=1)   # the production client
                 raise AssertionError('an unverified harness was accepted for a paid run')
             except RuntimeError:
                 pass
         with tempfile.TemporaryDirectory() as tmp:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1, fixture=True)
+            run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1, fixture=True)
             assert _rows(tmp)[0]['fixture'] is True
     finally:
         S.CODE_ID['harness_head'] = saved
@@ -374,13 +448,13 @@ def test_provider_drift_halts_at_the_changed_receipt_and_the_halt_persists():
         def ask(self, aid, oid, ps, text):
             self.n += 1
             v = self.version if self.switch is None or self.n <= self.switch else 'v2'
-            return DC._Ok(str(n_options(text) // 2), meta={'provider': 'host-a', 'model': v})
+            return DC._Ok(str(n_options(text) // 2), meta=fx({'provider': 'host-a', 'model': v}))
     with tempfile.TemporaryDirectory() as tmp:
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Served('v1'), tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Served('v1'), tmp, periods=1)
         assert st['status'] == 'complete' and _rows(tmp)[0]['served_by'] == [['host-a', 'v1']]
         sw = Served('v1', switch_after=3)
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: sw, tmp, periods=1)
+            run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: sw, tmp, periods=1)
             raise AssertionError('a changed model version was not stopped')
         except R.ProviderDrift:
             assert sw.n == 4                                                      # stopped at the fourth receipt
@@ -389,14 +463,14 @@ def test_provider_drift_halts_at_the_changed_receipt_and_the_halt_persists():
         again = Served('v1')
         for seeds in ([1], [2], [3]):                                             # a published run, the halted run, a new run
             try:
-                R.run_cell(PROFILE, 'LS-B', 'pilot', seeds, lambda: again, tmp, periods=1)
+                run_cell(PROFILE, 'LS-B', 'pilot', seeds, lambda: again, tmp, periods=1)
                 raise AssertionError('a halted directory accepted work')
             except R.Halted:
                 pass
         assert again.n == 0
         with R.Coordinator(tmp, PROFILE) as co:
             co.resolve_halt('test: a new cohort starts from here under its own plan')
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [3], lambda: again, tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [3], lambda: again, tmp, periods=1)
         assert st['status'] == 'complete' and R.load_state(tmp)['resolutions'][0]['reason'].startswith('test')
 
 
@@ -422,8 +496,8 @@ def test_parallel_runs_cannot_overspend_the_call_ceiling_and_one_process_owns_th
         def fac():
             with lock:
                 k['i'] += 1
-                return DC.MediatedClient(bes[k['i']], PROFILE)
-        with R.Coordinator(tmp, PROFILE, call_ceiling=150) as co:
+                return DC.MediatedClient(Fielded(bes[k['i']]), PROFILE)
+        with Coordinator(tmp, PROFILE, call_ceiling=150) as co:
             sts = co.run(PROFILE, [('LS-B', 'pilot', 1), ('LS-B', 'pilot', 2)], fac, workers=2, max_calls_per_run=100,
                          periods=1)
         assert sorted(x['status'] for x in sts) == ['ceiling', 'halted'] and R.recorded_attempts(tmp) == 100
@@ -444,9 +518,9 @@ def test_the_dollar_allocation_is_enforced_per_request_and_rebuilt_from_the_reco
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(str(n_options(text) // 2), meta={'cost': 0.0005})
+            return DC._Ok(str(n_options(text) // 2), meta=fx({'cost': 0.0005}))
     with tempfile.TemporaryDirectory() as tmp:
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1, 2], lambda: Billed(), tmp, periods=1, allocation_usd=0.35,
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [1, 2], lambda: Billed(), tmp, periods=1, allocation_usd=0.35,
                         pricing=PRICING)
         assert st['status'] == 'halted' and st['gate']
         calls, usd = R.recorded_usage(tmp)
@@ -456,11 +530,11 @@ def test_the_dollar_allocation_is_enforced_per_request_and_rebuilt_from_the_reco
         with R.Coordinator(tmp, PROFILE) as co:                                  # the ledger is rebuilt from the records
             assert abs(co.usd_recorded - usd) < 1e-12
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: Billed(), tmp, periods=1, allocation_usd=1.0, pricing=PRICING)
+            run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: Billed(), tmp, periods=1, allocation_usd=1.0, pricing=PRICING)
             raise AssertionError('an allocation was raised without a reason')
         except R.IdentityConflict:
             pass
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: Billed(), tmp, periods=1, allocation_usd=1.0,
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: Billed(), tmp, periods=1, allocation_usd=1.0,
                         pricing=PRICING, amend_reason='test: reserve released')
         assert st['status'] == 'complete'
 
@@ -522,16 +596,16 @@ def test_the_temperature_zero_extension_requires_its_temperature():
     except R.IdentityConflict:
         pass
     with tempfile.TemporaryDirectory() as tmp:                                    # same model, same directory and budget
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
         t0 = dict(PROFILE, temperature=0.0)
-        st = R.run_cell(t0, 'LS-B-t0', 'extension', [630001], factory(MiddleBackend(), t0), tmp, periods=1)
+        st = run_cell(t0, 'LS-B-t0', 'extension', [630001], factory(MiddleBackend(), t0), tmp, periods=1)
         assert st['status'] == 'complete'
 
 
 def test_production_entry_points_require_a_passed_screen_and_an_approved_plan():
     with tempfile.TemporaryDirectory() as tmp:
-        for fn in (lambda: R.run_pilot(PROFILE, tmp, offline_factory=factory(MiddleBackend())),
-                   lambda: R.run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))):
+        for fn in (lambda: run_pilot(PROFILE, tmp, offline_factory=factory(MiddleBackend())),
+                   lambda: run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))):
             try:
                 fn()
                 raise AssertionError('a production entry point ran without its precondition')
@@ -539,15 +613,15 @@ def test_production_entry_points_require_a_passed_screen_and_an_approved_plan():
                 pass
         R._write_atomic(os.path.join(tmp, 'SCREEN_RESULT.json'), dict(model=PROFILE, passed=True))
         assert not R.screen_passed(tmp, PROFILE, fixture=True)                   # an unbound result authorizes nothing
-        res = R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
+        res = run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
         assert res['passed'] and R.screen_passed(tmp, PROFILE, fixture=True) and not R.screen_passed(tmp, PROFILE)
         try:
-            R.run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
+            run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
             raise AssertionError('confirmatory runs started without an approved plan')
         except R.PreconditionMissing:
             pass
         try:
-            R.run_pilot(PROFILE, tmp)                                             # production needs a production screen
+            run_pilot(PROFILE, tmp)                                             # production needs a production screen
             raise AssertionError('a fixture screen authorized a production pilot')
         except R.PreconditionMissing:
             pass
@@ -556,18 +630,18 @@ def test_production_entry_points_require_a_passed_screen_and_an_approved_plan():
 def test_a_fixture_run_stays_a_fixture_when_published():
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(CrashAfter(30)), tmp, periods=1, fixture=True)
+            run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(CrashAfter(30)), tmp, periods=1, fixture=True)
         except CrashNow:
             pass
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(MiddleBackend()), tmp, periods=1)   # finished as a paid run
+        run_cell(PROFILE, 'LS-B', 'pilot', [9], factory(MiddleBackend()), tmp, periods=1)   # finished as a paid run
         assert _rows(tmp)[0]['fixture'] is True
 
 
 def test_parallel_and_serial_runs_record_the_same_markets():
     seeds = {'LS-B': [500001, 500002], 'LT-B': [510001, 510002], 'LS-A': [530001]}
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
-        R.run_interleaved(PROFILE, seeds, 'confirmatory', factory(MiddleBackend()), a, periods=1)
-        R.run_interleaved(PROFILE, seeds, 'confirmatory', factory(MiddleBackend()), b, periods=1, workers=4)
+        run_interleaved(PROFILE, seeds, 'confirmatory', factory(MiddleBackend()), a, periods=1)
+        run_interleaved(PROFILE, seeds, 'confirmatory', factory(MiddleBackend()), b, periods=1, workers=4)
         ta = {(r['cell'], r['seed']): r['trace_sha'] for r in R.collect_results(a)}
         tb = {(r['cell'], r['seed']): r['trace_sha'] for r in R.collect_results(b)}
         assert ta == tb and len(ta) == 5
@@ -582,13 +656,13 @@ def test_final_comparator_mode_needs_the_freeze_and_never_overwrites():
     with tempfile.TemporaryDirectory() as tmp:
         out, marker = os.path.join(tmp, 'out'), os.path.join(tmp, 'frozen.json')
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v12.json'))
+        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v13.json'))
         json.dump({'analysis_code': '0' * 64}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'differs from the frozen analysis' in r.stdout + r.stderr
         json.dump({'analysis_code': Z.analysis_code_hash()}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        res = json.load(open(os.path.join(out, 'controls_final_v12.json')))
+        res = json.load(open(os.path.join(out, 'controls_final_v13.json')))
         assert r.returncode == 0 and res['seeds'] == '300001-300001' and res['violations_total'] == 0 and len(res['cells']) == 44
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'never overwritten' in r.stdout + r.stderr
@@ -604,17 +678,17 @@ def test_an_unreported_provider_is_counted_and_never_fixes_or_changes_the_record
 
         def ask(self, aid, oid, ps, text):
             self.n += 1
-            return DC._Ok(str(n_options(text) // 2), meta={'provider': self.served(self.n), 'model': 'm1'})
+            return DC._Ok(str(n_options(text) // 2), meta=fx({'provider': self.served(self.n), 'model': 'm1'}))
     with tempfile.TemporaryDirectory() as tmp:
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Partly(lambda n: None if n <= 3 else 'host-a'), tmp,
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Partly(lambda n: None if n <= 3 else 'host-a'), tmp,
                         periods=1)
         assert st['status'] == 'complete' and R.load_state(tmp)['served_by'] == {'provider': 'host-a', 'model': 'm1'}
         row = _rows(tmp)[0]
         assert row['unreported']['provider'] == 3 and row['unreported']['model'] == 0
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: Partly(lambda n: None), tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [2], lambda: Partly(lambda n: None), tmp, periods=1)
         assert st['status'] == 'complete' and R.load_state(tmp)['halt'] is None      # never reported: nothing changes
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [3], lambda: Partly(lambda n: None if n % 2 else 'host-b'), tmp,
+            run_cell(PROFILE, 'LS-B', 'pilot', [3], lambda: Partly(lambda n: None if n % 2 else 'host-b'), tmp,
                        periods=1)
             raise AssertionError('a reported change of provider was not stopped')
         except R.ProviderDrift:
@@ -627,11 +701,11 @@ def test_every_receipt_records_the_source_of_its_settled_cost():
             self.profile = dict(PROFILE); self.meta = meta
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(str(n_options(text) // 2), meta=self.meta)
+            return DC._Ok(str(n_options(text) // 2), meta=fx(self.meta))
     for meta, src in (({'cost': 0.0001}, 'reported'), ({'prompt_tokens': 100, 'completion_tokens': 2}, 'tokens'),
                       (None, 'reservation')):
         with tempfile.TemporaryDirectory() as tmp:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(meta), tmp, periods=1, allocation_usd=5.0,
+            run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(meta), tmp, periods=1, allocation_usd=5.0,
                        pricing=PRICING)
             by = R.recorded_usage_by_source(tmp)
             calls, usd = R.recorded_usage(tmp)
@@ -655,7 +729,8 @@ def test_the_pinned_backends_run_a_market_offline_through_the_mediation_layer():
         assert d['provider'] == {'order': ['deepinfra/fp8'], 'allow_fallbacks': False, 'require_parameters': True}
         n = len(opt.findall(d['messages'][0]['content']))
         out = {'id': 'g', 'model': llama, 'choices': [{'message': {'content': str(n // 2)}}],
-               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': 1e-6},
+               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': 1e-6,
+                         'completion_tokens_details': {'reasoning_tokens': 0}},
                'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}
         return 200, json.dumps(out).encode()
     jev_profile = {'provider': 'typesafe', 'slug': 'typesafe/jev-1.13', 'temperature': None, 'max_tokens': None,
@@ -670,7 +745,7 @@ def test_the_pinned_backends_run_a_market_offline_through_the_mediation_layer():
         return 200, json.dumps(out).encode()
     for prof, tr, served in ((chat_profile, chat, 'DeepInfra'), (jev_profile, jev, 'TypeSafe')):
         with tempfile.TemporaryDirectory() as tmp:
-            st = R.run_cell(prof, 'LS-B', 'pilot', [1], R.client_for(prof, key='offline', transport=tr), tmp, periods=1,
+            st = run_cell(prof, 'LS-B', 'pilot', [1], R.client_for(prof, key='offline', transport=tr), tmp, periods=1,
                             allocation_usd=1.0, pricing=PRICING)
             assert st['status'] == 'complete'
             row = _rows(tmp)[0]
@@ -705,11 +780,11 @@ def test_a_screen_is_bound_to_the_model_it_screened_and_production_needs_a_verif
     other = dict(PROFILE, slug='different-model')
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: '0', profile=other))
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: '0', profile=other))
             raise AssertionError('a screen of another model was accepted')
         except R.IdentityConflict:
             pass
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
         assert R.screen_passed(tmp, PROFILE, fixture=True) and not R.screen_passed(tmp, other, fixture=True)
         rec = os.path.join(tmp, json.load(open(os.path.join(tmp, 'SCREEN_RESULT.json')))['record'])
         with open(rec, 'a') as f:
@@ -719,7 +794,7 @@ def test_a_screen_is_bound_to_the_model_it_screened_and_production_needs_a_verif
     try:
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                R.run_screen_for_model(CHAT, tmp)
+                run_screen_for_model(CHAT, tmp)
                 raise AssertionError('a production screen ran on an unverified harness')
             except RuntimeError:
                 pass
@@ -738,14 +813,14 @@ def test_a_crash_between_a_receipt_and_its_check_halts_the_directory_when_it_is_
 
         def ask(self, aid, oid, ps, text):
             self.n += 1
-            return DC._Ok('1', meta={'provider': 'P', 'model': seq[self.n]})
+            return DC._Ok('1', meta=fx({'provider': 'P', 'model': seq[self.n]}))
 
     class Crash(Exception):
         pass
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, 'X.calllog.jsonl'); hdr = dict(kind='witness', model=PROFILE)
         client = Versioned()
-        with R.Coordinator(tmp, PROFILE) as co:
+        with Coordinator(tmp, PROFILE) as co:
             log = CL.CallLog(path, hdr, gate=co)
             log.ask(client, 'i1', _ps('a'), 'a')
 
@@ -767,8 +842,8 @@ def test_a_crash_between_a_receipt_and_its_check_halts_the_directory_when_it_is_
 
 def test_a_resolution_starts_a_new_cohort_and_withdraws_the_screen_and_the_plan():
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: str(n_options(t) // 2)))
+        run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
         with R.Coordinator(tmp, PROFILE) as co:
             co.state['approved_plan'] = dict(sha='x' * 64, path='/nonexistent', cohort=1)
             co.state['halt'] = dict(reason='test halt'); co._save()
@@ -777,7 +852,7 @@ def test_a_resolution_starts_a_new_cohort_and_withdraws_the_screen_and_the_plan(
         assert st['cohort'] == 2 and st['approved_plan'] is None and st['resolutions'][0]['withdrawn_plan']['sha'] == 'x' * 64
         assert not R.screen_passed(tmp, PROFILE, fixture=True) and os.path.isdir(os.path.join(tmp, 'cohort1'))
         assert R.recorded_usage(tmp)[0] > 240                                      # earlier cohorts stay in the ledger
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
         assert _rows(tmp)[0]['cohort'] == 2
 
 
@@ -792,17 +867,17 @@ def test_usage_is_validated_and_the_settlement_bounded_and_the_ledger_recomputed
             self.profile = dict(PROFILE); self.meta = meta
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(str(n_options(text) // 2), meta=dict(self.meta))
+            return DC._Ok(str(n_options(text) // 2), meta=fx(self.meta))
     for meta, exc in (({'cost': -1.0}, R.AccountingHalt), ({'cost': 1.0}, R.AccountingHalt)):
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(meta), tmp, periods=1, allocation_usd=50.0,
+                run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(meta), tmp, periods=1, allocation_usd=50.0,
                            pricing=PRICING)
                 raise AssertionError(f'{meta} did not halt')
             except exc:
                 assert R.load_state(tmp)['halt'] is not None
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta({'cost': 0.001}), tmp, periods=1, allocation_usd=5.0,
+        run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta({'cost': 0.001}), tmp, periods=1, allocation_usd=5.0,
                    pricing=PRICING)
         jp = glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]
         lines = open(jp).read().splitlines()
@@ -821,7 +896,7 @@ def test_usage_is_validated_and_the_settlement_bounded_and_the_ledger_recomputed
 def test_screen_and_diagnostic_calls_count_against_the_call_ceiling():
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: '0'), call_ceiling=3)
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: '0'), call_ceiling=3)
             raise AssertionError('the screen ran past the call ceiling')
         except Exception as exc:                                                 # noqa: BLE001
             assert type(exc).__name__ == 'ScreenHalted'
@@ -838,7 +913,7 @@ def test_the_decisions_model_must_report_its_service_identity():
             return DC._Ok(str(n_options(text) // 2), meta={'provider': None, 'model': 'typesafe/jev-1.13-20260917'})
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_cell(jev, 'LS-B', 'pilot', [1], lambda: NoProvider(), tmp, periods=1)
+            run_cell(jev, 'LS-B', 'pilot', [1], lambda: NoProvider(), tmp, periods=1)
             raise AssertionError('an unpinned reply without its provider was used')
         except R.ProviderDrift as exc:
             assert 'unpinned' in str(exc)
@@ -870,11 +945,12 @@ def test_the_key_is_redacted_from_reply_metadata():
     def echo(url, body, headers, k, timeout):
         d = json.loads(body); n = n_options(d['messages'][0]['content'])
         out = {'id': key, 'model': CHAT['slug'], 'choices': [{'message': {'content': str(n // 2)}}],
-               'usage': {'prompt_tokens': 700, 'completion_tokens': 1, 'cost': 1e-6},
+               'usage': {'prompt_tokens': 700, 'completion_tokens': 1, 'cost': 1e-6,
+                         'completion_tokens_details': {'reasoning_tokens': 0}},
                'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}
         return 200, json.dumps(out).encode()
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT, key=key, transport=echo), tmp, periods=1,
+        run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT, key=key, transport=echo), tmp, periods=1,
                    allocation_usd=1.0, pricing=PRICING)
         text = open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]).read()
         assert key not in text and '"generation_id":"***"' in text and _rows(tmp)[0]['fixture'] is True
@@ -904,7 +980,7 @@ def test_a_production_journal_is_continued_only_by_a_production_client():
         assert st['status'] == 'halted'
         before = R.recorded_usage(tmp)[0]; be = MiddleBackend()
         try:
-            R.run_cell(prof, 'LS-B', 'pilot', [1], factory(be, prof), tmp, periods=1)
+            run_cell(prof, 'LS-B', 'pilot', [1], factory(be, prof), tmp, periods=1)
             raise AssertionError('an injected client continued a production journal')
         except R.IdentityConflict:
             assert be.calls == 0 and R.recorded_usage(tmp)[0] == before and R.collect_results(tmp) == []
@@ -955,7 +1031,7 @@ def test_entry_points_check_under_the_directory_lock():
     """R7.2: the authorization and the work share one directory lock: while the pilot runs, no other process can
     open the directory (so no resolution can slip in between the check and the calls)."""
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
         seen = {}
 
         class Probe:
@@ -966,7 +1042,7 @@ def test_entry_points_check_under_the_directory_lock():
                     except R.DirectoryBusy:
                         seen['busy'] = True
                 return _middle(prompt)
-        st = R.run_pilot(PROFILE, tmp, offline_factory=factory(Probe()), max_calls_per_run=3)
+        st = run_pilot(PROFILE, tmp, offline_factory=factory(Probe()), max_calls_per_run=3)
         assert seen['busy'] is True and st['status'] == 'halted' and st['budget']
 
 
@@ -978,7 +1054,7 @@ def test_production_needs_a_finite_allocation_and_validated_prices():
     os.environ.pop('OPENROUTER_API_KEY', None)
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_screen_for_model(CHAT, tmp)
+            run_screen_for_model(CHAT, tmp)
             raise AssertionError('a production screen ran without an allocation')
         except R.PreconditionMissing:
             assert R.recorded_usage(tmp)[0] == 0
@@ -1038,11 +1114,11 @@ def test_every_request_carries_its_pricing_revision_and_the_ledger_is_recomputed
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(_middle(text), meta=dict(tok))
+            return DC._Ok(_middle(text), meta=fx(tok))
     low = dict(PRICING, input_usd_per_mtok=0.5, output_usd_per_mtok=2.5)
     for edit in ('delete', 'later price', None):
         with tempfile.TemporaryDirectory() as tmp:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(), tmp, periods=1, allocation_usd=5.0, pricing=PRICING)
+            run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(), tmp, periods=1, allocation_usd=5.0, pricing=PRICING)
             with R.Coordinator(tmp, PROFILE, pricing=low, amend_reason='test: a price change') as co:
                 assert len(co.state['pricing_revisions']) == 2
             jp = glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0]
@@ -1090,7 +1166,7 @@ def test_the_screen_result_is_recomputed_from_its_record():
     """R7.6: a failed screen whose result file alone is edited to 'passed' authorizes nothing; the result must be the
     one its record gives."""
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: 'no idea'))
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(lambda t: 'no idea'))
         p = os.path.join(tmp, 'SCREEN_RESULT.json'); res = json.load(open(p))
         assert not res['passed'] and not R.screen_passed(tmp, PROFILE, fixture=True)
         json.dump(dict(res, passed=True), open(p, 'w'))
@@ -1099,7 +1175,7 @@ def test_the_screen_result_is_recomputed_from_its_record():
         assert not R.screen_passed(tmp, PROFILE, fixture=True)
         assert R.verify_screen(tmp, dict(res, passed=True, unusable=0)) == 'the result does not match its record'
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
         res = json.load(open(os.path.join(tmp, 'SCREEN_RESULT.json')))
         assert R.screen_passed(tmp, PROFILE, fixture=True) and R.verify_screen(tmp, res) is None
         assert R.verify_screen(tmp, dict(res, panel='0' * 64)) is not None
@@ -1124,10 +1200,10 @@ def test_identity_values_must_be_valid_and_the_expected_service():
         profile = dict(jev)
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(_middle(text), meta={'provider': '', 'model': ''})
+            return DC._Ok(_middle(text), meta=fx({'provider': '', 'model': ''}))
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_cell(jev, 'LS-B', 'pilot', [1], lambda: Blank(), tmp, periods=1)
+            run_cell(jev, 'LS-B', 'pilot', [1], lambda: Blank(), tmp, periods=1)
             raise AssertionError('blank identity strings from the unpinned model were accepted')
         except R.ProviderDrift:
             pass
@@ -1136,11 +1212,11 @@ def test_identity_values_must_be_valid_and_the_expected_service():
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(_middle(text), meta={'provider': 'another-service', 'model': 'another-model'})
+            return DC._Ok(_middle(text), meta=fx({'provider': 'another-service', 'model': 'another-model'}))
     with tempfile.TemporaryDirectory() as tmp:
         with R.Coordinator(tmp, PROFILE) as co:
             co.record_execution({'expected_service': {'provider': 'DeepInfra', 'model': CHAT['slug']}})
-        try:
+        try:                                                  # a production cohort (an execution identity): unmarked
             R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Other(), tmp, periods=1)
             raise AssertionError('an unexpected first service was accepted')
         except R.ProviderDrift as exc:
@@ -1173,7 +1249,7 @@ def test_invalid_raw_usage_and_secrets_in_keys_are_caught():
         with tempfile.TemporaryDirectory() as tmp:
             kw = dict(allocation_usd=1.0, pricing=PRICING) if priced else {}
             try:
-                R.run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT, key='offline', transport=chat(usage)), tmp,
+                run_cell(CHAT, 'LS-B', 'pilot', [1], R.client_for(CHAT, key='offline', transport=chat(usage)), tmp,
                            periods=1, **kw)
                 raise AssertionError(f'usage {usage} was accepted')
             except R.AccountingHalt:
@@ -1195,7 +1271,7 @@ def test_invalid_raw_usage_and_secrets_in_keys_are_caught():
     for probs in (lambda c: {key: 0.5, '0': 0.5}, lambda c: [1.0]):
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                R.run_cell(jev, 'LS-B', 'pilot', [1], R.client_for(jev, key=key, transport=jev_tr(probs)), tmp, periods=1)
+                run_cell(jev, 'LS-B', 'pilot', [1], R.client_for(jev, key=key, transport=jev_tr(probs)), tmp, periods=1)
                 raise AssertionError('decisions probabilities outside the options were accepted')
             except R.AccountingHalt:
                 text = ''.join(open(p).read() for p in glob.glob(os.path.join(tmp, '*.jsonl')))
@@ -1210,14 +1286,14 @@ def test_saved_results_are_bound_to_their_cohort_and_accounting_runs_without_an_
     request still reserves and every receipt still settles, so the ledger never loses a reported cost; pricing cannot
     be added to a directory that already has unpriced calls."""
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
         with R.Coordinator(tmp, PROFILE) as co:
             co.new_cohort('test: a correction')
         import shutil
         shutil.copy(os.path.join(tmp, 'cohort1', 'LS-B_pilot_1.result.json'), tmp)
         be = MiddleBackend()
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(be), tmp, periods=1)
+            run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(be), tmp, periods=1)
             raise AssertionError('a result of cohort 1 was taken as a completed run of cohort 2')
         except R.IdentityConflict:
             assert be.calls == 0
@@ -1231,9 +1307,9 @@ def test_saved_results_are_bound_to_their_cohort_and_accounting_runs_without_an_
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(_middle(text), meta={'cost': 0.00001})
+            return DC._Ok(_middle(text), meta=fx({'cost': 0.00001}))
     with tempfile.TemporaryDirectory() as tmp:
-        R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Billed(), tmp, periods=1, pricing=PRICING)
+        run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Billed(), tmp, periods=1, pricing=PRICING)
         calls, usd = R.recorded_usage(tmp)
         assert calls > 0 and abs(usd - 0.00001 * calls) < 1e-9 and R.load_state(tmp)['allocation_usd'] is None
 
@@ -1245,10 +1321,10 @@ def test_an_accounting_halt_is_resolved_by_a_new_cohort_and_not_raised_again():
         profile = dict(PROFILE)
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(_middle(text), meta={'cost': -1.0})
+            return DC._Ok(_middle(text), meta=fx({'cost': -1.0}))
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(), tmp, periods=1, allocation_usd=5.0, pricing=PRICING)
+            run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: Meta(), tmp, periods=1, allocation_usd=5.0, pricing=PRICING)
             raise AssertionError('a negative cost did not halt')
         except R.AccountingHalt:
             pass
@@ -1258,7 +1334,7 @@ def test_an_accounting_halt_is_resolved_by_a_new_cohort_and_not_raised_again():
         before = R.recorded_usage(tmp)
         with R.Coordinator(tmp, PROFILE) as co:
             assert not co.halted() and co.state['cohort'] == 2
-        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
         assert st['status'] == 'complete' and R.recorded_usage(tmp)[0] > before[0]
 
 
@@ -1287,41 +1363,41 @@ def test_diagnostics_and_extensions_run_only_through_protected_entry_points():
     run under the model's coordinator with their declared cells, phases and seeds, and record their fixture status;
     the reversed menu takes its states from this cohort's published LS-B pilot journals."""
     with tempfile.TemporaryDirectory() as tmp:
-        for fn in (lambda: R.run_finer_grid(PROFILE, tmp, offline_factory=factory(MiddleBackend())),
-                   lambda: R.run_extensions(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend())),
-                   lambda: R.run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))):
+        for fn in (lambda: run_finer_grid(PROFILE, tmp, offline_factory=factory(MiddleBackend())),
+                   lambda: run_extensions(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend())),
+                   lambda: run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))):
             try:
                 fn()
                 raise AssertionError('a diagnostic ran without a passed screen')
             except R.PreconditionMissing:
                 pass
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
         try:
-            R.run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
             raise AssertionError('the reversed menu ran without its pilot')
         except R.PreconditionMissing:
             pass
         fg, ext = S.CFG['seed_blocks']['finer_grid'], S.CFG['seed_blocks']['extensions']
         saved = (fg['runs'], ext['runs']); fg['runs'] = 1; ext['runs'] = 1
         try:
-            assert R.run_finer_grid(PROFILE, tmp, offline_factory=factory(MiddleBackend()))['status'] == 'complete'
+            assert run_finer_grid(PROFILE, tmp, offline_factory=factory(MiddleBackend()))['status'] == 'complete'
             t0 = dict(PROFILE, temperature=0.0)
             # R25 (K12, test maintenance): the temperature-zero cell needs the model's passed temperature-zero screen.
             # K13 (R34, test maintenance): the temperature-zero cells run through run_robustness, phase 'robustness'.
             try:
-                R.run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), t0))
+                run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), t0))
                 raise AssertionError('the temperature-zero cell ran without the temperature-zero screen')
             except R.PreconditionMissing:
                 pass
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=t0), condition='t0')
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=t0), condition='t0')
             try:
-                R.run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend()))
+                run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend()))
                 raise AssertionError('the temperature-zero cell ran on a fixture client of another profile')
             except R.IdentityConflict:
                 pass
-            out = R.run_extensions(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend()))
+            out = run_extensions(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend()))
             assert out['LS-B-cap']['status'] == 'complete'
-            out = R.run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), t0))
+            out = run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), t0))
             assert out['LS-B-t0']['status'] == 'complete'
         finally:
             fg['runs'], ext['runs'] = saved
@@ -1329,10 +1405,10 @@ def test_diagnostics_and_extensions_run_only_through_protected_entry_points():
         assert ('LL-B-g1', 'diagnostic', 600001) in rows and ('LS-B-cap', 'extension', 610001) in rows
         assert rows[('LS-B-t0', 'robustness', 630001)]['model']['temperature'] == 0.0
         assert all(r['fixture'] and r['cohort'] == 1 for r in rows.values())
-        R.run_cell(PROFILE, 'LS-B', 'pilot', R.pilot_seeds('LS-B')[:1], factory(MiddleBackend()), tmp, periods=5)
+        run_cell(PROFILE, 'LS-B', 'pilot', R.pilot_seeds('LS-B')[:1], factory(MiddleBackend()), tmp, periods=5)
         pb = S.CFG['seed_blocks']['pilot']; saved = pb['runs']; pb['runs'] = 1
         try:
-            out = R.run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            out = run_reversed_menu_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
         finally:
             pb['runs'] = saved
         assert out['cohort'] == 1 and out['fixture'] and out['states'] > 0
@@ -1351,7 +1427,7 @@ def test_a_plan_is_approved_only_for_its_cohort_s_pilot():
     saved_marker = Z.FREEZE_MARKER; Z.FREEZE_MARKER = marker.name
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
             frozen = R.canonical(PROFILE); cites = []
             for c in S.CFG['core_cells']:
                 for s in R.pilot_seeds(c):
@@ -1384,7 +1460,7 @@ def test_a_plan_is_approved_only_for_its_cohort_s_pilot():
             with R.Coordinator(tmp, PROFILE) as co:
                 co.new_cohort('test: a correction')
             try:
-                R.run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
+                run_confirmatory(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
                 raise AssertionError('the plan of an earlier cohort authorized confirmatory runs')
             except R.PreconditionMissing:
                 pass
@@ -1512,7 +1588,7 @@ def test_k12_the_conformance_gate_admits_only_the_manifest_s_profiles():
     os.environ.pop('OPENROUTER_API_KEY', None)
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_screen_for_model(CHAT, tmp, allocation_usd=1.0)
+            run_screen_for_model(CHAT, tmp, allocation_usd=1.0)
             raise AssertionError('a non-conforming production screen ran')
         except R.NonConforming:
             assert R.recorded_usage(tmp)[0] == 0 and R.load_state(tmp)['execution'] is None
@@ -1527,7 +1603,7 @@ def test_k12_a_conforming_production_screen_records_its_digest_and_seeds_every_c
     llama = _manifest_profiles()[('llama-3.1-8b', 'core')]
     with _StandardKeys(), tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_screen_for_model(llama, tmp, allocation_usd=1.0)
+            run_screen_for_model(llama, tmp, allocation_usd=1.0)
             raise AssertionError('a screen without a key reached the model')
         except SC.ScreenHalted:
             pass
@@ -1597,7 +1673,8 @@ def test_k12_worker_threads_give_the_serial_results():
         seen.add(threading.get_ident()); time.sleep(0.0005)
         d = json.loads(body); n = len(opt.findall(d['messages'][0]['content']))
         out = {'id': key, 'model': d['model'], 'choices': [{'message': {'content': str(d['seed'] % n)}}],
-               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': len(body) * 1e-9},
+               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': len(body) * 1e-9,
+                         'completion_tokens_details': {'reasoning_tokens': 0}},
                'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}
         return 200, json.dumps(out).encode()
     tasks = [(c, 'pilot', s) for c in ('LS-B', 'LT-B', 'LL-B', 'LS-A') for s in R.pilot_seeds(c)[:2]]
@@ -1615,7 +1692,7 @@ def test_k12_worker_threads_give_the_serial_results():
         for w in (1, 4):
             seen.clear()
             with tempfile.TemporaryDirectory() as tmp:
-                with R.Coordinator(tmp, llama, allocation_usd=5.0, pricing=PRICING) as co:
+                with Coordinator(tmp, llama, allocation_usd=5.0, pricing=PRICING) as co:
                     sts = co.run(llama, tasks, R.client_for(llama, key=key, transport=tr), workers=w, periods=1)
                 assert [x['status'] for x in sts] == ['complete'] * len(tasks)
                 res[w], threads[w] = published(tmp), len(seen)
@@ -1640,28 +1717,28 @@ def test_k12_r25_the_screen_runs_per_model_and_condition():
     t0 = dict(PROFILE, temperature=0.0)
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle), condition='t0')
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle), condition='t0')
             raise AssertionError('a core client screened the temperature-zero condition')
         except R.IdentityConflict:
             pass
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=t0), condition='t0')
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=t0), condition='t0')
         assert R.screen_passed(tmp, PROFILE, fixture=True, condition='t0') and not R.screen_passed(tmp, PROFILE, fixture=True)
         assert os.path.exists(R.screen_path(tmp, 1, 't0')) and not os.path.exists(R.screen_path(tmp, 1))
         res = json.load(open(R.screen_result_path(tmp, 't0')))
         assert res['condition'] == 't0' and res['model'] == t0 and res['cutoff'] == SC.cutoff(res['prompts'])
         try:
-            R.run_pilot(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
+            run_pilot(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
             raise AssertionError('the temperature-zero screen authorized the core cells')
         except R.PreconditionMissing:
             pass
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
         assert R.screen_passed(tmp, PROFILE, fixture=True) and R.screen_passed(tmp, PROFILE, fixture=True, condition='t0')
         with R.Coordinator(tmp, PROFILE) as co:
             co.new_cohort('test: both screens are withdrawn with the cohort')
         assert not R.screen_passed(tmp, PROFILE, fixture=True, condition='t0') and not R.screen_passed(tmp, PROFILE, fixture=True)
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_screen_for_model(JEV, tmp, offline_client=Fixed(_middle, profile=JEV), condition='t0')
+            run_screen_for_model(JEV, tmp, offline_client=Fixed(_middle, profile=JEV), condition='t0')
             raise AssertionError('a temperature-zero screen of Jev ran')
         except R.NonConforming:
             pass
@@ -1669,16 +1746,16 @@ def test_k12_r25_the_screen_runs_per_model_and_condition():
             def ask(self, aid, oid, ps, text):
                 self.calls += 1
                 return DC._Ok(self.rule(text), meta={'provider': 'TypeSafe', 'model': 'typesafe/jev-1.13-20260917'})
-        R.run_screen_for_model(JEV, tmp, offline_client=JevFixed(_middle, profile=JEV))
+        run_screen_for_model(JEV, tmp, offline_client=JevFixed(_middle, profile=JEV))
         # K13 (R34, test maintenance): Jev's temperature-zero cell is not run: run_robustness refuses it ("no T=0
         # variant"), and the temperature-zero cell is no longer an extension
         try:
-            R.run_robustness(JEV, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), JEV))
+            run_robustness(JEV, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), JEV))
             raise AssertionError('a robustness cell of Jev ran')
         except R.NoTemperatureZeroVariant as e:
             assert 'no T=0 variant' in str(e)
         try:
-            R.run_extensions(JEV, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), JEV))
+            run_extensions(JEV, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), JEV))
             raise AssertionError('the temperature-zero cell ran as an extension')
         except ValueError:
             pass
@@ -1697,7 +1774,7 @@ def test_k12_r25_a_production_temperature_zero_screen_uses_the_manifest_t0_entry
         assert R.conformance_gate(R.profile_for_condition(MP[('claude-haiku-4.5', 'core')], 't0'), 't0')['condition'] == 't0'
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                R.run_screen_for_model(llama, tmp, condition='t0', allocation_usd=1.0)
+                run_screen_for_model(llama, tmp, condition='t0', allocation_usd=1.0)
                 raise AssertionError('a screen without a key reached the model')
             except SC.ScreenHalted:
                 pass
@@ -1707,7 +1784,7 @@ def test_k12_r25_a_production_temperature_zero_screen_uses_the_manifest_t0_entry
             assert os.path.exists(R.screen_path(tmp, 1, 't0')) and not os.path.exists(R.screen_path(tmp, 1))
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                R.run_screen_for_model(CHAT, tmp, condition='t0', allocation_usd=1.0)
+                run_screen_for_model(CHAT, tmp, condition='t0', allocation_usd=1.0)
                 raise AssertionError('a non-conforming temperature-zero screen ran')
             except R.NonConforming:
                 assert R.recorded_usage(tmp)[0] == 0
@@ -1723,7 +1800,8 @@ def _seeded_transport(calls, key='gen'):
         calls.append(1)
         d = json.loads(body); n = len(opt.findall(d['messages'][0]['content']))
         out = {'id': key, 'model': d['model'], 'choices': [{'message': {'content': str(d['seed'] % n)}}],
-               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': len(body) * 1e-9},
+               'usage': {'prompt_tokens': len(body) // 4, 'completion_tokens': 1, 'cost': len(body) * 1e-9,
+                         'completion_tokens_details': {'reasoning_tokens': 0}},
                'openrouter_metadata': {'attempts': [{'provider': 'DeepInfra', 'status': 200}]}}
         return 200, json.dumps(out).encode()
     return tr
@@ -1743,8 +1821,8 @@ def test_k12_production_work_without_an_admitted_session_is_refused_before_any_c
     llama = _manifest_profiles()[('llama-3.1-8b', 'core')]
     calls = []
     with _StandardKeys():
-        for go in (lambda tmp: R.run_cell(llama, 'LS-B', 'pilot', [1], _production_style(llama, calls), tmp, periods=1),
-                   lambda tmp: R.run_interleaved(llama, {'LS-B': [500001]}, 'confirmatory', _production_style(llama, calls),
+        for go in (lambda tmp: run_cell(llama, 'LS-B', 'pilot', [1], _production_style(llama, calls), tmp, periods=1),
+                   lambda tmp: run_interleaved(llama, {'LS-B': [500001]}, 'confirmatory', _production_style(llama, calls),
                                                  tmp, periods=1),
                    lambda tmp: R.Coordinator(tmp, llama).run(llama, [('LS-B', 'pilot', 2)], _production_style(llama, calls),
                                                              periods=1)):
@@ -1841,22 +1919,22 @@ def test_k12_the_coordinator_s_redaction_backstop_with_a_backend_that_does_not_r
 
         def ask(self, aid, oid, ps, text):
             r = _middle(text) + (' ' + key if self.in_reply else '')
-            return DC._Ok(r, meta={'generation_id': key, 'echo': {key: [key]}, 'provider': 'P', 'model': 'm'})
+            return DC._Ok(r, meta=fx({'generation_id': key, 'echo': {key: [key]}, 'provider': 'P', 'model': 'm'}))
 
     def fac(in_reply=False):
         f = lambda: Leaky(in_reply)
         f.secrets = frozenset({key})
         return f
     with tempfile.TemporaryDirectory() as tmp:
-        assert R.run_cell(PROFILE, 'LS-B', 'pilot', [1], fac(), tmp, periods=1)['status'] == 'complete'
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Leaky())
+        assert run_cell(PROFILE, 'LS-B', 'pilot', [1], fac(), tmp, periods=1)['status'] == 'complete'
+        run_screen_for_model(PROFILE, tmp, offline_client=Leaky())
         texts = {os.path.basename(p): open(p).read() for p in glob.glob(os.path.join(tmp, '*.jsonl'))}
         assert any(n.endswith('.calllog.jsonl') for n in texts) and any(n.endswith('.journal.jsonl') for n in texts)
         assert all(key not in t for t in texts.values())
         assert all('"redacted":true' in t for n, t in texts.items() if n.endswith(('.calllog.jsonl', '.journal.jsonl')))
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_cell(PROFILE, 'LS-B', 'pilot', [1], fac(in_reply=True), tmp, periods=1)
+            run_cell(PROFILE, 'LS-B', 'pilot', [1], fac(in_reply=True), tmp, periods=1)
             raise AssertionError('a reply containing the key was recorded')
         except R.SecretInReply:
             assert all(key not in open(p).read() for p in glob.glob(os.path.join(tmp, '*.jsonl')))
@@ -1898,19 +1976,19 @@ def test_k12_r28_unreachable_tariff_components_and_the_settlement_guard():
             self.meta = meta
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(_middle(text), meta=dict(self.meta))
+            return DC._Ok(_middle(text), meta=fx(self.meta))
     for meta in ({'cost': 1e-7, 'cache_write_tokens': 10}, {'prompt_tokens_details': {'cache_write_tokens': 5}},
                  {'web_search_requests': 1}):
         with tempfile.TemporaryDirectory() as tmp:
             try:
-                R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Cached(m), tmp, periods=1, pricing=PRICING)
+                run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Cached(m), tmp, periods=1, pricing=PRICING)
                 raise AssertionError(f'a receipt reporting {meta} did not halt')
             except R.AccountingHalt:
                 assert R.load_state(tmp)['halt'] is not None
     for meta in ({'prompt_tokens_details': {'cache_write_tokens': 0}},       # zero usage is not usage, and cache READS
                  {'prompt_tokens_details': {'cached_tokens': 5}}, {'cache_read_input_tokens': 7}):   # are allowed (F5)
         with tempfile.TemporaryDirectory() as tmp:
-            st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Cached(m), tmp, periods=1, pricing=PRICING)
+            st = run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Cached(m), tmp, periods=1, pricing=PRICING)
             assert st['status'] == 'complete', meta
 
 
@@ -1925,16 +2003,16 @@ def test_k12_f1_a_production_client_is_never_run_as_a_fixture():
         prod = _production_style(llama, calls)
         real = R.client_for(llama, key='offline-k12-f1', endpoint_snapshot=OR_snapshot(llama))   # real transport
         assert not real.production and R.is_production(real()) and R.is_production(prod)
-        for go in (lambda t: R.run_cell(llama, 'LS-B', 'pilot', [1], prod, t, periods=1, fixture=True),
-                   lambda t: R.run_cell(llama, 'LS-B', 'pilot', [1], real, t, periods=1),
+        for go in (lambda t: run_cell(llama, 'LS-B', 'pilot', [1], prod, t, periods=1, fixture=True),
+                   lambda t: run_cell(llama, 'LS-B', 'pilot', [1], real, t, periods=1),
                    lambda t: R.Coordinator(t, llama).run(llama, [('LS-B', 'pilot', 1)], prod, periods=1, fixture=True),
-                   lambda t: R.run_pilot(llama, t, offline_factory=prod),
-                   lambda t: R.run_confirmatory(llama, t, offline_factory=prod),
-                   lambda t: R.run_finer_grid(llama, t, offline_factory=prod),
-                   lambda t: R.run_extensions(llama, t, cells=('LS-B-cap',), offline_factories={'LS-B-cap': prod}),
-                   lambda t: R.run_robustness(llama, t, cells=('LS-B-t0',), offline_factory=prod),    # K13 (R34)
-                   lambda t: R.run_screen_for_model(llama, t, offline_client=R.client_for(llama)()),
-                   lambda t: R.run_reversed_menu_for_model(llama, t, offline_client=R.client_for(llama)())):
+                   lambda t: run_pilot(llama, t, offline_factory=prod),
+                   lambda t: run_confirmatory(llama, t, offline_factory=prod),
+                   lambda t: run_finer_grid(llama, t, offline_factory=prod),
+                   lambda t: run_extensions(llama, t, cells=('LS-B-cap',), offline_factories={'LS-B-cap': prod}),
+                   lambda t: run_robustness(llama, t, cells=('LS-B-t0',), offline_factory=prod),    # K13 (R34)
+                   lambda t: run_screen_for_model(llama, t, offline_client=R.client_for(llama)()),
+                   lambda t: run_reversed_menu_for_model(llama, t, offline_client=R.client_for(llama)())):
             with tempfile.TemporaryDirectory() as tmp:
                 try:
                     go(tmp)
@@ -1961,13 +2039,13 @@ def test_k12_f4_a_settlement_without_the_provider_s_cost_is_flagged_for_an_r28_m
             self.meta = meta
 
         def ask(self, aid, oid, ps, text):
-            return DC._Ok(_middle(text), meta=dict(self.meta))
+            return DC._Ok(_middle(text), meta=fx(self.meta))
     for exec_prof, meta, flagged in ((MP[('claude-haiku-4.5', 'core')], {'prompt_tokens': 700, 'completion_tokens': 1}, True),
                                      (MP[('claude-haiku-4.5', 'core')], {'cost': 1e-7}, False),
                                      (MP[('llama-3.1-8b', 'core')], {'prompt_tokens': 700, 'completion_tokens': 1}, False)):
         with tempfile.TemporaryDirectory() as tmp:
             with R.Coordinator(tmp, PROFILE, pricing=PRICING) as co:
-                co.record_execution({'profile': exec_prof})
+                co.record_execution({'profile': exec_prof})             # a production cohort: unmarked
             assert R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Tok(m), tmp, periods=1)['status'] == 'complete'
             recs = [json.loads(l) for l in open(glob.glob(os.path.join(tmp, '*.journal.jsonl'))[0])]
             got = {bool(r.get('cost_unreported_r28')) for r in recs if r.get('j') == 'recv'}
@@ -2015,34 +2093,34 @@ def test_k13_robustness_needs_a_passed_temperature_zero_screen_and_runs_all_thre
     completeness check reports each cell's completed runs."""
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            R.run_robustness(PROFILE, tmp, cells=('LT-B-t0',), offline_factory=factory(MiddleBackend(), T0))
+            run_robustness(PROFILE, tmp, cells=('LT-B-t0',), offline_factory=factory(MiddleBackend(), T0))
             raise AssertionError('v11 declares no LT-B-t0, yet it ran')
         except R.PreconditionMissing:
             pass
         with _V12Robustness():
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
             assert R.robustness_complete(tmp, PROFILE, fixture=True)['status'] == 'T=0 screen not run'
             for screen in (None, Fixed(_failing, profile=T0)):
                 if screen is not None:
-                    res = R.run_screen_for_model(PROFILE, tmp, offline_client=screen, condition='t0')
+                    res = run_screen_for_model(PROFILE, tmp, offline_client=screen, condition='t0')
                     assert not res['passed']
                 try:
-                    R.run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
+                    run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
                     raise AssertionError('the robustness cells ran without a passed temperature-zero screen')
                 except R.PreconditionMissing:
                     assert not glob.glob(os.path.join(tmp, '*.journal.jsonl'))
             with R.Coordinator(tmp, PROFILE) as co:             # a screen is made once per cohort: screen again in a new one
                 co.new_cohort('test: screen both conditions again')
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
             rc = R.robustness_complete(tmp, PROFILE, fixture=True)
             assert rc['status'] == 'incomplete' and rc['t0_screen']['passed'] and rc['required_runs'] == 1
             assert {c: v['completed'] for c, v in rc['cells'].items()} == {c: 0 for c in R.T0_CELLS}
-            out = R.run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), T0))
+            out = run_robustness(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), T0))
             assert out == {'LS-B-t0': dict(status='complete', runs=1)}
             rc = R.robustness_complete(tmp, PROFILE, fixture=True)
             assert rc['status'] == 'incomplete' and rc['cells']['LS-B-t0']['complete'] and not rc['cells']['LL-B-t0']['complete']
-            out = R.run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
+            out = run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
             assert sorted(out) == sorted(R.T0_CELLS) and all(v['status'] == 'complete' for v in out.values())
             rows = {(r['cell'], r['phase'], r['seed']): r for r in R.collect_results(tmp)}
             assert set(rows) == {(c, 'robustness', V12['seed_blocks']['extensions'][c]) for c in R.T0_CELLS}
@@ -2053,7 +2131,7 @@ def test_k13_robustness_needs_a_passed_temperature_zero_screen_and_runs_all_thre
             assert R.load_state(tmp)['parallel_runs'][-1]['phase'] == 'robustness'
             assert R.robustness_complete(tmp, PROFILE)['status'] == 'T=0 screen not run'   # production: none made
             try:
-                R.run_robustness(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend(), T0))
+                run_robustness(PROFILE, tmp, cells=('LS-B-cap',), offline_factory=factory(MiddleBackend(), T0))
                 raise AssertionError('an extension ran as a robustness cell')
             except ValueError:
                 pass
@@ -2065,10 +2143,10 @@ def test_k13_extensions_run_after_a_failed_temperature_zero_screen():
     the temperature-zero screen's count (R31), and the plan reserves nothing for the temperature-zero cells."""
     assert R.EXTENSION_CELLS == ('LS-B-cap', 'LL-B-cap', 'LL-A') and not set(R.EXTENSION_CELLS) & set(R.T0_CELLS)
     with tempfile.TemporaryDirectory() as tmp, _V12Robustness():
-        R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
-        res = R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_failing, profile=T0), condition='t0')
+        run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+        res = run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_failing, profile=T0), condition='t0')
         assert not res['passed'] and res['unusable'] > res['cutoff']
-        out = R.run_extensions(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
+        out = run_extensions(PROFILE, tmp, offline_factory=factory(MiddleBackend()))
         assert sorted(out) == sorted(R.EXTENSION_CELLS) and all(v['status'] == 'complete' for v in out.values())
         assert {r['phase'] for r in R.collect_results(tmp)} == {'extension'}
         rc = R.robustness_complete(tmp, PROFILE, fixture=True)
@@ -2076,7 +2154,7 @@ def test_k13_extensions_run_after_a_failed_temperature_zero_screen():
         assert rc['t0_screen']['unusable'] == res['unusable'] and str(res['unusable']) in rc['reason']
         assert R.plan_reserve_usd(tmp, PROFILE, {'LS-B': 1.0, 'LT-B': 1.0, 'LL-B': 1.0}, 5.0, fixture=True) == 5.0
         try:
-            R.run_extensions(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), T0))
+            run_extensions(PROFILE, tmp, cells=('LS-B-t0',), offline_factory=factory(MiddleBackend(), T0))
             raise AssertionError('a temperature-zero cell ran as an extension')
         except ValueError:
             pass
@@ -2087,7 +2165,7 @@ def test_k13_the_decisions_only_model_has_no_robustness_cells():
     and the completeness check says so (not the failed-screen wording)."""
     with tempfile.TemporaryDirectory() as tmp, _V12Robustness():
         try:
-            R.run_robustness(JEV, tmp, offline_factory=factory(MiddleBackend(), JEV))
+            run_robustness(JEV, tmp, offline_factory=factory(MiddleBackend(), JEV))
             raise AssertionError('Jev ran robustness cells')
         except R.NoTemperatureZeroVariant as e:
             assert 'no T=0 variant' in str(e) and isinstance(e, R.NonConforming)
@@ -2149,12 +2227,12 @@ def test_k13_the_plan_reserves_the_temperature_zero_cells_when_their_screen_pass
         with _V12Robustness(runs=60):
             assert abs(R.robustness_reserve_usd(cpr) - want) < 1e-9
         with tempfile.TemporaryDirectory() as tmp:
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
             assert R.plan_reserve_usd(tmp, PROFILE, cpr, 2.0, fixture=True) == 2.0          # no t0 screen yet
             R.approve_plan(tmp, PROFILE, _approvable_plan(tmp, Z, dict(cost_per_run=cpr, diagnostics_usd=2.0)), 'no t0')
             ap = R.load_state(tmp)['approved_plan']
             assert ap['robustness_reserve_usd'] is None and ap['t0_screen_outcome'] is None
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
             reserve = R.plan_reserve_usd(tmp, PROFILE, cpr, 2.0, fixture=True)
             assert abs(reserve - (2.0 + want)) < 1e-9
             for bad in (dict(cost_per_run=cpr, diagnostics_usd=2.0), dict(cost_per_run=cpr, diagnostics_usd=want),
@@ -2196,9 +2274,9 @@ def test_k13_an_infrastructure_stopped_t0_screen_needs_a_resolution_before_the_p
     cpr = {'LS-B': 0.01, 'LT-B': 0.02, 'LL-B': 0.04, 'LS-A': 0.01, 'LS-U': 0.01}
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
+            run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle))
             try:
-                R.run_screen_for_model(PROFILE, tmp, offline_client=_DownT0(), condition='t0')
+                run_screen_for_model(PROFILE, tmp, offline_client=_DownT0(), condition='t0')
                 raise AssertionError('the infrastructure-stopped screen finished')
             except SC.ScreenHalted:
                 pass
@@ -2227,12 +2305,12 @@ def test_k13_an_infrastructure_stopped_t0_screen_needs_a_resolution_before_the_p
             rc = R.robustness_complete(tmp, PROFILE, fixture=True)
             assert rc['status'] == 'not checked at T=0' and 'two days' in rc['reason']
             try:
-                R.run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
+                run_robustness(PROFILE, tmp, offline_factory=factory(MiddleBackend(), T0))
                 raise AssertionError('the robustness cells ran after a closed T=0 screen')
             except R.PreconditionMissing:
                 pass
             try:
-                R.run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
+                run_screen_for_model(PROFILE, tmp, offline_client=Fixed(_middle, profile=T0), condition='t0')
                 raise AssertionError('a closed T=0 screen was resumed')
             except R.PreconditionMissing:
                 pass
@@ -2295,15 +2373,17 @@ def test_k13_production_style_robustness_cells_need_the_t0_manifest_entry_and_se
 def test_k13_every_manifest_profile_passes_the_v12_required_and_declared_keys():
     """v12 compatibility: every profile of the uniformity manifest (both conditions; haiku's core profile states
     temperature null) and the decisions-only profile pass Kevin's required-key and declared-key check (ac_sim.resolve_arm)
-    and the production layer's declared-key check (backend_for) under the draft v12 configuration's llm block."""
+    and the production layer's declared-key check (backend_for) under the draft v12 configuration's llm block. v13: the
+    harness-a12-v3 manifest has 20 entries (10 models, core and t0) and Jev makes 21; v13 declares v12's keys exactly."""
     keys = ('profile_keys', 'optional_profile_keys')
     saved = {k: list(S.CFG['llm'][k]) for k in keys}
     for k in keys:
         S.CFG['llm'][k][:] = V12['llm'][k]
     try:
+        assert all(saved[k] == V12['llm'][k] for k in keys)                       # v13 declares v12's profile keys
         assert 'temperature' in V12['llm']['profile_keys']
         profiles = list(_manifest_profiles().items()) + [(('jev-1.13', 'core'), JEV)]
-        assert len(profiles) == 13
+        assert len(profiles) == 21                          # v13: the v3 manifest's 20 entries and Jev
         for (model, cond), prof in profiles:
             for arm in ('LLM-B', 'LLM-A', 'LLM-B-U'):
                 S.resolve_arm(S.llm_arm(arm, prof))
@@ -2319,6 +2399,44 @@ def test_k13_every_manifest_profile_passes_the_v12_required_and_declared_keys():
     finally:
         for k in keys:
             S.CFG['llm'][k][:] = saved[k]
+
+
+def test_v13_marked_fixture_runs_are_reasoning_checked():
+    """v13 (AC-G1 item 5; the harness-a12-v3 re-pin, step 8): the fixture drivers mark each fixture cohort at its start,
+    so the per-call reasoning check judges its scripted chat replies. Replies carrying the v3 fields with no reasoning
+    run to completion; a reply that shows reasoning stops the run at that request (ReasoningBreach), halts the directory
+    with the reasoning-breach kind, and the directory refuses further work; the same scripted model in an unmarked cohort
+    (R called directly) is not judged."""
+    class Thinking:
+        """Scripted chat replies carrying the v3 fields; the third shows reasoning."""
+        def __init__(self):
+            self.calls = 0
+
+        def answer(self, prompt):
+            self.calls += 1
+            return Reply(str(n_options(prompt) // 2), fx({'reasoning_present': self.calls == 3}))
+    with tempfile.TemporaryDirectory() as tmp:
+        st = run_cell(PROFILE, 'LS-B', 'pilot', [1], factory(MiddleBackend()), tmp, periods=1)
+        state = R.load_state(tmp)
+        assert st['status'] == 'complete' and not state.get('halt')
+        assert state['fixture_contract']['harness_contract'] == MARK == DC.HARNESS_CONTRACT
+    with tempfile.TemporaryDirectory() as tmp:
+        be = Thinking()
+        try:
+            run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: DC.MediatedClient(be, PROFILE), tmp, periods=1)
+            raise AssertionError('a reply showing reasoning passed in a marked fixture cohort')
+        except R.ReasoningBreach as exc:
+            assert 'request 3' in str(exc)
+        assert be.calls == 3 and R.load_state(tmp)['halt']['kind'] == 'reasoning-breach'
+        try:
+            run_cell(PROFILE, 'LS-B', 'pilot', [2], factory(MiddleBackend()), tmp, periods=1)
+            raise AssertionError('a directory halted by a reasoning breach accepted work')
+        except R.Halted:
+            pass
+    with tempfile.TemporaryDirectory() as tmp:
+        be = Thinking()
+        st = R.run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda: DC.MediatedClient(be, PROFILE), tmp, periods=1)
+        assert st['status'] == 'complete' and be.calls > 3 and R.load_state(tmp).get('fixture_contract') is None
 
 
 if __name__ == '__main__':

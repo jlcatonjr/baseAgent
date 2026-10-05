@@ -1,0 +1,1 @@
+Copied on 5 October 2026 from the harness tag harness-a12-v3 (commit 87787216e6fea0faa558a6d40e85341ae007c016), augment/backends/snapshots/; every file's SHA-256 equals the hash listed in Projects/AgenticCapital/integration/harness-a12-v3-repin.md (Pinned files). The v3 roster and its reserve (gpt-4.1-mini). Prices are each pinned endpoint's.

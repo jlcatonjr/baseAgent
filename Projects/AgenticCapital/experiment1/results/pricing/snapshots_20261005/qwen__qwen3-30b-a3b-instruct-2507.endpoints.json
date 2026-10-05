@@ -1,0 +1,263 @@
+{
+ "fetched_at": "2026-10-02T23:54:41Z",
+ "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API. Frozen for harness-a12-v3 (roster change agreed by Kevin, 2 Oct 2026): pinned endpoint tag nebius/fp8.",
+ "response": {
+  "data": {
+   "architecture": {
+    "input_modalities": [
+     "text"
+    ],
+    "instruct_type": null,
+    "modality": "text->text",
+    "output_modalities": [
+     "text"
+    ],
+    "tokenizer": "Qwen3"
+   },
+   "created": 1753806965,
+   "description": "Qwen3-30B-A3B-Instruct-2507 is a 30.5B-parameter mixture-of-experts language model from Qwen, with 3.3B active parameters per inference. It operates in non-thinking mode and is designed for high-quality instruction following, multilingual understanding, and...",
+   "endpoints": [
+    {
+     "context_length": 128000,
+     "latency_last_30m": null,
+     "max_completion_tokens": 32000,
+     "max_prompt_tokens": null,
+     "model_id": "qwen/qwen3-30b-a3b-instruct-2507",
+     "model_name": "Qwen: Qwen3 30B A3B Instruct 2507",
+     "name": "StreamLake | qwen/qwen3-30b-a3b-instruct-2507",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000019305",
+      "discount": 0.55,
+      "prompt": "0.00000004815"
+     },
+     "provider_name": "StreamLake",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "tools",
+      "tool_choice",
+      "response_format",
+      "structured_outputs",
+      "logprobs",
+      "top_logprobs",
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "presence_penalty"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "streamlake",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 98.39114356175386,
+     "uptime_last_30m": 98.8721194417397,
+     "uptime_last_5m": 98.80573248407643
+    },
+    {
+     "context_length": 262144,
+     "latency_last_30m": null,
+     "max_completion_tokens": 235929,
+     "max_prompt_tokens": null,
+     "model_id": "qwen/qwen3-30b-a3b-instruct-2507",
+     "model_name": "Qwen: Qwen3 30B A3B Instruct 2507",
+     "name": "DekaLLM | qwen/qwen3-30b-a3b-instruct-2507",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.0000003",
+      "discount": 0,
+      "prompt": "0.00000009"
+     },
+     "provider_name": "DekaLLM",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "frequency_penalty",
+      "logit_bias",
+      "max_tokens",
+      "presence_penalty",
+      "seed",
+      "stop",
+      "temperature",
+      "top_p",
+      "response_format",
+      "structured_outputs",
+      "tools",
+      "tool_choice",
+      "logprobs",
+      "top_logprobs"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": false,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "dekallm",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 98.90327387882458,
+     "uptime_last_30m": 99.43438914027149,
+     "uptime_last_5m": 99.31972789115646
+    },
+    {
+     "context_length": 262144,
+     "latency_last_30m": null,
+     "max_completion_tokens": 235929,
+     "max_prompt_tokens": null,
+     "model_id": "qwen/qwen3-30b-a3b-instruct-2507",
+     "model_name": "Qwen: Qwen3 30B A3B Instruct 2507",
+     "name": "SiliconFlow | qwen/qwen3-30b-a3b-instruct-2507",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.0000003",
+      "discount": 0,
+      "prompt": "0.00000009"
+     },
+     "provider_name": "SiliconFlow",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "structured_outputs",
+      "response_format",
+      "temperature",
+      "top_p",
+      "top_k",
+      "frequency_penalty",
+      "tools",
+      "tool_choice",
+      "max_tokens"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "siliconflow/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.19081242969428,
+     "uptime_last_30m": 98.50278551532034,
+     "uptime_last_5m": 98.55595667870037
+    },
+    {
+     "context_length": 262144,
+     "latency_last_30m": null,
+     "max_completion_tokens": 235929,
+     "max_prompt_tokens": null,
+     "model_id": "qwen/qwen3-30b-a3b-instruct-2507",
+     "model_name": "Qwen: Qwen3 30B A3B Instruct 2507",
+     "name": "Nebius | qwen/qwen3-30b-a3b-instruct-2507",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.0000003",
+      "discount": 0,
+      "prompt": "0.0000001"
+     },
+     "provider_name": "Nebius",
+     "quantization": "fp8",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "stop",
+      "frequency_penalty",
+      "presence_penalty",
+      "seed",
+      "top_k",
+      "logit_bias",
+      "tools",
+      "tool_choice",
+      "response_format",
+      "structured_outputs",
+      "repetition_penalty"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "nebius/fp8",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 83.55131837914044,
+     "uptime_last_30m": 100,
+     "uptime_last_5m": 100
+    },
+    {
+     "context_length": 131072,
+     "latency_last_30m": null,
+     "max_completion_tokens": 32768,
+     "max_prompt_tokens": 129024,
+     "model_id": "qwen/qwen3-30b-a3b-instruct-2507",
+     "model_name": "Qwen: Qwen3 30B A3B Instruct 2507",
+     "name": "Alibaba | qwen/qwen3-30b-a3b-instruct-2507",
+     "native_tools": {},
+     "pricing": {
+      "completion": "0.00000052",
+      "discount": 0,
+      "prompt": "0.00000013"
+     },
+     "provider_name": "Alibaba",
+     "quantization": "unknown",
+     "status": 0,
+     "supported_parameters": [
+      "max_tokens",
+      "temperature",
+      "top_p",
+      "seed",
+      "presence_penalty",
+      "response_format",
+      "tools",
+      "tool_choice",
+      "logprobs",
+      "top_logprobs",
+      "top_k",
+      "frequency_penalty",
+      "stop"
+     ],
+     "supports_image_reference": false,
+     "supports_implicit_caching": false,
+     "supports_multiple_audio_references": false,
+     "supports_tool_choice": {
+      "auto": true,
+      "function": true,
+      "none": true,
+      "required": true
+     },
+     "supports_voice_cloning": false,
+     "tag": "alibaba",
+     "throughput_last_30m": null,
+     "uptime_last_1d": 99.72351225834323,
+     "uptime_last_30m": 99.50273495773247,
+     "uptime_last_5m": 98.87133182844244
+    }
+   ],
+   "id": "qwen/qwen3-30b-a3b-instruct-2507",
+   "name": "Qwen: Qwen3 30B A3B Instruct 2507"
+  }
+ },
+ "slug": "qwen/qwen3-30b-a3b-instruct-2507",
+ "source_url": "https://openrouter.ai/api/v1/models/qwen/qwen3-30b-a3b-instruct-2507/endpoints"
+}
