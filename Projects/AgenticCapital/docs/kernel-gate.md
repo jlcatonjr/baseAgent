@@ -30,8 +30,8 @@ open result cannot leak into a proved one. When a WIP result is finished, it mov
 
 ## Per-declaration status
 
-Every theorem, def and opaque in either library (private ones included) is reported with one
-status:
+Every theorem, def, opaque, structure and inductive type in either library (private ones included;
+type rows from mathagents 0.2.1) is reported with one status:
 
 - **`proved`**:
   - it lives in `MathAgents`, or in a WIP module that has no findings;
