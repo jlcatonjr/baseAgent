@@ -1,0 +1,15 @@
+{
+  "files": {
+    "docs/charter/03-decisions.md": "d2b34368bd95ef3515f49418386d30d49ee74ebf389f7f6164c08499db0f2ad4",
+    "docs/kernel-gate.md": "2793d0463b214a7dbb8d7bd71ef7d0e6866bf52e028061a6237e6924617a2538",
+    "references/object-logics.json": "ddf222a7dc9248d6157da13b83799f73359211e7c09fe5dc7f5efe51a094edfd",
+    "references/prover-engines.json": "52659e681d465280f04d2e7eca37331239cbfde18f7a3230c469aaf114fe63ec",
+    "references/schemas/counterexample-log.schema.json": "924ab5b09787a71df41da3fd7e0a03bfabcfdb1fd34adbf620a944a8a05fd53b",
+    "references/schemas/fidelity-record.schema.json": "3b8cc827c287a23dc68a887824912477d4b3fb3bf01e0ae08b05e073d6f977fa",
+    "references/schemas/gax-record.schema.json": "1311b1779b338c8053a5547450ccf65c31e66f3f10726dd7681bbb45036dc59d",
+    "references/schemas/object-logics.schema.json": "cad405d47403fea0aca5b76c95bd5198df331aa960959089c71e8a56beaa583d",
+    "references/schemas/prover-engines.schema.json": "ebda842d0203d4e7fe609900c0d8c53faa636f4d10258ef778989b03cfe3b08c"
+  },
+  "mathagents_version": "0.2.0",
+  "harness_sha256": "c168b3567ae4742d26adc29bc0092d036e82a4b8399c28d100e6a6f636087a9c"
+}

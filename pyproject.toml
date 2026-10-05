@@ -34,6 +34,11 @@ classifiers = [
 # run baseagent/augment. `jsonschema` is used only by tests/test_api_lite.py, to cross-check the stdlib validator
 # and to check that each shipped schema is a valid Draft 2020-12 schema.
 dev = ["pytest", "build", "jsonschema>=4.18"]
+# The mathAgents proof harness (Lean gates, dossier pipeline, pipeline agents) for the Projects/AgenticCapital
+# instance. Private package from a private repository: needs SSH access to github.com/jlcatonjr/mathAgents. Pinned to
+# the commit tagged v0.2.0; move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
+# Switch it off on one machine with MATHAGENTS_ENABLED=0 in the gitignored .env.
+proofs = ["mathagents @ git+ssh://git@github.com/jlcatonjr/mathAgents.git@3959c5505ae5fdf5060162c971eef5f940b8c8e9"]
 
 [tool.setuptools.dynamic]
 version = {attr = "baseagent._version.__version__"}

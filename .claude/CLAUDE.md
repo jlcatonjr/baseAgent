@@ -291,3 +291,42 @@ decides departures*.
   - `@security`: any authority beyond the guide's §6 defaults;
   - `@wasm-wat-expert`: runtime confinement of augmented subjects;
   - `@orchestrator`: close-out.
+
+### mathAgents proof pipeline (`mathagents` module; gates live, agents held)
+
+- **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
+  extra in `pyproject.toml`, pinned to commit `3959c55`, the v0.2.0 release commit). It provides the Lean gates
+  (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
+  `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
+- **Agents: HELD.** The nine pipeline agents carry edit and execute grants: `@statement-formalizer`,
+  `@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@lean-prover`,
+  `@counterexample-hunter`, `@axiom-auditor` and `@engine-advisor`.
+  - They are **not exported** until Jim records a signed decision (`enforce_decision_signing: true`; there is no
+    record-now-sign-later path). The steps are in the guide's §11.
+  - Once exported, they are rendered into `.github/agents/` by `mathagents sync --write` and never hand-edited.
+  - baseAgent keeps its own `@interpretation-advisor` and `@lean-informalization`; both are in the instance's
+    `exclude` list.
+- **On/off.** Before running a gate (or, later, dispatching a pipeline agent), run `mathagents status`.
+  - Exit 3 means the pipeline is switched off on this machine (`MATHAGENTS_ENABLED=0` in the gitignored
+    repository-root `.env`). If `mathagents` is not installed (the `proofs` extra was skipped), it is off there too.
+  - When off, do no pipeline work, and label no result as proved by the pipeline.
+  - A switched-off `mathagents run` exits 3 and is never a pass.
+  - Any collaborator may switch it off on their own machine; that is a supported choice, not a fault.
+- **Instance:** `Projects/AgenticCapital`. The repository-root `mathagents.toml` points at it.
+  - Gates: `mathagents run <gate>`. Health: `mathagents doctor`.
+  - **The Lean toolchain stays at v4.32.1.** A bump is Kevin's decision and a separate, reviewed change.
+- **Existing results.** Kevin's ZIT theorems get G-KERNEL and G-NAME only. The full dossier pipeline applies to new
+  results and to any existing theorems Kevin names.
+- **Rules (from mathAgents' style rules):**
+  - A result is called proved only when its declaration is `proved` in the G-KERNEL report.
+  - Before Stage 2+ work on a dossier, `mathagents run validate_dossier --require-fid <slug>` must exit 0.
+  - Counterexample candidates enter only through `mathagents run log_counterexample add`, and the log is
+    append-only.
+  - No agent writes a G-FID approval, a G-AX record or a G-CX verdict.
+  - Outputs of non-Lean engines are hints until the kernel re-checks them.
+- **Updating.** Move the pin in `pyproject.toml`, then:
+  1. `pip install -e ".[proofs]"`;
+  2. `mathagents sync` (review the dry run), then `mathagents sync --write`;
+  3. re-run G-KERNEL.
+
+  A conflict means a vendored file was edited here. Reconcile it upstream in mathAgents rather than overwriting.

@@ -1,4 +1,4 @@
-**Subject:** `harness-a12-v3`: how we're proceeding (object by Thursday 8 October); your Lean project and Lean 4.34.1, your call; optional proof checks; progress
+**Subject:** `harness-a12-v3`: how we're proceeding (object by Thursday 8 October); your Lean project and Lean 4.34.1, your call; mathAgents proof checks added (switch them off if you prefer); progress
 
 *Draft for Jim to send. Strip this paragraph before sending.*
 - *It replaces the combined email of 4 October (`message-to-kevin-2026-10-04-combined.md`), which was never sent, and
@@ -22,8 +22,8 @@ Hi Kevin (cc John),
   has no such parameter' does not conform by inference alone"), so this is yours to overrule.
 - **No deadline on the rest:**
   - a decision for you: whether to move your Lean project to Lean/Mathlib 4.34.1 (§2);
-  - your view, if you have one, on adding optional mechanized proof checks from mathAgents (§3). Nothing is installed
-    yet.
+  - the mechanized proof checks from mathAgents are now added (§3). They're on by default, and either of you can
+    switch them off on your own machine with one line in `.env`.
 - **Progress** (§4–§6):
   - the `harness-a12-v3` live preflight passed;
   - report #18 in short;
@@ -104,8 +104,8 @@ The probe's actual spend was $0.0012. A further $0.0011 was reserved for calls t
 ## 2. Your Lean project and Lean/Mathlib 4.34.1: your call
 
 `Projects/AgenticCapital/lean` is on Lean and Mathlib v4.32.1. The mathAgents project (the Lean proof tooling I work
-on alongside baseAgent) trialled a move to v4.34.1 on a copy of the repository. Nothing in the repository was
-changed. The trial's patch and notes are in my local mathAgents checkout. They aren't on GitHub yet, and no one on
+on alongside baseAgent) trialled a move to v4.34.1 on a copy of the repository. The trial changed nothing in the
+repository. The version is still v4.32.1; the one lakefile change already made is described under (b). The trial's patch and notes are in my local mathAgents checkout. They aren't on GitHub yet, and no one on
 our side has reviewed them beyond the trial itself.
 
 **What the trial found:**
@@ -134,8 +134,7 @@ Anything either check flags comes to you before merging.
 
 **Your options:**
 - **(a) Move to 4.34.1.**
-  - **What it gets you:** the current toolchain. If the proof checks in §3 are ever added, it is also the version
-    their tooling has been verified on.
+  - **What it gets you:** the current toolchain, which is the one mathAgents itself runs on.
   - **What it costs:**
     - each machine fetches a new Mathlib cache;
     - any Lean work you have open elsewhere would need rebasing;
@@ -146,53 +145,75 @@ Anything either check flags comes to you before merging.
 - **(b) Stay on 4.32.1 for now.**
   - **What it gets you:** nothing changes, nothing needs checking, and the proofs stay exactly as they were
     accepted.
-  - **The lakefile:** we can still fix it so a plain `lake build` works, by removing the empty `Zitcheck` library
-    and making `AgenticCapital` the default target. Say whether you want that.
+  - **The lakefile is already changed, without changing the version.** This was for §3, in commit `59147bb`,
+    labelled for your approval:
+    - the empty `Zitcheck` library is removed;
+    - an empty `AgenticCapitalWIP` library is added (one new file, `AgenticCapitalWIP.lean`, two comment lines);
+    - a `lake-manifest.json` pins Mathlib v4.32.1 exactly.
+
+    A plain `lake build` now works. If you'd like it reverted, `git revert 59147bb` does it, but that also turns
+    the §3 checks off, since they need the WIP library and the manifest.
 
 The bump touches only `Projects/AgenticCapital`: its Lean directory, `STATUS.md` and the companion note. None of
 `harness-a12-v3`'s pinned files is there, so Experiment 1 is unaffected either way.
 
-## 3. Optional: mechanized proof checks from mathAgents
+## 3. mathAgents proof checks: added, and yours to switch off
 
 **What it is.** mathAgents packages the checks we have run by hand on your theorems:
 - **A kernel gate:** one command builds the project, scans for `sorry` and other escape hatches, replays every proof
   in Lean's kernel, and checks that no theorem depends on axioms beyond the three above.
 - **Name checks:** they confirm that every `[Lean: name]` cited in prose resolves to a real declaration.
-- **A staged pipeline for new results,** with human gates on fidelity and axioms, and the agents that run it.
+- **A staged pipeline for new results,** with human gates on fidelity and axioms. Its nine agents are held back
+  for now: they can edit files and run commands, so they wait for my signed decision.
 
-**Where it stands: proposed, and nothing is installed.** Adding it to baseAgent needs my signed decision and a
-security clearance. It waits for your answer on §2. Its tooling has so far been verified only on 4.34.1; whether
-it works on 4.32.1 is untested.
+**Where it stands: added to baseAgent on 5 October, on Lean v4.32.1.** The version is unchanged.
+- **First kernel-gate run:** PASS. All 649 declarations were audited, including your 230 theorems; all are proved,
+  none is open, and every axiom is within the three standard ones. The name
+  index, registries and preferences checks also pass.
+- **No statement was changed, and none changes without your approval.**
+- **Your existing theorems get only the kernel gate and the name checks.** The full pipeline applies only to new
+  results and to any existing theorems you choose.
+- **What it added to your project:**
+  - a small configuration file (`Projects/AgenticCapital/mathagents.toml`) and its lock file;
+  - an empty work-in-progress library (`AgenticCapitalWIP`) for proofs under way;
+  - the lakefile change in §2 (commit `59147bb`);
+  - a few contract files from the harness (schemas, registries, the gate's documentation).
 
-**If it is added, here is what it means for your theorems and your project:**
-- **No statement changes without your approval.**
-- **Your existing theorems get only the kernel gate and the name checks.**
-- **The full pipeline applies only** to new results and to any existing theorems you choose.
-- **It adds files to your project:** a small configuration file (`mathagents.toml`) and an empty work-in-progress
-  library (`AgenticCapitalWIP`) for proofs under way.
-- **Its CI gates would check every Lean change, including yours.** A change that fails the kernel gate couldn't be
-  merged until it passes.
+  Your existing `.lean` files are untouched. The only new one is the empty `AgenticCapitalWIP.lean`.
 
-It is optional, so tell me if you'd rather we didn't, and which theorems, if any, you'd want the full pipeline for.
-
-**Switching it off or on, once installed.** The switch is per machine and on by default.
-- **Off:** add this line to the `.env` file at the repository root:
+**If you'd rather not use it, switch it off on your machine.** The switch is per machine and on by default, and
+using it changes nothing for anyone else. In practice it starts out off for you both: the package installs from
+the private mathAgents repository, so it can't install until I give you read access.
+- **Off:** add this line to the `.env` file at the repository root (create the file if needed):
 
   ```bash
   MATHAGENTS_ENABLED=0
   ```
 
-  `false`, `no` and `off` also work. The file is machine-local and already gitignored, and only this one line of
-  it is read.
-- **On:** set the line to `1` (or `true`, `yes`, `on`), or delete it.
+  `false`, `no` and `off` also work. The file is machine-local and gitignored, and only this one line of it is used.
+- **On again:** set the line to `1` (or `true`, `yes`, `on`), or delete it.
 - **Precedence:** an environment variable of the same name overrides `.env`.
+- **Check it:** `mathagents status` prints `off` and exits 3.
 - **When off:**
-  - `mathagents run` and `mathagents status` refuse with exit code 3 and run nothing;
-  - `init`, `sync` and `agents export` still work, because they maintain shared files.
-- **CI is separate.** There is no Lean CI yet; the gates' workflow would be added as part of the integration. CI
-  has no `.env`, so the gates stay on there whatever a machine's `.env` says. Setting the variable in the workflow
-  doesn't switch them off cleanly: a switched-off gate exits 3 and fails the job, by design. The only clean way to
-  turn them off in CI is to remove the workflow, which is a repository decision, not a per-machine one.
+  - the gate commands (and, once added, the pipeline agents) refuse to run, and nothing is reported as passed;
+  - building and editing the Lean project by hand works exactly as before.
+- **Or don't install it.** Install baseAgent without the `proofs` extra (`pip install -e .`), and the pipeline is
+  simply absent on that machine.
+- **What it doesn't cover.** The switch governs your own machine only. It doesn't stop the checks running on mine.
+
+**CI is separate.** A gate workflow is in the repository but inert; it shows as skipped until I enable it.
+- Once enabled, it checks every Lean change, including yours, whatever a machine's `.env` says.
+- I won't enable it without your agreement, and it would be an advisory check, not one that blocks merging.
+
+**Setting up on your machine:** `docs/mathagents-integration-startup.md` covers it, step by step:
+- installing, with or without the checks;
+- fetching Mathlib's cache;
+- running the gates;
+- the switch;
+- troubleshooting.
+
+Tell me if you want read access to mathAgents, and which existing theorems, if any, you'd want the full pipeline
+for.
 
 ## 4. Report #18 in short, and thanks for v3.1
 
@@ -259,9 +280,9 @@ It predates the JavaScript retirement below.
 
 **What I need from you:**
 1. **§1, only if you object to (b):** by the end of Thursday 8 October.
-2. **§2:** (a) move to 4.34.1, or (b) stay. If (b), say whether you want the lakefile fix.
-3. **§3:** any view on the optional proof checks, and which theorems, if any, you'd want the full pipeline for. A
-   word is enough.
+2. **§2:** (a) move to 4.34.1, or (b) stay. If (b), say whether to keep the lakefile fix.
+3. **§3:** whether you'll keep the proof checks on or switch them off, whether you need access to mathAgents, and
+   which theorems, if any, you'd want the full pipeline for. A word is enough.
 4. **Your branches:** delete them, or leave them for you.
 
 Best,
