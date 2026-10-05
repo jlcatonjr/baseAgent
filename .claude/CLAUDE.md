@@ -311,13 +311,34 @@ decides departures*.
     edit, and `doctor` runs in CI. Record what they learn in the dossier instead, until the mathAgents fix ships.
   - baseAgent keeps its own `@interpretation-advisor` and `@lean-informalization`; both are in the instance's
     `exclude` list.
-  - **Routing** (until the `@orchestrator` roster fold-in, which needs its own `@security` review): send new-result
-    proof work to `@statement-formalizer` (Stage 1); the agents hand off to each other along the pipeline. Close out
-    with `@orchestrator`.
+  - **Routing: orchestrator-mediated only (operator directive, 2026-10-05).** `@orchestrator` dispatches every
+    pipeline stage and holds the team's write authority. The pipeline agents write only what their own stage
+    names, and only when the orchestrator dispatched them.
+    - Any team that uses one of the nine includes `@orchestrator`. That covers a Copilot handoff chain, a
+      Claude Code session or agent team, and a future Goose or Codex copy. A Claude Code subagent can't spawn
+      subagents, so a dispatched `@orchestrator` couldn't run any stage. In Claude Code, the top-level session
+      takes the orchestrator role. It follows `.claude/agents/orchestrator.md`, including its mathAgents routing
+      section, before the first pipeline dispatch.
+    - Each agent returns to the orchestrator when its stage ends. A handoff that names another pipeline agent is a
+      recommendation for the orchestrator to act on, never a direct dispatch. The orchestrator runs the
+      `mathagents run validate_dossier --require-stage <slug> N` check before stage N.
+    - Where the agents run without an orchestrator, don't run them. That includes another repository, a copied
+      instance, or a surface that lacks one. Instantiate an agentteams team there first, so that it has one.
+    - The roster fold-in (`agentteams --adopt-orphans --overwrite`, 1.0.0rc8) widens the orchestrator's `agents:`
+      grant, so it waits for a signed `@security` decision. Until then, this rule and the orchestrator's
+      Project-Specific Notes do the routing. Plan: `tmp/by-week/2026-W41/mathagents-orchestrator-mediation.plan.md`.
 - **Paths and versions.** The agents' paths (`lean/`, `references/`, `reports/`) are relative to the instance root,
-  `Projects/AgenticCapital`. Run every gate as `mathagents run <gate>` from the repository root. `@lean-prover`'s
-  note about Lean v4.34.1 and `.claude/skills/tool-lean-4` describes mathAgents' own repository: baseAgent is on
-  v4.32.1 and has no such skills.
+  `Projects/AgenticCapital`. Run every gate as `mathagents run <gate>` from the repository root.
+  - **Lean documentation follows the pin, not a number in a file.** Each agent and the orchestrator take the Lean
+    and Mathlib versions, and their documentation, from `mathagents run lean_docs`. Add `--online` to pick the
+    manual edition that resolves.
+  - That command reads the target instance's `lean/lean-toolchain` and `lean/lake-manifest.json`. Today that's
+    v4.32.1 and the Mathlib rev for it.
+  - Never use `latest`, the master-tracking Mathlib docs, or a version recalled from memory. If the toolchain is
+    bumped, the documentation follows with no agent edit.
+  - Until the pin moves past v0.2.1, `lean_docs` isn't available. Read `Projects/AgenticCapital/lean/lean-toolchain`
+    directly, and use `https://lean-lang.org/doc/reference/<version>/`. If that page doesn't exist, use `<X.Y>.0`.
+    Ignore `@lean-prover`'s "v4.34.1" note: it describes mathAgents' own repository.
 - **The kernel-as-judge override (DD-30) is disabled in baseAgent.** Whatever an agent file says, no agent writes a
   G-FID approval, a G-AX record (including `references/axiom-allowlist.json`), a waiver or a G-CX verdict, even on
   an in-session directive. Only the operator writes them.
