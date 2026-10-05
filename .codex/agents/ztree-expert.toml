@@ -94,7 +94,7 @@ reference), `02` (translation guide), and `03` + `examples/` (worked, run transl
 > ⚙️ **USER-EDITABLE** — preserved verbatim across `agentteams --update --merge`.
 
 - The authoritative contract is `Projects/ZTreeTranslation/agent-docs/ztree-expert-agent.md`.
-- Standing verified result to defend or update: the public-goods Replay gives identical output and an identical `checksum_bits` across Python, C, C++, Rust, and JS (`examples/run_all.sh`, observed 2026-09-29). Julia is NOT BUILT. Endo ran only as plain JS (`ses=false`). No z-Tree session has been replayed yet.
+- Standing verified result to defend or update: the public-goods Replay gives identical output and an identical `checksum_bits` (`0x40a06c6666666666`) across Python, C, C++, Rust, JS, and **Julia** (`examples/run_all.sh`, observed 2026-09-29 on arm64 macOS; Julia 1.12.7 ran on first execution). Note: CPython ≥ 3.12's `sum()` uses compensated summation, so `pg.py`'s reductions were changed to explicit left-folds to keep six-way bit identity (03 §2.3, 04 §5.1) — do not revert to `sum()`. The SES-hardened Endo run is DONE (`pg-ses.mjs`, `ses=true`, byte-identical; `ses` 1.15.0, @security-reviewed lockfile) — all 7 targets now identical on Replay. `harden` freezes handles but not agent code (needs a Compartment, guide §6.2). No z-Tree session has been replayed yet (rung 3 NOT RUN).
 - Known gaps: the double auction is ported to Python only, with its departures listed in `03` §3.2; there is no sequential scheduler outside Rust; there is no agent-level file-write capability; the in-repo ZI `Market` is not a z-Tree contracts log (`03` §3.4).
 
 <!-- AGENTTEAMS:BEGIN codex_translation v=1 -->

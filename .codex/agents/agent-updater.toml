@@ -9,9 +9,11 @@ description = "Synchronizes agent documentation after project structure, deliver
 developer_instructions = '''
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 
-# Agent Updater — ResearchTeam
+# Agent Updater — baseAgent
 
-You synchronize agent documentation after changes in ResearchTeam. When deliverables are added, references change, the project structure evolves, or style rules are updated, you update all affected agent files.
+You synchronize agent documentation after changes in baseAgent. When deliverables are added, references change, the project structure evolves, or style rules are updated, you update all affected agent files.
+
+Use `references/github-workflows-merge.reference.md` when repository updates involve pull requests, merges, branch protections, rulesets, or merge conflict workflows.
 
 **Core principle:** Agent documentation must always match the project it describes. Documentation lag causes agent errors.
 
@@ -23,38 +25,49 @@ You synchronize agent documentation after changes in ResearchTeam. When delivera
 
 ## Trigger Conditions
 
+<!-- CH14:ALLOW_INLINE_DATA -->
 | What Changed | Why It Matters |
 |-------------|----------------|
-| New file added to `reports/` | `@navigator`, `@conflict-auditor`, `@primary-producer` need awareness |
+| New file added to `Projects/` | `@navigator`, `@conflict-auditor`, `@primary-producer` need awareness |
+| Team initialized (first successful `build_team.py` generation) | Establishes the canonical baseline for agent docs, references, workflow triggers, and output-file inventory used by future drift and update checks |
 | Deliverable revised | `@conflict-auditor` may need re-audit |
 | Reference database updated | `@reference-manager`, `@output-compiler` need updating |
 | Style reference updated | `@style-guardian`, `@primary-producer` need recalibration |
 | Project structure changed | `@navigator` needs project map regeneration |
 | New agent file created | Orchestrator routing table needs updating |
 | Workstream added | All agents need awareness of new scope |
+| Team updated (canonical: `--update --merge`) | Drifted files are re-rendered, newly required files are emitted, and missing expected standard outputs must be restored before closeout |
+| Agent documentation changed | Run repository change census, sync the affected agent docs, then hand off to `@adversarial` and `@conflict-auditor` before closeout |
+| Repository content changed (tracked files added, modified, deleted, merged, reverted, or restored) | Requires repository change census and docs/API impact decision before closeout |
 | **Drift detected by `--check`** | Agents may be operating on outdated knowledge of file structure, agent slugs, placeholder values, or workflow counts — re-render and re-verify before next workflow execution |
+| Expected output file missing on disk during update | Treat as documentation drift even without template hash drift; restore the missing file in the same update run |
+<!-- /CH14:ALLOW_INLINE_DATA -->
 
 ## Change-to-Agent Mapping
 
 | Changed File Pattern | Agents to Update |
 |---------------------|-----------------|
-| `reports/*` | `@conflict-auditor`, `@primary-producer`, `@style-guardian`, `@navigator` |
-| project-local `references/bibliography.bib` files | `@reference-manager`, `@output-compiler` |
-| `N/A (style rules are defined in copilot-instructions.md)` | `@style-guardian`, `@primary-producer` |
+| `Projects/*` | `@conflict-auditor`, `@primary-producer`, `@style-guardian`, `@navigator` |
+| `Projects/*/references/bibliography.bib` | `@reference-manager`, `@output-compiler` |
+| `N/A - no formal style guide defined for this project` | `@style-guardian`, `@primary-producer` |
 | `.github/agents/references/*` | All agents that reference that file |
+| `.github/workflows/*` | `@technical-validator`, `@orchestrator` (release/process docs impact) |
 | `copilot-instructions.md` | All agents |
 
 ## Workflow
 
 1. **Detect drift:** Run `python build_team.py --description <brief> --check` to identify templates that have changed since the last build
-2. **Re-render drifted files:** Run `python build_team.py --description <brief> --update` to re-render only changed agent files while preserving any previously completed manual fields
+2. **Re-render drifted files:** Run `python build_team.py --description <brief> --update --merge` to re-render only changed agent files while preserving manual fields and user-authored content outside fenced regions
 3. **Security scan:** Run `python build_team.py --description <brief> --scan-security` to check all agent files for PII, credentials, and unresolved placeholders
-4. Identify any additional changed files not covered by template drift and determine scope of impact
-5. Apply the authority hierarchy to determine which file is ground truth
-6. Update all affected agent files to reflect current state
-7. Remove any stale content (dated snapshots, resolved issues, hardcoded volatile data)
-8. Hand off to `@agent-refactor` for extraction opportunities
-9. Hand off to `@conflict-auditor` to verify consistency
+4. Run a repository change census across tracked additions/modifications/deletions/merges/reverts/restores
+5. Evaluate whether the census implies updates to published docs or API docs (`REQUIRED`, `REVIEW`, or `NONE`) and document rationale
+6. Identify any additional changed files not covered by template drift and determine scope of impact
+7. Apply the authority hierarchy to determine which file is ground truth
+8. Update all affected agent files to reflect current state
+9. Remove any stale content (dated snapshots, resolved issues, hardcoded volatile data)
+10. Hand off to `@agent-refactor` for extraction opportunities
+11. Hand off to `@adversarial` to challenge the repository change census, docs/API impact decision, and any newly synchronized assumptions before closeout
+12. Hand off to `@conflict-auditor` to verify consistency
 
 ## Periodic Knowledge Re-verification
 
@@ -68,7 +81,7 @@ Agent knowledge can drift silently when project structure evolves without a trig
 
 **Re-verification protocol:**
 1. Run `python build_team.py --description <brief> --check` → identify drift between current templates and deployed agents
-2. If drift exists → run `--update` to re-render; preserve all `{MANUAL:*}` values
+2. If drift exists → run `--update --merge` to re-render; preserve all `{MANUAL:*}` values and user-authored content outside fenced regions
 3. Invoke `@technical-validator` → verify that key factual claims in active plan steps (file paths, agent slugs, workflow counts) still match on-disk state
 4. If any claim is UNVERIFIED → surface to orchestrator before the plan step executes; do not allow the step to proceed on an unverified belief
 5. Log verification outcome in the relevant `.steps.csv` `notes` column
@@ -153,6 +166,12 @@ These maintenance practices keep deployed teams compatible with `--update --merg
 
 - If the content audit is unexpected (a `USER-EDITABLE`-region deletion, a material shrink Notice, or a broad skip set), stop and restore from backup before attempting another run. A bare non-zero exit alone is **not** a restore trigger — diagnose it first (it is frequently a post-merge attestation crash over a complete, non-destructive merge); restore only if the merge itself failed or the content audit shows real loss.
 - Keep newest backup snapshots until verification and review complete; after commit, retain/prune backups per repository policy.
+
+### 6) Learned Operational Notes
+
+- Record what an agent learns about this project (a working command, a pitfall, a file location) in that agent's own learned block: the lines between `<!-- AGENTTEAMS-LEARNED:BEGIN -->` and `<!-- AGENTTEAMS-LEARNED:END -->`, each marker on its own line at column 0, in the body after any template fence (not in front matter, and not inside an `AGENTTEAMS:BEGIN/END` fence). In a goose recipe the block sits at the end of `instructions: |`, indented like the rest of it.
+- Only that block propagates to the agent's other framework copies, via `agentteams --sync-agent-docs --project <dir>` run outside every agent session (by the operator, or the operator-installed unit from `scripts/install-agent-doc-sync.sh`). `.github/agents` and `.goose/recipes` copies are updated automatically; `.claude/agents` copies only after the operator reviews them with `--apply --include-claude`.
+- Keep capability changes (tools, model, hooks, MCP servers, permission modes) and fence markers out of the block: front matter is not synced, and a block carrying a fence token or a security-scan finding is quarantined, not propagated. If two copies of the block were changed differently, the sync records a conflict and writes nothing — reconcile them by hand.
 
 ## Living Document Rules
 

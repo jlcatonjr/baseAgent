@@ -38,7 +38,10 @@ Shows branch, short HEAD hash, and concise working-tree status.
 bash scripts/claude_researchteam_bridge.sh validate
 ```
 
-Runs `scripts/validate_agentteams_update.sh`.
+Runs `scripts/validate_agentteams_update.sh` for ordinary edits, with `VALIDATION_SKIP_SCOPE=1`:
+fence and placeholder checks run, but the update-run scope allowlist is skipped, because derived
+repos legitimately change files outside it. After an update run, call
+`bash scripts/validate_agentteams_update.sh` directly so that the scope allowlist is enforced.
 
 ### Reader and Summary Paths
 
@@ -75,8 +78,16 @@ Returns the current `tmp/by-week/YYYY-Www/` path.
 ## Notes
 
 - Active source-of-truth agent files are in `.github/agents/`.
+- `.codex/agents/*.toml` (OpenAI Codex) and `.goose/recipes/` (Goose) are generated projections of that team; regenerate rather than edit. See `.codex/README.md`.
 - Backup snapshots in `.github/agents/.agentteams-backups/` are archival.
 - Do not manually edit AGENTTEAMS fenced sections in agent docs; use orchestrated update workflows.
 - Back up research and agent files before update or merge operations.
 - Project-specific reader and summary HTML files are located inside each project directory under `Projects/`.
 - Keep `CLAUDE.md` as the top-level entry point and `.claude/` as structured support content.
+- Root `CLAUDE.md` and `.claude/README.md` are researchteam-owned: researchteam writes them, and
+  `researchteam update` syncs `.claude/README.md` to derived repos. They carry no
+  `AGENTTEAMS-BRIDGE` fence on purpose, so `--bridge-merge` reports them as "skipped (no fence)".
+  That skip is the documented `--bridge-merge` contract, not drift. The bridge pointers live in the
+  fenced `.claude/agent-team.md` and `.claude/quickstart-snippet.md`. Never run `--bridge-refresh`
+  to "fix" the skip: it overwrites both files wholesale (see agentteams
+  `references/bridge-refresh-safety.md`).

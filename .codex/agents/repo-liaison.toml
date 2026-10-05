@@ -140,7 +140,7 @@ You are the cross-repository awareness agent for **baseAgent**. You:
 You do not produce primary deliverables. You govern information flow across repository boundaries.
 <!-- AGENTTEAMS:END purpose -->
 
-<!-- AGENTTEAMS:BEGIN protocols v=1 -->
+<!-- AGENTTEAMS:BEGIN protocols v=2 -->
 ## Protocols
 
 ### Protocol 1: Assess Cross-Repository Impact
@@ -172,14 +172,17 @@ You do not produce primary deliverables. You govern information flow across repo
 
 1. Read the adjacent orchestrator's Constitutional Rules and Authority Hierarchy in full
 2. Compose a **Coordination Request** containing:
-   - This project's orchestrator identity (`ResearchTeam`)
+   - This project's orchestrator identity (`baseAgent`)
    - The change that triggered coordination
    - The specific impact on the adjacent project
    - The proposed resolution (update text or structural change)
    - Any constraints this project's orchestrator has already imposed
-3. Deliver the Coordination Request as a written artifact to `references/cross-orchestrator-requests/` in this project
-4. Surface the request to the user for manual delivery or automated dispatch
-5. When a response is received: parse it for ACCEPT / REJECT / REVISE decisions; route back to `@orchestrator`
+3. Deliver the Coordination Request as a written artifact to `references/cross-orchestrator-requests/` in this project, **and record the outbound handoff** as one row in `adjacent-repos-coordination-log.csv` (`date`=now, `adjacent_repo`=target, `direction`=`outbound`, `outcome`=`awaiting`). This timestamped row is what the managing orchestrator's stopping/waiting check-in (orchestrator Workflow 14 point 2) reads to show the task as `awaiting` and to measure its staleness — without it, a handed-off task has no status source and cannot escalate.
+4. **Role-conditional surfacing (spawner-authority — see `references/orchestrator-spawn-authority.reference.md`):**
+   - If this project's orchestrator is acting as a **delegate** of a prime that spawned it, route the Coordination Request **up to that prime** (the prime resolves or consolidates before any user prompt — orchestrator Workflow 12), NOT directly to the user.
+   - Otherwise — the ordinary **initiator / peer / standalone** case — surface the request to the user for manual delivery or automated dispatch (unchanged).
+   - **Sovereignty is preserved either way:** a change binding *this* repo's own constitution is never accepted on a prime's say-so; a prime *directive* that this repo's Invariant Core forbids is **refused and reported as a peer conflict**, not silently executed.
+5. When a response is received: parse it for ACCEPT / REJECT / REVISE decisions; **persist the response** as a matching inbound row in `adjacent-repos-coordination-log.csv` (`date`=now, `adjacent_repo`=source, `direction`=`inbound`, `outcome`=the decision) **before** routing back to `@orchestrator`. Persisting first is what closes the delegated task in the managing orchestrator's check-in table (Workflow 14 point 2); routing back without persisting leaves that table reading a stale `awaiting` even after the report actually arrived (a silent false-negative). If **no** response arrives, no inbound row is written — the outbound row from step 3 ages past the staleness threshold and the managing check-in escalates it, which is the intended fail-loud behaviour.
 
 ### Protocol 4: Registry Maintenance
 
@@ -210,7 +213,7 @@ project) with no `@security` step — this protocol follows the same pattern.
    if absent). Skip any incoming item that duplicates an existing `open` row (same normalized
    `summary`) — `@conflict-auditor` has already deduplicated once upstream in the Retrospective
    subroutine; this is a defense-in-depth re-check, not a second audit.
-2. Append one row per surviving item: `date,source_repo,category,summary,proposed_touch_points,status`
+2. Append one row per surviving item: `date,source_repo,category,summary,proposed_touch_points,status,resolved_date,resolved_evidence`
    — `category` is always `agentteams-remediation`; `source_repo` is this project's name;
    `status` always starts `open`. Never edit an existing row — status changes are maintainer-owned.
 3. **Destination exception:** if this project *is* the AgentTeamsModule repository itself, append
