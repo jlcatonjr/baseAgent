@@ -1,6 +1,6 @@
 > **SUPERSEDED in part, 4 Oct 2026.** Kevin answered these decisions on 3 Oct (`kevin-reply-2026-10-03-ac-g1.md`).
-> Jim then chose AC-G1b (b) after the documentation search (`jim-decision-2026-10-04-ac-g1b.md`; sent as §1 of
-> `message-to-kevin-2026-10-04-combined.md`). Several statements below are no longer current:
+> Jim then chose AC-G1b (b) after the documentation search (`jim-decision-2026-10-04-ac-g1b.md`). The notice to Kevin is §1 of
+> `message-to-kevin-2026-10-04-update.md`; the combined email that first carried it was never sent. Several statements below are no longer current:
 > - the claim that OpenAI applies no top-k or min-p truncation is withdrawn;
 > - qwen stays under the absent-sampler rule;
 > - R18 is retired;

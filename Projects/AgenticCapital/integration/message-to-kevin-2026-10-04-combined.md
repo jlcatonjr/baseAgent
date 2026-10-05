@@ -1,3 +1,6 @@
+> **NOT SENT; SUPERSEDED, 4 Oct 2026,** by `message-to-kevin-2026-10-04-update.md`. That letter carries §1 below
+> word for word, plus the rest of this email updated.
+
 **Subject:** `harness-a12-v3`: how we're proceeding (object by Tuesday 6 October); report #18 in short; WebAssembly status
 
 *Draft for Jim to send, 4 October. It combines two drafts into one email, at Jim's choice:
