@@ -10,9 +10,18 @@ NOT run on import, and NOT run live by default: the dry run (the default) prints
 reservation, the cap and what the persistent ledger has already committed, using an offline transport that refuses
 to run; it reads no key.
 
+The production pricing check (harness-a12-v4; ON by default, offline, free): the production layer's own
+`llm_runner.pricing_for` is run for every chat model of Experiment 1's roster and its reserve (`PRICING_ROSTER`) at
+core and t0, from the manifest's profiles, plus every selected manifest entry, in an isolated subprocess
+(`production_pricing_check.py`: no key, network and subprocesses refused). A refused recipe, or a roster model without
+a manifest entry at either condition, FAILS the preflight: the dry run exits 2, and `--live` aborts before the key is
+read. It closes the harness-a12-v3 gap: gemini-2.5-flash-lite passed the preflight and was then refused by
+`pricing_for` at Kevin's production screen (5 Oct 2026).
+
 Usage
 -----
     python3 experiments/harness/manifest_preflight.py --date 2026-10-02 --condition core --only llama-3.1-8b
+    python3 experiments/harness/manifest_preflight.py --pricing-check [--date 2026-10-05]
     python3 experiments/harness/manifest_preflight.py --date 2026-10-02 --condition core --probe \\
         --entries drafts.json [--control control.json] --only llama-3.3-70b qwen/qwen3-30b-a3b-instruct-2507 [--live]
 
@@ -46,6 +55,12 @@ Usage
                       (`manifest_preflight_<date>_<condition>[_probe][_<label>]`) and recorded in the evidence
                       (`label`), so a same-day re-probe does not collide with the exclusively opened evidence.
   --live              make the paid calls (default: dry run).
+  --no-pricing-check  dry run only: skip the production pricing check (refused with --live, which always runs it).
+  --pricing-check     a separate, FREE and OFFLINE mode: only the production pricing check, for the roster and the
+                      reserve at core and t0 (no key, no call, no ledger). Takes no --condition/--only and refuses
+                      every run option; with --date YYYY-MM-DD it also writes
+                      `manifest_preflight_<date>_pricing.json` + `.strings.md` to experiments/harness/evidence/,
+                      opened exclusively. Exits 0 when every recipe builds, 1 otherwise.
   --stats-for GZ      a separate, FREE mode (no paid call, no ledger): for every recorded `generation_id` in the
                       committed evidence file GZ (a `manifest_preflight_*.json.gz` in experiments/harness/evidence/),
                       GET `/api/v1/generation` again (the in-run lookup can come back 404 because the stats lag) and
@@ -167,6 +182,13 @@ DRAFT_KEYS = _ENTRY_KEYS - {"params_digest", "context_digest"}
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _LABEL = re.compile(r"[a-z0-9-]{1,24}\Z")
 _RID = itertools.count()
+# harness-a12-v4: the production pricing check (offline). The roster's chat models and the reserve: configuration v13
+# (`version`) and harness-a12-v3-repin.md step 6 (Jev, the decisions-only model, has no manifest entry).
+PRICING_CHECK = REPO / "experiments" / "harness" / "production_pricing_check.py"
+PRICING_ROSTER = ("gpt-4o-mini", "gemma-3-27b-it", "llama-3.3-70b-instruct", "gemini-2.5-flash-lite",
+                  "qwen3-30b-a3b-instruct-2507", "gpt-4.1-mini")
+PRICING_SCHEMA = "baseagent.manifest-preflight-pricing/v1"
+PRICING_TIMEOUT_S = 300
 
 
 class CapExceeded(RuntimeError):
@@ -964,6 +986,123 @@ def write_evidence(out: dict, key: Optional[str], evidence_dir: pathlib.Path) ->
         f.write(md)
 
 
+# ------------------------------------------------------------------------------------------ production pricing (free)
+def pricing_entries(manifest: dict, specs=()) -> "tuple[list, list]":
+    """The entries the pricing check prices: every PRICING_ROSTER model at core and t0, then every selected manifest
+    spec not already listed; and the roster's (model, condition) pairs that have no chat entry in the manifest."""
+    chat = [e for e in manifest.get("models", []) if isinstance(e, dict) and e.get("backend") == "chat"]
+    rows, missing, seen = [], [], set()
+    for name in PRICING_ROSTER:
+        for cond in CONDITIONS:
+            e = next((x for x in chat if x.get("model") == name and x.get("condition") == cond), None)
+            if e is None:
+                missing.append(f"{name}/{cond}")
+            else:
+                rows.append({"model": name, "condition": cond, "profile": e["profile"]})
+                seen.add((name, cond))
+    for sp in specs:
+        e = sp["entry"]
+        if sp.get("source") == "manifest" and (e["model"], e["condition"]) not in seen:
+            rows.append({"model": e["model"], "condition": e["condition"], "profile": e["profile"]})
+            seen.add((e["model"], e["condition"]))
+    return rows, missing
+
+
+def pricing_check(manifest: dict, specs=(), *, run: Callable = subprocess.run) -> dict:
+    """Runs the production layer's pricing_for over pricing_entries() in an isolated, offline subprocess
+    (production_pricing_check.py under `python -I`, cwd = the repository root, an environment with no key). Fails
+    closed: a refused recipe, a missing roster entry, a missing result or a failed subprocess makes `ok` false."""
+    entries, missing = pricing_entries(manifest, specs)
+    out = {"schema": PRICING_SCHEMA, "roster": list(PRICING_ROSTER), "conditions": list(CONDITIONS),
+           "missing": missing, "results": [], "config": None, "error": None}
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8"}
+    try:
+        r = run([sys.executable, "-I", str(PRICING_CHECK)], input=json.dumps(entries), cwd=str(REPO), env=env,
+                capture_output=True, text=True, timeout=PRICING_TIMEOUT_S)
+        if r.returncode != 0:
+            raise RuntimeError(f"exit {r.returncode}: {(r.stderr or '').strip()[-ERR_MAX_CHARS:]}")
+        got = json.loads(r.stdout)
+        out["config"], out["results"] = got["config"], got["results"]
+    except Exception as exc:                                    # noqa: BLE001  (fail-closed, reported)
+        out["error"] = f"{type(exc).__name__}: {exc}"
+    priced = {(x.get("model"), x.get("condition")) for x in out["results"]}
+    unpriced = [f"{e['model']}/{e['condition']}" for e in entries if (e["model"], e["condition"]) not in priced]
+    out["ok"] = (out["error"] is None and not missing and not unpriced
+                 and all(x.get("ok") is True for x in out["results"]))
+    if unpriced and out["error"] is None:
+        out["error"] = f"no result for {unpriced}"
+    return out
+
+
+def pricing_lines(out: dict) -> list:
+    """The pricing check's console and strings-table lines."""
+    lines = [f"production pricing check (pricing_for, offline; configuration {out.get('config')}): "
+             f"{'ok' if out['ok'] else 'FAIL'}"]
+    for x in out["results"]:
+        if x.get("ok"):
+            rc = x["recipe"]
+            lines.append(f"  ok      {x['model']}/{x['condition']}: input ${rc['input_usd_per_mtok']:.6g}/Mtok, output "
+                         f"${rc['output_usd_per_mtok']:.6g}/Mtok, max_output_tokens {rc['max_output_tokens']}, "
+                         f"input_copies {rc['input_copies']}, overhead_tokens {rc['overhead_tokens']}")
+        else:
+            lines.append(f"  REFUSED {x.get('model')}/{x.get('condition')}: {x.get('error')}")
+    for m in out["missing"]:
+        lines.append(f"  MISSING {m}: no chat entry in the manifest")
+    if out.get("error"):
+        lines.append(f"  ERROR   {out['error']}")
+    return lines
+
+
+def pricing_paths(evidence_dir: pathlib.Path, date: str):
+    return (evidence_dir / f"manifest_preflight_{date}_pricing.json",
+            evidence_dir / f"manifest_preflight_{date}_pricing.strings.md")
+
+
+def write_pricing_evidence(out: dict, date: str, evidence_dir: pathlib.Path) -> "tuple":
+    out = dict(out, date=date, offline=True, harness_head=_git_head())
+    text = json.dumps(out, sort_keys=True, indent=1, ensure_ascii=False) + "\n"
+    md = "\n".join([f"# Manifest preflight: production pricing check ({date}, offline, no call)", "",
+                     f"Harness HEAD {out['harness_head']}; roster {', '.join(PRICING_ROSTER)} at "
+                     f"{' and '.join(CONDITIONS)}.", "", "```"] + pricing_lines(out) + ["```", ""])
+    for t in (text, md):
+        if str(pathlib.Path.home()) in t:
+            raise SystemExit("ABORT: the evidence would contain a home path; nothing written")
+    paths = pricing_paths(evidence_dir, date)
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+    for p, t in zip(paths, (text, md)):
+        with open(p, "x", encoding="utf-8") as f:              # never overwrite evidence
+            f.write(t)
+    return paths
+
+
+def _git_head() -> Optional[str]:
+    r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return (r.stdout.strip() or None) if r.returncode == 0 else None
+
+
+def main_pricing(a, *, pricing: Callable) -> int:
+    """--pricing-check: the production pricing check alone (free, offline)."""
+    for flag, v in (("--condition", a.condition), ("--only", a.only), ("--probe", a.probe), ("--live", a.live),
+                    ("--entries", a.entries), ("--control", a.control), ("--label", a.label),
+                    ("--no-pricing-check", a.no_pricing_check)):
+        if v:
+            print(f"ABORT: --pricing-check takes no {flag}")
+            return 2
+    if a.date is not None and not _DATE.match(a.date):
+        print("ABORT: --date must be YYYY-MM-DD")
+        return 2
+    if a.date is not None:
+        for p in pricing_paths(EVIDENCE_DIR, a.date):
+            if p.exists():
+                print(f"ABORT: {p.name} exists; evidence is never overwritten")
+                return 2
+    out = pricing(U.load_manifest(MANIFEST))
+    print("\n".join(pricing_lines(out)))
+    if a.date is not None:
+        print(f"evidence: {', '.join(p.name for p in write_pricing_evidence(out, a.date, EVIDENCE_DIR))}")
+    return 0 if out["ok"] else 1
+
+
 # ------------------------------------------------------------------------------------------ --stats-for (free)
 STATS_SCHEMA = "baseagent.manifest-preflight-stats/v1"
 
@@ -1125,7 +1264,7 @@ def main_stats(a, *, stats_get: Optional[Callable] = None, sleep: Callable = tim
 
 # ------------------------------------------------------------------------------------------ main
 def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional[Callable] = None,
-         sleep: Callable = time.sleep) -> int:
+         sleep: Callable = time.sleep, pricing: Optional[Callable] = None) -> int:
     ap = argparse.ArgumentParser(description=f"Generic manifest preflight (hard cap <= ${CEILING_USD}). "
                                              "Dry run by default.")
     ap.add_argument("--date", help="YYYY-MM-DD: names the evidence; run seed = YYYYMMDD (required except with "
@@ -1146,12 +1285,26 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
     ap.add_argument("--env-file", default=str(REPO / ".env"),
                     help="the .env at the root of a baseAgent checkout (e.g. the main checkout's, from a worktree); "
                          "reads only the simulation key")
+    ap.add_argument("--no-pricing-check", action="store_true",
+                    help="dry run only: skip the production pricing check (refused with --live)")
+    ap.add_argument("--pricing-check", action="store_true",
+                    help="FREE, OFFLINE mode: only the production pricing check for the roster and reserve at core "
+                         "and t0; with --date, also writes manifest_preflight_<date>_pricing.{json,strings.md}")
     ap.add_argument("--stats-for", default=None, metavar="EVIDENCE_GZ",
                     help="FREE mode: re-fetch generation stats for every generation_id in this committed evidence "
                          "file and write a new <base>_stats file pair (no paid call)")
     a = ap.parse_args(argv)
+    pricing = pricing or pricing_check
     if a.stats_for is not None:
+        if a.pricing_check or a.no_pricing_check:
+            print("ABORT: --stats-for takes no pricing-check option")
+            return 2
         return main_stats(a, stats_get=stats_get, sleep=sleep)
+    if a.pricing_check:
+        return main_pricing(a, pricing=pricing)
+    if a.no_pricing_check and a.live:
+        print("ABORT: --no-pricing-check is for the dry run only; --live always runs the production pricing check")
+        return 2
     for flag, v in (("--date", a.date), ("--condition", a.condition), ("--only", a.only)):
         if v is None:
             ap.error(f"the following arguments are required: {flag}")
@@ -1199,6 +1352,14 @@ def main(argv=None, *, transport: Optional[Callable] = None, stats_get: Optional
     print(f"total worst case ${total:.8f}; cap ${cap:.6f}; ledger ({LEDGER.name}) committed so far ${have:.8f}")
     names = evidence_paths(EVIDENCE_DIR, a.date, a.condition, a.probe, label)
     print(f"evidence names (opened exclusively): {', '.join(p.name for p in names)}")
+    if a.no_pricing_check:
+        print("production pricing check: SKIPPED (--no-pricing-check; dry run only)")
+    else:
+        priced = pricing(manifest, specs)
+        print("\n".join(pricing_lines(priced)))
+        if not priced["ok"]:
+            print("ABORT: the production pricing check refused a recipe (or could not run); no key read, no call made")
+            return 2
     if not a.live:
         print("dry run: no key read, no call made (offline refusing transport); pass --live after review")
         return 0
