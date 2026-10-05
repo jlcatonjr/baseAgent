@@ -56,6 +56,7 @@ Usage
                       (`label`), so a same-day re-probe does not collide with the exclusively opened evidence.
   --live              make the paid calls (default: dry run).
   --no-pricing-check  dry run only: skip the production pricing check (refused with --live, which always runs it).
+                      Draft entries (--entries, --control) are not priced: production admits manifest entries only.
   --pricing-check     a separate, FREE and OFFLINE mode: only the production pricing check, for the roster and the
                       reserve at core and t0 (no key, no call, no ledger). Takes no --condition/--only and refuses
                       every run option; with --date YYYY-MM-DD it also writes
@@ -183,7 +184,8 @@ _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _LABEL = re.compile(r"[a-z0-9-]{1,24}\Z")
 _RID = itertools.count()
 # harness-a12-v4: the production pricing check (offline). The roster's chat models and the reserve: configuration v13
-# (`version`) and harness-a12-v3-repin.md step 6 (Jev, the decisions-only model, has no manifest entry).
+# (`version`) and harness-a12-v3-repin.md step 6 (Jev, the decisions-only model, has no manifest entry). The test suite
+# holds it equal to the manifest's chat models not annotated as excluded, and each name to the configuration's text.
 PRICING_CHECK = REPO / "experiments" / "harness" / "production_pricing_check.py"
 PRICING_ROSTER = ("gpt-4o-mini", "gemma-3-27b-it", "llama-3.3-70b-instruct", "gemini-2.5-flash-lite",
                   "qwen3-30b-a3b-instruct-2507", "gpt-4.1-mini")
@@ -1076,7 +1078,10 @@ def write_pricing_evidence(out: dict, date: str, evidence_dir: pathlib.Path) -> 
 
 
 def _git_head() -> Optional[str]:
-    r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True)
+    try:
+        r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
     return (r.stdout.strip() or None) if r.returncode == 0 else None
 
 

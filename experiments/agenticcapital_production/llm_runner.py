@@ -2203,8 +2203,10 @@ def pricing_for(profile):
     """The reservation recipe derived from the pinned endpoint's frozen snapshot and the profile (rounds 6 and 7): the
     snapshot must state both prices, each a finite, nonnegative number (an absent price is refused, never read as 0);
     every other tariff component must be one the recipe bounds (a cache or reasoning price no higher than the price
-    the recipe charges, a per-request, image, search or audio price of 0, a discount in [0, 1)) or, R28, one the sealed
-    request cannot trigger (cache writes, web search, audio, image: TARIFF_UNREACHABLE), and an unknown component is refused; the decisions-only model is priced as input-only, so its snapshot's output price must be 0;
+    the recipe charges, a per-request price of 0, an image, search or audio price of 0 when the sealed request can
+    trigger it, a discount in [0, 1)) or, R28, one the sealed request cannot trigger (cache writes, web search, audio,
+    image, audio cache: TARIFF_UNREACHABLE), and an unknown component is refused; the decisions-only model is priced
+    as input-only, so its snapshot's output price must be 0;
     the profile's maximum output tokens (none billed for the decisions-only model); the copies of the prompt the
     backend sends (two for the decisions-only model: the state and, again, the options as criteria) and an overhead."""
     from augment.backends import openrouter as OR

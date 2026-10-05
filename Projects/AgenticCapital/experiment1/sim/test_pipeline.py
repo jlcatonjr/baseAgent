@@ -6,7 +6,7 @@ witnesses as regressions: a resumed or finalized run is published from its journ
 arguments; another model or run under a recorded key is refused; a complete journal without a result is published
 by replay; the call cap and the model's call ceiling hold across restarts; the screen and the reversed-menu
 diagnostic keep every call and resume; two usable diagnostic states are not enough. Run: python3 test_pipeline.py."""
-import os, sys, json, glob, tempfile, hashlib
+import os, sys, json, glob, tempfile, hashlib, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
@@ -2004,13 +2004,16 @@ def test_v4_r28_modality_gemini_s_recipe_and_the_audio_and_image_guard():
     MP = _manifest_profiles()
     with _StandardKeys():
         for cond in ('core', 't0'):
-            gem = MP[('gemini-2.5-flash-lite', cond)]
-            rec = R.pricing_for(gem)
+            g = MP[('gemini-2.5-flash-lite', cond)]
+            rec = R.pricing_for(g)
             assert abs(rec['input_usd_per_mtok'] - 0.1) < 1e-9 and abs(rec['output_usd_per_mtok'] - 0.4) < 1e-9
-            assert rec['max_output_tokens'] == gem['max_tokens'] == 8
-            be = R.backend_for(gem)
-            sealed = (be.effective_settings()['request'], type(be).PROMPT_SHAPE)
-            assert R.request_features(*sealed, gem['slug']) == {'cache': False, 'search': False, 'modality': False}
+            assert rec['max_output_tokens'] == g['max_tokens'] == 8
+            be = R.backend_for(g)
+            assert R.request_features(be.effective_settings()['request'], type(be).PROMPT_SHAPE, g['slug']) == \
+                {'cache': False, 'search': False, 'modality': False}
+        gem = MP[('gemini-2.5-flash-lite', 'core')]               # the variants below start from the core seal
+        be = R.backend_for(gem)
+        sealed = (be.effective_settings()['request'], type(be).PROMPT_SHAPE)
     tariff = OR.endpoint_tariff(OR.load_snapshot(gem['slug']), gem['provider'])
     assert {k for k in ('audio', 'image', 'input_audio_cache') if tariff.get(k, 0) > 0} == {'audio', 'image',
                                                                                            'input_audio_cache'}
@@ -2031,7 +2034,7 @@ def test_v4_r28_modality_gemini_s_recipe_and_the_audio_and_image_guard():
             R.recipe_from_tariff(tariff, False, 8, lambda kind, f=f: f[kind])
             raise AssertionError(f'a reachable modality price was not counted: {settings}, {shape}')
         except ValueError as e:
-            assert 'audio price the reservation does not cover' in str(e), str(e)
+            assert re.search(r'a (audio|image|input_audio_cache) price the reservation does not cover', str(e)), str(e)
     # each modal component on its own: unreachable it is not bounded; reachable a nonzero price is refused, 0 accepted
     base = {'prompt': 1e-7, 'completion': 4e-7, 'discount': 0.0}
     for k in ('audio', 'image', 'input_audio_cache'):

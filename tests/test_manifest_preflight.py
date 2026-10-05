@@ -954,7 +954,8 @@ def test_pricing_check_fails_closed():
     assert not REAL_PRICING_CHECK(m, run=lambda *a, **k: _Proc(stdout="not json"))["ok"]
     gone = json.loads(json.dumps(m))
     gone["models"] = [e for e in gone["models"] if not (e["model"] == "gpt-4.1-mini" and e["condition"] == "t0")]
-    out = REAL_PRICING_CHECK(gone, run=_priced([x for x in ok if (x["model"], x["condition"]) != ("gpt-4.1-mini", "t0")]))
+    rest = [x for x in ok if (x["model"], x["condition"]) != ("gpt-4.1-mini", "t0")]
+    out = REAL_PRICING_CHECK(gone, run=_priced(rest))
     assert not out["ok"] and out["missing"] == ["gpt-4.1-mini/t0"]
 
 
@@ -995,8 +996,24 @@ def test_pricing_check_mode_writes_its_evidence_exclusively(monkeypatch, tmp_pat
     assert M.main(["--pricing-check", "--date", "2026-10-05"]) == 0
     js, md = M.pricing_paths(tmp_path, "2026-10-05")
     ev = json.loads(js.read_text())
-    assert ev["ok"] and ev["offline"] and ev["schema"] == M.PRICING_SCHEMA and "production pricing check" in md.read_text()
+    assert ev["ok"] and ev["offline"] and ev["schema"] == M.PRICING_SCHEMA
+    assert "production pricing check" in md.read_text()
     assert M.main(["--pricing-check", "--date", "2026-10-05"]) == 2                     # never overwritten
     for extra in (["--live"], ["--condition", "core"], ["--only", "gpt-4.1-mini"], ["--probe"],
                   ["--no-pricing-check"], ["--date", "5 Oct"]):
         assert M.main(["--pricing-check"] + extra) == 2, extra
+
+
+def test_the_pricing_roster_is_the_manifest_s_and_the_configuration_s():
+    """PRICING_ROSTER is not a second source of truth: it equals the manifest's chat models not annotated as excluded
+    (and gemma-3-12b has no entry), each name appears in the configuration's roster sentence, and the configuration
+    file the child reads is the one ac_sim.py names (its CONFIG_PATH line matches the child's pattern)."""
+    from experiments.harness import production_pricing_check as PPC
+    m = M.U.load_manifest(M.MANIFEST)
+    live = {e["model"] for e in m["models"] if e.get("backend") == "chat"
+            and not str(e.get("note", "")).startswith("excluded")}
+    assert live == set(M.PRICING_ROSTER)
+    cfg = PPC.config_path()
+    assert cfg.name == "experiment1_v13.json"
+    version = json.loads(cfg.read_text())["version"]
+    assert all(n in version for n in M.PRICING_ROSTER) and "gpt-4.1-mini in reserve" in version

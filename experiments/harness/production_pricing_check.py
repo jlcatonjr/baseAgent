@@ -20,6 +20,7 @@ the simulation is used by `pricing_for`. The stand-in exists only in this short-
 a call, so no paid or recorded work can run under it.
 """
 import json
+import os
 import pathlib
 import re
 import socket
@@ -29,7 +30,9 @@ import types
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SIM = REPO / "Projects" / "AgenticCapital" / "experiment1" / "sim" / "ac_sim.py"
-_CONFIG_PATH = re.compile(r"^CONFIG_PATH = os\.path\.join\(ROOT, 'config', '([A-Za-z0-9_.-]+\.json)'\)", re.M)
+# Depends on the form of ac_sim.py's CONFIG_PATH line (Kevin's file); a reformatted line fails closed (SystemExit), and
+# tests/test_manifest_preflight.py holds the line to this pattern.
+CONFIG_LINE = re.compile(r"^CONFIG_PATH = os\.path\.join\(ROOT, 'config', '([A-Za-z0-9_.-]+\.json)'\)", re.M)
 
 
 def _refuse(*_a, **_k):
@@ -41,11 +44,15 @@ def _offline() -> None:
     socket.socket.connect_ex = _refuse
     socket.create_connection = _refuse
     subprocess.Popen = _refuse
+    for name in ("system", "popen", "fork", "forkpty", "posix_spawn", "posix_spawnp", "execv", "execve", "execl",
+                 "execle", "execlp", "execlpe", "execvp", "execvpe", "spawnv", "spawnve", "spawnl", "spawnle"):
+        if hasattr(os, name):
+            setattr(os, name, _refuse)
 
 
 def config_path() -> pathlib.Path:
     """The configuration the experiment's simulation loads (its CONFIG_PATH line), read from its source."""
-    m = _CONFIG_PATH.search(SIM.read_text())
+    m = CONFIG_LINE.search(SIM.read_text())
     if not m:
         raise SystemExit(f"no CONFIG_PATH line found in {SIM}")
     return SIM.parent.parent / "config" / m.group(1)
