@@ -1,0 +1,168 @@
+{
+ "conditions": [
+  "core",
+  "t0"
+ ],
+ "config": "Projects/AgenticCapital/experiment1/config/experiment1_v13.json",
+ "date": "2026-10-05",
+ "error": null,
+ "harness_head": "e5fbb8b01ee949a57d574c569d04086c121896b9",
+ "missing": [],
+ "offline": true,
+ "ok": true,
+ "results": [
+  {
+   "condition": "core",
+   "model": "gpt-4o-mini",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.15,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.6,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "t0",
+   "model": "gpt-4o-mini",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.15,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.6,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "core",
+   "model": "gemma-3-27b-it",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.08,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.16,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "t0",
+   "model": "gemma-3-27b-it",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.08,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.16,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "core",
+   "model": "llama-3.3-70b-instruct",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.09999999999999999,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.32,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "t0",
+   "model": "llama-3.3-70b-instruct",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.09999999999999999,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.32,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "core",
+   "model": "gemini-2.5-flash-lite",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.09999999999999999,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.39999999999999997,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "t0",
+   "model": "gemini-2.5-flash-lite",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.09999999999999999,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.39999999999999997,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "core",
+   "model": "qwen3-30b-a3b-instruct-2507",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.09999999999999999,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.3,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "t0",
+   "model": "qwen3-30b-a3b-instruct-2507",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.09999999999999999,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 0.3,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "core",
+   "model": "gpt-4.1-mini",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.39999999999999997,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 1.5999999999999999,
+    "overhead_tokens": 64
+   }
+  },
+  {
+   "condition": "t0",
+   "model": "gpt-4.1-mini",
+   "ok": true,
+   "recipe": {
+    "input_copies": 1,
+    "input_usd_per_mtok": 0.39999999999999997,
+    "max_output_tokens": 8,
+    "output_usd_per_mtok": 1.5999999999999999,
+    "overhead_tokens": 64
+   }
+  }
+ ],
+ "roster": [
+  "gpt-4o-mini",
+  "gemma-3-27b-it",
+  "llama-3.3-70b-instruct",
+  "gemini-2.5-flash-lite",
+  "qwen3-30b-a3b-instruct-2507",
+  "gpt-4.1-mini"
+ ],
+ "schema": "baseagent.manifest-preflight-pricing/v1"
+}
