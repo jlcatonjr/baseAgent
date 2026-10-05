@@ -102,19 +102,3 @@ push itself still succeeds; confirm with `git ls-remote origin -h refs/heads/<br
 `git merge`/`checkout` cannot unlink files under `.claude/agents/`; create the `--no-ff` merge with
 plumbing (`git commit-tree <branch-tree> -p main -p <branch>` + `git update-ref refs/heads/main`) and
 push, which never rewrites the working tree.
-
-### Branch lifecycle after a merge (interim, 2026-10-04)
-
-Until agentteams emits `references/git-procedures.md` (requested in
-`references/handoffs/to-agentteams/branch-lifecycle-policy.md`), finish every merge with this step:
-
-4. **Delete the merged feature branch in the same session**, unless a hold applies: another author's commits; a
-   `tree/<branch>` link in a tracked file or in sent correspondence; an open PR; a live worktree; a workflow pin;
-   or another session's working branch. Confirm the tip is an ancestor of `origin/main`
-   (`git merge-base --is-ancestor`), then run `git branch -d <b>` (never `-D`) and
-   `git push origin --delete --force-with-lease=refs/heads/<b>:<full-sha> <b>`. Record the old SHA in the Output
-   Contract as `Branch disposition`.
-
-Never delete a branch that isn't an ancestor of main (patch-equivalent, squash-merged or stale-unmerged); report it
-to the operator instead. Bulk or remote deletions outside a just-merged branch need `@security` clearance (C-5). The
-full procedure and the 2026-10-04 audit are in `docs/branch-audit-2026-10-04.md`.
