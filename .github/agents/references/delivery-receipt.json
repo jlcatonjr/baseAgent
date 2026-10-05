@@ -1,10 +1,10 @@
 {
   "artifact_type": "delivery-receipt",
   "receipt_schema_version": "1.0",
-  "delivered_at": "2026-09-28T03:09:25Z",
+  "delivered_at": "2026-10-05T03:53:54Z",
   "project_name": "baseAgent",
   "framework": "copilot-vscode",
-  "manifest_fingerprint": "25b5f2c44238a83c",
+  "manifest_fingerprint": "94bbc2c9c3a6e5fa",
   "fingerprint_algo_version": 1,
   "output_dir": ".github/agents",
   "agentteams_version": "1.0.0rc7"

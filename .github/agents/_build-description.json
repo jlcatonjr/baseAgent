@@ -278,5 +278,6 @@
     "Summarise conflicting scholarly positions fairly before offering a synthesis",
     "Use clear section headings appropriate to the deliverable (research reports: Introduction, Literature Review, Analysis, Conclusion, References; specifications: Capability Model, Privilege Schema, Confinement, Language-Port Mapping, Threat Model)"
   ],
-  "conversion_pipeline": "pandoc --from markdown --to html -o output/{slug}.html"
+  "conversion_pipeline": "pandoc --from markdown --to html -o output/{slug}.html",
+  "license": "Apache-2.0"
 }

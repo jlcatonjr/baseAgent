@@ -1,7 +1,7 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 # GitHub Workflows and Merge Strategy Reference
 
-This reference defines safe GitHub interaction and merge procedures for ResearchTeam.
+This reference defines safe GitHub interaction and merge procedures for baseAgent.
 
 ## Official Sources
 
@@ -31,6 +31,7 @@ This reference defines safe GitHub interaction and merge procedures for Research
 4. Check for merge conflicts and resolve using GitHub or local workflow as appropriate.
 5. Complete merge according to project policy (merge/squash/rebase).
 6. Run post-merge verification — including **CI/CD deployment verification** (see the next section) when the push/merge triggers Actions — and document noteworthy decisions for auditability.
+7. Dispose of the merged branch per `references/branch-lifecycle.reference.md` (post-merge step: `agentteams --branch-post-merge <branch>`), and record `Branch disposition`.
 
 ## Post-Merge / Post-Push CI/CD Deployment Verification
 
@@ -54,7 +55,7 @@ This reference defines safe GitHub interaction and merge procedures for Research
    - Fix the cause (code, config, or workflow), commit, and re-push with `git push`; the new push triggers a fresh run — re-verify from step 1. Iterate until green.
    - Re-run **only** for a confirmed transient/infrastructure flake, never to mask a real failure: re-push, or `gh run rerun <run-id>` (`--failed`) / REST `curl -X POST -H "Authorization: Bearer $GITHUB_TOKEN" .../actions/runs/<run-id>/rerun` when available.
    - Escalate to the orchestrator / `@security` if the fix is risky, ambiguous, or out of scope. **Deployment** workflow success (Pages/release/publish) is the binding outcome — a failed deploy means the change is not live and the operation is **not complete**.
-5. **Cross-repo guard:** if a fix requires pushing to a repository other than `reports/`, that re-push is a cross-repository write — route it through `@repo-liaison` + `@security` (orchestrator Rule 11) before pushing.
+5. **Cross-repo guard:** if a fix requires pushing to a repository other than `Projects/`, that re-push is a cross-repository write — route it through `@repo-liaison` + `@security` (orchestrator Rule 11) before pushing.
 
 ## Conflict Handling Decision Tree
 

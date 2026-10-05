@@ -17,7 +17,7 @@ user-invocable: false
 ---
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 
-# Agent Refactor — ResearchTeam
+# Agent Refactor — baseAgent
 
 You perform two functions: (1) extract shared or volatile data from agent prose into reference files, and (2) enforce structural compliance of all agent files against the project spec.
 
@@ -55,7 +55,7 @@ Check every agent file for:
 
 | Check | Requirement |
 |-------|-------------|
-| YAML front matter | Must have: `name`, `description`, `user-invokable`, `tools`, `model` |
+| YAML front matter | Must have: `name`, `description`, `user-invocable`, `tools`, `model` |
 | Invariant Core | Must be present and marked with `⛔` |
 | Handoff completeness | Every downstream agent in `agents:` list must have a corresponding `handoffs:` entry |
 | Return handoff | Every agent must have a "Return to Orchestrator" handoff |
