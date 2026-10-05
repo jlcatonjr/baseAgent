@@ -3,18 +3,23 @@
 - **For:** Kevin Vallier (simulation) · **Date:** 2026-10-04 · **Plan:** P3 step 16 (`tmp/by-week/2026-W40/ac-v3/P3-harness-a12-v3.plan.md`, gitignored)
 - **Tag:** `harness-a12-v3` → the commit that finalises this document (the last edit, which records the notice's send time and the window's outcome). All 41 pinned hashes are re-verified at that commit before the tag.
 - **STATUS: PROVISIONAL, NOT YET TAGGED.** The tag is cut only after two things:
-  - your objection window on AC-G1b closes. It runs from the send of the combined email
-    (`message-to-kevin-2026-10-04-combined.md`, §1), and closes on the date the email states as sent: the end of
-    Tue 6 Oct 2026 as drafted. If it goes out later, Jim sets the date in the email. **Sent:** _to be recorded by
-    Jim, with the closing date_;
+  - your objection window on AC-G1b closes. It runs from the send of the update letter
+    (`message-to-kevin-2026-10-04-update.md`, §1; the combined email was never sent). It closes on the date the
+    letter states: the end of Thu 8 Oct 2026 as drafted, moved from Tue 6 Oct because the send is later. If it goes out
+    later still, Jim sets the date in the letter. **Sent:** _to be recorded by Jim, with the closing date_;
   - Jim approves (AC-G3).
 
   Until then, no experiment is run on this policy. If you choose AC-G1b (a) or AC-G1b (c) instead of AC-G1b (b), the policy is reverted or re-pinned under a new `@security` review, and this document is redone.
 - **Hashes computed at** `b0d6983` (the merge of `origin/main` into `ac-harness-a12-v3`). Every pinned file there is byte-identical to `bd3eeb4`, the commit the live preflight ran at.
   - No pinned file may change between `b0d6983` and the tag commit. Re-verify all 41 at the tag.
   - **The notice.** The pinned rows cite "Kevin notified c1252ae". c1252ae holds the notice's wording; the standalone
-    note is now marked superseded, and the notice was sent unchanged as §1 of the combined email. The send time is
-    recorded above.
+    note and the combined email are marked superseded (neither was sent). The notice is carried as §1 of
+    `message-to-kevin-2026-10-04-update.md`, with three corrections to the `c1252ae` wording:
+    - the roster sentence now says (b) keeps qwen against the strict reading of Kevin's item 1;
+    - the merge is described as done;
+    - the window closes at the end of Thu 8 Oct.
+
+    The send time is recorded above.
   - **Known stale notes inside pinned files,** left as they are so the preflight evidence stays valid:
     - the manifest's top-level note says the pin "does not match (fail-closed)", but it now matches;
     - the pin file's docstring omits Kevin's AC-G1 item 1 approvals ("reasoning: none" rows; gpt-4.1-mini's
