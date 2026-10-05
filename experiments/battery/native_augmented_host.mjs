@@ -344,12 +344,19 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
     const rl = createInterface({ input: child.stdout });
     const out = { code: null, asks: 0, accepted: 0, fallbacks: 0, malformed: 0, observerErrors: 0, metrics: {}, captures: [], endLines: 0, ...newAccuracy() };
     const notify = (name, ...a) => { const fn = observe && observe[name]; if (typeof fn !== "function") return; try { fn.apply(observe, a); } catch { out.observerErrors++; } };
+    // EPIPE hardening: the child can exit while the host awaits the backend (a crash, or wasmtime killing the guest on
+    // timeout/fuel/trap), so the next reply write fails asynchronously (EPIPE, or ERR_STREAM_DESTROYED after close).
+    // Unlistened, that 'error' event is uncaught and kills the whole cell process with no result row. Record the first
+    // error code instead (out.stdinError, set only when one occurs, so the result shape is otherwise unchanged); the
+    // run still ends on 'close' with the child's exit code, and the caller classifies the cell as failed.
+    child.stdin.on("error", (e) => { if (out.stdinError === undefined) out.stdinError = (e && e.code) || String(e); });
     rl.on("line", (line) => {
       if (line.startsWith("ASK ")) {
         // P0-MEDIATE: the whole per-line body (hardening, prompt, backend, parse, scoring, capture) is shared.
         const { idx, prompt } = mediateAskLine(line, backend, { toolMode, promptMode, capture, contentless }, out);
         notify("ask", line, prompt, idx);
-        child.stdin.write(idx + "\n");
+        if (child.stdin.writable) child.stdin.write(idx + "\n");   // a closed stdin is reported via 'error' above
+        else if (out.stdinError === undefined) out.stdinError = "stdin-closed";
       } else if (line.startsWith("END ")) {
         // stdout is the ASK channel, so a port can print more than one END line (under T0 the ports are trusted).
         // The metrics are the LAST END line's alone; out.endLines counts them (paid_cell.mjs flags > 1 as an anomaly).

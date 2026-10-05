@@ -148,7 +148,8 @@ try {
     const pre = reg.pre.map((p) => (p.includes("/") ? resolve(ROOT, p) : p));
     const r = await na.runNativeAugmented(cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
     result = { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
-               accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, endLines: r.endLines };
+               accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, endLines: r.endLines,
+               ...(r.stdinError ? { error: `host stdin ${r.stdinError} (port exit ${r.code})` } : {}) };
   }
 } catch (e) { result = { error: String(e).slice(0, 120) }; }
 
@@ -254,7 +255,7 @@ async function runCmd(spec) {
   const r = await na.runNativeAugmented(bin, argv, backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
   return { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
            accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, exitCode: r.code, endLines: r.endLines,
-           ...(r.code !== 0 ? { error: `wasm-cmd exit ${r.code}` } : {}) };
+           ...(r.code !== 0 || r.stdinError ? { error: `wasm-cmd exit ${r.code}${r.stdinError ? `; host stdin ${r.stdinError}` : ""}` } : {}) };
 }
 
 // --- wasm-inguest (model-guest component via inguest_cell.mjs; P0-HOST) ------------------------------------------------

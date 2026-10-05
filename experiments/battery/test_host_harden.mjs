@@ -3,7 +3,8 @@
 // A fake "binary" (a node one-liner) prints crafted ASK lines and records what the host writes back. Every
 // malformed or hostile line must be answered -1 with NO backend call and NO scoring, and be counted in
 // out.malformed; each valid shape the ports emit must still reach the backend. Also unit-checks
-// parseAskLine directly.
+// parseAskLine directly. Section 4: a child that exits before reading its reply (EPIPE) must resolve the run with
+// out.stdinError set, never throw an uncaught 'error' from the host.
 // Run: node experiments/battery/test_host_harden.mjs
 import { runNativeAugmented, parseAskLine, ASK_MAX_N } from "./native_augmented_host.mjs";
 
@@ -76,6 +77,24 @@ ok(r3.code === 0 && r3.asks === r.asks && r3.accepted === r.accepted && r3.fallb
   `mediation unchanged (asks=${r3.asks} accepted=${r3.accepted} fallbacks=${r3.fallbacks})`);
 ok(r3.observerErrors === lines.length + 1, `observer errors counted (${r3.observerErrors} = ${lines.length} asks + 1 end)`);
 ok(r.observerErrors === 0, "no observer -> observerErrors 0");
+
+console.log("4. EPIPE: the child exits while the host awaits the backend (wasmtime killing the guest, a crash)");
+// Before the fix the reply write raised an unhandled 'error' (EPIPE) and killed the host process with no row.
+// A slow synchronous backend (as the curl-based paid backend is) guarantees the child is gone before the write.
+const slow = (ms, reply = "0") => ({ answer: () => { const t = Date.now() + ms; while (Date.now() < t) {} return reply; } });
+const dieAfterAsk = `process.stdout.write("ASK 3\\n", () => process.exit(137));`;
+let r4, threw = null;
+try { r4 = await runNativeAugmented(process.execPath, ["-e", dieAfterAsk, "--"], slow(300)); } catch (e) { threw = e; }
+ok(!threw && r4, `run resolves, no uncaught error (${threw && threw.code})`);
+ok(r4 && r4.code === 137 && r4.asks === 1, `child exit code recorded (code=${r4 && r4.code} asks=${r4 && r4.asks})`);
+ok(r4 && r4.stdinError === "EPIPE", `stdin error classified (stdinError=${r4 && r4.stdinError})`);
+// Several ASK lines already buffered when the child dies: every reply write after the first failure is absorbed.
+const dieAfterThree = `process.stdout.write("ASK 3\\nASK 3\\nASK 3\\n", () => process.exit(0));`;
+threw = null;
+try { r4 = await runNativeAugmented(process.execPath, ["-e", dieAfterThree, "--"], slow(150)); } catch (e) { threw = e; }
+ok(!threw && r4 && r4.asks === 3 && typeof r4.stdinError === "string", `buffered asks after the child died: no crash (asks=${r4 && r4.asks} stdinError=${r4 && r4.stdinError})`);
+ok(r4 && r4.code === 0, "a child that exits 0 but never read its replies is still flagged via stdinError (code 0)");
+ok(!("stdinError" in r) && !("stdinError" in r3), "a clean run carries no stdinError (result shape unchanged)");
 
 console.log(`\n${fail === 0 ? "PASS" : "FAIL"} — ${pass} ok, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
