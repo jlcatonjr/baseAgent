@@ -8,6 +8,8 @@ name: Lean gates (mathAgents G-KERNEL, G-NAME, registries)
 #   1. added a read-only deploy key for github.com/jlcatonjr/mathAgents, with its private half stored as
 #      the repository secret MATHAGENTS_DEPLOY_KEY; and
 #   2. set the repository variable MATHAGENTS_CI to "true".
+# Reviewed against mathAgents' gates.yml by mathAgents (2026-10-05): dossier validator from the start, G-BLUEPRINT
+# guarded, actions pinned to commit SHAs.
 # Until then the job is reported as skipped, never as passed.
 #
 # Once enabled, the gates are always on here. CI has no .env, and this workflow must never set
@@ -45,6 +47,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # the dossier validator's base: the last commit with a successful run of this workflow (IA-01)
 
 concurrency:
   group: lean-gates-${{ github.ref }}
@@ -57,13 +60,13 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout (full history for the append-only checks)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5
         with:
           python-version: "3.11"
 
@@ -84,7 +87,7 @@ jobs:
         run: python -m pip install ".[proofs]"
 
       - name: Cache the Lean toolchain
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
         with:
           path: ~/.elan/toolchains
           key: elan-${{ runner.os }}-${{ hashFiles('Projects/AgenticCapital/lean/lean-toolchain') }}
@@ -119,3 +122,38 @@ jobs:
 
       - name: Preferences
         run: mathagents run preferences check
+
+      - name: G-BLUEPRINT (when a blueprint exists)
+        run: |
+          if [ -d Projects/AgenticCapital/lean/blueprint ] || [ -d Projects/AgenticCapital/blueprint ]; then
+            mathagents run check_blueprint_consistency
+          else
+            echo "no blueprint yet"
+          fi
+
+      # Runs from the start, even with no dossiers, so a verified baseline exists before the first dossier
+      # (mathAgents' advice): each run compares every commit since the last successful run with its parent.
+      - name: Dossier validator (G-FID, G-CX; every commit since the last verified one)
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # IA-01: on main, the base is the newest commit with a successful run of this workflow that is an
+          # ancestor of HEAD. With no such commit (or no API access), the walk starts at the root: slower, never weaker.
+          if [ "$EVENT" = pull_request ]; then
+            BASE="$PR_BASE"
+          else
+            BASE=""
+            for sha in $(gh api "repos/$REPO/actions/workflows/lean-gates.yml/runs?branch=main&status=success&per_page=50" \
+                --jq '.workflow_runs[].head_sha' 2>/dev/null); do
+              if git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then BASE="$sha"; break; fi
+            done
+            if [ -z "$BASE" ]; then
+              BASE="$(git rev-list --max-parents=0 HEAD | tail -n 1)"
+              echo "::warning::no successful Lean gates run found (or the runs API failed); walking every commit from the root $BASE"
+            fi
+          fi
+          echo "dossier validator base: $BASE"
+          mathagents run validate_dossier --base "$BASE"

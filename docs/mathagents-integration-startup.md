@@ -171,6 +171,7 @@ mathagents run build_name_index               # Mathlib name index, for G-NAME a
 mathagents run check_lean_bindings --assembled-only   # G-NAME on assembled dossiers
 mathagents run validate_registries
 mathagents run preferences check
+mathagents run validate_dossier --base <commit>      # dossiers since <commit> (structure, G-FID, G-AX, G-CX)
 ```
 
 `reports/kernel/` holds generated output and is gitignored. A result counts as **proved** only when its declaration
@@ -221,8 +222,11 @@ Both repositories are private, so CI needs read access to mathAgents:
 **Other rules:**
 - Keep it a non-required check unless Kevin agrees otherwise, since it runs on his Lean changes.
 - To stop it later, unset the variable.
-- The workflow pins GitHub's published SSH host key, and must never set `MATHAGENTS_ENABLED=0`: a switched-off gate
-  exits 3 and fails the job, by design.
+- The workflow pins GitHub's published SSH host key and its actions to commit SHAs. It must never set
+  `MATHAGENTS_ENABLED=0`: a switched-off gate exits 3 and fails the job, by design.
+- It also runs the dossier validator from the first run, even with no dossiers, against the last successful run, so
+  a verified baseline exists before the first dossier. That needs `actions: read`. G-BLUEPRINT runs once a
+  blueprint exists.
 
 ## 9. Troubleshooting
 
@@ -266,10 +270,21 @@ AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-d
 **Then, on a feature branch:**
 1. In `Projects/AgenticCapital/mathagents.toml`, uncomment `export_to = "../../.github/agents"`.
 2. Run `mathagents sync`, review it, then run `mathagents sync --write`.
-3. Add a `.claude/agents/<agent>.md` pointer stub for each agent. Each stub:
-   - points to its `.github/agents/<agent>.agent.md`;
-   - checks `mathagents status` first, and treats "not installed" as off.
-4. Commit.
+3. Derive the Claude and Goose forms with agentteams' interop step, as mathAgents does in
+   `scripts/refresh_agent_surfaces.sh`. Don't hand-write them. Work from a temporary copy, so nothing else is
+   touched:
+
+   ```bash
+   A="statement-formalizer fidelity-auditor proof-strategist logic-articulator tactic-planner lean-prover counterexample-hunter axiom-auditor engine-advisor"
+   T="$(mktemp -d)"; mkdir -p "$T/src"; for a in $A; do cp ".github/agents/$a.agent.md" "$T/src/"; done
+   agentteams --interop-from "$T/src" --framework claude --output "$T/claude" --yes
+   agentteams --interop-from "$T/src" --framework goose  --output "$T/goose"  --yes
+   for a in $A; do cp "$T/claude/$a.md" .claude/agents/; cp "$T/goose/$a.yaml" .goose/recipes/; done; rm -rf "$T"
+   ```
+
+4. Check that the `.claude/CLAUDE.md` rule still applies to the derived files: check `mathagents status` first, and
+   treat "not installed" as off.
+5. Commit, then update the registration block from "HELD" to live.
 
 The fold-in to the generated `@orchestrator` roster is a separate step (`agentteams --adopt-orphans --overwrite`).
 
