@@ -7,7 +7,9 @@ and the OpenRouter price list fetched to results/pricing/ (kept for reference). 
 (baseAgent 7cc1600: Projects/LLMWorkflowReliabilityABM/09-cost-estimate.md). v0.7: the roster of 30 September. v0.8:
 gemma-3-27b in the roster; the screen at both temperatures and the temperature-zero robustness cells in every chat
 model's core. v0.9: the protocol ceiling also stated with the retry allowance. v0.10: John's approval gates the pilot; the re-pin,
-the freeze and the final comparator block done. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
+the freeze and the final comparator block done. v0.11: the roster of 2 October with its reserve, priced from the
+snapshots at harness-a12-v3 (results/pricing/snapshots_20261005/, hashes checked against the re-pin manifest); the
+re-pin of 5 October (configuration v13). Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
 and results/parts_bcd_numbers.json."""
 import os, re, sys, json, gzip, math, statistics as st
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -176,16 +178,16 @@ volume_table = "\n".join(vol) + (
 
 # ---------------------------------------------------------------- prices and output tokens
 # (label, slug, pinned endpoint tag or None, output tokens per call low/high, input copies low/high, group)
-MODELS = [
-    ('llama-3.1-8b', 'meta-llama/llama-3.1-8b-instruct', 'deepinfra/fp8', (8, 8), (1, 1), 'roster'),
-    ('mistral-nemo', 'mistralai/mistral-nemo', 'deepinfra/fp8', (8, 8), (1, 1), 'roster'),
-    ('mistral-small-3.2-24b', 'mistralai/mistral-small-3.2-24b-instruct', 'deepinfra/fp8', (8, 8), (1, 1), 'roster'),
+MODELS = [                                                  # the roster of 2 October (Part A, item 17) and its reserve
     ('gemma-3-27b', 'google/gemma-3-27b-it', 'deepinfra/fp8', (8, 8), (1, 1), 'roster'),
+    ('llama-3.3-70b', 'meta-llama/llama-3.3-70b-instruct', 'deepinfra/turbo', (8, 8), (1, 1), 'roster'),
+    ('qwen3-30b-a3b', 'qwen/qwen3-30b-a3b-instruct-2507', 'nebius/fp8', (8, 8), (1, 1), 'roster'),
     ('gpt-4o-mini', 'openai/gpt-4o-mini', 'openai', (8, 8), (1, 1), 'roster'),
-    ('claude-haiku-4.5', 'anthropic/claude-haiku-4.5', 'amazon-bedrock/global', (8, 8), (1, 1), 'roster'),
+    ('gemini-2.5-flash-lite', 'google/gemini-2.5-flash-lite', 'google-ai-studio', (8, 8), (1, 1), 'roster'),
     ('jev-1.13', 'typesafe/jev-1.13', 'typesafe', (0, 0), (2, 2), 'roster'),
+    ('gpt-4.1-mini', 'openai/gpt-4.1-mini', 'openai', (8, 8), (1, 1), 'reserve'),
 ]
-SNAPDIR = os.path.join(ROOT, 'results', 'pricing', 'snapshots_20260930')
+SNAPDIR = os.path.join(ROOT, 'results', 'pricing', 'snapshots_20261005')
 
 
 def _endpoints(x):
@@ -240,10 +242,10 @@ def rng(v, jev=False):
     return f"{usd(v[0])} ({usd(v[1])})" if jev else f"{usd(v[0])} to {usd(v[1])}"
 
 
-SLOT = {'llama-3.1-8b': 'open weights, DeepInfra fp8', 'mistral-nemo': 'open weights, DeepInfra fp8',
-        'mistral-small-3.2-24b': 'open weights, DeepInfra fp8', 'gpt-4o-mini': 'small closed, OpenAI',
-        'claude-haiku-4.5': 'frontier, Amazon Bedrock', 'jev-1.13': 'decisions-only',
-        'gemma-3-27b': 'open weights, DeepInfra fp8'}
+SLOT = {'gemma-3-27b': 'open weights, DeepInfra fp8', 'llama-3.3-70b': 'open weights, DeepInfra turbo (fp8)',
+        'qwen3-30b-a3b': 'open weights, Nebius fp8', 'gpt-4o-mini': 'small closed, OpenAI',
+        'gemini-2.5-flash-lite': 'inexpensive frontier, Google AI Studio', 'jev-1.13': 'decisions-only',
+        'gpt-4.1-mini': "reserve: gemini's fallback, OpenAI"}
 rows = ["| Model | Slot and endpoint | $ per million input / output | Output tokens per call | Core, ZI-C's spread | Core, twice that | Core, every run at 3,000 calls |",
         "|---|---|---|---|---|---|---|"]
 for label, v in per.items():
@@ -253,8 +255,9 @@ for label, v in per.items():
 cost_table = "\n".join(rows)
 roster = [l for l, v in per.items() if v['group'] == 'roster']
 open_w = [l for l in roster if SLOT[l].startswith('open weights')]
-roster_names = (f"four open-weights models ({', '.join(open_w[:-1])} and {open_w[-1]}), gpt-4o-mini as the small "
-                f"closed model, claude-haiku-4.5 as the inexpensive frontier model, and jev-1.13")
+roster_names = (f"three open-weights models ({', '.join(open_w[:-1])} and {open_w[-1]}), gpt-4o-mini as the small "
+                f"closed model, gemini-2.5-flash-lite as the inexpensive frontier model, and jev-1.13, with gpt-4.1-mini "
+                f"in reserve as gemini's fallback")
 tot = lambda labs, k: sum(per[l][k][1] for l in labs)                                        # noqa: E731
 ros = ["| Models | Total, ZI-C's spread | Total, twice that | Total at the protocol ceiling | The ceiling with the 5% retry allowance | Left of $10,000 at twice that |",
        "|---|---|---|---|---|---|"]
@@ -272,15 +275,18 @@ def alloc(x):
 
 
 allocs = {l: alloc(per[l]['core2'][1]) for l in roster}
+reserve_alloc = {l: alloc(v['core2'][1]) for l, v in per.items() if v['group'] == 'reserve'}
 alloc_txt = (", ".join(f"{l} ${a:,}" for l, a in allocs.items()) + f", together ${sum(allocs.values()):,}. With the "
              f"reserve at a third of the grant (${RESERVE:,}), ${BUDGET - RESERVE - sum(allocs.values()):,.0f} stays "
              f"unallocated: a model added later, and the extensions, draw on it only after a model's pilot has measured "
              f"its real use, and each allocation is amended with a recorded reason once the pilot has measured the real "
-             f"cost")
+             f"cost. The reserve model, by the same rule: "
+             + ", ".join(f"{l} ${a:,}" for l, a in reserve_alloc.items())
+             + ", which takes gemini-2.5-flash-lite's allocation if it replaces it")
 
 # ---------------------------------------------------------------- time
-GROUPS = [("The four open-weights models (Jim measured 0.5 to 2 s for llama-3.1-8b and mistral-nemo)", 0.5, 2.0),
-          ("claude-haiku-4.5 (Jim measured 3 to 6 s); gpt-4o-mini, not yet measured, shown in the same range", 3.0, 6.0)]
+GROUPS = [("Faster models (0.5 to 2 s, the range Jim measured for llama-3.1-8b and mistral-nemo)", 0.5, 2.0),
+          ("Slower models (3 to 6 s, the range Jim measured for claude-haiku-4.5)", 3.0, 6.0)]
 
 
 def hours(calls, L, C):
@@ -306,21 +312,26 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Snapshots for the roster, backend fixes at the source, sealed backends, later hardening | Jim | delivered 30 September and 1 October (main) |",
        "| Red-team round 8 | Kevin, Claude | held (30 September) |",
        "| Production layer moved into the harness and converged | Jim | done 30 September and 1 October |",
-       "| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: before the pilot |",
+       "| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: before the pilot (expected 5 October) |",
        "| Robustness labels and the decisions-only argmax check in the analysis | Claude | done 1 October (v3.0) |",
        "| C5's nested robustness rule; the argmax check fails closed | Claude | done 2 October (v3.1) |",
        "| Tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | done 2 October |",
        "| Re-pin to harness-a12-v2, configuration v12, control runs rerun | Claude | done 2 October |",
-       "| Runs in parallel (D1) | Jim | from the providers' rate limits |",
        "| Analysis hash recorded; final comparator block | Claude | done 2 October |",
+       "| Screens of the roster of 30 September (four models excluded); exploratory screens; the roster of 2 October | Kevin, Claude, Jim | done 2 October |",
+       "| The harness-a12-v3 decisions (AC-G1, AC-G1b) | Kevin, Jim | made 3 to 5 October |",
+       "| Tag harness-a12-v3 with the new models' snapshots, the reasoning check and the failure labels | Jim | done 5 October |",
+       "| Re-pin to harness-a12-v3, configuration v13, control runs rerun, analysis frozen again, final comparator block | Claude | done 5 October |",
+       "| Jim's remaining work before the runs | Jim | under way (5 October) |",
+       "| Runs in parallel (D1) | Jim | from the providers' rate limits |",
        "| Screens at both temperatures, per model | Kevin, Claude | hours of machine time (D1) |",
        "| Pilot and plan, per model, after John's approval | Kevin, Claude | hours of machine time (D1) |",
        "| Confirmatory runs and diagnostics, per model | Kevin, Claude | D1 |",
        "| Replays and analysis | Claude | under a day |",
-       "| Paper | John | John's estimate |"]
+       "| Method paper, then the results paper | John | John's estimate |"]
 calendar_table = "\n".join(cal)
 
-subs = dict(DATE='2026-10-02', RETRY_PCT=f'{round(100 * RETRY)}%', PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
+subs = dict(DATE='2026-10-05', RETRY_PCT=f'{round(100 * RETRY)}%', PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
             JEV_CHECKED=f"{jev_prompts:,}", OVER_U=f"{ls_u[0]} of {ls_u[1]:,} ({100 * ls_u[0] / ls_u[1]:.1f}%)",
             OVER_FG=f"{fg[0]} of {fg[1]} ({100 * fg[0] / fg[1]:.0f}%)", MAX_CORE_C=f"{max_core_c:,}",
             OVER_CAP=f"{over_cap[0]} of {over_cap[1]}",
@@ -339,6 +350,7 @@ json.dump(dict(core1=core1, core2=core2, ceiling=core_ceiling, core1_chat=core1c
                ceiling_chat=core_ceiling_c, t0=dict(cells=T0, calls=t0_calls, tokens=t0_tok, screen=t0_screen),
                sizes1=sizes1, sizes2=sizes2, per_model=per,
                extensions=dict(calls=ext_calls, tokens=ext_tok), allocations=allocs, reserve=RESERVE,
+               reserve_model_allocations=reserve_alloc,
                jev=dict(prompts_checked=jev_prompts, misread=jev_bad, over4000_LS_U=ls_u, over4000_finer_grid=fg,
                         over4000_capped=over_cap, max_core_constrained=max_core_c,
                         max_chars=maxchars), screen_tokens=screen_tok),
