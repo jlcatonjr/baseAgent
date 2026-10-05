@@ -37,4 +37,7 @@ Three options were set out:
 ## Notice to Kevin
 `note-to-kevin-2026-10-03-documentation.md` (main `c1252ae`, wording `4872608`), a draft for Jim to send. The window
 closes at the end of Tuesday 6 October 2026, or later if the note is sent later; the window runs from the send.
+**Update (4 Oct, late):** neither that note nor the combined email that replaced it was sent. The notice is §1 of
+`message-to-kevin-2026-10-04-update.md`. Its window now closes at the end of Thursday 8 October 2026; it runs from
+the send.
 **Sent:** _to be confirmed by Jim (date and time)._
