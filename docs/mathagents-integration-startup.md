@@ -1,7 +1,7 @@
 # Starting up baseAgent and its mathAgents integration on another machine
 
 **For:** anyone setting up baseAgent on a new machine (Jim on the Mac, Kevin, John). It covers both the
-mathAgents proof gates and how to switch them off. **Last checked:** 2026-10-05, on Linux, with mathagents 0.2.0
+mathAgents proof gates and how to switch them off. **Last checked:** 2026-10-05, on Linux, with mathagents 0.2.1
 and Lean v4.32.1.
 
 ## 1. What you're setting up, and what's optional
@@ -71,7 +71,8 @@ another version is Kevin's decision and a separate, reviewed change.
    pip install -e .             # without them
    ```
 
-   - The `proofs` extra pins `mathagents` to commit `3959c55`, the v0.2.0 release commit on mathAgents' `main`.
+   - The `proofs` extra pins `mathagents` to commit `ec704b5`, tagged `v0.2.1`. A commit is pinned, not the tag,
+     because a tag can be moved.
    - If pip reports `Permission denied (publickey)` or `Repository not found`, your SSH key can't read the private
      mathAgents repo (§9).
 4. **Install elan,** if it's missing. Use the official installer, the same pinned version baseAgent's CI uses.
@@ -177,7 +178,14 @@ mathagents run validate_dossier --base <commit>      # dossiers since <commit> (
 `reports/kernel/` holds generated output and is gitignored. A result counts as **proved** only when its declaration
 is `proved` in the G-KERNEL report.
 
-**First run on this setup (2026-10-05, Lean v4.32.1):**
+**Current results (2026-10-05, mathagents v0.2.1, Lean v4.32.1):**
+- G-KERNEL **PASS**: 661 declarations audited (411 theorems, 238 definitions, 12 structure types); 230 theorems in
+  source; proved 661, open 0, failed 0.
+- Since v0.2.1 the report also lists structure types, so citations such as `[Lean: ZIT.Env]` can resolve under
+  G-NAME.
+- The name index, registries, preferences, G-NAME and the dossier validator all **PASS** (no dossiers yet).
+
+**First run (same day, mathagents v0.2.0):**
 - G-KERNEL **PASS**: 649 declarations audited, 230 theorems in source; proved 649, open 0, failed 0; axioms within the
   three standard ones. It took about 80 s with a warm Mathlib cache.
 - The name index has 464,060 names.
@@ -191,7 +199,7 @@ Expect the same on a fresh machine. Anything else is a finding to report, not a 
 |---|---|---|
 | `pyproject.toml`, the `proofs` extra | the pinned `mathagents` version | only in an upgrade (§10) |
 | `mathagents.toml` (repository root) | a pointer to the instance | no |
-| `Projects/AgenticCapital/mathagents.toml` | instance settings: agent export (held), team name, excluded agents | rarely |
+| `Projects/AgenticCapital/mathagents.toml` | instance settings: agent export (held), team name, declaration namespace (`ZIT`), excluded agents | rarely |
 | `Projects/AgenticCapital/mathagents.lock.json` | sha256 of every vendored file (and of exported agents, once there are any) | no, `mathagents sync` maintains it |
 | `Projects/AgenticCapital/references/{schemas/, object-logics.json, prover-engines.json}`, `docs/charter/03-decisions.md`, `docs/kernel-gate.md` | contract files vendored from the harness | **no** (a local edit becomes a sync conflict) |
 | `Projects/AgenticCapital/references/{preferences.toml, axiom-allowlist.json}` | the instance's own settings, seeded once | yes, deliberately |
@@ -263,7 +271,7 @@ The signing key is in macOS Keychain, so this happens on the Mac:
 AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-decision-key -w)" \
   python scripts/append_signed_decision.py --requesting-agent security --verdict PASS \
     --action "mathAgents Phase 5: export nine pipeline agents (edit/execute grants) into .github/agents" \
-    --conditions "mathagents pinned 3959c55; interpretation-advisor and lean-informalization excluded" \
+    --conditions "mathagents pinned v0.2.1 (ec704b5); interpretation-advisor and lean-informalization excluded" \
     --conditions-verified yes
 ```
 

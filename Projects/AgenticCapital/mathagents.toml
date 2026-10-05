@@ -11,6 +11,8 @@ created_with = "0.2.0"
 #                                       Jim's signed decision (docs/mathagents-integration-startup.md §11)
 # the team name in the agents' `name:` lines (default: mathAgents)
 team = "baseAgent"
+# the agents' declaration namespace: baseAgent's Lean lives in namespace ZIT, not AgenticCapital (v0.2.1, b2)
+namespace = "ZIT"
 # agents not to export, e.g. one the consumer already maintains
 # baseAgent keeps its own interpretation-advisor (generated) and lean-informalization (canonical here; mathAgents
 # copied it from baseAgent). Phase 0 decisions 2 and 3, 2026-10-05.

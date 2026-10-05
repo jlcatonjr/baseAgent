@@ -295,7 +295,7 @@ decides departures*.
 ### mathAgents proof pipeline (`mathagents` module; gates live, agents held)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to commit `3959c55`, the v0.2.0 release commit). It provides the Lean gates
+  extra in `pyproject.toml`, pinned to commit `ec704b5`, tagged `v0.2.1`). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
 - **Agents: HELD.** The nine pipeline agents carry edit and execute grants: `@statement-formalizer`,
