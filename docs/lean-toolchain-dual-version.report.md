@@ -358,6 +358,6 @@ docs track master, so it treats the pinned source as the authority. v0.2.3 also 
   locally), which helps the hosted CI runner (see PR #24).
 - **Historical texts kept as they are.** These record what was true on v4.32.1 and still say so:
   - the `*_MANIFEST.md` referee records and `lean/README.md`'s dated referee line;
-  - `docs/lean-companion.tex`;
+  - `Projects/AgenticCapital/docs/lean-companion.tex`;
   - charter D9 (vendored);
   - this report's earlier sections.

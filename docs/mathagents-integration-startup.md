@@ -18,7 +18,7 @@ It comes from the private `mathagents` package, pinned in `pyproject.toml` (the 
 
 **The nine pipeline agents are live on Copilot and Claude** (§11), under Jim's signed decision of 2026-10-05. These
 are `@statement-formalizer`, `@lean-prover` and the rest of the dossier pipeline. Goose and Codex copies are
-deferred. For which Lean version they must work to, see `.github/agents/references/lean-version-governance.reference.md`.
+generated (v0.2.5) but not operational; see the mathAgents block in `.claude/CLAUDE.md`. For which Lean version they must work to, see `.github/agents/references/lean-version-governance.reference.md`.
 
 **If you don't want it,** you have two choices:
 - skip the `proofs` extra entirely (§3, step 3);

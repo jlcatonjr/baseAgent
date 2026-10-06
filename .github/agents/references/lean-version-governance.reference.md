@@ -43,7 +43,7 @@ replaces the hand-written rule set of 2026-10-05 (git history keeps the old text
   - this file's pin line;
   - an addendum to `docs/lean-toolchain-dual-version.report.md`.
   Dated records are kept as they are: the `*_MANIFEST.md` files, the README's referee lines and
-  `docs/lean-companion.tex`.
+  `Projects/AgenticCapital/docs/lean-companion.tex`.
 - **Coverage:**
   - Claude sessions are pointed here by `.claude/CLAUDE.md`, and Copilot sessions by rule 11 of
     `.github/copilot-instructions.md`.

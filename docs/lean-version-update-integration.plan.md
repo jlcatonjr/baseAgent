@@ -65,7 +65,7 @@ The work happens upstream, in mathAgents. baseAgent only checks that it has been
      changes in the agents' grants (as of 2026-10-05, `feat/agent-conformance-lean-version` drops `agent` from six pipeline agents,
      and D38 on `feat/researcher-agents` removes `edit`, leaving the orchestrator to write). Plan the reference and the step assignments to match.
   6. **H6 status.** An H6 item counts as shipped only once it is in the tag baseAgent pins and has been re-rendered
-     here. Until "G-KERNEL checks the version that ran" ships, the R5 manual check stays mandatory.
+     here. "G-KERNEL checks the version that ran" shipped in v0.2.4 (LV1); the R5 manual check is now a cross-check.
 - **Exit:** a mathAgents tag that verifies the target, or a recorded finding. A finding blocks kind C.
 
 ### Phase 2: Pin move and agent-text check (kind B)
@@ -77,9 +77,9 @@ The work happens upstream, in mathAgents. baseAgent only checks that it has been
      - `pip install -e ".[proofs]"`;
      - `mathagents sync`, review the dry run, then `mathagents sync --write`;
      - run `mathagents doctor`, which §10 doesn't list.
-  2. **Re-derive the Claude copies.** Regenerate the nine agents' `.claude/agents/` copies from the synced
-     `.github/agents/` files with `agentteams --interop-from`, as in startup guide §11, step 3. The Claude form
-     only: Goose and Codex stay deferred (`.claude/CLAUDE.md`).
+  2. **The agent copies.** Since v0.2.3, `mathagents sync --write` renders and locks every configured surface
+     (`[agents] surfaces`; Claude, Goose and Codex since v0.2.5). Never derive them by hand. Goose and Codex are
+     generated but not operational (`.claude/CLAUDE.md`).
   3. **Re-run G-KERNEL on the instance's current, unchanged version** (`@axiom-auditor`). This shows the new
      harness still works on the current pin. Apply R5: `toolchain_pin` and `lean_version` must agree.
   4. **Scan for version text.** Since mathagents v0.2.4, `mathagents doctor` warns about any Lean version in an
