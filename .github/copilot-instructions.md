@@ -176,13 +176,11 @@ ordering, including where operator instructions and read content sit:
     `.github/agents/references/lean-version-governance.reference.md`.
     - Read the pin from three files in `Projects/AgenticCapital/lean/`: the Lean release from `lean-toolchain`,
       the Mathlib tag from the `rev` in `lakefile.toml`, and the Mathlib commit from `lake-manifest.json`. The
-      tag must equal the manifest's `inputRev` (the reference's P1–P3). A version written in an agent file, a guide or memory is never the pin. That includes
-      `@lean-prover`'s "v4.34.1" note, which describes mathAgents' own repository; baseAgent's instance is on
-      v4.32.1.
+      tag must equal the manifest's `inputRev` (the reference's P1–P3). A version written in an agent file, a guide or memory is never the pin; baseAgent's
+      instance is on v4.32.1.
     - Look up Mathlib names only in the pinned checkout or the pinned name index, never in the master-tracking
-      online docs. For Lean documentation, use `mathagents run lean_docs` once the pinned mathAgents ships it.
-      Until then, use `https://lean-lang.org/doc/reference/<version>/` for the pinned release, or `<X.Y>.0` if
-      that page doesn't exist.
+      online docs. For Lean documentation, use `mathagents run lean_docs` (pinned mathagents v0.2.3), which
+      gives the versioned manual for the pinned release.
     - Cite a G-KERNEL result only if its `toolchain_pin` and `lean_version` both match the pin, it isn't
       `dirty`, and the pin hasn't changed since the run (the reference's R5).
     - Stamp the pin on what you write.
