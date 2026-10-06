@@ -330,6 +330,14 @@ decides departures*.
 - **Instance:** `Projects/AgenticCapital`. The repository-root `mathagents.toml` points at it.
   - Gates: `mathagents run <gate>`. Health: `mathagents doctor`.
   - **The Lean toolchain stays at v4.32.1.** A bump is Kevin's decision and a separate, reviewed change.
+  - **Lean version rules:** `.github/agents/references/lean-version-governance.reference.md`.
+    - Read the version from `Projects/AgenticCapital/lean/lean-toolchain` and the Mathlib `rev`, never from prose.
+    - Look up Mathlib only in the pinned copy.
+    - Cite a G-KERNEL result only if its `toolchain_pin` and `lean_version` both match the current pin.
+    - Stamp the pin on what you write.
+    - Never switch or change the toolchain outside an authorised bump.
+    - Background: `docs/lean-toolchain-dual-version.report.md`.
+    - Each new version: `docs/lean-version-update-integration.plan.md`.
 - **Existing results.** Kevin's ZIT theorems get G-KERNEL and G-NAME only. The full dossier pipeline applies to new
   results and to any existing theorems Kevin names.
 - **Rules (from mathAgents' style rules):**
