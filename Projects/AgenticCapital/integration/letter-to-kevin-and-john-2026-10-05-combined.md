@@ -1,4 +1,4 @@
-**Subject:** `harness-a12-v4` is cut (gemini's R28 fix): please re-pin. Thanks for v13; the proof pipeline is ready to use; four scoring questions
+**Subject:** `harness-a12-v4` is cut (gemini's R28 fix): please re-pin. Thanks for v13; four scoring questions; a note on the proof tools (nothing for you to do)
 
 *Draft for Jim to send. Strip this block before sending.*
 - *This letter merges and replaces two drafts:*
@@ -13,6 +13,8 @@
 - *Check before sending:*
   - ***§5, the battery figures:** neither draft's numbers are current. Fill in the R1-min progress and spend, or cut
     to "under way; I'll reconcile when it ends".*
+  - ***§4 is deliberately for information only:** mathAgents is optional for Kevin and John, and maintained by Jim
+    (Jim, 6 October). Keep any edits in that spirit.*
   - ***§4, CI:** baseAgent PR #18 (adopting v0.2.3) has its CI re-running. Two runs of the Lean gate (20:45 UTC on 5
     October and 02:03 UTC on 6 October) were killed partway, with no error from our code. If the re-run passes,
     say v0.2.3 is adopted. If not, keep the wording as it is.*
@@ -24,9 +26,9 @@ Hi Kevin and John,
   proposed, and adds a preflight check that would have caught this. Please re-pin to v4 (configuration v14) and
   screen every model again.
 - **Thank you for v13** (§2). It's merged, and every cell mean is unchanged.
-- **John:** spec v3.2 is ready to review now (§3), and please accept the mathAgents invitation (§4).
-- **The mathAgents proof pipeline is ready to use locally** (§4). Today's red CI marks were GitHub's doing, not our
-  code.
+- **John:** spec v3.2 is ready to review now (§3).
+- **The proof tools (mathAgents) are optional, and they're mine to maintain** (§4). Neither of you needs to adopt,
+  install or manage anything. Today's red CI marks were GitHub's doing, not our code.
 - **Four short questions on scoring decision accuracy** are in a separate note (§6).
 
 ## 1. gemini and R28: done, in `harness-a12-v4`
@@ -79,53 +81,39 @@ Part A v3.2 and Parts B–D v0.11 are under `Projects/AgenticCapital/experiment1
   mark those changes.
 - **Then start the method paper,** as agreed.
 
-## 4. The proof pipeline (mathAgents): ready to use
+## 4. The proof tools (mathAgents): optional, and on my side
 
-**Go ahead and use it locally.** You don't need to wait for GitHub.
+**For information only: nothing here asks anything of you.** mathAgents is a set of proof-checking tools I've added
+to baseAgent. I maintain them, and the integration with them. You don't need to adopt, install or manage mathAgents,
+and your work doesn't depend on it. Kevin, you can keep working on AgenticCapital in Lean exactly as you do now.
 
-**The nine pipeline agents joined baseAgent's team on 5 October,** under my signed decision with its conditions
-verified. They are `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`,
-`@tactic-planner`, `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and `@engine-advisor`.
-- **Kevin's existing theorems are untouched.** They get only the kernel check and the name checks, as he asked. The
-  pipeline is for new results.
+**What it does, on my side:**
+- **It checks Kevin's existing theorems,** with only the kernel check and the name checks, as he asked. It never
+  edits them.
+- **CI is advisory.** It checks Lean changes but never blocks a merge.
+- **The pipeline is for new results,** and only if we decide to use it for them.
+
+**If you're curious:**
+- **The agents.** The nine pipeline agents joined baseAgent's team on 5 October, under my signed decision.
 - **People make the decisions.** No agent writes a fidelity approval, an axiom approval or a counterexample verdict.
-  baseAgent keeps mathAgents' "kernel-as-judge" override switched off.
-- **The orchestrator runs every stage.** The agents don't hand work to each other directly.
-- **They run on Copilot and Claude.** The latest mathAgents release (v0.2.3) can also produce Goose and Codex copies
-  scoped to each agent's tools, but we're staying on Copilot and Claude for now.
+- **The agents always work to the project's pinned Lean version.** On 5 October I added rules that make every agent
+  read the version from `lean/lean-toolchain` and never change it.
+- **Kevin, the Lean version stays your decision.** If you ever want a bump, tell me, and I'll handle the mechanics:
+  a trial on a copy, a check that no statement's meaning changed, and every check passing before the merge.
 
-**The agents always work to the project's pinned Lean version.** On 5 October I added rules for any agent that
-touches Lean:
-- read the version from `lean/lean-toolchain`, never from a document or from memory;
-- look up Mathlib only in the pinned copy;
-- trust a kernel-check result only if it ran on the pinned version;
-- never change the version.
+**Today's red CI marks:**
+- **The morning:** a billing limit, now fixed.
+- **From about 19:10 UTC:** a GitHub incident that cancelled or killed jobs before they finished.
+- **No check found a fault.** The same checks pass on my machine: on 6 October at 01:42 UTC, all 661 declarations
+  were proved on Lean v4.32.1.
 
-Kevin, a version bump stays your decision. When you want one, `docs/lean-version-update-integration.plan.md` lays out
-the steps: a trial on a copy, a check that no statement's meaning changed, and every check passing before the merge.
-I've also asked mathAgents to build these checks into its own tools.
+**If you ever want to use it yourself,** the setup guide is `docs/mathagents-integration-startup.md` in baseAgent,
+and the repository access is there:
+- Kevin, as `selfreferencing`;
+- John, an invitation for `jsschuler`, to accept or ignore as you like.
 
-**CI, and today's red marks.** CI is advisory: it checks every Lean change but never blocks a merge.
-- **5 October, morning:** a billing limit stopped all jobs. It's fixed.
-- **From about 19:10 UTC:** a GitHub incident in assigning runners cancelled or killed jobs before they finished.
-- A cancelled or killed job checks nothing and changes nothing. The same checks pass locally: on 6 October at 01:42
-  UTC the kernel check proved all 661 declarations on Lean v4.32.1, with none open.
-- mathAgents' own CI fix for that outage is merged.
-
-**Getting set up:**
-- **Guide:** `docs/mathagents-integration-startup.md` in baseAgent.
-- **Run the checks** with `mathagents run …` (§6 of the guide).
-- **To switch the pipeline off** on your own machine, put `MATHAGENTS_ENABLED=0` in your `.env`. That never affects
-  CI.
-- **John:** I've invited you to the mathAgents repository as `jsschuler`, with the same access as Kevin. Please accept
-  the GitHub invitation.
-- **Kevin:** you already have access as `selfreferencing`.
-
-**Changes to mathAgents** go on a branch with a pull request, and merge only once CI is green. If CI is down, wait, or
-ask me: I can run it on a fallback runner on my machine.
-
-**If you use Codex in mathAgents:** it runs a short self-check at the start of each session. If the check produces a
-note, either under `references/agentteams-feedback/` or on screen, commit it or send it to me.
+You can also switch it off on your own machine with `MATHAGENTS_ENABLED=0` in your `.env`. Either way, any change to
+mathAgents itself goes through me.
 
 ## 5. The battery (John, for the porting work)
 
@@ -159,10 +147,10 @@ paper.
 
 1. **Kevin:** re-pin to `harness-a12-v4` (v14) and screen every model again. Whether to finish the v3 screens is up
    to you.
-2. **John:** review and approve spec v3.2, and accept the mathAgents invitation.
+2. **John:** review and approve spec v3.2.
 3. **Both:** a line on each of the four scoring questions. There's no deadline, but Q1 decides whether the Schelling
    blocks are rerun.
-4. **Either of you:** tell me if a check fails on your machine, or if anything here is unclear.
+4. **Either of you:** tell me if anything here is unclear.
 
 Best,
 Jim
