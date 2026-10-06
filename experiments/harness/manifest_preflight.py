@@ -114,7 +114,7 @@ unreported. It is an upper bound on the v3 halt, not the halt itself: the real c
 only after consulting the manifest's `reasoning_reporting` table first (a provider whose row says it does not report
 the count is not halted for its absence).
 Model checks (reported in the summary; they never halt the run): `model_exact` -- the reported model equals the
-slug EXACTLY -- only for the slugs in `STRICT_MODEL` (#19-R3: qwen must be `qwen/qwen3-30b-a3b-instruct-2507`); for
+slug EXACTLY -- only for the slugs in `STRICT_MODEL` (#19-R3: qwen, now excluded, must be `qwen/qwen3-30b-a3b-instruct-2507`); for
 every other slug `model_reported` (status `info`) lists the reported names beside the slug and the snapshot's
 `model_id`s; the reported provider equals the snapshot `provider_name`; for a profile that sends reasoning off,
 `reasoning_tokens == 0` and `reasoning_present` false on every call (#19-R2); the new meta fields are present.
@@ -183,12 +183,13 @@ DRAFT_KEYS = _ENTRY_KEYS - {"params_digest", "context_digest"}
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _LABEL = re.compile(r"[a-z0-9-]{1,24}\Z")
 _RID = itertools.count()
-# harness-a12-v4: the production pricing check (offline). The roster's chat models and the reserve: configuration v13
-# (`version`) and harness-a12-v3-repin.md step 6 (Jev, the decisions-only model, has no manifest entry). The test suite
-# holds it equal to the manifest's chat models not annotated as excluded, and each name to the configuration's text.
+# harness-a12-v4: the production pricing check (offline). The roster's chat models and the reserve: the configuration's
+# `version` (v14 at harness-a12-v4; v15 at harness-a12-v5) and harness-a12-v3-repin.md step 6 (Jev, the decisions-only
+# model, has no manifest entry). The test suite holds it equal to the manifest's chat models not annotated as excluded,
+# and each name to the configuration's text.
 PRICING_CHECK = REPO / "experiments" / "harness" / "production_pricing_check.py"
 PRICING_ROSTER = ("gpt-4o-mini", "gemma-3-27b-it", "llama-3.3-70b-instruct", "gemini-2.5-flash-lite",
-                  "qwen3-30b-a3b-instruct-2507", "gpt-4.1-mini")
+                  "gpt-4.1-mini")   # harness-a12-v5: qwen3-30b-a3b-instruct-2507 left the roster (excluded, 6 Oct 2026)
 PRICING_SCHEMA = "baseagent.manifest-preflight-pricing/v1"
 PRICING_TIMEOUT_S = 300
 
