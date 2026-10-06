@@ -82,12 +82,10 @@ The work happens upstream, in mathAgents. baseAgent only checks that it has been
      only: Goose and Codex stay deferred (`.claude/CLAUDE.md`).
   3. **Re-run G-KERNEL on the instance's current, unchanged version** (`@axiom-auditor`). This shows the new
      harness still works on the current pin. Apply R5: `toolchain_pin` and `lean_version` must agree.
-  4. **Scan for version text** (`@technical-validator`, Grep tool). Search `.github/agents` and `.claude/agents`
-     for `v4\.[0-9]+\.[0-9]+`. For each hit that names a version other than the pin and isn't clearly about the
-     harness, Jim or `@primary-producer`:
-     - logs it in the reference's "Known misleading texts";
-     - files it upstream (R9);
-     - never hand-edits it.
+  4. **Scan for version text.** Since mathagents v0.2.4, `mathagents doctor` warns about any Lean version in an
+     exported agent or vendored doc that isn't the pin (a line marked `<!-- harness-pin -->` is exempt).
+     `@technical-validator` reads the warnings. For each one, Jim or `@primary-producer` files it upstream (R9) and
+     never hand-edits it.
   5. **Retire fixed rows.** For an H6 item now shipped in the pinned tag, remove its "Known misleading texts" row.
 - **Exit:**
   - `doctor` passes;
@@ -97,8 +95,10 @@ The work happens upstream, in mathAgents. baseAgent only checks that it has been
 
 ### Phase 3: Instance trial (kind C)
 
-The steps follow mathAgents' upgrade wave (its `docs/lean-toolchain-upgrade.md` §3). They run from a mathAgents
-checkout, because the wheel doesn't ship the tools.
+The steps follow mathAgents' upgrade wave (its `docs/lean-toolchain-upgrade.md` §3). Since v0.2.4 the tools ship in
+the wheel as `mathagents bump {trial,statement-types,statement-drift}`, so no mathAgents checkout is needed.
+`bump trial` refuses a `--to` inside the instance or its repository. The script names below are what those
+subcommands run.
 
 | Step | Who | Action |
 |---|---|---|
@@ -133,8 +133,9 @@ merge.
 
 - **Who:** `@primary-producer` edits; `@technical-validator` checks each change against disk.
 - **Steps:**
-  1. **Version register** (in the reference): update the row for each version whose status changed, with
-     evidence.
+  1. **Version register:** the harness publishes it (`references/verified-toolchains.json`; `mathagents status`
+     shows the pin against it). If a new version was verified here, send the evidence upstream so mathAgents can
+     add an entry. Record the instance's own adoption in the report addendum.
   2. **Version texts** (kind C), via R10's list:
      - the startup guide;
      - `STATUS.md`;

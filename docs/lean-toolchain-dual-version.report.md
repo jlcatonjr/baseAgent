@@ -302,3 +302,39 @@ docs track master, so it treats the pinned source as the authority. v0.2.3 also 
   - G-KERNEL PASS: 661 proved, both version fields 4.32.1;
   - `lean_docs` resolves 4.32.1 and Mathlib `520045a`.
 - **Still open upstream:** LV1, LV2, LV5–LV11, and the vendored-rules and per-agent-pointer parts of LV3.
+
+## Addendum, 2026-10-06 (later): the instance moves to Lean v4.34.1
+
+- **The decision.** Kevin decided the timing (D9): Jim relayed it and confirmed it on 2026-10-06
+  (`Projects/AgenticCapital/integration/kevin-decision-2026-10-06-lean-4.34.1.md`). The bump ran as kind C of
+  `docs/lean-version-update-integration.plan.md`, after the mathagents v0.2.5 adoption (kind B, `8c952d4`).
+- **The trial (steps 3.1–3.4).** mathagents-06 ran it on copies only, in its own scratchpad, under harness v0.2.4:
+  - **Build:** OK, with one proof-local patch, the 2026-10-04 line at `ZITCallAuction.lean:1005`.
+  - **G-KERNEL:** 661 of 661 proved on v4.34.1.
+  - **Statement types:** 249 statements on each side, 0 changed, removed or added.
+  - **Drift screen:** finished. 188 constants: 20 changed (attribute and reducibility hints; `Bool.not` and
+    `Bool.and` rewritten via `Bool.rec` with the same truth tables), 4 unknown, 164 unchanged. None changes meaning.
+- **Step 3.5 (G-FID re-approval) was vacuous.** `Projects/AgenticCapital/reports/dossiers/` holds no dossiers, so no
+  approval existed to re-approve. It is recorded, not skipped.
+- **On the bump branch, under v0.2.5** (`0f8ca7f`, in a scratch environment):
+  - **The pin:** `lean_pin` reports "known and consistent" (P1–P4 all v4.34.1, Mathlib `d13f23b`), and `status`
+    reports "pin v4.34.1: verified".
+  - **Health:** `doctor` PASS.
+  - **G-KERNEL:** PASS, 661 of 661 proved, 0 findings, `toolchain_pin` and `lean_version` both 4.34.1.
+  - **The other gates:** name index 473,806 names; G-NAME and the dossier validator PASS (0 dossiers).
+- **Compared with the v4.32.1 report:**
+  - the same 661 declarations, all proved;
+  - the same axioms: {propext, Classical.choice, Quot.sound};
+  - four `statement_fingerprint` changes: `ZIT.marketL0TradeCount`, `ZIT.marketL3TradeCount`,
+    `ZIT.witnessL0TradeCount` and `ZIT.witnessL3TradeCount`.
+- **Why those fingerprints changed.** All four depend on `ZIT.Ω3 := Finset.univ`. Its `Fintype (Fin (3+1))` instance
+  now resolves to the canonical `Fin.fintype` rather than through Mathlib's `SimplexCategory` instance. `Fintype`
+  is a subsingleton, so the set is the same, and the four statements' elaborated types are identical. No G-FID
+  approval keyed to those fingerprints existed.
+- **Disk.** The v4.34.1 Mathlib packages are about 4.4 GB smaller than v4.32.1's (7.6 GB against 12 GB, measured
+  locally), which helps the hosted CI runner (see PR #24).
+- **Historical texts kept as they are.** These record what was true on v4.32.1 and still say so:
+  - the `*_MANIFEST.md` referee records and `lean/README.md`'s dated referee line;
+  - `docs/lean-companion.tex`;
+  - charter D9 (vendored);
+  - this report's earlier sections.

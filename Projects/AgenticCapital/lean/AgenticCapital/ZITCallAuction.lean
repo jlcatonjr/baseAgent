@@ -1002,7 +1002,8 @@ private theorem settled_order_spread (env : MarketEnv) (draw : DrawScheme env nG
       (List.zip (buyerOrdersDesc env draw P s) (sellerOrdersAsc env draw P s))[i]'(by
         exact hi.trans_le (List.length_take_le' _ _)) = p := by
     unfold settledOrders at hget
-    simpa only [List.getElem_take] using hget
+    -- v4.34.1: `simpa only [List.getElem_take] using hget` no longer fires on this term
+    rw [← hget]; exact (List.getElem_take).symm
   have hpair : pairAt B A i = (p.1.quote, p.2.quote) := by
     rw [pairAt_eq_getElem B A hiz]
     simp only [bookPairs, B, A, round_bids_desc_eq, round_asks_asc_eq,
