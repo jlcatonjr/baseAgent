@@ -311,6 +311,9 @@ decides departures*.
   - **Goose and Codex are generated but not operational.** Don't use the pipeline there until that surface's
     orchestrator carries the D39 duties below (`@security`, 2026-10-06). The Goose orchestrator has no notes
     region yet.
+    - **Even then** (Jim, 2026-10-06): Codex has no `codex_workspace_write` opt-ins, so all nine stay `read-only`.
+      Goose runs only under the `exclusive` OS sandbox profile, a requirement rather than advice, until
+      agentteams_readfs ships, because Goose's `tree` and `shell` reach outside the workspace even with `analyze` off.
   - **Never hand-edit these files.** Since v0.2.2 an `AGENTTEAMS-LEARNED` block is allowed. It is left out of the lock
     digest, carried into a re-render, and screened against agentteams' policy denylist; every other byte is still
     checked, and `doctor` runs in CI.
