@@ -305,6 +305,40 @@ AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-d
 
 The fold-in to the generated `@orchestrator` roster is a separate step (`agentteams --adopt-orphans --overwrite`).
 
+**Orchestrator mediation (operator directive, 2026-10-05).** `@orchestrator` dispatches every pipeline stage and
+holds the team's write authority. The agents don't chain to one another. Any team that uses them includes the
+orchestrator, and where none exists you instantiate an agentteams team first. The rule lives in the
+`.claude/CLAUDE.md` mathAgents block and in both orchestrator files' Project-Specific Notes. Until the fold-in, the
+pipeline runs on the Claude surface, with the top-level session as orchestrator. The fold-in widens the
+orchestrator's `agents:` grant, so it needs a signed decision first. Run it on the Mac, with agentteams 1.0.0rc8
+active:
+
+```bash
+AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-decision-key -w)" \
+  python scripts/append_signed_decision.py --requesting-agent security --verdict "CONDITIONAL PASS" \
+    --action "Fold the nine mathAgents pipeline agents into the generated @orchestrator roster (agents: only) via agentteams --adopt-orphans --overwrite" \
+    --conditions "agentteams 1.0.0rc8; run in a scratch copy, never in place; only orchestrator.agent.md front matter agents: list is carried over; Project-Specific Notes untouched; mathagents doctor PASS after" \
+    --conditions-verified no
+# --overwrite re-renders EVERY generated agent file in full, which would wipe their Project-Specific Notes.
+# So never run it in place. Run it in a scratch copy, then carry over only the orchestrator's front matter:
+T="$(mktemp -d)"; cp -R .github/agents "$T/agents"
+agentteams --description brief.json --output "$T/agents" --adopt-orphans --overwrite --yes
+fm() { awk '/^---$/{n++} {print} n==2{exit}' "$1"; }   # the front matter, both --- lines included
+diff <(fm .github/agents/orchestrator.agent.md) <(fm "$T/agents/orchestrator.agent.md")
+# Review: the only change should be the nine added to agents: (adoption adds no handoffs:). Apply just that list
+# by hand, then run mathagents doctor.
+rm -rf "$T"
+```
+
+`.claude/agents/orchestrator.md` has its own Claude-specific routing section in its Project-Specific Notes. If
+you re-derive that copy, carry the section over, as was done for `@lean-informalization` in `9dcabb9`.
+
+Before running these, check the active toolchain. The interpreter checked on 2026-10-05 (`/opt/anaconda3`) had
+agentteams 1.0.0rc6 and no `mathagents`; Phase 5 used rc8.
+
+The upstream fixes are requested in `references/handoffs/to-mathagents/2026-10-05-orchestrator-mediation.md`. They
+cover the agents' peer `agents:` entries and an export that refuses a target without an orchestrator.
+
 **Other rules:**
 - No agent ever writes a G-FID approval, a G-AX record or a G-CX verdict. Those are human decisions.
 - The gates themselves add no agent authority. They were cleared by `@security` on 2026-10-05 and recorded as
