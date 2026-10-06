@@ -44,7 +44,7 @@
     }
   },
   "provenance": {
-    "commit": "0ab4991680321ea8c1148eae7c445f9afc9a3a0a",
+    "commit": "b02ffcb45c768f170249aaf8e8dc561bd295ac11",
     "dirtyFiles": [],
     "node": "v23.7.0",
     "platform": "darwin-arm64",
@@ -93,10 +93,10 @@
       "native_sha256": null
     },
     "host": {
-      "experiments/battery/compare_inguest_wasmtime.mjs": "31955b215551f9f6be6ce9fda436f68773e4d2be994008282749f8b908d6bbb9",
+      "experiments/battery/compare_inguest_wasmtime.mjs": "299a047c193e096a1410ef42b9881742df9057eb5a250b3a1b88818221343e21",
       "experiments/battery/wasmtime_cmd_runner.mjs": "bb9e2ed67fac0dc9852e53416f780cd0341f775a2d427116b1d4e2de78964cba",
-      "experiments/battery/native_augmented_host.mjs": "2234b94156087a52abcbd96fd9ba032ae323dbd5abadc8822e73f4445ef04643",
-      "experiments/battery/compare_common.mjs": "7356c02a419042055ee388f0c49ac083ffabe9e696e786de4d845e0de256bfb2"
+      "experiments/battery/native_augmented_host.mjs": "4348a41fcd1b8305722da58c1a82ecc0fa669c7623291b8bd08dc3f621e80238",
+      "experiments/battery/compare_common.mjs": "7e8188ca1e66ae7fde91f29f5be9d4a282faaa24c34b36a10a653a53f347a2a9"
     },
     "artifacts": {
       "js/schelling": {
@@ -284,7 +284,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29495
+      "ms": 19741
     },
     {
       "lang": "js",
@@ -314,7 +314,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29970
+      "ms": 19739
     },
     {
       "lang": "js",
@@ -343,7 +343,7 @@
         "perturbedEnd": "END seg0=0.486541 segF=0.914471",
         "differs": true
       },
-      "ms": 30919
+      "ms": 20277
     },
     {
       "lang": "js",
@@ -373,7 +373,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29271
+      "ms": 19648
     },
     {
       "lang": "js",
@@ -403,7 +403,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29426
+      "ms": 18958
     },
     {
       "lang": "js",
@@ -432,7 +432,7 @@
         "perturbedEnd": "END seg0=0.487098 segF=0.923899",
         "differs": true
       },
-      "ms": 27159
+      "ms": 18648
     },
     {
       "lang": "js",
@@ -462,7 +462,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29043
+      "ms": 19503
     },
     {
       "lang": "js",
@@ -492,7 +492,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29416
+      "ms": 19681
     },
     {
       "lang": "js",
@@ -521,7 +521,7 @@
         "perturbedEnd": "END seg0=0.509530 segF=0.932497",
         "differs": true
       },
-      "ms": 29102
+      "ms": 19892
     },
     {
       "lang": "js",
@@ -551,7 +551,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 28861
+      "ms": 19395
     },
     {
       "lang": "js",
@@ -581,7 +581,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 30166
+      "ms": 20089
     },
     {
       "lang": "js",
@@ -610,7 +610,7 @@
         "perturbedEnd": "END seg0=0.506834 segF=0.912846",
         "differs": true
       },
-      "ms": 29079
+      "ms": 19784
     },
     {
       "lang": "js",
@@ -640,7 +640,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29206
+      "ms": 19579
     },
     {
       "lang": "js",
@@ -670,7 +670,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 28940
+      "ms": 19408
     },
     {
       "lang": "js",
@@ -699,7 +699,7 @@
         "perturbedEnd": "END seg0=0.494350 segF=0.914312",
         "differs": true
       },
-      "ms": 28534
+      "ms": 18972
     },
     {
       "lang": "js",
@@ -729,7 +729,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29311
+      "ms": 19731
     },
     {
       "lang": "js",
@@ -759,7 +759,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32838
+      "ms": 20744
     },
     {
       "lang": "js",
@@ -788,7 +788,7 @@
         "perturbedEnd": "END seg0=0.507778 segF=0.907373",
         "differs": true
       },
-      "ms": 27636
+      "ms": 18189
     },
     {
       "lang": "js",
@@ -818,7 +818,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37443
+      "ms": 21886
     },
     {
       "lang": "js",
@@ -848,7 +848,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 33290
+      "ms": 20150
     },
     {
       "lang": "js",
@@ -877,7 +877,7 @@
         "perturbedEnd": "END seg0=0.489798 segF=0.926743",
         "differs": true
       },
-      "ms": 35170
+      "ms": 19404
     },
     {
       "lang": "js",
@@ -907,7 +907,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36634
+      "ms": 20890
     },
     {
       "lang": "js",
@@ -937,7 +937,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35648
+      "ms": 20488
     },
     {
       "lang": "js",
@@ -966,7 +966,7 @@
         "perturbedEnd": "END seg0=0.505544 segF=0.928489",
         "differs": true
       },
-      "ms": 35963
+      "ms": 20694
     },
     {
       "lang": "js",
@@ -996,7 +996,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36329
+      "ms": 20922
     },
     {
       "lang": "js",
@@ -1026,7 +1026,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35562
+      "ms": 20809
     },
     {
       "lang": "js",
@@ -1055,7 +1055,7 @@
         "perturbedEnd": "END seg0=0.497168 segF=0.920532",
         "differs": true
       },
-      "ms": 32823
+      "ms": 19449
     },
     {
       "lang": "js",
@@ -1085,7 +1085,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35322
+      "ms": 20371
     },
     {
       "lang": "js",
@@ -1115,7 +1115,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 34624
+      "ms": 19750
     },
     {
       "lang": "js",
@@ -1144,7 +1144,7 @@
         "perturbedEnd": "END seg0=0.482973 segF=0.928391",
         "differs": true
       },
-      "ms": 35027
+      "ms": 20928
     },
     {
       "lang": "js",
@@ -1174,7 +1174,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21219
+      "ms": 12284
     },
     {
       "lang": "js",
@@ -1204,7 +1204,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 24016
+      "ms": 13280
     },
     {
       "lang": "js",
@@ -1233,7 +1233,7 @@
         "perturbedEnd": "END population=158 gini=0.360002",
         "differs": true
       },
-      "ms": 16210
+      "ms": 10118
     },
     {
       "lang": "js",
@@ -1263,7 +1263,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 20841
+      "ms": 12245
     },
     {
       "lang": "js",
@@ -1293,7 +1293,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 23069
+      "ms": 13251
     },
     {
       "lang": "js",
@@ -1322,7 +1322,7 @@
         "perturbedEnd": "END population=166 gini=0.359664",
         "differs": true
       },
-      "ms": 15242
+      "ms": 9926
     },
     {
       "lang": "js",
@@ -1352,7 +1352,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18433
+      "ms": 11376
     },
     {
       "lang": "js",
@@ -1382,7 +1382,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 24572
+      "ms": 12672
     },
     {
       "lang": "js",
@@ -1411,7 +1411,7 @@
         "perturbedEnd": "END population=166 gini=0.369879",
         "differs": true
       },
-      "ms": 26260
+      "ms": 12038
     },
     {
       "lang": "js",
@@ -1441,7 +1441,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 17965
+      "ms": 11482
     },
     {
       "lang": "js",
@@ -1471,7 +1471,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 23410
+      "ms": 12484
     },
     {
       "lang": "js",
@@ -1500,7 +1500,7 @@
         "perturbedEnd": "END population=147 gini=0.363067",
         "differs": true
       },
-      "ms": 25963
+      "ms": 12043
     },
     {
       "lang": "js",
@@ -1530,7 +1530,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29198
+      "ms": 14814
     },
     {
       "lang": "js",
@@ -1560,7 +1560,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 28975
+      "ms": 13253
     },
     {
       "lang": "js",
@@ -1589,7 +1589,7 @@
         "perturbedEnd": "END population=153 gini=0.357510",
         "differs": true
       },
-      "ms": 21129
+      "ms": 11860
     },
     {
       "lang": "js",
@@ -1619,7 +1619,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 28530
+      "ms": 14550
     },
     {
       "lang": "js",
@@ -1649,7 +1649,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 27832
+      "ms": 12804
     },
     {
       "lang": "js",
@@ -1678,7 +1678,7 @@
         "perturbedEnd": "END population=153 gini=0.364022",
         "differs": true
       },
-      "ms": 23780
+      "ms": 12265
     },
     {
       "lang": "js",
@@ -1708,7 +1708,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 27319
+      "ms": 14684
     },
     {
       "lang": "js",
@@ -1738,7 +1738,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 28271
+      "ms": 12866
     },
     {
       "lang": "js",
@@ -1767,7 +1767,7 @@
         "perturbedEnd": "END population=141 gini=0.421743",
         "differs": true
       },
-      "ms": 21122
+      "ms": 11818
     },
     {
       "lang": "js",
@@ -1797,7 +1797,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29347
+      "ms": 14574
     },
     {
       "lang": "js",
@@ -1827,7 +1827,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 30187
+      "ms": 13306
     },
     {
       "lang": "js",
@@ -1856,7 +1856,7 @@
         "perturbedEnd": "END population=170 gini=0.364488",
         "differs": true
       },
-      "ms": 23743
+      "ms": 13848
     },
     {
       "lang": "js",
@@ -1886,7 +1886,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32399
+      "ms": 14526
     },
     {
       "lang": "js",
@@ -1916,7 +1916,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 28276
+      "ms": 13882
     },
     {
       "lang": "js",
@@ -1945,7 +1945,7 @@
         "perturbedEnd": "END population=164 gini=0.371133",
         "differs": true
       },
-      "ms": 26336
+      "ms": 16125
     },
     {
       "lang": "js",
@@ -1975,7 +1975,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 31980
+      "ms": 14961
     },
     {
       "lang": "js",
@@ -2005,7 +2005,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 27842
+      "ms": 13749
     },
     {
       "lang": "js",
@@ -2034,7 +2034,7 @@
         "perturbedEnd": "END population=147 gini=0.369291",
         "differs": true
       },
-      "ms": 26690
+      "ms": 15785
     },
     {
       "lang": "js",
@@ -2064,7 +2064,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 52463
+      "ms": 33556
     },
     {
       "lang": "js",
@@ -2094,7 +2094,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 102209
+      "ms": 61602
     },
     {
       "lang": "js",
@@ -2123,7 +2123,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.536842 efficiency=0.892000 trades=9.500000",
         "differs": true
       },
-      "ms": 59760
+      "ms": 37273
     },
     {
       "lang": "js",
@@ -2153,7 +2153,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 51666
+      "ms": 33637
     },
     {
       "lang": "js",
@@ -2183,7 +2183,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 101132
+      "ms": 61088
     },
     {
       "lang": "js",
@@ -2212,7 +2212,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.268041 efficiency=0.880000 trades=9.700000",
         "differs": true
       },
-      "ms": 60019
+      "ms": 38024
     },
     {
       "lang": "js",
@@ -2242,7 +2242,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 50824
+      "ms": 33199
     },
     {
       "lang": "js",
@@ -2272,7 +2272,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 99695
+      "ms": 60715
     },
     {
       "lang": "js",
@@ -2301,7 +2301,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.760638 efficiency=0.897000 trades=9.400000",
         "differs": true
       },
-      "ms": 58689
+      "ms": 37238
     },
     {
       "lang": "js",
@@ -2331,7 +2331,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 49610
+      "ms": 32203
     },
     {
       "lang": "js",
@@ -2361,7 +2361,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 96737
+      "ms": 59851
     },
     {
       "lang": "js",
@@ -2390,7 +2390,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=100.305263 efficiency=0.897750 trades=9.500000",
         "differs": true
       },
-      "ms": 60514
+      "ms": 41322
     },
     {
       "lang": "js",
@@ -2420,7 +2420,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 55065
+      "ms": 31773
     },
     {
       "lang": "js",
@@ -2450,7 +2450,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 94708
+      "ms": 60280
     },
     {
       "lang": "js",
@@ -2479,7 +2479,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=104.248603 efficiency=0.869500 trades=8.950000",
         "differs": true
       },
-      "ms": 61647
+      "ms": 40752
     },
     {
       "lang": "js",
@@ -2509,7 +2509,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 55143
+      "ms": 32090
     },
     {
       "lang": "js",
@@ -2539,7 +2539,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 95238
+      "ms": 60144
     },
     {
       "lang": "js",
@@ -2568,7 +2568,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.200528 efficiency=0.892000 trades=9.475000",
         "differs": true
       },
-      "ms": 61844
+      "ms": 42465
     },
     {
       "lang": "js",
@@ -2598,7 +2598,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 50654
+      "ms": 39657
     },
     {
       "lang": "js",
@@ -2628,7 +2628,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 79853
+      "ms": 67224
     },
     {
       "lang": "js",
@@ -2657,7 +2657,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.903394 efficiency=0.911500 trades=9.575000",
         "differs": true
       },
-      "ms": 45899
+      "ms": 41406
     },
     {
       "lang": "js",
@@ -2687,7 +2687,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 48370
+      "ms": 39120
     },
     {
       "lang": "js",
@@ -2717,7 +2717,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 77603
+      "ms": 66007
     },
     {
       "lang": "js",
@@ -2746,7 +2746,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.731959 efficiency=0.894750 trades=9.700000",
         "differs": true
       },
-      "ms": 44141
+      "ms": 39587
     },
     {
       "lang": "js",
@@ -2776,7 +2776,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 45195
+      "ms": 37348
     },
     {
       "lang": "js",
@@ -2806,7 +2806,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 77565
+      "ms": 65567
     },
     {
       "lang": "js",
@@ -2835,7 +2835,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.083333 efficiency=0.859000 trades=9.000000",
         "differs": true
       },
-      "ms": 44837
+      "ms": 39858
     },
     {
       "lang": "js",
@@ -2865,7 +2865,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 44578
+      "ms": 35347
     },
     {
       "lang": "js",
@@ -2895,7 +2895,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 77696
+      "ms": 65164
     },
     {
       "lang": "js",
@@ -2924,7 +2924,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.628571 efficiency=0.900750 trades=9.625000",
         "differs": true
       },
-      "ms": 43269
+      "ms": 38388
     },
     {
       "lang": "endojs",
@@ -2954,7 +2954,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 40356
+      "ms": 32901
     },
     {
       "lang": "endojs",
@@ -2984,7 +2984,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37318
+      "ms": 30972
     },
     {
       "lang": "endojs",
@@ -3013,7 +3013,7 @@
         "perturbedEnd": "END seg0=0.486541 segF=0.914471",
         "differs": true
       },
-      "ms": 36319
+      "ms": 31966
     },
     {
       "lang": "endojs",
@@ -3043,7 +3043,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 39670
+      "ms": 32250
     },
     {
       "lang": "endojs",
@@ -3073,7 +3073,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37240
+      "ms": 30653
     },
     {
       "lang": "endojs",
@@ -3102,7 +3102,7 @@
         "perturbedEnd": "END seg0=0.487098 segF=0.923899",
         "differs": true
       },
-      "ms": 34419
+      "ms": 30251
     },
     {
       "lang": "endojs",
@@ -3132,7 +3132,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 38377
+      "ms": 34626
     },
     {
       "lang": "endojs",
@@ -3162,7 +3162,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 30576
+      "ms": 30599
     },
     {
       "lang": "endojs",
@@ -3191,7 +3191,7 @@
         "perturbedEnd": "END seg0=0.509530 segF=0.932497",
         "differs": true
       },
-      "ms": 31711
+      "ms": 31263
     },
     {
       "lang": "endojs",
@@ -3221,7 +3221,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36855
+      "ms": 33394
     },
     {
       "lang": "endojs",
@@ -3251,7 +3251,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 31731
+      "ms": 31767
     },
     {
       "lang": "endojs",
@@ -3280,7 +3280,7 @@
         "perturbedEnd": "END seg0=0.506834 segF=0.912846",
         "differs": true
       },
-      "ms": 31597
+      "ms": 31208
     },
     {
       "lang": "endojs",
@@ -3310,7 +3310,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 34807
+      "ms": 33318
     },
     {
       "lang": "endojs",
@@ -3340,7 +3340,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 31441
+      "ms": 31372
     },
     {
       "lang": "endojs",
@@ -3369,7 +3369,7 @@
         "perturbedEnd": "END seg0=0.494350 segF=0.914312",
         "differs": true
       },
-      "ms": 30999
+      "ms": 30462
     },
     {
       "lang": "endojs",
@@ -3399,7 +3399,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 31489
+      "ms": 32136
     },
     {
       "lang": "endojs",
@@ -3429,7 +3429,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32205
+      "ms": 31927
     },
     {
       "lang": "endojs",
@@ -3458,7 +3458,7 @@
         "perturbedEnd": "END seg0=0.507778 segF=0.907373",
         "differs": true
       },
-      "ms": 31350
+      "ms": 30872
     },
     {
       "lang": "endojs",
@@ -3488,7 +3488,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32216
+      "ms": 32186
     },
     {
       "lang": "endojs",
@@ -3518,7 +3518,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 31241
+      "ms": 31086
     },
     {
       "lang": "endojs",
@@ -3547,7 +3547,7 @@
         "perturbedEnd": "END seg0=0.489798 segF=0.926743",
         "differs": true
       },
-      "ms": 30784
+      "ms": 30983
     },
     {
       "lang": "endojs",
@@ -3577,7 +3577,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 30986
+      "ms": 30913
     },
     {
       "lang": "endojs",
@@ -3607,7 +3607,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 31496
+      "ms": 31199
     },
     {
       "lang": "endojs",
@@ -3636,7 +3636,7 @@
         "perturbedEnd": "END seg0=0.505544 segF=0.928489",
         "differs": true
       },
-      "ms": 31694
+      "ms": 31308
     },
     {
       "lang": "endojs",
@@ -3666,7 +3666,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 30285
+      "ms": 31849
     },
     {
       "lang": "endojs",
@@ -3696,7 +3696,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32883
+      "ms": 35534
     },
     {
       "lang": "endojs",
@@ -3725,7 +3725,7 @@
         "perturbedEnd": "END seg0=0.497168 segF=0.920532",
         "differs": true
       },
-      "ms": 33829
+      "ms": 35863
     },
     {
       "lang": "endojs",
@@ -3755,7 +3755,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 29932
+      "ms": 31695
     },
     {
       "lang": "endojs",
@@ -3785,7 +3785,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32048
+      "ms": 34469
     },
     {
       "lang": "endojs",
@@ -3814,7 +3814,7 @@
         "perturbedEnd": "END seg0=0.482973 segF=0.928391",
         "differs": true
       },
-      "ms": 35329
+      "ms": 36476
     },
     {
       "lang": "endojs",
@@ -3844,7 +3844,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 19019
+      "ms": 20918
     },
     {
       "lang": "endojs",
@@ -3874,7 +3874,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 15959
+      "ms": 17981
     },
     {
       "lang": "endojs",
@@ -3903,7 +3903,7 @@
         "perturbedEnd": "END population=158 gini=0.360002",
         "differs": true
       },
-      "ms": 16999
+      "ms": 20166
     },
     {
       "lang": "endojs",
@@ -3933,7 +3933,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 19906
+      "ms": 22113
     },
     {
       "lang": "endojs",
@@ -3963,7 +3963,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 15886
+      "ms": 17628
     },
     {
       "lang": "endojs",
@@ -3992,7 +3992,7 @@
         "perturbedEnd": "END population=166 gini=0.359664",
         "differs": true
       },
-      "ms": 17000
+      "ms": 20274
     },
     {
       "lang": "endojs",
@@ -4022,7 +4022,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18945
+      "ms": 21876
     },
     {
       "lang": "endojs",
@@ -4052,7 +4052,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 15253
+      "ms": 17606
     },
     {
       "lang": "endojs",
@@ -4081,7 +4081,7 @@
         "perturbedEnd": "END population=166 gini=0.369879",
         "differs": true
       },
-      "ms": 16771
+      "ms": 20220
     },
     {
       "lang": "endojs",
@@ -4111,7 +4111,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 19487
+      "ms": 22140
     },
     {
       "lang": "endojs",
@@ -4141,7 +4141,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 15550
+      "ms": 17440
     },
     {
       "lang": "endojs",
@@ -4170,7 +4170,7 @@
         "perturbedEnd": "END population=147 gini=0.363067",
         "differs": true
       },
-      "ms": 18143
+      "ms": 18698
     },
     {
       "lang": "endojs",
@@ -4200,7 +4200,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21109
+      "ms": 21441
     },
     {
       "lang": "endojs",
@@ -4230,7 +4230,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18093
+      "ms": 15884
     },
     {
       "lang": "endojs",
@@ -4259,7 +4259,7 @@
         "perturbedEnd": "END population=153 gini=0.357510",
         "differs": true
       },
-      "ms": 17236
+      "ms": 17735
     },
     {
       "lang": "endojs",
@@ -4289,7 +4289,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 20729
+      "ms": 19371
     },
     {
       "lang": "endojs",
@@ -4319,7 +4319,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 16242
+      "ms": 15565
     },
     {
       "lang": "endojs",
@@ -4348,7 +4348,7 @@
         "perturbedEnd": "END population=153 gini=0.364022",
         "differs": true
       },
-      "ms": 17626
+      "ms": 18211
     },
     {
       "lang": "endojs",
@@ -4378,7 +4378,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 20907
+      "ms": 19529
     },
     {
       "lang": "endojs",
@@ -4408,7 +4408,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 15520
+      "ms": 15574
     },
     {
       "lang": "endojs",
@@ -4437,7 +4437,7 @@
         "perturbedEnd": "END population=141 gini=0.421743",
         "differs": true
       },
-      "ms": 16888
+      "ms": 18433
     },
     {
       "lang": "endojs",
@@ -4467,7 +4467,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21243
+      "ms": 19607
     },
     {
       "lang": "endojs",
@@ -4497,7 +4497,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 16742
+      "ms": 17054
     },
     {
       "lang": "endojs",
@@ -4526,7 +4526,7 @@
         "perturbedEnd": "END population=170 gini=0.364488",
         "differs": true
       },
-      "ms": 19217
+      "ms": 19606
     },
     {
       "lang": "endojs",
@@ -4556,7 +4556,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22344
+      "ms": 25289
     },
     {
       "lang": "endojs",
@@ -4586,7 +4586,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 17797
+      "ms": 18085
     },
     {
       "lang": "endojs",
@@ -4615,7 +4615,7 @@
         "perturbedEnd": "END population=164 gini=0.371133",
         "differs": true
       },
-      "ms": 15880
+      "ms": 16430
     },
     {
       "lang": "endojs",
@@ -4645,7 +4645,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22294
+      "ms": 24994
     },
     {
       "lang": "endojs",
@@ -4675,7 +4675,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 17410
+      "ms": 18229
     },
     {
       "lang": "endojs",
@@ -4704,7 +4704,7 @@
         "perturbedEnd": "END population=147 gini=0.369291",
         "differs": true
       },
-      "ms": 15842
+      "ms": 15964
     },
     {
       "lang": "endojs",
@@ -4734,7 +4734,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 46092
+      "ms": 48361
     },
     {
       "lang": "endojs",
@@ -4764,7 +4764,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 84184
+      "ms": 83475
     },
     {
       "lang": "endojs",
@@ -4793,7 +4793,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.536842 efficiency=0.892000 trades=9.500000",
         "differs": true
       },
-      "ms": 49707
+      "ms": 45699
     },
     {
       "lang": "endojs",
@@ -4823,7 +4823,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 46586
+      "ms": 46778
     },
     {
       "lang": "endojs",
@@ -4853,7 +4853,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 82384
+      "ms": 81255
     },
     {
       "lang": "endojs",
@@ -4882,7 +4882,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.268041 efficiency=0.880000 trades=9.700000",
         "differs": true
       },
-      "ms": 57029
+      "ms": 48763
     },
     {
       "lang": "endojs",
@@ -4912,7 +4912,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 46330
+      "ms": 46386
     },
     {
       "lang": "endojs",
@@ -4942,7 +4942,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 82163
+      "ms": 80122
     },
     {
       "lang": "endojs",
@@ -4971,7 +4971,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.760638 efficiency=0.897000 trades=9.400000",
         "differs": true
       },
-      "ms": 56623
+      "ms": 48042
     },
     {
       "lang": "endojs",
@@ -5001,7 +5001,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 47009
+      "ms": 46563
     },
     {
       "lang": "endojs",
@@ -5031,7 +5031,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 80937
+      "ms": 80184
     },
     {
       "lang": "endojs",
@@ -5060,7 +5060,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=100.305263 efficiency=0.897750 trades=9.500000",
         "differs": true
       },
-      "ms": 58727
+      "ms": 50204
     },
     {
       "lang": "endojs",
@@ -5090,7 +5090,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 42143
+      "ms": 41846
     },
     {
       "lang": "endojs",
@@ -5120,7 +5120,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 84687
+      "ms": 80328
     },
     {
       "lang": "endojs",
@@ -5149,7 +5149,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=104.248603 efficiency=0.869500 trades=8.950000",
         "differs": true
       },
-      "ms": 58029
+      "ms": 50690
     },
     {
       "lang": "endojs",
@@ -5179,7 +5179,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 42074
+      "ms": 41523
     },
     {
       "lang": "endojs",
@@ -5209,7 +5209,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 84662
+      "ms": 79856
     },
     {
       "lang": "endojs",
@@ -5238,7 +5238,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.200528 efficiency=0.892000 trades=9.475000",
         "differs": true
       },
-      "ms": 57295
+      "ms": 50890
     },
     {
       "lang": "endojs",
@@ -5268,7 +5268,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 48290
+      "ms": 42972
     },
     {
       "lang": "endojs",
@@ -5298,7 +5298,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 83053
+      "ms": 78980
     },
     {
       "lang": "endojs",
@@ -5327,7 +5327,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.903394 efficiency=0.911500 trades=9.575000",
         "differs": true
       },
-      "ms": 45942
+      "ms": 46313
     },
     {
       "lang": "endojs",
@@ -5357,7 +5357,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 46921
+      "ms": 43420
     },
     {
       "lang": "endojs",
@@ -5387,7 +5387,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 80069
+      "ms": 78854
     },
     {
       "lang": "endojs",
@@ -5416,7 +5416,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.731959 efficiency=0.894750 trades=9.700000",
         "differs": true
       },
-      "ms": 45222
+      "ms": 45932
     },
     {
       "lang": "endojs",
@@ -5446,7 +5446,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 45600
+      "ms": 41962
     },
     {
       "lang": "endojs",
@@ -5476,7 +5476,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 80642
+      "ms": 78485
     },
     {
       "lang": "endojs",
@@ -5505,7 +5505,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.083333 efficiency=0.859000 trades=9.000000",
         "differs": true
       },
-      "ms": 46490
+      "ms": 46718
     },
     {
       "lang": "endojs",
@@ -5535,7 +5535,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 44272
+      "ms": 41381
     },
     {
       "lang": "endojs",
@@ -5565,7 +5565,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 79658
+      "ms": 78460
     },
     {
       "lang": "endojs",
@@ -5594,7 +5594,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.628571 efficiency=0.900750 trades=9.625000",
         "differs": true
       },
-      "ms": 44836
+      "ms": 45203
     }
   ],
   "parity": [

@@ -1,6 +1,6 @@
-# test_inguest_deny_probe.mjs at 0ab4991680321ea8c1148eae7c445f9afc9a3a0a (clean worktree: git status --porcelain empty = yes)
-# run 2026-10-06T13:59:51Z by baseagent-2b for P0-SEC condition 1 / launch gate G3 (re-probe after the EPIPE host fix, branch fix/host-epipe-hardening); node v23.7.0; Darwin arm64
-# artifacts not rebuilt: the gitignored probe/component builds in this worktree are byte-identical to the main checkout's (sha256, 969/969 files, 2026-10-06); listed in data/recert-0ab4991-artifacts.sha256
+# test_inguest_deny_probe.mjs at b02ffcb45c768f170249aaf8e8dc561bd295ac11 (clean worktree: git status --porcelain empty = yes)
+# run 2026-10-06T15:41:49Z by baseagent-2b for P0-SEC condition 1 / launch gate G3 (re-probe after the EPIPE host fix, branch fix/host-epipe-hardening); node v23.7.0; Darwin arm64
+# artifacts not rebuilt: the gitignored probe/component builds in this worktree are byte-identical to the main checkout's (sha256, 969/969 files; listed in data/recert-artifacts.sha256)
 # command: node experiments/battery/test_inguest_deny_probe.mjs
 
   ok   W0 watchdog: a child blocked in native code is killed and its phase reported

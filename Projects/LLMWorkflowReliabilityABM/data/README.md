@@ -39,6 +39,14 @@ prose, ~5% refusals; gpt: 100% clean number). Lossy w.r.t. per-call order; lossl
 reference path. They are not drawn from the final node-path cells, which ran without captures (report #16
 §4.1).
 
+## Certification evidence (launch gates G2 and G3, `experiments/battery/launch_wave.mjs`)
+- `cmd-vs-native/`, `inguest-vs-native/`, `python-askline/` — the G-STD equivalence reports G2 reads (one per
+  substrate; `provenance` pins the commit, host files and artifact sha256s), and the deny-probe evidence G3 reads
+  (`deny-probe*.txt`; the `#` header names the tested commit).
+- `inguest-wasmtime/` — the in-guest models on wasmtime with Layer-4 bounds (not read by G2).
+- `recert-artifacts.sha256` — the gitignored build artifacts the latest re-certification ran, with sha256, and
+  whether each matches the main checkout's copy.
+
 ## Refresh
 The battery is complete; see report #16 (v2, 2026-10-02). After the v2 reruns all 11,000 cells meet the
 protocol. The full axis analysis is `battery-significance-analysis.json`, produced by

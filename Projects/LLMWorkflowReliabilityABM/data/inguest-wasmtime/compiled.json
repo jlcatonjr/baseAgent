@@ -52,7 +52,7 @@
     }
   },
   "provenance": {
-    "commit": "0ab4991680321ea8c1148eae7c445f9afc9a3a0a",
+    "commit": "b02ffcb45c768f170249aaf8e8dc561bd295ac11",
     "dirtyFiles": [],
     "node": "v23.7.0",
     "platform": "darwin-arm64",
@@ -117,10 +117,10 @@
       "native_sha256": null
     },
     "host": {
-      "experiments/battery/compare_inguest_wasmtime.mjs": "31955b215551f9f6be6ce9fda436f68773e4d2be994008282749f8b908d6bbb9",
+      "experiments/battery/compare_inguest_wasmtime.mjs": "299a047c193e096a1410ef42b9881742df9057eb5a250b3a1b88818221343e21",
       "experiments/battery/wasmtime_cmd_runner.mjs": "bb9e2ed67fac0dc9852e53416f780cd0341f775a2d427116b1d4e2de78964cba",
-      "experiments/battery/native_augmented_host.mjs": "2234b94156087a52abcbd96fd9ba032ae323dbd5abadc8822e73f4445ef04643",
-      "experiments/battery/compare_common.mjs": "7356c02a419042055ee388f0c49ac083ffabe9e696e786de4d845e0de256bfb2"
+      "experiments/battery/native_augmented_host.mjs": "4348a41fcd1b8305722da58c1a82ecc0fa669c7623291b8bd08dc3f621e80238",
+      "experiments/battery/compare_common.mjs": "7e8188ca1e66ae7fde91f29f5be9d4a282faaa24c34b36a10a653a53f347a2a9"
     },
     "artifacts": {
       "c/schelling": {
@@ -465,7 +465,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 61
+      "ms": 55
     },
     {
       "lang": "c",
@@ -494,7 +494,7 @@
         "perturbedEnd": "END seg0=0.496220 segF=0.910858",
         "differs": true
       },
-      "ms": 41
+      "ms": 56
     },
     {
       "lang": "c",
@@ -524,7 +524,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 56
+      "ms": 53
     },
     {
       "lang": "c",
@@ -554,7 +554,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 57
+      "ms": 58
     },
     {
       "lang": "c",
@@ -583,7 +583,7 @@
         "perturbedEnd": "END seg0=0.503431 segF=0.934249",
         "differs": true
       },
-      "ms": 44
+      "ms": 52
     },
     {
       "lang": "c",
@@ -613,7 +613,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 52
+      "ms": 58
     },
     {
       "lang": "c",
@@ -643,7 +643,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 60
+      "ms": 55
     },
     {
       "lang": "c",
@@ -672,7 +672,7 @@
         "perturbedEnd": "END seg0=0.508768 segF=0.923171",
         "differs": true
       },
-      "ms": 36
+      "ms": 41
     },
     {
       "lang": "c",
@@ -702,7 +702,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 52
+      "ms": 55
     },
     {
       "lang": "c",
@@ -732,7 +732,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 59
+      "ms": 49
     },
     {
       "lang": "c",
@@ -761,7 +761,7 @@
         "perturbedEnd": "END seg0=0.481989 segF=0.925283",
         "differs": true
       },
-      "ms": 37
+      "ms": 36
     },
     {
       "lang": "c",
@@ -791,7 +791,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 61
+      "ms": 53
     },
     {
       "lang": "c",
@@ -821,7 +821,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 58
+      "ms": 54
     },
     {
       "lang": "c",
@@ -850,7 +850,7 @@
         "perturbedEnd": "END seg0=0.499524 segF=0.928112",
         "differs": true
       },
-      "ms": 52
+      "ms": 58
     },
     {
       "lang": "c",
@@ -880,7 +880,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 67
+      "ms": 49
     },
     {
       "lang": "c",
@@ -910,7 +910,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 55
+      "ms": 64
     },
     {
       "lang": "c",
@@ -939,7 +939,7 @@
         "perturbedEnd": "END seg0=0.499158 segF=0.919803",
         "differs": true
       },
-      "ms": 50
+      "ms": 43
     },
     {
       "lang": "c",
@@ -969,7 +969,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 50
+      "ms": 56
     },
     {
       "lang": "c",
@@ -999,7 +999,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 43
+      "ms": 51
     },
     {
       "lang": "c",
@@ -1028,7 +1028,7 @@
         "perturbedEnd": "END seg0=0.517136 segF=0.912450",
         "differs": true
       },
-      "ms": 39
+      "ms": 34
     },
     {
       "lang": "c",
@@ -1058,7 +1058,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 47
+      "ms": 55
     },
     {
       "lang": "c",
@@ -1088,7 +1088,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 47
+      "ms": 49
     },
     {
       "lang": "c",
@@ -1117,7 +1117,7 @@
         "perturbedEnd": "END seg0=0.531134 segF=0.926455",
         "differs": true
       },
-      "ms": 38
+      "ms": 47
     },
     {
       "lang": "c",
@@ -1147,7 +1147,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 41
+      "ms": 53
     },
     {
       "lang": "c",
@@ -1177,7 +1177,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36
+      "ms": 46
     },
     {
       "lang": "c",
@@ -1206,7 +1206,7 @@
         "perturbedEnd": "END seg0=0.494712 segF=0.934917",
         "differs": true
       },
-      "ms": 48
+      "ms": 33
     },
     {
       "lang": "c",
@@ -1236,7 +1236,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 49
+      "ms": 53
     },
     {
       "lang": "c",
@@ -1266,7 +1266,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 44
+      "ms": 45
     },
     {
       "lang": "c",
@@ -1295,7 +1295,7 @@
         "perturbedEnd": "END seg0=0.484444 segF=0.906624",
         "differs": true
       },
-      "ms": 34
+      "ms": 35
     },
     {
       "lang": "c",
@@ -1325,7 +1325,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 33
+      "ms": 63
     },
     {
       "lang": "c",
@@ -1355,7 +1355,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 33
+      "ms": 34
     },
     {
       "lang": "c",
@@ -1384,7 +1384,7 @@
         "perturbedEnd": "END population=163 gini=0.371130",
         "differs": true
       },
-      "ms": 32
+      "ms": 39
     },
     {
       "lang": "c",
@@ -1414,7 +1414,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35
+      "ms": 34
     },
     {
       "lang": "c",
@@ -1444,7 +1444,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 31
+      "ms": 30
     },
     {
       "lang": "c",
@@ -1473,7 +1473,7 @@
         "perturbedEnd": "END population=164 gini=0.375250",
         "differs": true
       },
-      "ms": 35
+      "ms": 34
     },
     {
       "lang": "c",
@@ -1503,7 +1503,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 44
+      "ms": 43
     },
     {
       "lang": "c",
@@ -1533,7 +1533,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 33
+      "ms": 38
     },
     {
       "lang": "c",
@@ -1562,7 +1562,7 @@
         "perturbedEnd": "END population=148 gini=0.362268",
         "differs": true
       },
-      "ms": 34
+      "ms": 33
     },
     {
       "lang": "c",
@@ -1622,7 +1622,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 34
+      "ms": 29
     },
     {
       "lang": "c",
@@ -1651,7 +1651,7 @@
         "perturbedEnd": "END population=145 gini=0.388762",
         "differs": true
       },
-      "ms": 33
+      "ms": 31
     },
     {
       "lang": "c",
@@ -1681,7 +1681,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 40
+      "ms": 34
     },
     {
       "lang": "c",
@@ -1711,7 +1711,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32
+      "ms": 39
     },
     {
       "lang": "c",
@@ -1770,7 +1770,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 38
+      "ms": 32
     },
     {
       "lang": "c",
@@ -1800,7 +1800,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 34
+      "ms": 40
     },
     {
       "lang": "c",
@@ -1829,7 +1829,7 @@
         "perturbedEnd": "END population=154 gini=0.355862",
         "differs": true
       },
-      "ms": 41
+      "ms": 34
     },
     {
       "lang": "c",
@@ -1859,7 +1859,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 38
+      "ms": 42
     },
     {
       "lang": "c",
@@ -1889,7 +1889,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 31
+      "ms": 32
     },
     {
       "lang": "c",
@@ -1918,7 +1918,7 @@
         "perturbedEnd": "END population=171 gini=0.401551",
         "differs": true
       },
-      "ms": 36
+      "ms": 32
     },
     {
       "lang": "c",
@@ -1948,7 +1948,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32
+      "ms": 34
     },
     {
       "lang": "c",
@@ -2007,7 +2007,7 @@
         "perturbedEnd": "END population=155 gini=0.340221",
         "differs": true
       },
-      "ms": 35
+      "ms": 34
     },
     {
       "lang": "c",
@@ -2037,7 +2037,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35
+      "ms": 37
     },
     {
       "lang": "c",
@@ -2067,7 +2067,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 32
+      "ms": 44
     },
     {
       "lang": "c",
@@ -2096,7 +2096,7 @@
         "perturbedEnd": "END population=148 gini=0.356663",
         "differs": true
       },
-      "ms": 31
+      "ms": 32
     },
     {
       "lang": "c",
@@ -2126,7 +2126,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 33
+      "ms": 35
     },
     {
       "lang": "c",
@@ -2156,7 +2156,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 30
+      "ms": 31
     },
     {
       "lang": "c",
@@ -2185,7 +2185,7 @@
         "perturbedEnd": "END population=149 gini=0.373848",
         "differs": true
       },
-      "ms": 32
+      "ms": 36
     },
     {
       "lang": "c",
@@ -2245,7 +2245,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 87
+      "ms": 85
     },
     {
       "lang": "c",
@@ -2274,7 +2274,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=100.803109 trades=386",
         "differs": true
       },
-      "ms": 77
+      "ms": 78
     },
     {
       "lang": "c",
@@ -2304,7 +2304,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 60
+      "ms": 61
     },
     {
       "lang": "c",
@@ -2334,7 +2334,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 90
+      "ms": 83
     },
     {
       "lang": "c",
@@ -2363,7 +2363,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.170799 trades=363",
         "differs": true
       },
-      "ms": 78
+      "ms": 76
     },
     {
       "lang": "c",
@@ -2393,7 +2393,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 67
+      "ms": 60
     },
     {
       "lang": "c",
@@ -2423,7 +2423,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 82
+      "ms": 87
     },
     {
       "lang": "c",
@@ -2482,7 +2482,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 60
+      "ms": 64
     },
     {
       "lang": "c",
@@ -2512,7 +2512,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 86
+      "ms": 87
     },
     {
       "lang": "c",
@@ -2541,7 +2541,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.196809 trades=376",
         "differs": true
       },
-      "ms": 78
+      "ms": 76
     },
     {
       "lang": "c",
@@ -2601,7 +2601,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 81
+      "ms": 91
     },
     {
       "lang": "c",
@@ -2630,7 +2630,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.434426 trades=366",
         "differs": true
       },
-      "ms": 81
+      "ms": 77
     },
     {
       "lang": "c",
@@ -2660,7 +2660,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 63
+      "ms": 61
     },
     {
       "lang": "c",
@@ -2690,7 +2690,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 83
+      "ms": 87
     },
     {
       "lang": "c",
@@ -2719,7 +2719,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.529412 trades=391",
         "differs": true
       },
-      "ms": 78
+      "ms": 76
     },
     {
       "lang": "c",
@@ -2749,7 +2749,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 66
+      "ms": 62
     },
     {
       "lang": "c",
@@ -2779,7 +2779,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 88
+      "ms": 90
     },
     {
       "lang": "c",
@@ -2808,7 +2808,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.728723 trades=376",
         "differs": true
       },
-      "ms": 77
+      "ms": 80
     },
     {
       "lang": "c",
@@ -2838,7 +2838,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 63
+      "ms": 60
     },
     {
       "lang": "c",
@@ -2868,7 +2868,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 86
+      "ms": 90
     },
     {
       "lang": "c",
@@ -2897,7 +2897,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.215426 trades=376",
         "differs": true
       },
-      "ms": 74
+      "ms": 77
     },
     {
       "lang": "c",
@@ -2927,7 +2927,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 64
+      "ms": 63
     },
     {
       "lang": "c",
@@ -2957,7 +2957,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 85
+      "ms": 88
     },
     {
       "lang": "c",
@@ -2986,7 +2986,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.275591 trades=381",
         "differs": true
       },
-      "ms": 92
+      "ms": 78
     },
     {
       "lang": "c",
@@ -3016,7 +3016,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 59
+      "ms": 62
     },
     {
       "lang": "c",
@@ -3046,7 +3046,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 84
+      "ms": 88
     },
     {
       "lang": "c",
@@ -3075,7 +3075,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.968504 trades=381",
         "differs": true
       },
-      "ms": 73
+      "ms": 75
     },
     {
       "lang": "cpp",
@@ -3105,7 +3105,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 102
+      "ms": 108
     },
     {
       "lang": "cpp",
@@ -3135,7 +3135,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 104
+      "ms": 109
     },
     {
       "lang": "cpp",
@@ -3164,7 +3164,7 @@
         "perturbedEnd": "END seg0=0.507330 segF=0.934473",
         "differs": true
       },
-      "ms": 104
+      "ms": 112
     },
     {
       "lang": "cpp",
@@ -3194,7 +3194,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 105
+      "ms": 106
     },
     {
       "lang": "cpp",
@@ -3224,7 +3224,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 106
+      "ms": 112
     },
     {
       "lang": "cpp",
@@ -3283,7 +3283,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 100
+      "ms": 112
     },
     {
       "lang": "cpp",
@@ -3313,7 +3313,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 103
+      "ms": 105
     },
     {
       "lang": "cpp",
@@ -3342,7 +3342,7 @@
         "perturbedEnd": "END seg0=0.485718 segF=0.932912",
         "differs": true
       },
-      "ms": 101
+      "ms": 106
     },
     {
       "lang": "cpp",
@@ -3372,7 +3372,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 108
+      "ms": 103
     },
     {
       "lang": "cpp",
@@ -3402,7 +3402,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 107
+      "ms": 100
     },
     {
       "lang": "cpp",
@@ -3431,7 +3431,7 @@
         "perturbedEnd": "END seg0=0.513775 segF=0.913487",
         "differs": true
       },
-      "ms": 102
+      "ms": 98
     },
     {
       "lang": "cpp",
@@ -3461,7 +3461,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 99
+      "ms": 105
     },
     {
       "lang": "cpp",
@@ -3491,7 +3491,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 112
+      "ms": 108
     },
     {
       "lang": "cpp",
@@ -3520,7 +3520,7 @@
         "perturbedEnd": "END seg0=0.497021 segF=0.928221",
         "differs": true
       },
-      "ms": 105
+      "ms": 100
     },
     {
       "lang": "cpp",
@@ -3550,7 +3550,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 109
+      "ms": 101
     },
     {
       "lang": "cpp",
@@ -3580,7 +3580,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 107
+      "ms": 105
     },
     {
       "lang": "cpp",
@@ -3609,7 +3609,7 @@
         "perturbedEnd": "END seg0=0.513896 segF=0.918434",
         "differs": true
       },
-      "ms": 115
+      "ms": 104
     },
     {
       "lang": "cpp",
@@ -3639,7 +3639,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 103
+      "ms": 116
     },
     {
       "lang": "cpp",
@@ -3669,7 +3669,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 101
+      "ms": 106
     },
     {
       "lang": "cpp",
@@ -3698,7 +3698,7 @@
         "perturbedEnd": "END seg0=0.497422 segF=0.925281",
         "differs": true
       },
-      "ms": 102
+      "ms": 105
     },
     {
       "lang": "cpp",
@@ -3728,7 +3728,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 107
+      "ms": 101
     },
     {
       "lang": "cpp",
@@ -3758,7 +3758,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 118
+      "ms": 100
     },
     {
       "lang": "cpp",
@@ -3787,7 +3787,7 @@
         "perturbedEnd": "END seg0=0.498533 segF=0.921982",
         "differs": true
       },
-      "ms": 108
+      "ms": 103
     },
     {
       "lang": "cpp",
@@ -3817,7 +3817,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 101
+      "ms": 114
     },
     {
       "lang": "cpp",
@@ -3847,7 +3847,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 104
+      "ms": 103
     },
     {
       "lang": "cpp",
@@ -3876,7 +3876,7 @@
         "perturbedEnd": "END seg0=0.499322 segF=0.929825",
         "differs": true
       },
-      "ms": 102
+      "ms": 111
     },
     {
       "lang": "cpp",
@@ -3906,7 +3906,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 106
+      "ms": 102
     },
     {
       "lang": "cpp",
@@ -3936,7 +3936,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 100
+      "ms": 104
     },
     {
       "lang": "cpp",
@@ -3965,7 +3965,7 @@
         "perturbedEnd": "END seg0=0.500384 segF=0.933500",
         "differs": true
       },
-      "ms": 105
+      "ms": 106
     },
     {
       "lang": "cpp",
@@ -3995,7 +3995,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 60
+      "ms": 52
     },
     {
       "lang": "cpp",
@@ -4025,7 +4025,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 51
+      "ms": 62
     },
     {
       "lang": "cpp",
@@ -4054,7 +4054,7 @@
         "perturbedEnd": "END population=143 gini=0.347810",
         "differs": true
       },
-      "ms": 56
+      "ms": 52
     },
     {
       "lang": "cpp",
@@ -4084,7 +4084,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 58
+      "ms": 53
     },
     {
       "lang": "cpp",
@@ -4114,7 +4114,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 48
+      "ms": 50
     },
     {
       "lang": "cpp",
@@ -4143,7 +4143,7 @@
         "perturbedEnd": "END population=149 gini=0.402409",
         "differs": true
       },
-      "ms": 57
+      "ms": 51
     },
     {
       "lang": "cpp",
@@ -4173,7 +4173,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 62
+      "ms": 57
     },
     {
       "lang": "cpp",
@@ -4203,7 +4203,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 49
+      "ms": 50
     },
     {
       "lang": "cpp",
@@ -4232,7 +4232,7 @@
         "perturbedEnd": "END population=152 gini=0.389108",
         "differs": true
       },
-      "ms": 56
+      "ms": 51
     },
     {
       "lang": "cpp",
@@ -4262,7 +4262,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 58
+      "ms": 53
     },
     {
       "lang": "cpp",
@@ -4292,7 +4292,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 48
+      "ms": 53
     },
     {
       "lang": "cpp",
@@ -4321,7 +4321,7 @@
         "perturbedEnd": "END population=156 gini=0.335698",
         "differs": true
       },
-      "ms": 50
+      "ms": 51
     },
     {
       "lang": "cpp",
@@ -4351,7 +4351,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 76
+      "ms": 56
     },
     {
       "lang": "cpp",
@@ -4381,7 +4381,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 51
+      "ms": 49
     },
     {
       "lang": "cpp",
@@ -4410,7 +4410,7 @@
         "perturbedEnd": "END population=152 gini=0.348296",
         "differs": true
       },
-      "ms": 56
+      "ms": 52
     },
     {
       "lang": "cpp",
@@ -4440,7 +4440,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 56
+      "ms": 57
     },
     {
       "lang": "cpp",
@@ -4470,7 +4470,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 51
+      "ms": 52
     },
     {
       "lang": "cpp",
@@ -4499,7 +4499,7 @@
         "perturbedEnd": "END population=170 gini=0.354347",
         "differs": true
       },
-      "ms": 53
+      "ms": 55
     },
     {
       "lang": "cpp",
@@ -4529,7 +4529,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 56
+      "ms": 57
     },
     {
       "lang": "cpp",
@@ -4559,7 +4559,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 50
+      "ms": 59
     },
     {
       "lang": "cpp",
@@ -4618,7 +4618,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 54
+      "ms": 57
     },
     {
       "lang": "cpp",
@@ -4648,7 +4648,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 53
+      "ms": 50
     },
     {
       "lang": "cpp",
@@ -4677,7 +4677,7 @@
         "perturbedEnd": "END population=138 gini=0.372893",
         "differs": true
       },
-      "ms": 49
+      "ms": 52
     },
     {
       "lang": "cpp",
@@ -4707,7 +4707,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 56
+      "ms": 55
     },
     {
       "lang": "cpp",
@@ -4737,7 +4737,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 55
+      "ms": 47
     },
     {
       "lang": "cpp",
@@ -4766,7 +4766,7 @@
         "perturbedEnd": "END population=147 gini=0.385667",
         "differs": true
       },
-      "ms": 116
+      "ms": 51
     },
     {
       "lang": "cpp",
@@ -4796,7 +4796,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 58
+      "ms": 55
     },
     {
       "lang": "cpp",
@@ -4855,7 +4855,7 @@
         "perturbedEnd": "END population=172 gini=0.344510",
         "differs": true
       },
-      "ms": 57
+      "ms": 53
     },
     {
       "lang": "cpp",
@@ -4885,7 +4885,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 85
+      "ms": 78
     },
     {
       "lang": "cpp",
@@ -4915,7 +4915,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 122
+      "ms": 114
     },
     {
       "lang": "cpp",
@@ -4944,7 +4944,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.615385 efficiency=0.886250 trades=377",
         "differs": true
       },
-      "ms": 104
+      "ms": 100
     },
     {
       "lang": "cpp",
@@ -4974,7 +4974,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 77
+      "ms": 86
     },
     {
       "lang": "cpp",
@@ -5004,7 +5004,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 129
+      "ms": 113
     },
     {
       "lang": "cpp",
@@ -5033,7 +5033,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.581333 efficiency=0.889000 trades=375",
         "differs": true
       },
-      "ms": 108
+      "ms": 98
     },
     {
       "lang": "cpp",
@@ -5063,7 +5063,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 82
+      "ms": 81
     },
     {
       "lang": "cpp",
@@ -5093,7 +5093,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 148
+      "ms": 117
     },
     {
       "lang": "cpp",
@@ -5122,7 +5122,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.957447 efficiency=0.883000 trades=376",
         "differs": true
       },
-      "ms": 98
+      "ms": 94
     },
     {
       "lang": "cpp",
@@ -5152,7 +5152,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 81
+      "ms": 77
     },
     {
       "lang": "cpp",
@@ -5182,7 +5182,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 116
+      "ms": 120
     },
     {
       "lang": "cpp",
@@ -5211,7 +5211,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.479893 efficiency=0.902250 trades=373",
         "differs": true
       },
-      "ms": 96
+      "ms": 95
     },
     {
       "lang": "cpp",
@@ -5241,7 +5241,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 84
+      "ms": 83
     },
     {
       "lang": "cpp",
@@ -5271,7 +5271,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 119
+      "ms": 114
     },
     {
       "lang": "cpp",
@@ -5300,7 +5300,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=105.702778 efficiency=0.864750 trades=360",
         "differs": true
       },
-      "ms": 99
+      "ms": 92
     },
     {
       "lang": "cpp",
@@ -5360,7 +5360,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 118
+      "ms": 116
     },
     {
       "lang": "cpp",
@@ -5389,7 +5389,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=104.023810 efficiency=0.909500 trades=378",
         "differs": true
       },
-      "ms": 99
+      "ms": 94
     },
     {
       "lang": "cpp",
@@ -5419,7 +5419,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 78
+      "ms": 79
     },
     {
       "lang": "cpp",
@@ -5449,7 +5449,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 116
+      "ms": 115
     },
     {
       "lang": "cpp",
@@ -5508,7 +5508,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 83
+      "ms": 76
     },
     {
       "lang": "cpp",
@@ -5538,7 +5538,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 119
+      "ms": 122
     },
     {
       "lang": "cpp",
@@ -5567,7 +5567,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.575916 efficiency=0.904250 trades=382",
         "differs": true
       },
-      "ms": 94
+      "ms": 91
     },
     {
       "lang": "cpp",
@@ -5597,7 +5597,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 75
+      "ms": 79
     },
     {
       "lang": "cpp",
@@ -5627,7 +5627,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 117
+      "ms": 115
     },
     {
       "lang": "cpp",
@@ -5656,7 +5656,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.298913 efficiency=0.885250 trades=368",
         "differs": true
       },
-      "ms": 97
+      "ms": 105
     },
     {
       "lang": "cpp",
@@ -5686,7 +5686,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 84
+      "ms": 79
     },
     {
       "lang": "cpp",
@@ -5716,7 +5716,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 119
+      "ms": 120
     },
     {
       "lang": "cpp",
@@ -5745,7 +5745,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=104.329759 efficiency=0.872750 trades=373",
         "differs": true
       },
-      "ms": 99
+      "ms": 93
     },
     {
       "lang": "rust",
@@ -5775,7 +5775,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 87
+      "ms": 85
     },
     {
       "lang": "rust",
@@ -5805,7 +5805,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 94
+      "ms": 93
     },
     {
       "lang": "rust",
@@ -5834,7 +5834,7 @@
         "perturbedEnd": "END seg0=0.504191 segF=0.936237",
         "differs": true
       },
-      "ms": 90
+      "ms": 94
     },
     {
       "lang": "rust",
@@ -5864,7 +5864,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 87
+      "ms": 85
     },
     {
       "lang": "rust",
@@ -5923,7 +5923,7 @@
         "perturbedEnd": "END seg0=0.516918 segF=0.924418",
         "differs": true
       },
-      "ms": 87
+      "ms": 92
     },
     {
       "lang": "rust",
@@ -5953,7 +5953,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 98
+      "ms": 87
     },
     {
       "lang": "rust",
@@ -5983,7 +5983,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 100
+      "ms": 89
     },
     {
       "lang": "rust",
@@ -6012,7 +6012,7 @@
         "perturbedEnd": "END seg0=0.518862 segF=0.932498",
         "differs": true
       },
-      "ms": 87
+      "ms": 94
     },
     {
       "lang": "rust",
@@ -6042,7 +6042,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 90
+      "ms": 84
     },
     {
       "lang": "rust",
@@ -6072,7 +6072,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 94
+      "ms": 85
     },
     {
       "lang": "rust",
@@ -6101,7 +6101,7 @@
         "perturbedEnd": "END seg0=0.497049 segF=0.926432",
         "differs": true
       },
-      "ms": 90
+      "ms": 98
     },
     {
       "lang": "rust",
@@ -6131,7 +6131,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 90
+      "ms": 99
     },
     {
       "lang": "rust",
@@ -6161,7 +6161,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 93
+      "ms": 94
     },
     {
       "lang": "rust",
@@ -6190,7 +6190,7 @@
         "perturbedEnd": "END seg0=0.484726 segF=0.922958",
         "differs": true
       },
-      "ms": 88
+      "ms": 100
     },
     {
       "lang": "rust",
@@ -6220,7 +6220,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 93
+      "ms": 83
     },
     {
       "lang": "rust",
@@ -6250,7 +6250,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 85
+      "ms": 92
     },
     {
       "lang": "rust",
@@ -6279,7 +6279,7 @@
         "perturbedEnd": "END seg0=0.490898 segF=0.930678",
         "differs": true
       },
-      "ms": 91
+      "ms": 96
     },
     {
       "lang": "rust",
@@ -6309,7 +6309,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 87
+      "ms": 88
     },
     {
       "lang": "rust",
@@ -6339,7 +6339,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 94
+      "ms": 95
     },
     {
       "lang": "rust",
@@ -6368,7 +6368,7 @@
         "perturbedEnd": "END seg0=0.496453 segF=0.926058",
         "differs": true
       },
-      "ms": 82
+      "ms": 95
     },
     {
       "lang": "rust",
@@ -6398,7 +6398,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 87
+      "ms": 88
     },
     {
       "lang": "rust",
@@ -6428,7 +6428,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 87
+      "ms": 95
     },
     {
       "lang": "rust",
@@ -6457,7 +6457,7 @@
         "perturbedEnd": "END seg0=0.481240 segF=0.915384",
         "differs": true
       },
-      "ms": 93
+      "ms": 95
     },
     {
       "lang": "rust",
@@ -6487,7 +6487,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 85
+      "ms": 94
     },
     {
       "lang": "rust",
@@ -6517,7 +6517,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 83
+      "ms": 89
     },
     {
       "lang": "rust",
@@ -6546,7 +6546,7 @@
         "perturbedEnd": "END seg0=0.508128 segF=0.920913",
         "differs": true
       },
-      "ms": 86
+      "ms": 89
     },
     {
       "lang": "rust",
@@ -6576,7 +6576,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 101
+      "ms": 80
     },
     {
       "lang": "rust",
@@ -6606,7 +6606,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 84
+      "ms": 87
     },
     {
       "lang": "rust",
@@ -6635,7 +6635,7 @@
         "perturbedEnd": "END seg0=0.504479 segF=0.928485",
         "differs": true
       },
-      "ms": 88
+      "ms": 91
     },
     {
       "lang": "rust",
@@ -6665,7 +6665,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 130
+      "ms": 131
     },
     {
       "lang": "rust",
@@ -6695,7 +6695,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 111
+      "ms": 106
     },
     {
       "lang": "rust",
@@ -6724,7 +6724,7 @@
         "perturbedEnd": "END population=154 gini=0.344798",
         "differs": true
       },
-      "ms": 113
+      "ms": 109
     },
     {
       "lang": "rust",
@@ -6754,7 +6754,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 133
+      "ms": 129
     },
     {
       "lang": "rust",
@@ -6784,7 +6784,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 110
+      "ms": 112
     },
     {
       "lang": "rust",
@@ -6813,7 +6813,7 @@
         "perturbedEnd": "END population=164 gini=0.408541",
         "differs": true
       },
-      "ms": 112
+      "ms": 113
     },
     {
       "lang": "rust",
@@ -6843,7 +6843,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 130
+      "ms": 121
     },
     {
       "lang": "rust",
@@ -6873,7 +6873,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 118
+      "ms": 117
     },
     {
       "lang": "rust",
@@ -6902,7 +6902,7 @@
         "perturbedEnd": "END population=168 gini=0.361722",
         "differs": true
       },
-      "ms": 116
+      "ms": 119
     },
     {
       "lang": "rust",
@@ -6932,7 +6932,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 130
+      "ms": 124
     },
     {
       "lang": "rust",
@@ -6962,7 +6962,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 112
+      "ms": 117
     },
     {
       "lang": "rust",
@@ -6991,7 +6991,7 @@
         "perturbedEnd": "END population=155 gini=0.360027",
         "differs": true
       },
-      "ms": 115
+      "ms": 117
     },
     {
       "lang": "rust",
@@ -7051,7 +7051,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 119
+      "ms": 150
     },
     {
       "lang": "rust",
@@ -7080,7 +7080,7 @@
         "perturbedEnd": "END population=160 gini=0.345904",
         "differs": true
       },
-      "ms": 119
+      "ms": 121
     },
     {
       "lang": "rust",
@@ -7110,7 +7110,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 125
+      "ms": 127
     },
     {
       "lang": "rust",
@@ -7140,7 +7140,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 109
+      "ms": 114
     },
     {
       "lang": "rust",
@@ -7169,7 +7169,7 @@
         "perturbedEnd": "END population=150 gini=0.345839",
         "differs": true
       },
-      "ms": 129
+      "ms": 118
     },
     {
       "lang": "rust",
@@ -7199,7 +7199,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 153
+      "ms": 125
     },
     {
       "lang": "rust",
@@ -7229,7 +7229,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 113
+      "ms": 109
     },
     {
       "lang": "rust",
@@ -7258,7 +7258,7 @@
         "perturbedEnd": "END population=163 gini=0.404043",
         "differs": true
       },
-      "ms": 123
+      "ms": 117
     },
     {
       "lang": "rust",
@@ -7288,7 +7288,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 126
+      "ms": 124
     },
     {
       "lang": "rust",
@@ -7318,7 +7318,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 121
+      "ms": 110
     },
     {
       "lang": "rust",
@@ -7347,7 +7347,7 @@
         "perturbedEnd": "END population=159 gini=0.388677",
         "differs": true
       },
-      "ms": 110
+      "ms": 138
     },
     {
       "lang": "rust",
@@ -7377,7 +7377,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 135
+      "ms": 123
     },
     {
       "lang": "rust",
@@ -7407,7 +7407,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 122
+      "ms": 117
     },
     {
       "lang": "rust",
@@ -7436,7 +7436,7 @@
         "perturbedEnd": "END population=158 gini=0.366455",
         "differs": true
       },
-      "ms": 107
+      "ms": 111
     },
     {
       "lang": "rust",
@@ -7466,7 +7466,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 128
+      "ms": 127
     },
     {
       "lang": "rust",
@@ -7496,7 +7496,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 120
+      "ms": 113
     },
     {
       "lang": "rust",
@@ -7525,7 +7525,7 @@
         "perturbedEnd": "END population=145 gini=0.382559",
         "differs": true
       },
-      "ms": 110
+      "ms": 116
     },
     {
       "lang": "rust",
@@ -7555,7 +7555,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 237
+      "ms": 235
     },
     {
       "lang": "rust",
@@ -7585,7 +7585,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 468
+      "ms": 449
     },
     {
       "lang": "rust",
@@ -7614,7 +7614,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.136247 efficiency=0.916250 trades=9.725000",
         "differs": true
       },
-      "ms": 285
+      "ms": 284
     },
     {
       "lang": "rust",
@@ -7644,7 +7644,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 220
+      "ms": 247
     },
     {
       "lang": "rust",
@@ -7674,7 +7674,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 479
+      "ms": 437
     },
     {
       "lang": "rust",
@@ -7703,7 +7703,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.594805 efficiency=0.898000 trades=9.625000",
         "differs": true
       },
-      "ms": 264
+      "ms": 271
     },
     {
       "lang": "rust",
@@ -7733,7 +7733,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 225
+      "ms": 230
     },
     {
       "lang": "rust",
@@ -7763,7 +7763,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 447
+      "ms": 440
     },
     {
       "lang": "rust",
@@ -7792,7 +7792,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.429730 efficiency=0.879750 trades=9.250000",
         "differs": true
       },
-      "ms": 281
+      "ms": 271
     },
     {
       "lang": "rust",
@@ -7822,7 +7822,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 228
+      "ms": 237
     },
     {
       "lang": "rust",
@@ -7852,7 +7852,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 448
+      "ms": 505
     },
     {
       "lang": "rust",
@@ -7881,7 +7881,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.371053 efficiency=0.892000 trades=9.500000",
         "differs": true
       },
-      "ms": 282
+      "ms": 283
     },
     {
       "lang": "rust",
@@ -7911,7 +7911,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 229
+      "ms": 235
     },
     {
       "lang": "rust",
@@ -7941,7 +7941,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 437
+      "ms": 443
     },
     {
       "lang": "rust",
@@ -7970,7 +7970,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.776623 efficiency=0.888750 trades=9.625000",
         "differs": true
       },
-      "ms": 284
+      "ms": 279
     },
     {
       "lang": "rust",
@@ -8000,7 +8000,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 224
+      "ms": 232
     },
     {
       "lang": "rust",
@@ -8030,7 +8030,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 441
+      "ms": 437
     },
     {
       "lang": "rust",
@@ -8059,7 +8059,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.515625 efficiency=0.907000 trades=9.600000",
         "differs": true
       },
-      "ms": 275
+      "ms": 290
     },
     {
       "lang": "rust",
@@ -8089,7 +8089,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 257
+      "ms": 237
     },
     {
       "lang": "rust",
@@ -8119,7 +8119,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 441
+      "ms": 446
     },
     {
       "lang": "rust",
@@ -8148,7 +8148,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.144703 efficiency=0.897750 trades=9.675000",
         "differs": true
       },
-      "ms": 277
+      "ms": 288
     },
     {
       "lang": "rust",
@@ -8178,7 +8178,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 242
+      "ms": 233
     },
     {
       "lang": "rust",
@@ -8208,7 +8208,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 435
+      "ms": 444
     },
     {
       "lang": "rust",
@@ -8237,7 +8237,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.676316 efficiency=0.882500 trades=9.500000",
         "differs": true
       },
-      "ms": 274
+      "ms": 336
     },
     {
       "lang": "rust",
@@ -8267,7 +8267,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 242
+      "ms": 238
     },
     {
       "lang": "rust",
@@ -8297,7 +8297,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 448
+      "ms": 445
     },
     {
       "lang": "rust",
@@ -8326,7 +8326,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=104.677835 efficiency=0.892250 trades=9.700000",
         "differs": true
       },
-      "ms": 268
+      "ms": 276
     },
     {
       "lang": "rust",
@@ -8356,7 +8356,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 237
+      "ms": 229
     },
     {
       "lang": "rust",
@@ -8386,7 +8386,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 440
+      "ms": 442
     },
     {
       "lang": "rust",
@@ -8415,7 +8415,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.081081 efficiency=0.884000 trades=9.250000",
         "differs": true
       },
-      "ms": 277
+      "ms": 285
     },
     {
       "lang": "julia",
@@ -8445,7 +8445,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36
+      "ms": 33
     },
     {
       "lang": "julia",
@@ -8475,7 +8475,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 38
+      "ms": 34
     },
     {
       "lang": "julia",
@@ -8504,7 +8504,7 @@
         "perturbedEnd": "END seg0=0.504191 segF=0.915699",
         "differs": true
       },
-      "ms": 60
+      "ms": 34
     },
     {
       "lang": "julia",
@@ -8534,7 +8534,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 53
+      "ms": 37
     },
     {
       "lang": "julia",
@@ -8564,7 +8564,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 34
+      "ms": 35
     },
     {
       "lang": "julia",
@@ -8593,7 +8593,7 @@
         "perturbedEnd": "END seg0=0.497103 segF=0.907001",
         "differs": true
       },
-      "ms": 33
+      "ms": 34
     },
     {
       "lang": "julia",
@@ -8623,7 +8623,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 86
+      "ms": 60
     },
     {
       "lang": "julia",
@@ -8653,7 +8653,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 34
+      "ms": 32
     },
     {
       "lang": "julia",
@@ -8682,7 +8682,7 @@
         "perturbedEnd": "END seg0=0.518862 segF=0.931336",
         "differs": true
       },
-      "ms": 48
+      "ms": 35
     },
     {
       "lang": "julia",
@@ -8712,7 +8712,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 33
+      "ms": 32
     },
     {
       "lang": "julia",
@@ -8742,7 +8742,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -8771,7 +8771,7 @@
         "perturbedEnd": "END seg0=0.516918 segF=0.922958",
         "differs": true
       },
-      "ms": 34
+      "ms": 35
     },
     {
       "lang": "julia",
@@ -8801,7 +8801,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 38
+      "ms": 33
     },
     {
       "lang": "julia",
@@ -8831,7 +8831,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 69
+      "ms": 35
     },
     {
       "lang": "julia",
@@ -8860,7 +8860,7 @@
         "perturbedEnd": "END seg0=0.508705 segF=0.935193",
         "differs": true
       },
-      "ms": 74
+      "ms": 33
     },
     {
       "lang": "julia",
@@ -8890,7 +8890,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37
+      "ms": 39
     },
     {
       "lang": "julia",
@@ -8920,7 +8920,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 45
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -8949,7 +8949,7 @@
         "perturbedEnd": "END seg0=0.51668 segF=0.917875",
         "differs": true
       },
-      "ms": 66
+      "ms": 38
     },
     {
       "lang": "julia",
@@ -8979,7 +8979,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 71
+      "ms": 55
     },
     {
       "lang": "julia",
@@ -9009,7 +9009,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 70
+      "ms": 34
     },
     {
       "lang": "julia",
@@ -9038,7 +9038,7 @@
         "perturbedEnd": "END seg0=0.48119 segF=0.904702",
         "differs": true
       },
-      "ms": 62
+      "ms": 37
     },
     {
       "lang": "julia",
@@ -9068,7 +9068,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 51
+      "ms": 57
     },
     {
       "lang": "julia",
@@ -9098,7 +9098,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 93
+      "ms": 159
     },
     {
       "lang": "julia",
@@ -9127,7 +9127,7 @@
         "perturbedEnd": "END seg0=0.493032 segF=0.916683",
         "differs": true
       },
-      "ms": 47
+      "ms": 35
     },
     {
       "lang": "julia",
@@ -9157,7 +9157,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 45
+      "ms": 34
     },
     {
       "lang": "julia",
@@ -9187,7 +9187,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 90
+      "ms": 33
     },
     {
       "lang": "julia",
@@ -9216,7 +9216,7 @@
         "perturbedEnd": "END seg0=0.508128 segF=0.928095",
         "differs": true
       },
-      "ms": 46
+      "ms": 43
     },
     {
       "lang": "julia",
@@ -9246,7 +9246,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 58
+      "ms": 42
     },
     {
       "lang": "julia",
@@ -9276,7 +9276,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 73
+      "ms": 51
     },
     {
       "lang": "julia",
@@ -9305,7 +9305,7 @@
         "perturbedEnd": "END seg0=0.48124 segF=0.932293",
         "differs": true
       },
-      "ms": 55
+      "ms": 34
     },
     {
       "lang": "julia",
@@ -9335,7 +9335,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 72
+      "ms": 47
     },
     {
       "lang": "julia",
@@ -9365,7 +9365,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 145
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -9394,7 +9394,7 @@
         "perturbedEnd": "END population=168 gini=0.388757",
         "differs": true
       },
-      "ms": 110
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -9424,7 +9424,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 45
+      "ms": 37
     },
     {
       "lang": "julia",
@@ -9454,7 +9454,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 105
+      "ms": 40
     },
     {
       "lang": "julia",
@@ -9483,7 +9483,7 @@
         "perturbedEnd": "END population=141 gini=0.354739",
         "differs": true
       },
-      "ms": 65
+      "ms": 38
     },
     {
       "lang": "julia",
@@ -9513,7 +9513,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 65
+      "ms": 40
     },
     {
       "lang": "julia",
@@ -9543,7 +9543,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 72
+      "ms": 37
     },
     {
       "lang": "julia",
@@ -9572,7 +9572,7 @@
         "perturbedEnd": "END population=168 gini=0.389791",
         "differs": true
       },
-      "ms": 55
+      "ms": 37
     },
     {
       "lang": "julia",
@@ -9602,7 +9602,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 96
+      "ms": 39
     },
     {
       "lang": "julia",
@@ -9632,7 +9632,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 73
+      "ms": 43
     },
     {
       "lang": "julia",
@@ -9661,7 +9661,7 @@
         "perturbedEnd": "END population=152 gini=0.344062",
         "differs": true
       },
-      "ms": 100
+      "ms": 37
     },
     {
       "lang": "julia",
@@ -9691,7 +9691,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 55
+      "ms": 39
     },
     {
       "lang": "julia",
@@ -9721,7 +9721,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 129
+      "ms": 38
     },
     {
       "lang": "julia",
@@ -9750,7 +9750,7 @@
         "perturbedEnd": "END population=145 gini=0.368904",
         "differs": true
       },
-      "ms": 68
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -9780,7 +9780,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 66
+      "ms": 41
     },
     {
       "lang": "julia",
@@ -9810,7 +9810,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 57
+      "ms": 37
     },
     {
       "lang": "julia",
@@ -9839,7 +9839,7 @@
         "perturbedEnd": "END population=166 gini=0.33266",
         "differs": true
       },
-      "ms": 66
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -9869,7 +9869,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 68
+      "ms": 41
     },
     {
       "lang": "julia",
@@ -9899,7 +9899,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 65
+      "ms": 38
     },
     {
       "lang": "julia",
@@ -9928,7 +9928,7 @@
         "perturbedEnd": "END population=163 gini=0.370519",
         "differs": true
       },
-      "ms": 64
+      "ms": 39
     },
     {
       "lang": "julia",
@@ -9958,7 +9958,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 49
+      "ms": 38
     },
     {
       "lang": "julia",
@@ -9988,7 +9988,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 76
+      "ms": 37
     },
     {
       "lang": "julia",
@@ -10017,7 +10017,7 @@
         "perturbedEnd": "END population=161 gini=0.365953",
         "differs": true
       },
-      "ms": 66
+      "ms": 40
     },
     {
       "lang": "julia",
@@ -10047,7 +10047,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 89
+      "ms": 38
     },
     {
       "lang": "julia",
@@ -10077,7 +10077,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 88
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -10106,7 +10106,7 @@
         "perturbedEnd": "END population=157 gini=0.373445",
         "differs": true
       },
-      "ms": 53
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -10136,7 +10136,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 78
+      "ms": 73
     },
     {
       "lang": "julia",
@@ -10166,7 +10166,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 110
+      "ms": 38
     },
     {
       "lang": "julia",
@@ -10195,7 +10195,7 @@
         "perturbedEnd": "END population=156 gini=0.346619",
         "differs": true
       },
-      "ms": 52
+      "ms": 36
     },
     {
       "lang": "julia",
@@ -10225,7 +10225,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 95
+      "ms": 67
     },
     {
       "lang": "julia",
@@ -10255,7 +10255,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 155
+      "ms": 109
     },
     {
       "lang": "julia",
@@ -10284,7 +10284,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=102.136247 efficiency=0.91625 trades=9.725",
         "differs": true
       },
-      "ms": 122
+      "ms": 88
     },
     {
       "lang": "julia",
@@ -10314,7 +10314,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 90
+      "ms": 72
     },
     {
       "lang": "julia",
@@ -10344,7 +10344,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 308
+      "ms": 101
     },
     {
       "lang": "julia",
@@ -10373,7 +10373,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=102.41623 efficiency=0.87825 trades=9.55",
         "differs": true
       },
-      "ms": 156
+      "ms": 82
     },
     {
       "lang": "julia",
@@ -10403,7 +10403,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 96
+      "ms": 67
     },
     {
       "lang": "julia",
@@ -10433,7 +10433,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 278
+      "ms": 114
     },
     {
       "lang": "julia",
@@ -10462,7 +10462,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=101.42973 efficiency=0.87975 trades=9.25",
         "differs": true
       },
-      "ms": 177
+      "ms": 86
     },
     {
       "lang": "julia",
@@ -10492,7 +10492,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 142
+      "ms": 67
     },
     {
       "lang": "julia",
@@ -10522,7 +10522,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 133
+      "ms": 102
     },
     {
       "lang": "julia",
@@ -10551,7 +10551,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=103.594805 efficiency=0.898 trades=9.625",
         "differs": true
       },
-      "ms": 248
+      "ms": 84
     },
     {
       "lang": "julia",
@@ -10581,7 +10581,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 104
+      "ms": 68
     },
     {
       "lang": "julia",
@@ -10611,7 +10611,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 388
+      "ms": 102
     },
     {
       "lang": "julia",
@@ -10640,7 +10640,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=100.700265 efficiency=0.8745 trades=9.425",
         "differs": true
       },
-      "ms": 139
+      "ms": 84
     },
     {
       "lang": "julia",
@@ -10670,7 +10670,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 101
+      "ms": 126
     },
     {
       "lang": "julia",
@@ -10700,7 +10700,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 137
+      "ms": 108
     },
     {
       "lang": "julia",
@@ -10729,7 +10729,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=102.989664 efficiency=0.91575 trades=9.675",
         "differs": true
       },
-      "ms": 189
+      "ms": 82
     },
     {
       "lang": "julia",
@@ -10759,7 +10759,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 87
+      "ms": 69
     },
     {
       "lang": "julia",
@@ -10789,7 +10789,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 392
+      "ms": 103
     },
     {
       "lang": "julia",
@@ -10818,7 +10818,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=101.515068 efficiency=0.8875 trades=9.125",
         "differs": true
       },
-      "ms": 110
+      "ms": 82
     },
     {
       "lang": "julia",
@@ -10848,7 +10848,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 97
+      "ms": 67
     },
     {
       "lang": "julia",
@@ -10878,7 +10878,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 148
+      "ms": 106
     },
     {
       "lang": "julia",
@@ -10907,7 +10907,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=103.707775 efficiency=0.887 trades=9.325",
         "differs": true
       },
-      "ms": 111
+      "ms": 82
     },
     {
       "lang": "julia",
@@ -10937,7 +10937,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 131
+      "ms": 68
     },
     {
       "lang": "julia",
@@ -10967,7 +10967,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 156
+      "ms": 100
     },
     {
       "lang": "julia",
@@ -10996,7 +10996,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=104.677835 efficiency=0.89225 trades=9.7",
         "differs": true
       },
-      "ms": 178
+      "ms": 86
     },
     {
       "lang": "julia",
@@ -11026,7 +11026,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 74
+      "ms": 65
     },
     {
       "lang": "julia",
@@ -11056,7 +11056,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 189
+      "ms": 108
     },
     {
       "lang": "julia",
@@ -11085,7 +11085,7 @@
         "perturbedEnd": "END ce_price=105.0 mean_price=101.676316 efficiency=0.8825 trades=9.5",
         "differs": true
       },
-      "ms": 224
+      "ms": 85
     }
   ],
   "parity": [

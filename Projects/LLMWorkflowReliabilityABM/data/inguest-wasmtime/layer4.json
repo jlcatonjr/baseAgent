@@ -69,7 +69,7 @@
     }
   },
   "provenance": {
-    "commit": "0ab4991680321ea8c1148eae7c445f9afc9a3a0a",
+    "commit": "b02ffcb45c768f170249aaf8e8dc561bd295ac11",
     "dirtyFiles": [],
     "node": "v23.7.0",
     "platform": "darwin-arm64",
@@ -158,10 +158,10 @@
       "native_sha256": null
     },
     "host": {
-      "experiments/battery/compare_inguest_wasmtime.mjs": "31955b215551f9f6be6ce9fda436f68773e4d2be994008282749f8b908d6bbb9",
+      "experiments/battery/compare_inguest_wasmtime.mjs": "299a047c193e096a1410ef42b9881742df9057eb5a250b3a1b88818221343e21",
       "experiments/battery/wasmtime_cmd_runner.mjs": "bb9e2ed67fac0dc9852e53416f780cd0341f775a2d427116b1d4e2de78964cba",
-      "experiments/battery/native_augmented_host.mjs": "2234b94156087a52abcbd96fd9ba032ae323dbd5abadc8822e73f4445ef04643",
-      "experiments/battery/compare_common.mjs": "7356c02a419042055ee388f0c49ac083ffabe9e696e786de4d845e0de256bfb2"
+      "experiments/battery/native_augmented_host.mjs": "4348a41fcd1b8305722da58c1a82ecc0fa669c7623291b8bd08dc3f621e80238",
+      "experiments/battery/compare_common.mjs": "7e8188ca1e66ae7fde91f29f5be9d4a282faaa24c34b36a10a653a53f347a2a9"
     },
     "artifacts": {}
   },
@@ -233,7 +233,7 @@
       "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
       "result": null,
       "anomaly": null,
-      "ms": 97
+      "ms": 72
     },
     {
       "lang": "c",
@@ -248,7 +248,7 @@
       "engineMessage": "1: forcing trap when growing memory to 196608 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 104
+      "ms": 73
     },
     {
       "lang": "cpp",
@@ -262,7 +262,7 @@
       "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
       "result": null,
       "anomaly": null,
-      "ms": 97
+      "ms": 74
     },
     {
       "lang": "cpp",
@@ -277,7 +277,7 @@
       "engineMessage": "1: forcing trap when growing memory to 196608 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 99
+      "ms": 72
     },
     {
       "lang": "rust",
@@ -291,7 +291,7 @@
       "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
       "result": null,
       "anomaly": null,
-      "ms": 96
+      "ms": 72
     },
     {
       "lang": "rust",
@@ -306,7 +306,7 @@
       "engineMessage": "forcing trap when growing memory to 1114112 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 99
+      "ms": 73
     },
     {
       "lang": "julia",
@@ -320,7 +320,7 @@
       "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
       "result": null,
       "anomaly": null,
-      "ms": 58
+      "ms": 81
     },
     {
       "lang": "julia",
@@ -335,7 +335,7 @@
       "engineMessage": "forcing trap when growing memory to 262144 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 56
+      "ms": 94
     },
     {
       "lang": "python",
@@ -349,7 +349,7 @@
       "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
       "result": null,
       "anomaly": null,
-      "ms": 9737
+      "ms": 5076
     },
     {
       "lang": "python",
@@ -364,7 +364,7 @@
       "engineMessage": "forcing trap when growing memory to 13828096 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 10867
+      "ms": 5498
     },
     {
       "lang": "python",
@@ -378,7 +378,7 @@
       "engineMessage": "1: wasm trap: interrupt",
       "result": null,
       "anomaly": null,
-      "ms": 10966
+      "ms": 5880
     },
     {
       "lang": "js",
@@ -393,7 +393,7 @@
       "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
       "result": null,
       "anomaly": null,
-      "ms": 9193
+      "ms": 4733
     },
     {
       "lang": "js",
@@ -408,7 +408,7 @@
       "engineMessage": "forcing trap when growing memory to 9502720 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 9637
+      "ms": 4756
     },
     {
       "lang": "js",
@@ -423,7 +423,7 @@
       "engineMessage": "1: wasm trap: interrupt",
       "result": null,
       "anomaly": null,
-      "ms": 10114
+      "ms": 5649
     },
     {
       "lang": "endojs",
@@ -438,7 +438,7 @@
       "engineMessage": "1: wasm trap: all fuel consumed by WebAssembly",
       "result": null,
       "anomaly": null,
-      "ms": 6184
+      "ms": 3521
     },
     {
       "lang": "endojs",
@@ -453,7 +453,7 @@
       "engineMessage": "forcing trap when growing memory to 9502720 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 6039
+      "ms": 3486
     },
     {
       "lang": "endojs",
@@ -468,7 +468,7 @@
       "engineMessage": "1: wasm trap: interrupt",
       "result": null,
       "anomaly": null,
-      "ms": 6895
+      "ms": 4244
     },
     {
       "lang": "c-probe",
@@ -482,7 +482,7 @@
       "engineMessage": "1: forcing trap when growing memory to 67371008 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 93
+      "ms": 105
     },
     {
       "lang": "cpp-probe",
@@ -496,7 +496,7 @@
       "engineMessage": "1: forcing trap when growing memory to 67371008 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 201
+      "ms": 141
     },
     {
       "lang": "rust-probe",
@@ -510,7 +510,7 @@
       "engineMessage": "1: forcing trap when growing memory to 67174400 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 125
+      "ms": 139
     },
     {
       "lang": "python-probe",
@@ -524,7 +524,7 @@
       "engineMessage": "1: forcing trap when growing memory to 67502080 bytes",
       "result": null,
       "anomaly": null,
-      "ms": 5464
+      "ms": 2877
     }
   ],
   "caveat": "Second-engine (wasmtime/Cranelift, Layer 3) equivalence of the in-guest model components with the native binaries under deterministic stub answers, with Layer-4 bounds (fuel, timeout, per-memory max-memory-size, instance/memory/table counts) and the command route's pinned WASI grant (no --dir, no --env, no network). The decide import is satisfied INSIDE the composed component by a stub provider that imports nothing; it has no prompt, parser, scorer, mint cap, budget, revocation or per-agent accounting, so this certifies the model and the engine, not the host's mediation (node-only). reqhash keys on the canonical ASK line, not the host prompt. Wall times are incidental, not a benchmark."

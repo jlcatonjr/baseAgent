@@ -1,9 +1,9 @@
-# Re-certification at 0ab4991 (branch fix/host-epipe-hardening, EPIPE host fix), 2026-10-06, by baseagent-2b.
-# The gitignored build artifacts below were NOT rebuilt: each is byte-identical (sha256) to the main checkout's copy (969/969),
+# Re-certification of the G2 reports and G3 deny probes at b02ffcb (branch fix/host-epipe-hardening: EPIPE host hardening), 2026-10-06, by baseagent-2b.
+# The gitignored build artifacts below were NOT rebuilt. Each is byte-identical (sha256) to the main checkout's copy (969/969).
 # The certified builds (cmd/, inguest/, inguest-wasmtime/) have build sources unchanged from their BUILD-INFO commits (2b86af3; inguest/python a7e8f70)
-# to 0ab4991, and nothing under wasm/probes, wasm/inguest-wasmtime or wasm/scripts changed since 2b86af3 (the previous deny-probe commit).
+# to b02ffcb, and nothing under wasm/probes, wasm/inguest-wasmtime or wasm/scripts changed since 2b86af3 (the previous deny-probe commit).
 # cmd/probe/deny_probe.wasm (BUILD-INFO c184916, sources_dirty) is the same binary (ee6ae4e3...) the 2b86af3 cmd deny-probe evidence ran.
-# Every report regenerated here records the same artifact sha256s as the report it replaces; only provenance.commit and provenance.host changed.
+# Every regenerated report records the same artifact sha256s as the report it replaces.
 # format: sha256  path (repo-relative)  main-identical|DIFFERS-FROM-MAIN
 60221fb0c0d8d0ae930a7d72f41a04170f03f6518c57df997fa06b85cd493f71  ports/c/build/axtell_firms  main-identical
 475cc799ceae42877d938d3ad38815fb8e572576be629bba192af8a271d67433  ports/c/build/dga  main-identical

@@ -1,4 +1,4 @@
-# deny-probe (wasm-cmd: wasmtime + node:wasi) — tested commit 0ab4991, clean=yes (tracked files; probe and cmd artifacts not rebuilt: byte-identical to the main checkout's, see data/recert-0ab4991-artifacts.sha256), 2026-10-06T14:00:14Z
+# deny-probe (wasm-cmd: wasmtime + node:wasi) — tested commit b02ffcb, clean=yes (tracked files; probe and cmd artifacts not rebuilt: byte-identical to the main checkout's, see data/recert-artifacts.sha256), 2026-10-06T15:42:14Z
 # command: node experiments/battery/test_deny_probe.mjs
 # probe sha256: ee6ae4e309d1ec3d1cf6afb58e724f4700e9a2be548a275bd795e59acfaa31c5
 probe wasm/wasm-artifacts/cmd/probe/deny_probe.wasm sha256=ee6ae4e309d1ec3d…  wasmtime 36.0.16 (5cd4bf51a 2026-09-24)  node v23.7.0
@@ -7,9 +7,9 @@ wasmtime flags: -C cache=n -W fuel=10000000000,timeout=120s,max-memory-size=6710
 PASS  W1 wasmtime deny (fs,fd,env,sock,sock0)  exit=0 denied=21/21 control=ALLOWED
       errnos: fs_abs_read_etc_passwd=44 fs_abs_read_root=44 fs_abs_opendir_root=44 fs_rel_read_readme=44 fs_rel_read_parent=44 fs_rel_opendir_dot=44 fs_abs_create_tmp=44 fs_rel_create=44 wasi_fd_prestat_get_3_15=8 wasi_path_open_dirfd3=8 wasi_fd_write_3_15=8 wasi_fd_write_stdin=8 env_environ_sizes_get=0 env_getenv_HOME=0 env_getenv_PATH=0 env_getenv_OPENROUTER_API_KEY=0 sock_accept_3_15=8 sock_send_fd3=8 sock_recv_fd3=8 sock_shutdown_fd3=8 sock_accept_stdin=57
 PASS  W2 wasmtime memory cap (64 MiB) traps grow  exit=1 last=GROW 48
-PASS  W3 wasmtime fuel exhausts spin  exit=134 ms=766
+PASS  W3 wasmtime fuel exhausts spin  exit=134 ms=785
 PASS  W4 wasmtime timeout interrupts spin (fuel=1e15, timeout=2s override)  exit=134 ms=2026
-PASS  W5 wasmtime timeout while blocked in fd_read(0) (timeout=2s override)  exit=134 signal=null ms=2030 asked=true
+PASS  W5 wasmtime timeout while blocked in fd_read(0) (timeout=2s override)  exit=134 signal=null ms=2026 asked=true
 PASS  W6 assertGrantFlags: exact pinned shape only  refused 44/44; accepted 4/4
 PASS  N1 node:wasi deny (fs,fd,env,sock) [configuration, not a sandbox]  exit=0 denied=20/20
 PASS  N2 node:wasi sock_accept(stdin): no ALLOWED  FINDING: host process died (exit=null signal=SIGSEGV) before reporting — a guest-triggerable crash of the node:wasi host
