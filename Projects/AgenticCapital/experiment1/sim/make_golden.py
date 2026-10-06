@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import prompts as PR
 
-CFG = json.load(open(os.path.join(os.path.dirname(HERE), 'config', 'experiment1_v14.json')))
+CFG = json.load(open(os.path.join(os.path.dirname(HERE), 'config', 'experiment1_v15.json')))
 G = CFG['price_grid']
 T, K = CFG['quote_turns_per_period'], CFG['quiescence_ticks']
 

@@ -50,7 +50,7 @@ from experiments.agenticcapital_production import service as SV   # noqa: E402  
                                                                   # with the coordinator; moved into the harness, K9)
 from experiments.agenticcapital_production import plans as PLANS  # noqa: E402  (where the approved plan lies, K-d/B2)
 
-CONFIG = os.path.join(ROOT, 'config', 'experiment1_v14.json')
+CONFIG = os.path.join(ROOT, 'config', 'experiment1_v15.json')
 CFG = json.load(open(CONFIG))
 FREEZE_MARKER = os.path.join(ROOT, 'plan', 'ANALYSIS_FROZEN.json')          # tests point this elsewhere
 def analysis_files():
