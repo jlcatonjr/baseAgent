@@ -29,7 +29,7 @@ The production package, the backends, R28 and the spending rule are byte-identic
 | `e373bc8` | qwen marked excluded: its manifest notes begin "excluded", and the preflight's `PRICING_ROSTER` drops it |
 | `18a7dd4` | This document (first version) |
 | `c0ed58d` | gemma's manifest note: the final temperature-0 failure rate, 67% |
-| (next) | `@code-hygiene` advisories (tests and `manifest_preflight.py` comments; no pinned file) and this document's revision after the conflict audit |
+| `9082ccd` | `@code-hygiene` advisories (tests and `manifest_preflight.py` comments; no pinned file) and this document's revision after the conflict audit |
 
 ## What you do (one re-pin, to v15)
 
