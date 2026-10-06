@@ -1,6 +1,6 @@
 {
  "what": "Production screens at harness-a12-v4 (configuration v14), cohort 1: the record. 240 prompts per condition; pass: at most 6 unusable replies; infrastructure failures are retried and not counted. Counts only; no reply text.",
- "as_of": "2026-10-06 11:11 EDT",
+ "as_of": "2026-10-06 11:27 EDT (every screen complete)",
  "models": {
   "gpt-4o-mini": {
    "core": {
@@ -94,15 +94,15 @@
     "cost_usd_reported": 0.01445
    },
    "t0": {
-    "status": "in progress",
+    "status": "passed",
     "prompts": 240,
-    "answered": 233,
+    "answered": 240,
     "unusable": 1,
-    "infrastructure_failures": 461,
-    "calls_settled": 694,
-    "cost_usd_reported": 0.01391
+    "infrastructure_failures": 477,
+    "calls_settled": 717,
+    "cost_usd_reported": 0.01445
    },
-   "note": "DeepInfra answered every call as unavailable from midnight to about 4:30 AM on 6 October, then intermittently; the screens resumed every 10 and then 3 minutes, asking only unanswered prompts; temperature 1 passed at 10:06 AM"
+   "note": "DeepInfra answered every call as unavailable from midnight to about 4:30 AM on 6 October, then intermittently; the screens resumed every 10 and then 3 minutes, asking only unanswered prompts; temperature 1 passed at 10:06 AM and temperature 0 at 11:26 AM"
   },
   "jev-1.13": {
    "core": {
@@ -117,5 +117,5 @@
    "note": "the decisions-only model is screened once, with its own profile"
   }
  },
- "cost_usd_reported_total": 0.198
+ "cost_usd_reported_total": 0.1985
 }
