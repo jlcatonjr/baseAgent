@@ -516,8 +516,8 @@ returning a recommendation to you.
 - **Gates and narration.** Route gate runs and the Stage 8 kernel snapshot to `@axiom-auditor`, and Stage 7
   narration to `@lean-informalization`.
 - **Lean documentation.** Before Lean work, take the version and documentation from `mathagents run lean_docs`.
-  It reads the target instance's toolchain pin. Until baseAgent's pin moves to the next mathagents release, read
-  `Projects/AgenticCapital/lean/lean-toolchain` directly. Never use `latest`.
+  It reads the target instance's toolchain pin (`lean/lean-toolchain`, `lean/lake-manifest.json`). Never use
+  `latest`.
 - **Human decisions.** No agent writes a G-FID approval, a G-AX record or a G-CX verdict. DD-30 is disabled here.
 - **No team without you.** That includes a Claude Code agent team. If the pipeline agents are used anywhere
   without an orchestrator, instantiate an agentteams team there first. Never run them orchestrator-less.

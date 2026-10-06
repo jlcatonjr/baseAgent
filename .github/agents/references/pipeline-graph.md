@@ -43,16 +43,16 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `conflict-auditor` | governance | No | read, search |
 | `conflict-resolution` | governance | No | edit, search, read |
 | `content-enricher` | domain | Yes | read, edit, search |
-| `counterexample-hunter` | unknown | No | read, search, execute, agent |
+| `counterexample-hunter` | unknown | No | read, search, execute |
 | `engine-advisor` | unknown | No | read, search |
 | `fidelity-auditor` | unknown | No | read, search |
 | `format-converter` | domain | No | read, edit, execute |
 | `git-operations` | governance | Yes | read, execute, search |
 | `interpretation-advisor` | unknown | No | read, search, agent |
 | `lean-informalization` | unknown | No | read, search, edit |
-| `lean-prover` | unknown | No | read, search, edit, execute, agent |
+| `lean-prover` | unknown | No | read, search, edit, execute |
 | `literature-review-expert` | workstream_expert | No | read, search, agent |
-| `logic-articulator` | unknown | No | read, search, edit, agent |
+| `logic-articulator` | unknown | No | read, search, edit |
 | `main-analysis-expert` | workstream_expert | No | read, search, agent |
 | `module-doc-author` | domain | No | read, edit, search |
 | `module-doc-validator` | domain | No | read, search |
@@ -61,16 +61,16 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `output-compiler` | domain | No | read, edit, execute |
 | `post-production-auditor` | unknown | No | read, search, execute |
 | `primary-producer` | domain | No | read, edit, search |
-| `proof-strategist` | unknown | No | read, search, edit, agent |
+| `proof-strategist` | unknown | No | read, search, edit |
 | `quality-auditor` | domain | No | read, search |
 | `reference-manager` | domain | No | read, edit, search, retrieval |
 | `repo-liaison` | governance | No | read, edit, search, execute, agent |
 | `research-analyst` | unknown | Yes | read, edit, search, execute |
 | `retrieval-integrator` | unknown | No | read, search, execute |
 | `security` | governance | No | read, search |
-| `statement-formalizer` | unknown | No | read, search, edit, execute, agent |
+| `statement-formalizer` | unknown | No | read, search, edit, execute |
 | `style-guardian` | domain | No | read, edit, search |
-| `tactic-planner` | unknown | No | read, search, edit, agent |
+| `tactic-planner` | unknown | No | read, search, edit |
 | `team-builder` | governance | Yes | read, edit, search, execute, todo |
 | `technical-validator` | domain | No | read, search |
 | `tool-doc-researcher` | tool_specialist | No | read, search, retrieval |
@@ -100,7 +100,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `conflict-resolution` | `conflict-auditor`, `git-operations`, `orchestrator` | `agent-updater`, `orchestrator` |
 | `content-enricher` | `interpretation-advisor` | `orchestrator`, `primary-producer`, `technical-validator` |
 | `counterexample-hunter` | `lean-prover`, `proof-strategist` | `lean-prover`, `orchestrator` |
-| `engine-advisor` | — | — |
+| `engine-advisor` | — | `orchestrator` |
 | `fidelity-auditor` | — | `orchestrator`, `statement-formalizer` |
 | `format-converter` | `orchestrator`, `output-compiler`, `visual-designer` | `orchestrator`, `output-compiler`, `quality-auditor` |
 | `git-operations` | `orchestrator` | `agent-updater`, `conflict-resolution`, `orchestrator`, `security` |
@@ -113,7 +113,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
 | `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `counterexample-hunter`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `counterexample-hunter`, `engine-advisor`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
 | `output-compiler` | `format-converter`, `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
 | `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
 | `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor`, `style-guardian` |
@@ -307,6 +307,7 @@ flowchart LR
     counterexample_hunter -->|"Return to Orchestrator for G-CX"| orchestrator
     counterexample_hunter -.-> lean_prover
     counterexample_hunter -.-> orchestrator
+    engine_advisor -->|"Return to Orchestrator"| orchestrator
     fidelity_auditor -->|"Return to Orchestrator"| orchestrator
     fidelity_auditor -->|"Report Drift to Drafter"| statement_formalizer
     fidelity_auditor -.-> orchestrator
@@ -637,6 +638,7 @@ digraph "baseAgent Agent Team" {
     "content-enricher" -> "primary-producer" [style=dashed];
     "counterexample-hunter" -> "lean-prover" [style=solid, label="Request a Lean Witness"];
     "counterexample-hunter" -> "orchestrator" [style=solid, label="Return to Orchestrator for G-CX"];
+    "engine-advisor" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "fidelity-auditor" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "fidelity-auditor" -> "statement-formalizer" [style=solid, label="Report Drift to Drafter"];
     "format-converter" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
@@ -919,8 +921,7 @@ digraph "baseAgent Agent Team" {
       "tools": [
         "read",
         "search",
-        "execute",
-        "agent"
+        "execute"
       ]
     },
     "engine-advisor": {
@@ -989,8 +990,7 @@ digraph "baseAgent Agent Team" {
         "read",
         "search",
         "edit",
-        "execute",
-        "agent"
+        "execute"
       ]
     },
     "literature-review-expert": {
@@ -1010,8 +1010,7 @@ digraph "baseAgent Agent Team" {
       "tools": [
         "read",
         "search",
-        "edit",
-        "agent"
+        "edit"
       ]
     },
     "main-analysis-expert": {
@@ -1103,8 +1102,7 @@ digraph "baseAgent Agent Team" {
       "tools": [
         "read",
         "search",
-        "edit",
-        "agent"
+        "edit"
       ]
     },
     "quality-auditor": {
@@ -1177,8 +1175,7 @@ digraph "baseAgent Agent Team" {
         "read",
         "search",
         "edit",
-        "execute",
-        "agent"
+        "execute"
       ]
     },
     "style-guardian": {
@@ -1198,8 +1195,7 @@ digraph "baseAgent Agent Team" {
       "tools": [
         "read",
         "search",
-        "edit",
-        "agent"
+        "edit"
       ]
     },
     "team-builder": {
@@ -1648,6 +1644,12 @@ digraph "baseAgent Agent Team" {
       "target": "orchestrator",
       "edge_type": "agents-list",
       "label": null
+    },
+    {
+      "source": "engine-advisor",
+      "target": "orchestrator",
+      "edge_type": "handoff",
+      "label": "Return to Orchestrator"
     },
     {
       "source": "fidelity-auditor",
@@ -3126,7 +3128,9 @@ digraph "baseAgent Agent Team" {
       "lean-prover",
       "orchestrator"
     ],
-    "engine-advisor": [],
+    "engine-advisor": [
+      "orchestrator"
+    ],
     "fidelity-auditor": [
       "orchestrator",
       "statement-formalizer"

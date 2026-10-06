@@ -71,7 +71,7 @@ another version is Kevin's decision and a separate, reviewed change.
    pip install -e .             # without them
    ```
 
-   - The `proofs` extra pins `mathagents` to commit `ec704b5`, tagged `v0.2.1`. A commit is pinned, not the tag,
+   - The `proofs` extra pins `mathagents` to commit `ba3abd1`, tagged `v0.2.3`. A commit is pinned, not the tag,
      because a tag can be moved.
    - If pip reports `Permission denied (publickey)` or `Repository not found`, your SSH key can't read the private
      mathAgents repo (§9).
@@ -262,9 +262,12 @@ Both repositories are private, so CI needs read access to mathAgents:
 
 ## 11. Governance, and the pipeline agents
 
-**Status (2026-10-05): exported to Copilot and Claude under Jim's signed decision.** Goose and Codex copies wait
-for mathAgents' grant-scoped projection, since agentteams' projections to those two grant more than the source.
-The history below is how it was done.
+**Status (2026-10-05): exported to Copilot and Claude under Jim's signed decision.** Since the v0.2.3 pin,
+`mathagents sync --write` renders, scopes and locks the Claude copies too (`[agents] surfaces = ["claude"]`), so
+the manual `agentteams --interop-from` step below is retired. v0.2.3 can project grant-scoped Goose and Codex copies
+(Goose: `developer` limited by `available_tools`, `analyze` switched off; Codex: `read-only` unless the agent
+edits). Adding `"goose"` and `"codex"` to `surfaces` exports the agents' grants to new surfaces, so it waits for
+a signed decision. The history below is how it was done.
 
 **The nine pipeline agents were held back.** They are `@statement-formalizer`, `@fidelity-auditor`,
 `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`,
