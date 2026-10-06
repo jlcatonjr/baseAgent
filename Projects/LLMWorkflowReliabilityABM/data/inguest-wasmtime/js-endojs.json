@@ -44,7 +44,7 @@
     }
   },
   "provenance": {
-    "commit": "2b86af348de3349d7ac4ac52b3b576cda1910398",
+    "commit": "0ab4991680321ea8c1148eae7c445f9afc9a3a0a",
     "dirtyFiles": [],
     "node": "v23.7.0",
     "platform": "darwin-arm64",
@@ -93,9 +93,9 @@
       "native_sha256": null
     },
     "host": {
-      "experiments/battery/compare_inguest_wasmtime.mjs": "acd5188cef09fc43719b628434496759ab844b05012ca8c92efb0f35168ce18e",
+      "experiments/battery/compare_inguest_wasmtime.mjs": "31955b215551f9f6be6ce9fda436f68773e4d2be994008282749f8b908d6bbb9",
       "experiments/battery/wasmtime_cmd_runner.mjs": "bb9e2ed67fac0dc9852e53416f780cd0341f775a2d427116b1d4e2de78964cba",
-      "experiments/battery/native_augmented_host.mjs": "4c4480e55844c7bc9c553e7572afb7ce62d38df364c2f6696605c3d1fe310d93",
+      "experiments/battery/native_augmented_host.mjs": "2234b94156087a52abcbd96fd9ba032ae323dbd5abadc8822e73f4445ef04643",
       "experiments/battery/compare_common.mjs": "7356c02a419042055ee388f0c49ac083ffabe9e696e786de4d845e0de256bfb2"
     },
     "artifacts": {
@@ -284,7 +284,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22121
+      "ms": 29495
     },
     {
       "lang": "js",
@@ -314,7 +314,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22340
+      "ms": 29970
     },
     {
       "lang": "js",
@@ -343,7 +343,7 @@
         "perturbedEnd": "END seg0=0.486541 segF=0.914471",
         "differs": true
       },
-      "ms": 22954
+      "ms": 30919
     },
     {
       "lang": "js",
@@ -373,7 +373,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22110
+      "ms": 29271
     },
     {
       "lang": "js",
@@ -403,7 +403,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22177
+      "ms": 29426
     },
     {
       "lang": "js",
@@ -432,7 +432,7 @@
         "perturbedEnd": "END seg0=0.487098 segF=0.923899",
         "differs": true
       },
-      "ms": 20995
+      "ms": 27159
     },
     {
       "lang": "js",
@@ -462,7 +462,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21894
+      "ms": 29043
     },
     {
       "lang": "js",
@@ -492,7 +492,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21223
+      "ms": 29416
     },
     {
       "lang": "js",
@@ -521,7 +521,7 @@
         "perturbedEnd": "END seg0=0.509530 segF=0.932497",
         "differs": true
       },
-      "ms": 22621
+      "ms": 29102
     },
     {
       "lang": "js",
@@ -551,7 +551,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21435
+      "ms": 28861
     },
     {
       "lang": "js",
@@ -581,7 +581,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22232
+      "ms": 30166
     },
     {
       "lang": "js",
@@ -610,7 +610,7 @@
         "perturbedEnd": "END seg0=0.506834 segF=0.912846",
         "differs": true
       },
-      "ms": 22142
+      "ms": 29079
     },
     {
       "lang": "js",
@@ -640,7 +640,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21502
+      "ms": 29206
     },
     {
       "lang": "js",
@@ -670,7 +670,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21733
+      "ms": 28940
     },
     {
       "lang": "js",
@@ -699,7 +699,7 @@
         "perturbedEnd": "END seg0=0.494350 segF=0.914312",
         "differs": true
       },
-      "ms": 22239
+      "ms": 28534
     },
     {
       "lang": "js",
@@ -729,7 +729,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21333
+      "ms": 29311
     },
     {
       "lang": "js",
@@ -759,7 +759,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22718
+      "ms": 32838
     },
     {
       "lang": "js",
@@ -788,7 +788,7 @@
         "perturbedEnd": "END seg0=0.507778 segF=0.907373",
         "differs": true
       },
-      "ms": 22099
+      "ms": 27636
     },
     {
       "lang": "js",
@@ -818,7 +818,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22167
+      "ms": 37443
     },
     {
       "lang": "js",
@@ -848,7 +848,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 20926
+      "ms": 33290
     },
     {
       "lang": "js",
@@ -877,7 +877,7 @@
         "perturbedEnd": "END seg0=0.489798 segF=0.926743",
         "differs": true
       },
-      "ms": 21455
+      "ms": 35170
     },
     {
       "lang": "js",
@@ -907,7 +907,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 20864
+      "ms": 36634
     },
     {
       "lang": "js",
@@ -937,7 +937,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21608
+      "ms": 35648
     },
     {
       "lang": "js",
@@ -966,7 +966,7 @@
         "perturbedEnd": "END seg0=0.505544 segF=0.928489",
         "differs": true
       },
-      "ms": 21500
+      "ms": 35963
     },
     {
       "lang": "js",
@@ -996,7 +996,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 23360
+      "ms": 36329
     },
     {
       "lang": "js",
@@ -1026,7 +1026,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21858
+      "ms": 35562
     },
     {
       "lang": "js",
@@ -1055,7 +1055,7 @@
         "perturbedEnd": "END seg0=0.497168 segF=0.920532",
         "differs": true
       },
-      "ms": 22245
+      "ms": 32823
     },
     {
       "lang": "js",
@@ -1085,7 +1085,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22658
+      "ms": 35322
     },
     {
       "lang": "js",
@@ -1115,7 +1115,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21976
+      "ms": 34624
     },
     {
       "lang": "js",
@@ -1144,7 +1144,7 @@
         "perturbedEnd": "END seg0=0.482973 segF=0.928391",
         "differs": true
       },
-      "ms": 23932
+      "ms": 35027
     },
     {
       "lang": "js",
@@ -1174,7 +1174,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 14403
+      "ms": 21219
     },
     {
       "lang": "js",
@@ -1204,7 +1204,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 14097
+      "ms": 24016
     },
     {
       "lang": "js",
@@ -1233,7 +1233,7 @@
         "perturbedEnd": "END population=158 gini=0.360002",
         "differs": true
       },
-      "ms": 12050
+      "ms": 16210
     },
     {
       "lang": "js",
@@ -1263,7 +1263,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 14501
+      "ms": 20841
     },
     {
       "lang": "js",
@@ -1293,7 +1293,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13669
+      "ms": 23069
     },
     {
       "lang": "js",
@@ -1322,7 +1322,7 @@
         "perturbedEnd": "END population=166 gini=0.359664",
         "differs": true
       },
-      "ms": 11441
+      "ms": 15242
     },
     {
       "lang": "js",
@@ -1352,7 +1352,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13912
+      "ms": 18433
     },
     {
       "lang": "js",
@@ -1382,7 +1382,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13858
+      "ms": 24572
     },
     {
       "lang": "js",
@@ -1411,7 +1411,7 @@
         "perturbedEnd": "END population=166 gini=0.369879",
         "differs": true
       },
-      "ms": 13601
+      "ms": 26260
     },
     {
       "lang": "js",
@@ -1441,7 +1441,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13281
+      "ms": 17965
     },
     {
       "lang": "js",
@@ -1471,7 +1471,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13234
+      "ms": 23410
     },
     {
       "lang": "js",
@@ -1500,7 +1500,7 @@
         "perturbedEnd": "END population=147 gini=0.363067",
         "differs": true
       },
-      "ms": 13016
+      "ms": 25963
     },
     {
       "lang": "js",
@@ -1530,7 +1530,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 17543
+      "ms": 29198
     },
     {
       "lang": "js",
@@ -1560,7 +1560,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 14068
+      "ms": 28975
     },
     {
       "lang": "js",
@@ -1589,7 +1589,7 @@
         "perturbedEnd": "END population=153 gini=0.357510",
         "differs": true
       },
-      "ms": 12997
+      "ms": 21129
     },
     {
       "lang": "js",
@@ -1619,7 +1619,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 16569
+      "ms": 28530
     },
     {
       "lang": "js",
@@ -1649,7 +1649,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13313
+      "ms": 27832
     },
     {
       "lang": "js",
@@ -1678,7 +1678,7 @@
         "perturbedEnd": "END population=153 gini=0.364022",
         "differs": true
       },
-      "ms": 12992
+      "ms": 23780
     },
     {
       "lang": "js",
@@ -1708,7 +1708,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 15975
+      "ms": 27319
     },
     {
       "lang": "js",
@@ -1738,7 +1738,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13782
+      "ms": 28271
     },
     {
       "lang": "js",
@@ -1767,7 +1767,7 @@
         "perturbedEnd": "END population=141 gini=0.421743",
         "differs": true
       },
-      "ms": 16018
+      "ms": 21122
     },
     {
       "lang": "js",
@@ -1797,7 +1797,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 16166
+      "ms": 29347
     },
     {
       "lang": "js",
@@ -1827,7 +1827,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 14451
+      "ms": 30187
     },
     {
       "lang": "js",
@@ -1856,7 +1856,7 @@
         "perturbedEnd": "END population=170 gini=0.364488",
         "differs": true
       },
-      "ms": 16485
+      "ms": 23743
     },
     {
       "lang": "js",
@@ -1886,7 +1886,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18313
+      "ms": 32399
     },
     {
       "lang": "js",
@@ -1916,7 +1916,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13077
+      "ms": 28276
     },
     {
       "lang": "js",
@@ -1945,7 +1945,7 @@
         "perturbedEnd": "END population=164 gini=0.371133",
         "differs": true
       },
-      "ms": 12770
+      "ms": 26336
     },
     {
       "lang": "js",
@@ -1975,7 +1975,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18262
+      "ms": 31980
     },
     {
       "lang": "js",
@@ -2005,7 +2005,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 13075
+      "ms": 27842
     },
     {
       "lang": "js",
@@ -2034,7 +2034,7 @@
         "perturbedEnd": "END population=147 gini=0.369291",
         "differs": true
       },
-      "ms": 12754
+      "ms": 26690
     },
     {
       "lang": "js",
@@ -2064,7 +2064,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 44198
+      "ms": 52463
     },
     {
       "lang": "js",
@@ -2094,7 +2094,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 74746
+      "ms": 102209
     },
     {
       "lang": "js",
@@ -2123,7 +2123,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.536842 efficiency=0.892000 trades=9.500000",
         "differs": true
       },
-      "ms": 44449
+      "ms": 59760
     },
     {
       "lang": "js",
@@ -2153,7 +2153,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 44184
+      "ms": 51666
     },
     {
       "lang": "js",
@@ -2183,7 +2183,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 74411
+      "ms": 101132
     },
     {
       "lang": "js",
@@ -2212,7 +2212,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.268041 efficiency=0.880000 trades=9.700000",
         "differs": true
       },
-      "ms": 44566
+      "ms": 60019
     },
     {
       "lang": "js",
@@ -2242,7 +2242,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 40142
+      "ms": 50824
     },
     {
       "lang": "js",
@@ -2272,7 +2272,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 74053
+      "ms": 99695
     },
     {
       "lang": "js",
@@ -2301,7 +2301,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.760638 efficiency=0.897000 trades=9.400000",
         "differs": true
       },
-      "ms": 47021
+      "ms": 58689
     },
     {
       "lang": "js",
@@ -2331,7 +2331,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 40373
+      "ms": 49610
     },
     {
       "lang": "js",
@@ -2361,7 +2361,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 74085
+      "ms": 96737
     },
     {
       "lang": "js",
@@ -2390,7 +2390,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=100.305263 efficiency=0.897750 trades=9.500000",
         "differs": true
       },
-      "ms": 47933
+      "ms": 60514
     },
     {
       "lang": "js",
@@ -2420,7 +2420,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 40872
+      "ms": 55065
     },
     {
       "lang": "js",
@@ -2450,7 +2450,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 75369
+      "ms": 94708
     },
     {
       "lang": "js",
@@ -2479,7 +2479,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=104.248603 efficiency=0.869500 trades=8.950000",
         "differs": true
       },
-      "ms": 45192
+      "ms": 61647
     },
     {
       "lang": "js",
@@ -2509,7 +2509,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 41244
+      "ms": 55143
     },
     {
       "lang": "js",
@@ -2539,7 +2539,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 74439
+      "ms": 95238
     },
     {
       "lang": "js",
@@ -2568,7 +2568,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.200528 efficiency=0.892000 trades=9.475000",
         "differs": true
       },
-      "ms": 44337
+      "ms": 61844
     },
     {
       "lang": "js",
@@ -2598,7 +2598,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 39830
+      "ms": 50654
     },
     {
       "lang": "js",
@@ -2628,7 +2628,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 75355
+      "ms": 79853
     },
     {
       "lang": "js",
@@ -2657,7 +2657,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.903394 efficiency=0.911500 trades=9.575000",
         "differs": true
       },
-      "ms": 47023
+      "ms": 45899
     },
     {
       "lang": "js",
@@ -2687,7 +2687,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 39351
+      "ms": 48370
     },
     {
       "lang": "js",
@@ -2717,7 +2717,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 74647
+      "ms": 77603
     },
     {
       "lang": "js",
@@ -2746,7 +2746,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.731959 efficiency=0.894750 trades=9.700000",
         "differs": true
       },
-      "ms": 46623
+      "ms": 44141
     },
     {
       "lang": "js",
@@ -2776,7 +2776,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 40102
+      "ms": 45195
     },
     {
       "lang": "js",
@@ -2806,7 +2806,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 76186
+      "ms": 77565
     },
     {
       "lang": "js",
@@ -2835,7 +2835,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.083333 efficiency=0.859000 trades=9.000000",
         "differs": true
       },
-      "ms": 45478
+      "ms": 44837
     },
     {
       "lang": "js",
@@ -2865,7 +2865,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 40300
+      "ms": 44578
     },
     {
       "lang": "js",
@@ -2895,7 +2895,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 75577
+      "ms": 77696
     },
     {
       "lang": "js",
@@ -2924,7 +2924,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.628571 efficiency=0.900750 trades=9.625000",
         "differs": true
       },
-      "ms": 43223
+      "ms": 43269
     },
     {
       "lang": "endojs",
@@ -2954,7 +2954,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37460
+      "ms": 40356
     },
     {
       "lang": "endojs",
@@ -2984,7 +2984,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35713
+      "ms": 37318
     },
     {
       "lang": "endojs",
@@ -3013,7 +3013,7 @@
         "perturbedEnd": "END seg0=0.486541 segF=0.914471",
         "differs": true
       },
-      "ms": 38460
+      "ms": 36319
     },
     {
       "lang": "endojs",
@@ -3043,7 +3043,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37165
+      "ms": 39670
     },
     {
       "lang": "endojs",
@@ -3073,7 +3073,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35877
+      "ms": 37240
     },
     {
       "lang": "endojs",
@@ -3102,7 +3102,7 @@
         "perturbedEnd": "END seg0=0.487098 segF=0.923899",
         "differs": true
       },
-      "ms": 37678
+      "ms": 34419
     },
     {
       "lang": "endojs",
@@ -3132,7 +3132,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36497
+      "ms": 38377
     },
     {
       "lang": "endojs",
@@ -3162,7 +3162,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36210
+      "ms": 30576
     },
     {
       "lang": "endojs",
@@ -3191,7 +3191,7 @@
         "perturbedEnd": "END seg0=0.509530 segF=0.932497",
         "differs": true
       },
-      "ms": 36677
+      "ms": 31711
     },
     {
       "lang": "endojs",
@@ -3221,7 +3221,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 34754
+      "ms": 36855
     },
     {
       "lang": "endojs",
@@ -3251,7 +3251,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37279
+      "ms": 31731
     },
     {
       "lang": "endojs",
@@ -3280,7 +3280,7 @@
         "perturbedEnd": "END seg0=0.506834 segF=0.912846",
         "differs": true
       },
-      "ms": 36416
+      "ms": 31597
     },
     {
       "lang": "endojs",
@@ -3310,7 +3310,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36570
+      "ms": 34807
     },
     {
       "lang": "endojs",
@@ -3340,7 +3340,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36633
+      "ms": 31441
     },
     {
       "lang": "endojs",
@@ -3369,7 +3369,7 @@
         "perturbedEnd": "END seg0=0.494350 segF=0.914312",
         "differs": true
       },
-      "ms": 35036
+      "ms": 30999
     },
     {
       "lang": "endojs",
@@ -3399,7 +3399,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36663
+      "ms": 31489
     },
     {
       "lang": "endojs",
@@ -3429,7 +3429,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37529
+      "ms": 32205
     },
     {
       "lang": "endojs",
@@ -3458,7 +3458,7 @@
         "perturbedEnd": "END seg0=0.507778 segF=0.907373",
         "differs": true
       },
-      "ms": 36496
+      "ms": 31350
     },
     {
       "lang": "endojs",
@@ -3488,7 +3488,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 37235
+      "ms": 32216
     },
     {
       "lang": "endojs",
@@ -3518,7 +3518,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35018
+      "ms": 31241
     },
     {
       "lang": "endojs",
@@ -3547,7 +3547,7 @@
         "perturbedEnd": "END seg0=0.489798 segF=0.926743",
         "differs": true
       },
-      "ms": 35436
+      "ms": 30784
     },
     {
       "lang": "endojs",
@@ -3577,7 +3577,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35436
+      "ms": 30986
     },
     {
       "lang": "endojs",
@@ -3607,7 +3607,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36182
+      "ms": 31496
     },
     {
       "lang": "endojs",
@@ -3636,7 +3636,7 @@
         "perturbedEnd": "END seg0=0.505544 segF=0.928489",
         "differs": true
       },
-      "ms": 36378
+      "ms": 31694
     },
     {
       "lang": "endojs",
@@ -3666,7 +3666,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 34870
+      "ms": 30285
     },
     {
       "lang": "endojs",
@@ -3696,7 +3696,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 36727
+      "ms": 32883
     },
     {
       "lang": "endojs",
@@ -3725,7 +3725,7 @@
         "perturbedEnd": "END seg0=0.497168 segF=0.920532",
         "differs": true
       },
-      "ms": 34245
+      "ms": 33829
     },
     {
       "lang": "endojs",
@@ -3755,7 +3755,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35562
+      "ms": 29932
     },
     {
       "lang": "endojs",
@@ -3785,7 +3785,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 35418
+      "ms": 32048
     },
     {
       "lang": "endojs",
@@ -3814,7 +3814,7 @@
         "perturbedEnd": "END seg0=0.482973 segF=0.928391",
         "differs": true
       },
-      "ms": 36613
+      "ms": 35329
     },
     {
       "lang": "endojs",
@@ -3844,7 +3844,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22829
+      "ms": 19019
     },
     {
       "lang": "endojs",
@@ -3874,7 +3874,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 19792
+      "ms": 15959
     },
     {
       "lang": "endojs",
@@ -3903,7 +3903,7 @@
         "perturbedEnd": "END population=158 gini=0.360002",
         "differs": true
       },
-      "ms": 19651
+      "ms": 16999
     },
     {
       "lang": "endojs",
@@ -3933,7 +3933,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 23409
+      "ms": 19906
     },
     {
       "lang": "endojs",
@@ -3963,7 +3963,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18699
+      "ms": 15886
     },
     {
       "lang": "endojs",
@@ -3992,7 +3992,7 @@
         "perturbedEnd": "END population=166 gini=0.359664",
         "differs": true
       },
-      "ms": 19311
+      "ms": 17000
     },
     {
       "lang": "endojs",
@@ -4022,7 +4022,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21548
+      "ms": 18945
     },
     {
       "lang": "endojs",
@@ -4052,7 +4052,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18780
+      "ms": 15253
     },
     {
       "lang": "endojs",
@@ -4081,7 +4081,7 @@
         "perturbedEnd": "END population=166 gini=0.369879",
         "differs": true
       },
-      "ms": 18871
+      "ms": 16771
     },
     {
       "lang": "endojs",
@@ -4111,7 +4111,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22658
+      "ms": 19487
     },
     {
       "lang": "endojs",
@@ -4141,7 +4141,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 19590
+      "ms": 15550
     },
     {
       "lang": "endojs",
@@ -4170,7 +4170,7 @@
         "perturbedEnd": "END population=147 gini=0.363067",
         "differs": true
       },
-      "ms": 19627
+      "ms": 18143
     },
     {
       "lang": "endojs",
@@ -4200,7 +4200,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22950
+      "ms": 21109
     },
     {
       "lang": "endojs",
@@ -4230,7 +4230,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 19499
+      "ms": 18093
     },
     {
       "lang": "endojs",
@@ -4259,7 +4259,7 @@
         "perturbedEnd": "END population=153 gini=0.357510",
         "differs": true
       },
-      "ms": 18890
+      "ms": 17236
     },
     {
       "lang": "endojs",
@@ -4289,7 +4289,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 21998
+      "ms": 20729
     },
     {
       "lang": "endojs",
@@ -4319,7 +4319,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 19088
+      "ms": 16242
     },
     {
       "lang": "endojs",
@@ -4348,7 +4348,7 @@
         "perturbedEnd": "END population=153 gini=0.364022",
         "differs": true
       },
-      "ms": 19547
+      "ms": 17626
     },
     {
       "lang": "endojs",
@@ -4378,7 +4378,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22353
+      "ms": 20907
     },
     {
       "lang": "endojs",
@@ -4408,7 +4408,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18388
+      "ms": 15520
     },
     {
       "lang": "endojs",
@@ -4437,7 +4437,7 @@
         "perturbedEnd": "END population=141 gini=0.421743",
         "differs": true
       },
-      "ms": 18560
+      "ms": 16888
     },
     {
       "lang": "endojs",
@@ -4467,7 +4467,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 22769
+      "ms": 21243
     },
     {
       "lang": "endojs",
@@ -4497,7 +4497,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 20162
+      "ms": 16742
     },
     {
       "lang": "endojs",
@@ -4526,7 +4526,7 @@
         "perturbedEnd": "END population=170 gini=0.364488",
         "differs": true
       },
-      "ms": 19883
+      "ms": 19217
     },
     {
       "lang": "endojs",
@@ -4556,7 +4556,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 23704
+      "ms": 22344
     },
     {
       "lang": "endojs",
@@ -4586,7 +4586,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18754
+      "ms": 17797
     },
     {
       "lang": "endojs",
@@ -4615,7 +4615,7 @@
         "perturbedEnd": "END population=164 gini=0.371133",
         "differs": true
       },
-      "ms": 20341
+      "ms": 15880
     },
     {
       "lang": "endojs",
@@ -4645,7 +4645,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 24103
+      "ms": 22294
     },
     {
       "lang": "endojs",
@@ -4675,7 +4675,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 18526
+      "ms": 17410
     },
     {
       "lang": "endojs",
@@ -4704,7 +4704,7 @@
         "perturbedEnd": "END population=147 gini=0.369291",
         "differs": true
       },
-      "ms": 20405
+      "ms": 15842
     },
     {
       "lang": "endojs",
@@ -4734,7 +4734,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 50205
+      "ms": 46092
     },
     {
       "lang": "endojs",
@@ -4764,7 +4764,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 98853
+      "ms": 84184
     },
     {
       "lang": "endojs",
@@ -4793,7 +4793,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.536842 efficiency=0.892000 trades=9.500000",
         "differs": true
       },
-      "ms": 54950
+      "ms": 49707
     },
     {
       "lang": "endojs",
@@ -4823,7 +4823,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 50408
+      "ms": 46586
     },
     {
       "lang": "endojs",
@@ -4853,7 +4853,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 98206
+      "ms": 82384
     },
     {
       "lang": "endojs",
@@ -4882,7 +4882,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.268041 efficiency=0.880000 trades=9.700000",
         "differs": true
       },
-      "ms": 56705
+      "ms": 57029
     },
     {
       "lang": "endojs",
@@ -4912,7 +4912,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 46965
+      "ms": 46330
     },
     {
       "lang": "endojs",
@@ -4942,7 +4942,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 98946
+      "ms": 82163
     },
     {
       "lang": "endojs",
@@ -4971,7 +4971,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.760638 efficiency=0.897000 trades=9.400000",
         "differs": true
       },
-      "ms": 59416
+      "ms": 56623
     },
     {
       "lang": "endojs",
@@ -5001,7 +5001,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 46926
+      "ms": 47009
     },
     {
       "lang": "endojs",
@@ -5031,7 +5031,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 98790
+      "ms": 80937
     },
     {
       "lang": "endojs",
@@ -5060,7 +5060,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=100.305263 efficiency=0.897750 trades=9.500000",
         "differs": true
       },
-      "ms": 59355
+      "ms": 58727
     },
     {
       "lang": "endojs",
@@ -5090,7 +5090,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 52649
+      "ms": 42143
     },
     {
       "lang": "endojs",
@@ -5120,7 +5120,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 100366
+      "ms": 84687
     },
     {
       "lang": "endojs",
@@ -5149,7 +5149,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=104.248603 efficiency=0.869500 trades=8.950000",
         "differs": true
       },
-      "ms": 57025
+      "ms": 58029
     },
     {
       "lang": "endojs",
@@ -5179,7 +5179,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 50636
+      "ms": 42074
     },
     {
       "lang": "endojs",
@@ -5209,7 +5209,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 100161
+      "ms": 84662
     },
     {
       "lang": "endojs",
@@ -5238,7 +5238,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.200528 efficiency=0.892000 trades=9.475000",
         "differs": true
       },
-      "ms": 57412
+      "ms": 57295
     },
     {
       "lang": "endojs",
@@ -5268,7 +5268,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 47240
+      "ms": 48290
     },
     {
       "lang": "endojs",
@@ -5298,7 +5298,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 102055
+      "ms": 83053
     },
     {
       "lang": "endojs",
@@ -5327,7 +5327,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.903394 efficiency=0.911500 trades=9.575000",
         "differs": true
       },
-      "ms": 56848
+      "ms": 45942
     },
     {
       "lang": "endojs",
@@ -5357,7 +5357,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 47579
+      "ms": 46921
     },
     {
       "lang": "endojs",
@@ -5387,7 +5387,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 100764
+      "ms": 80069
     },
     {
       "lang": "endojs",
@@ -5416,7 +5416,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=101.731959 efficiency=0.894750 trades=9.700000",
         "differs": true
       },
-      "ms": 56226
+      "ms": 45222
     },
     {
       "lang": "endojs",
@@ -5446,7 +5446,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 48975
+      "ms": 45600
     },
     {
       "lang": "endojs",
@@ -5476,7 +5476,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 89172
+      "ms": 80642
     },
     {
       "lang": "endojs",
@@ -5505,7 +5505,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=102.083333 efficiency=0.859000 trades=9.000000",
         "differs": true
       },
-      "ms": 51292
+      "ms": 46490
     },
     {
       "lang": "endojs",
@@ -5535,7 +5535,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 48563
+      "ms": 44272
     },
     {
       "lang": "endojs",
@@ -5565,7 +5565,7 @@
         "equal": true
       },
       "control": null,
-      "ms": 89162
+      "ms": 79658
     },
     {
       "lang": "endojs",
@@ -5594,7 +5594,7 @@
         "perturbedEnd": "END ce_price=105.000000 mean_price=103.628571 efficiency=0.900750 trades=9.625000",
         "differs": true
       },
-      "ms": 49158
+      "ms": 44836
     }
   ],
   "parity": [

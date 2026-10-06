@@ -29,7 +29,7 @@
     "wasmDir": "wasm/wasm-artifacts/cmd/rust"
   },
   "provenance": {
-    "commit": "2b86af348de3349d7ac4ac52b3b576cda1910398",
+    "commit": "0ab4991680321ea8c1148eae7c445f9afc9a3a0a",
     "dirty": false,
     "dirtyFiles": [],
     "dirtyPaths": [
@@ -60,7 +60,7 @@
     },
     "host": {
       "path": "experiments/battery/native_augmented_host.mjs",
-      "sha256": "4c4480e55844c7bc9c553e7572afb7ce62d38df364c2f6696605c3d1fe310d93"
+      "sha256": "2234b94156087a52abcbd96fd9ba032ae323dbd5abadc8822e73f4445ef04643"
     },
     "buildInfo": {
       "lang": "rust",
@@ -8938,638 +8938,638 @@
   ],
   "caveat": "Behavioural equivalence of the wasip1 command module under the wasmtime CLI (Cranelift; Layer 3) with the pinned grant (no preopens, empty env, no network: Layer 5) and limits (fuel, timeout, memory cap: Layer 4), stub backends only. This report shows the legs completed within those limits and matched native; it does not itself test denial (see experiments/battery/test_deny_probe.mjs) and makes no structural (Layer 1/2, WIT) claim: the modules import path_open/fd_*/environ_* (wasm/allowlists/cmd-wasip1.json). Wall times under 'volatile' are incidental (include per-run Cranelift compilation, cache disabled), not a benchmark.",
   "volatile": {
-    "generated": "2026-10-03T03:15:50.158Z",
+    "generated": "2026-10-06T14:44:03.628Z",
     "buildBuilt": "2026-10-03T02:39:21.035Z",
     "timing": [
       {
         "seam": "schelling",
         "seed": 0,
         "stub": "empty",
-        "msNative": 79,
-        "msCmd": 149
-      },
-      {
-        "seam": "schelling",
-        "seed": 0,
-        "stub": "last",
-        "msNative": 83,
-        "msCmd": 161
-      },
-      {
-        "seam": "schelling",
-        "seed": 0,
-        "stub": "hash",
-        "msNative": 97,
-        "msCmd": 162
-      },
-      {
-        "seam": "schelling",
-        "seed": 1,
-        "stub": "empty",
-        "msNative": 61,
-        "msCmd": 275
-      },
-      {
-        "seam": "schelling",
-        "seed": 1,
-        "stub": "last",
-        "msNative": 94,
-        "msCmd": 207
-      },
-      {
-        "seam": "schelling",
-        "seed": 1,
-        "stub": "hash",
-        "msNative": 116,
-        "msCmd": 252
-      },
-      {
-        "seam": "schelling",
-        "seed": 2,
-        "stub": "empty",
-        "msNative": 111,
-        "msCmd": 209
-      },
-      {
-        "seam": "schelling",
-        "seed": 2,
-        "stub": "last",
-        "msNative": 152,
-        "msCmd": 360
-      },
-      {
-        "seam": "schelling",
-        "seed": 2,
-        "stub": "hash",
-        "msNative": 104,
-        "msCmd": 209
-      },
-      {
-        "seam": "schelling",
-        "seed": 3,
-        "stub": "empty",
-        "msNative": 78,
-        "msCmd": 151
-      },
-      {
-        "seam": "schelling",
-        "seed": 3,
-        "stub": "last",
-        "msNative": 81,
-        "msCmd": 162
-      },
-      {
-        "seam": "schelling",
-        "seed": 3,
-        "stub": "hash",
-        "msNative": 87,
-        "msCmd": 168
-      },
-      {
-        "seam": "schelling",
-        "seed": 4,
-        "stub": "empty",
-        "msNative": 77,
-        "msCmd": 164
-      },
-      {
-        "seam": "schelling",
-        "seed": 4,
-        "stub": "last",
-        "msNative": 78,
-        "msCmd": 151
-      },
-      {
-        "seam": "schelling",
-        "seed": 4,
-        "stub": "hash",
-        "msNative": 79,
-        "msCmd": 168
-      },
-      {
-        "seam": "schelling",
-        "seed": 5,
-        "stub": "empty",
-        "msNative": 75,
-        "msCmd": 154
-      },
-      {
-        "seam": "schelling",
-        "seed": 5,
-        "stub": "last",
-        "msNative": 73,
-        "msCmd": 160
-      },
-      {
-        "seam": "schelling",
-        "seed": 5,
-        "stub": "hash",
-        "msNative": 83,
-        "msCmd": 168
-      },
-      {
-        "seam": "schelling",
-        "seed": 6,
-        "stub": "empty",
-        "msNative": 68,
-        "msCmd": 145
-      },
-      {
-        "seam": "schelling",
-        "seed": 6,
-        "stub": "last",
         "msNative": 72,
-        "msCmd": 140
+        "msCmd": 119
+      },
+      {
+        "seam": "schelling",
+        "seed": 0,
+        "stub": "last",
+        "msNative": 71,
+        "msCmd": 129
+      },
+      {
+        "seam": "schelling",
+        "seed": 0,
+        "stub": "hash",
+        "msNative": 65,
+        "msCmd": 125
+      },
+      {
+        "seam": "schelling",
+        "seed": 1,
+        "stub": "empty",
+        "msNative": 52,
+        "msCmd": 102
+      },
+      {
+        "seam": "schelling",
+        "seed": 1,
+        "stub": "last",
+        "msNative": 51,
+        "msCmd": 105
+      },
+      {
+        "seam": "schelling",
+        "seed": 1,
+        "stub": "hash",
+        "msNative": 56,
+        "msCmd": 110
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
+        "stub": "empty",
+        "msNative": 52,
+        "msCmd": 103
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
+        "stub": "last",
+        "msNative": 59,
+        "msCmd": 116
+      },
+      {
+        "seam": "schelling",
+        "seed": 2,
+        "stub": "hash",
+        "msNative": 58,
+        "msCmd": 113
+      },
+      {
+        "seam": "schelling",
+        "seed": 3,
+        "stub": "empty",
+        "msNative": 55,
+        "msCmd": 106
+      },
+      {
+        "seam": "schelling",
+        "seed": 3,
+        "stub": "last",
+        "msNative": 61,
+        "msCmd": 116
+      },
+      {
+        "seam": "schelling",
+        "seed": 3,
+        "stub": "hash",
+        "msNative": 66,
+        "msCmd": 122
+      },
+      {
+        "seam": "schelling",
+        "seed": 4,
+        "stub": "empty",
+        "msNative": 57,
+        "msCmd": 113
+      },
+      {
+        "seam": "schelling",
+        "seed": 4,
+        "stub": "last",
+        "msNative": 56,
+        "msCmd": 114
+      },
+      {
+        "seam": "schelling",
+        "seed": 4,
+        "stub": "hash",
+        "msNative": 60,
+        "msCmd": 114
+      },
+      {
+        "seam": "schelling",
+        "seed": 5,
+        "stub": "empty",
+        "msNative": 52,
+        "msCmd": 108
+      },
+      {
+        "seam": "schelling",
+        "seed": 5,
+        "stub": "last",
+        "msNative": 55,
+        "msCmd": 111
+      },
+      {
+        "seam": "schelling",
+        "seed": 5,
+        "stub": "hash",
+        "msNative": 63,
+        "msCmd": 118
+      },
+      {
+        "seam": "schelling",
+        "seed": 6,
+        "stub": "empty",
+        "msNative": 54,
+        "msCmd": 105
+      },
+      {
+        "seam": "schelling",
+        "seed": 6,
+        "stub": "last",
+        "msNative": 57,
+        "msCmd": 113
       },
       {
         "seam": "schelling",
         "seed": 6,
         "stub": "hash",
-        "msNative": 75,
-        "msCmd": 147
+        "msNative": 61,
+        "msCmd": 120
       },
       {
         "seam": "schelling",
         "seed": 7,
         "stub": "empty",
+        "msNative": 57,
+        "msCmd": 113
+      },
+      {
+        "seam": "schelling",
+        "seed": 7,
+        "stub": "last",
         "msNative": 64,
-        "msCmd": 140
-      },
-      {
-        "seam": "schelling",
-        "seed": 7,
-        "stub": "last",
-        "msNative": 77,
-        "msCmd": 307
+        "msCmd": 119
       },
       {
         "seam": "schelling",
         "seed": 7,
         "stub": "hash",
-        "msNative": 114,
-        "msCmd": 285
+        "msNative": 64,
+        "msCmd": 121
       },
       {
         "seam": "schelling",
         "seed": 8,
         "stub": "empty",
-        "msNative": 95,
-        "msCmd": 234
+        "msNative": 48,
+        "msCmd": 105
       },
       {
         "seam": "schelling",
         "seed": 8,
         "stub": "last",
-        "msNative": 106,
-        "msCmd": 265
+        "msNative": 57,
+        "msCmd": 116
       },
       {
         "seam": "schelling",
         "seed": 8,
         "stub": "hash",
-        "msNative": 105,
-        "msCmd": 224
+        "msNative": 61,
+        "msCmd": 113
       },
       {
         "seam": "schelling",
         "seed": 9,
         "stub": "empty",
-        "msNative": 82,
-        "msCmd": 153
+        "msNative": 53,
+        "msCmd": 107
       },
       {
         "seam": "schelling",
         "seed": 9,
         "stub": "last",
-        "msNative": 76,
-        "msCmd": 153
+        "msNative": 58,
+        "msCmd": 115
       },
       {
         "seam": "schelling",
         "seed": 9,
         "stub": "hash",
-        "msNative": 78,
-        "msCmd": 159
+        "msNative": 62,
+        "msCmd": 113
       },
       {
         "seam": "sugarscape",
         "seed": 0,
         "stub": "empty",
-        "msNative": 396,
+        "msNative": 265,
+        "msCmd": 395
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 0,
+        "stub": "last",
+        "msNative": 233,
+        "msCmd": 360
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 0,
+        "stub": "hash",
+        "msNative": 242,
+        "msCmd": 348
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 1,
+        "stub": "empty",
+        "msNative": 242,
+        "msCmd": 389
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 1,
+        "stub": "last",
+        "msNative": 216,
+        "msCmd": 338
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 1,
+        "stub": "hash",
+        "msNative": 213,
+        "msCmd": 327
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "empty",
+        "msNative": 256,
+        "msCmd": 384
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "last",
+        "msNative": 222,
+        "msCmd": 359
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 2,
+        "stub": "hash",
+        "msNative": 232,
+        "msCmd": 362
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 3,
+        "stub": "empty",
+        "msNative": 253,
+        "msCmd": 410
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 3,
+        "stub": "last",
+        "msNative": 254,
+        "msCmd": 438
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 3,
+        "stub": "hash",
+        "msNative": 769,
+        "msCmd": 864
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 4,
+        "stub": "empty",
+        "msNative": 602,
+        "msCmd": 876
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 4,
+        "stub": "last",
+        "msNative": 554,
+        "msCmd": 823
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 4,
+        "stub": "hash",
+        "msNative": 620,
+        "msCmd": 770
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 5,
+        "stub": "empty",
+        "msNative": 535,
+        "msCmd": 826
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 5,
+        "stub": "last",
+        "msNative": 391,
+        "msCmd": 614
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 5,
+        "stub": "hash",
+        "msNative": 343,
+        "msCmd": 316
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 6,
+        "stub": "empty",
+        "msNative": 215,
+        "msCmd": 396
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 6,
+        "stub": "last",
+        "msNative": 200,
+        "msCmd": 326
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 6,
+        "stub": "hash",
+        "msNative": 243,
+        "msCmd": 354
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 7,
+        "stub": "empty",
+        "msNative": 220,
+        "msCmd": 361
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 7,
+        "stub": "last",
+        "msNative": 216,
+        "msCmd": 346
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 7,
+        "stub": "hash",
+        "msNative": 224,
+        "msCmd": 347
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 8,
+        "stub": "empty",
+        "msNative": 230,
+        "msCmd": 444
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 8,
+        "stub": "last",
+        "msNative": 341,
+        "msCmd": 538
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 8,
+        "stub": "hash",
+        "msNative": 346,
+        "msCmd": 550
+      },
+      {
+        "seam": "sugarscape",
+        "seed": 9,
+        "stub": "empty",
+        "msNative": 387,
         "msCmd": 622
       },
       {
         "seam": "sugarscape",
-        "seed": 0,
-        "stub": "last",
-        "msNative": 317,
-        "msCmd": 512
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 0,
-        "stub": "hash",
-        "msNative": 243,
-        "msCmd": 473
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 1,
-        "stub": "empty",
-        "msNative": 262,
-        "msCmd": 493
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 1,
-        "stub": "last",
-        "msNative": 217,
-        "msCmd": 428
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 1,
-        "stub": "hash",
-        "msNative": 230,
-        "msCmd": 456
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
-        "stub": "empty",
-        "msNative": 268,
-        "msCmd": 506
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
-        "stub": "last",
-        "msNative": 235,
-        "msCmd": 454
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 2,
-        "stub": "hash",
-        "msNative": 249,
-        "msCmd": 475
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 3,
-        "stub": "empty",
-        "msNative": 264,
-        "msCmd": 519
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 3,
-        "stub": "last",
-        "msNative": 234,
-        "msCmd": 449
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 3,
-        "stub": "hash",
-        "msNative": 291,
-        "msCmd": 514
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 4,
-        "stub": "empty",
-        "msNative": 235,
-        "msCmd": 509
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 4,
-        "stub": "last",
-        "msNative": 224,
-        "msCmd": 464
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 4,
-        "stub": "hash",
-        "msNative": 253,
-        "msCmd": 476
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 5,
-        "stub": "empty",
-        "msNative": 239,
-        "msCmd": 494
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 5,
-        "stub": "last",
-        "msNative": 216,
-        "msCmd": 437
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 5,
-        "stub": "hash",
-        "msNative": 232,
-        "msCmd": 468
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 6,
-        "stub": "empty",
-        "msNative": 244,
-        "msCmd": 474
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 6,
-        "stub": "last",
-        "msNative": 217,
-        "msCmd": 439
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 6,
-        "stub": "hash",
-        "msNative": 242,
-        "msCmd": 474
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 7,
-        "stub": "empty",
-        "msNative": 231,
-        "msCmd": 485
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 7,
-        "stub": "last",
-        "msNative": 205,
-        "msCmd": 440
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 7,
-        "stub": "hash",
-        "msNative": 232,
-        "msCmd": 466
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 8,
-        "stub": "empty",
-        "msNative": 239,
-        "msCmd": 480
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 8,
-        "stub": "last",
-        "msNative": 224,
-        "msCmd": 440
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 8,
-        "stub": "hash",
-        "msNative": 236,
-        "msCmd": 522
-      },
-      {
-        "seam": "sugarscape",
-        "seed": 9,
-        "stub": "empty",
-        "msNative": 328,
-        "msCmd": 552
-      },
-      {
-        "seam": "sugarscape",
         "seed": 9,
         "stub": "last",
-        "msNative": 288,
-        "msCmd": 506
+        "msNative": 335,
+        "msCmd": 532
       },
       {
         "seam": "sugarscape",
         "seed": 9,
         "stub": "hash",
-        "msNative": 319,
-        "msCmd": 514
+        "msNative": 254,
+        "msCmd": 355
       },
       {
         "seam": "zi",
         "seed": 0,
         "stub": "empty",
-        "msNative": 4085,
-        "msCmd": 5140
+        "msNative": 2206,
+        "msCmd": 3071
       },
       {
         "seam": "zi",
         "seed": 0,
         "stub": "last",
-        "msNative": 9244,
-        "msCmd": 11308
+        "msNative": 6798,
+        "msCmd": 6073
       },
       {
         "seam": "zi",
         "seed": 0,
         "stub": "hash",
-        "msNative": 2871,
-        "msCmd": 4873
+        "msNative": 2598,
+        "msCmd": 3573
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "empty",
-        "msNative": 2216,
-        "msCmd": 3692
+        "msNative": 1899,
+        "msCmd": 2923
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "last",
-        "msNative": 4777,
-        "msCmd": 12068
+        "msNative": 4020,
+        "msCmd": 6005
       },
       {
         "seam": "zi",
         "seed": 1,
         "stub": "hash",
-        "msNative": 4569,
-        "msCmd": 4734
+        "msNative": 2500,
+        "msCmd": 3736
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "empty",
-        "msNative": 2194,
-        "msCmd": 3712
+        "msNative": 2013,
+        "msCmd": 3029
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "last",
-        "msNative": 4660,
-        "msCmd": 7689
+        "msNative": 4117,
+        "msCmd": 5883
       },
       {
         "seam": "zi",
         "seed": 2,
         "stub": "hash",
-        "msNative": 2776,
-        "msCmd": 6419
+        "msNative": 2575,
+        "msCmd": 3977
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "empty",
-        "msNative": 3872,
-        "msCmd": 5857
+        "msNative": 2079,
+        "msCmd": 2754
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "last",
-        "msNative": 5412,
-        "msCmd": 7829
+        "msNative": 4037,
+        "msCmd": 6346
       },
       {
         "seam": "zi",
         "seed": 3,
         "stub": "hash",
-        "msNative": 2909,
-        "msCmd": 4798
+        "msNative": 2610,
+        "msCmd": 3980
       },
       {
         "seam": "zi",
         "seed": 4,
         "stub": "empty",
-        "msNative": 3197,
-        "msCmd": 5067
+        "msNative": 1999,
+        "msCmd": 3002
       },
       {
         "seam": "zi",
         "seed": 4,
         "stub": "last",
-        "msNative": 7979,
-        "msCmd": 10938
+        "msNative": 4215,
+        "msCmd": 6121
       },
       {
         "seam": "zi",
         "seed": 4,
         "stub": "hash",
-        "msNative": 4748,
-        "msCmd": 6196
+        "msNative": 2523,
+        "msCmd": 3864
       },
       {
         "seam": "zi",
         "seed": 5,
         "stub": "empty",
-        "msNative": 2187,
-        "msCmd": 3755
+        "msNative": 1948,
+        "msCmd": 2927
       },
       {
         "seam": "zi",
         "seed": 5,
         "stub": "last",
-        "msNative": 4664,
-        "msCmd": 9137
+        "msNative": 4243,
+        "msCmd": 6247
       },
       {
         "seam": "zi",
         "seed": 5,
         "stub": "hash",
-        "msNative": 5215,
-        "msCmd": 6132
+        "msNative": 2501,
+        "msCmd": 3733
       },
       {
         "seam": "zi",
         "seed": 6,
         "stub": "empty",
-        "msNative": 4644,
-        "msCmd": 5742
+        "msNative": 1978,
+        "msCmd": 3004
       },
       {
         "seam": "zi",
         "seed": 6,
         "stub": "last",
-        "msNative": 6683,
-        "msCmd": 7780
+        "msNative": 4230,
+        "msCmd": 6632
       },
       {
         "seam": "zi",
         "seed": 6,
         "stub": "hash",
-        "msNative": 2843,
-        "msCmd": 4661
+        "msNative": 2477,
+        "msCmd": 3700
       },
       {
         "seam": "zi",
         "seed": 7,
         "stub": "empty",
-        "msNative": 2314,
-        "msCmd": 5190
+        "msNative": 2003,
+        "msCmd": 2988
       },
       {
         "seam": "zi",
         "seed": 7,
         "stub": "last",
-        "msNative": 4887,
-        "msCmd": 8304
+        "msNative": 4216,
+        "msCmd": 6467
       },
       {
         "seam": "zi",
         "seed": 7,
         "stub": "hash",
-        "msNative": 2925,
-        "msCmd": 4776
+        "msNative": 2696,
+        "msCmd": 3684
       },
       {
         "seam": "zi",
         "seed": 8,
         "stub": "empty",
-        "msNative": 2158,
-        "msCmd": 3644
+        "msNative": 1937,
+        "msCmd": 2957
       },
       {
         "seam": "zi",
         "seed": 8,
         "stub": "last",
-        "msNative": 4881,
-        "msCmd": 9834
+        "msNative": 4230,
+        "msCmd": 6257
       },
       {
         "seam": "zi",
         "seed": 8,
         "stub": "hash",
-        "msNative": 4082,
-        "msCmd": 7409
+        "msNative": 2544,
+        "msCmd": 3848
       },
       {
         "seam": "zi",
         "seed": 9,
         "stub": "empty",
-        "msNative": 3520,
-        "msCmd": 3803
+        "msNative": 1910,
+        "msCmd": 2918
       },
       {
         "seam": "zi",
         "seed": 9,
         "stub": "last",
-        "msNative": 4800,
-        "msCmd": 9464
+        "msNative": 4249,
+        "msCmd": 6266
       },
       {
         "seam": "zi",
         "seed": 9,
         "stub": "hash",
-        "msNative": 2818,
-        "msCmd": 4650
+        "msNative": 2616,
+        "msCmd": 3823
       }
     ]
   }
