@@ -26,6 +26,18 @@
 //   (manifest gates.g3_deny_probes[].paths) fails G2/G3 until the G-STD reports are regenerated and the deny probes
 //   re-run on a clean checkout of the launch commit. Editing paid_schelling/paid_cell/launch_wave alone does not.
 //
+//   KNOWN-ZERO PAIRS (resume-known-zero, operator decision 2026-10-06, option (a)): optional manifest field
+//     "known_zero": [{ "model": "<BATTERY_MODELS key>", "seam": "<seam>", "evidence": "<where the 0 is documented>" }]
+//   declares (model, seam) pairs that genuinely score 0 accepted (jev-1.13 on zi: report #16). paid_schelling's resume
+//   treats a 0-accepted row as contamination and re-runs it, except for a declared pair (the rule itself is stated once,
+//   in paid_schelling.mjs "Known-zero exception"). Validated strictly, fail closed (refused before
+//   any mode runs): an array of objects with exactly the keys model, seam, evidence (no others); model a known battery
+//   model; seam one of the ACCURACY_KIND seams; evidence a non-empty string; no duplicate pair; and every pair must
+//   match at least one pool (a model of a part that runs a block of that seam). Each pool whose seam has declared pairs
+//   gets `--known-zero <its models among them>`; the --plan-only cross-check requires paid_schelling to echo exactly that
+//   set, and the run manifest records the pairs and each pool's list. The field is in the manifest, so it is hashed
+//   (manifest_sha256) into every run manifest and, live, must be committed (S3). Absent = no pair (prior behaviour).
+//
 // Modes (exactly one):
 //   --plan                 print the cell list summary and pools; no gates, no runs.
 //   --gates-only           run the preflight gates, print PASS/FAIL per gate, exit 0 iff all pass. Nothing runs.
@@ -156,19 +168,47 @@ const WAVE = buildWave(M);
 if (WAVE.cells.length !== M.expected_cells)
   refuse(`the manifest builds ${WAVE.cells.length} cells, expected_cells is ${M.expected_cells}`);
 const WAVE_SUBS = [...new Set(WAVE.pools.flatMap((p) => p.substrates))];
+// KNOWN-ZERO PAIRS (see the header): validated fail-closed, then each pool gets the declared models for its seam.
+function knownZeroPairs(manifest, wave) {
+  const kz = manifest.known_zero;
+  if (kz === undefined) return [];
+  if (!Array.isArray(kz)) refuse(`manifest "known_zero" must be an array of { model, seam, evidence }`);
+  const seen = new Set(), FIELDS = ["model", "seam", "evidence"];
+  return kz.map((e, k) => {
+    const at = `known_zero[${k}]`;
+    if (!e || typeof e !== "object" || Array.isArray(e)) refuse(`${at} must be an object { model, seam, evidence }`);
+    const extra = Object.keys(e).filter((f) => !FIELDS.includes(f));
+    if (extra.length) refuse(`${at}: unknown field(s) ${extra.join(", ")} (allowed: ${FIELDS.join(", ")})`);
+    if (typeof e.model !== "string" || !MODEL_KEYS.has(e.model)) refuse(`${at}: unknown model ${JSON.stringify(e.model)}`);
+    if (typeof e.seam !== "string" || !Object.hasOwn(ACCURACY_KIND, e.seam)) refuse(`${at}: unknown seam ${JSON.stringify(e.seam)}`);
+    if (typeof e.evidence !== "string" || !e.evidence.trim()) refuse(`${at}: "evidence" must be a non-empty string`);
+    const key = `${e.model}|${e.seam}`;
+    if (seen.has(key)) refuse(`${at}: duplicate pair ${e.model} on ${e.seam}`);
+    seen.add(key);
+    if (!wave.pools.some((p) => p.seam === e.seam && p.models.includes(e.model)))
+      refuse(`${at}: ${e.model} on ${e.seam} matches no pool of this wave`);
+    return { model: e.model, seam: e.seam, evidence: e.evidence };
+  });
+}
+const KNOWN_ZERO = knownZeroPairs(M, WAVE);
+for (const p of WAVE.pools) p.known_zero = p.models.filter((m) => KNOWN_ZERO.some((e) => e.model === m && e.seam === p.seam));
 
 if (MODE === "plan") {
   say(`wave ${M.wave_id}: ${WAVE.cells.length} cells (asserted == expected_cells ${M.expected_cells}); ${WAVE.pools.length} pools, run one at a time; `
     + `concurrency ${CONC}; cap $${CAP}; ${WAVE_SUBS.length} substrates`);
   say("  pools in run order (parts[] then blocks[]); if the wave cap binds, the LAST pools are starved first:");
-  WAVE.pools.forEach((p, k) => say(`  ${String(k + 1).padStart(2)}. ${p.out.padEnd(30)} seam=${p.seam}${p.contentless ? " --contentless" : ""}  ${p.substrates.length} subs x ${p.models.length} models x ${p.seeds} seeds = ${p.cells}`));
+  WAVE.pools.forEach((p, k) => say(`  ${String(k + 1).padStart(2)}. ${p.out.padEnd(30)} seam=${p.seam}${p.contentless ? " --contentless" : ""}  ${p.substrates.length} subs x ${p.models.length} models x ${p.seeds} seeds = ${p.cells}`
+    + `${p.known_zero.length ? `  known-zero: ${p.known_zero.join(",")}` : ""}`));
+  say(`  known-zero (model, seam) pairs: ${KNOWN_ZERO.length ? KNOWN_ZERO.map((e) => `${e.model} on ${e.seam}`).join(", ")
+    + " (resume rule: paid_schelling.mjs \"Known-zero exception\")" : "none"}`);
   {   // read-only: the spend a live resume would count (prior_spend.mjs waveSpend, with any spend reconciliation)
     const root = resolve(ROOT, flag("out-root", M.out_root)), w = waveSpendOf(root, WAVE.pools.map((p) => p.out));
     say(`  wave spend counted on resume (${relative(ROOT, root) || root}): $${w.total.toFixed(4)} of cap $${CAP}`
       + `${w.unparsed ? `; ${w.unparsed} UNPARSEABLE line(s): a live resume STOPS` : ""}`);
     say(`  ${fmtRecon(w)}`);
   }
-  say(JSON.stringify({ wave_id: M.wave_id, cells: WAVE.cells.length, pools: WAVE.pools.map(({ out, cells }) => ({ out, cells })), substrates: WAVE_SUBS }));
+  say(JSON.stringify({ wave_id: M.wave_id, cells: WAVE.cells.length, pools: WAVE.pools.map(({ out, cells, known_zero }) => ({ out, cells, known_zero })),
+    substrates: WAVE_SUBS, known_zero: KNOWN_ZERO.map(({ model, seam }) => ({ model, seam })) }));
   process.exit(0);
 }
 
@@ -427,7 +467,7 @@ const runManifest = {
   schema: "baseagent-battery-wave-run/v1", wave_id: M.wave_id, mode: MODE, started: STARTED, manifest: relative(ROOT, MANIFEST_PATH),
   manifest_sha256: shaFile(MANIFEST_PATH), argv, node: process.version, platform: `${process.platform}-${process.arch}`,
   cells: WAVE.cells.length, cap_usd: CAP, concurrency: CONC, out_root: relative(ROOT, OUT_ROOT) || OUT_ROOT,
-  accuracy_labels: accuracyLabels(),
+  accuracy_labels: accuracyLabels(), known_zero: KNOWN_ZERO,
   end_line_note: "native and wasm-cmd: stdout is the ASK channel; the END parse takes the LAST END line; rows whose port printed more than one END line carry anomaly.end_lines (T0: ports trusted)",
   gates: {},
 };
@@ -503,6 +543,7 @@ const poolArgs = (p, { seeds, cap, planOnly, live = LIVE }) => [resolve(HERE, "p
   "--seeds", String(seeds), "--concurrency", String(CONC), "--percell", String(M.percell), "--ticks", String(M.ticks),
   "--cap", String(cap), "--cell-timeout", String(M.cell_timeout_s), "--max-body-bytes", String(M.max_body_bytes),
   "--runner", cmdRunner, "--prompt-mode", M.prompt_mode || "rich", ...(M.shuffle ? ["--shuffle"] : []), ...(M.maglev ? ["--maglev"] : []),
+  ...(p.known_zero.length ? ["--known-zero", p.known_zero.join(",")] : []),
   ...(live ? (METADATA ? ["--metadata"] : []) : ["--stub", STUB_KIND]), ...(planOnly ? ["--plan-only"] : [])];
 const NODE = [process.execPath, M.maglev ? [] : ["--no-maglev"]];
 // Manifest "metadata": true -> every LIVE pool gets --metadata (paid_cell sends X-OpenRouter-Metadata, pushes receipts,
@@ -520,11 +561,19 @@ for (const p of POOLS) {
   const want = new Set(WAVE.cells.filter((c) => c.block === p.block && c.part === p.part && p.substrates.includes(c.s)).map((c) => `${c.s}|${c.m}|${c.seed}`));
   const got = plan.cells.map((c) => `${c.s}|${c.m}|${c.seed}`);
   if (got.some((k) => !want.has(k)) || (!LIVE && got.length !== want.size)) refuse(`${p.out}: paid_schelling's plan (${got.length}) != the manifest's cells (${want.size})`);
+  // known-zero: paid_schelling must apply exactly this pool's declared pairs (the models for its seam, nothing else)
+  const kzGot = Array.isArray(plan.known_zero) ? plan.known_zero : null;
+  const kzKey = (ms) => [...ms].sort().join(",");
+  if (!kzGot || kzGot.some((e) => !e || e.seam !== p.seam) || kzKey(kzGot.map((e) => e.model)) !== kzKey(p.known_zero)
+      || !(Number.isInteger(plan.known_zero_done) && plan.known_zero_done >= 0))
+    refuse(`${p.out}: paid_schelling's known-zero pairs ${JSON.stringify(kzGot)} (done ${plan.known_zero_done}) != the manifest's for seam ${p.seam} (${JSON.stringify(p.known_zero)})`);
+  p.known_zero_done = plan.known_zero_done;
   p.planned = got.length; p.prior_usd = plan.prior_usd; planCells += got.length;
 }
 say(`  dispatch cross-check: paid_schelling --plan-only reproduces the manifest cells for ${POOLS.length} pool(s) (${planCells} cell(s) to run${LIVE ? " after resume" : ""})`);
 runManifest.pools = POOLS.map((p) => ({ out: relative(ROOT, join(OUT_ROOT, p.out)) || join(OUT_ROOT, p.out), seam: p.seam, contentless: p.contentless,
   substrates: p.substrates, models: p.models, seeds: p.seeds, cells: p.cells, planned_now: p.planned,
+  known_zero: p.known_zero, known_zero_done: p.known_zero_done,
   // the paid_schelling argv this pool gets in a LIVE launch (dry-run: what --live would pass; the cap is the wave cap)
   live_argv: poolArgs(p, { seeds: p.seeds, cap: CAP, planOnly: false, live: true }).slice(1) }));
 runManifest.metadata = { enabled: METADATA, applied_to_pools: LIVE && METADATA,
