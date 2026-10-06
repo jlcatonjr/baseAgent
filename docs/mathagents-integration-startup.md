@@ -15,9 +15,9 @@ baseAgent is the main repository. The **mathAgents integration is optional on ev
 
 It comes from the private `mathagents` package, pinned in `pyproject.toml` (the `proofs` extra).
 
-**The nine pipeline agents are held back for now** (§11). These are `@statement-formalizer`, `@lean-prover` and
-the rest of the dossier pipeline. They carry edit and execute permissions, so adding them needs Jim's signed
-decision first. Until then, the integration is the gates only.
+**The nine pipeline agents are live on Copilot and Claude** (§11), under Jim's signed decision of 2026-10-05. These
+are `@statement-formalizer`, `@lean-prover` and the rest of the dossier pipeline. Goose and Codex copies are
+deferred. For which Lean version they must work to, see `.github/agents/references/lean-version-governance.reference.md`.
 
 **If you don't want it,** you have two choices:
 - skip the `proofs` extra entirely (§3, step 3);
@@ -199,7 +199,7 @@ Expect the same on a fresh machine. Anything else is a finding to report, not a 
 |---|---|---|
 | `pyproject.toml`, the `proofs` extra | the pinned `mathagents` version | only in an upgrade (§10) |
 | `mathagents.toml` (repository root) | a pointer to the instance | no |
-| `Projects/AgenticCapital/mathagents.toml` | instance settings: agent export (held), team name, declaration namespace (`ZIT`), excluded agents | rarely |
+| `Projects/AgenticCapital/mathagents.toml` | instance settings: agent export (live, to `.github/agents`), team name, declaration namespace (`ZIT`), excluded agents | rarely |
 | `Projects/AgenticCapital/mathagents.lock.json` | sha256 of every vendored file (and of exported agents, once there are any) | no, `mathagents sync` maintains it |
 | `Projects/AgenticCapital/references/{schemas/, object-logics.json, prover-engines.json}`, `docs/charter/03-decisions.md`, `docs/kernel-gate.md` | contract files vendored from the harness | **no** (a local edit becomes a sync conflict) |
 | `Projects/AgenticCapital/references/{preferences.toml, axiom-allowlist.json}` | the instance's own settings, seeded once | yes, deliberately |
@@ -286,7 +286,8 @@ AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-d
 **Then, on a feature branch:**
 1. In `Projects/AgenticCapital/mathagents.toml`, uncomment `export_to = "../../.github/agents"`.
 2. Run `mathagents sync`, review it, then run `mathagents sync --write`.
-3. Derive the Claude and Goose forms with agentteams' interop step, as mathAgents does in
+3. Derive the Claude form (and, once mathAgents' grant-scoped projection lands, the Goose form; deferred, see the
+   status above) with agentteams' interop step, as mathAgents does in
    `scripts/refresh_agent_surfaces.sh`. Don't hand-write them. Work from a temporary copy, so nothing else is
    touched:
 
@@ -294,8 +295,8 @@ AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-d
    A="statement-formalizer fidelity-auditor proof-strategist logic-articulator tactic-planner lean-prover counterexample-hunter axiom-auditor engine-advisor"
    T="$(mktemp -d)"; mkdir -p "$T/src"; for a in $A; do cp ".github/agents/$a.agent.md" "$T/src/"; done
    agentteams --interop-from "$T/src" --framework claude --output "$T/claude" --yes
-   agentteams --interop-from "$T/src" --framework goose  --output "$T/goose"  --yes
-   for a in $A; do cp "$T/claude/$a.md" .claude/agents/; cp "$T/goose/$a.yaml" .goose/recipes/; done; rm -rf "$T"
+   # agentteams --interop-from "$T/src" --framework goose --output "$T/goose" --yes   # Goose: deferred (see the status above)
+   for a in $A; do cp "$T/claude/$a.md" .claude/agents/; done; rm -rf "$T"
    ```
 
 4. Check that the `.claude/CLAUDE.md` rule still applies to the derived files: check `mathagents status` first, and

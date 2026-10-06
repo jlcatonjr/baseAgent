@@ -69,7 +69,8 @@ has been written in baseAgent yet").
   - In a repository with `enforce_decision_signing`, there's no record-now-sign-later path. Keep `export_to`
     commented out until the signed decision exists (see H2 and H3).
   - Derive the Claude and Goose surfaces with `agentteams --interop-from` (your `refresh_agent_surfaces.sh` step
-    2), as agreed.
+    2), as agreed. (Later, 2026-10-05: the Goose surface is deferred until the grant-scoped projection lands; see
+    startup guide §11.)
 - **Phase 7:**
   - A consumer that is itself private can't install a private mathagents with the default `GITHUB_TOKEN`. Document
     the read-only deploy key as a secret, and gate the job on a repository variable so it's skipped (not red)
@@ -84,8 +85,38 @@ has been written in baseAgent yet").
 change the Lean version. Kevin is offered the bump in an unsent letter; baseAgent will tell mathAgents if he takes
 it.
 
+### H6. Agents should take the Lean version from the instance
+
+*Added later on 2026-10-05, after the header above. At this point baseAgent `main` is at `8bc8d17` and mathagents
+is pinned at `ec704b5` (v0.2.1). The nine agents are live under Jim's signed decision.*
+
+The gates read the instance's `lean/lean-toolchain`, but some agent-facing text names the harness's own pin.
+baseAgent's instance is on v4.32.1. Details: baseAgent `docs/lean-toolchain-dual-version.report.md` §5.
+- **`@lean-prover`, Project-Specific Notes.**
+  - The note says "Lean and Mathlib are pinned at v4.34.1" and points to `.claude/skills/tool-lean-4` and
+    `tool-mathlib`, which an instance doesn't have.
+  - `mathagents sync` copies the note verbatim, and `doctor` blocks a local fix.
+  - Please render the version from the instance's `lean-toolchain` (as `[agents] namespace` is rendered), or drop
+    the number and the skill paths.
+- **Charter D8 (vendored).** Please say that D8 is the harness's own pin and that an instance follows its own
+  `lean-toolchain`, so D8 read alone doesn't seem to name the instance's version.
+- **Ship the upgrade tooling.** `scripts/toolchain_bump/` and `docs/lean-toolchain-upgrade.md` aren't in
+  `_harness_files.py`, so a pip-installed consumer can't run the upgrade wave without a checkout. Please add them
+  to `GATE_SCRIPTS` or `DOCS`, or say in `module.md` that a bump needs a checkout.
+- **`probe_machine.py`.** `lean --version` runs without a working directory, so `.machine/profile.json` records the
+  directory's default toolchain. Please probe from the instance's `lean/`, or label the field "default
+  toolchain".
+
+- **G-KERNEL should check the version that ran.**
+  - `proof_integrity.py` records `lean_version` and `toolchain_pin` but doesn't compare them.
+  - `ELAN_TOOLCHAIN` overrides `lean-toolchain`. In baseAgent's instance, `ELAN_TOOLCHAIN=leanprover/lean4:v4.34.1
+    lean --version` reports 4.34.1, so a run under that override would pass while recording a v4.32.1 pin.
+  - Please fail the gate, or add a finding, when the release in `lean_version` doesn't match `toolchain_pin`.
+
+baseAgent's interim rule set: `.github/agents/references/lean-version-governance.reference.md`.
+
 ## What baseAgent keeps (no action for mathAgents)
 
 - After v0.2.1, re-run G-NAME on baseAgent's narration names. The 7 that don't resolve are placeholders or short
   structure names. b1 fixes the structure names; the placeholders are baseAgent's to fix.
-- Phase 5 export after Jim signs. Moving the pin to the `v0.2.0` or `v0.2.1` tag once it's on origin.
+- ~~Phase 5 export after Jim signs.~~ Done (2026-10-05; see H6's note). ~~Moving the pin to the `v0.2.0` or `v0.2.1` tag once it's on origin.~~ Done: pinned at `ec704b5` (`v0.2.1`).
