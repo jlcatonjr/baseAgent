@@ -15,9 +15,9 @@ baseAgent is the main repository. The **mathAgents integration is optional on ev
 
 It comes from the private `mathagents` package, pinned in `pyproject.toml` (the `proofs` extra).
 
-**The nine pipeline agents are held back for now** (§11). These are `@statement-formalizer`, `@lean-prover` and
-the rest of the dossier pipeline. They carry edit and execute permissions, so adding them needs Jim's signed
-decision first. Until then, the integration is the gates only.
+**The nine pipeline agents are live on Copilot and Claude** (§11), under Jim's signed decision of 2026-10-05. These
+are `@statement-formalizer`, `@lean-prover` and the rest of the dossier pipeline. Goose and Codex copies are
+deferred. For which Lean version they must work to, see `.github/agents/references/lean-version-governance.reference.md`.
 
 **If you don't want it,** you have two choices:
 - skip the `proofs` extra entirely (§3, step 3);
@@ -71,7 +71,7 @@ another version is Kevin's decision and a separate, reviewed change.
    pip install -e .             # without them
    ```
 
-   - The `proofs` extra pins `mathagents` to commit `ec704b5`, tagged `v0.2.1`. A commit is pinned, not the tag,
+   - The `proofs` extra pins `mathagents` to commit `ba3abd1`, tagged `v0.2.3`. A commit is pinned, not the tag,
      because a tag can be moved.
    - If pip reports `Permission denied (publickey)` or `Repository not found`, your SSH key can't read the private
      mathAgents repo (§9).
@@ -152,8 +152,8 @@ Keep the line in the repository-root `.env` only. `mathagents run` and `doctor` 
 
 **What the switch doesn't do.** It governs only your own machine.
 - It doesn't stop someone else running the gates on their machine.
-- It doesn't affect CI. The repository's `lean-gates.yml` workflow is inert until Jim enables it (§8). Once
-  enabled, it runs the gates on Lean changes whatever any machine's `.env` says.
+- It doesn't affect CI. The repository's `lean-gates.yml` workflow has been enabled since 2026-10-05 (§8). It
+  runs the gates on Lean changes whatever any machine's `.env` says.
 
 These behaviours were checked on 2026-10-05:
 - `0`, `off`, `false` and `no` give exit 3;
@@ -199,19 +199,23 @@ Expect the same on a fresh machine. Anything else is a finding to report, not a 
 |---|---|---|
 | `pyproject.toml`, the `proofs` extra | the pinned `mathagents` version | only in an upgrade (§10) |
 | `mathagents.toml` (repository root) | a pointer to the instance | no |
-| `Projects/AgenticCapital/mathagents.toml` | instance settings: agent export (held), team name, declaration namespace (`ZIT`), excluded agents | rarely |
+| `Projects/AgenticCapital/mathagents.toml` | instance settings: agent export (live, to `.github/agents`), team name, declaration namespace (`ZIT`), excluded agents | rarely |
 | `Projects/AgenticCapital/mathagents.lock.json` | sha256 of every vendored file (and of exported agents, once there are any) | no, `mathagents sync` maintains it |
 | `Projects/AgenticCapital/references/{schemas/, object-logics.json, prover-engines.json}`, `docs/charter/03-decisions.md`, `docs/kernel-gate.md` | contract files vendored from the harness | **no** (a local edit becomes a sync conflict) |
 | `Projects/AgenticCapital/references/{preferences.toml, axiom-allowlist.json}` | the instance's own settings, seeded once | yes, deliberately |
 | `Projects/AgenticCapital/reports/dossiers/` | dossiers for new results (none yet) | through the pipeline |
 | `Projects/AgenticCapital/lean/` | Kevin's Lean project (v4.32.1), plus the empty `AgenticCapitalWIP` library | Kevin's work; keep the Lean version |
 | `.claude/CLAUDE.md`, "mathAgents proof pipeline" | rules and on/off routing | yes |
-| `.github/workflows/lean-gates.yml` | CI for the gates, inert until enabled | Jim |
+| `.github/workflows/lean-gates.yml` | CI for the gates; enabled 2026-10-05, advisory | Jim |
 
 baseAgent keeps its own `@interpretation-advisor` and `@lean-informalization`, so mathAgents' versions of those are
 excluded.
 
 ## 8. CI (Jim, one time; best after Kevin agrees)
+
+**Done on 2026-10-05,** after Kevin agreed to an advisory check: a read-only deploy key on mathAgents, the secret
+and the variable are set, and the first run passed (run 37349823865). Branch protection isn't available on this
+plan, so the check can't be made required. The steps below are kept for re-keying.
 
 Both repositories are private, so CI needs read access to mathAgents:
 1. **Make a key pair for CI only, outside the repository:**
@@ -256,9 +260,16 @@ Both repositories are private, so CI needs read access to mathAgents:
 4. Re-run G-KERNEL.
 5. Commit on a feature branch, under `@security` clearance.
 
-## 11. Governance, and the held agents
+## 11. Governance, and the pipeline agents
 
-**The nine pipeline agents are held back.** They are `@statement-formalizer`, `@fidelity-auditor`,
+**Status (2026-10-05): exported to Copilot and Claude under Jim's signed decision.** Since the v0.2.3 pin,
+`mathagents sync --write` renders, scopes and locks the Claude copies too (`[agents] surfaces = ["claude"]`), so
+the manual `agentteams --interop-from` step below is retired. v0.2.3 can project grant-scoped Goose and Codex copies
+(Goose: `developer` limited by `available_tools`, `analyze` switched off; Codex: `read-only` unless the agent
+edits). Adding `"goose"` and `"codex"` to `surfaces` exports the agents' grants to new surfaces, so it waits for
+a signed decision. The history below is how it was done.
+
+**The nine pipeline agents were held back.** They are `@statement-formalizer`, `@fidelity-auditor`,
 `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`,
 `@axiom-auditor` and `@engine-advisor`.
 - Several carry `edit` and `execute` grants.
@@ -278,7 +289,8 @@ AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-d
 **Then, on a feature branch:**
 1. In `Projects/AgenticCapital/mathagents.toml`, uncomment `export_to = "../../.github/agents"`.
 2. Run `mathagents sync`, review it, then run `mathagents sync --write`.
-3. Derive the Claude and Goose forms with agentteams' interop step, as mathAgents does in
+3. Derive the Claude form (and, once mathAgents' grant-scoped projection lands, the Goose form; deferred, see the
+   status above) with agentteams' interop step, as mathAgents does in
    `scripts/refresh_agent_surfaces.sh`. Don't hand-write them. Work from a temporary copy, so nothing else is
    touched:
 
@@ -286,8 +298,8 @@ AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-d
    A="statement-formalizer fidelity-auditor proof-strategist logic-articulator tactic-planner lean-prover counterexample-hunter axiom-auditor engine-advisor"
    T="$(mktemp -d)"; mkdir -p "$T/src"; for a in $A; do cp ".github/agents/$a.agent.md" "$T/src/"; done
    agentteams --interop-from "$T/src" --framework claude --output "$T/claude" --yes
-   agentteams --interop-from "$T/src" --framework goose  --output "$T/goose"  --yes
-   for a in $A; do cp "$T/claude/$a.md" .claude/agents/; cp "$T/goose/$a.yaml" .goose/recipes/; done; rm -rf "$T"
+   # agentteams --interop-from "$T/src" --framework goose --output "$T/goose" --yes   # Goose: deferred (see the status above)
+   for a in $A; do cp "$T/claude/$a.md" .claude/agents/; done; rm -rf "$T"
    ```
 
 4. Check that the `.claude/CLAUDE.md` rule still applies to the derived files: check `mathagents status` first, and
@@ -295,6 +307,40 @@ AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-d
 5. Commit, then update the registration block from "HELD" to live.
 
 The fold-in to the generated `@orchestrator` roster is a separate step (`agentteams --adopt-orphans --overwrite`).
+
+**Orchestrator mediation (operator directive, 2026-10-05).** `@orchestrator` dispatches every pipeline stage and
+holds the team's write authority. The agents don't chain to one another. Any team that uses them includes the
+orchestrator, and where none exists you instantiate an agentteams team first. The rule lives in the
+`.claude/CLAUDE.md` mathAgents block and in both orchestrator files' Project-Specific Notes. Until the fold-in, the
+pipeline runs on the Claude surface, with the top-level session as orchestrator. The fold-in widens the
+orchestrator's `agents:` grant, so it needs a signed decision first. Run it on the Mac, with agentteams 1.0.0rc8
+active:
+
+```bash
+AGENTTEAMS_DECISION_SIGNING_KEY="$(security find-generic-password -s baseagent-decision-key -w)" \
+  python scripts/append_signed_decision.py --requesting-agent security --verdict "CONDITIONAL PASS" \
+    --action "Fold the nine mathAgents pipeline agents into the generated @orchestrator roster (agents: only) via agentteams --adopt-orphans --overwrite" \
+    --conditions "agentteams 1.0.0rc8; run in a scratch copy, never in place; only orchestrator.agent.md front matter agents: list is carried over; Project-Specific Notes untouched; mathagents doctor PASS after" \
+    --conditions-verified no
+# --overwrite re-renders EVERY generated agent file in full, which would wipe their Project-Specific Notes.
+# So never run it in place. Run it in a scratch copy, then carry over only the orchestrator's front matter:
+T="$(mktemp -d)"; cp -R .github/agents "$T/agents"
+agentteams --description brief.json --output "$T/agents" --adopt-orphans --overwrite --yes
+fm() { awk '/^---$/{n++} {print} n==2{exit}' "$1"; }   # the front matter, both --- lines included
+diff <(fm .github/agents/orchestrator.agent.md) <(fm "$T/agents/orchestrator.agent.md")
+# Review: the only change should be the nine added to agents: (adoption adds no handoffs:). Apply just that list
+# by hand, then run mathagents doctor.
+rm -rf "$T"
+```
+
+`.claude/agents/orchestrator.md` has its own Claude-specific routing section in its Project-Specific Notes. If
+you re-derive that copy, carry the section over, as was done for `@lean-informalization` in `9dcabb9`.
+
+Before running these, check the active toolchain. The interpreter checked on 2026-10-05 (`/opt/anaconda3`) had
+agentteams 1.0.0rc6 and no `mathagents`; Phase 5 used rc8.
+
+The upstream fixes are requested in `references/handoffs/to-mathagents/2026-10-05-orchestrator-mediation.md`. They
+cover the agents' peer `agents:` entries and an export that refuses a target without an orchestrator.
 
 **Other rules:**
 - No agent ever writes a G-FID approval, a G-AX record or a G-CX verdict. Those are human decisions.

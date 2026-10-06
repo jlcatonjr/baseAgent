@@ -773,9 +773,9 @@ class Coordinator:
             self.inflight_usd -= r; self.usd_recorded += c
             out.update(cost=c, cost_source=src)
             if src != 'reported' and 'err' not in recv and self._unreachable_tariff():
-                # F4 (flag, no halt): the R28 cost guard sees a cache-write or web-search surcharge only in the provider's
-                # reported cost; a 'tokens' or 'reservation' settlement of a model whose tariff has unreachable
-                # components cannot see it, so the receipt says so.
+                # F4 (flag, no halt): the R28 cost guard sees a cache-write, web-search or modality surcharge only in
+                # the provider's reported cost; a 'tokens' or 'reservation' settlement of a model whose tariff has
+                # unreachable components cannot see it, so the receipt says so.
                 out['cost_unreported_r28'] = True
             if src == 'invalid':
                 out['usage_invalid'] = True
@@ -824,8 +824,8 @@ class Coordinator:
         with self.lock:
             acct = [x for x, flag in (('an invalid accounting value', recv.get('usage_invalid')),
                                       (f"a settled cost {recv.get('cost')} above its reservation", recv.get('bound_exceeded')),
-                                      (f"cache or web-search usage {unreachable_usage(meta)} the sealed request cannot trigger",
-                                       recv.get('usage_unreachable')))
+                                      (f"cache-write, web-search, audio or image usage {unreachable_usage(meta)} "
+                                       "the sealed request cannot trigger", recv.get('usage_unreachable')))
                     if flag]
             if acct:
                 self._halt('; '.join(acct), where, AccountingHalt)
@@ -2110,13 +2110,26 @@ TARIFF_ZERO = ('request', 'image', 'web_search', 'audio', 'input_audio_cache')
 # (N2) and the settings, so request_features() reads them from the sealed backend itself; a request that could trigger
 # a component makes it count again under the rules above. The settlement guard (unreachable_usage) halts on any receipt
 # reporting such usage, and a cost above its reservation halts as before.
-TARIFF_UNREACHABLE = {'input_cache_write': 'cache', 'input_cache_write_1h': 'cache', 'web_search': 'search'}
-# F5: only the components R28 classifies unreachable: cache WRITES and web search. Cache READS (cached_tokens,
-# cache_read_*) are allowed by the recipe (input_cache_read is bounded by the prompt price) and never halt; nested
-# fields (prompt_tokens_details.cache_write_tokens) are found wherever they sit.
+# R28 modality extension (harness-a12-v4; requested by Kevin on 5 Oct 2026 for gemini-2.5-flash-lite, whose pinned
+# google-ai-studio tariff prices audio, image and input_audio_cache; adopted by Jim): audio, image and audio-cache
+# prices need non-text input or output, which a sealed text-only request (every message content one plain string; no
+# tools or plugins; no modalities or audio setting; no image, audio, file or video part anywhere) cannot carry. A
+# per-request price is not modal: `request` stays in TARIFF_ZERO, so a nonzero one is still refused.
+TARIFF_UNREACHABLE = {'input_cache_write': 'cache', 'input_cache_write_1h': 'cache', 'web_search': 'search',
+                      'audio': 'modality', 'image': 'modality', 'input_audio_cache': 'modality'}
+# F5: only the components R28 classifies unreachable: cache WRITES, web search and (the modality extension) audio and
+# image usage. Cache READS (cached_tokens, cache_read_*) are allowed by the recipe (input_cache_read is bounded by the
+# prompt price) and never halt; nested fields (prompt_tokens_details.cache_write_tokens) are found wherever they sit.
+# audio_tokens and image_tokens are OpenRouter's documented usage fields (its OpenAPI schema, fetched 2026-10-05:
+# ChatUsage prompt_tokens_details.audio_tokens and completion_tokens_details.audio_tokens; image_tokens in
+# completion_tokens_details of its image-generation and batch usage and in prompt_tokens_details of its embeddings and
+# batch usage); a zero value, as OpenRouter's usage example reports audio_tokens, is not usage.
 UNREACHABLE_USAGE_KEYS = frozenset({'cache_creation_input_tokens', 'cache_write_tokens', 'cache_creation',
                                     'web_search', 'web_search_requests', 'num_search_results', 'server_tool_use',
-                                    'search_results'})
+                                    'search_results', 'audio_tokens', 'image_tokens'})
+# R28 modality: request keys and content-part types that carry, or ask for, non-text input or output.
+MODALITY_KEYS = frozenset({'modalities', 'audio', 'input_audio', 'image_url', 'file', 'video_url', 'image_config'})
+MODALITY_PART_TYPES = frozenset({'image_url', 'input_audio', 'file', 'video_url', 'image', 'audio', 'video'})
 
 
 def _keys(obj):
@@ -2130,20 +2143,39 @@ def _keys(obj):
     return out
 
 
+def _part_types(obj):
+    """The string values of every `type` key, at any depth (content parts name their modality there)."""
+    out = set()
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == 'type' and isinstance(v, str):
+                out.add(v)
+            out |= _part_types(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out |= _part_types(v)
+    return out
+
+
 def request_features(settings, prompt_shape, slug):
     """R28: what a sealed request (its prompt-free settings and its declared prompt shape) can trigger. Cache writes:
     cache_control anywhere, a message whose content is not one plain string (content parts can carry cache markers),
-    or tools/plugins. Web search: tools/plugins, web_search_options, or an :online slug."""
+    or tools/plugins. Web search: tools/plugins, web_search_options, or an :online slug. Modality (audio, image,
+    audio-cache prices): a message whose content is not one plain string, tools/plugins, a modalities or audio setting,
+    or an image, audio, file or video key or part type anywhere."""
     keys = _keys(settings) | _keys(prompt_shape)
     tools = bool({'tools', 'tool_choice', 'plugins'} & keys)
     msgs = prompt_shape.get('messages') if isinstance(prompt_shape, dict) else None
     plain = all(isinstance(m, dict) and isinstance(m.get('content'), str) for m in msgs) if isinstance(msgs, list) else True
+    parts = bool(MODALITY_PART_TYPES & (_part_types(settings) | _part_types(prompt_shape)))
     return {'cache': tools or 'cache_control' in keys or not plain,
-            'search': tools or 'web_search_options' in keys or str(slug).endswith(':online')}
+            'search': tools or 'web_search_options' in keys or str(slug).endswith(':online'),
+            'modality': tools or not plain or bool(MODALITY_KEYS & keys) or parts}
 
 
 def unreachable_usage(meta):
-    """R28 settlement guard: the cache or web-search usage fields a receipt's metadata reports with a nonzero value."""
+    """R28 settlement guard: the cache-write, web-search, audio or image usage fields a receipt's metadata reports
+    with a nonzero value."""
     def nonzero(v):
         if isinstance(v, bool):
             return v
@@ -2171,8 +2203,10 @@ def pricing_for(profile):
     """The reservation recipe derived from the pinned endpoint's frozen snapshot and the profile (rounds 6 and 7): the
     snapshot must state both prices, each a finite, nonnegative number (an absent price is refused, never read as 0);
     every other tariff component must be one the recipe bounds (a cache or reasoning price no higher than the price
-    the recipe charges, a per-request, image, search or audio price of 0, a discount in [0, 1)) or, R28, one the sealed
-    request cannot trigger (cache writes, web search: TARIFF_UNREACHABLE), and an unknown component is refused; the decisions-only model is priced as input-only, so its snapshot's output price must be 0;
+    the recipe charges, a per-request price of 0, an image, search or audio price of 0 when the sealed request can
+    trigger it, a discount in [0, 1)) or, R28, one the sealed request cannot trigger (cache writes, web search, audio,
+    image, audio cache: TARIFF_UNREACHABLE), and an unknown component is refused; the decisions-only model is priced
+    as input-only, so its snapshot's output price must be 0;
     the profile's maximum output tokens (none billed for the decisions-only model); the copies of the prompt the
     backend sends (two for the decisions-only model: the state and, again, the options as criteria) and an overhead."""
     from augment.backends import openrouter as OR
@@ -2194,7 +2228,7 @@ def pricing_for(profile):
 
 def recipe_from_tariff(pr, jev, max_tokens, reachable):
     """The reservation recipe from a validated tariff (USD per unit). `reachable(kind)` says whether the sealed request
-    can trigger a 'cache' or 'search' component (R28)."""
+    can trigger a 'cache', 'search' or 'modality' component (R28)."""
     ip, op = pr['prompt'] * 1e6, pr['completion'] * 1e6
     for k in pr:
         if k in ('prompt', 'completion'):

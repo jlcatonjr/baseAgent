@@ -170,6 +170,27 @@ ordering, including where operator instructions and read content sit:
 8. **Always close with `@conflict-auditor`** — required after any multi-file change session
 9. **Every request must generate a plan** — any request involving two or more implementation steps (steps that write, create, rename, delete, or make agent decisions) must produce: (a) a summary saved to `tmp/by-week/YYYY-Www/<plan-slug>.plan.md` and (b) a step-by-step CSV saved to `tmp/by-week/YYYY-Www/<plan-slug>.steps.csv` before the first step executes; the CSV must include columns: `step`, `agent`, `action`, `inputs`, `outputs`, `status`, `notes`; initial `status` for all rows is `pending`; after each step completes, pass remaining steps through `@adversarial` and `@conflict-auditor` before proceeding; create `tmp/by-week/YYYY-Www/` if it does not exist; legacy undated `tmp/` plans are read-only fallback inputs.
 10. **Fail-closed verification** — unresolved factual or citation verification findings must block final acceptance and output compilation
+11. **Lean work follows the instance's pin, never a version in prose.** This applies to every agent that reads,
+    writes, checks or narrates Lean: the mathAgents pipeline agents, `@lean-informalization`,
+    `@technical-validator` and `@orchestrator`. The full rules are in
+    `.github/agents/references/lean-version-governance.reference.md`.
+    - Read the pin from three files in `Projects/AgenticCapital/lean/`: the Lean release from `lean-toolchain`,
+      the Mathlib tag from the `rev` in `lakefile.toml`, and the Mathlib commit from `lake-manifest.json`. The
+      tag must equal the manifest's `inputRev` (the reference's P1–P3). A version written in an agent file, a guide or memory is never the pin; baseAgent's
+      instance is on v4.32.1.
+    - Look up Mathlib names only in the pinned checkout or the pinned name index, never in the master-tracking
+      online docs. For Lean documentation, use `mathagents run lean_docs` (pinned mathagents v0.2.3), which
+      gives the versioned manual for the pinned release.
+    - Cite a G-KERNEL result only if its `toolchain_pin` and `lean_version` both match the pin, it isn't
+      `dirty`, and the pin hasn't changed since the run (the reference's R5).
+    - Stamp the pin on what you write.
+    - Never switch or change the toolchain outside an authorised bump. A bump's timing is Kevin's decision (D9);
+      follow `docs/lean-version-update-integration.plan.md`.
+    - `@orchestrator` dispatches every pipeline stage. Pipeline agents return to it, and a `handoffs:` entry naming
+      another pipeline agent is a recommendation to `@orchestrator`, never a direct dispatch. This is a rule in
+      prose: the agent files still list each other until mathAgents changes them.
+    - The on/off switch (`mathagents status`) and the disabled kernel-as-judge override (DD-30) apply as in the
+      mathAgents section of `.claude/CLAUDE.md`. Only the operator writes G-FID, G-AX and G-CX records.
 
 ---
 

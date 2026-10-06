@@ -7,8 +7,7 @@ created_with = "0.2.0"
 
 [agents]
 # where `mathagents sync` keeps the pipeline agents (relative to this file)
-# export_to = "../../.github/agents"   # HELD: the nine pipeline agents carry edit/execute grants; export only after
-#                                       Jim's signed decision (docs/mathagents-integration-startup.md §11)
+export_to = "../../.github/agents"   # Phase 5: exported under Jim's signed decision (docs/mathagents-integration-startup.md §11)
 # the team name in the agents' `name:` lines (default: mathAgents)
 team = "baseAgent"
 # the agents' declaration namespace: baseAgent's Lean lives in namespace ZIT, not AgenticCapital (v0.2.1, b2)
@@ -17,3 +16,7 @@ namespace = "ZIT"
 # baseAgent keeps its own interpretation-advisor (generated) and lean-informalization (canonical here; mathAgents
 # copied it from baseAgent). Phase 0 decisions 2 and 3, 2026-10-05.
 exclude = ["lean-informalization", "interpretation-advisor"]
+# v0.2.2+: mathagents derives, scopes (to tools:) and locks these surfaces; never derive them by hand.
+# Claude only: the Goose and Codex surfaces would export the agents' grants to new surfaces, which in this
+# signing-governed repository waits for the operator's signed decision.
+surfaces = ["claude"]

@@ -13,6 +13,7 @@ from augment.backends import uniformity_manifest as UM
 from experiments.harness import manifest_preflight as M
 
 REAL_CURL_GET = M.curl_get                       # kept before the autouse guard replaces it
+REAL_PRICING_CHECK = M.pricing_check             # kept before the autouse stub replaces it (harness-a12-v4)
 
 FAKE_KEY = "sk-or-v1-FAKE0123456789abcdefFAKEKEY"
 DATE = "2026-10-02"
@@ -157,6 +158,14 @@ def no_network(monkeypatch):
     monkeypatch.setattr(M, "curl_get", lambda *a, **k: used.append(a) or (599, b""))
     yield
     assert used == [], "the real generation-stats GET was reached"
+
+
+@pytest.fixture(autouse=True)
+def pricing_ok(monkeypatch):
+    """harness-a12-v4: main() runs the production pricing check by default. The tests below that use the pre-step-10
+    manifest view (which has no roster entries) stub it as passing; the pricing tests at the end use the real one."""
+    monkeypatch.setattr(M, "pricing_check", lambda manifest, specs=(), **k: {
+        "schema": M.PRICING_SCHEMA, "ok": True, "missing": [], "results": [], "config": "stub", "error": None})
 
 
 def NOSLEEP(_s):
@@ -886,3 +895,125 @@ def test_without_stats_for_the_run_arguments_are_still_required(no_spend):
     for argv in (["--condition", "core", "--only", "x"], ["--date", DATE, "--only", "x"]):
         with pytest.raises(SystemExit):
             M.main(argv)
+
+
+# ------------------------------------------------------------------------------------------ harness-a12-v4: pricing
+class _Proc:
+    def __init__(self, returncode=0, stdout="", stderr=""):
+        self.returncode, self.stdout, self.stderr = returncode, stdout, stderr
+
+
+def _priced(results, config="Projects/AgenticCapital/experiment1/config/experiment1_v13.json"):
+    return lambda *a, **k: _Proc(stdout=json.dumps({"config": config, "results": results}))
+
+
+def _recipe():
+    return {"input_usd_per_mtok": 0.1, "output_usd_per_mtok": 0.4, "max_output_tokens": 8, "input_copies": 1,
+            "overhead_tokens": 64}
+
+
+def test_pricing_check_prices_the_roster_and_the_reserve_with_the_production_recipe():
+    """The real check (subprocess, offline): every roster model and the reserve (gpt-4.1-mini) at core and t0 builds
+    its production recipe from the committed manifest; gemini-2.5-flash-lite included (the R28 modality extension)."""
+    out = REAL_PRICING_CHECK(M.U.load_manifest(M.MANIFEST))
+    assert out["ok"] and out["error"] is None and out["missing"] == [], out
+    got = {(x["model"], x["condition"]): x for x in out["results"]}
+    assert set(got) == {(n, c) for n in M.PRICING_ROSTER for c in M.CONDITIONS}
+    assert all(x["ok"] for x in got.values())
+    assert got[("gpt-4.1-mini", "core")]["recipe"]["input_usd_per_mtok"] == pytest.approx(0.4)
+    assert got[("gemini-2.5-flash-lite", "t0")]["recipe"]["output_usd_per_mtok"] == pytest.approx(0.4)
+    assert out["config"].endswith("experiment1_v13.json")
+
+
+def test_pricing_check_runs_isolated_with_no_key_in_its_environment(monkeypatch):
+    seen = {}
+
+    def run(argv, **k):
+        seen.update(argv=argv, **k)
+        return _priced([])(argv, **k)
+    monkeypatch.setenv("OPENROUTER_API_KEY", FAKE_KEY)
+    REAL_PRICING_CHECK(M.U.load_manifest(M.MANIFEST), run=run)
+    assert seen["argv"][1] == "-I" and seen["argv"][2].endswith("production_pricing_check.py")
+    assert set(seen["env"]) == {"PATH", "LANG"} and FAKE_KEY not in json.dumps(seen["env"])
+    assert {e["model"] for e in json.loads(seen["input"])} == set(M.PRICING_ROSTER)
+
+
+def test_pricing_check_fails_closed():
+    """A refused recipe, a missing roster entry, a missing result, a failed or garbled subprocess: never ok."""
+    m = M.U.load_manifest(M.MANIFEST)
+    entries, missing = M.pricing_entries(m)
+    assert missing == [] and len(entries) == 2 * len(M.PRICING_ROSTER)
+    ok = [{"model": e["model"], "condition": e["condition"], "ok": True, "recipe": _recipe()} for e in entries]
+    assert REAL_PRICING_CHECK(m, run=_priced(ok))["ok"]
+    refused = [dict(x, ok=False, error="ValueError: the pinned endpoint charges a audio price the reservation does "
+                                        "not cover") if x["model"] == "gemini-2.5-flash-lite" else x for x in ok]
+    out = REAL_PRICING_CHECK(m, run=_priced(refused))
+    assert not out["ok"] and any("REFUSED gemini-2.5-flash-lite/core" in line for line in M.pricing_lines(out))
+    assert not REAL_PRICING_CHECK(m, run=_priced(ok[:-1]))["ok"]                       # a result missing
+    assert not REAL_PRICING_CHECK(m, run=lambda *a, **k: _Proc(returncode=1, stderr="boom"))["ok"]
+    assert not REAL_PRICING_CHECK(m, run=lambda *a, **k: _Proc(stdout="not json"))["ok"]
+    gone = json.loads(json.dumps(m))
+    gone["models"] = [e for e in gone["models"] if not (e["model"] == "gpt-4.1-mini" and e["condition"] == "t0")]
+    rest = [x for x in ok if (x["model"], x["condition"]) != ("gpt-4.1-mini", "t0")]
+    out = REAL_PRICING_CHECK(gone, run=_priced(rest))
+    assert not out["ok"] and out["missing"] == ["gpt-4.1-mini/t0"]
+
+
+def test_pricing_check_adds_selected_manifest_entries(manifest):
+    specs = M.plan(manifest, "core", ["llama-3.1-8b"], probe=False)
+    entries, _ = M.pricing_entries(M.U.load_manifest(M.MANIFEST), specs)
+    assert ("llama-3.1-8b", "core") in {(e["model"], e["condition"]) for e in entries}
+
+
+def test_a_refused_recipe_fails_the_dry_run_and_aborts_live_before_the_key(monkeypatch, as_if_approved, tmp_path,
+                                                                           capsys):
+    bad = lambda manifest, specs=(), **k: {"schema": M.PRICING_SCHEMA, "ok": False, "missing": [], "config": "c",
+                                            "error": None, "results": [{"model": "gemini-2.5-flash-lite",
+                                                                        "condition": "core", "ok": False,
+                                                                        "error": "ValueError: refused"}]}
+    monkeypatch.setattr(M, "pricing_check", bad)
+    read = []
+    monkeypatch.setattr(M, "read_env_key", lambda *a, **k: read.append(a) or FAKE_KEY)
+    monkeypatch.setattr(M, "LEDGER", tmp_path / "ledger.jsonl")
+    monkeypatch.setattr(M, "EVIDENCE_DIR", tmp_path / "evidence")
+    assert M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b"]) == 2
+    assert "REFUSED gemini-2.5-flash-lite/core" in capsys.readouterr().out
+    assert M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--live"],
+                  transport=lambda *a, **k: pytest.fail("the transport was reached")) == 2
+    assert read == [] and not (tmp_path / "evidence").exists()
+    assert M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--no-pricing-check"]) == 0
+    assert "SKIPPED" in capsys.readouterr().out
+    assert M.main(["--date", DATE, "--condition", "core", "--only", "llama-3.1-8b", "--no-pricing-check",
+                   "--live"]) == 2 and read == []
+
+
+def test_pricing_check_mode_writes_its_evidence_exclusively(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(M, "pricing_check", lambda manifest, specs=(), **k: REAL_PRICING_CHECK(
+        manifest, specs, run=_priced([{"model": n, "condition": c, "ok": True, "recipe": _recipe()}
+                                      for n in M.PRICING_ROSTER for c in M.CONDITIONS])))
+    monkeypatch.setattr(M, "EVIDENCE_DIR", tmp_path)
+    assert M.main(["--pricing-check"]) == 0 and list(tmp_path.iterdir()) == []
+    assert M.main(["--pricing-check", "--date", "2026-10-05"]) == 0
+    js, md = M.pricing_paths(tmp_path, "2026-10-05")
+    ev = json.loads(js.read_text())
+    assert ev["ok"] and ev["offline"] and ev["schema"] == M.PRICING_SCHEMA
+    assert "production pricing check" in md.read_text()
+    assert M.main(["--pricing-check", "--date", "2026-10-05"]) == 2                     # never overwritten
+    for extra in (["--live"], ["--condition", "core"], ["--only", "gpt-4.1-mini"], ["--probe"],
+                  ["--no-pricing-check"], ["--date", "5 Oct"]):
+        assert M.main(["--pricing-check"] + extra) == 2, extra
+
+
+def test_the_pricing_roster_is_the_manifest_s_and_the_configuration_s():
+    """PRICING_ROSTER is not a second source of truth: it equals the manifest's chat models not annotated as excluded
+    (and gemma-3-12b has no entry), each name appears in the configuration's roster sentence, and the configuration
+    file the child reads is the one ac_sim.py names (its CONFIG_PATH line matches the child's pattern)."""
+    from experiments.harness import production_pricing_check as PPC
+    m = M.U.load_manifest(M.MANIFEST)
+    live = {e["model"] for e in m["models"] if e.get("backend") == "chat"
+            and not str(e.get("note", "")).startswith("excluded")}
+    assert live == set(M.PRICING_ROSTER)
+    cfg = PPC.config_path()
+    assert cfg.name == "experiment1_v13.json"
+    version = json.loads(cfg.read_text())["version"]
+    assert all(n in version for n in M.PRICING_ROSTER) and "gpt-4.1-mini in reserve" in version

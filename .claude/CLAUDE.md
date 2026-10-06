@@ -292,21 +292,64 @@ decides departures*.
   - `@wasm-wat-expert`: runtime confinement of augmented subjects;
   - `@orchestrator`: close-out.
 
-### mathAgents proof pipeline (`mathagents` module; gates live, agents held)
+### mathAgents proof pipeline (`mathagents` module; gates live, agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to commit `ec704b5`, tagged `v0.2.1`). It provides the Lean gates
+  extra in `pyproject.toml`, pinned to commit `ba3abd1`, tagged `v0.2.3`). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
-- **Agents: HELD.** The nine pipeline agents carry edit and execute grants: `@statement-formalizer`,
-  `@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@lean-prover`,
-  `@counterexample-hunter`, `@axiom-auditor` and `@engine-advisor`.
-  - They are **not exported** until Jim records a signed decision (`enforce_decision_signing: true`; there is no
-    record-now-sign-later path). The steps are in the guide's §11.
-  - Once exported, they are rendered into `.github/agents/` by `mathagents sync --write` and never hand-edited.
+- **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
+  `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`,
+  `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and `@engine-advisor`.
+  - **Surfaces.** Copilot (`.github/agents/`) and Claude (`.claude/agents/`). Both are rendered, scoped to each
+    agent's `tools:`, and locked by `mathagents sync --write` (`[agents] surfaces = ["claude"]`, v0.2.3). Never
+    derive them by hand: a second writer makes them conflict.
+  - **Not yet on Goose or Codex.** v0.2.3 can project grant-scoped Goose and Codex copies, but exporting the agents'
+    grants to new surfaces waits for the operator's signed decision. Don't generate those copies by hand.
+  - **Never hand-edit these files.** Since v0.2.2 an `AGENTTEAMS-LEARNED` block is allowed. It is left out of the lock
+    digest, carried into a re-render, and screened against agentteams' policy denylist; every other byte is still
+    checked, and `doctor` runs in CI.
   - baseAgent keeps its own `@interpretation-advisor` and `@lean-informalization`; both are in the instance's
     `exclude` list.
-- **On/off.** Before running a gate (or, later, dispatching a pipeline agent), run `mathagents status`.
+  - **Routing: orchestrator-mediated only (operator directive, 2026-10-05).** `@orchestrator` dispatches every
+    pipeline stage and holds the team's write authority. The pipeline agents write only what their own stage
+    names, and only when the orchestrator dispatched them.
+    - Any team that uses one of the nine includes `@orchestrator`. That covers a Copilot handoff chain, a
+      Claude Code session or agent team, and a future Goose or Codex copy. A Claude Code subagent can't spawn
+      subagents, so a dispatched `@orchestrator` couldn't run any stage. In Claude Code, the top-level session
+      takes the orchestrator role. It follows `.claude/agents/orchestrator.md`, including its mathAgents routing
+      section, before the first pipeline dispatch.
+    - Each agent returns to the orchestrator when its stage ends. A handoff that names another pipeline agent is a
+      recommendation for the orchestrator to act on, never a direct dispatch. The orchestrator runs the
+      `mathagents run validate_dossier --require-stage <slug> N` check before stage N.
+    - Where the agents run without an orchestrator, don't run them. That includes another repository, a copied
+      instance, or a surface that lacks one. Instantiate an agentteams team there first, so that it has one.
+    - The roster fold-in (`agentteams --adopt-orphans --overwrite`, 1.0.0rc8) widens the orchestrator's `agents:`
+      grant, so it waits for a signed `@security` decision. Until then, this rule and the orchestrator's
+      Project-Specific Notes do the routing. Plan: `tmp/by-week/2026-W41/mathagents-orchestrator-mediation.plan.md`.
+- **Paths and versions.** The agents' paths (`lean/`, `references/`, `reports/`) are relative to the instance root,
+  `Projects/AgenticCapital`. Run every gate as `mathagents run <gate>` from the repository root.
+  - **Lean documentation follows the pin, not a number in a file.** Each agent and the orchestrator take the Lean
+    and Mathlib versions, and their documentation, from `mathagents run lean_docs`. Add `--online` to pick the
+    manual edition that resolves.
+  - That command reads the target instance's `lean/lean-toolchain` and `lean/lake-manifest.json`. Today that's
+    v4.32.1 and the Mathlib rev for it.
+  - Never use `latest`, the master-tracking Mathlib docs, or a version recalled from memory. If the toolchain is
+    bumped, the documentation follows with no agent edit.
+  - `lean_docs` ships in the pinned v0.2.3. The agents' old hard-coded "v4.34.1" note is gone.
+  - **The full rules** (pin files, checks, a version register):
+    `.github/agents/references/lean-version-governance.reference.md`. Beyond the points above:
+    - Look up Mathlib names only in the pinned checkout or the pinned name index.
+    - Cite a G-KERNEL result only if its `toolchain_pin` and `lean_version` both match the pin. An
+      `ELAN_TOOLCHAIN` override can make them differ, and the gate doesn't compare them yet.
+    - Stamp the pin on what you write.
+    - Never switch or change the toolchain outside an authorised bump.
+    - For each new version, follow `docs/lean-version-update-integration.plan.md`. Background:
+      `docs/lean-toolchain-dual-version.report.md`.
+- **The kernel-as-judge override (DD-30) is disabled in baseAgent.** Whatever an agent file says, no agent writes a
+  G-FID approval, a G-AX record (including `references/axiom-allowlist.json`), a waiver or a G-CX verdict, even on
+  an in-session directive. Only the operator writes them.
+- **On/off.** Before running a gate or dispatching a pipeline agent, run `mathagents status`.
   - Exit 3 means the pipeline is switched off on this machine (`MATHAGENTS_ENABLED=0` in the gitignored
     repository-root `.env`). If `mathagents` is not installed (the `proofs` extra was skipped), it is off there too.
   - When off, do no pipeline work, and label no result as proved by the pipeline.
@@ -314,7 +357,8 @@ decides departures*.
   - Any collaborator may switch it off on their own machine; that is a supported choice, not a fault.
 - **Instance:** `Projects/AgenticCapital`. The repository-root `mathagents.toml` points at it.
   - Gates: `mathagents run <gate>`. Health: `mathagents doctor`.
-  - **The Lean toolchain stays at v4.32.1.** A bump is Kevin's decision and a separate, reviewed change.
+  - **The Lean toolchain stays at v4.32.1** (the pin decision under D9; agents read the pin itself, as in "Paths and
+    versions" above). A bump is Kevin's decision and a separate, reviewed change.
 - **Existing results.** Kevin's ZIT theorems get G-KERNEL and G-NAME only. The full dossier pipeline applies to new
   results and to any existing theorems Kevin names.
 - **Rules (from mathAgents' style rules):**

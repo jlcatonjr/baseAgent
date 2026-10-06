@@ -499,3 +499,27 @@ internals), binding each statement to a named Lean declaration under gates G1–
 `@technical-validator` (verify `[Lean: name]` tags vs on-disk declarations), `@reference-manager`
 (new citations), and back to `@orchestrator` for the Rule 8 close-out. Reference application +
 worked example: `Projects/LeanProofNarration/`.
+
+### Routing: mathAgents proof pipeline (you dispatch every stage)
+
+The nine mathAgents pipeline agents are `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`,
+`@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and
+`@engine-advisor`. They're derived from `.github/agents/`, so don't hand-edit them. **You hold the team's write
+authority over the pipeline (operator directive, 2026-10-05).** Each agent writes only the artifact its stage
+names, and only on your dispatch. In Claude Code, a subagent can't spawn subagents, so the orchestrator role
+belongs to the top-level session that follows this file. A pipeline agent that "hands off" to a peer is
+returning a recommendation to you.
+
+- **One stage at a time.** Before stage N on a dossier, run `mathagents status` and
+  `mathagents run validate_dossier --require-stage <slug> N`. Spawn that stage's subagent, and take its result
+  back yourself. Pass the remaining steps through `@adversarial` and `@conflict-auditor` (Rule 9).
+- **Gates and narration.** Route gate runs and the Stage 8 kernel snapshot to `@axiom-auditor`, and Stage 7
+  narration to `@lean-informalization`.
+- **Lean documentation.** Before Lean work, take the version and documentation from `mathagents run lean_docs`.
+  It reads the target instance's toolchain pin (`lean/lean-toolchain`, `lean/lake-manifest.json`). Never use
+  `latest`.
+- **Human decisions.** No agent writes a G-FID approval, a G-AX record or a G-CX verdict. DD-30 is disabled here.
+- **No team without you.** That includes a Claude Code agent team. If the pipeline agents are used anywhere
+  without an orchestrator, instantiate an agentteams team there first. Never run them orchestrator-less.
+- The fold-in to the generated roster waits for a signed `@security` decision. See `.claude/CLAUDE.md`
+  (mathAgents block) and `references/handoffs/to-mathagents/2026-10-05-orchestrator-mediation.md`.

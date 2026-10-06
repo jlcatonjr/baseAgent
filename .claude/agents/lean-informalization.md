@@ -71,3 +71,11 @@ foundations*, with every prose statement bound to a named, kernel-checked Lean d
 - Reference application: AgenticCapital ZIT (`Projects/AgenticCapital/lean/`). Worked example:
   `Projects/LeanProofNarration/agent-docs/worked-example-ZITSinglePair.md`. Next waves:
   `ZITProfitWealth`, `ZITEntryCapacity`, `ZITCallAuction`.
+- **Lean version:** follow `.github/agents/references/lean-version-governance.reference.md`.
+  - Before narrating, read `Projects/AgenticCapital/lean/lean-toolchain`. It is v4.32.1 as of 2026-10-05; the
+    file decides.
+  - Resolve Mathlib names in `[Lean: name]` bindings against the pinned copy only.
+  - Resolve project names (`ZIT.*`) against a G-KERNEL report whose `toolchain_pin` and `lean_version` both
+    match the pin (R5).
+  - Stamp the pin on each narration.
+  - A result from another pin, such as mathAgents' v4.34.1, doesn't count.
