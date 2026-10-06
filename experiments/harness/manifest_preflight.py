@@ -188,7 +188,7 @@ _RID = itertools.count()
 # holds it equal to the manifest's chat models not annotated as excluded, and each name to the configuration's text.
 PRICING_CHECK = REPO / "experiments" / "harness" / "production_pricing_check.py"
 PRICING_ROSTER = ("gpt-4o-mini", "gemma-3-27b-it", "llama-3.3-70b-instruct", "gemini-2.5-flash-lite",
-                  "qwen3-30b-a3b-instruct-2507", "gpt-4.1-mini")
+                  "gpt-4.1-mini")   # harness-a12-v5: qwen3-30b-a3b-instruct-2507 left the roster (excluded, 6 Oct 2026)
 PRICING_SCHEMA = "baseagent.manifest-preflight-pricing/v1"
 PRICING_TIMEOUT_S = 300
 
