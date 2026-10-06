@@ -9,7 +9,9 @@ gemma-3-27b in the roster; the screen at both temperatures and the temperature-z
 model's core. v0.9: the protocol ceiling also stated with the retry allowance. v0.10: John's approval gates the pilot; the re-pin,
 the freeze and the final comparator block done. v0.11: the roster of 2 October with its reserve, priced from the
 snapshots at harness-a12-v3 (results/pricing/snapshots_20261005/, hashes checked against the re-pin manifest); the
-re-pin of 5 October (configuration v13). Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
+re-pin of 5 October (configuration v13). v0.12: the re-pin to harness-a12-v4 (configuration v14; R28 extended for
+gemini's audio, image and audio-cache prices; the snapshots unchanged), the check screens of 5 October, and the
+reconciliation of flagged receipts before reporting. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
 and results/parts_bcd_numbers.json."""
 import os, re, sys, json, gzip, math, statistics as st
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -312,7 +314,7 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Snapshots for the roster, backend fixes at the source, sealed backends, later hardening | Jim | delivered 30 September and 1 October (main) |",
        "| Red-team round 8 | Kevin, Claude | held (30 September) |",
        "| Production layer moved into the harness and converged | Jim | done 30 September and 1 October |",
-       "| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: before the pilot (expected 5 October) |",
+       "| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: before the pilot (asked on 5 October to review v3.2; v3.3 lists its changes) |",
        "| Robustness labels and the decisions-only argmax check in the analysis | Claude | done 1 October (v3.0) |",
        "| C5's nested robustness rule; the argmax check fails closed | Claude | done 2 October (v3.1) |",
        "| Tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | done 2 October |",
@@ -322,6 +324,9 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| The harness-a12-v3 decisions (AC-G1, AC-G1b) | Kevin, Jim | made 3 to 5 October |",
        "| Tag harness-a12-v3 with the new models' snapshots, the reasoning check and the failure labels | Jim | done 5 October |",
        "| Re-pin to harness-a12-v3, configuration v13, control runs rerun, analysis frozen again, final comparator block | Claude | done 5 October |",
+       "| Check screens at harness-a12-v3 (five models; gemini refused at its pricing step) | Kevin, Claude | done 5 October |",
+       "| Tag harness-a12-v4: R28 extended for gemini, the preflight's pricing check | Jim | done 5 October |",
+       "| Re-pin to harness-a12-v4, configuration v14, control runs rerun, analysis frozen again, final comparator block | Claude | done 5 October |",
        "| Jim's remaining work before the runs | Jim | under way (5 October) |",
        "| Runs in parallel (D1) | Jim | from the providers' rate limits |",
        "| Screens at both temperatures, per model | Kevin, Claude | hours of machine time (D1) |",

@@ -955,13 +955,13 @@ def test_descending_menu_maps_indices_to_the_prices_shown():
 
 
 def test_the_pinned_harness_includes_the_backends_and_their_snapshots():
-    """v13: the harness is pinned at harness-a12-v3 (v12: harness-a12-v2; v9 to v11: harness-a12-v1 and the interim pins); the model backends and the frozen endpoint snapshots they check
+    """v14: the harness is pinned at harness-a12-v4 (v13: harness-a12-v3; v12: harness-a12-v2; v9 to v11: harness-a12-v1 and the interim pins); the model backends and the frozen endpoint snapshots they check
     profiles against are part of the simulation's identity and of the dirty check."""
     for f in ('augment/backends/__init__.py', 'augment/backends/openrouter.py', 'augment/backends/reply.py'):
         assert f in ID.HARNESS_FILES and f in S.CODE_ID['harness_files']
     snaps = [f for f in S.CODE_ID['harness_files'] if f.startswith('augment/backends/snapshots/')]
     assert snaps and all(f.endswith('.endpoints.json') for f in snaps)
-    assert S.CODE_ID['harness_commit'] == '87787216e6fea0faa558a6d40e85341ae007c016'
+    assert S.CODE_ID['harness_commit'] == 'f3e034f28b3f02bb1a38535e6fb9d6e5e7efafed'
     assert S.CODE_ID['harness_head'] == S.CODE_ID['harness_commit']
 
 

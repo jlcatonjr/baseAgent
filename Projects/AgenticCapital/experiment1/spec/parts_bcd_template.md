@@ -2,11 +2,11 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v0.11, {{DATE}}. Companion to Part A (content), draft v3.2. Written by Claude with Kevin Vallier (simulation),
+*Draft v0.12, {{DATE}}. Companion to Part A (content), draft v3.3. Written by Claude with Kevin Vallier (simulation),
 for James Caton (harness) and John Schuler (drafting). Every figure below is computed by `spec/build_parts_bcd.py`
 from the control runs, the planning results, prompts rendered on recorded market states, and the prices of each
-model's pinned endpoint in the harness's frozen snapshots at `harness-a12-v3` (copied to
-`results/pricing/snapshots_20261005/`, each file's hash checked against the re-pin manifest; the snapshots of
+model's pinned endpoint in the harness's frozen snapshots at `harness-a12-v3`, unchanged at `harness-a12-v4` (copied to
+`results/pricing/snapshots_20261005/`, each file's hash checked against both re-pin manifests; the snapshots of
 30 September, for the earlier roster, stay in `results/pricing/snapshots_20260930/`); none is typed by hand. Latencies are Jim's measurements, cited where used.
 Prices change: they are checked again before any purchase.*
 
@@ -33,7 +33,8 @@ paid calls; none was a study call. The screens of 2 October at `harness-a12-v2` 
 void at the re-pin of 5 October, and every model is screened again. The exploratory screens of 14 other models and two
 diagnostic calls to gemma-3-27b the same day were made outside the harness ($0.86 in all, with the screens), and Jim's
 conformance probe of 2 October ($0.0012) and live preflight of 4 October ($0.005) checked the v13 roster's settings;
-none of these was a study call.
+none of these was a study call. The check screens of 5 October at `harness-a12-v3` (five models, $0.14; Part A, A0)
+were study calls; they are void at the re-pin to `harness-a12-v4`, and every model is screened again.
 
 1. **Part A frozen.** The dispositions of red-team rounds 1 to 7 applied (round 8 is held: Part A, A13); Kevin's
    five decisions made (29 September: the efficiency margin, the price-equivalence margin, the discipline tolerance,
@@ -60,7 +61,9 @@ none of these was a study call.
    and 7 fixed at the source, the sealed backends with their parameter fingerprints, the uniformity manifest, and the
    later hardening (Part A, A12). For the roster of 2 October, `harness-a12-v3` (tagged 5 October) adds the new
    models' snapshots, the reasoning check with its halt, the int31 seed rule and the screen failure labels (Part A,
-   A12).
+   A12); `harness-a12-v4`, tagged the same day, extends R28 to the audio, image and audio-cache prices a text-only
+   request cannot trigger, which gemini-2.5-flash-lite's endpoint charges, and builds every roster and reserve model's
+   pricing recipe in the preflight, offline (Part A, A5 and A12).
 3. **Model profiles frozen** for each model, to the uniform standard of Part A (A5): the pinned provider and slug,
    the provider-reported version where one exists, temperature 1.0 (0 in the temperature-zero cells), `top_p` 1,
    frequency and presence penalties 0, `top_k` and `min_p` off, at most 8 output tokens, no reasoning, and the
@@ -71,10 +74,11 @@ none of these was a study call.
    models, and the harness refuses a profile whose pinned endpoint has no frozen snapshot or does not accept a
    setting the profile gives. The profile may carry only the declared keys; the new keys (`top_p`, the penalties,
    `top_k`, `min_p`, the seed rule) entered the configuration at the re-pin of 2 October (item 4). Each model of the
-   v13 roster and the reserve passed Jim's live preflight of 4 October at both temperatures.
+   v13 roster and the reserve passed Jim's live preflight of 4 October at both temperatures, and at `harness-a12-v4`
+   each one's pricing recipe builds at both temperatures in the preflight's offline check.
 4. **Harness and simulation frozen, then the analysis.** Jim's integration (item 2) came first and was tested with
    real calls in bounded preflights. The development control runs were rerun for every change of the simulation's
-   identity (v9 to v13, and the production move), every cell mean unchanged. The harness took over the production
+   identity (v9 to v14, and the production move), every cell mean unchanged. The harness took over the production
    layer on 30 September and converged it on 1 October (Part A, A12). On 2 October it tagged `harness-a12-v2`
    (`c748d41`), with gemma-3-27b's snapshot, and the experiment re-pinned to it once: the configuration became v12
    (the new profile keys, the temperature-zero robustness cells and their seeds, the screen at both temperatures),
@@ -82,7 +86,9 @@ none of these was a study call.
    and the decisions-only model's argmax check are in the analysis (v3.0; v3.1 makes the check fail closed and adds
    C5's nested robustness rule). On 5 October Jim tagged `harness-a12-v3` (`8778721`) for the roster of 2 October,
    and the experiment re-pinned to it: configuration v13, the control runs rerun with every cell mean unchanged, and
-   the freeze of 2 October archived with its reason. Then `analysis/freeze_analysis.py` recorded the analysis identity (`analysis/analysis.py`, `analysis/analyze.py`, the
+   the freeze of 2 October archived with its reason. The same day Jim tagged `harness-a12-v4` (`f3e034f`) for
+   gemini-2.5-flash-lite's pricing (Part A, item 20), and the experiment re-pinned again: configuration v14, the control
+   runs rerun with every cell mean unchanged, and the freeze of the v13 re-pin archived with its reason. Then `analysis/freeze_analysis.py` recorded the analysis identity (`analysis/analysis.py`, `analysis/analyze.py`, the
    analysis configuration, the experiment configuration, which the analysis reads, and the service-identity rule it
    shares with the production layer, `service.py` in the production package); nothing in them changes afterwards.
 5. **One frozen execution configuration per model**: the profile (with the pinned provider and the reasoning
@@ -95,7 +101,7 @@ none of these was a study call.
 6. **Final comparator block** generated after the analysis hash is recorded (`analysis/freeze_analysis.py` writes
    the freeze marker): `sim/run_controls.py --final` runs every control cell of A6, 1,000 runs each, seeds 300001 to
    301000 (44,000 runs; no model calls, no cost), into `results/final/` (generated on 2 October, and again on 5 October
-   under the analysis frozen at the re-pin). It refuses to run
+   under the analysis frozen at each re-pin). It refuses to run
    without the marker, with analysis code that differs from the frozen code, or without a verified harness checkout,
    and never overwrites.
 
@@ -190,7 +196,12 @@ none of these was a study call.
    runs excluded, and any planned cell not completed (reported descriptively, never analysed confirmatorily). The
    decisions-only model's results carry their own label, and every usable reply of its runs is checked to be an argmax
    of its recorded probabilities (Part A, A10).
-4. **Release**: the spec, the plan file, every journal, the run records, the control runs, the analysis output,
+4. **Spending reconciled.** Before any result is reported, every receipt flagged `cost_unreported_r28` (settled
+   without the provider's cost, for a model with a price component left out under R28: gemini-2.5-flash-lite in the
+   roster, gpt-4.1-mini in reserve) is reconciled against OpenRouter's generation records by its generation id, and any
+   charge above its reservation is reported (Part A, A5; a condition of the harness's security review of
+   `harness-a12-v4`).
+5. **Release**: the spec, the plan file, every journal, the run records, the control runs, the analysis output,
    and the code and configuration hashes. Every screened model is reported, whatever the result.
 
 ## B4. Seeds
@@ -322,8 +333,9 @@ long-tail latency, rate limits, retries and durable-write overhead, which the pi
 per model: models on independent capacity can run at the same time. No model of the v13 roster has a measured
 latency yet: the table shows the two ranges Jim measured on 21 September for earlier models (0.5 to 2 seconds for
 llama-3.1-8b and mistral-nemo, 3 to 6 seconds for claude-haiku-4.5), and the pilot measures each model's own.
-DeepInfra rate-limited some of gemma-3-27b's and llama-3.3-70b-instruct's preflight calls, so they may need fewer
-runs in parallel.
+DeepInfra rate-limited some of gemma-3-27b's and llama-3.3-70b-instruct's preflight calls, and in the check screens
+of 5 October it answered most of gemma-3-27b's calls, and some of llama-3.3-70b-instruct's, as unavailable (Part A,
+A0; `results/screens_20261005_v3/summary.json`), so both may need fewer runs in parallel and more time.
 
 {{TIME_TABLE}}
 
