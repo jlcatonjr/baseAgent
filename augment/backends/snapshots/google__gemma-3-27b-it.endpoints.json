@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-09-30T20:42:42Z",
- "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API.",
+ "fetched_at": "2026-10-06T17:05:47Z",
+ "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API. Frozen for harness-a12-v5 (endpoint move agreed by Kevin and Jim, 6 Oct 2026): pinned endpoint tag parasail/fp8.",
  "response": {
   "data": {
    "architecture": {
@@ -64,8 +64,8 @@
      "supports_voice_cloning": false,
      "tag": "deepinfra/fp8",
      "throughput_last_30m": null,
-     "uptime_last_1d": 99.65313995522578,
-     "uptime_last_30m": 99.56768440961902,
+     "uptime_last_1d": 99.61382188220652,
+     "uptime_last_30m": 100,
      "uptime_last_5m": 100
     },
     {
@@ -114,9 +114,9 @@
      "supports_voice_cloning": false,
      "tag": "parasail/fp8",
      "throughput_last_30m": null,
-     "uptime_last_1d": 99.76267001168895,
-     "uptime_last_30m": 99.6495559714866,
-     "uptime_last_5m": 99.75700508770598
+     "uptime_last_1d": 99.90012401924643,
+     "uptime_last_30m": 99.84118298656061,
+     "uptime_last_5m": 99.83366891359537
     },
     {
      "context_length": 110000,
@@ -134,7 +134,7 @@
      },
      "provider_name": "Nebius",
      "quantization": "fp8",
-     "status": -5,
+     "status": 0,
      "supported_parameters": [
       "max_tokens",
       "temperature",
@@ -161,8 +161,8 @@
      "supports_voice_cloning": false,
      "tag": "nebius/fp8",
      "throughput_last_30m": null,
-     "uptime_last_1d": 87.58699631227425,
-     "uptime_last_30m": 55.478502080443825,
+     "uptime_last_1d": 98.99578688384524,
+     "uptime_last_30m": 99.6482341353595,
      "uptime_last_5m": 100
     },
     {
@@ -181,7 +181,7 @@
      },
      "provider_name": "Novita",
      "quantization": "bf16",
-     "status": -5,
+     "status": 0,
      "supported_parameters": [
       "max_tokens",
       "temperature",
@@ -205,9 +205,9 @@
      "supports_voice_cloning": false,
      "tag": "novita/bf16",
      "throughput_last_30m": null,
-     "uptime_last_1d": 85.55013769441337,
-     "uptime_last_30m": 74.10093683892414,
-     "uptime_last_5m": 100
+     "uptime_last_1d": 94.19800272126521,
+     "uptime_last_30m": 99.5203465882717,
+     "uptime_last_5m": 99.86962190352021
     }
    ],
    "id": "google/gemma-3-27b-it",

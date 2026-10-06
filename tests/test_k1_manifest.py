@@ -86,11 +86,13 @@ def has(fs, *needles):
 
 # ------------------------------------------------------------------------------------------ the committed manifest
 ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
-          ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"), ("gemma-3-27b-it", "deepinfra/fp8"),
+          ("mistral-small-3.2-24b-instruct", "deepinfra/fp8"), ("gemma-3-27b-it", "parasail/fp8"),
           ("gpt-4o-mini", "openai"), ("claude-haiku-4.5", "amazon-bedrock/global"),
           # P3 harness-a12-v3 (step 10), approved: AC-G1 (Kevin, 3 Oct 2026) and AC-G1b (Jim, 4 Oct 2026)
-          ("llama-3.3-70b-instruct", "deepinfra/turbo"), ("qwen3-30b-a3b-instruct-2507", "nebius/fp8"),
+          ("llama-3.3-70b-instruct", "akashml/fp8"), ("qwen3-30b-a3b-instruct-2507", "nebius/fp8"),
           ("gemini-2.5-flash-lite", "google-ai-studio"), ("gpt-4.1-mini", "openai")}
+# harness-a12-v5 (6 Oct 2026; Kevin, kevin-status-and-questions-2026-10-06.md §6; Jim, operator): gemma-3-27b-it moved
+# from deepinfra/fp8 to parasail/fp8 and llama-3.3-70b-instruct from deepinfra/turbo to akashml/fp8.
 V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
 EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "claude-haiku-4.5"}
 
@@ -398,7 +400,7 @@ def test_a_non_reasoning_provider_fixed_row_without_an_approver_fails(manifest, 
 
 def test_a_reasoning_provider_fixed_row_needs_no_approver(manifest):
     row = _fixed(manifest, "gemma-3-27b-it", "reasoning")
-    assert "approver" not in row                                    # backed by its cited snapshot instead
+    row.pop("approver", None)                   # harness-a12-v5 records one; the rule needs none (its snapshot backs it)
     assert not has(repinned(manifest), "has no approver")
 
 
@@ -1051,7 +1053,8 @@ def test_v3_rows_are_approved_under_ac_g1_and_ac_g1b(committed):
     """P3 step 13b: the v3 'reasoning: none' rows and gpt-4.1-mini's documented penalties (AC-G1 item 1, Kevin);
     the absent-sampler rows (AC-G1b, Jim); the policy exceptions are only gemini's three recorded deviations."""
     fixed = {(f["model"], f["parameter"]): f for f in committed["provider_fixed"]
-             if f["model"] in V3_MODELS | {"gpt-4o-mini"} and f["parameter"] != "reasoning"}
+             if f["model"] in V3_MODELS | {"gpt-4o-mini"} and f["parameter"] != "reasoning"
+             and (f["model"], f["endpoint"]) not in V5_ENDPOINTS}
     assert set(fixed) == ABSENT_ROWS | {("gpt-4.1-mini", "frequency_penalty"), ("gpt-4.1-mini", "presence_penalty")}
     for key in ABSENT_ROWS:
         f = fixed[key]
@@ -1066,7 +1069,7 @@ def test_v3_rows_are_approved_under_ac_g1_and_ac_g1b(committed):
             assert _entry(committed, model, cond)["profile"]["frequency_penalty"] == 0
     reasoning = [f for f in committed["provider_fixed"] if f["model"] in V3_MODELS and f["parameter"] == "reasoning"]
     assert {f["model"] for f in reasoning} == {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gpt-4.1-mini"}
-    assert all(f["approver"] == KEVIN_1 for f in reasoning)
+    assert all(f["approver"] == KEVIN_1 for f in reasoning if (f["model"], f["endpoint"]) not in V5_ENDPOINTS)
     exc = {e["parameter"]: e for e in committed["policy_exceptions"] if e["provider_names"] == ["Google AI Studio"]}
     assert set(exc) == {"top_k", "frequency_penalty", "presence_penalty"}
     assert [e for e in committed["policy_exceptions"] if e["provider_names"] not in (["Google AI Studio"],
@@ -1077,7 +1080,33 @@ def test_v3_rows_are_approved_under_ac_g1_and_ac_g1b(committed):
         assert "https://ai.google.dev/api/generate-content#generationconfig" in e["source"]
 
 
-@pytest.mark.parametrize("model,par", sorted(ABSENT_ROWS))
+V5_ENDPOINTS = {("gemma-3-27b-it", "parasail/fp8"), ("llama-3.3-70b-instruct", "akashml/fp8")}
+V5_APPROVAL = ("Endpoint move approved by Kevin Vallier and Jim Caton, 6 Oct 2026 (Kevin: "
+               "kevin-status-and-questions-2026-10-06.md §6, e30027e, PR #30; Jim: operator, this re-pin)")
+
+
+def test_v5_endpoint_rows(committed):
+    """harness-a12-v5: the moved entries send no min_p, each covered by one approved provider_fixed 0 row (llama's
+    under the absent-sampler rule; gemma's on Parasail's documented vLLM default, explicitly NOT that rule), and
+    their 'reasoning: none' rows cite the new snapshots and carry the move's approval."""
+    for model, ep in V5_ENDPOINTS:
+        for cond in ("core", "t0"):
+            e = _entry(committed, model, cond)
+            assert e["endpoint"] == e["profile"]["provider"] == ep and "min_p" not in e["profile"]
+        rows = {f["parameter"]: f for f in committed["provider_fixed"] if (f["model"], f["endpoint"]) == (model, ep)}
+        assert set(rows) == {"reasoning", "min_p"}
+        assert rows["reasoning"]["value"] == "none" and rows["reasoning"]["approver"] == V5_APPROVAL
+        assert rows["min_p"]["value"] == 0 and rows["min_p"]["date"] == "2026-10-06"
+        assert "Jim Caton (operator, 6 Oct 2026" in rows["min_p"]["approver"] and "e30027e" in rows["min_p"]["approver"]
+    gemma = _fixed(committed, "gemma-3-27b-it", "min_p")
+    assert "Parasail supports all parameters that vLLM supports" in gemma["source"]
+    assert "NOT the absent-sampler rule" in gemma["source"] and ABSENT not in gemma["source"]
+    llama = _fixed(committed, "llama-3.3-70b-instruct", "min_p")
+    assert ABSENT in llama["source"] and "akashml.com/docs/api-reference" in llama["source"]
+
+
+@pytest.mark.parametrize("model,par", sorted(ABSENT_ROWS | {("llama-3.3-70b-instruct", "min_p"),
+                                                            ("gemma-3-27b-it", "min_p")}))
 def test_an_absent_sampler_row_is_needed(manifest, model, par):
     """Each absent-sampler provider_fixed row is what covers its parameter: without it the entry fails."""
     manifest["provider_fixed"] = [f for f in manifest["provider_fixed"]

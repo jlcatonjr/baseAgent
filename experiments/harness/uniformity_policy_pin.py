@@ -28,8 +28,9 @@ Approved by:
   * Jim, 2026-09-30 — R12 (the Anthropic seed carve-out), R17 (the Anthropic carve-out narrowed to seed and min_p)
     and R20 (top_p for Anthropic models on Amazon Bedrock, condition t0 only).
   * Kevin Vallier, AC-G1 (3 Oct 2026; Projects/AgenticCapital/integration/kevin-reply-2026-10-03-ac-g1.md) —
-    item 2(a): gemini-2.5-flash-lite's documented top_k = 64 admitted as a recorded deviation; item 6: the four
-    `reasoning_reporting` rows (all `true`).
+    item 1: the v3 "reasoning: none" provider_fixed rows and gpt-4.1-mini's documented penalties (0); item 2(a):
+    gemini-2.5-flash-lite's documented top_k = 64 admitted as a recorded deviation; item 6: the four
+    `reasoning_reporting` rows (all `true`). (Item 1 added at harness-a12-v5; the v4 re-pin document noted it missing.)
   * Jim, AC-G1b (4 Oct 2026; Projects/AgenticCapital/integration/jim-decision-2026-10-04-ac-g1b.md) — option (b):
     gemini's undocumented frequency/presence penalties recorded as deviations; the absent-sampler rule, which retires
     R18 (gpt-4o-mini's top_k/min_p exception; those settings are now provider_fixed rows under the rule).
@@ -44,6 +45,19 @@ two-block hash at eb78850 is still 0fcc538c..., the step-13d value); only `provi
 PROVISIONAL until Kevin's objection window on AC-G1b closes (the end of 6 Oct 2026, or later if the notice was sent
 later). Until then: no tag, and no experiment run on this policy. If Kevin chooses (a) or (c), revert or re-pin under
 a new @security review.
+Status (harness-a12-v5, 6 Oct 2026): closed. Kevin agreed to AC-G1b on 4 and 5 Oct 2026
+(Projects/AgenticCapital/integration/kevin-reply-2026-10-05-update.md; spec Part A), and harness-a12-v3 and v4 were
+tagged on this policy.
+
+harness-a12-v5 (6 Oct 2026): `provider_fixed` changes; `allowed_exceptions` and `reasoning_reporting` are
+unchanged. gemma-3-27b-it moves to parasail/fp8 and llama-3.3-70b-instruct to akashml/fp8. Their two reasoning rows
+move to the new endpoints and snapshots, and two min_p rows are added: llama's under the absent-sampler rule
+(AkashML's documented API has no min_p); gemma's on a documented-default basis (Parasail supports all vLLM
+parameters; vLLM's documented min_p default is 0.0, off; the endpoint lists no min_p, so OpenRouter does not forward
+it). Operator approval: Jim Caton, 6 Oct 2026 (the endpoint move, this pin change and the documented-default basis).
+Kevin Vallier approved the endpoint move (kevin-status-and-questions-2026-10-06.md §6, e30027e) and is notified of
+gemma's basis. Previous pin: 67183e9d827ab2e208d977ee3170626390693803b02bfadae0afb21ac5a0e632. @security review of all
+three blocks: see references/security-decisions.log.csv (harness-a12-v5 policy-pin row), recorded before the commit.
 
 RULE: changing APPROVED_POLICY_SHA256 is a policy change. It needs the operator's explicit approval AND an
 `@security` review of ALL THREE policy blocks (`allowed_exceptions`, `reasoning_reporting` and `provider_fixed`),
@@ -51,4 +65,4 @@ recorded before the commit. Never re-pin merely to make a failing check pass. (R
 row's approver or source, also changes the hash and needs the same review.)
 """
 
-APPROVED_POLICY_SHA256 = "67183e9d827ab2e208d977ee3170626390693803b02bfadae0afb21ac5a0e632"
+APPROVED_POLICY_SHA256 = "ae8c507059feffd38839655f4b03366b6fe0493676de26f204c2aa784f76f5bc"

@@ -1,6 +1,6 @@
 {
   "schema": "baseagent.llm-uniformity/v1",
-  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned. P3 harness-a12-v3 (2026-10-02, step 10): core and t0 entries for llama-3.3-70b-instruct @ deepinfra/turbo, qwen3-30b-a3b-instruct-2507 @ nebius/fp8, gemini-2.5-flash-lite @ google-ai-studio and gpt-4.1-mini @ openai (#19-R2's reserve), every new profile on the call-identity-v1-int31 seed rule; their provider_fixed rows, policy exceptions, allowed_exceptions rules and the reasoning_reporting table were staged pending AC-G1. Excluded models are annotated, not deleted. AC-G1 item 4 (Kevin, 3 Oct 2026): EVERY seeded chat entry (gpt-4o-mini and gemma-3-27b-it included, and the excluded llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b-instruct) is on call-identity-v1-int31; their params_digest values were re-pinned; standard.conditions keeps call-identity-v1 (the int31 rule compares equal to it: same identity hash, top bit cleared). claude-haiku-4.5 sends no seed (R12). P3 step 13b (2026-10-04): AC-G1 (Kevin Vallier, 3 Oct 2026, email via Jim Caton) and AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) applied: no 'pending' approver remains. The absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied) makes OpenAI top_k/min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p and Google min_p provider_fixed rows equal to the standard, and R18 is withdrawn; gpt-4.1-mini's penalties are provider_fixed at OpenAI's documented 0; gemini's top_k 64 (AC-G1 item 2(a)) and its undocumented penalties (AC-G1b) remain recorded deviations (policy exceptions with value and source). gemma-3-12b stays out (AC-G1 item 3). The policy pin (uniformity_policy_pin.py) is re-pinned separately after @security review (step 13d); until then it does not match (fail-closed).",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned. P3 harness-a12-v3 (2026-10-02, step 10): core and t0 entries for llama-3.3-70b-instruct @ deepinfra/turbo, qwen3-30b-a3b-instruct-2507 @ nebius/fp8, gemini-2.5-flash-lite @ google-ai-studio and gpt-4.1-mini @ openai (#19-R2's reserve), every new profile on the call-identity-v1-int31 seed rule; their provider_fixed rows, policy exceptions, allowed_exceptions rules and the reasoning_reporting table were staged pending AC-G1. Excluded models are annotated, not deleted. AC-G1 item 4 (Kevin, 3 Oct 2026): EVERY seeded chat entry (gpt-4o-mini and gemma-3-27b-it included, and the excluded llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b-instruct) is on call-identity-v1-int31; their params_digest values were re-pinned; standard.conditions keeps call-identity-v1 (the int31 rule compares equal to it: same identity hash, top bit cleared). claude-haiku-4.5 sends no seed (R12). P3 step 13b (2026-10-04): AC-G1 (Kevin Vallier, 3 Oct 2026, email via Jim Caton) and AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) applied: no 'pending' approver remains. The absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied) makes OpenAI top_k/min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p and Google min_p provider_fixed rows equal to the standard, and R18 is withdrawn; gpt-4.1-mini's penalties are provider_fixed at OpenAI's documented 0; gemini's top_k 64 (AC-G1 item 2(a)) and its undocumented penalties (AC-G1b) remain recorded deviations (policy exceptions with value and source). gemma-3-12b stays out (AC-G1 item 3). The policy pin (uniformity_policy_pin.py) was re-pinned after @security review (step 13d) and matches. harness-a12-v5 (6 Oct 2026; Kevin and Jim): gemma-3-27b-it moved to parasail/fp8 and llama-3.3-70b-instruct to akashml/fp8, with provider_fixed min_p rows (llama: absent-sampler rule; gemma: Parasail's documented vLLM default 0.0, not that rule) and their reasoning rows moved; the pin was re-set after @security review of all three policy blocks.",
   "standard": {
     "provisional": true,
     "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
@@ -315,116 +315,112 @@
       "condition": "core",
       "backend": "chat",
       "slug": "google/gemma-3-27b-it",
-      "endpoint": "deepinfra/fp8",
+      "endpoint": "parasail/fp8",
       "open_weights": true,
       "snapshot": {
         "file": "google__gemma-3-27b-it.endpoints.json",
-        "sha256": "029ddf1327e86abbd90c81640640f26ca09b27580f339cc61ebb11ae92239928"
+        "sha256": "cfafa040a374c1e358179fac03a54432e4b5f3436fed6d1ce9cbe860010bd3d0"
       },
       "profile": {
-        "provider": "deepinfra/fp8",
+        "provider": "parasail/fp8",
         "slug": "google/gemma-3-27b-it",
         "temperature": 1.0,
         "top_p": 1,
         "frequency_penalty": 0,
         "presence_penalty": 0,
         "top_k": 0,
-        "min_p": 0,
         "seed_policy": {
           "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "9f82e76ad1348f108c20ad3ebc826e4095f3e71b58335a4757f11571ce17e7d6",
-      "context_digest": "3bfb8326402d0799881e45e66082432e92e5c9be8a8865599e639dd0e99c4fe5",
-      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism). AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "params_digest": "d7e02ca89ae6a9520662447250f181c4c3c5d07159d6270af73d3881456f1ae5",
+      "context_digest": "2f281d379dea9cd9de7a873f8c740390385a16519f72a75107ceb7cd484a520a",
+      "note": "harness-a12-v5: moved from deepinfra/fp8 to parasail/fp8 (fp8, status 0; DeepInfra failed 62% and 66% of the v4 screen calls, with a full outage 00:00-04:30 on 6 Oct 2026). Endpoint move approved by Kevin Vallier and Jim Caton, 6 Oct 2026 (Kevin: kevin-status-and-questions-2026-10-06.md §6, e30027e, PR #30; Jim: operator, this re-pin). min_p is not sent: the endpoint lists none, so OpenRouter does not forward it, and Parasail's documented vLLM default 0.0 (off) applies (provider_fixed). Seed rule call-identity-v1-int31 as for every seeded chat entry. Probe (experiments/harness/evidence/manifest_preflight_2026-10-06_{core,t0}_probe.strings.md): provider Parasail and model google/gemma-3-27b-it reported exactly, 0 reasoning tokens and reasoning_present false on 2 of 2 calls at core and 2 of 2 at t0, finish_reason stop, no retry. History: R23 (Jim, 2026-09-30) admitted gemma-3-27b-it at deepinfra/fp8; AC-G1 item 4 (Kevin, 3 Oct 2026) set its seed rule."
     },
     {
       "model": "gemma-3-27b-it",
       "condition": "t0",
       "backend": "chat",
       "slug": "google/gemma-3-27b-it",
-      "endpoint": "deepinfra/fp8",
+      "endpoint": "parasail/fp8",
       "open_weights": true,
       "snapshot": {
         "file": "google__gemma-3-27b-it.endpoints.json",
-        "sha256": "029ddf1327e86abbd90c81640640f26ca09b27580f339cc61ebb11ae92239928"
+        "sha256": "cfafa040a374c1e358179fac03a54432e4b5f3436fed6d1ce9cbe860010bd3d0"
       },
       "profile": {
-        "provider": "deepinfra/fp8",
+        "provider": "parasail/fp8",
         "slug": "google/gemma-3-27b-it",
         "temperature": 0.0,
         "top_p": 1,
         "frequency_penalty": 0,
         "presence_penalty": 0,
         "top_k": 0,
-        "min_p": 0,
         "seed_policy": {
           "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "139b3563e21ef1f3f56e998c0363997d3bfa12d286dc7cd0f189cd5ec5fb1bf1",
-      "context_digest": "3bfb8326402d0799881e45e66082432e92e5c9be8a8865599e639dd0e99c4fe5",
-      "note": "R23 (Jim, 2026-09-30; Kevin's open point C3): fourth open-weights model @ deepinfra/fp8 (fp8, status 0, all eight standard parameters accepted, no reasoning parameter). Live preflight: the first run (k11_gemma_preflight_2026-09-30.*) got HTTP 429 on all 8 attempts ($0); the retry (k11_gemma_preflight_retry_2026-09-30.*) PASSED on 3 of 4 calls: reported provider DeepInfra and model google/gemma-3-27b-it match, 0 reasoning tokens, full parameter set accepted; the 4th call hit HTTP 429 twice. Conforms; CAPACITY CAUTION: DeepInfra rate-limits this model intermittently (relevant to D1 parallelism). AC-G1 item 4 (Kevin, 3 Oct 2026): seed rule call-identity-v1-int31, the rule of every seeded chat entry; params_digest re-pinned (the seal covers the seed rule)."
+      "params_digest": "1a1573cc2bfb4643704e50dff5a806222fcba9fd266bba3367a3a7f024780445",
+      "context_digest": "2f281d379dea9cd9de7a873f8c740390385a16519f72a75107ceb7cd484a520a",
+      "note": "harness-a12-v5: moved from deepinfra/fp8 to parasail/fp8 (fp8, status 0; DeepInfra failed 62% and 66% of the v4 screen calls, with a full outage 00:00-04:30 on 6 Oct 2026). Endpoint move approved by Kevin Vallier and Jim Caton, 6 Oct 2026 (Kevin: kevin-status-and-questions-2026-10-06.md §6, e30027e, PR #30; Jim: operator, this re-pin). min_p is not sent: the endpoint lists none, so OpenRouter does not forward it, and Parasail's documented vLLM default 0.0 (off) applies (provider_fixed). Seed rule call-identity-v1-int31 as for every seeded chat entry. Probe (experiments/harness/evidence/manifest_preflight_2026-10-06_{core,t0}_probe.strings.md): provider Parasail and model google/gemma-3-27b-it reported exactly, 0 reasoning tokens and reasoning_present false on 2 of 2 calls at core and 2 of 2 at t0, finish_reason stop, no retry. History: R23 (Jim, 2026-09-30) admitted gemma-3-27b-it at deepinfra/fp8; AC-G1 item 4 (Kevin, 3 Oct 2026) set its seed rule."
     },
     {
       "model": "llama-3.3-70b-instruct",
       "condition": "core",
       "backend": "chat",
       "slug": "meta-llama/llama-3.3-70b-instruct",
-      "endpoint": "deepinfra/turbo",
+      "endpoint": "akashml/fp8",
       "open_weights": true,
       "snapshot": {
         "file": "meta-llama__llama-3.3-70b-instruct.endpoints.json",
-        "sha256": "231fde55e293d36100fa0013c56246680c5ac10381502e51424583ae787824d2"
+        "sha256": "43cd9729374d6f60522ec9eca4413565f14b404dcb162d9da9a6874be1ae3d7a"
       },
       "profile": {
-        "provider": "deepinfra/turbo",
+        "provider": "akashml/fp8",
         "slug": "meta-llama/llama-3.3-70b-instruct",
         "temperature": 1.0,
         "top_p": 1,
         "frequency_penalty": 0,
         "presence_penalty": 0,
         "top_k": 0,
-        "min_p": 0,
         "seed_policy": {
           "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "879200c71ae924037add7a6c12a7ccf962c2a05163c3d1435a65b0b2c2382251",
-      "context_digest": "fa29f34bed8f55f7edfa194cc34205cb3d53d612e2072ee21d83a141f8348b2a",
-      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to deepinfra/turbo (fp8, all eight sampling parameters listed, no reasoning parameter); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider DeepInfra and model meta-llama/llama-3.3-70b-instruct reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls (probed with call-identity-v1 seeds). Entry approved: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026)."
+      "params_digest": "8243f485f11b86a02f3ba5569ef1e6506a4d36a82aa0ba88be2a80fcdcc72f6a",
+      "context_digest": "e00f0c7b1cceb81aea499690797d8f4e19683a5c36e3fe7f2b6eb0428cbd8ce2",
+      "note": "harness-a12-v5: moved from deepinfra/turbo to akashml/fp8 (fp8, status 0; DeepInfra failed 10% of llama's temperature-0 screen calls on 6 Oct 2026 and rate-limited its preflight calls on 4 Oct). Endpoint move approved by Kevin Vallier and Jim Caton, 6 Oct 2026 (Kevin: kevin-status-and-questions-2026-10-06.md §6, e30027e, PR #30; Jim: operator, this re-pin). min_p is not sent: AkashML's documented API has no such setting (absent-sampler rule, AC-G1b; provider_fixed 0). Seed rule call-identity-v1-int31 as for every seeded chat entry. Probe (experiments/harness/evidence/manifest_preflight_2026-10-06_{core,t0}_probe.strings.md): provider AkashML and model meta-llama/llama-3.3-70b-instruct reported exactly, 0 reasoning tokens and reasoning_present false on 2 of 2 calls at core and 2 of 2 at t0, finish_reason stop, no retry. History: P3 harness-a12-v3 pinned it to deepinfra/turbo (roster agreed by Kevin, 2 Oct 2026); AC-G1 items 1 and 4 (Kevin, 3 Oct 2026)."
     },
     {
       "model": "llama-3.3-70b-instruct",
       "condition": "t0",
       "backend": "chat",
       "slug": "meta-llama/llama-3.3-70b-instruct",
-      "endpoint": "deepinfra/turbo",
+      "endpoint": "akashml/fp8",
       "open_weights": true,
       "snapshot": {
         "file": "meta-llama__llama-3.3-70b-instruct.endpoints.json",
-        "sha256": "231fde55e293d36100fa0013c56246680c5ac10381502e51424583ae787824d2"
+        "sha256": "43cd9729374d6f60522ec9eca4413565f14b404dcb162d9da9a6874be1ae3d7a"
       },
       "profile": {
-        "provider": "deepinfra/turbo",
+        "provider": "akashml/fp8",
         "slug": "meta-llama/llama-3.3-70b-instruct",
         "temperature": 0.0,
         "top_p": 1,
         "frequency_penalty": 0,
         "presence_penalty": 0,
         "top_k": 0,
-        "min_p": 0,
         "seed_policy": {
           "rule": "call-identity-v1-int31"
         },
         "max_tokens": 8
       },
-      "params_digest": "bfdea0f13d80d331ef0a8c3ad2e3c9436825c5f634ac820b13fe5c4f5f8e9604",
-      "context_digest": "fa29f34bed8f55f7edfa194cc34205cb3d53d612e2072ee21d83a141f8348b2a",
-      "note": "P3 harness-a12-v3 (roster agreed by Kevin, 2 Oct 2026): pinned to deepinfra/turbo (fp8, all eight sampling parameters listed, no reasoning parameter); seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider DeepInfra and model meta-llama/llama-3.3-70b-instruct reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls (probed with call-identity-v1 seeds). Entry approved: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026)."
+      "params_digest": "abc17bd4945d52e8d8f9c51024351e30c7fb17acb48eb15724beebab033931d2",
+      "context_digest": "e00f0c7b1cceb81aea499690797d8f4e19683a5c36e3fe7f2b6eb0428cbd8ce2",
+      "note": "harness-a12-v5: moved from deepinfra/turbo to akashml/fp8 (fp8, status 0; DeepInfra failed 10% of llama's temperature-0 screen calls on 6 Oct 2026 and rate-limited its preflight calls on 4 Oct). Endpoint move approved by Kevin Vallier and Jim Caton, 6 Oct 2026 (Kevin: kevin-status-and-questions-2026-10-06.md §6, e30027e, PR #30; Jim: operator, this re-pin). min_p is not sent: AkashML's documented API has no such setting (absent-sampler rule, AC-G1b; provider_fixed 0). Seed rule call-identity-v1-int31 as for every seeded chat entry. Probe (experiments/harness/evidence/manifest_preflight_2026-10-06_{core,t0}_probe.strings.md): provider AkashML and model meta-llama/llama-3.3-70b-instruct reported exactly, 0 reasoning tokens and reasoning_present false on 2 of 2 calls at core and 2 of 2 at t0, finish_reason stop, no retry. History: P3 harness-a12-v3 pinned it to deepinfra/turbo (roster agreed by Kevin, 2 Oct 2026); AC-G1 items 1 and 4 (Kevin, 3 Oct 2026)."
     },
     {
       "model": "qwen3-30b-a3b-instruct-2507",
@@ -675,20 +671,21 @@
     },
     {
       "model": "gemma-3-27b-it",
-      "endpoint": "deepinfra/fp8",
+      "endpoint": "parasail/fp8",
       "parameter": "reasoning",
       "value": "none",
-      "source": "snapshot google__gemma-3-27b-it.endpoints.json (sha256 029ddf1327e86abb…, fetched 2026-09-30T20:42:42Z): the deepinfra/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model); re-verified by the K1 X7 drift check",
-      "date": "2026-09-30"
+      "source": "snapshot google__gemma-3-27b-it.endpoints.json (sha256 cfafa040a374c1e3…, fetched 2026-10-06T17:05:47Z): the parasail/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model; the snapshot marks no mandatory reasoning); observed: 0 reasoning tokens and reasoning_present false on 2 of 2 probe calls at core and at t0 (experiments/harness/evidence/manifest_preflight_2026-10-06_{core,t0}_probe.strings.md)",
+      "approver": "Endpoint move approved by Kevin Vallier and Jim Caton, 6 Oct 2026 (Kevin: kevin-status-and-questions-2026-10-06.md §6, e30027e, PR #30; Jim: operator, this re-pin)",
+      "date": "2026-10-06"
     },
     {
       "model": "llama-3.3-70b-instruct",
-      "endpoint": "deepinfra/turbo",
+      "endpoint": "akashml/fp8",
       "parameter": "reasoning",
       "value": "none",
-      "source": "snapshot meta-llama__llama-3.3-70b-instruct.endpoints.json (sha256 231fde55e293d361…, fetched 2026-10-02T23:54:40Z): the deepinfra/turbo endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model; the snapshot marks no mandatory reasoning); observed: 0 reasoning tokens and reasoning_present false on 2 of 2 probe calls (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md)",
-      "approver": "Kevin Vallier (AC-G1 item 1, 3 Oct 2026, email via Jim Caton)",
-      "date": "2026-10-02"
+      "source": "snapshot meta-llama__llama-3.3-70b-instruct.endpoints.json (sha256 43cd9729374d6f60…, fetched 2026-10-06T17:05:47Z): the akashml/fp8 endpoint's supported_parameters list neither 'reasoning' nor 'include_reasoning' (non-reasoning instruct model; the snapshot marks no mandatory reasoning); observed: 0 reasoning tokens and reasoning_present false on 2 of 2 probe calls at core and at t0 (experiments/harness/evidence/manifest_preflight_2026-10-06_{core,t0}_probe.strings.md)",
+      "approver": "Endpoint move approved by Kevin Vallier and Jim Caton, 6 Oct 2026 (Kevin: kevin-status-and-questions-2026-10-06.md §6, e30027e, PR #30; Jim: operator, this re-pin)",
+      "date": "2026-10-06"
     },
     {
       "model": "qwen3-30b-a3b-instruct-2507",
@@ -779,6 +776,24 @@
       "source": "Google, Gemini API reference, GenerationConfig (https://ai.google.dev/api/generate-content#generationconfig): no min_p field; Google describes its sampling as top-k, then top-p, then temperature (https://docs.cloud.google.com/vertex-ai/generative-ai/docs/multimodal/content-generation-parameters) (checked 2026-10-03); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The google-ai-studio endpoint lists no 'min_p' (snapshot google__gemini-2.5-flash-lite.endpoints.json (sha256 96f16313b3849f18…, fetched 2026-10-02T23:54:41Z))",
       "approver": "Jim Caton, AC-G1b option (b), 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026",
       "date": "2026-10-04"
+    },
+    {
+      "model": "gemma-3-27b-it",
+      "endpoint": "parasail/fp8",
+      "parameter": "min_p",
+      "value": 0,
+      "source": "Parasail, API reference, Parameters (https://docs.parasail.io/parasail-docs/api-reference/parameters): \"Parasail supports all parameters that vLLM supports\"; vLLM, SamplingParams (https://docs.vllm.ai/en/latest/api/vllm/sampling_params.html): min_p \"Set to 0 to disable this\", default 0.0 (both checked 2026-10-06). The parasail/fp8 endpoint lists no 'min_p' (snapshot google__gemma-3-27b-it.endpoints.json (sha256 cfafa040a374c1e3…, fetched 2026-10-06T17:05:47Z)), so OpenRouter does not forward it and the documented default applies: a documented value equal to the standard's 0 (off) (Part A: a known, documented value equal to the standard). This is NOT the absent-sampler rule: Parasail's API has the setting.",
+      "approver": "Jim Caton (operator, 6 Oct 2026: the documented-default basis); Kevin Vallier approved the endpoint move with min_p under the absent-sampler rule subject to this documentation check (6 Oct 2026, kevin-status-and-questions-2026-10-06.md §6, e30027e) and is notified of the different basis",
+      "date": "2026-10-06"
+    },
+    {
+      "model": "llama-3.3-70b-instruct",
+      "endpoint": "akashml/fp8",
+      "parameter": "min_p",
+      "value": 0,
+      "source": "AkashML, API reference, Create chat completion (https://akashml.com/docs/api-reference/openai/post-v1-chat-completions): no 'min_p' parameter (checked 2026-10-06); absent-sampler rule (AC-G1b, Jim Caton 4 Oct 2026): where a provider's documented API has no such setting, the sampler is taken as not applied, i.e. the standard's 0 (off). The akashml/fp8 endpoint lists no 'min_p' (snapshot meta-llama__llama-3.3-70b-instruct.endpoints.json (sha256 43cd9729374d6f60…, fetched 2026-10-06T17:05:47Z))",
+      "approver": "Jim Caton (operator, 6 Oct 2026); Kevin Vallier (the endpoint move, min_p under the absent-sampler rule, 6 Oct 2026, kevin-status-and-questions-2026-10-06.md §6, e30027e)",
+      "date": "2026-10-06"
     }
   ],
   "policy_exceptions": [

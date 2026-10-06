@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-10-02T23:54:40Z",
- "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API. Frozen for harness-a12-v3 (roster change agreed by Kevin, 2 Oct 2026): pinned endpoint tag deepinfra/turbo.",
+ "fetched_at": "2026-10-06T17:05:47Z",
+ "note": "Public, unauthenticated OpenRouter endpoint metadata, frozen for augment/backends/openrouter.py check_profile(). 'response' is the verbatim JSON body. Re-fetch and re-review before relying on a changed endpoint list; the frozen profile is checked against THIS file, not the live API. Frozen for harness-a12-v5 (endpoint move agreed by Kevin and Jim, 6 Oct 2026): pinned endpoint tag akashml/fp8.",
  "response": {
   "data": {
    "architecture": {
@@ -63,9 +63,9 @@
      "supports_voice_cloning": false,
      "tag": "deepinfra/turbo",
      "throughput_last_30m": null,
-     "uptime_last_1d": 98.6710368888308,
-     "uptime_last_30m": 98.39683138438325,
-     "uptime_last_5m": 98.90770070999454
+     "uptime_last_1d": 98.32828181200794,
+     "uptime_last_30m": 98.83115697196602,
+     "uptime_last_5m": 99.73262032085562
     },
     {
      "context_length": 12288,
@@ -111,9 +111,9 @@
      "supports_voice_cloning": false,
      "tag": "novita/bf16",
      "throughput_last_30m": null,
-     "uptime_last_1d": 94.68411769930594,
-     "uptime_last_30m": 98.49878934624698,
-     "uptime_last_5m": 98.98648648648648
+     "uptime_last_1d": 97.61349554279319,
+     "uptime_last_30m": 99.3172605077875,
+     "uptime_last_5m": 99.83443708609272
     },
     {
      "context_length": 131072,
@@ -162,9 +162,9 @@
      "supports_voice_cloning": false,
      "tag": "akashml/fp8",
      "throughput_last_30m": null,
-     "uptime_last_1d": 99.62156934831604,
-     "uptime_last_30m": 99.47524526579969,
-     "uptime_last_5m": 99.87827145465612
+     "uptime_last_1d": 99.24498283199422,
+     "uptime_last_30m": 99.70676842739505,
+     "uptime_last_5m": 99.82771351218311
     },
     {
      "context_length": 131072,
@@ -212,9 +212,9 @@
      "supports_voice_cloning": false,
      "tag": "parasail/fp8",
      "throughput_last_30m": null,
-     "uptime_last_1d": 99.44875431513485,
-     "uptime_last_30m": 99.28763067813858,
-     "uptime_last_5m": 99.58441558441558
+     "uptime_last_1d": 99.66092663464678,
+     "uptime_last_30m": 99.49298431788705,
+     "uptime_last_5m": 99.12898443291327
     },
     {
      "context_length": 24000,
@@ -261,9 +261,9 @@
      "supports_voice_cloning": false,
      "tag": "cloudflare/fp8",
      "throughput_last_30m": null,
-     "uptime_last_1d": 99.1868529843862,
-     "uptime_last_30m": 99.6470588235294,
-     "uptime_last_5m": 100
+     "uptime_last_1d": 98.74178456956001,
+     "uptime_last_30m": 99.68652037617555,
+     "uptime_last_5m": 99.4949494949495
     },
     {
      "context_length": 131072,
@@ -305,9 +305,9 @@
      "supports_voice_cloning": false,
      "tag": "sambanova-turbo",
      "throughput_last_30m": null,
-     "uptime_last_1d": 98.74455623967563,
-     "uptime_last_30m": 98.63636363636363,
-     "uptime_last_5m": 98.63945578231292
+     "uptime_last_1d": 98.78255573733297,
+     "uptime_last_30m": 99.31895573212259,
+     "uptime_last_5m": 96.69811320754717
     },
     {
      "context_length": 131072,
@@ -349,9 +349,9 @@
      "supports_voice_cloning": false,
      "tag": "groq",
      "throughput_last_30m": null,
-     "uptime_last_1d": 99.84937827352199,
-     "uptime_last_30m": 99.85408560311284,
-     "uptime_last_5m": 99.91496598639455
+     "uptime_last_1d": 99.86424202603075,
+     "uptime_last_30m": 99.9316223731595,
+     "uptime_last_5m": 99.8434564809017
     },
     {
      "context_length": 128000,
@@ -400,7 +400,7 @@
      "supports_voice_cloning": false,
      "tag": "coreweave/fp16",
      "throughput_last_30m": null,
-     "uptime_last_1d": 99.58918530310422,
+     "uptime_last_1d": 97.35868224366881,
      "uptime_last_30m": 100,
      "uptime_last_5m": 100
     },
@@ -536,9 +536,9 @@
      "supports_voice_cloning": false,
      "tag": "together",
      "throughput_last_30m": null,
-     "uptime_last_1d": 98.09316110272326,
-     "uptime_last_30m": 100,
-     "uptime_last_5m": 100
+     "uptime_last_1d": 93.14057877160235,
+     "uptime_last_30m": 99.36,
+     "uptime_last_5m": 94.5945945945946
     }
    ],
    "id": "meta-llama/llama-3.3-70b-instruct",
