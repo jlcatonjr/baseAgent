@@ -215,7 +215,7 @@ async function main() {
             let med = null;
             if (mediated && (policy === "empty" || policy === "last")) {
               const m = await nativeLeg(nat.cmd, [...nat.pre, ...tail], policy);
-              med = { endLine: m.rec.endLine, code: m.rec.code, equal: m.rec.endLine === n.endLine };
+              med = { endLine: m.rec.endLine, code: m.rec.code, equal: m.rec.endLine === n.endLine, ...(m.stdinError ? { stdinError: m.stdinError } : {}) };
             }
             // Sensitivity control (reqhash): the native run under a PERTURBED hash (one extra byte) should END differently
             // from the wasmtime reqhash END; if it does, END equality above discriminates between hash functions.
@@ -227,7 +227,7 @@ async function main() {
             if (policy === "empty") nativeEmptyEnd = n.endLine;
             const ranOk = n.code === 0 && n.endLines === 1 && n.invalid === 0 && !n.stdinError && w.code === 0 && w.ok !== null;
             const equal = ranOk && w.ok === n.endLine;
-            const pass = equal && (!med || (med.code === 0 && med.equal));
+            const pass = equal && (!med || (med.code === 0 && med.equal && !med.stdinError));
             rows.push({ lang, seam, seed, policy, pass, ranOk, native: { code: n.code, endLine: n.endLine, endLines: n.endLines, asks: n.asks, invalid: n.invalid, ...(n.stdinError ? { stdinError: n.stdinError } : {}) },
               wasmtime: { code: w.code, endLine: w.ok, err: w.err, parseError: w.parseError, anomaly: w.anomaly, engineMessage: w.engineMessage }, mediated: med, control, ms: w.ms });
             console.log(`${pass ? "PASS" : "FAIL"}  ${lang.padEnd(6)} ${seam.padEnd(10)} seed=${seed} ${policy.padEnd(7)} asks=${n.asks} ${w.ms}ms`

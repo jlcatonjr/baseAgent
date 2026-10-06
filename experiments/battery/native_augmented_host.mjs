@@ -348,7 +348,11 @@ export function runNativeAugmented(bin, args, backend, { toolMode = "tool", prom
     // timeout/fuel/trap), so the next reply write fails asynchronously (EPIPE, or ERR_STREAM_DESTROYED after close).
     // Unlistened, that 'error' event is uncaught and kills the whole cell process with no result row. Record the first
     // error code instead (out.stdinError, set only when one occurs, so the result shape is otherwise unchanged); the
-    // run still ends on 'close' with the child's exit code, and the caller classifies the cell as failed.
+    // run still ends on 'close' with the child's exit code. Values: a Node error code ("EPIPE", "ERR_STREAM_DESTROYED")
+    // or "stdin-closed" (the write was skipped because stdin was no longer writable). EVERY caller must treat a set
+    // stdinError as a failed run: paid_cell.mjs (row `error`, never "done"), compare_cmd_native.mjs and
+    // compare_common.mjs nativeLeg (the G2 gates: not ranOk), compare_inguest_wasmtime.mjs (mediated check),
+    // substrate_matrix.mjs (not GREEN).
     child.stdin.on("error", (e) => { if (out.stdinError === undefined) out.stdinError = (e && e.code) || String(e); });
     rl.on("line", (line) => {
       if (line.startsWith("ASK ")) {

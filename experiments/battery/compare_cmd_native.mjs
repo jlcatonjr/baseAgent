@@ -81,6 +81,7 @@ async function runLeg(cmd, argv, stubKind) {
       fallbacks: r.fallbacks, malformed: r.malformed, observerErrors: r.observerErrors, calls: rec.calls, unknownPrompts: rec.unknownPrompts,
       accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, nHist: o.st.nHist, askSha: o.digest(), promptSha: rec.promptSha,
     },
+    stdinError: r.stdinError ?? null,   // a reply the leg never received (EPIPE hardening); kept out of `record`, fails ranOk
     ms,
   };
 }
@@ -179,16 +180,18 @@ async function main() {
         wd.phase({ lang, seam, seed, stub, leg: `cmd-${runnerKind}` });
         const c = await runLeg(...cmdLeg(wasm, tail), stub);
         const diffs = COMPARED.filter((k) => canon(n.record[k]) !== canon(c.record[k]));
-        const ranOk = n.record.code === 0 && n.record.endLines === 1 && n.record.observerErrors === 0 && c.record.observerErrors === 0;
+        const ranOk = n.record.code === 0 && n.record.endLines === 1 && n.record.observerErrors === 0 && c.record.observerErrors === 0
+          && !n.stdinError && !c.stdinError;
         const pass = diffs.length === 0 && ranOk;
         if (!ranOk) errors++;
         if (diffs.length) mismatches++;
-        results.push({ seam, seed, stub, pass, diffs, native: n.record, cmd: c.record });
+        results.push({ seam, seed, stub, pass, diffs, native: n.record, cmd: c.record,
+          ...(n.stdinError || c.stdinError ? { stdinError: { native: n.stdinError, cmd: c.stdinError } } : {}) });
         timing.push({ seam, seed, stub, msNative: Math.round(n.ms), msCmd: Math.round(c.ms) });
         console.log(`${pass ? "PASS" : "FAIL"}  ${lang} ${seam.padEnd(10)} seed=${seed} stub=${stub.padEnd(5)} asks=${n.record.asks}/${c.record.asks}`
           + ` accepted=${n.record.accepted}/${c.record.accepted} acc=${n.record.agree}/${n.record.accN}`
           + ` ms=${Math.round(n.ms)}/${Math.round(c.ms)}` + (diffs.length ? `  DIFF: ${diffs.join(",")}` : "")
-          + (ranOk ? "" : `  LEG-ERROR code=${n.record.code} endLines=${n.record.endLines} observerErrors=${n.record.observerErrors}/${c.record.observerErrors}`));
+          + (ranOk ? "" : `  LEG-ERROR code=${n.record.code} endLines=${n.record.endLines} observerErrors=${n.record.observerErrors}/${c.record.observerErrors} stdinError=${n.stdinError}/${c.stdinError}`));
       }
     }
   }

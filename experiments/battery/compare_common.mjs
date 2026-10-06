@@ -122,13 +122,15 @@ export const record = (r, o, rec) => ({
   accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, nHist: o.st.nHist, askSha: o.digest(), promptSha: rec.promptSha,
 });
 
-// Native leg: `cmd argv` over the stdio ASK protocol with a fresh stub + observer. -> { rec, observerErrors, ms }
+// Native leg: `cmd argv` over the stdio ASK protocol with a fresh stub + observer. -> { rec, observerErrors, stdinError, ms }
+// stdinError (null, or the host's out.stdinError: a reply the binary never received) is kept out of `rec` so clean
+// records are unchanged; every caller's ranOk must require !stdinError (fail closed: EPIPE hardening).
 export async function nativeLeg(cmd, argv, stubKind) {
   const stub = makeCompareStub(stubKind), o = makeObserver();
   const t0 = process.hrtime.bigint();
   const r = await runNativeAugmented(cmd, argv, stub.backend, { observe: o.observe });
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-  return { rec: record(r, o, stub.finish()), observerErrors: r.observerErrors, ms };
+  return { rec: record(r, o, stub.finish()), observerErrors: r.observerErrors, stdinError: r.stdinError ?? null, ms };
 }
 
 // In-guest leg through inguest_cell.mjs runInGuestCell. `target` = a transpiled component dir (string or { dir }) or

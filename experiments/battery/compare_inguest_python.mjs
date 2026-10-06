@@ -185,17 +185,17 @@ export async function main() {
         const g = await guestLeg(tail, stub);
         if (stub === "empty") nativeEmptyEnd = n.rec.endLine;
         const diffs = COMPARED.filter((k) => canon(n.rec[k]) !== canon(g.rec[k]));
-        const ranOk = n.rec.code === 0 && n.rec.endLines === 1 && n.observerErrors === 0 && guestClean(g.guestOnly);
+        const ranOk = n.rec.code === 0 && n.rec.endLines === 1 && n.observerErrors === 0 && !n.stdinError && guestClean(g.guestOnly);
         const pass = diffs.length === 0 && ranOk;
         if (!ranOk) errors++;
         if (diffs.length) mismatches++;
-        results.push({ case: cs, seed, stub, pass, diffs, native: n.rec, inguest: g.rec, inguestOnly: g.guestOnly });
+        results.push({ case: cs, seed, stub, pass, diffs, native: n.rec, inguest: g.rec, inguestOnly: g.guestOnly, ...(n.stdinError ? { nativeStdinError: n.stdinError } : {}) });
         timing.push({ case: cs, seed, stub, asks: n.rec.asks, msNative: Math.round(n.ms), msInGuest: Math.round(g.ms) });
         console.log(`${pass ? "PASS" : "FAIL"}  python ${cs.padEnd(17)} seed=${seed} stub=${stub.padEnd(5)} asks=${n.rec.asks}/${g.rec.asks}`
           + ` accepted=${n.rec.accepted}/${g.rec.accepted} acc=${n.rec.agree}/${n.rec.accN} handles=${g.guestOnly.minted}`
           + ` ms=${Math.round(n.ms)}/${Math.round(g.ms)}`
           + (diffs.length ? `  DIFF: ${diffs.join(",")}` : "")
-          + (ranOk ? "" : `  LEG-ERROR native code=${n.rec.code} endLines=${n.rec.endLines}; guest ${JSON.stringify(g.guestOnly)}`));
+          + (ranOk ? "" : `  LEG-ERROR native code=${n.rec.code} endLines=${n.rec.endLines}${n.stdinError ? ` stdinError=${n.stdinError}` : ""}; guest ${JSON.stringify(g.guestOnly)}`));
       }
       const stub = makeCompareStub("empty");
       wd.phase({ lang: "python", case: cs, seed, stub: "empty", leg: "parity" });

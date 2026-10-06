@@ -5,10 +5,12 @@
 // out.malformed; each valid shape the ports emit must still reach the backend. Also unit-checks
 // parseAskLine directly. Section 4: a child that exits before reading its reply (EPIPE) must resolve the run with
 // out.stdinError set, never throw an uncaught 'error' from the host. Section 5: the same hardening in the wasmtime gate's
-// direct native driver (compare_inguest_wasmtime.mjs nativeDirect).
+// direct native driver (compare_inguest_wasmtime.mjs nativeDirect). Section 6: the G2 gates' shared native leg
+// (compare_common.mjs nativeLeg) surfaces stdinError so its callers' ranOk fails closed.
 // Run: node experiments/battery/test_host_harden.mjs
 import { runNativeAugmented, parseAskLine, ASK_MAX_N } from "./native_augmented_host.mjs";
 import { nativeDirect } from "./compare_inguest_wasmtime.mjs";
+import { nativeLeg } from "./compare_common.mjs";
 
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ok   " + m); } else { fail++; console.log("  FAIL " + m); } };
@@ -82,7 +84,8 @@ ok(r.observerErrors === 0, "no observer -> observerErrors 0");
 
 console.log("4. EPIPE: the child exits while the host awaits the backend (wasmtime killing the guest, a crash)");
 // Before the fix the reply write raised an unhandled 'error' (EPIPE) and killed the host process with no row.
-// A slow synchronous backend (as the curl-based paid backend is) guarantees the child is gone before the write.
+// A slow synchronous backend (as the curl-based paid backend is) makes it all but certain the child is gone before the
+// write (timing-based; section 5 forces EPIPE deterministically by closing the child's fd 0).
 const slow = (ms, reply = "0") => ({ answer: () => { const t = Date.now() + ms; while (Date.now() < t) {} return reply; } });
 const dieAfterAsk = `process.stdout.write("ASK 3\\n", () => process.exit(137));`;
 let r4, threw = null;
@@ -110,6 +113,13 @@ ok(r5 && r5.stdinError === "EPIPE", `stdin error classified (stdinError=${r5 && 
 const echoOnce = `const rl = require("readline").createInterface({ input: process.stdin }); process.stdout.write("ASK 3\\n"); rl.once("line", (l) => { process.stdout.write("END a=" + l + "\\n"); process.exit(0); });`;
 const r5c = await nativeDirect(process.execPath, ["-e", echoOnce, "--"], "last");
 ok(r5c.code === 0 && r5c.endLine === "END a=2" && !("stdinError" in r5c), `a clean direct run carries no stdinError (end=${r5c.endLine})`);
+
+console.log("6. compare_common.mjs nativeLeg (compare_inguest_native / compare_inguest_python / the wasmtime mediated check)");
+const r6 = await nativeLeg(process.execPath, ["-e", closedStdin, "--"], "last");
+ok(r6.stdinError === "EPIPE" && r6.rec.code === 0 && r6.rec.endLines === 1, `a lost reply is surfaced (stdinError=${r6.stdinError}) although the binary exited 0 with one END line`);
+ok(!("stdinError" in r6.rec), "stdinError is kept out of the compared record (clean records unchanged)");
+const r6c = await nativeLeg(process.execPath, ["-e", echoOnce, "--"], "last");
+ok(r6c.stdinError === null && r6c.rec.endLine === "END a=2", `a clean native leg has stdinError null (end=${r6c.rec.endLine})`);
 
 console.log(`\n${fail === 0 ? "PASS" : "FAIL"} — ${pass} ok, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

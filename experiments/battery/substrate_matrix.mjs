@@ -146,7 +146,7 @@ async function nativeAugmentedSmoke(sub) {
     const r = await nativeAug.runNativeAugmented(
       cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], stub.backend);
     const met = Object.entries(r.metrics).map(([k, v]) => `${k}=${v}`).join(" ");
-    return { status: (r.asks > 0 && r.code === 0) ? "GREEN" : "error",
+    return { status: (r.asks > 0 && r.code === 0 && !r.stdinError) ? "GREEN" : "error",   // stdinError: a lost reply (EPIPE hardening)
       detail: `ask=${r.asks} ok=${r.accepted} fb=${r.fallbacks} | ${met}` };
   } catch (e) { return { status: "error", detail: String(e).slice(0, 50) }; }
 }
