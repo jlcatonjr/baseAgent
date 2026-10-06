@@ -505,16 +505,29 @@ worked example: `Projects/LeanProofNarration/`.
 The nine mathAgents pipeline agents are `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`,
 `@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and
 `@engine-advisor`. They're derived from `.github/agents/`, so don't hand-edit them. **You hold the team's write
-authority over the pipeline (operator directive, 2026-10-05).** Each agent writes only the artifact its stage
-names, and only on your dispatch. In Claude Code, a subagent can't spawn subagents, so the orchestrator role
+authority over the pipeline (operator directive, 2026-10-05).** Since mathagents v0.2.5 (decision D39) the nine
+are **researchers**: none holds `edit`, and only you write. Each returns its artifact (stub, proof, plan,
+derivation, dossier text) as text with its target path, and any command as an argv list. In Claude Code, a subagent can't spawn subagents, so the orchestrator role
 belongs to the top-level session that follows this file. A pipeline agent that "hands off" to a peer is
 returning a recommendation to you.
 
+- **Writing what they return (D39 duties).** These count as orchestration, not domain work:
+  - **Scan every Lean draft first.** Run `mathagents run scan_lean_draft` on every returned Lean draft before you
+    write it or pipe it to Lean. A refused draft goes back to its agent; never write it.
+  - **Write verbatim** to the returned path, then let the stage's agent or `@axiom-auditor` check it (`git diff`,
+    the gates).
+  - **Run returned commands only if they are on that agent's own command list,** as argv, never through a shell
+    string. The record-writing commands (`log_counterexample add|witness`, `snapshot_kernel`) are yours to run.
+  - The four that hold `execute` (`@statement-formalizer`, `@lean-prover`, `@counterexample-hunter`,
+    `@axiom-auditor`) run checks only. They never author files, even though Bash could; you hold that line.
+- **Surfaces.** Copilot and Claude are operational. The Goose and Codex copies are generated (v0.2.5, scoped,
+  Codex read-only) but **not operational**: don't use the pipeline there until that surface's orchestrator carries
+  these duties (`@security`, 2026-10-06).
 - **One stage at a time.** Before stage N on a dossier, run `mathagents status` and
   `mathagents run validate_dossier --require-stage <slug> N`. Spawn that stage's subagent, and take its result
   back yourself. Pass the remaining steps through `@adversarial` and `@conflict-auditor` (Rule 9).
-- **Gates and narration.** Route gate runs and the Stage 8 kernel snapshot to `@axiom-auditor`, and Stage 7
-  narration to `@lean-informalization`.
+- **Gates and narration.** Route gate runs to `@axiom-auditor`, which also checks the Stage 8 snapshot's
+  preconditions; you take the snapshot. Stage 7 narration goes to `@lean-informalization`.
 - **Lean documentation.** Before Lean work, take the version and documentation from `mathagents run lean_docs`.
   It reads the target instance's toolchain pin (`lean/lean-toolchain`, `lean/lake-manifest.json`). Never use
   `latest`.

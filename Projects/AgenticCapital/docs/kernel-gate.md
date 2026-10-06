@@ -48,7 +48,8 @@ PASS only when there are no findings at all.
 
 | # | Layer | Catches |
 |---|---|---|
-| 1 | Config scan | Kernel-weakening options (`debug.*`, `skipKernelTC`) in `lakefile.*` / `lean-toolchain` |
+| 0 | Toolchain | The Lean that runs in `lean/` (`lean --version`) is not the release `lean-toolchain` pins, e.g. under an `ELAN_TOOLCHAIN` override. Layers 3-5 are then skipped, so nothing is built under the wrong toolchain (`docs/lean-version-governance.md`, R5) |
+| 1 | Config scan | Kernel-weakening options (`debug.*`, `skipKernelTC`) in `lakefile.*` / `lean-toolchain`; the lakefile's Mathlib `rev` differing from the manifest's `inputRev` (P2); after a successful build, a `.lake` Mathlib checkout built for another toolchain (P4) |
 | 2 | Source scan (comment- and string-aware) | `sorry`, `admit`, `stop` (outside WIP), `native_decide`, `+native`, `unsafe`, `implemented_by`, `extern`; metaprogramming commands (`run_cmd`, `#eval`, `elab`, `initialize`, …); `axiom` declarations not approved by fully-qualified name; `MathAgents` importing `MathAgentsWIP` |
 | 3 | `lake build` | Elaboration or kernel errors; ``declaration uses `sorry` `` outside WIP (both the older and the Lean 4.34 wording) |
 | 4 | `leanchecker` replay | Declarations added to the environment without a kernel check |
@@ -87,7 +88,8 @@ not yet have a dedicated probe.
 records:
 - the verdict, findings and open markers;
 - provenance: the commit, a dirty flag for `lean/`, a SHA-256 of the sources (with the toolchain,
-  lakefile and manifest), the version string of the Lean binary that ran, and the axiom allowlist
+  lakefile and manifest), the version string of the Lean binary that ran (which must name the release
+  in `toolchain_pin`: every consumer of the report refuses one where they disagree), and the axiom allowlist
   used (`allowlist`: its path and SHA-256). Consumers reject a report made with any allowlist other
   than the committed `references/axiom-allowlist.json`;
 - for each declaration: its status, the axioms it depends on, and a `statement_fingerprint`: a hash

@@ -262,7 +262,13 @@ Both repositories are private, so CI needs read access to mathAgents:
 
 ## 11. Governance, and the pipeline agents
 
-**Status (2026-10-05): exported to Copilot and Claude under Jim's signed decision.** Since the v0.2.3 pin,
+**Status (2026-10-06): v0.2.5, researcher agents, on all four surfaces.** Under Jim's signed decision of 2026-10-06,
+the nine hold no `edit` on any surface (decision D39), and the orchestrator is the only writer. It scans every Lean
+draft with `mathagents run scan_lean_draft`, writes returned artifacts verbatim, and runs returned commands as argv
+from the agent's own list. `[agents] surfaces = ["claude", "goose", "codex"]`. Goose and Codex are generated but not
+operational until their orchestrator carries those duties.
+
+**Earlier status (2026-10-05): exported to Copilot and Claude under Jim's signed decision.** Since the v0.2.3 pin,
 `mathagents sync --write` renders, scopes and locks the Claude copies too (`[agents] surfaces = ["claude"]`), so
 the manual `agentteams --interop-from` step below is retired. v0.2.3 can project grant-scoped Goose and Codex copies
 (Goose: `developer` limited by `available_tools`, `analyze` switched off; Codex: `read-only` unless the agent

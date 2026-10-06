@@ -50,9 +50,9 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `git-operations` | governance | Yes | read, execute, search |
 | `interpretation-advisor` | unknown | No | read, search, agent |
 | `lean-informalization` | unknown | No | read, search, edit |
-| `lean-prover` | unknown | No | read, search, edit, execute |
+| `lean-prover` | unknown | No | read, search, execute |
 | `literature-review-expert` | workstream_expert | No | read, search, agent |
-| `logic-articulator` | unknown | No | read, search, edit |
+| `logic-articulator` | unknown | No | read, search |
 | `main-analysis-expert` | workstream_expert | No | read, search, agent |
 | `module-doc-author` | domain | No | read, edit, search |
 | `module-doc-validator` | domain | No | read, search |
@@ -61,16 +61,16 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `output-compiler` | domain | No | read, edit, execute |
 | `post-production-auditor` | unknown | No | read, search, execute |
 | `primary-producer` | domain | No | read, edit, search |
-| `proof-strategist` | unknown | No | read, search, edit |
+| `proof-strategist` | unknown | No | read, search |
 | `quality-auditor` | domain | No | read, search |
 | `reference-manager` | domain | No | read, edit, search, retrieval |
 | `repo-liaison` | governance | No | read, edit, search, execute, agent |
 | `research-analyst` | unknown | Yes | read, edit, search, execute |
 | `retrieval-integrator` | unknown | No | read, search, execute |
 | `security` | governance | No | read, search |
-| `statement-formalizer` | unknown | No | read, search, edit, execute |
+| `statement-formalizer` | unknown | No | read, search, execute |
 | `style-guardian` | domain | No | read, edit, search |
-| `tactic-planner` | unknown | No | read, search, edit |
+| `tactic-planner` | unknown | No | read, search |
 | `team-builder` | governance | Yes | read, edit, search, execute, todo |
 | `technical-validator` | domain | No | read, search |
 | `tool-doc-researcher` | tool_specialist | No | read, search, retrieval |
@@ -989,7 +989,6 @@ digraph "baseAgent Agent Team" {
       "tools": [
         "read",
         "search",
-        "edit",
         "execute"
       ]
     },
@@ -1009,8 +1008,7 @@ digraph "baseAgent Agent Team" {
       "user_invokable": false,
       "tools": [
         "read",
-        "search",
-        "edit"
+        "search"
       ]
     },
     "main-analysis-expert": {
@@ -1101,8 +1099,7 @@ digraph "baseAgent Agent Team" {
       "user_invokable": false,
       "tools": [
         "read",
-        "search",
-        "edit"
+        "search"
       ]
     },
     "quality-auditor": {
@@ -1174,7 +1171,6 @@ digraph "baseAgent Agent Team" {
       "tools": [
         "read",
         "search",
-        "edit",
         "execute"
       ]
     },
@@ -1194,8 +1190,7 @@ digraph "baseAgent Agent Team" {
       "user_invokable": false,
       "tools": [
         "read",
-        "search",
-        "edit"
+        "search"
       ]
     },
     "team-builder": {

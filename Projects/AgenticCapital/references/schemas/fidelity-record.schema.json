@@ -64,6 +64,16 @@
           "notes": {
             "type": "string"
           },
+          "toolchain_pin": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The instance's lean/lean-toolchain when this was recorded (docs/lean-version-governance.md R6). Optional; the dossier validator warns when it differs from the current pin: the approval predates a bump and needs re-approval."
+          },
+          "mathlib_rev": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Mathlib commit (lake-manifest.json rev) when this was recorded (R6). Optional; checked like toolchain_pin."
+          },
           "waiver": {
             "type": "object",
             "required": [

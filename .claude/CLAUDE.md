@@ -292,28 +292,39 @@ decides departures*.
   - `@wasm-wat-expert`: runtime confinement of augmented subjects;
   - `@orchestrator`: close-out.
 
-### mathAgents proof pipeline (`mathagents` module; gates live, agents live on Copilot and Claude)
+### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to commit `ba3abd1`, tagged `v0.2.3`). It provides the Lean gates
+  extra in `pyproject.toml`, pinned to commit `0f8ca7f`, tagged `v0.2.5`). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
 - **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
   `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`,
   `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and `@engine-advisor`.
-  - **Surfaces.** Copilot (`.github/agents/`) and Claude (`.claude/agents/`). Both are rendered, scoped to each
-    agent's `tools:`, and locked by `mathagents sync --write` (`[agents] surfaces = ["claude"]`, v0.2.3). Never
-    derive them by hand: a second writer makes them conflict.
-  - **Not yet on Goose or Codex.** v0.2.3 can project grant-scoped Goose and Codex copies, but exporting the agents'
-    grants to new surfaces waits for the operator's signed decision. Don't generate those copies by hand.
+  - **Researchers (D39, v0.2.5).** None of the nine holds `edit`, on any surface, and none holds `agent`. They
+    return artifacts as text with a target path, and commands as argv. Four keep `execute` for checks only:
+    `@statement-formalizer`, `@lean-prover`, `@counterexample-hunter` and `@axiom-auditor`.
+  - **Surfaces.** Copilot (`.github/agents/`), Claude (`.claude/agents/`), Goose (`.goose/recipes/`) and Codex
+    (`.codex/agents/`), all rendered, scoped to each agent's `tools:`, and locked by `mathagents sync --write`
+    (`[agents] surfaces = ["claude", "goose", "codex"]`, under Jim's signed decision of 2026-10-06). Codex is
+    `read-only` for all nine. Never derive them by hand: a second writer makes them conflict.
+  - **Goose and Codex are generated but not operational.** Don't use the pipeline there until that surface's
+    orchestrator carries the D39 duties below (`@security`, 2026-10-06). The Goose orchestrator has no notes
+    region yet.
   - **Never hand-edit these files.** Since v0.2.2 an `AGENTTEAMS-LEARNED` block is allowed. It is left out of the lock
     digest, carried into a re-render, and screened against agentteams' policy denylist; every other byte is still
     checked, and `doctor` runs in CI.
   - baseAgent keeps its own `@interpretation-advisor` and `@lean-informalization`; both are in the instance's
     `exclude` list.
   - **Routing: orchestrator-mediated only (operator directive, 2026-10-05).** `@orchestrator` dispatches every
-    pipeline stage and holds the team's write authority. The pipeline agents write only what their own stage
-    names, and only when the orchestrator dispatched them.
+    pipeline stage and is the only writer. Its D39 duties:
+    - it scans every returned Lean draft with `mathagents run scan_lean_draft` before writing it or piping it to
+      Lean;
+    - it writes returned artifacts verbatim to their paths;
+    - it runs returned commands only from that agent's own list, as argv. That includes the record-writing ones
+      (`log_counterexample add|witness`, `snapshot_kernel`).
+
+    The duties are in the orchestrator's Project-Specific Notes, on Copilot and Claude.
     - Any team that uses one of the nine includes `@orchestrator`. That covers a Copilot handoff chain, a
       Claude Code session or agent team, and a future Goose or Codex copy. A Claude Code subagent can't spawn
       subagents, so a dispatched `@orchestrator` couldn't run any stage. In Claude Code, the top-level session

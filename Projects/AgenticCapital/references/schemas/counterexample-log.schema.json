@@ -78,6 +78,16 @@
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "toolchain_pin": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The instance's lean/lean-toolchain when this was recorded (docs/lean-version-governance.md R6). Optional; stamped by `log_counterexample.py add`. Not compared with the current pin: the log is append-only, so an entry keeps the pin it was logged under."
+          },
+          "mathlib_rev": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The Mathlib commit (lake-manifest.json rev) when this was recorded (R6). Optional; stamped and kept like toolchain_pin."
+          },
           "verdict": {
             "type": "object",
             "required": [
