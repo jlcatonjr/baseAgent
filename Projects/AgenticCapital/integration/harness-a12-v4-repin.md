@@ -1,8 +1,8 @@
-# Re-pin manifest — `harness-a12-v4` (provisional)
+# Re-pin manifest — `harness-a12-v4` (final)
 
-- **For:** Kevin Vallier (simulation) · **Date:** 2026-10-05 · **Plan:** step 7 of `tmp/by-week/2026-W41/harness-a12-v4-r28-modality.plan.md` (gitignored)
+- **For:** Kevin Vallier (simulation) · **Date:** 2026-10-05, finalised 2026-10-06 · **Plan:** step 7 of `tmp/by-week/2026-W41/harness-a12-v4-r28-modality.plan.md` (gitignored)
 - **Tag:** `harness-a12-v4` → the commit that finalises this document. All 41 pinned hashes are re-verified at that commit before the tag.
-- **STATUS: PROVISIONAL, NOT YET TAGGED.** The tag waits for Jim's approval (AC-G3).
+- **STATUS: FINAL.** Jim approved the tag (AC-G3) on 5 October 2026 in a Claude Code session, in his words: *"proceed with 1"* (item 1: approve tagging `harness-a12-v4`).
 - **Why there is a v4.** You proposed it in your message of 5 October.
   - **The problem:** gemini-2.5-flash-lite's production screen stopped in `pricing_for`, before any call, with "the pinned endpoint charges a audio price the reservation does not cover".
   - **The way forward you chose (option 1):** Jim extends R28 in a new tag. You then re-pin, rerun the controls and re-screen every model.
