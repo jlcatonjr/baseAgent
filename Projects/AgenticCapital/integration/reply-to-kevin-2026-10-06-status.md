@@ -1,12 +1,6 @@
 **Subject:** Re: Experiment 1 status and questions (6 October): v14 and your report merged; move gemma and llama off DeepInfra (your approval needed); five models, qwen off the roster
 
-*Draft for Jim to send. Strip this paragraph before sending.*
-- *This answers `kevin-status-and-questions-2026-10-06.md` (`c786391`, merged in PR #27). Plan and audits:
-  `tmp/by-week/2026-W41/kevin-status-2026-10-06-response.plan.md`.*
-- *Kevin's email about the Lean version approves only that; it doesn't cover §2 or §3 below. Both are joint
-  Kevin–Jim roster decisions (spec Parts B–D l.13), so they are put to him here as proposals.*
-- *Endpoint figures in §2 come from OpenRouter's public endpoints API, fetched 2026-10-06 15:40Z (no key). They are
-  not yet frozen as snapshots; v15 freezes them.*
+**From:** Jim, 6 October 2026. **Answers:** `kevin-status-and-questions-2026-10-06.md` (`c786391`, merged in PR #27).
 
 Hi Kevin,
 
@@ -113,7 +107,7 @@ John's approval of v3.4 and v0.13 follows.
 ## 4. Flagged receipts (later)
 
 Agreed: I'll reconcile them, as the key holder. Rather than confirming each charge by hand, I've written
-`experiments/harness/reconcile_r28.py` (it goes through `@security` review before it's merged). At the end of each
+`experiments/harness/reconcile_r28.py` (reviewed by `@security` and merged in PR #28). At the end of each
 model's runs, I run it on the model's directory, and it:
 - finds every receipt flagged `cost_unreported_r28`;
 - looks up OpenRouter's charge for each one by its generation id (free);
@@ -128,7 +122,7 @@ reservation already covers the case where the cost is known.
 ## 5. What's left before the pilot
 
 - From you:
-  - your answers to §2 and §3;
+  - your answers to §2 and §3.
 - From me, if you agree to §2:
   - the v15 harness tag;
   - its `@security` review.
