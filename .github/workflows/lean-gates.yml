@@ -109,13 +109,11 @@ jobs:
         run: mathagents doctor
 
       # Four hosted runs failed partway through G-KERNEL with exit 143 and no error from the gate, on 2026-10-05/06:
-      # runs 37371702943 (attempts 2-3) and 37402291256 (attempts 1-2). None was a cancellation or a timeout. The
-      # first try of this fix (a 12 GB swap file on /mnt) filled the root disk ("No space left on device" in the
-      # runner's own log), so /mnt shares the disk with the workspace and the roughly 7.5 GB Mathlib cache. Disk
-      # exhaustion is therefore as likely a cause as memory. This step frees space by removing preinstalled toolchains
-      # the job never uses, then adds a moderate swap file, and logs disk and memory before and after. The gate exposes
-      # no thread setting, so one is requested upstream
-      # (references/handoffs/to-mathagents/2026-10-06-gkernel-thread-setting.md).
+      # runs 37371702943 (attempts 2-3) and 37402291256 (attempts 1-2). The cause was disk: with the Mathlib cache in
+      # place, the root disk was 97% full (2.5 GB free) before G-KERNEL, as `df` here showed in run 37476249962. /mnt
+      # shares that disk, so swap can't go there for free. This step removes preinstalled toolchains the job never
+      # uses (about 19 GB), adds a moderate swap file as a margin, and logs disk and memory before and after.
+      # Upstream note: references/handoffs/to-mathagents/2026-10-06-gkernel-thread-setting.md.
       - name: Free disk space and add swap for the kernel replay
         run: |
           df -h / /mnt; free -h

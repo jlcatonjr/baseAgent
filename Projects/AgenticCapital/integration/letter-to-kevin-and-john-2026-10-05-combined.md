@@ -63,7 +63,7 @@ and the configuration pins `f3e034f` in full.
   this re-pin, as you noted.
 - gpt-4.1-mini stays in reserve. The preflight builds its recipe at v4.
 - Before any result is reported, reconcile each receipt flagged `cost_unreported_r28` against OpenRouter's
-  generation stats. That's the R28 condition still pending.
+  generation stats. That's one of R28's conditions still pending (`harness-a12-v4-repin.md` lists them).
 
 ## 2. Thank you for v13 and v14
 
