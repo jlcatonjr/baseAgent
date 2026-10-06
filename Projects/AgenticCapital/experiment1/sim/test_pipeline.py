@@ -6,7 +6,7 @@ witnesses as regressions: a resumed or finalized run is published from its journ
 arguments; another model or run under a recorded key is refused; a complete journal without a result is published
 by replay; the call cap and the model's call ceiling hold across restarts; the screen and the reversed-menu
 diagnostic keep every call and resume; two usable diagnostic states are not enough. Run: python3 test_pipeline.py."""
-import os, sys, json, glob, tempfile, hashlib
+import os, sys, json, glob, tempfile, hashlib, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ac_sim as S
@@ -1955,7 +1955,7 @@ def test_k12_r28_unreachable_tariff_components_and_the_settlement_guard():
         assert abs(rec['input_usd_per_mtok'] - 1.0) < 1e-9 and rec['max_output_tokens'] == haiku['max_tokens']
         be = R.backend_for(haiku)
         sealed = (be.effective_settings()['request'], type(be).PROMPT_SHAPE)
-    assert R.request_features(*sealed, haiku['slug']) == {'cache': False, 'search': False}
+    assert R.request_features(*sealed, haiku['slug']) == {'cache': False, 'search': False, 'modality': False}
     tariff = OR.endpoint_tariff(OR.load_snapshot(haiku['slug']), haiku['provider'])
     for settings, shape, slug in ((dict(sealed[0], tools=[{'type': 'function'}]), sealed[1], haiku['slug']),
                                   (dict(sealed[0], plugins=[{'id': 'web'}]), sealed[1], haiku['slug']),
@@ -1991,6 +1991,95 @@ def test_k12_r28_unreachable_tariff_components_and_the_settlement_guard():
             st = run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Cached(m), tmp, periods=1, pricing=PRICING)
             assert st['status'] == 'complete', meta
 
+
+
+def test_v4_r28_modality_gemini_s_recipe_and_the_audio_and_image_guard():
+    """harness-a12-v4, the R28 modality extension (Kevin, 5 Oct 2026; adopted by Jim): gemini-2.5-flash-lite's pinned
+    google-ai-studio tariff prices audio, image and input_audio_cache; its text-only sealed request cannot carry
+    non-text input or ask for non-text output, so its recipe builds at core and t0 at the prompt and completion prices.
+    A request that could (content parts, tools, a modalities or audio setting, an image, audio or file part) makes them
+    count again and the recipe is refused; a nonzero per-request price is still refused; a receipt reporting nonzero
+    audio or image usage halts the directory, and zero values and cache reads do not."""
+    from augment.backends import openrouter as OR
+    MP = _manifest_profiles()
+    with _StandardKeys():
+        for cond in ('core', 't0'):
+            g = MP[('gemini-2.5-flash-lite', cond)]
+            rec = R.pricing_for(g)
+            assert abs(rec['input_usd_per_mtok'] - 0.1) < 1e-9 and abs(rec['output_usd_per_mtok'] - 0.4) < 1e-9
+            assert rec['max_output_tokens'] == g['max_tokens'] == 8
+            be = R.backend_for(g)
+            assert R.request_features(be.effective_settings()['request'], type(be).PROMPT_SHAPE, g['slug']) == \
+                {'cache': False, 'search': False, 'modality': False}
+        gem = MP[('gemini-2.5-flash-lite', 'core')]               # the variants below start from the core seal
+        be = R.backend_for(gem)
+        sealed = (be.effective_settings()['request'], type(be).PROMPT_SHAPE)
+    tariff = OR.endpoint_tariff(OR.load_snapshot(gem['slug']), gem['provider'])
+    assert {k for k in ('audio', 'image', 'input_audio_cache') if tariff.get(k, 0) > 0} == {'audio', 'image',
+                                                                                           'input_audio_cache'}
+    msg = lambda content: {'messages': [{'role': 'user', 'content': content}]}           # noqa: E731
+    reachable = ((sealed[0], msg([{'type': 'text', 'text': '<prompt>'}])),               # content parts
+                 (dict(sealed[0], modalities=['text', 'image']), sealed[1]),
+                 (dict(sealed[0], audio={'voice': 'alloy', 'format': 'wav'}), sealed[1]),
+                 (dict(sealed[0], tools=[{'type': 'function'}]), sealed[1]),
+                 (dict(sealed[0], plugins=[{'id': 'file-parser'}]), sealed[1]),
+                 (sealed[0], msg([{'type': 'image_url', 'image_url': {'url': '<prompt>'}}])),
+                 (sealed[0], msg([{'type': 'input_audio', 'input_audio': {'data': '<prompt>', 'format': 'wav'}}])),
+                 (sealed[0], msg([{'type': 'file', 'file': {'filename': 'a.pdf', 'file_data': '<prompt>'}}])),
+                 (dict(sealed[0], extra={'type': 'image_url'}), sealed[1]))                # a part type anywhere
+    for settings, shape in reachable:
+        f = R.request_features(settings, shape, gem['slug'])
+        assert f['modality'], (settings, shape)
+        try:
+            R.recipe_from_tariff(tariff, False, 8, lambda kind, f=f: f[kind])
+            raise AssertionError(f'a reachable modality price was not counted: {settings}, {shape}')
+        except ValueError as e:
+            assert re.search(r'a (audio|image|input_audio_cache) price the reservation does not cover', str(e)), str(e)
+    # each modal component on its own: unreachable it is not bounded; reachable a nonzero price is refused, 0 accepted
+    base = {'prompt': 1e-7, 'completion': 4e-7, 'discount': 0.0}
+    for k in ('audio', 'image', 'input_audio_cache'):
+        R.recipe_from_tariff(dict(base, **{k: 3e-7}), False, 8, lambda kind: False)
+        R.recipe_from_tariff(dict(base, **{k: 0.0}), False, 8, lambda kind: True)
+        try:
+            R.recipe_from_tariff(dict(base, **{k: 3e-7}), False, 8, lambda kind: kind == 'modality')
+            raise AssertionError(f'a reachable {k} price was not counted')
+        except ValueError as e:
+            assert f'a {k} price' in str(e)
+    # `request` is not modal: a nonzero per-request price is refused even for a text-only seal
+    for t in (dict(tariff, request=1e-6), dict(base, request=1e-6)):
+        try:
+            R.recipe_from_tariff(t, False, 8, lambda kind: False)
+            raise AssertionError('a nonzero per-request price was accepted')
+        except ValueError as e:
+            assert 'a request price' in str(e)
+    R.recipe_from_tariff(dict(tariff, request=0.0), False, 8, lambda kind: False)
+
+    class Modal:
+        profile = dict(PROFILE)
+
+        def __init__(self, meta):
+            self.meta = meta
+
+        def ask(self, aid, oid, ps, text):
+            return DC._Ok(_middle(text), meta=fx(self.meta))
+    for meta in ({'prompt_tokens_details': {'audio_tokens': 3}}, {'completion_tokens_details': {'audio_tokens': 2}},
+                 {'completion_tokens_details': {'image_tokens': 1}}, {'prompt_tokens_details': {'image_tokens': 4}},
+                 {'cost': 1e-7, 'audio_tokens': 1}):
+        assert R.unreachable_usage(meta), meta
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Modal(m), tmp, periods=1, pricing=PRICING)
+                raise AssertionError(f'a receipt reporting {meta} did not halt')
+            except R.AccountingHalt:
+                halt = R.load_state(tmp)['halt']
+                assert halt is not None and 'audio or image usage' in halt['reason'], halt
+    for meta in ({'prompt_tokens_details': {'audio_tokens': 0, 'cached_tokens': 0, 'cache_write_tokens': 0},
+                  'completion_tokens_details': {'reasoning_tokens': 0, 'audio_tokens': 0, 'image_tokens': 0}},
+                 {'prompt_tokens_details': {'cached_tokens': 5, 'audio_tokens': 0}}, {'cache_read_input_tokens': 7}):
+        assert R.unreachable_usage(meta) == [], meta
+        with tempfile.TemporaryDirectory() as tmp:
+            st = run_cell(PROFILE, 'LS-B', 'pilot', [1], lambda m=meta: Modal(m), tmp, periods=1, pricing=PRICING)
+            assert st['status'] == 'complete', meta
 
 @_keyless
 def test_k12_f1_a_production_client_is_never_run_as_a_fixture():
