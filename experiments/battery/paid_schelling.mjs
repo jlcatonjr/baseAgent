@@ -3,6 +3,7 @@
 // Each cell runs in its own child process (paid_cell.mjs) so within-cell curl stays synchronous while the
 // pool runs N cells concurrently. HARD stops: a pool-level USD cap (authoritative; see "Spend cap") + a per-cell call cap.
 // Resume-safe: skips (canonical substrate, runner, model, seed) already in runs.jsonl (stub rows never count).
+// A done cell has accepted > 0, except for a declared --known-zero (model, seam) pair (see "Resume" below).
 //
 // Usage: node paid_schelling.mjs --out experiments/results/inloop/paid-schelling --seeds 1 \
 //        [--concurrency 12] [--percell 300] [--cap 35] [--ticks 40] [--substrates a,b] [--models x,y]
@@ -10,6 +11,7 @@
 //        [--cell-timeout <s>  (per-child watchdog, default 3600, max 86400)] [--maglev  (children run --no-maglev by default)]
 //        [--max-body-bytes B  (per-call request-body bound behind the kill charge, default 32768)]
 //        [--plan-only  (print the resolved substrates, bounds and cells as JSON; run nothing)]
+//        [--known-zero m[,m]  (models known to score 0 accepted on THIS pool's --seam; see "Resume" below)]
 //        [--metadata  (live only: forwarded to every paid_cell child, which sends X-OpenRouter-Metadata, pushes receipts,
 //                      and books the API's reported usage.cost when present; ignored by a --stub pool)]
 // --cap must be a finite number > 0; --seeds, --concurrency, --ticks, --percell positive integers (else refused).
@@ -120,6 +122,20 @@ const RUNNER = flag("runner", null);
   if (unknown.length) { console.error(`unknown substrate(s): ${unknown.join(",")}`); process.exit(2); } }
 for (const k of SUBS) if (isRetiredFromDefault(k)) console.error(RETIRED_NOTE(k));
 const MODELS = (flag("models") ? flag("models").split(",") : ALL_MODELS);
+// --known-zero m[,m] (resume-known-zero, operator decision 2026-10-06, option (a)): the models that are KNOWN to score 0
+// accepted on this pool's --seam (launch_wave passes the wave manifest's known_zero pairs for the pool's seam). Each must
+// be one of this pool's --models; anything else is refused before any cell.
+const KNOWN_ZERO = (() => {
+  if (!process.argv.includes("--known-zero")) return new Set();
+  const v = flag("known-zero", "");
+  if (typeof v !== "string" || !v || v.startsWith("--")) refuse("--known-zero needs a comma-separated model list");
+  const ms = v.split(",");
+  if (ms.some((m) => !m)) refuse("--known-zero has an empty model entry");
+  const bad = ms.filter((m) => !MODELS.includes(m));
+  if (bad.length) refuse(`--known-zero model(s) not in this pool's --models: ${bad.join(",")}`);
+  if (new Set(ms).size !== ms.length) refuse("--known-zero lists a model twice");
+  return new Set(ms);
+})();
 
 // Stub (zero-spend) vs live runs — fail closed, so stub rows and live rows never share an --out:
 //   --stub empty|last|hash   explicit stub pool: every child gets BATTERY_STUB_BACKEND=<kind> (stub_backend.mjs);
@@ -210,16 +226,30 @@ const done = new Set();
 // Resume: a cell counts as DONE only if it succeeded AND actually made LLM decisions (accepted>0) AND is not a stub row.
 // Errored cells AND contaminated cells (0 accepted — e.g. the gpt-5-nano max_tokens bug, or an egress
 // outage where every call fell back to the rule) are RE-RUN, not skipped.
+// Known-zero exception (--known-zero; operator decision 2026-10-06, option (a)): for a declared model on this pool's
+// seam, a row with no error, no stub_backend, seam == --seam and llm_calls > 0 (at least one call was ANSWERED: the
+// ledger counts answered calls only, so a cell cut short after one answer also qualifies, as with accepted > 0) is DONE
+// even at accepted 0 (jev-1.13 on zi scores 0 accepted, format_ok 0: report #16). Every other 0-accepted row re-runs.
+// This is the single statement of the rule; launch_wave.mjs only passes the declared pairs.
+const knownZeroDone = (r) => KNOWN_ZERO.has(r.model) && r.seam === SEAM && Number.isFinite(r.llm_calls) && r.llm_calls > 0;
 let stubRows = 0, liveRows = 0;
+const kzKeys = new Set();   // cells done ONLY by the known-zero rule (for the header and --plan-only)
 if (existsSync(RUNS)) for (const l of readFileSync(RUNS, "utf8").split(/\n/)) {
   if (!l.trim()) continue;
   try {
     const r = JSON.parse(l);
     if (r.stub_backend) stubRows++;
     else liveRows++;
-    if (!r.error && (r.accepted || 0) > 0 && !r.stub_backend) done.add(cellKey(r.substrate, r.runner, r.model, r.seed));
+    if (r.error || r.stub_backend) continue;
+    const key = cellKey(r.substrate, r.runner, r.model, r.seed);
+    if ((r.accepted || 0) > 0) { done.add(key); kzKeys.delete(key); }
+    else if (knownZeroDone(r) && !done.has(key)) { done.add(key); kzKeys.add(key); }
   } catch {}
 }
+const kzDone = kzKeys.size;
+const KZ_LIST = [...KNOWN_ZERO].map((model) => ({ model, seam: SEAM }));
+const KZ_NOTE = KZ_LIST.length ? `${KZ_LIST.map((p) => `${p.model} on ${p.seam}`).join(", ")} (done = no error, not stub, llm_calls > 0, `
+  + `even at 0 accepted; ${kzDone} cell(s) counted done by this rule)` : "none";
 if (STUB === null && stubRows) refuse(`${RUNS} holds ${stubRows} stub row(s); a live run needs a clean --out`);
 if (STUB !== null && liveRows) refuse(`${RUNS} holds ${liveRows} live row(s); a stub pool needs its own --out`);
 // RESUME (1(a)): prior charges in --out (runs.jsonl + the charges-fallback file) count toward --cap in a live pool.
@@ -251,7 +281,7 @@ if (PLAN_ONLY) {
   // asynchronous in Node), and launch_wave.mjs parses this line for pools of 1,600 cells.
   await new Promise((res) => process.stdout.write(JSON.stringify({ substrates: SUBS, stub: STUB, upper_bound_usd: UPPER,
     max_body_bytes: MAX_BODY_BYTES, cells, prior_usd: STUB === null ? +prior.toFixed(8) : 0, cap_usd: CAP,
-    metadata: METADATA && STUB === null }) + "\n", res));
+    metadata: METADATA && STUB === null, known_zero: KZ_LIST, known_zero_done: kzDone }) + "\n", res));
   process.exit(0);
 }
 // A live pool whose --out already holds charges >= --cap would only ever halt: refuse it before any cell (and say why).
@@ -262,6 +292,7 @@ if (STUB === null && prior >= CAP)
 console.log(`paid-schelling: ${cells.length} cells to run (${SUBS.length} subs × ${MODELS.length} models × ${SEEDS} seeds), `
   + `concurrency=${CONC} percell=${PERCELL} cap=$${CAP}  out=${OUT}` + (STUB !== null ? `  STUB=${STUB} (zero-spend)` : "")
   + `  cell-timeout=${CELL_TIMEOUT_MS / 1000}s node ${process.version} ${NODE_FLAGS.join(" ") || "(maglev on)"}`);
+console.log(`  known-zero (model, seam) pairs: ${KZ_NOTE}`);
 if (STUB === null) {
   console.log(`  pool-level cap (list-price USD): per-cell upper bound U = percell x maxCallReserveUSD(model, ${MAX_BODY_BYTES} B): `
     + MODELS.map((m) => `${m} $${UPPER[m].toFixed(6)}`).join(", "));

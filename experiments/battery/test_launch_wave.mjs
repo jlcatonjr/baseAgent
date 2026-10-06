@@ -244,6 +244,95 @@ try {
       "metadata: paid_schelling --plan-only reports --metadata forwarded for a live pool only");
   }
 
+  // ---- 8. known-zero (model, seam) pairs: resume rule (paid_schelling) and manifest field (launch_wave) ------------------
+  {   // fabricated rows in a temp --out; --plan-only lists the cells a resume would (re-)run. Zero spend: nothing runs.
+    const KO = join(T, "kz-out"); mkdirSync(KO, { recursive: true });
+    const kzRow = (o) => JSON.stringify({ substrate: "c-native", model: "jev-1.13", seam: "zi", accepted: 0, format_ok: 0, llm_calls: 400, cost: 0.001, unsettled: 0, error: null, ...o });
+    writeFileSync(join(KO, "runs.jsonl"), [
+      kzRow({ seed: 0 }),                                          // known-zero, error-free, made calls -> done
+      kzRow({ seed: 1, error: "watchdog: killed" }),               // errored -> re-run
+      kzRow({ seed: 2, llm_calls: 0 }),                            // no call reached the backend -> re-run
+      kzRow({ seed: 3, seam: "schelling" }),                       // a row of another seam -> re-run
+      kzRow({ seed: 4, llm_calls: "400" }),                        // non-numeric llm_calls -> re-run
+      kzRow({ seed: 0, model: "mistral-nemo" }),                   // NOT declared, 0 accepted -> re-run (contamination rule)
+      kzRow({ seed: 1, model: "mistral-nemo", accepted: 3 }),      // control: accepted > 0 -> done
+      kzRow({ seed: 5 }), kzRow({ seed: 5, accepted: 2 }),         // done by accepted > 0, not counted as known-zero done
+    ].join("\n") + "\n");
+    const kzPlan = (extra, out = KO, envx = {}) => { const x = run(PS, ["--out", out, "--seam", "zi", "--substrates", "c-native", "--models", "jev-1.13,mistral-nemo",
+      "--seeds", "6", "--cap", "1", "--plan-only", ...extra], envx);
+      let j = null; try { j = JSON.parse(x.stdout.trim().split("\n").pop()); } catch {} return { ...x, plan: j }; };
+    const cellsOf = (p) => p ? p.cells.map((c) => `${c.m}/${c.seed}`).sort().join(" ") : null;
+    let k = kzPlan(["--known-zero", "jev-1.13"]);
+    ok(k.status === 0 && cellsOf(k.plan) === "jev-1.13/1 jev-1.13/2 jev-1.13/3 jev-1.13/4 mistral-nemo/0 mistral-nemo/2 mistral-nemo/3 mistral-nemo/4 mistral-nemo/5"
+      && k.plan.known_zero_done === 1 && JSON.stringify(k.plan.known_zero) === '[{"model":"jev-1.13","seam":"zi"}]',
+      `known-zero: jev zi row with llm_calls > 0 done; error / llm_calls 0 / other seam / non-numeric llm_calls re-run; undeclared mistral 0-accepted re-runs (${cellsOf(k.plan)})`);
+    k = kzPlan([]);
+    ok(k.status === 0 && cellsOf(k.plan).split(" ").filter((c) => c.startsWith("jev")).length === 5 && !cellsOf(k.plan).includes("jev-1.13/5") && k.plan.known_zero_done === 0 && k.plan.known_zero.length === 0,
+      "known-zero: without --known-zero every 0-accepted jev row re-runs (prior rule)");
+    k = kzPlan(["--known-zero", "gpt-5-nano"]);
+    ok(k.status === 2 && /not in this pool's --models: gpt-5-nano/.test(k.stderr), "known-zero: a model outside the pool's --models is refused");
+    k = kzPlan(["--known-zero"]);
+    ok(k.status === 2 && /--known-zero needs/.test(k.stderr), "known-zero: --known-zero without a value is refused");
+    k = kzPlan(["--known-zero", "jev-1.13,,mistral-nemo"]);
+    ok(k.status === 2 && /empty model entry/.test(k.stderr), "known-zero: an empty model entry is refused");
+    k = kzPlan(["--known-zero", "jev-1.13,jev-1.13"]);
+    ok(k.status === 2 && /twice/.test(k.stderr), "known-zero: a duplicated model is refused");
+    {   // a stub row is never done: a stub pool plans every cell, and a stub row in a live --out refuses the live pool
+      const SO = join(T, "kz-stub"); mkdirSync(SO, { recursive: true });
+      writeFileSync(join(SO, "runs.jsonl"), kzRow({ seed: 0, stub_backend: "last", cost: 0 }) + "\n");
+      const st = kzPlan(["--known-zero", "jev-1.13", "--stub", "last"], SO);
+      const lv = kzPlan(["--known-zero", "jev-1.13"], SO);
+      ok(st.status === 0 && st.plan.cells.length === 12 && st.plan.known_zero_done === 0 && lv.status === 2 && /stub row/.test(lv.stderr),
+        `known-zero: a stub row is never done (stub plan ${st.plan && st.plan.cells.length}/12; live pool on it refused)`);
+    }
+    // a live pool (crash test children; no paid_cell) prints the known-zero pairs in its header
+    const HO = join(T, "kz-header"); mkdirSync(HO, { recursive: true });
+    writeFileSync(join(HO, "runs.jsonl"), kzRow({ seed: 0 }) + "\n");
+    k = run(PS, ["--out", HO, "--seam", "zi", "--substrates", "c-native", "--models", "jev-1.13", "--seeds", "1", "--cap", "1", "--known-zero", "jev-1.13"],
+      { BATTERY_PAID_TEST_CHILD: "crash" });
+    ok(k.status === 0 && /known-zero \(model, seam\) pairs: jev-1\.13 on zi .*1 cell\(s\) counted done/.test(k.stdout) && /0 cells to run/.test(k.stdout),
+      "known-zero: the pool header names the pairs; the done cell is not re-run");
+
+    // launch_wave: strict validation of the manifest field (refused before any mode runs)
+    const kzM = (kz) => writeManifest(`m-kz-${Math.random().toString(36).slice(2)}.json`, (m) => ({ ...m, known_zero: kz }));
+    const EV = "report #16: jev scores 0.000 on zi";
+    const bad = [
+      ["not an array", { model: "jev-1.13", seam: "zi", evidence: EV }, /must be an array/],
+      ["an entry that is not an object", ["jev-1.13"], /must be an object/],
+      ["an unknown model", [{ model: "jev-9", seam: "zi", evidence: EV }], /unknown model "jev-9"/],
+      ["an unknown seam", [{ model: "jev-1.13", seam: "zx", evidence: EV }], /unknown seam "zx"/],
+      ["a missing evidence", [{ model: "jev-1.13", seam: "zi" }], /"evidence" must be a non-empty string/],
+      ["an empty evidence", [{ model: "jev-1.13", seam: "zi", evidence: " " }], /"evidence" must be a non-empty string/],
+      ["an unknown field", [{ model: "jev-1.13", seam: "zi", evidence: EV, seeds: [0] }], /unknown field\(s\) seeds/],
+      ["a duplicate pair", [{ model: "jev-1.13", seam: "zi", evidence: EV }, { model: "jev-1.13", seam: "zi", evidence: EV }], /duplicate pair/],
+      ["a pair that matches no pool", [{ model: "gpt-5-nano", seam: "schelling", evidence: EV }], /matches no pool/],
+    ];
+    for (const [what, kz, re] of bad) {
+      const x = run(LW, ["--plan", "--manifest", kzM(kz)]);
+      ok(x.status === 2 && re.test(x.stderr), `known_zero: ${what} is refused (${x.stderr.trim().slice(0, 90)})`);
+    }
+    const GOOD = kzM([{ model: "jev-1.13", seam: "zi", evidence: EV }]);
+    const x = run(LW, ["--plan", "--manifest", GOOD]);
+    let pj = null; try { pj = JSON.parse(x.stdout.trim().split("\n").pop()); } catch {}
+    ok(x.status === 0 && pj && pj.pools.every((p) => JSON.stringify(p.known_zero) === (p.out === "main/zi-informed" ? '["jev-1.13"]' : "[]"))
+      && /known-zero \(model, seam\) pairs: jev-1\.13 on zi/.test(x.stdout),
+      "known_zero: a valid pair applies to main/zi-informed only (r1min/zi-informed has no jev)");
+    const y = run(LW, ["--plan"]);
+    ok(y.status === 0 && /known-zero \(model, seam\) pairs: none/.test(y.stdout), "known_zero: absent in the lean-2026-10 manifest -> none (prior behaviour)");
+    if (!process.argv.includes("--no-dry")) {   // dispatch: the zi pool gets --known-zero; the plan-only cross-check passes
+      const DK = join(T, "dry-kz");
+      const d = run(LW, ["--dry-run", "--sample", "1", "--blocks", "zi-informed,schelling-contentless", "--substrates", "c-native", "--out-root", DK, "--manifest", GOOD], {}, { timeout: 900000 });
+      const rmK = existsSync(DK) ? readdirSync(DK).filter((f) => f.startsWith("run-manifest-")) : [];
+      let mk = null; try { mk = JSON.parse(readFileSync(join(DK, rmK[0]), "utf8")); } catch {}
+      const argvOf = (out) => { const p = mk && mk.pools.find((q) => q.out.endsWith(out)); return p ? p.live_argv : null; };
+      const zi = argvOf("main/zi-informed"), sc = argvOf("main/schelling-contentless"), r1 = argvOf("r1min/zi-informed");
+      ok(d.status === 0 && /dispatch cross-check: paid_schelling --plan-only reproduces/.test(d.stdout)
+        && zi && zi[zi.indexOf("--known-zero") + 1] === "jev-1.13" && sc && !sc.includes("--known-zero") && r1 && !r1.includes("--known-zero")
+        && mk.known_zero.length === 1 && mk.known_zero[0].evidence === EV,
+        `known_zero: dry run passes the cross-check; only main/zi-informed's argv has --known-zero jev-1.13; run manifest records the pair (exit ${d.status})`);
+    }
+  }
+
   ok(!existsSync(MARK), "tripwire: curl never ran");
 } finally {
   rmSync(T, { recursive: true, force: true });   // includes pool-prior.charges-fallback.jsonl (a sibling inside T)
