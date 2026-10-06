@@ -2,15 +2,16 @@
 
 - **For:** Kevin Vallier (simulation) · **Date:** 2026-10-06 · **Plan:** `tmp/by-week/2026-W41/harness-a12-v5-endpoints.plan.md` (gitignored)
 - **Tag:** `harness-a12-v5` → the commit that finalises this document. All 41 pinned hashes (table below) are re-verified at that commit before the tag.
-- **STATUS: PRE-TAG.** Three things come before the tag:
-  1. **Kevin is notified of gemma's `min_p` basis** (below), as `@security` requires. If Kevin objects, the policy is re-pinned under a new review.
-  2. **`@security`'s pre-tag review** of the branch.
-  3. **Jim's approval of the tag** (AC-G3).
+- **STATUS: PRE-TAG.** Four things come before the tag:
+  1. **Your answer on gemma's `min_p` basis** (below). You approved `min_p` under the absent-sampler rule; for gemma the documentation check found a different basis. Jim approved it as operator, and the tag waits for you to confirm it or object, as AC-G1b's tag waited for your window. If you object, the policy is re-pinned under a new `@security` review, or gemma's endpoint is reconsidered.
+  2. **`@code-hygiene`** on the branch, as for v4.
+  3. **`@security`'s pre-tag check:** condition (2) of its policy-pin review (row 129: your answer, recorded) and the 41 hashes recomputed at the tag commit.
+  4. **Jim's approval of the tag** (AC-G3).
 - **Why there is a v5.**
-  - DeepInfra failed 62% and 66% of gemma's v4 screen calls, with every call failing from midnight to about 4:30 AM on 6 October.
+  - DeepInfra failed 62% and 67% of gemma's v4 screen calls, with every call failing from midnight to about 4:30 AM on 6 October.
   - It failed 10% of llama's calls at temperature 0, and returned HTTP 429 to both models' preflight calls on 4 October.
   - Jim proposed the move in `reply-to-kevin-2026-10-06-status.md` §2. Kevin approved it in §6 of `kevin-status-and-questions-2026-10-06.md` (`e30027e`, merged in PR #30).
-- **Hashes computed at** `e373bc8`, the branch head (`ac-harness-a12-v5`, over base `73d52cc`).
+- **Hashes computed at** `c0ed58d`, the branch head (`ac-harness-a12-v5`, over base `73d52cc`).
 - **Replaces** `harness-a12-v4` (`f3e034f`) for Experiment 1 from configuration v15.
 
 **The plan, in brief.** v5 changes three things:
@@ -26,6 +27,9 @@ The production package, the backends, R28 and the spending rule are byte-identic
 |---|---|
 | `007e58f` | The move. Fresh snapshots for both models; manifest `models[10-13]`; `provider_fixed` (the reasoning rows moved, two `min_p` rows added); the policy pin; tests; the probe and documentation evidence; the `@security` rows |
 | `e373bc8` | qwen marked excluded: its manifest notes begin "excluded", and the preflight's `PRICING_ROSTER` drops it |
+| `18a7dd4` | This document (first version) |
+| `c0ed58d` | gemma's manifest note: the final temperature-0 failure rate, 67% |
+| (next) | `@code-hygiene` advisories (tests and `manifest_preflight.py` comments; no pinned file) and this document's revision after the conflict audit |
 
 ## What you do (one re-pin, to v15)
 
@@ -37,27 +41,24 @@ The production package, the backends, R28 and the spending rule are byte-identic
      - Parasail's `min_p` (gemma), on vLLM's documented default 0.0 (see below).
    - **`expected_service_aliases`:** none needed. The probe saw "Parasail" and "AkashML" reported exactly as the snapshots name them.
    - **llama's allocation:** recompute it by C4's rule.
-     - At AkashML's $0.20 / $0.52 per million, llama costs about twice as much: its "twice ZI-C's spread" figure is roughly $195, up from $99.
-     - gemma's input price is unchanged ($0.08), and its output price ($0.45, up from $0.16) hardly matters at 8 tokens or fewer.
-     - Both figures are estimates from C2's table. The pilot measures the real cost.
+     - At AkashML's $0.20 / $0.52 per million, llama's "twice ZI-C's spread" figure is about $197 (950.6 million input tokens × $0.20, plus 1,706,684 calls × 8 output tokens × $0.52, per million), up from $99. C4's rule (× 1.5, rounded up to $50) gives **$300**, up from $150.
+     - gemma stays at **$150** by the same rule: its input price is unchanged ($0.08), and its output price ($0.45, up from $0.16) hardly matters at 8 tokens or fewer.
+     - These are estimates from C1 and C2. The pilot measures the real cost.
 2. In `sim/ac_sim.py`, set `CONFIG_PATH` to `config/experiment1_v15.json`. Keep the line's form; the preflight's pricing check reads the file name from it.
 3. Update the pin literal in `sim/test_ac_sim.py` (`S.CODE_ID['harness_commit']`) and the README clone line.
 4. Update the nested clone: `git -C baseAgent fetch --tags && git -C baseAgent checkout --detach harness-a12-v5`.
 5. Rerun the controls, re-freeze the analysis (archiving the v14 freeze with its reason), and regenerate the comparator block.
-6. **Before any v15 screen**, the spec (Part A v3.4, Parts B to D v0.13), as agreed in §6:
-   - qwen's removal recorded as a roster change;
-   - "every roster model is screened again";
-   - the contingency;
-   - the 5% infrastructure-failure rule;
-   - this document referenced, with Parasail and AkashML in the slot table and C2/C3.
+6. **Before any v15 screen**, the spec (Part A v3.4, Parts B to D v0.13):
+   - **as you committed in §6, item 2:** qwen's removal recorded as a roster change, and "every roster model is screened again" in Part A and Parts B to D;
+   - **recommended, so the spec carries what §6 agreed:** the contingency (§6 item 2), the 5% infrastructure-failure rule (§6 item 1), this document referenced, and Parasail and AkashML in the slot table and C2/C3.
 7. Then screen **every roster model** at both temperatures. The v4 screens are void.
-   - The written rule applies: an endpoint with more than 5% infrastructure failures in its v15 screen is reported to you and Jim before anything more runs on it.
+   - The written rule applies (§6 item 1): an endpoint with more than 5% infrastructure failures in its v15 screen, or in the pilot, is reported to you and Jim before anything more runs on it.
 
 **One follow-up on our side, after your v15 branch merges.** `tests/test_manifest_preflight.py` asserts `experiment1_v14.json` in three places: `_priced`'s default, the real pricing check's configuration, and `PPC.config_path()`. They move to v15 once `ac_sim.py` names it. That file is a harness test, not a pinned file.
 
 ## gemma's `min_p`: a different basis from the one you approved
 
-You approved `min_p` "under the absent-sampler rule once you've checked both providers' documentation". The check found the following.
+Your §6, item 1: "min_p is recorded under the absent-sampler rule once both providers' documentation is checked". The check found the following.
 
 - **AkashML (llama):** its chat-completion reference has no `min_p`, so the absent-sampler rule applies as you approved.
 - **Parasail (gemma):** its Parameters page says "Parasail supports all parameters that vLLM supports".
@@ -65,8 +66,9 @@ You approved `min_p` "under the absent-sampler rule once you've checked both pro
   - So `min_p` **is** a Parasail setting. It is not absent, and the absent-sampler rule does not literally apply.
   - The `parasail/fp8` endpoint lists no `min_p`, so OpenRouter does not forward it, and vLLM's documented default applies.
   - That default is 0, the standard's off.
+  - **Two caveats.** The vLLM page is the `latest` documentation, not a pinned version. And the basis assumes Parasail runs vLLM's defaults, which its page implies but does not state for this deployment.
   - The row therefore rests on Part A's main rule: a known value, documented, equal to the standard. Jim approved this basis as operator.
-- **The outcome is the same; only the basis differs.** If you object, we re-pin under a new `@security` review.
+- **The outcome is the same; only the basis differs.** **Please confirm this basis or object.** The tag waits for your answer. If you object, we re-pin under a new `@security` review, or reconsider gemma's endpoint.
 - **One note for review on AkashML:** its reference also lists no `top_k`.
   - The endpoint lists `top_k`, so the profile sends `top_k: 0` and OpenRouter forwards it.
   - Whether AkashML applies 0 or ignores a parameter it lacks, the result is the standard's off.
@@ -98,7 +100,7 @@ Verbatim excerpts, URLs and page hashes: `experiments/harness/evidence/provider_
 
 - **`APPROVED_POLICY_SHA256`:** `67183e9d827ab2e208d977ee3170626390693803b02bfadae0afb21ac5a0e632` becomes `ae8c507059feffd38839655f4b03366b6fe0493676de26f204c2aa784f76f5bc`.
   - Only `provider_fixed` changed. `allowed_exceptions`, `reasoning_reporting` and `policy_exceptions` are byte-identical to v4. No exception was added or widened.
-  - Approved by Jim as operator. `@security` reviewed all three blocks before the commit (the security log, 6 Oct 2026).
+  - Approved by Jim as operator. `@security` reviewed all three blocks before the commit: a CONDITIONAL PASS (the security log, 6 Oct 2026). Its condition (2), your answer on gemma's basis, is pending.
 - **The two stale notes the v4 document flagged are corrected:**
   - the manifest's top-level note on the pin;
   - the pin's docstring now lists your AC-G1 item 1 approvals and records the AC-G1b window as closed.
@@ -106,7 +108,7 @@ Verbatim excerpts, URLs and page hashes: `experiments/harness/evidence/provider_
 
 ## Pinned files (`HARNESS_FILES`, the snapshots and the production package)
 
-| File | sha256 at `e373bc8` | vs `harness-a12-v4` |
+| File | sha256 at `c0ed58d` | vs `harness-a12-v4` |
 |---|---|---|
 | `models/zi_traders.py` | `9f81192c3b3b723475218b8a8c2a4ce4c5c5f1b85526d33c74ed0fae05b74364` | unchanged |
 | `augment/llm_choice.py` | `f319bfcef3e745ef26f0d86b6f994ea171262c094fd4092d41709252b06017c9` | unchanged |
@@ -122,7 +124,7 @@ Verbatim excerpts, URLs and page hashes: `experiments/harness/evidence/provider_
 | `augment/backends/reply.py` | `f0d38a73a13a40b4a2f815923ee3d03f4aa0e3e8755cc2132539be1305b0965c` | unchanged |
 | `augment/backends/uniformity.py` | `514cb5364ea3ece201312b284a9c49b7c825be742dfe6cf70d2b9964c0db7355` | unchanged |
 | `augment/backends/uniformity_manifest.py` | `0ea93825ad70192f6bb0f62ddc3345e3a7a88e9a5f890091ababd3a9364ad585` | unchanged |
-| `experiments/harness/llm_uniformity.json` | `b11a2918c6b3b5820656071894a84ddb4569ffe9e0b6cd14d4d057d1d8f2c13c` | **changed** |
+| `experiments/harness/llm_uniformity.json` | `94f755beec17bec40a4f8a7757d525abe21cb93a53a8d498fff9daefa0c34da1` | **changed** |
 | `experiments/harness/uniformity_policy_pin.py` | `6252a5b8ed983033e717c702e687fea64f16788f54dc74936aeccbe8fa8b0493` | **changed** |
 | `augment/backends/snapshots/anthropic__claude-haiku-4.5.endpoints.json` | `355ce4744d114beab0dfa2ff3fa76d6ec6644e086500ef4f320f7d743ce78c89` | unchanged |
 | `augment/backends/snapshots/google__gemini-2.5-flash-lite.endpoints.json` | `96f16313b3849f185aa62caa3cdff0f4553028abcc924d9d30231756e20f6a47` | unchanged |
@@ -150,11 +152,11 @@ Verbatim excerpts, URLs and page hashes: `experiments/harness/evidence/provider_
 | `experiments/agenticcapital_production/plans.py` | `ccb9e18a26bf622b7138336f234b56812ceb9ff8f4fbe9ec15b23dc86fcbfab2` | unchanged |
 | `experiments/agenticcapital_production/service.py` | `809d3e442ffd1b078829d47f69bc8946300660930b8fff318baeac6cf72efe84` | unchanged |
 
-## Tests at `e373bc8`
+## Tests at `c0ed58d`
 
-- `tests/test_k1_manifest.py`, `test_manifest_preflight.py`, `test_k1_uniformity.py`, `test_k2_preflight.py` and `test_openrouter_backend.py`: 400 pass.
+- `tests/test_k1_manifest.py`, `test_manifest_preflight.py`, `test_k1_uniformity.py`, `test_k2_preflight.py` and `test_openrouter_backend.py`: 400 pass at `c0ed58d` (412 with `test_reconcile_r28.py`). (The security log's 412, at `007e58f`, also counted the 12 tests of `test_reconcile_r28.py`.)
   - The record tests follow the new roster.
   - New: `test_v5_endpoint_rows`.
   - `test_an_absent_sampler_row_is_needed` now also covers the two new `min_p` rows.
-- **The full suite** (`tests/`, at `e373bc8`): 1,574 passed, 45 skipped, and 3 failures, all unrelated. They are the scikit-learn sugarscape tests, and scikit-learn is not installed in the interpreter used.
+- **The full suite** (`tests/`, at `e373bc8`; `c0ed58d` changes only a manifest note): 1,574 passed, 45 skipped, and 3 failures, all unrelated. They are the scikit-learn sugarscape tests, and scikit-learn is not installed in the interpreter used.
 - **The simulation's own tests** (`Projects/AgenticCapital/experiment1/sim/`) run against the pinned nested clone. They change with your re-pin.
