@@ -504,7 +504,7 @@ worked example: `Projects/LeanProofNarration/`.
 
 The nine mathAgents pipeline agents are `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`,
 `@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and
-`@engine-advisor`. They're derived from `.github/agents/`, so don't hand-edit them. **You hold the team's write
+`@engine-advisor`. They're rendered by `mathagents sync --write`, so don't hand-edit them. **You hold the team's write
 authority over the pipeline (operator directive, 2026-10-05).** Since mathagents v0.2.5 (decision D39) the nine
 are **researchers**: none holds `edit`, and only you write. Each returns its artifact (stub, proof, plan,
 derivation, dossier text) as text with its target path, and any command as an argv list. In Claude Code, a subagent can't spawn subagents, so the orchestrator role
