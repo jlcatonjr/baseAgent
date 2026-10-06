@@ -1,4 +1,4 @@
-**Subject:** `harness-a12-v4` is cut (gemini's R28 fix): please re-pin. Thanks for v13; four scoring questions; a note on the proof tools (nothing for you to do)
+**Subject:** `harness-a12-v4` (gemini's R28 fix) and your v14 re-pin are both in `main`: thank you. Next, the v4 screens; spec v3.3 for John; four scoring questions; a note on the proof tools (nothing for you to do)
 
 *Draft for Jim to send. Strip this block before sending.*
 - *This letter merges and replaces two drafts:*
@@ -22,11 +22,11 @@
 Hi Kevin and John,
 
 **In brief:**
-- **Kevin: `harness-a12-v4` is cut** (§1). It extends R28 to gemini's audio, image and audio-cache prices, as you
-  proposed, and adds a preflight check that would have caught this. Please re-pin to v4 (configuration v14) and
-  screen every model again.
-- **Thank you for v13** (§2). It's merged, and every cell mean is unchanged.
-- **John:** spec v3.2 is ready to review now (§3).
+- **Kevin: `harness-a12-v4` is cut, and your v14 re-pin is merged** (§1). v4 extends R28 to gemini's audio, image and
+  audio-cache prices, as you proposed, and adds a preflight check that would have caught this. The one step left
+  is to screen every model at v4.
+- **Thank you for v13 and v14** (§2). Both are merged, and every cell mean is unchanged.
+- **John:** spec Part A v3.3 and Parts B–D v0.12 are ready to review now (§3).
 - **The proof tools (mathAgents) are optional, and they're mine to maintain** (§4). Neither of you needs to adopt,
   install or manage anything. Today's red CI marks were GitHub's doing, not our code.
 - **Four short questions on scoring decision accuracy** are in a separate note (§6).
@@ -42,23 +42,35 @@ all three, so its screen stopped before any call.
   writes.
 - **The test:** a component counts as unreachable only if the sealed request can't trigger it. Our requests are
   text-only: no attachments and no audio output.
-- **The guard:** any receipt that reports audio or image usage halts the run.
+- **The guard:** the working backstop is the existing halt on a reported cost above its reservation. A modal
+  surcharge would show up in the provider's reported cost, and that halt stops the run. A halt on audio or image
+  usage keys was added too, but our receipts carry only token counts and cost, so it can't fire on the production
+  path. A receipt settled without the provider's cost is flagged `cost_unreported_r28`. Each flagged receipt is
+  reconciled against OpenRouter's generation stats before results are reported. (Details: "What the extension
+  does not do" in `harness-a12-v4-repin.md`.)
 - A nonzero `request` price still fails closed, and nothing else in the spending rule changed.
 
 **So this can't happen again,** the preflight now builds the pricing recipe for every roster and reserve model, at
 both temperatures, offline and with no calls. A model the recipe refuses now fails the preflight, not the screen.
 The point is mine to own: the 4 October preflight never built the recipe, so it couldn't catch this.
 
-**Your side, now:**
-- Re-pin to v4 (configuration v14), following `Projects/AgenticCapital/integration/harness-a12-v4-repin.md`. It lists
-  the steps. The only pinned file v4 changes is `llm_runner.py`.
-- Rerun the controls, re-freeze the analysis, and screen every model again at both temperatures.
-- gpt-4.1-mini stays in reserve, and the re-pin document confirms it passes the recipe at v4.
-- The v3 screens are useful as a check but not as the record. Finish or stop them as you like.
+**Your v14 re-pin is merged** (PR #22, 6 October). I checked it against the tag before merging. With the tag
+nested and no API key set, all 169 tests pass (57, 79 and 33), the repository's preflight test passes at v14,
+and the configuration pins `f3e034f` in full.
 
-## 2. Thank you for v13
+**Left on your side:**
+- Screen every model at v4, at both temperatures. Your 5 October check screens at v3 are recorded but void at
+  this re-pin, as you noted.
+- gpt-4.1-mini stays in reserve. The preflight builds its recipe at v4.
+- Before any result is reported, reconcile each receipt flagged `cost_unreported_r28` against OpenRouter's
+  generation stats. That's one of R28's conditions still pending (`harness-a12-v4-repin.md` lists them).
 
-The switch-over is thorough:
+## 2. Thank you for v13 and v14
+
+**v14 is just as careful:** 44,000 control runs, with 0 violations, 0 replay mismatches, and all 1,692 cell means
+equal to v13. The analysis is frozen again, with the v13 freeze archived together with its reason.
+
+The v13 switch-over was thorough too:
 - **Controls:** 44,000 runs, and every cell mean is unchanged from v12.
 - **Analysis:** frozen again, with the v12 freeze archived together with its reason.
 - **Comparator block:** regenerated.
@@ -76,9 +88,9 @@ $375–595 for the study, and at most $1,089 with the retry allowance.
 
 ## 3. John: the spec
 
-Part A v3.2 and Parts B–D v0.11 are under `Projects/AgenticCapital/experiment1/spec/` on `main`.
-- **Review them now.** Kevin's v14 re-pin should change only what records R28's extension and the re-pin, and it will
-  mark those changes.
+Part A v3.3 and Parts B–D v0.12 are under `Projects/AgenticCapital/experiment1/spec/` on `main`.
+- **Review them now.** v3.3 opens with a list of what changed from v3.2, written for you. Every computed number
+  except the test count is unchanged.
 - **Then start the method paper,** as agreed.
 
 ## 4. The proof tools (mathAgents): optional, and on my side
@@ -145,9 +157,8 @@ paper.
 
 ## What I need from you
 
-1. **Kevin:** re-pin to `harness-a12-v4` (v14) and screen every model again. Whether to finish the v3 screens is up
-   to you.
-2. **John:** review and approve spec v3.2.
+1. **Kevin:** screen every model at v4, and reconcile any `cost_unreported_r28` receipts before reporting results.
+2. **John:** review and approve spec Part A v3.3 and Parts B–D v0.12.
 3. **Both:** a line on each of the four scoring questions. There's no deadline, but Q1 decides whether the Schelling
    blocks are rerun.
 4. **Either of you:** tell me if anything here is unclear.

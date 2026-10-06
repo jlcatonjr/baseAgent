@@ -2,21 +2,31 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v3.2, 2026-10-05. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, made in
+*Draft v3.3, 2026-10-05. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, made in
 v3.0, and his approval carried over to v3.0 and v0.9 on 2 October; John's approval is pending, and since 2 October it
-gates the pilot rather than the screens (Part B, B1). Revised for the decisions of 2 to 5 October (items 16 to 19,
+gates the pilot rather than the screens (Part B, B1). Revised for the decisions of 2 to 5 October (items 16 to 20,
 below): the screens of 2 October, and the roster that replaced the four models they excluded; the decisions for the
 harness's next tag, among them the absent-sampler rule and gemini's two recorded deviations, one seed rule for every
-chat model, and the reasoning-breach halt, which from v13 also checks the simulation's fixture cohorts; and the re-pin
-to that tag, `harness-a12-v3` (`8778721`), with configuration v13: the control runs rerun, the analysis frozen again
-and the final comparator block regenerated. The screens of 2 October are void at the re-pin, and every model is
-screened again. Red-team round 8 is held (A13); the dispositions of rounds 1 to 7 are in
-`redteam/ROUND1_ADJUDICATION.md` to `ROUND7_ADJUDICATION.md`. Written by Claude with Kevin Vallier (simulation), for
-James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and D (time) are drafted in
-`spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`. References marked [verify] are checked before anything enters a manuscript.
-No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes, tuning scores,
-planning sizes, calibration and production-check rates) is generated from the result files by `spec/build_v3_2.py`;
-the design constants are stated in the text.*
+chat model, and the reasoning-breach halt, which from v13 also checks the simulation's fixture cohorts; the re-pin to
+that tag, `harness-a12-v3` (`8778721`), with configuration v13; and, after gemini's screen stopped at its pricing
+step, R28 extended to the audio, image and audio-cache prices a text-only request cannot trigger, and the re-pin to
+`harness-a12-v4` (`f3e034f`) with configuration v14: the control runs rerun, the analysis frozen again and the final
+comparator block regenerated. The screens of 2 October, and the check screens of 5 October at `harness-a12-v3`, are
+void at the re-pin, and every model is screened again. Red-team round 8 is held (A13); the dispositions of rounds 1 to
+7 are in `redteam/ROUND1_ADJUDICATION.md` to `ROUND7_ADJUDICATION.md`. Written by Claude with Kevin Vallier
+(simulation), for James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and D (time) are
+drafted in `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`. References marked [verify] are checked before anything enters a
+manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes, tuning
+scores, planning sizes, calibration and production-check rates) is generated from the result files by
+`spec/build_v3_3.py`; the design constants are stated in the text.*
+
+**What changed from v3.2.** For John, who was asked on 5 October to review v3.2, these are the only changes: item 20
+(new); in A0, the harness (now `harness-a12-v4`), the simulation and its test count, the control runs and the final
+comparator block (now the `_v14` files), and the study calls (the check screens of 5 October); in A5, R28 (the
+modality extension, and the reconciliation of receipts settled without the provider's cost); in A8, the regression
+line; and in A12, its title, the pin and a paragraph on `harness-a12-v4`. No hypothesis, margin, contrast, cell,
+control or decision rule changed, and every computed number but the test count is unchanged. v3.2 is kept as
+`spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.2.md`.
 
 **Scope decided by Kevin, 9/28.** Fixed roster: no reproduction, rent, exit or entry. Jim's continuous double
 auction. Three market shapes in the constitution's value band. Capacity, when on, is first come, first served.
@@ -34,7 +44,7 @@ guarantee), and then its own sizing.
 (K8a; in the harness repository, `Projects/AgenticCapital/integration/memo-to-kevin-2026-09-30-early.md`, with the
 options he considered in `Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-30.md`) and
 approved by Kevin the same day; items 7 to 15 followed on 30 September, 1 October and 2 October, each agreed or
-approved by Kevin and all but the order of John's approval proposed by Jim; items 16 to 19 followed on 2 to 5 October:
+approved by Kevin and all but the order of John's approval proposed by Jim; items 16 to 20 followed on 2 to 5 October:
 
 1. **One uniform, sealed set of model parameters** (A5): temperature 1.0 in the core cells and 0 in the
    temperature-zero cells; `top_p` 1; frequency and presence penalties 0; `top_k` and `min_p` off; at most 8 output
@@ -110,6 +120,16 @@ approved by Kevin and all but the order of John's approval proposed by Jim; item
     the experiment re-pinned to it with configuration v13, which the simulation, the analysis and the planner read; the
     control runs were rerun with every cell mean unchanged, the v12 analysis freeze was archived with its reason, the
     analysis was frozen again, and the final comparator block was regenerated. Every model is screened again.
+20. **The re-pin of 5 October for gemini's pricing** (A0, A5, A12, Part B): at `harness-a12-v3`,
+    gemini-2.5-flash-lite's screen stopped before any call, when the spending control built its pricing recipe: its
+    pinned Google AI Studio endpoint prices audio, image and audio-cache tokens, which the recipe refused, since R28
+    then left out only cache writes and web search. In his note of 5 October Kevin chose to extend R28 rather than
+    move to the reserve; Jim adopted it the same day and tagged `harness-a12-v4` (`f3e034f`), which also builds every
+    roster and reserve model's pricing recipe in the preflight, offline, so that a refused recipe fails the preflight
+    rather than the screen. The experiment re-pinned to it with configuration v14: the control runs were rerun with
+    every cell mean unchanged, the v13 analysis freeze was archived with its reason, the analysis was frozen again,
+    and the final comparator block was regenerated. The check screens of 5 October at `harness-a12-v3` (A0) are void,
+    and every model, gemini included, is screened again at `harness-a12-v4`.
 
 These change which models run, what is sent to them, how their replies are checked, which robustness cells run, and
 who maintains the code that sends the calls. They change no hypothesis, margin, contrast, cell of the confirmatory family, control or decision rule; the
@@ -119,10 +139,10 @@ robustness rule adds a label beside the confirmatory results and never a claim.
 
 ## A0. What this is built from
 
-- **The harness**, jlcatonjr/baseAgent, at its tag for this experiment, `harness-a12-v3` (commit `8778721`,
+- **The harness**, jlcatonjr/baseAgent, at its tag for this experiment, `harness-a12-v4` (commit `f3e034f`,
   5 October): the sealed model backends and the uniformity manifest, the snapshots of the roster of 2 October, the
-  reasoning check and the screen failure labels, the experiment's production layer and its robustness entry point
-  (A12). It holds the market
+  reasoning check and the screen failure labels, the spending rule with R28's modality extension and the preflight's
+  pricing check, the experiment's production layer and its robustness entry point (A12). It holds the market
   (`models/zi_traders.py`, unchanged), the strict reply parser (`augment/llm_choice.py`), mediated model access
   (`augment/manager.py`, whose result carries the call's metadata), the sealed model backends built from frozen
   profiles (`augment/backends/openrouter.py`, with the frozen endpoint snapshots they check profiles against), the
@@ -130,37 +150,39 @@ robustness rule adds a label beside the confirmatory results and never a claim.
   (`experiments/agenticcapital_production/`), the experiment taxonomy and registry, the model roster, and the
   reliability study's two prompt regimes. The pinned harness files, the snapshot folder and the production package
   are pinned: a checkout that is not the declared commit, or that changes any of them, is refused for paid runs and
-  for the final comparator block. The experiment re-pinned to it on 5 October, with configuration v13 (A12). Earlier
+  for the final comparator block. The experiment re-pinned to it on 5 October, with configuration v14 (A12). Earlier
   pins: `7cc1600`, `harness-a12-v1` (`06fdbc7`), the interims `ac-k9-test-pin` (`35af68a`), `ac-k12-test-pin`
-  (`4112786`) and `ac-k13-test-pin` (`d458a43`), and `harness-a12-v2` (`c748d41`, 2 October, configuration v12).
+  (`4112786`) and `ac-k13-test-pin` (`d458a43`), `harness-a12-v2` (`c748d41`, 2 October, configuration v12) and
+  `harness-a12-v3` (`8778721`, 5 October, configuration v13).
 - **The mathematics**, the Lean layer in `Projects/AgenticCapital/lean/`: the certified round and its profit and
   cap theorems (`ZITCDAInterface.lean`), the draw scheme (`ZITCallAuction.lean`), the price grid and the
   constrained and unconstrained treatments (`ZITSinglePair.lean`).
 - **Earlier design decisions**: the pre-registration skeleton (9/9), the Strategic Evolution test map, the
   constitution proposal, and the Section 3 pre-registration draft (9/27).
-- **The simulation** (`sim/ac_sim.py` v13, with `sim/prompts.py`, under configuration v13): it drives Jim's unmodified market, records every
+- **The simulation** (`sim/ac_sim.py` v14, with `sim/prompts.py`, under configuration v14): it drives Jim's unmodified market, records every
   run as an event stream, runs every non-LLM control, renders every LLM prompt and classifies every reply; the
   reliability screen's prompt panel (`sim/screen.py`) and the diagnostics' state selection (`sim/diagnostics.py`)
   are here too. The production layer the paid runs use (the journal with its resumption, reconciliation and
   finalization; the decider; the paid-run coordinator and writer; the durable call records; the service-identity
   rule; the code identity) moved into the harness on 30 September (`experiments/agenticcapital_production/`) and
-  converged with the harness's own parts on 1 October (A12). 168 (57 simulation, 78 pipeline, 33 analysis) tests, all passing at `harness-a12-v3`.
+  converged with the harness's own parts on 1 October (A12). 169 (57 simulation, 79 pipeline, 33 analysis) tests, all passing at `harness-a12-v4`.
 - **Zero-cost control runs**: 44,000 runs, 1,000 per cell, including two finer-grid cells
-  (`results/controls_v13.json`; every run's record, with the simulation identity it was made with, in
-  `results/controls_v13_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
+  (`results/controls_v14.json`; every run's record, with the simulation identity it was made with, in
+  `results/controls_v14_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
   unchanged. Their seed block was held
   out from ZIP fitting and has since been used to develop and calibrate the analysis, so the confirmatory comparator
   is a fresh block (300001 to 301000), generated by the control runner's final-comparator mode
   (`sim/run_controls.py --final`, into `results/final/`), which refuses to run before the freeze is recorded: first
-  on 2 October under the v12 freeze, and again on 5 October after the analysis was frozen again at the re-pin (the
-  `_v13` files; the block of 2 October is kept with its `_v12` names).
+  on 2 October under the v12 freeze, and again on 5 October after the analysis was frozen again at each re-pin
+  (now the `_v14` files; the earlier blocks are kept with their `_v12` and `_v13` names).
 - **The analysis code** (`analysis/analysis.py` v4, the decision procedure, and `analysis/analyze.py` v5, its driver), written before any LLM run; its
   calibration (`analysis/calibration.py`), the check at the analysis's own settings (`analysis/production_check.py`)
   and the simulation-based planner with its pilot-to-plan entry point (`analysis/planner.py`).
 
-**Study calls so far: the screens of 2 October; no pilot or confirmatory run.** On 2 October, at `harness-a12-v2`
+**Study calls so far: the screens of 2 October and the check screens of 5 October; no pilot or confirmatory
+run.** On 2 October, at `harness-a12-v2`
 and under the registered rule, every model of the roster of 30 September was screened at both temperatures (item 16;
-A8; `results/screens_20261002/official/`). Those screens are void at the re-pin, and every model of the v13 roster is
+A8; `results/screens_20261002/official/`). Those screens are void at the re-pin, and every model of the roster is
 screened again. The same day, at Kevin's request, 14 other models were screened outside the harness with the same 240
 prompts and pass rule (exploratory, not study calls; `results/screens_20261002/exploratory/`), and two diagnostic calls
 were made to gemma-3-27b outside the screens; everything on 2 October cost $0.86. Jim's integration preflight of 29 September
@@ -172,7 +194,13 @@ refused by the provider's rate limit at no charge, then 3 calls, $0.0002, `k11_g
 conformance probe of the new models on 2 October ($0.0012,
 `experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe*`) and his live preflight of the v13 roster and
 the reserve at both temperatures on 4 October ($0.005) followed. These checked settings and reported identities, not
-trading.
+trading. On 5 October, at `harness-a12-v3` and as a check after that re-pin, five models were screened
+(`results/screens_20261005_v3/`, counts only): gpt-4o-mini (1 and 2 unusable replies in 240 at temperature 1 and 0),
+qwen3-30b-a3b-instruct-2507 (4 and 4) and llama-3.3-70b-instruct (1 and 1) passed at both temperatures, and the
+decisions-only model passed its one screen (0); gemma-3-27b was incomplete (127 and 39 of 240 answered, none
+unusable) when its provider, DeepInfra, answered most calls as unavailable; and gemini-2.5-flash-lite could not start
+(item 20). They cost $0.14 at the providers' reported prices. They are void at the re-pin to `harness-a12-v4`, and
+every model is screened again.
 
 **What the authors have seen of LLM results.** Seen: the taxonomy's one-line note that an earlier per-tick LLM run
 "moved the wrong way and failed the informed-control gate", with no numbers (Jim's integration report of 28
@@ -509,11 +537,20 @@ independent: no memory of earlier turns, periods or quotes.
   invalid-usage and halts the directory, priced or not. Every receipt records the source of its settled cost
   (reported, tokens, reservation, denied before the provider was reached, or invalid), and estimated dollars are
   reported apart from reported ones. One exception to the refusal of unknown or dearer tariff components (R28,
-  approved by Kevin on 1 October): for claude-haiku-4.5 on Bedrock, the cache-write and web-search components, which a
-  sealed request cannot trigger (it carries no cache markers, tools, plugins or web-search options), are left out of
-  the recipe, and the reservation stays at the input price; a receipt that reports cache-write or web-search usage
-  halts the directory, a cost above its reservation halts as before, and a receipt settled without the provider's
-  reported cost is flagged. claude-haiku-4.5 is excluded since 2 October (A8); the rule stays in the harness.
+  approved by Kevin on 1 October for claude-haiku-4.5 on Bedrock, and extended on 5 October, item 20): tariff
+  components a sealed request cannot trigger are left out of the recipe, and the reservation stays at the input price.
+  They are the cache-write and web-search components, since a sealed request carries no cache markers, tools, plugins
+  or web-search options, and, from `harness-a12-v4`, the audio, image and audio-cache components whenever the request
+  is text only (every message's content one plain string, no tools or plugins, and no non-text part or modality
+  setting). A request that could reach them counts them again, so a nonzero price is refused, and a per-request price
+  is always refused. gemini-2.5-flash-lite's endpoint prices all five of these components, and gpt-4.1-mini's
+  prices web search. A receipt that reports cache-write, web-search, audio or image usage halts the directory, a cost above
+  its reservation halts as before, and a receipt settled without the provider's reported cost is flagged
+  (`cost_unreported_r28`). The sealed backend keeps only each reply's token counts, reasoning tokens and cost, so the
+  usage halt cannot see audio or image tokens on the production path; the working guard there is the halt on a
+  reported cost above its reservation. Jim's security review accepted this for gemini on conditions (A12), one of
+  which is that every flagged receipt is reconciled against OpenRouter's generation records before any result is
+  reported (Part B). claude-haiku-4.5 is excluded since 2 October (A8); the rule stays in the harness.
 - **The service identity** is checked by one rule (`service.py` in the production package), which the analysis also
   uses. A value counts as
   reported only if it is a non-empty string. Within a cohort, the served provider and the model version are
@@ -811,7 +848,7 @@ period). For 132 sampled runs, 0 replay mismatches, 0 mismatches between the rec
 and the evaluated hash, and 0 mismatches on rerun in fresh processes; any mismatch would have stopped
 the runner before it wrote a summary. The simulation changed in rounds 4 and 5 (the journal, its reconciliation,
 resumption, run identity and the coordinator's hooks), with the harness re-pins and in rounds 6 and 7, not the market:
-rerun for v13 at `harness-a12-v3`, 1,692 cell means over every measure are unchanged from the previous runs (largest difference
+rerun for v14 at `harness-a12-v4`, 1,692 cell means over every measure are unchanged from the previous runs (largest difference
 0).
 
 **LLM operation.**
@@ -1291,14 +1328,14 @@ further split across models is declared before the runs.
   and works against C8 and against "disciplined" on C6. The temperature-zero cells can flag a conclusion that depends
   on temperature, but at 60 runs they are not powered to establish a temperature-zero result.
 
-## A12. The harness's part: from `harness-a12-v1` to `harness-a12-v3`
+## A12. The harness's part: from `harness-a12-v1` to `harness-a12-v4`
 
 The simulation drives Jim's unmodified market through its own period driver and contains the LLM adapter, the
 journal and the paid-run writer, so the harness's part is the model access. Jim delivered items 1 to 6 on 29
 September under the tag `harness-a12-v1` (commit `06fdbc7`), tested offline against this simulation's own client,
 journal, reconciliation, replay and coordinator, and in a live preflight with inexpensive models. The simulation was
-pinned to that tag in v9 to v11 and to `harness-a12-v2` in v12, and is now pinned to `harness-a12-v3` (v13); the same
-checks run here offline, with the harness's backends on scripted transports.
+pinned to that tag in v9 to v11, to `harness-a12-v2` in v12 and to `harness-a12-v3` in v13, and is now pinned to
+`harness-a12-v4` (v14); the same checks run here offline, with the harness's backends on scripted transports.
 From 30 September the harness's part also includes the production layer (below).
 
 1. **A backend per model** (`augment/backends/openrouter.py`: `ChatBackend` and `JevBackend`), reached only through
@@ -1398,8 +1435,27 @@ test was added, in which a reply that shows reasoning halts a marked fixture coh
 (1,692 cell means unchanged), the v12 analysis freeze was archived with its reason (`plan/archive/`), the
 analysis was frozen again, and the final comparator block was regenerated (A6).
 
+**`harness-a12-v4` (tagged 5 October, commit `f3e034f`).** gemini-2.5-flash-lite's production screen at
+`harness-a12-v3` stopped before any call, when `pricing_for` built its recipe from the pinned snapshot: Google AI
+Studio prices audio, image and audio-cache tokens, and R28 then left out only cache writes and web search (item 20).
+Jim's re-pin manifest (`Projects/AgenticCapital/integration/harness-a12-v4-repin.md`, 41 of 41 pinned files verified
+at the tag, one of them changed: `experiments/agenticcapital_production/llm_runner.py`) extends R28 to those three
+components for a text-only sealed request (A5), with a test of gemini's recipe, of nine requests that could reach a
+modal price (each refused) and of the halt on reported audio or image usage; and the manifest preflight now builds the
+production pricing recipe of every roster and reserve model at both temperatures, offline and with no key, so that a
+refused recipe fails the preflight before any call (12 of 12 build). The roster, the profiles, the uniformity
+manifest, the policy pin, the snapshots and the backends are unchanged. The harness's security review passed the
+extension on three conditions: Kevin's approval of the spending-rule change and the re-pin (given on 5 October), the
+reconciliation of flagged receipts before any result is reported (A5), and a tag that pins the reviewed code (no
+pinned file changed between the reviewed commit and the tag). The experiment re-pinned on 5 October with configuration
+v14, which the simulation, the analysis and the planner read, and the harness's preflight test, which reads the
+configuration the simulation names, moved to v14 with them. The control runs were rerun (1,692 cell means
+unchanged), the v13 analysis freeze was archived with its reason (`plan/archive/`), the analysis was frozen again, and
+the final comparator block was regenerated (A6).
+
 **Before a model's screen.** A frozen endpoint snapshot for its pinned provider must be in
-`augment/backends/snapshots/` (every model of the v13 roster and the reserve has one at `harness-a12-v3`; a new
+`augment/backends/snapshots/` (every model of the roster and the reserve has one at `harness-a12-v3`, unchanged at
+`harness-a12-v4`; a new
 snapshot is a new harness commit and a re-pin, which changes the simulation identity); the snapshot must name the pinned endpoint's provider and state both of its prices; its profile must pass the
 backend's checks and the declared values. The production screen records the model's execution identity (the frozen
 profile, the backend's effective settings, the snapshot's content hash, the expected service, the pricing recipe

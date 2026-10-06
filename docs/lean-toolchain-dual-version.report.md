@@ -87,7 +87,11 @@ for baseAgent (§5). The companion reference sets the rules that keep agents on 
   - 661 declarations, 0 findings, 0 open markers.
 - **A version change makes old results stale.**
   - `proof_integrity.py` counts `lean-toolchain`, `lakefile.toml`, `lakefile.lean` and `lake-manifest.json` as
-    build inputs, so a version change invalidates earlier reports and approvals (lines 143–144).
+    build inputs, so a version change invalidates earlier kernel reports (lines 143–144).
+  - **G-FID approvals are not invalidated.** The comment at those lines mentions approvals, but approvals are keyed
+    to `statement_fingerprint`, which stops at the Mathlib boundary. So a bump leaves them standing (mathAgents'
+    `docs/kernel-gate.md`, "What the gate does not establish", and its reply to our LV handoff). Re-approval on a
+    bump is a human gate; see the integration plan, step 3.5.
   - The kernel snapshot carries the same `lean_version` and `toolchain_pin` fields (`scripts/snapshot_kernel.py`,
     `PROVENANCE`).
 - **The name index is tied to one toolchain.**

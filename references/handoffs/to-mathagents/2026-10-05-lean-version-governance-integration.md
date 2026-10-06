@@ -139,6 +139,9 @@ Each item gives what baseAgent did by hand, what the harness should do instead, 
     verified the target. Running harness tooling against the consumer is cleared before it starts.
   - **Every earlier G-FID approval goes stale on a bump** (`proof_integrity.py` already invalidates on build
     inputs). The operator re-approves each one (3.5), and `validate_dossier --require-fid` must pass on the trial.
+    *Corrected 2026-10-06 by mathAgents' reply: kernel reports go stale, but approvals don't. Approvals are keyed
+    to `statement_fingerprint`, so the gates leave them standing. Re-approval stays a human gate, and v0.2.4's
+    `toolchain_pin` stamp makes a missing re-approval visible.*
   - **Every gate runs on the bump branch before the merge (4.2–4.6):** G-KERNEL with the LV1 check, the name
     index, G-NAME, `validate_dossier`, and CI.
   - **Version text** is updated in the same pull request.

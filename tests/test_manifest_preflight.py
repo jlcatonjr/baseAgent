@@ -903,7 +903,7 @@ class _Proc:
         self.returncode, self.stdout, self.stderr = returncode, stdout, stderr
 
 
-def _priced(results, config="Projects/AgenticCapital/experiment1/config/experiment1_v13.json"):
+def _priced(results, config="Projects/AgenticCapital/experiment1/config/experiment1_v14.json"):
     return lambda *a, **k: _Proc(stdout=json.dumps({"config": config, "results": results}))
 
 
@@ -922,7 +922,7 @@ def test_pricing_check_prices_the_roster_and_the_reserve_with_the_production_rec
     assert all(x["ok"] for x in got.values())
     assert got[("gpt-4.1-mini", "core")]["recipe"]["input_usd_per_mtok"] == pytest.approx(0.4)
     assert got[("gemini-2.5-flash-lite", "t0")]["recipe"]["output_usd_per_mtok"] == pytest.approx(0.4)
-    assert out["config"].endswith("experiment1_v13.json")
+    assert out["config"].endswith("experiment1_v14.json")
 
 
 def test_pricing_check_runs_isolated_with_no_key_in_its_environment(monkeypatch):
@@ -1014,6 +1014,6 @@ def test_the_pricing_roster_is_the_manifest_s_and_the_configuration_s():
             and not str(e.get("note", "")).startswith("excluded")}
     assert live == set(M.PRICING_ROSTER)
     cfg = PPC.config_path()
-    assert cfg.name == "experiment1_v13.json"
+    assert cfg.name == "experiment1_v14.json"
     version = json.loads(cfg.read_text())["version"]
     assert all(n in version for n in M.PRICING_ROSTER) and "gpt-4.1-mini in reserve" in version
