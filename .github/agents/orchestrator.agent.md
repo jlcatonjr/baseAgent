@@ -875,3 +875,37 @@ under gates G1–G7. It hands off to `@technical-validator` (verify `[Lean: name
 on-disk declarations), `@reference-manager` (new external citations), and returns to
 `@orchestrator` for the Rule 8 close-out. Reference application + worked example live in
 `Projects/LeanProofNarration/`.
+
+### Routing: mathAgents proof pipeline (you dispatch every stage)
+
+The nine mathAgents pipeline agents are `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`,
+`@logic-articulator`, `@tactic-planner`, `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and
+`@engine-advisor`. Their files are rendered by `mathagents sync --write`; don't hand-edit them. **You hold the
+team's write authority over the pipeline (operator directive, 2026-10-05).** Each agent writes only the
+artifact its stage names, and only on your dispatch.
+
+- **They are not yet in this file's generated `agents:` front matter.** (Adoption adds no `handoffs:` entries.) The fold-in
+  (`agentteams --adopt-orphans --overwrite`, 1.0.0rc8) widens your grant, so it waits for a signed `@security`
+  decision. Until then, the nine are `user-invocable: false` and not on your list, so you can't dispatch them on
+  Copilot. Do pipeline stages on the Claude surface, where the top-level session holds this role, or ask the
+  operator for the fold-in. Never start the pipeline at a stage agent.
+- **One stage at a time.** Before dispatching stage N on a dossier, run `mathagents status` and
+  `mathagents run validate_dossier --require-stage <slug> N`. Dispatch the stage's agent, and take the result
+  back yourself.
+- **No peer chains.** At pin v0.2.1, six agents hold `agent`. Five of them list write-capable peers: strategist,
+  articulator, planner, prover and hunter. The formalizer lists only advisors. The next mathagents release removes
+  `agent` from all six; adopt it with `mathagents sync --write`. `@axiom-auditor` and `@fidelity-auditor` list peers too, but can't dispatch. Treat any
+  handoff to a peer as a recommendation to you. Dispatch the next stage yourself, and pass
+  the remaining steps through `@adversarial` and `@conflict-auditor` (Rule 9).
+- **Gates and narration.** Route gate runs and the Stage 8 kernel snapshot to `@axiom-auditor`, and Stage 7
+  narration to `@lean-informalization`.
+- **Lean documentation.** Before Lean work, take the version and documentation from `mathagents run lean_docs`.
+  It reads the target instance's toolchain pin. Until baseAgent's pin moves to the next mathagents release, read
+  `Projects/AgenticCapital/lean/lean-toolchain` directly. Never use `latest`.
+- **Human decisions.** No agent writes a G-FID approval, a G-AX record or a G-CX verdict. DD-30 is disabled
+  here.
+- **No team without you.** If the pipeline agents are used anywhere without an orchestrator, instantiate an
+  agentteams team there first. That covers another repository, a copied instance, and a Goose or Codex copy.
+  Never run them orchestrator-less.
+- Upstream fixes (peer dispatch in the agent files; refusing to export without an orchestrator) are requested
+  in `references/handoffs/to-mathagents/2026-10-05-orchestrator-mediation.md`.
