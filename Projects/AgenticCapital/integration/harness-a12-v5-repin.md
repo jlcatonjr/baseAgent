@@ -1,12 +1,12 @@
-# Re-pin manifest — `harness-a12-v5` (pre-tag)
+# Re-pin manifest — `harness-a12-v5` (final)
 
 - **For:** Kevin Vallier (simulation) · **Date:** 2026-10-06 · **Plan:** `tmp/by-week/2026-W41/harness-a12-v5-endpoints.plan.md` (gitignored)
 - **Tag:** `harness-a12-v5` → the commit that finalises this document. All 41 pinned hashes (table below) are re-verified at that commit before the tag.
-- **STATUS: PRE-TAG.** Four things come before the tag:
-  1. **Your answer on gemma's `min_p` basis** (below). You approved `min_p` under the absent-sampler rule; for gemma the documentation check found a different basis. Jim approved it as operator, and the tag waits for you to confirm it or object, as AC-G1b's tag waited for your window. If you object, the policy is re-pinned under a new `@security` review, or gemma's endpoint is reconsidered.
-  2. **`@code-hygiene`** on the branch, as for v4.
-  3. **`@security`'s pre-tag check:** condition (2) of its policy-pin review (row 129: your answer, recorded) and the 41 hashes recomputed at the tag commit.
-  4. **Jim's approval of the tag** (AC-G3).
+- **STATUS: FINAL.**
+  - **Kevin confirmed gemma's `min_p` basis and asked for the tag** (6 Oct 2026; verbatim in `kevin-reply-2026-10-06-v5-gemma-basis.md`). The parameter exists at Parasail, OpenRouter doesn't forward it, and vLLM's documented default of 0 applies: a known value equal to the standard under Part A's main rule. Spec v3.4 records this basis with its two caveats.
+  - **Jim approved the tag (AC-G3)** on 6 Oct 2026 in a Claude Code session, in his words: *"Proceed according to kevin's response"*.
+  - **`@code-hygiene`:** CONDITIONAL PASS, all five advisories applied (`9082ccd`).
+  - **`@security`:** condition (2) of the policy-pin review (Kevin's answer) is recorded. The 41 pinned hashes were re-verified at the tag commit before the tag.
 - **Why there is a v5.**
   - DeepInfra failed 62% and 67% of gemma's v4 screen calls, with every call failing from midnight to about 4:30 AM on 6 October.
   - It failed 10% of llama's calls at temperature 0, and returned HTTP 429 to both models' preflight calls on 4 October.
@@ -44,6 +44,7 @@ The production package, the backends, R28 and the spending rule are byte-identic
      - At AkashML's $0.20 / $0.52 per million, llama's "twice ZI-C's spread" figure is about $197 (950.6 million input tokens × $0.20, plus 1,706,684 calls × 8 output tokens × $0.52, per million), up from $99. C4's rule (× 1.5, rounded up to $50) gives **$300**, up from $150.
      - gemma stays at **$150** by the same rule: its input price is unchanged ($0.08), and its output price ($0.45, up from $0.16) hardly matters at 8 tokens or fewer.
      - These are estimates from C1 and C2. The pilot measures the real cost.
+     - Kevin noted both (6 Oct): with qwen's $150 released, the five allocations still total $1,000 ($250 + $150 + $100 + $300 + $200).
 2. In `sim/ac_sim.py`, set `CONFIG_PATH` to `config/experiment1_v15.json`. Keep the line's form; the preflight's pricing check reads the file name from it.
 3. Update the pin literal in `sim/test_ac_sim.py` (`S.CODE_ID['harness_commit']`) and the README clone line.
 4. Update the nested clone: `git -C baseAgent fetch --tags && git -C baseAgent checkout --detach harness-a12-v5`.
@@ -68,7 +69,7 @@ Your §6, item 1: "min_p is recorded under the absent-sampler rule once both pro
   - That default is 0, the standard's off.
   - **Two caveats.** The vLLM page is the `latest` documentation, not a pinned version. And the basis assumes Parasail runs vLLM's defaults, which its page implies but does not state for this deployment.
   - The row therefore rests on Part A's main rule: a known value, documented, equal to the standard. Jim approved this basis as operator.
-- **The outcome is the same; only the basis differs.** **Please confirm this basis or object.** The tag waits for your answer. If you object, we re-pin under a new `@security` review, or reconsider gemma's endpoint.
+- **The outcome is the same; only the basis differs.** Kevin confirmed this basis on 6 October (`kevin-reply-2026-10-06-v5-gemma-basis.md`).
 - **One note for review on AkashML:** its reference also lists no `top_k`.
   - The endpoint lists `top_k`, so the profile sends `top_k: 0` and OpenRouter forwards it.
   - Whether AkashML applies 0 or ignores a parameter it lacks, the result is the standard's off.
@@ -100,7 +101,7 @@ Verbatim excerpts, URLs and page hashes: `experiments/harness/evidence/provider_
 
 - **`APPROVED_POLICY_SHA256`:** `67183e9d827ab2e208d977ee3170626390693803b02bfadae0afb21ac5a0e632` becomes `ae8c507059feffd38839655f4b03366b6fe0493676de26f204c2aa784f76f5bc`.
   - Only `provider_fixed` changed. `allowed_exceptions`, `reasoning_reporting` and `policy_exceptions` are byte-identical to v4. No exception was added or widened.
-  - Approved by Jim as operator. `@security` reviewed all three blocks before the commit: a CONDITIONAL PASS (the security log, 6 Oct 2026). Its condition (2), your answer on gemma's basis, is pending.
+  - Approved by Jim as operator. `@security` reviewed all three blocks before the commit: a CONDITIONAL PASS (the security log, 6 Oct 2026). Its condition (2), Kevin's answer on gemma's basis, is met (6 Oct 2026).
 - **The two stale notes the v4 document flagged are corrected:**
   - the manifest's top-level note on the pin;
   - the pin's docstring now lists your AC-G1 item 1 approvals and records the AC-G1b window as closed.
