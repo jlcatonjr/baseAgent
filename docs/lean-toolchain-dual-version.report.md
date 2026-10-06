@@ -200,8 +200,8 @@ by hand.
 |---|---|---|---|---|
 | W1 | `@lean-prover`, Project-Specific Notes (`.github/agents/lean-prover.agent.md:111–112`, `.claude/agents/lean-prover.md:92–93`) | "Lean and Mathlib are pinned at v4.34.1; see `.claude/skills/tool-lean-4/SKILL.md` and `.claude/skills/tool-mathlib/SKILL.md`." | **Wrong for baseAgent.** It's mathAgents' own pin, carried over verbatim; neither skill exists in baseAgent. | mathAgents (a local edit breaks `doctor`) |
 | W2 | Charter D8, vendored at `Projects/AgenticCapital/docs/charter/03-decisions.md` | "Pin Lean + Mathlib **v4.34.1**" | **Correct about the harness, misleading in the instance.** Read without D9, it seems to name the instance's version. | mathAgents (vendored, hash-locked) |
-| W3 | `.github/copilot-instructions.md` | (no mathAgents section) | **A coverage gap.** `.claude/CLAUDE.md` corrects W1 for Claude sessions; Copilot agents get no such correction. | baseAgent |
-| W4 | `docs/mathagents-integration-startup.md`, `Projects/AgenticCapital/STATUS.md`, `lean/README.md`, the `.claude/CLAUDE.md` toolchain lines, `@lean-informalization`'s notes | "v4.32.1" | **Correct today, but hand-maintained.** They go stale on a bump unless the bump updates them. | baseAgent |
+| W3 | `.github/copilot-instructions.md` | (had no mathAgents section) | **A coverage gap: closed.** `.claude/CLAUDE.md` corrects W1 for Claude sessions. Copilot agents had no such correction until rule 11 was added (see the addendum). | baseAgent |
+| W4 | `docs/mathagents-integration-startup.md`, `Projects/AgenticCapital/STATUS.md`, `lean/README.md`, the `.claude/CLAUDE.md` toolchain lines, `.github/copilot-instructions.md` rule 11, `@lean-informalization`'s notes | "v4.32.1" | **Correct today, but hand-maintained.** They go stale on a bump unless the bump updates them. | baseAgent |
 | W5 | `.machine/profile.json`, written by `probe_machine.py` | `lean_version` | **A different fact.** The probe runs `lean --version` without setting a directory, so it records the default toolchain where it ran, not the instance's pin. | mathAgents |
 
 **What W1 can and can't do.**
@@ -234,10 +234,8 @@ by hand.
    - Run `probe_machine.py`'s `lean --version` from the instance's `lean/`, or label the field "default
      toolchain".
    - Make G-KERNEL fail when `lean_version` doesn't match `toolchain_pin`.
-3. **Copilot coverage (open, for Jim).**
-   - Add a short Lean-version rule, pointing at the reference, to the user-editable Constitutional Rules of
-     `.github/copilot-instructions.md`.
-   - Until then, Copilot pipeline agents have no local correction of W1.
+3. **Copilot coverage: done (see the addendum).** Rule 11 of `.github/copilot-instructions.md`, in its
+   user-editable Constitutional Rules, points to the reference and corrects W1.
 4. **On a bump (timing is Kevin's decision).** Follow the integration plan, which wraps the upgrade wave. In
    short:
    - run the wave from a mathAgents checkout;
@@ -249,6 +247,19 @@ by hand.
      `.venv` (`pip show mathagents`). Under the on/off rule in `.claude/CLAUDE.md`, the pipeline therefore counts
      as off in those environments.
    - Install the `proofs` extra into the environment that runs the gates before relying on them.
+
+## Addendum, 2026-10-05 (later): remediation
+
+- **Copilot coverage (W3, recommendation 3): closed.** Rule 11 was added to the user-editable Constitutional Rules
+  of `.github/copilot-instructions.md`, outside every AGENTTEAMS fence. It points to the reference, corrects
+  `@lean-prover`'s v4.34.1 note, and restates orchestrator mediation.
+- **`mathagents` on Jim's Mac (recommendation 5): done.** It is installed into the repository's `.venv`,
+  following startup guide §3 (`pip install -e ".[proofs]"`, pinned at `ec704b5`). Activate it with
+  `. .venv/bin/activate` before running gates. The researchteam environment is left as it is; it serves a
+  different toolchain.
+- **The merged branch `docs/lean-version-governance`:** it is deleted after this change merges. The deletion
+  falls under branch-lifecycle rule 6 (Merged), is cleared by `@security` first, and its outcome is recorded in
+  `references/branch-deletions.log.csv`.
 
 ## Sources (local, checked 2026-10-05)
 

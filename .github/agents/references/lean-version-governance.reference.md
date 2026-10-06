@@ -12,9 +12,11 @@
 - **Ownership.** baseAgent owns this file. agentteams and `mathagents sync` neither generate nor manage it.
 - **Enforcement.** These rules are advisory. Only the gates enforce anything, and they have the gap described in
   R5.
-- **Reach.** Claude sessions reach this file through `.claude/CLAUDE.md`, and `@lean-informalization` through its
-  notes. The nine pipeline agents' files can't point to it until mathAgents renders a pointer (H6). Copilot
-  sessions can't see it until `.github/copilot-instructions.md` gains one (report §6, item 3).
+- **Reach.**
+  - Claude sessions reach this file through `.claude/CLAUDE.md`.
+  - Copilot sessions reach it through rule 11 of `.github/copilot-instructions.md`.
+  - `@lean-informalization` reaches it through its notes.
+  - The nine pipeline agents' own files can't point to it until mathAgents renders a pointer (H6).
 
 - **Routing.** Orchestrator-mediated (`.claude/CLAUDE.md`, "mathAgents proof pipeline"). `@orchestrator` (in
   Claude Code, the top-level session) dispatches every stage. These rules govern what an agent assumes about the
@@ -179,6 +181,7 @@ guides, status pages, handoffs, work summaries and your memory of an earlier ses
   - `Projects/AgenticCapital/STATUS.md`;
   - `Projects/AgenticCapital/lean/README.md`;
   - the toolchain lines in `.claude/CLAUDE.md`;
+  - rule 11 of `.github/copilot-instructions.md`;
   - `@lean-informalization`'s notes, in both copies;
   - the version register below;
   - `docs/lean-toolchain-dual-version.report.md`, which gets a dated addendum. Don't rewrite its history.

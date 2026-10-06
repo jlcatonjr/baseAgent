@@ -140,6 +140,7 @@ merge.
      - `STATUS.md`;
      - `lean/README.md`;
      - the `.claude/CLAUDE.md` toolchain lines;
+     - rule 11 of `.github/copilot-instructions.md`;
      - `@lean-informalization`'s notes, in both copies.
      Find them by searching for `v4\.[0-9]+\.[0-9]+`, and update each to the new pin.
   3. **Report addendum.** Add a dated section to `docs/lean-toolchain-dual-version.report.md` covering the new
