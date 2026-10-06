@@ -8,12 +8,16 @@ purpose it replaces the emails of 5 and 6 October. **State as of** 6 October, 11
 **This is the one current source.** When gemma's temperature-0 screen finishes, its result is added here, on this
 branch, without a separate email.
 
+**Correction (6 October, 12:50 PM EDT):** §1's "waiting for your merge" was out of date when this report was written:
+v14 had been merged into main by PR #22 at 9:58 AM (and this report and the v4 screens followed by PR #27). Gemma's
+temperature-0 screen has since passed (§2). Kevin's answers to Jim's reply are in §6.
+
 ## In brief
 
 - **v14 is done:** the re-pin to `harness-a12-v4`, on this branch, waiting for your merge (§1).
 - **The screens at v4, the record:**
-  - gpt-4o-mini, gemini-2.5-flash-lite, llama-3.3-70b, gemma-3-27b and Jev passed. gemma's temperature-0 screen is
-    nearly done.
+  - gpt-4o-mini, gemini-2.5-flash-lite, llama-3.3-70b, gemma-3-27b and Jev passed. gemma's temperature-0 screen
+    passed at 11:26 AM.
   - qwen3-30b-a3b failed at temperature 1, and the registered rule excludes it.
 - **Three questions for you now,** each with our recommendation (§4), and one for later.
 - **Nothing runs until** the roster is settled, John approves the spec and Kevin gives the go (§5).
@@ -45,7 +49,7 @@ Commit `d66db3c` on this branch, pushed on 5 October at 11:29 PM, not yet merged
 | gemini-2.5-flash-lite | passed, 3 | passed, 0 | none |
 | llama-3.3-70b-instruct | passed, 2 | passed, 1 | 26 of 266 at temperature 0 (10%) |
 | qwen3-30b-a3b-instruct-2507 | **failed, 9** | passed, 4 | none |
-| gemma-3-27b-it | passed, 1 | **in progress:** 233 of 240 answered, 1 unusable | 392 of 632 at temperature 1 (62%), 461 of 694 so far at temperature 0 (66%) |
+| gemma-3-27b-it | passed, 1 | passed, 1 (at 11:26 AM) | 392 of 632 at temperature 1 (62%), 477 of 717 at temperature 0 (67%) |
 | jev-1.13 | passed, 0 | screened once | none |
 
 The records, counts and failure labels only, are in `results/screens_20261006_v4/`. The screens have cost about $0.20
@@ -110,3 +114,26 @@ the only roster model with a price R28 leaves out.
    D v0.13).
 3. **John approves the spec.** v3.3 lists what changed from v3.2.
 4. **Kevin's go** for the pilots.
+
+## 6. Kevin's answers to Jim's reply (6 October, 12:50 PM EDT)
+
+Jim's reply: `Projects/AgenticCapital/integration/reply-to-kevin-2026-10-06-status.md`.
+
+1. **DeepInfra (its §2): approved as proposed.**
+   - Both open-weights models move in one re-pin, `harness-a12-v5` with configuration v15: gemma-3-27b to Parasail's
+     fp8 endpoint and llama-3.3-70b to AkashML's fp8 endpoint.
+   - min_p is recorded under the absent-sampler rule once both providers' documentation is checked, and llama's
+     allocation is recomputed by C4's rule.
+   - The written rule is agreed: an endpoint with more than 5% infrastructure failures in its v15 screen, or in the
+     pilot, is reported to Kevin and Jim before anything more runs on it.
+2. **qwen (its §3): agreed on all three points.**
+   - Spec v3.4 and v0.13 record qwen's removal as a roster change (screened 5, 4 and 9 unusable; the screen of
+     6 October is the record) and say "every roster model is screened again" in Part A and Parts B to D. Both are
+     committed before any v15 screen.
+   - **The contingency, registered here before any re-screen:** if gemma or llama fails its v15 temperature-1 screen,
+     then with one open-weights model left we go ahead with it; with none left we stop, and Kevin and Jim choose a
+     named alternate from the exploratory screens (not qwen) before anything runs. A model that fails only the
+     temperature-0 screen still runs its core cells (Part B, B2, item 1).
+3. **Flagged receipts (its §4): reported, not a stop.** As B3 item 4 says now, a reconciled charge above its
+   reservation blocks reporting until it is resolved with a reason, as Jim's tool does. The live halt on a reported
+   cost above its reservation already covers a cost known during the runs.
