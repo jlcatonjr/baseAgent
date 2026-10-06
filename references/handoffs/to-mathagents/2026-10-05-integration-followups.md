@@ -87,6 +87,8 @@ it.
 
 ### H6. Agents should take the Lean version from the instance
 
+**Superseded** by `2026-10-05-lean-version-governance-integration.md` (items LV1, LV4, LV6, LV7 and LV10).
+
 *Added later on 2026-10-05, after the header above. At this point baseAgent `main` is at `8bc8d17` and mathagents
 is pinned at `ec704b5` (v0.2.1). The nine agents are live under Jim's signed decision.*
 
