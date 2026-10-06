@@ -295,20 +295,20 @@ decides departures*.
 ### mathAgents proof pipeline (`mathagents` module; gates live, agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to commit `ec704b5`, tagged `v0.2.1`). It provides the Lean gates
+  extra in `pyproject.toml`, pinned to commit `ba3abd1`, tagged `v0.2.3`). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
 - **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
   `@statement-formalizer`, `@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`,
   `@lean-prover`, `@counterexample-hunter`, `@axiom-auditor` and `@engine-advisor`.
-  - **Surfaces.** Copilot (`.github/agents/`, rendered by `mathagents sync --write`) and Claude (`.claude/agents/`,
-    derived with `agentteams --interop-from`). Each derived copy grants no more than its source `tools:`.
-  - **Not yet on Goose or Codex.** Their projections grant more than the source (`developer` on every Goose recipe;
-    `workspace-write` on Codex for edit-only agents). The scoped projection is being remediated through mathAgents;
-    don't generate those copies by hand.
-  - **Never hand-edit these files**, and don't add `AGENTTEAMS-LEARNED` blocks to them yet. `mathagents sync` and
-    `doctor` treat any change, including a learned block projected by `agentteams --sync-agent-docs`, as a local
-    edit, and `doctor` runs in CI. Record what they learn in the dossier instead, until the mathAgents fix ships.
+  - **Surfaces.** Copilot (`.github/agents/`) and Claude (`.claude/agents/`). Both are rendered, scoped to each
+    agent's `tools:`, and locked by `mathagents sync --write` (`[agents] surfaces = ["claude"]`, v0.2.3). Never
+    derive them by hand: a second writer makes them conflict.
+  - **Not yet on Goose or Codex.** v0.2.3 can project grant-scoped Goose and Codex copies, but exporting the agents'
+    grants to new surfaces waits for the operator's signed decision. Don't generate those copies by hand.
+  - **Never hand-edit these files.** Since v0.2.2 an `AGENTTEAMS-LEARNED` block is allowed. It is left out of the lock
+    digest, carried into a re-render, and screened against agentteams' policy denylist; every other byte is still
+    checked, and `doctor` runs in CI.
   - baseAgent keeps its own `@interpretation-advisor` and `@lean-informalization`; both are in the instance's
     `exclude` list.
   - **Routing: orchestrator-mediated only (operator directive, 2026-10-05).** `@orchestrator` dispatches every
@@ -336,9 +336,7 @@ decides departures*.
     v4.32.1 and the Mathlib rev for it.
   - Never use `latest`, the master-tracking Mathlib docs, or a version recalled from memory. If the toolchain is
     bumped, the documentation follows with no agent edit.
-  - Until the pin moves past v0.2.1, `lean_docs` isn't available. Read `Projects/AgenticCapital/lean/lean-toolchain`
-    directly, and use `https://lean-lang.org/doc/reference/<version>/`. If that page doesn't exist, use `<X.Y>.0`.
-    Ignore `@lean-prover`'s "v4.34.1" note: it describes mathAgents' own repository.
+  - `lean_docs` ships in the pinned v0.2.3. The agents' old hard-coded "v4.34.1" note is gone.
   - **The full rules** (pin files, checks, a version register):
     `.github/agents/references/lean-version-governance.reference.md`. Beyond the points above:
     - Look up Mathlib names only in the pinned checkout or the pinned name index.

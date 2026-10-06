@@ -1,15 +1,24 @@
 {
   "files": {
-    "../../.github/agents/axiom-auditor.agent.md": "9d7c533d4b3d062179e9e27f7cd9a79ec12f4aa60ba34137f85dc89193c1d014",
-    "../../.github/agents/counterexample-hunter.agent.md": "7916e8d6dc92690ac3467ac2d8707b2f3996fce1ab134b9fc37cd01110d9f17d",
-    "../../.github/agents/engine-advisor.agent.md": "84922ec7e3e238479f2a75026e2a534cfa804a570ca56580363ad9c5f723f9b7",
-    "../../.github/agents/fidelity-auditor.agent.md": "a3364902f0e7ddc41b704b68dd6d8d01d43f955d03153da6b84daa0e3abae5f5",
-    "../../.github/agents/lean-prover.agent.md": "959d3b23ca7f1a10d9084fc054ffb1ce5c1c80d2a4328bbca565f4f88b1043db",
-    "../../.github/agents/logic-articulator.agent.md": "6584f84e435fe726161f3b8c15e2f414f1a63455062b805bc84c833e7a69805a",
-    "../../.github/agents/proof-strategist.agent.md": "6383c90a7473a068187e587bd68d731ee73d9f116ca565d30dfcd3ad94fde331",
-    "../../.github/agents/statement-formalizer.agent.md": "5f3d4cfc3ab900463b996bdcc0913fb9b805bd05f9c72a0a67c6756a3fefdd96",
-    "../../.github/agents/tactic-planner.agent.md": "e741ab5c976ddf68942018906ae8808ab8fd5c2fa39ab925735a1ed19a481573",
-    "docs/charter/03-decisions.md": "d2b34368bd95ef3515f49418386d30d49ee74ebf389f7f6164c08499db0f2ad4",
+    "../../.claude/agents/axiom-auditor.md": "6c5fdda40dac9d349c8abfb819fff19925508dc902f2951919def6b83b652320",
+    "../../.claude/agents/counterexample-hunter.md": "6b5b9dd0fd861f54ecc1ce1f0d6156e165272663fea1b12ddaca03d6042b6a20",
+    "../../.claude/agents/engine-advisor.md": "ae823da5a6d778fec23122ad62587c5f2e887f7565de31f97e6ff7d812cc6997",
+    "../../.claude/agents/fidelity-auditor.md": "4283ee0806c4d2ab120a21dc397f3811a75b2d83b668c21d6147a25dd43feb45",
+    "../../.claude/agents/lean-prover.md": "5c847089e7da8810957994fd5f4c7cfcce9dbfbf99b5ae3e2e1a8ef775d37621",
+    "../../.claude/agents/logic-articulator.md": "2199e6384a3c3956a8cc4f6acab53beef2b79865d5473e8dd53d8cdfe43109b5",
+    "../../.claude/agents/proof-strategist.md": "690a8e10bb356bb1004b26b403240f9c08ed0521c1f3e83a31c6905957a672e2",
+    "../../.claude/agents/statement-formalizer.md": "589448b5705b238a13a7dc2948c231c32d82a66a7d363d4680112f4ebb917d17",
+    "../../.claude/agents/tactic-planner.md": "e8dc27c45ba59905a2d63fe2a3b63ac85f237bcf0f8b9d8ed5f28de3155976b3",
+    "../../.github/agents/axiom-auditor.agent.md": "4e6790cbc287ff489ee07cb6253e7b0700e432de0358f4baf5701e3e7ff20823",
+    "../../.github/agents/counterexample-hunter.agent.md": "e8872d5c8ca18f9e225cf17974f65eb565437e6538d84dbc212e0c9dcaa1a902",
+    "../../.github/agents/engine-advisor.agent.md": "ea7b39a17f4f196a3b69bcccd2fc82fd113e42e54bd3bd51193d71ecf4b55071",
+    "../../.github/agents/fidelity-auditor.agent.md": "563db01c4478e9e783ba8bbb421f168ec5812bb4d892bf172276c5698b5d564d",
+    "../../.github/agents/lean-prover.agent.md": "9869ef30673ebabf8b5035e90496107c6cdad6110f268bd7265f5b85b846338e",
+    "../../.github/agents/logic-articulator.agent.md": "4fc75c8643a728075550ba205599f6d0b34b0f99d9dfcc466cf638aeb321fd05",
+    "../../.github/agents/proof-strategist.agent.md": "09d52748a1bd8ff27595bb021613eaac93783f8d30e529294070c61a8fa653d4",
+    "../../.github/agents/statement-formalizer.agent.md": "277f2b1296d3e0edf342a384720ed57b13c92c5b251f6dcb3ae013ad31460e9c",
+    "../../.github/agents/tactic-planner.agent.md": "12d65321e98ad3653a64afa514ccabea6091817bfc72da73f9579016d3b5a9a6",
+    "docs/charter/03-decisions.md": "ba632b741a963dcca1d9f894a58d154bb5250b9f2691d2d83df3c7a057ab6eb5",
     "docs/kernel-gate.md": "3750ce75d4d42d03187c95c0d426ff3ae322bbf2598b4f351fe16d14a2f14037",
     "references/object-logics.json": "ddf222a7dc9248d6157da13b83799f73359211e7c09fe5dc7f5efe51a094edfd",
     "references/prover-engines.json": "52659e681d465280f04d2e7eca37331239cbfde18f7a3230c469aaf114fe63ec",
@@ -19,6 +28,14 @@
     "references/schemas/object-logics.schema.json": "cad405d47403fea0aca5b76c95bd5198df331aa960959089c71e8a56beaa583d",
     "references/schemas/prover-engines.schema.json": "ebda842d0203d4e7fe609900c0d8c53faa636f4d10258ef778989b03cfe3b08c"
   },
-  "mathagents_version": "0.2.1",
-  "harness_sha256": "f363f8e6e76b0699dd6e30a5a0c3b89101d91a5d0a6bc1e1beb6136ad049b111"
+  "mathagents_version": "0.2.3",
+  "harness_sha256": "2e5b6c280e8b5a9c8e47463565037afe8e34ba3643c5dc94db5eeef146b6e021",
+  "surfaces": {
+    "surfaces": [
+      "claude"
+    ],
+    "agentteams": "1.0.0rc8",
+    "goose_tool_map": "1.37.0",
+    "codex_workspace_write": []
+  }
 }

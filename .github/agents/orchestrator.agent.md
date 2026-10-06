@@ -892,16 +892,15 @@ artifact its stage names, and only on your dispatch.
 - **One stage at a time.** Before dispatching stage N on a dossier, run `mathagents status` and
   `mathagents run validate_dossier --require-stage <slug> N`. Dispatch the stage's agent, and take the result
   back yourself.
-- **No peer chains.** At pin v0.2.1, six agents hold `agent`. Five of them list write-capable peers: strategist,
-  articulator, planner, prover and hunter. The formalizer lists only advisors. The next mathagents release removes
-  `agent` from all six; adopt it with `mathagents sync --write`. `@axiom-auditor` and `@fidelity-auditor` list peers too, but can't dispatch. Treat any
+- **No peer chains.** Since v0.2.3 no pipeline agent holds `agent`. Some still list peers in `agents:` and
+  `send: false` handoffs, which are inert buttons. `@axiom-auditor` and `@fidelity-auditor` list peers too, but can't dispatch. Treat any
   handoff to a peer as a recommendation to you. Dispatch the next stage yourself, and pass
   the remaining steps through `@adversarial` and `@conflict-auditor` (Rule 9).
 - **Gates and narration.** Route gate runs and the Stage 8 kernel snapshot to `@axiom-auditor`, and Stage 7
   narration to `@lean-informalization`.
 - **Lean documentation.** Before Lean work, take the version and documentation from `mathagents run lean_docs`.
-  It reads the target instance's toolchain pin. Until baseAgent's pin moves to the next mathagents release, read
-  `Projects/AgenticCapital/lean/lean-toolchain` directly. Never use `latest`.
+  It reads the target instance's toolchain pin (`lean/lean-toolchain`, `lean/lake-manifest.json`). Never use
+  `latest`.
 - **Human decisions.** No agent writes a G-FID approval, a G-AX record or a G-CX verdict. DD-30 is disabled
   here.
 - **No team without you.** If the pipeline agents are used anywhere without an orchestrator, instantiate an

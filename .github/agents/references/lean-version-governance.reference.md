@@ -100,11 +100,10 @@ guides, status pages, handoffs, work summaries and your memory of an earlier ses
     name the same toolchain as P1.
   - Project names (`ZIT.*`): a G-KERNEL report that passes R5.
   - **Lean documentation:**
-    - `mathagents run lean_docs` (add `--online` to pick the manual edition that resolves), once the pinned
-      mathAgents includes it. As of 2026-10-05 it is only on unreleased mathAgents branches
-      (`feat/agent-conformance-lean-version`, which introduced it, and `feat/researcher-agents`), not in v0.2.1.
-    - Until then, the versioned manual `https://lean-lang.org/doc/reference/<version>/` for the P1 release, or
-      `<X.Y>.0` if that page doesn't exist (`.claude/CLAUDE.md`, "Paths and versions").
+    - `mathagents run lean_docs` (add `--online` to pick the manual edition that resolves). It ships in
+      mathagents v0.2.3, the pinned release. It gives the versioned manual
+      `https://lean-lang.org/doc/reference/<version>/` for the P1 release (or `<X.Y>.0` when that page doesn't
+      exist), the release notes in that edition, and the pinned Mathlib rev's source.
 - **Where not to look:**
   - The online Mathlib documentation tracks master, and search engines and model memory follow recent Mathlib, not
     the pin. Never use any of them, or a `latest` manual, for names or behaviour.
@@ -237,7 +236,7 @@ Update this register whenever a version's status changes (see the integration pl
 
 | Lean / Mathlib | Harness gates verified | baseAgent instance | Evidence |
 |---|---|---|---|
-| v4.32.1 / `520045a` | yes, mathagents v0.2.1, 2026-10-05 | **pinned (current)** | `latest.json`; startup guide §6 |
+| v4.32.1 / `520045a` | yes, mathagents v0.2.1, 2026-10-05; v0.2.3 by CI lean-gates on the pin-bump PR | **pinned (current)** | `latest.json`; startup guide §6 |
 | v4.34.1 / `d13f23b` | yes, on mathAgents' own library and on a trial copy of the instance, 2026-10-04 | not adopted; timing is Kevin's (D9) | mathAgents upgrade guide §4 |
 | any other | not verified | — | — |
 
