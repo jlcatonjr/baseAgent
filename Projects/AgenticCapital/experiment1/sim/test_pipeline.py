@@ -656,13 +656,13 @@ def test_final_comparator_mode_needs_the_freeze_and_never_overwrites():
     with tempfile.TemporaryDirectory() as tmp:
         out, marker = os.path.join(tmp, 'out'), os.path.join(tmp, 'frozen.json')
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v13.json'))
+        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v14.json'))
         json.dump({'analysis_code': '0' * 64}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'differs from the frozen analysis' in r.stdout + r.stderr
         json.dump({'analysis_code': Z.analysis_code_hash()}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        res = json.load(open(os.path.join(out, 'controls_final_v13.json')))
+        res = json.load(open(os.path.join(out, 'controls_final_v14.json')))
         assert r.returncode == 0 and res['seeds'] == '300001-300001' and res['violations_total'] == 0 and len(res['cells']) == 44
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'never overwritten' in r.stdout + r.stderr
@@ -2463,16 +2463,17 @@ def test_k13_every_manifest_profile_passes_the_v12_required_and_declared_keys():
     """v12 compatibility: every profile of the uniformity manifest (both conditions; haiku's core profile states
     temperature null) and the decisions-only profile pass Kevin's required-key and declared-key check (ac_sim.resolve_arm)
     and the production layer's declared-key check (backend_for) under the draft v12 configuration's llm block. v13: the
-    harness-a12-v3 manifest has 20 entries (10 models, core and t0) and Jev makes 21; v13 declares v12's keys exactly."""
+    harness-a12-v3 manifest has 20 entries (10 models, core and t0) and Jev makes 21; v13 declares v12's keys exactly. v14:
+    the harness-a12-v4 manifest is v3's, byte for byte, and v14 declares the same keys."""
     keys = ('profile_keys', 'optional_profile_keys')
     saved = {k: list(S.CFG['llm'][k]) for k in keys}
     for k in keys:
         S.CFG['llm'][k][:] = V12['llm'][k]
     try:
-        assert all(saved[k] == V12['llm'][k] for k in keys)                       # v13 declares v12's profile keys
+        assert all(saved[k] == V12['llm'][k] for k in keys)                       # v13 and v14 declare v12's profile keys
         assert 'temperature' in V12['llm']['profile_keys']
         profiles = list(_manifest_profiles().items()) + [(('jev-1.13', 'core'), JEV)]
-        assert len(profiles) == 21                          # v13: the v3 manifest's 20 entries and Jev
+        assert len(profiles) == 21                          # v13, v14: the manifest's 20 entries and Jev
         for (model, cond), prof in profiles:
             for arm in ('LLM-B', 'LLM-A', 'LLM-B-U'):
                 S.resolve_arm(S.llm_arm(arm, prof))

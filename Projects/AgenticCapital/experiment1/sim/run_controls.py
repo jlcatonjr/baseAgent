@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""run_controls.py v13: the non-LLM control runs for experiment 1 (a final-comparator mode; every run row carries the
+"""run_controls.py v14: the non-LLM control runs for experiment 1 (a final-comparator mode; every run row carries the
 simulation identity it was made with; the regression reads the previous version's summary only when it is present).
 
 Development mode (the default):
@@ -9,13 +9,13 @@ Development mode (the default):
    source); otherwise nothing is evaluated.
 2. Evaluation of every declared control arm x 3 worlds x {no cap, cap 5} x the development seed block (1,000 runs per
    cell). Every run's record (run-level measures, per-period outcomes, trace hash, violations) is written to
-   results/controls_v13_runs.jsonl.gz. If any run violates an institution, ledger or formal check, the summaries are
-   NOT exported: the invalid runs are written to results/controls_v13_INVALID.json and the script stops. The finer-
+   results/controls_v14_runs.jsonl.gz. If any run violates an institution, ledger or formal check, the summaries are
+   NOT exported: the invalid runs are written to results/controls_v14_INVALID.json and the script stops. The finer-
    grid cells (ZI-C and GD, lopsided, spacing 1) are evaluated the same way.
-3. For the first three seeds of every cell: the full event stream is saved (results/events_v13/), replayed from its
+3. For the first three seeds of every cell: the full event stream is saved (results/events_v14/), replayed from its
    recorded decisions (every event compared), and rerun from its seed in fresh processes (hash compared). Any
    mismatch stops the script before any summary is written.
-4. Descriptive summaries per cell (results/controls_v13.json), the ZI-U discipline benchmarks from the same block,
+4. Descriptive summaries per cell (results/controls_v14.json), the ZI-U discipline benchmarks from the same block,
    and a regression comparison with the previous version's summary (every cell mean must be unchanged), made only
    when that summary is present (it is not shipped with every copy of the code); otherwise the step says so.
 
@@ -38,8 +38,8 @@ def _arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
-VER = 'v13'
-PREV = 'v12'
+VER = 'v14'
+PREV = 'v13'
 OUT = _arg('--out', os.path.join(S.ROOT, 'results', 'final') if FINAL else os.path.join(S.ROOT, 'results'))
 TAG = f'controls_final_{VER}' if FINAL else f'controls_{VER}'
 EVDIR = os.path.join(OUT, f'events_final_{VER}' if FINAL else f'events_{VER}')
