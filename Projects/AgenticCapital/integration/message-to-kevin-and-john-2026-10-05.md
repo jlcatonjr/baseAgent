@@ -1,3 +1,5 @@
+> **Superseded (not sent):** merged into `letter-to-kevin-and-john-2026-10-05-combined.md`, at Jim's request on 2026-10-05. Send that one instead.
+
 **Subject:** Yes to extending R28 for gemini (a new tag, `harness-a12-v4`); thanks for v13; next steps, the proof pipeline, and four scoring questions
 
 *Draft for Jim to send. Strip this paragraph before sending.*

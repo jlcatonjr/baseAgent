@@ -1,3 +1,5 @@
+> **Superseded (not sent):** merged into `letter-to-kevin-and-john-2026-10-05-combined.md`, at Jim's request on 2026-10-05. Send that one instead.
+
 **Subject:** mathAgents is ready to use locally: go ahead. (Today's red CI marks were a GitHub outage, not our code.)
 
 *Draft for Jim to send. Strip this paragraph before sending.*

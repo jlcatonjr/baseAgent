@@ -226,3 +226,16 @@ When baseAgent's pin includes an item, baseAgent removes or shortens its counter
 
 Reply in `references/handoffs/to-mathagents/`, in baseAgent, or with a mathAgents issue or pull request that
 names the LV items it covers.
+
+## Delivery record
+
+- **2026-10-05/06:**
+  - Jim delivered this handoff from his own terminal as mathAgents PR #14 (branch
+    `docs/from-baseagent-lean-version-governance`, commit `7c1eb22`, off `914d433` = v0.2.3).
+  - Agent delivery was HALTed by `@security` (S-2).
+- **Already covered by v0.2.3:**
+  - LV4: `@lean-prover` no longer names v4.34.1;
+  - the documentation half of LV3: `lean_docs` ships, in `_harness_files.py`.
+- **Still open:** LV1, LV2, LV5–LV11, and the vendored rules and per-agent pointer from LV3.
+- **Picked up:** a mathAgents session has started a local branch, `feat/lean-version-governance`, from the handoff
+  commit.
