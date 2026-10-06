@@ -173,7 +173,7 @@ The preflight files v4 adds or changes (`experiments/harness/production_pricing_
 - **The working backstop is the existing halt** on a reported cost above its reservation. A modal surcharge appears in the provider's reported cost, and a cost above the reservation halts the directory as before.
 - **A receipt settled without the provider's cost** (`tokens` or `reservation`) for a model with unreachable tariff components is flagged `cost_unreported_r28`, as in v3. It doesn't halt.
 
-`@security` accepted this residual risk for gemini (2026-10-06T00:01:01Z, R28 modality extension at `2840f8c`): **CONDITIONAL PASS**, on three conditions, all pending:
+`@security` accepted this residual risk for gemini (2026-10-06T00:01:01Z, R28 modality extension at `2840f8c`): **CONDITIONAL PASS**, on three conditions. Status as of 2026-10-06 (`references/security-decisions.log.csv`, the conditions-verification row of that date): c1 and c3 met; c2 open until results are reported (tool: `experiments/harness/reconcile_r28.py`):
 - **c1:** you approve the spending-rule change and re-pin (v14);
 - **c2:** every receipt flagged `cost_unreported_r28` is reconciled against OpenRouter generation stats before results are reported;
 - **c3:** the AC-G3 tag pins the reviewed commit (`2840f8c` or a later reviewed one).
