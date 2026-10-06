@@ -28,7 +28,8 @@
 // Sensitivity (recorded, not gated): for reqhash rows the native leg is rerun with a PERTURBED hash (FNV of the line plus
 // one byte); its END should differ from the wasmtime END, showing END equality discriminates hash functions. The count of
 // rows where it does is summary.reqhashSensitivity; summary.distinctEndsPerRowSet counts distinct ENDs across policies.
-// Gate per row: both legs exit 0, exactly one END line natively, run() returned ok, and the END lines are byte-equal.
+// Gate per row: both legs exit 0, exactly one END line natively, every native reply was written (no stdinError: EPIPE
+// hardening, nativeDirect), run() returned ok, and the END lines are byte-equal.
 // The wasmtime END is read ONLY from the CLI's final invoke-result line (parseInvokeResult); a stdout carrying a second
 // result-shaped line (a guest-forged ok(...)) or any other guest output is a guest-output anomaly, counted as an error
 // (summary.guestOutputAnomalies) and never compared. Test: experiments/battery/test_wasmtime_invoke_parse.mjs.
@@ -87,18 +88,23 @@ export function policyAnswer(policy, line, n) {
 }
 
 // Native leg, direct (no mediation): answer each ASK line with the policy on the line bytes.
-function nativeDirect(cmd, argv, policy) {
+// EPIPE hardening (as runNativeAugmented, native_augmented_host.mjs): a binary that exits before reading its reply makes
+// the write fail asynchronously (EPIPE, or ERR_STREAM_DESTROYED after close). Unlistened, that 'error' is uncaught and
+// kills the whole gate run. It is recorded as out.stdinError (set only when one occurs) and the row is not ranOk.
+export function nativeDirect(cmd, argv, policy) {
   return new Promise((res, rej) => {
     const child = spawn(cmd, [...argv, "--augmented"], { cwd: ROOT, stdio: ["pipe", "pipe", "inherit"] });
     const rl = createInterface({ input: child.stdout });
     const out = { code: null, endLine: null, endLines: 0, asks: 0, invalid: 0 };
+    child.stdin.on("error", (e) => { if (out.stdinError === undefined) out.stdinError = (e && e.code) || String(e); });
     rl.on("line", (line) => {
       if (line.startsWith("ASK ")) {
         out.asks++;
         const v = parseAskLine(line);
         let idx = -1;
         if (v.error) out.invalid++; else idx = policyAnswer(policy, line, v.n);
-        child.stdin.write(idx + "\n");
+        if (child.stdin.writable) child.stdin.write(idx + "\n");   // a closed stdin is reported via 'error' above
+        else if (out.stdinError === undefined) out.stdinError = "stdin-closed";
       } else if (line.startsWith("END ")) { out.endLine = line; out.endLines++; }
     });
     child.on("error", rej);
@@ -219,10 +225,10 @@ async function main() {
               control = { perturbedEnd: c.endLine, differs: c.endLine !== w.ok };
             }
             if (policy === "empty") nativeEmptyEnd = n.endLine;
-            const ranOk = n.code === 0 && n.endLines === 1 && n.invalid === 0 && w.code === 0 && w.ok !== null;
+            const ranOk = n.code === 0 && n.endLines === 1 && n.invalid === 0 && !n.stdinError && w.code === 0 && w.ok !== null;
             const equal = ranOk && w.ok === n.endLine;
             const pass = equal && (!med || (med.code === 0 && med.equal));
-            rows.push({ lang, seam, seed, policy, pass, ranOk, native: { code: n.code, endLine: n.endLine, endLines: n.endLines, asks: n.asks, invalid: n.invalid },
+            rows.push({ lang, seam, seed, policy, pass, ranOk, native: { code: n.code, endLine: n.endLine, endLines: n.endLines, asks: n.asks, invalid: n.invalid, ...(n.stdinError ? { stdinError: n.stdinError } : {}) },
               wasmtime: { code: w.code, endLine: w.ok, err: w.err, parseError: w.parseError, anomaly: w.anomaly, engineMessage: w.engineMessage }, mediated: med, control, ms: w.ms });
             console.log(`${pass ? "PASS" : "FAIL"}  ${lang.padEnd(6)} ${seam.padEnd(10)} seed=${seed} ${policy.padEnd(7)} asks=${n.asks} ${w.ms}ms`
               + (pass ? "" : `  native=${JSON.stringify(n.endLine)} wasmtime=${JSON.stringify(w.ok ?? w.err ?? w.engineMessage ?? w.parseError)}${med && !med.equal ? " MEDIATED-DIFF" : ""}`));

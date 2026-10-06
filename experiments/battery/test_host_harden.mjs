@@ -4,9 +4,11 @@
 // malformed or hostile line must be answered -1 with NO backend call and NO scoring, and be counted in
 // out.malformed; each valid shape the ports emit must still reach the backend. Also unit-checks
 // parseAskLine directly. Section 4: a child that exits before reading its reply (EPIPE) must resolve the run with
-// out.stdinError set, never throw an uncaught 'error' from the host.
+// out.stdinError set, never throw an uncaught 'error' from the host. Section 5: the same hardening in the wasmtime gate's
+// direct native driver (compare_inguest_wasmtime.mjs nativeDirect).
 // Run: node experiments/battery/test_host_harden.mjs
 import { runNativeAugmented, parseAskLine, ASK_MAX_N } from "./native_augmented_host.mjs";
+import { nativeDirect } from "./compare_inguest_wasmtime.mjs";
 
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ok   " + m); } else { fail++; console.log("  FAIL " + m); } };
@@ -95,6 +97,19 @@ try { r4 = await runNativeAugmented(process.execPath, ["-e", dieAfterThree, "--"
 ok(!threw && r4 && r4.asks === 3 && typeof r4.stdinError === "string", `buffered asks after the child died: no crash (asks=${r4 && r4.asks} stdinError=${r4 && r4.stdinError})`);
 ok(r4 && r4.code === 0, "a child that exits 0 but never read its replies is still flagged via stdinError (code 0)");
 ok(!("stdinError" in r) && !("stdinError" in r3), "a clean run carries no stdinError (result shape unchanged)");
+
+console.log("5. EPIPE in compare_inguest_wasmtime.mjs nativeDirect (the wasmtime gate's direct native driver)");
+// The fake closes its stdin (fd 0, the pipe's only read end) before printing ASK, so the driver's reply write fails
+// with EPIPE deterministically. Before the fix that 'error' was unlistened and killed the gate process.
+const closedStdin = `require("fs").closeSync(0); process.stdout.write("ASK 3\\n"); setTimeout(() => { process.stdout.write("END x=1\\n"); process.exit(0); }, 300);`;
+let r5; threw = null;
+try { r5 = await nativeDirect(process.execPath, ["-e", closedStdin, "--"], "last"); } catch (e) { threw = e; }
+ok(!threw && r5, `nativeDirect resolves, no uncaught error (${threw && (threw.code || threw)})`);
+ok(r5 && r5.asks === 1 && r5.code === 0 && r5.endLines === 1, `child exit and END recorded (code=${r5 && r5.code} asks=${r5 && r5.asks} endLines=${r5 && r5.endLines})`);
+ok(r5 && r5.stdinError === "EPIPE", `stdin error classified (stdinError=${r5 && r5.stdinError}); the gate's ranOk requires !stdinError`);
+const echoOnce = `const rl = require("readline").createInterface({ input: process.stdin }); process.stdout.write("ASK 3\\n"); rl.once("line", (l) => { process.stdout.write("END a=" + l + "\\n"); process.exit(0); });`;
+const r5c = await nativeDirect(process.execPath, ["-e", echoOnce, "--"], "last");
+ok(r5c.code === 0 && r5c.endLine === "END a=2" && !("stdinError" in r5c), `a clean direct run carries no stdinError (end=${r5c.endLine})`);
 
 console.log(`\n${fail === 0 ? "PASS" : "FAIL"} — ${pass} ok, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
