@@ -134,6 +134,11 @@ productive-bounded hypotheses as §E.* Then `sumOver (simL3 e) Ω ≤ sumOver (s
   `count_optimality`, lives in wave 4 `ZITCallAuction`, not here.)
 - **Build re-check** is an operator/CI step (`lake exe cache get && lake build`), network-gated and
   not run here; this narration trusts the artifact's audit.
+- **Pin stamp (R6), re-checked 2026-10-06:** `leanprover/lean4:v4.34.1`, Mathlib `d13f23b`.
+  - In the G-KERNEL report on that pin (`toolchain_pin` and `lean_version` both 4.34.1), all 118 declarations of
+    module `AgenticCapital.ZITSinglePair` are proved, and the axioms stay within the envelope above.
+  - Four fingerprints in §G changed with the move, for the `Ω3` Fintype instance path (same set). The trade-count
+    statements and their numbers are unchanged.
 
 ## I. Cross-check against `lean-companion.tex`
 

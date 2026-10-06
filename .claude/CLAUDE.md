@@ -344,17 +344,18 @@ decides departures*.
     and Mathlib versions, and their documentation, from `mathagents run lean_docs`. Add `--online` to pick the
     manual edition that resolves.
   - That command reads the target instance's `lean/lean-toolchain` and `lean/lake-manifest.json`. Today that's
-    v4.32.1 and the Mathlib rev for it.
+    v4.34.1 and Mathlib `d13f23b` (Kevin's D9 decision of 2026-10-06).
   - Never use `latest`, the master-tracking Mathlib docs, or a version recalled from memory. If the toolchain is
     bumped, the documentation follows with no agent edit.
-  - `lean_docs` ships in the pinned v0.2.3. The agents' old hard-coded "v4.34.1" note is gone.
-  - **The full rules** (pin files, checks, a version register):
-    `.github/agents/references/lean-version-governance.reference.md`. Beyond the points above:
+  - **The full rules ship with the harness:** `Projects/AgenticCapital/docs/lean-version-governance.md` (vendored by
+    `mathagents sync`; pin files P1–P4, rules R1–R10). baseAgent's own additions are in
+    `.github/agents/references/lean-version-governance.reference.md`. In short:
     - Look up Mathlib names only in the pinned checkout or the pinned name index.
-    - Cite a G-KERNEL result only if its `toolchain_pin` and `lean_version` both match the pin. An
-      `ELAN_TOOLCHAIN` override can make them differ, and the gate doesn't compare them yet.
+    - G-KERNEL fails when the Lean that ran differs from the pin (since v0.2.4). Still check that a cited
+      report's `toolchain_pin` and `lean_version` match the pin.
     - Stamp the pin on what you write.
     - Never switch or change the toolchain outside an authorised bump.
+    - `mathagents status` shows whether the pin is harness-verified, and `mathagents run lean_pin` checks P1–P4.
     - For each new version, follow `docs/lean-version-update-integration.plan.md`. Background:
       `docs/lean-toolchain-dual-version.report.md`.
 - **The kernel-as-judge override (DD-30) is disabled in baseAgent.** Whatever an agent file says, no agent writes a
@@ -368,8 +369,9 @@ decides departures*.
   - Any collaborator may switch it off on their own machine; that is a supported choice, not a fault.
 - **Instance:** `Projects/AgenticCapital`. The repository-root `mathagents.toml` points at it.
   - Gates: `mathagents run <gate>`. Health: `mathagents doctor`.
-  - **The Lean toolchain stays at v4.32.1** (the pin decision under D9; agents read the pin itself, as in "Paths and
-    versions" above). A bump is Kevin's decision and a separate, reviewed change.
+  - **The Lean toolchain is v4.34.1** since Kevin's D9 decision of 2026-10-06
+    (`Projects/AgenticCapital/integration/kevin-decision-2026-10-06-lean-4.34.1.md`). Agents read the pin itself,
+    as in "Paths and versions" above. A further bump is Kevin's decision and a separate, reviewed change.
 - **Existing results.** Kevin's ZIT theorems get G-KERNEL and G-NAME only. The full dossier pipeline applies to new
   results and to any existing theorems Kevin names.
 - **Rules (from mathAgents' style rules):**

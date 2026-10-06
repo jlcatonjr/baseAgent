@@ -302,3 +302,62 @@ docs track master, so it treats the pinned source as the authority. v0.2.3 also 
   - G-KERNEL PASS: 661 proved, both version fields 4.32.1;
   - `lean_docs` resolves 4.32.1 and Mathlib `520045a`.
 - **Still open upstream:** LV1, LV2, LV5–LV11, and the vendored-rules and per-agent-pointer parts of LV3.
+
+## Addendum, 2026-10-06 (later): the instance moves to Lean v4.34.1
+
+- **The decision.** Kevin decided the timing (D9): Jim relayed it and confirmed it on 2026-10-06
+  (`Projects/AgenticCapital/integration/kevin-decision-2026-10-06-lean-4.34.1.md`). The bump ran as kind C of
+  `docs/lean-version-update-integration.plan.md`, after the mathagents v0.2.5 adoption (kind B, `8c952d4`).
+- **The trial (steps 3.1–3.4).** mathagents-06 ran it on copies only, in its own scratchpad, under harness v0.2.4:
+  - **Build:** OK, with one proof-local patch at `ZITCallAuction.lean:1005`, the fix first found in the 2026-10-04
+    trial.
+  - **G-KERNEL:** 661 of 661 proved on v4.34.1.
+  - **Statement types:** 249 statements on each side, 0 changed, removed or added.
+  - **Drift screen:** finished. 188 constants from the new build's dependencies: 20 changed, 4 unknown
+    (`_sizeOf_inst`), 164 unchanged. The old build's dependencies were extracted too; the union is 190.
+    - Only in the old build: the old `Ω3` instance path (`SimplexCategory`).
+    - Only in the new build: `Fin.fintype` and `PProd`. Both were screened, and neither was flagged.
+  - **The 20 flagged constants were compared by kernel term** (type, plus value or constructor types), after
+    `@adversarial` noted that the first, text-based pass hadn't diffed six of them:
+    - 18 are byte-identical between the two builds;
+    - `of_decide_eq_true` has the same statement, and only its proof changed;
+    - `Bool.not` and `Bool.and` are re-defined through `Bool.rec`. In both builds each is proved pointwise equal to
+      the classic definition, with no axioms, so they denote the same functions.
+  - **No meaning change.** Separately, `Ω3 = Finset.univ` under any `Fintype` instance is kernel-checked in both
+    builds, via `Subsingleton.elim`, with only the three standard axioms.
+- **Step 3.5 (G-FID re-approval) was vacuous.** `Projects/AgenticCapital/reports/dossiers/` holds no dossiers, so no
+  approval existed to re-approve. It is recorded, not skipped.
+- **On the bump branch, under v0.2.5** (`0f8ca7f`, in a scratch environment):
+  - **The pin:** `lean_pin` reports "known and consistent" (P1–P4 all v4.34.1, Mathlib `d13f23b`), and `status`
+    reports "pin v4.34.1: verified".
+  - **Health:** `doctor` PASS.
+  - **G-KERNEL:** PASS, 661 of 661 proved, 0 findings, `toolchain_pin` and `lean_version` both 4.34.1.
+  - **The other gates:** name index 473,806 names; G-NAME and the dossier validator PASS (0 dossiers).
+- **Compared with the v4.32.1 report:**
+  - the same 661 declarations, all proved;
+  - the same axioms: {propext, Classical.choice, Quot.sound};
+  - four `statement_fingerprint` changes: `ZIT.marketL0TradeCount`, `ZIT.marketL3TradeCount`,
+    `ZIT.witnessL0TradeCount` and `ZIT.witnessL3TradeCount`.
+- **Why those fingerprints changed.** All four depend on `ZIT.Ω3 := Finset.univ`. Its `Fintype (Fin (3+1))` instance
+  now resolves to the canonical `Fin.fintype` rather than through Mathlib's `SimplexCategory` instance. `Fintype`
+  is a subsingleton (`Fintype.subsingleton`, `Mathlib/Data/Fintype/Defs.lean:262` under the pin), so the set is the
+  same. The counts are kernel-proved with the same numbers under both versions, which supports this independently.
+  The elaborated statement types alone wouldn't settle it: `pp.all` can't see a definition reached by name, such as
+  `Ω3`. The conclusion rests on the definition-hash check and the drift screen together. Also worth noting: the
+  old instance path ran through `SimplexCategory` by accident of instance search, a fragility the move removes.
+  No G-FID approval keyed to those fingerprints existed.
+- **Charter D9 (vendored) is now out of date.** It still records Kevin's 5 October choice to stay on v4.32.1. It's
+  vendored and carries `<!-- harness-pin -->`, so `doctor` doesn't flag it. It's filed upstream rather than edited
+  here (R9): `references/handoffs/to-mathagents/2026-10-06-charter-d9-after-bump.md`.
+- **The worked example now carries a pin stamp** (`Projects/LeanProofNarration/agent-docs/worked-example-ZITSinglePair.md`,
+  §H). `@lean-informalization` re-checked it at step 4.3:
+  - the four narrated trade counts (10/16, 0/16, 10/16, 3/16) still match their theorems;
+  - all 46 cited names resolve;
+  - nothing needs re-narrating.
+- **Disk.** The v4.34.1 Mathlib packages are about 4.4 GB smaller than v4.32.1's (7.6 GB against 12 GB, measured
+  locally), which helps the hosted CI runner (see PR #24).
+- **Historical texts kept as they are.** These record what was true on v4.32.1 and still say so:
+  - the `*_MANIFEST.md` referee records and `lean/README.md`'s dated referee line;
+  - `Projects/AgenticCapital/docs/lean-companion.tex`;
+  - charter D9 (vendored);
+  - this report's earlier sections.

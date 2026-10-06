@@ -8,7 +8,8 @@ The **Lean sources** in `lean/` are the artifact of record. Every claim in `HARN
 not the prose or the PDF, is the source of truth.
 
 ## Build provenance (pinned)
-- **Toolchain:** pinned in `lean/lean-toolchain` + `lean/lakefile.toml`; **Mathlib v4.32.1**.
+- **Toolchain:** pinned in `lean/lean-toolchain` + `lean/lakefile.toml`; **Lean and Mathlib v4.34.1** (Mathlib `d13f23b`),
+  since Kevin's D9 decision of 2026-10-06. It was v4.32.1 until then; the per-module manifests record their own toolchain.
 - **Axiom envelope:** the accepted proofs sit within `{propext, Classical.choice, Quot.sound}` (two lemmas
   need only `{propext, Quot.sound}`; one is axiom-free). **No `sorry`, no `axiom` declarations, no
   `native_decide`, no `unsafe`.** ("No axiom" means no axiom *declarations* — not axiom-free.)

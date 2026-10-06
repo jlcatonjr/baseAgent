@@ -2,7 +2,8 @@
 
 **For:** anyone setting up baseAgent on a new machine (Jim on the Mac, Kevin, John). It covers both the
 mathAgents proof gates and how to switch them off. **Last checked:** 2026-10-05, on Linux, with mathagents 0.2.1
-and Lean v4.32.1.
+and Lean v4.32.1. That was before the 2026-10-06 move to v4.34.1; see the addendum in
+`docs/lean-toolchain-dual-version.report.md`.
 
 ## 1. What you're setting up, and what's optional
 
@@ -17,7 +18,7 @@ It comes from the private `mathagents` package, pinned in `pyproject.toml` (the 
 
 **The nine pipeline agents are live on Copilot and Claude** (§11), under Jim's signed decision of 2026-10-05. These
 are `@statement-formalizer`, `@lean-prover` and the rest of the dossier pipeline. Goose and Codex copies are
-deferred. For which Lean version they must work to, see `.github/agents/references/lean-version-governance.reference.md`.
+generated (v0.2.5) but not operational; see the mathAgents block in `.claude/CLAUDE.md`. For which Lean version they must work to, see `.github/agents/references/lean-version-governance.reference.md`.
 
 **If you don't want it,** you have two choices:
 - skip the `proofs` extra entirely (§3, step 3);
@@ -25,9 +26,10 @@ deferred. For which Lean version they must work to, see `.github/agents/referenc
 
 Either way, the rest of baseAgent works as before, and so does building the Lean project by hand.
 
-**Don't change the Lean version.** The project is pinned to Lean and Mathlib **v4.32.1**
-(`Projects/AgenticCapital/lean/lean-toolchain`, with the exact Mathlib commit in `lake-manifest.json`). Moving to
-another version is Kevin's decision and a separate, reviewed change.
+**Don't change the Lean version.** The project is pinned to Lean and Mathlib **v4.34.1** since Kevin's decision of
+2026-10-06 (`Projects/AgenticCapital/lean/lean-toolchain`, with the exact Mathlib commit in `lake-manifest.json`).
+Moving to another version is Kevin's decision and a separate, reviewed change
+(`docs/lean-version-update-integration.plan.md`).
 
 ## 2. Prerequisites
 
@@ -35,8 +37,8 @@ another version is Kevin's decision and a separate, reviewed change.
 |---|---|---|
 | Git, and SSH access to baseAgent and, **for the gates**, to the private `jlcatonjr/mathAgents` | the `proofs` extra installs from `git+ssh` | `ssh -T git@github.com` greets you, and `git ls-remote git@github.com:jlcatonjr/mathAgents.git` lists refs |
 | Python **3.11 or later** | baseAgent and mathagents both require it | `python3.11 --version` (macOS's own `python3` is often older) |
-| **elan** (the Lean version manager) | installs Lean v4.32.1 automatically from `lean-toolchain` | `elan --version` |
-| About **11 GB of disk** and a good connection | the v4.32.1 toolchain (about 3 GB) plus Mathlib and its prebuilt cache in `lean/.lake` (about 7.5 GB) | |
+| **elan** (the Lean version manager) | installs the pinned Lean (v4.34.1) automatically from `lean-toolchain` | `elan --version` |
+| About **11 GB of disk** and a good connection | the pinned toolchain (about 3 GB) plus Mathlib and its prebuilt cache in `lean/.lake` (about 7.6 GB at v4.34.1) | |
 
 **About access:**
 - You need mathAgents access and elan only for the gates, or to build the Lean project.
@@ -92,7 +94,7 @@ another version is Kevin's decision and a separate, reviewed change.
 
    ```bash
    cd Projects/AgenticCapital/lean
-   lake exe cache get    # first run: installs Lean v4.32.1 and downloads Mathlib's prebuilt files
+   lake exe cache get    # first run: installs the pinned Lean and downloads Mathlib's prebuilt files
    lake build            # builds AgenticCapital and the (empty) AgenticCapitalWIP library
    cd -
    ```
@@ -178,7 +180,13 @@ mathagents run validate_dossier --base <commit>      # dossiers since <commit> (
 `reports/kernel/` holds generated output and is gitignored. A result counts as **proved** only when its declaration
 is `proved` in the G-KERNEL report.
 
-**Current results (2026-10-05, mathagents v0.2.1, Lean v4.32.1):**
+**Current results (2026-10-06, mathagents v0.2.5, Lean v4.34.1):**
+- G-KERNEL **PASS**: 661 declarations proved, 0 findings, `toolchain_pin` and `lean_version` both 4.34.1; the axioms
+  are within the three standard ones.
+- `lean_pin`: "known and consistent". `status`: "pin v4.34.1: verified". Name index: 473,806 names. G-NAME and the
+  dossier validator: **PASS** (no dossiers yet).
+
+**Earlier results (2026-10-05, mathagents v0.2.1, Lean v4.32.1):**
 - G-KERNEL **PASS**: 661 declarations audited (411 theorems, 238 definitions, 12 structure types); 230 theorems in
   source; proved 661, open 0, failed 0.
 - Since v0.2.1 the report also lists structure types, so citations such as `[Lean: ZIT.Env]` can resolve under
@@ -204,7 +212,7 @@ Expect the same on a fresh machine. Anything else is a finding to report, not a 
 | `Projects/AgenticCapital/references/{schemas/, object-logics.json, prover-engines.json}`, `docs/charter/03-decisions.md`, `docs/kernel-gate.md` | contract files vendored from the harness | **no** (a local edit becomes a sync conflict) |
 | `Projects/AgenticCapital/references/{preferences.toml, axiom-allowlist.json}` | the instance's own settings, seeded once | yes, deliberately |
 | `Projects/AgenticCapital/reports/dossiers/` | dossiers for new results (none yet) | through the pipeline |
-| `Projects/AgenticCapital/lean/` | Kevin's Lean project (v4.32.1), plus the empty `AgenticCapitalWIP` library | Kevin's work; keep the Lean version |
+| `Projects/AgenticCapital/lean/` | Kevin's Lean project (v4.34.1 since 2026-10-06), plus the empty `AgenticCapitalWIP` library | Kevin's work; keep the Lean version |
 | `.claude/CLAUDE.md`, "mathAgents proof pipeline" | rules and on/off routing | yes |
 | `.github/workflows/lean-gates.yml` | CI for the gates; enabled 2026-10-05, advisory | Jim |
 
@@ -250,7 +258,7 @@ Both repositories are private, so CI needs read access to mathAgents:
 | `doctor` reports a lock or harness mismatch | The installed version differs from the one that wrote the lock. Re-run `pip install -e ".[proofs]"`. If the pin changed, follow §10. |
 | `doctor` reports a vendored file "missing or edited" | Restore it with `git checkout -- <file>`. Fix it upstream in mathAgents, never locally. |
 | `lake build` recompiles Mathlib for a long time | The cache wasn't fetched. Run `lake exe cache get` in `Projects/AgenticCapital/lean` first. |
-| A Lean template error in G-KERNEL or the name index | The harness's Lean templates were first verified on v4.34.1, and they passed here on v4.32.1 on 2026-10-05. Report any new error, with its exact Lean message, to mathAgents (a harness fix in a v0.2.x release). Don't patch the harness in baseAgent, and don't bump Lean to work around it. |
+| A Lean template error in G-KERNEL or the name index | The harness's Lean templates were first verified on v4.34.1. They passed here on v4.32.1 (2026-10-05) and on v4.34.1 (2026-10-06). Report any new error, with its exact Lean message, to mathAgents (a harness fix in a v0.2.x release). Don't patch the harness in baseAgent, and don't bump Lean to work around it. |
 
 ## 10. Updating the mathAgents pin (Jim)
 

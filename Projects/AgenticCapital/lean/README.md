@@ -8,7 +8,7 @@ Machine-checked throughout; the Lean sources in this directory are the artifact 
 A Lean 4 / Mathlib port of the ZITAgda single-pair core, verified against your Agda development
 (commit `2ddceef`, which we compiled cleanly under Agda 2.8.0), followed by three strict extensions:
 individual profit accounting, endogenous entry/exit with population theorems, and a concrete
-multi-unit uniform-price call auction. Everything compiles on pinned **Mathlib v4.32.1** with axiom
+multi-unit uniform-price call auction. Everything compiles on pinned **Mathlib v4.34.1** (since 2026-10-06; earlier records below name v4.32.1) with axiom
 envelopes contained in `{propext, Classical.choice, Quot.sound}` (two lemmas need only
 `{propext, Quot.sound}`; one is axiom-free). No `sorry`, no `axiom` declarations, no
 `native_decide`, no `unsafe`.
