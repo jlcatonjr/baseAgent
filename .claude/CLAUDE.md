@@ -339,6 +339,15 @@ decides departures*.
   - Until the pin moves past v0.2.1, `lean_docs` isn't available. Read `Projects/AgenticCapital/lean/lean-toolchain`
     directly, and use `https://lean-lang.org/doc/reference/<version>/`. If that page doesn't exist, use `<X.Y>.0`.
     Ignore `@lean-prover`'s "v4.34.1" note: it describes mathAgents' own repository.
+  - **The full rules** (pin files, checks, a version register):
+    `.github/agents/references/lean-version-governance.reference.md`. Beyond the points above:
+    - Look up Mathlib names only in the pinned checkout or the pinned name index.
+    - Cite a G-KERNEL result only if its `toolchain_pin` and `lean_version` both match the pin. An
+      `ELAN_TOOLCHAIN` override can make them differ, and the gate doesn't compare them yet.
+    - Stamp the pin on what you write.
+    - Never switch or change the toolchain outside an authorised bump.
+    - For each new version, follow `docs/lean-version-update-integration.plan.md`. Background:
+      `docs/lean-toolchain-dual-version.report.md`.
 - **The kernel-as-judge override (DD-30) is disabled in baseAgent.** Whatever an agent file says, no agent writes a
   G-FID approval, a G-AX record (including `references/axiom-allowlist.json`), a waiver or a G-CX verdict, even on
   an in-session directive. Only the operator writes them.
@@ -350,15 +359,8 @@ decides departures*.
   - Any collaborator may switch it off on their own machine; that is a supported choice, not a fault.
 - **Instance:** `Projects/AgenticCapital`. The repository-root `mathagents.toml` points at it.
   - Gates: `mathagents run <gate>`. Health: `mathagents doctor`.
-  - **The Lean toolchain stays at v4.32.1.** A bump is Kevin's decision and a separate, reviewed change.
-  - **Lean version rules:** `.github/agents/references/lean-version-governance.reference.md`.
-    - Read the version from `Projects/AgenticCapital/lean/lean-toolchain` and the Mathlib `rev`, never from prose.
-    - Look up Mathlib only in the pinned copy.
-    - Cite a G-KERNEL result only if its `toolchain_pin` and `lean_version` both match the current pin.
-    - Stamp the pin on what you write.
-    - Never switch or change the toolchain outside an authorised bump.
-    - Background: `docs/lean-toolchain-dual-version.report.md`.
-    - Each new version: `docs/lean-version-update-integration.plan.md`.
+  - **The Lean toolchain stays at v4.32.1** (the pin decision under D9; agents read the pin itself, as in "Paths and
+    versions" above). A bump is Kevin's decision and a separate, reviewed change.
 - **Existing results.** Kevin's ZIT theorems get G-KERNEL and G-NAME only. The full dossier pipeline applies to new
   results and to any existing theorems Kevin names.
 - **Rules (from mathAgents' style rules):**

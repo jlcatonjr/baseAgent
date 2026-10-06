@@ -158,6 +158,12 @@ for baseAgent (§5). The companion reference sets the rules that keep agents on 
 
 This is the version-safe pattern: the agent reads the version from the instance, and the gate checks the result.
 
+**Next upstream step (not yet pinned).** mathAgents' unreleased branches `feat/agent-conformance-lean-version` (where it
+originates) and `feat/researcher-agents` add `mathagents run lean_docs` (`scripts/lean_docs.py`), which resolves the Lean manual and the Mathlib source for the
+instance's pin. Mathlib's online docs track master, so it treats the pinned source as the authority. Until the pin
+includes it, `.claude/CLAUDE.md` ("Paths and versions", merged on `main` as `d89eae2`) gives the manual-URL rule
+by hand.
+
 ## 4. Why moving the instance between versions is a reviewed upgrade
 
 **Lean and Mathlib releases can break proofs and shift meanings**, and the trial showed both risks:

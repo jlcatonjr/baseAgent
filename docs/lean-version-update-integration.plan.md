@@ -6,6 +6,9 @@
 **Rules it applies:** `.github/agents/references/lean-version-governance.reference.md` (R1–R10, P1–P4).
 **Background:** `docs/lean-toolchain-dual-version.report.md`.
 
+**Dispatch:** orchestrator-mediated (`.claude/CLAUDE.md`, "mathAgents proof pipeline"). `@orchestrator` (in
+Claude Code, the top-level session) dispatches every agent step below, and each agent returns to it.
+
 **Who runs what:**
 - **Jim (operator):** every install, sync, bump script and cross-repository command, and every G-FID or G-AX
   decision.
@@ -58,7 +61,10 @@ The work happens upstream, in mathAgents. baseAgent only checks that it has been
   3. **Version-specific messages.** The `sorry`-warning pattern in `proof_integrity.py` still matches the target's
      wording. Check this whenever Lean changes a diagnostic.
   4. **Upgrade tools.** `scripts/toolchain_bump/` has been tested against the target.
-  5. **H6 status.** An H6 item counts as shipped only once it is in the tag baseAgent pins and has been re-rendered
+  5. **`lean_docs` and agent changes.** Check whether the tag ships `mathagents run lean_docs`, and what it
+     changes in the agents' grants (as of 2026-10-05, `feat/agent-conformance-lean-version` drops `agent` from six pipeline agents,
+     and D38 on `feat/researcher-agents` removes `edit`, leaving the orchestrator to write). Plan the reference and the step assignments to match.
+  6. **H6 status.** An H6 item counts as shipped only once it is in the tag baseAgent pins and has been re-rendered
      here. Until "G-KERNEL checks the version that ran" ships, the R5 manual check stays mandatory.
 - **Exit:** a mathAgents tag that verifies the target, or a recorded finding. A finding blocks kind C.
 

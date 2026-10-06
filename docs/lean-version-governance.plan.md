@@ -52,7 +52,7 @@ history rewrite.
 
 ## Steps
 
-Canonical copy: `tmp/by-week/2026-W41/lean-version-governance.steps.csv` (gitignored). This snapshot was taken at commit time. Steps 10 and 11 finish with this commit and its merge.
+Canonical copy: `tmp/by-week/2026-W41/lean-version-governance.steps.csv` (gitignored). This snapshot was taken at the final commit; the merge of PR #16 completes step 11.
 
 ```csv
 step,agent,action,inputs,outputs,status,notes,depends_on
@@ -67,6 +67,7 @@ step,agent,action,inputs,outputs,status,notes,depends_on
 7b,technical-validator; adversarial,Re-audit revised docs and the new integration plan,revised files + docs/lean-version-update-integration.plan.md,findings,done,"round 2: validator 1 ERROR (statement_drift --lean-dir) + 4 IMPRECISE; adversarial 3 HIGH (gates after merge; no G-FID gate; Kevin gate) + 5 MED + 2 LOW; all applied",7
 8,work-summarizer,Append this session to workSummaries/daily/2026-10-05.md,plan + steps,daily summary,done,written before the commit so it merges with the rest,7
 9,conflict-auditor,Close-out consistency check over every changed file,all changed files,verdict,done,"CLEAR; 5 non-blocking items fixed (plan copy step refs; plan 4.5 table vs CSV; kind-C close-out before merge; handoff H4 Goose + pin line) + CLAUDE.md wording",8
-10,security,Clear commit + push + PR merge; log verdict,diff,security-decisions.log.csv row,in_progress,,9
-11,git-operations,Commit; push branch; open PR; merge (merge commit); sync local main,step 10 clearance,PR merged,pending,no force,10
+10,security,Clear commit + push + PR merge; log verdict,diff,security-decisions.log.csv row,done,"CONDITIONAL PASS x2 (d141ef2; reconcile delta), conditions verified, logged",9
+11,git-operations,Commit; push branch; open PR; merge (merge commit); sync local main,step 10 clearance,PR merged,done,"d141ef2 pushed; PR #16; merged with --merge after step 12",10
+12,orchestrator; conflict-auditor; security,"origin/main moved to 4df2942 (d89eae2: orchestrator-mediated routing; Lean docs follow the pin via lean_docs). Merged main into the branch (no rebase); reconciled CLAUDE.md (one Lean block), reference (routing; lean_docs in R4), plan (dispatch; Phase 1 lean_docs/D38 check), report (§3 next upstream step); re-audit + re-clearance",4df2942; d141ef2,merge commit + reconcile commit,done,found after PR #16 opened,11
 ```

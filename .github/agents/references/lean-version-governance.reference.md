@@ -16,6 +16,10 @@
   notes. The nine pipeline agents' files can't point to it until mathAgents renders a pointer (H6). Copilot
   sessions can't see it until `.github/copilot-instructions.md` gains one (report §6, item 3).
 
+- **Routing.** Orchestrator-mediated (`.claude/CLAUDE.md`, "mathAgents proof pipeline"). `@orchestrator` (in
+  Claude Code, the top-level session) dispatches every stage. These rules govern what an agent assumes about the
+  version, not who dispatches it.
+
 **Background:** `docs/lean-toolchain-dual-version.report.md`.
 **Procedure for each new version:** `docs/lean-version-update-integration.plan.md`.
 
@@ -93,8 +97,15 @@ guides, status pages, handoffs, work summaries and your memory of an earlier ses
   - or the name index, `Projects/AgenticCapital/reports/kernel/name-index.txt` (gitignored). Its first line must
     name the same toolchain as P1.
   - Project names (`ZIT.*`): a G-KERNEL report that passes R5.
+  - **Lean documentation:**
+    - `mathagents run lean_docs` (add `--online` to pick the manual edition that resolves), once the pinned
+      mathAgents includes it. As of 2026-10-05 it is only on unreleased mathAgents branches
+      (`feat/agent-conformance-lean-version`, which introduced it, and `feat/researcher-agents`), not in v0.2.1.
+    - Until then, the versioned manual `https://lean-lang.org/doc/reference/<version>/` for the P1 release, or
+      `<X.Y>.0` if that page doesn't exist (`.claude/CLAUDE.md`, "Paths and versions").
 - **Where not to look:**
-  - Online Mathlib documentation, search engines and model memory follow recent Mathlib, not the pin.
+  - The online Mathlib documentation tracks master, and search engines and model memory follow recent Mathlib, not
+    the pin. Never use any of them, or a `latest` manual, for names or behaviour.
   - Names, `@[simp]` sets and lemma forms change between releases. Under v4.34.1, for example,
     `List.getElem_take` became a `@[simp]` lemma with a different form.
 - **A name you can't find** under the pin is "not located", never assumed. Say which pin you searched.
