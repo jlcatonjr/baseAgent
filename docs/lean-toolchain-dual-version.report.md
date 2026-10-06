@@ -158,11 +158,10 @@ for baseAgent (§5). The companion reference sets the rules that keep agents on 
 
 This is the version-safe pattern: the agent reads the version from the instance, and the gate checks the result.
 
-**Next upstream step (not yet pinned).** mathAgents' unreleased branches `feat/agent-conformance-lean-version` (where it
-originates) and `feat/researcher-agents` add `mathagents run lean_docs` (`scripts/lean_docs.py`), which resolves the Lean manual and the Mathlib source for the
-instance's pin. Mathlib's online docs track master, so it treats the pinned source as the authority. Until the pin
-includes it, `.claude/CLAUDE.md` ("Paths and versions", merged on `main` as `d89eae2`) gives the manual-URL rule
-by hand.
+**Upstream step, now pinned (v0.2.3, merged 2026-10-06 as `aef9c6c`).** `mathagents run lean_docs`
+(`scripts/lean_docs.py`) resolves the Lean manual and the Mathlib source for the instance's pin. Mathlib's online
+docs track master, so it treats the pinned source as the authority. v0.2.3 also removed `@lean-prover`'s hard-coded
+"v4.34.1" note (W1).
 
 ## 4. Why moving the instance between versions is a reviewed upgrade
 
@@ -287,3 +286,15 @@ by hand.
   - `python -m pip show mathagents`, in both environments.
 - **Audit:** `@technical-validator`, `@adversarial`, `@conflict-auditor` and `@quality-auditor`, 2026-10-05. Their
   findings are applied in this revision.
+
+## Addendum, 2026-10-06: mathagents v0.2.3 adopted
+
+- **PR #18 merged** (`aef9c6c`), pinning mathagents v0.2.3 (`ba3abd1`, tag `v0.2.3`).
+  - **W1 is closed:** `@lean-prover` no longer names a version.
+  - **`lean_docs` is available.** This covers the documentation half of LV3 and LV4.
+- **Verification was local.** The hosted `lean-gates` job was killed partway through G-KERNEL three times (exit 143,
+  on `main` too), probably by the runner's memory limit. At PR #18's head `f421b80`, in a scratch worktree:
+  - `doctor` PASS;
+  - G-KERNEL PASS: 661 proved, both version fields 4.32.1;
+  - `lean_docs` resolves 4.32.1 and Mathlib `520045a`.
+- **Still open upstream:** LV1, LV2, LV5–LV11, and the vendored-rules and per-agent-pointer parts of LV3.

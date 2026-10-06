@@ -88,7 +88,7 @@ guides, status pages, handoffs, work summaries and your memory of an earlier ses
 - mathAgents' own library is at v4.34.1. Texts about the harness name that version:
   - charter D8, vendored into the instance;
   - mathAgents' upgrade guide, `docs/lean-toolchain-upgrade.md`;
-  - `@lean-prover`'s note about `.claude/skills/tool-lean-4`.
+  - (until v0.2.3) `@lean-prover`'s note about `.claude/skills/tool-lean-4`, now removed upstream.
 - None of them describes the baseAgent instance. For the instance, D9 says "Kevin decides the timing of the
   AgenticCapital upgrade".
 
@@ -223,7 +223,7 @@ elan may download it and write to `~/.elan`, so run it only where installing is 
 | `@fidelity-auditor` | reading a definition as it is in a different release | R1, R4 |
 | `@proof-strategist`, `@logic-articulator` | lemmas that don't exist under the pin | R4, R6 |
 | `@tactic-planner` | tactic or `simp`-set behaviour from another release | R4, R6 |
-| `@lean-prover` | its own note's "v4.34.1" (W1 in the report); a build error that tempts a version switch | R2, R3, R7, R8 |
+| `@lean-prover` | a build error that tempts a version switch (its old "v4.34.1" note, W1, is gone in v0.2.3) | R2, R7, R8 |
 | `@counterexample-hunter` | `decide` or instance behaviour from another release | R1, R7 |
 | `@axiom-auditor` | citing a report or index from another pin; missing a `lean_version` mismatch | R5, R10 |
 | `@engine-advisor` | taking `.machine/profile.json`'s `lean_version` as the pin (see the last table) | R1, R2 |
@@ -236,15 +236,14 @@ Update this register whenever a version's status changes (see the integration pl
 
 | Lean / Mathlib | Harness gates verified | baseAgent instance | Evidence |
 |---|---|---|---|
-| v4.32.1 / `520045a` | yes, mathagents v0.2.1, 2026-10-05; v0.2.3 by CI lean-gates on the pin-bump PR | **pinned (current)** | `latest.json`; startup guide §6 |
+| v4.32.1 / `520045a` | yes: mathagents v0.2.1 (2026-10-05) and v0.2.3 (2026-10-06, locally at PR #18's head `f421b80`; the hosted CI run was killed, exit 143) | **pinned (current)** | `latest.json`; startup guide §6; `references/security-decisions.log.csv` (PR #18 merge rows) |
 | v4.34.1 / `d13f23b` | yes, on mathAgents' own library and on a trial copy of the instance, 2026-10-04 | not adopted; timing is Kevin's (D9) | mathAgents upgrade guide §4 |
 | any other | not verified | — | — |
 
-## Known misleading texts (as of 2026-10-05)
+## Known misleading texts (as of 2026-10-06, mathagents v0.2.3)
 
 | Text | Says | Read it as |
 |---|---|---|
-| `@lean-prover`, Project-Specific Notes | "Lean and Mathlib are pinned at v4.34.1; see `.claude/skills/tool-lean-4` …" | mathAgents' pin. baseAgent is on v4.32.1 and has no such skills. Filed upstream as H6. |
 | Charter D8 (vendored) | "Pin Lean + Mathlib v4.34.1" | the harness's pin; D9 governs the instance |
 | mathAgents `docs/lean-toolchain-upgrade.md` | v4.32.1 → v4.34.1 throughout | a trial on a copy, never applied (handoff H5) |
 | `.machine/profile.json`, `lean_version` | a Lean version | the default toolchain where `probe_machine.py` ran, which sets no directory. Not the pin. Filed as H6. |
