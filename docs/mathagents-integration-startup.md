@@ -2,7 +2,8 @@
 
 **For:** anyone setting up baseAgent on a new machine (Jim on the Mac, Kevin, John). It covers both the
 mathAgents proof gates and how to switch them off. **Last checked:** 2026-10-05, on Linux, with mathagents 0.2.1
-and Lean v4.32.1.
+and Lean v4.32.1. That was before the 2026-10-06 move to v4.34.1; see the addendum in
+`docs/lean-toolchain-dual-version.report.md`.
 
 ## 1. What you're setting up, and what's optional
 
@@ -179,7 +180,13 @@ mathagents run validate_dossier --base <commit>      # dossiers since <commit> (
 `reports/kernel/` holds generated output and is gitignored. A result counts as **proved** only when its declaration
 is `proved` in the G-KERNEL report.
 
-**Current results (2026-10-05, mathagents v0.2.1, Lean v4.32.1):**
+**Current results (2026-10-06, mathagents v0.2.5, Lean v4.34.1):**
+- G-KERNEL **PASS**: 661 declarations proved, 0 findings, `toolchain_pin` and `lean_version` both 4.34.1; the axioms
+  are within the three standard ones.
+- `lean_pin`: "known and consistent". `status`: "pin v4.34.1: verified". Name index: 473,806 names. G-NAME and the
+  dossier validator: **PASS** (no dossiers yet).
+
+**Earlier results (2026-10-05, mathagents v0.2.1, Lean v4.32.1):**
 - G-KERNEL **PASS**: 661 declarations audited (411 theorems, 238 definitions, 12 structure types); 230 theorems in
   source; proved 661, open 0, failed 0.
 - Since v0.2.1 the report also lists structure types, so citations such as `[Lean: ZIT.Env]` can resolve under
