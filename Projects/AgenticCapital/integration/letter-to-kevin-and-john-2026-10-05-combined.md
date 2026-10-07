@@ -1,3 +1,5 @@
+> **Superseded, not sent (Jim, 2026-10-07).** Events overtook this draft: Kevin re-pinned to v14 (PR #22), the instance moved to Lean v4.34.1 (PR #35), and the Experiment 1 correspondence (harness-a12-v5 / v15) continued in the separate Kevin-status thread. Kept as a record only.
+
 **Subject:** `harness-a12-v4` (gemini's R28 fix) and your v14 re-pin are both in `main`: thank you. Next, the v4 screens; spec v3.3 for John; four scoring questions; a note on the proof tools (nothing for you to do)
 
 *Draft for Jim to send. Strip this block before sending.*
