@@ -932,7 +932,9 @@ derivation, dossier text) as text with its target path, and any command as an ar
   handoff to a peer as a recommendation to you. Dispatch the next stage yourself, and pass
   the remaining steps through `@adversarial` and `@conflict-auditor` (Rule 9).
 - **Gates and narration.** Route gate runs to `@axiom-auditor`, which also checks the Stage 8 snapshot's
-  preconditions; you take the snapshot. Stage 7 narration goes to `@lean-informalization`.
+  preconditions; you take the snapshot. Stage 7 narration goes to `@lean-informalization`, which writes nothing: it returns change-proposals (path plus
+  content or diff), and you write them verbatim (only under `Projects/LeanProofNarration/` unless the operator approves another
+  path), then route them to `@technical-validator`.
 - **Lean documentation.** Before Lean work, take the version and documentation from `mathagents run lean_docs`.
   It reads the target instance's toolchain pin (`lean/lean-toolchain`, `lean/lake-manifest.json`). Never use
   `latest`.

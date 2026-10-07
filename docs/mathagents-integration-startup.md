@@ -268,6 +268,12 @@ Both repositories are private, so CI needs read access to mathAgents:
 4. Re-run G-KERNEL.
 5. Commit on a feature branch, under `@security` clearance.
 
+**Before any `mathagents sync` (since 2026-10-07):** run `python3 scripts/lib/agentteams_provenance.py` with the
+agentteams the sync will use first on `PATH` (the `MATHAGENTS_AGENTTEAMS` launcher's directory, if set). It must
+exit 0. It refuses an editable install whose shared checkout is off `origin/main` or has uncommitted sources; a
+VCS-pinned install (for example `agentteams/.venv-ci`) passes. The script is vendored from mathAgents; re-copy it on
+each mathagents pin bump.
+
 ## 11. Governance, and the pipeline agents
 
 **Status (2026-10-06): v0.2.5, researcher agents, on all four surfaces.** Under Jim's signed decision of 2026-10-06,

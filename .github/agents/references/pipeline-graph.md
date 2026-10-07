@@ -49,7 +49,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `format-converter` | domain | No | read, edit, execute |
 | `git-operations` | governance | Yes | read, execute, search |
 | `interpretation-advisor` | unknown | No | read, search, agent |
-| `lean-informalization` | unknown | No | read, search, edit |
+| `lean-informalization` | unknown | No | read, search |
 | `lean-prover` | unknown | No | read, search, execute |
 | `literature-review-expert` | workstream_expert | No | read, search, agent |
 | `logic-articulator` | unknown | No | read, search |
@@ -1004,8 +1004,7 @@ digraph "baseAgent Agent Team" {
       "user_invokable": false,
       "tools": [
         "read",
-        "search",
-        "edit"
+        "search"
       ]
     },
     "lean-prover": {

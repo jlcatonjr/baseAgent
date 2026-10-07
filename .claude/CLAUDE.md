@@ -208,7 +208,9 @@ No project-specific style rules defined.
 `@lean-informalization` — **turns Lean 4 formal developments into faithful, readable mathematics
 (informalization)**. Statement-level only: it narrates *what* is proved and *on what foundations*,
 binding every prose statement to a named, kernel-checked Lean declaration (`[Lean: name]`), under
-faithfulness gates G1–G7; it does not narrate proof internals or run builds.
+faithfulness gates G1–G7; it does not narrate proof internals or run builds. Since 2026-10-06 (operator decision,
+write-policy pilot) it holds no `edit`: it returns narration as change-proposals (path plus content or diff), and
+`@orchestrator` writes them.
 
 - **Runtime files:** `.claude/agents/lean-informalization.md` (Claude) and
   `.github/agents/lean-informalization.agent.md` (canonical copilot). Authoritative long-form
@@ -382,7 +384,11 @@ decides departures*.
     append-only.
   - No agent writes a G-FID approval, a G-AX record or a G-CX verdict.
   - Outputs of non-Lean engines are hints until the kernel re-checks them.
-- **Updating.** Move the pin in `pyproject.toml`, then:
+- **Updating.** First run `python3 scripts/lib/agentteams_provenance.py` with the agentteams that `mathagents sync`
+  will use first on `PATH`: `mathagents sync` prefers `MATHAGENTS_AGENTTEAMS` when it is set, so put that
+  launcher's directory first on `PATH`. It must exit 0. An editable agentteams on a
+  non-main or dirty checkout is refused, because the checkout is shared and other sessions switch its branch; prefer
+  a VCS-pinned install. Then move the pin in `pyproject.toml`, and:
   1. `pip install -e ".[proofs]"`;
   2. `mathagents sync` (review the dry run), then `mathagents sync --write`;
   3. re-run G-KERNEL.
