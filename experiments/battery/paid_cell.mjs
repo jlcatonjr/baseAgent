@@ -147,9 +147,18 @@ try {
     const cmd = cmdIsPath ? resolve(ROOT, reg.cmd) : reg.cmd;
     const pre = reg.pre.map((p) => (p.includes("/") ? resolve(ROOT, p) : p));
     const r = await na.runNativeAugmented(cmd, [...pre, ...(reg.args || []), "--steps", String(TICKS), "--seed", String(SEED)], backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
+    // A failed port run is the row's `error`, so paid_schelling.mjs never counts it done (resume re-runs it), even when
+    // the port accepted picks before failing. Checked in order: the host lost the port's stdin (EPIPE hardening: a
+    // reply never received); the port exited non-zero, or was killed by a signal (code null); the port printed no END
+    // line (no metrics: it never finished). More than one END line after exit 0 is NOT a failure: the metric is the
+    // last END line's and the row keeps its `anomaly.end_lines` flag (below), as before. The check lives here, not in
+    // native_augmented_host.mjs, which the G2 certification reports pin by sha256.
+    const nativeError = r.stdinError ? `host stdin ${r.stdinError} (port exit ${r.code})`
+      : r.code !== 0 ? `native port exit ${r.code}`
+      : !(r.endLines > 0) ? "native port printed no END line" : null;
     result = { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
                accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, endLines: r.endLines,
-               ...(r.stdinError ? { error: `host stdin ${r.stdinError} (port exit ${r.code})` } : {}) };
+               ...(nativeError ? { error: nativeError } : {}) };
   }
 } catch (e) { result = { error: String(e).slice(0, 120) }; }
 
