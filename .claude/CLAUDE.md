@@ -323,6 +323,14 @@ decides departures*.
         researchers' instructions forbid shell, so they can't read files there. Codex stays not operational until
         mathAgents fixes the projection
         (`references/handoffs/to-mathagents/2026-10-07-codex-researchers-cannot-read.md`).
+      - **Confinement bar (Jim, 2026-10-07): it must be enforced, not instruction-only.** mathAgents' check with
+        agentteams `d2b52e3` confirmed that the read fix works. It also showed that Codex child agents inherit the
+        parent session's `workspace-write`, so the nine's refusals were the agents following their instructions,
+        not Codex blocking them.
+        - Codex stays not operational until the sandbox itself refuses a pipeline agent's write. That could come
+          from per-agent sandbox ceilings in Codex, or from moving the orchestrator's writes out of the Codex
+          session.
+        - Leave `--ephemeral` off when re-running the dry run: it breaks custom-agent spawn.
       - Launch Codex sessions **workspace-write with on-request approvals, never full-access or bypass**: each agent's `read-only` is a default, not a ceiling, and spawned agents inherit the session's sandbox.
     - **Goose: blocked.**
       - The orchestrator recipe's `sub_recipes:` list doesn't include the nine; agentteams must regenerate it.
