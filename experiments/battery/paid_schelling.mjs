@@ -324,7 +324,7 @@ function runCell(cell, U) {
     const args = ["experiments/battery/paid_cell.mjs", "--substrate", cell.s, "--model", cell.m,
       "--seed", String(cell.seed), "--ticks", String(TICKS), "--percell", String(PERCELL),
       // live: the child's own ledger is capped at its pool reservation U and bounded per call; stub: unchanged
-      ...(STUB === null ? ["--cap", String(U), "--max-body-bytes", String(MAX_BODY_BYTES)] : ["--cap", String(CAP)]),
+      ...(STUB === null ? ["--live", "--cap", String(U), "--max-body-bytes", String(MAX_BODY_BYTES)] : ["--cap", String(CAP)]),
       "--prompt-mode", PROMPT_MODE, "--seam", SEAM, ...(CAPTURE ? ["--capture"] : []), ...(CONTENTLESS ? ["--contentless"] : []),
       ...(METADATA && STUB === null ? ["--metadata"] : []),
       ...(RUNNER ? ["--runner", RUNNER] : [])];
