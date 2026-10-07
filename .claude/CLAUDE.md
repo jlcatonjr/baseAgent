@@ -317,18 +317,21 @@ decides departures*.
     orchestrator carries the D39 duties below (`@security`, 2026-10-06), and Jim signs that surface's switch-on.
     - **Codex: prepared and signed, not yet operational (2026-10-07).** The duties are in
       `.codex/agents/orchestrator.toml`'s Project-Specific Notes. All nine are `read-only`, with no MCP bindings.
-      - Jim signed the switch-on (CONDITIONAL PASS, pending). It becomes operational only after a dry run shows two
-        things: a spawned pipeline agent's write is refused, and the orchestrator hands off.
+      - Jim signed the switch-on (CONDITIONAL PASS, pending). It becomes operational only once Codex has native per-agent
+        sandbox ceilings (below) and a dry run then shows two things: a spawned pipeline agent's write is refused,
+        and the orchestrator hands off.
       - **The dry run (2026-10-07) passed both,** but found a blocker. Codex has no Read or Search tool, and the
         researchers' instructions forbid shell, so they can't read files there. Codex stays not operational until
-        mathAgents fixes the projection
+        the projection fix (agentteams `d2b52e3`) reaches baseAgent through mathAgents' render and `mathagents sync`
         (`references/handoffs/to-mathagents/2026-10-07-codex-researchers-cannot-read.md`).
       - **Confinement bar (Jim, 2026-10-07): it must be enforced, not instruction-only.** mathAgents' check with
         agentteams `d2b52e3` confirmed that the read fix works. It also showed that Codex child agents inherit the
         parent session's `workspace-write`, so the nine's refusals were the agents following their instructions,
         not Codex blocking them.
-        - Codex stays not operational until the harness itself refuses a pipeline agent's write.
-        - **The enforcement route (Jim, 2026-10-07): a Codex `PreToolUse` hook,** `scripts/codex_confine_hook.py`,
+        - **Codex waits (Jim, 2026-10-07).** It stays not operational until Codex itself supports per-agent sandbox
+          ceilings that spawned agents can't exceed. Re-check on each codex-cli release. The orchestrator's writes
+          are not redesigned, and the surface is not dropped.
+        - **A defence layer is prepared, not relied on (Jim, 2026-10-07): a Codex `PreToolUse` hook,** `scripts/codex_confine_hook.py`,
           launched from `.codex/hooks.json`. It confines only the nine; the root thread (the orchestrator) and other
           subagents pass through. It identifies the calling thread from its transcript's `session_meta`.
           - **For the nine it is an allowlist.** Only the shell is allowed, and only for read-only commands (their
