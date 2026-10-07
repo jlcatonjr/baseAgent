@@ -768,7 +768,9 @@ on-disk declarations), `@reference-manager` (new external citations), and return
 
 ### Routing: mathAgents proof pipeline (Codex surface; prepared, NOT operational)
 
-**Status: not operational.** Jim signed the switch-on (2026-10-07, CONDITIONAL PASS, pending). It holds only after a dry
+**Status: not operational.** A dry run on 2026-10-07 showed that the read/search researchers can't read files on
+Codex: there is no Read or Search tool here, and their instructions forbid shell. That waits on a mathAgents
+projection fix. Jim signed the switch-on (2026-10-07, CONDITIONAL PASS, pending). It holds only after a dry
 run shows two things: a spawned pipeline agent's write is refused, and you can hand off to the nine (`.claude/CLAUDE.md`,
 mathAgents block). Launch Codex sessions **workspace-write with on-request approvals, never full-access or bypass**: each agent's `read-only` is a default, not a ceiling, and spawned agents inherit the session's sandbox. These duties are in place so that the surface's orchestrator carries them
 first (`@security`, 2026-10-06).
