@@ -915,7 +915,7 @@ derivation, dossier text) as text with its target path, and any command as an ar
   - The four that hold `execute` (`@statement-formalizer`, `@lean-prover`, `@counterexample-hunter`,
     `@axiom-auditor`) run checks only. They never author files, even though Bash or shell could; you hold that line.
 - **Surfaces.** Copilot and Claude are operational. The Goose and Codex copies are generated (v0.2.5, scoped,
-  Codex read-only) but **not operational** (Codex: duties prepared in its orchestrator, awaiting Jim's signed switch-on; Goose: blocked on sub_recipes, an exclusive-only launcher and an on-Mac deny test): don't use the pipeline there until that surface's orchestrator carries
+  Codex read-only) but **not operational** (Codex: duties prepared, switch-on signed 2026-10-07 but pending a dry run; Codex sessions must be launched workspace-write with on-request approvals, never full-access or bypass; Goose: blocked on sub_recipes, an exclusive-only launcher and an on-Mac deny test): don't use the pipeline there until that surface's orchestrator carries
   these duties (`@security`, 2026-10-06).
 
 - **They are in this file's `agents:` front matter since 2026-10-07** (gated merge-mode adoption under Jim's
