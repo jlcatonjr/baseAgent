@@ -770,8 +770,13 @@ on-disk declarations), `@reference-manager` (new external citations), and return
 
 **Status: not operational.** A dry run on 2026-10-07 showed that the read/search researchers can't read files on
 Codex: there is no Read or Search tool here, and their instructions forbid shell. That waits on a projection fix (it is in agentteams `d2b52e3`, not yet in baseAgent).
-Jim's bar (2026-10-07): the nine's read-only status must be enforced by the sandbox, not only by instructions. Today,
-spawned agents inherit this session's `workspace-write`. Jim signed the switch-on (2026-10-07, CONDITIONAL PASS, pending). It holds only after a dry
+Jim's bar (2026-10-07): the nine's read-only status must be enforced by the harness, not only by instructions.
+Spawned agents inherit this session's `workspace-write`, so the enforcement is a `PreToolUse` hook
+(`scripts/codex_confine_hook.py`, launched from `.codex/hooks.json` with a sha256 check). For the nine it allows
+only read-only shell commands and each role's own command shapes. It refuses their writes, `apply_patch`, MCP and
+agent tools, and scans any Lean they pipe to Lean. It does not confine you, but it refuses every call, yours included,
+on an unpinned codex-cli or an unidentifiable thread. If `/hooks` doesn't show it as trusted, the nine are not
+confined: don't dispatch them. `build_name_index` is yours to run. Jim signed the switch-on (2026-10-07, CONDITIONAL PASS, pending). It holds only after a dry
 run shows two things: a spawned pipeline agent's write is refused, and you can hand off to the nine (`.claude/CLAUDE.md`,
 mathAgents block). Launch Codex sessions **workspace-write with on-request approvals, never full-access or bypass**: each agent's `read-only` is a default, not a ceiling, and spawned agents inherit the session's sandbox. These duties are in place so that the surface's orchestrator carries them
 first (`@security`, 2026-10-06).

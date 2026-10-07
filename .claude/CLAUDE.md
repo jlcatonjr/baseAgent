@@ -327,9 +327,26 @@ decides departures*.
         agentteams `d2b52e3` confirmed that the read fix works. It also showed that Codex child agents inherit the
         parent session's `workspace-write`, so the nine's refusals were the agents following their instructions,
         not Codex blocking them.
-        - Codex stays not operational until the sandbox itself refuses a pipeline agent's write. That could come
-          from per-agent sandbox ceilings in Codex, or from moving the orchestrator's writes out of the Codex
-          session.
+        - Codex stays not operational until the harness itself refuses a pipeline agent's write.
+        - **The enforcement route (Jim, 2026-10-07): a Codex `PreToolUse` hook,** `scripts/codex_confine_hook.py`,
+          launched from `.codex/hooks.json`. It confines only the nine; the root thread (the orchestrator) and other
+          subagents pass through. It identifies the calling thread from its transcript's `session_meta`.
+          - **For the nine it is an allowlist.** Only the shell is allowed, and only for read-only commands (their
+            writing and program-running options refused) plus each role's D39 argv shapes. File writes, redirection,
+            substitution, `apply_patch`, MCP and agent tools are refused.
+          - **Lean runs code, so it's narrowed further.** A script that runs `lake env lean` may contain only `cat`,
+            `cd`, `mathagents` checks and `lake`, and the hook itself runs `scan_lean_draft` on every heredoc it feeds
+            Lean. `lake build` builds only what the orchestrator wrote. The file-writing gate `build_name_index` is
+            the orchestrator's.
+          - **Fail-closed:** an unidentifiable thread, an unknown `thread_source`, a codex-cli other than the pinned
+            0.160.1, or any hook error refuses the call, the orchestrator's included.
+          - **Integrity:** `hooks.json` checks the script's sha256 before running it. Editing the hook needs a matching
+            `hooks.json` edit, and Jim re-trusting it.
+          - Tests: `tests/test_codex_confine_hook.py`. The live check, `scripts/codex_confine_selftest.sh`, runs in a
+            disposable copy. Re-run it on every codex-cli upgrade; the transcript metadata the hook reads is not a
+            documented Codex interface.
+          - Codex loads project hooks only after Jim trusts the project and then this hook, once, via `/hooks`.
+            Never use `--dangerously-bypass-hook-trust` outside the self-test's disposable copy.
         - Leave `--ephemeral` off when re-running the dry run: it breaks custom-agent spawn.
       - Launch Codex sessions **workspace-write with on-request approvals, never full-access or bypass**: each agent's `read-only` is a default, not a ceiling, and spawned agents inherit the session's sandbox.
     - **Goose: blocked.**
