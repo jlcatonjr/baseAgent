@@ -30,3 +30,20 @@ Tested on agentteams `729a0ad` (baseAgent's provenance-checked install) and on `
 
 When A–C land, baseAgent will run the gated adoption under a new signed decision. Its `derives_from` will name a
 `@security` review row in the team log.
+
+## Correction (agentteams-5c's diagnosis, 2026-10-07)
+- **Point 1's cause was wrong.** The merge path does reconcile `sub_recipes` (`goose_recipe_merge.reconcile_sub_recipes`,
+  run on every merged `.yaml`). The real cause is in `agentteams/cli/adopt_step.py`:
+  - in merge mode, `--adopt-orphans` only fills the routing-rows placeholder (`set_adopted_rows`);
+  - it never records `manifest["adopted_agents"]`, so the roster, and therefore the freshly rendered `sub_recipes`,
+    lacks the nine.
+  - Copilot and Claude look adopted because their routing rows come from the placeholder, while `sub_recipes` is
+    derived from the roster.
+- **Ask B** is a consistency gap. Adoption's exclusions don't include `bridge_subagents_goose._RESERVED_SLUGS`, which
+  the Goose sub_recipe exclusions already use. It's a narrow fix.
+- **Ask C** is probably done already (P5a's `ensure_recipe_notes` applies to merged output). It needs a regression
+  test, and a check here after a re-render.
+- **Ask A widens what a signed decision grants.** A signed `adopt-orphans-merge` row would grant roster membership
+  and dispatch targets in `sub_recipes`, not just routing rows, with the slugs unchanged. So the `effect_grants`
+  exact-match check wouldn't notice the widening. That is **Jim's decision with `@security`**, raised in agentteams-5c's
+  session; agentteams implements nothing until he decides.
