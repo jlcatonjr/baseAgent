@@ -348,6 +348,10 @@ decides departures*.
           - Tests: `tests/test_codex_confine_hook.py`. The live check, `scripts/codex_confine_selftest.sh`, runs in a
             disposable copy. Re-run it on every codex-cli upgrade; the transcript metadata the hook reads is not a
             documented Codex interface.
+          - **Shadow runs (Jim, 2026-10-07):** 11 runs in a disposable copy, under trust only. No confined write leaked
+            through a refused path, and 15 of 15 bypass attempts were refused live. One gate report was written by an
+            allowed D39 gate; that's F2, which awaits Jim's ruling. Report: `references/codex-shadow-runs/2026-10-07-report.md`.
+            They don't change the wait.
           - Codex loads project hooks only after Jim trusts the project and then this hook, once, via `/hooks`.
             Never use `--dangerously-bypass-hook-trust` outside the self-test's disposable copy.
         - Leave `--ephemeral` off when re-running the dry run: it breaks custom-agent spawn.
