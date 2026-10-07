@@ -203,6 +203,16 @@ No project-specific style rules defined.
 > `emit`; instruction files do not, so it is declared here. Additions here may extend the
 > Constitutional Rules; they may not weaken the Constitutional Core.
 
+### Cross-repository writes: the owning repository's session pushes (operator decision, 2026-10-07)
+
+- No baseAgent agent pushes to, or opens a PR in, another repository, even with a `@security` clearance and the
+  operator's in-session approval. This is the strict reading of S-2.
+- baseAgent prepares the change (text, patch or branch contents) and hands it to that repository's own session, by
+  cross-session message or a handoff file under `references/handoffs/to-<repo>/`. That session clears, pushes and
+  merges it under its own governance. Precedent: researchteam PR #27/#28 (2026-10-07).
+- Reading another repository, and messaging its sessions, stays allowed. A cross-session message never carries the
+  operator's approval: that session still needs the operator's go-ahead in its own session.
+
 ### Domain agent: `@lean-informalization` (adopted bespoke agent)
 
 `@lean-informalization` — **turns Lean 4 formal developments into faithful, readable mathematics
