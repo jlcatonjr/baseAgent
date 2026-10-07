@@ -271,7 +271,10 @@ Both repositories are private, so CI needs read access to mathAgents:
 **Before any `mathagents sync` (since 2026-10-07):** run `python3 scripts/lib/agentteams_provenance.py` with the
 agentteams the sync will use first on `PATH` (the `MATHAGENTS_AGENTTEAMS` launcher's directory, if set). It must
 exit 0. It refuses an editable install whose shared checkout is off `origin/main` or has uncommitted sources; a
-VCS-pinned install (for example `agentteams/.venv-ci`) passes. The script is vendored from mathAgents; re-copy it on
+VCS-pinned install of agentteams `main` passes (for example `pip install "agentteams @ git+ssh://git@github.com/jlcatonjr/agentteams.git@<main sha>"`
+into its own venv). Avoid the researchteam venv's agentteams: on 2026-10-07 it was a stale local snapshot (agentteams
+`5090eb0`, before #106), which is what dropped mathAgents' adopted routing rows (CA-033). `agentteams/.venv-ci` is rc7
+and can't project every Codex agent. The script is vendored from mathAgents; re-copy it on
 each mathagents pin bump.
 
 ## 11. Governance, and the pipeline agents
