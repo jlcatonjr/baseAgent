@@ -878,9 +878,8 @@ a claim).
 
 `@lean-informalization` is a **bespoke adopted domain agent** (file at
 `.github/agents/lean-informalization.agent.md`, preserved not regenerated). The toolchain
-recognizes it as adoptable, but it is **not yet in this orchestrator's generated `agents:`/`handoffs:`
-front matter** — that fold-in needs `agentteams --adopt-orphans --overwrite` (operator step,
-currently pending a security-intel refresh); until then route to it per this rule. Route to it any
+recognizes it as adoptable, and since 2026-10-07 it is **in this orchestrator's `agents:` front matter** (gated
+merge-mode adoption under Jim's signed decision; adoption adds no `handoffs:` entries). Route to it per this rule. Route to it any
 request to **read/explain/narrate Lean 4 as mathematics** —
 informalization, Lean→prose, companion notes, "turn the Lean into math I can read." It narrates
 statements + foundations only (not proof internals), binding each statement to a named declaration
@@ -916,14 +915,12 @@ derivation, dossier text) as text with its target path, and any command as an ar
   - The four that hold `execute` (`@statement-formalizer`, `@lean-prover`, `@counterexample-hunter`,
     `@axiom-auditor`) run checks only. They never author files, even though Bash or shell could; you hold that line.
 - **Surfaces.** Copilot and Claude are operational. The Goose and Codex copies are generated (v0.2.5, scoped,
-  Codex read-only) but **not operational**: don't use the pipeline there until that surface's orchestrator carries
+  Codex read-only) but **not operational** (Codex: duties prepared in its orchestrator, awaiting Jim's signed switch-on; Goose: blocked on sub_recipes, an exclusive-only launcher and an on-Mac deny test): don't use the pipeline there until that surface's orchestrator carries
   these duties (`@security`, 2026-10-06).
 
-- **They are not yet in this file's generated `agents:` front matter.** (Adoption adds no `handoffs:` entries.) The fold-in
-  (`agentteams --adopt-orphans --overwrite`, 1.0.0rc8) widens your grant, so it waits for a signed `@security`
-  decision. Until then, the nine are `user-invocable: false` and not on your list, so you can't dispatch them on
-  Copilot. Do pipeline stages on the Claude surface, where the top-level session holds this role, or ask the
-  operator for the fold-in. Never start the pipeline at a stage agent.
+- **They are in this file's `agents:` front matter since 2026-10-07** (gated merge-mode adoption under Jim's
+  Ed25519-signed decision; adoption adds no `handoffs:` entries), so you can dispatch them on Copilot. They stay
+  `user-invocable: false`: never start the pipeline at a stage agent; every stage goes through you.
 - **One stage at a time.** Before dispatching stage N on a dossier, run `mathagents status` and
   `mathagents run validate_dossier --require-stage <slug> N`. Dispatch the stage's agent, and take the result
   back yourself.

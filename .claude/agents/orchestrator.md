@@ -529,7 +529,7 @@ returning a recommendation to you.
   - The four that hold `execute` (`@statement-formalizer`, `@lean-prover`, `@counterexample-hunter`,
     `@axiom-auditor`) run checks only. They never author files, even though Bash could; you hold that line.
 - **Surfaces.** Copilot and Claude are operational. The Goose and Codex copies are generated (v0.2.5, scoped,
-  Codex read-only) but **not operational**: don't use the pipeline there until that surface's orchestrator carries
+  Codex read-only) but **not operational** (Codex: duties prepared in its orchestrator, awaiting Jim's signed switch-on; Goose: blocked on sub_recipes, an exclusive-only launcher and an on-Mac deny test): don't use the pipeline there until that surface's orchestrator carries
   these duties (`@security`, 2026-10-06).
 - **One stage at a time.** Before stage N on a dossier, run `mathagents status` and
   `mathagents run validate_dossier --require-stage <slug> N`. Spawn that stage's subagent, and take its result
@@ -544,5 +544,6 @@ returning a recommendation to you.
 - **Human decisions.** No agent writes a G-FID approval, a G-AX record or a G-CX verdict. DD-30 is disabled here.
 - **No team without you.** That includes a Claude Code agent team. If the pipeline agents are used anywhere
   without an orchestrator, instantiate an agentteams team there first. Never run them orchestrator-less.
-- The fold-in to the generated roster waits for a signed `@security` decision. See `.claude/CLAUDE.md`
-  (mathAgents block) and `references/handoffs/to-mathagents/2026-10-05-orchestrator-mediation.md`.
+- **Roster fold-in: done (2026-10-07).** The nine and the four bespoke agents are in the orchestrator's `agents:`
+  list (gated merge-mode adoption under Jim's Ed25519-signed decision). See `.claude/CLAUDE.md` (mathAgents block)
+  and `references/handoffs/to-mathagents/2026-10-05-orchestrator-mediation.md`.

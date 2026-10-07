@@ -766,6 +766,46 @@ on-disk declarations), `@reference-manager` (new external citations), and return
 `@orchestrator` for the Rule 8 close-out. Reference application + worked example live in
 `Projects/LeanProofNarration/`.
 
+### Routing: mathAgents proof pipeline (Codex surface; prepared, NOT operational)
+
+**Status: not operational.** Don't run the pipeline on Codex until Jim signs the switch-on decision for this surface
+(`.claude/CLAUDE.md`, mathAgents block). These duties are in place so that the surface's orchestrator carries them
+first (`@security`, 2026-10-06).
+
+The nine mathAgents pipeline agents are `statement-formalizer`, `fidelity-auditor`, `proof-strategist`,
+`logic-articulator`, `tactic-planner`, `lean-prover`, `counterexample-hunter`, `axiom-auditor` and `engine-advisor`.
+- **Their files** (`.codex/agents/<name>.toml`) are rendered and locked by `mathagents sync --write`. Never hand-edit
+  them.
+- **On Codex all nine are `read-only`.** There are no `codex_workspace_write` opt-ins (Jim, 2026-10-06), and no MCP
+  servers are wired to them; that stays on hold until agentteams' per-agent grant interface lands.
+- **They are researchers (D39):** none holds `edit`, and only you write. Each returns its artifact as text with its
+  target path, and any command as an argv list. A "hand-off" to a peer is a recommendation to you, never a direct
+  dispatch.
+
+**Your duties (orchestration, not domain work):**
+- **Scan every Lean draft first.** Run `mathagents run scan_lean_draft` on every returned Lean draft before you write
+  it or pipe it to Lean. A refused draft goes back to its agent; never write it.
+- **Write verbatim** to the returned path. Then let the stage's agent or `axiom-auditor` check it (`git diff`, the
+  gates).
+- **Run returned commands only if they are on that agent's own command list,** as argv, never through a shell
+  string. The record-writing commands (`log_counterexample add|witness`, `snapshot_kernel`) are yours to run.
+- **Give researchers their run context.** Every dispatch to a researcher without `execute` includes the output of
+  `mathagents status` and `mathagents run lean_docs`.
+- **Re-validate after every write.** Run `mathagents run validate_dossier <slug>` (with `--require-fid` once G-FID is
+  recorded) before dispatching the next stage. Send a failure back to the agent that wrote it.
+- **One stage at a time.** Before stage N, run `mathagents status` and
+  `mathagents run validate_dossier --require-stage <slug> N`.
+- **Re-check names too.** Run `check_lean_bindings` once a name index exists.
+- **Problem cards use exact registry ids** (`Object logic: classical-hol`, `Engine: lean-builtin`, `Domain:` one of
+  the prover-engines schema's `suited_domains`); the validator rejects prose values.
+- **Gates and narration.** Route gate runs to `axiom-auditor`, which also checks the Stage 8 snapshot's
+  preconditions; you take the snapshot. Stage 7 narration goes to `lean-informalization`, which returns
+  change-proposals that you write verbatim, then route to `technical-validator`.
+- **Lean version and documentation:** take them from `mathagents run lean_docs`, which reads the instance's pin.
+  Never use `latest`. The rules are in `Projects/AgenticCapital/docs/lean-version-governance.md`.
+- **Human decisions:** no agent writes a G-FID approval, a G-AX record or a G-CX verdict. DD-30 is disabled here.
+- **No team without you.** Never run the nine without this orchestrator.
+
 <!-- AGENTTEAMS:BEGIN codex_translation v=1 -->
 ## Codex Runtime Notes
 
