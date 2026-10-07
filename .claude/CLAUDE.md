@@ -315,8 +315,12 @@ decides departures*.
     `read-only` for all nine. Never derive them by hand: a second writer makes them conflict.
   - **Goose and Codex are generated but not operational.** Don't use the pipeline there until that surface's
     orchestrator carries the D39 duties below (`@security`, 2026-10-06), and Jim signs that surface's switch-on.
-    - **Codex: prepared (2026-10-07).** The duties are in `.codex/agents/orchestrator.toml`'s Project-Specific Notes.
-      All nine are `read-only`, with no MCP bindings. It waits for Jim's signed switch-on.
+    - **Codex: prepared and signed, not yet operational (2026-10-07).** The duties are in
+      `.codex/agents/orchestrator.toml`'s Project-Specific Notes. All nine are `read-only`, with no MCP bindings.
+      - Jim signed the switch-on (CONDITIONAL PASS, pending). It becomes operational only after a dry run shows two
+        things: a spawned pipeline agent's write is refused, and the orchestrator hands off. The Codex CLI isn't
+        installed on the Mac yet.
+      - Launch Codex sessions **workspace-write with on-request approvals, never full-access or bypass**: each agent's `read-only` is a default, not a ceiling, and spawned agents inherit the session's sandbox.
     - **Goose: blocked.**
       - The orchestrator recipe's `sub_recipes:` list doesn't include the nine; agentteams must regenerate it.
       - Its notes region has no D39 duties yet.
