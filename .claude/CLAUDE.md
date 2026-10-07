@@ -304,8 +304,16 @@ decides departures*.
     (`[agents] surfaces = ["claude", "goose", "codex"]`, under Jim's signed decision of 2026-10-06). Codex is
     `read-only` for all nine. Never derive them by hand: a second writer makes them conflict.
   - **Goose and Codex are generated but not operational.** Don't use the pipeline there until that surface's
-    orchestrator carries the D39 duties below (`@security`, 2026-10-06). The Goose orchestrator has no notes
-    region yet.
+    orchestrator carries the D39 duties below (`@security`, 2026-10-06), and Jim signs that surface's switch-on.
+    - **Codex: prepared (2026-10-07).** The duties are in `.codex/agents/orchestrator.toml`'s Project-Specific Notes.
+      All nine are `read-only`, with no MCP bindings. It waits for Jim's signed switch-on.
+    - **Goose: blocked.**
+      - The orchestrator recipe's `sub_recipes:` list doesn't include the nine; agentteams must regenerate it.
+      - Its notes region has no D39 duties yet.
+      - The `exclusive` requirement still needs a Goose-only launcher wrapper (Jim, 2026-10-07), with an on-Mac deny
+        test before enforcement is claimed.
+    - **MCP wiring** for non-orchestrator agents stays on hold until agentteams' per-agent grant interface lands
+      (Jim, 2026-10-07).
     - **Even then** (Jim, 2026-10-06): Codex has no `codex_workspace_write` opt-ins, so all nine stay `read-only`.
       Goose runs only under the `exclusive` OS sandbox profile, a requirement rather than advice, until
       agentteams_readfs ships, because Goose's `tree` and `shell` reach outside the workspace even with `analyze` off.
@@ -325,7 +333,8 @@ decides departures*.
     Since v0.2.6 it also passes `status` and `lean_docs` output to researchers without `execute`, and re-validates the
     dossier after every write, before the next stage.
 
-    The duties are in the orchestrator's Project-Specific Notes, on Copilot and Claude.
+    The duties are in the orchestrator's Project-Specific Notes, on Copilot and Claude, and (prepared, not yet
+    operational) on Codex.
     - Any team that uses one of the nine includes `@orchestrator`. That covers a Copilot handoff chain, a
       Claude Code session or agent team, and a future Goose or Codex copy. A Claude Code subagent can't spawn
       subagents, so a dispatched `@orchestrator` couldn't run any stage. In Claude Code, the top-level session
