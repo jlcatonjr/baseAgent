@@ -25,7 +25,8 @@
 // exit 2, before any backend exists).
 // Zero-spend dry run: BATTERY_STUB_BACKEND=empty|last|hash (stub_backend.mjs) replaces the OpenRouter backend
 // entirely (no backend constructed, no key, no network); refused when any OpenRouter env var is set; rows carry
-// `stub_backend`.
+// `stub_backend`. A live cell needs --live (paid_schelling.mjs passes it); with neither, or with an unknown flag (e.g.
+// --stub), the cell is refused before any backend exists.
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { makeLedger, makeBackend, BATTERY_MODELS, maxCallReserveUSD } from "./openrouter_backend.mjs";
@@ -38,6 +39,22 @@ import { observeDiagnostics } from "./cell_diagnostics.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
+// Fail-closed argv (incident 2026-10-06: `--stub hash` was silently ignored and the cell went live). Every argument must
+// be a known flag, checked before any backend, key read or network; and a live (non-stub) cell needs an explicit --live,
+// which paid_schelling.mjs passes. A refusal is a zero-spend JSON row and exit 2, like the refusals below.
+const VALUE_FLAGS = new Set(["substrate", "model", "seed", "ticks", "percell", "cap", "seam", "strategy", "runner",
+  "wasmtime-timeout", "max-body-bytes", "provider", "prompt-mode"]);
+const BOOL_FLAGS = new Set(["temperature-null", "metadata", "capture", "contentless", "live"]);
+const refuseArgs = (msg) => { console.log(JSON.stringify({ error: msg, calls: 0, cost: 0, unsettled: 0 })); process.exit(2); };
+let LIVE = false;   // set only by a --live in flag position, never by a flag's value
+for (let i = 2; i < process.argv.length; i++) {
+  const a = process.argv[i], k = a.startsWith("--") ? a.slice(2) : null;
+  if (k === "stub") refuseArgs("--stub is not a paid_cell.mjs flag: a stub cell is BATTERY_STUB_BACKEND=empty|last|hash (paid_schelling.mjs takes --stub)");
+  if (k !== null && BOOL_FLAGS.has(k)) { if (k === "live") LIVE = true; continue; }
+  const v = process.argv[i + 1];
+  if (k !== null && VALUE_FLAGS.has(k) && v !== undefined && !v.startsWith("--")) { i++; continue; }
+  refuseArgs(`unknown or incomplete argument ${JSON.stringify(a)}`);
+}
 const flag = (k, d) => { const i = process.argv.indexOf("--" + k); return i > -1 ? process.argv[i + 1] : d; };
 const SUB = flag("substrate"), MODELKEY = flag("model"), SEED = +flag("seed", 0);
 const TICKS = +flag("ticks", 40), PERCELL = +flag("percell", 400), CAP = +flag("cap", 30);
@@ -47,6 +64,8 @@ const STRATEGY = flag("strategy", "ZI-C"); // cda only
 let STUB = null;
 try { STUB = stubModeFromEnv(); }
 catch (e) { console.log(JSON.stringify({ substrate: SUB ?? null, seam: SEAM, error: String(e.message), calls: 0, cost: 0, unsettled: 0 })); process.exit(2); }
+if (STUB === null && !LIVE) refuseArgs("a live cell needs --live (paid_schelling.mjs passes it); for a zero-spend cell set BATTERY_STUB_BACKEND=empty|last|hash");
+if (STUB !== null && LIVE) refuseArgs(`--live with BATTERY_STUB_BACKEND=${STUB}: choose one`);
 // P0-NAMES: canonical key, kind and the legacy dispatch key (an actuator's new name runs its old key's path).
 const RES = SUB ? resolveSubstrate(SUB) : null;
 const KIND = RES ? RES.kind : null;
@@ -264,7 +283,9 @@ async function runCmd(spec) {
   const r = await na.runNativeAugmented(bin, argv, backend, { promptMode: PROMPT_MODE, capture: CAPTURE, contentless: CONTENTLESS });
   return { metric: primaryMetric(r.metrics), calls: r.asks, accepted: r.accepted, captures: r.captures,
            accN: r.accN, agree: r.agree, chanceSum: r.chanceSum, exitCode: r.code, endLines: r.endLines,
-           ...(r.code !== 0 || r.stdinError ? { error: `wasm-cmd exit ${r.code}${r.stdinError ? `; host stdin ${r.stdinError}` : ""}` } : {}) };
+           // a clean exit with no END line (no metrics: the module never finished) is a failure too (PR #43 follow-up)
+           ...(r.code !== 0 || r.stdinError ? { error: `wasm-cmd exit ${r.code}${r.stdinError ? `; host stdin ${r.stdinError}` : ""}` }
+             : !(r.endLines > 0) ? { error: "wasm-cmd module printed no END line" } : {}) };
 }
 
 // --- wasm-inguest (model-guest component via inguest_cell.mjs; P0-HOST) ------------------------------------------------

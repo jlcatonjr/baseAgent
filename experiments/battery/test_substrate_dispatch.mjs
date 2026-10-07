@@ -632,6 +632,32 @@ esac
     ok(replanned === "0,1,4", `resume re-plans exactly the failed native cells (seeds ${replanned}; expected 0,1,4)`);
   }
 
+  // ---- 15. fail-closed argv (incident 2026-10-06: an ignored --stub flag went live) -----------------------------------
+  // Every refusal is exit 2 with a zero-spend row, before any backend exists; the tripwire below checks no curl ran.
+  {
+    const live = { BATTERY_STUB_BACKEND: "" };   // stubModeFromEnv: "" = no stub
+    const base = ["--substrate", "c-native", "--seam", "zi", "--seed", "1", "--ticks", "5"];
+    const refused = (r, re) => r.status === 2 && r.row && re.test(r.row.error) && r.row.cost === 0 && r.row.calls === 0;
+    let r15 = cell([...base, "--stub", "hash"], live);
+    ok(refused(r15, /--stub is not a paid_cell\.mjs flag.*BATTERY_STUB_BACKEND/), `--stub (no stub env) refused, never live (${r15.row && r15.row.error})`);
+    r15 = cell([...base, "--stub", "hash"]);
+    ok(refused(r15, /--stub is not a paid_cell\.mjs flag/), "--stub refused under a stub env too");
+    r15 = cell([...base, "--bogus"]);
+    ok(refused(r15, /unknown or incomplete argument "--bogus"/), "an unknown flag is refused");
+    r15 = cell([...base, "stray"]);
+    ok(refused(r15, /unknown or incomplete argument "stray"/), "a stray positional argument is refused");
+    r15 = cell([...base, "--cap"]);
+    ok(refused(r15, /unknown or incomplete argument "--cap"/), "a value flag with no value is refused");
+    r15 = cell([...base, "--model", "--live"], live);
+    ok(refused(r15, /unknown or incomplete argument "--model"/), "a flag as another flag's value is refused (--model --live never opts in)");
+    r15 = cell(base, live);
+    ok(refused(r15, /a live cell needs --live/), "no stub and no --live: refused");
+    r15 = cell([...base, "--live"]);
+    ok(refused(r15, /--live with BATTERY_STUB_BACKEND=hash: choose one/), "--live with a stub env: refused");
+    r15 = cell([...base, "--metadata", "--capture", "--prompt-mode", "rich"]);
+    ok(r15.status === 0 && r15.row && r15.row.error === null && r15.row.stub_backend === "hash", "known flags under a stub env still run");
+  }
+
   // ---- 6. tripwire ----------------------------------------------------------------------------------------------------
   ok(!existsSync(MARK), "tripwire: curl never invoked");
 } finally {
