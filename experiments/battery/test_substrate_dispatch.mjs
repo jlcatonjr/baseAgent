@@ -41,6 +41,10 @@
 //      .env-first key read, env only with BATTERY_ALLOW_ENV_KEY=1 (A7, on a temp copy with dummy keys); a no-usage
 //      response is booked unsettled; --cell-timeout <= 24 h; the lock precedes the runs.jsonl read; a forced pool
 //      throw kills + charges running cells and exits 1; a failed append halts, writes the fallback file, exits 1.
+//  14. a native port that fails is the row's `error` (paid_cell.mjs native branch; a fake julia-native port on PATH): a
+//      non-zero exit or a signal after an accepted pick, or exit 0 with no END line; exit 0 with one END line is clean,
+//      and with two END lines keeps the anomaly flag with no error; the row fields are unchanged; resume re-plans
+//      exactly the failed cells.
 // Usage: node experiments/battery/test_substrate_dispatch.mjs [--seams schelling,sugarscape,zi] [--no-wasmtime]
 // Exit 0 all pass, 1 any failure.
 import { spawnSync, execFileSync, spawn } from "node:child_process";
@@ -580,6 +584,52 @@ try {
       && fbRows.length === 1 && fbRows[0].charged_upper_bound === +U10.toFixed(8) && fbRows[0].runs_jsonl_write_error,
       `failed append: halted as a write failure, charge in the fallback file, exit 1 (status ${r.status}, ${fbRows.length} fallback rows)`);
     chmodSync(join(WD, "runs.jsonl"), 0o644);
+  }
+
+  // ---- 14. native port failure is the row's error (paid_cell.mjs native branch) ---------------------------------------
+  // A fake `julia` first on PATH stands in for the julia-native port (registry cmd "julia"): it sends one ASK, reads the
+  // reply (the stub's pick is accepted), then ends per FAKE_PORT_MODE. Zero spend: stub backend, tripwire curl.
+  {
+    const FB = join(TRIP, "fakeport-bin");
+    mkdirSync(FB, { recursive: true });
+    writeFileSync(join(FB, "julia"), `#!/bin/sh
+echo "ASK 3"
+read reply
+case "$FAKE_PORT_MODE" in
+  crash)  echo "END segregation=0.5"; exit 3 ;;
+  noend)  exit 0 ;;
+  clean)  echo "END segregation=0.5"; exit 0 ;;
+  twoend) echo "END segregation=0.1"; echo "END segregation=0.5"; exit 0 ;;
+  signal) kill -9 $$ ;;
+esac
+`);
+    chmodSync(join(FB, "julia"), 0o755);
+    const fake = (mode, seed) => cell(["--substrate", "julia-native", "--seam", "schelling", "--seed", String(seed), "--ticks", "5"],
+      { PATH: `${FB}:${TRIP}:${process.env.PATH}`, FAKE_PORT_MODE: mode });
+    const rows14 = {};
+    for (const [mode, seed] of [["crash", 0], ["noend", 1], ["clean", 2], ["twoend", 3], ["signal", 4]]) rows14[mode] = fake(mode, seed);
+    const { crash, noend, clean, twoend, signal } = rows14;
+    ok(Object.values(rows14).every((x) => x.status === 0 && x.row), "native: every fake-port cell exits 0 with a row (a failed port is a row error, not a paid_cell crash)");
+    ok(crash.row && crash.row.accepted === 1 && crash.row.error === "native port exit 3" && crash.row.metric === 0.5,
+      `native: exit 3 after an accepted pick -> error (accepted=${crash.row && crash.row.accepted} error=${crash.row && crash.row.error})`);
+    ok(signal.row && signal.row.accepted === 1 && signal.row.error === "native port exit null", `native: killed by a signal -> error (${signal.row && signal.row.error})`);
+    ok(noend.row && noend.row.accepted === 1 && noend.row.error === "native port printed no END line" && noend.row.metric === null,
+      `native: exit 0 with no END line -> error (${noend.row && noend.row.error})`);
+    ok(clean.row && clean.row.accepted === 1 && clean.row.error === null && clean.row.metric === 0.5 && !("anomaly" in clean.row)
+      && !("exit_code" in clean.row), "native: exit 0 with one END line -> no error, no anomaly, row schema unchanged");
+    ok(twoend.row && twoend.row.error === null && twoend.row.metric === 0.5 && twoend.row.anomaly && twoend.row.anomaly.end_lines === 2,
+      `native: exit 0 with two END lines -> no error, anomaly kept, metric from the last (${JSON.stringify(twoend.row && twoend.row.anomaly)})`);
+    ok(JSON.stringify(Object.keys(crash.row || {})) === JSON.stringify(Object.keys(clean.row || {})), "native: an error row has the same fields as a clean row");
+    // Resume (paid_schelling.mjs): the same rows as live rows (stub stamps removed) -> only the failed cells are re-planned.
+    const RD = join(TRIP, "pool-native-exit");
+    mkdirSync(RD, { recursive: true });
+    writeFileSync(join(RD, "runs.jsonl"), Object.values(rows14).map(({ row }) => {
+      const x = { ...row }; delete x.stub_backend; delete x.stub_prompt; return JSON.stringify(x); }).join("\n") + "\n");
+    const rp = spawnSync(process.execPath, [resolve(HERE, "paid_schelling.mjs"), "--out", RD, "--substrates", "julia-native", "--models", "mistral-nemo",
+      "--seeds", "5", "--plan-only"], { cwd: ROOT, env: noStubEnv, encoding: "utf8" });
+    let plan14 = null; try { plan14 = JSON.parse(rp.stdout.trim()); } catch {}
+    const replanned = plan14 ? plan14.cells.map((c) => c.seed).sort((a, b) => a - b).join(",") : null;
+    ok(replanned === "0,1,4", `resume re-plans exactly the failed native cells (seeds ${replanned}; expected 0,1,4)`);
   }
 
   // ---- 6. tripwire ----------------------------------------------------------------------------------------------------
