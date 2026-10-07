@@ -389,7 +389,11 @@ decides departures*.
     append-only.
   - No agent writes a G-FID approval, a G-AX record or a G-CX verdict.
   - Outputs of non-Lean engines are hints until the kernel re-checks them.
-- **Updating.** Move the pin in `pyproject.toml`, then:
+- **Updating.** First run `python3 scripts/lib/agentteams_provenance.py` with the agentteams that `mathagents sync`
+  will use first on `PATH`: `mathagents sync` prefers `MATHAGENTS_AGENTTEAMS` when it is set, so put that
+  launcher's directory first on `PATH`. It must exit 0. An editable agentteams on a
+  non-main or dirty checkout is refused, because the checkout is shared and other sessions switch its branch; prefer
+  a VCS-pinned install. Then move the pin in `pyproject.toml`, and:
   1. `pip install -e ".[proofs]"`;
   2. `mathagents sync` (review the dry run), then `mathagents sync --write`;
   3. re-run G-KERNEL.
