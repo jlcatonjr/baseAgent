@@ -295,7 +295,7 @@ decides departures*.
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to commit `0f8ca7f`, tagged `v0.2.5`). It provides the Lean gates
+  extra in `pyproject.toml`, pinned to commit `6d784e9`, tagged `v0.2.6`). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
 - **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
@@ -326,6 +326,9 @@ decides departures*.
     - it writes returned artifacts verbatim to their paths;
     - it runs returned commands only from that agent's own list, as argv. That includes the record-writing ones
       (`log_counterexample add|witness`, `snapshot_kernel`).
+
+    Since v0.2.6 it also passes `status` and `lean_docs` output to researchers without `execute`, and re-validates the
+    dossier after every write, before the next stage.
 
     The duties are in the orchestrator's Project-Specific Notes, on Copilot and Claude.
     - Any team that uses one of the nine includes `@orchestrator`. That covers a Copilot handoff chain, a

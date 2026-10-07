@@ -518,6 +518,14 @@ returning a recommendation to you.
     the gates).
   - **Run returned commands only if they are on that agent's own command list,** as argv, never through a shell
     string. The record-writing commands (`log_counterexample add|witness`, `snapshot_kernel`) are yours to run.
+  - **Give researchers their run context (v0.2.6).** Every dispatch to a researcher without `execute`
+    (`@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@engine-advisor`) includes
+    the output of `mathagents status` and `mathagents run lean_docs`.
+  - **Re-validate after every write (v0.2.6).** After writing a returned dossier artifact, run
+    `mathagents run validate_dossier <slug>` (with `--require-fid` once G-FID is recorded), and `check_lean_bindings`
+    once a name index exists, before dispatching the next stage. Send any failure back to the agent that wrote it.
+  - **Problem cards use exact registry ids** (`Object logic: classical-hol`, `Engine: lean-builtin`, `Domain:` one of
+    the prover-engines schema's `suited_domains`); the validator rejects prose values.
   - The four that hold `execute` (`@statement-formalizer`, `@lean-prover`, `@counterexample-hunter`,
     `@axiom-auditor`) run checks only. They never author files, even though Bash could; you hold that line.
 - **Surfaces.** Copilot and Claude are operational. The Goose and Codex copies are generated (v0.2.5, scoped,
