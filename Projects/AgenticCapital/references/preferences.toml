@@ -92,6 +92,7 @@ decision = "D6"
 #            explicit in-session extension (D26)
 #   "never"  no: every statement and verdict needs the human; the validator rejects any waiver record
 [fidelity.kernel_as_judge]
-choice = "offer"
-alternatives = ["never"]
+# baseAgent: "never" since 2026-10-07 (Jim), matching .claude/CLAUDE.md (DD-30 disabled in baseAgent; @security R22).
+choice = "never"
+alternatives = ["offer"]
 decision = "D26"
