@@ -213,13 +213,9 @@ faithfulness gates G1–G7; it does not narrate proof internals or run builds.
 - **Runtime files:** `.claude/agents/lean-informalization.md` (Claude) and
   `.github/agents/lean-informalization.agent.md` (canonical copilot). Authoritative long-form
   contract: `Projects/LeanProofNarration/agent-docs/lean-informalization-agent.md`.
-- **Membership:** a **bespoke adopted orphan** (not an archetype). The toolchain recognizes it as
-  adoptable (`agentteams --adopt-orphans` dry-run lists it), but it is **not yet in the generated
-  `@orchestrator` YAML `agents:`/`handoffs:` roster** — folding it in needs `--adopt-orphans
-  --overwrite`, currently blocked by a security-intel-freshness gate (operator step: refresh intel
-  online or issue a signed waiver). Until then, `@orchestrator` routes to it via the rule in its
-  Project-Specific Notes plus this registration, and this Claude runtime spawns it directly from
-  `.claude/agents/lean-informalization.md`. Its file is preserved, never regenerated. `brief.json`
+- **Membership:** a **bespoke adopted orphan** (not an archetype), in the `@orchestrator` front-matter `agents:` roster since 2026-10-07 (agentteams' gated merge-mode adoption, Jim's Ed25519-signed decision `adopt-orphans-merge`; receipt `.github/agents/references/adopt-orphans-merge.log.csv`). It is not in `handoffs:`, which adoption doesn't touch. `@orchestrator`
+  routes to it via the rule in its Project-Specific Notes plus this registration, and this Claude runtime
+  spawns it directly from `.claude/agents/lean-informalization.md`. Its file is preserved, never regenerated. `brief.json`
   is unchanged (protected; bespoke agents are adopted, not archetyped).
 - **`@orchestrator` routing:** send any "read/explain/narrate this Lean as math", Lean→prose,
   companion-note, or informalization task to `@lean-informalization`. It hands off to
@@ -240,8 +236,7 @@ confinement claim and never fabricates a build or benchmark result (builds are o
   `.github/agents/wasm-wat-expert.agent.md` (canonical copilot). Authoritative long-form contract:
   `Projects/CapabilityArchitecture/agent-docs/wasm-wat-expert-agent.md`.
 - **Membership:** a **bespoke adopted orphan** (not an archetype), same status as
-  `@lean-informalization` — recognized as adoptable by `agentteams --adopt-orphans`, not yet folded
-  into the generated `@orchestrator` roster; its files are preserved, never regenerated. `brief.json`
+  `@lean-informalization`: in the `@orchestrator` front-matter `agents:` roster since 2026-10-07 (agentteams' gated merge-mode adoption, Jim's Ed25519-signed decision `adopt-orphans-merge`; receipt `.github/agents/references/adopt-orphans-merge.log.csv`). It is not in `handoffs:`, which adoption doesn't touch; its files are preserved, never regenerated. `brief.json`
   is unchanged (protected; bespoke agents are adopted, not archetyped).
 - **Expertise corpus:** `wasm/` (bench, boundary-evidence, README, demo, scripts), `wit/baseagent-abm.wit`,
   `ports/`, and CapabilityArchitecture docs 04, 05, 08, 11, 12, 16, 17, 18. Reference deliverables:
@@ -273,10 +268,8 @@ decides departures*.
   are preserved, never regenerated, and `brief.json` is unchanged. The Codex TOML
   (`.codex/agents/ztree-expert.toml`) is **not** hand-written; it was generated 2026-09-29 by
   `agentteams` (pinned `95fbd77`, PR #66) via `build_team.py --interop-from .github/agents --framework
-  codex` and cleared by `@security` (PASS, logged). Like the sibling bespoke agents, it is **not** folded
-  into the generated `@orchestrator` YAML roster: `agentteams --adopt-orphans --overwrite` remains
-  blocked by the security-intel-freshness gate (operator step: refresh intel online or issue a signed
-  waiver). Until then routing relies on this registration.
+  codex` and cleared by `@security` (PASS, logged). Like the sibling bespoke agents, it is
+  in the `@orchestrator` front-matter `agents:` roster since 2026-10-07 (agentteams' gated merge-mode adoption, Jim's Ed25519-signed decision `adopt-orphans-merge`; receipt `.github/agents/references/adopt-orphans-merge.log.csv`). It is not in `handoffs:`, which adoption doesn't touch; routing also relies on this registration.
 - **Expertise corpus:**
   - `Projects/ZTreeTranslation/01-ztree-platform-reference.md`
   - `02-translation-guide.md`
@@ -341,9 +334,11 @@ decides departures*.
       `mathagents run validate_dossier --require-stage <slug> N` check before stage N.
     - Where the agents run without an orchestrator, don't run them. That includes another repository, a copied
       instance, or a surface that lacks one. Instantiate an agentteams team there first, so that it has one.
-    - The roster fold-in (`agentteams --adopt-orphans --overwrite`, 1.0.0rc8) widens the orchestrator's `agents:`
-      grant, so it waits for a signed `@security` decision. Until then, this rule and the orchestrator's
-      Project-Specific Notes do the routing. Plan: `tmp/by-week/2026-W41/mathagents-orchestrator-mediation.plan.md`.
+    - **Roster fold-in: done (2026-10-07).** The nine are in the orchestrator's `agents:` list, with the four bespoke
+      agents, via agentteams' gated merge-mode adoption (unreleased agentteams `f113f5d`, PR #108). It ran under
+      Jim's Ed25519-signed `adopt-orphans-merge` decision (key `jim-operator-2026-10`), and was append-only:
+      13 lines, nothing else changed. `mathagents doctor` no longer reports a roster gap. This rule and the
+      orchestrator's Project-Specific Notes still govern routing.
 - **Paths and versions.** The agents' paths (`lean/`, `references/`, `reports/`) are relative to the instance root,
   `Projects/AgenticCapital`. Run every gate as `mathagents run <gate>` from the repository root.
   - **Lean documentation follows the pin, not a number in a file.** Each agent and the orchestrator take the Lean

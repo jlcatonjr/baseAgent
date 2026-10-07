@@ -91,7 +91,7 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `agent-refactor` | `agent-updater`, `code-hygiene`, `orchestrator` | `conflict-auditor`, `orchestrator` |
 | `agent-updater` | `conflict-auditor`, `conflict-resolution`, `git-operations`, `orchestrator`, `tool-doc-researcher` | `adversarial`, `agent-refactor`, `conflict-auditor`, `orchestrator` |
 | `architecture-specification-expert` | — | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
-| `axiom-auditor` | — | `lean-prover`, `orchestrator`, `statement-formalizer` |
+| `axiom-auditor` | `orchestrator` | `lean-prover`, `orchestrator`, `statement-formalizer` |
 | `cleanup` | `code-hygiene`, `orchestrator` | `orchestrator` |
 | `code-hygiene` | `orchestrator` | `agent-refactor`, `cleanup`, `conflict-auditor`, `orchestrator`, `security` |
 | `cohesion-repairer` | `orchestrator`, `primary-producer`, `quality-auditor` | `orchestrator`, `quality-auditor`, `style-guardian` |
@@ -99,43 +99,43 @@ The handoff-only control-flow backbone (agents-list edges omitted):
 | `conflict-auditor` | `adversarial`, `agent-refactor`, `agent-updater`, `code-hygiene`, `interpretation-advisor`, `module-doc-author`, `module-doc-validator`, `orchestrator`, `post-production-auditor`, `primary-producer`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `technical-validator`, `work-summarizer` | `agent-updater`, `conflict-resolution`, `orchestrator`, `technical-validator` |
 | `conflict-resolution` | `conflict-auditor`, `git-operations`, `orchestrator` | `agent-updater`, `orchestrator` |
 | `content-enricher` | `interpretation-advisor` | `orchestrator`, `primary-producer`, `technical-validator` |
-| `counterexample-hunter` | `lean-prover`, `proof-strategist` | `lean-prover`, `orchestrator` |
-| `engine-advisor` | — | `orchestrator` |
-| `fidelity-auditor` | — | `orchestrator`, `statement-formalizer` |
+| `counterexample-hunter` | `lean-prover`, `orchestrator`, `proof-strategist` | `lean-prover`, `orchestrator` |
+| `engine-advisor` | `orchestrator` | `orchestrator` |
+| `fidelity-auditor` | `orchestrator` | `orchestrator`, `statement-formalizer` |
 | `format-converter` | `orchestrator`, `output-compiler`, `visual-designer` | `orchestrator`, `output-compiler`, `quality-auditor` |
 | `git-operations` | `orchestrator` | `agent-updater`, `conflict-resolution`, `orchestrator`, `security` |
 | `interpretation-advisor` | `orchestrator`, `statement-formalizer` | `adversarial`, `conflict-auditor`, `content-enricher`, `orchestrator`, `primary-producer`, `reference-manager`, `technical-validator` |
-| `lean-informalization` | — | `orchestrator`, `reference-manager`, `technical-validator` |
-| `lean-prover` | `axiom-auditor`, `counterexample-hunter`, `tactic-planner` | `counterexample-hunter`, `orchestrator`, `statement-formalizer`, `tactic-planner` |
+| `lean-informalization` | `orchestrator` | `orchestrator`, `reference-manager`, `technical-validator` |
+| `lean-prover` | `axiom-auditor`, `counterexample-hunter`, `orchestrator`, `tactic-planner` | `counterexample-hunter`, `orchestrator`, `statement-formalizer`, `tactic-planner` |
 | `literature-review-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
-| `logic-articulator` | `proof-strategist`, `tactic-planner` | `adversarial`, `orchestrator`, `proof-strategist`, `tactic-planner` |
+| `logic-articulator` | `orchestrator`, `proof-strategist`, `tactic-planner` | `adversarial`, `orchestrator`, `proof-strategist`, `tactic-planner` |
 | `main-analysis-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `module-doc-author` | `module-doc-validator` | `conflict-auditor`, `module-doc-validator`, `orchestrator` |
 | `module-doc-validator` | `module-doc-author` | `conflict-auditor`, `module-doc-author`, `orchestrator` |
 | `navigator` | `orchestrator` | `orchestrator` |
-| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `counterexample-hunter`, `engine-advisor`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `adversarial`, `agent-refactor`, `agent-updater`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `format-converter`, `git-operations`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `quality-auditor`, `reference-manager`, `repo-liaison`, `security`, `style-guardian`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `work-summarizer` |
+| `orchestrator` | `adversarial`, `agent-refactor`, `agent-updater`, `architecture-specification-expert`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `content-enricher`, `counterexample-hunter`, `engine-advisor`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `module-doc-author`, `module-doc-validator`, `navigator`, `output-compiler`, `post-production-auditor`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `research-analyst`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `adversarial`, `agent-refactor`, `agent-updater`, `axiom-auditor`, `cleanup`, `code-hygiene`, `cohesion-repairer`, `conclusion-expert`, `conflict-auditor`, `conflict-resolution`, `counterexample-hunter`, `engine-advisor`, `fidelity-auditor`, `format-converter`, `git-operations`, `interpretation-advisor`, `lean-informalization`, `lean-prover`, `literature-review-expert`, `logic-articulator`, `main-analysis-expert`, `navigator`, `output-compiler`, `primary-producer`, `proof-strategist`, `quality-auditor`, `reference-manager`, `repo-liaison`, `retrieval-integrator`, `security`, `statement-formalizer`, `style-guardian`, `tactic-planner`, `technical-validator`, `tool-doc-researcher`, `tool-pandoc`, `topic-scoping-expert`, `visual-designer`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` |
 | `output-compiler` | `format-converter`, `orchestrator` | `format-converter`, `orchestrator`, `technical-validator` |
 | `post-production-auditor` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `security`, `technical-validator` |
 | `primary-producer` | `architecture-specification-expert`, `conclusion-expert`, `content-enricher`, `interpretation-advisor`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `quality-auditor`, `style-guardian`, `technical-validator`, `topic-scoping-expert` | `cohesion-repairer`, `conflict-auditor`, `orchestrator`, `quality-auditor`, `style-guardian` |
-| `proof-strategist` | `logic-articulator` | `adversarial`, `counterexample-hunter`, `logic-articulator`, `orchestrator`, `statement-formalizer`, `tactic-planner` |
+| `proof-strategist` | `logic-articulator`, `orchestrator` | `adversarial`, `counterexample-hunter`, `logic-articulator`, `orchestrator`, `statement-formalizer`, `tactic-planner` |
 | `quality-auditor` | `cohesion-repairer`, `format-converter`, `orchestrator`, `primary-producer`, `visual-designer` | `cohesion-repairer`, `orchestrator`, `primary-producer`, `style-guardian` |
 | `reference-manager` | `architecture-specification-expert`, `conclusion-expert`, `interpretation-advisor`, `lean-informalization`, `literature-review-expert`, `main-analysis-expert`, `orchestrator`, `technical-validator`, `topic-scoping-expert`, `wasm-wat-expert`, `ztree-expert` | `conflict-auditor`, `orchestrator` |
 | `repo-liaison` | `orchestrator` | `conflict-auditor`, `orchestrator`, `security` |
 | `research-analyst` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
-| `retrieval-integrator` | — | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
+| `retrieval-integrator` | `orchestrator` | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
 | `security` | `code-hygiene`, `git-operations`, `orchestrator`, `post-production-auditor`, `repo-liaison`, `tool-pandoc`, `ztree-expert` | `orchestrator` |
-| `statement-formalizer` | `axiom-auditor`, `fidelity-auditor`, `lean-prover`, `proof-strategist` | `adversarial`, `interpretation-advisor`, `orchestrator` |
+| `statement-formalizer` | `axiom-auditor`, `fidelity-auditor`, `lean-prover`, `orchestrator`, `proof-strategist` | `adversarial`, `interpretation-advisor`, `orchestrator` |
 | `style-guardian` | `cohesion-repairer`, `orchestrator`, `primary-producer`, `quality-auditor` | `orchestrator`, `primary-producer` |
-| `tactic-planner` | `lean-prover`, `logic-articulator`, `proof-strategist` | `lean-prover`, `logic-articulator`, `orchestrator` |
+| `tactic-planner` | `lean-prover`, `logic-articulator`, `orchestrator`, `proof-strategist` | `lean-prover`, `logic-articulator`, `orchestrator` |
 | `team-builder` | — | — |
 | `technical-validator` | `conflict-auditor`, `content-enricher`, `interpretation-advisor`, `lean-informalization`, `orchestrator`, `output-compiler`, `post-production-auditor`, `research-analyst`, `retrieval-integrator`, `tool-pandoc`, `wasm-wat-expert`, `work-summarizer`, `ztree-expert` | `conflict-auditor`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `tool-doc-researcher` | `orchestrator` | `agent-updater`, `orchestrator` |
 | `tool-pandoc` | `orchestrator` | `orchestrator`, `security`, `technical-validator` |
 | `topic-scoping-expert` | `orchestrator` | `adversarial`, `orchestrator`, `primary-producer`, `reference-manager` |
 | `visual-designer` | `orchestrator` | `format-converter`, `orchestrator`, `quality-auditor` |
-| `wasm-wat-expert` | `ztree-expert` | `adversarial`, `orchestrator`, `reference-manager`, `technical-validator` |
+| `wasm-wat-expert` | `orchestrator`, `ztree-expert` | `adversarial`, `orchestrator`, `reference-manager`, `technical-validator` |
 | `work-summarizer` | `orchestrator` | `adversarial`, `conflict-auditor`, `orchestrator`, `technical-validator` |
-| `ztree-expert` | — | `adversarial`, `orchestrator`, `reference-manager`, `security`, `technical-validator`, `wasm-wat-expert` |
+| `ztree-expert` | `orchestrator` | `adversarial`, `orchestrator`, `reference-manager`, `security`, `technical-validator`, `wasm-wat-expert` |
 
 ---
 
@@ -402,28 +402,41 @@ flowchart LR
     orchestrator -.-> adversarial
     orchestrator -.-> agent_refactor
     orchestrator -.-> agent_updater
+    orchestrator -.-> axiom_auditor
     orchestrator -.-> cleanup
     orchestrator -.-> code_hygiene
     orchestrator -.-> cohesion_repairer
     orchestrator -.-> conclusion_expert
     orchestrator -.-> conflict_auditor
     orchestrator -.-> conflict_resolution
+    orchestrator -.-> counterexample_hunter
+    orchestrator -.-> engine_advisor
+    orchestrator -.-> fidelity_auditor
     orchestrator -.-> format_converter
     orchestrator -.-> interpretation_advisor
+    orchestrator -.-> lean_informalization
+    orchestrator -.-> lean_prover
     orchestrator -.-> literature_review_expert
+    orchestrator -.-> logic_articulator
     orchestrator -.-> main_analysis_expert
     orchestrator -.-> navigator
     orchestrator -.-> output_compiler
     orchestrator -.-> primary_producer
+    orchestrator -.-> proof_strategist
     orchestrator -.-> quality_auditor
     orchestrator -.-> reference_manager
     orchestrator -.-> repo_liaison
+    orchestrator -.-> retrieval_integrator
     orchestrator -.-> security
+    orchestrator -.-> statement_formalizer
+    orchestrator -.-> tactic_planner
     orchestrator -.-> technical_validator
     orchestrator -.-> tool_doc_researcher
     orchestrator -.-> tool_pandoc
     orchestrator -.-> topic_scoping_expert
     orchestrator -.-> visual_designer
+    orchestrator -.-> wasm_wat_expert
+    orchestrator -.-> ztree_expert
     output_compiler -->|"Convert Missing Components"| format_converter
     output_compiler -->|"Return to Orchestrator"| orchestrator
     output_compiler -->|"Validate Technical Accuracy"| technical_validator
@@ -702,13 +715,26 @@ digraph "baseAgent Agent Team" {
     "orchestrator" -> "technical-validator" [style=solid, label="Validate Technical Accuracy"];
     "orchestrator" -> "visual-designer" [style=solid, label="Generate / Revise Diagram"];
     "orchestrator" -> "work-summarizer" [style=solid, label="Summarize Work Period"];
+    "orchestrator" -> "axiom-auditor" [style=dashed];
     "orchestrator" -> "conclusion-expert" [style=dashed];
+    "orchestrator" -> "counterexample-hunter" [style=dashed];
+    "orchestrator" -> "engine-advisor" [style=dashed];
+    "orchestrator" -> "fidelity-auditor" [style=dashed];
     "orchestrator" -> "interpretation-advisor" [style=dashed];
+    "orchestrator" -> "lean-informalization" [style=dashed];
+    "orchestrator" -> "lean-prover" [style=dashed];
     "orchestrator" -> "literature-review-expert" [style=dashed];
+    "orchestrator" -> "logic-articulator" [style=dashed];
     "orchestrator" -> "main-analysis-expert" [style=dashed];
+    "orchestrator" -> "proof-strategist" [style=dashed];
+    "orchestrator" -> "retrieval-integrator" [style=dashed];
+    "orchestrator" -> "statement-formalizer" [style=dashed];
+    "orchestrator" -> "tactic-planner" [style=dashed];
     "orchestrator" -> "tool-doc-researcher" [style=dashed];
     "orchestrator" -> "tool-pandoc" [style=dashed];
     "orchestrator" -> "topic-scoping-expert" [style=dashed];
+    "orchestrator" -> "wasm-wat-expert" [style=dashed];
+    "orchestrator" -> "ztree-expert" [style=dashed];
     "output-compiler" -> "format-converter" [style=solid, label="Convert Missing Components"];
     "output-compiler" -> "orchestrator" [style=solid, label="Return to Orchestrator"];
     "output-compiler" -> "technical-validator" [style=solid, label="Validate Technical Accuracy"];
@@ -2212,6 +2238,12 @@ digraph "baseAgent Agent Team" {
     },
     {
       "source": "orchestrator",
+      "target": "axiom-auditor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
       "target": "cleanup",
       "edge_type": "agents-list",
       "label": null
@@ -2248,6 +2280,24 @@ digraph "baseAgent Agent Team" {
     },
     {
       "source": "orchestrator",
+      "target": "counterexample-hunter",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "engine-advisor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "fidelity-auditor",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
       "target": "format-converter",
       "edge_type": "agents-list",
       "label": null
@@ -2260,7 +2310,25 @@ digraph "baseAgent Agent Team" {
     },
     {
       "source": "orchestrator",
+      "target": "lean-informalization",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "lean-prover",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
       "target": "literature-review-expert",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "logic-articulator",
       "edge_type": "agents-list",
       "label": null
     },
@@ -2290,6 +2358,12 @@ digraph "baseAgent Agent Team" {
     },
     {
       "source": "orchestrator",
+      "target": "proof-strategist",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
       "target": "quality-auditor",
       "edge_type": "agents-list",
       "label": null
@@ -2308,7 +2382,25 @@ digraph "baseAgent Agent Team" {
     },
     {
       "source": "orchestrator",
+      "target": "retrieval-integrator",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
       "target": "security",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "statement-formalizer",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "tactic-planner",
       "edge_type": "agents-list",
       "label": null
     },
@@ -2339,6 +2431,18 @@ digraph "baseAgent Agent Team" {
     {
       "source": "orchestrator",
       "target": "visual-designer",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "wasm-wat-expert",
+      "edge_type": "agents-list",
+      "label": null
+    },
+    {
+      "source": "orchestrator",
+      "target": "ztree-expert",
       "edge_type": "agents-list",
       "label": null
     },
@@ -3196,31 +3300,44 @@ digraph "baseAgent Agent Team" {
       "adversarial",
       "agent-refactor",
       "agent-updater",
+      "axiom-auditor",
       "cleanup",
       "code-hygiene",
       "cohesion-repairer",
       "conclusion-expert",
       "conflict-auditor",
       "conflict-resolution",
+      "counterexample-hunter",
+      "engine-advisor",
+      "fidelity-auditor",
       "format-converter",
       "git-operations",
       "interpretation-advisor",
+      "lean-informalization",
+      "lean-prover",
       "literature-review-expert",
+      "logic-articulator",
       "main-analysis-expert",
       "navigator",
       "output-compiler",
       "primary-producer",
+      "proof-strategist",
       "quality-auditor",
       "reference-manager",
       "repo-liaison",
+      "retrieval-integrator",
       "security",
+      "statement-formalizer",
       "style-guardian",
+      "tactic-planner",
       "technical-validator",
       "tool-doc-researcher",
       "tool-pandoc",
       "topic-scoping-expert",
       "visual-designer",
-      "work-summarizer"
+      "wasm-wat-expert",
+      "work-summarizer",
+      "ztree-expert"
     ],
     "output-compiler": [
       "format-converter",

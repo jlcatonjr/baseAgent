@@ -29,6 +29,19 @@ agents:
   - main-analysis-expert
   - conclusion-expert
   - interpretation-advisor
+  - axiom-auditor
+  - counterexample-hunter
+  - engine-advisor
+  - fidelity-auditor
+  - lean-informalization
+  - lean-prover
+  - logic-articulator
+  - proof-strategist
+  - retrieval-integrator
+  - statement-formalizer
+  - tactic-planner
+  - wasm-wat-expert
+  - ztree-expert
 model: ["auto"]
 handoffs:
   - label: Produce / Revise Deliverable
