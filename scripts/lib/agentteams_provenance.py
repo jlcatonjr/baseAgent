@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-# Lifecycle: UTILITY. Created: 2026-10-07. Vendored verbatim from mathAgents main f6205a7
-# (scripts/lib/agentteams_provenance.py, PR #24); the mathagents wheel does not ship it, and scripts/lib/ mirrors its
-# upstream path. Re-copy on each mathagents pin bump (docs/mathagents-integration-startup.md). In baseAgent it guards
-# `mathagents sync` (the docstring's refresh_agent_surfaces.sh is mathAgents' own render script).
+# Lifecycle: UTILITY. Created: 2026-10-07. Vendored verbatim from mathAgents main dcbd856
+# (scripts/lib/agentteams_provenance.py, PRs #24 and #25); the mathagents wheel does not ship it, and scripts/lib/
+# mirrors its upstream path. Re-copy on each mathagents pin bump (docs/mathagents-integration-startup.md). In baseAgent
+# it guards `mathagents sync` (the docstring's refresh_agent_surfaces.sh is mathAgents' own render script). A local
+# agentteams snapshot is refused unless MATHAGENTS_ALLOW_AGENTTEAMS_SNAPSHOT=1 (CA-034).
 """Print, and check, the agentteams code a render is about to run (refresh_agent_surfaces.sh, before step 1).
 
 researchteam drives the first `agentteams` on PATH. Which code that is depends on how it was installed (PEP 610
@@ -12,7 +13,9 @@ is a frozen snapshot of whatever that folder held at install time. A render must
   editable          refused unless the checkout's HEAD is on its origin/main and the imported package directory has no
                     uncommitted or untracked sources (bytecode caches excepted);
   vcs / released    passes, naming the source and commit or version;
-  local snapshot    passes with a WARNING (it cannot be verified after the fact).
+  local snapshot    refused unless MATHAGENTS_ALLOW_AGENTTEAMS_SNAPSHOT=1: it cannot be verified after the fact, and
+                    a stale snapshot (researchteam/.venv at 5090eb0, from before agentteams PR #106) is what dropped
+                    the adopted routing rows in v0.2.6's render (CA-033, reproduced by agentteams-a9).
 
 Two stages: run by any Python, it finds the interpreter the `agentteams` launcher uses (a direct shebang, an
 `#!/usr/bin/env python3` shebang, or pip's `#!/bin/sh` trampoline for long interpreter paths) and re-runs itself
@@ -97,8 +100,12 @@ def inner(exe: str) -> int:
     if not editable:
         if url.startswith("file:"):
             print(f"{TAG}: agentteams ({exe}) is a non-editable snapshot of {unquote(urlparse(url).path)}")
-            print(f"{TAG}: WARNING: a local-folder snapshot may have been taken from an unmerged branch; prefer a VCS "
-                  "install pinned to a commit on main", file=sys.stderr)
+            if os.environ.get("MATHAGENTS_ALLOW_AGENTTEAMS_SNAPSHOT") != "1":
+                return refuse("a local-folder snapshot cannot be verified (a stale one dropped the adopted routing rows "
+                              "in v0.2.6, CA-033); use an editable checkout on main or a VCS install pinned to a commit "
+                              "on main, or set MATHAGENTS_ALLOW_AGENTTEAMS_SNAPSHOT=1 to accept it knowingly")
+            print(f"{TAG}: WARNING: accepting an unverifiable local snapshot (MATHAGENTS_ALLOW_AGENTTEAMS_SNAPSHOT=1)",
+                  file=sys.stderr)
         else:
             print(f"{TAG}: agentteams ({exe}) is a released package, version {dist.version if dist else '?'}")
         return 0
