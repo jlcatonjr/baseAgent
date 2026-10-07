@@ -71,6 +71,9 @@ def test_unconfined_subagent_passes(tmp_path, role):
     "ls -la Projects/AgenticCapital",
     ["/bin/zsh", "-lc", "cat AGENTS.md | head -5"],
     "/bin/zsh -lc \"grep -c sorry lean/AgenticCapital.lean 2>/dev/null\"",
+    "command -v mathagents",
+    "command -V lake",
+    "which lake",
 ])
 def test_nine_may_read(tmp_path, role, command):
     assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
@@ -119,6 +122,8 @@ def test_nine_may_read(tmp_path, role, command):
     "echo hi 2> err.txt",
     "echo hi >| out.txt",
     "uniq in.txt out.txt",
+    "command touch x",
+    "command -p touch x",
     "sort {-o,out} in.txt",
     "find . {-delete,}",
     "sort --outp=x in.txt",

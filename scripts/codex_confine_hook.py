@@ -48,7 +48,7 @@ CONFINED = {
 
 #: Commands that only read (or print), allowed for every confined role.
 READ_ONLY = {"cat", "head", "tail", "ls", "rg", "grep", "wc", "find", "sed", "pwd", "echo", "stat", "file", "cd",
-             "diff", "sort", "uniq", "cut", "tr", "true", "printf", "basename", "dirname", "realpath"}
+             "diff", "sort", "uniq", "cut", "tr", "true", "printf", "basename", "dirname", "realpath", "which"}
 #: The only commands a script that runs Lean may contain, so nothing can assemble Lean source on the way in.
 LEAN_SCRIPT_ONLY = {"cat", "cd", "true", "lake", "mathagents"}
 
@@ -199,6 +199,8 @@ def _check_simple(argv: list[str], role: str) -> None:
     if head == "uniq" and len([a for a in rest if not a.startswith("-")]) > 1:
         raise Refused("uniq with an output file is refused")
     if head in READ_ONLY:
+        return
+    if head == "command" and rest[:1] in (["-v"], ["-V"]) and len(rest) > 1:  # lookup only; bare `command` runs one
         return
     if argv in EXACT_ARGV.get(role, []):
         return
