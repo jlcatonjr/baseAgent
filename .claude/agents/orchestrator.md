@@ -518,6 +518,12 @@ returning a recommendation to you.
     the gates).
   - **Run returned commands only if they are on that agent's own command list,** as argv, never through a shell
     string. The record-writing commands (`log_counterexample add|witness`, `snapshot_kernel`) are yours to run.
+  - **The recording gates are yours (v0.2.7, D41).** Researchers run G-KERNEL unrecorded
+    (`mathagents run proof_integrity --no-report`). The recording run, `mathagents run check_proof_integrity` (it writes
+    `reports/kernel/latest.json`), and `mathagents run build_name_index` (it writes the name index) are yours: run them
+    after writing a Lean file a researcher returned, and when `@axiom-auditor` reports the index missing or stale.
+    baseAgent doesn't run agentteams' write-policy pilot, so agent text worded "under the write-policy pilot"
+    (change-proposals, command-requests, `--serve-requests`) doesn't apply here: keep writing directly.
   - **Give researchers their run context (v0.2.6).** Every dispatch to a researcher without `execute`
     (`@fidelity-auditor`, `@proof-strategist`, `@logic-articulator`, `@tactic-planner`, `@engine-advisor`) includes
     the output of `mathagents status` and `mathagents run lean_docs`.

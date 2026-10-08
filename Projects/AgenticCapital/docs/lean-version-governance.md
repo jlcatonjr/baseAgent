@@ -202,11 +202,13 @@ Project-Specific Notes) names the rules below that bear most on it; all of them 
 
 ## Texts that name the harness's pin on purpose
 
-A line that deliberately names the harness's own pin carries the marker `<!-- harness-pin -->`, and
-`mathagents doctor` does not report it. Such text describes mathAgents, never your instance (R3).
+A line that deliberately names the harness's own pin, or records a version as history, carries the marker
+`<!-- harness-pin -->`, and `mathagents doctor` does not report it. Such text never states your instance's current
+pin (R3).
 
 | Text | Read it as |
 |---|---|
 | Charter D8 (vendored) | the harness's own pin; the instance follows its own `lean/lean-toolchain` |
+| Charter D9 (vendored) | one consumer's history (AgenticCapital's version decisions), not any instance's current pin |
 | `docs/lean-toolchain-upgrade.md` (shipped, not vendored) | the harness's guide; its §4 is one trial on a copy |
 | `.machine/profile.json`, `lean_version` | the Lean that runs in the instance's `lean/` when the probe ran (see `lean_version_source`); evidence, not the pin |
