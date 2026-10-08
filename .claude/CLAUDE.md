@@ -361,8 +361,27 @@ decides departures*.
       - Its notes region has no D39 duties yet.
       - The `exclusive` requirement still needs a Goose-only launcher wrapper (Jim, 2026-10-07), with an on-Mac deny
         test before enforcement is claimed.
-    - **MCP wiring** for non-orchestrator agents stays on hold until agentteams' per-agent grant interface lands
-      (Jim, 2026-10-07).
+    - **MCP wiring for non-orchestrator agents (Jim, 2026-10-07):**
+      - **Allowed:** the two read-only defaults from agentteams #150, `agentteams-recall` (the memory and code index)
+        and `agentteams-gitread` (git history), wherever an MCP host-feature token is set. They arrive with the first
+        agentteams update after #150 merges.
+        - **Covered:** agentteams-rendered non-orchestrator agents, on each surface where agentteams emits MCP config.
+        - **Not covered:** the bespoke adopted agents. Their files are preserved, never regenerated, so they don't pick
+          the servers up.
+      - **At that update, check before merging:**
+        - both servers expose no write tools;
+        - gitread reads only this repository;
+        - agents can't write to the recall index;
+        - the emitted config holds no secret values;
+        - the nine mathAgents files, and the Codex and Goose copies, are unchanged apart from intended re-renders.
+      - **Still held:** write-capable and task-specific servers, until agentteams' per-agent grant interface lands
+        after its write-policy phase 5 (P5; P5a shipped in agentteams #124).
+      - **Separate decisions:** the opt-in `github-write`, `github-read`, `fetch` and the pr-manager/pr-notifier
+        templates each need their own. Their activation conditions 7–8 are an operator checklist
+        (`non-orchestrator-mcp.reference.md` §5b).
+      - **Not the nine mathAgents agents.** mathagents renders them, and its `check_claude` refuses an `mcpServers` key.
+        If an update puts recall or gitread into those files, `mathagents sync` fails; stop and tell mathAgents. Don't
+        edit the files by hand.
     - **Even then** (Jim, 2026-10-06): Codex has no `codex_workspace_write` opt-ins, so all nine stay `read-only`.
       Goose runs only under the `exclusive` OS sandbox profile, a requirement rather than advice, until
       agentteams_readfs ships, because Goose's `tree` and `shell` reach outside the workspace even with `analyze` off.
