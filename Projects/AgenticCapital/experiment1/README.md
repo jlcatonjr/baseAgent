@@ -4,14 +4,19 @@ Specification, simulation and analysis for the first Agentic Capital experiment,
 James Caton (harness) and John Schuler (drafting). Written by Claude with Kevin Vallier. The only study calls so far
 are the reliability screens of 2 October (`results/screens_20261002/`), the check screens of 5 October at
 `harness-a12-v3` (`results/screens_20261005_v3/`) and the screens of 6 October at `harness-a12-v4`
-(`results/screens_20261006_v4/`), all void at the later re-pins; every other result here comes from non-LLM control
-traders.
+(`results/screens_20261006_v4/`), all void at the later re-pins, and the screens of 6 October at `harness-a12-v5`
+(`results/screens_20261006_v5/`), the record for the current pin, which every roster model passed; every other result
+here comes from non-LLM control traders.
 
 This is version 15 (6 October 2026): the re-pin to `harness-a12-v5` (`281a8de`), which moves the open-weights models
 from DeepInfra (gemma-3-27b to Parasail's fp8 endpoint, llama-3.3-70b-instruct to AkashML's fp8 endpoint) and marks
 qwen3-30b-a3b-instruct-2507 excluded after it left the roster; with configuration v15, the control runs rerun with every
 cell mean unchanged, the analysis frozen again (the v14 freeze is archived in `plan/archive/` with its reason) and the
-final comparator block regenerated. Version 14 (5 October) re-pinned to `harness-a12-v4` (`f3e034f`), which extends R28 to the audio,
+final comparator block regenerated. On 8 October the spec moved to Part A v3.5 and Parts B to D v0.14, with no change to
+the configuration, the harness pin, the simulation or the frozen analysis: they record the screens at `harness-a12-v5`,
+AkashML's report under the 5% rule with Cloudflare's fp8 endpoint agreed as llama-3.3-70b-instruct's fallback, Jim's
+setting for runs in parallel, and Kevin's decision that the pilot goes ahead alongside John's review.
+Version 14 (5 October) re-pinned to `harness-a12-v4` (`f3e034f`), which extends R28 to the audio,
 image and audio-cache prices a text-only sealed request cannot trigger, so that gemini-2.5-flash-lite's pricing recipe
 builds, and checks every roster and reserve model's recipe in the preflight, offline; with configuration v14, the
 control runs rerun with every cell mean unchanged, the analysis frozen again (the v13 freeze is archived in
@@ -23,11 +28,11 @@ archived in `plan/archive/` with its reason) and the final comparator block rege
 re-pinned to `harness-a12-v2`; version 11 (30 September) re-pinned to `harness-a12-v1` and carried the repairs from
 red-team rounds 6 and 7.
 
-- `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`: Part A (content), draft v3.4, with the decisions of 30 September to
-  6 October and, at its head, what changed from v3.3.
-- `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`: Parts B to D (procedure, cost, time), draft v0.13, priced from the pinned
+- `spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md`: Part A (content), draft v3.5, with the decisions of 30 September to
+  8 October and, at its head, what changed from v3.4.
+- `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`: Parts B to D (procedure, cost, time), draft v0.14, priced from the pinned
   endpoints' frozen snapshots at `harness-a12-v5` (`results/pricing/snapshots_20261006/`).
-  Both are generated from their templates and the result files by `spec/build_v3_4.py` and
+  Both are generated from their templates and the result files by `spec/build_v3_5.py` and
   `spec/build_parts_bcd.py`; earlier drafts are in `spec/archive/` (the drafts sent on 29 September are v2.4.1
   and v0.3.1).
 - `sim/`: the simulation, which drives the harness's market (`models/zi_traders.py`) unmodified through its own

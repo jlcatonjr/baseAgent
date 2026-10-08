@@ -15,7 +15,10 @@ reconciliation of flagged receipts before reporting. v0.13: the decisions of 6 O
 (its temperature-1 screen at harness-a12-v4 failed); gemma-3-27b moved to Parasail fp8 and llama-3.3-70b to AkashML fp8
 at harness-a12-v5 (configuration v15), priced from the snapshots copied to results/pricing/snapshots_20261006/ (hashes
 checked against the re-pin manifest); every roster model screened again; the open-weights contingency and the 5%
-infrastructure-failure rule. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
+infrastructure-failure rule. v0.14: the screens at harness-a12-v5 (all five models passed; AkashML reported under
+the 5% rule); the decisions of 7 and 8 October: llama-3.3-70b stays at AkashML, with Cloudflare fp8 its pre-agreed
+fallback (priced from the same snapshot and allocated by C4's rule), Jim's setting for runs in parallel (D1), and
+the pilot going ahead alongside John's review. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
 and results/parts_bcd_numbers.json."""
 import os, re, sys, json, gzip, math, statistics as st
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -290,6 +293,25 @@ alloc_txt = (", ".join(f"{l} ${a:,}" for l, a in allocs.items()) + f", together 
              + ", ".join(f"{l} ${a:,}" for l, a in reserve_alloc.items())
              + ", which takes gemini-2.5-flash-lite's allocation if it replaces it")
 
+# the fallback agreed on 7 and 8 October (Part A, item 23): llama-3.3-70b at Cloudflare's fp8 endpoint, if AkashML
+# exceeds 5% infrastructure failures in its pilot; priced from the same frozen snapshot and allocated by the same rule
+FB_LABEL, FB_SLUG, FB_TAG = 'llama-3.3-70b', 'meta-llama/llama-3.3-70b-instruct', 'cloudflare/fp8'
+fb_price = price(FB_SLUG, FB_TAG)
+fb_core2 = cost(FB_SLUG, FB_TAG, core2c, 8, 1)
+fb_alloc = alloc(fb_core2); fb_extra = fb_alloc - allocs[FB_LABEL]
+unalloc = BUDGET - RESERVE - sum(allocs.values())
+assert fb_extra > 0 and unalloc - fb_extra > 0, (fb_alloc, allocs[FB_LABEL], unalloc)
+fallback = dict(label=FB_LABEL, slug=FB_SLUG, endpoint=FB_TAG, price=fb_price, core2=fb_core2, allocation=fb_alloc,
+                extra=fb_extra, allocations_total_after=sum(allocs.values()) + fb_extra, unallocated_before=unalloc,
+                unallocated_after=unalloc - fb_extra)
+fallback_txt = (f"The fallback agreed on 7 and 8 October (Part A, item 23): if AkashML exceeds 5% infrastructure failures "
+                f"in llama-3.3-70b's pilot, the model moves to Cloudflare's fp8 endpoint, ${fb_price[0]:.3f} and "
+                f"${fb_price[1]:.3f} per million input and output tokens in the same frozen snapshot. Its core cost at "
+                f"twice ZI-C's spread would be {usd(fb_core2)} and its allocation, by the same rule, ${fb_alloc:,}: "
+                f"${fb_extra:,} more than at AkashML, taken from the unallocated funds, which would leave "
+                f"${unalloc - fb_extra:,.0f} unallocated and the five allocations at "
+                f"${sum(allocs.values()) + fb_extra:,}. Nothing is allocated to the fallback unless it is used")
+
 # ---------------------------------------------------------------- time
 GROUPS = [("Faster models (0.5 to 2 s, the range Jim measured for llama-3.1-8b and mistral-nemo)", 0.5, 2.0),
           ("Slower models (3 to 6 s, the range Jim measured for claude-haiku-4.5)", 3.0, 6.0)]
@@ -309,6 +331,35 @@ for name, lo, hi in GROUPS:
             cells.append(f(a) if abs(a - b) < 0.05 else (f"{f(a)} to {f(b)}" if (a >= 72) == (b >= 72) else f"{f(a)} to {f(b)}"))
         tt.append(f"| {name} | {tag} | {cells[0]} | {cells[1]} | {cells[2]} |")
 time_table = "\n".join(tt) + "\n\nThe decisions-only model's latency has not been measured."
+
+# ---------------------------------------------------------------- the screens at harness-a12-v5 and Jim's setting (D1)
+_SCR5 = json.load(open(os.path.join(ROOT, 'results', 'screens_20261006_v5', 'summary.json')))
+SCR5 = _SCR5['models']
+
+
+def _share(c):
+    return (f"{c['infrastructure_failures']} of {c['calls_settled']} calls "
+            f"({100 * c['infrastructure_failures'] / c['calls_settled']:.1f}%)")
+
+
+_ak, _pa = SCR5['llama-3.3-70b-instruct'], SCR5['gemma-3-27b-it']
+assert all(v[c]['status'] == 'passed' for v in SCR5.values() for c in ('core', 't0') if c in v)
+assert _ak['core']['above_5pct'] and not _ak['t0']['above_5pct']
+screen_subs = dict(AKASH_T1=_share(_ak['core']), AKASH_T0=_share(_ak['t0']),
+                   SCREENS_V5_COST=f"${_SCR5['cost_usd_reported_total']:.2f}",
+                   PARASAIL=(f"{_pa['core']['infrastructure_failures'] + _pa['t0']['infrastructure_failures']} of "
+                             f"{_pa['core']['calls_settled'] + _pa['t0']['calls_settled']}"))
+PARALLEL = {'gemma-3-27b': 4, 'llama-3.3-70b': 2, 'gpt-4o-mini': 4, 'gemini-2.5-flash-lite': 4, 'jev-1.13': 4}   # Jim, 7 October
+assert set(PARALLEL) == set(roster)
+_pilot_calls = next(calls for name, size, calls, t in phases if name == 'Planning pilot')
+
+
+def _h(x):
+    w, f = divmod(round(2 * x), 2)
+    return f"{w}{'½' if f else ''}"
+
+
+pilot_subs = dict(PILOT_CALLS=K(_pilot_calls), PILOT_H4=_h(hours(_pilot_calls, 1.0, 4)), PILOT_H2=_h(hours(_pilot_calls, 1.0, 2)))
 cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Red-team rounds 1 to 7 and their dispositions | Kevin, Claude | done by 30 September |",
        "| Kevin's five decisions | Kevin | made 29 September |",
@@ -318,7 +369,7 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Snapshots for the roster, backend fixes at the source, sealed backends, later hardening | Jim | delivered 30 September and 1 October (main) |",
        "| Red-team round 8 | Kevin, Claude | held (30 September) |",
        "| Production layer moved into the harness and converged | Jim | done 30 September and 1 October |",
-       "| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: before the pilot (asked on 5 October to review v3.2; v3.3 lists its changes) |",
+       "| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: asked on 5 October to review v3.2 (v3.3 to v3.5 list their changes); since 8 October, by Kevin's decision, the pilot goes ahead alongside his review |",
        "| Robustness labels and the decisions-only argmax check in the analysis | Claude | done 1 October (v3.0) |",
        "| C5's nested robustness rule; the argmax check fails closed | Claude | done 2 October (v3.1) |",
        "| Tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | done 2 October |",
@@ -336,15 +387,16 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Tag harness-a12-v5: gemma at Parasail fp8, llama at AkashML fp8, qwen excluded | Jim | done 6 October |",
        "| Re-pin to harness-a12-v5, configuration v15, control runs rerun, analysis frozen again, final comparator block | Claude | done 6 October |",
        "| Jim's remaining work before the runs | Jim | under way (5 October) |",
-       "| Runs in parallel (D1) | Jim | from the providers' rate limits |",
-       "| Screens at both temperatures, per model | Kevin, Claude | hours of machine time (D1) |",
-       "| Pilot and plan, per model, after John's approval | Kevin, Claude | hours of machine time (D1) |",
+       "| Screens at harness-a12-v5, both temperatures (all five models passed; AkashML reported under the 5% rule) | Kevin, Claude | done 6 October |",
+       "| The decisions of 7 and 8 October: llama-3.3-70b stays at AkashML, the Cloudflare fallback, runs in parallel, the pilot alongside John's review | Jim, Kevin | made 7 and 8 October |",
+       "| Runs in parallel (D1) | Jim | set 7 October: 4 per model, 2 for llama-3.3-70b |",
+       "| Pilot and plan, per model | Kevin, Claude | hours of machine time (D1) |",
        "| Confirmatory runs and diagnostics, per model | Kevin, Claude | D1 |",
        "| Replays and analysis | Claude | under a day |",
        "| Method paper, then the results paper | John | John's estimate |"]
 calendar_table = "\n".join(cal)
 
-subs = dict(DATE='2026-10-05', RETRY_PCT=f'{round(100 * RETRY)}%', PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
+subs = dict(DATE='2026-10-08', RETRY_PCT=f'{round(100 * RETRY)}%', PRICE_DATE=PRICE_DATE, MAX_PROMPT_CHARS=f"{maxchars:,}",
             JEV_CHECKED=f"{jev_prompts:,}", OVER_U=f"{ls_u[0]} of {ls_u[1]:,} ({100 * ls_u[0] / ls_u[1]:.1f}%)",
             OVER_FG=f"{fg[0]} of {fg[1]} ({100 * fg[0] / fg[1]:.0f}%)", MAX_CORE_C=f"{max_core_c:,}",
             OVER_CAP=f"{over_cap[0]} of {over_cap[1]}",
@@ -352,7 +404,8 @@ subs = dict(DATE='2026-10-05', RETRY_PCT=f'{round(100 * RETRY)}%', PRICE_DATE=PR
             TOK_B=K(tok(('symmetric', 'B', False, 'none', 'g5'))), TOK_A=K(tok(('symmetric', 'A', False, 'none', 'g5'))),
             TOK_U=K(tok(('symmetric', 'B', True, 'none', 'g5'))), TOK_FG=K(tok(('lopsided', 'B', False, 'none', 'g1'))),
             VOLUME_TABLE=volume_table, COST_TABLE=cost_table, ROSTER_TABLE=roster_table, ROSTER_NAMES=roster_names,
-            EXT_NOTE=ext_note, ALLOC=alloc_txt, TIME_TABLE=time_table, CALENDAR_TABLE=calendar_table)
+            EXT_NOTE=ext_note, ALLOC=alloc_txt, TIME_TABLE=time_table, CALENDAR_TABLE=calendar_table,
+            FALLBACK=fallback_txt, **screen_subs, **pilot_subs)
 text = open(os.path.join(HERE, 'parts_bcd_template.md')).read()
 for k, v in subs.items():
     text = text.replace('{{' + k + '}}', v)
@@ -363,7 +416,7 @@ json.dump(dict(core1=core1, core2=core2, ceiling=core_ceiling, core1_chat=core1c
                ceiling_chat=core_ceiling_c, t0=dict(cells=T0, calls=t0_calls, tokens=t0_tok, screen=t0_screen),
                sizes1=sizes1, sizes2=sizes2, per_model=per,
                extensions=dict(calls=ext_calls, tokens=ext_tok), allocations=allocs, reserve=RESERVE,
-               reserve_model_allocations=reserve_alloc,
+               reserve_model_allocations=reserve_alloc, fallback=fallback, parallel_runs=PARALLEL,
                jev=dict(prompts_checked=jev_prompts, misread=jev_bad, over4000_LS_U=ls_u, over4000_finer_grid=fg,
                         over4000_capped=over_cap, max_core_constrained=max_core_c,
                         max_chars=maxchars), screen_tokens=screen_tok),
