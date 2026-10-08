@@ -300,7 +300,7 @@ decides departures*.
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to commit `6d784e9`, tagged `v0.2.6`). It provides the Lean gates
+  extra in `pyproject.toml`, pinned to commit `05a7f37`, tagged `v0.2.7`). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
 - **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
@@ -400,6 +400,10 @@ decides departures*.
 
     Since v0.2.6 it also passes `status` and `lean_docs` output to researchers without `execute`, and re-validates the
     dossier after every write, before the next stage.
+
+    Since v0.2.7 (D41) researchers run G-KERNEL unrecorded (`proof_integrity --no-report`); the recording run
+    (`check_proof_integrity`) and `build_name_index` are the orchestrator's. baseAgent doesn't run agentteams'
+    write-policy pilot, so the agents' "under the write-policy pilot" text doesn't apply here.
 
     The duties are in the orchestrator's Project-Specific Notes, on Copilot and Claude, and (prepared, not yet
     operational) on Codex.

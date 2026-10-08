@@ -73,7 +73,7 @@ Moving to another version is Kevin's decision and a separate, reviewed change
    pip install -e .             # without them
    ```
 
-   - The `proofs` extra pins `mathagents` to commit `6d784e9`, tagged `v0.2.6`. A commit is pinned, not the tag,
+   - The `proofs` extra pins `mathagents` to commit `05a7f37`, tagged `v0.2.7`. A commit is pinned, not the tag,
      because a tag can be moved.
    - If pip reports `Permission denied (publickey)` or `Repository not found`, your SSH key can't read the private
      mathAgents repo (§9).

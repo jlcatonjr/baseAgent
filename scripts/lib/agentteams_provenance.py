@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Lifecycle: UTILITY. Created: 2026-10-07. Vendored verbatim from mathAgents main dcbd856
-# (scripts/lib/agentteams_provenance.py, PRs #24 and #25); the mathagents wheel does not ship it, and scripts/lib/
+# Lifecycle: UTILITY. Created: 2026-10-07. Vendored verbatim from mathAgents v0.2.7 (05a7f37)
+# (scripts/lib/agentteams_provenance.py); the mathagents wheel does not ship it, and scripts/lib/
 # mirrors its upstream path. Re-copy on each mathagents pin bump (docs/mathagents-integration-startup.md). In baseAgent
 # it guards `mathagents sync` (the docstring's refresh_agent_surfaces.sh is mathAgents' own render script). A local
 # agentteams snapshot is refused unless MATHAGENTS_ALLOW_AGENTTEAMS_SNAPSHOT=1 (CA-034).
@@ -139,6 +139,16 @@ def inner(exe: str) -> int:
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[0] == "--inner":
         return inner(argv[1])
+    if len(argv) == 2 and argv[0] == "--interpreter-of":
+        # The interpreter a CLI's launcher runs under, so a caller imports the same install the CLI runs
+        # (a bare `python3` on PATH may be another environment without it).
+        exe = shutil.which(argv[1])
+        py = launcher_interpreter(exe) if exe else None
+        if not py or not os.access(py, os.X_OK):
+            print(f"{TAG}: cannot determine the interpreter of {argv[1]}", file=sys.stderr)
+            return 127
+        print(py)
+        return 0
     exe = shutil.which("agentteams")
     if not exe:
         print(f"{TAG}: agentteams is not installed", file=sys.stderr)
