@@ -11,7 +11,11 @@ the freeze and the final comparator block done. v0.11: the roster of 2 October w
 snapshots at harness-a12-v3 (results/pricing/snapshots_20261005/, hashes checked against the re-pin manifest); the
 re-pin of 5 October (configuration v13). v0.12: the re-pin to harness-a12-v4 (configuration v14; R28 extended for
 gemini's audio, image and audio-cache prices; the snapshots unchanged), the check screens of 5 October, and the
-reconciliation of flagged receipts before reporting. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
+reconciliation of flagged receipts before reporting. v0.13: the decisions of 6 October: qwen3-30b-a3b left the roster
+(its temperature-1 screen at harness-a12-v4 failed); gemma-3-27b moved to Parasail fp8 and llama-3.3-70b to AkashML fp8
+at harness-a12-v5 (configuration v15), priced from the snapshots copied to results/pricing/snapshots_20261006/ (hashes
+checked against the re-pin manifest); every roster model screened again; the open-weights contingency and the 5%
+infrastructure-failure rule. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
 and results/parts_bcd_numbers.json."""
 import os, re, sys, json, gzip, math, statistics as st
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -180,16 +184,15 @@ volume_table = "\n".join(vol) + (
 
 # ---------------------------------------------------------------- prices and output tokens
 # (label, slug, pinned endpoint tag or None, output tokens per call low/high, input copies low/high, group)
-MODELS = [                                                  # the roster of 2 October (Part A, item 17) and its reserve
-    ('gemma-3-27b', 'google/gemma-3-27b-it', 'deepinfra/fp8', (8, 8), (1, 1), 'roster'),
-    ('llama-3.3-70b', 'meta-llama/llama-3.3-70b-instruct', 'deepinfra/turbo', (8, 8), (1, 1), 'roster'),
-    ('qwen3-30b-a3b', 'qwen/qwen3-30b-a3b-instruct-2507', 'nebius/fp8', (8, 8), (1, 1), 'roster'),
+MODELS = [                                        # the roster of 6 October (Part A, items 17, 21 and 22) and its reserve
+    ('gemma-3-27b', 'google/gemma-3-27b-it', 'parasail/fp8', (8, 8), (1, 1), 'roster'),
+    ('llama-3.3-70b', 'meta-llama/llama-3.3-70b-instruct', 'akashml/fp8', (8, 8), (1, 1), 'roster'),
     ('gpt-4o-mini', 'openai/gpt-4o-mini', 'openai', (8, 8), (1, 1), 'roster'),
     ('gemini-2.5-flash-lite', 'google/gemini-2.5-flash-lite', 'google-ai-studio', (8, 8), (1, 1), 'roster'),
     ('jev-1.13', 'typesafe/jev-1.13', 'typesafe', (0, 0), (2, 2), 'roster'),
     ('gpt-4.1-mini', 'openai/gpt-4.1-mini', 'openai', (8, 8), (1, 1), 'reserve'),
 ]
-SNAPDIR = os.path.join(ROOT, 'results', 'pricing', 'snapshots_20261005')
+SNAPDIR = os.path.join(ROOT, 'results', 'pricing', 'snapshots_20261006')
 
 
 def _endpoints(x):
@@ -244,8 +247,8 @@ def rng(v, jev=False):
     return f"{usd(v[0])} ({usd(v[1])})" if jev else f"{usd(v[0])} to {usd(v[1])}"
 
 
-SLOT = {'gemma-3-27b': 'open weights, DeepInfra fp8', 'llama-3.3-70b': 'open weights, DeepInfra turbo (fp8)',
-        'qwen3-30b-a3b': 'open weights, Nebius fp8', 'gpt-4o-mini': 'small closed, OpenAI',
+SLOT = {'gemma-3-27b': 'open weights, Parasail fp8', 'llama-3.3-70b': 'open weights, AkashML fp8',
+        'gpt-4o-mini': 'small closed, OpenAI',
         'gemini-2.5-flash-lite': 'inexpensive frontier, Google AI Studio', 'jev-1.13': 'decisions-only',
         'gpt-4.1-mini': "reserve: gemini's fallback, OpenAI"}
 rows = ["| Model | Slot and endpoint | $ per million input / output | Output tokens per call | Core, ZI-C's spread | Core, twice that | Core, every run at 3,000 calls |",
@@ -257,7 +260,8 @@ for label, v in per.items():
 cost_table = "\n".join(rows)
 roster = [l for l, v in per.items() if v['group'] == 'roster']
 open_w = [l for l in roster if SLOT[l].startswith('open weights')]
-roster_names = (f"three open-weights models ({', '.join(open_w[:-1])} and {open_w[-1]}), gpt-4o-mini as the small "
+NUM = {1: 'one', 2: 'two', 3: 'three'}
+roster_names = (f"{NUM[len(open_w)]} open-weights models ({', '.join(open_w[:-1])} and {open_w[-1]}), gpt-4o-mini as the small "
                 f"closed model, gemini-2.5-flash-lite as the inexpensive frontier model, and jev-1.13, with gpt-4.1-mini "
                 f"in reserve as gemini's fallback")
 tot = lambda labs, k: sum(per[l][k][1] for l in labs)                                        # noqa: E731
@@ -327,6 +331,10 @@ cal = ["| Step | Who | Duration |", "|---|---|---|",
        "| Check screens at harness-a12-v3 (five models; gemini refused at its pricing step) | Kevin, Claude | done 5 October |",
        "| Tag harness-a12-v4: R28 extended for gemini, the preflight's pricing check | Jim | done 5 October |",
        "| Re-pin to harness-a12-v4, configuration v14, control runs rerun, analysis frozen again, final comparator block | Claude | done 5 October |",
+       "| Screens at harness-a12-v4 (qwen3-30b-a3b failed at temperature 1 and left the roster; gemma slowed by DeepInfra) | Kevin, Claude | done 6 October |",
+       "| The decisions of 6 October: the open-weights models move, qwen's removal, the contingency, the 5% rule, gemma's min_p basis | Kevin, Jim | made 6 October |",
+       "| Tag harness-a12-v5: gemma at Parasail fp8, llama at AkashML fp8, qwen excluded | Jim | done 6 October |",
+       "| Re-pin to harness-a12-v5, configuration v15, control runs rerun, analysis frozen again, final comparator block | Claude | done 6 October |",
        "| Jim's remaining work before the runs | Jim | under way (5 October) |",
        "| Runs in parallel (D1) | Jim | from the providers' rate limits |",
        "| Screens at both temperatures, per model | Kevin, Claude | hours of machine time (D1) |",
