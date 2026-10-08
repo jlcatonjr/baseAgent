@@ -475,3 +475,6 @@ decides departures*.
   3. re-run G-KERNEL.
 
   A conflict means a vendored file was edited here. Reconcile it upstream in mathAgents rather than overwriting.
+- **The next release after v0.2.7 (Jim, 2026-10-08).** When mathAgents hands it off (it carries the wording fix for
+  the `agent_policies` / Return Proposals text), run the whole pin move up to an open PR with CI `lean-gates` green,
+  under `@security`, then stop. Jim merges. This covers that one release, not later ones.

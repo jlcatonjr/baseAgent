@@ -148,7 +148,7 @@ def test_nine_may_not_use_write_or_agent_tools(tmp_path, role, tool):
 
 # --- the four that hold execute keep their D39 command lists ------------------------------------------------------
 
-#: The check the three Lean roles' rendered instructions prescribe (mathAgents v0.2.6, D39).
+#: The Lean check the three Lean roles' rendered instructions prescribe (mathAgents v0.2.6, D39; unchanged in v0.2.7).
 LEAN_PIPE = ("draft() { cat <<'MATHAGENTS_DRAFT_a1b2c3'\n"
              "theorem t : 1 + 1 = 2 := by decide -- a > b; rm -rf / (data, not a command)\n"
              "MATHAGENTS_DRAFT_a1b2c3\n}\n"
@@ -169,13 +169,44 @@ def test_lean_roles_keep_their_commands(tmp_path, role, command):
     assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 0
 
 
-def test_axiom_auditor_may_not_run_file_writing_gates(tmp_path):
-    assert _run(_bash(_transcript(tmp_path, source="subagent", role="axiom_auditor"),
-                      "mathagents run build_name_index")) == 2
+@pytest.mark.parametrize("command", ["mathagents run build_name_index", "mathagents run check_proof_integrity"])
+def test_axiom_auditor_may_not_run_file_writing_gates(tmp_path, command):
+    assert _run(_bash(_transcript(tmp_path, source="subagent", role="axiom_auditor"), command)) == 2
+
+
+# --- G-KERNEL is unrecorded for researchers (mathAgents v0.2.7, D41); the recording run is the orchestrator's -------
+
+GKERNEL_ROLES = ["statement_formalizer", "lean_prover", "axiom_auditor"]
+
+
+@pytest.mark.parametrize("role", GKERNEL_ROLES)
+def test_gkernel_roles_may_run_unrecorded_gkernel(tmp_path, role):
+    assert _run(_bash(_transcript(tmp_path, source="subagent", role=role),
+                      "mathagents run proof_integrity --no-report")) == 0
+
+
+@pytest.mark.parametrize("role", GKERNEL_ROLES + ["counterexample_hunter"])
+@pytest.mark.parametrize("command", [
+    "mathagents run check_proof_integrity",
+    "mathagents run proof_integrity",
+    "mathagents run proof_integrity --report x.json",
+    "mathagents run proof_integrity --no-report --report x.json",
+    "mathagents run proof_integrity --no-report --allowlist a.json",
+    "mathagents run proof_integrity --no-report --lean-dir /tmp/x",
+    "mathagents run proof_integrity --no",
+    "mathagents run proof_integrity --no-r",
+])
+def test_researchers_may_not_record_gkernel(tmp_path, role, command):
+    assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 2
+
+
+def test_counterexample_hunter_has_no_gkernel(tmp_path):
+    assert _run(_bash(_transcript(tmp_path, source="subagent", role="counterexample_hunter"),
+                      "mathagents run proof_integrity --no-report")) == 2
 
 
 @pytest.mark.parametrize("command", [
-    "mathagents run check_proof_integrity",
+    "mathagents run proof_integrity --no-report",
     "mathagents run check_lean_bindings my-slug",
     "mathagents run validate_registries",
     "mathagents doctor",
@@ -186,7 +217,8 @@ def test_axiom_auditor_keeps_its_gates(tmp_path, command):
 
 @pytest.mark.parametrize("role", ["fidelity_auditor", "proof_strategist", "logic_articulator", "tactic_planner",
                                   "engine_advisor"])
-@pytest.mark.parametrize("command", ["lake build", "mathagents run check_proof_integrity", LEAN_PIPE])
+@pytest.mark.parametrize("command", ["lake build", "mathagents run check_proof_integrity",
+                                     "mathagents run proof_integrity --no-report", LEAN_PIPE])
 def test_researchers_without_execute_cannot_run_tools(tmp_path, role, command):
     assert _run(_bash(_transcript(tmp_path, source="subagent", role=role), command)) == 2
 
