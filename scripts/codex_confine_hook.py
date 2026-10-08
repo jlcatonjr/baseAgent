@@ -12,9 +12,11 @@ Policy (fail-closed):
 - The calling thread must be identifiable, on the pinned codex-cli version; otherwise every call is refused.
 - The root thread (``thread_source = "user"``: the orchestrator) and subagents outside ``CONFINED`` pass through.
 - A confined role may use only the shell, and only an allowlist: read-only commands (with their writing or
-  program-running options refused) plus its own D39 argv shapes (``ROLE_ARGV``). Record writers
-  (``log_counterexample``, ``snapshot_kernel``) and file-writing gates (``build_name_index``) stay with the
-  orchestrator.
+  program-running options refused) plus its own D39 argv shapes (``ROLE_ARGV``, ``EXACT_ARGV``). Record writers
+  (``log_counterexample``, ``snapshot_kernel``) and file-writing gates (``build_name_index``, and the recording
+  G-KERNEL run ``check_proof_integrity``, which writes ``reports/kernel/latest.json``) stay with the orchestrator.
+  Since mathagents v0.2.7 (D41) the researchers' G-KERNEL is unrecorded, allowed only as the exact argv
+  ``mathagents run proof_integrity --no-report``.
 - Compound shell is analysed: heredoc bodies are data; redirection to a file, ``$( )``, backticks, ``${ }``,
   ``$' '``, brace expansion and comments are refused; every simple command between ``|``, ``&&``, ``||``, ``;``,
   ``(`` and ``)`` must be allowed.
@@ -55,17 +57,23 @@ LEAN_SCRIPT_ONLY = {"cat", "cd", "true", "lake", "mathagents"}
 _LAKE = [["lake", "build"], ["lake", "env", "lean"]]
 _MA_CHECKS = [["mathagents", "status"], ["mathagents", "run", "lean_pin"], ["mathagents", "run", "lean_docs"],
               ["mathagents", "run", "scan_lean_draft"], ["mathagents", "run", "validate_dossier"]]
-#: Per-role argv prefixes, mirroring each agent's own command list (D39). Writers are deliberately absent.
+#: Per-role argv prefixes, mirroring each agent's own command list (D39, D41). Writers are deliberately absent.
 ROLE_ARGV = {
-    "statement_formalizer": _LAKE + _MA_CHECKS + [["mathagents", "run", "check_proof_integrity"]],
-    "lean_prover": _LAKE + _MA_CHECKS + [["mathagents", "run", "check_proof_integrity"]],
+    "statement_formalizer": _LAKE + _MA_CHECKS,
+    "lean_prover": _LAKE + _MA_CHECKS,
     "counterexample_hunter": _LAKE + _MA_CHECKS,
     "axiom_auditor": _MA_CHECKS + [["mathagents", "run", g] for g in (
-        "check_proof_integrity", "validate_registries", "check_lean_bindings", "check_blueprint_consistency")]
+        "validate_registries", "check_lean_bindings", "check_blueprint_consistency")]
     + [["mathagents", "doctor"]],
 }
+#: G-KERNEL, unrecorded (D41): exact, so ``--report FILE``, ``--allowlist`` and ``--lean-dir`` stay refused.
+_GKERNEL_UNRECORDED = ["mathagents", "run", "proof_integrity", "--no-report"]
 #: Commands allowed only in exactly this shape (no further arguments).
-EXACT_ARGV = {"axiom_auditor": [["mathagents", "run", "preferences", "check"]]}
+EXACT_ARGV = {
+    "statement_formalizer": [_GKERNEL_UNRECORDED],
+    "lean_prover": [_GKERNEL_UNRECORDED],
+    "axiom_auditor": [_GKERNEL_UNRECORDED, ["mathagents", "run", "preferences", "check"]],
+}
 
 _HEREDOC = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 #: Heredoc openers and quoted strings, matched leftmost-first, so a "<<X" inside quotes opens nothing.

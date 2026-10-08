@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$(git rev-parse --show-toplevel)/scripts/codex_confine_hook.py\"; [ \"$(shasum -a 256 \"$f\" 2>/dev/null | cut -d\" \" -f1)\" = \"40aeb704a587b7e6332b5297280796db279a0f34e9bc403570e3f352a505110f\" ] && exec /usr/bin/python3 \"$f\"; echo \"codex_confine_hook: script missing or its sha256 differs from .codex/hooks.json; refused\" >&2; exit 2",
+            "command": "f=\"$(git rev-parse --show-toplevel)/scripts/codex_confine_hook.py\"; [ \"$(shasum -a 256 \"$f\" 2>/dev/null | cut -d\" \" -f1)\" = \"8941df07118ab67e5056dbe037a28f6354fb93933e606482531d7e3ef793f2df\" ] && exec /usr/bin/python3 \"$f\"; echo \"codex_confine_hook: script missing or its sha256 differs from .codex/hooks.json; refused\" >&2; exit 2",
             "statusMessage": "codex_confine_hook: confining the mathAgents pipeline agents"
           }
         ]
