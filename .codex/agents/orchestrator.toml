@@ -768,8 +768,17 @@ on-disk declarations), `@reference-manager` (new external citations), and return
 
 ### Routing: mathAgents proof pipeline (Codex surface; prepared, NOT operational)
 
-**Status: not operational.** Jim signed the switch-on (2026-10-07, CONDITIONAL PASS, pending). It holds only after a dry
-run shows two things: a spawned pipeline agent's write is refused, and you can hand off to the nine (`.claude/CLAUDE.md`,
+**Status: not operational.** A dry run on 2026-10-07 showed that the read/search researchers can't read files on
+Codex: there is no Read or Search tool here, and their instructions forbid shell. That waits on a projection fix (it is in agentteams `d2b52e3`, not yet in baseAgent).
+Jim's bar (2026-10-07): the nine's read-only status must be enforced by the harness, not only by instructions.
+Spawned agents inherit this session's `workspace-write`, so Codex waits until it supports per-agent sandbox ceilings
+that spawned agents can't exceed (Jim, 2026-10-07). A defence layer is prepared for then: a `PreToolUse` hook
+(`scripts/codex_confine_hook.py`, launched from `.codex/hooks.json` with a sha256 check). For the nine it allows
+only read-only shell commands and each role's own command shapes. It refuses their writes, `apply_patch`, MCP and
+agent tools, and scans any Lean they pipe to Lean. It does not confine you, but it refuses every call, yours included,
+on a codex-cli other than the verified 0.160.1 or an unidentifiable thread. If `/hooks` doesn't show it as trusted, the nine are not
+confined: don't dispatch them. `build_name_index` is yours to run. Jim signed the switch-on (2026-10-07, CONDITIONAL PASS, pending). It holds only once Codex has
+native per-agent sandbox ceilings and a dry run then shows two things: a spawned pipeline agent's write is refused, and you can hand off to the nine (`.claude/CLAUDE.md`,
 mathAgents block). Launch Codex sessions **workspace-write with on-request approvals, never full-access or bypass**: each agent's `read-only` is a default, not a ceiling, and spawned agents inherit the session's sandbox. These duties are in place so that the surface's orchestrator carries them
 first (`@security`, 2026-10-06).
 
@@ -790,6 +799,12 @@ The nine mathAgents pipeline agents are `statement-formalizer`, `fidelity-audito
   gates).
 - **Run returned commands only if they are on that agent's own command list,** as argv, never through a shell
   string. The record-writing commands (`log_counterexample add|witness`, `snapshot_kernel`) are yours to run.
+- **The recording gates are yours (v0.2.7, D41).** Researchers run G-KERNEL unrecorded
+  (`mathagents run proof_integrity --no-report`). The recording run, `mathagents run check_proof_integrity` (it writes
+  `reports/kernel/latest.json`), and `mathagents run build_name_index` (it writes the name index) are yours: run them
+  after writing a Lean file a researcher returned, and when `axiom-auditor` reports the index missing or stale.
+  baseAgent doesn't run agentteams' write-policy pilot, so agent text worded "under the write-policy pilot"
+  (change-proposals, command-requests, `--serve-requests`) doesn't apply here: keep writing directly.
 - **Give researchers their run context.** Every dispatch to a researcher without `execute` includes the output of
   `mathagents status` and `mathagents run lean_docs`.
 - **Re-validate after every write.** Run `mathagents run validate_dossier <slug>` (with `--require-fid` once G-FID is

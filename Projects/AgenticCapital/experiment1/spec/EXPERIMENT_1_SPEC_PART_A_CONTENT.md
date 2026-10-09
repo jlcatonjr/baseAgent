@@ -2,31 +2,33 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v3.3, 2026-10-05. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, made in
+*Draft v3.4, 2026-10-06. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, made in
 v3.0, and his approval carried over to v3.0 and v0.9 on 2 October; John's approval is pending, and since 2 October it
-gates the pilot rather than the screens (Part B, B1). Revised for the decisions of 2 to 5 October (items 16 to 20,
+gates the pilot rather than the screens (Part B, B1). Revised for the decisions of 2 to 6 October (items 16 to 22,
 below): the screens of 2 October, and the roster that replaced the four models they excluded; the decisions for the
 harness's next tag, among them the absent-sampler rule and gemini's two recorded deviations, one seed rule for every
-chat model, and the reasoning-breach halt, which from v13 also checks the simulation's fixture cohorts; the re-pin to
-that tag, `harness-a12-v3` (`8778721`), with configuration v13; and, after gemini's screen stopped at its pricing
-step, R28 extended to the audio, image and audio-cache prices a text-only request cannot trigger, and the re-pin to
-`harness-a12-v4` (`f3e034f`) with configuration v14: the control runs rerun, the analysis frozen again and the final
-comparator block regenerated. The screens of 2 October, and the check screens of 5 October at `harness-a12-v3`, are
-void at the re-pin, and every model is screened again. Red-team round 8 is held (A13); the dispositions of rounds 1 to
-7 are in `redteam/ROUND1_ADJUDICATION.md` to `ROUND7_ADJUDICATION.md`. Written by Claude with Kevin Vallier
-(simulation), for James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and D (time) are
-drafted in `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`. References marked [verify] are checked before anything enters a
-manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes, tuning
-scores, planning sizes, calibration and production-check rates) is generated from the result files by
-`spec/build_v3_3.py`; the design constants are stated in the text.*
+chat model, and the reasoning-breach halt, which from v13 also checks the simulation's fixture cohorts; the re-pins to
+`harness-a12-v3` (`8778721`, configuration v13) and `harness-a12-v4` (`f3e034f`, configuration v14), the second for
+gemini's pricing; the screens of 6 October, after which qwen3-30b-a3b-instruct-2507 left the roster; and the re-pin to
+`harness-a12-v5` (`281a8de`) with configuration v15, which moves the open-weights models from DeepInfra to Parasail and
+AkashML: the control runs rerun, the analysis frozen again and the final comparator block regenerated. The screens of
+2, 5 and 6 October are void at the re-pin, and every roster model is screened again. Red-team round 8 is held (A13);
+the dispositions of rounds 1 to 7 are in `redteam/ROUND1_ADJUDICATION.md` to `ROUND7_ADJUDICATION.md`. Written by Claude
+with Kevin Vallier (simulation), for James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and
+D (time) are drafted in `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`. References marked [verify] are checked before anything
+enters a manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes,
+tuning scores, planning sizes, calibration and production-check rates) is generated from the result files by
+`spec/build_v3_4.py`; the design constants are stated in the text.*
 
-**What changed from v3.2.** For John, who was asked on 5 October to review v3.2, these are the only changes: item 20
-(new); in A0, the harness (now `harness-a12-v4`), the simulation and its test count, the control runs and the final
-comparator block (now the `_v14` files), and the study calls (the check screens of 5 October); in A5, R28 (the
-modality extension, and the reconciliation of receipts settled without the provider's cost); in A8, the regression
-line; and in A12, its title, the pin and a paragraph on `harness-a12-v4`. No hypothesis, margin, contrast, cell,
-control or decision rule changed, and every computed number but the test count is unchanged. v3.2 is kept as
-`spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.2.md`.
+**What changed from v3.3.** For John, these are the only changes: items 21 (the screens of 6 October and qwen's
+removal from the roster) and 22 (the re-pin to `harness-a12-v5`, with the open-weights contingency and the 5% rule),
+both new; in A0, the harness (now `harness-a12-v5`), the simulation, the control runs and the final comparator block
+(now the `_v15` files), and the study calls (the screens of 6 October); in A5, the sampling standard (the `min_p`
+records of the two new endpoints) and the models (the new endpoints and qwen's removal); in A8, the screen rules (every
+roster model is screened again at a re-pin, the 5% rule and the contingency), the screens of 6 October and the
+regression line; A9's pointer to its result file; and in A12, its title, the pin and a paragraph on `harness-a12-v5`.
+No hypothesis, margin, contrast, cell, control or decision rule changed, and every computed number is unchanged. v3.3
+is kept as `spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.3.md`.
 
 **Scope decided by Kevin, 9/28.** Fixed roster: no reproduction, rent, exit or entry. Jim's continuous double
 auction. Three market shapes in the constitution's value band. Capacity, when on, is first come, first served.
@@ -44,7 +46,7 @@ guarantee), and then its own sizing.
 (K8a; in the harness repository, `Projects/AgenticCapital/integration/memo-to-kevin-2026-09-30-early.md`, with the
 options he considered in `Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-30.md`) and
 approved by Kevin the same day; items 7 to 15 followed on 30 September, 1 October and 2 October, each agreed or
-approved by Kevin and all but the order of John's approval proposed by Jim; items 16 to 20 followed on 2 to 5 October:
+approved by Kevin and all but the order of John's approval proposed by Jim; items 16 to 22 followed on 2 to 6 October:
 
 1. **One uniform, sealed set of model parameters** (A5): temperature 1.0 in the core cells and 0 in the
    temperature-zero cells; `top_p` 1; frequency and presence penalties 0; `top_k` and `min_p` off; at most 8 output
@@ -130,6 +132,33 @@ approved by Kevin and all but the order of John's approval proposed by Jim; item
     every cell mean unchanged, the v13 analysis freeze was archived with its reason, the analysis was frozen again,
     and the final comparator block was regenerated. The check screens of 5 October at `harness-a12-v3` (A0) are void,
     and every model, gemini included, is screened again at `harness-a12-v4`.
+21. **The screens of 6 October and qwen's removal** (A0, A5, A8, Part C): at `harness-a12-v4`, under the registered
+    rule, gpt-4o-mini, gemini-2.5-flash-lite, llama-3.3-70b-instruct, gemma-3-27b and the decisions-only model passed;
+    qwen3-30b-a3b-instruct-2507 failed at temperature 1, with 9 unusable replies (5 of them a price given instead of
+    an option number; 4 at temperature 0). Its temperature-1 screens gave 5, 4 and 9 unusable replies (the
+    exploratory screen of 2 October, the v3 check of 5 October and this one), and this screen is the record. Kevin and
+    Jim agreed on 6 October that qwen leaves the roster, recorded as a roster change and not only as a failed screen,
+    so that no later re-pin screens it again: at a re-pin, every roster model is screened again. Its place is not
+    filled: the roster runs with five models, gemma-3-27b and llama-3.3-70b-instruct its open-weights models.
+22. **The re-pin of 6 October to new endpoints for the open-weights models** (A0, A5, A8, A12, Parts B to D):
+    DeepInfra failed 62% and 67% of gemma-3-27b's calls in its v4 screens (every call from midnight to about 4:30 AM),
+    10% of llama-3.3-70b-instruct's at temperature 0, and returned HTTP 429 to both on 4 October; since the harness
+    settles a failed call at its full reservation, such rates would burn a model's allocation and could halt its
+    runs. On Jim's proposal, approved by Kevin, `harness-a12-v5` (`281a8de`) moves gemma-3-27b to Parasail's fp8
+    endpoint and llama-3.3-70b-instruct to AkashML's fp8 endpoint, two providers so that one outage cannot take out
+    both. AkashML has no `min_p` (the absent-sampler rule); Parasail has it, but OpenRouter does not forward it, so
+    vLLM's documented default of 0 applies, a known value equal to the standard (A5; confirmed by Kevin). llama's
+    allocation becomes $300 at AkashML's prices by C4's rule, and the five allocations still total $1,000. Two rules
+    were registered on 6 October, before any screen at `harness-a12-v5`:
+    - an endpoint with more than 5% infrastructure failures in its screen, or in the pilot, is reported to Kevin and
+      Jim before anything more runs on it;
+    - if gemma-3-27b or llama-3.3-70b-instruct fails its temperature-1 screen there, then with one open-weights model
+      left the study goes ahead with it, and with none left it stops, and Kevin and Jim choose a named alternate from
+      the exploratory screens (not qwen3-30b-a3b-instruct-2507) before anything runs.
+
+    The experiment re-pinned with configuration v15: the control runs were rerun with every cell mean unchanged, the
+    v14 analysis freeze was archived with its reason, the analysis was frozen again, and the final comparator block
+    was regenerated. Every roster model is screened again at `harness-a12-v5`.
 
 These change which models run, what is sent to them, how their replies are checked, which robustness cells run, and
 who maintains the code that sends the calls. They change no hypothesis, margin, contrast, cell of the confirmatory family, control or decision rule; the
@@ -139,10 +168,11 @@ robustness rule adds a label beside the confirmatory results and never a claim.
 
 ## A0. What this is built from
 
-- **The harness**, jlcatonjr/baseAgent, at its tag for this experiment, `harness-a12-v4` (commit `f3e034f`,
-  5 October): the sealed model backends and the uniformity manifest, the snapshots of the roster of 2 October, the
-  reasoning check and the screen failure labels, the spending rule with R28's modality extension and the preflight's
-  pricing check, the experiment's production layer and its robustness entry point (A12). It holds the market
+- **The harness**, jlcatonjr/baseAgent, at its tag for this experiment, `harness-a12-v5` (commit `281a8de`,
+  6 October): the sealed model backends and the uniformity manifest, the snapshots of the roster, with the
+  open-weights models at Parasail and AkashML, the reasoning check and the screen failure labels, the spending rule
+  with R28's modality extension and the preflight's pricing check, the experiment's production layer and its
+  robustness entry point (A12). It holds the market
   (`models/zi_traders.py`, unchanged), the strict reply parser (`augment/llm_choice.py`), mediated model access
   (`augment/manager.py`, whose result carries the call's metadata), the sealed model backends built from frozen
   profiles (`augment/backends/openrouter.py`, with the frozen endpoint snapshots they check profiles against), the
@@ -150,37 +180,37 @@ robustness rule adds a label beside the confirmatory results and never a claim.
   (`experiments/agenticcapital_production/`), the experiment taxonomy and registry, the model roster, and the
   reliability study's two prompt regimes. The pinned harness files, the snapshot folder and the production package
   are pinned: a checkout that is not the declared commit, or that changes any of them, is refused for paid runs and
-  for the final comparator block. The experiment re-pinned to it on 5 October, with configuration v14 (A12). Earlier
+  for the final comparator block. The experiment re-pinned to it on 6 October, with configuration v15 (A12). Earlier
   pins: `7cc1600`, `harness-a12-v1` (`06fdbc7`), the interims `ac-k9-test-pin` (`35af68a`), `ac-k12-test-pin`
-  (`4112786`) and `ac-k13-test-pin` (`d458a43`), `harness-a12-v2` (`c748d41`, 2 October, configuration v12) and
-  `harness-a12-v3` (`8778721`, 5 October, configuration v13).
+  (`4112786`) and `ac-k13-test-pin` (`d458a43`), `harness-a12-v2` (`c748d41`, 2 October, configuration v12),
+  `harness-a12-v3` (`8778721`, 5 October, configuration v13) and `harness-a12-v4` (`f3e034f`, 5 October,
+  configuration v14).
 - **The mathematics**, the Lean layer in `Projects/AgenticCapital/lean/`: the certified round and its profit and
   cap theorems (`ZITCDAInterface.lean`), the draw scheme (`ZITCallAuction.lean`), the price grid and the
   constrained and unconstrained treatments (`ZITSinglePair.lean`).
 - **Earlier design decisions**: the pre-registration skeleton (9/9), the Strategic Evolution test map, the
   constitution proposal, and the Section 3 pre-registration draft (9/27).
-- **The simulation** (`sim/ac_sim.py` v14, with `sim/prompts.py`, under configuration v14): it drives Jim's unmodified market, records every
+- **The simulation** (`sim/ac_sim.py` v15, with `sim/prompts.py`, under configuration v15): it drives Jim's unmodified market, records every
   run as an event stream, runs every non-LLM control, renders every LLM prompt and classifies every reply; the
   reliability screen's prompt panel (`sim/screen.py`) and the diagnostics' state selection (`sim/diagnostics.py`)
   are here too. The production layer the paid runs use (the journal with its resumption, reconciliation and
   finalization; the decider; the paid-run coordinator and writer; the durable call records; the service-identity
   rule; the code identity) moved into the harness on 30 September (`experiments/agenticcapital_production/`) and
-  converged with the harness's own parts on 1 October (A12). 169 (57 simulation, 79 pipeline, 33 analysis) tests, all passing at `harness-a12-v4`.
+  converged with the harness's own parts on 1 October (A12). 169 (57 simulation, 79 pipeline, 33 analysis) tests, all passing at `harness-a12-v5`.
 - **Zero-cost control runs**: 44,000 runs, 1,000 per cell, including two finer-grid cells
-  (`results/controls_v14.json`; every run's record, with the simulation identity it was made with, in
-  `results/controls_v14_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
+  (`results/controls_v15.json`; every run's record, with the simulation identity it was made with, in
+  `results/controls_v15_runs.jsonl.gz`), rerun for every change of the simulation's identity with every cell mean
   unchanged. Their seed block was held
   out from ZIP fitting and has since been used to develop and calibrate the analysis, so the confirmatory comparator
   is a fresh block (300001 to 301000), generated by the control runner's final-comparator mode
   (`sim/run_controls.py --final`, into `results/final/`), which refuses to run before the freeze is recorded: first
-  on 2 October under the v12 freeze, and again on 5 October after the analysis was frozen again at each re-pin
-  (now the `_v14` files; the earlier blocks are kept with their `_v12` and `_v13` names).
+  on 2 October under the v12 freeze, and again on 5 and 6 October after the analysis was frozen again at each
+  re-pin (now the `_v15` files; the earlier blocks are kept with their `_v12`, `_v13` and `_v14` names).
 - **The analysis code** (`analysis/analysis.py` v4, the decision procedure, and `analysis/analyze.py` v5, its driver), written before any LLM run; its
   calibration (`analysis/calibration.py`), the check at the analysis's own settings (`analysis/production_check.py`)
   and the simulation-based planner with its pilot-to-plan entry point (`analysis/planner.py`).
 
-**Study calls so far: the screens of 2 October and the check screens of 5 October; no pilot or confirmatory
-run.** On 2 October, at `harness-a12-v2`
+**Study calls so far: the screens of 2, 5 and 6 October; no pilot or confirmatory run.** On 2 October, at `harness-a12-v2`
 and under the registered rule, every model of the roster of 30 September was screened at both temperatures (item 16;
 A8; `results/screens_20261002/official/`). Those screens are void at the re-pin, and every model of the roster is
 screened again. The same day, at Kevin's request, 14 other models were screened outside the harness with the same 240
@@ -199,8 +229,14 @@ trading. On 5 October, at `harness-a12-v3` and as a check after that re-pin, fiv
 qwen3-30b-a3b-instruct-2507 (4 and 4) and llama-3.3-70b-instruct (1 and 1) passed at both temperatures, and the
 decisions-only model passed its one screen (0); gemma-3-27b was incomplete (127 and 39 of 240 answered, none
 unusable) when its provider, DeepInfra, answered most calls as unavailable; and gemini-2.5-flash-lite could not start
-(item 20). They cost $0.14 at the providers' reported prices. They are void at the re-pin to `harness-a12-v4`, and
-every model is screened again.
+(item 20). They cost $0.14 at the providers' reported prices, and they are void at the re-pin to `harness-a12-v4`. On
+6 October, at `harness-a12-v4` (the record for that pin; item 21; `results/screens_20261006_v4/`, counts only),
+unusable replies in 240 at temperature 1 and 0: gpt-4o-mini 1 and 2, gemini-2.5-flash-lite 3 and 0 (no reply carried
+reasoning), llama-3.3-70b-instruct 2 and 1, gemma-3-27b 1 and 1, and the decisions-only model 0 (screened once)
+passed; qwen3-30b-a3b-instruct-2507 failed at temperature 1 (9; 4 at temperature 0) and left the roster. DeepInfra
+failed 62% and 67% of gemma-3-27b's calls and 10% of llama-3.3-70b-instruct's at temperature 0 (item 22). They cost
+$0.20 at the providers' reported prices, and they are void at the re-pin to `harness-a12-v5`, at which every roster
+model is screened again. Jim's capped live probe of the two moved models at `harness-a12-v5` made 8 calls ($0.0007).
 
 **What the authors have seen of LLM results.** Seen: the taxonomy's one-line note that an earlier per-tick LLM run
 "moved the wrong way and failed the informed-control gate", with no numbers (Jim's integration report of 28
@@ -613,8 +649,14 @@ independent: no memory of earlier turns, periods or quotes.
   provider is not used. Where the provider's documented API has no such setting at all, the sampler is taken as not
   applied, which is the standard's off (the absent-sampler rule, decided 4 and 5 October, which replaces R11 of
   30 September), and is recorded as a provider-fixed value: OpenAI's `top_k` and `min_p` (gpt-4o-mini, whose
-  exception R18 is retired, and gpt-4.1-mini), Nebius's `min_p` (qwen3-30b-a3b-instruct-2507) and Google's `min_p`
-  (gemini-2.5-flash-lite); gpt-4.1-mini's penalties are OpenAI's documented default of 0. Two deviations are
+  exception R18 is retired, and gpt-4.1-mini), Nebius's `min_p` (qwen3-30b-a3b-instruct-2507, which left the roster
+  on 6 October), Google's `min_p` (gemini-2.5-flash-lite) and, from `harness-a12-v5`, AkashML's `min_p`
+  (llama-3.3-70b-instruct); gpt-4.1-mini's penalties are OpenAI's documented default of 0. For gemma-3-27b at
+  Parasail, `min_p` exists (Parasail supports vLLM's parameters), but OpenRouter does not forward it, so vLLM's
+  documented default of 0, off, applies: a known value equal to the standard under the main rule (confirmed by Kevin on
+  6 October), with two caveats recorded: the vLLM page is unpinned, and Parasail's page implies vLLM's defaults rather
+  than stating them for this deployment. AkashML's reference lists no `top_k`, but its endpoint accepts it, so the
+  profile sends 0; either way the result is the standard's off. Two deviations are
   recorded, both for gemini-2.5-flash-lite at Google AI Studio (A11): its `top_k` is fixed at 64 by Google's
   documentation, and its frequency and presence penalties stay at Google's undocumented defaults, since OpenRouter
   does not pass them to that provider. The manifest keeps claude-haiku-4.5's exceptions (no seed or `min_p` on Bedrock;
@@ -629,22 +671,24 @@ independent: no memory of earlier turns, periods or quotes.
   directory (`reasoning-breach`); the new providers of 2 October are recorded as reporting reasoning tokens. From v13
   the simulation's fixture cohorts are marked at their start and checked the same way, and their scripted replies
   carry the two fields. The decisions-only model is exempt by kind.
-- **Models** (decided 30 September; the roster replaced on 2 October, item 17). Open weights: gemma-3-27b at
-  DeepInfra's fp8 endpoint, llama-3.3-70b-instruct at DeepInfra's turbo endpoint (fp8), and qwen3-30b-a3b-instruct-2507
-  at Nebius's fp8 endpoint (this exact instruct build: its slug is pinned and the reported model string checked, since
-  the hybrid build would bring back qwen3-14b's problem). Small closed: gpt-4o-mini at OpenAI. Inexpensive frontier:
+- **Models** (decided 30 September; the roster replaced on 2 October, item 17, and reduced on 6 October, items 21
+  and 22). Open weights: gemma-3-27b at Parasail's fp8 endpoint and llama-3.3-70b-instruct at AkashML's fp8 endpoint,
+  both moved from DeepInfra on 6 October (item 22). Small closed: gpt-4o-mini at OpenAI. Inexpensive frontier:
   gemini-2.5-flash-lite at Google AI Studio, with reasoning off as a condition of entry, checked on every call; if it
   fails that condition, gpt-4.1-mini at OpenAI, the reserve, takes its place. And the decisions-only model Jev-1.13 as
   its own declared condition: its API returns its own choice (its argmax) with the probabilities, both recorded;
-  nothing is sampled locally, so the condition is the API's argmax policy. Excluded by the screens of 2 October under
-  the registered rule (A8): llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b and claude-haiku-4.5. Dropped:
-  gemma-3-12b, a reserve whose only endpoint runs at bf16. Removed earlier on conformance grounds: qwen-2.5-7b, whose
-  only endpoint states no precision; gpt-5-nano, which accepts no temperature or `top_p` and must reason, so its
+  nothing is sampled locally, so the condition is the API's argmax policy. Left the roster on 6 October:
+  qwen3-30b-a3b-instruct-2507 at Nebius's fp8 endpoint (this exact instruct build, its slug pinned and its reported
+  model string checked), which failed its temperature-1 screen at `harness-a12-v4` (item 21). Excluded by the screens
+  of 2 October under the registered rule (A8): llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b and claude-haiku-4.5.
+  Dropped: gemma-3-12b, a reserve whose only endpoint runs at bf16. Removed earlier on conformance grounds: qwen-2.5-7b,
+  whose only endpoint states no precision; gpt-5-nano, which accepts no temperature or `top_p` and must reason, so its
   reasoning tokens would use up the 8-token limit; and qwen3-14b, whose provider did not honour the setting that turns
-  its reasoning off. Every model of the roster and the reserve passed Jim's live preflight of 4 October at both
-  temperatures (every reported provider and model string exactly as expected, and no reasoning tokens by the providers'
-  own counts). DeepInfra rate-limited some of gemma-3-27b's and llama-3.3-70b-instruct's preflight calls, which bears on
-  how many of their runs go in parallel (Part D). Prices and costs are in Part C. A model enters only after the
+  its reasoning off. Every model of the roster of 2 October and the reserve passed Jim's live preflight of 4 October at
+  both temperatures (every reported provider and model string exactly as expected, and no reasoning tokens by the
+  providers' own counts), and the two moved models passed his capped live probe at `harness-a12-v5` on 6 October.
+  DeepInfra's failures in the screens of 5 and 6 October are why the open-weights models moved (item 22); how many of
+  their runs go in parallel is set in Part D. Prices and costs are in Part C. A model enters only after the
   reliability screen (A8). The temperature-zero cells (A6) run the same model at temperature 0, with its
   temperature-zero profile in the manifest; they need their own passed screen (A8) and share the model's directory and
   budget. The decisions-only model has no temperature-zero variant and runs no temperature-zero cell.
@@ -848,7 +892,7 @@ period). For 132 sampled runs, 0 replay mismatches, 0 mismatches between the rec
 and the evaluated hash, and 0 mismatches on rerun in fresh processes; any mismatch would have stopped
 the runner before it wrote a summary. The simulation changed in rounds 4 and 5 (the journal, its reconciliation,
 resumption, run identity and the coordinator's hooks), with the harness re-pins and in rounds 6 and 7, not the market:
-rerun for v14 at `harness-a12-v4`, 1,692 cell means over every measure are unchanged from the previous runs (largest difference
+rerun for v15 at `harness-a12-v5`, 1,692 cell means over every measure are unchanged from the previous runs (largest difference
 0).
 
 **LLM operation.**
@@ -885,8 +929,12 @@ rerun for v14 at `harness-a12-v4`, 1,692 cell means over every measure are uncha
   temperature-zero cells would have used goes to the unallocated funds, never into larger confirmatory cells. A
   temperature-zero screen stopped by infrastructure can be closed as not completed, with its reason
   (`close_t0_screen`); the model's core cells then go ahead, and its contrasts are reported as not checked at
-  temperature 0, with that reason. A model that fails at temperature 1 is excluded. The decisions-only model is
-  screened once, with its own profile. **Failure labels** (from `harness-a12-v3`): each screen also writes a
+  temperature 0, with that reason. A model that fails at temperature 1 is excluded. At a re-pin every roster model is
+  screened again; a model that has left the roster is not (item 21). An endpoint with more than 5% infrastructure
+  failures in its screen, or in the pilot, is reported to Kevin and Jim before anything more runs on it, and the
+  contingency of item 22 governs an open-weights model that fails its temperature-1 screen at `harness-a12-v5`. The
+  decisions-only model is screened once, with its own profile. **Failure labels** (from `harness-a12-v3`): each
+  screen also writes a
   descriptive breakdown of its unusable replies beside its result (`SCREEN_RESULT[.t0].labels.json`: visible reasoning
   cut off, a grid price given instead of an option number, an ambiguous out-of-range number, an echoed option line),
   rebuilt from the call record; it never changes a count or the pass rule. **The screens of 2 October** (cohort 1, at
@@ -896,7 +944,12 @@ rerun for v14 at `harness-a12-v4`, 1,692 cell means over every measure are uncha
   217 failed at temperature 1 and were excluded. haiku and mistral-small-3.2-24b opened nearly every reply with visible
   reasoning (step-by-step text), which the 8-token limit cut off before any number; llama-3.1-8b and mistral-nemo failed
   on format at temperature 1 (text after the number, a sentence without one, or a number off the list), and both passed
-  at temperature 0. All 2,880 of the chat models' receipts reported zero reasoning tokens.
+  at temperature 0. All 2,880 of the chat models' receipts reported zero reasoning tokens. **The screens of 6 October**
+  (cohort 1, at `harness-a12-v4`; void at the re-pin to `harness-a12-v5`; `results/screens_20261006_v4/`), unusable
+  replies in 240 at temperature 1 and at temperature 0: gpt-4o-mini 1 and 2, gemini-2.5-flash-lite 3 and 0,
+  llama-3.3-70b-instruct 2 and 1, gemma-3-27b 1 and 1, and the decisions-only model 0 passed;
+  qwen3-30b-a3b-instruct-2507 failed at temperature 1, with 9 (5 of them a grid price given instead of an option
+  number), and 4 at temperature 0, and left the roster (item 21).
 - **L4.** Superiority to the benchmarks is contrast C8 in A10.
 - **L5, identity and completion.** A published result is the replay of its reconciled journal, bound to the run it
   records; the analysis refuses runs that are fixtures, invalid, unreplayed, mislabelled, out of plan, of another
@@ -905,7 +958,7 @@ rerun for v14 at `harness-a12-v4`, 1,692 cell means over every measure are uncha
 
 ## A9. Expected results for the controls
 
-1,000 runs of five periods per cell (`results/controls_v12.json`). Efficiency is the run
+1,000 runs of five periods per cell (`results/controls_v15.json`). Efficiency is the run
 mean with its run-to-run standard deviation; "first / later" is the first period against periods two to five;
 price is the mean of run prices over runs that traded; "price error" is the mean absolute distance of run prices
 from the midpoint; "extramarginal" is the share of trades made by traders outside the efficient set.
@@ -1328,14 +1381,15 @@ further split across models is declared before the runs.
   and works against C8 and against "disciplined" on C6. The temperature-zero cells can flag a conclusion that depends
   on temperature, but at 60 runs they are not powered to establish a temperature-zero result.
 
-## A12. The harness's part: from `harness-a12-v1` to `harness-a12-v4`
+## A12. The harness's part: from `harness-a12-v1` to `harness-a12-v5`
 
 The simulation drives Jim's unmodified market through its own period driver and contains the LLM adapter, the
 journal and the paid-run writer, so the harness's part is the model access. Jim delivered items 1 to 6 on 29
 September under the tag `harness-a12-v1` (commit `06fdbc7`), tested offline against this simulation's own client,
 journal, reconciliation, replay and coordinator, and in a live preflight with inexpensive models. The simulation was
-pinned to that tag in v9 to v11, to `harness-a12-v2` in v12 and to `harness-a12-v3` in v13, and is now pinned to
-`harness-a12-v4` (v14); the same checks run here offline, with the harness's backends on scripted transports.
+pinned to that tag in v9 to v11, to `harness-a12-v2` in v12, to `harness-a12-v3` in v13 and to `harness-a12-v4` in
+v14, and is now pinned to `harness-a12-v5` (v15); the same checks run here offline, with the harness's backends on
+scripted transports.
 From 30 September the harness's part also includes the production layer (below).
 
 1. **A backend per model** (`augment/backends/openrouter.py`: `ChatBackend` and `JevBackend`), reached only through
@@ -1453,9 +1507,23 @@ configuration the simulation names, moved to v14 with them. The control runs wer
 unchanged), the v13 analysis freeze was archived with its reason (`plan/archive/`), the analysis was frozen again, and
 the final comparator block was regenerated (A6).
 
+**`harness-a12-v5` (tagged 6 October, commit `281a8de`).** For the decisions of 6 October (items 21 and 22), Jim's
+re-pin manifest (`Projects/AgenticCapital/integration/harness-a12-v5-repin.md`, 41 of 41 pinned files verified at the
+tag; four changed: the uniformity manifest, the policy pin, and the snapshots of gemma-3-27b and
+llama-3.3-70b-instruct) moves gemma-3-27b to `parasail/fp8` and llama-3.3-70b-instruct to `akashml/fp8`, with fresh
+snapshots and manifest entries and two provider-fixed `min_p` records (A5), and marks qwen3-30b-a3b-instruct-2507
+excluded (its manifest notes begin "excluded", and the preflight's pricing roster drops it). The production package,
+the backends, R28 and the spending rule are byte-identical to `harness-a12-v4`. The policy pin changed only in its
+provider-fixed rows; no exception was added or widened, under the harness's security review. Jim's capped live probe
+passed for both moved models (4 of 4 calls each, every reported provider and model string as expected, reasoning
+tokens 0; $0.0007). The experiment re-pinned on 6 October with configuration v15, which the simulation, the analysis
+and the planner read, and the harness's preflight test, which reads the configuration the simulation names, moved to
+v15 with them. The control runs were rerun (1,692 cell means unchanged), the v14 analysis freeze was
+archived with its reason (`plan/archive/`), the analysis was frozen again, and the final comparator block was
+regenerated (A6).
+
 **Before a model's screen.** A frozen endpoint snapshot for its pinned provider must be in
-`augment/backends/snapshots/` (every model of the roster and the reserve has one at `harness-a12-v3`, unchanged at
-`harness-a12-v4`; a new
+`augment/backends/snapshots/` (every model of the roster and the reserve has one at `harness-a12-v5`; a new
 snapshot is a new harness commit and a re-pin, which changes the simulation identity); the snapshot must name the pinned endpoint's provider and state both of its prices; its profile must pass the
 backend's checks and the declared values. The production screen records the model's execution identity (the frozen
 profile, the backend's effective settings, the snapshot's content hash, the expected service, the pricing recipe

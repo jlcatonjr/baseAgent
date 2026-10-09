@@ -1,0 +1,415 @@
+---
+title: "Do Large Language Model Traders Behave Like Zero-Intelligence Traders? Evidence from a Continuous Double Auction"
+author:
+  - James Caton
+  - John Schuler
+  - Kevin Vallier
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  pdf_document:
+    toc: false
+    number_sections: false
+  html_document:
+    toc: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+```
+
+*Draft manuscript. Status: Methodology drafted from the frozen experiment specification (Parts A-D,
+v3.4 / v0.13); all other sections are placeholders. No LLM-trader results exist yet; only the
+zero-cost control runs have been collected (`results/controls_v15.json`, 44,000 runs). This file is
+not a compiled deliverable and has not been through the citation and claim audit required by
+`CLAUDE.md` before compilation. No computation is performed by this document yet; it is plain
+knitr/R Markdown with no active code chunks beyond `setup` and the date stamp, pending real result
+tables once confirmatory data exists.*
+
+---
+
+## Abstract
+
+*[PLACEHOLDER. Written last, after Results and Discussion exist. Should state the question, the
+institution, the three possible answers (follow / add / subtract), and, once available, the headline
+contrasts C1-C8 and their robustness labels.]*
+
+---
+
+## 1. Introduction
+
+*[PLACEHOLDER. To motivate the question against the zero-intelligence literature (Gode and Sunder
+1993) and the Hayek-hypothesis literature (Smith 1982), and to state why a stateless, memoryless LLM
+trader is the right first object of study before any learning or multi-turn design.]*
+
+---
+
+## 2. Literature Review
+
+*[PLACEHOLDER.]*
+
+---
+
+## 3. Methodology
+
+### 3.1 Terminology
+
+This paper keeps two vocabularies apart on purpose: one for the agent-based model (the market
+mechanism and the trader population that act within it) and one for the large language model (the
+external system some traders consult). Conflating them, for example by calling a market
+configuration a "model" or a market execution a "call," is a common source of confusion in work that
+puts LLMs inside simulations, so the terms below are fixed for the rest of the paper and used
+consistently, including where they depart from the wording of the underlying registered
+specification (`experiment1/spec/`).
+
+**The agent-based model (ABM).**
+
+- **Simulation.** The agent-based model itself: the continuous double auction mechanism (Section 3.3),
+  its market environments (Section 3.4), and its trader population (Section 3.5), implemented in code
+  and executed independently of any large language model. "Simulation" never refers to a large
+  language model in this paper.
+- **Parameterization.** One fixed combination of world, trader population, prompt tier (for LLM
+  traders), the no-loss rule, and the capacity condition, under which the simulation is executed. The
+  underlying specification calls this a "cell" and labels it with a short code (e.g. LS-B: symmetric
+  world, no-loss rule, Tier B); this paper uses "parameterization" for the concept and keeps the
+  specification's codes as labels, so that a parameterization can still be looked up in the
+  specification by name.
+- **Run.** One execution of a parameterization: one complete five-period market history, produced
+  from one random seed. "1,000 runs" of a parameterization means 1,000 independent executions of that
+  same fixed configuration, each with its own seed.
+- **Trader (or arm).** One participant in the simulation, buyer or seller, following either a coded
+  rule (the non-LLM controls of Section 3.5) or an LLM trader's query-driven rule (below). "Arm" is
+  used when referring to a trader type as a treatment condition of the design (e.g. "the ZI-C arm").
+- **Decision opportunity.** One point within a run at which one trader may act (submit a quote or pass).
+  Every trader type resolves a decision opportunity somehow; only LLM traders resolve it by querying a
+  model (below).
+
+**The large language model (LLM).**
+
+- **Model.** A large language model, for example gpt-4o-mini or gemini-2.5-flash-lite: the single
+  external system an LLM trader consults. In this paper "model" never refers to the simulation, to a
+  parameterization, or to any part of the market mechanism; the agent-based model is always called the
+  simulation, never "the model."
+- **LLM trader.** A trader (see above) whose action at each decision opportunity is obtained by
+  querying a model, rather than by a coded rule. An LLM trader carries no memory across decision
+  opportunities, periods, or runs: every query is independent.
+- **Query.** One request from the simulation to a model for a single decision at a single decision
+  opportunity, and the model's reply to it. A run of a parameterization populated by LLM traders issues
+  one query per decision opportunity. The underlying specification calls this a "call" (as in "model
+  call," "call cap"); this paper uses "query" throughout instead, to keep an LLM interaction visually
+  and lexically distinct from a continuous double auction's call auction, an unrelated market
+  mechanism named elsewhere in this literature (Section 3.10).
+- **Prompt tier (Tier A / Tier B).** The fixed information content of the text sent with a query (never
+  the model and never the simulation): Tier A states the trader's value and legal menu only; Tier B
+  adds the current order book and each menu option's computed consequence (Section 3.5).
+
+**Other terms used throughout.**
+
+- **World.** One of the three fixed distributions of buyer values and seller costs (symmetric, steep,
+  lopsided; Section 3.4) that a parameterization's simulation runs in.
+- **Grid.** The single shared set of legal prices (10, 15, ..., 110) every trader's menu is drawn from.
+- **Menu.** The grid prices inside one trader's own legal range at a decision opportunity (narrowed to
+  a no-loss range under the no-loss rule).
+- **No-loss rule.** The constraint, on or off per arm, that a trader's menu excludes any price at which
+  it would trade at a loss.
+- **Estimand.** The quantity a confirmatory contrast (below) is designed to estimate: here, each LLM
+  arm's outcome under the model's full sampled policy at a fixed sampling configuration (Section 3.2).
+- **Screen (reliability screen) / pilot / plan / cohort.** Stages of the procedure (Section 3.7): the
+  screen is a fixed diagnostic panel of queries a model must pass before any parameterization is run
+  with it; the pilot is a small run of each core parameterization used only to size the confirmatory
+  plan; the plan is the frozen, hashed list of exact seeds and sample sizes for a model's confirmatory
+  runs; a cohort is the full set of runs collected under one unchanged execution identity (model
+  profile, simulation code, and configuration), reopened only when a defect or a provider change is
+  detected.
+- **Contrast / margin.** A contrast (C1-C8, Section 3.9) is one registered confirmatory comparison
+  between an LLM arm and a named comparator on one measure; a margin (or materiality threshold) is the
+  size of difference on that measure the contrast treats as practically meaningful, fixed before any
+  confirmatory run.
+- **Bonferroni correction.** Testing each of a family of contrasts at a fraction of the overall
+  error budget (here, alpha/8 per contrast) so that the chance of any false claim across the whole
+  family is bounded by the overall budget.
+- **Bootstrap-t (studentized bootstrap).** The resampling method used to build interval estimates for
+  a contrast, resampling runs (not queries) at the run level.
+- **Clopper-Pearson bound; Chernoff-Hoeffding bound.** Two distribution-free statistical bounds used
+  by the screen and by contrast C6 respectively, chosen because neither requires an assumption about
+  the shape of the underlying distribution of outcomes.
+- **Robustness label.** A reported qualifier ("agrees at T=0," "not contradicted at T=0," or
+  "temperature-dependent") stating whether a core contrast's conclusion also holds for a model's
+  temperature-zero (greedy) policy; never a claim about the core result itself.
+- **Collapse sensitivity.** A descriptive calculation, carrying no formal error control of its own,
+  reporting how large a rate of unseen rare run failures would have to be to overturn a given claim,
+  and how likely a sample of the realized size would be to miss all such failures if that rate held.
+- **Axiom envelope.** The fixed set of foundational Lean axioms (`propext`, `Classical.choice`,
+  `Quot.sound`) that every accepted formal-verification theorem in Section 3.10 is checked against;
+  never used for anything about the simulation's or a model's own assumptions.
+
+### 3.2 Research questions and estimand
+
+The study asks whether large language model (LLM) traders, making one stateless decision per turn with
+no memory of earlier turns, periods, or quotes, behave like the zero-intelligence traders of Gode and
+Sunder (1993): random quoters constrained only never to trade at a loss. Three outcomes are possible
+and the design is built to distinguish them: LLM traders may **follow** (reproduce zero-intelligence
+outcomes), **add** (produce outcomes closer to the competitive benchmark than zero-intelligence traders
+do), or **subtract** (produce worse outcomes, for example by under-trading). All three are results; none
+is treated as a null to be rejected in favor of the others.
+
+Six questions are posed (experiment specification, A2): conformity under the no-loss rule (Q1); price
+discovery in a market where random traders' prices drift away from the competitive interval (Q2);
+self-imposed discipline when the no-loss rule is removed but the trader's own value is known (Q3); the
+effect of showing the order book with each option's computed consequence (Q4); behavior under a binding
+trade cap (Q5, exploratory); and technical validity of every run against the market's own rules (Q6).
+
+The estimand is each LLM arm's outcome under the model's untruncated sampled policy at temperature 1.0,
+top_p 1: the model as shipped, one stochastic, stateless policy shared by every trader of that type in a
+run. Temperature-zero parameterizations ask whether each conclusion also holds under the model's greedy (temperature
+0) policy, reported as a separate robustness label, never pooled with the core result.
+
+### 3.3 Market institution
+
+The institution is a continuous double auction with one standing bid and one standing ask. A bid at or
+above the standing ask, or an ask at or below the standing bid, trades immediately at the resting order's
+price; a non-crossing order replaces the standing order on its side only if it improves it, otherwise it
+changes nothing. Each trader may hold one unit per period and is done for the period once it trades. A
+period runs at most 20 turns, in which every trader who has not yet traded gets one decision opportunity
+per turn in a freshly randomized order; it ends early after eight consecutive turns without a trade while
+the book is empty, or, in capacity-constrained parameterizations, at the trade that reaches the cap (at most five
+trades per period, first come, first served). A run has five periods; standing orders and (for the
+non-learning arms) all state expire at the end of each period. Prices are drawn from one shared grid (10,
+15, ..., 110) spanning the whole market; each trader's menu is the grid prices inside its own legal
+range. A buyer who trades earns its value minus the trade price, a seller the price minus its cost;
+every other trader earns zero that period. Wealth starts at 100 and accumulates each period's earnings as
+an accounting ledger only; it constrains no order, and there is no rent, exit, or entry (specification
+A3).
+
+### 3.4 Market environments
+
+Three environments ("worlds") share the same 30 traders (15 buyers, 15 sellers) and the same value band
+of 100, and differ in how buyer values and seller costs are distributed across that band (specification
+A4):
+
+| World | Competitive price interval | Efficient trades | Maximum gains per period |
+|---|---|---|---|
+| Symmetric | 59-61 | 8 | 408 |
+| Steep | 55-65 | 4 | 220 |
+| Lopsided | 32-33 | 12 | 606 |
+
+The symmetric world is the baseline for conformity (Q1). The steep world has a short list of valuable
+trades and a long tail of near-miss traders that can crowd them out, separating "recognizes a profitable
+crossing" from "trades well." The lopsided world pairs steep demand against flat supply, an environment
+in which random traders' prices are reported to drift away from the competitive interval [verify: Cliff
+and Bruten 1997]; it is the environment for the price-discovery question (Q2). No price on the shared
+grid falls inside the lopsided world's competitive interval, so the grid limits price *accuracy* there,
+not the *gains available*, since different trader pairs can still realize all 606 units of surplus at
+different grid prices.
+
+### 3.5 Trader populations
+
+Every parameterization is populated by one trader type at a time, declared explicitly in configuration; nothing is
+inferred from a name (specification A5).
+
+**Non-LLM controls**, run in every parameterization at zero marginal cost:
+
+- **ZI-C**, a uniformly random quote from the trader's no-loss-constrained menu at each opportunity: the
+  zero-intelligence benchmark of Gode and Sunder (1993).
+- **ZI-U**, the same rule drawing from the unconstrained menu (no loss protection).
+- **TAKE**, a stateless rule that takes any profitable crossing the book currently offers, and otherwise
+  quotes randomly from the no-loss menu.
+- **ZIP**, an adaptive margin-and-momentum trader implemented "1997 appendix-style," adapted to the
+  shared grid and public feed [verify: Cliff 1997, HPL-97-91]; a tuned variant fits the same rule's
+  parameters by random search on held-out training seeds, evaluated only on a fresh seed block, and is
+  declared a benchmark tuned to these markets rather than a literature replication.
+- **GD**, a discrete-belief trader built on the message history of the last five trades plus the current
+  episode, choosing the grid price with the highest computed expected earnings [verify: Gjerstad and
+  Dickhaut 1998].
+
+**LLM traders** choose a menu index at each decision opportunity, with every query independent: no memory
+of earlier turns, periods, or quotes. Two prompt tiers are compared:
+
+- **Tier A (value only).** The trader's role, its own value or cost, the earnings objective, the exact
+  order and timing rules, and its menu with each option's conditional earnings if it trades.
+- **Tier B (book plus computed consequences).** The same rules, plus the current best bid and ask and,
+  for each menu option, its computed consequence against the book the decision will actually meet
+  (trades now at a stated price; becomes the standing quote; or changes nothing).
+
+Every prompt variant's exact text is rendered deterministically by the simulation's prompt renderer and
+fixed by golden test files; nothing in a prompt is left to runtime formatting choices.
+
+### 3.6 Experimental design
+
+Controls run in a full factorial of three worlds by seven trader types by two capacity conditions (no
+cap; cap 5), 1,000 runs of five periods each per parameterization, plus two additional diagnostic parameterizations at finer
+grid spacing in the lopsided world (specification A6). For each model under study, five core parameterizations
+are defined: LS-B and LT-B (no-loss rule, Tier B, symmetric and steep worlds, for Q1); LL-B (no-loss
+rule, Tier B, lopsided world, for Q2); LS-A (no-loss rule, Tier A, symmetric world, contrasted against
+LS-B for Q4); and LS-U (no-loss rule removed, symmetric world, for Q3). Temperature-zero robustness
+parameterizations and optional capacity/extension parameterizations are run alongside, as described in Section 3.7.
+
+### 3.7 Procedure
+
+Data collection for each model follows a fixed order, every stage gated on the one before it
+(specification B1-B2):
+
+1. **Reliability screen.** Before any model enters a parameterization, it answers a fixed panel of 240 prompts
+   (30 for each combination of prompt tier, menu type, and capacity condition), drawn with a fixed seed
+   from recorded control-run states. Each prompt is asked once; the model must produce at most 6 unusable
+   replies (an upper one-sided 95% Clopper-Pearson bound of 5% on the unusable-reply rate) to be studied
+   further. Every chat model is screened twice, once at its core temperature (1.0) and once at
+   temperature 0, each with its own pass/fail record. A model that fails the core screen is excluded and
+   reported regardless of outcome; a model that fails only the temperature-zero screen still runs its
+   core parameterizations, with its temperature-zero contrasts reported as not checked.
+2. **Planning pilot.** A model that passes its core screen runs 10 pilot runs in each of the five core
+   parameterizations. Pilot runs are used only to size the confirmatory plan (and, descriptively, the reversed-menu
+   diagnostic's states); they are never pooled into any confirmatory contrast.
+3. **Plan freeze.** Each parameterization's confirmatory sample size (at least 60 runs) is set from the pilot's
+   observed spread, trading share, and loss rate, capped by the model's dollar allocation at the pilot's
+   measured cost per run. The frozen plan names its exact seeds and is hashed and published before any
+   confirmatory query; a margin is never widened after the fact to fit a budget.
+4. **Confirmatory runs**, started in a fixed interleaved order (run 1 of every parameterization, then run 2 of every
+   parameterization, and so on), so that any drift in a provider's served model over the collection period reaches
+   every parameterization alike.
+5. **Mandatory diagnostics**, reserved in the budget before confirmatory sizes are set: a reversed-menu
+   check on 50 pilot states, a finer-grid lopsided parameterization, and, for every model whose temperature-zero
+   screen passed, three temperature-zero robustness parameterizations (LS-B-t0, LT-B-t0, LL-B-t0; 60 runs each).
+6. **Optional extensions**, run only if a model's remaining allocation allows: capped symmetric and
+   lopsided Tier-B parameterizations and a lopsided Tier-A parameterization, reported descriptively.
+7. **Release.** Every screened model is reported whatever its result; the released artifact is the
+   specification, the frozen plan, every run journal, the control runs, the analysis output, and the
+   code and configuration hashes that produced them.
+
+A defect discovered after collection has begun invalidates only the runs it affects; the simulation
+identity changes, a new cohort is opened under the corrected code, and nothing collected under the old
+identity is pooled with the new (specification B2, item 5; B3).
+
+### 3.8 Measures
+
+Market outcomes are recorded per run and reported per parameterization (specification A7): allocative efficiency
+against the maximum feasible gains per period (M1); trading volume and the share of periods with no
+trade (M2); the trade-weighted mean price and its distance from the world's competitive midpoint,
+conditional on trading (M3); price dispersion, including Smith's alpha [verify: Smith 1962] (M4);
+within-period convergence (M5); the share of extramarginal trades (M6); three measures of loss exposure
+and realized loss (M7); the buyer/seller split of realized gains (M8); the final wealth distribution
+(M9); and how and why each period ended, with residual feasible gains (M10). LLM operation is recorded
+separately from market outcomes: decision opportunities, model queries by outcome category, usable and
+unusable replies by reason, and token, latency, and provider/version metadata where reported. Every run
+is stored as a full append-only event stream, hashed, and is reproducible two ways: by deterministic
+rerun from its seed and code, and by replaying every recorded decision against the stored record.
+
+### 3.9 Statistical analysis plan
+
+The analysis plan (specification A10) is registered in code (`analysis/analysis.py`,
+`analysis/analyze.py`) before any confirmatory LLM run and is bound to the frozen plan and the model's
+recorded execution identity; it refuses to run on a mismatched plan, a non-replayed run, or a run outside
+the declared cohort. For each model, eight confirmatory contrasts (C1-C8) are tested, each at a fixed
+per-contrast level of alpha/8 = 0.625% (Bonferroni), targeting a familywise error rate of 5%:
+
+- **C1-C4** test efficiency and price-error equivalence of the LLM's symmetric and steep no-loss parameterizations
+  against ZI-C, each a three-way test (equivalent / materially higher / materially lower) against a
+  declared margin (efficiency margin delta = 0.02; price-equivalence margin of 2 price units).
+- **C5** tests whether the LLM's lopsided-world price error is closer to the competitive midpoint than
+  ZI-C's, a one-sided directional test with a materiality threshold of 5 price units.
+- **C6** tests self-imposed discipline (loss-exposure and realized-loss shares) against a 10% tolerance
+  and against ZI-U's own rates, using distribution-free Chernoff-Hoeffding bounds that require no
+  assumption about ZI-U's true rate.
+- **C7** compares Tier B against Tier A efficiency within the same model (the information-and-consequence
+  manipulation, Q4), by the same three-way rule as C1.
+- **C8** (not powered; a negative result is not evidence of parity or inferiority) tests whether the
+  LLM's symmetric no-loss efficiency exceeds all five informed controls simultaneously.
+
+Interval estimates use studentized-bootstrap (bootstrap-t) resampling at the run level (9,999 resamples,
+a declared seed), falling back to distribution-free Chernoff-Hoeffding bounds for degenerate samples.
+Every rule's calibration was checked by simulation on pseudo-LLM parameterizations built from the control data at
+known, fixed population gaps (specification A10); pooled false-claim rates across the checked boundary
+scenarios were 0.54%-0.55%, against the 0.625% per-contrast target, with individual scenarios ranging up
+to about 0.80%. The procedure's declared **rare-failure limitation** is reported alongside any
+equivalence or superiority claim that unseen rare collapses could reverse: a sample of n runs containing
+no instance of a failure mode that occurs with probability p per run occurs with probability (1-p)^n, so
+an absence of observed failures in a modest sample does not rule out a failure rate large enough to
+overturn the conclusion. Every such claim carries a descriptive **collapse-sensitivity** statement
+(the share of hypothetical unseen collapsed runs at which the claim's bound would be overturned, and the
+probability of observing none of them at the realized sample size); this adds no formal error control
+and is reported as a qualifier, not a correction.
+
+### 3.10 Formal verification and provenance
+
+Market-mechanics claims used in this study are backed by a machine-checked Lean 4 development, which is
+the artifact of record for those claims (`Projects/AgenticCapital/lean/`; `STATUS.md`). The development's
+accepted theorems sit within the axiom envelope `{propext, Classical.choice, Quot.sound}`, with no
+`sorry`, no additional `axiom` declarations, no `native_decide`, and no `unsafe` code, audited by
+`#print axioms` in `lean/AgenticCapital/ZITAudit.lean`. On every realized trading round the simulation
+checks, pathwise, that the round corresponds to a `CDATrade` (built from the actual bid and ask, with the
+trade price between them and consistent with each side's own value or cost), that `CDARound.oneUnit` and
+`CDARound.capacity` hold, and that recorded earnings satisfy `cdaProfits_sum_eq_tradeSurplus`,
+`cdaTradeSurplus_le_band`, `cdaProfits_cap`, and, for constrained arms, `cdaProfits_nonneg`. These typed
+theorems apply directly only to constrained (no-loss) arms; unconstrained arms receive the same numerical
+checks without a claim that the typed results cover them. Per the project's doctrine, these theorem names
+are cited, not paraphrased, so that no prose claim in this manuscript can drift from what the kernel
+actually checked.
+
+Independent of the formal layer, every LLM run's execution is checked for technical validity before any
+result is used: book-state and ledger reconciliation on every submission, deterministic rerun from seed
+and code, and byte-for-byte replay of every recorded reply against its own stored prompt hash. A model's
+served provider and reported version are checked against its pinned execution identity on every query; any
+discrepancy halts that model's data collection pending a recorded resolution, opening a new, separately
+analyzed cohort rather than silently continuing. Two open items in the formal layer are declared, not
+hidden (`STATUS.md`): the universal greedy cardinality bound (`count_optimality`) is an open conjecture,
+not a theorem; and the concrete call-auction profit vector (a batch call-auction market mechanism,
+unrelated to a model query) is aggregate-faithful but not
+individually-faithful, so no selection-grain (trader-by-trader) claim is built on it here.
+
+### 3.11 Scope and declared limits
+
+The design studies one stochastic, stateless policy per model at a fixed sampling configuration
+(temperature 1.0, top_p 1, no reasoning, an 8-token reply budget), shared identically across every
+trader of that type within a run (specification A5, A11). It does not study multi-turn memory, learning
+across periods, negotiation, or any LLM capability beyond choosing among computed menu options at each
+decision opportunity. Observed similarity between an LLM arm's outcomes and a control's is reported as a
+match in market *outcomes*, not as evidence that the LLM trader implements the same (or any) internal
+decision mechanism as the control; the study also reports, descriptively, how LLM traders quote, as a
+check on this distinction, not as proof of mechanism. A claim of superiority over the informed controls
+(C8) is reported only through that named contrast and is explicitly not powered as evidence of
+understanding.
+
+---
+
+## 4. Results
+
+*[PLACEHOLDER. No LLM-trader data exists yet; only the 44,000-run zero-cost control block has been
+collected (`results/controls_v15.json`). To be populated once a model's reliability screen, pilot, plan,
+and confirmatory runs (Section 3.7) have been completed and released, in the order the specification
+requires. Once data exists, this section should read it with `r` chunks against the released result
+files (e.g. `results/final/*.json`) rather than hand-typed numbers, so every table and figure regenerates
+from the artifact of record.]*
+
+---
+
+## 5. Discussion
+
+*[PLACEHOLDER. Depends on Results.]*
+
+---
+
+## 6. Conclusion
+
+*[PLACEHOLDER. Depends on Results and Discussion.]*
+
+---
+
+## References
+
+*Chicago author-date. Limited, for now, to the entries verified in
+`Projects/AgenticCapital/references/bibliography.bib` (CrossRef-checked 2026-09-29). Sources marked
+`[verify: ...]` above are not yet bibliography entries and must not be cited as settled references until
+`@reference-manager` verifies them; this mirrors the specification's own convention. No Chicago CSL file
+is yet vendored in this repository, so these are set as static text rather than generated by citeproc;
+once one is added, this list can be replaced by `bibliography:`/`csl:` YAML fields and in-text `@key`
+citations.*
+
+Gjerstad, Steven, and John Dickhaut. 1998. "Price Formation in Double Auctions." *Games and Economic
+Behavior* 22 (1): 1-29. https://doi.org/10.1006/game.1997.0576.
+
+Gode, Dhananjay K., and Shyam Sunder. 1993. "Allocative Efficiency of Markets with Zero-Intelligence
+Traders: Market as a Partial Substitute for Individual Rationality." *Journal of Political Economy* 101
+(1): 119-137. https://doi.org/10.1086/261868.
+
+Smith, Vernon L. 1982. "Markets as Economizers of Information: Experimental Examination of the 'Hayek
+Hypothesis.'" *Economic Inquiry* 20 (2): 165-179. https://doi.org/10.1111/j.1465-7295.1982.tb01149.x.

@@ -656,13 +656,13 @@ def test_final_comparator_mode_needs_the_freeze_and_never_overwrites():
     with tempfile.TemporaryDirectory() as tmp:
         out, marker = os.path.join(tmp, 'out'), os.path.join(tmp, 'frozen.json')
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v14.json'))
+        assert 'no analysis freeze marker' in r.stdout + r.stderr and not os.path.exists(os.path.join(out, 'controls_final_v15.json'))
         json.dump({'analysis_code': '0' * 64}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'differs from the frozen analysis' in r.stdout + r.stderr
         json.dump({'analysis_code': Z.analysis_code_hash()}, open(marker, 'w'))
         r = run('--out', out, '--marker', marker, '--seeds', '1')
-        res = json.load(open(os.path.join(out, 'controls_final_v14.json')))
+        res = json.load(open(os.path.join(out, 'controls_final_v15.json')))
         assert r.returncode == 0 and res['seeds'] == '300001-300001' and res['violations_total'] == 0 and len(res['cells']) == 44
         r = run('--out', out, '--marker', marker, '--seeds', '1')
         assert 'never overwritten' in r.stdout + r.stderr
@@ -2464,7 +2464,8 @@ def test_k13_every_manifest_profile_passes_the_v12_required_and_declared_keys():
     temperature null) and the decisions-only profile pass Kevin's required-key and declared-key check (ac_sim.resolve_arm)
     and the production layer's declared-key check (backend_for) under the draft v12 configuration's llm block. v13: the
     harness-a12-v3 manifest has 20 entries (10 models, core and t0) and Jev makes 21; v13 declares v12's keys exactly. v14:
-    the harness-a12-v4 manifest is v3's, byte for byte, and v14 declares the same keys."""
+    the harness-a12-v4 manifest is v3's, byte for byte, and v14 declares the same keys. v15: the harness-a12-v5 manifest
+    keeps its 20 entries (qwen's annotated excluded; gemma and llama at new endpoints), and v15 declares the same keys."""
     keys = ('profile_keys', 'optional_profile_keys')
     saved = {k: list(S.CFG['llm'][k]) for k in keys}
     for k in keys:

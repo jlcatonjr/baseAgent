@@ -104,7 +104,7 @@ subcommands run.
 |---|---|---|
 | 3.0 | Jim | **Gate.** Record Kevin's timing decision (D9). Confirm Phase 1 passed, and Phase 2 too if kind B applied. Get `@security` clearance, logged in `references/security-decisions.log.csv`, for running mathAgents tooling against baseAgent (a cross-repository action, C-5). Nothing below starts without this. |
 | 3.1 | Jim, then `@lean-prover` | Jim runs `bump_trial.sh --from Projects/AgenticCapital/lean --to <new dir> --tag <target>`, which works on a copy and never on the instance. `@lean-prover` proposes proof-local fixes as text; its write grant covers only the instance's `lean/AgenticCapital*` sources, not a copy. Jim applies them in the copy, rebuilds, and collects them as one patch. |
-| 3.2 | `@axiom-auditor` | On the trial: run G-KERNEL with R5, `build_name_index` and G-NAME. Compare declaration and theorem counts with the current report. |
+| 3.2 | `@orchestrator`, `@axiom-auditor` | On the trial: the orchestrator runs the recording G-KERNEL with R5 (`check_proof_integrity`) and `build_name_index` (D41, v0.2.7); `@axiom-auditor` runs G-NAME and compares declaration and theorem counts with the current report. |
 | 3.3 | Jim | Run `statement_types.py dump` on **both** an old-version build and the trial, then `compare`. Run `statement_drift.py --lean-dir <trial>/lean --old <current> --new <target> --out drift.json`. Both must finish. An unfinished comparison blocks the bump. |
 | 3.4 | `@fidelity-auditor` | An advisory back-translation of every statement flagged in 3.3. |
 | 3.5 | Jim (operator only) | **Gate (human policy).** The gates don't lapse G-FID approvals on a bump: approvals are keyed to `statement_fingerprint`, which stops at the Mathlib boundary. So, by policy, Jim re-approves each dossier's G-FID. From mathagents v0.2.4, a `toolchain_pin` stamp on approvals makes any approval that wasn't re-approved visible as a `validate_dossier` warning. For a flagged statement whose meaning changed: re-approve it, or, if the statement itself has to change, open a G-AX record (the upgrade guide's rule). No agent writes either. Then `mathagents run validate_dossier --require-fid <slug>` must exit 0 for every dossier on the trial. |
@@ -119,7 +119,7 @@ Every check runs on the bump branch. The merge comes last.
 | Step | Who | Action |
 |---|---|---|
 | 4.1 | Jim | On the bump branch (never `main`), apply the patch, `lean-toolchain`, the lakefile `rev` and `lake-manifest.json`. Run `lake exe cache get`. |
-| 4.2 | `@axiom-auditor` | On the branch: G-KERNEL, where R5 must show the target in both `toolchain_pin` and `lean_version`; `build_name_index`; G-NAME on every dossier and narration; `validate_dossier`. |
+| 4.2 | `@orchestrator`, `@axiom-auditor` | On the branch: the orchestrator runs the recording G-KERNEL, where R5 must show the target in both `toolchain_pin` and `lean_version`, and `build_name_index` (D41, v0.2.7); `@axiom-auditor` runs G-NAME on every dossier and narration and `validate_dossier`. |
 | 4.3 | `@lean-informalization` | Re-check every `[Lean: …]` binding in `Projects/LeanProofNarration` and `Projects/AgenticCapital`. Re-narrate only what 3.5 found had changed meaning. |
 | 4.4 | `@primary-producer` | Do the Phase 5 documentation work in the same branch. |
 | 4.5 | `@technical-validator`, then `@git-operations` | Check the 4.4 documentation changes against disk. Then open the pull request: CI (`lean-gates.yml`) must pass on it. The cache key follows `lean-toolchain`, so the first run builds a fresh toolchain cache. |
@@ -184,12 +184,12 @@ step,agent,action,inputs,outputs,status,notes,depends_on
 2.5,technical-validator,Version-text scan (Grep) of both agent surfaces; route per R9,agent files,findings,pending,,2.3
 3.0,operator,GATE: record Kevin's timing decision; confirm 1.1 (and 2.4 if B); security clearance for cross-repo tooling,decision; 1.1; 2.4,log row,pending,kind C,1.1
 3.1,operator; lean-prover,bump_trial.sh on a copy (Jim); lean-prover proposes proof-local fixes as text; Jim applies + builds one patch,instance lean/,trial dir; patch,pending,,3.0
-3.2,axiom-auditor,G-KERNEL (R5) + build_name_index + G-NAME on trial; compare counts,trial,reports,pending,,3.1
+3.2,orchestrator;axiom-auditor,orchestrator: recording G-KERNEL (R5) + build_name_index (D41); auditor: G-NAME on trial; compare counts,trial,reports,pending,,3.1
 3.3,operator,statement_types dump old+new and compare; statement_drift,both builds,tsv; drift.json,pending,must finish,3.1
 3.4,fidelity-auditor,Advisory back-translation of flagged statements,3.3,notes,pending,,3.3
 3.5,operator,GATE: G-FID re-approval for every dossier (G-AX if a statement must change); validate_dossier --require-fid passes,3.2; 3.4,records,pending,operator only,3.2;3.4
 4.1,operator,Apply patch + pin files on bump branch; lake exe cache get,patch,branch,pending,never on main,3.5
-4.2,axiom-auditor,On branch: G-KERNEL (R5: target in both fields); build_name_index; G-NAME; validate_dossier,branch,reports,pending,,4.1
+4.2,orchestrator;axiom-auditor,On branch: orchestrator recording G-KERNEL (R5: target in both fields) + build_name_index (D41); auditor G-NAME + validate_dossier,branch,reports,pending,,4.1
 4.3,lean-informalization,Re-check [Lean: ...] bindings; re-narrate changed meaning only,narrations,findings,pending,,4.2
 4.4,primary-producer,Phase 5 docs in the same branch (register; R10 texts; report addendum; misleading texts),steps above,doc changes,pending,,4.2
 4.5,technical-validator; git-operations,Check doc changes vs disk + version scan clean; open PR; CI must pass,4.4,verdict; PR,pending,,4.4

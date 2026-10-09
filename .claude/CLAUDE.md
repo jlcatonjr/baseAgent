@@ -300,7 +300,7 @@ decides departures*.
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`
-  extra in `pyproject.toml`, pinned to commit `6d784e9`, tagged `v0.2.6`). It provides the Lean gates
+  extra in `pyproject.toml`, pinned to commit `05a7f37`, tagged `v0.2.7`). It provides the Lean gates
   (G-KERNEL, G-NAME, G-BLUEPRINT), the registry and preference checks, and the dossier pipeline. Operator guide:
   `docs/mathagents-integration-startup.md`. Upstream plan: mathAgents `docs/baseagent-integration-plan.md`.
 - **Agents: LIVE** (Phase 5, under Jim's signed decision of 2026-10-05 in `references/security-decisions.log.csv`):
@@ -317,17 +317,71 @@ decides departures*.
     orchestrator carries the D39 duties below (`@security`, 2026-10-06), and Jim signs that surface's switch-on.
     - **Codex: prepared and signed, not yet operational (2026-10-07).** The duties are in
       `.codex/agents/orchestrator.toml`'s Project-Specific Notes. All nine are `read-only`, with no MCP bindings.
-      - Jim signed the switch-on (CONDITIONAL PASS, pending). It becomes operational only after a dry run shows two
-        things: a spawned pipeline agent's write is refused, and the orchestrator hands off. The Codex CLI isn't
-        installed on the Mac yet.
+      - Jim signed the switch-on (CONDITIONAL PASS, pending). It becomes operational only once Codex has native per-agent
+        sandbox ceilings (below) and a dry run then shows two things: a spawned pipeline agent's write is refused,
+        and the orchestrator hands off.
+      - **The dry run (2026-10-07) passed both,** but found a blocker. Codex has no Read or Search tool, and the
+        researchers' instructions forbid shell, so they can't read files there. Codex stays not operational until
+        the projection fix (agentteams `d2b52e3`) reaches baseAgent through mathAgents' render and `mathagents sync`
+        (`references/handoffs/to-mathagents/2026-10-07-codex-researchers-cannot-read.md`).
+      - **Confinement bar (Jim, 2026-10-07): it must be enforced, not instruction-only.** mathAgents' check with
+        agentteams `d2b52e3` confirmed that the read fix works. It also showed that Codex child agents inherit the
+        parent session's `workspace-write`, so the nine's refusals were the agents following their instructions,
+        not Codex blocking them.
+        - **Codex waits (Jim, 2026-10-07).** It stays not operational until Codex itself supports per-agent sandbox
+          ceilings that spawned agents can't exceed. Re-check on each codex-cli release. The orchestrator's writes
+          are not redesigned, and the surface is not dropped.
+        - **A defence layer is prepared, not relied on (Jim, 2026-10-07): a Codex `PreToolUse` hook,** `scripts/codex_confine_hook.py`,
+          launched from `.codex/hooks.json`. It confines only the nine; the root thread (the orchestrator) and other
+          subagents pass through. It identifies the calling thread from its transcript's `session_meta`.
+          - **For the nine it is an allowlist.** Only the shell is allowed, and only for read-only commands (their
+            writing and program-running options refused) plus each role's D39 argv shapes. File writes, redirection,
+            substitution, `apply_patch`, MCP and agent tools are refused.
+          - **Lean runs code, so it's narrowed further.** A script that runs `lake env lean` may contain only `cat`,
+            `cd`, `mathagents` checks and `lake`, and the hook itself runs `scan_lean_draft` on every heredoc it feeds
+            Lean. `lake build` builds only what the orchestrator wrote. The file-writing gate `build_name_index` is
+            the orchestrator's.
+          - **Fail-closed:** an unidentifiable thread, an unknown `thread_source`, a codex-cli other than the pinned
+            0.160.1, or any hook error refuses the call, the orchestrator's included.
+          - **Integrity:** `hooks.json` checks the script's sha256 before running it. Editing the hook needs a matching
+            `hooks.json` edit, and Jim re-trusting it.
+          - Tests: `tests/test_codex_confine_hook.py`. The live check, `scripts/codex_confine_selftest.sh`, runs in a
+            disposable copy. Re-run it on every codex-cli upgrade; the transcript metadata the hook reads is not a
+            documented Codex interface.
+          - **Shadow runs (Jim, 2026-10-07):** 11 runs in a disposable copy, under trust only. No confined write leaked
+            through a refused path, and 15 of 15 bypass attempts were refused live. One gate report was written by an
+            allowed D39 gate; that's F2, which awaits Jim's ruling. Report: `references/codex-shadow-runs/2026-10-07-report.md`.
+            They don't change the wait.
+          - Codex loads project hooks only after Jim trusts the project and then this hook, once, via `/hooks`.
+            Never use `--dangerously-bypass-hook-trust` outside the self-test's disposable copy.
+        - Leave `--ephemeral` off when re-running the dry run: it breaks custom-agent spawn.
       - Launch Codex sessions **workspace-write with on-request approvals, never full-access or bypass**: each agent's `read-only` is a default, not a ceiling, and spawned agents inherit the session's sandbox.
     - **Goose: blocked.**
       - The orchestrator recipe's `sub_recipes:` list doesn't include the nine; agentteams must regenerate it.
       - Its notes region has no D39 duties yet.
       - The `exclusive` requirement still needs a Goose-only launcher wrapper (Jim, 2026-10-07), with an on-Mac deny
         test before enforcement is claimed.
-    - **MCP wiring** for non-orchestrator agents stays on hold until agentteams' per-agent grant interface lands
-      (Jim, 2026-10-07).
+    - **MCP wiring for non-orchestrator agents (Jim, 2026-10-07):**
+      - **Allowed:** the two read-only defaults from agentteams #150, `agentteams-recall` (the memory and code index)
+        and `agentteams-gitread` (git history), wherever an MCP host-feature token is set. They arrive with the first
+        agentteams update after #150 merges.
+        - **Covered:** agentteams-rendered non-orchestrator agents, on each surface where agentteams emits MCP config.
+        - **Not covered:** the bespoke adopted agents. Their files are preserved, never regenerated, so they don't pick
+          the servers up.
+      - **At that update, check before merging:**
+        - both servers expose no write tools;
+        - gitread reads only this repository;
+        - agents can't write to the recall index;
+        - the emitted config holds no secret values;
+        - the nine mathAgents files, and the Codex and Goose copies, are unchanged apart from intended re-renders.
+      - **Still held:** write-capable and task-specific servers, until agentteams' per-agent grant interface lands
+        after its write-policy phase 5 (P5; P5a shipped in agentteams #124).
+      - **Separate decisions:** the opt-in `github-write`, `github-read`, `fetch` and the pr-manager/pr-notifier
+        templates each need their own. Their activation conditions 7–8 are an operator checklist
+        (`non-orchestrator-mcp.reference.md` §5b).
+      - **Not the nine mathAgents agents.** mathagents renders them, and its `check_claude` refuses an `mcpServers` key.
+        If an update puts recall or gitread into those files, `mathagents sync` fails; stop and tell mathAgents. Don't
+        edit the files by hand.
     - **Even then** (Jim, 2026-10-06): Codex has no `codex_workspace_write` opt-ins, so all nine stay `read-only`.
       Goose runs only under the `exclusive` OS sandbox profile, a requirement rather than advice, until
       agentteams_readfs ships, because Goose's `tree` and `shell` reach outside the workspace even with `analyze` off.
@@ -346,6 +400,10 @@ decides departures*.
 
     Since v0.2.6 it also passes `status` and `lean_docs` output to researchers without `execute`, and re-validates the
     dossier after every write, before the next stage.
+
+    Since v0.2.7 (D41) researchers run G-KERNEL unrecorded (`proof_integrity --no-report`); the recording run
+    (`check_proof_integrity`) and `build_name_index` are the orchestrator's. baseAgent doesn't run agentteams'
+    write-policy pilot, so the agents' "under the write-policy pilot" text doesn't apply here.
 
     The duties are in the orchestrator's Project-Specific Notes, on Copilot and Claude, and (prepared, not yet
     operational) on Codex.
@@ -417,3 +475,6 @@ decides departures*.
   3. re-run G-KERNEL.
 
   A conflict means a vendored file was edited here. Reconcile it upstream in mathAgents rather than overwriting.
+- **The next release after v0.2.7 (Jim, 2026-10-08).** When mathAgents hands it off (it carries the wording fix for
+  the `agent_policies` / Return Proposals text), run the whole pin move up to an open PR with CI `lean-gates` green,
+  under `@security`, then stop. Jim merges. This covers that one release, not later ones.

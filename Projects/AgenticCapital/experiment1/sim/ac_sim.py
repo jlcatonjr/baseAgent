@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""ac_sim.py v14: the instrumented simulation for Agentic Capital experiment 1 (harness-a12-v4; v14: the configuration
-moves to experiment1_v14.json at the re-pin to harness-a12-v4; v13: the configuration moved to experiment1_v13.json at the
+"""ac_sim.py v15: the instrumented simulation for Agentic Capital experiment 1 (harness-a12-v5; v15: the configuration
+moves to experiment1_v15.json at the re-pin to harness-a12-v5; v14: the configuration moved to experiment1_v14.json at the
+re-pin to harness-a12-v4; v13: the configuration moved to experiment1_v13.json at the
 re-pin to harness-a12-v3; v12: the configuration moved to experiment1_v12.json at the
 re-pin to harness-a12-v2; v11: invalid usage caught at the transport becomes an accounting error
 receipt, and error receipts reach the coordinator's check).
@@ -31,7 +32,7 @@ used as built. This module drives it one run at a time and adds:
   * decision replay: re-running a recorded run with every decision (for LLM arms, every reply) served from its
     record, comparing every event.
 
-Arms are declared in the configuration (config/experiment1_v14.json, "arms"); nothing is inferred from a name.
+Arms are declared in the configuration (config/experiment1_v15.json, "arms"); nothing is inferred from a name.
 Each Run binds its traders to itself through a per-run subclass; each builds its market with its own world's
 schedule (market_model), patching nothing global, so runs may be built concurrently (K12 step 3).
 No language model is called unless a client is passed in. Paid runs require the harness checkout to be verified
@@ -48,7 +49,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-CONFIG_PATH = os.path.join(ROOT, 'config', 'experiment1_v14.json')
+CONFIG_PATH = os.path.join(ROOT, 'config', 'experiment1_v15.json')
 CFG = json.load(open(CONFIG_PATH))
 BA = os.path.join(ROOT, 'baseAgent')
 sys.path.insert(0, BA)
