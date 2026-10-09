@@ -19,6 +19,21 @@
 - **Jim's idea (gemma on one stream, other models on more):** right for the other models, no fix for gemma
   (section 3).
 
+## Update, 9 October, evening (after Kevin's reply)
+
+The text below stands as approved. Kevin's reply changes or settles these points (details in
+`followups-gemma-llama-2026-10-09.md`):
+- **Agreed plan for gemma:** halted now, the other pilots continue, and gemma is retried at the end. If Parasail
+  still refuses then and no re-pin has come, gemma is dropped. Recorded as Part A item 24 (v3.6) and Parts B to D
+  v0.15, spec only. This replaces "drop it if no re-pin comes" in the Bottom line and option A, item 5.
+- **Next step 3 was wrong.** None of gemma's 496 failed attempts on Kevin's key was under 400 ms (median 583 ms). An
+  absolute threshold ignored the network distance to OpenRouter. His failures are fast refusals, not timeouts, but
+  whether they are 429s is unconfirmed on his key. "Not a limit on any key of ours" (Bottom line) holds for Jim's key;
+  for Kevin's it is consistent, not confirmed.
+- **llama** now stands at 3.1% (339 of 10,883), with bursts of up to 21% per ten minutes, not 1.3%.
+- **Settled:** nobody has looked at any pilot's market results (A, item 3; step 2). The pilot's key has no credit
+  limit; it is Kevin's own account (side finding; step 7).
+
 ## 1. What Kevin reported
 
 Per Kevin's note, with gemma at one run in parallel, an hour after the restart (13:08 EDT): gemma at Parasail 162 of
