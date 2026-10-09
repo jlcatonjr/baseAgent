@@ -14,6 +14,18 @@ the pilot's gates are the spec's.
   allocations ($1,000, or $1,200 if the Cloudflare fallback is used; C4) with room for in-flight reservations
   (`reply-to-kevin-2026-10-07-v15-screens.md`, §4).
 
+## Correction, 9 October, evening
+
+The pilot runs on Kevin's own key and account, not Jim's (Kevin's reply of 9 October). So:
+- **Where things stand:** the balance is Kevin's to confirm. It holds $1,054.96, shared with his other projects,
+  which covers the allocations ($1,000) but not the Cloudflare fallback's $1,200.
+- **Item 1:** the pilot's key has no credit limit, so the limit cannot stop it. A shared balance that runs out would
+  have the same effect: refused calls counted as infrastructure failures.
+- **Items 2 and 3:** Jim's paid runs do not share the pilot's key. They can still share OpenRouter's pools at a
+  provider, so while the pilot runs Jim's sessions keep paid traffic off AkashML and Parasail.
+- **Item 4:** no ledger row for the pilot; Jim's ledger covers his own account.
+Details: `followups-gemma-llama-2026-10-09.md`, T5.
+
 ## Working facts not recorded elsewhere
 
 1. **A key credit limit could stop the pilot and look like provider failures.** For the paid battery wave of
