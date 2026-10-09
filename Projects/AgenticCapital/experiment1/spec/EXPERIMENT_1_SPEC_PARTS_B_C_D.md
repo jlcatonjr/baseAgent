@@ -2,7 +2,7 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v0.13, 2026-10-05. Companion to Part A (content), draft v3.4. Written by Claude with Kevin Vallier (simulation),
+*Draft v0.14, 2026-10-08. Companion to Part A (content), draft v3.5. Written by Claude with Kevin Vallier (simulation),
 for James Caton (harness) and John Schuler (drafting). Every figure below is computed by `spec/build_parts_bcd.py`
 from the control runs, the planning results, prompts rendered on recorded market states, and the prices of each
 model's pinned endpoint in the harness's frozen snapshots at `harness-a12-v5` (copied to
@@ -11,12 +11,13 @@ model's pinned endpoint in the harness's frozen snapshots at `harness-a12-v5` (c
 `results/pricing/snapshots_20260930/`); none is typed by hand. Latencies are Jim's measurements, cited where used.
 Prices change: they are checked again before any purchase.*
 
-**Settled** (Part A, the decisions of 30 September to 6 October), each by Kevin and Jim: the roster of 6 October (C3);
+**Settled** (Part A, the decisions of 30 September to 8 October), each by Kevin and Jim: the roster of 6 October (C3);
 the uniform model parameters, with the absent-sampler rule and gemini-2.5-flash-lite's two recorded deviations; the temperature-zero robustness cells, the screen at both
 temperatures and the rules for a failed temperature-zero screen (B2); the decisions-only model's instruction sentence;
 the allocations, by the rule of C4, and the reserve (adopted by Jim on 30 September), with the reserve for the
-temperature-zero cells at a margin of 1.25 (B2). How many runs go in parallel (D1) is Jim's setting, from the providers' rate
-limits.
+temperature-zero cells at a margin of 1.25 (B2); llama-3.3-70b's endpoint after its screens, with its fallback (B2,
+item 1; C4). How many runs go in parallel (D1) is Jim's setting: since 7 October, 4 per model and 2 for
+llama-3.3-70b.
 
 ---
 
@@ -37,17 +38,20 @@ conformance probe of 2 October ($0.0012) and live preflight of 4 October ($0.005
 none of these was a study call. The check screens of 5 October at `harness-a12-v3` (five models, $0.14; Part A, A0)
 were study calls; they are void at the re-pin to `harness-a12-v4`. The screens of 6 October at `harness-a12-v4` (the
 record for that pin; Part A, A0 and item 21) were study calls: qwen3-30b-a3b failed at temperature 1 and left the
-roster, and the others passed. They are void at the re-pin to `harness-a12-v5`, and every roster model is screened
-again.
+roster, and the others passed. They are void at the re-pin to `harness-a12-v5`. Every roster model was screened
+again there the same day, at both temperatures, and passed (the record for the current pin; Part A, A0 and item 23;
+$0.19): these are the only study calls in force.
 
 1. **Part A frozen.** The dispositions of red-team rounds 1 to 7 applied (round 8 is held: Part A, A13); Kevin's
    five decisions made (29 September: the efficiency margin, the price-equivalence margin, the discipline tolerance,
    the family of eight contrasts, and the protection sought against unseen failure mixtures, all as the reviewers
-   recommended); the decisions of 30 September to 5 October made; Jim approves Parts A to D (he approved v2.9 and
+   recommended); the decisions of 30 September to 8 October made; Jim approves Parts A to D (he approved v2.9 and
    v0.8 on 1 October, with corrections made in v3.0 and v0.9, and his approval carried over to them on 2 October).
-   John's approval is required before the pilot (B2, item 2) rather than before any study call: Kevin moved it there
-   on 2 October, because the screens cost a few dollars, test only whether replies are usable on a fixed panel, and
-   are rerun if John's review changes anything they depend on.
+   John's approval was required before any study call until 2 October, when Kevin moved it to before the pilot (B2,
+   item 2), because the screens cost a few dollars, test only whether replies are usable on a fixed panel, and are
+   rerun if John's review changes anything they depend on. On 8 October Kevin moved it again (Part A, item 23): the
+   pilot goes ahead alongside John's review and no longer waits for his approval, because it is used only for
+   planning, never enters a confirmatory test, and is rerun if his review changes anything it depends on.
 2. **Harness pieces from Jim** (Part A, A12): items 1 to 6 delivered on 29 September in `harness-a12-v1`: a backend
    for each model behind the harness's `CapabilityManager`, built from the frozen profile and checked against it and
    a frozen endpoint snapshot before any call; the call's metadata on its result (tokens, cost, the served provider
@@ -131,7 +135,13 @@ again.
    is reported to Kevin and Jim before anything more runs on it; and if gemma-3-27b or llama-3.3-70b fails its
    temperature-1 screen at `harness-a12-v5`, then with one open-weights model left the study goes ahead with it, and
    with none left it stops, and Kevin and Jim choose a named alternate from the exploratory screens of 2 October (not
-   qwen3-30b-a3b) before anything runs. Every chat
+   qwen3-30b-a3b) before anything runs. At `harness-a12-v5` every roster model passed both screens on 6 October
+   (Part A, A8; `results/screens_20261006_v5/summary.json`). AkashML failed 18 of 258 calls (7.0%) in llama-3.3-70b's
+   temperature-1 screen and was reported under the first rule. Jim and Kevin agreed on 7 October that llama-3.3-70b
+   stays at AkashML with fewer runs in parallel (D1), and that the 5% rule applies again over its pilot. If AkashML
+   exceeds 5% there, llama-3.3-70b moves to Cloudflare's fp8 endpoint (proposed by Jim on 7 October and agreed by
+   Kevin on 8 October; Part A, item 23; C4). That move takes a new harness tag and a re-pin, at which every roster
+   model is screened again and any pilot already run is redone. Every chat
    model is also screened at temperature 0 (`run_screen_for_model(..., condition='t0')`): the same 240 prompts with
    its temperature-zero profile, its own record and the same pass rule. The temperature-zero cells need that screen;
    a model that fails it runs its core cells but no temperature-zero cell (Part A, A8). Both screens run before the
@@ -139,8 +149,9 @@ again.
    completed, with its reason (`close_t0_screen`); the core cells then go ahead. The decisions-only model is screened
    once.
 2. **Planning pilot** (`llm_runner.run_pilot`): 10 runs in each of the five core cells (LS-B, LT-B, LL-B, LS-A, LS-U), on the pilot seeds
-   (B4). Used only for planning and for the reversed-menu diagnostic's states; never in a confirmatory test. It
-   starts only after John's approval of Parts A to D (B1, item 1).
+   (B4). Used only for planning and for the reversed-menu diagnostic's states; never in a confirmatory test. By
+   Kevin's decision of 8 October it goes ahead alongside John's review (B1, item 1). Each model's pilot runs at
+   Jim's setting for runs in parallel (D1), and the 5% rule (item 1) applies over it.
 3. **Plan frozen** (`planner.plan_model`, Part A, A6 item 3): the pilot validated; each cell's confirmatory size
    from the pilot's spreads, trading shares and loss rates (at least 60 runs; C6 by attainment), rechecked at the
    analysis settings; the cap rule (C4) limiting the sizes to the model's allocation at the pilot's measured cost per
@@ -362,6 +373,8 @@ and Jim on 30 September:
 Allocations, by the rule adopted by Jim on 30 September: each model's core cost at twice ZI-C's spread with 8 output
 tokens per call, plus half again, rounded up to $50: gemma-3-27b $150, llama-3.3-70b $300, gpt-4o-mini $250, gemini-2.5-flash-lite $200, jev-1.13 $100, together $1,000. With the reserve at a third of the grant ($3,334), $5,666 stays unallocated: a model added later, and the extensions, draw on it only after a model's pilot has measured its real use, and each allocation is amended with a recorded reason once the pilot has measured the real cost. The reserve model, by the same rule: gpt-4.1-mini $650, which takes gemini-2.5-flash-lite's allocation if it replaces it.
 
+The fallback agreed on 7 and 8 October (Part A, item 23): if AkashML exceeds 5% infrastructure failures in llama-3.3-70b's pilot, the model moves to Cloudflare's fp8 endpoint, $0.293 and $2.253 per million input and output tokens in the same frozen snapshot. Its core cost at twice ZI-C's spread would be $309 and its allocation, by the same rule, $500: $200 more than at AkashML, taken from the unallocated funds, which would leave $5,466 unallocated and the five allocations at $1,200. Nothing is allocated to the fallback unless it is used.
+
 ---
 
 # Part D. Time
@@ -378,7 +391,9 @@ llama-3.1-8b and mistral-nemo, 3 to 6 seconds for claude-haiku-4.5), and the pil
 DeepInfra rate-limited some of gemma-3-27b's and llama-3.3-70b-instruct's preflight calls and, in the screens of 5 and
 6 October, failed most of gemma-3-27b's calls (62% and 67% at `harness-a12-v4`) and some of llama-3.3-70b-instruct's
 (Part A, A0; `results/screens_20261006_v4/summary.json`). Both models moved at `harness-a12-v5`, to Parasail and
-AkashML; their screens there are the first real test of the new endpoints, under the 5% rule (B2, item 1).
+AkashML. In their screens there (`results/screens_20261006_v5/summary.json`) Parasail failed 1 of 481 calls;
+AkashML failed 18 of 258 calls (7.0%) at temperature 1, in short bursts, and 3 of 243 calls (1.2%) at temperature 0, and was
+reported under the 5% rule (B2, item 1).
 
 | Latency group | Sizes | One run at a time | 10 runs in parallel | 50 runs in parallel |
 |---|---|---|---|---|
@@ -389,8 +404,15 @@ AkashML; their screens there are the first real test of the new endpoints, under
 
 The decisions-only model's latency has not been measured.
 
-How many runs go in parallel is set by the provider account's rate limits, Jim's setting. Different models can run
-at the same time.
+**Runs in parallel: Jim's setting of 7 October.** 4 for gpt-4o-mini, gemini-2.5-flash-lite, gemma-3-27b and
+jev-1.13, and 2 for llama-3.3-70b. A model's count is raised only if the first cell of its pilot shows under 2%
+infrastructure failures, and any change is recorded with its reason. The count is the `workers` argument of each
+production entry point, which records it with the phase when its runs start (`parallel_runs` in the model's state);
+it is not part of the execution identity the screens recorded, so setting it voids no screen. The screens ran one
+call at a time, so AkashML's failures did not come from parallel load: fewer runs in parallel limit what a burst can
+cost, and may not prevent one. At about 1 second per call, a pilot (78,799 calls) takes about 5½
+hours at 4 runs in parallel and 11 at 2; the pilot measures the real figure. Different models can run at
+the same time.
 
 ## D2. Calendar
 
@@ -404,7 +426,7 @@ at the same time.
 | Snapshots for the roster, backend fixes at the source, sealed backends, later hardening | Jim | delivered 30 September and 1 October (main) |
 | Red-team round 8 | Kevin, Claude | held (30 September) |
 | Production layer moved into the harness and converged | Jim | done 30 September and 1 October |
-| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: before the pilot (asked on 5 October to review v3.2; v3.3 lists its changes) |
+| Approval of Parts A to D | Jim, John | Jim: approved 1 October (v2.9, v0.8), carried over to v3.0 and v0.9 on 2 October; John: asked on 5 October to review v3.2 (v3.3 to v3.5 list their changes); since 8 October, by Kevin's decision, the pilot goes ahead alongside his review |
 | Robustness labels and the decisions-only argmax check in the analysis | Claude | done 1 October (v3.0) |
 | C5's nested robustness rule; the argmax check fails closed | Claude | done 2 October (v3.1) |
 | Tag harness-a12-v2 with gemma-3-27b's snapshot | Jim | done 2 October |
@@ -422,9 +444,10 @@ at the same time.
 | Tag harness-a12-v5: gemma at Parasail fp8, llama at AkashML fp8, qwen excluded | Jim | done 6 October |
 | Re-pin to harness-a12-v5, configuration v15, control runs rerun, analysis frozen again, final comparator block | Claude | done 6 October |
 | Jim's remaining work before the runs | Jim | under way (5 October) |
-| Runs in parallel (D1) | Jim | from the providers' rate limits |
-| Screens at both temperatures, per model | Kevin, Claude | hours of machine time (D1) |
-| Pilot and plan, per model, after John's approval | Kevin, Claude | hours of machine time (D1) |
+| Screens at harness-a12-v5, both temperatures (all five models passed; AkashML reported under the 5% rule) | Kevin, Claude | done 6 October |
+| The decisions of 7 and 8 October: llama-3.3-70b stays at AkashML, the Cloudflare fallback, runs in parallel, the pilot alongside John's review | Jim, Kevin | made 7 and 8 October |
+| Runs in parallel (D1) | Jim | set 7 October: 4 per model, 2 for llama-3.3-70b |
+| Pilot and plan, per model | Kevin, Claude | hours of machine time (D1) |
 | Confirmatory runs and diagnostics, per model | Kevin, Claude | D1 |
 | Replays and analysis | Claude | under a day |
 | Method paper, then the results paper | John | John's estimate |

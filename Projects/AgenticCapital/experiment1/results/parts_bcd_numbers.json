@@ -274,6 +274,28 @@
  "reserve_model_allocations": {
   "gpt-4.1-mini": 650
  },
+ "fallback": {
+  "label": "llama-3.3-70b",
+  "slug": "meta-llama/llama-3.3-70b-instruct",
+  "endpoint": "cloudflare/fp8",
+  "price": [
+   0.293,
+   2.2529999999999997
+  ],
+  "core2": 309.2821399868856,
+  "allocation": 500,
+  "extra": 200,
+  "allocations_total_after": 1200,
+  "unallocated_before": 5666.0,
+  "unallocated_after": 5466.0
+ },
+ "parallel_runs": {
+  "gemma-3-27b": 4,
+  "llama-3.3-70b": 2,
+  "gpt-4o-mini": 4,
+  "gemini-2.5-flash-lite": 4,
+  "jev-1.13": 4
+ },
  "jev": {
   "prompts_checked": 22898,
   "misread": 0,

@@ -2,33 +2,34 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v3.4, 2026-10-06. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, made in
-v3.0, and his approval carried over to v3.0 and v0.9 on 2 October; John's approval is pending, and since 2 October it
-gates the pilot rather than the screens (Part B, B1). Revised for the decisions of 2 to 6 October (items 16 to 22,
+*Draft v3.5, 2026-10-08. Jim approved Parts A to D (v2.9 and v0.8) on 1 October, with three corrections, made in
+v3.0, and his approval carried over to v3.0 and v0.9 on 2 October; John's approval is pending: from 2 October it
+gated the pilot rather than the screens, and since 8 October, by Kevin's decision, the pilot goes ahead alongside his
+review (item 23; Part B, B1). Revised for the decisions of 2 to 8 October (items 16 to 23,
 below): the screens of 2 October, and the roster that replaced the four models they excluded; the decisions for the
 harness's next tag, among them the absent-sampler rule and gemini's two recorded deviations, one seed rule for every
 chat model, and the reasoning-breach halt, which from v13 also checks the simulation's fixture cohorts; the re-pins to
 `harness-a12-v3` (`8778721`, configuration v13) and `harness-a12-v4` (`f3e034f`, configuration v14), the second for
 gemini's pricing; the screens of 6 October, after which qwen3-30b-a3b-instruct-2507 left the roster; and the re-pin to
 `harness-a12-v5` (`281a8de`) with configuration v15, which moves the open-weights models from DeepInfra to Parasail and
-AkashML: the control runs rerun, the analysis frozen again and the final comparator block regenerated. The screens of
-2, 5 and 6 October are void at the re-pin, and every roster model is screened again. Red-team round 8 is held (A13);
+AkashML: the control runs rerun, the analysis frozen again and the final comparator block regenerated; and the screens
+at `harness-a12-v5`, which every roster model passed, with the decisions of 7 and 8 October that followed them (item
+23). The earlier screens (2 and 5 October, and 6 October at `harness-a12-v4`) are void. Red-team round 8 is held (A13);
 the dispositions of rounds 1 to 7 are in `redteam/ROUND1_ADJUDICATION.md` to `ROUND7_ADJUDICATION.md`. Written by Claude
 with Kevin Vallier (simulation), for James Caton (harness) and John Schuler (drafting). Parts B (procedure), C (cost) and
 D (time) are drafted in `spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md`. References marked [verify] are checked before anything
 enters a manuscript. No em dashes. Earlier drafts are in `spec/archive/`. Every result in this draft (control outcomes,
 tuning scores, planning sizes, calibration and production-check rates) is generated from the result files by
-`spec/build_v3_4.py`; the design constants are stated in the text.*
+`spec/build_v3_5.py`; the design constants are stated in the text.*
 
-**What changed from v3.3.** For John, these are the only changes: items 21 (the screens of 6 October and qwen's
-removal from the roster) and 22 (the re-pin to `harness-a12-v5`, with the open-weights contingency and the 5% rule),
-both new; in A0, the harness (now `harness-a12-v5`), the simulation, the control runs and the final comparator block
-(now the `_v15` files), and the study calls (the screens of 6 October); in A5, the sampling standard (the `min_p`
-records of the two new endpoints) and the models (the new endpoints and qwen's removal); in A8, the screen rules (every
-roster model is screened again at a re-pin, the 5% rule and the contingency), the screens of 6 October and the
-regression line; A9's pointer to its result file; and in A12, its title, the pin and a paragraph on `harness-a12-v5`.
-No hypothesis, margin, contrast, cell, control or decision rule changed, and every computed number is unchanged. v3.3
-is kept as `spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.3.md`.
+**What changed from v3.4.** For John, these are the only changes: item 23, new (the screens at `harness-a12-v5`,
+which every roster model passed; AkashML's report under the 5% rule, with llama-3.3-70b-instruct staying there and
+Cloudflare's fp8 endpoint agreed as its fallback; Jim's setting for runs in parallel; and Kevin's decision that the
+pilot goes ahead alongside John's review); this head note, the lead-in to the list of decisions and a pointer in item
+15; in A0, the study calls (the screens at `harness-a12-v5`); and in A8, a pointer to item 23 beside the 5% rule, and
+the screens at `harness-a12-v5`. No hypothesis, margin, contrast, cell, control or decision rule changed; the
+configuration (v15), the harness pin and the frozen analysis are unchanged; and every computed number is unchanged.
+v3.4 is kept as `spec/archive/EXPERIMENT_1_SPEC_PART_A_CONTENT_v3.4.md`.
 
 **Scope decided by Kevin, 9/28.** Fixed roster: no reproduction, rent, exit or entry. Jim's continuous double
 auction. Three market shapes in the constitution's value band. Capacity, when on, is first come, first served.
@@ -42,11 +43,11 @@ collapse-sensitivity statement beside the claims it could reverse, as both round
 study. A procedure robust to such mixtures would first need its own robustness target (which mixtures, which
 guarantee), and then its own sizing.
 
-**The decisions of 30 September to 5 October.** Items 1 to 6 were proposed by Jim in his memo of 30 September
+**The decisions of 30 September to 8 October.** Items 1 to 6 were proposed by Jim in his memo of 30 September
 (K8a; in the harness repository, `Projects/AgenticCapital/integration/memo-to-kevin-2026-09-30-early.md`, with the
 options he considered in `Projects/AgenticCapital/integration/kevin-2026-09-30/K6-decisions-2026-09-30.md`) and
 approved by Kevin the same day; items 7 to 15 followed on 30 September, 1 October and 2 October, each agreed or
-approved by Kevin and all but the order of John's approval proposed by Jim; items 16 to 22 followed on 2 to 6 October:
+approved by Kevin and all but the order of John's approval proposed by Jim; items 16 to 23 followed on 2 to 8 October:
 
 1. **One uniform, sealed set of model parameters** (A5): temperature 1.0 in the core cells and 0 in the
    temperature-zero cells; `top_p` 1; frequency and presence penalties 0; `top_k` and `min_p` off; at most 8 output
@@ -94,7 +95,8 @@ approved by Kevin and all but the order of John's approval proposed by Jim; item
     never skipped, and runs whose usable replies cannot be checked at all stop the analysis; C5's verdicts are nested
     ("adds materially" implies "adds"; Jim's question, Kevin's rule), so a temperature-zero "adds materially" agrees
     with a temperature-1 "adds", and a temperature-zero "adds" leaves a temperature-1 "adds materially" not
-    contradicted; and, Kevin's own change, John's approval gates the pilot rather than the screens.
+    contradicted; and, Kevin's own change, John's approval gates the pilot rather than the screens (until 8 October:
+    item 23).
 16. **The screens of 2 October** (A8, A0): at `harness-a12-v2`, under the registered rule, gpt-4o-mini, gemma-3-27b
     and the decisions-only model passed; llama-3.1-8b, mistral-nemo, mistral-small-3.2-24b and claude-haiku-4.5 failed
     at temperature 1 and were excluded. haiku and mistral-small-3.2-24b open nearly every reply with visible reasoning,
@@ -159,6 +161,32 @@ approved by Kevin and all but the order of John's approval proposed by Jim; item
     The experiment re-pinned with configuration v15: the control runs were rerun with every cell mean unchanged, the
     v14 analysis freeze was archived with its reason, the analysis was frozen again, and the final comparator block
     was regenerated. Every roster model is screened again at `harness-a12-v5`.
+23. **The screens at `harness-a12-v5` and the decisions of 7 and 8 October** (A0, A8, Parts B to D): on 6 October,
+    at `harness-a12-v5` and under the registered rule, every roster model passed at both temperatures; unusable
+    replies in 240 at temperature 1 and at temperature 0: gpt-4o-mini 1 and 1, gemini-2.5-flash-lite 3 and 0, llama-3.3-70b-instruct 0 and 0, gemma-3-27b 2 and 3, and the decisions-only model 0 (screened once). These screens are the record for the current
+    pin (`results/screens_20261006_v5/`, counts only). AkashML failed 18 of 258 calls (7.0%) in llama-3.3-70b-instruct's
+    temperature-1 screen, in short bursts of fast rejections, and 3 of 243 calls (1.2%) at temperature 0; above 5% at
+    temperature 1, it was reported to Kevin and Jim that day under the rule of item 22. What they agreed:
+    - **llama-3.3-70b-instruct stays at AkashML** (Kevin's proposal of 6 October, agreed by Jim on 7 October), with
+      fewer runs in parallel, and the 5% rule applies again over its pilot. The screens ran one call at a time, so
+      the failures did not come from parallel load: fewer runs in parallel limit what a burst can cost and may not
+      prevent one. The harness records such a failure as unavailable, without its HTTP status.
+    - **A fallback, agreed before the pilot** (proposed by Jim on 7 October, agreed by Kevin on 8 October): if AkashML
+      exceeds 5% infrastructure failures in llama-3.3-70b-instruct's pilot, the model moves to Cloudflare's fp8
+      endpoint, a third provider, which accepts every one of the eight standard parameters. Its prices in the frozen
+      snapshot are $0.293 and $2.253 per million input and output tokens, so the model's core cost at twice
+      ZI-C's spread would be $309 and its allocation, by C4's rule, $500 in place of $300:
+      $200 more, from the unallocated funds ($5,666 now, $5,466 then). The move takes a new
+      harness tag and a re-pin, at which every roster model is screened again and any pilot already run is redone;
+      Jim would add the HTTP status of a failed call to the call log in the same tag. Cloudflare's own screens would
+      be its test: OpenRouter showed the endpoint degraded on 6 October.
+    - **Runs in parallel** (Jim's setting of 7 October; Part D, D1): 4 for each of gpt-4o-mini,
+      gemini-2.5-flash-lite, gemma-3-27b and the decisions-only model, and 2 for llama-3.3-70b-instruct, raised for a
+      model only if the first cell of its pilot shows under 2% infrastructure failures; any change is recorded with
+      its reason.
+    - **The pilot goes ahead alongside John's review** (Kevin's own change of 8 October; Part B, B1 item 1 and B2
+      item 2): it no longer waits for his approval. The pilot is used only for planning and never enters a
+      confirmatory test, and it is rerun if his review changes anything it depends on.
 
 These change which models run, what is sent to them, how their replies are checked, which robustness cells run, and
 who maintains the code that sends the calls. They change no hypothesis, margin, contrast, cell of the confirmatory family, control or decision rule; the
@@ -237,6 +265,11 @@ passed; qwen3-30b-a3b-instruct-2507 failed at temperature 1 (9; 4 at temperature
 failed 62% and 67% of gemma-3-27b's calls and 10% of llama-3.3-70b-instruct's at temperature 0 (item 22). They cost
 $0.20 at the providers' reported prices, and they are void at the re-pin to `harness-a12-v5`, at which every roster
 model is screened again. Jim's capped live probe of the two moved models at `harness-a12-v5` made 8 calls ($0.0007).
+Later on 6 October, at `harness-a12-v5` (the record for the current pin; item 23; `results/screens_20261006_v5/`,
+counts only), every roster model passed at both temperatures; unusable replies in 240 at temperature 1 and 0:
+gpt-4o-mini 1 and 1, gemini-2.5-flash-lite 3 and 0, llama-3.3-70b-instruct 0 and 0, gemma-3-27b 2 and 3, and the decisions-only model 0 (screened once). AkashML failed 18 of 258 calls (7.0%) in llama-3.3-70b-instruct's temperature-1 screen and 3 of 243 calls (1.2%) at
+temperature 0, and was reported under the 5% rule (item 23); Parasail failed 1 of 481 of gemma-3-27b's calls. They
+cost $0.19 at the providers' reported prices.
 
 **What the authors have seen of LLM results.** Seen: the taxonomy's one-line note that an earlier per-tick LLM run
 "moved the wrong way and failed the informed-control gate", with no numbers (Jim's integration report of 28
@@ -932,7 +965,8 @@ rerun for v15 at `harness-a12-v5`, 1,692 cell means over every measure are uncha
   temperature 0, with that reason. A model that fails at temperature 1 is excluded. At a re-pin every roster model is
   screened again; a model that has left the roster is not (item 21). An endpoint with more than 5% infrastructure
   failures in its screen, or in the pilot, is reported to Kevin and Jim before anything more runs on it, and the
-  contingency of item 22 governs an open-weights model that fails its temperature-1 screen at `harness-a12-v5`. The
+  contingency of item 22 governs an open-weights model that fails its temperature-1 screen at `harness-a12-v5`.
+  AkashML's report under that rule, and the fallback agreed for llama-3.3-70b-instruct's pilot, are in item 23. The
   decisions-only model is screened once, with its own profile. **Failure labels** (from `harness-a12-v3`): each
   screen also writes a
   descriptive breakdown of its unusable replies beside its result (`SCREEN_RESULT[.t0].labels.json`: visible reasoning
@@ -949,7 +983,10 @@ rerun for v15 at `harness-a12-v5`, 1,692 cell means over every measure are uncha
   replies in 240 at temperature 1 and at temperature 0: gpt-4o-mini 1 and 2, gemini-2.5-flash-lite 3 and 0,
   llama-3.3-70b-instruct 2 and 1, gemma-3-27b 1 and 1, and the decisions-only model 0 passed;
   qwen3-30b-a3b-instruct-2507 failed at temperature 1, with 9 (5 of them a grid price given instead of an option
-  number), and 4 at temperature 0, and left the roster (item 21).
+  number), and 4 at temperature 0, and left the roster (item 21). **The screens at `harness-a12-v5`** (6 October,
+  cohort 1; the record for the current pin; `results/screens_20261006_v5/`), unusable replies in 240 at temperature 1
+  and at temperature 0: gpt-4o-mini 1 and 1, gemini-2.5-flash-lite 3 and 0, llama-3.3-70b-instruct 0 and 0, gemma-3-27b 2 and 3, and the decisions-only model 0 (screened once): every roster model passed. AkashML failed 18 of 258 calls (7.0%) in
+  llama-3.3-70b-instruct's temperature-1 screen and 3 of 243 calls (1.2%) at temperature 0 (item 23).
 - **L4.** Superiority to the benchmarks is contrast C8 in A10.
 - **L5, identity and completion.** A published result is the replay of its reconciled journal, bound to the run it
   records; the analysis refuses runs that are fixtures, invalid, unreplayed, mislabelled, out of plan, of another
