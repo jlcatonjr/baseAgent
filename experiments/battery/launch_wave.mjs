@@ -50,7 +50,7 @@
 //   --live                 the paid wave. Refused unless EVERY gate passes. Filters (--blocks, --substrates,
 //                          --sample, --stub) are refused in live mode: the live wave is exactly the manifest.
 // Options: --manifest <path>  --cap <USD> (default manifest cap_usd)  --concurrency <n> (default manifest)
-//          --credit-limit-confirmed <USD>  --ledger <path>  --deny-probe <path> (overrides the first G3 evidence path)
+//          --credit-limit-confirmed <USD>  --usage-watchdog  --ledger <path>  --deny-probe <path> (overrides the first G3 evidence path)
 //          --deny-probe-cmd <path> (the second)  --out-root <dir>  --blocks a,b  --substrates a,b (dry-run only)
 //
 // PREFLIGHT GATES (each prints PASS/FAIL; --live refuses unless all PASS):
@@ -75,8 +75,14 @@
 //   G5 ledger: a row matching gates.g5_ledger.row_match in the shared spend ledger, status announced or running; the
 //      concurrency of OTHER rows marked running + ours <= global_concurrency_limit (an unparseable concurrency on a
 //      running row fails). A session that starts AFTER the gate is not seen: the ledger is a convention.
-//   G6 credit limit: --credit-limit-confirmed <USD> >= cap. The provider-side limit cannot be read programmatically;
-//      this is the operator's attestation, recorded in the run manifest. Stubbed in --dry-run when absent.
+//   G6 spend backstop, one of:
+//      (a) --credit-limit-confirmed <USD> >= cap: the operator attests a provider-side credit limit on the key
+//          (recorded in the run manifest, not verified here);
+//      (b) --usage-watchdog: the automated backstop usage_watchdog.mjs (Jim, 2026-10-10). G6 checks that its child can
+//          read the key's provider-reported usage (--once: one free GET, no spend); live, the launcher spawns it before
+//          any pool, waits for it to report "armed", and stops the wave if it exits; it SIGINTs the launcher when the
+//          key's usage rises more than the cap above its baseline. The launcher itself still never reads the key.
+//      Stubbed in --dry-run when neither is given (and the watchdog's read is skipped in --dry-run: no network).
 //   G7 accuracy labels: the run manifest records accuracy_source/accuracy_basis for every substrate x block, computed by
 //      substrate_keys.mjs (the definition paid_cell.mjs stamps rows with), equal to the manifest's declared labels.
 // The run manifest (out_root/run-manifest-<UTC>.json) records the gates, HEAD, cap, credit-limit attestation, pools and
@@ -96,6 +102,7 @@ import { ACCURACY_KIND } from "../../wasm/demo/decision-accuracy.mjs";
 import { priorSpend, fmtSpend, waveSpend as waveSpendOf, fmtRecon } from "./prior_spend.mjs";
 import { resolveWasmtime } from "./wasmtime_cmd_runner.mjs";
 import { keyNamedVars, scrubEnv, makePosNum } from "./env_safety.mjs";
+import { armUsageWatchdog } from "./usage_watchdog_arm.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
@@ -129,6 +136,14 @@ if (LIVE && (SAMPLE !== null || FILTER_BLOCKS || FILTER_SUBS || has("stub")))
   refuse("--sample, --blocks, --substrates and --stub are dry-run options; the live wave is exactly the manifest");
 if (!["empty", "last", "hash"].includes(STUB_KIND)) refuse("--stub must be empty|last|hash");
 const CREDIT = flag("credit-limit-confirmed", null);
+const WATCHDOG = has("usage-watchdog");                            // G6 (b): the automated spend backstop
+const WATCHDOG_JS = resolve(HERE, "usage_watchdog.mjs");
+// a child's environment: scrubbed (env_safety.mjs), never BATTERY_STUB_BACKEND, and live without the watchdog's test hooks
+// (G4 refuses them too). Used for the pools (childEnv) and for the watchdog (watchdogEnv).
+const liveChildEnv = () => { const e = scrubEnv(process.env); delete e.BATTERY_STUB_BACKEND;
+  if (LIVE) for (const k of Object.keys(e)) if (k.startsWith("BATTERY_WATCHDOG_TEST_")) delete e[k];
+  return e; };
+const watchdogEnv = liveChildEnv;
 
 // ---- the cell list ----------------------------------------------------------------------------------------------------
 const MODEL_KEYS = new Set(BATTERY_MODELS.map((m) => m.key));
@@ -394,6 +409,8 @@ function gateG4() {
   const names = Object.keys(process.env);
   const bad = [...keyNamedVars(process.env), ...names.filter((k) => k === "BATTERY_ALLOW_ENV_KEY")];
   if (LIVE && process.env.BATTERY_STUB_BACKEND !== undefined) bad.push("BATTERY_STUB_BACKEND");
+  // the usage watchdog's test hooks would feed it a fake usage: never in a live launch
+  if (LIVE) bad.push(...names.filter((k) => k.startsWith("BATTERY_WATCHDOG_TEST_")));
   return { ok: bad.length === 0, detail: bad.length ? `unset: ${bad.join(", ")} (names only; no value read)` : "no key-named variable in the launcher's environment (names checked; values never read)" };
 }
 
@@ -427,12 +444,28 @@ function gateG5() {
 
 // ---- G6 ---------------------------------------------------------------------------------------------------------------
 function gateG6() {
-  if (CREDIT === null) return DRY ? { ok: true, stubbed: true, detail: "STUBBED in --dry-run (no --credit-limit-confirmed)" }
-    : { ok: false, detail: `--credit-limit-confirmed <USD> (>= cap $${CAP}) is required: the operator attests the provider-side credit limit on the key` };
-  const x = Number(CREDIT);
-  if (!(Number.isFinite(x) && x > 0)) return { ok: false, detail: `--credit-limit-confirmed ${JSON.stringify(CREDIT)} is not a number > 0` };
-  return { ok: x >= CAP, credit_limit_confirmed_usd: x, detail: x >= CAP ? `operator attests a provider credit limit of $${x} >= cap $${CAP} (not verifiable here; recorded)`
-    : `credit limit $${x} < cap $${CAP}` };
+  if (CREDIT === null && !WATCHDOG) return DRY ? { ok: true, stubbed: true, detail: "STUBBED in --dry-run (no --credit-limit-confirmed or --usage-watchdog)" }
+    : { ok: false, detail: `a spend backstop is required: --credit-limit-confirmed <USD> (>= cap $${CAP}; the operator attests the provider-side credit limit on the key) or --usage-watchdog (automated)` };
+  const parts = [], out = { ok: true };
+  if (CREDIT !== null) {                                            // (a) the operator's attestation
+    const x = Number(CREDIT);
+    if (!(Number.isFinite(x) && x > 0)) return { ok: false, detail: `--credit-limit-confirmed ${JSON.stringify(CREDIT)} is not a number > 0` };
+    out.credit_limit_confirmed_usd = x;
+    if (x < CAP) return { ok: false, credit_limit_confirmed_usd: x, detail: `credit limit $${x} < cap $${CAP}` };
+    parts.push(`operator attests a provider credit limit of $${x} >= cap $${CAP} (not verifiable here; recorded)`);
+  }
+  if (WATCHDOG) {                                                   // (b) the automated backstop: its child must read the usage
+    out.mode = "usage-watchdog"; out.threshold_usd = CAP;
+    if (DRY) return { ...out, ok: true, stubbed: true, detail: "STUBBED in --dry-run (--usage-watchdog: the key read is skipped; no network)" };
+    if (LIVE && Object.keys(process.env).some((k) => k.startsWith("BATTERY_WATCHDOG_TEST_")))
+      return { ...out, ok: false, detail: "--usage-watchdog: not checked (a watchdog test hook is set; see G4); no key was read" };
+    // the child reads the key itself (.env); the launcher's environment is scrubbed for it as for the pools
+    const r = spawnSync(process.execPath, [WATCHDOG_JS, "--once"], { cwd: ROOT, env: watchdogEnv(), encoding: "utf8", timeout: 60000 });
+    if (r.status !== 0) return { ...out, ok: false,
+      detail: `--usage-watchdog: the watchdog could not read the key's usage (${((r.stderr || r.stdout || "") + (r.error ? " " + r.error.message : "")).trim().slice(0, 160)})` };
+    parts.push(`automated backstop: usage_watchdog.mjs can read the key's provider-reported usage; live, it is armed before any pool and stops the wave at usage > baseline + cap $${CAP}`);
+  }
+  return { ...out, detail: parts.join("; ") };
 }
 
 // ---- G7 ---------------------------------------------------------------------------------------------------------------
@@ -475,6 +508,7 @@ const G = { G1: gateG1(), G2: gateG2(), G3: gateG3(), G4: gateG4(), G5: gateG5()
 G.G7 = gateG7(runManifest);
 runManifest.head = G.G1.head; runManifest.upstream = G.G1.upstream;
 runManifest.credit_limit_confirmed_usd = G.G6.credit_limit_confirmed_usd ?? null;
+runManifest.usage_watchdog = WATCHDOG ? { requested: true, threshold_usd: CAP } : null;
 for (const [k, v] of Object.entries(G)) runManifest.gates[k] = v;
 say(`launch_wave ${MODE}: wave ${M.wave_id}, ${WAVE.cells.length} cells (== expected ${M.expected_cells}), ${WAVE.pools.length} pools, `
   + `cap $${CAP}, concurrency ${CONC}, HEAD ${(G.G1.head || "?").slice(0, 12)}`);
@@ -537,7 +571,7 @@ const pickSubs = FILTER_SUBS ? new Set(FILTER_SUBS.split(",")) : null, pickBlock
 const POOLS = WAVE.pools.filter((p) => !pickBlocks || pickBlocks.has(p.block))
   .map((p) => ({ ...p, substrates: pickSubs ? p.substrates.filter((s) => pickSubs.has(s)) : p.substrates }))
   .filter((p) => p.substrates.length);
-const childEnv = (() => { const e = scrubEnv(process.env); delete e.BATTERY_STUB_BACKEND; return e; })();   // env_safety.mjs
+const childEnv = liveChildEnv();
 const poolArgs = (p, { seeds, cap, planOnly, live = LIVE }) => [resolve(HERE, "paid_schelling.mjs"), "--out", join(OUT_ROOT, p.out),
   "--seam", p.seam, ...(p.contentless ? ["--contentless"] : []), "--substrates", p.substrates.join(","), "--models", p.models.join(","),
   "--seeds", String(seeds), "--concurrency", String(CONC), "--percell", String(M.percell), "--ticks", String(M.ticks),
@@ -582,13 +616,40 @@ const RM = writeRunManifest();
 say(`  run manifest: ${RM}`);
 if (LIVE && process.env.BATTERY_WAVE_TEST_NO_SPAWN === "1") { say("TEST HOOK BATTERY_WAVE_TEST_NO_SPAWN=1: gates passed; no pool spawned"); process.exit(0); }
 
+// ---- G6 (b): arm the usage watchdog before any pool (live only) ----------------------------------------------------
+// It SIGINTs this launcher on a trip; if this launcher dies, it stops the pool named in the pool-pid file (usage_watchdog.mjs).
+let watchdog = null, wavePhase = "starting";
+const WD_HEARTBEAT = join(OUT_ROOT, "usage-watchdog.json"), WD_POOL_PID = join(OUT_ROOT, "usage-watchdog.pool-pid");
+if (LIVE && WATCHDOG) {
+  const a = await armUsageWatchdog({ script: WATCHDOG_JS, cwd: ROOT, env: watchdogEnv(), threshold: CAP, targetPid: process.pid,
+    heartbeat: WD_HEARTBEAT, poolPidFile: WD_POOL_PID,
+    onExit: (code) => {
+      if (wavePhase === "done") return;
+      say(`launch_wave: the usage watchdog exited (code ${code}${code === 3 ? ": tripped" : ""}); stopping the wave`);
+      if (code !== 3) { try { process.kill(process.pid, "SIGINT"); } catch {} }   // tripped: it has already sent SIGINT
+    } });
+  if (!a.child) refuse(`--usage-watchdog: ${a.why}. Nothing was launched.`);
+  watchdog = a.child;
+  if (a.heartbeat.test_hook) { try { watchdog.kill("SIGTERM"); } catch {} refuse("--usage-watchdog: the watchdog armed from a test hook in a live launch. Nothing was launched."); }
+  runManifest.usage_watchdog = { requested: true, threshold_usd: CAP, test_hook: false, pid: a.heartbeat.pid,
+    baseline_usd: a.heartbeat.baseline_usd, armed_at: a.heartbeat.last_poll,
+    heartbeat: relative(ROOT, WD_HEARTBEAT) || WD_HEARTBEAT, pool_pid_file: relative(ROOT, WD_POOL_PID) || WD_POOL_PID,
+    g6_basis: "G6 (b): the 2026-10-02 condition (6) provider-side credit limit is met by the automated usage watchdog under "
+      + "Jim's decision of 2026-10-10 ('proceed along whichever path you can fully automate'); a provider-side limit remains the preferred control" };
+  writeFileSync(RM, JSON.stringify(runManifest, null, 1) + "\n");
+  say(`  usage watchdog armed (pid ${a.heartbeat.pid}): baseline $${a.heartbeat.baseline_usd.toFixed(4)}; trips at usage > baseline + $${CAP}`);
+}
+
 // ---- run the pools one at a time --------------------------------------------------------------------------------------
 const runPool = (args) => new Promise((res) => {
   current = spawn(NODE[0], [...NODE[1], ...args], { cwd: ROOT, env: childEnv, stdio: "inherit" });
-  current.on("error", (e) => { current = null; res({ code: -1, err: String(e) }); });
-  current.on("close", (code, signal) => { current = null; res({ code, signal }); });
+  if (watchdog && current.pid) writeFileSync(WD_POOL_PID, String(current.pid) + "\n");   // for the watchdog, if this launcher dies
+  const clear = () => { if (watchdog) rmSync(WD_POOL_PID, { force: true }); };
+  current.on("error", (e) => { current = null; clear(); res({ code: -1, err: String(e) }); });
+  current.on("close", (code, signal) => { current = null; clear(); res({ code, signal }); });
 });
 const results = [];
+wavePhase = "running";
 for (const p of POOLS) {
   if (interrupted) break;
   const seeds = SAMPLE ? Math.min(SAMPLE, p.seeds) : p.seeds;
@@ -608,6 +669,10 @@ for (const p of POOLS) {
   results.push({ out: p.out, code: r.code, signal: r.signal ?? null, cap_usd: cap });
   if (r.code !== 0) { say(`launch_wave: pool ${p.out} exited ${r.code}${r.signal ? " " + r.signal : ""}; stopping the wave`); break; }
 }
+wavePhase = "done";
+if (watchdog) { try { watchdog.kill("SIGTERM"); } catch {}
+  await new Promise((r) => setTimeout(r, 300));
+  try { runManifest.usage_watchdog.final = JSON.parse(readFileSync(WD_HEARTBEAT, "utf8")); } catch {} }
 runManifest.results = results; runManifest.finished = new Date().toISOString();
 if (LIVE) { const w = waveSpend(); runManifest.wave_spend_usd = +w.total.toFixed(6); runManifest.wave_spend_unreconciled_usd = +w.unreconciled.toFixed(6); }
 
