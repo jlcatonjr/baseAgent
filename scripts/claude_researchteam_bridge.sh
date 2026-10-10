@@ -25,6 +25,11 @@ Commands:
                 Run the interpretation-advisor methodology-coverage detector
                 (advisory: surfaces projects missing an interpretive map / guide).
                 No arg scans all research projects; a name checks one.
+  history-check [project]
+                Run the historical-context detector: every interpretive map needs a
+                "## Historical setting" register whose rows give a date and a basis.
+                Structural only (WELL-FORMED, not verified). See
+                docs/historical-context-protocol.md.
   citation-audit [project]
                 Run the 2-fold citation & claim integrity detector: bibliography /
                 URL structural integrity + an in-text citation-backing signal.
@@ -99,6 +104,15 @@ command_methodology_check() {
   fi
 }
 
+command_history_check() {
+  if [[ -f "scripts/check_historical_context.sh" ]]; then
+    bash scripts/check_historical_context.sh "$@"
+  else
+    echo "Historical-context detector not found at scripts/check_historical_context.sh" >&2
+    exit 1
+  fi
+}
+
 command_citation_audit() {
   if [[ -f "scripts/check_citation_integrity.sh" ]]; then
     bash scripts/check_citation_integrity.sh "$@"
@@ -144,9 +158,10 @@ command_code_query() {
   # researchteam/_update_cmd.py::_preflight_agentteams.
   if ! command -v agentteams >/dev/null 2>&1; then
     echo "[code-query] needs 'agentteams' (the optional 'update' extra), which is not on PATH." >&2
-    echo "  Install from the canonical checkout, into an env on your PATH:" >&2
-    echo "    pip install -e /path/to/agentteams --no-build-isolation" >&2
-    echo "  (do NOT 'pip install -e' from a temporary git worktree). Then: researchteam doctor" >&2
+    echo "  Install the update extra (agentteams pinned to a merged commit) into an env on your PATH:" >&2
+    echo "    pip install \"researchteam[update] @ git+https://github.com/jlcatonjr/researchteam.git\"" >&2
+    echo "  An editable checkout also works for update/materialize only while it is on origin/main" >&2
+    echo "  and clean (do NOT 'pip install -e' from a temporary git worktree). Then: researchteam doctor" >&2
     exit 1
   fi
   if [[ $# -lt 1 ]]; then
@@ -185,6 +200,10 @@ case "$cmd" in
   methodology-check)
     shift
     command_methodology_check "$@"
+    ;;
+  history-check)
+    shift
+    command_history_check "$@"
     ;;
   citation-audit)
     shift

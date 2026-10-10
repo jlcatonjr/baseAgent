@@ -7,7 +7,7 @@ Use orchestrator-first routing for team-based work.
 ## Retrieval Surface
 
 Before falling back to grep / filesystem search for thematic or
-cross-summary questions, check `references/memory-index.json`
+cross-summary questions, check `.github/agents/references/memory-index.json`
 directly, or ask a maintainer with agentteams tooling installed to
 run an index query on your behalf. The index covers durable prose
 (work summaries, plans, CHANGELOG, references), NOT

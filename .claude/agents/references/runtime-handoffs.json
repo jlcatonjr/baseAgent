@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "framework": "claude",
-  "project_name": "ResearchTeam",
+  "project_name": "baseAgent",
   "agents": [
     {
       "agent": "orchestrator",
@@ -595,6 +595,58 @@
       ]
     },
     {
+      "agent": "retrieval-integrator",
+      "handoffs": [
+        {
+          "label": "Technical Validation",
+          "agent": "technical-validator",
+          "prompt": "Validate retrieval claims and source-of-truth evidence for this integration.",
+          "send": false
+        },
+        {
+          "label": "Adversarial Review",
+          "agent": "adversarial",
+          "prompt": "Challenge assumptions in retrieval mode, trigger wiring, and staleness checks.",
+          "send": false
+        },
+        {
+          "label": "Conflict Audit",
+          "agent": "conflict-auditor",
+          "prompt": "Confirm retrieval contract statements are consistent with authority files.",
+          "send": false
+        },
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Retrieval integration validation complete.",
+          "send": false
+        }
+      ]
+    },
+    {
+      "agent": "research-analyst",
+      "handoffs": [
+        {
+          "label": "Technical Validation",
+          "agent": "technical-validator",
+          "prompt": "Verify factual claims this research produced against the cited evidence.",
+          "send": false
+        },
+        {
+          "label": "Adversarial Review",
+          "agent": "adversarial",
+          "prompt": "Challenge the assumptions behind a research finding or a 'survived' verdict.",
+          "send": false
+        },
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Research task complete.",
+          "send": false
+        }
+      ]
+    },
+    {
       "agent": "tool-doc-researcher",
       "handoffs": [
         {
@@ -694,6 +746,35 @@
           "label": "Return to Orchestrator",
           "agent": "orchestrator",
           "prompt": "Main Analysis has been reviewed and accepted.",
+          "send": false
+        }
+      ]
+    },
+    {
+      "agent": "architecture-specification-expert",
+      "handoffs": [
+        {
+          "label": "Vet Brief Before Drafting",
+          "agent": "adversarial",
+          "prompt": "Component Brief prepared. Review for hidden presuppositions before drafting begins.",
+          "send": false
+        },
+        {
+          "label": "Send to Primary Producer",
+          "agent": "primary-producer",
+          "prompt": "Component Brief accepted. Ready for drafting.",
+          "send": false
+        },
+        {
+          "label": "Verify Citations",
+          "agent": "reference-manager",
+          "prompt": "Verify citation keys in Component Brief before drafting begins.",
+          "send": false
+        },
+        {
+          "label": "Return to Orchestrator",
+          "agent": "orchestrator",
+          "prompt": "Architecture and Object-Capability Specification has been reviewed and accepted.",
           "send": false
         }
       ]
