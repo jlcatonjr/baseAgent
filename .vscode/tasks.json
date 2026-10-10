@@ -14,6 +14,18 @@
       "detail": "AGENTTEAMS"
     },
     {
+      "label": "script: bootstrap_toolchain",
+      "type": "shell",
+      "command": "bash scripts/bootstrap_toolchain.sh",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
       "label": "script: branch_merged_audit",
       "type": "shell",
       "command": "bash scripts/branch_merged_audit.sh",
@@ -32,6 +44,21 @@
       "group": {
         "kind": "test",
         "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "script: check_historical_context",
+      "type": "shell",
+      "command": "bash scripts/check_historical_context.sh",
+      "group": {
+        "kind": "test",
+        "isDefault": false
       },
       "presentation": {
         "reveal": "always",
@@ -90,6 +117,21 @@
       "type": "shell",
       "command": "bash scripts/claude_researchteam_bridge.sh",
       "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "script: codex_confine_selftest",
+      "type": "shell",
+      "command": "bash scripts/codex_confine_selftest.sh",
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      },
       "presentation": {
         "reveal": "always",
         "panel": "shared"
@@ -163,6 +205,19 @@
       "label": "Goose: Agent Updater",
       "type": "shell",
       "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/agent-updater.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "Goose: Axiom Auditor",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/axiom-auditor.yaml'",
       "group": "none",
       "presentation": {
         "reveal": "always",
@@ -277,6 +332,45 @@
       "detail": "AGENTTEAMS"
     },
     {
+      "label": "Goose: Counterexample Hunter",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/counterexample-hunter.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "Goose: Engine Advisor",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/engine-advisor.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "Goose: Fidelity Auditor",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/fidelity-auditor.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
       "label": "Goose: Format Converter",
       "type": "shell",
       "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/format-converter.yaml'",
@@ -303,9 +397,35 @@
       "detail": "AGENTTEAMS"
     },
     {
+      "label": "Goose: Lean Prover",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/lean-prover.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
       "label": "Goose: Literature Review Expert",
       "type": "shell",
       "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/literature-review-expert.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "Goose: Logic Articulator",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/logic-articulator.yaml'",
       "group": "none",
       "presentation": {
         "reveal": "always",
@@ -381,6 +501,19 @@
       "detail": "AGENTTEAMS"
     },
     {
+      "label": "Goose: Proof Strategist",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/proof-strategist.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
       "label": "Goose: Quality Auditor",
       "type": "shell",
       "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/quality-auditor.yaml'",
@@ -436,6 +569,32 @@
       "label": "Goose: Security",
       "type": "shell",
       "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/security.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "Goose: Statement Formalizer",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/statement-formalizer.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "Goose: Tactic Planner",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/tactic-planner.yaml'",
       "group": "none",
       "presentation": {
         "reveal": "always",

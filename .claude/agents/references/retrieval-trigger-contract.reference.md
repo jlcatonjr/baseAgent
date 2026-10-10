@@ -1,12 +1,13 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 # Retrieval Trigger Contract
 
-Project: ResearchTeam
+Project: baseAgent
 
 Version: v1
 
 ## Allowed Trigger Sources
 
+- cli
 - env
 - script
 - workflow
@@ -25,7 +26,10 @@ No retrieval query entrypoints declared.
 
 ### Maintenance
 
-- scripts/agentteams_autosync_gate.sh
+- scripts/check_source_corpus_integrity.sh
 - scripts/claude_researchteam_bridge.sh
+- scripts/validate_agentteams_update.sh
+- scripts/agentteams_autosync_gate.sh
+- scripts/lib/agentteams_provenance.py
 - scripts/tests/test_literature_library.sh
 <!-- AGENTTEAMS:END content -->

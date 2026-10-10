@@ -6,7 +6,7 @@ SECTION MANIFEST
 -->
 
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# Unix Philosophy — Code Hygiene Mapping (ResearchTeam)
+# Unix Philosophy — Code Hygiene Mapping (baseAgent)
 
 > **Purpose:** Document how code-hygiene rules align with principles from Unix system design and software architecture
 > **Applies to:** CH-01 through CH-29 rule interpretations

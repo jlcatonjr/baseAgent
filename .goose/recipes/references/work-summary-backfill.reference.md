@@ -1,5 +1,5 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# Work Summary Backfill Reference — ResearchTeam
+# Work Summary Backfill Reference — baseAgent
 
 <!-- agentteams-lint: no-memory-index OK -->
 <!-- The phrases "git history of" and "previously adjudicated" below are incidental

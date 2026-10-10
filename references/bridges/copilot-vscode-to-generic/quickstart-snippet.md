@@ -8,7 +8,7 @@ Start with the source orchestrator and follow source governance rules.
 Do not bypass orchestrator for multi-step, destructive, or cross-repo work.
 
 For 'where is X' / 'have we seen Y before' / thematic questions,
-check references/memory-index.json directly (durable prose: work
+check .github/agents/references/memory-index.json directly (durable prose: work
 summaries, plans, CHANGELOG) before grep, or ask a maintainer with
 agentteams installed to run a query on your behalf. See
 references/bridges/<src>-to-<target>/domain-boundary.md for the

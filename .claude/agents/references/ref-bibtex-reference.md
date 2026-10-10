@@ -1,7 +1,7 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# BibTeX Reference — ResearchTeam
+# BibTeX Reference — baseAgent
 
-> Quick-reference for **BibTeX ** (library) in ResearchTeam.
+> Quick-reference for **BibTeX ** (library) in baseAgent.
 > This is a lightweight reference file, not an agent. For operational procedures, consult the tool's reference/skill document, or escalate to `@orchestrator`.
 
 ---
