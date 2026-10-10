@@ -29,6 +29,40 @@
 
 set -uo pipefail
 
+# >>> self-copy
+# Run from a private copy. bash reads a script incrementally from its file, and in derived mode the
+# layer-2 sync below REPLACES this very file; bash would then continue from the old byte offset in
+# the new content and die mid-line (mathAgents run 38064339274). The copy is removed on exit.
+# AUTOSYNC_GATE_REEXEC is trusted only when it names this run's own private copy; any other value is
+# ignored (and never deleted). AUTOSYNC_GATE_DEPTH caps the re-exec at one hop, so a copy path that
+# somehow fails the match (e.g. path normalisation) cannot loop and leak a copy per hop. Both are
+# unset at once so child processes (researchteam, agentteams, a nested gate) never inherit them.
+_gate_self="${AUTOSYNC_GATE_REEXEC:-}"
+_gate_depth="${AUTOSYNC_GATE_DEPTH:-0}"
+unset AUTOSYNC_GATE_REEXEC AUTOSYNC_GATE_DEPTH
+case "$_gate_self" in
+  "${TMPDIR:-/tmp}"/agentteams_autosync_gate.??????) [ "$_gate_self" = "$0" ] || _gate_self="" ;;
+  *) _gate_self="" ;;
+esac
+if [ -z "$_gate_self" ]; then
+  if [ "$_gate_depth" != "0" ]; then
+    # Refuse only. $0 is never deleted here: the depth variable may be planted, and $0 the real gate.
+    echo "autosync-gate: refusing a second re-exec (private copy $0 not recognised)" >&2
+    exit 1
+  fi
+  _gate_copy="$(mktemp "${TMPDIR:-/tmp}/agentteams_autosync_gate.XXXXXX")" \
+    || { echo "autosync-gate: cannot create a private copy of the gate" >&2; exit 1; }
+  cp "$0" "$_gate_copy" \
+    || { rm -f "$_gate_copy"; echo "autosync-gate: cannot copy the gate to $_gate_copy" >&2; exit 1; }
+  shopt -s execfail  # a failed exec returns here (instead of exiting) so the copy can be removed
+  AUTOSYNC_GATE_REEXEC="$_gate_copy" AUTOSYNC_GATE_DEPTH=1 exec bash "$_gate_copy" "$@"
+  rm -f "$_gate_copy"
+  echo "autosync-gate: cannot run the private copy $_gate_copy" >&2
+  exit 1
+fi
+trap 'rm -f "$_gate_self"' EXIT
+# <<< self-copy
+
 MODE="upstream"
 CHECK_ONLY=0
 FORCE=0
@@ -47,8 +81,19 @@ SCRUB_PATHS=(
 # it — a full regen produces it — but the body highlights only substantive paths).
 NOISE_REGEX='(^|/)(build-log\.json|delivery-receipt\.json|memory-index\.json|security-vulnerability-watch\.(json|reference\.md)|pipeline-graph\.(md|svg)|pipeline-handoffs\.svg|architecture-graph\.(md|svg)|architecture-modules\.svg|bridge-manifest\.json)$'
 
+# Security-boundary paths: in scope for an update, but a change to any of them must not merge on a
+# routine review. They are listed first in the PR body and the job emits `sensitive=true`, which the
+# workflow turns into a `security-review-required` label. Hooks, confinement, CI, executable scripts,
+# agent capability declarations and ownership rules.
+SENSITIVE_REGEX='^(sandbox/|\.agentteams/bin/|\.github/workflows/|\.github/actions/|\.github/agents/[^/]+\.agent\.md$|(\.github/|docs/)?CODEOWNERS$|\.claude/settings[^/]*\.json$|\.codex/(config\.toml|hooks\.json)$|\.goose/recipes/|\.vscode/tasks\.json$|scripts/)'
+
+# Print the security-boundary paths among the newline-separated paths on stdin.
+sensitive_paths() { grep -E "$SENSITIVE_REGEX" || true; }
+
 while [ $# -gt 0 ]; do
   case "$1" in
+    # Test hook: classify paths from stdin with the gate's own rule, then exit (no git, no writes).
+    --classify-sensitive) sensitive_paths; exit 0 ;;
     --mode) MODE="${2:-upstream}"; shift 2 ;;
     --check-only) CHECK_ONLY=1; shift ;;
     --force) FORCE=1; shift ;;
@@ -109,7 +154,7 @@ if [ -f scripts/validate_agentteams_update.sh ]; then
 fi
 # Detector unit tests are UPSTREAM-ONLY (fixtures are never synced into research repos).
 if [ "$MODE" = "upstream" ]; then
-  for t in test_methodology_coverage test_citation_integrity test_literature_library; do
+  for t in test_methodology_coverage test_historical_context test_citation_integrity test_literature_library; do
     [ -f "scripts/tests/${t}.sh" ] && { bash "scripts/tests/${t}.sh" || { log "GATE FAIL: ${t}"; exit 1; }; }
   done
 fi
@@ -118,10 +163,20 @@ fi
 printf '%s\n' "$new_sha" > "$REF_FILE"
 
 git add -A >/dev/null 2>&1 || true
-substantive="$(git diff --cached --name-only 2>/dev/null | grep -Ev "$NOISE_REGEX" | grep -v '\.agentteams-backups/' || true)"
+staged="$(git -c core.quotePath=false diff --cached --name-only 2>/dev/null)"
+substantive="$(printf '%s\n' "$staged" | grep -Ev "$NOISE_REGEX" | grep -v '\.agentteams-backups/' | sed '/^$/d' || true)"
+# Security-boundary paths are called out first, whatever the churn filter says.
+sensitive="$(printf '%s\n' "$staged" | sensitive_paths)"
+if [ -n "$sensitive" ]; then emit "sensitive=true"; else emit "sensitive=false"; fi
 {
   echo "## Automatic agentteams integration"
   echo
+  if [ -n "$sensitive" ]; then
+    echo "> [!WARNING]"
+    echo "> **Security-boundary paths changed — \`@security\` review required before merge:**"
+    printf '%s\n' "$sensitive" | sed 's/^/> - `/; s/$/`/'
+    echo
+  fi
   echo "agentteams \`main\` advanced — integrating the pinned SHA."
   echo
   echo "- **agentteams:** \`${old_sha:-<none>}\` → \`${new_sha}\`"
