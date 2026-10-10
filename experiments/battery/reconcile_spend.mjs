@@ -38,6 +38,7 @@
 //   BATTERY_RECONCILE_TEST_NOW=<ISO>[,<ISO>...] the clock, one value per reading (the last repeats)
 //   BATTERY_RECONCILE_TEST_BIRTHTIME=<ISO>|unavailable   the covered files' birthtime
 //   BATTERY_RECONCILE_TEST_APPEND_DURING=<text> appended to the first covered runs.jsonl during the GET
+import { getKeyInfo } from "./key_info.mjs";
 import { existsSync, readFileSync, readdirSync, statSync, appendFileSync, openSync, writeSync, closeSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { hostname } from "node:os";
@@ -47,7 +48,6 @@ import { RECON_FILE, RECON_SCHEMA, filePrefix, fallbackPathOf, tallySpendText, l
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
-const KEY_INFO_URL = "https://openrouter.ai/api/v1/key";
 const SOURCE = "openrouter /api/v1/key usage_daily";
 const SETTLE_S = 600;
 const PENDING_FILE = "spend-reconciliation.pending.jsonl", READING_SCHEMA = "baseagent-spend-reading/v1";
@@ -174,23 +174,15 @@ if (APPLY) {
 
 // ---- the single GET ----------------------------------------------------------------------------------------------------
 // The backend module is imported only on the live path (importing it reads nothing; the key is read on the call below).
-const backend = hook("resp") !== null || hook("key") !== null ? null : await import("./openrouter_backend.mjs");
-function fetchKeyInfo() {
+// The GET itself is key_info.mjs getKeyInfo() (shared with usage_watchdog.mjs; the same key discipline, S6).
+async function fetchKeyInfo() {
   if (hook("resp") !== null) { say(`  TEST HOOK: response from ${hook("resp")} (no key read, no network)`); return readFileSync(hook("resp"), "utf8"); }
-  let key;
-  try {
-    if (hook("key") !== null) { if (hook("key") === "__missing__") throw new Error("no OpenRouter key (test hook)"); key = hook("key"); }
-    else key = backend.readOpenRouterKey();
-  } catch (e) { refuse(String((e && e.message) || e)); }
-  // Same discipline as openrouter_backend.mjs curlArgv()/postJSON(): `-q` first (no ~/.curlrc), the key only in a
-  // `--config -` header on stdin (never argv), plus https-only for this GET (S6).
-  const r = spawnSync("curl", ["-q", "-sS", "--proto", "=https", "--proto-redir", "=https", "-m", "30", KEY_INFO_URL, "--config", "-"],
-    { input: `header = "Authorization: Bearer ${key}"\n`, encoding: "utf8", maxBuffer: 1024 * 1024 });
-  key = null;
-  if (r.error || r.status !== 0) refuse(`curl ${r.error ? r.error.message : `exit ${r.status}`}: ${(r.stderr || "").slice(0, 120)}`);
-  return r.stdout;
+  if (hook("key") === "__missing__") refuse("no OpenRouter key (test hook)");
+  const r = await getKeyInfo(hook("key") !== null ? { key: hook("key") } : {});
+  if (!r.ok) refuse(r.why);
+  return r.body;
 }
-const body = fetchKeyInfo();
+const body = await fetchKeyInfo();
 if (hook("during") !== null && S.files.length) appendFileSync(S.files[0], hook("during"));
 const NOW1 = now();
 let d; try { d = JSON.parse(body); } catch { refuse(`the key-info response is not JSON: ${String(body).slice(0, 80)}`); }
