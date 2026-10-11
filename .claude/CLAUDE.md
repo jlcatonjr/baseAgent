@@ -318,6 +318,33 @@ decides departures*.
   - `@wasm-wat-expert`: runtime confinement of augmented subjects;
   - `@orchestrator`: close-out.
 
+### Domain agents: `@d3-expert` and `@data-exploration-expert` (bespoke, not rostered; 2026-10-11)
+
+- **`@d3-expert`** builds interactive D3 v7 exploration pages from externally indexed data files, imported JS modules and external reports (skill
+  `.claude/skills/d3-explorer/`). **`@data-exploration-expert`** maps record semantics, separates infrastructure
+  failure from unusable output, and tests independence from model, prompt, cell and time (skill
+  `.claude/skills/failure-data-exploration/`). Both were created for the failure explorer
+  (`Projects/AgenticCapital/integration/failure-explorer-2026-10-11/`).
+- **Read-only** (`@security`, 2026-10-11): `tools: Read, Grep, Glob`. They return files and commands as
+  change-proposals for `@orchestrator` to write or run.
+- **Not in the `@orchestrator` roster.** Adoption is Jim's signed decision. Only the Claude runtime files exist
+  (`.claude/agents/`); there is no copilot or Codex copy. The exposure rule for Experiment 1 pilot data binds both.
+
+### Domain agent: `@ux-designer` (bespoke, read-only, not rostered; 2026-10-11)
+
+- Read-only UI/UX auditor (`tools: Read, Grep, Glob`) for interactive research reports, explorers and dashboards.
+  Binding reference: `.claude/skills/ux-audit/references/ui-ux-research-reports.reference.md`; skill
+  `.claude/skills/ux-audit/`. Adapted from the biographies repository's staged `ux-designer` draft and UI/UX reference,
+  which adapt collector-management's message UX standard.
+- It returns UX-NNN findings and proposed text; `@orchestrator` applies them and runs the instrumented checks (axe-core,
+  keyboard, reflow). Not in the `@orchestrator` roster: adoption is Jim's signed decision.
+- **Playwright end-to-end over HTTP is required** before any explorer or report page is published or republished
+  (Jim, 2026-10-11). `@orchestrator` runs it, because `@d3-expert`, `@ux-designer` and `@data-exploration-expert` are
+  read-only. It is iterated until it gives PASS with 0 failures on the exact file, and the harness is mutation-checked
+  whenever it changes. Method: `.claude/skills/d3-explorer/references/playwright-e2e.md`. Reference harness:
+  `Projects/AgenticCapital/integration/failure-explorer-2026-10-11/tests/explorer_e2e.mjs`. Never test from `file://`
+  only: it hides HTTP failures such as a `/favicon.ico` 404.
+
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`

@@ -1,0 +1,370 @@
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":0,"t":1791566934.012,"ok":false,"status":429,"lat_ms":319,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":1,"t":1791566934.332,"ok":true,"status":200,"lat_ms":3915,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":2,"t":1791566938.248,"ok":true,"status":200,"lat_ms":1220,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":3,"t":1791566939.468,"ok":true,"status":200,"lat_ms":657,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":4,"t":1791566940.125,"ok":true,"status":200,"lat_ms":847,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":5,"t":1791566940.973,"ok":true,"status":200,"lat_ms":808,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":6,"t":1791566941.781,"ok":false,"status":429,"lat_ms":233,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":7,"t":1791566942.015,"ok":true,"status":200,"lat_ms":662,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":8,"t":1791566942.678,"ok":true,"status":200,"lat_ms":699,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":9,"t":1791566943.378,"ok":false,"status":429,"lat_ms":224,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":10,"t":1791566943.602,"ok":false,"status":429,"lat_ms":227,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":11,"t":1791566943.83,"ok":true,"status":200,"lat_ms":668,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":12,"t":1791566944.498,"ok":true,"status":200,"lat_ms":803,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":13,"t":1791566945.302,"ok":false,"status":429,"lat_ms":230,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":14,"t":1791566945.533,"ok":true,"status":200,"lat_ms":692,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":15,"t":1791566946.225,"ok":true,"status":200,"lat_ms":636,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":16,"t":1791566946.862,"ok":true,"status":200,"lat_ms":819,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":17,"t":1791566947.681,"ok":true,"status":200,"lat_ms":687,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":18,"t":1791566948.369,"ok":true,"status":200,"lat_ms":794,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":19,"t":1791566949.164,"ok":false,"status":429,"lat_ms":224,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":20,"t":1791566949.388,"ok":true,"status":200,"lat_ms":981,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":21,"t":1791566950.37,"ok":false,"status":429,"lat_ms":265,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":22,"t":1791566950.635,"ok":true,"status":200,"lat_ms":648,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":23,"t":1791566951.284,"ok":true,"status":200,"lat_ms":888,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":24,"t":1791566952.172,"ok":true,"status":200,"lat_ms":1257,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":25,"t":1791566953.43,"ok":false,"status":429,"lat_ms":244,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":26,"t":1791566953.674,"ok":false,"status":429,"lat_ms":261,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":27,"t":1791566953.936,"ok":true,"status":200,"lat_ms":961,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":28,"t":1791566954.898,"ok":false,"status":429,"lat_ms":274,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":29,"t":1791566955.173,"ok":true,"status":200,"lat_ms":707,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":30,"t":1791566955.88,"ok":true,"status":200,"lat_ms":785,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":31,"t":1791566956.666,"ok":true,"status":200,"lat_ms":704,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":32,"t":1791566957.371,"ok":false,"status":429,"lat_ms":255,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":33,"t":1791566957.627,"ok":false,"status":429,"lat_ms":225,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":34,"t":1791566957.852,"ok":true,"status":200,"lat_ms":691,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":35,"t":1791566958.544,"ok":true,"status":200,"lat_ms":640,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":36,"t":1791566959.185,"ok":true,"status":200,"lat_ms":739,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":37,"t":1791566959.924,"ok":false,"status":429,"lat_ms":232,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":38,"t":1791566960.157,"ok":true,"status":200,"lat_ms":763,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":39,"t":1791566960.92,"ok":true,"status":200,"lat_ms":688,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":40,"t":1791566961.608,"ok":true,"status":200,"lat_ms":2852,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":41,"t":1791566964.461,"ok":true,"status":200,"lat_ms":1680,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":42,"t":1791566966.142,"ok":true,"status":200,"lat_ms":648,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":43,"t":1791566966.79,"ok":false,"status":429,"lat_ms":236,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":44,"t":1791566967.026,"ok":true,"status":200,"lat_ms":981,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":45,"t":1791566968.008,"ok":true,"status":200,"lat_ms":635,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":46,"t":1791566968.644,"ok":true,"status":200,"lat_ms":748,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":47,"t":1791566969.392,"ok":true,"status":200,"lat_ms":900,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":48,"t":1791566970.292,"ok":true,"status":200,"lat_ms":927,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":49,"t":1791566971.22,"ok":true,"status":200,"lat_ms":817,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":50,"t":1791566972.037,"ok":true,"status":200,"lat_ms":679,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":51,"t":1791566972.716,"ok":true,"status":200,"lat_ms":782,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":52,"t":1791566973.499,"ok":true,"status":200,"lat_ms":853,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":53,"t":1791566974.352,"ok":true,"status":200,"lat_ms":648,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":54,"t":1791566975.001,"ok":true,"status":200,"lat_ms":749,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":55,"t":1791566975.75,"ok":true,"status":200,"lat_ms":778,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":56,"t":1791566976.528,"ok":true,"status":200,"lat_ms":623,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":57,"t":1791566977.152,"ok":true,"status":200,"lat_ms":834,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":58,"t":1791566977.987,"ok":true,"status":200,"lat_ms":999,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":59,"t":1791566978.986,"ok":true,"status":200,"lat_ms":672,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":60,"t":1791566979.658,"ok":true,"status":200,"lat_ms":1805,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":61,"t":1791566981.464,"ok":true,"status":200,"lat_ms":1019,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":62,"t":1791566982.483,"ok":true,"status":200,"lat_ms":638,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":63,"t":1791566983.122,"ok":true,"status":200,"lat_ms":648,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":64,"t":1791566983.77,"ok":true,"status":200,"lat_ms":760,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":65,"t":1791566984.531,"ok":true,"status":200,"lat_ms":649,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":66,"t":1791566985.181,"ok":true,"status":200,"lat_ms":798,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":67,"t":1791566985.979,"ok":true,"status":200,"lat_ms":667,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":68,"t":1791566986.646,"ok":true,"status":200,"lat_ms":647,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":69,"t":1791566987.294,"ok":true,"status":200,"lat_ms":864,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":70,"t":1791566988.158,"ok":true,"status":200,"lat_ms":621,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":71,"t":1791566988.78,"ok":true,"status":200,"lat_ms":642,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":72,"t":1791566989.422,"ok":true,"status":200,"lat_ms":772,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":73,"t":1791566990.195,"ok":true,"status":200,"lat_ms":660,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":74,"t":1791566990.856,"ok":true,"status":200,"lat_ms":796,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":75,"t":1791566991.652,"ok":true,"status":200,"lat_ms":906,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":76,"t":1791566992.559,"ok":true,"status":200,"lat_ms":968,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":77,"t":1791566993.527,"ok":true,"status":200,"lat_ms":771,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":78,"t":1791566994.299,"ok":true,"status":200,"lat_ms":900,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":79,"t":1791566995.199,"ok":true,"status":200,"lat_ms":861,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":80,"t":1791566996.061,"ok":true,"status":200,"lat_ms":2508,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":81,"t":1791566998.569,"ok":false,"status":429,"lat_ms":249,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":82,"t":1791566998.819,"ok":true,"status":200,"lat_ms":636,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":83,"t":1791566999.455,"ok":true,"status":200,"lat_ms":1051,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":84,"t":1791567000.506,"ok":true,"status":200,"lat_ms":833,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":85,"t":1791567001.339,"ok":true,"status":200,"lat_ms":651,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":86,"t":1791567001.991,"ok":true,"status":200,"lat_ms":1175,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":87,"t":1791567003.167,"ok":true,"status":200,"lat_ms":636,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":88,"t":1791567003.803,"ok":true,"status":200,"lat_ms":754,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":89,"t":1791567004.557,"ok":true,"status":200,"lat_ms":786,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":90,"t":1791567005.343,"ok":true,"status":200,"lat_ms":796,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":91,"t":1791567006.139,"ok":true,"status":200,"lat_ms":765,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":92,"t":1791567006.904,"ok":true,"status":200,"lat_ms":696,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":93,"t":1791567007.601,"ok":false,"status":429,"lat_ms":341,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":94,"t":1791567007.943,"ok":true,"status":200,"lat_ms":908,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":95,"t":1791567008.851,"ok":true,"status":200,"lat_ms":1014,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":96,"t":1791567009.865,"ok":true,"status":200,"lat_ms":1209,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":97,"t":1791567011.075,"ok":true,"status":200,"lat_ms":974,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":98,"t":1791567012.049,"ok":true,"status":200,"lat_ms":763,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":99,"t":1791567012.813,"ok":false,"status":429,"lat_ms":234,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":100,"t":1791567013.047,"ok":true,"status":200,"lat_ms":779,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":101,"t":1791567013.827,"ok":true,"status":200,"lat_ms":644,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":102,"t":1791567014.471,"ok":true,"status":200,"lat_ms":973,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":103,"t":1791567015.445,"ok":true,"status":200,"lat_ms":1647,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":104,"t":1791567017.093,"ok":true,"status":200,"lat_ms":918,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":105,"t":1791567018.011,"ok":true,"status":200,"lat_ms":815,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":106,"t":1791567018.827,"ok":true,"status":200,"lat_ms":4014,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":107,"t":1791567022.842,"ok":true,"status":200,"lat_ms":1011,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":108,"t":1791567023.853,"ok":true,"status":200,"lat_ms":820,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":109,"t":1791567024.674,"ok":true,"status":200,"lat_ms":789,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":110,"t":1791567025.464,"ok":false,"status":429,"lat_ms":231,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":111,"t":1791567025.695,"ok":false,"status":429,"lat_ms":217,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":112,"t":1791567025.913,"ok":true,"status":200,"lat_ms":760,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":113,"t":1791567026.674,"ok":false,"status":429,"lat_ms":364,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":114,"t":1791567027.038,"ok":true,"status":200,"lat_ms":5622,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":115,"t":1791567032.66,"ok":false,"status":429,"lat_ms":302,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":116,"t":1791567032.963,"ok":true,"status":200,"lat_ms":807,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":117,"t":1791567033.771,"ok":true,"status":200,"lat_ms":925,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":118,"t":1791567034.697,"ok":true,"status":200,"lat_ms":981,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":119,"t":1791567035.679,"ok":true,"status":200,"lat_ms":865,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":120,"t":1791567036.545,"ok":true,"status":200,"lat_ms":679,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":121,"t":1791567037.225,"ok":true,"status":200,"lat_ms":860,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":122,"t":1791567038.086,"ok":true,"status":200,"lat_ms":1163,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":123,"t":1791567039.25,"ok":true,"status":200,"lat_ms":734,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":124,"t":1791567039.985,"ok":false,"status":429,"lat_ms":239,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":125,"t":1791567040.225,"ok":false,"status":429,"lat_ms":276,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":126,"t":1791567040.503,"ok":true,"status":200,"lat_ms":2805,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":127,"t":1791567043.31,"ok":true,"status":200,"lat_ms":836,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":128,"t":1791567044.147,"ok":true,"status":200,"lat_ms":903,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":129,"t":1791567045.05,"ok":true,"status":200,"lat_ms":1536,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":130,"t":1791567046.588,"ok":true,"status":200,"lat_ms":876,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":131,"t":1791567047.464,"ok":true,"status":200,"lat_ms":4393,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":132,"t":1791567051.859,"ok":true,"status":200,"lat_ms":12462,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":133,"t":1791567064.323,"ok":false,"status":429,"lat_ms":268,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":134,"t":1791567064.593,"ok":false,"status":429,"lat_ms":246,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":135,"t":1791567064.839,"ok":false,"status":429,"lat_ms":249,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":136,"t":1791567065.09,"ok":false,"status":429,"lat_ms":269,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":137,"t":1791567065.36,"ok":true,"status":200,"lat_ms":700,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":138,"t":1791567066.062,"ok":true,"status":200,"lat_ms":3261,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":139,"t":1791567069.324,"ok":true,"status":200,"lat_ms":950,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":140,"t":1791567070.275,"ok":true,"status":200,"lat_ms":1093,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":141,"t":1791567071.37,"ok":true,"status":200,"lat_ms":917,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":142,"t":1791567072.288,"ok":true,"status":200,"lat_ms":827,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":143,"t":1791567073.115,"ok":true,"status":200,"lat_ms":654,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":144,"t":1791567073.77,"ok":true,"status":200,"lat_ms":842,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":145,"t":1791567074.613,"ok":true,"status":200,"lat_ms":820,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":146,"t":1791567075.434,"ok":true,"status":200,"lat_ms":683,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":147,"t":1791567076.117,"ok":true,"status":200,"lat_ms":725,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":148,"t":1791567076.843,"ok":true,"status":200,"lat_ms":681,"err_provider":null,"err":null}
+{"label":"P1-parasail-c1","endpoint":"parasail/fp8","conc":1,"i":149,"t":1791567077.526,"ok":true,"status":200,"lat_ms":974,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":0,"t":1791567107.518,"ok":true,"status":200,"lat_ms":2032,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":1,"t":1791567109.551,"ok":true,"status":200,"lat_ms":417,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":2,"t":1791567109.969,"ok":true,"status":200,"lat_ms":427,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":3,"t":1791567110.397,"ok":true,"status":200,"lat_ms":475,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":4,"t":1791567110.873,"ok":true,"status":200,"lat_ms":1129,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":5,"t":1791567112.003,"ok":true,"status":200,"lat_ms":380,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":6,"t":1791567112.384,"ok":true,"status":200,"lat_ms":389,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":7,"t":1791567112.774,"ok":true,"status":200,"lat_ms":397,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":8,"t":1791567113.172,"ok":true,"status":200,"lat_ms":413,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":9,"t":1791567113.587,"ok":true,"status":200,"lat_ms":758,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":10,"t":1791567114.346,"ok":true,"status":200,"lat_ms":403,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":11,"t":1791567114.75,"ok":true,"status":200,"lat_ms":348,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":12,"t":1791567115.1,"ok":true,"status":200,"lat_ms":474,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":13,"t":1791567115.576,"ok":true,"status":200,"lat_ms":393,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":14,"t":1791567115.969,"ok":true,"status":200,"lat_ms":325,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":15,"t":1791567116.295,"ok":true,"status":200,"lat_ms":455,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":16,"t":1791567116.751,"ok":true,"status":200,"lat_ms":5588,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":17,"t":1791567122.341,"ok":true,"status":200,"lat_ms":496,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":18,"t":1791567122.838,"ok":true,"status":200,"lat_ms":620,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":19,"t":1791567123.46,"ok":true,"status":200,"lat_ms":603,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":20,"t":1791567124.063,"ok":true,"status":200,"lat_ms":437,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":21,"t":1791567124.502,"ok":true,"status":200,"lat_ms":422,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":22,"t":1791567124.925,"ok":true,"status":200,"lat_ms":428,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":23,"t":1791567125.355,"ok":true,"status":200,"lat_ms":409,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":24,"t":1791567125.765,"ok":true,"status":200,"lat_ms":856,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":25,"t":1791567126.623,"ok":true,"status":200,"lat_ms":435,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":26,"t":1791567127.06,"ok":true,"status":200,"lat_ms":405,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":27,"t":1791567127.466,"ok":true,"status":200,"lat_ms":451,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":28,"t":1791567127.918,"ok":true,"status":200,"lat_ms":373,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":29,"t":1791567128.295,"ok":true,"status":200,"lat_ms":856,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":30,"t":1791567129.152,"ok":true,"status":200,"lat_ms":436,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":31,"t":1791567129.59,"ok":true,"status":200,"lat_ms":610,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":32,"t":1791567130.202,"ok":true,"status":200,"lat_ms":421,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":33,"t":1791567130.624,"ok":true,"status":200,"lat_ms":953,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":34,"t":1791567131.578,"ok":true,"status":200,"lat_ms":414,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":35,"t":1791567131.993,"ok":true,"status":200,"lat_ms":386,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":36,"t":1791567132.381,"ok":true,"status":200,"lat_ms":357,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":37,"t":1791567132.739,"ok":true,"status":200,"lat_ms":2975,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":38,"t":1791567135.715,"ok":true,"status":200,"lat_ms":3400,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":39,"t":1791567139.115,"ok":true,"status":200,"lat_ms":2457,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":40,"t":1791567141.573,"ok":true,"status":200,"lat_ms":353,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":41,"t":1791567141.927,"ok":true,"status":200,"lat_ms":354,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":42,"t":1791567142.282,"ok":true,"status":200,"lat_ms":350,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":43,"t":1791567142.633,"ok":true,"status":200,"lat_ms":538,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":44,"t":1791567143.173,"ok":true,"status":200,"lat_ms":1061,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":45,"t":1791567144.235,"ok":true,"status":200,"lat_ms":565,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":46,"t":1791567144.801,"ok":true,"status":200,"lat_ms":407,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":47,"t":1791567145.209,"ok":true,"status":200,"lat_ms":472,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":48,"t":1791567145.682,"ok":true,"status":200,"lat_ms":2047,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":49,"t":1791567147.73,"ok":true,"status":200,"lat_ms":2025,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":50,"t":1791567149.757,"ok":true,"status":200,"lat_ms":2058,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":51,"t":1791567151.816,"ok":true,"status":200,"lat_ms":2252,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":52,"t":1791567154.07,"ok":true,"status":200,"lat_ms":353,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":53,"t":1791567154.423,"ok":true,"status":200,"lat_ms":1790,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":54,"t":1791567156.215,"ok":true,"status":200,"lat_ms":392,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":55,"t":1791567156.608,"ok":true,"status":200,"lat_ms":424,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":56,"t":1791567157.033,"ok":true,"status":200,"lat_ms":356,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":57,"t":1791567157.391,"ok":true,"status":200,"lat_ms":475,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":58,"t":1791567157.866,"ok":true,"status":200,"lat_ms":515,"err_provider":null,"err":null}
+{"label":"P2-deepinfra-c1","endpoint":"deepinfra/fp8","conc":1,"i":59,"t":1791567158.382,"ok":true,"status":200,"lat_ms":329,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":0,"t":1791567158.776,"ok":true,"status":200,"lat_ms":415,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":1,"t":1791567159.192,"ok":true,"status":200,"lat_ms":705,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":2,"t":1791567159.899,"ok":true,"status":200,"lat_ms":446,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":3,"t":1791567160.345,"ok":true,"status":200,"lat_ms":505,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":4,"t":1791567160.851,"ok":true,"status":200,"lat_ms":887,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":5,"t":1791567161.738,"ok":true,"status":200,"lat_ms":399,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":6,"t":1791567162.139,"ok":true,"status":200,"lat_ms":442,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":7,"t":1791567162.582,"ok":true,"status":200,"lat_ms":718,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":8,"t":1791567163.301,"ok":true,"status":200,"lat_ms":806,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":9,"t":1791567164.108,"ok":true,"status":200,"lat_ms":806,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":10,"t":1791567164.915,"ok":true,"status":200,"lat_ms":772,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":11,"t":1791567165.688,"ok":true,"status":200,"lat_ms":704,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":12,"t":1791567166.393,"ok":true,"status":200,"lat_ms":500,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":13,"t":1791567166.894,"ok":true,"status":200,"lat_ms":608,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":14,"t":1791567167.504,"ok":true,"status":200,"lat_ms":690,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":15,"t":1791567168.195,"ok":true,"status":200,"lat_ms":842,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":16,"t":1791567169.038,"ok":true,"status":200,"lat_ms":803,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":17,"t":1791567169.842,"ok":true,"status":200,"lat_ms":737,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":18,"t":1791567170.58,"ok":true,"status":200,"lat_ms":571,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":19,"t":1791567171.152,"ok":true,"status":200,"lat_ms":597,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":20,"t":1791567171.75,"ok":true,"status":200,"lat_ms":604,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":21,"t":1791567172.356,"ok":true,"status":200,"lat_ms":661,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":22,"t":1791567173.018,"ok":true,"status":200,"lat_ms":688,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":23,"t":1791567173.707,"ok":true,"status":200,"lat_ms":658,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":24,"t":1791567174.366,"ok":true,"status":200,"lat_ms":643,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":25,"t":1791567175.01,"ok":true,"status":200,"lat_ms":654,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":26,"t":1791567175.666,"ok":true,"status":200,"lat_ms":477,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":27,"t":1791567176.144,"ok":true,"status":200,"lat_ms":550,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":28,"t":1791567176.695,"ok":true,"status":200,"lat_ms":879,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":29,"t":1791567177.575,"ok":true,"status":200,"lat_ms":395,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":30,"t":1791567177.971,"ok":true,"status":200,"lat_ms":586,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":31,"t":1791567178.557,"ok":true,"status":200,"lat_ms":372,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":32,"t":1791567178.931,"ok":true,"status":200,"lat_ms":1052,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":33,"t":1791567179.984,"ok":true,"status":200,"lat_ms":394,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":34,"t":1791567180.379,"ok":true,"status":200,"lat_ms":2408,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":35,"t":1791567182.788,"ok":true,"status":200,"lat_ms":515,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":36,"t":1791567183.306,"ok":true,"status":200,"lat_ms":655,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":37,"t":1791567183.962,"ok":true,"status":200,"lat_ms":527,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":38,"t":1791567184.49,"ok":true,"status":200,"lat_ms":677,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":39,"t":1791567185.168,"ok":true,"status":200,"lat_ms":784,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":40,"t":1791567185.953,"ok":true,"status":200,"lat_ms":878,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":41,"t":1791567186.832,"ok":true,"status":200,"lat_ms":1155,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":42,"t":1791567187.988,"ok":true,"status":200,"lat_ms":590,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":43,"t":1791567188.579,"ok":true,"status":200,"lat_ms":414,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":44,"t":1791567188.994,"ok":true,"status":200,"lat_ms":565,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":45,"t":1791567189.56,"ok":true,"status":200,"lat_ms":756,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":46,"t":1791567190.318,"ok":true,"status":200,"lat_ms":638,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":47,"t":1791567190.957,"ok":true,"status":200,"lat_ms":536,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":48,"t":1791567191.493,"ok":true,"status":200,"lat_ms":534,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":49,"t":1791567192.029,"ok":true,"status":200,"lat_ms":700,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":50,"t":1791567192.729,"ok":true,"status":200,"lat_ms":762,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":51,"t":1791567193.492,"ok":true,"status":200,"lat_ms":810,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":52,"t":1791567194.303,"ok":true,"status":200,"lat_ms":471,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":53,"t":1791567194.775,"ok":true,"status":200,"lat_ms":915,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":54,"t":1791567195.69,"ok":true,"status":200,"lat_ms":903,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":55,"t":1791567196.595,"ok":true,"status":200,"lat_ms":520,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":56,"t":1791567197.116,"ok":true,"status":200,"lat_ms":451,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":57,"t":1791567197.568,"ok":true,"status":200,"lat_ms":2624,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":58,"t":1791567200.193,"ok":true,"status":200,"lat_ms":815,"err_provider":null,"err":null}
+{"label":"P2-nebius-c1","endpoint":"nebius/fp8","conc":1,"i":59,"t":1791567201.009,"ok":true,"status":200,"lat_ms":437,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":0,"t":1791567207.936,"ok":true,"status":200,"lat_ms":806,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":1,"t":1791567211.745,"ok":true,"status":200,"lat_ms":696,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":2,"t":1791567215.446,"ok":true,"status":200,"lat_ms":940,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":3,"t":1791567219.392,"ok":true,"status":200,"lat_ms":789,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":4,"t":1791567223.188,"ok":true,"status":200,"lat_ms":966,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":5,"t":1791567227.16,"ok":true,"status":200,"lat_ms":670,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":6,"t":1791567230.835,"ok":false,"status":429,"lat_ms":260,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":7,"t":1791567234.101,"ok":true,"status":200,"lat_ms":770,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":8,"t":1791567237.876,"ok":true,"status":200,"lat_ms":689,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":9,"t":1791567241.57,"ok":true,"status":200,"lat_ms":925,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":10,"t":1791567245.497,"ok":true,"status":200,"lat_ms":804,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":11,"t":1791567249.306,"ok":true,"status":200,"lat_ms":958,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":12,"t":1791567253.271,"ok":true,"status":200,"lat_ms":755,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":13,"t":1791567257.03,"ok":true,"status":200,"lat_ms":1085,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":14,"t":1791567261.122,"ok":true,"status":200,"lat_ms":781,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":15,"t":1791567264.906,"ok":true,"status":200,"lat_ms":718,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":16,"t":1791567268.626,"ok":true,"status":200,"lat_ms":938,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":17,"t":1791567272.572,"ok":true,"status":200,"lat_ms":649,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":18,"t":1791567276.225,"ok":true,"status":200,"lat_ms":798,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":19,"t":1791567280.026,"ok":true,"status":200,"lat_ms":1216,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":20,"t":1791567284.244,"ok":true,"status":200,"lat_ms":922,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":21,"t":1791567288.171,"ok":true,"status":200,"lat_ms":1798,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":22,"t":1791567292.975,"ok":true,"status":200,"lat_ms":785,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":23,"t":1791567296.766,"ok":true,"status":200,"lat_ms":1055,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":24,"t":1791567300.827,"ok":true,"status":200,"lat_ms":2488,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":25,"t":1791567306.321,"ok":true,"status":200,"lat_ms":840,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":26,"t":1791567310.162,"ok":true,"status":200,"lat_ms":1233,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":27,"t":1791567314.398,"ok":true,"status":200,"lat_ms":696,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":28,"t":1791567318.098,"ok":true,"status":200,"lat_ms":660,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":29,"t":1791567321.763,"ok":true,"status":200,"lat_ms":5249,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":30,"t":1791567330.015,"ok":true,"status":200,"lat_ms":827,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":31,"t":1791567333.844,"ok":false,"status":429,"lat_ms":932,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":32,"t":1791567337.782,"ok":true,"status":200,"lat_ms":656,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":33,"t":1791567341.442,"ok":true,"status":200,"lat_ms":8744,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":34,"t":1791567353.189,"ok":true,"status":200,"lat_ms":652,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":35,"t":1791567356.845,"ok":true,"status":200,"lat_ms":678,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":36,"t":1791567360.526,"ok":true,"status":200,"lat_ms":800,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":37,"t":1791567364.333,"ok":true,"status":200,"lat_ms":811,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":38,"t":1791567368.149,"ok":true,"status":200,"lat_ms":659,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":39,"t":1791567371.813,"ok":true,"status":200,"lat_ms":677,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":40,"t":1791567375.497,"ok":true,"status":200,"lat_ms":709,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":41,"t":1791567379.213,"ok":true,"status":200,"lat_ms":790,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":42,"t":1791567383.007,"ok":true,"status":200,"lat_ms":665,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":43,"t":1791567386.678,"ok":false,"status":429,"lat_ms":259,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":44,"t":1791567389.943,"ok":true,"status":200,"lat_ms":1216,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":45,"t":1791567394.167,"ok":false,"status":429,"lat_ms":238,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":46,"t":1791567397.411,"ok":false,"status":429,"lat_ms":252,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":47,"t":1791567400.669,"ok":true,"status":200,"lat_ms":781,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":48,"t":1791567404.453,"ok":true,"status":200,"lat_ms":1130,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":49,"t":1791567408.585,"ok":true,"status":200,"lat_ms":768,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":50,"t":1791567412.359,"ok":true,"status":200,"lat_ms":678,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":51,"t":1791567416.042,"ok":true,"status":200,"lat_ms":664,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":52,"t":1791567419.712,"ok":true,"status":200,"lat_ms":723,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":53,"t":1791567423.44,"ok":true,"status":200,"lat_ms":688,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":54,"t":1791567427.135,"ok":true,"status":200,"lat_ms":740,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":55,"t":1791567430.879,"ok":true,"status":200,"lat_ms":926,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":56,"t":1791567434.811,"ok":true,"status":200,"lat_ms":640,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":57,"t":1791567438.454,"ok":true,"status":200,"lat_ms":988,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":58,"t":1791567442.448,"ok":true,"status":200,"lat_ms":895,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":59,"t":1791567446.344,"ok":true,"status":200,"lat_ms":655,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":60,"t":1791567450.004,"ok":true,"status":200,"lat_ms":654,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":61,"t":1791567453.663,"ok":true,"status":200,"lat_ms":673,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":62,"t":1791567457.342,"ok":true,"status":200,"lat_ms":2488,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":63,"t":1791567462.835,"ok":true,"status":200,"lat_ms":924,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":64,"t":1791567466.763,"ok":true,"status":200,"lat_ms":889,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":65,"t":1791567470.654,"ok":false,"status":429,"lat_ms":265,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":66,"t":1791567473.925,"ok":true,"status":200,"lat_ms":675,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":67,"t":1791567477.602,"ok":true,"status":200,"lat_ms":937,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":68,"t":1791567481.545,"ok":true,"status":200,"lat_ms":668,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":69,"t":1791567485.219,"ok":true,"status":200,"lat_ms":819,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":70,"t":1791567489.044,"ok":true,"status":200,"lat_ms":1267,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":71,"t":1791567493.315,"ok":false,"status":429,"lat_ms":243,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":72,"t":1791567496.56,"ok":true,"status":200,"lat_ms":734,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":73,"t":1791567500.296,"ok":true,"status":200,"lat_ms":665,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":74,"t":1791567503.967,"ok":true,"status":200,"lat_ms":1094,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":75,"t":1791567508.067,"ok":true,"status":200,"lat_ms":743,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":76,"t":1791567511.815,"ok":true,"status":200,"lat_ms":753,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":77,"t":1791567515.573,"ok":true,"status":200,"lat_ms":508,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":78,"t":1791567519.087,"ok":true,"status":200,"lat_ms":1344,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":79,"t":1791567523.437,"ok":true,"status":200,"lat_ms":3161,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":80,"t":1791567529.604,"ok":true,"status":200,"lat_ms":1954,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":81,"t":1791567534.563,"ok":true,"status":200,"lat_ms":667,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":82,"t":1791567538.235,"ok":false,"status":429,"lat_ms":250,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":83,"t":1791567541.491,"ok":true,"status":200,"lat_ms":820,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":84,"t":1791567545.313,"ok":true,"status":200,"lat_ms":668,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":85,"t":1791567548.983,"ok":true,"status":200,"lat_ms":815,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":86,"t":1791567552.801,"ok":true,"status":200,"lat_ms":2379,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":87,"t":1791567558.182,"ok":true,"status":200,"lat_ms":692,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":88,"t":1791567561.877,"ok":false,"status":429,"lat_ms":250,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":89,"t":1791567565.133,"ok":true,"status":200,"lat_ms":821,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":90,"t":1791567568.96,"ok":true,"status":200,"lat_ms":606,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":91,"t":1791567572.57,"ok":true,"status":200,"lat_ms":3517,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":92,"t":1791567579.093,"ok":false,"status":429,"lat_ms":255,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":93,"t":1791567582.354,"ok":true,"status":200,"lat_ms":759,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":94,"t":1791567586.117,"ok":false,"status":429,"lat_ms":258,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":95,"t":1791567589.381,"ok":true,"status":200,"lat_ms":655,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":96,"t":1791567593.04,"ok":true,"status":200,"lat_ms":707,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":97,"t":1791567596.75,"ok":true,"status":200,"lat_ms":846,"err_provider":null,"err":null}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":98,"t":1791567600.602,"ok":false,"status":429,"lat_ms":276,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}
+{"label":"P3-parasail-c1-paced3s","endpoint":"parasail/fp8","conc":1,"i":99,"t":1791567603.884,"ok":false,"status":429,"lat_ms":253,"err_provider":"Parasail","err":"google/gemma-3-27b-it is temporarily rate-limited upstream. Please retry shortly, or add y"}

@@ -1,0 +1,334 @@
+{
+ "meta": {
+  "id": "panels",
+  "title": "Verdict cards (with asserts) and the parity matrix",
+  "owner": "jlcatonjr",
+  "datasets": [
+   "battery_cells",
+   "probe_records",
+   "pilot_summary",
+   "screens_v3",
+   "screens_v4",
+   "screens_v5"
+  ],
+  "metrics": [
+   "cells_done",
+   "cof_ratio",
+   "gem_di_rate",
+   "gem_load_p_value",
+   "halts_min_ratio",
+   "llama_fail_ms",
+   "near_zero_count",
+   "nov_rate",
+   "oth_rate",
+   "pilot_models",
+   "pilot_top_share",
+   "probe_fail_median",
+   "probe_parasail_rate",
+   "qwen_cells_hit",
+   "qwen_share",
+   "zi_fail"
+  ]
+ },
+ "verdicts": {
+  "a": [
+   {
+    "q": 1,
+    "h": "Where the battery's failures were",
+    "num": "{{qwen_share|pct}}",
+    "unit": "of estimated failed attempts",
+    "text": "{{qwen_fail|int}} of {{total_fail|int}} estimated failed attempts were qwen-2.5-7b's ({{qwen_att_rate|pct}} of its attempts). Every answered qwen call was served by {{qwen_provider}} through OpenRouter; a failed attempt names no provider, so \"qwen's route\" is the precise term. With the shortest-call unit instead of the fitted reservation, qwen's estimate is {{qwen_smallest_unit|int}}.",
+    "src": "Infrastructure-failure rate · unsettled ÷ fitted reservation",
+    "asserts": [
+     {
+      "metric": "qwen_share",
+      "op": ">",
+      "value": 0.9
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "h": "The zi rerun, {{zi_days}}",
+    "num": "{{zi_fail|int}}",
+    "unit": "estimated, in {{zi_cells}}",
+    "text": "gpt-5-nano's estimated failed attempts in the zi rerun fall around Jim's network change, whose time is not in the records. gpt-5-nano ran alone in that wave, so no other model can confirm the cause.",
+    "src": "When failures happened · wave lean-2026-10-zi-rerun",
+    "asserts": [
+     {
+      "metric": "zi_fail",
+      "op": ">",
+      "value": 0
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "h": "Truncated replies and the provider",
+    "num": "{{nov_rate|pct}}",
+    "unit": "vs {{oth_rate|pct}}",
+    "text": "llama-3.1-8b's calls served by Novita were cut at the {{llama_max_tokens}}-token limit on {{nov_rate|pct}} of calls in three blocks ({{nov_blocks}}); at its other providers, on the same prompts, on {{oth_rate|pct}}. The difference holds within the same 10-minute bin. Truncation is {{llama_trunc_share|pct}} of llama's unusable replies.",
+    "src": "Receipts, those three blocks pooled; the truncation panel shows one block at a time · tests.battery_truncation_provider",
+    "asserts": [
+     {
+      "metric": "nov_rate",
+      "op": ">",
+      "value": 0.5
+     },
+     {
+      "metric": "oth_rate",
+      "op": "<",
+      "value": 0.1
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "h": "The endpoint probe",
+    "num": "{{probe_parasail_rate|pct}}",
+    "unit": "at Parasail vs {{probe_other_rate|pct}} elsewhere",
+    "text": "Jim's probe of the endpoint Kevin's gemma pilot used: {{probe_parasail_k}} of {{probe_parasail_n}} Parasail calls refused with HTTP 429 (upstream rate limit), against {{probe_other_k}} of {{probe_other_n}} at DeepInfra and Nebius, at one call at a time.",
+    "src": "the endpoint probe, call by call · probe_records.jsonl",
+    "asserts": [
+     {
+      "metric": "probe_parasail_rate",
+      "op": ">",
+      "value": "probe_other_rate"
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "h": "Was it Jim's network?",
+    "num": "{{cof_ratio|x2}}",
+    "unit": "other models' rate while qwen failed",
+    "text": "qwen's bursts do not fit a fault in Jim's network: while qwen was failing ({{cof_bins}} of {{qwen_time_bins}} ten-minute bins), the models shuffled into the same pools failed at {{cof_in_rate|pct}} ({{cof_in_k}} of {{cof_in_n|int}}), against {{cof_out_rate|pct}} at other times. The other models' rare failures ({{small_total|int}} estimated attempts) may still be shared outages, at Jim's network or at OpenRouter: of their {{small_pairs}} pairs, {{small_above}} fail more and {{small_below}} less while the other is failing.",
+    "src": "Do failures coincide across models? · tests.battery_cofailure",
+    "asserts": [
+     {
+      "metric": "cof_ratio",
+      "op": "<",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "h": "Failures clump",
+    "num": "{{qwen_cells_hit|int}} of {{qwen_cells|int}}",
+    "unit": "qwen cells hit vs {{qwen_cells_expected|int}} expected",
+    "text": "If qwen's failed attempts had struck independently at its rate, nearly every qwen cell would have had one; {{qwen_cells_hit|int}} did, some with hundreds (up to {{qwen_max_cell|int}}). Failures came in bursts, not at random.",
+    "src": "Load and clustering · tests.battery_infra_cells",
+    "asserts": [
+     {
+      "metric": "qwen_cells_hit",
+      "op": "<",
+      "value": "qwen_cells_expected"
+     }
+    ]
+   },
+   {
+    "q": 8,
+    "h": "Fast failures",
+    "num": "{{probe_fail_median|ms}}",
+    "unit": "vs {{probe_ok_median|ms}} answered (probe)",
+    "text": "In Jim's probe, Parasail's refused attempts returned in a median {{probe_fail_median|ms}} against {{probe_ok_median|ms}} for answered calls across the three endpoints: refusals, not timeouts. The battery records no latency for a failed attempt.",
+    "src": "Failure latency · probe_records.jsonl",
+    "asserts": [
+     {
+      "metric": "probe_fail_median",
+      "op": "<",
+      "value": "probe_ok_median"
+     }
+    ]
+   },
+   {
+    "q": 9,
+    "h": "Incomplete battery cells",
+    "num": "{{cells_done|int}} of {{cells_planned|int}}",
+    "unit": "cells completed",
+    "text": "No planned battery cell is missing: {{battery_interrupted|int}} interrupted rows were rerun whole. But failed attempts were decided by the rule, not retried; in the worst qwen cell the rule took {{max_rule_share|pct}} of the LLM's opportunities, so those battery cells partly measure the rule.",
+    "src": "Records: battery cells · runs.jsonl",
+    "asserts": [
+     {
+      "metric": "cells_done",
+      "op": "==",
+      "value": "cells_planned"
+     }
+    ]
+   }
+  ],
+  "b": [
+   {
+    "q": 1,
+    "h": "Where the pilots' failures were",
+    "num": "{{pilot_top_share|pct}}",
+    "unit": "of failed attempts",
+    "text": "{{pilot_top_fail|int}} of {{pilot_total_fail|int}} failed attempts in Kevin's pilots were {{pilot_top_list}}: the two open-weights endpoints reached through OpenRouter's pooled account.",
+    "src": "Infrastructure-failure rate · pilot_summary.json",
+    "asserts": [
+     {
+      "metric": "pilot_top_share",
+      "op": ">",
+      "value": 0.9
+     }
+    ]
+   },
+   {
+    "q": 3,
+    "h": "When the pilots failed",
+    "num": "{{pilot_start}}",
+    "unit": "UTC start, 9 Oct",
+    "text": "All five pilots started together; within four minutes both open-weights endpoints stopped under the 5% rule and resumed at one run in parallel. gemma's pilot halted at {{gemma_finish}} UTC; llama's ran until {{llama_finish}} UTC. Per-call times are not committed, so failures cannot be placed more finely.",
+    "src": "When failures happened: pilot segments",
+    "asserts": [
+     {
+      "metric": "pilot_models",
+      "op": "==",
+      "value": 5
+     }
+    ]
+   },
+   {
+    "q": 4,
+    "h": "Same model, different endpoint",
+    "num": "{{gem_di_rate|pct}}",
+    "unit": "→ {{gem_v5_rate|pct}} → {{gem_pilot_rate|pct}} (gemma-3-27b)",
+    "text": "gemma-3-27b failed on {{gem_di_rate|pct}} of screen attempts at DeepInfra (v3, v4; endpoint per the experiment README), {{gem_v5_rate|pct}} at Parasail (screen v5), then {{gem_pilot_rate|pct}} in the Parasail pilot. The rate moved by two orders of magnitude as endpoint, harness pin, day and load changed together, so these records cannot attribute it; the same Parasail endpoint differed about {{gem_screen_pilot_x}}× between the screen and the pilot. That fits an upstream limit (HTTP 429 in Jim's probe) without proving it.",
+    "src": "Same model, different endpoint · screens + pilot",
+    "asserts": [
+     {
+      "metric": "gem_di_rate",
+      "op": ">",
+      "value": "gem_v5_rate"
+     }
+    ]
+   },
+   {
+    "q": 5,
+    "h": "Endpoints near zero",
+    "num": "{{near_zero_count}} of {{pilot_models}}",
+    "unit": "pilots under 0.1%",
+    "text": "{{near_zero_list}}, on the same key over overlapping hours.",
+    "src": "Do failures coincide across models? · pilot totals",
+    "asserts": [
+     {
+      "metric": "near_zero_count",
+      "op": ">=",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "h": "Failures clump",
+    "num": "{{halts_obs}}",
+    "unit": "halts vs {{halts_exp}} expected ({{halts_models}})",
+    "text": "A halt is three failed attempts in a row at one opportunity. Had attempts failed independently at a constant rate, halts would be rare; observed halts run {{halts_ratios}} that expectation, and {{halts_shares}} of failed attempts sat inside a halt. Failures came in runs, as in Part A; the totals cannot tell outages from opportunity-specific failure.",
+    "src": "Load and clustering · tests.pilot_halts (descriptive, no p-value)",
+    "asserts": [
+     {
+      "metric": "halts_min_ratio",
+      "op": ">",
+      "value": 5
+     }
+    ]
+   },
+   {
+    "q": 6,
+    "h": "gemma at Parasail, by load",
+    "num": "{{gem_seg0_rate|pct}}",
+    "unit": "→ {{gem_seg1_rate|pct}}",
+    "text": "No detectable difference between {{gem_seg0_workers}} and {{gem_seg1_workers}} runs in parallel (difference {{gem_wald}}; p {{gem_load_p}}, descriptive; the segments ran one after the other). That is consistent with a limit upstream of the endpoint, which Jim's probe saw as HTTP 429. {{llama_model}} at {{llama_endpoint}} fell from {{llama_seg0_rate|pct}} to {{llama_seg1_rate|pct}}.",
+    "src": "Rate by runs in parallel · tests.pilot",
+    "asserts": [
+     {
+      "metric": "gem_load_p_value",
+      "op": ">",
+      "value": 0.05
+     }
+    ]
+   },
+   {
+    "q": 8,
+    "h": "Fast failures",
+    "num": "{{llama_fail_ms|ms}}",
+    "unit": "vs {{llama_ok_ms|ms}} answered ({{llama_model}})",
+    "text": "Median failed attempts returned faster than answers: {{latency_pairs}}. That points to refusals rather than timeouts; medians cannot exclude a tail of timeouts.",
+    "src": "Failure latency · pilot medians",
+    "asserts": [
+     {
+      "metric": "llama_fail_ms",
+      "op": "<",
+      "value": "llama_ok_ms"
+     }
+    ]
+   },
+   {
+    "q": 9,
+    "h": "Incomplete Experiment 1 runs",
+    "num": "{{incomplete_num}}",
+    "unit": "pilot runs published ({{incomplete_models}})",
+    "text": "{{incomplete_text}}. Pilots are for planning only; if a main-run design cell (Experiment 1) ends incomplete, specification A6 item 5 applies and it is not analysed confirmatorily. Every other pilot published all its planned runs, {{llama_model}} after {{llama_halts|int}} halts, each resumed by replaying the journal.",
+    "src": "Records: pilot segments · pilot_summary.json",
+    "asserts": []
+   }
+  ]
+ },
+ "parity": [
+  [
+   "1",
+   "Infrastructure-failure rate by model and endpoint",
+   "Battery wave (filterable), September runs",
+   "Pilots; screens at v5"
+  ],
+  [
+   "2",
+   "Rate by model × factor",
+   "Model × substrate, block, seed… (choose)",
+   "Model × screen condition or screen (choose)"
+  ],
+  [
+   "3",
+   "When failures happened",
+   "10-minute bins per model; probe call by call",
+   "Pilot segments, start to stop (per-call times not committed)"
+  ],
+  [
+   "4",
+   "Same model, different endpoint or provider",
+   "Truncated replies by served provider (a failed attempt names no provider)",
+   "Infrastructure failures of gemma and llama, DeepInfra → Parasail / AkashML (no truncation by provider recorded)"
+  ],
+  [
+   "5",
+   "Do failures coincide across models?",
+   "Co-failure matrix over 10-minute bins",
+   "Not answerable (needs per-call times); whole-pilot rates shown as a limit"
+  ],
+  [
+   "6",
+   "Load and clustering",
+   "Load fixed; cells hit, observed vs expected (whole cells); events per cell",
+   "Rate by runs in parallel; halts, observed vs expected (retry timescale)"
+  ],
+  [
+   "7",
+   "Unusable replies by model and call kind",
+   "Model × prompt block; model × seam (Sept)",
+   "Model × screen condition or screen (pilot replies not readable)"
+  ],
+  [
+   "8",
+   "Failure latency",
+   "Probe, per call: median and middle half",
+   "Pilot medians only"
+  ],
+  [
+   "9",
+   "Records",
+   "Battery cells table",
+   "Pilot segments and screens tables"
+  ]
+ ]
+}
