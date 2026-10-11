@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Failure Atlas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314171a'/%3E%3Cpath d='M3 12h2V7H3zm4 0h2V4H7zm4 0h2V9h-2z' fill='%23fcfcfb'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="css/explorer.css">
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Agentic Capital · call reliability · for John Schuler, with Kevin Vallier and Jim Caton</div>
+  <h1>When did the attempts fail, and was it the model or the network?</h1>
+  <p class="lede" data-report="common#lede"></p>
+  <div class="ownerkey" aria-label="Owner key"><span><span class="badge a">jlcatonjr's runs</span> Jim's OpenRouter key</span><span><span class="badge b">Kevin's ZI simulations</span> Kevin's OpenRouter key</span><span data-report="common#zi-note"></span></div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#h-verdict">Verdicts</a><a href="#h-handle">How each harness handles a failure</a><a href="#h-all">Every source</a><a href="#h-parity">The same questions for both</a><a href="#part-a">Part A · jlcatonjr's runs (tab)</a><a href="#part-b">Part B · Kevin's ZI simulations (tab)</a><a href="#h-tests">Every test</a><a href="#h-john">John's questions</a>
+  </nav>
+  <div class="meta" id="prov-line"></div>
+</header>
+
+<main id="main" tabindex="-1">
+<section aria-labelledby="h-verdict">
+  <div class="sec-head"><h2 id="h-verdict">Verdicts</h2></div>
+  <div class="verdict-group"><h3><span class="badge a">jlcatonjr's runs</span> Part A · jlcatonjr's runs</h3><div class="verdicts" id="verdicts-a"></div></div>
+  <div class="verdict-group"><h3><span class="badge b">Kevin's ZI simulations</span> Part B · Kevin's ZI simulations</h3><div class="verdicts" id="verdicts-b"></div></div>
+</section>
+
+<section aria-labelledby="h-handle">
+  <div class="sec-head"><h2 id="h-handle">How each harness handles a failure</h2>
+  <p class="sec-sub" data-report="common#handle-intro"></p></div>
+  <div class="handling">
+    <div class="panel"><h3><span class="badge a">jlcatonjr's runs</span> Battery <span class="meta">experiments/battery/</span></h3>
+      <dl>
+        <dt>Network or provider failure</dt><dd data-report="common#battery-network"></dd>
+        <dt>Unusable reply</dt><dd data-report="common#battery-unusable"></dd>
+        <dt>Interrupted cell</dt><dd data-report="common#battery-interrupted"></dd>
+        <dt>Provider</dt><dd data-report="common#battery-provider"></dd>
+      </dl></div>
+    <div class="panel"><h3><span class="badge b">Kevin's ZI simulations</span> Experiment 1 <span class="meta">agenticcapital_production/decider.py</span></h3>
+      <dl>
+        <dt>Network or provider failure</dt><dd data-report="common#exp1-network"></dd>
+        <dt>Retry draw</dt><dd data-report="common#exp1-retry"></dd>
+        <dt>Unusable reply</dt><dd data-report="common#exp1-unusable"></dd>
+        <dt>Incomplete design cell (Experiment 1)</dt><dd data-report="common#exp1-incomplete"></dd>
+        <dt>Provider</dt><dd data-report="common#exp1-provider"></dd>
+      </dl></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-all">
+  <div class="sec-head"><h2 id="h-all">Infrastructure-failure rate by model and endpoint, every source</h2>
+  <p class="sec-sub" data-report="common#every-source-intro"></p></div>
+  <div class="panel">
+    <div class="legend"><span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="currentColor"></circle></svg>jlcatonjr's runs</span><span><svg width="12" height="12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="currentColor"></rect></svg>Kevin's ZI simulations</span><span>Line: Wilson 95% interval</span></div>
+    <div id="v-all"></div>
+    <div class="unit">Grouped by owner and source, with each source's unit in its header; compare within a source. Rows with no failures show their count only: a log scale has no zero, and an interval there says nothing about failures. The vertical rule is Experiment 1's 5% rule, drawn on every infrastructure-failure chart as a common reference.</div>
+  </div>
+</section>
+
+<section aria-labelledby="h-parity">
+  <div class="sec-head"><h2 id="h-parity">The same questions for both</h2>
+  <p class="sec-sub" data-report="common#parity-intro"></p></div>
+  <div class="panel"><div class="tablebox scroll" id="parity-box" tabindex="0" role="region" aria-label="The same questions for both (scrollable table)"><table id="t-parity"></table></div></div>
+</section>
+
+<div class="tabs-wrap" id="parts">
+  <div class="tabbar" id="tabbar">
+    <div role="tablist" aria-label="Choose whose results to show" class="tablist">
+      <button role="tab" type="button" id="tab-a" aria-controls="sec-part-a" aria-selected="true" tabindex="0" aria-label="Part A, Jim (jlcatonjr): battery and endpoint probe"><span class="badge a">jlcatonjr's runs</span><span class="long">Part A · Jim (jlcatonjr): battery and endpoint probe</span><span class="short">Part A · Jim</span></button>
+      <button role="tab" type="button" id="tab-b" aria-controls="sec-part-b" aria-selected="false" tabindex="-1" aria-label="Part B, Kevin (selfreferencing): Experiment 1 screens and pilots"><span class="badge b">Kevin's ZI simulations</span><span class="long">Part B · Kevin (selfreferencing): Experiment 1 screens and pilots</span><span class="short">Part B · Kevin</span></button>
+    </div>
+    <span class="tabnote" id="tabhint" data-report="common#tab-hint"></span>
+    <span class="sr" id="tabstatus" role="status" aria-live="polite"></span>
+  </div>
+<section aria-labelledby="tab-a" id="sec-part-a" role="tabpanel" tabindex="0">
+  <div class="part-head"><h2 id="part-a"><span class="badge a">jlcatonjr's runs</span> Part A · jlcatonjr's runs</h2>
+  <p class="sec-sub" data-report="part-a#intro"></p>
+  <p class="sec-sub" id="bat-lede" data-report="part-a#lede"></p></div>
+  <div class="filters" role="group" aria-label="Battery filters">
+    <div class="fgroup" role="radiogroup" aria-labelledby="lbl-kind"><span class="lbl" id="lbl-kind">Failure kind</span><div class="seg" id="f-kind"></div></div>
+    <div class="fgroup"><label for="f-wave">Wave</label><select id="f-wave"></select></div>
+    <div class="fgroup"><label for="f-block">Block (prompt)</label><select id="f-block"></select></div>
+    <div class="fgroup"><label for="f-skind">Substrate kind</label><select id="f-skind"></select></div>
+    <div class="fgroup" role="group" aria-labelledby="lbl-models"><span class="lbl" id="lbl-models">Models</span><div class="chips" id="f-models"></div></div>
+    <div class="fgroup"><label for="f-window">Time window (UTC)</label><select id="f-window"></select></div>
+    <div class="fgroup"><button class="act" id="f-reset" type="button">Reset filters</button></div>
+  </div>
+  <div class="status" id="live" role="status" aria-live="polite"></div>
+
+  <div class="grid2">
+    <div class="panel"><div class="panel-head"><h3 id="a1"><span class="qn">1</span> <span id="a1-measure">Infrastructure-failure rate (estimated)</span> by <span id="gb-name">model</span> <span class="follows">follows the filters</span></h3>
+      <div class="fgroup"><label for="f-gb">Group by</label><select id="f-gb"></select></div></div>
+      <p class="sub" data-report="part-a#a1-sub"></p>
+      <div id="v-dots"></div><div class="unit" id="dots-unit"></div></div>
+    <div class="panel"><h3><span class="qn">1</span> Infrastructure-failure rate by model: September runs <span class="fixed">not filtered<span class="sr"> (Part A's filters do not apply)</span></span></h3>
+      <p class="sub" id="v1-sub" data-report="part-a#v1-sub"></p>
+      <div id="v-v1err"></div><div class="unit">Unit: attempts (each record, answered or failed) · Wilson 95% · log scale · each chart has its own scale.</div></div>
+  </div>
+
+  <div class="panel"><div class="panel-head"><h3><span class="qn">2</span> <span id="heat-measure">Rate</span>: model × <span id="gb2-name">substrate</span> <span class="follows">follows the filters</span></h3>
+    <div class="fgroup"><label for="f-gb2">Columns</label><select id="f-gb2"></select></div></div>
+    <div class="scroll" id="heat-box"><div id="v-heat"></div></div>
+    <div class="legend" id="lg-heat"></div><div class="unit" id="heat-unit"></div></div>
+
+  <div class="panel"><h3><span class="qn">3</span> When failures happened: <span id="tl-title">estimated failed attempts per 10-minute bin, by model</span> <span class="follows">follows the filters</span></h3>
+    <p class="sub" data-report="part-a#a3-sub"></p>
+    <div id="v-brush"></div><div id="v-timeline"></div><div class="legend" id="lg-tl"></div></div>
+  <div class="panel"><h3><span class="qn">3</span> When failures happened: the endpoint probe, call by call <span class="fixed">not filtered<span class="sr"> (Part A's filters do not apply)</span></span></h3>
+    <p class="sub" id="probe-sub" data-report="part-a#probe-sub"></p>
+    <div id="v-probe"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>answered</span><span><i style="background:var(--bad)"></i>failed (taller bar)</span></div></div>
+
+  <div class="grid2">
+    <div class="panel"><h3><span class="qn">4</span> Same model, different provider: truncated replies <span class="follows">follows models, block, wave and time</span></h3>
+      <p class="sub" data-report="part-a#a4-sub"></p>
+      <div id="v-prov"></div><div class="unit">Unit: calls (receipts) · Wilson 95% · log scale.</div></div>
+    <div class="panel"><h3><span class="qn">5</span> Do failures coincide across models? <span class="fixed">not filtered<span class="sr"> (Part A's filters do not apply)</span></span></h3>
+      <p class="sub" data-report="part-a#a5-sub"></p>
+      <div class="scroll" id="cof-box"><div id="v-cof"></div></div><div class="legend" id="lg-cof"></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel"><h3><span class="qn">6</span> Load and clustering: cells hit, observed vs expected <span class="follows">follows the filters</span></h3>
+      <p class="sub" id="a6-sub" data-report="part-a#a6-sub"></p>
+      <div id="v-a6"></div><div class="unit">Unit: battery cells with at least one event · expected if each event struck independently at its model's rate.</div></div>
+    <div class="panel"><h3><span class="qn">6</span> Load and clustering: <span id="hist-title">events per battery cell</span> <span class="follows">follows the filters</span></h3>
+      <p class="sub" id="hist-sub"></p>
+      <div id="v-hist"></div><div class="legend" id="lg-hist"></div><div class="unit">Unit: battery cells (completed rows) in the current filter.</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel"><h3><span class="qn">7</span> Unusable replies: model × prompt block <span class="fixed">not filtered<span class="sr"> (Part A's filters do not apply)</span></span></h3>
+      <p class="sub" data-report="part-a#a7-sub"></p>
+      <div class="scroll"><div id="v-a7"></div></div><div class="legend" id="lg-a7"></div><div class="unit" id="a7-unit"></div></div>
+    <div class="panel"><h3><span class="qn">7</span> Unusable replies: model × seam, September runs <span class="fixed">not filtered<span class="sr"> (Part A's filters do not apply)</span></span></h3>
+      <p class="sub" data-report="part-a#v1heat-sub"></p>
+      <div class="scroll" id="v1-box"><div id="v-v1heat"></div></div><div class="legend" id="lg-v1"></div><div class="unit">Unit: answered calls · each row on its own colour scale; values printed.</div></div>
+  </div>
+
+  <div class="panel"><h3><span class="qn">8</span> Failure latency: failed vs answered <span class="fixed">not filtered<span class="sr"> (Part A's filters do not apply)</span></span></h3>
+    <p class="sub" data-report="part-a#a8-sub"></p>
+    <div id="v-a8"></div><div class="unit">Unit: milliseconds per call · median (mark) and interquartile range (bar).</div></div>
+
+  <div class="panel"><h3><span class="qn">9</span> Records: battery cells in the current filter <span class="follows">follows the filters</span></h3>
+    <p class="sub meta" id="tbl-count"></p>
+    <p class="sub" data-report="part-a#a9-sub"></p>
+    <div class="tablebox scroll" id="cells-box"><table id="t-cells"></table></div></div>
+</section>
+
+<section aria-labelledby="tab-b" id="sec-part-b" role="tabpanel" tabindex="0" hidden="until-found">
+  <div class="part-head"><h2 id="part-b"><span class="badge b">Kevin's ZI simulations</span> Part B · Kevin's ZI simulations</h2>
+  <p class="sec-sub" data-report="part-b#intro"></p></div>
+
+  <div class="grid2">
+    <div class="panel"><h3 id="b1"><span class="qn">1</span> Infrastructure-failure rate by model and endpoint: pilots</h3>
+      <p class="sub" data-report="part-b#b1-sub"></p>
+      <div id="v-b1"></div><div class="unit">Unit: settled attempts · Wilson 95% · log scale · each chart has its own scale.</div></div>
+    <div class="panel"><h3><span class="qn">1</span> Infrastructure-failure rate by model and endpoint: screen v5 (6 Oct)</h3>
+      <p class="sub" data-report="part-b#b1s-sub"></p>
+      <div id="v-b1s"></div><div class="unit">Unit: settled attempts · Wilson 95% · log scale · each chart has its own scale.</div></div>
+  </div>
+
+  <div class="panel"><div class="panel-head"><h3><span class="qn">2</span> Infrastructure-failure rate: model × <span id="b2-name">screen</span></h3>
+    <div class="fgroup"><label for="f-b2">Columns</label><select id="f-b2"></select></div></div>
+    <div class="scroll"><div id="v-b2"></div></div><div class="legend" id="lg-b2"></div><div class="unit" id="b2-unit"></div></div>
+
+  <div class="panel"><h3><span class="qn">3</span> When failures happened: pilot segments</h3>
+    <p class="sub" data-report="part-b#b3-sub"></p>
+    <div class="scroll"><div id="v-b3"></div></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>segment with failed attempts</span><span><i style="background:var(--ok)"></i>segment with none</span><span><i style="background:var(--accent-wash);border:1px solid var(--accent)"></i>Jim's probe window</span></div></div>
+
+  <div class="grid2">
+    <div class="panel"><h3><span class="qn">4</span> Same model, different endpoint</h3>
+      <p class="sub" data-report="part-b#b4-sub"></p>
+      <div id="v-b4"></div><div class="unit">Unit: settled attempts (screens v3: answered + failures) · Wilson 95% · log scale.</div></div>
+    <div class="panel"><h3><span class="qn">5</span> Do failures coincide across models?</h3>
+      <p class="sub" id="b5-sub" data-report="part-b#b5-sub"></p>
+      <div id="v-b5"></div><div class="unit">Unit: settled attempts over each model's whole pilot · Wilson 95% · log scale. Coarse: a per-bin co-failure matrix like Part A's needs per-call times from the journals.</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel"><h3><span class="qn">6</span> Load and clustering: halts, observed vs expected</h3>
+      <p class="sub" id="b6-sub" data-report="part-b#b6-sub"></p>
+      <div id="v-b6"></div><div class="unit">Unit: halts (three failed attempts in a row at one opportunity) · expected if attempts failed independently at the model's rate.</div></div>
+    <div class="panel"><h3><span class="qn">6</span> Load and clustering: rate by runs in parallel</h3>
+      <p class="sub" data-report="part-b#b6b-sub"></p>
+      <div id="v-b6b"></div><div class="unit">Unit: settled attempts · Wilson 95% · log scale. Per-run event counts (Part A's histogram) are not committed.</div></div>
+  </div>
+
+  <div class="panel"><div class="panel-head"><h3><span class="qn">7</span> Unusable replies: model × <span id="b7-name">screen</span></h3>
+    <div class="fgroup"><label for="f-b7">Columns</label><select id="f-b7"></select></div></div>
+    <p class="sub" data-report="part-b#b7-sub"></p>
+    <div class="scroll"><div id="v-b7"></div></div><div class="legend" id="lg-b7"></div><div class="unit" id="b7-unit"></div></div>
+
+  <div class="panel"><h3><span class="qn">8</span> Failure latency: failed vs answered</h3>
+    <p class="sub" data-report="part-b#b8-sub"></p>
+    <div id="v-b8"></div><div class="unit">Unit: milliseconds per call · median.</div></div>
+
+  <div class="panel"><h3><span class="qn">9</span> Records: pilot segments</h3>
+    <p class="sub meta" id="seg-count"></p>
+    <div class="tablebox scroll"><table id="t-segments"></table></div></div>
+  <div class="panel"><h3><span class="qn">9</span> Records: screens at harness-a12-v3, v4 and v5</h3>
+    <p class="sub" id="screens-sub" data-report="part-b#screens-sub"></p>
+    <div class="tablebox scroll" id="screens-box"><table id="t-screens"></table></div></div>
+</section>
+
+</div>
+
+<section aria-labelledby="h-tests">
+  <div class="sec-head"><h2 id="h-tests">Every test</h2>
+  <p class="sec-sub" data-report="common#tests-intro"></p></div>
+  <div class="panel">
+    <div class="fgroup"><label for="f-fam">Family</label><select id="f-fam"></select></div>
+    <div class="tablebox scroll" id="tests-box"><table id="t-tests"></table></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-john">
+  <div class="sec-head"><h2 id="h-john">John's questions</h2></div>
+  <div class="panel answers" id="answers"></div>
+</section>
+</main>
+
+<footer>
+  <div class="meta" id="foot-exposure"></div>
+  <div class="meta" id="foot-owners"></div>
+  <div class="meta" id="foot-inputs"></div>
+</footer>
+</div>
+<div class="tip" id="tip" hidden aria-hidden="true"></div>
+
+<noscript><p class="load-error">This page needs JavaScript. A static description of the data is in INDEX.md and the reports/ folder.</p></noscript>
+<div class="load-error" id="load-error" hidden role="alert"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" integrity="sha512-vc58qvvBdrDR4etbxMdlTt4GBQk1qjvyORR2nrsPsFPyrs+/u5c3+1Ct6upOgdZoIl7eq6k3a1UPDSNAQi/32A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script type="module" src="js/app.js"></script>
+<script>
+// Fallback: browsers refuse module scripts and fetch() from file://, so app.js may never start. Explain how to open it.
+setTimeout(function () {
+  if (window.__explorerStarted) return;
+  var box = document.getElementById("load-error"); box.hidden = false;
+  box.textContent = "This page loads its scripts, data and reports from the files next to it, which browsers block when a page is opened directly from disk. " +
+    "Open it through a local server in its folder (python3 -m http.server 8000 --bind 127.0.0.1, then http://127.0.0.1:8000/failure-explorer.html), or open failure-explorer.bundle.html, which works offline.";
+}, 4000);
+</script>
+</html>

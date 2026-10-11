@@ -1,0 +1,599 @@
+{
+ "schema": "failure-explorer-index/1",
+ "generated": "2026-10-11T22:34:20+00:00",
+ "repo_head": "ce3ded9b5ac1bfc2ca6e18a226b4cc652201b313",
+ "extracted_at_head": "ce3ded9b5ac1bfc2ca6e18a226b4cc652201b313",
+ "regenerate": {
+  "extract": "python3 scripts/extract_sources.py   # needs the sources (Jim's machine); then runs build_index",
+  "index": "python3 scripts/build_index.py",
+  "bundle": "python3 scripts/bundle.py",
+  "test": "node tests/analysis_parity.mjs && node tests/explorer_e2e.mjs"
+ },
+ "owners": {
+  "jlcatonjr": "Jim Caton (GitHub jlcatonjr); his OpenRouter key",
+  "Kevin": "Kevin Vallier (GitHub selfreferencing); his OpenRouter key"
+ },
+ "datasets": [
+  {
+   "id": "battery_cells",
+   "title": "Battery wave lean-2026-10 and its zi rerun: one row per runs.jsonl line",
+   "owner": "jlcatonjr",
+   "file": "data/battery_cells.jsonl",
+   "rows": 9074,
+   "fields": [
+    "wave",
+    "part",
+    "block",
+    "line",
+    "error",
+    "substrate",
+    "substrate_kind",
+    "model",
+    "seed",
+    "seam",
+    "prompt_regime",
+    "llm_calls",
+    "unsettled",
+    "reliability",
+    "failure_label_counts",
+    "finish_reason_counts",
+    "prompt_tokens_mean",
+    "t0",
+    "t1",
+    "hist"
+   ],
+   "exposure": "open (Jim's battery; no market metric)",
+   "sources": [
+    {
+     "path": "experiments/results/inloop/wave-lean-2026-10-zi-rerun/r1min/zi-informed/runs.jsonl",
+     "sha256": "491edb7717571416139796f8ac8c7e37b2c95d6322d2ad59c53154101ab11e86",
+     "rows": 120
+    },
+    {
+     "path": "experiments/results/inloop/wave-lean-2026-10/main/schelling-contentless/runs.jsonl",
+     "sha256": "d5230139e144e9c6b12fe0d6b3334f03bfa88a2acf2be7fb115c8caeb0a22e5e",
+     "rows": 1619
+    },
+    {
+     "path": "experiments/results/inloop/wave-lean-2026-10/main/schelling-informed/runs.jsonl",
+     "sha256": "85a60083fe0f91d7dfa7ded29877cebf8bfba204d6992728db31b056c7a3c4b5",
+     "rows": 1600
+    },
+    {
+     "path": "experiments/results/inloop/wave-lean-2026-10/main/sugarscape-contentless/runs.jsonl",
+     "sha256": "c659d923a1e416e815afbb1785a7e3719963ee4d8ea2f5c0706f021e25402b94",
+     "rows": 1600
+    },
+    {
+     "path": "experiments/results/inloop/wave-lean-2026-10/main/sugarscape-informed/runs.jsonl",
+     "sha256": "8858f77e3bbab5cb514506e76f7ad2465d301ad6c414b981b68fbeaa904f012b",
+     "rows": 1600
+    },
+    {
+     "path": "experiments/results/inloop/wave-lean-2026-10/main/zi-informed/runs.jsonl",
+     "sha256": "f9073e9f4581cf9bb701adbed5edf6b0c5dbc9af61cb6936ebb361e3f042e369",
+     "rows": 2388
+    },
+    {
+     "path": "experiments/results/inloop/wave-lean-2026-10/r1min/sugarscape-informed/runs.jsonl",
+     "sha256": "63b4960c72aa312ecaed0fd0796e4b40cf784c68de8f6c493a9ee0c3077ae505",
+     "rows": 128
+    },
+    {
+     "path": "experiments/results/inloop/wave-lean-2026-10/r1min/zi-informed/runs.jsonl",
+     "sha256": "e7e6fb50ecca2b5337f1e3b21c3c6b371e09f882aad95ef23d2d79e9418f5bac",
+     "rows": 19
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": "declared reduction: receipts -> per-cell histogram provider x 10-min bin -> [calls, length, error], and t0/t1",
+   "sha256": "7549dd9614c069b82d76509fb79129606582c4ce1c07cb1b64d6b5b8845a43da",
+   "bytes": 4681918
+  },
+  {
+   "id": "battery_v1_calls",
+   "title": "Battery v1 (20-21 Sept): one row per calls.jsonl record",
+   "owner": "jlcatonjr",
+   "file": "data/battery_v1_calls.jsonl",
+   "rows": 11441,
+   "fields": [
+    "run",
+    "error",
+    "model",
+    "seam",
+    "mode",
+    "n",
+    "format_ok",
+    "truncated"
+   ],
+   "exposure": "open (Jim's battery v1; no reply text)",
+   "sources": [
+    {
+     "path": "experiments/results/battery/20260920T163021Z/calls.jsonl",
+     "sha256": "53039dd647e6f069935752b3efe135e32866edfff9fb95515f3d887069870d55",
+     "rows": 60
+    },
+    {
+     "path": "experiments/results/battery/20260920T163351Z/calls.jsonl",
+     "sha256": "9f8d86d4de915a04c2daff2285f1c92f12ce24240419522cddd76b6f78204325",
+     "rows": 60
+    },
+    {
+     "path": "experiments/results/battery/20260920T163427Z/calls.jsonl",
+     "sha256": "4bb7a45b8a5a93feacd675a2aff71d46ad8cc94b5795ec06616784e018cfcc09",
+     "rows": 3000
+    },
+    {
+     "path": "experiments/results/battery/20260920T164337Z/calls.jsonl",
+     "sha256": "dc9f5a6ec886c40be11cb8e1659f94719e807da37292f9db0ac2c127c02dc01f",
+     "rows": 24
+    },
+    {
+     "path": "experiments/results/battery/20260920T164402Z/calls.jsonl",
+     "sha256": "03d6d5396154865a97c3c55936a5b37233bc079f2bd4d9fc49317d0331c14ae6",
+     "rows": 2237
+    },
+    {
+     "path": "experiments/results/battery/20260920T170332Z/calls.jsonl",
+     "sha256": "5f1d88f8df348993a0885d55854950c3c1f7cea7fd584465f686233bc162374e",
+     "rows": 3000
+    },
+    {
+     "path": "experiments/results/battery/20260920T221945Z/calls.jsonl",
+     "sha256": "35f923d4adc2493522d4c933aef6d698c4051d9ba37a934d807e5899efde95fa",
+     "rows": 54
+    },
+    {
+     "path": "experiments/results/battery/20260920T222046Z/calls.jsonl",
+     "sha256": "4cd88de3ed0f653752bc7ee325bb2f506e8848f364bcbd833a46202133d1268b",
+     "rows": 3000
+    },
+    {
+     "path": "experiments/results/battery/20260921T124627Z/calls.jsonl",
+     "sha256": "330a256a58a869add1e5da880a238ce51f25cdbb56a666163a8757c91944d8de",
+     "rows": 6
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "c01723f95feee8ae1214af013815ad892ae26c76e081e4363b5e5d7069acf69a",
+   "bytes": 1635513
+  },
+  {
+   "id": "probe_records",
+   "title": "gemma-3-27b endpoint probe, 9 Oct: one row per call",
+   "owner": "jlcatonjr",
+   "file": "data/probe_records.jsonl",
+   "rows": 370,
+   "fields": [
+    "label",
+    "endpoint",
+    "conc",
+    "i",
+    "t",
+    "ok",
+    "status",
+    "lat_ms",
+    "err_provider",
+    "err"
+   ],
+   "exposure": "open (Jim's probe, his key)",
+   "sources": [
+    {
+     "path": "experiments/harness/evidence/gemma-parasail-2026-10-09/probe_records.jsonl",
+     "sha256": "e46d7af2072a2f98da61269132d3910028aade13cabe9cb87265f29bb320c22e",
+     "rows": 370
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "bbd3de5249ed66e2cb93b7531a446bf8b6faac2f82478ead382eab7a55ce48aa",
+   "bytes": 61857
+  },
+  {
+   "id": "pilot_summary",
+   "title": "Experiment 1 planning pilots, 9-10 Oct (Kevin's key): per model and segment",
+   "owner": "Kevin",
+   "file": "data/pilot_summary.json",
+   "rows": 5,
+   "fields": [
+    "as_of",
+    "as_of_text",
+    "cost_usd_ledger_total",
+    "models",
+    "restarted_at_one_run_in_parallel",
+    "started",
+    "what"
+   ],
+   "exposure": "Experiment 1 call accounting only (whitelisted projection; halt on unknown keys)",
+   "sources": [
+    {
+     "path": "origin/agentic-capital-experiment1-spec-v3-6:Projects/AgenticCapital/experiment1/results/pilot_20261009/summary.json",
+     "commit": "2bdda31397b4fd1baee3f66ae3cace98aceab449",
+     "sha256": "513302136724edf97c3110e653ae69ef7c16eaa4301271d9fc4d04b69dce1dae",
+     "rows": 5
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "3531664f1bd9750215f9c0fc72bdb357c7d262d4d8b58104bf947bde9046d52b",
+   "bytes": 3406
+  },
+  {
+   "id": "screens_v3",
+   "title": "Experiment 1 reliability screen v3 (05 Oct): per model and condition",
+   "owner": "Kevin",
+   "file": "data/screens_v3.json",
+   "rows": 7,
+   "fields": [
+    "as_of",
+    "cost_usd_reported_total",
+    "models",
+    "what"
+   ],
+   "exposure": "Experiment 1 call accounting only (whitelisted projection; halt on unknown keys)",
+   "sources": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/results/screens_20261005_v3/summary.json",
+     "sha256": "405734c7ba1cbe5b5d37841429f98eff4b67d6416690349be8f4ed9d0f7933b3",
+     "rows": 7
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "f8b59a15f46bc9821014be0480ea04213288e66ec0ee77077d1e72f1e03857c1",
+   "bytes": 2704
+  },
+  {
+   "id": "screens_v4",
+   "title": "Experiment 1 reliability screen v4 (06 Oct): per model and condition",
+   "owner": "Kevin",
+   "file": "data/screens_v4.json",
+   "rows": 6,
+   "fields": [
+    "as_of",
+    "cost_usd_reported_total",
+    "models",
+    "what"
+   ],
+   "exposure": "Experiment 1 call accounting only (whitelisted projection; halt on unknown keys)",
+   "sources": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/results/screens_20261006_v4/summary.json",
+     "sha256": "f2e14455196520b755e33109a2f9fb109a75ecf52f1f5ca00020eedc9b8e380c",
+     "rows": 6
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "a408b6d2d97cc35cd2e1ede129026852e81ca615943212953028f79dcf32a032",
+   "bytes": 2579
+  },
+  {
+   "id": "screens_v5",
+   "title": "Experiment 1 reliability screen v5 (06 Oct): per model and condition",
+   "owner": "Kevin",
+   "file": "data/screens_v5.json",
+   "rows": 5,
+   "fields": [
+    "as_of",
+    "cost_usd_reported_total",
+    "models",
+    "what"
+   ],
+   "exposure": "Experiment 1 call accounting only (whitelisted projection; halt on unknown keys)",
+   "sources": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/results/screens_20261006_v5/summary.json",
+     "sha256": "b11d76a7b93a23b0b4d1167dc7b91d66aeb6b4482fa197728b5c8e3c7b429afa",
+     "rows": 5
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "f05c8aeaddc786b1cd4d8be6cfd9b0a2897da2aa6ba8347c1c2bf049d33910bb",
+   "bytes": 2932
+  },
+  {
+   "id": "experiment1_endpoints",
+   "title": "Endpoint before the v5 re-pin, quoted from the experiment README",
+   "owner": "Kevin",
+   "file": "data/experiment1_endpoints.json",
+   "rows": 1,
+   "fields": [
+    "quote",
+    "pre_v5_endpoint",
+    "models",
+    "readme_version",
+    "note"
+   ],
+   "exposure": "open (spec text)",
+   "sources": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/README.md",
+     "sha256": "90dfbb41f0632ca85b40fce52aa1c2ffec126fc8a99178630089b6c440071267",
+     "rows": 1
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "4d874a4c0eb55be833ae997fec721c64136650bb45b248c5fc2a1d269bf0b37a",
+   "bytes": 356
+  },
+  {
+   "id": "waves",
+   "title": "Battery wave manifests: planned cells, calls per cell, cells in parallel",
+   "owner": "jlcatonjr",
+   "file": "data/waves.json",
+   "rows": 2,
+   "fields": [
+    "wave_id",
+    "expected_cells",
+    "percell",
+    "concurrency",
+    "cell_timeout_s"
+   ],
+   "exposure": "open",
+   "sources": [
+    {
+     "path": "experiments/battery/waves/lean-2026-10.json",
+     "sha256": "f8f56029f79c076595e26ac30e8d7615c39de3efb503f9eb2f8ad5405cf39643",
+     "rows": 1
+    },
+    {
+     "path": "experiments/battery/waves/lean-2026-10-zi-rerun.json",
+     "sha256": "d9a7c7e4ecfbc81e760b8d3ee2eb71c945de505747e8351650ecfce386a39d86",
+     "rows": 1
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "513a9badf4b289df39c7547997034b3423303676187e3b4fa906c94ac9a2bf9f",
+   "bytes": 252
+  },
+  {
+   "id": "models",
+   "title": "Battery model profiles, parsed from openrouter_backend.mjs BATTERY_MODELS",
+   "owner": "jlcatonjr",
+   "file": "data/models.json",
+   "rows": 5,
+   "fields": [
+    "slug",
+    "ppM",
+    "cpM",
+    "jev",
+    "maxTokens"
+   ],
+   "exposure": "open",
+   "sources": [
+    {
+     "path": "experiments/battery/openrouter_backend.mjs",
+     "sha256": "902259a2153a61f8430c3bd9508480de625a7b08c778fb7d0ab1bff3c573d6f1",
+     "rows": 5
+    }
+   ],
+   "extractor": "scripts/extract_sources.py",
+   "note": null,
+   "sha256": "7b9ba408bf98c2c420509584ca99d63524f8210b0657303e721fff48cdf066fa",
+   "bytes": 492
+  }
+ ],
+ "reports": [
+  {
+   "id": "answers",
+   "title": "John's questions",
+   "owner": "jlcatonjr",
+   "file": "reports/answers.md",
+   "datasets": [
+    "battery_cells",
+    "pilot_summary",
+    "screens_v5",
+    "probe_records"
+   ],
+   "metrics": [
+    "percell",
+    "max_rule_share",
+    "latency_pairs",
+    "gemma_runs",
+    "gemma_runs_planned",
+    "qwen_burst_days",
+    "qwen_top5_fail_share",
+    "qwen_top5_att_share",
+    "time_test_name",
+    "gemma_endpoint",
+    "llama_model",
+    "llama_endpoint",
+    "makers_list",
+    "qwen_provider",
+    "small_pairs",
+    "small_above",
+    "small_below",
+    "ts_substrate_ratio",
+    "ts_seed_ratio"
+   ],
+   "sha256": "1da17c194ce9797eec581e6d0c03e6cb2b08d73c23e3455edc059604884b4a11"
+  },
+  {
+   "id": "common",
+   "title": "Shared text: header, how each harness handles a failure, every source, the parity table, tests",
+   "owner": "jlcatonjr",
+   "file": "reports/common.md",
+   "datasets": [
+    "battery_cells",
+    "waves",
+    "pilot_summary",
+    "screens_v5",
+    "probe_records",
+    "battery_v1_calls"
+   ],
+   "metrics": [
+    "percell",
+    "cells_done",
+    "cells_planned"
+   ],
+   "sha256": "c394d0522a891f2f3e7b596504a9ecdb89b29d1493b7ffaf1020b97c59655460"
+  },
+  {
+   "id": "panels",
+   "title": "Verdict cards (with asserts) and the parity matrix",
+   "owner": "jlcatonjr",
+   "file": "reports/panels.json",
+   "datasets": [
+    "battery_cells",
+    "probe_records",
+    "pilot_summary",
+    "screens_v3",
+    "screens_v4",
+    "screens_v5"
+   ],
+   "metrics": [
+    "cells_done",
+    "cof_ratio",
+    "gem_di_rate",
+    "gem_load_p_value",
+    "halts_min_ratio",
+    "llama_fail_ms",
+    "near_zero_count",
+    "nov_rate",
+    "oth_rate",
+    "pilot_models",
+    "pilot_top_share",
+    "probe_fail_median",
+    "probe_parasail_rate",
+    "qwen_cells_hit",
+    "qwen_share",
+    "zi_fail"
+   ],
+   "sha256": "d4063bb7cb332aa7546cfe04a2a5a41af5271ef5dc50e8d4c828a4af9a77fa50"
+  },
+  {
+   "id": "part-a",
+   "title": "Part A \u00b7 jlcatonjr's runs: the battery and the endpoint probe",
+   "owner": "jlcatonjr",
+   "file": "reports/part-a.md",
+   "datasets": [
+    "battery_cells",
+    "battery_v1_calls",
+    "probe_records",
+    "waves",
+    "models"
+   ],
+   "metrics": [
+    "battery_rows",
+    "battery_done",
+    "battery_interrupted",
+    "percell",
+    "repeat_completions",
+    "v1_calls",
+    "probe_calls",
+    "wave_concurrency"
+   ],
+   "sha256": "d6ea1558d3dd285398f3be4b06a872c09db78f84b88bc29d78b6afb654db85aa"
+  },
+  {
+   "id": "part-b",
+   "title": "Part B \u00b7 Kevin's ZI simulations: Experiment 1 screens and pilots",
+   "owner": "Kevin",
+   "file": "reports/part-b.md",
+   "datasets": [
+    "pilot_summary",
+    "screens_v3",
+    "screens_v4",
+    "screens_v5",
+    "experiment1_endpoints"
+   ],
+   "metrics": [
+    "halts_detail",
+    "screen_prompts",
+    "screen_rows"
+   ],
+   "sha256": "80effddd4c3cf3c71140204cc2d3c2fdfe9e8b25b737d3914b9e896120b2ab77"
+  }
+ ],
+ "scripts": [
+  {
+   "id": "explorer.css",
+   "file": "css/explorer.css",
+   "role": "page styles",
+   "sha256": "ecee126ee25893a0a78f63ed94f0100b94f827ed0a67950306a8f040a0538db3"
+  },
+  {
+   "id": "failure-explorer.html",
+   "file": "failure-explorer.html",
+   "role": "the page shell (imports everything above)",
+   "sha256": "5805e04b19cd7d3431a5c8f1356156ac4c2a54acd26ee6ca0da65ba8c1b4d9c5"
+  },
+  {
+   "id": "analysis.js",
+   "file": "js/analysis.js",
+   "role": "every test family and derived table",
+   "sha256": "a6b08bf0ebf40010ba9ecdd5ac7d000070f5d562c1b8ac53aa05da0b4409cdd0"
+  },
+  {
+   "id": "app.js",
+   "file": "js/app.js",
+   "role": "page wiring, tabs, filters",
+   "sha256": "38161392ff2df734bfaeb0a008d2055c21db849181ef2fe8bafcbcb3dedf5186"
+  },
+  {
+   "id": "charts.js",
+   "file": "js/charts.js",
+   "role": "chart components",
+   "sha256": "c1b0c1d49f337618382b87bb4328d9eb7756723038bdd166191b583594397a30"
+  },
+  {
+   "id": "estimate.js",
+   "file": "js/estimate.js",
+   "role": "failed-attempt estimates",
+   "sha256": "6f4f6d80dbbc5cbe0216edda491d200e8149cbac04faa8fd69165a69650b2546"
+  },
+  {
+   "id": "format.js",
+   "file": "js/format.js",
+   "role": "number and date formatting",
+   "sha256": "3ecda5048d88bbc181df76c70a8694e2ea3f03d8da99f9be0aedb0c76fb3da43"
+  },
+  {
+   "id": "load.js",
+   "file": "js/load.js",
+   "role": "fetch index.json and every listed file",
+   "sha256": "f7b53f2a23b4f36b46992485c716f1f999f6e7a8a8cc37039e30e0fc666754ce"
+  },
+  {
+   "id": "metrics.js",
+   "file": "js/metrics.js",
+   "role": "the fixed list of report metrics",
+   "sha256": "9ba66bb429095825037b41c73227fa247dfe8baa7cc6fcd652d61ca752e18ed9"
+  },
+  {
+   "id": "report.js",
+   "file": "js/report.js",
+   "role": "report renderer (placeholders, asserts)",
+   "sha256": "8de76d5c609f2860cc9f1e84589fc4ac38bf07d927f498e1c5a2c9305e3638e7"
+  },
+  {
+   "id": "stats.js",
+   "file": "js/stats.js",
+   "role": "Wilson, chi-square, Holm",
+   "sha256": "3fa819c2422c4b5c2877273a4e2415c070ed865348400b242fd24d9374d722a6"
+  },
+  {
+   "id": "build_index.py",
+   "file": "scripts/build_index.py",
+   "role": "this catalogue",
+   "sha256": "54681bc465f3a12668d5ee149a8b52400eb67cd3586771200ecb3ffd2664710b"
+  },
+  {
+   "id": "bundle.py",
+   "file": "scripts/bundle.py",
+   "role": "single-file offline bundle",
+   "sha256": "17136ed2c41c545d91cb56afff9c6e52bbd1dd056d6875e9efe4c1053056a180"
+  },
+  {
+   "id": "extract_sources.py",
+   "file": "scripts/extract_sources.py",
+   "role": "extraction from sources (needs Jim's machine)",
+   "sha256": "2f39f54fd7ba47b85dad6885d230d29527752c6b87a2a982014d05af4eb4e925"
+  }
+ ]
+}

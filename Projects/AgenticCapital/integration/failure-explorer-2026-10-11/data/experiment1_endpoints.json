@@ -1,0 +1,1 @@
+{"quote":"moves the open-weights models from DeepInfra (gemma-3-27b to Parasail's fp8 endpoint, llama-3.3-70b-instruct to AkashML's fp8 endpoint)","pre_v5_endpoint":"DeepInfra","models":["gemma-3-27b","llama-3.3-70b-instruct"],"readme_version":15,"note":"Screens v3 and v4 record no endpoint; this README sentence names the endpoint before the v5 re-pin."}

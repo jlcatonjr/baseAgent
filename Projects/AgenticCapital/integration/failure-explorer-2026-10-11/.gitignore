@@ -1,0 +1,3 @@
+# derived files (regenerate: scripts/bundle.py; tests/explorer_e2e.mjs)
+failure-explorer.bundle.html
+tests/e2e-report*.json
