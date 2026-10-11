@@ -29,6 +29,7 @@ https://claude.ai/artifact/N7TKdrLr7o8BVdUK8JxvqE.
 | `css/explorer.css`, `failure-explorer.html` | styles; the page shell | authored |
 | `scripts/` | `extract_sources.py` (needs the sources, on Jim's machine), `build_index.py`, `bundle.py` | authored (UTILITY) |
 | `tests/` | `analysis_parity.mjs`, `explorer_e2e.mjs`, `fixtures/scipy_expected.json.gz` | authored |
+| `note-to-john.md` | the email to John Schuler answering his questions, with references (audited 11 October) | authored |
 | `failure-explorer.bundle.html`, `tests/e2e-report*.json` | derived; gitignored | `bundle.py`; the e2e harness |
 
 The page computes every number in the browser, with `js/analysis.js` and `js/metrics.js`, from `data/`. Reports

@@ -36,7 +36,7 @@ metrics: [percell, max_rule_share, latency_pairs, gemma_runs, gemma_runs_planned
 
 ::: q5
 ### What follows for the statistics
-[b] John's condition for ignoring incomplete runs is that failure be independent of prompt and design cell (Experiment 1). In Experiment 1 the retry-and-resume design completes runs while the endpoint stays up; the remaining risk is at the level of design cells (Experiment 1): a halted endpoint or a withdrawn model, correlated with the model and with time. The specification's rule not to analyse those design cells (Experiment 1) confirmatorily handles it.
+[b] John's condition for ignoring incomplete runs is that failure be independent of prompt and design cell (Experiment 1). In Experiment 1 the retry-and-resume design completes runs while the endpoint stays up; the remaining risk is at the level of design cells (Experiment 1): a halted endpoint or a withdrawn model, correlated with the model and with time. The specification's rule not to analyse those design cells (Experiment 1) confirmatorily handles missing runs, but by changing the estimand to the models that finished, not by establishing independence. Two parts of your condition remain untested: that a retry is unrelated to the reply it replaced, and that runs are exchangeable across time (runs that hit the same outage are not independent).
 
 [b] Three checks need the pilots' journals, on call accounting only: (1) the latency distribution of failed attempts, to separate refusals from timeouts; (2) whether failed attempts cluster by period or prompt length within a run, holding the hour fixed; (3) whether a reply obtained on a retry differs in length or usability from a first-attempt reply.
 
