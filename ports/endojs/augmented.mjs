@@ -4,6 +4,7 @@
 // like the compiled ports. Zero-spend under a stub host; a real ModelBackend drives the paid battery.
 //
 // Usage: node ports/endojs/augmented.mjs --seam <schelling|sugarscape|zi|dga> [--seed 42] [--steps 40] [--augmented]
+import { readSync } from "node:fs";
 import * as augmented from "./core/augmented.mjs";
 import { SchellingModel } from "./models/schelling.mjs";
 import { SugarscapeModel, gini } from "./models/sugarscape.mjs";
@@ -16,7 +17,7 @@ const seed = +flag("seed", 42);
 const steps = +flag("steps", 40);
 const fin = (v) => (Number.isFinite(v) ? v : 0);            // non-finite (zero-trade mean) -> 0
 
-augmented.set(true);   // arm the stdio decision seam
+augmented.set(true, readSync);   // arm the stdio decision seam, granting it the stdin reader
 
 if (seam === "schelling") {
   const m = new SchellingModel({ seed });

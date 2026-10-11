@@ -438,6 +438,7 @@ function liveNativeEngine(p, lang, model, label) {
   const queue = [];            // frames received but not yet shown
   let shown = null;            // last raw frame handed to the loop
   let emaUs = null;            // EMA of dt_us for a stable ticks/sec readout
+  let openTimer = null;        // the pending reset's pre-open (reachability) timeout
   // fmt() formats a raw NDJSON frame into a render delta and folds in the timing readouts — PURE (no
   // side effect), so it is safe to call for a peek. The EMA is updated only when a frame is CONSUMED.
   const fmt = (f) => {
@@ -462,7 +463,8 @@ function liveNativeEngine(p, lang, model, label) {
         // REACHABILITY vs SLOW-START are different: a connection that never opens = backend down (reject
         // fast); a connection that opened but is slow to emit meta = the process is just starting (e.g.
         // Julia's JIT — wait, don't reject). So only the pre-open timeout rejects.
-        const to = setTimeout(() => { if (!opened) { finish(); settle(reject, new Error(
+        clearTimeout(openTimer);
+        const to = openTimer = setTimeout(() => { if (!opened) { finish(); settle(reject, new Error(
           `live backend not reachable on this origin — start it with:  node viz/live-server.mjs  and open the viz from it (http://localhost:8777/viz/), not a file:// page`)); } }, 5000);
         src = new EventSource("/live?" + q.toString());
         src.onopen = () => { opened = true; clearTimeout(to); };                          // backend reachable
@@ -506,7 +508,9 @@ function liveNativeEngine(p, lang, model, label) {
     },
     // Close the stream (and, via the backend's req-close handler, kill the native process) when this
     // engine is discarded — otherwise switching model/language/params would orphan running processes.
-    dispose() { if (src) { try { src.close(); } catch { /* ignore */ } src = null; } },
+    // Also cancel the pre-open timer: left armed, it fired 5s after a quick switch and rejected this
+    // discarded engine's reset with a false "backend not reachable".
+    dispose() { clearTimeout(openTimer); openTimer = null; if (src) { try { src.close(); } catch { /* ignore */ } src = null; } },
   };
 }
 // Trace-replay engine: renders a PREBUILT `baseagent-trace/v1` document from another language port
@@ -1071,7 +1075,13 @@ function render(delta) {
   $("tick").textContent = "t = " + delta.t;
   if (!$("schelling-panel").hidden) $("sch-period").textContent = delta.t;   // "Round 2" period readout
 }
+// reset() is async (wasm fetch, native stream start) and re-entered on every model/language/param change,
+// e.g. a model switch immediately followed by a language switch. Each call takes a generation number; a
+// superseded call must not touch the shared engine/err state after its await, or its late rejection nulls
+// the CURRENT engine (the play loop then fails on null.advance()) and shows a stale error.
+let resetGen = 0;
 async function reset() {
+  const gen = ++resetGen;
   stop(); $("err").textContent = "";
   const spec = currentSpec();
   const params = { seed: $("seed").value, param: $("param").value,
@@ -1089,13 +1099,16 @@ async function reset() {
   spotlight = null;   // drop any legend-hover filter so it can't leak into the next model/language
   curCells = []; curAgents = []; curMap = new Map();   // never inherit the previous engine's cells/markers
 
+  const mine = engine;
   try {
-    await engine.reset();   // async for the WASM-component engines (fetch + instantiate); instant for the JS engines
+    await mine.reset();   // async for the WASM-component engines (fetch + instantiate); instant for the JS engines
   } catch (err) {
+    if (gen !== resetGen) return;   // superseded: a newer reset owns the engine now
     $("err").textContent = "load failed: " + err.message +
       " — for a wasm column, build the artifacts (wasm/scripts/build-*.sh) and serve from the repo root.";
     engine = null; return;
   }
+  if (gen !== resetGen) return;   // superseded while loading: don't render this engine over the newer one
   // Re-read meta AFTER the load: a trace-replay engine only knows its grid/legend once the JSON is
   // fetched, so its first (pre-fetch) meta reported no grid. Without this, trace-backed spatial models
   // (sugarscape/schelling) stay mis-classified as non-spatial and never render — the "no updates on
@@ -1125,6 +1138,7 @@ function refreshMs() {
   return f >= 1 ? Infinity : f === 0 ? 0 : Math.round(LONGEST_REFRESH_MS * f * f);
 }
 function advanceOnce() {                     // advance + record ONE tick; render happens once per frame
+  if (!engine) return null;                  // no loaded engine (load failed / mid-reset): end the loop cleanly
   try { const delta = engine.advance(); if (delta && delta.stall) return delta; record(delta); return delta; }
   catch (err) { $("err").textContent = "step failed: " + err.message; return null; }
 }
