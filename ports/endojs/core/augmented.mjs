@@ -3,10 +3,16 @@
 // each discrete choice is mediated by a host (stdout "ASK <n>" / stdin "<idx>"), fail-closed to the rule
 // on any error. Inert otherwise. PARITY: the caller draws its rule pick first, then passes it here; this
 // helper draws NO rng, so an all-fallback augmented run is byte-identical to the deterministic run.
-import { readSync } from "node:fs";
-
+// No static `import "node:fs"`: the browser viewer (viz/) imports every model, hence this module, and a
+// browser cannot resolve node: specifiers. The stdin reader is granted explicitly by the Node entry that
+// arms the seam (ports/endojs/augmented.mjs) — the seam holds no fs authority unless handed one.
 let ON = false;
-export function set(on) { ON = on; }
+let readSync = null;
+export function set(on, reader) {
+  if (on && typeof reader !== "function") throw new TypeError("augmented.set(true, readSync): a stdin reader is required to arm the seam");
+  ON = on;
+  if (on) readSync = reader;
+}
 export function on() { return ON; }
 
 // Synchronous single-line read from fd 0 (the host writes one "<idx>\n" per ASK). Blocking pipe read;
