@@ -27,10 +27,10 @@ Pilots: 99.8% of 2,518 failed attempts were on two endpoints: llama-3.3-70b at A
 3. Did failures depend on the model, or only on the network?
 
 They are consistent with the endpoint (model plus provider) rather than my network. Model and provider are confounded in both parts.
-- There is no sign of a fault shared by all models. In the 10-minute windows where qwen failed, the other battery models failed at 0.45× their rate in other windows (33 failures in 1.16 million calls).
+- qwen's bursts show no sign of a fault shared by all models. In the 10-minute windows where qwen failed, the other battery models failed at 0.45× their rate in other windows (33 failures in 1.16 million calls). The other models' own rare failures may still be shared outages, at my network or at OpenRouter.
 - gemma failed at the same rate with 4 runs in parallel and with 1 (9.3% and 9.5%). That is consistent with a provider-side limit not driven by our load. My probe, on one day with my key, got HTTP 429 at Parasail on 40 of 250 calls, against 0 of 120 elsewhere.
 - Unusable replies do depend on the call: on the model, the prompt type, the seed and the provider. For example, llama-3.1-8b at Novita was truncated on 98.8% of calls in three prompt types, against 2.3% at other providers on the same prompt types.
-- For infrastructure failures within the same 10-minute window, prompt content and seed give χ²/df of 3.1 and 3.3. That is small beside the time effect, and it can't be separated from cell-level clustering. Battery failures are timed only by their cell's midpoint.
+- For infrastructure failures within the same 10-minute window, the simulation the prompt describes and the seed give χ²/df of 3.1 and 3.3. That is small beside the time effect, and it can't be separated from cell-level clustering. Battery failures are timed only by their cell's midpoint.
 
 4. What this means for the statistics
 

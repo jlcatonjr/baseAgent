@@ -1,7 +1,7 @@
 {
  "schema": "failure-explorer-index/1",
- "generated": "2026-10-11T22:34:20+00:00",
- "repo_head": "ce3ded9b5ac1bfc2ca6e18a226b4cc652201b313",
+ "generated": "2026-10-11T22:45:33+00:00",
+ "repo_head": "119dfc56a9ccbde84187be37ef1be154e5f24c75",
  "extracted_at_head": "ce3ded9b5ac1bfc2ca6e18a226b4cc652201b313",
  "regenerate": {
   "extract": "python3 scripts/extract_sources.py   # needs the sources (Jim's machine); then runs build_index",
@@ -411,7 +411,7 @@
     "ts_substrate_ratio",
     "ts_seed_ratio"
    ],
-   "sha256": "1da17c194ce9797eec581e6d0c03e6cb2b08d73c23e3455edc059604884b4a11"
+   "sha256": "ffede2cc47b4a9ee043de395dd9eda9cfbde6e04975162e7031d82ed07caf9e8"
   },
   {
    "id": "common",
