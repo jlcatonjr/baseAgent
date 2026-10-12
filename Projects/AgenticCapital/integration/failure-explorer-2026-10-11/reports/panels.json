@@ -254,7 +254,7 @@
     "h": "Fast failures",
     "num": "{{llama_fail_ms|ms}}",
     "unit": "vs {{llama_ok_ms|ms}} answered ({{llama_model}})",
-    "text": "Median failed attempts returned faster than answers: {{latency_pairs}}. That points to refusals rather than timeouts; medians cannot exclude a tail of timeouts.",
+    "text": "Median failed attempts returned faster than answers: {{latency_pairs}}. That points to refusals rather than timeouts (the limit is 60 s; replies are capped at 8 tokens, so a timeout could not select by reply length). Medians cannot exclude a tail of timeouts.",
     "src": "Failure latency · pilot medians",
     "asserts": [
      {
