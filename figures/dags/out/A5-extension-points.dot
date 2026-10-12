@@ -3,6 +3,9 @@ digraph "A5-extension-points" {
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_exp1" { label="Experiment 1" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "experiment1.sim.ac_sim02:Exp1Decision" [label="Exp1Decision\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:248"];
+    "experiment1.sim.ac_sim02:Exp1LLMTrader" [label="Exp1LLMTrader\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:266"];
+    "experiment1.sim.ac_sim02:Exp1LLMTraderU" [label="Exp1LLMTraderU\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:295"];
     "experiment1.sim.ac_sim:Trader" [label="Trader\nexperiment1.sim.ac_sim" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:213"];
   }
   subgraph "cluster_harness" { label="Experiment runners and checks" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
@@ -24,8 +27,8 @@ digraph "A5-extension-points" {
     "models.cda.information:ScheduleView" [label="ScheduleView\nmodels.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:192"];
     "models.cda.information:ShoutView" [label="ShoutView\nmodels.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:160"];
     "models.cda.information:TradeCountView" [label="TradeCountView\nmodels.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:282"];
-    "models.cda.model:CDAMarketModel" [label="CDAMarketModel\nmodels.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:94"];
-    "models.cda.model:CDATrace" [label="CDATrace\nmodels.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:81"];
+    "models.cda.model:CDAMarketModel" [label="CDAMarketModel\nmodels.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:101"];
+    "models.cda.model:CDATrace" [label="CDATrace\nmodels.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:88"];
     "models.cda.strategies:CDATrader" [label="CDATrader\nmodels.cda.strategies" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/strategies.py:71"];
     "models.schelling:LLMSchellingAgent" [label="LLMSchellingAgent\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:190"];
     "models.schelling:NeighbourCensus" [label="NeighbourCensus\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:69"];
@@ -63,6 +66,9 @@ digraph "A5-extension-points" {
   "augment.manager:ModelAccess" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.scheduler:RandomActivation" -> "baseagent.scheduler:Scheduler" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.scheduler:SimultaneousActivation" -> "baseagent.scheduler:Scheduler" [style=solid color="#4a3aa7" arrowhead=empty];
+  "experiment1.sim.ac_sim02:Exp1Decision" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
+  "experiment1.sim.ac_sim02:Exp1LLMTrader" -> "models.zi_traders:LLMTrader" [style=solid color="#4a3aa7" arrowhead=empty];
+  "experiment1.sim.ac_sim02:Exp1LLMTraderU" -> "experiment1.sim.ac_sim02:Exp1LLMTrader" [style=solid color="#4a3aa7" arrowhead=empty];
   "experiment1.sim.ac_sim:Trader" -> "models.zi_traders:ZITrader" [style=solid color="#4a3aa7" arrowhead=empty];
   "experiments.harness.wasm_cda_draw_parity:JSStreamsCDAModel" -> "models.cda.model:CDAMarketModel" [style=solid color="#4a3aa7" arrowhead=empty];
   "models.axtell_firms:AxtellAgent" -> "baseagent.agent:Agent" [style=solid color="#4a3aa7" arrowhead=empty];

@@ -3,8 +3,8 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "80825ba08188f899dad940496b6dd4480d1b54cca2ca514984064bc1e3b15756",
-   "edges": 42,
+   "dot_sha256": "942f3cb86c03941f5c21802eaac45f3d7f9eb7f70464d8a051ed57ba66f4632f",
+   "edges": 44,
    "errors": [],
    "level": "architecture",
    "nodes": 17,
@@ -24,6 +24,7 @@
      "Projects/AgenticCapital/experiment1/analysis/simengine.py",
      "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
      "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
      "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
      "Projects/AgenticCapital/experiment1/sim/make_golden.py",
      "Projects/AgenticCapital/experiment1/sim/prompts.py",
@@ -95,6 +96,8 @@
      "experiments/harness/cda_parity_check.py",
      "experiments/harness/cda_v15_conformance.py",
      "experiments/harness/check_snapshot_drift.py",
+     "experiments/harness/exp1_replay_oracle.py",
+     "experiments/harness/exp1_trace_export.py",
      "experiments/harness/k10_haiku_t0_check.py",
      "experiments/harness/k11_gemma_preflight.py",
      "experiments/harness/k11_gemma_preflight_retry.py",
@@ -107,6 +110,7 @@
      "experiments/harness/runner.py",
      "experiments/harness/spec.py",
      "experiments/harness/t25_custody_equivalence.py",
+     "experiments/harness/t31_driver_acceptance.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -141,13 +145,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "ee34fe102611cd35066e18f663645911e41b2a4d666363b2d473a1e180416fe1",
+    "inputs_sha256": "a17810049ad83172aecf33b2b47435fa4c58b93d9f29c570f8edf3ab22e6f3e4",
     "kind": "extracted"
    },
-   "sha256": "7cfe1464fd6da1998422bbab833f2c4d2edc6a63778c95985080fca0bf1634ed",
+   "sha256": "dc888ff6d2998ff4a26addb868266f3287002797876dccf859027c6ce9edfc6a",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "ba25566ef8a50892b38217002cc53b46d8cc830070dd8862ef866b352a6f6e55",
+   "svg_sha256": "9317056d65a33b6ea24e2e534ca93335bf8cee8c7cc64254adc65fd065cca9c7",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -251,13 +255,13 @@
    "warnings": []
   },
   "A5-extension-points": {
-   "depth": 3,
+   "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "1f94520e99788ec08e594897ed6659eb5f73c87a6c3a96b69a8a854bfd96e2b2",
-   "edges": 41,
+   "dot_sha256": "5d67e6a6172aa2ac0295a8bb76ed63002e50e039d2414966f8477ee6ae05e031",
+   "edges": 44,
    "errors": [],
    "level": "architecture",
-   "nodes": 46,
+   "nodes": 49,
    "provenance": {
     "findings": [],
     "generator": "figures/dags/extract/classes.py",
@@ -274,6 +278,7 @@
      "Projects/AgenticCapital/experiment1/analysis/simengine.py",
      "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
      "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
      "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
      "Projects/AgenticCapital/experiment1/sim/make_golden.py",
      "Projects/AgenticCapital/experiment1/sim/prompts.py",
@@ -345,6 +350,8 @@
      "experiments/harness/cda_parity_check.py",
      "experiments/harness/cda_v15_conformance.py",
      "experiments/harness/check_snapshot_drift.py",
+     "experiments/harness/exp1_replay_oracle.py",
+     "experiments/harness/exp1_trace_export.py",
      "experiments/harness/k10_haiku_t0_check.py",
      "experiments/harness/k11_gemma_preflight.py",
      "experiments/harness/k11_gemma_preflight_retry.py",
@@ -357,6 +364,7 @@
      "experiments/harness/runner.py",
      "experiments/harness/spec.py",
      "experiments/harness/t25_custody_equivalence.py",
+     "experiments/harness/t31_driver_acceptance.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -391,16 +399,16 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "026f0069ad4e026790a6104190bfb6d3360244df23e65c9ccefa8f20b7c8827d",
+    "inputs_sha256": "f71b05faa8dc10e1460479ee812e2548ea017c7b5a446f21a28a122e818ee13f",
     "kind": "extracted"
    },
-   "sha256": "a4a9e76b0f304e93bb8438e4874e257e7265fea4b2723e485fb1320d280b3168",
+   "sha256": "c7b0540ddecd3c814408db255e3f20d46a7bc805a8f8fcbfe9bee6bc955412b5",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
-   "svg_sha256": "875c978eaeacc9eb65832dd782bec71731a74d44d89f1efdd60a4aa1ba1a7cff",
+   "svg_sha256": "5bbe9bd6da0bce3169acf1a495cc1121a5d4d807c5e937f06f264fb76864ff0c",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
    "warnings": [
-    "46 nodes exceeds the size budget of 45; consider splitting by level"
+    "49 nodes exceeds the size budget of 45; consider splitting by level"
    ]
   },
   "A6-plain-vs-augmented": {
@@ -528,7 +536,7 @@
   "M-CDA-calls": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "734ac189ba74f9c74b157754f29752047d55cc637902828402e5d8084245b52c",
+   "dot_sha256": "3e15359a2dbdfa2212d13c2837d755191a455809f7dcabdc89a2ac54b7e07fa9",
    "edges": 15,
    "errors": [],
    "level": "model",
@@ -568,20 +576,20 @@
      "models/cda/strategies.py",
      "models/zi_traders.py"
     ],
-    "inputs_sha256": "0461395144b4ab8be894b4ffa7e07b0c419d510c939b3fd3e9d9c1f1055ce0c2",
+    "inputs_sha256": "6793c84c2194bb5de0adbd903ab15c49b189f7ec8cc5bd64741410bf1f9af8bf",
     "kind": "extracted"
    },
-   "sha256": "1e3ba07df8c1a69269b23c1f7075ca3df1f9b96cc0700534fbb0b4c02bbaf65b",
+   "sha256": "8f04d101d89778fd49a22ff8a06cd202f6b05ed576b0c1b07029f7e0e51d56d7",
    "source": "figures/dags/out/extracted/M-CDA-calls.json",
    "status": "ok",
-   "svg_sha256": "ad73e5c558a499a239eae5890dcee8d541d97f8bf7da9d1f70ce495f98293f6d",
+   "svg_sha256": "ff37962a7c883951a1231311a0fbe45787dd0245f98c0a94e7c565bf99c51f93",
    "title": "M-CDA-calls \u00b7 CDA package (models/cda): runtime calls (extracted by profiling)",
    "warnings": []
   },
   "M-CDA-information": {
    "depth": 5,
    "disclosed_exceptions": 0,
-   "dot_sha256": "5cb033d09fea4bd1268d51029ae6bfb551ded80f2fdb908caa8d4c5f5e227082",
+   "dot_sha256": "c11c98957e3f1b05d4c725772e4fa54bec51c8902deff6378119cc2d6d118fe1",
    "edges": 25,
    "errors": [],
    "level": "model",
@@ -590,19 +598,19 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "0c975a8afd34646db66132754e3b09dc8abee8886a9f1a85b105cc1b36460a8a",
+   "sha256": "959c157db995c8bee7ce9900c0e6626c8ec159ff699fec7da37db38ebd04fd4d",
    "source": "figures/dags/specs/M-CDA-information.json",
    "status": "ok",
-   "svg_sha256": "fa58a9ba8f3124df87fa34dbf0f711c5d709a591d6f98f977d448c27e01e4d9b",
+   "svg_sha256": "705d0aae173f252ce44ebbe7e881627b84176f3ab331f804827dfc993a07e03e",
    "title": "M-CDA-information \u00b7 Information as capabilities in the CDA package (curated)",
    "warnings": [
-    "one citation supports several edges: {'models/cda/model.py:230-232': ['own->endow', 'hist->endow', 'sched->endow', 'shout->endow', 'quote->endow', 'rules->endow', 'book->endow', 'flags->endow', 'count->endow']}"
+    "one citation supports several edges: {'models/cda/model.py:247-249': ['own->endow', 'hist->endow', 'sched->endow', 'shout->endow', 'quote->endow', 'rules->endow', 'book->endow', 'flags->endow', 'count->endow']}"
    ]
   },
   "M-CDA-period": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "5f45489bc0c93a4dec5e5b516c18ccd77e82f16b067d1d763374001d9ef1cdea",
+   "dot_sha256": "a826a61cbadbf029fdffa294a153463e03412a378d8270b2f27c9c41496bb0aa",
    "edges": 8,
    "errors": [],
    "level": "model",
@@ -611,13 +619,13 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "978eb4e2fbf6cf726d5cf16a52ec99ad2bdd6ebe079a2092c747513d3c0ca10c",
+   "sha256": "7e3c4a532cb1848a00c7d6642764aa88c66001d5842eef691dc5abed7a787cf7",
    "source": "figures/dags/specs/M-CDA-period.json",
    "status": "ok",
-   "svg_sha256": "d2c975fec8b96f2e3b9496c0a1f6253ac295be8f8b40c7336e2dc81f6a383b43",
+   "svg_sha256": "5f65a165478fb65d453833f7acd9c4de9ebbf6b3cd50fb902d48c0b053ae7210",
    "title": "M-CDA-period \u00b7 One period of the CDA package (curated)",
    "warnings": [
-    "one citation supports several edges: {'models/cda/model.py:256': ['harness->wealth', 'kevin->wealth', 'call->wealth']}"
+    "one citation supports several edges: {'models/cda/model.py:273': ['harness->wealth', 'kevin->wealth', 'call->wealth']}"
    ]
   },
   "M-EXP1-calls": {

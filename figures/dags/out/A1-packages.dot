@@ -4,7 +4,7 @@ digraph "A1-packages" {
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_exp1" { label="Experiment 1 (Projects/AgenticCapital/experiment1)" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "experiment1.analysis" [label="Experiment 1 analysis\n(11 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analysis.py:"];
-    "experiment1.sim" [label="Experiment 1 sim\n(6 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:"];
+    "experiment1.sim" [label="Experiment 1 sim\n(7 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:"];
   }
   subgraph "cluster_hosted" { label="Hosted experiment code" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "experiments.agenticcapital_production" [label="production layer\n(experiments/agenticcapital_production)\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/__init__.py:"];
@@ -12,7 +12,7 @@ digraph "A1-packages" {
   subgraph "cluster_harness" { label="Experiment runners and checks" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "experiments.battery" [label="experiments/battery (py)\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/battery/_keys.py:"];
     "experiments.dga" [label="experiments/dga_experiments\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/dga_experiments.py:"];
-    "experiments.harness" [label="experiments/harness\n(24 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/harness/__init__.py:"];
+    "experiments.harness" [label="experiments/harness\n(27 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/harness/__init__.py:"];
   }
   subgraph "cluster_serving" { label="Serving plane" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "serve" [label="serve\n(11 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="serve/__init__.py:"];
@@ -63,9 +63,11 @@ digraph "A1-packages" {
   "baseagent.checks" -> "augment.backends" [style=dotted color="#8a8984" arrowhead=normal label="4"];
   "baseagent.checks" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
   "experiment1.analysis" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="2"];
-  "experiment1.sim" -> "augment" [style=solid color="#52514e" arrowhead=normal label="1"];
-  "experiment1.sim" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="5"];
-  "experiment1.sim" -> "models.zi_traders" [style=solid color="#52514e" arrowhead=normal label="1"];
+  "experiment1.sim" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];
+  "experiment1.sim" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="2"];
+  "experiment1.sim" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="9"];
+  "experiment1.sim" -> "models.cda" [style=solid color="#52514e" arrowhead=normal label="3"];
+  "experiment1.sim" -> "models.zi_traders" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiments.agenticcapital_production" -> "augment" [style=solid color="#52514e" arrowhead=normal label="4"];
   "experiments.agenticcapital_production" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="10"];
   "experiments.battery" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];
@@ -77,7 +79,7 @@ digraph "A1-packages" {
   "experiments.harness" -> "augment" [style=solid color="#52514e" arrowhead=normal label="3"];
   "experiments.harness" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="8"];
   "experiments.harness" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="1"];
-  "experiments.harness" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="7"];
+  "experiments.harness" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="9"];
   "experiments.harness" -> "models.axtell_firms" [style=dotted color="#8a8984" arrowhead=normal label="1"];
   "experiments.harness" -> "models.cda" [style=solid color="#52514e" arrowhead=normal label="4"];
   "experiments.harness" -> "models.schelling" [style=dotted color="#8a8984" arrowhead=normal label="1"];

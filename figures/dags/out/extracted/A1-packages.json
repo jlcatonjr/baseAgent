@@ -113,9 +113,21 @@
     }
    ],
    "from": "experiment1.sim",
-   "label": "1",
+   "label": "2",
    "rel": "imports",
    "to": "augment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "69",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "from": "experiment1.sim",
+   "label": "2",
+   "rel": "imports",
+   "to": "baseagent"
   },
   {
    "evidence": [
@@ -125,9 +137,21 @@
     }
    ],
    "from": "experiment1.sim",
-   "label": "5",
+   "label": "9",
    "rel": "imports",
    "to": "experiments.agenticcapital_production"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "72",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "from": "experiment1.sim",
+   "label": "3",
+   "rel": "imports",
+   "to": "models.cda"
   },
   {
    "evidence": [
@@ -137,7 +161,7 @@
     }
    ],
    "from": "experiment1.sim",
-   "label": "1",
+   "label": "2",
    "rel": "imports",
    "to": "models.zi_traders"
   },
@@ -281,7 +305,7 @@
     }
    ],
    "from": "experiments.harness",
-   "label": "7",
+   "label": "9",
    "rel": "imports",
    "to": "experiments.agenticcapital_production"
   },
@@ -631,7 +655,7 @@
    ],
    "id": "experiment1.sim",
    "kind": "package",
-   "label": "Experiment 1 sim\n(6 modules)"
+   "label": "Experiment 1 sim\n(7 modules)"
   },
   {
    "cluster": "hosted",
@@ -675,7 +699,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(24 modules)"
+   "label": "experiments/harness\n(27 modules)"
   },
   {
    "cluster": "models",
@@ -774,6 +798,7 @@
    "Projects/AgenticCapital/experiment1/analysis/simengine.py",
    "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
    "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
    "Projects/AgenticCapital/experiment1/sim/make_golden.py",
    "Projects/AgenticCapital/experiment1/sim/prompts.py",
@@ -845,6 +870,8 @@
    "experiments/harness/cda_parity_check.py",
    "experiments/harness/cda_v15_conformance.py",
    "experiments/harness/check_snapshot_drift.py",
+   "experiments/harness/exp1_replay_oracle.py",
+   "experiments/harness/exp1_trace_export.py",
    "experiments/harness/k10_haiku_t0_check.py",
    "experiments/harness/k11_gemma_preflight.py",
    "experiments/harness/k11_gemma_preflight_retry.py",
@@ -857,6 +884,7 @@
    "experiments/harness/runner.py",
    "experiments/harness/spec.py",
    "experiments/harness/t25_custody_equivalence.py",
+   "experiments/harness/t31_driver_acceptance.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
    "experiments/harness/wasm_cda_side_by_side.py",
@@ -891,7 +919,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "ee34fe102611cd35066e18f663645911e41b2a4d666363b2d473a1e180416fe1",
+  "inputs_sha256": "a17810049ad83172aecf33b2b47435fa4c58b93d9f29c570f8edf3ab22e6f3e4",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
