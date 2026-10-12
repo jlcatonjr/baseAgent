@@ -3,11 +3,15 @@ id: part-b
 title: Part B · Kevin's ZI simulations: Experiment 1 screens and pilots
 owner: Kevin
 datasets: [pilot_summary, screens_v3, screens_v4, screens_v5, experiment1_endpoints]
-metrics: [halts_detail, screen_prompts, screen_rows]
+metrics: [pilot_as_of, halts_detail, screen_prompts, screen_rows]
 ---
 
 ::: intro
 Run by Kevin Vallier (GitHub: selfreferencing) on his OpenRouter key: the reliability screens at harness-a12-v3, v4 and v5 (5–6 Oct) and the planning pilots (9–10 Oct) of the zero-intelligence versus LLM trader experiment. Call accounting only: the pilots' journals stay on Kevin's machine, and no reply, price, trade or market outcome was read to build this page. Every panel is fixed: the records are per-model and per-segment totals, too coarse for Part A's filters.
+:::
+
+::: asof
+**Pilot call accounting as of {{pilot_as_of}}** (Kevin's `summary.json` on the v3.6 branch). gemma's retry of 11 October ran after this snapshot and is not yet in this data; the page will take it in when Kevin's record is pushed.
 :::
 
 ::: b1-sub

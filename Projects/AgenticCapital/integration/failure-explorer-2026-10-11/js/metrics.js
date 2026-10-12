@@ -68,7 +68,7 @@ export function metrics(D) {
     // Kevin's pilots
     pilot_models: PM.length, pilot_total_fail: totB, pilot_top_fail: sum(topB, m => m.failures), pilot_top_share: sum(topB, m => m.failures) / totB,
     pilot_top_list: topB.map(m => `${m.model} at ${m.endpoint} (${fmtPct(m.failures / m.settled)} of its attempts)`).join(" and "),
-    pilot_start: utcIso(D.pilot.started_utc), gemma_finish: utcIso(gem.finished_utc), llama_finish: utcIso(lla.finished_utc),
+    pilot_as_of: D.pilot.as_of, pilot_start: utcIso(D.pilot.started_utc), gemma_finish: utcIso(gem.finished_utc), llama_finish: utcIso(lla.finished_utc),
     halts_obs: halts.map(t => fmtInt(t.observed)).join(" and "), halts_exp: halts.map(t => t.expected.toFixed(1)).join(" and "),
     halts_models: halts.map(t => t.model).join(", "), halts_ratios: halts.map(t => `${t.ratio}×`).join(" and "),
     halts_shares: halts.map(t => fmtPct(t.share_in_halts)).join(" and "), halts_min_ratio: Math.min(...halts.map(t => t.ratio || 0)),

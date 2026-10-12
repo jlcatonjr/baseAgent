@@ -2,7 +2,7 @@
 
 # Failure explorer index
 
-Generated 2026-10-11T22:45:33+00:00 at repository 119dfc56a9; data extracted at ce3ded9b5a.
+Generated 2026-10-12T08:41:31+00:00 at repository 9d5fc2ed8a; data extracted at ce3ded9b5a.
 
 ## Datasets
 
@@ -27,7 +27,7 @@ Generated 2026-10-11T22:45:33+00:00 at repository 119dfc56a9; data extracted at 
 | common | jlcatonjr | `reports/common.md` | battery_cells, waves, pilot_summary, screens_v5, probe_records, battery_v1_calls | 3 |
 | panels | jlcatonjr | `reports/panels.json` | battery_cells, probe_records, pilot_summary, screens_v3, screens_v4, screens_v5 | 16 |
 | part-a | jlcatonjr | `reports/part-a.md` | battery_cells, battery_v1_calls, probe_records, waves, models | 8 |
-| part-b | Kevin | `reports/part-b.md` | pilot_summary, screens_v3, screens_v4, screens_v5, experiment1_endpoints | 3 |
+| part-b | Kevin | `reports/part-b.md` | pilot_summary, screens_v3, screens_v4, screens_v5, experiment1_endpoints | 4 |
 
 ## Scripts
 

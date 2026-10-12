@@ -1,7 +1,7 @@
 {
  "schema": "failure-explorer-index/1",
- "generated": "2026-10-11T22:45:33+00:00",
- "repo_head": "119dfc56a9ccbde84187be37ef1be154e5f24c75",
+ "generated": "2026-10-12T08:41:31+00:00",
+ "repo_head": "9d5fc2ed8a4d0872ff857c388c596fc4639c3af5",
  "extracted_at_head": "ce3ded9b5ac1bfc2ca6e18a226b4cc652201b313",
  "regenerate": {
   "extract": "python3 scripts/extract_sources.py   # needs the sources (Jim's machine); then runs build_index",
@@ -411,7 +411,7 @@
     "ts_substrate_ratio",
     "ts_seed_ratio"
    ],
-   "sha256": "ffede2cc47b4a9ee043de395dd9eda9cfbde6e04975162e7031d82ed07caf9e8"
+   "sha256": "b35930b36385484dc8db66df529d2bf9b94e9e3feaff527eaa138277e46e336c"
   },
   {
    "id": "common",
@@ -464,7 +464,7 @@
     "qwen_share",
     "zi_fail"
    ],
-   "sha256": "d4063bb7cb332aa7546cfe04a2a5a41af5271ef5dc50e8d4c828a4af9a77fa50"
+   "sha256": "95e9f353da3345ded3f0121620b3e6504fb7b185007ab0b054ee39b64164f3f0"
   },
   {
    "id": "part-a",
@@ -503,11 +503,12 @@
     "experiment1_endpoints"
    ],
    "metrics": [
+    "pilot_as_of",
     "halts_detail",
     "screen_prompts",
     "screen_rows"
    ],
-   "sha256": "80effddd4c3cf3c71140204cc2d3c2fdfe9e8b25b737d3914b9e896120b2ab77"
+   "sha256": "60447738194c210c3fbbfd6053b4cb41e833f31ca8f77ef0718cad569e72bca9"
   }
  ],
  "scripts": [
@@ -521,7 +522,7 @@
    "id": "failure-explorer.html",
    "file": "failure-explorer.html",
    "role": "the page shell (imports everything above)",
-   "sha256": "5805e04b19cd7d3431a5c8f1356156ac4c2a54acd26ee6ca0da65ba8c1b4d9c5"
+   "sha256": "b181da5bec9ea8168e7d9c1d1adca65cf66f98f739015fc0b41b0186cf7b004a"
   },
   {
    "id": "analysis.js",
@@ -563,7 +564,7 @@
    "id": "metrics.js",
    "file": "js/metrics.js",
    "role": "the fixed list of report metrics",
-   "sha256": "9ba66bb429095825037b41c73227fa247dfe8baa7cc6fcd652d61ca752e18ed9"
+   "sha256": "1aa0c5a79fa34c2eef79145df20360d7875376b3e3865fc609f04b303b870d13"
   },
   {
    "id": "report.js",
