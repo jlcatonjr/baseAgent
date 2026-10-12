@@ -1,10 +1,12 @@
 name: Tests (pytest and DAG checks)
 
 # Integration plan item T0-4 (Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md).
-# Runs the Python test suite and the DAG checks on pull requests to main and release/0.1, and on release/0.1 a
-# guard that Experiment 1's pinned files are unchanged from v0.1.0.
+# Runs the Python test suite and the DAG checks on pull requests to main and release/0.1, and on release/0.1 (pull
+# requests and pushes) a guard that Experiment 1's pinned files are unchanged from v0.1.0. On main (0.2) the pinned
+# files may change and the in-suite pin guards skip; this job and the 0.1 line's own tests keep the 0.1 record guarded.
 #
-# Security (@security conditions for T0-4): read-only token, no secrets, pull_request only, actions pinned to commit
+# Security (@security conditions for T0-4): read-only token, no secrets, pull_request (and push to release/0.1 only),
+# actions pinned to commit
 # SHAs, no persisted credentials, a timeout and a concurrency group. No live or paid calls: CI has no keys, and tests
 # that need them skip. The private `proofs` extra (mathagents) is never installed, and MATHAGENTS_ENABLED is never set.
 # Test dependencies install only from .github/ci-requirements.txt, with --require-hashes (every transitive dependency
@@ -18,6 +20,8 @@ name: Tests (pytest and DAG checks)
 on:
   pull_request:
     branches: [main, "release/0.1"]
+  push:
+    branches: ["release/0.1"]   # the 0.1 line's guards run on every push to it (on 0.2 they skip; D21)
 
 permissions:
   contents: read
@@ -72,7 +76,7 @@ jobs:
   pinned-guard:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: ${{ github.base_ref == 'release/0.1' }}
+    if: ${{ github.base_ref == 'release/0.1' || github.ref == 'refs/heads/release/0.1' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
