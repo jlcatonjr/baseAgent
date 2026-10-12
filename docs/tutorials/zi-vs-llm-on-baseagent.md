@@ -72,7 +72,7 @@ pinned files unmodified and the nested checkout at `v0.1.0`.
 
 baseAgent's replay oracle builds the same code in a scratch directory and checks the whole record: all 44,000 control
 runs from their seeds, and the 132 saved event streams by replay. Run it from the repository root, with a work
-directory outside the repository. The oracle is added by plan item T0-3.
+directory outside the repository. The oracle comes with plan item T0-3 (pull request #89).
 
 ```bash
 python3 experiments/harness/exp1_replay_oracle.py --workdir /tmp/exp1-oracle --all --replay
