@@ -13,8 +13,8 @@ digraph "A6-plain-vs-augmented" {
     "req" [label="request_value over the no-loss range\n(fails closed to the ZI draw)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:276"];
   }
   subgraph "cluster_boundary" { label="The mediated boundary" style="rounded,filled" fillcolor="#fff8e0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "mgr" [label="CapabilityManager._ask:\nrevocation → budget → caveats" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:255"];
-    "backend" [label="ModelBackend.answer" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:297"];
+    "mgr" [label="CapabilityManager._ask:\nrevocation → budget → caveats" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:261"];
+    "backend" [label="ModelBackend.answer" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:303"];
   }
   "model" -> "plain" [style=bold color="#1c5cab" arrowhead=normal];
   "model" -> "caps" [style=bold color="#7a3e9d" arrowhead=vee];

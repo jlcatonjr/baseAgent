@@ -138,7 +138,7 @@
 <!-- mgr -->
 <g id="node7" class="node">
 <title>mgr</title>
-<g id="a_node7"><a xlink:title="augment/manager.py:255">
+<g id="a_node7"><a xlink:title="augment/manager.py:261">
 <polygon fill="#ffffff" stroke="#3a3a37" points="537,-134 363,-134 363,-98 537,-98 537,-134"/>
 <text text-anchor="middle" x="450" y="-119.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">CapabilityManager._ask:</text>
 <text text-anchor="middle" x="450" y="-107.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">revocation → budget → caveats</text>
@@ -154,7 +154,7 @@
 <!-- backend -->
 <g id="node8" class="node">
 <title>backend</title>
-<g id="a_node8"><a xlink:title="augment/manager.py:297">
+<g id="a_node8"><a xlink:title="augment/manager.py:303">
 <path fill="#fbe3e3" stroke="#3a3a37" stroke-dasharray="5,2" d="M500,-52C500,-52 394,-52 394,-52 388,-52 382,-46 382,-40 382,-40 382,-28 382,-28 382,-22 388,-16 394,-16 394,-16 500,-16 500,-16 506,-16 512,-22 512,-28 512,-28 512,-40 512,-40 512,-46 506,-52 500,-52"/>
 <text text-anchor="middle" x="447" y="-31.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ModelBackend.answer</text>
 </a>

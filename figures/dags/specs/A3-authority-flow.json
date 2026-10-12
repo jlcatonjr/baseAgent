@@ -149,7 +149,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "161",
+     "lines": "167",
      "expect": "class CapabilityManager"
     }
    ],
@@ -275,7 +275,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "168",
+     "lines": "174",
      "expect": "\"_backend\""
     }
    ],
@@ -288,7 +288,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "190",
+     "lines": "196",
      "expect": "def grant"
     }
    ]
@@ -312,7 +312,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "276",
+     "lines": "282",
      "expect": "decision = caveats.evaluate(facts)"
     }
    ],
@@ -398,7 +398,7 @@
   "source": "figures/dags/specs_source.py"
  },
  "notes": [
-  "Python enforces none of this at run time: it is the design's discipline (STABILITY.md), and code can hold extra references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:375).",
+  "Python enforces none of this at run time: it is the design's discipline (STABILITY.md), and code can hold extra references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:453).",
   "A3 shows the framework's design. How Experiment 1 departs from it is in I1 and M-EXP1-period."
  ]
 }

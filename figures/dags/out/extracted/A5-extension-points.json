@@ -1101,6 +1101,7 @@
    "experiments/harness/reconcile_r28.py",
    "experiments/harness/runner.py",
    "experiments/harness/spec.py",
+   "experiments/harness/t25_custody_equivalence.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
    "experiments/harness/wasm_cda_side_by_side.py",
@@ -1134,7 +1135,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "bfa6ca569bd8f41782bb3d9eed74cbc0eabfc1faa2b7300ab32ce42316c5201b",
+  "inputs_sha256": "1c6ffdea4795b97f452bfa1ce6bb6f02820eebfdaac3a61fcad24522626dce30",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

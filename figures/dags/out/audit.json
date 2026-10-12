@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "d983c2f19e1101bb841686942925344d38ef48c1ff316cca1fcec4cc3218ba28",
+   "dot_sha256": "f15fb2d2f866bb0645b4aad7a289332ddd0484a6d716ad8d5d7ea2115fedd322",
    "edges": 42,
    "errors": [],
    "level": "architecture",
@@ -106,6 +106,7 @@
      "experiments/harness/reconcile_r28.py",
      "experiments/harness/runner.py",
      "experiments/harness/spec.py",
+     "experiments/harness/t25_custody_equivalence.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -139,13 +140,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "0973b323b103fe8d2da7bd56b151549f5757023bb31476b93ea3dd34f91d6ee6",
+    "inputs_sha256": "00558ae9d43acbee899b6df41bba561c5f38b022e9a94f52e6dc13407b4239dd",
     "kind": "extracted"
    },
-   "sha256": "3bafdf021f03620293d4f0b6912a7db84b508bcdf15e92aca8c711e214109b5e",
+   "sha256": "c39082c9574c0aac981ace6324d088413126791eae85602d6f036103ea2703cb",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "c648f7b5f39221b4f6edc56d5a4a9f962b5c6eb180dfd8d24b8687ef143157cf",
+   "svg_sha256": "7abc309a4c2d06b30e21d36101e2e52748f7adc4ce1f3b0618ccbcfd665f9509",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -200,10 +201,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "ebf86067b2e453e29f86c7661fabba7ae4988de499cf764e41de68567529ed5a",
+    "inputs_sha256": "625117f037f775947159849ef833c25a9b32d1b07e12cad98de5528f7029929b",
     "kind": "extracted"
    },
-   "sha256": "d6462ecbdf1ae7e084bb7b22727959eed39dfe532c1b90eeb8629276e518ecbe",
+   "sha256": "9b8e9947688a7d6df8e03ab78e5bca6fcc5e08b80478e3f3e488e598964e49ba",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "44996a236d42db060c705d63d46e3e227eb309540d79c1d17718c160243e954b",
@@ -213,7 +214,7 @@
   "A3-authority-flow": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "045f5876a518cdce985f7cc115431e9e4d343fcf87989bb50e52c28ac58a7290",
+   "dot_sha256": "a03a475cbe45ee21657220ebc632cf7f0894349de88f42f681602f57d0040a7b",
    "edges": 17,
    "errors": [],
    "level": "architecture",
@@ -222,10 +223,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "ce32ae5cf6aa7c47ed667e96af9ff2319eaedb372e32b672991276eeb42b0939",
+   "sha256": "3f6444bf700fde5f91345bdf69fe9ff0d59c1a886af2f997296865a5a2d97aa0",
    "source": "figures/dags/specs/A3-authority-flow.json",
    "status": "ok",
-   "svg_sha256": "dde8d398379d4c118f9b8e9a21983a308531b9f8d0cee5919ac8e67cd5998898",
+   "svg_sha256": "5e0dc617d1156eb377d8880e5b17803ed69d19c90f43fe3ae7244cf0ac23a7b2",
    "title": "A3 \u00b7 Where an agent's authority comes from (curated)",
    "warnings": []
   },
@@ -354,6 +355,7 @@
      "experiments/harness/reconcile_r28.py",
      "experiments/harness/runner.py",
      "experiments/harness/spec.py",
+     "experiments/harness/t25_custody_equivalence.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -387,10 +389,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "bfa6ca569bd8f41782bb3d9eed74cbc0eabfc1faa2b7300ab32ce42316c5201b",
+    "inputs_sha256": "1c6ffdea4795b97f452bfa1ce6bb6f02820eebfdaac3a61fcad24522626dce30",
     "kind": "extracted"
    },
-   "sha256": "7354459df3b3248197677100ec86414f2eed21a007f85a87a55bb3f88e1eabd2",
+   "sha256": "3d15b765e2122e7462a2e66f32a75dd6671f2f656ce74839c5f2fb23b315ebbf",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "ede5b57f875c21d9bfb34673f6cdb3fffae0e08f29925a1dae1f14cfbc49f3fd",
@@ -400,7 +402,7 @@
   "A6-plain-vs-augmented": {
    "depth": 6,
    "disclosed_exceptions": 0,
-   "dot_sha256": "ea9e865307358546c189f25671fd1746e3747fd0b11262a87ae31cccce1f1f17",
+   "dot_sha256": "471e290df1db8cdb1a07b4b68f0059ea6ff6388c58687ea4f3924ac77880af38",
    "edges": 9,
    "errors": [],
    "level": "architecture",
@@ -409,10 +411,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "84f50ec804ae9dd05c928552cf6b78466f094b50b808d5acda0dc3d09d47c488",
+   "sha256": "7dc945f26b7236a813897375e24bbc0c383f440c608a83c523065c517c4142d1",
    "source": "figures/dags/specs/A6-plain-vs-augmented.json",
    "status": "ok",
-   "svg_sha256": "f0a07716c8ed1572ac5dba1f469e805ae5e44de24d637576aa2944e7d9e84d83",
+   "svg_sha256": "35f530ef4c3d66f898cd9756d483825a68604b2271c02fc8233f4fa25cac2b66",
    "title": "A6 \u00b7 Plain and LLM-augmented agents share one class; only the augmented one crosses the mediated boundary (curated)",
    "warnings": []
   },
@@ -617,7 +619,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
+   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -627,15 +629,15 @@
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
@@ -665,10 +667,10 @@
     "inputs_sha256": "9004e544dbb66094995311601b96fe52f9028d23fa93c5d9f3472c68ce974865",
     "kind": "extracted"
    },
-   "sha256": "b973c72598b7ac812538ac1ec5d4a9c59c9c54117b232bb7e54a38c1822e1071",
+   "sha256": "e52daad58a36f1a768f1da4b2064828cc1cbb3655c3aceef8dbdc3c36ca4cb35",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
-   "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
+   "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",
    "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
    "warnings": []
   },
