@@ -2,7 +2,8 @@
 
 Pure, deterministic given an injected `rng` handle (an RNGStream substream) — unit-testable in
 isolation and imported by `models/sugarscape.py`. Imports flow ONE WAY (sugarscape → genetics): this
-module depends on nothing in the model, so there is no import cycle. Agent classes, the Market, and
+module depends on nothing in the model (only `baseagent.mutation`, whose `mutate_boolean` it re-exports), so there
+is no import cycle. Agent classes, the Market, and
 the model stay in `sugarscape.py` (they must construct each other, which would close a cycle if moved
 here); this module is only the operator library.
 
@@ -21,6 +22,8 @@ from __future__ import annotations
 
 import math
 
+from baseagent.mutation import mutate_boolean  # noqa: F401  (re-exported; defined in baseAgent's core since 0.2, T2-7)
+
 
 def mutate_continuous(value: float, r: float, rng) -> float:
     """Mutate a positive continuous trait at rate `r`. With probability `r` the value is multiplied
@@ -33,15 +36,6 @@ def mutate_continuous(value: float, r: float, rng) -> float:
         phi = 1.0 if rng.random() < 0.5 else -1.0
         value = value * ((1.0 + r) ** phi)
     return value
-
-
-def mutate_boolean(value: bool, r: float, rng) -> bool:
-    """Mutate a Boolean trait: flip with probability `r` (paper p.9 — 'mutation also occurs with a
-    probability of r' for Boolean variables). A no-op when it does not fire; used for the herder flag
-    and the herding-fitness-metric bit in Stage C2."""
-    if r <= 0.0:
-        return value
-    return (not value) if (rng.random() < r) else value
 
 
 def draw_mut_rate(rng) -> float:

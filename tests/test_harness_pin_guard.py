@@ -5,7 +5,15 @@ from `git show 7cc1600:<file>` on 2026-09-29; the test needs no git checkout."""
 import hashlib
 import pathlib
 
+import pytest
+
+from baseagent._version import __version__
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# The guard protects the 0.1 line, the code Experiment 1's record was made with (v0.1.0 = 281a8de). On 0.2 the pinned
+# files may change: Experiment 1 moves to 0.2 before its final runs, with a new code identity (integration plan T3-1,
+# T5-1; decision D21). The 0.1 line keeps this test, and CI checks release/0.1 against v0.1.0 (tests.yml).
+ON_01 = __version__.startswith("0.1")
 
 PINNED_AT_7CC1600 = {
     "models/zi_traders.py": "9f81192c3b3b723475218b8a8c2a4ce4c5c5f1b85526d33c74ed0fae05b74364",
@@ -19,6 +27,7 @@ PINNED_AT_7CC1600 = {
 }
 
 
+@pytest.mark.skipif(not ON_01, reason="0.2 may change pinned files; release/0.1 keeps the guard (D21)")
 def test_eight_pinned_harness_files_are_byte_identical_to_7cc1600():
     changed = [f for f, want in PINNED_AT_7CC1600.items()
                if hashlib.sha256((ROOT / f).read_bytes()).hexdigest() != want]

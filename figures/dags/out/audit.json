@@ -2,30 +2,14 @@
  "graphs": {
   "A1-packages": {
    "depth": 4,
-   "disclosed_exceptions": 1,
-   "dot_sha256": "dd4fc0916bfa30de4a2bd8b191df52a7dbab0161188a4f788f0ed3c8d0eacabd",
-   "edges": 43,
+   "disclosed_exceptions": 0,
+   "dot_sha256": "846a79e6656ea4350937cc63ac6cef3a371c0294d9fd816c907902f4550a518f",
+   "edges": 42,
    "errors": [],
    "level": "architecture",
    "nodes": 17,
    "provenance": {
-    "findings": [
-     {
-      "kind": "cycle-before-exclusions",
-      "members": [
-       "augment",
-       "models.sugarscape"
-      ]
-     },
-     {
-      "from": "augment",
-      "kind": "upward-dependency",
-      "sites": [
-       "augment/harness.py:102 (deferred)"
-      ],
-      "to": "models.sugarscape"
-     }
-    ],
+    "findings": [],
     "generator": "figures/dags/extract/imports.py",
     "inputs": [
      "Projects/AgenticCapital/experiment1/analysis/analysis.py",
@@ -77,6 +61,7 @@
      "baseagent/checks/trace.py",
      "baseagent/errors.py",
      "baseagent/model.py",
+     "baseagent/mutation.py",
      "baseagent/scheduler.py",
      "baseagent/space.py",
      "baseagent/trace.py",
@@ -152,24 +137,24 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "04e15e2636385b66e7281d729ce518b85d76d7db928a3b8d158403363ad4e49f",
+    "inputs_sha256": "7c9b31e80926a57a5f8c8ca2c07e2a1f8214de022b637f4a14866aaf36be7497",
     "kind": "extracted"
    },
-   "sha256": "0586521274b7ea09603f1535dcdf3a3641bcf05e1caeb82758006b8147811852",
+   "sha256": "a8f8887ae536e3bb1ede66665ea7364a2653d77a579c11c636e2af8c99d6712d",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "323e9d68b8932a6539c6c02cb85fe6929a72d511d73735e64511dd6cdc0842f0",
+   "svg_sha256": "50da6f0b98b3e4b81a665fb76124a6d45802fca3f5af07c0dfe24ee0d9564c99",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
   "A2-core-modules": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "1722c6198ca363ef4ff76fcb0ab75175b35e3672ab1f744fcda26925b4150978",
-   "edges": 51,
+   "dot_sha256": "2a110a0286b8757dea878e5f21439aa6ce0c5b402d053f45db166b3e4ecace11",
+   "edges": 52,
    "errors": [],
    "level": "architecture",
-   "nodes": 35,
+   "nodes": 36,
    "provenance": {
     "findings": [],
     "generator": "figures/dags/extract/imports.py",
@@ -206,19 +191,20 @@
      "baseagent/checks/trace.py",
      "baseagent/errors.py",
      "baseagent/model.py",
+     "baseagent/mutation.py",
      "baseagent/scheduler.py",
      "baseagent/space.py",
      "baseagent/trace.py",
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "f7bd0eee144f941eb5ce1e1a4444de7ed1f5767b367e3e59c7942ea9ae14a73f",
+    "inputs_sha256": "8c174212b6c4b90c0a7da03fd32c95f4d6ef7c16cb34a2d462ab0a103d080155",
     "kind": "extracted"
    },
-   "sha256": "3db622602754f05896a956857e5c2c44541ce6a0220c91a844e0adca9e9af3ee",
+   "sha256": "2deb1250685eba79b7508e98e4e8e030c6b9bd02b26a80b35c9b1b33ccef8224",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
-   "svg_sha256": "926197f096257e61b0c4f403d088123a56f8305694bdf816a6c5900895c7a365",
+   "svg_sha256": "44996a236d42db060c705d63d46e3e227eb309540d79c1d17718c160243e954b",
    "title": "A2 \u00b7 Framework core: module dependencies (extracted from the code)",
    "warnings": []
   },
@@ -321,6 +307,7 @@
      "baseagent/checks/trace.py",
      "baseagent/errors.py",
      "baseagent/model.py",
+     "baseagent/mutation.py",
      "baseagent/scheduler.py",
      "baseagent/space.py",
      "baseagent/trace.py",
@@ -396,10 +383,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "89f26318f0de952c80f9bc8bd3b60a2f70a9ca9edb9fed766774e5d8ab34c4f5",
+    "inputs_sha256": "544edd275a16f1ae2c39807c6fa42ba4d736676706e256006c546f4dc49de334",
     "kind": "extracted"
    },
-   "sha256": "31af81c70d2e07118253d376dea4462c233ebb0eb8a0cdb72ce1f7994d103f71",
+   "sha256": "2c9e34e7ebe2a513e5c38d1168d178daa19c8310a1f44a14e0e8e6baeff6541b",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "241d438c37b5ea428d8de139feebdd3197ea32839ccac37498b66c5f1eff68d3",
@@ -682,10 +669,10 @@
      "figures/dags/extract/calltrace.py",
      "models/zi_traders.py"
     ],
-    "inputs_sha256": "9876c3cf9dcad87e78fd20018213668996d0b2246e044bd089a2d91ee8ee0bc0",
+    "inputs_sha256": "4bcbf1d37dfb3cd0ca1e36e8a12975db83b18808a485e42efb729e244c49ae02",
     "kind": "extracted"
    },
-   "sha256": "8363fe170aac20b275ecb98bd3bb67366cb0bd2bb25f4488402ce97bed4fc1a2",
+   "sha256": "4541142cf035765ccfd47b5d9c077d677bd86576daaca5427f1b432283913b01",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
    "svg_sha256": "6b034031d0effabc049495025364a4abe4eb407decd9c0371d8d7fe474ac6a5c",
@@ -821,7 +808,7 @@
   "M-SUG-calls": {
    "depth": 6,
    "disclosed_exceptions": 0,
-   "dot_sha256": "c4786d68ac232ce34e52b7300f2fcb91b5f55c15eaee6202d0340047e7c4c26e",
+   "dot_sha256": "8935a0ac8ee66e8819ca0481bbb3833d6b5db9390252080a67609bec70cd908a",
    "edges": 29,
    "errors": [],
    "level": "model",
@@ -856,13 +843,13 @@
      "models/sugarscape_agents.py",
      "models/sugarscape_genetics.py"
     ],
-    "inputs_sha256": "15a50670573c5f9960f81a7bdc6a910b382107fa045824b3e5d1b3541ab45974",
+    "inputs_sha256": "16046b2602163d47a344597f488b20bd1dbcf8a3640635dc9a72cf5c3914b408",
     "kind": "extracted"
    },
-   "sha256": "c4b5a39eacb04de28efa429d9a41b3e741bffd84f00ed169ef7c03250e80bef2",
+   "sha256": "142b7f942a3f35d6be6573efd0a154c13bfcdd628e1dbfbf3c63b6830cdbccf3",
    "source": "figures/dags/out/extracted/M-SUG-calls.json",
    "status": "ok",
-   "svg_sha256": "73f1515d30d8fdab2ec9ec019cfb4e3d5c089ebd31455c7e2dc6a391c9c2af51",
+   "svg_sha256": "2b9ab858f4961827364ea30ec08e358fbf51fbe422b0b4fa26634a18dab926bf",
    "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
    "warnings": []
   },

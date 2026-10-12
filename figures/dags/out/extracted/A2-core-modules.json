@@ -183,6 +183,17 @@
   {
    "evidence": [
     {
+     "lines": "51",
+     "path": "augment/harness.py"
+    }
+   ],
+   "from": "augment.harness",
+   "rel": "imports",
+   "to": "baseagent.mutation"
+  },
+  {
+   "evidence": [
+    {
      "lines": "36",
      "path": "augment/live_goose.py"
     }
@@ -951,6 +962,17 @@
    "cluster": "baseagent",
    "evidence": [
     {
+     "path": "baseagent/mutation.py"
+    }
+   ],
+   "id": "baseagent.mutation",
+   "kind": "module",
+   "label": "baseagent.mutation"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
      "path": "baseagent/scheduler.py"
     }
    ],
@@ -1021,13 +1043,14 @@
    "baseagent/checks/trace.py",
    "baseagent/errors.py",
    "baseagent/model.py",
+   "baseagent/mutation.py",
    "baseagent/scheduler.py",
    "baseagent/space.py",
    "baseagent/trace.py",
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "f7bd0eee144f941eb5ce1e1a4444de7ed1f5767b367e3e59c7942ea9ae14a73f",
+  "inputs_sha256": "8c174212b6c4b90c0a7da03fd32c95f4d6ef7c16cb34a2d462ab0a103d080155",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",
