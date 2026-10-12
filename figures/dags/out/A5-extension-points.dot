@@ -3,9 +3,9 @@ digraph "A5-extension-points" {
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_exp1" { label="Experiment 1" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "experiment1.sim.ac_sim02:Exp1Decision" [label="Exp1Decision\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:248"];
-    "experiment1.sim.ac_sim02:Exp1LLMTrader" [label="Exp1LLMTrader\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:266"];
-    "experiment1.sim.ac_sim02:Exp1LLMTraderU" [label="Exp1LLMTraderU\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:295"];
+    "experiment1.sim.ac_sim02:Exp1Decision" [label="Exp1Decision\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:250"];
+    "experiment1.sim.ac_sim02:Exp1LLMTrader" [label="Exp1LLMTrader\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:268"];
+    "experiment1.sim.ac_sim02:Exp1LLMTraderU" [label="Exp1LLMTraderU\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:297"];
     "experiment1.sim.ac_sim:Trader" [label="Trader\nexperiment1.sim.ac_sim" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:213"];
   }
   subgraph "cluster_harness" { label="Experiment runners and checks" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;

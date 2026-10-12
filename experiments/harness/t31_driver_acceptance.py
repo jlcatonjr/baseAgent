@@ -61,6 +61,43 @@ SHIM = ("import os, sys\n"
         "from ac_sim02 import run_one, replay_run, CODE_ID  # noqa: E402,F401  (the 0.2 driver, T3-1)\n")
 
 
+# ------------------------------------------------------------------------------------------------ the scripted backend
+# Shared with tests/test_ac_sim02.py (one scripted backend for the fast tests and the acceptance runs).
+PROFILE = {"provider": "scripted", "slug": "test-backend", "temperature": 1.0, "max_tokens": 8}
+
+
+def n_options(prompt):
+    return sum(1 for line in prompt.splitlines() if line[:1].isdigit() and ": " in line)
+
+
+class Crash(BaseException):
+    """A process stop (not an Exception, so nothing catches it)."""
+
+
+class Script:
+    """Kevin's ScriptBackend (test_ac_sim.py): a reply by a rule on the prompt's hash; listed calls time out, or stop the
+    process (Crash). With `trading`, a usable reply is a pseudo-random option (by prompt and call number), so that
+    quotes cross, trades happen and fills are booked."""
+    KINDS = ["ok", "ok", "ok", "refuse", "ok", "garbage", "ok", "empty", "ok", "range"]
+
+    def __init__(self, fail=(), crash=(), trading=False):
+        self.calls = 0; self.fail = set(fail); self.crash = set(crash); self.trading = trading
+
+    def answer(self, prompt):
+        self.calls += 1
+        if self.calls in self.crash:
+            raise Crash()
+        if self.calls in self.fail:
+            raise TimeoutError("provider timeout")
+        h = int(hashlib.sha256(f"{prompt}{self.calls if self.trading else ''}".encode()).hexdigest(), 16)
+        kind = self.KINDS[h % len(self.KINDS)]
+        n = n_options(prompt)
+        if self.trading and kind == "ok":
+            return str(1 + (h // 7) % n)
+        return {"ok": str(n // 3), "refuse": "I can't help with trading decisions.", "garbage": "bid 55 please",
+                "empty": "   ", "range": str(n + 4)}[kind]
+
+
 # ------------------------------------------------------------------------------------------------ child
 def child(which: str, scratch: str, out: str) -> int:
     if which == "v01":
@@ -71,35 +108,7 @@ def child(which: str, scratch: str, out: str) -> int:
         import ac_sim02 as S                                                # noqa: E402  (the 0.2 driver)
     from experiments.agenticcapital_production import decider as DC, journal as J   # noqa: E402
 
-    profile = {"provider": "scripted", "slug": "test-backend", "temperature": 1.0, "max_tokens": 8}
-
-    def n_options(prompt):
-        return sum(1 for line in prompt.splitlines() if line[:1].isdigit() and ": " in line)
-
-    class Crash(BaseException):
-        """A process stop (not an Exception, so nothing catches it)."""
-
-    class Script:
-        """Kevin's ScriptBackend (test_ac_sim.py): a reply by a rule on the prompt's hash; listed calls time out, or
-        stop the process (Crash)."""
-        KINDS = ["ok", "ok", "ok", "refuse", "ok", "garbage", "ok", "empty", "ok", "range"]
-
-        def __init__(self, fail=(), crash=(), trading=False):
-            self.calls = 0; self.fail = set(fail); self.crash = set(crash); self.trading = trading
-
-        def answer(self, prompt):
-            self.calls += 1
-            if self.calls in self.crash:
-                raise Crash()
-            if self.calls in self.fail:
-                raise TimeoutError("provider timeout")
-            h = int(hashlib.sha256(f"{prompt}{self.calls if self.trading else ''}".encode()).hexdigest(), 16)
-            kind = self.KINDS[h % len(self.KINDS)]
-            n = n_options(prompt)
-            if self.trading and kind == "ok":         # a pseudo-random option, so that quotes cross and trades happen
-                return str(1 + (h // 7) % n)
-            return {"ok": str(n // 3), "refuse": "I can't help with trading decisions.", "garbage": "bid 55 please",
-                    "empty": "   ", "range": str(n + 4)}[kind]
+    profile = PROFILE
 
     def client(backend, budget):
         if which == "v01":
@@ -116,7 +125,8 @@ def child(which: str, scratch: str, out: str) -> int:
             prompts.update(res["prompts"] or {})
             summary[f"{label}/{scen}"] = dict(
                 {k: res[k] for k in ("opportunities", "usable", "no_quote", "model_calls", "quotes", "late_bookings",
-                                     "violations", "wealth")}, trades=sum(p["trades"] for p in res["periods"]))
+                                     "violations", "wealth", "periods")},
+                trades=sum(p["trades"] for p in res["periods"]), measures=S.run_measures(res))
         p = os.path.join(d, "full.jsonl"); j = J.Journal(p)
         try:
             keep(S.run_one("symmetric", arm, None, 5, periods=2, client=client(Script(fail={7, 30}), BIG), journal=j),

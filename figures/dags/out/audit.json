@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "942f3cb86c03941f5c21802eaac45f3d7f9eb7f70464d8a051ed57ba66f4632f",
+   "dot_sha256": "f27e834db851f95c1db0e59ab9f7b073c970518740a6144aa6177d88ea4bd7a0",
    "edges": 44,
    "errors": [],
    "level": "architecture",
@@ -145,13 +145,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "a17810049ad83172aecf33b2b47435fa4c58b93d9f29c570f8edf3ab22e6f3e4",
+    "inputs_sha256": "b52fe9ca5f7e74e355bde9e5c6de8e9e7d8173608480b78560f657212bffa0d0",
     "kind": "extracted"
    },
-   "sha256": "dc888ff6d2998ff4a26addb868266f3287002797876dccf859027c6ce9edfc6a",
+   "sha256": "0b48f53fbdf20027da1ff3d8fcf3dbcb5fa6405b09fb3c7f6349d550ae99138d",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "9317056d65a33b6ea24e2e534ca93335bf8cee8c7cc64254adc65fd065cca9c7",
+   "svg_sha256": "6cb5d36302d3f90587c3d7ec9054ae50bd9538c084e05ff63715ce1d5e43478e",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -257,7 +257,7 @@
   "A5-extension-points": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "5d67e6a6172aa2ac0295a8bb76ed63002e50e039d2414966f8477ee6ae05e031",
+   "dot_sha256": "6a8e904f03c57760800aa7741ab2456840a5b76ca91049f3c5f1830a89924027",
    "edges": 44,
    "errors": [],
    "level": "architecture",
@@ -399,13 +399,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "f71b05faa8dc10e1460479ee812e2548ea017c7b5a446f21a28a122e818ee13f",
+    "inputs_sha256": "e52fe22e3e97df326153feb43c521793aa50f350f74a197d2c017cf8dde735d8",
     "kind": "extracted"
    },
-   "sha256": "c7b0540ddecd3c814408db255e3f20d46a7bc805a8f8fcbfe9bee6bc955412b5",
+   "sha256": "34e306e394ecf85beefd1cb69135bf0fe54fb479f50a72477fa33ee8b5666b66",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
-   "svg_sha256": "5bbe9bd6da0bce3169acf1a495cc1121a5d4d807c5e937f06f264fb76864ff0c",
+   "svg_sha256": "881876cb784b032a31a53cc5e28cac58973a53967910a8ddcbef65c001c59df9",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
    "warnings": [
     "49 nodes exceeds the size budget of 45; consider splitting by level"

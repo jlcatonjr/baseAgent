@@ -120,7 +120,7 @@
   {
    "evidence": [
     {
-     "lines": "69",
+     "lines": "71",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -137,14 +137,14 @@
     }
    ],
    "from": "experiment1.sim",
-   "label": "9",
+   "label": "8",
    "rel": "imports",
    "to": "experiments.agenticcapital_production"
   },
   {
    "evidence": [
     {
-     "lines": "72",
+     "lines": "74",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -185,7 +185,7 @@
     }
    ],
    "from": "experiments.agenticcapital_production",
-   "label": "10",
+   "label": "11",
    "rel": "imports",
    "to": "augment.backends"
   },
@@ -919,7 +919,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "a17810049ad83172aecf33b2b47435fa4c58b93d9f29c570f8edf3ab22e6f3e4",
+  "inputs_sha256": "b52fe9ca5f7e74e355bde9e5c6de8e9e7d8173608480b78560f657212bffa0d0",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

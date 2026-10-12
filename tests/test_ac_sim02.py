@@ -19,6 +19,7 @@ import ast
 import gzip
 import hashlib
 import importlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -31,7 +32,11 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SIM = ROOT / "Projects/AgenticCapital/experiment1/sim"
 V = json.loads((ROOT / "docs/specs/cda-v15-vectors/vectors.json").read_text())
-PROFILE = {"provider": "scripted", "slug": "test-backend", "temperature": 1.0, "max_tokens": 8}
+_spec = importlib.util.spec_from_file_location("t31_driver_acceptance",
+                                               ROOT / "experiments/harness/t31_driver_acceptance.py")
+T = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(T)
+PROFILE = T.PROFILE                                    # the one scripted backend, shared with the acceptance harness
 SAMPLE = V["saved_streams"][::4]                       # 33 of the 132 (every arm, world and cap); all: the harness
 
 
@@ -129,22 +134,9 @@ def test_measures_are_kevins(S):
 
 
 # ------------------------------------------------------------------------------------------------ the LLM arms
-class Script:
-    """A scripted backend (Kevin's ScriptBackend rule, with pseudo-random options so that trades happen)."""
-    KINDS = ["ok", "ok", "ok", "refuse", "ok", "garbage", "ok", "empty", "ok", "range"]
-
-    def __init__(self, fail=()):
-        self.calls = 0; self.fail = set(fail)
-
-    def answer(self, prompt):
-        self.calls += 1
-        if self.calls in self.fail:
-            raise TimeoutError("provider timeout")
-        h = int(hashlib.sha256(f"{prompt}{self.calls}".encode()).hexdigest(), 16)
-        n = sum(1 for line in prompt.splitlines() if line[:1].isdigit() and ": " in line)
-        kind = self.KINDS[h % 10]
-        return {"ok": str(1 + (h // 7) % n), "refuse": "no", "garbage": "bid 55", "empty": " ",
-                "range": str(n + 4)}[kind]
+def Script(fail=()):
+    """The acceptance harness's scripted backend, replying with pseudo-random options so that trades happen."""
+    return T.Script(fail=fail, trading=True)
 
 
 def reference_prompt(S, world, arm, Q, grid_step, descending, opp):
@@ -270,7 +262,15 @@ def test_the_driver_has_none_of_the_01_workarounds(pattern, what):
     assert not re.search(pattern, DRIVER_CODE), what
 
 
-COPIED = ("grid_menu", "legal_range", "max_gains", "feasible_residual_gains", "competitive_interval", "canon",
+def test_the_driver_reads_no_private_attribute_except_its_own():
+    """No `_`-prefixed (non-dunder) attribute is read or written on anything but `self`."""
+    bad = [(n.lineno, ast.unparse(n)) for n in ast.walk(ast.parse(DRIVER_SRC))
+           if isinstance(n, ast.Attribute) and n.attr.startswith("_") and not n.attr.startswith("__")
+           and not (isinstance(n.value, ast.Name) and n.value.id == "self")]
+    assert bad == []
+
+
+COPIED = ("grid_menu", "max_gains", "feasible_residual_gains", "competitive_interval", "canon",
           "stream_sha", "resolve_arm", "llm_arm", "run_measures", "describe", "summarize_runs", "_start_kwargs")
 
 
@@ -286,6 +286,27 @@ def test_the_copied_helpers_are_ac_sims_code():
     exp = next(n for n in kev_run.body if getattr(n, "name", "") == "expected_transition")
     assert ast.dump(exp).replace("decorator_list=[Name(id='staticmethod', ctx=Load())]", "decorator_list=[]") \
         .split("body=")[1] == mine["expected_transition"].split("body=")[1]
+
+
+def _method(src, cls, name):
+    c = next(n for n in ast.parse(src).body if isinstance(n, ast.ClassDef) and n.name == cls)
+    return next(n for n in c.body if isinstance(n, ast.FunctionDef) and n.name == name)
+
+
+def _assigned(fn, target):
+    return next(n.value for n in ast.walk(fn) if isinstance(n, ast.Assign) and len(n.targets) == 1
+                and isinstance(n.targets[0], ast.Name) and n.targets[0].id == target)
+
+
+def test_the_copied_methods_and_measures_are_ac_sims_code():
+    """The per-opportunity decision measures (Run.decision_stats) and the period measures (the `out` dictionary of
+    Run.end_period, computed in _pend here) are ac_sim.py's code, statement for statement."""
+    kev, mine = (SIM / "ac_sim.py").read_text(), DRIVER_SRC
+    assert ast.dump(_method(kev, "Run", "decision_stats")) == ast.dump(_method(mine, "Run", "decision_stats"))
+    for target in ("out", "prices", "rem", "rv", "rc", "k", "qs", "val", "bad", "rmsd", "gains", "ledger", "tr"):
+        a = ast.dump(_assigned(_method(kev, "Run", "end_period"), target))
+        b = ast.dump(_assigned(_method(mine, "Run", "_pend"), target))
+        assert a == b, target
 
 
 def test_classify_reply_is_the_strict_parser(S):
@@ -312,12 +333,27 @@ def test_the_identity_names_the_driver_the_prompts_and_models_cda(S):
     assert not any(k.endswith(".md") or "__pycache__" in k for k in files)
 
 
-def test_the_identity_follows_the_imported_files():
+def test_the_identity_follows_the_imports(S):
+    """The closure is computed from import statements, resolved to the loaded modules' files: a module that is not
+    imported (models/cda/v15.py, augment/live_goose.py) is not in it, whatever directory it sits in."""
     from experiments.agenticcapital_production import identity as ID
     import models.cda.model as M
-    files = ID.v02_files()
+    files = ID.v02_closure(str(ROOT), start_files=(str(SIM / "ac_sim02.py"),), roots=S.PRODUCTION_ENTRY_POINTS)
     assert files["models/cda/model.py"] == os.path.realpath(M.__file__)
     assert files["baseagent/model.py"] == os.path.realpath(importlib.import_module("baseagent.model").__file__)
+    assert "models/cda/v15.py" not in files and "augment/live_goose.py" not in files
+    assert set(files) <= set(S.CODE_ID["framework_files"])
+
+
+def test_a_framework_module_outside_the_repository_is_refused(tmp_path, monkeypatch):
+    from experiments.agenticcapital_production import identity as ID
+    with pytest.raises(RuntimeError, match="outside the repository"):
+        ID.v02_closure(str(tmp_path), roots=("baseagent",))           # this checkout is outside that "repository"
+    fake = tmp_path / "site-packages" / "strategies.py"; fake.parent.mkdir(); fake.write_text("")
+    mod = importlib.util.module_from_spec(importlib.util.spec_from_file_location("models.cda.strategies", fake))
+    monkeypatch.setitem(sys.modules, "models.cda.strategies", mod)      # as if loaded from an installed copy
+    with pytest.raises(RuntimeError, match="outside the repository"):
+        ID.v02_closure(str(ROOT), roots=("models.cda.strategies",))
 
 
 def test_every_framework_module_a_run_imports_is_in_the_identity(tmp_path):
@@ -329,9 +365,10 @@ sys.path.insert(0, {str(SIM)!r})
 import ac_sim02 as S
 from experiments.agenticcapital_production import decider as DC, journal as J
 S.run_one('symmetric', 'ZIP', 5, 1); S.run_one('steep', 'GD', None, 2)
-class B:
-    def answer(self, p): return '1'
-c, _ = DC.endowment_custody(B(), {PROFILE!r}, budget=10**6)
+import importlib.util
+spec = importlib.util.spec_from_file_location('t31', {str(ROOT / "experiments/harness/t31_driver_acceptance.py")!r})
+T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
+c, _ = DC.endowment_custody(T.Script(trading=True), {PROFILE!r}, budget=10**6)
 p = os.path.join({str(tmp_path)!r}, 'journal.jsonl')
 j = J.Journal(p)
 try:
@@ -342,7 +379,8 @@ J.finalize_journal(p)
 root = {str(ROOT)!r}
 files = set(S.CODE_ID['framework_files'])
 loaded = sorted(os.path.relpath(os.path.realpath(m.__file__), root) for m in list(sys.modules.values())
-                if getattr(m, '__file__', None) and os.path.realpath(m.__file__).startswith(root + os.sep))
+                if getattr(m, '__file__', None) and os.path.realpath(m.__file__).startswith(root + os.sep)
+                and m is not T)
 print(json.dumps({{'missing': [f for f in loaded if f not in files], 'loaded': len(loaded)}}))
 """
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=str(ROOT), timeout=300)
@@ -356,9 +394,9 @@ def test_a_changed_file_changes_the_identity_and_verification_refuses(tmp_path):
     from experiments.agenticcapital_production import identity as ID
     data = tmp_path / "data.json"; data.write_text("{}")
     sci = {"driver": "d", "prompts": "p", "config": "c"}
-    a = ID.compose_v02(sci, (("x/data.json", str(data)),))
+    a = ID.compose_v02(sci, str(tmp_path), data_files=(("x/data.json", str(data)),))
     data.write_text("{ }")
-    b = ID.compose_v02(sci, (("x/data.json", str(data)),))
+    b = ID.compose_v02(sci, str(tmp_path), data_files=(("x/data.json", str(data)),))
     assert a["framework_files"]["x/data.json"] != b["framework_files"]["x/data.json"]
     assert a["harness_head"] is None                                       # an untracked file: not verified
     with pytest.raises(RuntimeError, match="could not be verified"):
@@ -367,7 +405,54 @@ def test_a_changed_file_changes_the_identity_and_verification_refuses(tmp_path):
         ID.require_verified_v02(dict(a, harness_head="abc"), lambda: dict(a, harness_head="abc", driver="x"))
     ID.require_verified_v02(dict(a, harness_head="abc"), lambda: dict(a, harness_head="abc"))
     with pytest.raises(RuntimeError, match="reserved"):
-        ID.compose_v02(dict(sci, harness_head="x"))
+        ID.compose_v02(dict(sci, harness_head="x"), str(tmp_path))
+
+
+def test_a_modified_driver_never_yields_a_verified_head(tmp_path):
+    """@security condition 3: the driver, the prompts and the configuration are in the clean-tree check."""
+    from experiments.agenticcapital_production import identity as ID
+    git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run(git[:3] + ["init", "-q"], check=True)
+    data = tmp_path / "data.json"; data.write_text("{}")
+    drv = tmp_path / "driver.py"; drv.write_text("x = 1\n")
+    subprocess.run(git + ["add", "data.json", "driver.py"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "t"], check=True)
+    kw = dict(data_files=(("data.json", str(data)),), science_files=(str(drv),))
+    assert ID.compose_v02({"driver": "d"}, str(tmp_path), **kw)["harness_head"]
+    drv.write_text("x = 2\n")
+    assert ID.compose_v02({"driver": "d"}, str(tmp_path), **kw)["harness_head"] is None
+
+
+def test_paid_runs_on_the_02_driver_are_refused(S, monkeypatch, tmp_path):
+    """@security condition 3: the paid path (llm_runner calls identity.require_verified_harness) refuses explicitly
+    with the 0.2 driver bound, and the driver's own check refuses until T5-1 sets DECLARED_COMMIT."""
+    from experiments.agenticcapital_production import identity as ID
+    monkeypatch.setattr(ID, "CODE_ID", None)                           # no 0.1 identity in a 0.2 process
+    with pytest.raises(RuntimeError, match="refused until T5-1"):
+        ID.require_verified_harness()
+    with pytest.raises(RuntimeError, match="refused until T5-1"):
+        S.require_verified_harness()
+    from experiments.agenticcapital_production import llm_runner as R
+    co = R.Coordinator(str(tmp_path / "model"), PROFILE)
+
+    class ProductionFactory:
+        production = True
+
+        def __call__(self):
+            raise AssertionError("never reached")
+    try:
+        with pytest.raises(RuntimeError, match="refused until T5-1"):
+            co.run_task(PROFILE, "core", "pilot", 1, ProductionFactory())
+    finally:
+        co.close() if hasattr(co, "close") else None
+
+
+def test_write_stream_round_trips(S, tmp_path):
+    res = S.run_one("symmetric", "TAKE", 5, 2)
+    p = tmp_path / "s.jsonl.gz"
+    S.write_stream(res["events"], str(p))
+    back = [json.loads(x) for x in gzip.open(p, "rt")]
+    assert back == res["events"] and S.stream_sha(back) == res["trace_sha"]
 
 
 def test_the_01_identity_is_unchanged():

@@ -65,11 +65,11 @@ digraph "A1-packages" {
   "experiment1.analysis" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiment1.sim" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiment1.sim" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="2"];
-  "experiment1.sim" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="9"];
+  "experiment1.sim" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="8"];
   "experiment1.sim" -> "models.cda" [style=solid color="#52514e" arrowhead=normal label="3"];
   "experiment1.sim" -> "models.zi_traders" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiments.agenticcapital_production" -> "augment" [style=solid color="#52514e" arrowhead=normal label="4"];
-  "experiments.agenticcapital_production" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="10"];
+  "experiments.agenticcapital_production" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="11"];
   "experiments.battery" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiments.battery" -> "models.ask_entry" [style=solid color="#52514e" arrowhead=normal label="1"];
   "experiments.battery" -> "models.schelling" [style=dotted color="#8a8984" arrowhead=normal label="1"];

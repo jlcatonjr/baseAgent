@@ -42,9 +42,11 @@ because each strategy draws only from its own trader's stream and ZIP's quote dr
 
 Records (D7): every run keeps its full event stream (`record` defaults to True here); `write_stream` writes one in
 run_controls' format. The code identity (`CODE_ID`, in every start event) is `identity.compose_v02`: this driver, the
-prompts and the configuration, and every file of models/cda, baseagent, augment, the production layer and
-models/zi_traders.py, located through the imported modules' `__file__` (T3-1; so a move of a package moves it in the
-identity), plus the checkout's HEAD when those files are unmodified.
+prompts and the configuration; every repository module in the static import closure of this driver and of the
+production entry points (journal, llm_runner, calllog), wherever T2-8 puts them (models/cda included); the data files
+the production layer reads (the uniformity manifest, its policy pin, the endpoint snapshots); and the checkout's HEAD
+when all of those files, this driver, the prompts and the configuration are unmodified. A framework module found
+outside this repository is refused (until T3-2). Paid runs on this driver are refused until T5-1 (DECLARED_COMMIT).
 """
 import gzip
 import hashlib
@@ -74,7 +76,7 @@ from models.cda.model import CDAMarketModel                                  # n
 from models.cda.strategies import settle                                     # noqa: E402
 from models.zi_traders import LLMTrader                                      # noqa: E402
 import experiments.agenticcapital_production as PRODUCTION                   # noqa: E402
-from experiments.agenticcapital_production import identity as ID, decider as DC, conformance as _CF   # noqa: E402
+from experiments.agenticcapital_production import identity as ID, decider as DC   # noqa: E402
 
 GRID = CFG['price_grid']
 DECLARED_COMMIT = None   # the 0.2.0 release SHA; T5-1 writes it into a new configuration version (until then: recorded)
@@ -91,14 +93,16 @@ def science_identity():
             'config': _sha_file(CONFIG_PATH)}
 
 
-def _data_files():
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(_CF.__file__))))
-    return tuple((os.path.relpath(os.path.realpath(p), root).replace(os.sep, '/'), p)
-                 for p in (_CF.MANIFEST, _CF.POLICY_PIN))
+# The production entry points that drive this driver's runs (resumption and finalization, the paid coordinator, the
+# standalone call record): their import closure is in the identity with the driver's own.
+PRODUCTION_ENTRY_POINTS = tuple(f'{PRODUCTION.__name__}.{m}' for m in ('journal', 'llm_runner', 'calllog'))
 
 
 def compose_identity():
-    return ID.compose_v02(science_identity(), _data_files(), DECLARED_COMMIT, baseagent.__version__)
+    return ID.compose_v02(science_identity(), FRAMEWORK_CHECKOUT, start_files=(os.path.abspath(__file__),),
+                          roots=PRODUCTION_ENTRY_POINTS, data_files=ID.v02_data_files(FRAMEWORK_CHECKOUT),
+                          science_files=(os.path.abspath(__file__), XP.renderer().__file__, CONFIG_PATH),
+                          declared_commit=DECLARED_COMMIT, version=baseagent.__version__)
 
 
 CODE_ID = compose_identity()
@@ -107,7 +111,11 @@ RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}
 
 
 def require_verified_harness():
-    """Paid 0.2 work: the checkout verified and every file of the identity unchanged since import."""
+    """Paid 0.2 work. Refused until T5-1: the paid path (llm_runner) still calls the 0.1 check, and no 0.2.0 commit is
+    declared. After T5-1: the checkout verified as DECLARED_COMMIT and every file of the identity unchanged."""
+    if DECLARED_COMMIT is None:
+        raise RuntimeError('paid runs on the 0.2 driver (ac_sim02) are refused until T5-1 wires '
+                           'identity.require_verified_v02 into the paid path and sets DECLARED_COMMIT')
     ID.require_verified_v02(CODE_ID, compose_identity)
 
 
@@ -123,12 +131,6 @@ def grid_menu(lo, hi, step=None):
     k0 = math.ceil((lo - GRID['low']) / step)
     k1 = math.floor((hi - GRID['low']) / step)
     return [GRID['low'] + k * step for k in range(k0, k1 + 1)]
-
-
-def legal_range(a, w, unconstrained):
-    if unconstrained:
-        return w['c_min'], w['v_max']
-    return (w['c_min'], a.valuation) if a.role == 'buyer' else (a.valuation, w['v_max'])
 
 
 def max_gains(values, costs):

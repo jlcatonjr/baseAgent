@@ -1,14 +1,15 @@
 {
  "code": {
-  "commit": "e1dd31a (feat/t3-1-exp1-driver-02, from integration/0.2-base 80cce77); every check ran on COMMITTED content exported with git archive",
+  "commit": "the review-fix commit after 45b32d9 (it contains this file); checks ran with --uncommitted on that commit's exact working-tree content (exported, outside the repository). The first run (e1dd31a, git archive) also passed: 44,000 + 132 and 15 journals",
   "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
   "python": "3.14.6"
  },
  "commands": {
-  "oracle": "python3 experiments/harness/t31_driver_acceptance.py oracle --all --workdir <scratch outside the repository>",
+  "oracle": "python3 experiments/harness/t31_driver_acceptance.py oracle --all --workdir <scratch outside the repository> --uncommitted",
   "oracle_inner": "python3 experiments/harness/exp1_replay_oracle.py --workdir <scratch> --replay --candidate <scratch>/candidate --all (acceptance logic unchanged; the candidate's sim/ac_sim.py is a shim importing run_one, replay_run and CODE_ID from the exported ac_sim02.py)",
-  "scripted": "python3 experiments/harness/t31_driver_acceptance.py scripted --workdir <scratch outside the repository>"
+  "scripted": "python3 experiments/harness/t31_driver_acceptance.py scripted --workdir <scratch outside the repository> --uncommitted"
  },
+ "conformance": "python3 experiments/harness/cda_v15_conformance.py --per-cell 20: 880 runs, 0 mismatches (PASS)",
  "date": "2026-10-12",
  "graphs": "python3 figures/dags/build_all.py --check: all graphs fresh, valid and rendered",
  "item": "T3-1 (Experiment 1's driver on models/cda; D14, D21)",
@@ -22,6 +23,11 @@
    "change": "Exp1Decision.descending() returns False (the descending menu ignored)",
    "check": "scripted --uncommitted",
    "result": "FAIL: LLM capped journals differ; 1533 vs 1756 prompt texts"
+  },
+  {
+   "change": "buyer_gain + 1 per trade in the period measures (_pend)",
+   "check": "scripted --uncommitted; tests/test_ac_sim02.py AST check",
+   "result": "FAIL: result summaries differ; test_the_copied_methods_and_measures_are_ac_sims_code fails"
   }
  ],
  "oracle": {
@@ -43,9 +49,10 @@
   "schema": "exp1-replay-oracle/v1",
   "verdict": "PASS"
  },
+ "oracle_per_cell_3": "132 runs, 132 streams, 0 mismatches (PASS)",
  "schema": "t31-driver-acceptance-evidence/v1",
  "scripted": {
-  "candidate": "ac_sim02.py at e1dd31a in endowment custody (endowment_custody, finite per-trader budget)",
+  "candidate": "ac_sim02.py in endowment custody (endowment_custody, finite per-trader budget)",
   "journals": [
    {
     "arm": "LLM-A",
@@ -176,9 +183,10 @@
   },
   "reference": "Kevin's ac_sim.py at v0.1.0 in client custody (MediatedClient)",
   "requests_total": 9692,
+  "result_summaries": "per scenario: opportunities, usable, no_quote, model_calls, quotes, late_bookings, violations, wealth, every period's measures and run_measures(), equal to v0.1.0's",
   "result_summaries_equal": true,
   "verdict": "PASS"
  },
  "security": "offline; scripted backends only; no key, no .env, no network (oracle workers block sockets); inputs: results/controls_v15_runs.jsonl.gz and results/events_v15/* only (control arms; D9)",
- "suite": "python -m pytest -q -p no:cacheprovider tests: 2699 passed, 47 skipped, 3 failed (the three scikit-learn Sugarscape exchange tests, unrelated); tests/test_ac_sim02.py 56 passed"
+ "suite": "python -m pytest -q -p no:cacheprovider tests: 2705 passed, 47 skipped, 3 failed (the three scikit-learn Sugarscape exchange tests, unrelated); tests/test_ac_sim02.py 62 passed"
 }

@@ -88,7 +88,7 @@
   {
    "evidence": [
     {
-     "lines": "248",
+     "lines": "250",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -99,7 +99,7 @@
   {
    "evidence": [
     {
-     "lines": "266",
+     "lines": "268",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -110,7 +110,7 @@
   {
    "evidence": [
     {
-     "lines": "295",
+     "lines": "297",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -665,7 +665,7 @@
    "evidence": [
     {
      "expect": "class Exp1Decision",
-     "lines": "248",
+     "lines": "250",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -678,7 +678,7 @@
    "evidence": [
     {
      "expect": "class Exp1LLMTrader",
-     "lines": "266",
+     "lines": "268",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -691,7 +691,7 @@
    "evidence": [
     {
      "expect": "class Exp1LLMTraderU",
-     "lines": "295",
+     "lines": "297",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -1308,7 +1308,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "f71b05faa8dc10e1460479ee812e2548ea017c7b5a446f21a28a122e818ee13f",
+  "inputs_sha256": "e52fe22e3e97df326153feb43c521793aa50f350f74a197d2c017cf8dde735d8",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
