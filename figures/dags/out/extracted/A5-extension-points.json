@@ -165,7 +165,18 @@
   {
    "evidence": [
     {
-     "lines": "101",
+     "lines": "244",
+     "path": "models/cda/information.py"
+    }
+   ],
+   "from": "models.cda.information:BookView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "118",
      "path": "models/cda/information.py"
     }
    ],
@@ -176,7 +187,7 @@
   {
    "evidence": [
     {
-     "lines": "342",
+     "lines": "479",
      "path": "models/cda/information.py"
     }
    ],
@@ -187,7 +198,18 @@
   {
    "evidence": [
     {
-     "lines": "157",
+     "lines": "260",
+     "path": "models/cda/information.py"
+    }
+   ],
+   "from": "models.cda.information:OwnQuoteFlagsView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "174",
      "path": "models/cda/information.py"
     }
    ],
@@ -198,7 +220,7 @@
   {
    "evidence": [
     {
-     "lines": "81",
+     "lines": "98",
      "path": "models/cda/information.py"
     }
    ],
@@ -209,7 +231,18 @@
   {
    "evidence": [
     {
-     "lines": "175",
+     "lines": "295",
+     "path": "models/cda/information.py"
+    }
+   ],
+   "from": "models.cda.information:RulesView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "192",
      "path": "models/cda/information.py"
     }
    ],
@@ -220,11 +253,22 @@
   {
    "evidence": [
     {
-     "lines": "143",
+     "lines": "160",
      "path": "models/cda/information.py"
     }
    ],
    "from": "models.cda.information:ShoutView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "282",
+     "path": "models/cda/information.py"
+    }
+   ],
+   "from": "models.cda.information:TradeCountView",
    "rel": "subclasses",
    "to": "baseagent.capability:Capability"
   },
@@ -678,8 +722,21 @@
    "cluster": "models",
    "evidence": [
     {
+     "expect": "class BookView",
+     "lines": "244",
+     "path": "models/cda/information.py"
+    }
+   ],
+   "id": "models.cda.information:BookView",
+   "kind": "class",
+   "label": "BookView\nmodels.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
      "expect": "class HistoryView",
-     "lines": "101",
+     "lines": "118",
      "path": "models/cda/information.py"
     }
    ],
@@ -692,7 +749,7 @@
    "evidence": [
     {
      "expect": "class InformedLLMTrader",
-     "lines": "342",
+     "lines": "479",
      "path": "models/cda/information.py"
     }
    ],
@@ -704,8 +761,21 @@
    "cluster": "models",
    "evidence": [
     {
+     "expect": "class OwnQuoteFlagsView",
+     "lines": "260",
+     "path": "models/cda/information.py"
+    }
+   ],
+   "id": "models.cda.information:OwnQuoteFlagsView",
+   "kind": "class",
+   "label": "OwnQuoteFlagsView\nmodels.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
      "expect": "class OwnQuoteView",
-     "lines": "157",
+     "lines": "174",
      "path": "models/cda/information.py"
     }
    ],
@@ -718,7 +788,7 @@
    "evidence": [
     {
      "expect": "class OwnValuationView",
-     "lines": "81",
+     "lines": "98",
      "path": "models/cda/information.py"
     }
    ],
@@ -730,8 +800,21 @@
    "cluster": "models",
    "evidence": [
     {
+     "expect": "class RulesView",
+     "lines": "295",
+     "path": "models/cda/information.py"
+    }
+   ],
+   "id": "models.cda.information:RulesView",
+   "kind": "class",
+   "label": "RulesView\nmodels.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
      "expect": "class ScheduleView",
-     "lines": "175",
+     "lines": "192",
      "path": "models/cda/information.py"
     }
    ],
@@ -744,13 +827,26 @@
    "evidence": [
     {
      "expect": "class ShoutView",
-     "lines": "143",
+     "lines": "160",
      "path": "models/cda/information.py"
     }
    ],
    "id": "models.cda.information:ShoutView",
    "kind": "class",
    "label": "ShoutView\nmodels.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class TradeCountView",
+     "lines": "282",
+     "path": "models/cda/information.py"
+    }
+   ],
+   "id": "models.cda.information:TradeCountView",
+   "kind": "class",
+   "label": "TradeCountView\nmodels.cda.information"
   },
   {
    "cluster": "models",
@@ -1110,6 +1206,7 @@
    "models/axtell_firms.py",
    "models/cda/__init__.py",
    "models/cda/capabilities.py",
+   "models/cda/exp1_prompt.py",
    "models/cda/information.py",
    "models/cda/institutions.py",
    "models/cda/market.py",
@@ -1134,7 +1231,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "bfa6ca569bd8f41782bb3d9eed74cbc0eabfc1faa2b7300ab32ce42316c5201b",
+  "inputs_sha256": "f4574897d73301edb9a4f569c6c22065f84540308219d0dbf4438102874af1c7",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

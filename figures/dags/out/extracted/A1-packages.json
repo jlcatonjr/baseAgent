@@ -420,7 +420,7 @@
   {
    "evidence": [
     {
-     "lines": "359",
+     "lines": "496",
      "path": "models/cda/information.py"
     }
    ],
@@ -444,7 +444,7 @@
   {
    "evidence": [
     {
-     "lines": "61",
+     "lines": "71",
      "path": "models/cda/information.py"
     }
    ],
@@ -708,7 +708,7 @@
    ],
    "id": "models.cda",
    "kind": "package",
-   "label": "models/cda\n(8 modules)"
+   "label": "models/cda\n(9 modules)"
   },
   {
    "cluster": "models",
@@ -865,6 +865,7 @@
    "models/axtell_firms.py",
    "models/cda/__init__.py",
    "models/cda/capabilities.py",
+   "models/cda/exp1_prompt.py",
    "models/cda/information.py",
    "models/cda/institutions.py",
    "models/cda/market.py",
@@ -889,7 +890,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "0973b323b103fe8d2da7bd56b151549f5757023bb31476b93ea3dd34f91d6ee6",
+  "inputs_sha256": "843e8102326846623c5bb9729ab942e996120ac832b6571e5900ef460fd83384",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

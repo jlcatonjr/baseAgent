@@ -443,6 +443,12 @@ class CDAMarketModel(Model):
                 tr.event(t=r["period"], kind="trade", price=p)
         return tr
 
+    # -- public reads of the rules ------------------------------------------------------------------
+    def menu_for(self, role: str, valuation: int, unconstrained: bool = False) -> list[int]:
+        """The price menu of a trader with this role and valuation: the institution's menu over its legal range
+        (no-loss, or the whole band when unconstrained). A public read of the model's rules; no state changes."""
+        return self._menu(*self._legal(role, valuation, unconstrained))
+
 
 def _snapshot(strategy):
     """The learning state a trader decides from (v15 `st`): ZIP's margin and momentum; GD's window size and the

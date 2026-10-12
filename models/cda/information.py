@@ -8,10 +8,11 @@ extra capabilities (name -> capability) the model adds with `Endowment.augmented
 draws** (the placebo check in `tests/test_cda_information.py`).
 
 Treatment grammar (the string passed as `CDAMarketModel(information=...)`; `TREATMENT_STRINGS` is the single
-source of the accepted values)::
+source of the Smith-design values, `EXP1_TREATMENTS` of Experiment 1's; `ALL_TREATMENTS` is every accepted value)::
 
-    treatment := "none" | arm | arm "+tierb"
+    treatment := "none" | arm | arm "+tierb" | exp1
     arm       := "private" | "complete:aggregate" | "complete:named"
+    exp1      := "exp1:A" | "exp1:B"
 
 * ``"none"`` — nothing is minted (the prompt is byte-identical to `LLMTrader`'s).
 * ``"private"`` (Smith's private-information arm) — `own_valuation` (`OwnValuationView`: the holder's own value
@@ -27,6 +28,15 @@ source of the accepted values)::
   `shouts` (`ShoutView`: every public shout, including rejected ones) and `own_quote` (`OwnQuoteView`: whether the
   standing quote on the holder's side is its own; Kevin's prompt marks quotes "yours" / "not yours"). Keeping them
   behind an explicit suffix keeps the none-vs-private contrast free of Tier-B confounds.
+
+* ``"exp1:A"`` / ``"exp1:B"`` (plan item T2-4; docs/specs/cda-v15.spec.md §9) — exactly the inputs of Experiment 1's
+  tier A and tier B prompts (Kevin Vallier's `sim/prompts.py`), each a read-only view. Tier A: `own_valuation` (role
+  and value; the id is not revealed) and `rules` (`RulesView`: the holder's own price menu, whether it is
+  unconstrained, the capacity Q, the turns and quiescence settings). Tier B adds `book` (`BookView`: the standing bid
+  and ask prices), `own_quote_flags` (`OwnQuoteFlagsView.is_mine(side)`: whether the standing quote on each side is
+  the holder's) and `trade_count` (`TradeCountView`: trades so far this period). The v15 prompts take **no quote or
+  trade history**, so none is minted. `models.cda.exp1_prompt.render_prompt` assembles the prompt from these views only
+  and calls Kevin's renderer. Kevin's institution only (``institution="kevin_cda"``); a plain LLM trader is refused.
 
 `ScheduleView` content: ``"named"`` returns every trader's value or cost list tagged by trader id;
 ``"aggregate"`` returns only the sorted demand and supply steps, with no identities. ``"aggregate"`` is
@@ -68,6 +78,13 @@ ARMS = ("private",) + tuple(f"complete:{c}" for c in CONTENTS)
 TIERB = "+tierb"
 #: Every accepted treatment string (the single source).
 TREATMENT_STRINGS = ("none",) + ARMS + tuple(a + TIERB for a in ARMS)
+#: Experiment 1's prompt tiers (plan item T2-4).
+EXP1_TREATMENTS = ("exp1:A", "exp1:B")
+#: Every value `CDAMarketModel(information=...)` accepts.
+ALL_TREATMENTS = TREATMENT_STRINGS + EXP1_TREATMENTS
+#: Endowment names of the Experiment 1 views, per tier (tier B adds the book, the own-quote flag, the trade count).
+EXP1_VIEW_NAMES = {"A": ("own_valuation", "rules"),
+                   "B": ("own_valuation", "rules", "book", "own_quote_flags", "trade_count")}
 #: Endowment names the views are granted under (render order).
 VIEW_NAMES = ("own_valuation", "schedule", "history", "shouts", "own_quote")
 #: History caps shown in prompts (and stated in the rendered headers).
@@ -224,6 +241,88 @@ class ScheduleView(Capability):
                 + tuple(("seller", k, v) for k, v in self._sellers.items()))
 
 
+class BookView(Capability):
+    """**Experiment 1 tier B**: the standing bid and ask *prices* (public). No owner, no valuation, no posting."""
+
+    TIER = "B (Experiment 1's tier B prompt)"
+    __slots__ = ("_market",)
+
+    def __init__(self, market) -> None:
+        self._market = market
+
+    def bid(self) -> int | None:
+        return self._market.best_bid_price()
+
+    def ask(self) -> int | None:
+        return self._market.best_ask_price()
+
+
+class OwnQuoteFlagsView(Capability):
+    """**Experiment 1 tier B**: for each side of the book, whether the standing quote is the holder's own.
+
+    The prompt flags both sides "yours" / "not yours" (`ac_sim.decide_llm`). Bits about the holder itself only; it
+    does not say who else holds a quote.
+    """
+
+    TIER = "B (Experiment 1's tier B prompt)"
+    __slots__ = ("_market", "_owner")
+
+    def __init__(self, market, owner) -> None:
+        self._market = market
+        self._owner = owner
+
+    def is_mine(self, side: str) -> bool:
+        """Whether the standing quote on `side` ("bid" or "ask") is the holder's (False when none stands)."""
+        if side not in ("bid", "ask"):
+            raise ValueError(f"side must be 'bid' or 'ask', got {side!r}")
+        book = self._market.best_bid if side == "bid" else self._market.best_ask
+        return book is not None and book[1].aid == self._owner.aid
+
+
+class TradeCountView(Capability):
+    """**Experiment 1 tier B**: the number of trades so far this period (public). Prices and parties are not given."""
+
+    TIER = "B (Experiment 1's tier B prompt)"
+    __slots__ = ("_market",)
+
+    def __init__(self, market) -> None:
+        self._market = market
+
+    def trades_this_period(self) -> int:
+        return len(self._market.transactions)
+
+
+class RulesView(Capability):
+    """**Experiment 1 tiers A and B**: the market rules a prompt states and the holder's own price menu.
+
+    A value snapshot taken at minting (the rules and the menu do not change during a run): the turns per period, the
+    quiescence setting, the capacity Q (None when uncapped), whether the holder's menu is unconstrained, and the
+    holder's menu (derived from its own valuation and the public grid). It holds no reference to the model.
+    """
+
+    __slots__ = ("_turns", "_quiescence", "_capacity", "_unconstrained", "_menu")
+
+    def __init__(self, *, turns: int, quiescence: int, capacity: int | None, unconstrained: bool,
+                 menu: Sequence[int]) -> None:
+        self._turns, self._quiescence, self._capacity = int(turns), int(quiescence), capacity
+        self._unconstrained, self._menu = bool(unconstrained), tuple(menu)
+
+    def turns(self) -> int:
+        return self._turns
+
+    def quiescence(self) -> int:
+        return self._quiescence
+
+    def capacity(self) -> int | None:
+        return self._capacity
+
+    def unconstrained(self) -> bool:
+        return self._unconstrained
+
+    def menu(self) -> tuple[int, ...]:
+        return self._menu
+
+
 def group_by_period(trades: Iterable[tuple[object, int]]) -> dict:
     """``[(period, price), ...]`` -> ``{period: (price, ...)}`` in first-seen period order."""
     out: dict = {}
@@ -238,15 +337,17 @@ def group_by_period(trades: Iterable[tuple[object, int]]) -> dict:
 def parse_treatment(treatment: str) -> tuple[str, str | None, bool]:
     """``"none"`` -> ("none", None, False); ``"complete:named+tierb"`` -> ("complete", "named", True).
 
-    Strict: anything outside `TREATMENT_STRINGS` raises ValueError.
+    Strict: anything outside `ALL_TREATMENTS` raises ValueError. ``"exp1:B"`` -> ("exp1", "B", False).
     """
+    if isinstance(treatment, str) and treatment in EXP1_TREATMENTS:
+        return "exp1", treatment.partition(":")[2], False
     if treatment == "complete" or treatment == "complete" + TIERB:
         raise ValueError(
             "information treatment 'complete' needs an explicit ScheduleView content: 'complete:aggregate' or "
             "'complete:named' (optionally with '+tierb'). What subjects saw under complete information is "
             "unverified, so there is no default")
     if not isinstance(treatment, str) or treatment not in TREATMENT_STRINGS:
-        raise ValueError(f"unknown information treatment {treatment!r}; expected one of {TREATMENT_STRINGS}")
+        raise ValueError(f"unknown information treatment {treatment!r}; expected one of {ALL_TREATMENTS}")
     tierb = treatment.endswith(TIERB)
     arm = treatment[:-len(TIERB)] if tierb else treatment
     base, _, content = arm.partition(":")
@@ -273,6 +374,8 @@ def mint(model, trader, treatment: str) -> dict:
     base, content, tierb = parse_treatment(treatment)
     if base == "none":
         return {}
+    if base == "exp1":
+        return mint_exp1(model, trader, content)
     if isinstance(trader, LLMTrader) and not isinstance(trader, InformedLLMTrader):
         raise TypeError(
             f"information treatment {treatment!r} would be minted for {type(trader).__name__} {trader.aid}, "
@@ -285,6 +388,40 @@ def mint(model, trader, treatment: str) -> dict:
     if tierb:
         caps["shouts"] = ShoutView(ShoutFeed(model.market))
         caps["own_quote"] = OwnQuoteView(model.market, trader)
+    return caps
+
+
+def mint_exp1(model, trader, tier: str) -> dict:
+    """Experiment 1's tier A or B views for `trader` (see the module docstring). Consumes no random draws.
+
+    Only under Kevin's institution (the prompts state its rules).
+
+    ``READS_EXP1_VIEWS`` is the opt-in hook for LLM traders: an `LLMTrader` subclass sets the class attribute
+    ``READS_EXP1_VIEWS = True`` to declare that it renders its prompt with `models.cda.exp1_prompt.render_prompt`
+    (Experiment 1's LLM trader class, plan item T3-1, will set it). Without it the grant would never reach a prompt
+    (a silent null treatment) and TypeError is raised. Rule-based traders (`CDATrader`) need no opt-in.
+    """
+    if tier not in EXP1_VIEW_NAMES:
+        raise ValueError(f"unknown Experiment 1 tier {tier!r}")
+    if getattr(model, "institution", None) != "kevin_cda":
+        raise ValueError("the Experiment 1 treatments state Kevin Vallier's rules; they need institution='kevin_cda'")
+    if isinstance(trader, LLMTrader) and not getattr(trader, "READS_EXP1_VIEWS", False):
+        raise TypeError(
+            f"information treatment 'exp1:{tier}' would be minted for {type(trader).__name__} {trader.aid}, which "
+            "never renders Experiment 1's prompt (a silent null treatment); its class must set READS_EXP1_VIEWS "
+            "and render with models.cda.exp1_prompt.render_prompt")
+    strategy = getattr(trader, "strategy", None)
+    if strategy is not None:                        # a CDATrader: its own, already granted menu
+        unconstrained, menu = strategy.unconstrained, trader.menu
+    else:
+        unconstrained = bool(getattr(trader, "unconstrained", False))
+        menu = model.menu_for(trader.role, trader.valuation, unconstrained)
+    caps = dict(own_valuation=OwnValuationView(trader),
+                rules=RulesView(turns=model.turns, quiescence=model.quiescence, capacity=model.Q,
+                                unconstrained=unconstrained, menu=menu))
+    if tier == "B":
+        caps.update(book=BookView(model.market), own_quote_flags=OwnQuoteFlagsView(model.market, trader),
+                    trade_count=TradeCountView(model.market))
     return caps
 
 
