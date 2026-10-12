@@ -1,0 +1,73 @@
+{
+ "schema": "exp1-replay-oracle-evidence/v1",
+ "date": "2026-10-12",
+ "item": "T0-3 (and the T0-1 verifier)",
+ "command": "python3 experiments/harness/exp1_replay_oracle.py --workdir <scratch> --all --replay --report <scratch>/report.json",
+ "python": "3.14.6",
+ "security": "@security CONDITIONAL PASS (logged); workdir and report in a session scratch directory outside the repository",
+ "full_run": {
+  "candidate": "v0.1.0 (git archive) + Experiment 1 science files",
+  "draw_level": {
+   "first_mismatches": [],
+   "mismatches": 0,
+   "runs": 44000
+  },
+  "harness_commit": "281a8def88e91143d6722989c0718cadc51548ed",
+  "inputs": {
+   "results/controls_v15_runs.jsonl.gz": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577"
+  },
+  "record": "controls_v15",
+  "replay": {
+   "first_mismatches": [],
+   "mismatches": 0,
+   "streams": 132
+  },
+  "schema": "exp1-replay-oracle/v1",
+  "verdict": "PASS"
+ },
+ "fast_run": "--per-cell 3 --replay: 132 runs and 132 streams, 0 mismatches",
+ "mutation_check": {
+  "note": "Each candidate is the reference tree with one change, run with --per-cell 3 --replay --candidate. Replay serves recorded decisions, so a change to a decision draw (menu) shows at draw level only.",
+  "cases": {
+   "unmodified": {
+    "change": "a byte-identical copy of the reference tree (exercises --candidate)",
+    "draw_level": "0/132",
+    "replay": "0/132",
+    "verdict": "PASS",
+    "expected": "PASS"
+   },
+   "sched": {
+    "change": "baseagent/scheduler.py: the activation order reversed after the shuffle",
+    "draw_level": "132/132",
+    "replay": "132/132",
+    "verdict": "MISMATCH",
+    "expected": "MISMATCH"
+   },
+   "zip-update": {
+    "change": "sim/ac_sim.py: ZIP's upward adjustment scaled by 0.999",
+    "draw_level": "54/132",
+    "replay": "54/132",
+    "verdict": "MISMATCH",
+    "expected": "MISMATCH"
+   },
+   "menu": {
+    "change": "sim/ac_sim.py:354: the ZI-style menu choice mirrored",
+    "draw_level": "78/132",
+    "replay": "0/132",
+    "verdict": "MISMATCH",
+    "expected": "MISMATCH"
+   },
+   "zic-unused": {
+    "change": "models/zi_traders.py:209: ZI-C's bid range (not on Experiment 1's path)",
+    "draw_level": "0/132",
+    "replay": "0/132",
+    "verdict": "PASS",
+    "expected": "PASS (equivalent mutant)"
+   }
+  }
+ },
+ "findings": [
+  "v0.1.0 (git archive of 281a8de) with Experiment 1's v15 science files reproduces every one of the 44,000 control runs from its seed (trace hash) and every saved stream by replay: T0-1's verifier passes.",
+  "Experiment 1 does not use the ZI market's own pricing rules (models/zi_traders.py:209, 213, 278): its traders quote through the driver's menu draw (sim/ac_sim.py:354). The rng spec (T1-7, PR #84) was corrected accordingly."
+ ]
+}
