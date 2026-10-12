@@ -140,10 +140,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "00558ae9d43acbee899b6df41bba561c5f38b022e9a94f52e6dc13407b4239dd",
+    "inputs_sha256": "9f9a20926066ddf1266e613bf7befbab54f2d7a44bdd5eeed3e29848eb09c43d",
     "kind": "extracted"
    },
-   "sha256": "c39082c9574c0aac981ace6324d088413126791eae85602d6f036103ea2703cb",
+   "sha256": "2e0fabf191b6e75a066f479674596c3270438569717bf45d79ba24d419821a5e",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "7abc309a4c2d06b30e21d36101e2e52748f7adc4ce1f3b0618ccbcfd665f9509",
@@ -214,7 +214,7 @@
   "A3-authority-flow": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "a03a475cbe45ee21657220ebc632cf7f0894349de88f42f681602f57d0040a7b",
+   "dot_sha256": "f9678d9ae051ca8e9c9549f1a7034a4d7c513d718d294f751db7ad23109371e1",
    "edges": 17,
    "errors": [],
    "level": "architecture",
@@ -223,10 +223,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "3f6444bf700fde5f91345bdf69fe9ff0d59c1a886af2f997296865a5a2d97aa0",
+   "sha256": "a900d5735a99c2a97f624806c7a3f905dcaea267b16575e014630c7b0b953d77",
    "source": "figures/dags/specs/A3-authority-flow.json",
    "status": "ok",
-   "svg_sha256": "5e0dc617d1156eb377d8880e5b17803ed69d19c90f43fe3ae7244cf0ac23a7b2",
+   "svg_sha256": "e5970f221787a57d3e9c28113d775171cfa9e920b66833ce472df25e7ca0b470",
    "title": "A3 \u00b7 Where an agent's authority comes from (curated)",
    "warnings": []
   },
@@ -389,10 +389,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "1c6ffdea4795b97f452bfa1ce6bb6f02820eebfdaac3a61fcad24522626dce30",
+    "inputs_sha256": "0d940729f53cf60caf674f511769c5bfd8ea79740f307e47dc81dac639faaa27",
     "kind": "extracted"
    },
-   "sha256": "3d15b765e2122e7462a2e66f32a75dd6671f2f656ce74839c5f2fb23b315ebbf",
+   "sha256": "c80af8968982ee153b0788cf22365425aada5ce5ae16d1f94fd7eca177f7e67e",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "ede5b57f875c21d9bfb34673f6cdb3fffae0e08f29925a1dae1f14cfbc49f3fd",
@@ -619,7 +619,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
+   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -629,15 +629,15 @@
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
@@ -667,10 +667,10 @@
     "inputs_sha256": "9004e544dbb66094995311601b96fe52f9028d23fa93c5d9f3472c68ce974865",
     "kind": "extracted"
    },
-   "sha256": "e52daad58a36f1a768f1da4b2064828cc1cbb3655c3aceef8dbdc3c36ca4cb35",
+   "sha256": "b973c72598b7ac812538ac1ec5d4a9c59c9c54117b232bb7e54a38c1822e1071",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
-   "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",
+   "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
    "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
    "warnings": []
   },

@@ -398,7 +398,7 @@
   "source": "figures/dags/specs_source.py"
  },
  "notes": [
-  "Python enforces none of this at run time: it is the design's discipline (STABILITY.md), and code can hold extra references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:453).",
+  "Python enforces none of this at run time: it is the design's discipline (STABILITY.md), and code can hold extra references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:458).",
   "A3 shows the framework's design. How Experiment 1 departs from it is in I1 and M-EXP1-period."
  ]
 }

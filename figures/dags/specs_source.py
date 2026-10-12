@@ -104,7 +104,7 @@ g.e("access", "endow", "holds", ev(ZI, 'caps["model"] = self._manager.grant', "3
 g.e("model", "endow", "grants", ev("baseagent/model.py", "def endow", "60"))
 g.e("endow", "agent", "grants", ev("baseagent/agent.py", "self.endowment = endowment", "26"))
 g.note("Python enforces none of this at run time: it is the design's discipline (STABILITY.md), and code can hold extra "
-       "references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:453).",
+       "references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:458).",
        "A3 shows the framework's design. How Experiment 1 departs from it is in I1 and M-EXP1-period.")
 g.write()
 

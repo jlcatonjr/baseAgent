@@ -375,7 +375,12 @@ class RecordedClient:
 class _SealedClient:
     """What both custody modes do around one mediated call: the sealed backend's run seed and call identity, and the
     checks of a successful reply (an invalid response, round 7; a reasoning breach, P3 deliverable 6). `backend` is the
-    client's view of the seal, never called for a model call; `profile` is the frozen model profile."""
+    client's view of the seal, never called for a model call; `profile` is the frozen model profile. Subclasses set all
+    three in their constructors; the class defaults below only declare them."""
+    backend = None                                      # the sealed backend (client custody) or its SealView
+    profile = None                                      # the frozen model profile (a dict, set per instance)
+    _manifest = None                                    # the uniformity manifest, loaded on first use
+
     @property
     def is_chat(self):
         """P3 deliverable 6: whether this client's backend is a chat model. Jev (the decisions-only model) is exempt from
@@ -548,6 +553,10 @@ class EndowedClient(_SealedClient):
       * resumption: restore_usage() (before the run is attached) charges each trader's handle, once it is bound, with
         its committed successful calls (ModelAccess.charge), so a restart neither refreshes nor shrinks an allowance.
       * plain agents: a trader without a ModelAccess is refused (CustodyError) before any request is written.
+      * whose turn it is: the client asks through the handle of whichever trader the scheduler names (`ctx['a']`, the
+        run's choice of the opportunity), so it can ask on behalf of any augmented trader of the run. That is the same
+        authority MediatedClient had (it granted every trader's handle itself); what changes is that each call spends
+        that trader's own budget and is refused if that trader is revoked.
     `endow`, when given, is the run's one-shot grant (endowment_custody builds it): attaching the run calls it once with
     the run's augmented traders and then drops it. Without it, the traders' handles must already be in their
     endowments (the model granted them, as models/cda does), and bind_agents() binds them."""

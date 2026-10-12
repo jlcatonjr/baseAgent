@@ -176,10 +176,10 @@ def main(argv=None) -> int:
             raise SystemExit(f"{scratch} is inside a git repository; choose --workdir outside any repository")
         env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(scratch), "LANG": "C.UTF-8"}
         runs = {}
+        _extract("HEAD", scratch, (SELF,))                              # this script, run as each export's child
         for tag, ref, modes in (("ref", a.ref, "client"), ("head", "HEAD", a.modes)):
             dest = scratch / tag
             _export(ref, dest)
-            _extract("HEAD", scratch, (SELF,))
             out = scratch / f"out-{tag}"; out.mkdir()
             r = subprocess.run([sys.executable, "-I", str(scratch / SELF), "--child", str(dest), str(out),
                                 "--modes", modes], cwd=scratch, env=env, capture_output=True, text=True, timeout=1800)
