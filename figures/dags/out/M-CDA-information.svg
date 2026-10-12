@@ -145,7 +145,7 @@
 <!-- rules -->
 <g id="node10" class="node">
 <title>rules</title>
-<g id="a_node10"><a xlink:title="models/cda/information.py:417">
+<g id="a_node10"><a xlink:title="models/cda/information.py:420">
 <path fill="#cde2fb" stroke="#3a3a37" d="M783.5,-305C783.5,-305 614.5,-305 614.5,-305 608.5,-305 602.5,-299 602.5,-293 602.5,-293 602.5,-273 602.5,-273 602.5,-267 608.5,-261 614.5,-261 614.5,-261 783.5,-261 783.5,-261 789.5,-261 795.5,-267 795.5,-273 795.5,-273 795.5,-293 795.5,-293 795.5,-299 789.5,-305 783.5,-305"/>
 <text text-anchor="middle" x="699" y="-292.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">RulesView</text>
 <text text-anchor="middle" x="699" y="-280.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(Exp. 1 tiers A and B: own menu, Q,</text>
@@ -162,7 +162,7 @@
 <!-- book -->
 <g id="node11" class="node">
 <title>book</title>
-<g id="a_node11"><a xlink:title="models/cda/information.py:420">
+<g id="a_node11"><a xlink:title="models/cda/information.py:423">
 <path fill="#cde2fb" stroke="#3a3a37" d="M565.5,-301C565.5,-301 424.5,-301 424.5,-301 418.5,-301 412.5,-295 412.5,-289 412.5,-289 412.5,-277 412.5,-277 412.5,-271 418.5,-265 424.5,-265 424.5,-265 565.5,-265 565.5,-265 571.5,-265 577.5,-271 577.5,-277 577.5,-277 577.5,-289 577.5,-289 577.5,-295 571.5,-301 565.5,-301"/>
 <text text-anchor="middle" x="495" y="-286.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">BookView</text>
 <text text-anchor="middle" x="495" y="-274.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(Exp. 1 tier B: standing prices)</text>
@@ -178,7 +178,7 @@
 <!-- flags -->
 <g id="node12" class="node">
 <title>flags</title>
-<g id="a_node12"><a xlink:title="models/cda/information.py:420">
+<g id="a_node12"><a xlink:title="models/cda/information.py:423">
 <path fill="#cde2fb" stroke="#3a3a37" d="M375.5,-305C375.5,-305 246.5,-305 246.5,-305 240.5,-305 234.5,-299 234.5,-293 234.5,-293 234.5,-273 234.5,-273 234.5,-267 240.5,-261 246.5,-261 246.5,-261 375.5,-261 375.5,-261 381.5,-261 387.5,-267 387.5,-273 387.5,-273 387.5,-293 387.5,-293 387.5,-299 381.5,-305 375.5,-305"/>
 <text text-anchor="middle" x="311" y="-292.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">OwnQuoteFlagsView</text>
 <text text-anchor="middle" x="311" y="-280.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(Exp. 1 tier B: is each side&#39;s</text>
@@ -195,7 +195,7 @@
 <!-- count -->
 <g id="node13" class="node">
 <title>count</title>
-<g id="a_node13"><a xlink:title="models/cda/information.py:421">
+<g id="a_node13"><a xlink:title="models/cda/information.py:424">
 <path fill="#cde2fb" stroke="#3a3a37" d="M985,-301C985,-301 833,-301 833,-301 827,-301 821,-295 821,-289 821,-289 821,-277 821,-277 821,-271 827,-265 833,-265 833,-265 985,-265 985,-265 991,-265 997,-271 997,-277 997,-277 997,-289 997,-289 997,-295 991,-301 985,-301"/>
 <text text-anchor="middle" x="909" y="-286.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">TradeCountView</text>
 <text text-anchor="middle" x="909" y="-274.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(Exp. 1 tier B: trades this period)</text>
@@ -221,7 +221,7 @@
 <!-- render -->
 <g id="node14" class="node">
 <title>render</title>
-<g id="a_node14"><a xlink:title="models/cda/information.py:438">
+<g id="a_node14"><a xlink:title="models/cda/information.py:441">
 <path fill="#ffffff" stroke="#3a3a37" d="M397,-152C397,-152 275,-152 275,-152 269,-152 263,-146 263,-140 263,-140 263,-128 263,-128 263,-122 269,-116 275,-116 275,-116 397,-116 397,-116 403,-116 409,-122 409,-128 409,-128 409,-140 409,-140 409,-146 403,-152 397,-152"/>
 <text text-anchor="middle" x="336" y="-131.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">render_information(views)</text>
 </a>
@@ -252,7 +252,7 @@
 <!-- handle -->
 <g id="node4" class="node">
 <title>handle</title>
-<g id="a_node4"><a xlink:title="models/cda/information.py:496&#45;497">
+<g id="a_node4"><a xlink:title="models/cda/information.py:499&#45;500">
 <path fill="#cde2fb" stroke="#3a3a37" d="M198,-152C198,-152 28,-152 28,-152 22,-152 16,-146 16,-140 16,-140 16,-128 16,-128 16,-122 22,-116 28,-116 28,-116 198,-116 198,-116 204,-116 210,-122 210,-128 210,-128 210,-140 210,-140 210,-146 204,-152 198,-152"/>
 <text text-anchor="middle" x="113" y="-137.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">market handle: best bid / ask, ceiling</text>
 <text text-anchor="middle" x="113" y="-125.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(public state, every treatment)</text>
@@ -262,7 +262,7 @@
 <!-- llm -->
 <g id="node15" class="node">
 <title>llm</title>
-<g id="a_node15"><a xlink:title="models/cda/information.py:476">
+<g id="a_node15"><a xlink:title="models/cda/information.py:479">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="364,-66 233.77,-48 364,-30 494.23,-48 364,-66"/>
 <text text-anchor="middle" x="364" y="-45.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">InformedLLMTrader prompt</text>
 </a>

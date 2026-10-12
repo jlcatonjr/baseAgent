@@ -187,7 +187,7 @@
   {
    "evidence": [
     {
-     "lines": "476",
+     "lines": "479",
      "path": "models/cda/information.py"
     }
    ],
@@ -749,7 +749,7 @@
    "evidence": [
     {
      "expect": "class InformedLLMTrader",
-     "lines": "476",
+     "lines": "479",
      "path": "models/cda/information.py"
     }
    ],
@@ -1231,7 +1231,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "355e50d480e855da70100e4a9a7602f74f8dbb03e134d4f7d1df5025df5e6d3f",
+  "inputs_sha256": "f4574897d73301edb9a4f569c6c22065f84540308219d0dbf4438102874af1c7",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

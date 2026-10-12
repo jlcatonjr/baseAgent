@@ -90,7 +90,7 @@ digraph "A1-packages" {
   "models.axtell_firms" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="5"];
   "models.axtell_firms" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="5"];
   "models.cda" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="3"];
-  "models.cda" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="7"];
+  "models.cda" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
   "models.cda" -> "models.zi_traders" [style=solid color="#52514e" arrowhead=normal label="4"];
   "models.schelling" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="6"];
   "models.schelling" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="5"];

@@ -13,7 +13,7 @@ from (`models.cda.information`, treatments ``"exp1:A"`` and ``"exp1:B"``):
 * menu, unconstrained, cap, turns, quiescence: ``rules`` (menu(), unconstrained(), capacity(), turns(),
   quiescence()); tiers A and B.
 * the book's prices: ``book`` (bid(), ask()); tier B.
-* the book's own-quote flags: ``own_quote`` (is_mine("bid"), is_mine("ask")); tier B.
+* the book's own-quote flags: ``own_quote_flags`` (is_mine("bid"), is_mine("ask")); tier B.
 * trades_so_far: ``trade_count`` (trades_this_period()); tier B.
 
 The tier is B exactly when the ``book`` view is granted. ``descending`` (the reversed-menu diagnostic) is a
@@ -31,30 +31,30 @@ import hashlib
 import pathlib
 import types
 
-from baseagent import CapabilityError  # noqa: F401  (re-exported for callers and tests)
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PROMPTS_PATH = ROOT / "Projects" / "AgenticCapital" / "experiment1" / "sim" / "prompts.py"
 #: Experiment 1's recorded code identity, `prompts` (unchanged since v0.1.0).
 PROMPTS_SHA256 = "ead2fbb53a499a52f0ac191602ced90e5ebecddf972f698ad3432b1201c14dcf"
 
-_RENDERER: types.ModuleType | None = None
+_RENDERERS: dict[tuple[str, str], types.ModuleType] = {}
 
 
-def renderer() -> types.ModuleType:
-    """Kevin's `prompts` module, loaded once from bytes whose SHA-256 must equal `PROMPTS_SHA256`."""
-    global _RENDERER
-    if _RENDERER is None:
-        src = PROMPTS_PATH.read_bytes()
+def renderer(path: pathlib.Path | str = PROMPTS_PATH, sha256: str = PROMPTS_SHA256) -> types.ModuleType:
+    """A `prompts` module loaded (once per path and hash) from bytes whose SHA-256 must equal `sha256`.
+
+    The defaults are Kevin's renderer and Experiment 1's recorded hash; a mismatch raises RuntimeError."""
+    key = (str(path), sha256)
+    if key not in _RENDERERS:
+        src = pathlib.Path(path).read_bytes()
         sha = hashlib.sha256(src).hexdigest()
-        if sha != PROMPTS_SHA256:
-            raise RuntimeError(f"{PROMPTS_PATH} has SHA-256 {sha}, not Experiment 1's recorded {PROMPTS_SHA256}; "
-                               "re-pin PROMPTS_SHA256 only with a deliberate change to the prompts")
+        if sha != sha256:
+            raise RuntimeError(f"{path} has SHA-256 {sha}, not the expected {sha256}; re-pin PROMPTS_SHA256 only "
+                               "with a deliberate change to Experiment 1's prompts")
         mod = types.ModuleType("models.cda._exp1_prompts")
-        mod.__file__ = str(PROMPTS_PATH)
-        exec(compile(src, str(PROMPTS_PATH), "exec"), mod.__dict__)
-        _RENDERER = mod
-    return _RENDERER
+        mod.__file__ = str(path)
+        exec(compile(src, str(path), "exec"), mod.__dict__)
+        _RENDERERS[key] = mod
+    return _RENDERERS[key]
 
 
 def prompt_inputs(trader) -> dict:
@@ -64,7 +64,7 @@ def prompt_inputs(trader) -> dict:
                   unconstrained=rules.unconstrained(), cap=rules.capacity(), turns=rules.turns(),
                   quiescence=rules.quiescence())
     if trader.endowment.has("book"):
-        book, mine, count = trader.cap("book"), trader.cap("own_quote"), trader.cap("trade_count")
+        book, mine, count = trader.cap("book"), trader.cap("own_quote_flags"), trader.cap("trade_count")
         bid, ask = book.bid(), book.ask()
         inputs.update(tier="B", trades_so_far=count.trades_this_period(),
                       book={"bid": None if bid is None else (bid, mine.is_mine("bid")),

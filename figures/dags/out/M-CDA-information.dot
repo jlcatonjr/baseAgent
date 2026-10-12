@@ -6,7 +6,7 @@ digraph "M-CDA-information" {
     "mint" [label="information.mint(treatment)\n(nothing under 'none')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:368"];
     "mintx" [label="mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:394"];
     "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:230-232"];
-    "handle" [label="market handle: best bid / ask, ceiling\n(public state, every treatment)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:496-497"];
+    "handle" [label="market handle: best bid / ask, ceiling\n(public state, every treatment)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:499-500"];
   }
   subgraph "cluster_caps" { label="Information capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "own" [label="OwnValuationView\n(private, complete; Exp. 1 tiers A and B)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:384"];
@@ -14,14 +14,14 @@ digraph "M-CDA-information" {
     "sched" [label="ScheduleView\n(complete only: aggregate or named)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:386-387"];
     "shout" [label="ShoutView\n(+tierb only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:388-389"];
     "quote" [label="OwnQuoteView\n(+tierb only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:390"];
-    "rules" [label="RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:417"];
-    "book" [label="BookView\n(Exp. 1 tier B: standing prices)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:420"];
-    "flags" [label="OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:420"];
-    "count" [label="TradeCountView\n(Exp. 1 tier B: trades this period)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:421"];
+    "rules" [label="RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:420"];
+    "book" [label="BookView\n(Exp. 1 tier B: standing prices)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:423"];
+    "flags" [label="OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:423"];
+    "count" [label="TradeCountView\n(Exp. 1 tier B: trades this period)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:424"];
   }
   subgraph "cluster_dec" { label="Decision" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "render" [label="render_information(views)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:438"];
-    "llm" [label="InformedLLMTrader prompt" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:476"];
+    "render" [label="render_information(views)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:441"];
+    "llm" [label="InformedLLMTrader prompt" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:479"];
     "xinputs" [label="exp1_prompt.prompt_inputs(trader)\n(views only; tier B iff the book is held)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/exp1_prompt.py:60"];
     "xrender" [label="Experiment 1's prompts.render\n(Kevin's; loaded by path, SHA-256 pinned)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/prompts.py:36"];
   }

@@ -455,7 +455,7 @@
 <title>models.cda&#45;&gt;baseagent</title>
 <path fill="none" stroke="#52514e" d="M646.88,-259.98C654.5,-218.08 674.2,-109.74 683.19,-60.29"/>
 <polygon fill="#52514e" stroke="#52514e" points="685.96,-60.69 684.64,-52.32 680.45,-59.69 685.96,-60.69"/>
-<text text-anchor="middle" x="673.79" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">7</text>
+<text text-anchor="middle" x="673.79" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
 </g>
 <!-- models.schelling&#45;&gt;augment -->
 <g id="edge42" class="edge">

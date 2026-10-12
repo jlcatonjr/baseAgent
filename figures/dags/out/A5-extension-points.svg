@@ -237,7 +237,7 @@
 <!-- models.cda.information:InformedLLMTrader -->
 <g id="node10" class="node">
 <title>models.cda.information:InformedLLMTrader</title>
-<g id="a_node10"><a xlink:title="models/cda/information.py:476">
+<g id="a_node10"><a xlink:title="models/cda/information.py:479">
 <polygon fill="#ffffff" stroke="#3a3a37" points="843,-1739 711,-1739 711,-1703 843,-1703 843,-1739"/>
 <text text-anchor="middle" x="777" y="-1724.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">InformedLLMTrader</text>
 <text text-anchor="middle" x="777" y="-1712.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models.cda.information</text>

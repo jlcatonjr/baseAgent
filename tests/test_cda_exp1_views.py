@@ -179,7 +179,8 @@ def _live_run(world, arm, Q, seed, tier, grid_step):
 
     m = CDAMarketModel(v15.WORLDS[world], institution="kevin_cda", strategies=name, strategy_params=params,
                        seed=seed, grid_low=v15.GRID_LOW, grid_step=grid_step, turns=v15.TURNS,
-                       quiescence=v15.QUIESCENCE, Q=Q, initial_wealth=v15.INITIAL_WEALTH, recorder=record, information=f"exp1:{tier}")
+                       quiescence=v15.QUIESCENCE, Q=Q, initial_wealth=v15.INITIAL_WEALTH, recorder=record,
+                       information=f"exp1:{tier}")
     base = type(m.agents[0])
 
     class Watched(base):
@@ -245,7 +246,7 @@ def test_tier_a_trader_cannot_read_the_tier_b_inputs():
     m = fixture_model("symmetric", "A", False, 5)
     set_state(m, (55, 1, 70, 20), 2)
     t = m.agents[1]
-    for name in ("book", "own_quote", "trade_count"):
+    for name in ("book", "own_quote_flags", "trade_count"):
         with pytest.raises(CapabilityError):
             t.cap(name)
     text, _ = exp1_prompt.render_prompt(t)
@@ -300,16 +301,29 @@ def test_views_are_read_only_attenuations():
         with pytest.raises(AttributeError):
             view.extra = 1                                                    # slots: nothing can be attached
     assert _market_state(m) == before                                        # reading changes nothing
-    # no view returns a trader object, and no value is another trader's valuation
+    # no view returns a trader object, and no value is another trader's valuation. The menu is excluded: it is a
+    # grid of prices, some of which coincide with other traders' values or costs. The scripted state (book 55/70,
+    # 3 trades, Q 5, 20 turns, quiescence 8) shares no number with the symmetric schedule, so a leak would show.
     others = set(m.values + m.costs) - {t.valuation}
+    assert others and not others & {55, 70, 3, 5, 20, 8}
     for (name, k), v in vals.items():
         flat = v if isinstance(v, tuple) else (v,)
         assert all(x is None or isinstance(x, (bool, int, str)) for x in flat), (name, k, v)
-        if name in ("own_valuation",) and k == "valuation":
-            assert v == t.valuation
-    assert vals[("own_quote", "is_mine")] is True and vals[("book", "bid")] == 55
+        if (name, k) != ("rules", "menu"):
+            assert not {x for x in flat if type(x) is int} & others, (name, k, v)
+    assert vals[("own_valuation", "valuation")] == t.valuation
+    assert vals[("own_quote_flags", "is_mine")] is True and vals[("book", "bid")] == 55
     assert vals[("trade_count", "trades_this_period")] == 3
-    assert others                                                              # the schedule has other traders
+
+
+def test_flags_and_tierb_own_quote_are_distinct_grants():
+    """Experiment 1's flags and the +tierb own-quote bit live under different names with different interfaces, so
+    `render_information` (which reads `own_quote`) never meets the flags view."""
+    m = fixture_model("symmetric", "B", False, None)
+    t = m.agents[0]
+    assert not t.endowment.has("own_quote") and isinstance(t.cap("own_quote_flags"), OwnQuoteFlagsView)
+    tb = CDAMarketModel(information="private+tierb", seed=0).agents[0]
+    assert not tb.endowment.has("own_quote_flags") and not isinstance(tb.cap("own_quote"), OwnQuoteFlagsView)
 
 
 def test_no_random_draws_and_llm_guard():
@@ -322,6 +336,7 @@ def test_no_random_draws_and_llm_guard():
     m = CDAMarketModel(v15.WORLDS["steep"], institution="kevin_cda", grid_low=10)
     with pytest.raises(TypeError, match="READS_EXP1_VIEWS"):
         mint(m, LLMTrader(aid=0, role="buyer", valuation=100), "exp1:A")
+    assert m.menu_for("buyer", 110) == list(range(10, 111, 5)) and m.menu_for("seller", 100, True)[0] == 10
 
     class Exp1LLM(LLMTrader):
         __slots__ = ()
@@ -330,8 +345,12 @@ def test_no_random_draws_and_llm_guard():
     assert caps["rules"].menu() == tuple(range(10, 111, 5)) and caps["rules"].unconstrained() is False
 
 
-def test_renderer_is_experiment1s_recorded_prompts():
+def test_renderer_is_experiment1s_recorded_prompts(tmp_path):
     assert exp1_prompt.PROMPTS_SHA256 == V["recorded_code_identity"]["prompts"]
+    changed = tmp_path / "prompts.py"
+    changed.write_bytes((SIM / "prompts.py").read_bytes() + b"\n")
+    with pytest.raises(RuntimeError, match="SHA-256"):
+        exp1_prompt.renderer(changed)                                         # fail closed on a changed renderer
     assert exp1_prompt.renderer().render is not PR.render                     # loaded by path, not shared
     import subprocess
     import sys

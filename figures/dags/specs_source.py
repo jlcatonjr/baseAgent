@@ -328,28 +328,28 @@ g.n("hist", "HistoryView\n(private and complete)", "capability", "caps", ev(CM, 
 g.n("sched", "ScheduleView\n(complete only: aggregate or named)", "capability", "caps", ev(CM, 'caps["schedule"] = schedule_view', "386-387"))
 g.n("shout", "ShoutView\n(+tierb only)", "capability", "caps", ev(CM, 'caps["shouts"] = ShoutView', "388-389"))
 g.n("quote", "OwnQuoteView\n(+tierb only)", "capability", "caps", ev(CM, 'caps["own_quote"] = OwnQuoteView', "390"))
-g.n("rules", "RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)", "capability", "caps", ev(CM, "rules=RulesView", "417"))
-g.n("book", "BookView\n(Exp. 1 tier B: standing prices)", "capability", "caps", ev(CM, "book=BookView", "420"))
-g.n("flags", "OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)", "capability", "caps", ev(CM, "own_quote=OwnQuoteFlagsView", "420"))
-g.n("count", "TradeCountView\n(Exp. 1 tier B: trades this period)", "capability", "caps", ev(CM, "trade_count=TradeCountView", "421"))
+g.n("rules", "RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)", "capability", "caps", ev(CM, "rules=RulesView", "420"))
+g.n("book", "BookView\n(Exp. 1 tier B: standing prices)", "capability", "caps", ev(CM, "book=BookView", "423"))
+g.n("flags", "OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)", "capability", "caps", ev(CM, "own_quote_flags=OwnQuoteFlagsView", "423"))
+g.n("count", "TradeCountView\n(Exp. 1 tier B: trades this period)", "capability", "caps", ev(CM, "trade_count=TradeCountView", "424"))
 g.n("endow", "trader's Endowment\n(augmented with the views)", "capability", "model", ev(CA, "augmented", "230-232"))
-g.n("handle", "market handle: best bid / ask, ceiling\n(public state, every treatment)", "capability", "model", ev(CM, "best bid={market.best_bid()}", "496-497"))
-g.n("render", "render_information(views)", "process", "dec", ev(CM, "def render_information", "438"))
-g.n("llm", "InformedLLMTrader prompt", "decision", "dec", ev(CM, "class InformedLLMTrader", "476"))
+g.n("handle", "market handle: best bid / ask, ceiling\n(public state, every treatment)", "capability", "model", ev(CM, "best bid={market.best_bid()}", "499-500"))
+g.n("render", "render_information(views)", "process", "dec", ev(CM, "def render_information", "441"))
+g.n("llm", "InformedLLMTrader prompt", "decision", "dec", ev(CM, "class InformedLLMTrader", "479"))
 g.n("xinputs", "exp1_prompt.prompt_inputs(trader)\n(views only; tier B iff the book is held)", "process", "dec", ev(XP, "def prompt_inputs", "60"))
 g.n("xrender", "Experiment 1's prompts.render\n(Kevin's; loaded by path, SHA-256 pinned)", "decision", "dec", ev(E1 + "sim/prompts.py", "def render", "36"))
 for c_, ln, ex in (("own", "384", "own_valuation=OwnValuationView"), ("hist", "385", "history=HistoryView"),
                   ("sched", "386-387", 'caps["schedule"]'), ("shout", "388-389", 'caps["shouts"]'), ("quote", "390", 'caps["own_quote"]')):
     g.e("mint", c_, "mints", ev(CM, ex, ln))
 g.e("mint", "mintx", "calls", ev(CM, "return mint_exp1(model, trader, content)", "377-378"))
-for c_, ln, ex in (("own", "416", "own_valuation=OwnValuationView(trader)"), ("rules", "417", "rules=RulesView"),
-                  ("book", "420", "book=BookView"), ("flags", "420", "own_quote=OwnQuoteFlagsView"), ("count", "421", "trade_count=TradeCountView")):
+for c_, ln, ex in (("own", "419", "own_valuation=OwnValuationView(trader)"), ("rules", "420", "rules=RulesView"),
+                  ("book", "423", "book=BookView"), ("flags", "423", "own_quote_flags=OwnQuoteFlagsView"), ("count", "424", "trade_count=TradeCountView")):
     g.e("mintx", c_, "mints", ev(CM, ex, ln))
 for c_ in ("own", "hist", "sched", "shout", "quote", "rules", "book", "flags", "count"):
     g.e(c_, "endow", "holds", ev(CA, "augmented", "230-232"))
-g.e("endow", "render", "feeds", ev(CM, "def render_information", "438"))
-g.e("render", "llm", "feeds", ev(CM, "class InformedLLMTrader", "476"))
-g.e("handle", "llm", "feeds", ev(CM, "best bid={market.best_bid()}", "496-497"))
+g.e("endow", "render", "feeds", ev(CM, "def render_information", "441"))
+g.e("render", "llm", "feeds", ev(CM, "class InformedLLMTrader", "479"))
+g.e("handle", "llm", "feeds", ev(CM, "best bid={market.best_bid()}", "499-500"))
 g.e("endow", "xinputs", "feeds", ev(XP, 'trader.cap("own_valuation")', "62"))
 g.e("xinputs", "xrender", "feeds", ev(XP, "renderer().render", "80"))
 g.write()

@@ -123,7 +123,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "417",
+     "lines": "420",
      "expect": "rules=RulesView"
     }
    ],
@@ -136,7 +136,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "420",
+     "lines": "423",
      "expect": "book=BookView"
     }
    ],
@@ -149,8 +149,8 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "420",
-     "expect": "own_quote=OwnQuoteFlagsView"
+     "lines": "423",
+     "expect": "own_quote_flags=OwnQuoteFlagsView"
     }
    ],
    "cluster": "caps"
@@ -162,7 +162,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "421",
+     "lines": "424",
      "expect": "trade_count=TradeCountView"
     }
    ],
@@ -188,7 +188,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "496-497",
+     "lines": "499-500",
      "expect": "best bid={market.best_bid()}"
     }
    ],
@@ -201,7 +201,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "438",
+     "lines": "441",
      "expect": "def render_information"
     }
    ],
@@ -214,7 +214,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "476",
+     "lines": "479",
      "expect": "class InformedLLMTrader"
     }
    ],
@@ -327,7 +327,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "416",
+     "lines": "419",
      "expect": "own_valuation=OwnValuationView(trader)"
     }
    ]
@@ -339,7 +339,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "417",
+     "lines": "420",
      "expect": "rules=RulesView"
     }
    ]
@@ -351,7 +351,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "420",
+     "lines": "423",
      "expect": "book=BookView"
     }
    ]
@@ -363,8 +363,8 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "420",
-     "expect": "own_quote=OwnQuoteFlagsView"
+     "lines": "423",
+     "expect": "own_quote_flags=OwnQuoteFlagsView"
     }
    ]
   },
@@ -375,7 +375,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "421",
+     "lines": "424",
      "expect": "trade_count=TradeCountView"
     }
    ]
@@ -495,7 +495,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "438",
+     "lines": "441",
      "expect": "def render_information"
     }
    ]
@@ -507,7 +507,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "476",
+     "lines": "479",
      "expect": "class InformedLLMTrader"
     }
    ]
@@ -519,7 +519,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "496-497",
+     "lines": "499-500",
      "expect": "best bid={market.best_bid()}"
     }
    ]
