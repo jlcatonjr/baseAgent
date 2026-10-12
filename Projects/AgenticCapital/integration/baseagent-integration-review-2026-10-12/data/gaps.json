@@ -1,0 +1,211 @@
+{
+ "schema": "integration-gaps/v1",
+ "gaps": [
+  {
+   "id": "G-01",
+   "priority": "high",
+   "title": "The paper does not name baseAgent",
+   "finding": "The drafted Methodology section calls the software \"the simulation\" and credits provenance to the Lean proofs; baseAgent, its market, its capability layer and the pin appear nowhere.",
+   "recommendation": "Add a short \"Software\" subsection: the baseAgent tag and commit, what the experiment takes from it (agents and their authority to act, random streams, the order book, mediated model access, sealed backends), what the study adds (strategies, the period driver, the event record, the production layer), and where the code lives. A draft is under \"For the paper\".",
+   "owner": "Paper authors",
+   "components": [
+    "C-01",
+    "C-07",
+    "C-08",
+    "C-10"
+   ],
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/paper/manuscript.Rmd",
+     "lines": "67-69,121-123,276-277,332-357"
+    }
+   ],
+   "timing": "Now: no pinned code changes."
+  },
+  {
+   "id": "G-02",
+   "priority": "high",
+   "title": "What the experiment needs is outside baseAgent's stable API",
+   "finding": "`STABILITY.md` excludes `models/`, `experiments/`, `augment.backends` and the live LLM paths; `augment.llm_choice` is not in `augment.__all__`. A scholar following the paper would build on unstable surfaces.",
+   "recommendation": "Promote the pieces the pathway needs (the CDA model, `llm_choice`, the sealed backend recipe, the production layer) into a documented, versioned surface, or state plainly in the paper that they are research code at a pinned tag.",
+   "owner": "Jim",
+   "components": [
+    "C-07",
+    "C-09",
+    "C-10",
+    "C-11"
+   ],
+   "evidence": [
+    {
+     "path": "STABILITY.md",
+     "lines": "16-45"
+    },
+    {
+     "path": "augment/__init__.py",
+     "lines": "24-31"
+    }
+   ],
+   "timing": "Now for the statement in the paper; after Experiment 1 closes for any API promotion. Superseded on 2026-10-12 by decision D21 (all changes are integrated before the final runs; integration plan, revision 2)."
+  },
+  {
+   "id": "G-03",
+   "priority": "medium",
+   "title": "The run loop is parallel code",
+   "finding": "The experiment's period driver replaces `run_period`; adopting its settlement, capacity stop and transition check into the harness is deferred (item 7).",
+   "recommendation": "Adopt item 7 as an opt-in driver with the experiment's driver hash as its reference, so a scholar can reuse the rules instead of copying about 115 lines.",
+   "owner": "Jim, with Kevin (harness re-pin)",
+   "components": [
+    "C-06"
+   ],
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/integration/kevin-2026-09-30/K4-run-period-item7.plan.md",
+     "lines": "4,14-23,49-50"
+    }
+   ],
+   "timing": "After Experiment 1 closes: this changes pinned code, so it needs a re-pin and a new code identity. Verifier: replaying every recorded run gives identical stream hashes. Superseded on 2026-10-12 by decision D21 (all changes are integrated before the final runs; integration plan, revision 2)."
+  },
+  {
+   "id": "G-04",
+   "priority": "medium",
+   "title": "Four workarounds stand in for missing hooks",
+   "finding": "A rebuilt constructor (schedule), a swapped class (strategies), reads of private state (`_fills`, `_settle`) and a direct book write (expiry).",
+   "recommendation": "Add a `schedule=` parameter, a strategy hook, and public `settle_open_fills()` and `expire_book()` to the market model; each workaround then becomes one documented call.",
+   "owner": "Jim, with Kevin (re-pin)",
+   "components": [
+    "C-03",
+    "C-04",
+    "C-20"
+   ],
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "223-235,250-252,719-726"
+    }
+   ],
+   "timing": "After Experiment 1 closes: this changes pinned code, so it needs a re-pin and a new code identity. Verifier: replaying every recorded run gives identical stream hashes. Superseded on 2026-10-12 by decision D21 (all changes are integrated before the final runs; integration plan, revision 2)."
+  },
+  {
+   "id": "G-05",
+   "priority": "medium",
+   "title": "The LLM capability is mediated but not endowed",
+   "finding": "Every call goes through `CapabilityManager`, one handle per trader, but the handles are held by the run's client in the production layer, not in the traders' endowments; per-trader budget, caveats and revocation are unused. This follows the production layer's journal-before-call design.",
+   "recommendation": "Document client custody as a supported pattern (now), and describe it accurately in the paper; for new studies, offer the endowment route that `LLMTrader` shows.",
+   "owner": "Jim",
+   "components": [
+    "C-08"
+   ],
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/decider.py",
+     "lines": "361-375,422-427"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "388-396"
+    }
+   ],
+   "timing": "Now: no pinned code changes."
+  },
+  {
+   "id": "G-06",
+   "priority": "medium",
+   "title": "Two provenance and record systems",
+   "finding": "The experiment's code identity and event stream run beside `baseagent/checks` and `baseagent-trace/v1`.",
+   "recommendation": "Keep the experiment's identity and event stream, document them as the paid-run path, and add an exporter to `baseagent-trace/v1` beside them (it reads recorded streams, so it changes nothing pinned).",
+   "owner": "Jim",
+   "components": [
+    "C-12",
+    "C-13"
+   ],
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/identity.py",
+     "lines": "22-31"
+    },
+    {
+     "path": "baseagent/trace.py",
+     "lines": "1-12"
+    }
+   ],
+   "timing": "Now: no pinned code changes."
+  },
+  {
+   "id": "G-07",
+   "priority": "medium",
+   "title": "`models/cda` is the idiomatic CDA, but it is not the experiment's and lags it",
+   "finding": "It subclasses `Model`, `Market` and `ZITrader` and takes schedules and strategies as arguments, but it was ported from Kevin's v8 code and checked against v8, not v15.",
+   "recommendation": "Re-sync `models/cda` with the v15 driver and re-run the parity check, so the reusable CDA and the published one are the same model; then drop Route B's v8 caveat.",
+   "owner": "Jim, with Kevin",
+   "components": [
+    "C-16"
+   ],
+   "evidence": [
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "56-59"
+    }
+   ],
+   "timing": "After Experiment 1 closes (it changes `models/cda`, not the pinned files, but its target is the published v15 model). Superseded on 2026-10-12 by decision D21 (all changes are integrated before the final runs; integration plan, revision 2)."
+  },
+  {
+   "id": "G-08",
+   "priority": "medium",
+   "title": "No tutorial; overloaded terms",
+   "finding": "There is no walkthrough from install to a ZI-versus-LLM run; \"harness\" means six different things; the changelog stops at 0.1.0; the experiment README says Python 3.9 while the package needs 3.11.",
+   "recommendation": "Write a tutorial that follows this report's pathway; add a glossary entry for each meaning of \"harness\"; record the `harness-a12` tags in the changelog. The tutorial should follow Route A and Route B of this report's pathway.",
+   "owner": "Jim",
+   "components": [
+    "C-12"
+   ],
+   "evidence": [
+    {
+     "path": "CHANGELOG.md",
+     "lines": "7-25"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/README.md",
+     "lines": "68"
+    }
+   ],
+   "timing": "Now: no pinned code changes."
+  },
+  {
+   "id": "G-09",
+   "priority": "low",
+   "title": "The decision protocol's no-substitution mode should be documented",
+   "finding": "The experiment uses `llm_choice`'s parsers but, by design, not its fail-closed default: substituting the ZI default would mix ZI behaviour into the LLM treatment. The protocol's documentation describes only the substituting mode.",
+   "recommendation": "Document the no-substitution mode and its labels in `augment/README.md` now (it is not a pinned file); bring the docstring of `augment/llm_choice.py`, which is pinned, into line after the study.",
+   "owner": "Jim",
+   "components": [
+    "C-09"
+   ],
+   "evidence": [
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "13-16"
+    }
+   ],
+   "timing": "Now for the README; after Experiment 1 closes for the pinned docstring. Superseded on 2026-10-12 by decision D21 (all changes are integrated before the final runs; integration plan, revision 2)."
+  },
+  {
+   "id": "G-10",
+   "priority": "low",
+   "title": "Confinement and formal ties should be described at their real level",
+   "finding": "No runtime confinement is used (none is needed for menu choices), and the Lean ties are citation-level.",
+   "recommendation": "In the paper, say the LLM is mediated and sealed, not confined; and that formal results are mirrored by tested checks, not mechanically linked to the code.",
+   "owner": "Paper authors",
+   "components": [
+    "C-15",
+    "C-18"
+   ],
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/HARNESS_ALIGNMENT.md",
+     "lines": "9-72"
+    }
+   ],
+   "timing": "Now: no pinned code changes."
+  }
+ ]
+}

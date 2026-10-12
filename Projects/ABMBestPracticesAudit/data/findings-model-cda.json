@@ -1,0 +1,1530 @@
+{
+ "schema": "abm-audit-findings/v1",
+ "target": {
+  "id": "model-cda",
+  "name": "Kevin Vallier's CDA, strategies and call market (models/cda)",
+  "kind": "model",
+  "paths": [
+   "models/cda/",
+   "tests/test_cda_model.py",
+   "tests/test_cda_call.py",
+   "tests/test_cda_information.py",
+   "tests/test_cda_llm.py",
+   "tests/test_cda_parity.py",
+   "tests/test_cda_strategies.py",
+   "experiments/harness/cda_parity_check.py",
+   "Projects/AgenticCapital/STATUS.md"
+  ]
+ },
+ "auditor": "general-purpose subagent (Claude), 2026-10-12",
+ "catalogue_version": "1.1",
+ "summary": "A carefully documented, well-tested port: draw-level identity with Kevin's code (orders, quotes, trades, efficiency, stops, wealth; 1200/1200 runs per arm), PYTHONHASHSEED-invariant, ledgers reconcile under kevin_cda. The main defect is the call market's population-order tie-break: owner order follows the schedule, so ties favour intramarginal traders and raise reported efficiency (ZI-U, Q=5: 0.050 vs 0.016 with a random tie order), while the docstring says aggregates are unaffected. Others: efficiency under capacity uses the uncapped denominator (Kevin's eff_cap not ported); a fractional llm_agents perturbs the scheduler stream; the kevin_cda ceiling discloses max(values) in every LLM arm; STATUS.md's attribution fence is stale for the harness.",
+ "results": [
+  {
+   "error_id": "E-DOC-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "1-45",
+     "note": "institutions, LLM tier, numbers, trace described"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "394-408",
+     "note": "Experiment 1 spec: units, quote turns, stopping, capacity for Kevin's CDA"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "1-36",
+     "note": "strategy provenance and deviations"
+    }
+   ],
+   "observation": "No ODD document, but the module docstrings plus Experiment 1's spec (Part A :394-408) describe the kevin_cda institution's units, turn structure, stopping and capacity in structured prose. The harness institution inherits ZI's undocumented time base, and initialization (schedule, ZIP initial draws) is described only in code and docstrings.",
+   "recommendation": "Write one ODD for models/cda covering the three institutions, with initialization and the submodels (matching, settlement, call clearing, learning updates)."
+  },
+  {
+   "error_id": "E-DOC-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "25-29",
+     "note": "'Aggregate cleared count, price and the multiset of cleared quotes are unaffected' by the tie-break"
+    },
+    {
+     "path": "Projects/AgenticCapital/STATUS.md",
+     "lines": "21-24",
+     "note": "attribution fence still listed as an open item"
+    },
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "7-10",
+     "note": "says the fence is discharged by carrying owners through the sort"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "9-11",
+     "note": "'those citations are not yet verified into the project bibliography'"
+    },
+    {
+     "path": "Projects/AgenticCapital/STATUS.md",
+     "lines": "35-37",
+     "note": "Smith 1982, Gode-Sunder 1993, Gjerstad-Dickhaut 1998 verified 2026-09-29"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "5-8",
+     "note": "harness: 'stop after quiescence trade-less ticks with an empty book'"
+    }
+   ],
+   "observation": "Several statements drift from code or from each other: (1) the tie-break note is true for count, price and quote multiset, but omits that which tied trader clears changes realized gains and efficiency (probe cda_accounting, E-SCH-04); (2) STATUS.md lists the call-auction attribution fence as open while institutions.py says the harness discharges it; the code does pay owners (tests/test_cda_call.py:130-148), so STATUS.md is stale for the harness side; (3) strategies.py says GS/GD citations are unverified while STATUS.md records them verified. (4) The harness institution's quiescence stop never fired in probe cda_period_termination (all periods 'max_ticks'), as in ZI.",
+   "recommendation": "Correct the tie-break note (gains and efficiency depend on it); add to STATUS.md that models/cda pays owners and what remains (Lean-faithful tie order); update strategies.py's citation status.",
+   "probe": "probes/cda_accounting.py"
+  },
+  {
+   "error_id": "E-DOC-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "20-35",
+     "note": "declared deviations: ZI-U band, menu draws, ZIP rounding and unverified parameters, GD without spline, per-trader history"
+    },
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "25-29",
+     "note": "declared tie-break deviation from Lean RoundOrder"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "49-50",
+     "note": "ZIP parameters labelled Kevin's '[verify]'"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "174-176",
+     "note": "one unit per trader, inherited from the harness"
+    }
+   ],
+   "observation": "Departures from the published strategies and from the Lean institution are declared with unusual care. Gaps: the single unit per trader and the ZI time base inherited from the harness are not listed as departures from Gode-Sunder, Cliff-Bruten or Gjerstad-Dickhaut (all multi-unit designs, auditor's reading of the sources); and the tie-break deviation is declared with an incorrect statement of its effect (E-DOC-02).",
+   "recommendation": "Add the inherited departures (units per trader, time base) to the deviation list, with their source pages."
+  },
+  {
+   "error_id": "E-DOC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "1-20",
+     "note": "purpose: a reusable port of Kevin's CDA, strategies and call market"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "1-41",
+     "note": "target: draw-level identity with Kevin's code; scope note"
+    }
+   ],
+   "observation": "Purpose (a faithful port) and its target pattern (draw-level identity with Kevin's ac_sim) are stated, with an explicit scope note on what parity shows.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "25-29",
+     "note": "population-order tie-break"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "272",
+     "note": "GD MEMORY = 5"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "339",
+     "note": "1e-12 tie tolerance"
+    },
+    {
+     "path": "models/cda/information.py",
+     "lines": "73-75",
+     "note": "MAX_TRADES=20, MAX_SHOUTS=10 (stated in prompts)"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "133",
+     "note": "ceiling defaults to v_max under kevin_cda/call"
+    }
+   ],
+   "observation": "Accessory choices are mostly labelled (tie-break, history caps), but the population-order tie-break is labelled as harmless when it is not (probe cda_accounting: it moves call-market efficiency), and the ceiling = v_max default is not labelled as an information disclosure (E-LLM-02).",
+   "recommendation": "Label each accessory choice with its measured effect; test the call efficiency under a randomized tie order.",
+   "probe": "probes/cda_accounting.py"
+  },
+  {
+   "error_id": "E-DOC-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "experiments/harness/evidence/cda_parity_2026-09-29.json",
+     "lines": "1",
+     "note": "committed parity evidence: 7 arms x 1200 runs identical, Kevin violations 0"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "1-41",
+     "note": "method"
+    },
+    {
+     "path": "tests/test_cda_parity.py",
+     "lines": "1-52",
+     "note": "opt-in smoke test"
+    }
+   ],
+   "observation": "A dated, committed verification record ties the port to Kevin's code (cells, seeds, result), and the test files document the rule checks.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "fresh shuffle per tick"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "286-287",
+     "note": "kevin_cda orders recorded per turn"
+    }
+   ],
+   "observation": "Random activation order every tick/turn; kevin_cda also records each order (turn_orders).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "317-336",
+     "note": "call: sealed quotes collected, then one clearing"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "284-294",
+     "note": "kevin_cda: sequential turns"
+    }
+   ],
+   "observation": "The CDA institutions are sequential by design; the call market collects all sealed quotes before clearing (decide() has no side effect on the book), so it is a true simultaneous move.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "174-177",
+     "note": "fixed population; no entry or exit"
+    }
+   ],
+   "observation": "The population is fixed; nothing is added or removed during iteration.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-04",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "14",
+     "note": "equal prices keep population order"
+    },
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "69-70",
+     "note": "sort key (price, owner index)"
+    },
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "25-29",
+     "note": "declared deviation; claims aggregates unaffected"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "174-176",
+     "note": "owner index order = schedule order (values descending, costs ascending)"
+    },
+    {
+     "path": "tests/test_cda_call.py",
+     "lines": "107-111",
+     "note": "tie-break tested, effect not"
+    }
+   ],
+   "observation": "The call-market tie rule is explicit, but it is not neutral: owner index follows the schedule, so ties go to the highest-value buyers and lowest-cost sellers. Probe cda_accounting re-cleared the same 500 period books (50 seeds x 10) under population, reversed and random tie orders: ties straddled the margin in 106/500 (ZI-C) to 255/500 (ZI-U, Q=5) periods, and efficiency was 0.4067 / 0.3938 / 0.4004 (ZI-C) and 0.0499 / -0.0180 / 0.0162 (ZI-U, Q=5). The model reports the population-order figure. The CDA institutions' tie rule (strict improvement) is neutral.",
+   "recommendation": "Break call-market ties by a seeded random permutation (or by the Lean RoundOrder key when bankroll/lineage exist), state the effect, and report call efficiency under it.",
+   "probe": "probes/cda_accounting.py"
+  },
+  {
+   "error_id": "E-SCH-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "107-108",
+     "note": "turns, quiescence, max_ticks are model parameters"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "395-399",
+     "note": "20 turns, 8-turn quiescence, stated in the spec"
+    }
+   ],
+   "observation": "Probe cda_period_termination (20 seeds x 10 periods): under kevin_cda the 20-turn limit ends every period for ZI-C, TAKE, ZIP and GD (the quiescence stop fires only for ZI-U, once everyone has traded); under harness every period ends at max_ticks. The caps are stated parameters, and efficiency is insensitive at the defaults for ZI-C (0.9567/0.9575/0.9561 at 20/40/80 turns), TAKE and GD (0.984 throughout); ZIP is noisier (0.864/0.869/0.842, sd ~0.08-0.10). Below 10 turns ZI-C drops (0.8765 at 5).",
+   "recommendation": "",
+   "probe": "probes/cda_period_termination.py"
+  },
+  {
+   "error_id": "E-SCH-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "394-399",
+     "note": "turn = one opportunity per untraded trader in fresh random order"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "9-12",
+     "note": "kevin_cda driver"
+    }
+   ],
+   "observation": "The kevin_cda time base is defined in the spec and code. (The harness institution inherits ZI's, audited under model-zi-traders.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-07",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "252-275",
+     "note": "harness institution: no end-of-period booking (docstring says so)"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "309-314",
+     "note": "kevin_cda books every outstanding fill at period end"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "237-239",
+     "note": "gains and wealth read from agent.surplus"
+    }
+   ],
+   "observation": "Probe cda_accounting: kevin_cda reconciles in every period (254 late bookings at Q=5, all booked). The harness institution, kept byte-identical to ZIMarketModel, loses passive surplus when a period ends just after a trade: at max_ticks=5, 37 unsettled fills and 33/100 periods with recorded gains below the trade log (and the wealth ledger diverges); at the default 200, 0. It is documented ('no end-of-period booking') but its effect is not.",
+   "recommendation": "Offer end-of-period booking for the harness institution behind a flag (default off for golden identity) and note the effect in the docstring.",
+   "probe": "probes/cda_accounting.py"
+  },
+  {
+   "error_id": "E-RNG-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_cda_model.py",
+     "lines": "91-100",
+     "note": "seed reproducibility per strategy"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "373",
+     "note": "seed in the trace"
+    }
+   ],
+   "observation": "Probe cda_determinism: same seed twice gives identical period records, quotes and wealth in all 9 institution x strategy cells, and the seed is written into the trace.",
+   "recommendation": "",
+   "probe": "probes/cda_determinism.py"
+  },
+  {
+   "error_id": "E-RNG-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "string-seeded substreams"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "213",
+     "note": "rng_substream(aid)"
+    }
+   ],
+   "observation": "Probe cda_determinism: digests identical under PYTHONHASHSEED=0, 1, 12345 in all 9 cells (harness/kevin_cda/call; ZI-C, ZI-U, TAKE, ZIP, GD).",
+   "recommendation": "",
+   "probe": "probes/cda_determinism.py"
+  },
+  {
+   "error_id": "E-RNG-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "213",
+     "note": "per-trader substream"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "199",
+     "note": "LLM membership from model.rng"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "192-199",
+     "note": "ZIP init draws from the trader stream"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "236-242",
+     "note": "ZIP learning draws from the same trader stream as its quotes"
+    }
+   ],
+   "observation": "Per-trader substreams are used, but LLM membership shares the scheduler's model.rng (E-RNG-04), and ZIP's learning draws share each trader's quote stream, so a change in how many events a trader reacts to shifts its later quote draws. The latter is inherited from Kevin's design and needed for parity, and is stated (strategies.py:15-18).",
+   "recommendation": "Move LLM membership to a dedicated substream; if parity with Kevin is ever relaxed, split ZIP learning draws into ('zip', aid)."
+  },
+  {
+   "error_id": "E-RNG-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "192-199",
+     "note": "fractional llm_agents draws model.rng once per trader"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "31-32",
+     "note": "docstring: with llm_agents off, selection makes no draw"
+    }
+   ],
+   "observation": "Probe cda_determinism: with llm_agents=1e-12 (stub backend, no LLM trader selected, the population identical to plain), 0/5 seeds reproduce the plain run in harness ZI-C, kevin_cda ZI-C, ZIP and GD. The information treatment, by contrast, is a true placebo for plain traders (5/5 identical; also tests/test_cda_information.py:121-137). Mixed-population arms lose common random numbers with the plain arm. Default off is unaffected.",
+   "recommendation": "Draw LLM membership from rng_substream(('llm', aid)) and add the zero-effect test.",
+   "probe": "probes/cda_determinism.py"
+  },
+  {
+   "error_id": "E-RNG-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "49-72",
+     "note": "Mersenne Twister; SHA-512-seeded substreams"
+    }
+   ],
+   "observation": "Generator and substream derivation are named and adequate.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_wasm_cda_draw_parity.py",
+     "lines": "1-26",
+     "note": "Python model driven by the JS mulberry32 stream, compared draw for draw"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "1-41",
+     "note": "Kevin parity: same Python generator on both sides"
+    }
+   ],
+   "observation": "Cross-language identity with the WASM/JS world is claimed only with the JS generator injected into Python (a matched generator), and the test compares transactions, efficiency, stops and ticks. The Kevin parity runs the same CPython generator on both sides.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "222-226",
+     "note": "ZIP margin sign thresholds on floats"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "339",
+     "note": "GD argmax with 1e-12 tolerance"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "199",
+     "note": "parity compares floats exactly"
+    }
+   ],
+   "observation": "Float thresholds exist only in ZIP/GD rules and are ported from Kevin's code where bit-identity is the goal (parity passed 1200/1200 per arm); no float equality on accumulated values decides an outcome outside that design.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "237",
+     "note": "gains are int/Fraction sums"
+    }
+   ],
+   "observation": "Aggregates are exact (int or Fraction); order-independent.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "54-58",
+     "note": "grid_menu with ceil/floor"
+    },
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "82",
+     "note": "Fraction price"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "205-208",
+     "note": "ZIP rounds to nearest grid point, ties low (declared)"
+    }
+   ],
+   "observation": "Integer grids and exact Fraction call prices; ZIP rounding is a declared deviation.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-04",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "66-72",
+     "note": "plain_number converts Fractions to float at output"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "37-40",
+     "note": "documented"
+    }
+   ],
+   "observation": "Exact call prices and surpluses become floats in period_records and the trace; for k = 1/2 this is exact, for k = 1/3 it is lossy. Documented.",
+   "recommendation": "Also emit the exact value as a string (e.g. '307/3') when the Fraction is not dyadic."
+  },
+  {
+   "error_id": "E-NUM-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "243",
+     "note": "efficiency None when max_surplus is 0"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "357-360",
+     "note": "mean over non-None"
+    },
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "78-79",
+     "note": "no price when nothing clears"
+    }
+   ],
+   "observation": "Zero denominators are guarded. (competitive_equilibrium's q=0 band is inherited from zi_traders.py and noted there.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/market.py",
+     "lines": "71-176",
+     "note": "order book; no space"
+    }
+   ],
+   "observation": "No space: the CDA has no grid, neighbourhood or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/market.py",
+     "lines": "71-176",
+     "note": "order book; no space"
+    }
+   ],
+   "observation": "No space: the CDA has no grid, neighbourhood or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/market.py",
+     "lines": "71-176",
+     "note": "order book; no space"
+    }
+   ],
+   "observation": "No space: the CDA has no grid, neighbourhood or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/market.py",
+     "lines": "71-176",
+     "note": "order book; no space"
+    }
+   ],
+   "observation": "No space: the CDA has no grid, neighbourhood or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "16-29",
+     "note": "treatment grammar and contents"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/P3-smith1982-verification.md",
+     "lines": "11-12",
+     "note": "complete-information content and units per trader UNVERIFIED"
+    },
+    {
+     "path": "models/cda/information.py",
+     "lines": "18-19",
+     "note": "'private' grants trades only (no shouts)"
+    },
+    {
+     "path": "models/cda/information.py",
+     "lines": "26-29",
+     "note": "all public shouts labelled Tier-B, 'not part of Smith's design'"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "133",
+     "note": "ceiling = v_max under kevin_cda"
+    }
+   ],
+   "observation": "Probe cda_information: in 'none', 'private' and 'private+tierb' no prompt carried another trader's non-public valuation; 'complete:*' carried the schedule as intended, ids only under 'named'. Gaps against the stated information sets: (1) what Smith's subjects saw under complete information is unverified (stated, no default); (2) 'private' withholds the public shout history while an oral double auction makes every bid and ask public, and the docstring asserts shouts are not Smith's design even though the source is unread (auditor's reading); (3) under kevin_cda the 'public' ceiling equals v_max = max(values), the top buyer's private value, in every prompt of every arm (603/603). [Lead-auditor revision 2026-10-12 after @technical-validator: point (2), on what Smith's oral auction makes public, is not grounded in a source on disk (the P3 note marks Smith's design unverified); the v_max point stands on the code alone and is a question for Kevin.]",
+   "recommendation": "Record the oral-auction public-information baseline as unverified rather than as 'not Smith', and either state that the band [c_min, v_max] is public by design or derive the ceiling independently of the schedule.",
+   "probe": "probes/cda_information.py"
+  },
+  {
+   "error_id": "E-AGT-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/capabilities.py",
+     "lines": "39-42",
+     "note": "recent returns frozen ShoutEvents"
+    },
+    {
+     "path": "models/cda/market.py",
+     "lines": "52-68",
+     "note": "ShoutEvent carries no identity or valuation"
+    },
+    {
+     "path": "models/cda/information.py",
+     "lines": "81-224",
+     "note": "views return ints, tuples, bools"
+    },
+    {
+     "path": "tests/test_cda_information.py",
+     "lines": "234-258",
+     "note": "authority-surface test"
+    }
+   ],
+   "observation": "Every capability method returns immutable public data or data about the holder; no object reference to the market, another trader or the schedule leaves a view. Private attributes are reachable by reflection, as the honest-ceiling notes state.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "309-314",
+     "note": "kevin_cda books late fills"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "326-333",
+     "note": "call pays settle(self.agents[idx], price) to owners"
+    },
+    {
+     "path": "tests/test_cda_call.py",
+     "lines": "79-105",
+     "note": "owned profits sum to the aggregate"
+    },
+    {
+     "path": "tests/test_cda_call.py",
+     "lines": "130-148",
+     "note": "model pays exactly the cleared owners"
+    }
+   ],
+   "observation": "Probe cda_accounting: kevin_cda (all five strategies, with and without Q) and harness at the default cap reconcile recorded gains and the wealth ledger with the trade log in every period. The call market pays the owners of cleared quotes (the HARNESS_ALIGNMENT §2 fence is discharged at the owner level), but which owner clears among tied quotes follows population order, which changes individual and aggregate realized gains (E-SCH-04). The harness institution loses passive surplus at small caps (E-SCH-07).",
+   "recommendation": "See E-SCH-04 and E-SCH-07.",
+   "probe": "probes/cda_accounting.py"
+  },
+  {
+   "error_id": "E-AGT-04",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "175-176",
+     "note": "aid = population index"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "326-333",
+     "note": "call keys owners by list index idx, not aid"
+    }
+   ],
+   "observation": "Ids are unique integers. The call market keys owners by list position, which equals aid only while the population is fixed; with planned entry/exit it would misattribute.",
+   "recommendation": "Use a.aid as the owner key in _period_call and look traders up by aid."
+  },
+  {
+   "error_id": "E-AGT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "180-190",
+     "note": "per-trader strategy objects; ZIP params copied"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "151",
+     "note": "strategy_params defaults to a fresh dict"
+    }
+   ],
+   "observation": "No shared mutable state between traders; each has its own strategy object and copies of parameters.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "97",
+     "note": "schedule is a parameter"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "71",
+     "note": "three worlds: symmetric, steep, lopsided"
+    }
+   ],
+   "observation": "Heterogeneity comes from a supplied schedule; the parity design spans three worlds. ZIP's initial ranges are Kevin's '[verify]' values (declared).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "237-239",
+     "note": "gains read after the period driver returns"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "309-314",
+     "note": "kevin_cda books first"
+    }
+   ],
+   "observation": "Measured after settlement for kevin_cda and call; before deferred fills for the harness institution (E-SCH-07).",
+   "recommendation": "Book outstanding fills before reading gains in the harness institution (flagged; see E-SCH-07)."
+  },
+  {
+   "error_id": "E-OUT-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "357-360",
+     "note": "efficiency() averages every period"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "262-296",
+     "note": "GD memory carried across periods"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "169-199",
+     "note": "ZIP margins carried across periods"
+    }
+   ],
+   "observation": "ZIP and GD learn across periods, but efficiency() averages all periods including the learning transient, with no warm-up option. No steady-state claim is made in the module.",
+   "recommendation": "Add a burn-in argument to efficiency() and report early vs late periods for learners."
+  },
+  {
+   "error_id": "E-OUT-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "experiments/harness/evidence/cda_parity_2026-09-29.json",
+     "lines": "1",
+     "note": "200 seeds per cell in the parity evidence"
+    },
+    {
+     "path": "tests/test_cda_model.py",
+     "lines": "91-100",
+     "note": "tests use one to five seeds"
+    }
+   ],
+   "observation": "The model has no replication runner; the parity evidence uses 200 seeds per cell and Kevin's controls carry descriptive intervals, but anything reported from models/cda alone has no replication rule.",
+   "recommendation": "Add a run_many(seeds) helper and a stated default replication count."
+  },
+  {
+   "error_id": "E-OUT-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "357-360",
+     "note": "efficiency() returns a mean only"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "207-225",
+     "note": "statistical fallback uses descriptive 95% half-widths"
+    }
+   ],
+   "observation": "Uncertainty appears only in the parity harness's statistical fallback; the model's outputs carry none.",
+   "recommendation": "Return sd and an interval across seeds from the replication helper."
+  },
+  {
+   "error_id": "E-OUT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "241-245",
+     "note": "one record per period"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "372-381",
+     "note": "one frame per period"
+    }
+   ],
+   "observation": "Exactly one record and one trace frame per period.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "243",
+     "note": "efficiency = gains / max_surplus (uncapped schedule)"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "259",
+     "note": "Kevin's capbest"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "771",
+     "note": "Kevin reports eff and eff_cap"
+    }
+   ],
+   "observation": "Probe cda_accounting: with Q=5 in Kevin's symmetric world the uncapped maximum is 408 but at most 360 is attainable; kevin_cda ZI-C efficiency is 0.6632 against the uncapped denominator and 0.7516 against the Q-feasible one (call: 0.4091 vs 0.4636). Kevin's code reports both (eff, eff_cap); the port reports only the uncapped ratio and does not say so.",
+   "recommendation": "Add eff_cap (gains / best surplus with Q units) to period_records and label efficiency as uncapped.",
+   "probe": "probes/cda_accounting.py"
+  },
+  {
+   "error_id": "E-OUT-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "247-250",
+     "note": "run(periods) only; no experiment plan"
+    }
+   ],
+   "observation": "Experiment-level error; the model target has no planned run set or exclusion rule.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-08",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "247-250",
+     "note": "run(periods) only; no experiment plan"
+    }
+   ],
+   "observation": "Experiment-level error; the model target has no planned run set or exclusion rule.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "71",
+     "note": "3 worlds"
+    },
+    {
+     "path": "experiments/harness/evidence/cda_parity_2026-09-29.json",
+     "lines": "1",
+     "note": "Q = [None, 5]"
+    },
+    {
+     "path": "tests/test_cda_model.py",
+     "lines": "124-131",
+     "note": "capacity stop test"
+    }
+   ],
+   "observation": "Kevin's control design and the parity check cover worlds x Q (a crude one-at-a-time spread), but there is no sensitivity analysis of turns, quiescence, grid step, k or ZIP/GD parameters for the port. Probe cda_period_termination shows turns matter below 10 and ZIP is noisy.",
+   "recommendation": "Record an OAT sweep (turns, grid_step, k, ZIP params) with the model.",
+   "probe": "probes/cda_period_termination.py"
+  },
+  {
+   "error_id": "E-PAR-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "71",
+     "note": "worlds"
+    },
+    {
+     "path": "experiments/harness/evidence/cda_parity_2026-09-29.json",
+     "lines": "1",
+     "note": "Q = [None, 5]"
+    }
+   ],
+   "observation": "Only a worlds x Q grid; no global or factorial design over strategy parameters.",
+   "recommendation": "A small factorial over turns x grid_step x Q."
+  },
+  {
+   "error_id": "E-PAR-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "272",
+     "note": "GD MEMORY = 5 class constant"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "339",
+     "note": "1e-12"
+    },
+    {
+     "path": "models/cda/information.py",
+     "lines": "73-75",
+     "note": "history caps"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "115-121",
+     "note": "most settings are constructor parameters"
+    }
+   ],
+   "observation": "Most settings are parameters with defaults; GD's memory and the history caps are constants (the caps are stated in the prompt).",
+   "recommendation": "Expose GD memory as a strategy parameter."
+  },
+  {
+   "error_id": "E-PAR-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "362-370",
+     "note": "metadata: institution, information, strategies, Q, k, grid, band, CE, source"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "373",
+     "note": "seed in trace"
+    }
+   ],
+   "observation": "The trace records institution, information, strategy mix, Q, k, grid, band and seed, but not turns, quiescence, max_ticks, ceiling, strategy_params (ZIP parameters, learning mode), initial_wealth, or a code version.",
+   "recommendation": "Add the missing parameters and a code identifier (commit or file hash) to metadata()."
+  },
+  {
+   "error_id": "E-PAR-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "106-107",
+     "note": "grid step 5, turns 20, quiescence 8 'as in Kevin's config'"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "49-50",
+     "note": "ZIP parameters '[verify]'"
+    }
+   ],
+   "observation": "Defaults are attributed to Kevin's configuration; ZIP's parameters are explicitly unverified against Cliff-Bruten.",
+   "recommendation": "Verify ZIP parameters against the source (or BSE) and record the basis."
+  },
+  {
+   "error_id": "E-VER-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_cda_strategies.py",
+     "lines": "24-122",
+     "note": "grid menu, ZIP margins, GD belief/window/cold start, TAKE"
+    },
+    {
+     "path": "tests/test_cda_call.py",
+     "lines": "65-105",
+     "note": "call vs brute-force reference"
+    }
+   ],
+   "observation": "Rule-level tests exist for every strategy and for call clearing against an independent brute-force reference.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_cda_model.py",
+     "lines": "41-53",
+     "note": "lifecycle consistency test"
+    },
+    {
+     "path": "tests/test_cda_call.py",
+     "lines": "79-105",
+     "note": "owned-profit invariants"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "277-315",
+     "note": "no runtime assertions"
+    }
+   ],
+   "observation": "Invariants are tested but not asserted at runtime; Kevin's driver has runtime violation checks that the port does not carry.",
+   "recommendation": "Port Kevin's per-period checks (one unit, conservation, ledger, no-loss) behind a flag."
+  },
+  {
+   "error_id": "E-VER-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "experiments/harness/evidence/cda_parity_2026-09-29.json",
+     "lines": "1",
+     "note": "draw-level identity 1200/1200 runs per arm, 7 arms"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "186-204",
+     "note": "compares orders, quotes, trades, eff, stops, wealth"
+    },
+    {
+     "path": "tests/test_cda_model.py",
+     "lines": "30-39",
+     "note": "harness golden vs ZIMarketModel"
+    }
+   ],
+   "observation": "Docking with Kevin's independent code is by exact equality of orders, quotes, trades, per-period efficiency, stops and wealth (not raw RNG draws; internal ZIP/GD state is compared only through its effect on quotes). The standard is stated. The parity test is opt-in (BASEAGENT_CDA_PARITY=1) and not in CI, so it guards only when run.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_cda_call.py",
+     "lines": "65-77",
+     "note": "exact equality with a brute-force reference"
+    },
+    {
+     "path": "tests/test_cda_model.py",
+     "lines": "30-39",
+     "note": "byte-identity golden"
+    }
+   ],
+   "observation": "Tests assert exact values, not just execution.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "339-354",
+     "note": "tally and assert_llm_ran (zero-only)"
+    },
+    {
+     "path": "tests/test_cda_llm.py",
+     "lines": "62-73",
+     "note": "refusal fallback test"
+    }
+   ],
+   "observation": "Same as ZI: fallbacks are counted and fallback_rate exists, but the only alarm fires at zero LLM decisions; a near-total fallback passes silently unless a caller reports the rate (probe zi_llm on the shared mechanism: rate 0.9999, no raise).",
+   "recommendation": "Add a fallback-rate threshold to assert_llm_ran and put fallback_rate into metadata().",
+   "probe": "probes/zi_llm.py"
+  },
+  {
+   "error_id": "E-VAL-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "22-24",
+     "note": "statistical fallback vs Kevin's controls"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "20-35",
+     "note": "deviations from published strategies"
+    }
+   ],
+   "observation": "Validated against Kevin's code and controls, not against published ZIP or GD results; the scope note says parity is not evidence of fidelity to the published strategies.",
+   "recommendation": "Compare ZIP/GD efficiency and price convergence with Cliff-Bruten and Gjerstad-Dickhaut reported results on a matching design."
+  },
+  {
+   "error_id": "E-VAL-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "1-45",
+     "note": "no calibration"
+    }
+   ],
+   "observation": "No calibration step; experiment-level.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "24-29",
+     "note": "'evidence about the port, not about the correctness of Kevin's strategies'"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "62-66",
+     "note": "SCOPE_NOTE written into the report"
+    }
+   ],
+   "observation": "Claims are scoped to the evidence (port faithfulness; weak vs informative arms).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "20-24",
+     "note": "draw-level identity, with a stated statistical fallback"
+    }
+   ],
+   "observation": "The replication standard (numerical identity; else a stated statistical test) is named.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "372-381",
+     "note": "trace returned, not written"
+    }
+   ],
+   "observation": "Headless; outputs are returned objects.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "13-18",
+     "note": "learner locus moved from Kevin's run object to per-trader feeds"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "34-35",
+     "note": "per-trader GD history"
+    },
+    {
+     "path": "experiments/harness/evidence/cda_parity_2026-09-29.json",
+     "lines": "1",
+     "note": "identical 1200/1200"
+    }
+   ],
+   "observation": "Semantic differences in the port (event-driven per-trader learning, per-trader GD history) are documented and shown not to change outcomes; the harness and call institutions are outside the parity check, and the parity test is opt-in only.",
+   "recommendation": "Run the parity smoke test in CI (or on every re-pin)."
+  },
+  {
+   "error_id": "E-SWE-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "pyproject.toml",
+     "lines": "19",
+     "note": "requires-python >=3.11, no lock"
+    },
+    {
+     "path": "tests/test_harness_pin_guard.py",
+     "lines": "10-24",
+     "note": "imported harness files hash-pinned"
+    }
+   ],
+   "observation": "Standard library only and harness files hash-pinned; no Python lock or recorded interpreter version.",
+   "recommendation": "Record the interpreter version in trace metadata."
+  },
+  {
+   "error_id": "E-SWE-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/market.py",
+     "lines": "74-83",
+     "note": "state on instances"
+    }
+   ],
+   "observation": "Probe cda_determinism: two models interleaved in one process equal fresh runs in all 9 cells.",
+   "recommendation": "",
+   "probe": "probes/cda_determinism.py"
+  },
+  {
+   "error_id": "E-SWE-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "53",
+     "note": "sys.path.insert"
+    },
+    {
+     "path": "models/cda/market.py",
+     "lines": "33",
+     "note": "sys.path.insert"
+    },
+    {
+     "path": "models/cda/strategies.py",
+     "lines": "43",
+     "note": "sys.path.insert"
+    },
+    {
+     "path": "models/cda/information.py",
+     "lines": "55",
+     "note": "sys.path.insert"
+    },
+    {
+     "path": "models/cda/capabilities.py",
+     "lines": "16",
+     "note": "sys.path.insert"
+    }
+   ],
+   "observation": "Every module inserts the repository root into sys.path at import; no runtime monkeypatching (the model is built without patching zi_traders, model.py:17).",
+   "recommendation": "Remove the path inserts; import as a package."
+  },
+  {
+   "error_id": "E-LLM-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "160-164",
+     "note": "calls go through an injected backend"
+    }
+   ],
+   "observation": "Per-call provenance belongs to the backend and experiment layers; the model makes no provider call itself.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "358-375",
+     "note": "prompt = handle context + rendered views"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "133",
+     "note": "ceiling = v_max under kevin_cda"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "32-33",
+     "note": "LLM ranges [1, value] / [cost, ceiling]"
+    }
+   ],
+   "observation": "Probe cda_information: prompts carry only the granted views; 'none' is the LLMTrader prompt. But under kevin_cda every prompt states 'ceiling=110' = max(values), the top buyer's private value, including in 'none' and 'private' (603/603), and a seller's range '[cost, 110]' repeats it. Whether the band is meant to be public is not stated in models/cda.",
+   "recommendation": "State in information.py that the band [c_min, v_max] is public in every arm (if Kevin's design says so), or pass an independent ceiling.",
+   "probe": "probes/cda_information.py"
+  },
+  {
+   "error_id": "E-LLM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "373-374",
+     "note": "decided_by from Choice"
+    },
+    {
+     "path": "models/cda/model.py",
+     "lines": "339-344",
+     "note": "tally_decisions"
+    }
+   ],
+   "observation": "Fallbacks are labelled 'default' and counted apart from LLM decisions; clamp is off.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "247-250",
+     "note": "no experiment schedule or budget plan"
+    }
+   ],
+   "observation": "Experiment-level error; not applicable to the model target.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "247-250",
+     "note": "no experiment schedule or budget plan"
+    }
+   ],
+   "observation": "Experiment-level error; not applicable to the model target.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "247-250",
+     "note": "no experiment schedule or budget plan"
+    }
+   ],
+   "observation": "Experiment-level error; not applicable to the model target.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-07",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "165-166",
+     "note": "only llm/fallback totals"
+    },
+    {
+     "path": "augment/manager.py",
+     "lines": "267-271",
+     "note": "budget exhaustion labelled 'rate-limited'"
+    }
+   ],
+   "observation": "Unusable replies, budget refusals and backend failures are not tallied separately at model level (shared mechanism with ZI; probe zi_llm).",
+   "recommendation": "Tally fallbacks by reason in _tally_llm.",
+   "probe": "probes/zi_llm.py"
+  },
+  {
+   "error_id": "E-OUT-09",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "357-360",
+     "note": "output is mean period efficiency"
+    }
+   ],
+   "probe": null,
+   "observation": "No scaling or distribution-law claim. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-10",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "208-226",
+     "note": "each run reduced to one efficiency; half-width = sd across runs / sqrt(n runs)"
+    }
+   ],
+   "probe": null,
+   "observation": "The only interval in the target uses the run as its unit. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-11",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/ABMBestPracticesAudit/data/probes/cda_multimodality.json",
+     "note": "9 cells x 200 seeds x 5 periods: no cell flagged"
+    }
+   ],
+   "probe": "probes/cda_multimodality.py",
+   "observation": "No cell's run-efficiency distribution is multimodal over 200 seeds (Kevin's symmetric world, 5 periods). In kevin_cda with ZI-U every unit trades every period, so efficiency is the constant 0.0735 by construction (total gains do not depend on prices when all units trade); that cell's efficiency measures nothing about price formation. The call market with ZI-U is right-skewed near zero (mean 0.044, sd 0.089). [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  }
+ ],
+ "probes": [
+  {
+   "id": "cda_determinism",
+   "script": "probes/cda_determinism.py",
+   "output": "data/probes/cda_determinism.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/cda_determinism.py",
+   "summary": "9 institution x strategy cells: same-seed repeat, PYTHONHASHSEED 0/1/12345 and interleaved-vs-fresh all identical; llm_agents=1e-12 (no LLM trader) differs from plain in 0/5 seeds per cell; information='private' for plain traders identical 5/5."
+  },
+  {
+   "id": "cda_accounting",
+   "script": "probes/cda_accounting.py",
+   "output": "data/probes/cda_accounting.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/cda_accounting.py",
+   "summary": "kevin_cda reconciles every period; harness at max_ticks=5 has 37 unsettled fills, 33/100 periods short; call-market tie order moves efficiency (ZI-C 0.4067/0.3938/0.4004, ZI-U Q=5 0.0499/-0.018/0.0162 for population/reversed/random); Q=5 efficiency 0.663 uncapped vs 0.752 Q-feasible."
+  },
+  {
+   "id": "cda_information",
+   "script": "probes/cda_information.py",
+   "output": "data/probes/cda_information.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/cda_information.py",
+   "summary": "No non-public other valuation in none/private/private+tierb prompts; complete arms carry the schedule, ids only under named; under kevin_cda all prompts state ceiling=110=max(values)."
+  },
+  {
+   "id": "cda_period_termination",
+   "script": "probes/cda_period_termination.py",
+   "output": "data/probes/cda_period_termination.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/cda_period_termination.py",
+   "summary": "kevin_cda periods end at the turn limit except ZI-U (quiet after all trade); harness always max_ticks; efficiency flat for turns >= 20 except ZIP (sd ~0.08-0.10)."
+  },
+  {
+   "id": "zi_llm",
+   "script": "probes/zi_llm.py",
+   "output": "data/probes/zi_llm.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/zi_llm.py",
+   "summary": "Shared LLM-tier mechanism (tally_decisions, assert_llm_ran): fallback_rate 0.9999 passes assert_llm_ran; no per-reason tally."
+  },
+  {
+   "id": "cda_multimodality",
+   "script": "probes/cda_multimodality.py",
+   "output": "data/probes/cda_multimodality.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/cda_multimodality.py",
+   "summary": "Across-run shape of run efficiency per cell, 200 seeds (E-OUT-11)."
+  }
+ ]
+}

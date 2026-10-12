@@ -1,0 +1,1473 @@
+{
+ "schema": "abm-audit-findings/v1",
+ "target": {
+  "id": "experiment1",
+  "name": "AgenticCapital Experiment 1: zero-intelligence traders versus LLM traders",
+  "kind": "experiment",
+  "paths": [
+   "Projects/AgenticCapital/experiment1/README.md",
+   "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "Projects/AgenticCapital/experiment1/sim/prompts.py",
+   "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+   "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+   "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "Projects/AgenticCapital/experiment1/analysis/",
+   "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+   "Projects/AgenticCapital/experiment1/config/analysis_v6.json",
+   "Projects/AgenticCapital/experiment1/plan/ANALYSIS_FROZEN.json",
+   "Projects/AgenticCapital/experiment1/results/controls_v15.json",
+   "Projects/AgenticCapital/experiment1/results/regression_v14_v15.json",
+   "Projects/AgenticCapital/experiment1/redteam/",
+   "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+   "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md",
+   "experiments/agenticcapital_production/",
+   "experiments/harness/",
+   "Projects/AgenticCapital/integration/00-metaplan.md",
+   "Projects/AgenticCapital/integration/experiment1-pilot-readiness-2026-10-09.md",
+   "models/zi_traders.py"
+  ]
+ },
+ "auditor": "general-purpose subagent (Claude), 2026-10-12",
+ "catalogue_version": "1.1",
+ "summary": "Experiment 1 is a carefully pre-registered design (power-planned replications, frozen analysis whose hashes match the current files, bootstrap-t intervals, rule-based exclusions, interleaved runs, per-call provenance) and its own period driver AVOIDS the zi_traders lost-passive-surplus defect: end_period books every outstanding fill (probe: 420 control runs, 0 unsettled passive sides, 0 wealth mismatches, exact match to the recorded controls_v15 runs), while it INHERITS the quiescence rule, which never fires in constrained arms, so the effective stop is the stated 20-turn cap, to which control efficiency is sensitive (ZI-C 0.918/0.956/0.964 at 10/20/40 turns) and which is unanalysed. Integration gaps with baseAgent: (1) it uses baseagent Model/Agent/Endowment/RandomActivation only through models/zi_traders.ZIMarketModel, rebuilt with replaced constructor globals, class-swapped agents and direct writes to Market internals, and re-implements run_period (E-SWE-05, E-SWE-02); (2) it does not use models/cda (the repository's port of this very simulation), which is docked only against v8 (84042e9 at harness 7cc1600), not v15 (E-VER-03); (3) it reuses none of baseagent/trace.py, baseagent/checks or the experiments/harness spec/runner/metrics/provenance machinery, keeping its own event stream, trace hash, identity and checks (a parallel stack, documented, not a defect per se); (4) the pin harness-a12-v5 (281a8de) is consistent with main (no code change since in models/, baseagent/, augment/, the production layer or experiments/harness), but the experiment needs a nested clone of the repository at ./baseAgent, its identity omits baseagent/__init__.py, and numpy/scipy are unpinned (E-SWE-03); (5) the docs say the driver reproduces run_period step for step, without recording that it fixes the harness's settlement defect (E-DOC-02). Other gaps: no turn-cap or period sensitivity (E-SCH-05, E-PAR-01), no quantitative validation against Gode-Sunder or Smith and unresolved [verify] citations (E-VAL-01, E-VAL-04), and infrastructure failures not split by cause, so budget refusals would read as provider failures (E-LLM-06, E-LLM-07).",
+ "results": [
+  {
+   "error_id": "E-DOC-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "342-465",
+     "note": "A1 purpose, A2 questions, A3 market, A4 worlds; A5-A11 traders, cells, measures, checks, scope"
+    }
+   ],
+   "observation": "Part A is a structured model and experiment description (purpose, institution, worlds, agents, schedule, measures, checks, scope) equivalent in coverage to ODD; not labelled ODD.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "18-19",
+     "note": "docstring: the driver 'reproduces the harness's ZIMarketModel.run_period step for step'"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "338",
+     "note": "harness.model: driver 'reproduces ZIMarketModel.run_period and adds the capacity stop'"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "674-706",
+     "note": "own run_period: 20-turn cap, mid-tick capacity break"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "720-726",
+     "note": "end-of-period settlement of every outstanding fill, absent from ZIMarketModel.run_period"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422-443",
+     "note": "harness run_period: no end settlement, default max_ticks 200"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/README.md",
+     "lines": "38-39",
+     "note": "sim drives the market 'unmodified through its own period driver'"
+    }
+   ],
+   "observation": "The market file is used unmodified (identity hashes it), and the scheduler draws match (test at test_ac_sim.py:118). But the driver is not a step-for-step reproduction of ZIMarketModel.run_period: it adds end-of-period settlement (which repairs the harness's lost-passive-surplus defect), a mid-tick capacity break, and a 20-tick cap instead of 200. The config and docstring name only the capacity stop; the settlement difference is stated as a rule (config:214, spec A3) but never as a departure from, or fix of, the harness's own run_period. README test counts (57/79/33) and the A8 late-booking totals (206 uncapped, 373,310 capped) match code and results.",
+   "recommendation": "State in ac_sim.py's docstring, config harness.model and README that the driver departs from ZIMarketModel.run_period by booking every outstanding fill at period end (fixing the harness's lost passive surplus), and by its 20-turn cap; cross-reference the harness defect.",
+   "probe": "probes/exp1_settlement.py"
+  },
+  {
+   "error_id": "E-DOC-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "385-437",
+     "note": "institution declared independently of code"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1390-1396",
+     "note": "declared parameters; informed controls 'adapted, not reproductions'"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "137-214",
+     "note": "ZIP/GD/TAKE variant choices, settlement and feed rules recorded"
+    }
+   ],
+   "observation": "Departures from Gode-Sunder (grid menus, worlds +10 shift, 30 traders, 5 periods, 20 turns) and from the published ZIP/GD are listed as declared choices. Source citations are still marked [verify] (see E-VAL-04).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "342-383",
+     "note": "purpose, Q1-Q6, estimand"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "996-1066",
+     "note": "expected control results as target patterns"
+    }
+   ],
+   "observation": "Purpose, questions, estimand and named target patterns (ZI-C efficiency, lopsided drift, TAKE below random) are stated.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1385-1420",
+     "note": "A11 declared parameters and limits"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "137-214",
+     "note": "implementation choices labelled per control"
+    }
+   ],
+   "observation": "Accessory choices (grid spacing, no countdown, menu order, settlement rule, ZIP rounding, GD window) are listed as declared parameters and several have diagnostics (finer grid, reversed menu, ZIP-posted).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/redteam/ROUND7_ADJUDICATION.md",
+     "lines": "1-",
+     "note": "seven red-team rounds adjudicated"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/results/regression_v14_v15.json",
+     "lines": "1-",
+     "note": "cell-mean regression across versions"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "921-928",
+     "note": "technical-validity record"
+    }
+   ],
+   "observation": "Red-team adjudications, version-to-version regression files and a technical-validity record tie testing to each version.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "684",
+     "note": "fresh scheduler order each turn from the model RNG"
+    },
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33",
+     "note": "RandomActivation shuffles every tick"
+    }
+   ],
+   "observation": "Activation order is reshuffled every turn (RandomActivation); recorded per turn in the event stream.",
+   "recommendation": "",
+   "probe": "probes/exp1_rng_llm.py"
+  },
+  {
+   "error_id": "E-SCH-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "684-693",
+     "note": "sequential activation, each submission applied at once"
+    }
+   ],
+   "observation": "The CDA is explicitly sequential (continuous); nothing is presented as synchronous.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "127-128",
+     "note": "rent 0, reproduction false"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1387-1389",
+     "note": "no exit or entry this round"
+    }
+   ],
+   "observation": "Fixed population of 30: no entry, exit or removal; traded agents stay in the list and skip their turns (ac_sim.py:540-541).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "387-393",
+     "note": "book rule: strict improvement, equal price changes nothing, trade clears both sides"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "572-586",
+     "note": "expected_transition encodes the tie rule independently"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "125",
+     "note": "capacity: first come, first served"
+    }
+   ],
+   "observation": "The contested resources (book side, capacity slots) have explicit tie rules checked on every submission.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "681-706",
+     "note": "stop: 20-turn cap, quiescence (8 stale turns and empty book), capacity"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "121-122",
+     "note": "quote_turns_per_period 20, quiescence_ticks 8"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1390",
+     "note": "20 turns declared, no basis or sensitivity given"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "lines": "72-75",
+     "note": "LLM told the 20-turn cap and the quiescence rule"
+    }
+   ],
+   "observation": "The driver copies zi_traders' quiescence rule verbatim. It never fires in constrained control arms (probe: 0 of 1,950 constrained periods; controls_v15: 0.0006 of TAKE-lopsided periods), only when every trader is done (ZI-U uncapped: 100% 'quiet') or when nobody quotes, which in the LLM arm happens only through unusable replies (probe: an always-unusable stand-in ends every period at tick 8). So the effective stop is the stated 20-turn cap, and the quiescence rule is a treatment-dependent stop that the LLM is told about but controls never reach. Outcomes are cap-sensitive: probe, symmetric uncapped, 10 seeds, ZI-C efficiency 0.918/0.956/0.964 at 10/20/40 turns; ZIP 0.871/0.903/0.880. The cap is a stated parameter, but its basis and sensitivity are not reported. [Lead-auditor revision 2026-10-12 after @technical-validator: some figures come from probes/exp1_rng_llm.py; the citation now names it.]",
+   "recommendation": "Report a turn-cap sensitivity for the controls (e.g. 10/20/40) beside A9; note in A3/A11 that the quiescence stop is effectively reachable only by fully traded markets or no-quote (unusable-reply) turns, and report LLM cells' stop-cause shares against the controls'.",
+   "probe": "probes/exp1_settlement.py, probes/exp1_rng_llm.py"
+  },
+  {
+   "error_id": "E-SCH-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "395-402",
+     "note": "turns, periods and their semantics defined"
+    }
+   ],
+   "observation": "Time base: decision opportunities within turns within periods within runs; matches the declared institution.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-07",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "542-546",
+     "note": "a filled standing order books on its owner's next turn"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "720-726",
+     "note": "end_period books every outstanding fill"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "214",
+     "note": "settlement rule"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "196-200",
+     "note": "harness defers passive settlement and has no end settlement"
+    }
+   ],
+   "observation": "Experiment 1's driver avoids the zi_traders lost-passive-surplus defect: end_period books every outstanding fill. Probe: 420 control runs (14,262 trades) give 0 unsettled passive sides and 0 wealth mismatches; 3,727 passive sides (57,565 surplus units) were booked only by the end settlement, 3,374 of them after a trade in the period's last tick. A turn-cap sweep from 1 to 40 turns keeps 0 unsettled. The recorded controls_v15 count 373,516 end bookings in 44,000 runs (206 uncapped, 373,310 capped, as A8 states); without the rule, capped cells would lose almost every passive side's surplus.",
+   "recommendation": "",
+   "probe": "probes/exp1_settlement.py"
+  },
+  {
+   "error_id": "E-RNG-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "307-308",
+     "note": "seed and code identity in the start event"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "814-822",
+     "note": "seed and trace hash in the result"
+    }
+   ],
+   "observation": "Probe re-ran 420 control runs at the pinned harness and matched every recorded controls_v15 run exactly (efficiency, trades, late bookings, ticks, per-trader wealth: 0 mismatches); same-seed repeats give equal trace hashes.",
+   "recommendation": "",
+   "probe": "probes/exp1_settlement.py"
+  },
+  {
+   "error_id": "E-RNG-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "substreams seeded from a stable string (SHA-512), not hash()"
+    }
+   ],
+   "observation": "42 runs (all control cells, one seed) under PYTHONHASHSEED 0 and 12345 gave identical trace hashes.",
+   "recommendation": "",
+   "probe": "probes/exp1_rng_llm.py"
+  },
+  {
+   "error_id": "E-RNG-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "390-393",
+     "note": "per-trader rng substream"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "299-303",
+     "note": "ZIP initial draws from the trader's own stream"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "394-396",
+     "note": "ZIP learning noise from each trader's stream"
+    }
+   ],
+   "observation": "Scheduler draws use the model RNG; each trader has its own substream. Within a trader one stream serves quoting and ZIP/GD learning noise (per-agent, not per-purpose), which is harmless here because arms are compared on independent seeds, not draw for draw.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "475-488",
+     "note": "LLM decisions draw no trader or model randomness"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md",
+     "lines": "252",
+     "note": "independent seeds by design: no two cells share a seed"
+    }
+   ],
+   "observation": "Probe, same seed: ZI-C, TAKE, GD and LLM-B with three scripted stand-ins (uniform, middle, ScriptBackend) give identical scheduler orders for all 100 turns; the LLM arm advanced no trader's RNG (controls advance 6-30). Only an all-unusable stand-in diverges, because the quiescence stop shortens its periods (an outcome, see E-SCH-05). Common random numbers are not used across treatments: seeds are deliberately disjoint so the bootstrap's independent-sample assumption holds.",
+   "recommendation": "",
+   "probe": "probes/exp1_rng_llm.py"
+  },
+  {
+   "error_id": "E-RNG-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "random.Random seeded by f'{seed}\\x00{key!r}'"
+    }
+   ],
+   "observation": "Mersenne Twister (Python random), substreams by string seed hashed with SHA-512; no cross-language identity is claimed for Experiment 1.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/README.md",
+     "lines": "62-68",
+     "note": "Python only"
+    }
+   ],
+   "observation": "Experiment 1 runs only in Python; the WASM/models.cda parity work is outside this target.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "743-747",
+     "note": "integer ledger reconciliation"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "449",
+     "note": "GD ties with 1e-12 tolerance"
+    }
+   ],
+   "observation": "Payoffs and prices are integers on the grid; float comparisons use a tolerance (GD) or are on integers.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "738-741",
+     "note": "integer sums in fixed agent order"
+    }
+   ],
+   "observation": "Aggregates are integer sums or fixed-order float sums; determinism probe found no process dependence.",
+   "recommendation": "",
+   "probe": "probes/exp1_rng_llm.py"
+  },
+  {
+   "error_id": "E-NUM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "91-95",
+     "note": "grid menu by ceil/floor of the grid index"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "368-371",
+     "note": "ZIP rounding to the nearest grid point, ties low (declared)"
+    }
+   ],
+   "observation": "Rounding rules are explicit and declared in config (informed_controls.zip_published.rounding).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "95-103",
+     "note": "full-precision JSON run records"
+    }
+   ],
+   "observation": "Run records are written as JSON floats at full precision; the analysis reads run-level records.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "856-903",
+     "note": "empty denominators give None, never zero"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "275",
+     "note": "test_zero_denominators_are_undefined_not_zero"
+    }
+   ],
+   "observation": "Every ratio guards its denominator; undefined counts are reported (describe()).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "385-437",
+     "note": "the CDA has no space"
+    }
+   ],
+   "observation": "No space: the market has no grid or boundary.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "385-437",
+     "note": "the CDA has no space"
+    }
+   ],
+   "observation": "No space: the market has no grid or neighbourhood.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "385-437",
+     "note": "the CDA has no space"
+    }
+   ],
+   "observation": "No space: the market has no grid or movement.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "385-437",
+     "note": "the CDA has no space"
+    }
+   ],
+   "observation": "No space: the market has no grid or spatial index.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "lines": "81-110",
+     "note": "Tier A: own value and menu; Tier B adds the public book and its computed consequences"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "356-362",
+     "note": "TAKE reads only public best prices"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "411-413",
+     "note": "GD reads the public message history"
+    }
+   ],
+   "observation": "Each policy uses only the declared information set (own valuation, public book/feed); the driver holds the market, agents do not.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "475-488",
+     "note": "the LLM receives only rendered text; its reply is parsed against the shown list"
+    }
+   ],
+   "observation": "No object reference reaches the model; the stand-in backends see only the prompt string.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "727-758",
+     "note": "per-period reconciliation: native transactions, one unit, capacity, conservation, per-trader ledger"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "804-806",
+     "note": "wealth identity across the run"
+    }
+   ],
+   "observation": "Probe reconciled every trader's final wealth with the transaction log in 420 runs: 0 mismatches, 0 violations; controls_v15 report 0 violations in 44,000 runs.",
+   "recommendation": "",
+   "probe": "probes/exp1_settlement.py"
+  },
+  {
+   "error_id": "E-AGT-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "609-612",
+     "note": "sequential quote ids"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "635-639",
+     "note": "sequential trade ids"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "76-79",
+     "note": "fills keyed by stable integer aid"
+    }
+   ],
+   "observation": "Integer trader ids, quote ids and trade ids are unique and never recycled.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "223-235",
+     "note": "market_model copies the world's lists; no global patch"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "208-210",
+     "note": "deep JSON copy of the model profile"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "906",
+     "note": "test_runs_do_not_share_state"
+    }
+   ],
+   "observation": "No mutable defaults or shared containers between runs.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "4-120",
+     "note": "worlds' values and costs"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "439-458",
+     "note": "world table with intervals and maxima"
+    }
+   ],
+   "observation": "Values and costs are the declared schedules; the world table's maxima match max_gains in code (A4).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "708-789",
+     "note": "measures after the end settlement and expiry"
+    }
+   ],
+   "observation": "Period measures are taken after settlement, so wealth and ledgers are complete when measured.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "872-873",
+     "note": "eff_first and eff_later reported"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "849-850",
+     "note": "M1 first period and periods 2-5 separately"
+    }
+   ],
+   "observation": "No steady-state claim; the primary measure averages all five periods, and first versus later periods are reported. ZIP/GD learning transients are inside the comparator by design (A3).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "776-821",
+     "note": "confirmatory n per cell from a simulated power procedure, 60-400 runs"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "129",
+     "note": "1,000 control runs per cell"
+    }
+   ],
+   "observation": "Replication counts follow a declared power rule (80% at analysis settings, Monte Carlo SE reported); controls and comparators use 1,000 runs.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1162-1170",
+     "note": "bootstrap-t intervals, 9,999 resamples, declared seed; Chernoff-Hoeffding fallback"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "906-914",
+     "note": "descriptive SD and labelled half-width"
+    }
+   ],
+   "observation": "Intervals and SDs are reported; descriptive and confirmatory intervals are labelled apart.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "795-803",
+     "note": "one record per period"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1083-1104",
+     "note": "each seed once, no run twice"
+    }
+   ],
+   "observation": "One period record per period; the analysis refuses duplicate seeds or runs.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "771",
+     "note": "eff = gains / max_gains per period; eff_cap against the best Q trades"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "856-903",
+     "note": "run-level denominators stated"
+    }
+   ],
+   "observation": "Efficiency's denominator is the world's fixed continuous maximum (grid-feasible per A4) and uses trade-log gains, so it is independent of settlement; conditional measures report their trading denominators.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-07",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/plan/ANALYSIS_FROZEN.json",
+     "lines": "1-11",
+     "note": "freeze hashes"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1108-1160",
+     "note": "eight contrasts, margins and levels fixed in advance"
+    }
+   ],
+   "observation": "Recomputed: the four frozen file hashes and service.py at 281a8de match the current files. Margins (0.02 efficiency, 2 and 5 price units) and Bonferroni levels are prespecified; the freeze precedes every LLM cell.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-08",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "822-826",
+     "note": "incomplete cells not analysed confirmatorily, reported"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "911-914",
+     "note": "invalid runs void, written out, runner stops"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md",
+     "lines": "176-181",
+     "note": "defect after collection: new cohort, comparator regenerated"
+    }
+   ],
+   "observation": "Planned versus completed runs are reconciled and exclusions are rule-based and reported.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "729-770",
+     "note": "diagnostics: finer grid, reversed menu, temperature-zero cells"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1390",
+     "note": "declared parameters without sensitivity"
+    }
+   ],
+   "observation": "Targeted robustness checks exist (grid spacing 1, menu order, temperature 0, ZIP-posted variant), but none for the turn cap, number of periods, world schedules or cap level. The probe shows the turn cap moves control efficiency (see E-SCH-05).",
+   "recommendation": "Add an OAT sensitivity over turns per period and periods per run for the controls at least, and state which LLM conclusions depend on them.",
+   "probe": "probes/exp1_settlement.py"
+  },
+  {
+   "error_id": "E-PAR-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "729-770",
+     "note": "each diagnostic varies one factor"
+    }
+   ],
+   "observation": "Where sensitivity is assessed it is one factor at a time; no interaction or global design.",
+   "recommendation": "If a sensitivity design is added, vary turns, periods and grid jointly on the controls (cheap) before inferring robustness."
+  },
+  {
+   "error_id": "E-PAR-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "412",
+     "note": "GD window hard-coded as trades_so_far - 5"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "193",
+     "note": "GD memory described only as text"
+    }
+   ],
+   "observation": "Most constants come from the config, but GD's 5-trade window and its tie tolerance are literals in code, described in config as prose rather than parameters.",
+   "recommendation": "Move the GD window length into config.informed_controls.gd as a numeric parameter read by policy_gd."
+  },
+  {
+   "error_id": "E-PAR-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "307-308",
+     "note": "start event: world, arm, Q, seed, periods, grid, code identity"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/results/controls_v15.json",
+     "lines": "code",
+     "note": "harness_commit and harness_head 281a8de recorded"
+    }
+   ],
+   "observation": "Every run records its parameters, seed and the composed code identity (science, production, harness files, commit and verified head).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1390",
+     "note": "20 turns, 5 periods, grid 5 declared without a stated basis"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "463-485",
+     "note": "ZIP/GD parameters sourced [verify] or tuned"
+    }
+   ],
+   "observation": "World schedules and trader parameters have stated sources (some still [verify]); the turn count, period count and grid spacing are declared but not justified.",
+   "recommendation": "Give the basis for 20 turns and 5 periods (e.g. per-run call cost, Gode-Sunder period length) in A11."
+  },
+  {
+   "error_id": "E-VER-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "50-94",
+     "note": "rule tests: ZIP availability, GD window and history, TAKE, trade records"
+    }
+   ],
+   "observation": "Rule-level tests exist for each control policy and the LLM adapter.",
+   "recommendation": "",
+   "probe": "probes/exp1_tests.py"
+  },
+  {
+   "error_id": "E-VER-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "595-671",
+     "note": "complete transition check on every submission"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "727-758",
+     "note": "formal checks per period"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "195-225",
+     "note": "deliberately faulty markets caught"
+    }
+   ],
+   "observation": "Invariants are asserted on every submission and period, and the checker is mutation-tested.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "57-59",
+     "note": "docking pinned to Kevin's v8 code (84042e9) and harness 7cc1600"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "118-142",
+     "note": "only the scheduler order is docked against ZIMarketModel.run_period"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/results/regression_v14_v15.json",
+     "lines": "1-",
+     "note": "version-to-version cell-mean regression"
+    }
+   ],
+   "observation": "Integration gap: the in-repo port of this experiment (models/cda, institution kevin_cda) is docked draw-for-draw only against the v8 simulation and the v8 controls, not against the v15 driver at harness-a12-v5. The v15 driver is docked to the harness's run_period only on scheduler order (with no quotes). Version regressions (every cell mean unchanged) cover sim-to-sim continuity, not an independent implementation.",
+   "recommendation": "Re-point cda_parity_check.py to the v15 code and harness-a12-v5 (or the current pin) and record the result; add a test that the driver's period outcomes equal ZIMarketModel.run_period's when the cap is off and end settlement is a no-op."
+  },
+  {
+   "error_id": "E-VER-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "102-116",
+     "note": "capacity test asserts stop cause, ordering and bookings"
+    }
+   ],
+   "observation": "Tests assert exact outcomes, not just that code runs. Probe ran the suites at the pinned harness (non-git copy): 155 of 169 pass; the 14 failures (3 in test_ac_sim, 11 in test_pipeline, 0 in test_analysis: verified-harness refusals, the snapshot-inclusion check and the final-comparator test) all require a git-verified harness checkout, which the offline copy cannot provide.",
+   "recommendation": "",
+   "probe": "probes/exp1_tests.py"
+  },
+  {
+   "error_id": "E-VER-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "279",
+     "note": "an unusable reply submits nothing; no substitution"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "465-473",
+     "note": "unusable replies labelled with their reason"
+    }
+   ],
+   "observation": "No fallback decision exists in the LLM arm; zi_traders' own fail-closed-to-random LLMTrader is not used (ac_sim.py:793 asserts the harness LLM tier is off).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "996-1066",
+     "note": "control results with named stylized facts (high ZI-C efficiency, lopsided drift)"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "345-347",
+     "note": "Gode-Sunder cited [verify]"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1387-1389",
+     "note": "replication and a Struski calibration cell out of scope"
+    }
+   ],
+   "observation": "Controls reproduce named stylized facts qualitatively (ZI-C symmetric efficiency 0.952; ZI-C lopsided price 44.3 against a 32.5 midpoint, the reported drift), but nothing is compared quantitatively with Gode and Sunder's or Smith's published figures, and the worlds differ from theirs.",
+   "recommendation": "Add one control cell on Gode-Sunder's own market (values, costs, period length) and report its efficiency against the published values, with the source verified."
+  },
+  {
+   "error_id": "E-VAL-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "205-209",
+     "note": "evaluation seeds held out from ZIP fitting"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md",
+     "lines": "117-121",
+     "note": "final comparator block generated after the freeze"
+    }
+   ],
+   "observation": "Tuning (5001-5200), development (100001-101000) and comparator (300001-301000) seeds are disjoint.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1385-1420",
+     "note": "A11 scope and declared limits"
+    }
+   ],
+   "observation": "Claims are scoped to stateless, non-reasoning models at temperature 1 in these worlds.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-04",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "347",
+     "note": "[verify: Gode and Sunder 1993]"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "857",
+     "note": "[verify: Smith 1962]"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "765",
+     "note": "finer grid: point-estimate agreement, not replication"
+    }
+   ],
+   "observation": "Where agreement is claimed its standard is named (draw-level parity, every cell mean unchanged, point-estimate agreement). But the source citations behind the benchmarks are still unresolved [verify] tags.",
+   "recommendation": "Resolve the [verify] citations (Gode and Sunder 1993; Smith 1962; Cliff 1997; Cliff and Bruten 1997; Gjerstad and Dickhaut 1998) against bibliography.bib."
+  },
+  {
+   "error_id": "E-SWE-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "791-822",
+     "note": "headless run; record optional"
+    }
+   ],
+   "observation": "The simulation runs headless; recording does not change outcomes (probe runs with record=True matched recorded runs).",
+   "recommendation": "",
+   "probe": "probes/exp1_settlement.py"
+  },
+  {
+   "error_id": "E-SWE-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "674-706",
+     "note": "driver re-implements run_period"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "720-726",
+     "note": "adds end settlement"
+    }
+   ],
+   "observation": "The driver re-implements the harness's period loop with different settlement and stop semantics; the scheduler-draw identity is tested but the semantic differences are not listed as departures (see E-DOC-02).",
+   "recommendation": "List the driver's semantic differences from ZIMarketModel.run_period (settlement, 20-tick cap, mid-tick capacity break) in one place."
+  },
+  {
+   "error_id": "E-SWE-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/README.md",
+     "lines": "62-68",
+     "note": "needs a nested clone of this repository at ./baseAgent; 'Python 3.9 or later with scipy'"
+    },
+    {
+     "path": "experiments/agenticcapital_production/identity.py",
+     "lines": "20-28",
+     "note": "HARNESS_FILES omit baseagent/__init__.py, _version.py, space.py"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "334-338",
+     "note": "harness pin 281a8de"
+    },
+    {
+     "path": "(git)",
+     "note": "git diff --stat 281a8de..HEAD -- models baseagent augment experiments/agenticcapital_production experiments/harness: 9 files, all under experiments/harness/evidence/ (probe records and endpoint snapshots); no code changed"
+    }
+   ],
+   "observation": "The harness is pinned and verified by commit and file hashes, and git diff 281a8de..main shows no change to models/, baseagent/, augment/, experiments/agenticcapital_production or experiments/harness code (only new evidence files). Integration gaps: the experiment cannot run from the repository's own checkout (it needs a nested clone of the same repository, and the package name 'models' collides); numpy/scipy are unpinned; the code identity omits baseagent/__init__.py (which imports space.py and _version.py) although the package import executes them. [Lead-auditor revision 2026-10-12 after @technical-validator: the no-code-change-since-pin claim was re-checked with git diff by the lead auditor.]",
+   "recommendation": "Pin numpy/scipy (a lock file or recorded versions in the runtime record); add baseagent/__init__.py, _version.py and space.py to HARNESS_FILES; document or provide a way to run against the main checkout at the pinned tag (e.g. git archive, as cda_parity_check does).",
+   "probe": "probes/exp1_tests.py"
+  },
+  {
+   "error_id": "E-SWE-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "53",
+     "note": "module-level CFG read at Run construction"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "906",
+     "note": "test_runs_do_not_share_state"
+    }
+   ],
+   "observation": "Module-level state (CFG, CODE_ID) is read-only in practice; runs do not share state. A caller who mutates CFG changes later runs (the probe did so deliberately for its turn sweep).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "54-61",
+     "note": "sys.path inserts of ./baseAgent and sim/"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "223-235",
+     "note": "ZIMarketModel.__init__ re-run with replaced globals (make_schedule)"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "250-252",
+     "note": "traders' __class__ reassigned to a per-run subclass"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "721",
+     "note": "driver writes the harness book directly"
+    }
+   ],
+   "observation": "What runs is altered by path inserts, a function-globals rebinding of the harness constructor, class reassignment and direct writes to Market internals. Each is documented and the identity hashes guard the files, so a missing ./baseAgent fails closed; but the model run is not the harness's ZIMarketModel as published.",
+   "recommendation": "Ask the harness for the hooks the experiment needs (a schedule argument to ZIMarketModel, an end-of-period settlement and expiry method on Market) so the experiment can drop the rebinding and private writes."
+  },
+  {
+   "error_id": "E-LLM-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "282-302",
+     "note": "frozen profile keys incl. optional sampling keys and seed policy"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md",
+     "lines": "201-213",
+     "note": "served provider and model version recorded and checked at every receipt"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "467-469",
+     "note": "reply metadata kept per call"
+    }
+   ],
+   "observation": "Per-run frozen profile (provider, slug, temperature, max_tokens, sampling keys, seed policy), endpoint snapshot, and per-receipt provider and model version are recorded and checked.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "lines": "36-120",
+     "note": "one renderer for every variant"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "525",
+     "note": "test_llm_tier_a_prompt_has_no_book"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/make_golden.py",
+     "lines": "1-57",
+     "note": "golden prompts"
+    }
+   ],
+   "observation": "Prompts contain own value, menu, public book (Tier B) and the declared rules only; Tier A has no book; golden prompt files lock the text.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "465-473",
+     "note": "who='model' with reason for unusable replies"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "793",
+     "note": "harness's fallback-to-random LLM tier asserted off"
+    }
+   ],
+   "observation": "No fallback decisions exist; unusable replies are counted as no quote with a reason.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md",
+     "lines": "168-174",
+     "note": "fixed interleaved order across cells within a model"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1101-1106",
+     "note": "models never pooled; each tested against fixed simulated comparators"
+    }
+   ],
+   "observation": "Within a model, cells are interleaved; comparators are simulated and time-invariant; provider drift halts and starts a new cohort. No cross-model contrast is made, so model-time confounding cannot enter a confirmatory claim.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "lines": "53-75",
+     "note": "explicit buyer/seller market framing"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "312-330",
+     "note": "framing evidence read from another study; no contamination probe here"
+    }
+   ],
+   "observation": "The prompt uses a plain market framing (not disguised) and the worlds are not Gode-Sunder's own schedules, which limits recall of the classic result; there is no contamination probe.",
+   "recommendation": "Add a cheap contamination check (e.g. ask each roster model to recall the Gode-Sunder result and the design's parameters) or a disguised-framing arm in the pilot."
+  },
+  {
+   "error_id": "E-LLM-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "822-826",
+     "note": "incomplete cells are not analysed confirmatorily"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/experiment1-pilot-readiness-2026-10-09.md",
+     "lines": "19-23",
+     "note": "pilot on a shared balance that covers $1,000 but not the $1,200 fallback"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/experiment1-pilot-readiness-2026-10-09.md",
+     "lines": "31-39",
+     "note": "credit-limit or balance refusals would read as infrastructure failures"
+    }
+   ],
+   "observation": "Budget truncation cannot silently shrink a confirmatory cell (incomplete cells are reported, not analysed). But the operator's own readiness note shows that balance or key-limit refusals are indistinguishable from provider failures in the record, so a budget event could halt runs and trip the 5% provider rule.",
+   "recommendation": "Record HTTP status (or a payment/limit error kind) on every error receipt, and treat budget exhaustion as its own halt reason in the coordinator."
+  },
+  {
+   "error_id": "E-LLM-07",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "936",
+     "note": "L2: unusable replies and infrastructure attempts reported separately"
+    },
+    {
+     "path": "experiments/agenticcapital_production/decider.py",
+     "lines": "131-138",
+     "note": "error receipts keep only exception type or backend kind"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/experiment1-pilot-readiness-2026-10-09.md",
+     "lines": "34-36",
+     "note": "the call log does not keep HTTP status"
+    }
+   ],
+   "observation": "Unusable replies (empty, unparseable, out of range, with descriptive failure labels) are separated from infrastructure failures, but infrastructure failures are not split by cause (rate limit, payment, provider error).",
+   "recommendation": "Keep HTTP status and provider error codes on error receipts and report infrastructure failures by kind."
+  },
+  {
+   "error_id": "E-OUT-09",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1114-1123",
+     "note": "estimands: efficiency, price error, loss shares"
+    }
+   ],
+   "probe": null,
+   "observation": "No scaling or distribution-law claim. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-10",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1105-1106,1114,1162-1163",
+     "note": "run-level estimands; run-level bootstrap"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "596-602,620-633",
+     "note": "one record per run"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/analysis_v6.json",
+     "lines": "20",
+     "note": "resampled at the run level"
+    }
+   ],
+   "probe": null,
+   "observation": "Every confirmatory interval treats the run as the unit. No pilot result file was opened. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-11",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "612-617",
+     "note": "price contrast unassessable if <80% of runs trade"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "635-658",
+     "note": "collapse sensitivity for efficiency"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "677-685",
+     "note": "per-cell minimum and lower-tail count, efficiency only"
+    }
+   ],
+   "probe": null,
+   "observation": "The likeliest bimodality (functioning runs against collapsed ones) is handled: efficiency's lower tail is reported beside every claim, and price contrasts are gated on trading. No shape summary is reported for price error or loss shares, so a split between two functioning regimes in an LLM cell would not show. Not checked on data, under the exposure rule. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": "Add per-cell deciles or a histogram for every run-level estimand: for control cells now, and for LLM cells in the final report."
+  }
+ ],
+ "probes": [
+  {
+   "id": "exp1_settlement",
+   "script": "probes/exp1_settlement.py",
+   "output": "data/probes/exp1_settlement.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/exp1_settlement.py",
+   "summary": "Builds a scratch copy (experiment1 sim+config; harness 281a8de via git archive, non-git, fixture mode). 420 control runs (3 worlds x 7 arms x Q in {none,5} x seeds 100001-100010): 0 unsettled passive sides, 3,727 passive sides booked only by end settlement (57,565 surplus units), 0 wealth mismatches, 0 violations; every run matches its controls_v15 record exactly; stop causes: quiet only in ZI-U uncapped. Turn-cap sweep 1-40: 0 unsettled; efficiency varies with the cap."
+  },
+  {
+   "id": "exp1_rng_llm",
+   "script": "probes/exp1_rng_llm.py",
+   "output": "data/probes/exp1_rng_llm.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/exp1_rng_llm.py",
+   "summary": "Same-seed repeats and PYTHONHASHSEED 0 vs 12345 give identical trace hashes (42 runs). Same seed across ZI-C, TAKE, GD and LLM-B with scripted stand-ins: identical scheduler orders, no trader RNG consumed by the LLM arm; an all-unusable stand-in triggers the quiescence stop at tick 8 every period."
+  },
+  {
+   "id": "exp1_tests",
+   "script": "probes/exp1_tests.py",
+   "output": "data/probes/exp1_tests.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/exp1_tests.py",
+   "summary": "Runs the experiment's three offline suites against the pinned harness in a non-git scratch copy (control results copied; no pilot, screen or pricing file): 54/57, 68/79, 33/33; every failure needs a git-verified harness checkout (verified-harness refusals, snapshot inclusion, final-comparator mode)."
+  }
+ ]
+}

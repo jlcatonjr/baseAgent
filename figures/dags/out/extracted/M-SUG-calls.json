@@ -1,0 +1,641 @@
+{
+ "allow_warnings": [
+  "transitive"
+ ],
+ "clusters": [
+  {
+   "fill": "#fdf8ec",
+   "id": "model",
+   "label": "Model code"
+  },
+  {
+   "fill": "#e9f5e9",
+   "id": "core",
+   "label": "baseAgent core"
+  }
+ ],
+ "edges": [
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "baseagent/agent.py"
+    }
+   ],
+   "from": "agent:Agent",
+   "label": "2,754",
+   "rel": "calls",
+   "to": "capability:Endowment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "72",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "model:Model",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "80",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "model:Model",
+   "label": "146",
+   "rel": "calls",
+   "to": "sugarscape:SugarscapeModel"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "24",
+     "path": "baseagent/scheduler.py"
+    }
+   ],
+   "from": "scheduler:Scheduler",
+   "label": "1,967",
+   "rel": "calls",
+   "to": "sugarscape_agents:TwoGoodSugarAgent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "902",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "agent:Agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "969",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "capability:Endowment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "903",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "793",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "15",
+   "rel": "calls",
+   "to": "scheduler:Scheduler"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "787",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "191",
+   "rel": "calls",
+   "to": "space:Grid"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "433",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "sugarscape:_total_factor_productivity"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "812",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "15",
+   "rel": "calls",
+   "to": "sugarscape_agents:Market"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "792",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "15",
+   "rel": "calls",
+   "to": "sugarscape_agents:SugarField"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "943",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "sugarscape_agents:SugarView"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "830",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "from": "sugarscape:SugarscapeModel",
+   "label": "3,553",
+   "rel": "calls",
+   "to": "sugarscape_agents:TwoGoodSugarAgent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "935",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:Market",
+   "label": "16,810",
+   "rel": "calls",
+   "to": "space:Grid"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "980",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:Market",
+   "label": "85,062",
+   "rel": "calls",
+   "to": "sugarscape_agents:TwoGoodSugarAgent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "179",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:ResourceView",
+   "label": "29,280",
+   "rel": "calls",
+   "to": "space:Grid"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "176",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:ResourceView",
+   "label": "61,476",
+   "rel": "calls",
+   "to": "sugarscape_agents:SugarField"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "123",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:SugarView",
+   "label": "9,737",
+   "rel": "calls",
+   "to": "space:Grid"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "725",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:TwoGoodSugarAgent",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "capability:Endowment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "520",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:TwoGoodSugarAgent",
+   "label": "774",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "511",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:TwoGoodSugarAgent",
+   "label": "28,771",
+   "rel": "calls",
+   "to": "sugarscape_agents:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "494",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:TwoGoodSugarAgent",
+   "label": "3,934",
+   "rel": "calls",
+   "to": "sugarscape_agents:ResourceView"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "496",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:TwoGoodSugarAgent",
+   "label": "3,836",
+   "rel": "calls",
+   "to": "sugarscape_agents:SugarView"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "713",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:TwoGoodSugarAgent",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "sugarscape_genetics:draw_mut_rate"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "715",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "from": "sugarscape_agents:TwoGoodSugarAgent",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "sugarscape_genetics:inherit_theta"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "51",
+     "path": "models/sugarscape_genetics.py"
+    }
+   ],
+   "from": "sugarscape_genetics:draw_mut_rate",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "93",
+     "path": "models/sugarscape_genetics.py"
+    }
+   ],
+   "from": "sugarscape_genetics:inherit_theta",
+   "label": "13 (1/2 runs)",
+   "rel": "calls",
+   "to": "sugarscape_genetics:mutate_continuous"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "32",
+     "path": "models/sugarscape_genetics.py"
+    }
+   ],
+   "from": "sugarscape_genetics:mutate_continuous",
+   "label": "15 (1/2 runs)",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  }
+ ],
+ "id": "M-SUG-calls",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "level": "model",
+ "nodes": [
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def cap",
+     "lines": "28-31",
+     "path": "baseagent/agent.py"
+    }
+   ],
+   "id": "agent:Agent",
+   "kind": "class",
+   "label": "agent\nAgent"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def get",
+     "lines": "49-52",
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "id": "capability:Endowment",
+   "kind": "class",
+   "label": "capability\nEndowment"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def _record",
+     "lines": "78-81",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "id": "model:Model",
+   "kind": "class",
+   "label": "model\nModel"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def choice",
+     "lines": "33-36",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "id": "model:RNGStream",
+   "kind": "class",
+   "label": "model\nRNGStream"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def step",
+     "lines": "22-25",
+     "path": "baseagent/scheduler.py"
+    }
+   ],
+   "id": "scheduler:Scheduler",
+   "kind": "class",
+   "label": "scheduler\nScheduler"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def position_of",
+     "lines": "54-57",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "id": "space:Grid",
+   "kind": "class",
+   "label": "space\nGrid"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "lines": "420",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "id": "sugarscape:SugarscapeModel",
+   "kind": "class",
+   "label": "sugarscape\nSugarscapeModel"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def _total_factor_productivity",
+     "lines": "1128-1131",
+     "path": "models/sugarscape.py"
+    }
+   ],
+   "id": "sugarscape:_total_factor_productivity",
+   "kind": "class",
+   "label": "sugarscape\n_total_factor_productivity"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "id": "sugarscape_agents:(helpers)",
+   "kind": "class",
+   "label": "sugarscape_agents\n(helpers)"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def run",
+     "lines": "943-946",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "id": "sugarscape_agents:Market",
+   "kind": "class",
+   "label": "sugarscape_agents\nMarket"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def look",
+     "lines": "173-176",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "id": "sugarscape_agents:ResourceView",
+   "kind": "class",
+   "label": "sugarscape_agents\nResourceView"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def grow",
+     "lines": "81-84",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "id": "sugarscape_agents:SugarField",
+   "kind": "class",
+   "label": "sugarscape_agents\nSugarField"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def here",
+     "lines": "122-125",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "id": "sugarscape_agents:SugarView",
+   "kind": "class",
+   "label": "sugarscape_agents\nSugarView"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def step",
+     "lines": "490-493",
+     "path": "models/sugarscape_agents.py"
+    }
+   ],
+   "id": "sugarscape_agents:TwoGoodSugarAgent",
+   "kind": "class",
+   "label": "sugarscape_agents\nTwoGoodSugarAgent"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def draw_mut_rate",
+     "lines": "47-50",
+     "path": "models/sugarscape_genetics.py"
+    }
+   ],
+   "id": "sugarscape_genetics:draw_mut_rate",
+   "kind": "class",
+   "label": "sugarscape_genetics\ndraw_mut_rate"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def inherit_theta",
+     "lines": "89-92",
+     "path": "models/sugarscape_genetics.py"
+    }
+   ],
+   "id": "sugarscape_genetics:inherit_theta",
+   "kind": "class",
+   "label": "sugarscape_genetics\ninherit_theta"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def mutate_continuous",
+     "lines": "25-28",
+     "path": "models/sugarscape_genetics.py"
+    }
+   ],
+   "id": "sugarscape_genetics:mutate_continuous",
+   "kind": "class",
+   "label": "sugarscape_genetics\nmutate_continuous"
+  }
+ ],
+ "notes": [
+  "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
+  "Calls between methods of the same object are not drawn (176,860 calls; class pairs: Model\u2192SugarscapeModel, ResourceView\u2192SugarView, Scheduler\u2192RandomActivation, SugarAgent\u2192Agent, SugarAgent\u2192TwoGoodSugarAgent, SugarscapeModel\u2192Model, TwoGoodSugarAgent\u2192Agent, TwoGoodSugarAgent\u2192SugarAgent).",
+  "1 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
+  "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
+ ],
+ "provenance": {
+  "findings": [
+   {
+    "kind": "same-object-calls-not-drawn",
+    "pairs": [
+     "Model\u2192SugarscapeModel",
+     "ResourceView\u2192SugarView",
+     "Scheduler\u2192RandomActivation",
+     "SugarAgent\u2192Agent",
+     "SugarAgent\u2192TwoGoodSugarAgent",
+     "SugarscapeModel\u2192Model",
+     "TwoGoodSugarAgent\u2192Agent",
+     "TwoGoodSugarAgent\u2192SugarAgent"
+    ]
+   }
+  ],
+  "generator": "figures/dags/extract/calltrace.py",
+  "inputs": [
+   "baseagent/agent.py",
+   "baseagent/capability.py",
+   "baseagent/model.py",
+   "baseagent/scheduler.py",
+   "baseagent/space.py",
+   "figures/dags/extract/_common.py",
+   "figures/dags/extract/calltrace.py",
+   "figures/dags/extract/calltrace.py",
+   "models/sugarscape.py",
+   "models/sugarscape_agents.py",
+   "models/sugarscape_genetics.py"
+  ],
+  "inputs_sha256": "15a50670573c5f9960f81a7bdc6a910b382107fa045824b3e5d1b3541ab45974",
+  "kind": "extracted"
+ },
+ "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
+ "schema": "baseagent-dag/v1",
+ "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
+ "trace": {
+  "python": "3.14.6",
+  "runs": [
+   "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=120,seed=1,exchange=True)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()",
+   "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=150,seed=2,exchange=True,reproduction=True)\nTRACE_ON()\nm.run(12)\nTRACE_OFF()"
+  ]
+ }
+}

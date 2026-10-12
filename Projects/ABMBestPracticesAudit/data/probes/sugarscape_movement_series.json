@@ -1,0 +1,192 @@
+{
+ "PYTHONHASHSEED": null,
+ "direct_move_attempts": [
+  {
+   "case": "off_grid_(999,999)",
+   "from": [
+    7,
+    19
+   ],
+   "harvest_after": 0,
+   "in_bounds": false,
+   "pos_after": [
+    999,
+    999
+   ],
+   "raised": null,
+   "target": [
+    999,
+    999
+   ],
+   "vision": 6
+  },
+  {
+   "case": "beyond_vision_on_axis",
+   "from": [
+    7,
+    19
+   ],
+   "harvest_after": 3,
+   "in_bounds": true,
+   "pos_after": [
+    0,
+    19
+   ],
+   "raised": null,
+   "target": [
+    0,
+    19
+   ],
+   "vision": 6
+  },
+  {
+   "case": "diagonal_off_axis",
+   "from": [
+    7,
+    19
+   ],
+   "harvest_after": 2,
+   "in_bounds": true,
+   "pos_after": [
+    0,
+    0
+   ],
+   "raised": null,
+   "target": [
+    0,
+    0
+   ],
+   "vision": 6
+  },
+  {
+   "case": "occupied",
+   "from": [
+    7,
+    19
+   ],
+   "harvest_after": 4,
+   "in_bounds": true,
+   "pos_after": [
+    7,
+    19
+   ],
+   "raised": "ValueError: cell (12, 9) already occupied",
+   "target": [
+    12,
+    9
+   ],
+   "vision": 6
+  },
+  {
+   "case": "off_grid_(999,999)",
+   "from": [
+    7,
+    19
+   ],
+   "harvest_after": {
+    "spice": 0,
+    "sugar": 0
+   },
+   "in_bounds": false,
+   "pos_after": [
+    999,
+    999
+   ],
+   "raised": null,
+   "target": [
+    999,
+    999
+   ],
+   "vision": 6
+  },
+  {
+   "case": "beyond_vision_on_axis",
+   "from": [
+    7,
+    19
+   ],
+   "harvest_after": {
+    "spice": 2,
+    "sugar": 3
+   },
+   "in_bounds": true,
+   "pos_after": [
+    0,
+    19
+   ],
+   "raised": null,
+   "target": [
+    0,
+    19
+   ],
+   "vision": 6
+  },
+  {
+   "case": "diagonal_off_axis",
+   "from": [
+    7,
+    19
+   ],
+   "harvest_after": {
+    "spice": 3,
+    "sugar": 2
+   },
+   "in_bounds": true,
+   "pos_after": [
+    0,
+    0
+   ],
+   "raised": null,
+   "target": [
+    0,
+    0
+   ],
+   "vision": 6
+  },
+  {
+   "case": "occupied",
+   "from": [
+    7,
+    19
+   ],
+   "harvest_after": {
+    "spice": 3,
+    "sugar": 4
+   },
+   "in_bounds": true,
+   "pos_after": [
+    7,
+    19
+   ],
+   "raised": "ValueError: cell (12, 9) already occupied",
+   "target": [
+    12,
+    9
+   ],
+   "vision": 6
+  }
+ ],
+ "errors": [
+  "E-SPC-03",
+  "E-OUT-05",
+  "E-SPC-01"
+ ],
+ "landscape_boundary": {
+  "all_in_bounds_after_40": true,
+  "peaks_torus": true,
+  "split_torus": false
+ },
+ "probe": "sugarscape_movement_series",
+ "python": "3.14.6",
+ "rule_path_move_check": {
+  "moves": 116139,
+  "off_axis_or_beyond_vision": 0
+ },
+ "series_length": {
+  "expected_ticks_plus_1": 16,
+  "len_after_run10": 11,
+  "len_population": 17,
+  "ticks": 15
+ },
+ "target": "model-sugarscape"
+}

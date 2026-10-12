@@ -1,0 +1,101 @@
+{
+ "budget_vs_backend_failure": {
+  "budget_granted": 3,
+  "calls_attempted": 10,
+  "backend_reached": 10,
+  "remaining_budget": 3,
+  "denials_by_kind": {
+   "backend-unavailable": 10
+  },
+  "calls_by": 0
+ },
+ "failure_labels": {
+  "request_value_unparseable_prose": {
+   "decided_by": "default",
+   "reason": "out-of-range",
+   "value": 5
+  },
+  "request_value_out_of_range_int": {
+   "decided_by": "default",
+   "reason": "out-of-range",
+   "value": 5
+  },
+  "request_value_empty": {
+   "decided_by": "default",
+   "reason": "out-of-range",
+   "value": 5
+  },
+  "request_choice_unparseable": {
+   "decided_by": "default",
+   "reason": "unparseable-or-refused",
+   "value": "a"
+  },
+  "request_choice_out_of_range": {
+   "decided_by": "default",
+   "reason": "unparseable-or-refused",
+   "value": "a"
+  },
+  "request_value_clamp_rescue_from_prose": {
+   "decided_by": "llm",
+   "reason": "clamped",
+   "value": 1
+  },
+  "request_value_backend_exception": {
+   "decided_by": "default",
+   "reason": "backend-unavailable"
+  },
+  "request_value_budget_exhausted": {
+   "decided_by": "default",
+   "reason": "rate-limited"
+  },
+  "request_value_caveat_refused": {
+   "decided_by": "default",
+   "reason": "refused"
+  }
+ },
+ "tally_counts_clamped_as_llm": {
+  "tally": [
+   2,
+   0
+  ],
+  "note": "tally_decisions reads only decided_by; reason is discarded"
+ },
+ "metadata": {
+  "ask_meta": {
+   "model": "vendor/model-x",
+   "provider": "p",
+   "temperature": 0.7
+  },
+  "choice_fields": [
+   "value",
+   "index",
+   "decided_by",
+   "reason"
+  ],
+  "choice_carries_meta": false,
+  "manager_keeps_per_call_log": false,
+  "manager_slots": [
+   "_backend",
+   "_default_budget",
+   "_revoked",
+   "_budget",
+   "_calls",
+   "_denied",
+   "_denied_kind",
+   "_revoked_tokens",
+   "_tick",
+   "_derivations"
+  ],
+  "meta_on_backend_failure": null,
+  "error_reason_on_backend_failure": "TimeoutError"
+ },
+ "fallback_share_lumps": {
+  "fallback_share(decided=90, fell_back=10)": 0.1,
+  "note": "single count; kinds not separable from inputs (docstring admits; genuine_failure_share exists but is not in augment.__all__)"
+ },
+ "genuine_failure_share_exported": false,
+ "prompt_seam": {
+  "free_context_passed_verbatim": true,
+  "rendered_prompt": "Other trader B's reservation value is 7.\nReply with ONLY a single integer between 1 and 10 (inclusive)."
+ }
+}

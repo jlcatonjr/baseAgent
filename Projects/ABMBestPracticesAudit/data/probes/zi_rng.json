@@ -1,0 +1,96 @@
+{
+ "probe": "zi_rng",
+ "same_seed_same_process_identical": true,
+ "seed_recorded_in_run_simulation_output": false,
+ "pythonhashseed_digests": {
+  "0": "e548c2c93716890c",
+  "1": "e548c2c93716890c",
+  "12345": "e548c2c93716890c"
+ },
+ "pythonhashseed_identical": true,
+ "interleaved_equals_fresh": true,
+ "treatment_switch_zero_effect": [
+  {
+   "seed": 0,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 1,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 2,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 3,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 4,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 5,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 6,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 7,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 8,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  },
+  {
+   "seed": 9,
+   "llm_traders_selected": 0,
+   "backend_calls": 0,
+   "fractional_switch_identical_to_baseline": false,
+   "harness_p0_identical": true,
+   "harness_p1_identical": true
+  }
+ ],
+ "fractional_switch_identical_count": 0,
+ "harness_identical_count": 10
+}

@@ -1,0 +1,64 @@
+digraph "I1-integration-now" {
+  graph [rankdir=LR labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="I1 · How Experiment 1 uses baseAgent today (from the integration review's matrix)\nWhich baseAgent components does each part of Experiment 1 use, and how deeply? Arrow = uses (native / adapted\n/ hosted) or stands in for (parallel)." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_exp1" { label="Experiment 1 (its own code)" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "analysis" [label="Experiment 1 registered analysis" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:"];
+    "driver" [label="Experiment 1 period driver\nand strategies (sim/ac_sim.py)" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:674"];
+    "llm" [label="Experiment 1 LLM decision\n(prompts + classify_reply)" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:475"];
+    "record" [label="Experiment 1 event record\nand code identity" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:313"];
+  }
+  subgraph "cluster_hosted" { label="Hosted production layer" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "C-11" [label="C-11\nKevin Vallier's\nproduction layer\n[hosted]" shape=box style="filled" fillcolor="#ece3f5" color="#7a3e9d" penwidth=2 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/__init__.py:1-36"];
+  }
+  subgraph "cluster_prov" { label="baseAgent provenance" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "C-12" [label="C-12\nCode identity and pins\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/identity.py:22-31,67-84,130-144"];
+    "C-13" [label="C-13\nTrace format\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:143-145,313-328,835-852"];
+  }
+  subgraph "cluster_augment" { label="baseAgent augmentation" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "C-08" [label="C-08\nLLM capability\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/decider.py:366-375"];
+    "C-09" [label="C-09\nLLM decision protocol\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:148-167"];
+    "C-10" [label="C-10\nSealed backends and\nuniformity\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="augment/backends/openrouter.py:358-365,510-527,560-583"];
+    "C-14" [label="C-14\nValidity gates\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:"];
+  }
+  subgraph "cluster_inst" { label="baseAgent institution" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "C-07" [label="C-07\nOrder book and matching\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:613"];
+    "C-20" [label="C-20\nPeriod lifecycle and\nsettlement (fill map,\n_settle, book expiry)\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:595-600"];
+  }
+  subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "C-01" [label="C-01\nAgents, endowments and\nthe authority to act\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="models/zi_traders.py:380-397"];
+    "C-02" [label="C-02\nPer-agent randomness\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="baseagent/model.py:65-72"];
+    "C-03" [label="C-03\nModel construction\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:223-235"];
+    "C-04" [label="C-04\nAgent behaviour\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:213-219"];
+    "C-05" [label="C-05\nActivation\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:684-690"];
+    "C-06" [label="C-06\nRun loop\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:674-789"];
+    "C-19" [label="C-19\nWhat a decision may read\n(the information set)\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:334-345"];
+  }
+  subgraph "cluster_else" { label="Elsewhere (not used, or formal)" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "C-15" [label="C-15\nRuntime confinement\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#6b6a66" tooltip="augment/backends/openrouter.py:286-311"];
+    "C-16" [label="C-16\nThe CDA package\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#6b6a66" tooltip="models/cda/model.py:92,122,213-221"];
+    "C-17" [label="C-17\nWASM worlds and language\nports\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#6b6a66" tooltip="wasm/demo/model-hosts.mjs:505-805"];
+    "C-18" [label="C-18\nLean alignment\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/HARNESS_ALIGNMENT.md:9-72"];
+  }
+  "analysis" -> "C-14" [style=dotted color="#b42323" arrowhead=normal penwidth=1.2];
+  "driver" -> "C-01" [style=solid color="#256abf" arrowhead=normal penwidth=2.2];
+  "driver" -> "C-02" [style=solid color="#256abf" arrowhead=normal penwidth=2.2];
+  "driver" -> "C-03" [style=solid color="#5598e7" arrowhead=normal penwidth=1.4];
+  "driver" -> "C-04" [style=solid color="#5598e7" arrowhead=normal penwidth=1.4];
+  "driver" -> "C-05" [style=solid color="#256abf" arrowhead=normal penwidth=2.2];
+  "driver" -> "C-06" [style=dotted color="#b42323" arrowhead=normal penwidth=1.2];
+  "driver" -> "C-07" [style=solid color="#256abf" arrowhead=normal penwidth=2.2];
+  "driver" -> "C-18" [style=dotted color="#b42323" arrowhead=normal penwidth=1.2];
+  "driver" -> "C-19" [style=dotted color="#b42323" arrowhead=normal penwidth=1.2];
+  "driver" -> "C-20" [style=solid color="#5598e7" arrowhead=normal penwidth=1.4];
+  "llm" -> "C-08" [style=solid color="#5598e7" arrowhead=normal penwidth=1.4];
+  "llm" -> "C-09" [style=solid color="#5598e7" arrowhead=normal penwidth=1.4];
+  "llm" -> "C-10" [style=solid color="#256abf" arrowhead=normal penwidth=2.2];
+  "llm" -> "C-11" [style=solid color="#7a3e9d" arrowhead=normal penwidth=1.2];
+  "record" -> "C-12" [style=dotted color="#b42323" arrowhead=normal penwidth=1.2];
+  "record" -> "C-13" [style=dotted color="#b42323" arrowhead=normal penwidth=1.2];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>needs</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#b42323'>· · ·&#9654;</FONT></TD><TD ALIGN='LEFT'>stands in for</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b6e4f'>· · ·&#9654;</FONT></TD><TD ALIGN='LEFT'>checks</TD></TR><TR><TD BGCOLOR='#86b6ef' BORDER='2' COLOR='#256abf'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[adapted] uses baseAgent through a workaround</TD></TR><TR><TD BGCOLOR='#ece3f5' BORDER='2' COLOR='#7a3e9d'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[hosted] experiment code hosted in baseAgent</TD></TR><TR><TD BGCOLOR='#256abf' BORDER='1' COLOR='#256abf'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[native] uses baseAgent natively</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='2' COLOR='#256abf'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[parallel] own code instead of baseAgent's</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1' COLOR='#8a8984'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[unused] not used</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>class (box)</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>experiment (box)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>unused (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Edge colour follows the component's depth (dark blue native, light blue adapted, purple<BR ALIGN='LEFT'/>hosted; red dotted = Experiment 1 does its own version). Each edge cites where Experiment<BR ALIGN='LEFT'/>1 uses the component.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Depths and evidence come from the integration review's matrix (integration-matrix.json);<BR ALIGN='LEFT'/>the part each component serves is the table PART in extract/integration.py.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: I1-integration-now.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

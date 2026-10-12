@@ -1,0 +1,104 @@
+{
+ "PYTHONHASHSEED": null,
+ "configs": {
+  "exchange_seed7": {
+   "kwargs": {
+    "exchange": true,
+    "n": 300,
+    "seed": 7
+   },
+   "ticks": 60
+  },
+  "ga_evolve_herding_seed3": {
+   "kwargs": {
+    "breeds": "evolve",
+    "exchange": true,
+    "herding": true,
+    "n": 300,
+    "reproduction": true,
+    "seed": 3
+   },
+   "ticks": 60
+  },
+  "single_good_default_seed42": {
+   "kwargs": {
+    "n": 400,
+    "seed": 42
+   },
+   "ticks": 100
+  },
+  "split_policy_seed5": {
+   "kwargs": {
+    "exchange": true,
+    "landscape": "split",
+    "n": 200,
+    "policy": true,
+    "reproduction": true,
+    "seed": 5
+   },
+   "ticks": 40
+  }
+ },
+ "digests": {
+  "fresh": {
+   "0": {
+    "exchange_seed7": "3f7332d21363e6a0331865c308a81537f9cd9f8d4829a198d7e1c3429ed60bf3",
+    "ga_evolve_herding_seed3": "30c6cf19b88cbab1968501912218eac37a110fb338f6fc4113e4612fdea5bead",
+    "single_good_default_seed42": "ad986996f4f0c81ef814b586b3f10db4a8d21497fb1324d527bd9caa03e91eb9",
+    "split_policy_seed5": "f0962c8246d205676911222a19e41433c371fdbac78e4a5367eb7fc07d0a3603"
+   },
+   "31337": {
+    "exchange_seed7": "3f7332d21363e6a0331865c308a81537f9cd9f8d4829a198d7e1c3429ed60bf3",
+    "ga_evolve_herding_seed3": "30c6cf19b88cbab1968501912218eac37a110fb338f6fc4113e4612fdea5bead",
+    "single_good_default_seed42": "ad986996f4f0c81ef814b586b3f10db4a8d21497fb1324d527bd9caa03e91eb9",
+    "split_policy_seed5": "f0962c8246d205676911222a19e41433c371fdbac78e4a5367eb7fc07d0a3603"
+   }
+  },
+  "in_process": {
+   "exchange_seed7": "3f7332d21363e6a0331865c308a81537f9cd9f8d4829a198d7e1c3429ed60bf3",
+   "ga_evolve_herding_seed3": "30c6cf19b88cbab1968501912218eac37a110fb338f6fc4113e4612fdea5bead",
+   "single_good_default_seed42": "ad986996f4f0c81ef814b586b3f10db4a8d21497fb1324d527bd9caa03e91eb9",
+   "split_policy_seed5": "f0962c8246d205676911222a19e41433c371fdbac78e4a5367eb7fc07d0a3603"
+  }
+ },
+ "errors": [
+  "E-RNG-01",
+  "E-RNG-02",
+  "E-SWE-04"
+ ],
+ "fresh_process_equals_in_process": true,
+ "hashseed_0_vs_31337_identical": true,
+ "output_carries": {
+  "collector_names": [
+   "population",
+   "total_sugar",
+   "total_spice",
+   "average_price",
+   "births",
+   "capital",
+   "tfp",
+   "mean_theta",
+   "mean_r",
+   "mean_children"
+  ],
+  "seed_attribute": 9,
+  "stores_n_width_vision_ranges": {
+   "growback": false,
+   "metabolism_max": false,
+   "n": false,
+   "sugar_min": false,
+   "vision_max": false,
+   "width": false
+  }
+ },
+ "per_config_hashseed_identical": {
+  "exchange_seed7": true,
+  "ga_evolve_herding_seed3": true,
+  "single_good_default_seed42": true,
+  "split_policy_seed5": true
+ },
+ "probe": "sugarscape_determinism",
+ "python": "3.14.6",
+ "same_process_repeat_identical": true,
+ "target": "model-sugarscape"
+}

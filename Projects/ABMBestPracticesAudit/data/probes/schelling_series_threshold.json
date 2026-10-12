@@ -1,0 +1,114 @@
+{
+ "PYTHONHASHSEED": null,
+ "errors": [
+  "E-OUT-05",
+  "E-SCH-05",
+  "E-VAL-03",
+  "E-OUT-06",
+  "E-OUT-03"
+ ],
+ "metric_radius_mismatch_radius2": [
+  {
+   "index_at_agent_radius_r2": 0.8816195058968873,
+   "reported_index_r1": 0.9572635582010581,
+   "seed": 0,
+   "unhappy_final": 0
+  },
+  {
+   "index_at_agent_radius_r2": 0.8820742661089893,
+   "reported_index_r1": 0.9611210317460318,
+   "seed": 1,
+   "unhappy_final": 0
+  },
+  {
+   "index_at_agent_radius_r2": 0.8807371918442344,
+   "reported_index_r1": 0.9586028439153439,
+   "seed": 2,
+   "unhappy_final": 0
+  },
+  {
+   "index_at_agent_radius_r2": 0.8879264326138906,
+   "reported_index_r1": 0.9644576719576718,
+   "seed": 3,
+   "unhappy_final": 0
+  },
+  {
+   "index_at_agent_radius_r2": 0.8690628467207443,
+   "reported_index_r1": 0.9586673280423281,
+   "seed": 4,
+   "unhappy_final": 0
+  }
+ ],
+ "probe": "schelling_series_threshold",
+ "python": "3.14.6",
+ "series_length": {
+  "baseline_duplicated": true,
+  "expected_len_ticks_plus_1": 16,
+  "len_after_first_run10": 11,
+  "len_segregation": 17,
+  "ticks": 15
+ },
+ "target": "model-schelling",
+ "threshold_sweep_20_seeds": {
+  "0.3": {
+   "seeds_with_rise_gt_0.30_at_40": 0,
+   "seeds_with_seg40_gt_0.85": 0,
+   "seg0_mean": 0.49828124999999995,
+   "seg200_mean_sd": [
+    0.7179887566137566,
+    0.015572720499848133
+   ],
+   "seg40_mean_sd": [
+    0.7179887566137566,
+    0.015572720499848133
+   ],
+   "unhappy200_mean": 0.0,
+   "unhappy40_mean": 0.0
+  },
+  "0.375": {
+   "seeds_with_rise_gt_0.30_at_40": 0,
+   "seeds_with_seg40_gt_0.85": 0,
+   "seg0_mean": 0.49828124999999995,
+   "seg200_mean_sd": [
+    0.7629949570105821,
+    0.014849564049690313
+   ],
+   "seg40_mean_sd": [
+    0.7629949570105821,
+    0.014849564049690313
+   ],
+   "unhappy200_mean": 0.0,
+   "unhappy40_mean": 0.0
+  },
+  "0.5": {
+   "seeds_with_rise_gt_0.30_at_40": 20,
+   "seeds_with_seg40_gt_0.85": 12,
+   "seg0_mean": 0.49828124999999995,
+   "seg200_mean_sd": [
+    0.8533720238095238,
+    0.011186017249981025
+   ],
+   "seg40_mean_sd": [
+    0.8533720238095238,
+    0.011186017249981025
+   ],
+   "unhappy200_mean": 0.0,
+   "unhappy40_mean": 0.0
+  },
+  "0.55": {
+   "seeds_with_rise_gt_0.30_at_40": 20,
+   "seeds_with_seg40_gt_0.85": 20,
+   "seg0_mean": 0.49828124999999995,
+   "seg200_mean_sd": [
+    0.9133865740740742,
+    0.0074198126850500415
+   ],
+   "seg40_mean_sd": [
+    0.9131938657407407,
+    0.006888080710292743
+   ],
+   "unhappy200_mean": 0.0,
+   "unhappy40_mean": 0.2
+  }
+ }
+}

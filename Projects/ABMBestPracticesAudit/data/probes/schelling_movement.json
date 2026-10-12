@@ -1,0 +1,150 @@
+{
+ "PYTHONHASHSEED": null,
+ "direct_move_attempts": {
+  "far_empty_in_bounds_beyond_move_radius_on_10x10_(move_radius=6)": {
+   "census_counts_after": [
+    3,
+    3
+   ],
+   "from": [
+    5,
+    3
+   ],
+   "in_bounds_after": true,
+   "off_grid_occupancy_keys": [],
+   "pos_after": [
+    0,
+    8
+   ],
+   "raised": null,
+   "target": [
+    0,
+    8
+   ]
+  },
+  "negative_cell": {
+   "census_counts_after": [
+    3,
+    5
+   ],
+   "from": [
+    5,
+    3
+   ],
+   "in_bounds_after": false,
+   "off_grid_occupancy_keys": [
+    [
+     -3,
+     -3
+    ]
+   ],
+   "pos_after": [
+    -3,
+    -3
+   ],
+   "raised": null,
+   "target": [
+    -3,
+    -3
+   ]
+  },
+  "occupied_cell": {
+   "census_counts_after": [
+    3,
+    3
+   ],
+   "from": [
+    5,
+    3
+   ],
+   "in_bounds_after": true,
+   "off_grid_occupancy_keys": [],
+   "pos_after": [
+    5,
+    3
+   ],
+   "raised": "ValueError: cell (3, 7) already occupied",
+   "target": [
+    3,
+    7
+   ]
+  },
+  "off_grid_999_999": {
+   "census_counts_after": [
+    3,
+    3
+   ],
+   "from": [
+    5,
+    3
+   ],
+   "in_bounds_after": false,
+   "off_grid_occupancy_keys": [
+    [
+     999,
+     999
+    ]
+   ],
+   "pos_after": [
+    999,
+    999
+   ],
+   "raised": null,
+   "target": [
+    999,
+    999
+   ]
+  }
+ },
+ "errors": [
+  "E-SPC-03",
+  "E-SPC-04"
+ ],
+ "invariants_after_40_ticks_seeds_0_4": {
+  "0": {
+   "all_in_bounds": true,
+   "n_agents": 720,
+   "n_occupied": 720,
+   "n_pos_entries": 720,
+   "occupant_matches_agent": true,
+   "positions_unique": true
+  },
+  "1": {
+   "all_in_bounds": true,
+   "n_agents": 720,
+   "n_occupied": 720,
+   "n_pos_entries": 720,
+   "occupant_matches_agent": true,
+   "positions_unique": true
+  },
+  "2": {
+   "all_in_bounds": true,
+   "n_agents": 720,
+   "n_occupied": 720,
+   "n_pos_entries": 720,
+   "occupant_matches_agent": true,
+   "positions_unique": true
+  },
+  "3": {
+   "all_in_bounds": true,
+   "n_agents": 720,
+   "n_occupied": 720,
+   "n_pos_entries": 720,
+   "occupant_matches_agent": true,
+   "positions_unique": true
+  },
+  "4": {
+   "all_in_bounds": true,
+   "n_agents": 720,
+   "n_occupied": 720,
+   "n_pos_entries": 720,
+   "occupant_matches_agent": true,
+   "positions_unique": true
+  }
+ },
+ "probe": "schelling_movement",
+ "python": "3.14.6",
+ "rule_path_moves": 1183,
+ "rule_path_moves_beyond_move_radius": 0,
+ "target": "model-schelling"
+}

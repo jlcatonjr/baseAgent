@@ -1,0 +1,1309 @@
+{
+ "schema": "abm-error-catalogue/v1",
+ "version": "1.1",
+ "date": "2026-10-12",
+ "changes": "1.1: added E-OUT-09, E-OUT-10 and E-OUT-11 and widened E-OUT-07 after the adversarial review of the audit report",
+ "description": "Common errors in agent-based modelling that violate best practice, with how to detect each. Literature-grounded entries cite the project bibliography (references/bibliography.bib); LLM entries are project-derived.",
+ "categories": [
+  {
+   "id": "DOC",
+   "name": "Specification and documentation",
+   "question": "Is the model fully and truthfully described, so that it can be re-implemented and its assumptions read?"
+  },
+  {
+   "id": "SCH",
+   "name": "Scheduling and time",
+   "question": "Does the order and timing of agent activation do what the model's description says, without hidden order effects?"
+  },
+  {
+   "id": "RNG",
+   "name": "Randomness and reproducibility",
+   "question": "Can a run be reproduced exactly, and are stochastic comparisons drawn correctly?"
+  },
+  {
+   "id": "NUM",
+   "name": "Numerics",
+   "question": "Do floating-point, integer and rounding behaviour change results in ways nobody intended?"
+  },
+  {
+   "id": "SPC",
+   "name": "Space and topology",
+   "question": "Do boundaries, neighbourhoods and movement match the description and stay consistent?"
+  },
+  {
+   "id": "AGT",
+   "name": "Agent state, identity and interaction",
+   "question": "Do agents see only what they should, keep correct books, and keep stable identities?"
+  },
+  {
+   "id": "OUT",
+   "name": "Data collection and output analysis",
+   "question": "Is the right thing measured at the right time, with enough runs and honest uncertainty?"
+  },
+  {
+   "id": "PAR",
+   "name": "Parameters and sensitivity",
+   "question": "Are parameters exposed, justified, recorded per run, and explored?"
+  },
+  {
+   "id": "VER",
+   "name": "Verification",
+   "question": "Does the code implement the conceptual model? (building the model right)"
+  },
+  {
+   "id": "VAL",
+   "name": "Validation and claims",
+   "question": "Does the model represent its target well enough for its purpose, and are claims scoped to the evidence? (building the right model)"
+  },
+  {
+   "id": "SWE",
+   "name": "Software engineering and porting",
+   "question": "Is the code structured so that errors are hard to make and easy to find, across languages?"
+  },
+  {
+   "id": "LLM",
+   "name": "LLM-augmented agents",
+   "question": "Errors specific to agents whose decisions come from a language model (project-derived; the literature is young)."
+  }
+ ],
+ "errors": [
+  {
+   "id": "E-DOC-01",
+   "category": "DOC",
+   "title": "No structured model description",
+   "description": "The model has no ODD (or equivalent) description, so purpose, entities, process overview, scheduling, initialization and submodels cannot be read without the code.",
+   "detection": "Look for an ODD/ODD+D or equivalent document per model.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Grimm2006ODD",
+    "Grimm2010ODD",
+    "Grimm2020ODD",
+    "Muller2013ODDD"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-DOC-02",
+   "category": "DOC",
+   "title": "Documentation-code drift",
+   "description": "Comments, docstrings or reports describe behaviour the code does not implement (a stopping rule, a seeding scheme, a matching rule).",
+   "detection": "Compare each behavioural claim in docstrings and docs with the code and with a run.",
+   "test_kind": "static+dynamic",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors",
+    "Grimm2014TRACE"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-DOC-03",
+   "category": "DOC",
+   "title": "Undocumented departures from the source model",
+   "description": "A reimplementation changes the original model (units per trader, update order, termination) without recording each change.",
+   "detection": "List every difference from the cited source; check each is recorded.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "WilenskyRand2007Match",
+    "EdmondsHales2003"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-DOC-04",
+   "category": "DOC",
+   "title": "Purpose and target patterns not stated",
+   "description": "The model does not state what question it answers or which patterns it must reproduce, so validation has no target.",
+   "detection": "Look for a purpose statement and named target patterns.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Grimm2005POM",
+    "RailsbackGrimm2019"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-DOC-05",
+   "category": "DOC",
+   "title": "Accessory assumptions not separated from core assumptions",
+   "description": "Assumptions made only to get the code to run (tie-breaks, caps, defaults) are not distinguished from the theory, so artefacts are read as results.",
+   "detection": "Inventory implementation choices not in the conceptual model; check each is labelled and tested.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-DOC-06",
+   "category": "DOC",
+   "title": "No record of model development and testing",
+   "description": "There is no TRACE-style record of what was tested, how, and with what result.",
+   "detection": "Look for a test/verification record tied to the model.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "low",
+   "sources": [
+    "Grimm2014TRACE"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SCH-01",
+   "category": "SCH",
+   "title": "Fixed activation order",
+   "description": "Agents are always activated in the same order, so early movers gain a systematic advantage that looks like a result.",
+   "detection": "Read the scheduler; run with shuffled vs fixed order and compare outcomes.",
+   "test_kind": "static+dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "HubermanGlance1993",
+    "CaronLormier2008Updating"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SCH-02",
+   "category": "SCH",
+   "title": "Sequential update presented as synchronous",
+   "description": "A 'simultaneous' update writes state in place, so later agents see earlier agents' same-tick changes.",
+   "detection": "Check that synchronous schedulers stage then commit, and that model step() writes only staged state.",
+   "test_kind": "static+dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "HubermanGlance1993",
+    "CaronLormier2008Updating"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SCH-03",
+   "category": "SCH",
+   "title": "Population mutated during iteration",
+   "description": "Births or deaths during a tick change the list being iterated: dead agents still act ('zombies') or newborns act in their birth tick inconsistently.",
+   "detection": "Remove an agent mid-tick and check it is not stepped again; check newborn activation rule is defined.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SCH-04",
+   "category": "SCH",
+   "title": "Order-dependent conflict resolution undocumented",
+   "description": "When two agents claim the same cell, partner or unit, the winner is decided by activation order without the rule being stated.",
+   "detection": "Find contested resources; check the tie rule is explicit.",
+   "test_kind": "static",
+   "applies_to": [
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SCH-05",
+   "category": "SCH",
+   "title": "Arbitrary stopping rule",
+   "description": "A run or period ends at a cap or heuristic that is not justified and changes the outcome.",
+   "detection": "Vary the cap; check the outcome is insensitive or the cap is a stated parameter.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SCH-06",
+   "category": "SCH",
+   "title": "Time-step and event semantics unclear",
+   "description": "What one tick means (one action per agent, one random agent, one period) is not stated, so rates cannot be compared with the source.",
+   "detection": "Check the time base is defined and matches the source model.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Grimm2020ODD"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SCH-07",
+   "category": "SCH",
+   "title": "Deferred effects lost at boundaries",
+   "description": "An effect recorded in one tick is applied only on the agent's next activation, and is lost if the period or run ends first.",
+   "detection": "Search for state applied lazily on next step; end a period right after the triggering event.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-RNG-01",
+   "category": "RNG",
+   "title": "Seed not recorded or not controllable",
+   "description": "A run cannot be repeated because the seed is not set, not recorded, or comes from the clock.",
+   "detection": "Run twice with the same seed; compare outputs bit for bit; check the seed is in the output.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "EdmondsHales2003",
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-RNG-02",
+   "category": "RNG",
+   "title": "Process-dependent nondeterminism",
+   "description": "Results depend on hash randomization, iteration over unordered containers, or object addresses (id()), so the same seed gives different runs in different processes.",
+   "detection": "Run the same seed under different PYTHONHASHSEED values; grep for id()-keyed or set-ordered iteration that feeds decisions.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-RNG-03",
+   "category": "RNG",
+   "title": "Shared stream couples unrelated draws",
+   "description": "One RNG stream serves the scheduler and the agents, so adding an agent or a draw shifts every later draw; treatments cannot share random numbers.",
+   "detection": "Check per-agent / per-purpose substreams exist and are used.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "LEcuyer2017Parallel"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-RNG-04",
+   "category": "RNG",
+   "title": "Treatment switch consumes random draws",
+   "description": "Turning a feature on or off changes the number of draws from a shared stream, so the treatment effect is confounded with a different random path.",
+   "detection": "Toggle the feature with zero effect size; check the baseline output is byte-identical.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "LEcuyer2017Parallel"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-RNG-05",
+   "category": "RNG",
+   "title": "Weak or ill-suited generator; correlated streams",
+   "description": "A low-quality generator, or substreams seeded in a way that may correlate them, biases results; generators differ across language ports.",
+   "detection": "Name the generator and how substreams are derived; check ports' claims of identity.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture"
+   ],
+   "severity_default": "low",
+   "sources": [
+    "LEcuyer2017Parallel",
+    "MatsumotoNishimura1998"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-RNG-06",
+   "category": "RNG",
+   "title": "Cross-language identity claimed without matched generators",
+   "description": "Ports are said to reproduce each other although they use different generators or float semantics.",
+   "detection": "Check what each port's parity test actually compares.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Axtell1996Docking",
+    "WilenskyRand2007Match"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-NUM-01",
+   "category": "NUM",
+   "title": "Exact comparison of floating-point values",
+   "description": "Equality or threshold tests on floats flip on rounding noise ('the ghost in the model').",
+   "detection": "Grep float == / thresholds on accumulated values.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Polhill2005Ghost"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-NUM-02",
+   "category": "NUM",
+   "title": "Order-dependent accumulation",
+   "description": "Sums of many floats depend on summation order, which depends on activation order.",
+   "detection": "Check aggregates over shuffled agents for order sensitivity.",
+   "test_kind": "static",
+   "applies_to": [
+    "model"
+   ],
+   "severity_default": "low",
+   "sources": [
+    "Polhill2005Ghost"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-NUM-03",
+   "category": "NUM",
+   "title": "Integer truncation or rounding artefacts",
+   "description": "Integer division, truncation or a rounding convention changes behaviour (e.g. prices, shares, energy).",
+   "detection": "Inspect integer arithmetic in agent rules.",
+   "test_kind": "static",
+   "applies_to": [
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Polhill2005Ghost"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-NUM-04",
+   "category": "NUM",
+   "title": "Lossy output before analysis",
+   "description": "Values are rounded or truncated when written, and the analysis reads the rounded values.",
+   "detection": "Find rounding in writers; check analysis inputs.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "experiment"
+   ],
+   "severity_default": "low",
+   "sources": [
+    "Polhill2005Ghost"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-NUM-05",
+   "category": "NUM",
+   "title": "Silent NaN or division by zero",
+   "description": "An empty denominator yields NaN or 0 silently and flows into aggregates.",
+   "detection": "Search ratio metrics for zero-denominator handling.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SPC-01",
+   "category": "SPC",
+   "title": "Boundary condition undocumented or inconsistent",
+   "description": "Torus vs bounded edges change dynamics; the choice is not stated or differs from the source.",
+   "detection": "Check the boundary setting per model against its source.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors",
+    "Grimm2020ODD"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SPC-02",
+   "category": "SPC",
+   "title": "Neighbourhood definition mismatch",
+   "description": "Moore vs von Neumann, radius, or self-inclusion differ from the source model.",
+   "detection": "Compare neighbourhood code with the source description.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "WilenskyRand2007Match"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SPC-03",
+   "category": "SPC",
+   "title": "Unvalidated movement",
+   "description": "An agent can move to an arbitrary, out-of-range or occupied cell, or 'teleport' past its vision.",
+   "detection": "Call the move API with a far or off-grid cell and see if it is refused.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SPC-04",
+   "category": "SPC",
+   "title": "Stale spatial index",
+   "description": "The occupancy map and agents' positions disagree after moves, deaths or id reuse.",
+   "detection": "Check index updates on every move/remove; test after deaths.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-AGT-01",
+   "category": "AGT",
+   "title": "Information-set violation (omniscient agents)",
+   "description": "Agents read state their real-world counterparts could not observe (others' private values, the whole grid, the model).",
+   "detection": "List everything an agent can reach; compare with the stated information set.",
+   "test_kind": "static+dynamic",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Galan2009Errors",
+    "Tesfatsion2006"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-AGT-02",
+   "category": "AGT",
+   "title": "Reference leakage between agents",
+   "description": "A view hands out other agents' objects, through which their private state or capabilities are reachable.",
+   "detection": "Follow every object a capability returns; check what is reachable from it.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-AGT-03",
+   "category": "AGT",
+   "title": "Conservation and accounting errors",
+   "description": "Resources or money are created or destroyed by the bookkeeping, or a settlement is skipped.",
+   "detection": "Assert conservation per tick; reconcile per-agent books with the transaction log.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Galan2009Errors",
+    "Sargent2013VV"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-AGT-04",
+   "category": "AGT",
+   "title": "Identity reuse or misattribution",
+   "description": "Outcomes are keyed by a reusable identifier (memory address, list index) and attributed to the wrong agent after deaths.",
+   "detection": "Find keys used for outcomes; check they are unique and never recycled.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-AGT-05",
+   "category": "AGT",
+   "title": "Unintended aliasing of shared mutable state",
+   "description": "Agents share a mutable object (a default list, a shared dict) by accident.",
+   "detection": "Grep mutable defaults and shared containers.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-AGT-06",
+   "category": "AGT",
+   "title": "Heterogeneity mis-specified",
+   "description": "Agents are made identical (or differently heterogeneous) from the source model, changing aggregate results.",
+   "detection": "Compare initial distributions with the source.",
+   "test_kind": "static",
+   "applies_to": [
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "WilenskyRand2007Match"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-01",
+   "category": "OUT",
+   "title": "Measurement at the wrong point in the schedule",
+   "description": "Metrics are recorded before or after the update the analysis assumes, or mid-update.",
+   "detection": "Check where collectors run relative to step().",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-02",
+   "category": "OUT",
+   "title": "Transient (warm-up) not handled",
+   "description": "Statistics include the initial transient when the claim is about long-run behaviour.",
+   "detection": "Check warm-up handling for steady-state claims.",
+   "test_kind": "static",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-03",
+   "category": "OUT",
+   "title": "Single run or too few replications",
+   "description": "Conclusions come from one seed or a number of runs not chosen for precision.",
+   "detection": "Count replications; look for a stated rule for how many.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Lee2015Output",
+    "EdmondsHales2003"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-04",
+   "category": "OUT",
+   "title": "Uncertainty not reported",
+   "description": "Means are reported without dispersion or intervals across runs.",
+   "detection": "Look for variance/CI reporting.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-05",
+   "category": "OUT",
+   "title": "Duplicate or missing observations",
+   "description": "The time series double-counts or skips ticks (e.g. a baseline recorded twice).",
+   "detection": "Run, then check series length equals ticks + 1 across repeated calls.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-06",
+   "category": "OUT",
+   "title": "Moving or wrong denominator",
+   "description": "A ratio metric (efficiency, share) uses a denominator that changes with the treatment or is computed on the wrong population.",
+   "detection": "Check every ratio's denominator definition.",
+   "test_kind": "static",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-07",
+   "category": "OUT",
+   "title": "Statistical significance driven by run count, or forking paths",
+   "description": "With cheap runs, any difference becomes 'significant'; effect sizes and pre-registered tests are missing, or many analyses are tried and the best reported.",
+   "detection": "Check whether tests, effect sizes and the analysis path are fixed in advance, and whether multiple comparisons are corrected.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-08",
+   "category": "OUT",
+   "title": "Censored or failed runs silently dropped",
+   "description": "Runs that crash, time out or are truncated are left out without being counted, biasing the sample.",
+   "detection": "Reconcile planned vs completed runs; check the exclusion rule.",
+   "test_kind": "static",
+   "applies_to": [
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-09",
+   "category": "OUT",
+   "title": "Scaling law fitted by OLS on log-log or sparse groups",
+   "description": "A power law, Zipf law or size-scaling exponent is read off an ordinary least-squares fit to log-log data, or to groups too sparse for their statistic (log of a sample sd is biased low in small groups), so the exponent or its sign is an artefact of the estimator.",
+   "detection": "Check how each scaling or distribution claim is estimated; refit with a method suited to it (maximum likelihood for tails; weighted or binned fits for group statistics).",
+   "test_kind": "static+dynamic",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Clauset2009PowerLaw"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-10",
+   "category": "OUT",
+   "title": "Pseudo-replication",
+   "description": "Observations that are not independent (agent-ticks, firm-periods or trades within one run) are pooled and treated as independent replicates, so precision is overstated.",
+   "detection": "Check the unit of replication behind every interval or test; it should be the run (seed) unless dependence is modelled.",
+   "test_kind": "static",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Hurlbert1984Pseudo",
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-OUT-11",
+   "category": "OUT",
+   "title": "Multimodal or path-dependent outcomes summarised by a mean",
+   "description": "Runs end in qualitatively different states (lock-in, collapse, alternative equilibria), and a mean over runs describes none of them.",
+   "detection": "Inspect the across-run distribution of each reported outcome before summarising it.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Lee2015Output"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-PAR-01",
+   "category": "PAR",
+   "title": "No sensitivity analysis",
+   "description": "Results are reported at one parameter setting with no exploration of how they change.",
+   "detection": "Look for SA (OAT at minimum; global methods preferred).",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "tenBroeke2016SA",
+    "Thiele2014Cookbook"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-PAR-02",
+   "category": "PAR",
+   "title": "One-factor-at-a-time only",
+   "description": "Only OAT sweeps are run, so interactions are missed.",
+   "detection": "Check SA design.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "low",
+   "sources": [
+    "tenBroeke2016SA"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-PAR-03",
+   "category": "PAR",
+   "title": "Magic numbers in agent rules",
+   "description": "Behaviour-relevant constants are hard-coded instead of named parameters.",
+   "detection": "Grep numeric literals in rules; check they are parameters with defaults.",
+   "test_kind": "static",
+   "applies_to": [
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors",
+    "Thiele2014Cookbook"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-PAR-04",
+   "category": "PAR",
+   "title": "Parameters not recorded per run",
+   "description": "The output does not carry the full parameter set and code version that produced it.",
+   "detection": "Check run outputs / manifests for parameters, seed and commit.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Grimm2014TRACE",
+    "EdmondsHales2003"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-PAR-05",
+   "category": "PAR",
+   "title": "Parameter values unjustified",
+   "description": "Values are neither calibrated, taken from the source, nor argued.",
+   "detection": "Check each parameter has a stated basis.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Thiele2014Cookbook",
+    "RailsbackGrimm2019"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VER-01",
+   "category": "VER",
+   "title": "No unit tests of agent rules",
+   "description": "Individual behaviours are not tested against hand-computed cases.",
+   "detection": "Look for rule-level tests.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Sargent2013VV",
+    "RailsbackGrimm2019"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VER-02",
+   "category": "VER",
+   "title": "No invariant checks",
+   "description": "Invariants (conservation, no-loss, occupancy, bounds) are not asserted in tests or at runtime.",
+   "detection": "Look for invariant assertions.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Sargent2013VV"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VER-03",
+   "category": "VER",
+   "title": "No docking or independent replication",
+   "description": "The model is not compared with an independent implementation or the original.",
+   "detection": "Look for docking tests and the equivalence standard they use.",
+   "test_kind": "static",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Axtell1996Docking",
+    "WilenskyRand2007Match",
+    "EdmondsHales2003"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VER-04",
+   "category": "VER",
+   "title": "Smoke tests only",
+   "description": "Tests check that code runs, not that it produces known results.",
+   "detection": "Read the tests' assertions.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Sargent2013VV"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VER-05",
+   "category": "VER",
+   "title": "Silent fallback hides failure",
+   "description": "An error path substitutes default behaviour without being counted, so a broken component looks like a working one.",
+   "detection": "Find fallbacks; check each is counted and reported.",
+   "test_kind": "static+dynamic",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "Sargent2013VV"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VAL-01",
+   "category": "VAL",
+   "title": "No comparison with empirical data or stylized facts",
+   "description": "The model is never confronted with the patterns of its target.",
+   "detection": "Look for validation against data or named stylized facts.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Windrum2007Validation",
+    "Grimm2005POM"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VAL-02",
+   "category": "VAL",
+   "title": "Circular validation",
+   "description": "The model is validated on the data used to calibrate it.",
+   "detection": "Check calibration and validation data are distinct.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Windrum2007Validation"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VAL-03",
+   "category": "VAL",
+   "title": "Over-generalized claims",
+   "description": "Claims exceed the parameter range, population or institution studied; equifinality ignored.",
+   "detection": "Compare claims with the tested range.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Grimm2005POM",
+    "Windrum2007Validation"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-VAL-04",
+   "category": "VAL",
+   "title": "Replication standard unstated",
+   "description": "'Reproduces X' is claimed without saying whether identity, distributional equivalence or relational alignment is meant.",
+   "detection": "Check each replication claim names its standard.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "model",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Axtell1996Docking",
+    "WilenskyRand2007Match"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SWE-01",
+   "category": "SWE",
+   "title": "Model logic entangled with I/O or visualization",
+   "description": "Rules and display or file output are mixed, so headless runs differ or cannot run.",
+   "detection": "Check models run headless with identical results.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "low",
+   "sources": [
+    "RailsbackGrimm2019"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SWE-02",
+   "category": "SWE",
+   "title": "Framework semantics ignored when porting",
+   "description": "A port silently changes scheduling, RNG, numeric or container semantics of the source framework.",
+   "detection": "Check each port's documented semantic differences.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "WilenskyRand2007Match",
+    "Datseris2022AgentsJL"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SWE-03",
+   "category": "SWE",
+   "title": "Environment not pinned",
+   "description": "Language, library or toolchain versions that affect results are not recorded.",
+   "detection": "Check lock files / manifests.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "EdmondsHales2003"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SWE-04",
+   "category": "SWE",
+   "title": "Mutable module-level state",
+   "description": "Globals or class-level mutable state leak between runs in one process.",
+   "detection": "Run two models in one process; compare with fresh-process runs.",
+   "test_kind": "dynamic",
+   "applies_to": [
+    "architecture",
+    "model"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "Galan2009Errors"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-SWE-05",
+   "category": "SWE",
+   "title": "Monkey-patching or path hacks alter what is run",
+   "description": "sys.path insertion or patched modules make the code that runs differ from the code reviewed.",
+   "detection": "Grep sys.path manipulation and runtime patching.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "low",
+   "sources": [
+    "RailsbackGrimm2019"
+   ],
+   "source_class": "literature"
+  },
+  {
+   "id": "E-LLM-01",
+   "category": "LLM",
+   "title": "Uncontrolled model nondeterminism",
+   "description": "Temperature, seed, model snapshot or served provider are not fixed and recorded per call.",
+   "detection": "Check per-call records for model id, snapshot, provider, sampling parameters.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "project: Projects/AgenticCapital/experiment1 (red-team rounds 1-7)",
+    "project: .claude/skills/failure-data-exploration/references/failure-taxonomy.md"
+   ],
+   "source_class": "project"
+  },
+  {
+   "id": "E-LLM-02",
+   "category": "LLM",
+   "title": "Prompt leaks the information set",
+   "description": "The prompt carries information the agent should not have (others' values, the equilibrium).",
+   "detection": "Render prompts; diff against the agent's information set.",
+   "test_kind": "static+dynamic",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "project: Projects/AgenticCapital/experiment1 (red-team rounds 1-7)",
+    "project: .claude/skills/failure-data-exploration/references/failure-taxonomy.md"
+   ],
+   "source_class": "project"
+  },
+  {
+   "id": "E-LLM-03",
+   "category": "LLM",
+   "title": "Fallback decisions counted as LLM decisions",
+   "description": "When the model fails, a default (e.g. the ZI price) is used and the trade is still attributed to the LLM.",
+   "detection": "Check decided_by labels and fallback-rate reporting.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "model",
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "project: Projects/AgenticCapital/experiment1 (red-team rounds 1-7)",
+    "project: .claude/skills/failure-data-exploration/references/failure-taxonomy.md"
+   ],
+   "source_class": "project"
+  },
+  {
+   "id": "E-LLM-04",
+   "category": "LLM",
+   "title": "Model or provider confounded with time",
+   "description": "Models are run in different time windows, so outages and drift look like model effects.",
+   "detection": "Check run scheduling (interleaving / blocking) and stratified analysis.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "project: Projects/AgenticCapital/experiment1 (red-team rounds 1-7)",
+    "project: .claude/skills/failure-data-exploration/references/failure-taxonomy.md"
+   ],
+   "source_class": "project"
+  },
+  {
+   "id": "E-LLM-05",
+   "category": "LLM",
+   "title": "Training-data contamination of a classic design",
+   "description": "The model may know the published experiment and its equilibrium, so behaviour reflects recall, not reasoning.",
+   "detection": "Check for disguised framing and a contamination probe.",
+   "test_kind": "documentary",
+   "applies_to": [
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "project: Projects/AgenticCapital/experiment1 (red-team rounds 1-7)",
+    "project: .claude/skills/failure-data-exploration/references/failure-taxonomy.md"
+   ],
+   "source_class": "project"
+  },
+  {
+   "id": "E-LLM-06",
+   "category": "LLM",
+   "title": "Budget or rate-limit truncation biases the sample",
+   "description": "Runs that hit cost caps or rate limits end early and are treated like completed runs.",
+   "detection": "Reconcile completion status with budget events.",
+   "test_kind": "static",
+   "applies_to": [
+    "experiment"
+   ],
+   "severity_default": "high",
+   "sources": [
+    "project: Projects/AgenticCapital/experiment1 (red-team rounds 1-7)",
+    "project: .claude/skills/failure-data-exploration/references/failure-taxonomy.md"
+   ],
+   "source_class": "project"
+  },
+  {
+   "id": "E-LLM-07",
+   "category": "LLM",
+   "title": "Unusable replies not separated from infrastructure failure",
+   "description": "Parse failures, refusals and transport errors are pooled, so the cause of missing decisions is unknown.",
+   "detection": "Check failure labels distinguish the kinds.",
+   "test_kind": "static",
+   "applies_to": [
+    "architecture",
+    "experiment"
+   ],
+   "severity_default": "medium",
+   "sources": [
+    "project: Projects/AgenticCapital/experiment1 (red-team rounds 1-7)",
+    "project: .claude/skills/failure-data-exploration/references/failure-taxonomy.md"
+   ],
+   "source_class": "project"
+  }
+ ]
+}

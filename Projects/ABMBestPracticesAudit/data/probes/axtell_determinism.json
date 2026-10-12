@@ -1,0 +1,24 @@
+{
+  "probe": "axtell_determinism",
+  "n_max": 300,
+  "periods": 8,
+  "hashes": {
+    "0": {
+      "0": "6e7ba43ca13b37642075a8e9e41a3bb4633d5195ac8a15046ee859846f7627cd",
+      "12345": "6e7ba43ca13b37642075a8e9e41a3bb4633d5195ac8a15046ee859846f7627cd",
+      "unset(random)": "6e7ba43ca13b37642075a8e9e41a3bb4633d5195ac8a15046ee859846f7627cd"
+    },
+    "7": {
+      "0": "81bd3c17a48da6897b9a38e4360385ccfa5a81beae8b4697df5c70b3b7ba922a",
+      "12345": "81bd3c17a48da6897b9a38e4360385ccfa5a81beae8b4697df5c70b3b7ba922a",
+      "unset(random)": "81bd3c17a48da6897b9a38e4360385ccfa5a81beae8b4697df5c70b3b7ba922a"
+    }
+  },
+  "identical_across_hashseeds": {
+    "0": true,
+    "7": true
+  },
+  "seeds_differ": true,
+  "interleaved_in_process_equals_sequential": true,
+  "seed_in_output": "run_simulation returns 'seed'; build_trace writes Trace(seed=seed)"
+}

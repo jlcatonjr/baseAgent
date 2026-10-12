@@ -1,0 +1,168 @@
+{
+ "base": "http://127.0.0.1:53670/report/abm-best-practices-audit.html",
+ "date": "2026-10-12T18:18:14.447Z",
+ "passed": 32,
+ "failed": 0,
+ "results": [
+  {
+   "name": "[light] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[light] no failed requests",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[light] matrix has one cell per verdict",
+   "ok": true,
+   "detail": "497 vs 497"
+  },
+  {
+   "name": "[light] detail tables have every verdict",
+   "ok": true,
+   "detail": "497"
+  },
+  {
+   "name": "[light] key findings rendered",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "[light] embedded data parses and matches",
+   "ok": true,
+   "detail": "497"
+  },
+  {
+   "name": "[light] axe-core WCAG 2.2 AA: no violations",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[light] theme follows colour scheme",
+   "ok": true,
+   "detail": "rgb(252, 252, 251)"
+  },
+  {
+   "name": "verdict filter shows exactly the fails",
+   "ok": true,
+   "detail": "40 vs 40"
+  },
+  {
+   "name": "high-severity filter shows high fails+partials",
+   "ok": true,
+   "detail": "23 vs 23"
+  },
+  {
+   "name": "empty state appears when nothing matches",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "Reset is disabled when nothing is filtered",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "reset clears filters",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "theme toggle switches to dark",
+   "ok": true,
+   "detail": "dark"
+  },
+  {
+   "name": "matrix cell link opens its target's details",
+   "ok": true,
+   "detail": "#r-architecture-E-DOC-01"
+  },
+  {
+   "name": "icon link present (no /favicon.ico request)",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "first Tab focuses the skip link",
+   "ok": true,
+   "detail": "skip"
+  },
+  {
+   "name": "keyboard reaches the filters",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "keyboard reaches a target's summary (via skip link)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Enter toggles a target's details",
+   "ok": true,
+   "detail": "true"
+  },
+  {
+   "name": "every in-page link resolves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[dark] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[dark] no failed requests",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[dark] matrix has one cell per verdict",
+   "ok": true,
+   "detail": "497 vs 497"
+  },
+  {
+   "name": "[dark] detail tables have every verdict",
+   "ok": true,
+   "detail": "497"
+  },
+  {
+   "name": "[dark] key findings rendered",
+   "ok": true,
+   "detail": "12"
+  },
+  {
+   "name": "[dark] embedded data parses and matches",
+   "ok": true,
+   "detail": "497"
+  },
+  {
+   "name": "[dark] axe-core WCAG 2.2 AA: no violations",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[dark] theme follows colour scheme",
+   "ok": true,
+   "detail": "rgb(20, 20, 19)"
+  },
+  {
+   "name": "no horizontal page scroll at 320px (all details open)",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "no horizontal page scroll at 375px (all details open)",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "no horizontal page scroll at 400px (all details open)",
+   "ok": true,
+   "detail": "0"
+  }
+ ]
+}

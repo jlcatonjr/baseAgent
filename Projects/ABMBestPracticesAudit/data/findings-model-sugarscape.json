@@ -1,0 +1,1442 @@
+{
+ "schema": "abm-audit-findings/v1",
+ "target": {
+  "id": "model-sugarscape",
+  "name": "Sugarscape (Epstein & Axtell 1996) with exchange and distributed-GA tiers",
+  "kind": "model",
+  "paths": [
+   "models/sugarscape.py",
+   "models/sugarscape_agents.py",
+   "models/sugarscape_control.py",
+   "models/sugarscape_genetics.py",
+   "Projects/ABMComputation/02-sugarscape-development-status.md",
+   "tests/test_sugarscape.py",
+   "tests/test_sugarscape_functional.py",
+   "tests/test_sugarscape_exchange.py",
+   "tests/test_sugarscape_exchange_backends.py",
+   "tests/test_sugarscape_genetics.py",
+   "tests/test_sugarscape_c2.py",
+   "tests/test_sugarscape_c3.py",
+   "tests/test_sugarscape_llm.py",
+   "tests/test_sugarscape_llm_integration.py",
+   "tests/test_sugarscape_config2_llm.py",
+   "tests/test_sugarscape_harness.py",
+   "tests/test_sugarscape_policy_breed.py"
+  ],
+  "source_model": "EpsteinAxtell1996"
+ },
+ "auditor": "general-purpose subagent (Claude), 2026-10-12",
+ "catalogue_version": "1.1",
+ "summary": "Bookkeeping is sound: exact conservation, no zombies, consistent occupancy, determinism across hash seeds, and parity holds for 9 of 10 zero-effect toggles. The exchange market does not stop when valuations cross, as documented: pairs whipsaw until a hard-coded 50-unit cap, which binds in ~97% of Optimizer pairs and strongly drives population and price. Also: a crash for fractional LLM populations (sugarscape.py:837), list-order birth priority with a 10x blocked-rate gradient, stale status and spec docs, and an undocumented herding-partner departure from the cited paper.",
+ "results": [
+  {
+   "error_id": "E-DOC-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1-9,36-42",
+     "note": "module docstrings"
+    },
+    {
+     "path": "Projects/DistributedGeneticAlgorithms/02-formal-specification.md",
+     "lines": "1-16",
+     "note": "formal specification of the DGA tier"
+    }
+   ],
+   "probe": null,
+   "observation": "The distributed-GA tier has a formal specification (DGA doc 02) that serves as an ODD-like description, with port deviations flagged. The base Rule G/M model and the exchange tier have no ODD: scheduling within a tick, initialization and the landscape exist only in docstrings and comments.",
+   "recommendation": "Write an ODD covering the base model, the exchange tier and the tick order (G, M, trade, metabolism, reap, reproduce), linking to DGA doc 02 for the GA tier."
+  },
+  {
+   "error_id": "E-DOC-02",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "919-922,964-977",
+     "note": "Market docstrings: retrade 'until the MRS cross or holdings bind'"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "979-983",
+     "note": "loop stops only when the reservations are EQUAL; buyer/seller re-chosen every unit"
+    },
+    {
+     "path": "Projects/ABMComputation/02-sugarscape-development-status.md",
+     "lines": "23-34,87",
+     "note": "status doc: GA tier 'unimplemented', population 'monotone non-increasing by design'"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "876-972",
+     "note": "reproduction (C1-C3) implemented"
+    },
+    {
+     "path": "Projects/DistributedGeneticAlgorithms/02-formal-specification.md",
+     "lines": "22,73,95-99",
+     "note": "spec: toroidal; Basic Eq. 8 linear; Basic Δγ adjustment"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "756-784,826-849",
+     "note": "code: CES movement (MOVE_RHO); reservation_check is a no-op"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1061,1081-1089",
+     "note": "_herd docstring: 'fittest trade partner it has met'; code: any current von-Neumann neighbour"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "392-394,556-562",
+     "note": "llm_agents fraction documented; exchange tier grants every agent a movement cap"
+    }
+   ],
+   "probe": "probes/sugarscape_market_whipsaw.py, probes/sugarscape_activation_market.py",
+   "observation": "Several behavioural claims disagree with the code. (1) The Market is documented to stop when valuations cross, but the loop stops only on exact equality and re-selects buyer and seller each unit. Optimizer pairs reverse direction a median 47 times and stop at the 50-unit cap in 97% of trading pairs (4068 pairs, 3 seeds); in 30% the net sugar moved is at most 1 unit. (2) The development-status doc still says the GA tier is unimplemented. (3) DGA spec 02 describes a toroidal grid, linear Eq. 8 Basic movement and a Δγ update; the code has a bounded split map, CES movement and a no-op. (4) Herding is documented as copying the fittest trade partner met, but the code copies the fittest current neighbour, whether or not it traded. (5) llm_agents=0.25 on the exchange tier gave 100% of agents a movement cap. [Lead-auditor revision 2026-10-12 after @technical-validator: some figures come from probes/sugarscape_activation_market.py; the citation now names it.]",
+   "recommendation": "Implement the documented stop (break when the buyer/seller roles would flip) or document the cap as the rule. Update the status doc and DGA spec 02 (mark CES, no-op, bounded split as [PORT]). Make herding use trade partners or reword the docstring. Honour or reject a fractional llm_agents on the exchange tier."
+  },
+  {
+   "error_id": "E-DOC-03",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "Projects/DistributedGeneticAlgorithms/02-formal-specification.md",
+     "lines": "16,24-30,52-58",
+     "note": "[PORT] flags for paper deviations"
+    },
+    {
+     "path": "models/sugarscape_genetics.py",
+     "lines": "15-18",
+     "note": "OCR-corrupted Eq. 4: reconciliation pending"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1061-1063,1081-1089",
+     "note": "herding source: paper p.12 'trade partner' vs code neighbours, not recorded as a departure"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "39-45,792-793",
+     "note": "base-model setup (G then M, U[1,6], U[1,4], U[5,25], rings) called 'classic' without a source comparison"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "265",
+     "note": "death when sugar < 0"
+    }
+   ],
+   "probe": null,
+   "observation": "Departures from the DGA working paper are mostly recorded ([PORT] flags, the OCR note, the CES and no-op rationale in docstrings). At least one is not: herding copies from any current neighbour, while the code's own docstring cites the paper's 'fittest trade partner it has met'. For Epstein and Axtell (1996) the repo has no grounded statement of the base rules (G/M order, vision and metabolism ranges, death threshold, replacement), so that comparison was not tested. The base model is called 'classic' with no recorded departures.",
+   "recommendation": "Add a departures table against Epstein and Axtell (1996) chapter by chapter (with page cites) and record the herding-partner change as [PORT]."
+  },
+  {
+   "error_id": "E-DOC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_sugarscape_functional.py",
+     "lines": "1-11",
+     "note": "named target patterns"
+    },
+    {
+     "path": "tests/test_sugarscape.py",
+     "lines": "1-4,33-64",
+     "note": "carrying capacity, skewed wealth"
+    }
+   ],
+   "probe": null,
+   "observation": "Purpose and target patterns are named and tested: die-off to a carrying capacity, skewed wealth, selection for lower metabolism, gains from trade, price convergence, and θ evolving downward.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "154-156",
+     "note": "Leontief survival: labelled"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "366-370",
+     "note": "MOVE_RHO: labelled, calibrated"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "927",
+     "note": "max_units_per_pair=50: unlabelled"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "944",
+     "note": "one partner per tick: in docstring"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "894",
+     "note": "list-order reproduction: unlabelled"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "530-533",
+     "note": "MRS floors inf / 1e-9"
+    }
+   ],
+   "probe": "probes/sugarscape_activation_market.py",
+   "observation": "Many accessory choices are labelled (Leontief survival, MOVE_RHO, the float gift, the bounded split map). Others that drive results are not: the 50-unit-per-pair trade cap (raising it changed the final population from about 140 to about 27), list-order priority at birth, and the MRS floors.",
+   "recommendation": "Label every accessory assumption in the model description and test the ones that move results (the cap, birth priority)."
+  },
+  {
+   "error_id": "E-DOC-06",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/ABMComputation/02-sugarscape-development-status.md",
+     "lines": "39-51",
+     "note": "status table with test counts"
+    },
+    {
+     "path": "Projects/DistributedGeneticAlgorithms/05-reservation-controller-reconciliation-audit.md",
+     "lines": "287-331",
+     "note": "debugging record"
+    }
+   ],
+   "probe": null,
+   "observation": "Development and testing are recorded in status and audit documents with commit references, but not in a structured TRACE form, and the status doc is stale (E-DOC-02).",
+   "recommendation": "Keep a dated verification record per tier."
+  },
+  {
+   "error_id": "E-SCH-01",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "67,793",
+     "note": "movement: RandomActivation"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "894-903",
+     "note": "_reproduce iterates the population in list order"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1072",
+     "note": "_herd in list order"
+    }
+   ],
+   "probe": "probes/sugarscape_birth_order.py, probes/sugarscape_activation_market.py",
+   "observation": "Movement uses RandomActivation, and the probe found no order effect on it: 20 seeds x 100 ticks gave final population 249.5 vs 249.35 (t=0.09) and Gini 0.375 vs 0.381. The reproduction phase iterates in fixed list order, so older agents always claim contested birth cells first. Among eligible parents with room at the start of the phase, the share blocked by an earlier sibling's birth was 2.9%, 10.6%, 20.4% and 28.5% by list-position quartile (3 seeds x 60 ticks). Herding also runs in list order. [Lead-auditor revision 2026-10-12 after @technical-validator: some figures come from probes/sugarscape_activation_market.py; the citation now names it.]",
+   "recommendation": "Shuffle the reproduction (and herding) iteration with a dedicated substream, or resolve contested birth cells by a stated random rule."
+  },
+  {
+   "error_id": "E-SCH-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1058-1093",
+     "note": "_herd: in-place crossover in list order; 'snapshot' taken at read time"
+    }
+   ],
+   "probe": null,
+   "observation": "Movement is honestly sequential. In herding, a herder copies traits from a neighbour's trait_snapshot() taken when it is read, after earlier herders in the same pass may already have changed that neighbour's traits. It is a sequential in-place update in fixed order, while the docstring's 'SNAPSHOT' suggests start-of-phase state.",
+   "recommendation": "Take all trait snapshots before any crossover in the tick (stage, then commit), or document the sequential semantics."
+  },
+  {
+   "error_id": "E-SCH-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "247-249,265-266",
+     "note": "a dead agent's step returns at once; death flagged, reaped at end of tick"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "770-789,849-852,888-891",
+     "note": "reap before reproduce; newborns appended to a snapshot"
+    }
+   ],
+   "probe": "probes/sugarscape_death_conservation.py",
+   "observation": "There were no zombie actions (0 moves or harvests by dead agents in 5 seeds x 150 ticks). No trade involved a dead partner (0 of 243,661 pairs), and no newborn acted in its birth tick (0 of 26,806). A starved agent keeps its cell until the end of the tick: 773 later sight lines were blocked by one. Its cell had been harvested to 0, so it never hid a richer cell than the one chosen (0 cases).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "894-903",
+     "note": "birth-cell contests go to the earlier list position"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "943-958",
+     "note": "trade partner: random, one per tick"
+    }
+   ],
+   "probe": "probes/sugarscape_birth_order.py",
+   "observation": "Market partner choice is random and documented. Movement contests are resolved implicitly, because occupied cells are excluded at look time. Birth-cell contests are resolved by list position, with no stated rule; the probe shows the gradient.",
+   "recommendation": "State and randomize the birth-cell priority rule."
+  },
+  {
+   "error_id": "E-SCH-05",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "927,979",
+     "note": "for _ in range(max_units_per_pair=50)"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "981-982",
+     "note": "only exact equality stops trading"
+    }
+   ],
+   "probe": "probes/sugarscape_activation_market.py, probes/sugarscape_crossing_stop.py",
+   "observation": "The per-pair 50-unit cap is the operative stopping rule of the exchange market: it binds in 98% of Optimizer trading pairs, because pairs whipsaw instead of stopping when valuations cross. Raising the cap to 10,000 changed the 60-tick final population from 120-144 to 25-29 and moved the final price (5 seeds). In the GA/basic configuration, outcomes also changed (for example seed 2: 1523 vs 1014 agents, price 0.84 vs 1.72). The cap is not a SugarscapeModel parameter. [Revised 2026-10-12 after the adversarial review: the 10,000-cap arm does not test the documented rule. Probe sugarscape_crossing_stop implements it (stop when the reservations cross): the median pair then trades 2 units, the cap never binds, and the exchange arm's final population is 170/174/169 against the shipped 140/144/137 (seeds 0-2, 60 ticks), the same at caps of 50 and 10,000. In the GA/basic arm final populations move by at most 4% (1817/1859/1530 against 1779/1890/1523), with prices shifting more.]",
+   "recommendation": "Fix the stop rule (break when buyer/seller roles would flip), then expose the cap as a model parameter and show the outcome is insensitive to it."
+  },
+  {
+   "error_id": "E-SCH-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "791-853",
+     "note": "step comments: G, M, trade, metabolism, reap, reproduce"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "262-266",
+     "note": "single-good: metabolism inside the agent's own step"
+    }
+   ],
+   "probe": null,
+   "observation": "The tick order is stated in code comments and is consistent. The model description does not define it, and it could not be compared with Epstein and Axtell's schedule (not grounded in the repo). Metabolism timing differs between tiers (inside the agent step for single-good; after trade for two-good, as documented).",
+   "recommendation": "State the tick semantics per tier in the model description and against the source."
+  },
+  {
+   "error_id": "E-SCH-07",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "807-812",
+     "note": "public price is the previous tick's (deliberate, documented)"
+    }
+   ],
+   "probe": null,
+   "observation": "Effects are applied immediately: harvest, metabolism and settlement are atomic. The one-tick-lagged public price is a stated design, not a lost effect.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "67",
+     "note": "seed passed to the base Model"
+    }
+   ],
+   "probe": "probes/sugarscape_determinism.py",
+   "observation": "Four configurations (single-good, exchange, full GA with evolve breeds and herding, split map with policy breed) repeat exactly. The seed is kept on the model but is not part of the collected output.",
+   "recommendation": "Emit the seed with the series."
+  },
+  {
+   "error_id": "E-RNG-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "948-958",
+     "note": "id()-keyed `traded` set used only for membership"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "string-seeded substreams"
+    }
+   ],
+   "probe": "probes/sugarscape_determinism.py",
+   "observation": "Digests were identical under PYTHONHASHSEED=0 and 31337 in fresh processes for all four configurations. id()-keyed containers are used only for membership tests, never iterated.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "465-468,501-506",
+     "note": "trait draws and Bernoulli selections on the model rng"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "946-955",
+     "note": "Market shuffle and partner choice on the model rng"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "476,515,624,1092",
+     "note": "per-agent, genome, harness and herd substreams"
+    }
+   ],
+   "probe": null,
+   "observation": "Decision draws use per-agent and per-purpose substreams. The model rng is shared by gen-0 trait draws, LLM and breed selection, the scheduler shuffle and the Market's order and partner draws, so any extra draw shifts every later schedule and trade match.",
+   "recommendation": "Give the scheduler, the Market and treatment selection their own substreams."
+  },
+  {
+   "error_id": "E-RNG-04",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "464-468",
+     "note": "_select_llm draws between trait draws"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "836-837",
+     "note": "tally reads a.decided_by on every agent"
+    }
+   ],
+   "probe": "probes/sugarscape_parity.py, probes/sugarscape_activation_market.py",
+   "observation": "Nine zero-effect toggles were byte-identical to the baseline on all shared series and final agent state (3 seeds each): the harness placebo (single and GA), llm_agents=True with a failing backend, decisions='llm' failing, Config-2 movement failing, the operator, param and directed-mutation controllers failing, and reproduction=False. The fractional LLM tier is not: llm_agents=0.5 crashes on the first step (AttributeError at sugarscape.py:837, because plain SugarAgents have no decided_by). Its construction draws Bernoulli numbers from the model rng between trait draws, changing 198 of 200 gen-0 trait vectors against the plain model at the same seed. [Lead-auditor revision 2026-10-12 after @technical-validator: some figures come from probes/sugarscape_activation_market.py; the citation now names it.]",
+   "recommendation": "Draw LLM membership from a dedicated substream after the trait draws, use getattr(a, 'decided_by', None) in the tally, and add a test that steps a mixed population."
+  },
+  {
+   "error_id": "E-RNG-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "514-516,777-779,894-896",
+     "note": "exact float equality for movement ties"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "981",
+     "note": "market stops only when ra == rb exactly"
+    }
+   ],
+   "probe": "probes/sugarscape_market_whipsaw.py",
+   "observation": "Movement ties compare float welfare values exactly; near-ties within rounding are broken deterministically rather than randomly. The Market's only crossing stop is exact float equality of the two reservations, which almost never happens, and this contributes to the whipsaw (E-SCH-05).",
+   "recommendation": "Use a tolerance or a role-flip test as the stop rule, and a relative tolerance for welfare ties."
+  },
+  {
+   "error_id": "E-NUM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "421-423,485",
+     "note": "totals summed in list order"
+    }
+   ],
+   "probe": null,
+   "observation": "Aggregates are summed in population-list order, which does not depend on the activation order.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-03",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "162-164,773-778",
+     "note": "documented: integer-sugar / float-spice asymmetry biases the reproduction-Optimizer price below 1"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "993,1000-1003",
+     "note": "integer-unit trades at a float price"
+    }
+   ],
+   "probe": "probes/sugarscape_market_whipsaw.py",
+   "observation": "The code itself states that the integer sugar field and integer-unit trades, against float spice, bias the reproduction-Optimizer price below 1 (a 'known, conserved artifact'). Integer units at a geometric-mean float price also mean a unit can overshoot the crossing point, which with the stop rule produces the whipsaw. The artefact is documented but still shapes the reported price.",
+   "recommendation": "Either trade divisible quantities or stop at the crossing; report price results with the artefact quantified."
+  },
+  {
+   "error_id": "E-NUM-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "959-961",
+     "note": "period_price = nan when no trade (explicit)"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1133-1134,1181-1182,1161",
+     "note": "empty-denominator guards; nan filtered"
+    }
+   ],
+   "probe": null,
+   "observation": "Ratios guard empty denominators. A no-trade tick yields an explicit NaN price that consumers in the module filter.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "68-73",
+     "note": "peaks map torus; split map bounded, with a stated reason"
+    }
+   ],
+   "probe": "probes/sugarscape_movement_series.py",
+   "observation": "The boundary is stated per landscape: torus for peaks, bounded for split (confirmed by the probe), with a reason. It was not compared with a grounded Epstein and Axtell source, and DGA spec 02 still says toroidal (E-DOC-02).",
+   "recommendation": "Note the boundary choice against the source in the model description and spec 02."
+  },
+  {
+   "error_id": "E-SPC-02",
+   "verdict": "not-tested",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "95-134",
+     "note": "vision along four lattice directions"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "898,1083",
+     "note": "von Neumann r1 for birth and herding"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "933-941",
+     "note": "von Neumann trade partners"
+    }
+   ],
+   "probe": null,
+   "observation": "Neighbourhoods are consistent with the code's own description (cardinal vision out to `vision`; von Neumann radius 1 for trade, birth and herding). The repo holds no grounded statement of the source's neighbourhoods to compare against.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "151-152",
+     "note": "SugarView.move_to passes any cell to Grid.move"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "42-48",
+     "note": "no bounds, axis or vision check"
+    }
+   ],
+   "probe": "probes/sugarscape_movement_series.py",
+   "observation": "The rule path never left its legal set (0 of 116,139 moves off-axis or beyond vision). The capability does not validate: on both SugarView and ResourceView, move_to accepted (999,999), a cell beyond vision and a diagonal cell, then harvested there. Only occupied cells are refused.",
+   "recommendation": "Have move_to refuse any cell not in the current look() candidate set."
+  },
+  {
+   "error_id": "E-SPC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "787",
+     "note": "reap removes the grid entry"
+    }
+   ],
+   "probe": "probes/sugarscape_death_conservation.py",
+   "observation": "After every tick of 5 seeds x 150 ticks with deaths, occupancy equalled the living population, positions were unique, the id()-keyed position map had no stale entries, and every occupant matched its agent.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "136-149,173-182",
+     "note": "own site plus unoccupied visible cells"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "547-612",
+     "note": "trade features: own state + public price"
+    }
+   ],
+   "probe": null,
+   "observation": "Agents see only their own site and unoccupied visible cells. Matching, settlement and herding reads are model-side, and the trade backend gets own state plus the public price.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "95-111",
+     "note": "views return cells and ints"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1079-1089",
+     "note": "herding stores snapshots, not live references"
+    }
+   ],
+   "probe": null,
+   "observation": "Capabilities return cells and numbers only. Herding passes trait dicts, not agents. Reflection reach is a documented ceiling for trusted Python agents.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "1000-1003",
+     "note": "unit settlement"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "911-914",
+     "note": "parent-debited gift"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "164,779-781",
+     "note": "goods carried out by the dead are tallied"
+    }
+   ],
+   "probe": "probes/sugarscape_death_conservation.py",
+   "observation": "The single-good sugar ledger held exactly every tick (d(field+agents) = grown - metabolism - sugar on reaped; 0 violations in 5 x 150 ticks). The two-good ledger with reproduction held to 1.3e-11 over 3 seeds x 80 ticks with 26,806 births. Per-trade imbalance was at most 1.1e-13.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "171,915-916",
+     "note": "monotonic child ids"
+    },
+    {
+     "path": "baseagent/space.py",
+     "lines": "50-52",
+     "note": "remove pops the id() key"
+    }
+   ],
+   "probe": "probes/sugarscape_death_conservation.py",
+   "observation": "Agent ids are monotonic and never recycled. The id()-keyed maps drop an entry when the agent is removed, and the probe found no stale entries after deaths.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "439,726,886",
+     "note": "copies of endowment, gift and weights"
+    }
+   ],
+   "probe": null,
+   "observation": "No mutable defaults. Inherited dicts and lists are copied.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-06",
+   "verdict": "not-tested",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "39-41,465-467",
+     "note": "vision U[1,6], metabolism U[1,4], sugar U[5,25], called classic"
+    },
+    {
+     "path": "models/sugarscape_genetics.py",
+     "lines": "47-86",
+     "note": "GA draws match spec 02's Table-4 ranges"
+    }
+   ],
+   "probe": null,
+   "observation": "The GA-tier initial distributions match the ranges DGA spec 02 attributes to the paper's Table 4. The base model's 'classic' distributions could not be compared with a grounded Epstein and Axtell source in the repo.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "849-853",
+     "note": "record after reap and reproduction"
+    }
+   ],
+   "probe": null,
+   "observation": "Metrics are recorded at the end of the full tick, after reaping and births.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_sugarscape.py",
+     "lines": "47-51",
+     "note": "plateau checked on the last quarter"
+    },
+    {
+     "path": "tests/test_sugarscape_functional.py",
+     "lines": "9-11",
+     "note": "long-run claims explicitly not asserted"
+    }
+   ],
+   "probe": null,
+   "observation": "Steady-state claims use late-window checks, and the functional suite scopes out long-run results.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_sugarscape.py",
+     "lines": "16-22",
+     "note": "single seed 42"
+    },
+    {
+     "path": "tests/test_sugarscape_functional.py",
+     "lines": "26",
+     "note": "SEEDS = (1, 7, 42)"
+    }
+   ],
+   "probe": null,
+   "observation": "The base tests and the documented numbers ('seed 42: 400 -> 235') come from one seed. The functional suite uses three. No rule sets the replication count.",
+   "recommendation": "State a replication rule and report results over it."
+  },
+  {
+   "error_id": "E-OUT-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "docs/baseAgentForBeginners/reference/part-ii-the-base.md",
+     "lines": "108",
+     "note": "'seed 42: 400 -> 235; Gini ~0.36'"
+    }
+   ],
+   "probe": null,
+   "observation": "Reported outcomes are single-seed point values with no dispersion or interval.",
+   "recommendation": "Report the mean and sd or an interval over seeds (the audit measured final population 249.5 ± 5.7 and Gini 0.375 ± 0.017 over 20 seeds at 100 ticks)."
+  },
+  {
+   "error_id": "E-OUT-05",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "90-94",
+     "note": "run() records a baseline on every call"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "862-863",
+     "note": "S10 reads capital[-1] - capital[-2]"
+    }
+   ],
+   "probe": "probes/sugarscape_movement_series.py",
+   "observation": "run(10) then run(5) gave 17 observations for 15 ticks (the baseline is duplicated). The S10 controller's capital trend reads the last two entries, so it would see a spurious zero after a chunked run.",
+   "recommendation": "Record the baseline once (ticks == 0) and test len(series) == ticks + 1 across repeated run() calls."
+  },
+  {
+   "error_id": "E-OUT-06",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "959-961,1006",
+     "note": "period price = geometric mean over every executed unit"
+    }
+   ],
+   "probe": "probes/sugarscape_market_whipsaw.py",
+   "observation": "average_price is the geometric mean over every unit traded, with units as the denominator. With the whipsaw, most units are reversals within a pair (median 47 per pair, cap-bound in 97% of pairs), so the reported price is mostly back-and-forth units, and its weight depends on the arbitrary cap. Gini and means are over survivors, and are labelled so.",
+   "recommendation": "Weight the period price by net transfers (or one price per pair) once the stop rule is fixed."
+  },
+  {
+   "error_id": "E-OUT-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1146-1173",
+     "note": "single-seed A/B helper, no significance testing"
+    }
+   ],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver. The A/B helper returns deltas without significance tests.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-08",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/DistributedGeneticAlgorithms/04-experiment-taxonomy.md",
+     "lines": "113-123",
+     "note": "E7 operator-ablation sensitivity design"
+    },
+    {
+     "path": "tests/test_sugarscape_c3.py",
+     "lines": "122",
+     "note": "mechanism-sensitivity test"
+    }
+   ],
+   "probe": null,
+   "observation": "The GA tier has a designed ablation/mechanism-sensitivity study and a test. The base and exchange models report results at one parameter setting, with no sensitivity analysis.",
+   "recommendation": "Add OAT (preferably global) sensitivity over vision/metabolism ranges, growback, the trade cap and n."
+  },
+  {
+   "error_id": "E-PAR-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/DistributedGeneticAlgorithms/04-experiment-taxonomy.md",
+     "lines": "113-123",
+     "note": "E7 operator-ablation sensitivity design (shared with E-PAR-01: the only sensitivity design found)"
+    },
+    {
+     "path": "tests/test_sugarscape_c3.py",
+     "lines": "122",
+     "note": "mechanism-sensitivity test (shared with E-PAR-01: the only sensitivity design found)"
+    }
+   ],
+   "probe": null,
+   "observation": "What sensitivity work exists is operator ablation and one-at-a-time; no interaction design. [Evidence attached by the lead auditor, 2026-10-12: the row derives from E-PAR-01.]",
+   "recommendation": "Use a factorial or global design for the GA operators and landscape knobs."
+  },
+  {
+   "error_id": "E-PAR-03",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "927",
+     "note": "max_units_per_pair=50, not reachable from SugarscapeModel"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "565",
+     "note": "markup steps=5, scale=0.05"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "981,1013,1042",
+     "note": "controller steps 0.1/0.2/0.3"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "531-533,805",
+     "note": "MRS floors"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "525-526",
+     "note": "initial herder mix 0.5"
+    }
+   ],
+   "probe": "probes/sugarscape_activation_market.py, probes/sugarscape_crossing_stop.py",
+   "observation": "The Market's 50-unit cap is hard-coded and decisive (a 10,000-unit cap cut the final population from about 140 to about 27). Further behaviour-relevant literals sit in the rules: markup step and scale, controller step sizes, MRS floors and the herding mix. MOVE_RHO is named and documented. [Revised 2026-10-12 after the adversarial review: the 10,000-cap arm does not test the documented rule. Probe sugarscape_crossing_stop implements it (stop when the reservations cross): the median pair then trades 2 units, the cap never binds, and the exchange arm's final population is 170/174/169 against the shipped 140/144/137 (seeds 0-2, 60 ticks), the same at caps of 50 and 10,000. In the GA/basic arm final populations move by at most 4% (1817/1859/1530 against 1779/1890/1523), with prices shifting more.]",
+   "recommendation": "Promote these to named, recorded model parameters with defaults and sources."
+  },
+  {
+   "error_id": "E-PAR-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "47-66",
+     "note": "constructor"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "78-80",
+     "note": "only some values stored"
+    }
+   ],
+   "probe": "probes/sugarscape_determinism.py",
+   "observation": "The model stores the seed and some flags, but not n, width, height, the vision/metabolism/sugar ranges or growback. No manifest or code version is emitted with the series.",
+   "recommendation": "Store the full constructor parameter set and the code version on the model and with the output."
+  },
+  {
+   "error_id": "E-PAR-05",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape_genetics.py",
+     "lines": "47-86",
+     "note": "GA ranges cite paper Table 4"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "366-370",
+     "note": "MOVE_RHO calibrated"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "39-45",
+     "note": "base values: 'classic', no source"
+    }
+   ],
+   "probe": null,
+   "observation": "GA ranges are justified by the paper. MOVE_RHO is calibrated (and stated). The base values and the trade cap have no stated basis.",
+   "recommendation": "Cite the source (chapter, page) for the base values and justify the cap."
+  },
+  {
+   "error_id": "E-VER-01",
+   "verdict": "partial",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "tests/test_sugarscape_exchange.py",
+     "lines": "97-119",
+     "note": "hand-built trade pair: weak gains only"
+    },
+    {
+     "path": "tests/test_sugarscape_genetics.py",
+     "lines": "174-203",
+     "note": "operator unit tests"
+    },
+    {
+     "path": "tests/test_sugarscape_llm.py",
+     "lines": "71-74",
+     "note": "fraction test never steps the model"
+    }
+   ],
+   "probe": "probes/sugarscape_market_whipsaw.py",
+   "observation": "There are many rule-level tests (genetic operators, Basic trade, birth conservation, the strict reproduction threshold). Key rules lack hand-computed checks: rule_m_choice and SugarAgent.step have no fixed-grid case, and the hand-built trade-pair test asserts only weak welfare gains, so the whipsaw (median 47 reversals per pair) passes. The fractional-LLM test constructs but never steps the model, which is how the AttributeError at sugarscape.py:837 went unnoticed.",
+   "recommendation": "Add a fixed-grid Rule M test, a trade-pair test that asserts no direction reversal and the expected unit count, and step the mixed-population test once."
+  },
+  {
+   "error_id": "E-VER-02",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_sugarscape_exchange.py",
+     "lines": "84-95",
+     "note": "market conservation"
+    },
+    {
+     "path": "tests/test_sugarscape_genetics.py",
+     "lines": "75-100",
+     "note": "birth conservation"
+    }
+   ],
+   "probe": "probes/sugarscape_death_conservation.py",
+   "observation": "Conservation is asserted in tests for trades and births. No test asserts the whole-model ledger, occupancy or bounds invariants (the probe found them holding), and there are no runtime assertions.",
+   "recommendation": "Add a per-tick ledger and occupancy invariant test."
+  },
+  {
+   "error_id": "E-VER-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "ports/rust/README.md",
+     "lines": "53-65",
+     "note": "qualitative standard across ports"
+    },
+    {
+     "path": "models/sugarscape_genetics.py",
+     "lines": "15-18",
+     "note": "reconcile with the authors' reference implementation: pending"
+    },
+    {
+     "path": "Projects/ABMComputation/02-sugarscape-development-status.md",
+     "lines": "121-122",
+     "note": "reference model named"
+    }
+   ],
+   "probe": null,
+   "observation": "Ports reproduce the qualitative results under a stated standard. The authors' reference implementation is named, but no docking against it (or against Epstein and Axtell) has been done; the genetics module says reconciliation is pending.",
+   "recommendation": "Dock the GA tier against the authors' reference implementation with a stated equivalence standard."
+  },
+  {
+   "error_id": "E-VER-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_sugarscape_functional.py",
+     "lines": "31-60",
+     "note": "directional results across seeds"
+    }
+   ],
+   "probe": null,
+   "observation": "The tests assert known qualitative results across seeds and exact determinism, not just execution.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "408-410,1095-1117",
+     "note": "LLM and trade fallbacks counted; H4 detectors"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "588-590",
+     "note": "_delegate_trade_cap returns None silently"
+    }
+   ],
+   "probe": "probes/sugarscape_parity.py",
+   "observation": "Fallbacks on every LLM seam are counted and labelled with reasons (for example an all-failing movement backend: llm 0, fallback 12,966). One defensive path is silent: an unbudgeted parent gives its child no trade cap, and the child trades by rule without any counter. The code says a guard prevents this case.",
+   "recommendation": "Count the unbudgeted-delegation case."
+  },
+  {
+   "error_id": "E-VAL-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_sugarscape_functional.py",
+     "lines": "1-11",
+     "note": "named stylized facts"
+    }
+   ],
+   "probe": null,
+   "observation": "The model is confronted with named stylized facts (carrying capacity, skewed wealth, selection, gains from trade, price convergence).",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "366-369",
+     "note": "MOVE_RHO calibrated to preserve the mean_r signature"
+    }
+   ],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver. Note: MOVE_RHO was calibrated to keep the mean_r self-regulation signature, which a later experiment should not then cite as independent validation.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_sugarscape_functional.py",
+     "lines": "9-11",
+     "note": "short runs; long-run results explicitly not claimed"
+    }
+   ],
+   "probe": null,
+   "observation": "Claims are scoped to short runs and directional properties; long-run paper results are explicitly not claimed.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "ports/rust/README.md",
+     "lines": "53-56",
+     "note": "standard stated for ports"
+    },
+    {
+     "path": "tests/test_sugarscape.py",
+     "lines": "3",
+     "note": "'classic Epstein & Axtell emergent results' with no standard"
+    }
+   ],
+   "probe": null,
+   "observation": "The Rust README names the standard (qualitative, internal determinism). The Python tests claim the classic results without naming one.",
+   "recommendation": "State the standard (relational alignment) in the Python docs and tests."
+  },
+  {
+   "error_id": "E-SWE-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "1190-1197",
+     "note": "the only output is a __main__ print"
+    }
+   ],
+   "probe": null,
+   "observation": "Model rules contain no I/O. The __main__ block only prints.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here. (The suite's three sklearn-dependent tests failed here because sklearn is absent from the interpreter: an environment-pinning point for that audit.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "45",
+     "note": "_RINGS: immutable class tuple"
+    }
+   ],
+   "probe": "probes/sugarscape_determinism.py",
+   "observation": "Models run back to back in one process gave the same digests as a fresh process for all four configurations.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "17",
+     "note": "sys.path.insert"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "19",
+     "note": "sys.path.insert"
+    }
+   ],
+   "probe": null,
+   "observation": "Both model modules insert the repository root into sys.path at import.",
+   "recommendation": "Rely on the installed package instead of sys.path insertion in library code."
+  },
+  {
+   "error_id": "E-LLM-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "335,484",
+     "note": "movement option text: sugar/spice/distance only"
+    },
+    {
+     "path": "models/sugarscape_agents.py",
+     "lines": "603-607",
+     "note": "markup: own state + public price"
+    },
+    {
+     "path": "models/sugarscape_control.py",
+     "lines": "24-36",
+     "note": "controller signal deliberately domain-abstract"
+    }
+   ],
+   "probe": null,
+   "observation": "Rendered prompt payloads carry only the agent's own state, its legal candidates and the public price; controller prompts are domain-abstract. No other agent's private values are included.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "831-846",
+     "note": "decided_by tallied per tick"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "836-837",
+     "note": "crashes on a plain agent in a mixed population"
+    },
+    {
+     "path": "models/sugarscape.py",
+     "lines": "797-800",
+     "note": "harness/LLM over-count noted"
+    }
+   ],
+   "probe": "probes/sugarscape_parity.py",
+   "observation": "Single-tier runs label and count llm vs fallback decisions correctly. Mixed plain/LLM single-good populations cannot be run at all (the tally raises AttributeError at the first step), so no attributed telemetry exists for the fractional design. The code itself notes that combining the harness with LLM agents would over-count harness decisions.",
+   "recommendation": "Fix the tally (getattr) and add a stepped mixed-population test."
+  },
+  {
+   "error_id": "E-LLM-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "probe": null,
+   "observation": "Experiment-only error; the model module ships no experiment run/analysis driver.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/sugarscape_control.py",
+     "lines": "39-50",
+     "note": "reasons distinguish rate-limited / unavailable / parse"
+    }
+   ],
+   "probe": null,
+   "observation": "Catalogue scopes this error to the architecture/experiment level; the model module ships no run/analysis driver of its own, so it is assessed in the architecture or experiment audits, not here.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-09",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/DistributedGeneticAlgorithms/03-implementation-and-experiments.md",
+     "lines": "93-101,150-153",
+     "note": "fitness against log generations is descriptive; the scaling law is explicitly not tested"
+    }
+   ],
+   "probe": null,
+   "observation": "No scaling exponent or distribution law is estimated. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-10",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "experiments/dga_experiments.py",
+     "lines": "60-65",
+     "note": "one value per seed"
+    },
+    {
+     "path": "experiments/dga_experiments.py",
+     "lines": "208-211,220",
+     "note": "noise floor from cross-seed run pairs"
+    }
+   ],
+   "probe": null,
+   "observation": "Every summary, sign count and noise floor is formed across seeds (the run is the unit). Scope: the --full profile. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-11",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/ABMBestPracticesAudit/data/probes/sugarscape_multimodality.json",
+     "note": "7 arms x 20 seeds x 120 ticks, n=300: no extinctions, no arm flagged"
+    },
+    {
+     "path": "experiments/results/SUMMARY.md",
+     "lines": "18",
+     "note": "E3 reports means over seeds"
+    },
+    {
+     "path": "experiments/dga_experiments.py",
+     "lines": "125-128,190-194",
+     "note": "E3 means; E6 summary"
+    }
+   ],
+   "probe": "probes/sugarscape_multimodality.py",
+   "observation": "No run goes extinct and no outcome splits into separate modes, so the feared mixture of extinct and surviving runs does not occur. But the E3 mixed-breed arm is strongly path-dependent: across 20 seeds its final basic-breed share runs continuously from 0.06 to 0.95 and mean welfare from 2.7 to 22.7, so the harness's 6-seed mean of either describes no typical run. The single-breed and E6 arms are tight (basic share 0.85-0.98 and 0.63-0.83). [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": "Report E3 mixed-arm outcomes as distributions (per-seed values or deciles) over more seeds, and treat breed share there as path-dependent rather than as a converged quantity."
+  }
+ ],
+ "probes": [
+  {
+   "id": "sugarscape_death_conservation",
+   "script": "probes/sugarscape_death_conservation.py",
+   "output": "data/probes/sugarscape_death_conservation.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_death_conservation.py",
+   "summary": "No zombie actions, no dead-partner trades, no newborn acting in its birth tick; exact single-good sugar ledger, two-good ledger to 1e-11; occupancy invariants hold after deaths."
+  },
+  {
+   "id": "sugarscape_movement_series",
+   "script": "probes/sugarscape_movement_series.py",
+   "output": "data/probes/sugarscape_movement_series.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_movement_series.py",
+   "summary": "move_to accepts off-grid, beyond-vision and diagonal cells (occupied refused); rule path legal (0/116,139); repeated run() duplicates the baseline; split map is bounded."
+  },
+  {
+   "id": "sugarscape_determinism",
+   "script": "probes/sugarscape_determinism.py",
+   "output": "data/probes/sugarscape_determinism.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_determinism.py",
+   "summary": "Four configurations identical in-process, across PYTHONHASHSEED 0/31337 and in fresh processes; output carries no parameters beyond seed."
+  },
+  {
+   "id": "sugarscape_parity",
+   "script": "probes/sugarscape_parity.py",
+   "output": "data/probes/sugarscape_parity.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_parity.py",
+   "summary": "9 of 10 zero-effect toggles byte-identical; llm_agents=0.5 crashes at sugarscape.py:837."
+  },
+  {
+   "id": "sugarscape_activation_market",
+   "script": "probes/sugarscape_activation_market.py",
+   "output": "data/probes/sugarscape_activation_market.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_activation_market.py",
+   "summary": "No movement order effect (20 seeds); the 50-unit trade cap binds in ~98% of pairs and raising it cuts the final population from ~140 to ~27; llm fraction shifts gen-0 traits (198/200) and is ignored on the exchange tier."
+  },
+  {
+   "id": "sugarscape_market_whipsaw",
+   "script": "probes/sugarscape_market_whipsaw.py",
+   "output": "data/probes/sugarscape_market_whipsaw.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_market_whipsaw.py",
+   "summary": "Trade pairs reverse direction a median 47 times and hit the 50-unit cap in 97% of Optimizer pairs; the documented stop at valuation crossing is not implemented."
+  },
+  {
+   "id": "sugarscape_birth_order",
+   "script": "probes/sugarscape_birth_order.py",
+   "output": "data/probes/sugarscape_birth_order.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_birth_order.py",
+   "summary": "List-order reproduction: the blocked-birth rate rises from 2.9% to 28.5% across list-position quartiles."
+  },
+  {
+   "id": "sugarscape_crossing_stop",
+   "script": "probes/sugarscape_crossing_stop.py",
+   "output": "data/probes/sugarscape_crossing_stop.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_crossing_stop.py",
+   "summary": "The documented crossing-stop trade rule as a counterfactual to the shipped loop."
+  },
+  {
+   "id": "sugarscape_multimodality",
+   "script": "probes/sugarscape_multimodality.py",
+   "output": "data/probes/sugarscape_multimodality.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/sugarscape_multimodality.py",
+   "summary": "Across-seed shape of the DGA outcomes, extinctions (E-OUT-11)."
+  }
+ ]
+}

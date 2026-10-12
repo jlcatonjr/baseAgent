@@ -1,0 +1,42 @@
+{
+ "schema": "dag-gallery/v1",
+ "note": "The gallery's two tab layers: broad subjects, then the graphs under each. Chosen with Jim on 2026-10-12 (by subject; CDA with the other models until it is integrated into Experiment 1; short descriptive tab names). build_all.py fails if a graph is missing here or listed twice.",
+ "groups": [
+  {"id": "framework", "label": "baseAgent framework",
+   "blurb": "The framework itself: how its packages and modules depend on each other, what builds on its extension points, where an agent's authority comes from, and the contracts its language ports implement.",
+   "graphs": [
+    {"id": "A1-packages", "label": "Package dependencies"},
+    {"id": "A2-core-modules", "label": "Core modules"},
+    {"id": "A5-extension-points", "label": "Extension points"},
+    {"id": "A3-authority-flow", "label": "Authority flow"},
+    {"id": "A6-plain-vs-augmented", "label": "Plain vs LLM-augmented"},
+    {"id": "A4-contracts-and-ports", "label": "Contracts and ports"}]},
+  {"id": "zi", "label": "ZI market & Experiment 1",
+   "blurb": "The zero-intelligence double auction as baseAgent runs it, and AgenticCapital's Experiment 1, which drives that market through its own period driver at the pinned harness (harness-a12-v5).",
+   "graphs": [
+    {"id": "M-ZI-period", "label": "ZI: one period"},
+    {"id": "M-ZI-calls", "label": "ZI: runtime calls"},
+    {"id": "M-EXP1-period", "label": "Experiment 1: one period"},
+    {"id": "M-EXP1-information", "label": "Experiment 1: what decisions read"},
+    {"id": "M-EXP1-provenance", "label": "Experiment 1: provenance"},
+    {"id": "M-EXP1-calls", "label": "Experiment 1: runtime calls"}]},
+  {"id": "other", "label": "Other models",
+   "blurb": "The other models built on baseAgent. The CDA package (Kevin's double auction ported into baseAgent) is here because Experiment 1 does not use it yet; it moves under ZI market & Experiment 1 once Experiment 1 runs on it (the plan brings it to the v15 specification in Tier 2 and moves Experiment 1 onto it in T3-1).",
+   "graphs": [
+    {"id": "M-CDA-period", "label": "CDA: one period"},
+    {"id": "M-CDA-information", "label": "CDA: information views"},
+    {"id": "M-CDA-calls", "label": "CDA: runtime calls"},
+    {"id": "M-SCH-period", "label": "Schelling: one tick"},
+    {"id": "M-SCH-calls", "label": "Schelling: runtime calls"},
+    {"id": "M-SUG-period", "label": "Sugarscape: one tick"},
+    {"id": "M-SUG-calls", "label": "Sugarscape: runtime calls"},
+    {"id": "M-AX-period", "label": "Axtell: one period"},
+    {"id": "M-AX-calls", "label": "Axtell: runtime calls"}]},
+  {"id": "integration", "label": "Integration & plan",
+   "blurb": "How Experiment 1 uses baseAgent today, how it would before the final runs, once Tiers 0 to 4 of the integration plan are done, and the plan's own dependency graph.",
+   "graphs": [
+    {"id": "I1-integration-now", "label": "Integration today"},
+    {"id": "I2-integration-target", "label": "Integration before final runs"},
+    {"id": "P1-integration-plan", "label": "The plan"}]}
+ ]
+}

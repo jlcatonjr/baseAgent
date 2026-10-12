@@ -1,0 +1,105 @@
+digraph "M-EXP1-calls" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-EXP1-calls · Experiment 1 at the pinned harness: runtime calls (extracted by profiling)\nWhich classes call which while the model runs? Arrow = caller → callee." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_test" { label="Test stand-ins (a scripted model in place of an LLM)" style="rounded,filled" fillcolor="#fbe3e3" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "test_ac_sim:(helpers)" [label="test_ac_sim\n(helpers)" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/test_ac_sim.py:"];
+    "test_ac_sim:MiddleBackend" [label="test_ac_sim\nMiddleBackend" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/test_ac_sim.py:309-312"];
+    "test_ac_sim:arm" [label="test_ac_sim\narm" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/test_ac_sim.py:32-35"];
+    "test_ac_sim:client" [label="test_ac_sim\nclient" shape=box style="rounded,filled,dashed" fillcolor="#fbe3e3" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/test_ac_sim.py:36-39"];
+  }
+  subgraph "cluster_exp1" { label="Experiment 1 (its own code)" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "ac_sim:(helpers)" [label="ac_sim\n(helpers)" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:"];
+    "ac_sim:classify_reply" [label="ac_sim\nclassify_reply" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:148-151"];
+    "ac_sim:feasible_residual_gains" [label="ac_sim\nfeasible_residual_gains" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:109-112"];
+    "ac_sim:run_one" [label="ac_sim\nrun_one" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:825-828"];
+    "ac_sim:stream_sha" [label="ac_sim\nstream_sha" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:143-146"];
+    "cycle:ac_sim:Run+ac_sim:Trader" [label="MUTUAL CALLS (condensed):\nac_sim:Run\nac_sim:Trader" shape=box style="filled" fillcolor="#fff3c4" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" peripheries=2 tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:"];
+    "prompts:_amt" [label="prompts\n_amt" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/prompts.py:15-18"];
+    "prompts:_earn" [label="prompts\n_earn" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/prompts.py:32-35"];
+    "prompts:_words" [label="prompts\n_words" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/prompts.py:20-23"];
+    "prompts:render" [label="prompts\nrender" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/prompts.py:36-39"];
+  }
+  subgraph "cluster_hosted" { label="Hosted production layer" style="rounded,filled" fillcolor="#ece3f5" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "__init__:(helpers)" [label="__init__\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/__init__.py:"];
+    "decider:(helpers)" [label="decider\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/decider.py:"];
+    "decider:Decider" [label="decider\nDecider" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/decider.py:60-63"];
+    "decider:MediatedClient" [label="decider\nMediatedClient" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/decider.py:372-375"];
+    "decider:_live" [label="decider\n_live" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/decider.py:180-183"];
+    "decider:call_identity" [label="decider\ncall_identity" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/decider.py:192-195"];
+    "decider:make" [label="decider\nmake" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/decider.py:169-172"];
+  }
+  subgraph "cluster_mixed" { label="Condensed across layers" style="rounded,filled" fillcolor="#fff8e0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "cycle:ac_sim:market_model+zi_traders:ZIMarketModel" [label="MUTUAL CALLS (condensed):\nac_sim:market_model\nzi_traders:ZIMarketModel" shape=box style="filled" fillcolor="#fff3c4" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" peripheries=2 tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:"];
+  }
+  subgraph "cluster_model" { label="Model code" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "zi_traders:(helpers)" [label="zi_traders\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:"];
+    "zi_traders:Market" [label="zi_traders\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:69-72"];
+    "zi_traders:MarketHandle" [label="zi_traders\nMarketHandle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:137-140"];
+    "zi_traders:ZITrader" [label="zi_traders\nZITrader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:178-181"];
+  }
+  subgraph "cluster_augment" { label="baseAgent augmentation" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "caveat:CaveatSet" [label="caveat\nCaveatSet" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/caveat.py:164-167"];
+    "cycle:manager:CapabilityManager+manager:ModelAccess" [label="MUTUAL CALLS (condensed):\nmanager:CapabilityManager\nmanager:ModelAccess" shape=box style="filled" fillcolor="#fff3c4" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" peripheries=2 tooltip="augment/manager.py:"];
+    "harness:(helpers)" [label="harness\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/harness.py:"];
+    "llm_choice:_strict_int" [label="llm_choice\n_strict_int" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/llm_choice.py:47-50"];
+    "llm_choice:parse_index" [label="llm_choice\nparse_index" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/llm_choice.py:90-93"];
+    "manager:Ask" [label="manager\nAsk" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="augment/manager.py:76-79"];
+  }
+  subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "agent:Agent" [label="agent\nAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28-31"];
+    "capability:Endowment" [label="capability\nEndowment" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:45-48"];
+    "model:Model" [label="model\nModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:65-68"];
+    "model:RNGStream" [label="model\nRNGStream" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:24-27"];
+    "scheduler:RandomActivation" [label="scheduler\nRandomActivation" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:30-33"];
+  }
+  "ac_sim:classify_reply" -> "llm_choice:parse_index" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "ac_sim:feasible_residual_gains" -> "ac_sim:(helpers)" [style=solid color="#52514e" arrowhead=normal label="430"];
+  "ac_sim:run_one" -> "cycle:ac_sim:Run+ac_sim:Trader" [style=solid color="#52514e" arrowhead=normal label="4 (1/2 runs)"];
+  "ac_sim:stream_sha" -> "ac_sim:(helpers)" [style=solid color="#52514e" arrowhead=normal label="3"];
+  "agent:Agent" -> "capability:Endowment" [style=solid color="#52514e" arrowhead=normal label="10,582"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "ac_sim:(helpers)" [style=solid color="#52514e" arrowhead=normal label="207"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "ac_sim:classify_reply" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "ac_sim:feasible_residual_gains" [style=solid color="#52514e" arrowhead=normal label="15"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "ac_sim:stream_sha" [style=solid color="#52514e" arrowhead=normal label="3"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "agent:Agent" [style=solid color="#52514e" arrowhead=normal label="10,582"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "cycle:ac_sim:market_model+zi_traders:ZIMarketModel" [style=solid color="#52514e" arrowhead=normal label="3"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "decider:Decider" [style=solid color="#52514e" arrowhead=normal label="5,741 (1/2 runs)"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "decider:make" [style=solid color="#52514e" arrowhead=normal label="1 (1/2 runs)"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "model:RNGStream" [style=solid color="#52514e" arrowhead=normal label="1,554 (1/2 runs)"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "prompts:render" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "scheduler:RandomActivation" [style=solid color="#52514e" arrowhead=normal label="205"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "zi_traders:Market" [style=solid color="#52514e" arrowhead=normal label="271"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "zi_traders:MarketHandle" [style=solid color="#52514e" arrowhead=normal label="9,028"];
+  "cycle:ac_sim:Run+ac_sim:Trader" -> "zi_traders:ZITrader" [style=solid color="#52514e" arrowhead=normal label="600"];
+  "cycle:ac_sim:market_model+zi_traders:ZIMarketModel" -> "capability:Endowment" [style=solid color="#52514e" arrowhead=normal label="90"];
+  "cycle:ac_sim:market_model+zi_traders:ZIMarketModel" -> "harness:(helpers)" [style=solid color="#52514e" arrowhead=normal label="3"];
+  "cycle:ac_sim:market_model+zi_traders:ZIMarketModel" -> "zi_traders:(helpers)" [style=solid color="#52514e" arrowhead=normal label="3"];
+  "cycle:ac_sim:market_model+zi_traders:ZIMarketModel" -> "zi_traders:Market" [style=solid color="#52514e" arrowhead=normal label="3"];
+  "cycle:ac_sim:market_model+zi_traders:ZIMarketModel" -> "zi_traders:MarketHandle" [style=solid color="#52514e" arrowhead=normal label="90"];
+  "cycle:ac_sim:market_model+zi_traders:ZIMarketModel" -> "zi_traders:ZITrader" [style=solid color="#52514e" arrowhead=normal label="90"];
+  "cycle:manager:CapabilityManager+manager:ModelAccess" -> "caveat:CaveatSet" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "cycle:manager:CapabilityManager+manager:ModelAccess" -> "manager:Ask" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "cycle:manager:CapabilityManager+manager:ModelAccess" -> "test_ac_sim:MiddleBackend" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "decider:Decider" -> "__init__:(helpers)" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "decider:Decider" -> "decider:MediatedClient" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "decider:Decider" -> "decider:call_identity" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "decider:MediatedClient" -> "cycle:manager:CapabilityManager+manager:ModelAccess" [style=solid color="#52514e" arrowhead=normal label="2,841 (1/2 runs)"];
+  "decider:MediatedClient" -> "decider:(helpers)" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "decider:call_identity" -> "decider:MediatedClient" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "decider:call_identity" -> "decider:_live" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "decider:make" -> "decider:Decider" [style=solid color="#52514e" arrowhead=normal label="1 (1/2 runs)"];
+  "llm_choice:parse_index" -> "llm_choice:_strict_int" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "model:Model" -> "model:RNGStream" [style=solid color="#52514e" arrowhead=normal label="90"];
+  "prompts:render" -> "prompts:_amt" [style=solid color="#52514e" arrowhead=normal label="7,411 (1/2 runs)"];
+  "prompts:render" -> "prompts:_earn" [style=solid color="#52514e" arrowhead=normal label="7,411 (1/2 runs)"];
+  "prompts:render" -> "prompts:_words" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "test_ac_sim:MiddleBackend" -> "test_ac_sim:(helpers)" [style=solid color="#52514e" arrowhead=normal label="2,810 (1/2 runs)"];
+  "test_ac_sim:arm" -> "ac_sim:(helpers)" [style=solid color="#52514e" arrowhead=normal label="1 (1/2 runs)"];
+  "test_ac_sim:client" -> "decider:MediatedClient" [style=solid color="#52514e" arrowhead=normal label="1 (1/2 runs)"];
+  "zi_traders:MarketHandle" -> "zi_traders:Market" [style=solid color="#52514e" arrowhead=normal label="9,028"];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>calls</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>class (box)</TD></TR><TR><TD BGCOLOR='#fff3c4' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>cycle (box)</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>experiment (box)</TD></TR><TR><TD BGCOLOR='#fbe3e3' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>stub (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Traced against an offline export of the pinned harness 281a8de; citations use today's<BR ALIGN='LEFT'/>paths, which are byte-identical for the pinned files (git diff 281a8de..HEAD over them is<BR ALIGN='LEFT'/>empty).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Observed in 2 short runs (ZI-C and GD control runs, and a scripted-model run, at harness<BR ALIGN='LEFT'/>281a8de); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' =<BR ALIGN='LEFT'/>seen in only k runs.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Calls between methods of the same object are not drawn (63,871 calls; class pairs:<BR ALIGN='LEFT'/>ZIMarketModel→Model, ZITrader→Agent).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• 12 leaf helper functions (calling no other repository code) are folded into one<BR ALIGN='LEFT'/>'(helpers)' node per module.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Return values are not edges (they would form cycles); recursion and callbacks between<BR ALIGN='LEFT'/>classes are condensed into one double-outlined node.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Condensed: ac_sim:market_model ↔ zi_traders:ZIMarketModel; manager:CapabilityManager ↔<BR ALIGN='LEFT'/>manager:ModelAccess; ac_sim:Run ↔ ac_sim:Trader</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-EXP1-calls.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

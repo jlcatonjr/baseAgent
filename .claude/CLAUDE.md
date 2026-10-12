@@ -345,6 +345,28 @@ decides departures*.
   `Projects/AgenticCapital/integration/failure-explorer-2026-10-11/tests/explorer_e2e.mjs`. Never test from `file://`
   only: it hides HTTP failures such as a `/favicon.ico` 404.
 
+### Domain agents: `@abm-methodology-expert` and `@agent-computation-expert` (bespoke, read-only, not rostered; 2026-10-12)
+
+- **`@abm-methodology-expert`** audits models, experiments and the framework against the ABM error catalogue (v1.1: 71 errors)
+  (`Projects/ABMBestPracticesAudit/data/error-catalogue.json`) under its protocol (`AUDIT-PROTOCOL.md` there), advises
+  on model design (ODD, schedule, seeding, replications, sensitivity, validation target) and scopes claims to evidence.
+  **`@agent-computation-expert`** maps how frameworks (NetLogo, MASON, Mesa, Repast, Agents.jl, FLAME and peers) and
+  baseAgent's core, ports and Wasm guests realize schedules, spaces, randomness and identity, and advises on porting,
+  parity tiers, data structures and parallel execution.
+- Built from `Projects/ABMComputation/`, `Projects/ABMFrameworks/`, `Projects/ReproductionIntegration/` and
+  `Projects/SpecificABMModelResearchProjects/AxtellFirmModel/`. Long-form contracts:
+  `Projects/ABMComputation/agent-docs/abm-methodology-expert-agent.md` and `agent-computation-expert-agent.md`; the
+  runtime files' Invariant Core and Gates are copied verbatim from them.
+- **Read-only** (`tools: Read, Grep, Glob`), as `@data-exploration-expert`: they return probes, findings and edits as
+  change-proposals for `@orchestrator` to write or run. Only the Claude runtime files exist (`.claude/agents/`); there
+  is no copilot or Codex copy. Not in the `@orchestrator` roster: adoption is Jim's signed decision. The exposure rule
+  for Experiment 1 pilot data binds both (their gates M7 and C7).
+- **Routing (manual until adoption).** Send ABM design reviews, model and experiment audits, replication or validation
+  questions and claim scoping to `@abm-methodology-expert`. Send framework comparisons, port semantics and parity
+  tiers, scheduler, RNG and data-structure design, and parallel-execution questions to `@agent-computation-expert`.
+  They split the catalogue: methodology owns DOC, OUT, PAR, VER, VAL, LLM and the modelling side of AGT; computation
+  owns how code realizes SCH, RNG, NUM, SPC and SWE.
+
 ### mathAgents proof pipeline (`mathagents` module; gates live; researcher agents live on Copilot and Claude)
 
 - **What it is.** The mathAgents proof harness, installed from the private `mathagents` package (the `proofs`

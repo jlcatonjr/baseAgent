@@ -1,0 +1,309 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "A4-contracts-and-ports",
+ "title": "A4 · One contract, many implementations (curated)",
+ "level": "architecture",
+ "question": "Which implementations emit baseAgent's language-neutral trace, and how does the Python core relate to the WIT capability contract?",
+ "layout": {
+  "rankdir": "LR"
+ },
+ "clusters": [
+  {
+   "id": "contracts",
+   "label": "Contracts",
+   "fill": "#ecebf8"
+  },
+  {
+   "id": "impl",
+   "label": "Implementations",
+   "fill": "#fafaf8"
+  },
+  {
+   "id": "readers",
+   "label": "Readers",
+   "fill": "#fafaf8"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "wit",
+   "label": "WIT capability contract\nwit/baseagent-abm.wit",
+   "kind": "contract",
+   "evidence": [
+    {
+     "path": "wit/baseagent-abm.wit",
+     "lines": "1",
+     "expect": "the language-neutral ABM capability contract"
+    }
+   ],
+   "cluster": "contracts"
+  },
+  {
+   "id": "trace",
+   "label": "Trace schema\nbaseagent-trace/v1",
+   "kind": "contract",
+   "evidence": [
+    {
+     "path": "baseagent/trace.py",
+     "lines": "1",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "cluster": "contracts"
+  },
+  {
+   "id": "py",
+   "label": "Python reference\nbaseagent/ + models/",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "baseagent/trace.py",
+     "lines": "19",
+     "expect": "class Trace"
+    }
+   ],
+   "cluster": "impl"
+  },
+  {
+   "id": "c",
+   "label": "C port\nports/c",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "ports/c/core/ba_trace.c",
+     "lines": "205",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "cluster": "impl"
+  },
+  {
+   "id": "cpp",
+   "label": "C++ port\nports/cpp",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "ports/cpp/include/baseagent/trace.hpp",
+     "lines": "121",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "cluster": "impl"
+  },
+  {
+   "id": "rust",
+   "label": "Rust port\nports/rust",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "ports/rust/README.md",
+     "lines": "13",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "cluster": "impl"
+  },
+  {
+   "id": "julia",
+   "label": "Julia port\nports/julia",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "ports/julia/README.md",
+     "lines": "50",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "cluster": "impl"
+  },
+  {
+   "id": "endo",
+   "label": "Endo.js / SES port\nports/endojs",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "ports/endojs/core/trace.mjs",
+     "lines": "10",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "cluster": "impl"
+  },
+  {
+   "id": "wasm",
+   "label": "Wasm guests\nwasm/",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "wasm/README.md",
+     "lines": "50",
+     "expect": "world augmented-agent"
+    }
+   ],
+   "cluster": "impl"
+  },
+  {
+   "id": "viewer",
+   "label": "D3 viewer\nviz/index.html",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "viz/trace-schema.md",
+     "lines": "4",
+     "expect": "The D3 template (`viz/index.html`)"
+    }
+   ],
+   "cluster": "readers"
+  },
+  {
+   "id": "checks",
+   "label": "Trace check runner\nbaseagent.checks.trace",
+   "kind": "module",
+   "evidence": [
+    {
+     "path": "baseagent/checks/trace.py",
+     "lines": "1",
+     "expect": "python -m baseagent.checks.trace"
+    }
+   ],
+   "cluster": "readers"
+  }
+ ],
+ "edges": [
+  {
+   "from": "py",
+   "to": "trace",
+   "rel": "implements",
+   "evidence": [
+    {
+     "path": "baseagent/trace.py",
+     "lines": "83",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "label": "emits"
+  },
+  {
+   "from": "c",
+   "to": "trace",
+   "rel": "implements",
+   "evidence": [
+    {
+     "path": "ports/c/core/ba_trace.c",
+     "lines": "205",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "label": "emits"
+  },
+  {
+   "from": "cpp",
+   "to": "trace",
+   "rel": "implements",
+   "evidence": [
+    {
+     "path": "ports/cpp/include/baseagent/trace.hpp",
+     "lines": "121",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "label": "emits"
+  },
+  {
+   "from": "rust",
+   "to": "trace",
+   "rel": "implements",
+   "evidence": [
+    {
+     "path": "ports/rust/README.md",
+     "lines": "34",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "label": "emits"
+  },
+  {
+   "from": "julia",
+   "to": "trace",
+   "rel": "implements",
+   "evidence": [
+    {
+     "path": "ports/julia/README.md",
+     "lines": "50",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "label": "emits"
+  },
+  {
+   "from": "endo",
+   "to": "trace",
+   "rel": "implements",
+   "evidence": [
+    {
+     "path": "ports/endojs/core/trace.mjs",
+     "lines": "10",
+     "expect": "baseagent-trace/v1"
+    }
+   ],
+   "label": "emits"
+  },
+  {
+   "from": "py",
+   "to": "wit",
+   "rel": "implements",
+   "evidence": [
+    {
+     "path": "wit/baseagent-abm.wit",
+     "lines": "49",
+     "expect": "interface market"
+    }
+   ],
+   "label": "same capabilities;\nsignatures diverge"
+  },
+  {
+   "from": "wasm",
+   "to": "wit",
+   "rel": "implements",
+   "evidence": [
+    {
+     "path": "wasm/README.md",
+     "lines": "50",
+     "expect": "world augmented-agent"
+    }
+   ],
+   "label": "binds the augmented-agent world"
+  },
+  {
+   "from": "trace",
+   "to": "viewer",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "viz/trace-schema.md",
+     "lines": "4",
+     "expect": "renders *any* conforming trace"
+    }
+   ]
+  },
+  {
+   "from": "trace",
+   "to": "checks",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "baseagent/checks/trace.py",
+     "lines": "1",
+     "expect": "check a `baseagent-trace/v1` file"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ },
+ "notes": [
+  "The Python core realizes the WIT capabilities' semantics but not their signatures: WIT's locale offers a census and WIT's market posts f64 prices and returns nothing, while Python's LocaleView returns neighbour objects and post_bid returns the execution price."
+ ]
+}

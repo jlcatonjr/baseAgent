@@ -1,0 +1,156 @@
+{
+ "schema": "integration-pathway/v1",
+ "routes": [
+  {
+   "id": "A",
+   "title": "Route A: replicate or extend Experiment 1",
+   "what": "Use `ZIMarketModel` and Experiment 1's driver (`sim/ac_sim.py`) at the pinned tag harness-a12-v5. This is the published model, with its workarounds; it is the right route for replication and for new arms of the same study."
+  },
+  {
+   "id": "B",
+   "title": "Route B: a new double-auction design",
+   "what": "Start from `models/cda` (`CDAMarketModel`), which takes schedules, institutions and strategies as arguments and grants information as capabilities. Note that it implements Kevin's earlier (v8) semantics, is outside the stable API, and is not the published model until it is re-synced with v15 (G-07)."
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "title": "Get and pin baseAgent",
+   "api": "`pip install -e .` from a checkout (Python ≥ 3.11); record the commit or tag your results depend on.",
+   "documented": "partial: `STABILITY.md` covers versions and the stable API; the root README has no install section",
+   "experiment1": "A nested clone at `experiment1/baseAgent`, detached at `harness-a12-v5`, with 41 files hashed into the code identity.",
+   "advice": "Pin a tag and hash what you depend on; prefer an installed package over a nested clone.",
+   "components": [
+    "C-12"
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Build the world: a model that owns the institution",
+   "api": "Subclass `Model`; own the market object; take the schedule as a parameter.",
+   "documented": "yes: `docs/baseAgentForBeginners/for-developers/part-ii-the-base.md`",
+   "experiment1": "Re-ran `ZIMarketModel`'s constructor with a replaced `make_schedule` global.",
+   "advice": "Route A: keep the constructor workaround, which runs the pinned code unchanged. Route B: `CDAMarketModel` takes the schedule and institution as arguments.",
+   "components": [
+    "C-03",
+    "C-16"
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Make every trader a plain agent with a minimal endowment",
+   "api": "`Endowment(market=MarketHandle(market, trader), rng=model.rng_substream(aid))`.",
+   "documented": "yes: the base agent guide and the `zi_traders.py` header",
+   "experiment1": "Exactly this, done by the harness: one market handle and one private RNG per trader.",
+   "advice": "Use as is; it is baseAgent's core contribution and needs no adaptation.",
+   "components": [
+    "C-01",
+    "C-02"
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Write strategies as `step()` rules",
+   "api": "Subclass the trader and implement `step()`, drawing only from `cap('rng')` and acting only through `cap('market')`.",
+   "documented": "partial: concepts and examples, no step-by-step guide",
+   "experiment1": "Swapped each trader's class for one whose `step()` calls the experiment's strategies (ZI-C, ZI-U, TAKE, ZIP, GD).",
+   "advice": "Route A: Experiment 1's strategies, as specified and tested there. Route B: `models/cda`'s `make_strategy` hook.",
+   "components": [
+    "C-04",
+    "C-19"
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Run periods with explicit rules",
+   "api": "`model.run(n)`, or the institution's period loop; state the stop rule and when fills settle.",
+   "documented": "partial: `Model.run` is documented; period semantics are in model docstrings",
+   "experiment1": "Its own period driver, with seven departures from `run_period` (C-06): a 20-turn cap, a capacity stop, settlement at period end, order expiry, a recorded stop cause, per-submission checks, no LLM tally.",
+   "advice": "Route A: reuse the driver at the pin; it is written against `ZIMarketModel`'s internals and will not fit `CDAMarketModel` as is. Route B: `CDAMarketModel`'s own period loop. Either way, state the stop rule and when fills settle.",
+   "components": [
+    "C-05",
+    "C-06",
+    "C-07",
+    "C-20"
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Grant the LLM as a capability",
+   "api": "`CapabilityManager(backend).grant(aid, budget=...)` → `Endowment.augmented(model=handle)`.",
+   "documented": "yes: `augment/README.md` and `STABILITY.md` (public)",
+   "experiment1": "Granted per trader through `CapabilityManager`, but held by the run's client in the production layer, not in the endowment.",
+   "advice": "Put the handle in the endowment, as `LLMTrader` does; use budget and caveats where the design needs them.",
+   "components": [
+    "C-08"
+   ]
+  },
+  {
+   "n": 7,
+   "title": "Ask for a choice and handle failure honestly",
+   "api": "`augment.llm_choice` (choose an index or a bounded value; strict parsers).",
+   "documented": "partial: in the README, not in `augment.__all__`, so not stable API",
+   "experiment1": "Strict parsers only; an unusable reply is a recorded no-quote, never a substituted default.",
+   "advice": "Decide between substitution and no-quote before collecting data, and label every outcome.",
+   "components": [
+    "C-09"
+   ]
+  },
+  {
+   "n": 8,
+   "title": "Seal the model calls and record provenance",
+   "api": "`augment.backends.openrouter` sealed profiles; the uniformity manifest; per-call `Reply.meta`.",
+   "documented": "no: outside the stable API; documented in docstrings and plan files",
+   "experiment1": "Used fully: frozen profiles, pinned providers, per-call seeds, a manifest check, and per-call meta in the journal.",
+   "advice": "Follow Experiment 1's recipe; this is the part most worth turning into documented API.",
+   "components": [
+    "C-10"
+   ]
+  },
+  {
+   "n": 9,
+   "title": "Journal paid runs and cap their cost",
+   "api": "`experiments/agenticcapital_production` (Decider, journal, call log, conformance).",
+   "documented": "no: in the repository, not packaged or documented as API",
+   "experiment1": "The production layer, moved into baseAgent from Kevin's code.",
+   "advice": "Reuse it as a library, credited to Kevin; it needs a README and an entry in `STABILITY.md`.",
+   "components": [
+    "C-11"
+   ]
+  },
+  {
+   "n": 10,
+   "title": "Plan seeds, replications and controls",
+   "api": "`Model(seed=...)`; per-agent substreams; comparator arms.",
+   "documented": "partial: no batch runner is documented",
+   "experiment1": "Seed blocks in the configuration, power-planned run counts, 1,000-run comparators, and a frozen analysis.",
+   "advice": "Experiment 1's design is the model to follow; the ABM best-practices audit of the same date lists the checks it passes.",
+   "components": [
+    "C-02",
+    "C-14"
+   ]
+  },
+  {
+   "n": 11,
+   "title": "Record runs so others can replay them",
+   "api": "`baseagent-trace/v1` for viewing; an event stream for replay.",
+   "documented": "yes for the trace format; no for an experiment journal",
+   "experiment1": "Its own event stream with a stream hash and a replay mode; no `baseagent-trace/v1`.",
+   "advice": "Emit both: the event stream for replay and a `baseagent-trace/v1` view for the shared viewer.",
+   "components": [
+    "C-13"
+   ]
+  },
+  {
+   "n": 12,
+   "title": "Confine only when the LLM can act beyond a menu",
+   "api": "`sandbox/`, the Goose harness, WASM guests.",
+   "documented": "yes: architecture documents; operator steps",
+   "experiment1": "Not used: the LLM picks from a computed menu and holds no tools.",
+   "advice": "State the threat model; confinement matters when agents get tools or code.",
+   "components": [
+    "C-15"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "PYTHONHASHSEED": null,
+ "errors": [
+  "E-SCH-03",
+  "E-AGT-03",
+  "E-SPC-04",
+  "E-VER-02"
+ ],
+ "hand_tick_matches_model_step": true,
+ "probe": "sugarscape_death_conservation",
+ "python": "3.14.6",
+ "single_good_counters": {
+  "blocked_by_dead": 773,
+  "blocked_dead_richer_than_choice": 0,
+  "harvest_calls": 198067,
+  "moves": 190487,
+  "zombie_actions": 0
+ },
+ "single_good_seeds_0_4_150_ticks": [
+  {
+   "final_population": 243,
+   "ledger_violations": [],
+   "n_ledger_violations": 0,
+   "seed": 0,
+   "state_violation_ticks": []
+  },
+  {
+   "final_population": 244,
+   "ledger_violations": [],
+   "n_ledger_violations": 0,
+   "seed": 1,
+   "state_violation_ticks": []
+  },
+  {
+   "final_population": 243,
+   "ledger_violations": [],
+   "n_ledger_violations": 0,
+   "seed": 2,
+   "state_violation_ticks": []
+  },
+  {
+   "final_population": 249,
+   "ledger_violations": [],
+   "n_ledger_violations": 0,
+   "seed": 3,
+   "state_violation_ticks": []
+  },
+  {
+   "final_population": 254,
+   "ledger_violations": [],
+   "n_ledger_violations": 0,
+   "seed": 4,
+   "state_violation_ticks": []
+  }
+ ],
+ "target": "model-sugarscape",
+ "two_good_reproduction_seeds_0_2_80_ticks": [
+  {
+   "births": 12053,
+   "final_population": 1890,
+   "max_abs_goods_ledger_error": 1.2732925824820995e-11,
+   "newborns": 12053,
+   "newborns_activated_in_birth_tick": 0,
+   "seed": 0
+  },
+  {
+   "births": 8433,
+   "final_population": 1821,
+   "max_abs_goods_ledger_error": 3.183231456205249e-12,
+   "newborns": 8433,
+   "newborns_activated_in_birth_tick": 0,
+   "seed": 1
+  },
+  {
+   "births": 6320,
+   "final_population": 1814,
+   "max_abs_goods_ledger_error": 4.092726157978177e-12,
+   "newborns": 6320,
+   "newborns_activated_in_birth_tick": 0,
+   "seed": 2
+  }
+ ],
+ "two_good_trade_checks": {
+  "dead_partner_trades": 0,
+  "max_abs_trade_imbalance": 1.1368683772161603e-13,
+  "pairs": 243661
+ }
+}

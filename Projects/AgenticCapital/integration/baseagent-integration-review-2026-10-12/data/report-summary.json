@@ -1,0 +1,17 @@
+{
+ "depth_counts": {
+  "Native": 5,
+  "Adapted": 5,
+  "Parallel": 6,
+  "Not used": 3,
+  "Hosted": 1
+ },
+ "components": 20,
+ "baseagent_components": 19,
+ "gaps": 10,
+ "pathway_steps": 12,
+ "trace_runs": [
+  "control",
+  "llm_stub"
+ ]
+}

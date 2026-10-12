@@ -1,0 +1,404 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "A3-authority-flow",
+ "title": "A3 · Where an agent's authority comes from (curated)",
+ "level": "architecture",
+ "question": "Who creates each capability an agent can hold, and where is it held? Authority flows toward the agent.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "core",
+   "label": "baseAgent core",
+   "fill": "#e9f5e9"
+  },
+  {
+   "id": "augment",
+   "label": "baseAgent augmentation (only for LLM-augmented agents)",
+   "fill": "#eef4fc"
+  },
+  {
+   "id": "inst",
+   "label": "An institution a model owns (example: the ZI double auction)",
+   "fill": "#fdf8ec"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "model",
+   "label": "Model\n(the authority root)",
+   "kind": "root",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "40",
+     "expect": "class Model"
+    }
+   ],
+   "cluster": "core"
+  },
+  {
+   "id": "grid",
+   "label": "Grid\n(owned by the model)",
+   "kind": "institution",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "15",
+     "expect": "class Grid"
+    }
+   ],
+   "cluster": "core"
+  },
+  {
+   "id": "locale",
+   "label": "LocaleView\n(neighbourhood + move;\nmodels wrap it, e.g. Schelling's census)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "77",
+     "expect": "class LocaleView(Capability)"
+    }
+   ],
+   "cluster": "core"
+  },
+  {
+   "id": "rng",
+   "label": "RNGStream\n(private random stream)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "18",
+     "expect": "class RNGStream(Capability)"
+    }
+   ],
+   "cluster": "core"
+  },
+  {
+   "id": "endow",
+   "label": "Endowment\n(the agent's whole authority)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/capability.py",
+     "lines": "34",
+     "expect": "class Endowment"
+    }
+   ],
+   "cluster": "core"
+  },
+  {
+   "id": "agent",
+   "label": "Agent\n(reaches the world only via cap(name))",
+   "kind": "agent",
+   "evidence": [
+    {
+     "path": "baseagent/agent.py",
+     "lines": "28",
+     "expect": "def cap"
+    }
+   ],
+   "cluster": "core"
+  },
+  {
+   "id": "market",
+   "label": "Market\n(order book)",
+   "kind": "institution",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "55",
+     "expect": "class Market"
+    }
+   ],
+   "cluster": "inst"
+  },
+  {
+   "id": "handle",
+   "label": "MarketHandle\n(bound to one trader)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "126",
+     "expect": "class MarketHandle(Capability)"
+    }
+   ],
+   "cluster": "inst"
+  },
+  {
+   "id": "backend",
+   "label": "ModelBackend (the LLM)\nnever placed in an endowment",
+   "kind": "external",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "90",
+     "expect": "class ModelBackend(Protocol)"
+    }
+   ],
+   "cluster": "augment"
+  },
+  {
+   "id": "mgr",
+   "label": "CapabilityManager\n(revocation, budget, caveats, accounting)",
+   "kind": "class",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "161",
+     "expect": "class CapabilityManager"
+    }
+   ],
+   "cluster": "augment"
+  },
+  {
+   "id": "caveat",
+   "label": "CaveatSet\n(attenuation as data)",
+   "kind": "class",
+   "evidence": [
+    {
+     "path": "augment/caveat.py",
+     "lines": "135",
+     "expect": "class CaveatSet"
+    }
+   ],
+   "cluster": "augment"
+  },
+  {
+   "id": "access",
+   "label": "ModelAccess\n(one agent's handle; holds the manager,\nnot the backend)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "111",
+     "expect": "\"_manager\", \"_agent_id\""
+    }
+   ],
+   "cluster": "augment"
+  }
+ ],
+ "edges": [
+  {
+   "from": "model",
+   "to": "grid",
+   "rel": "owns",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "16",
+     "expect": "Owned by the model"
+    }
+   ]
+  },
+  {
+   "from": "grid",
+   "to": "locale",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/space.py",
+     "lines": "72",
+     "expect": "def locale_for"
+    }
+   ]
+  },
+  {
+   "from": "model",
+   "to": "rng",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65",
+     "expect": "def rng_substream"
+    }
+   ]
+  },
+  {
+   "from": "model",
+   "to": "market",
+   "rel": "owns",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "344",
+     "expect": "self.market = Market(ceiling=ceiling)"
+    }
+   ]
+  },
+  {
+   "from": "model",
+   "to": "handle",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "391",
+     "expect": "market=MarketHandle(self.market, trader)"
+    }
+   ]
+  },
+  {
+   "from": "market",
+   "to": "handle",
+   "rel": "wraps",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "137-139",
+     "expect": "self._market = market"
+    }
+   ]
+  },
+  {
+   "from": "model",
+   "to": "mgr",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "358",
+     "expect": "self._manager = CapabilityManager(backend)"
+    }
+   ],
+   "label": "creates; injects the backend"
+  },
+  {
+   "from": "backend",
+   "to": "mgr",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "168",
+     "expect": "\"_backend\""
+    }
+   ],
+   "label": "held by the manager"
+  },
+  {
+   "from": "mgr",
+   "to": "access",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "190",
+     "expect": "def grant"
+    }
+   ]
+  },
+  {
+   "from": "caveat",
+   "to": "access",
+   "rel": "carries",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "118",
+     "expect": "self._caveats = caveats"
+    }
+   ]
+  },
+  {
+   "from": "caveat",
+   "to": "mgr",
+   "rel": "evaluates",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "276",
+     "expect": "decision = caveats.evaluate(facts)"
+    }
+   ],
+   "label": "on every call"
+  },
+  {
+   "from": "locale",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "models/schelling.py",
+     "lines": "333",
+     "expect": "census=NeighbourCensus(locale"
+    }
+   ],
+   "label": "wrapped (Schelling)"
+  },
+  {
+   "from": "rng",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "392",
+     "expect": "rng=self.rng_substream(aid)"
+    }
+   ]
+  },
+  {
+   "from": "handle",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "396",
+     "expect": "trader.endowment = Endowment(**caps)"
+    }
+   ]
+  },
+  {
+   "from": "access",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "395",
+     "expect": "caps[\"model\"] = self._manager.grant"
+    }
+   ],
+   "label": "LLM traders only"
+  },
+  {
+   "from": "model",
+   "to": "endow",
+   "rel": "grants",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "60",
+     "expect": "def endow"
+    }
+   ]
+  },
+  {
+   "from": "endow",
+   "to": "agent",
+   "rel": "grants",
+   "evidence": [
+    {
+     "path": "baseagent/agent.py",
+     "lines": "26",
+     "expect": "self.endowment = endowment"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ },
+ "notes": [
+  "Python enforces none of this at run time: it is the design's discipline (STABILITY.md), and code can hold extra references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:375).",
+  "A3 shows the framework's design. How Experiment 1 departs from it is in I1 and M-EXP1-period."
+ ]
+}

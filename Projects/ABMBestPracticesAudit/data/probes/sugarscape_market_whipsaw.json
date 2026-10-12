@@ -1,0 +1,37 @@
+{
+ "PYTHONHASHSEED": null,
+ "errors": [
+  "E-SCH-05",
+  "E-DOC-02",
+  "E-VER-01",
+  "E-PAR-03"
+ ],
+ "probe": "sugarscape_market_whipsaw",
+ "python": "3.14.6",
+ "reimplementation_matches_model": true,
+ "results": {
+  "exchange_optimizers": {
+   "median_reversals": 47.0,
+   "median_units": 50.0,
+   "share_hitting_cap_50": 0.9702556538839725,
+   "share_net_sugar_change_le_1_unit": 0.30162241887905605,
+   "share_with_ge_10_reversals": 0.994346116027532,
+   "trading_pairs": 4068
+  },
+  "ga_basic": {
+   "median_reversals": 41,
+   "median_units": 50,
+   "share_hitting_cap_50": 0.5041736227045075,
+   "share_net_sugar_change_le_1_unit": 0.508996475607494,
+   "share_with_ge_10_reversals": 0.5963643108885179,
+   "trading_pairs": 5391
+  }
+ },
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "target": "model-sugarscape",
+ "ticks": 30
+}

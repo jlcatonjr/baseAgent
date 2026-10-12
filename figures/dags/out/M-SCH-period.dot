@@ -1,0 +1,28 @@
+digraph "M-SCH-period" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-SCH-period · One Schelling tick (curated)\nWhat happens, in order, in one tick? Arrow = then." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="SchellingModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "order" [label="RandomActivation: each agent in a\nfresh random order" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:27"];
+    "rec" [label="once per tick, after every agent:\nModel._record() (segregation, unhappy)" shape=cylinder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:88"];
+  }
+  subgraph "cluster_agent" { label="Each agent's step()" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "happy" [label="happy()? share of like neighbours\n≥ threshold (via the census capability)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:158"];
+    "empt" [label="census.empty_cells()" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:179"];
+    "pick" [label="pick a target with cap('rng')\n(or the LLM tier)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:182"];
+    "move" [label="census.move_to(target)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:187"];
+    "next" [label="next agent; after the last:" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:23"];
+  }
+  "order" -> "happy" [style=solid color="#0b0b0b" arrowhead=normal];
+  "happy" -> "empt" [style=solid color="#0b0b0b" arrowhead=normal label="unhappy"];
+  "happy" -> "next" [style=solid color="#0b0b0b" arrowhead=normal label="happy"];
+  "empt" -> "pick" [style=solid color="#0b0b0b" arrowhead=normal label="some empty"];
+  "empt" -> "next" [style=solid color="#0b0b0b" arrowhead=normal label="none"];
+  "pick" -> "move" [style=solid color="#0b0b0b" arrowhead=normal];
+  "move" -> "next" [style=solid color="#0b0b0b" arrowhead=normal];
+  "next" -> "rec" [style=solid color="#0b0b0b" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b0b0b'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>then</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>data (cylinder)</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>decision (diamond)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted<BR ALIGN='LEFT'/>in node labels, not as back edges.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-SCH-period.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

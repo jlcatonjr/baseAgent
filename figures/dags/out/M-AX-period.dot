@@ -1,0 +1,26 @@
+digraph "M-AX-period" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-AX-period · One Axtell reporting period (curated)\nWhat happens, in order, in AxtellModel.run_period? Arrow = then." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="AxtellModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "pick" [label="draw one agent uniformly, with replacement\n(repeats `activations` times)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:509"];
+    "ext" [label="_apply_extensions (inert unless switched on)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:495"];
+  }
+  subgraph "cluster_agent" { label="The activated agent's step()" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "cands" [label="list candidate firms via cap('firm')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:311"];
+    "cond" [label="view.conditions(firm): others' effort, size" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:312"];
+    "opt" [label="optimal effort and utility per candidate" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:313"];
+    "tie" [label="break utility ties with cap('rng')" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:318"];
+    "commit" [label="view.commit(firm, effort)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:329"];
+  }
+  "pick" -> "cands" [style=solid color="#0b0b0b" arrowhead=normal];
+  "cands" -> "cond" [style=solid color="#0b0b0b" arrowhead=normal];
+  "cond" -> "opt" [style=solid color="#0b0b0b" arrowhead=normal];
+  "opt" -> "tie" [style=solid color="#0b0b0b" arrowhead=normal];
+  "tie" -> "commit" [style=solid color="#0b0b0b" arrowhead=normal];
+  "commit" -> "ext" [style=solid color="#0b0b0b" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b0b0b'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>then</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>decision (diamond)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted<BR ALIGN='LEFT'/>in node labels, not as back edges.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-AX-period.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

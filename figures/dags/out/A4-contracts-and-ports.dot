@@ -1,0 +1,36 @@
+digraph "A4-contracts-and-ports" {
+  graph [rankdir=LR labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="A4 · One contract, many implementations (curated)\nWhich implementations emit baseAgent's language-neutral trace, and how does the Python core relate to the WIT\ncapability contract?" newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_contracts" { label="Contracts" style="rounded,filled" fillcolor="#ecebf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "wit" [label="WIT capability contract\nwit/baseagent-abm.wit" shape=component style="filled" fillcolor="#ecebf8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="wit/baseagent-abm.wit:1"];
+    "trace" [label="Trace schema\nbaseagent-trace/v1" shape=component style="filled" fillcolor="#ecebf8" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/trace.py:1"];
+  }
+  subgraph "cluster_impl" { label="Implementations" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "py" [label="Python reference\nbaseagent/ + models/" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/trace.py:19"];
+    "c" [label="C port\nports/c" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="ports/c/core/ba_trace.c:205"];
+    "cpp" [label="C++ port\nports/cpp" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="ports/cpp/include/baseagent/trace.hpp:121"];
+    "rust" [label="Rust port\nports/rust" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="ports/rust/README.md:13"];
+    "julia" [label="Julia port\nports/julia" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="ports/julia/README.md:50"];
+    "endo" [label="Endo.js / SES port\nports/endojs" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="ports/endojs/core/trace.mjs:10"];
+    "wasm" [label="Wasm guests\nwasm/" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="wasm/README.md:50"];
+  }
+  subgraph "cluster_readers" { label="Readers" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "viewer" [label="D3 viewer\nviz/index.html" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="viz/trace-schema.md:4"];
+    "checks" [label="Trace check runner\nbaseagent.checks.trace" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/trace.py:1"];
+  }
+  "py" -> "trace" [style=dashed color="#4a3aa7" arrowhead=empty label="emits"];
+  "c" -> "trace" [style=dashed color="#4a3aa7" arrowhead=empty label="emits"];
+  "cpp" -> "trace" [style=dashed color="#4a3aa7" arrowhead=empty label="emits"];
+  "rust" -> "trace" [style=dashed color="#4a3aa7" arrowhead=empty label="emits"];
+  "julia" -> "trace" [style=dashed color="#4a3aa7" arrowhead=empty label="emits"];
+  "endo" -> "trace" [style=dashed color="#4a3aa7" arrowhead=empty label="emits"];
+  "py" -> "wit" [style=dashed color="#4a3aa7" arrowhead=empty label="same capabilities;\nsignatures diverge"];
+  "wasm" -> "wit" [style=dashed color="#4a3aa7" arrowhead=empty label="binds the augmented-agent world"];
+  "trace" -> "viewer" [style=solid color="#0b6e4f" arrowhead=normal];
+  "trace" -> "checks" [style=solid color="#0b6e4f" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b6e4f'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>feeds</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#4a3aa7'>- - -&#9654;</FONT></TD><TD ALIGN='LEFT'>implements</TD></TR><TR><TD BGCOLOR='#ecebf8' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>contract (component)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>module (note)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• The Python core realizes the WIT capabilities' semantics but not their signatures: WIT's<BR ALIGN='LEFT'/>locale offers a census and WIT's market posts f64 prices and returns nothing, while<BR ALIGN='LEFT'/>Python's LocaleView returns neighbour objects and post_bid returns the execution price.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: A4-contracts-and-ports.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

@@ -1,0 +1,18 @@
+{
+ "radius_override": {
+  "minted_radius": 1,
+  "neighbours_default": 0,
+  "neighbours_radius_100": 5,
+  "empty_cells_radius_100": 394,
+  "occupant_far_still_refused": true
+ },
+ "model_add_accepts_duplicate_aid": [
+  7,
+  7
+ ],
+ "manager_duplicate_aid": {
+  "remaining_after_one_call_on_first_handle": 0,
+  "note": "second grant to the same agent_id overwrote the first handle's budget; both handles share one ledger",
+  "revoking_one_revokes_both": true
+ }
+}

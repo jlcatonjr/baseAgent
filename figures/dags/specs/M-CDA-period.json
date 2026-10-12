@@ -1,0 +1,215 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-CDA-period",
+ "title": "M-CDA-period · One period of the CDA package (curated)",
+ "level": "model",
+ "question": "How does CDAMarketModel.run_period dispatch on the institution, and what does it record? Arrow = then.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "model",
+   "label": "CDAMarketModel (models/cda/model.py)",
+   "fill": "#fdf8ec"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "start",
+   "label": "period += 1",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "229",
+     "expect": "self.period += 1"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "inst",
+   "label": "which institution?",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "231",
+     "expect": "if self.institution == \"harness\":"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "harness",
+   "label": "harness: ZIMarketModel.run_period,\nstep for step",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "252",
+     "expect": "def _period_harness"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "kevin",
+   "label": "kevin_cda: Kevin's driver semantics (v8)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "234",
+     "expect": "prices, stop, ticks = self._period_kevin()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "call",
+   "label": "call: a uniform-price call market",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "236",
+     "expect": "prices, stop, ticks = self._period_call()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "wealth",
+   "label": "add each trader's surplus to its wealth",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "239",
+     "expect": "self.wealth[a.aid] += a.surplus"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "rec",
+   "label": "record: trades, gains, efficiency,\nstop cause, late bookings",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "241",
+     "expect": "self.period_records.append(dict("
+    }
+   ],
+   "cluster": "model"
+  }
+ ],
+ "edges": [
+  {
+   "from": "start",
+   "to": "inst",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "231",
+     "expect": "if self.institution == \"harness\":"
+    }
+   ]
+  },
+  {
+   "from": "inst",
+   "to": "harness",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "232",
+     "expect": "prices, stop, ticks = self._period_harness()"
+    }
+   ],
+   "label": "harness"
+  },
+  {
+   "from": "inst",
+   "to": "kevin",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "233",
+     "expect": "elif self.institution == \"kevin_cda\":"
+    }
+   ],
+   "label": "kevin_cda"
+  },
+  {
+   "from": "inst",
+   "to": "call",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "235-236",
+     "expect": "prices, stop, ticks = self._period_call()"
+    }
+   ],
+   "label": "call"
+  },
+  {
+   "from": "harness",
+   "to": "wealth",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "237",
+     "expect": "gains = sum(a.surplus for a in self.agents)"
+    }
+   ]
+  },
+  {
+   "from": "kevin",
+   "to": "wealth",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "237",
+     "expect": "gains = sum(a.surplus for a in self.agents)"
+    }
+   ]
+  },
+  {
+   "from": "call",
+   "to": "wealth",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "237",
+     "expect": "gains = sum(a.surplus for a in self.agents)"
+    }
+   ]
+  },
+  {
+   "from": "wealth",
+   "to": "rec",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "241",
+     "expect": "self.period_records.append(dict("
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ }
+}

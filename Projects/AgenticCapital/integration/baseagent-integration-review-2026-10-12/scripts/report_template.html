@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{SUBTITLE}}">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fcfcfb; --surface: #ffffff; --surface-2: #f4f3f0; --border: #dddcd7;
+  --text: #0b0b0b; --text-2: #52514e; --muted: #6b6a66; --link: #1c5cab;
+  --d3: #256abf; --d3-t: #ffffff; --d2: #86b6ef; --d2-t: #0b0b0b; --d1: #e7eef8; --d1-b: #3f7fcf; --d1-t: #0b0b0b;
+  --d0: transparent; --d0-b: #8a8984; --d0-t: #52514e; --exp: #f4f3f0; --exp-b: #8a8984;
+  --hi: #b42323; --med: #8a5a00; --lo: #52514e;
+  --w-exp: #52514e; --w-base: #1c5cab; --w-prod: #6b3fa0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141413; --surface: #1a1a19; --surface-2: #242422; --border: #3a3a37;
+    --text: #ffffff; --text-2: #c3c2b7; --muted: #a3a29a; --link: #86b6ef;
+    --d3: #6da7ec; --d3-t: #0b0b0b; --d2: #1c5cab; --d2-t: #ffffff; --d1: #1f2733; --d1-b: #5598e7; --d1-t: #ffffff;
+    --d0: transparent; --d0-b: #8a8984; --d0-t: #c3c2b7; --exp: #242422; --exp-b: #8a8984;
+    --hi: #ff8a8a; --med: #f5c04a; --lo: #c3c2b7;
+    --w-exp: #c3c2b7; --w-base: #86b6ef; --w-prod: #c6a8f0;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141413; --surface: #1a1a19; --surface-2: #242422; --border: #3a3a37;
+  --text: #ffffff; --text-2: #c3c2b7; --muted: #a3a29a; --link: #86b6ef;
+  --d3: #6da7ec; --d3-t: #0b0b0b; --d2: #1c5cab; --d2-t: #ffffff; --d1: #1f2733; --d1-b: #5598e7; --d1-t: #ffffff;
+  --d0: transparent; --d0-b: #8a8984; --d0-t: #c3c2b7; --exp: #242422; --exp-b: #8a8984;
+  --hi: #ff8a8a; --med: #f5c04a; --lo: #c3c2b7;
+  --w-exp: #c3c2b7; --w-base: #86b6ef; --w-prod: #c6a8f0;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--link); }
+main p, main li, main dd, main td { overflow-wrap: anywhere; }
+code { font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); padding: 0 .25em; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 64px; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 10; background: var(--surface); color: var(--link); padding: 6px 10px; border: 2px solid var(--link); border-radius: 6px; }
+.skip:focus { left: 16px; }
+header.top { padding: 32px 0 8px; border-bottom: 1px solid var(--border); }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+#summary h2 { border-top: none; margin-top: 24px; padding-top: 0; }
+h3 { font-size: 1.1rem; margin: 20px 0 8px; }
+.sub { color: var(--text-2); margin: 0 0 8px; }
+.status { font-size: .92rem; color: var(--text-2); background: var(--surface-2); border-left: 4px solid var(--border); padding: 8px 12px; border-radius: 4px; }
+nav.toc { font-size: .92rem; margin: 16px 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.small { color: var(--text-2); font-size: .88rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; margin: 20px 0; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.tile .n { font-size: 1.8rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: .82rem; font-weight: 650; white-space: nowrap; border: 1.5px solid transparent; }
+.d-native { background: var(--d3); color: var(--d3-t); }
+.d-adapted { background: var(--d2); color: var(--d2-t); border-color: var(--d3); }
+.d-hosted { background: var(--exp); color: var(--text); border: 1.5px solid var(--exp-b); }
+.d-parallel { background: var(--d1); color: var(--d1-t); border-color: var(--d1-b); }
+.d-unused { background: var(--d0); color: var(--d0-t); border: 1.5px dashed var(--d0-b); }
+dl.scale { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; }
+dl.scale dt, dl.scale dd { margin: 0; }
+.note { background: var(--surface-2); border-radius: 6px; padding: 8px 12px; font-size: .92rem; color: var(--text-2); }
+svg.map { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.m-band { font: 600 13px system-ui, sans-serif; fill: var(--text-2); }
+.m-lab { font: 600 12px system-ui, sans-serif; } .m-sub { font: 11px system-ui, sans-serif; }
+.m-native { fill: var(--d3); } .m-native-t { fill: var(--d3-t); }
+.m-adapted { fill: var(--d2); stroke: var(--d3); stroke-width: 1.5; }
+.m-hosted { fill: var(--exp); stroke: var(--exp-b); stroke-width: 1.5; } .m-hosted-t { fill: var(--text); } .m-adapted-t { fill: var(--d2-t); }
+.m-parallel { fill: var(--d1); stroke: var(--d1-b); stroke-width: 1.5; } .m-parallel-t { fill: var(--d1-t); }
+.m-unused { fill: var(--surface); stroke: var(--d0-b); stroke-width: 1.5; } .m-unused-t { fill: var(--d0-t); }
+.m-exp { fill: var(--exp); stroke: var(--exp-b); stroke-width: 1; } .m-exp-t { fill: var(--text); }
+svg.map a:focus-visible rect, svg.map a:hover rect { stroke: var(--text); stroke-width: 4; }
+svg.map a:focus { outline: none; }
+.mapwrap { overflow-x: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+.deliberate { font-size: .88rem; border-left: 3px solid var(--d1-b); padding-left: 8px; color: var(--text-2); }
+table.matrix tr:target td { background: var(--surface-2); }
+table.matrix tr { scroll-margin-top: 16px; }
+.route { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px 16px 6px; }
+.routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 12px 0 16px; }
+.tw { position: relative; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; background: var(--surface); font-size: .9rem; }
+th, td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
+thead th { background: var(--surface-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.matrix td:nth-child(1) { width: 110px; } .matrix td:nth-child(2) { min-width: 200px; width: 26%; } .matrix td:nth-child(4) { min-width: 300px; }
+ul.ev { margin: 6px 0 0; padding-left: 18px; font-size: .85rem; color: var(--text-2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
+.path { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 16px 12px; }
+ol.steps { padding-left: 20px; } ol.steps li { margin: 8px 0; }
+.who { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 0 6px; border-radius: 4px; border: 1px solid currentColor; }
+.w-experiment { color: var(--w-exp); } .w-baseAgent { color: var(--w-base); } .w-production { color: var(--w-prod); } .w-backend { color: var(--muted); }
+ol.pathway { padding-left: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+.pstep { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 16px 10px; counter-increment: s; }
+.pstep h3::before { content: counter(s) ". "; color: var(--link); }
+dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: .93rem; }
+dl.kv dt { font-weight: 650; color: var(--text-2); } dl.kv dd { margin: 0; }
+.gap { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--border); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+.gap.p-high { border-left-color: var(--hi); } .gap.p-medium { border-left-color: var(--med); } .gap.p-low { border-left-color: var(--lo); }
+.gap h3 { display: inline; margin: 0 0 0 6px; } .gap p { margin: 8px 0; }
+.kid { font: 600 .85rem ui-monospace, Menlo, monospace; color: var(--text-2); }
+.pri { font-size: .78rem; font-weight: 650; text-transform: uppercase; }
+.p-high .pri { color: var(--hi); } .p-medium .pri { color: var(--med); } .p-low .pri { color: var(--lo); }
+blockquote.draft { margin: 12px 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--link); border-radius: 6px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.two ul { padding-left: 20px; } .two li { margin: 8px 0; }
+.themebtn { float: right; font: inherit; font-size: .85rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+footer { margin-top: 48px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 640px) { h1 { font-size: 1.5rem; } dl.scale, dl.kv { grid-template-columns: 1fr; } dl.kv dt { margin-top: 6px; } svg.map { min-width: 720px; } }
+@media print { .themebtn, nav.toc, .skip { display: none; } .tw { overflow: visible; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top">
+  <button class="themebtn" id="themebtn" type="button" hidden>Switch theme</button>
+  <h1>{{TITLE}}</h1>
+  <p class="sub">{{SUBTITLE}}</p>
+  <p class="sub">{{DATE}}</p>
+  <p class="status">{{STATUS}} <a href="#limits">Read the limits.</a></p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#summary">Summary</a><a href="#scale">Depth scale</a><a href="#map">Integration map</a><a href="#matrix">Components</a>
+    <a href="#trace">What runs</a><a href="#paths">Two decisions</a><a href="#pathway">Pathway for scholars</a>
+    <a href="#gaps">Gaps</a><a href="#paper">For the paper</a><a href="#method">Method</a><a href="#audit">Review</a><a href="#data">Data</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+<section id="summary" aria-labelledby="h-summary"><h2 id="h-summary">Summary</h2>{{SUMMARY}}
+  <div class="tiles">{{TILES}}</div>
+</section>
+<section id="scale" aria-labelledby="h-scale"><h2 id="h-scale">How deep: the scale</h2><p>{{SCALEINTRO}}</p><p class="small">{{SCALERULE}}</p><dl class="scale">{{SCALE}}</dl></section>
+<section id="map" aria-labelledby="h-map"><h2 id="h-map">The integration map</h2><p>{{MAPINTRO}}</p><div class="legend" aria-label="Map legend">{{LEGEND}}</div><div class="mapwrap">{{MAP}}</div>
+  <p class="small">Select a box to jump to its row in the table. On a narrow screen the map scrolls sideways; the table holds the same information.</p></section>
+<section id="matrix" aria-labelledby="h-matrix"><h2 id="h-matrix">Component by component</h2>
+  <p class="small">What each part of baseAgent provides, how Experiment 1 uses it, what ran, what checks it, and what a
+  scholar should do. Evidence is repository-relative. {{NROWS}}.</p>
+  <div class="tw"><table class="matrix"><caption class="sr">Integration depth of each baseAgent component</caption>
+  <thead><tr><th scope="col">Id</th><th scope="col">Component</th><th scope="col">Depth</th><th scope="col">How Experiment 1 uses it</th></tr></thead>
+  <tbody>{{MATRIX}}</tbody></table></div>
+</section>
+<section id="trace" aria-labelledby="h-trace"><h2 id="h-trace">What actually runs</h2><p>{{TRACEINTRO}}</p>
+  <div class="tw"><table><caption class="sr">Functions and calls by layer in the traced runs</caption>
+  <thead><tr><th scope="col">Layer</th><th scope="col" class="num">Control: functions</th><th scope="col" class="num">Control: calls</th>
+  <th scope="col" class="num">Scripted-model run: functions</th><th scope="col" class="num">Scripted-model run: calls</th></tr></thead><tbody>{{TRACE}}</tbody></table></div>
+  <h3>baseAgent code that did not run</h3><ul>{{NEVER}}</ul>
+  <p class="small">Statically, Experiment 1's own source imports these baseAgent modules: {{IMPORTS}}. Everything else
+  it reaches comes through them.</p>
+</section>
+<section id="paths" aria-labelledby="h-paths"><h2 id="h-paths">Two decisions, traced</h2><p>{{PATHSINTRO}}</p><div class="paths">{{PATHS}}</div></section>
+<section id="pathway" aria-labelledby="h-pathway"><h2 id="h-pathway">A pathway for other scholars</h2><p>{{PATHWAYINTRO}}</p><div class="routes">{{ROUTES}}</div><ol class="pathway">{{PATHWAY}}</ol></section>
+<section id="gaps" aria-labelledby="h-gaps"><h2 id="h-gaps">Gaps and recommendations</h2>{{GAPS}}</section>
+<section id="paper" aria-labelledby="h-paper"><h2 id="h-paper">For the paper</h2><p>{{PAPERINTRO}}</p>
+  <h3>A draft paragraph</h3><blockquote class="draft">{{PARAGRAPH}}</blockquote>
+  <div class="two"><div><h3>Supported by the evidence</h3><ul>{{SUPPORT}}</ul></div><div><h3>Avoid</h3><ul>{{AVOID}}</ul></div></div>
+</section>
+<section id="method" aria-labelledby="h-method"><h2 id="h-method">Method</h2>{{METHOD}}<h3 id="limits">Limits</h3><ul>{{LIMITS}}</ul></section>
+<section id="audit" aria-labelledby="h-audit"><h2 id="h-audit">Review of this report</h2>
+  <div class="tw"><table><caption class="sr">Reviewer findings and revisions</caption><thead><tr><th scope="col">Id</th><th scope="col">Reviewer</th><th scope="col">Finding</th><th scope="col">Revision</th></tr></thead><tbody>{{AUDIT}}</tbody></table></div></section>
+<section id="data" aria-labelledby="h-data"><h2 id="h-data">Data files</h2>
+  <p class="small">Relative to <code>Projects/AgenticCapital/integration/baseagent-integration-review-2026-10-12/</code>. Rebuild with
+  <code>python3 scripts/data_source.py &amp;&amp; python3 scripts/meta_source.py &amp;&amp; python3 scripts/build_report.py</code>.</p><ul>{{FILES}}</ul></section>
+</main>
+<footer>Generated from JSON by <code>scripts/build_report.py</code>. {{DATE}}.</footer>
+</div>
+<script type="application/json" id="report-data">{{DATA}}</script>
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement, btn = document.getElementById("themebtn");
+  function current() { var t = root.getAttribute("data-theme"); if (t) return t;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+  btn.hidden = false;
+  function label() { btn.textContent = current() === "dark" ? "Switch to light theme" : "Switch to dark theme"; }
+  try { var s = localStorage.getItem("ba-integration-theme"); if (s) root.setAttribute("data-theme", s); } catch (e) {}
+  label();
+  btn.addEventListener("click", function () { var n = current() === "dark" ? "light" : "dark"; root.setAttribute("data-theme", n);
+    try { localStorage.setItem("ba-integration-theme", n); } catch (e) {} label(); });
+})();
+</script>
+</body>
+</html>

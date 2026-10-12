@@ -1,0 +1,158 @@
+{
+ "probe": "cda_accounting",
+ "A_cda_reconciliation": {
+  "harness|ZI-C|{}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 0,
+   "unsettled_filled_traders": 0,
+   "late_bookings": 0,
+   "recorded_gains_total": 39467,
+   "trade_log_gains_total": 39467,
+   "last_seed_wealth_matches_trade_log": true
+  },
+  "harness|ZI-C|{\"max_ticks\": 5}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 33,
+   "unsettled_filled_traders": 37,
+   "late_bookings": 0,
+   "recorded_gains_total": 30435,
+   "trade_log_gains_total": 30956,
+   "last_seed_wealth_matches_trade_log": false
+  },
+  "harness|ZIP|{\"max_ticks\": 5}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 0,
+   "unsettled_filled_traders": 0,
+   "late_bookings": 0,
+   "recorded_gains_total": 34917,
+   "trade_log_gains_total": 34917,
+   "last_seed_wealth_matches_trade_log": true
+  },
+  "kevin_cda|ZI-C|{}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 0,
+   "unsettled_filled_traders": 0,
+   "late_bookings": 1,
+   "recorded_gains_total": 39119,
+   "trade_log_gains_total": 39119,
+   "last_seed_wealth_matches_trade_log": true
+  },
+  "kevin_cda|ZI-U|{}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 0,
+   "unsettled_filled_traders": 0,
+   "late_bookings": 0,
+   "recorded_gains_total": 3000,
+   "trade_log_gains_total": 3000,
+   "last_seed_wealth_matches_trade_log": true
+  },
+  "kevin_cda|TAKE|{}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 0,
+   "unsettled_filled_traders": 0,
+   "late_bookings": 0,
+   "recorded_gains_total": 36265,
+   "trade_log_gains_total": 36265,
+   "last_seed_wealth_matches_trade_log": true
+  },
+  "kevin_cda|ZIP|{}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 0,
+   "unsettled_filled_traders": 0,
+   "late_bookings": 0,
+   "recorded_gains_total": 35753,
+   "trade_log_gains_total": 35753,
+   "last_seed_wealth_matches_trade_log": true
+  },
+  "kevin_cda|GD|{}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 0,
+   "unsettled_filled_traders": 0,
+   "late_bookings": 0,
+   "recorded_gains_total": 40188,
+   "trade_log_gains_total": 40188,
+   "last_seed_wealth_matches_trade_log": true
+  },
+  "kevin_cda|ZI-C|{\"Q\": 5}": {
+   "periods": 100,
+   "periods_recorded_gains_ne_trade_log": 0,
+   "unsettled_filled_traders": 0,
+   "late_bookings": 254,
+   "recorded_gains_total": 26851,
+   "trade_log_gains_total": 26851,
+   "last_seed_wealth_matches_trade_log": true
+  }
+ },
+ "B_call_tie_break": {
+  "call|ZI-C|Q=None": {
+   "periods": 500,
+   "periods_tie_straddles_margin": 106,
+   "periods_gains_depend_on_tie_order": 106,
+   "efficiency_population_order": 0.4067,
+   "efficiency_reversed_order": 0.3938,
+   "efficiency_random_order": 0.4004,
+   "model_reported_efficiency": 0.4067
+  },
+  "call|ZI-C|Q=5": {
+   "periods": 500,
+   "periods_tie_straddles_margin": 106,
+   "periods_gains_depend_on_tie_order": 106,
+   "efficiency_population_order": 0.4067,
+   "efficiency_reversed_order": 0.3938,
+   "efficiency_random_order": 0.4004,
+   "model_reported_efficiency": 0.4067
+  },
+  "call|ZI-U|Q=None": {
+   "periods": 500,
+   "periods_tie_straddles_margin": 134,
+   "periods_gains_depend_on_tie_order": 134,
+   "efficiency_population_order": 0.0519,
+   "efficiency_reversed_order": 0.0235,
+   "efficiency_random_order": 0.0367,
+   "model_reported_efficiency": 0.0519
+  },
+  "call|ZI-U|Q=5": {
+   "periods": 500,
+   "periods_tie_straddles_margin": 255,
+   "periods_gains_depend_on_tie_order": 255,
+   "efficiency_population_order": 0.0499,
+   "efficiency_reversed_order": -0.018,
+   "efficiency_random_order": 0.0162,
+   "model_reported_efficiency": 0.0499
+  },
+  "call|TAKE|Q=None": {
+   "periods": 500,
+   "periods_tie_straddles_margin": 106,
+   "periods_gains_depend_on_tie_order": 106,
+   "efficiency_population_order": 0.4067,
+   "efficiency_reversed_order": 0.3938,
+   "efficiency_random_order": 0.4004,
+   "model_reported_efficiency": 0.4067
+  },
+  "call|TAKE|Q=5": {
+   "periods": 500,
+   "periods_tie_straddles_margin": 106,
+   "periods_gains_depend_on_tie_order": 106,
+   "efficiency_population_order": 0.4067,
+   "efficiency_reversed_order": 0.3938,
+   "efficiency_random_order": 0.4004,
+   "model_reported_efficiency": 0.4067
+  }
+ },
+ "C_capacity_denominator": {
+  "kevin_cda": {
+   "Q": 5,
+   "max_surplus_uncapped": 408,
+   "best_surplus_with_Q": 360,
+   "reported_efficiency_mean": 0.6632,
+   "efficiency_vs_Q_feasible_best": 0.7516
+  },
+  "call": {
+   "Q": 5,
+   "max_surplus_uncapped": 408,
+   "best_surplus_with_Q": 360,
+   "reported_efficiency_mean": 0.4091,
+   "efficiency_vs_Q_feasible_best": 0.4636
+  }
+ }
+}

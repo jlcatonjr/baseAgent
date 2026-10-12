@@ -1,0 +1,38 @@
+digraph "M-CDA-information" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-CDA-information · Information as capabilities in the CDA package (curated)\nHow does models/cda grant what a trader may see under each Hayek treatment? Every input reaches the decision\nthrough a capability." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="CDAMarketModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "mint" [label="information.mint(treatment)\n(nothing under 'none')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:267"];
+    "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:219-221"];
+    "handle" [label="market handle: best bid / ask, ceiling\n(public state, every treatment)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:362-363"];
+  }
+  subgraph "cluster_caps" { label="Information capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "own" [label="OwnValuationView\n(private and complete)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:281"];
+    "hist" [label="HistoryView\n(private and complete)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:282"];
+    "sched" [label="ScheduleView\n(complete only: aggregate or named)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:283-284"];
+    "shout" [label="ShoutView\n(tier B only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:285-286"];
+    "quote" [label="OwnQuoteView\n(tier B only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:286-287"];
+  }
+  subgraph "cluster_dec" { label="Decision" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "render" [label="render_information(views)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:304"];
+    "llm" [label="InformedLLMTrader prompt" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:342"];
+  }
+  "mint" -> "own" [style=bold color="#7a3e9d" arrowhead=vee];
+  "own" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "mint" -> "hist" [style=bold color="#7a3e9d" arrowhead=vee];
+  "hist" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "mint" -> "sched" [style=bold color="#7a3e9d" arrowhead=vee];
+  "sched" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "mint" -> "shout" [style=bold color="#7a3e9d" arrowhead=vee];
+  "shout" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "mint" -> "quote" [style=bold color="#7a3e9d" arrowhead=vee];
+  "quote" -> "endow" [style=solid color="#2a78d6" arrowhead=odot];
+  "endow" -> "render" [style=solid color="#0b6e4f" arrowhead=normal];
+  "render" -> "llm" [style=solid color="#0b6e4f" arrowhead=normal];
+  "handle" -> "llm" [style=solid color="#0b6e4f" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b6e4f'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>feeds</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#2a78d6'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>is held in</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#7a3e9d'>━━━&#9654;</FONT></TD><TD ALIGN='LEFT'>creates (mints)</TD></TR><TR><TD BGCOLOR='#cde2fb' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>capability (box)</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>decision (diamond)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-CDA-information.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

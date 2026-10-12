@@ -1,0 +1,87 @@
+{
+ "base": "http://127.0.0.1:53801/index.html",
+ "passed": 14,
+ "failed": 2,
+ "results": [
+  {
+   "name": "[light] axe-core available",
+   "ok": false,
+   "detail": "set AXE_CORE to axe.min.js"
+  },
+  {
+   "name": "one subject tab per group",
+   "ok": true,
+   "detail": "4 vs 4"
+  },
+  {
+   "name": "framework: one panel shown, 6 graph tabs",
+   "ok": true,
+   "detail": "1 panels, 6 tabs"
+  },
+  {
+   "name": "zi: one panel shown, 6 graph tabs",
+   "ok": true,
+   "detail": "1 panels, 6 tabs"
+  },
+  {
+   "name": "other: one panel shown, 9 graph tabs",
+   "ok": true,
+   "detail": "1 panels, 9 tabs"
+  },
+  {
+   "name": "integration: one panel shown, 3 graph tabs",
+   "ok": true,
+   "detail": "1 panels, 3 tabs"
+  },
+  {
+   "name": "every graph opens and its image loads (24)",
+   "ok": true,
+   "detail": "24 of 24"
+  },
+  {
+   "name": "arrow, End and Home move along the subject tabs",
+   "ok": true,
+   "detail": "tab-zi tab-integration tab-framework"
+  },
+  {
+   "name": "one tab stop per tab row",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "a deep link opens its subject and graph",
+   "ok": true,
+   "detail": "zi/M-EXP1-calls"
+  },
+  {
+   "name": "[light] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[light] no failed requests",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[dark] axe-core available",
+   "ok": false,
+   "detail": "set AXE_CORE to axe.min.js"
+  },
+  {
+   "name": "without JavaScript every graph panel is shown",
+   "ok": true,
+   "detail": "24 of 24"
+  },
+  {
+   "name": "no horizontal page scroll at 320px",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "no horizontal page scroll at 375px",
+   "ok": true,
+   "detail": "0"
+  }
+ ]
+}

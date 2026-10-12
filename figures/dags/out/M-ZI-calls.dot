@@ -1,0 +1,29 @@
+digraph "M-ZI-calls" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-ZI-calls · ZI traders (models/zi_traders.py): runtime calls (extracted by profiling)\nWhich classes call which while the model runs? Arrow = caller → callee." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_model" { label="Model code" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "zi_traders:Market" [label="zi_traders\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:73-76"];
+    "zi_traders:MarketHandle" [label="zi_traders\nMarketHandle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:156-159"];
+    "zi_traders:ZIMarketModel" [label="zi_traders\nZIMarketModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:422-425"];
+    "zi_traders:ZITrader" [label="zi_traders\nZITrader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:186-189"];
+  }
+  subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "agent:Agent" [label="agent\nAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28-31"];
+    "capability:Endowment" [label="capability\nEndowment" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:49-52"];
+    "model:RNGStream" [label="model\nRNGStream" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:30-33"];
+    "scheduler:Scheduler" [label="scheduler\nScheduler" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:22-25"];
+  }
+  "agent:Agent" -> "capability:Endowment" [style=solid color="#52514e" arrowhead=normal label="17,330"];
+  "scheduler:Scheduler" -> "zi_traders:ZITrader" [style=solid color="#52514e" arrowhead=normal label="17,600"];
+  "zi_traders:MarketHandle" -> "zi_traders:Market" [style=solid color="#52514e" arrowhead=normal label="17,297"];
+  "zi_traders:ZIMarketModel" -> "scheduler:Scheduler" [style=solid color="#52514e" arrowhead=normal label="440"];
+  "zi_traders:ZIMarketModel" -> "zi_traders:Market" [style=solid color="#52514e" arrowhead=normal label="3"];
+  "zi_traders:ZIMarketModel" -> "zi_traders:ZITrader" [style=solid color="#52514e" arrowhead=normal label="120"];
+  "zi_traders:ZITrader" -> "model:RNGStream" [style=solid color="#52514e" arrowhead=normal label="8,632"];
+  "zi_traders:ZITrader" -> "zi_traders:MarketHandle" [style=solid color="#52514e" arrowhead=normal label="21,611"];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>calls</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>class (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these<BR ALIGN='LEFT'/>runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Calls between methods of the same object are not drawn (35,133 calls; class pairs:<BR ALIGN='LEFT'/>Scheduler→RandomActivation, ZITrader→Agent).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• 0 leaf helper functions (calling no other repository code) are folded into one '(helpers)'<BR ALIGN='LEFT'/>node per module.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Return values are not edges (they would form cycles); recursion and callbacks between<BR ALIGN='LEFT'/>classes are condensed into one double-outlined node.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-ZI-calls.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

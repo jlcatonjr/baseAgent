@@ -1,0 +1,108 @@
+{
+ "schema": "integration-paths/v1",
+ "source": "data/runtime-trace.json",
+ "paths": [
+  {
+   "id": "plain",
+   "title": "One ZI-C quote (control arm)",
+   "steps": [
+    {
+     "who": "experiment",
+     "where": "Projects/AgenticCapital/experiment1/sim/ac_sim.py:684",
+     "what": "`m.scheduler.order(m.agents, m.rng)` gives this turn's order",
+     "calls": "`RandomActivation.order` 200"
+    },
+    {
+     "who": "experiment",
+     "where": "Projects/AgenticCapital/experiment1/sim/ac_sim.py:218-219",
+     "what": "the swapped `step()` hands the trader to `Run.agent_step`",
+     "calls": "`Run.agent_step` 6,000"
+    },
+    {
+     "who": "baseAgent",
+     "where": "models/zi_traders.py:156-157",
+     "what": "`a.cap('market').my_fill()`: was I filled while standing?",
+     "calls": "`MarketHandle.my_fill` 3,123"
+    },
+    {
+     "who": "experiment",
+     "where": "Projects/AgenticCapital/experiment1/sim/ac_sim.py:352-354",
+     "what": "`policy_zi` picks a grid price inside the no-loss range, from market state the driver reads",
+     "calls": "`Run.policy_zi` 1,554 (1,551 ZI-C, 3 GD fallbacks)"
+    },
+    {
+     "who": "baseAgent",
+     "where": "baseagent/model.py:30-31",
+     "what": "the draw comes from the trader's own `RNGStream`",
+     "calls": "`RNGStream.randint` 1,554 (incl. 3 GD fallbacks)"
+    },
+    {
+     "who": "baseAgent",
+     "where": "models/zi_traders.py:141-145",
+     "what": "`post_bid` / `post_ask` through the trader's handle",
+     "calls": "`MarketHandle.post_bid` 1,519, `post_ask` 1,518"
+    },
+    {
+     "who": "baseAgent",
+     "where": "models/zi_traders.py:93-120",
+     "what": "the harness order book matches and executes",
+     "calls": "`Market._execute` 86"
+    },
+    {
+     "who": "experiment",
+     "where": "Projects/AgenticCapital/experiment1/sim/ac_sim.py:572-586,719-726",
+     "what": "the driver checks the transition, then settles and expires at period end",
+     "calls": "`Run.end_period` 10"
+    }
+   ]
+  },
+  {
+   "id": "llm",
+   "title": "One LLM quote (scripted backend)",
+   "steps": [
+    {
+     "who": "experiment",
+     "where": "Projects/AgenticCapital/experiment1/sim/ac_sim.py:475-484",
+     "what": "`decide_llm` renders the prompt from the menu and book, and hashes it",
+     "calls": "`prompts.render` 2,810"
+    },
+    {
+     "who": "production layer",
+     "where": "experiments/agenticcapital_production/decider.py:92-160",
+     "what": "`Decider.decide`: call cap, gate, journal `req` record",
+     "calls": "`Decider.decide` 2,810"
+    },
+    {
+     "who": "production layer",
+     "where": "experiments/agenticcapital_production/decider.py:422-427",
+     "what": "`MediatedClient.ask` uses the handle granted to that trader (granted once per trader, 30 in all)",
+     "calls": "`MediatedClient.ask` 2,810"
+    },
+    {
+     "who": "baseAgent",
+     "where": "augment/manager.py:128-130,255-312",
+     "what": "`ModelAccess.ask` → `CapabilityManager._ask`: revocation, budget, caveats, then the backend",
+     "calls": "`ModelAccess.ask` 2,810, `_ask` 2,810"
+    },
+    {
+     "who": "backend",
+     "where": "augment/backends/openrouter.py:560-583",
+     "what": "in paid runs, a sealed request to the pinned provider (here a scripted stand-in)",
+     "calls": "not traced (no network)"
+    },
+    {
+     "who": "baseAgent",
+     "where": "augment/llm_choice.py",
+     "what": "the strict parsers turn the reply into a menu index or none",
+     "calls": "`parse_index` 2,810"
+    },
+    {
+     "who": "baseAgent",
+     "where": "models/zi_traders.py:141-145",
+     "what": "a usable reply is posted through the trader's handle; an unusable one is a recorded no-quote",
+     "calls": "`post_bid` 1,405, `post_ask` 1,405"
+    }
+   ]
+  }
+ ]
+}

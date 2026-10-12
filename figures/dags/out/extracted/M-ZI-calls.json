@@ -1,0 +1,266 @@
+{
+ "allow_warnings": [
+  "transitive"
+ ],
+ "clusters": [
+  {
+   "fill": "#fdf8ec",
+   "id": "model",
+   "label": "Model code"
+  },
+  {
+   "fill": "#e9f5e9",
+   "id": "core",
+   "label": "baseAgent core"
+  }
+ ],
+ "edges": [
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "baseagent/agent.py"
+    }
+   ],
+   "from": "agent:Agent",
+   "label": "17,330",
+   "rel": "calls",
+   "to": "capability:Endowment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "24",
+     "path": "baseagent/scheduler.py"
+    }
+   ],
+   "from": "scheduler:Scheduler",
+   "label": "17,600",
+   "rel": "calls",
+   "to": "zi_traders:ZITrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "157",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "from": "zi_traders:MarketHandle",
+   "label": "17,297",
+   "rel": "calls",
+   "to": "zi_traders:Market"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "430",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "from": "zi_traders:ZIMarketModel",
+   "label": "440",
+   "rel": "calls",
+   "to": "scheduler:Scheduler"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "424",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "from": "zi_traders:ZIMarketModel",
+   "label": "3",
+   "rel": "calls",
+   "to": "zi_traders:Market"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "426",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "from": "zi_traders:ZIMarketModel",
+   "label": "120",
+   "rel": "calls",
+   "to": "zi_traders:ZITrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "213",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "from": "zi_traders:ZITrader",
+   "label": "8,632",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "197",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "from": "zi_traders:ZITrader",
+   "label": "21,611",
+   "rel": "calls",
+   "to": "zi_traders:MarketHandle"
+  }
+ ],
+ "id": "M-ZI-calls",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "level": "model",
+ "nodes": [
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def cap",
+     "lines": "28-31",
+     "path": "baseagent/agent.py"
+    }
+   ],
+   "id": "agent:Agent",
+   "kind": "class",
+   "label": "agent\nAgent"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def get",
+     "lines": "49-52",
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "id": "capability:Endowment",
+   "kind": "class",
+   "label": "capability\nEndowment"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def randint",
+     "lines": "30-33",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "id": "model:RNGStream",
+   "kind": "class",
+   "label": "model\nRNGStream"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def step",
+     "lines": "22-25",
+     "path": "baseagent/scheduler.py"
+    }
+   ],
+   "id": "scheduler:Scheduler",
+   "kind": "class",
+   "label": "scheduler\nScheduler"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def reset_period",
+     "lines": "73-76",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "id": "zi_traders:Market",
+   "kind": "class",
+   "label": "zi_traders\nMarket"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def my_fill",
+     "lines": "156-159",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "id": "zi_traders:MarketHandle",
+   "kind": "class",
+   "label": "zi_traders\nMarketHandle"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def run_period",
+     "lines": "422-425",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "id": "zi_traders:ZIMarketModel",
+   "kind": "class",
+   "label": "zi_traders\nZIMarketModel"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def reset_period",
+     "lines": "186-189",
+     "path": "models/zi_traders.py"
+    }
+   ],
+   "id": "zi_traders:ZITrader",
+   "kind": "class",
+   "label": "zi_traders\nZITrader"
+  }
+ ],
+ "notes": [
+  "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
+  "Calls between methods of the same object are not drawn (35,133 calls; class pairs: Scheduler\u2192RandomActivation, ZITrader\u2192Agent).",
+  "0 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
+  "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
+ ],
+ "provenance": {
+  "findings": [
+   {
+    "kind": "same-object-calls-not-drawn",
+    "pairs": [
+     "Scheduler\u2192RandomActivation",
+     "ZITrader\u2192Agent"
+    ]
+   }
+  ],
+  "generator": "figures/dags/extract/calltrace.py",
+  "inputs": [
+   "baseagent/agent.py",
+   "baseagent/capability.py",
+   "baseagent/model.py",
+   "baseagent/scheduler.py",
+   "figures/dags/extract/_common.py",
+   "figures/dags/extract/calltrace.py",
+   "figures/dags/extract/calltrace.py",
+   "models/zi_traders.py"
+  ],
+  "inputs_sha256": "fbbfe1705275ef9715d3a84b65491cff73f6e8112e4c8ef77ca02361133b3604",
+  "kind": "extracted"
+ },
+ "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
+ "schema": "baseagent-dag/v1",
+ "title": "M-ZI-calls \u00b7 ZI traders (models/zi_traders.py): runtime calls (extracted by profiling)",
+ "trace": {
+  "python": "3.14.6",
+  "runs": [
+   "from models.zi_traders import ZIMarketModel\nm=ZIMarketModel(seed=1)\nTRACE_ON()\nm.run_period(max_ticks=40)\nTRACE_OFF()",
+   "from models.zi_traders import ZIMarketModel\nm=ZIMarketModel(seed=2)\nTRACE_ON()\nm.run_period()\nm.run_period()\nTRACE_OFF()"
+  ]
+ }
+}
