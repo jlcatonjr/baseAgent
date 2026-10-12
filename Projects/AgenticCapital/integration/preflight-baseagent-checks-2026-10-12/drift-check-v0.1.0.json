@@ -1,0 +1,31 @@
+{
+ "details": {
+  "live": false,
+  "manifest": "<v0.1.0 tree>/experiments/harness/llm_uniformity.json",
+  "roster": [
+   "anthropic/claude-haiku-4.5",
+   "google/gemini-2.5-flash-lite",
+   "google/gemma-3-27b-it",
+   "meta-llama/llama-3.1-8b-instruct",
+   "meta-llama/llama-3.3-70b-instruct",
+   "mistralai/mistral-nemo",
+   "mistralai/mistral-small-3.2-24b-instruct",
+   "openai/gpt-4.1-mini",
+   "openai/gpt-4o-mini",
+   "qwen/qwen3-30b-a3b-instruct-2507",
+   "typesafe/jev-1.13"
+  ],
+  "snapshots_dir": "<v0.1.0 tree>/augment/backends/snapshots",
+  "unrostered": [
+   "google__gemma-3-12b-it.endpoints.json",
+   "openai__gpt-5-nano.endpoints.json",
+   "qwen__qwen-2.5-7b-instruct.endpoints.json",
+   "qwen__qwen3-14b.endpoints.json"
+  ]
+ },
+ "findings": [],
+ "kind": "drift",
+ "schema": "baseagent-check-report/v1",
+ "verdict": "PASS",
+ "version": "0.1.0"
+}
