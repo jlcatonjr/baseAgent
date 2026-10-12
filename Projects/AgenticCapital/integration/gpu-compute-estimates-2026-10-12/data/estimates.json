@@ -1,0 +1,3239 @@
+{
+ "shapes": {
+  "llama-3.3-70b": {
+   "matmul_params": 68451041280,
+   "embedding_params": 2101346304,
+   "total_params": 70552387584,
+   "flops_per_token": 136902082560,
+   "weights_gb_bf16": 141.104775168,
+   "weights_gb_fp8": 72.653733888,
+   "kv_mb_per_token_bf16": 0.32768
+  },
+  "gemma-3-27b": {
+   "matmul_params": 25598361600,
+   "embedding_params": 1409630208,
+   "total_params": 27007991808,
+   "flops_per_token": 51196723200,
+   "weights_gb_bf16": 54.015983616,
+   "weights_gb_fp8": 28.417622016,
+   "kv_mb_per_token_bf16": 0.507904
+  }
+ },
+ "replicas": {
+  "llama-3.3-70b|H100 SXM 80GB": {
+   "tp": 2,
+   "precision": "fp8",
+   "weights_gb": 72.653733888,
+   "kv_free_gb": 71.346266112
+  },
+  "llama-3.3-70b|H200 SXM 141GB": {
+   "tp": 1,
+   "precision": "fp8",
+   "weights_gb": 72.653733888,
+   "kv_free_gb": 54.246266112
+  },
+  "llama-3.3-70b|B200 180GB": {
+   "tp": 1,
+   "precision": "fp8",
+   "weights_gb": 72.653733888,
+   "kv_free_gb": 89.346266112
+  },
+  "llama-3.3-70b|A100 SXM 80GB": {
+   "tp": 4,
+   "precision": "bf16",
+   "weights_gb": 141.104775168,
+   "kv_free_gb": 146.895224832
+  },
+  "llama-3.3-70b|L40S 48GB": {
+   "tp": 4,
+   "precision": "fp8",
+   "weights_gb": 72.653733888,
+   "kv_free_gb": 100.146266112
+  },
+  "gemma-3-27b|H100 SXM 80GB": {
+   "tp": 1,
+   "precision": "fp8",
+   "weights_gb": 28.417622016,
+   "kv_free_gb": 43.582377984000004
+  },
+  "gemma-3-27b|H200 SXM 141GB": {
+   "tp": 1,
+   "precision": "fp8",
+   "weights_gb": 28.417622016,
+   "kv_free_gb": 98.48237798400001
+  },
+  "gemma-3-27b|B200 180GB": {
+   "tp": 1,
+   "precision": "fp8",
+   "weights_gb": 28.417622016,
+   "kv_free_gb": 133.582377984
+  },
+  "gemma-3-27b|A100 SXM 80GB": {
+   "tp": 2,
+   "precision": "bf16",
+   "weights_gb": 54.015983616,
+   "kv_free_gb": 89.984016384
+  },
+  "gemma-3-27b|L40S 48GB": {
+   "tp": 2,
+   "precision": "fp8",
+   "weights_gb": 28.417622016,
+   "kv_free_gb": 57.98237798400001
+  }
+ },
+ "campaign": {
+  "llama-3.3-70b|H100 SXM 80GB|1|expected|pessimistic": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|expected|pessimistic": {
+   "phase1_h": 4.886606731835112,
+   "phase2_h": 54.197366360241574,
+   "total_h": 59.08397309207669
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|expected|pessimistic": {
+   "phase1_h": 2.651636699250889,
+   "phase2_h": 27.307016513454123,
+   "total_h": 29.95865321270501
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|expected|pessimistic": {
+   "phase1_h": 1.534151682958778,
+   "phase2_h": 13.861841590060394,
+   "total_h": 15.395993273019172
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|expected|pessimistic": {
+   "phase1_h": 0.9754091748127223,
+   "phase2_h": 7.139254128363531,
+   "total_h": 8.114663303176252
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|expected|pessimistic": {
+   "phase1_h": 0.6960379207396944,
+   "phase2_h": 3.7779603975150984,
+   "total_h": 4.473998318254793
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|expected|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.0973135320908827,
+   "total_h": 2.743810615424216
+  },
+  "llama-3.3-70b|H100 SXM 80GB|1|expected|central": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|expected|central": {
+   "phase1_h": 2.09919748029667,
+   "phase2_h": 20.655942193106117,
+   "total_h": 22.755139673402788
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|expected|central": {
+   "phase1_h": 1.2579320734816684,
+   "phase2_h": 10.536304429886393,
+   "total_h": 11.794236503368062
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|expected|central": {
+   "phase1_h": 0.8372993700741675,
+   "phase2_h": 5.476485548276529,
+   "total_h": 6.313784918350697
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.946576107471598,
+   "total_h": 3.593073190804932
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.6816213870691323,
+   "total_h": 2.328118470402466
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.0491440268678995,
+   "total_h": 1.695641110201233
+  },
+  "llama-3.3-70b|H100 SXM 80GB|1|expected|optimistic": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|expected|optimistic": {
+   "phase1_h": 1.5383538757533355,
+   "phase2_h": 13.909517017626298,
+   "total_h": 15.447870893379635
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|expected|optimistic": {
+   "phase1_h": 0.9775102712100011,
+   "phase2_h": 7.163091842146483,
+   "total_h": 8.140602113356485
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|expected|optimistic": {
+   "phase1_h": 0.6970884689383339,
+   "phase2_h": 3.7898792544065745,
+   "total_h": 4.486967723344908
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.1032729605366205,
+   "total_h": 2.749770043869954
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.2599698136016437,
+   "total_h": 1.9064668969349772
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.8383182401341552,
+   "total_h": 1.4848153234674886
+  },
+  "llama-3.3-70b|H100 SXM 80GB|1|twice|pessimistic": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|twice|pessimistic": {
+   "phase1_h": 4.886606731835112,
+   "phase2_h": 87.1017116016449,
+   "total_h": 91.98831833348001
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|twice|pessimistic": {
+   "phase1_h": 2.651636699250889,
+   "phase2_h": 43.75918913415578,
+   "total_h": 46.410825833406676
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|twice|pessimistic": {
+   "phase1_h": 1.534151682958778,
+   "phase2_h": 22.087927900411223,
+   "total_h": 23.622079583370002
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|twice|pessimistic": {
+   "phase1_h": 0.9754091748127223,
+   "phase2_h": 11.252297283538946,
+   "total_h": 12.227706458351669
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|twice|pessimistic": {
+   "phase1_h": 0.6960379207396944,
+   "phase2_h": 5.834481975102806,
+   "total_h": 6.530519895842501
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|twice|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 3.1255743208847364,
+   "total_h": 3.77207140421807
+  },
+  "llama-3.3-70b|H100 SXM 80GB|1|twice|central": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|twice|central": {
+   "phase1_h": 2.09919748029667,
+   "phase2_h": 33.04717701167111,
+   "total_h": 35.146374491967784
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|twice|central": {
+   "phase1_h": 1.2579320734816684,
+   "phase2_h": 16.73192183916889,
+   "total_h": 17.98985391265056
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|twice|central": {
+   "phase1_h": 0.8372993700741675,
+   "phase2_h": 8.574294252917777,
+   "total_h": 9.411593622991946
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 4.495480459792223,
+   "total_h": 5.141977543125555
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.4560735632294444,
+   "total_h": 3.102570646562778
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.4363701149480554,
+   "total_h": 2.082867198281389
+  },
+  "llama-3.3-70b|H100 SXM 80GB|1|twice|optimistic": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|twice|optimistic": {
+   "phase1_h": 1.5383538757533355,
+   "phase2_h": 22.170340230002964,
+   "total_h": 23.708694105756297
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|twice|optimistic": {
+   "phase1_h": 0.9775102712100011,
+   "phase2_h": 11.293503448334816,
+   "total_h": 12.271013719544817
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|twice|optimistic": {
+   "phase1_h": 0.6970884689383339,
+   "phase2_h": 5.855085057500741,
+   "total_h": 6.552173526439074
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 3.135875862083704,
+   "total_h": 3.782372945417037
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.7762712643751852,
+   "total_h": 2.422768347708519
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.0964689655209259,
+   "total_h": 1.7429660488542595
+  },
+  "llama-3.3-70b|H100 SXM 80GB|1|ceiling|pessimistic": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|ceiling|pessimistic": {
+   "phase1_h": 9.197857513813469,
+   "phase2_h": 159.04185436769592,
+   "total_h": 168.23971188150938
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|ceiling|pessimistic": {
+   "phase1_h": 4.807262090240068,
+   "phase2_h": 79.72926051718129,
+   "total_h": 84.53652260742136
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|ceiling|pessimistic": {
+   "phase1_h": 2.6119643784533673,
+   "phase2_h": 40.07296359192398,
+   "total_h": 42.684927970377345
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|ceiling|pessimistic": {
+   "phase1_h": 1.514315522560017,
+   "phase2_h": 20.244815129295322,
+   "total_h": 21.75913065185534
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|ceiling|pessimistic": {
+   "phase1_h": 0.9654910946133418,
+   "phase2_h": 10.330740897980995,
+   "total_h": 11.296231992594336
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|ceiling|pessimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 5.3737037823238305,
+   "total_h": 6.2278704489904975
+  },
+  "llama-3.3-70b|H100 SXM 80GB|1|ceiling|central": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|ceiling|central": {
+   "phase1_h": 3.7216375693484864,
+   "phase2_h": 60.11832204689161,
+   "total_h": 63.839959616240094
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|ceiling|central": {
+   "phase1_h": 2.0691521180075765,
+   "phase2_h": 30.26749435677914,
+   "total_h": 32.33664647478671
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|ceiling|central": {
+   "phase1_h": 1.2429093923371217,
+   "phase2_h": 15.342080511722903,
+   "total_h": 16.584989904060023
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 7.879373589194785,
+   "total_h": 8.73354025586145
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 4.148020127930725,
+   "total_h": 5.002186794597392
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 2.282343397298696,
+   "total_h": 3.136510063965363
+  },
+  "llama-3.3-70b|H100 SXM 80GB|1|ceiling|optimistic": null,
+  "llama-3.3-70b|H100 SXM 80GB|2|ceiling|optimistic": {
+   "phase1_h": 2.6199806017878795,
+   "phase2_h": 40.2177702534833,
+   "total_h": 42.837750855271175
+  },
+  "llama-3.3-70b|H100 SXM 80GB|4|ceiling|optimistic": {
+   "phase1_h": 1.5183236342272732,
+   "phase2_h": 20.317218460074983,
+   "total_h": 21.835542094302255
+  },
+  "llama-3.3-70b|H100 SXM 80GB|8|ceiling|optimistic": {
+   "phase1_h": 0.9674951504469699,
+   "phase2_h": 10.366942563370825,
+   "total_h": 11.334437713817794
+  },
+  "llama-3.3-70b|H100 SXM 80GB|16|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 5.391804615018746,
+   "total_h": 6.245971281685413
+  },
+  "llama-3.3-70b|H100 SXM 80GB|32|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 2.9042356408427064,
+   "total_h": 3.758402307509373
+  },
+  "llama-3.3-70b|H100 SXM 80GB|64|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 1.6604511537546864,
+   "total_h": 2.514617820421353
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|expected|pessimistic": {
+   "phase1_h": 8.462558783969868,
+   "phase2_h": 97.22192611510152,
+   "total_h": 105.68448489907139
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|expected|pessimistic": {
+   "phase1_h": 4.439612725318267,
+   "phase2_h": 48.8192963908841,
+   "total_h": 53.25890911620236
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|expected|pessimistic": {
+   "phase1_h": 2.4281396959924666,
+   "phase2_h": 24.61798152877538,
+   "total_h": 27.046121224767848
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|expected|pessimistic": {
+   "phase1_h": 1.4224031813295668,
+   "phase2_h": 12.517324097721025,
+   "total_h": 13.93972727905059
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|expected|pessimistic": {
+   "phase1_h": 0.9195349239981166,
+   "phase2_h": 6.466995382193845,
+   "total_h": 7.386530306191962
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|expected|pessimistic": {
+   "phase1_h": 0.6681007953323916,
+   "phase2_h": 3.441831024430256,
+   "total_h": 4.1099318197626475
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|expected|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.9292488455484613,
+   "total_h": 2.5757459288817945
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|expected|central": {
+   "phase1_h": 3.4452221312006728,
+   "phase2_h": 36.847362614257676,
+   "total_h": 40.292584745458356
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|expected|central": {
+   "phase1_h": 1.9309443989336699,
+   "phase2_h": 18.632014640462174,
+   "total_h": 20.562959039395842
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|expected|central": {
+   "phase1_h": 1.1738055328001682,
+   "phase2_h": 9.524340653564419,
+   "total_h": 10.698146186364587
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|expected|central": {
+   "phase1_h": 0.7952360997334174,
+   "phase2_h": 4.9705036601155435,
+   "total_h": 5.76573975984896
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.6935851633911048,
+   "total_h": 3.3400822467244384
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.5551259150288859,
+   "total_h": 2.201622998362219
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.9858962908477762,
+   "total_h": 1.6323933741811096
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|expected|optimistic": {
+   "phase1_h": 2.435703643022671,
+   "phase2_h": 24.703797298394004,
+   "total_h": 27.139500941416674
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|expected|optimistic": {
+   "phase1_h": 1.4261851548446687,
+   "phase2_h": 12.560231982530334,
+   "total_h": 13.986417137375005
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|expected|optimistic": {
+   "phase1_h": 0.9214259107556677,
+   "phase2_h": 6.488449324598501,
+   "total_h": 7.409875235354169
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|expected|optimistic": {
+   "phase1_h": 0.6690462887111672,
+   "phase2_h": 3.4525579956325836,
+   "total_h": 4.121604284343751
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.9346123311496253,
+   "total_h": 2.5811094144829587
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.175639498908146,
+   "total_h": 1.8221365822414795
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.7961530827874064,
+   "total_h": 1.4426501661207398
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|twice|pessimistic": {
+   "phase1_h": 8.462558783969868,
+   "phase2_h": 156.44974754962746,
+   "total_h": 164.91230633359731
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|twice|pessimistic": {
+   "phase1_h": 4.439612725318267,
+   "phase2_h": 78.43320710814707,
+   "total_h": 82.87281983346533
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|twice|pessimistic": {
+   "phase1_h": 2.4281396959924666,
+   "phase2_h": 39.424936887406865,
+   "total_h": 41.85307658339933
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|twice|pessimistic": {
+   "phase1_h": 1.4224031813295668,
+   "phase2_h": 19.92080177703677,
+   "total_h": 21.343204958366332
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|twice|pessimistic": {
+   "phase1_h": 0.9195349239981166,
+   "phase2_h": 10.168734221851716,
+   "total_h": 11.088269145849832
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|twice|pessimistic": {
+   "phase1_h": 0.6681007953323916,
+   "phase2_h": 5.292700444259192,
+   "total_h": 5.960801239591583
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|twice|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.854683555462929,
+   "total_h": 3.5011806387962627
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|twice|central": {
+   "phase1_h": 3.4452221312006728,
+   "phase2_h": 59.15158528767467,
+   "total_h": 62.59680741887535
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|twice|central": {
+   "phase1_h": 1.9309443989336699,
+   "phase2_h": 29.784125977170667,
+   "total_h": 31.71507037610434
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|twice|central": {
+   "phase1_h": 1.1738055328001682,
+   "phase2_h": 15.100396321918668,
+   "total_h": 16.274201854718836
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|twice|central": {
+   "phase1_h": 0.7952360997334174,
+   "phase2_h": 7.758531494292667,
+   "total_h": 8.553767594026086
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 4.087599080479667,
+   "total_h": 4.734096163813
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.2521328735731667,
+   "total_h": 2.8986299569065004
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.3343997701199168,
+   "total_h": 1.9808968534532503
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|twice|optimistic": {
+   "phase1_h": 2.435703643022671,
+   "phase2_h": 39.573279080672,
+   "total_h": 42.008982723694665
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|twice|optimistic": {
+   "phase1_h": 1.4261851548446687,
+   "phase2_h": 19.994972873669333,
+   "total_h": 21.421158028514
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|twice|optimistic": {
+   "phase1_h": 0.9214259107556677,
+   "phase2_h": 10.205819770168,
+   "total_h": 11.127245680923666
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|twice|optimistic": {
+   "phase1_h": 0.6690462887111672,
+   "phase2_h": 5.311243218417333,
+   "total_h": 5.9802895071285
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.863954942542,
+   "total_h": 3.5104520258753333
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.6403108046043333,
+   "total_h": 2.2868078879376665
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.0284887356355,
+   "total_h": 1.6749858189688334
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|ceiling|pessimistic": {
+   "phase1_h": 16.22281019153091,
+   "phase2_h": 285.94200452851936,
+   "total_h": 302.1648147200503
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|ceiling|pessimistic": {
+   "phase1_h": 8.319738429098788,
+   "phase2_h": 143.179335597593,
+   "total_h": 151.4990740266918
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|ceiling|pessimistic": {
+   "phase1_h": 4.368202547882728,
+   "phase2_h": 71.79800113212984,
+   "total_h": 76.16620368001257
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|ceiling|pessimistic": {
+   "phase1_h": 2.3924346072746974,
+   "phase2_h": 36.10733389939825,
+   "total_h": 38.49976850667295
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|ceiling|pessimistic": {
+   "phase1_h": 1.404550636970682,
+   "phase2_h": 18.26200028303246,
+   "total_h": 19.666550920003143
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|ceiling|pessimistic": {
+   "phase1_h": 0.9106086518186743,
+   "phase2_h": 9.339333474849562,
+   "total_h": 10.249942126668238
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|ceiling|pessimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 4.878000070758115,
+   "total_h": 5.732166737424781
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|ceiling|central": {
+   "phase1_h": 6.3656142914939435,
+   "phase2_h": 107.87964635107156,
+   "total_h": 114.24526064256548
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|ceiling|central": {
+   "phase1_h": 3.391140479080305,
+   "phase2_h": 54.14815650886911,
+   "total_h": 57.53929698794941
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|ceiling|central": {
+   "phase1_h": 1.9039035728734859,
+   "phase2_h": 27.28241158776789,
+   "total_h": 29.18631516064137
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|ceiling|central": {
+   "phase1_h": 1.1602851197700763,
+   "phase2_h": 13.849539127217277,
+   "total_h": 15.009824246987353
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 7.133102896941972,
+   "total_h": 7.987269563608638
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 3.774884781804319,
+   "total_h": 4.629051448470986
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 2.095775724235493,
+   "total_h": 2.9499423909021596
+  },
+  "llama-3.3-70b|H200 SXM 141GB|1|ceiling|optimistic": {
+   "phase1_h": 4.38263174988485,
+   "phase2_h": 72.05865312293659,
+   "total_h": 76.44128487282144
+  },
+  "llama-3.3-70b|H200 SXM 141GB|2|ceiling|optimistic": {
+   "phase1_h": 2.3996492082757586,
+   "phase2_h": 36.23765989480163,
+   "total_h": 38.63730910307739
+  },
+  "llama-3.3-70b|H200 SXM 141GB|4|ceiling|optimistic": {
+   "phase1_h": 1.4081579374712125,
+   "phase2_h": 18.32716328073415,
+   "total_h": 19.73532121820536
+  },
+  "llama-3.3-70b|H200 SXM 141GB|8|ceiling|optimistic": {
+   "phase1_h": 0.9124123020689396,
+   "phase2_h": 9.371914973700408,
+   "total_h": 10.284327275769348
+  },
+  "llama-3.3-70b|H200 SXM 141GB|16|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 4.894290820183538,
+   "total_h": 5.748457486850204
+  },
+  "llama-3.3-70b|H200 SXM 141GB|32|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 2.655478743425102,
+   "total_h": 3.509645410091769
+  },
+  "llama-3.3-70b|H200 SXM 141GB|64|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 1.5360727050458844,
+   "total_h": 2.390239371712551
+  },
+  "llama-3.3-70b|B200 180GB|1|expected|pessimistic": {
+   "phase1_h": 3.9550712222540083,
+   "phase2_h": 42.98946854410057,
+   "total_h": 46.94453976635457
+  },
+  "llama-3.3-70b|B200 180GB|2|expected|pessimistic": {
+   "phase1_h": 2.185868944460337,
+   "phase2_h": 21.703067605383616,
+   "total_h": 23.888936549843955
+  },
+  "llama-3.3-70b|B200 180GB|4|expected|pessimistic": {
+   "phase1_h": 1.3012678055635019,
+   "phase2_h": 11.059867136025142,
+   "total_h": 12.361134941588643
+  },
+  "llama-3.3-70b|B200 180GB|8|expected|pessimistic": {
+   "phase1_h": 0.8589672361150843,
+   "phase2_h": 5.738266901345904,
+   "total_h": 6.597234137460989
+  },
+  "llama-3.3-70b|B200 180GB|16|expected|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 3.0774667840062855,
+   "total_h": 3.7239638673396187
+  },
+  "llama-3.3-70b|B200 180GB|32|expected|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.747066725336476,
+   "total_h": 2.3935638086698097
+  },
+  "llama-3.3-70b|B200 180GB|64|expected|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.0818666960015715,
+   "total_h": 1.728363779334905
+  },
+  "llama-3.3-70b|B200 180GB|1|expected|central": {
+   "phase1_h": 1.7485580587361773,
+   "phase2_h": 16.438077173396138,
+   "total_h": 18.186635232132314
+  },
+  "llama-3.3-70b|B200 180GB|2|expected|central": {
+   "phase1_h": 1.082612362701422,
+   "phase2_h": 8.427371920031401,
+   "total_h": 9.509984282732823
+  },
+  "llama-3.3-70b|B200 180GB|4|expected|central": {
+   "phase1_h": 0.7496395146840442,
+   "phase2_h": 4.4220192933490345,
+   "total_h": 5.1716588080330785
+  },
+  "llama-3.3-70b|B200 180GB|8|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.4193429800078503,
+   "total_h": 3.065840063341184
+  },
+  "llama-3.3-70b|B200 180GB|16|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.4180048233372584,
+   "total_h": 2.064501906670592
+  },
+  "llama-3.3-70b|B200 180GB|32|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.9173357450019626,
+   "total_h": 1.563832828335296
+  },
+  "llama-3.3-70b|B200 180GB|64|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.6670012058343147,
+   "total_h": 1.3134982891676479
+  },
+  "llama-3.3-70b|B200 180GB|1|expected|optimistic": {
+   "phase1_h": 1.304594261379674,
+   "phase2_h": 11.097607004486312,
+   "total_h": 12.402201265865985
+  },
+  "llama-3.3-70b|B200 180GB|2|expected|optimistic": {
+   "phase1_h": 0.8606304640231702,
+   "phase2_h": 5.75713683557649,
+   "total_h": 6.6177672995996595
+  },
+  "llama-3.3-70b|B200 180GB|4|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 3.086901751121578,
+   "total_h": 3.7333988344549116
+  },
+  "llama-3.3-70b|B200 180GB|8|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.7517842088941225,
+   "total_h": 2.398281292227456
+  },
+  "llama-3.3-70b|B200 180GB|16|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.0842254377803946,
+   "total_h": 1.7307225211137278
+  },
+  "llama-3.3-70b|B200 180GB|32|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.7504460522235306,
+   "total_h": 1.396943135556864
+  },
+  "llama-3.3-70b|B200 180GB|64|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.6432177259065348,
+   "total_h": 1.2897148092398683
+  },
+  "llama-3.3-70b|B200 180GB|1|twice|pessimistic": {
+   "phase1_h": 3.9550712222540083,
+   "phase2_h": 69.03654823719542,
+   "total_h": 72.99161945944942
+  },
+  "llama-3.3-70b|B200 180GB|2|twice|pessimistic": {
+   "phase1_h": 2.185868944460337,
+   "phase2_h": 34.726607451931045,
+   "total_h": 36.912476396391384
+  },
+  "llama-3.3-70b|B200 180GB|4|twice|pessimistic": {
+   "phase1_h": 1.3012678055635019,
+   "phase2_h": 17.571637059298855,
+   "total_h": 18.872904864862356
+  },
+  "llama-3.3-70b|B200 180GB|8|twice|pessimistic": {
+   "phase1_h": 0.8589672361150843,
+   "phase2_h": 8.994151862982761,
+   "total_h": 9.853119099097846
+  },
+  "llama-3.3-70b|B200 180GB|16|twice|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 4.7054092648247146,
+   "total_h": 5.351906348158048
+  },
+  "llama-3.3-70b|B200 180GB|32|twice|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.5610379657456908,
+   "total_h": 3.2075350490790244
+  },
+  "llama-3.3-70b|B200 180GB|64|twice|pessimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.4888523162061786,
+   "total_h": 2.135349399539512
+  },
+  "llama-3.3-70b|B200 180GB|1|twice|central": {
+   "phase1_h": 1.7485580587361773,
+   "phase2_h": 26.246978655772185,
+   "total_h": 27.995536714508365
+  },
+  "llama-3.3-70b|B200 180GB|2|twice|central": {
+   "phase1_h": 1.082612362701422,
+   "phase2_h": 13.331822661219427,
+   "total_h": 14.414435023920849
+  },
+  "llama-3.3-70b|B200 180GB|4|twice|central": {
+   "phase1_h": 0.7496395146840442,
+   "phase2_h": 6.874244663943046,
+   "total_h": 7.623884178627091
+  },
+  "llama-3.3-70b|B200 180GB|8|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 3.6454556653048567,
+   "total_h": 4.29195274863819
+  },
+  "llama-3.3-70b|B200 180GB|16|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.031061165985762,
+   "total_h": 2.677558249319095
+  },
+  "llama-3.3-70b|B200 180GB|32|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.2238639163262142,
+   "total_h": 1.8703609996595476
+  },
+  "llama-3.3-70b|B200 180GB|64|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.8202652914964405,
+   "total_h": 1.4667623748297738
+  },
+  "llama-3.3-70b|B200 180GB|1|twice|optimistic": {
+   "phase1_h": 1.304594261379674,
+   "phase2_h": 17.636874659403677,
+   "total_h": 18.941468920783354
+  },
+  "llama-3.3-70b|B200 180GB|2|twice|optimistic": {
+   "phase1_h": 0.8606304640231702,
+   "phase2_h": 9.026770663035173,
+   "total_h": 9.887401127058343
+  },
+  "llama-3.3-70b|B200 180GB|4|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 4.721718664850919,
+   "total_h": 5.3682157481842525
+  },
+  "llama-3.3-70b|B200 180GB|8|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.569192665758793,
+   "total_h": 3.215689749092127
+  },
+  "llama-3.3-70b|B200 180GB|16|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.4929296662127298,
+   "total_h": 2.1394267495460633
+  },
+  "llama-3.3-70b|B200 180GB|32|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.9547981664396983,
+   "total_h": 1.6012952497730317
+  },
+  "llama-3.3-70b|B200 180GB|64|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 0.6857324165531824,
+   "total_h": 1.3322294998865158
+  },
+  "llama-3.3-70b|B200 180GB|1|ceiling|pessimistic": {
+   "phase1_h": 7.367857341268076,
+   "phase2_h": 125.98436525080143,
+   "total_h": 133.3522225920695
+  },
+  "llama-3.3-70b|B200 180GB|2|ceiling|pessimistic": {
+   "phase1_h": 3.892262003967371,
+   "phase2_h": 63.200515958734044,
+   "total_h": 67.09277796270142
+  },
+  "llama-3.3-70b|B200 180GB|4|ceiling|pessimistic": {
+   "phase1_h": 2.154464335317019,
+   "phase2_h": 31.808591312700358,
+   "total_h": 33.963055648017374
+  },
+  "llama-3.3-70b|B200 180GB|8|ceiling|pessimistic": {
+   "phase1_h": 1.2855655009918427,
+   "phase2_h": 16.11262898968351,
+   "total_h": 17.398194490675355
+  },
+  "llama-3.3-70b|B200 180GB|16|ceiling|pessimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 8.26464782817509,
+   "total_h": 9.118814494841756
+  },
+  "llama-3.3-70b|B200 180GB|32|ceiling|pessimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 4.340657247420878,
+   "total_h": 5.194823914087545
+  },
+  "llama-3.3-70b|B200 180GB|64|ceiling|pessimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 2.3786619570437724,
+   "total_h": 3.232828623710439
+  },
+  "llama-3.3-70b|B200 180GB|1|ceiling|central": {
+   "phase1_h": 3.0328816332295956,
+   "phase2_h": 47.67649706565274,
+   "total_h": 50.70937869888233
+  },
+  "llama-3.3-70b|B200 180GB|2|ceiling|central": {
+   "phase1_h": 1.724774149948131,
+   "phase2_h": 24.046581866159702,
+   "total_h": 25.771356016107834
+  },
+  "llama-3.3-70b|B200 180GB|4|ceiling|central": {
+   "phase1_h": 1.070720408307399,
+   "phase2_h": 12.231624266413185,
+   "total_h": 13.302344674720583
+  },
+  "llama-3.3-70b|B200 180GB|8|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 6.3241454665399255,
+   "total_h": 7.1783121332065924
+  },
+  "llama-3.3-70b|B200 180GB|16|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 3.3704060666032962,
+   "total_h": 4.224572733269963
+  },
+  "llama-3.3-70b|B200 180GB|32|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 1.8935363666349814,
+   "total_h": 2.747703033301648
+  },
+  "llama-3.3-70b|B200 180GB|64|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 1.155101516650824,
+   "total_h": 2.0092681833174906
+  },
+  "llama-3.3-70b|B200 180GB|1|ceiling|optimistic": {
+   "phase1_h": 2.160809977708619,
+   "phase2_h": 31.923220265990707,
+   "total_h": 34.08403024369933
+  },
+  "llama-3.3-70b|B200 180GB|2|ceiling|optimistic": {
+   "phase1_h": 1.288738322187643,
+   "phase2_h": 16.169943466328686,
+   "total_h": 17.45868178851633
+  },
+  "llama-3.3-70b|B200 180GB|4|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 8.293305066497677,
+   "total_h": 9.147471733164343
+  },
+  "llama-3.3-70b|B200 180GB|8|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 4.3549858665821715,
+   "total_h": 5.209152533248838
+  },
+  "llama-3.3-70b|B200 180GB|16|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 2.385826266624419,
+   "total_h": 3.2399929332910857
+  },
+  "llama-3.3-70b|B200 180GB|32|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 1.4012464666455429,
+   "total_h": 2.2554131333122096
+  },
+  "llama-3.3-70b|B200 180GB|64|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 0.9089565666561048,
+   "total_h": 1.7631232333227715
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|expected|pessimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|expected|pessimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|expected|pessimistic": {
+   "phase1_h": 8.922446848367006,
+   "phase2_h": 102.75513271819047,
+   "total_h": 111.67757956655748
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|expected|pessimistic": {
+   "phase1_h": 4.669556757516837,
+   "phase2_h": 51.58589969242857,
+   "total_h": 56.255456449945406
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|expected|pessimistic": {
+   "phase1_h": 2.543111712091752,
+   "phase2_h": 26.001283179547617,
+   "total_h": 28.54439489163937
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|expected|pessimistic": {
+   "phase1_h": 1.4798891893792092,
+   "phase2_h": 13.208974923107142,
+   "total_h": 14.688864112486351
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|expected|pessimistic": {
+   "phase1_h": 0.948277928022938,
+   "phase2_h": 6.812820794886904,
+   "total_h": 7.761098722909843
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|expected|central": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|expected|central": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|expected|central": {
+   "phase1_h": 4.418744166875533,
+   "phase2_h": 48.557924198906655,
+   "total_h": 52.97666836578219
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|expected|central": {
+   "phase1_h": 2.4177054167710996,
+   "phase2_h": 24.48729543278666,
+   "total_h": 26.90500084955776
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|expected|central": {
+   "phase1_h": 1.4171860417188833,
+   "phase2_h": 12.451981049726664,
+   "total_h": 13.869167091445547
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|expected|central": {
+   "phase1_h": 0.9169263541927749,
+   "phase2_h": 6.434323858196665,
+   "total_h": 7.35125021238944
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|expected|central": {
+   "phase1_h": 0.6667965104297208,
+   "phase2_h": 3.425495262431666,
+   "total_h": 4.092291772861387
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|expected|optimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|expected|optimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|expected|optimistic": {
+   "phase1_h": 3.3272684850003875,
+   "phase2_h": 35.42849032647757,
+   "total_h": 38.75575881147796
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|expected|optimistic": {
+   "phase1_h": 1.8719675758335272,
+   "phase2_h": 17.922578496572118,
+   "total_h": 19.794546072405648
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|expected|optimistic": {
+   "phase1_h": 1.144317121250097,
+   "phase2_h": 9.169622581619393,
+   "total_h": 10.31393970286949
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|expected|optimistic": {
+   "phase1_h": 0.7804918939583818,
+   "phase2_h": 4.79314462414303,
+   "total_h": 5.573636518101412
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.6049056454048483,
+   "total_h": 3.251402728738182
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|twice|pessimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|twice|pessimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|twice|pessimistic": {
+   "phase1_h": 8.922446848367006,
+   "phase2_h": 165.36830505736077,
+   "total_h": 174.2907519057278
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|twice|pessimistic": {
+   "phase1_h": 4.669556757516837,
+   "phase2_h": 82.89248586201373,
+   "total_h": 87.56204261953056
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|twice|pessimistic": {
+   "phase1_h": 2.543111712091752,
+   "phase2_h": 41.65457626434019,
+   "total_h": 44.19768797643195
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|twice|pessimistic": {
+   "phase1_h": 1.4798891893792092,
+   "phase2_h": 21.035621465503432,
+   "total_h": 22.51551065488264
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|twice|pessimistic": {
+   "phase1_h": 0.948277928022938,
+   "phase2_h": 10.726144066085048,
+   "total_h": 11.674421994107988
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|twice|central": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|twice|central": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|twice|central": {
+   "phase1_h": 4.418744166875533,
+   "phase2_h": 78.03178682623853,
+   "total_h": 82.45053099311406
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|twice|central": {
+   "phase1_h": 2.4177054167710996,
+   "phase2_h": 39.2242267464526,
+   "total_h": 41.6419321632237
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|twice|central": {
+   "phase1_h": 1.4171860417188833,
+   "phase2_h": 19.820446706559633,
+   "total_h": 21.237632748278514
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|twice|central": {
+   "phase1_h": 0.9169263541927749,
+   "phase2_h": 10.11855668661315,
+   "total_h": 11.035483040805925
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|twice|central": {
+   "phase1_h": 0.6667965104297208,
+   "phase2_h": 5.267611676639908,
+   "total_h": 5.934408187069629
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|twice|optimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|twice|optimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|twice|optimistic": {
+   "phase1_h": 3.3272684850003875,
+   "phase2_h": 56.86402678271894,
+   "total_h": 60.191295267719326
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|twice|optimistic": {
+   "phase1_h": 1.8719675758335272,
+   "phase2_h": 28.6403467246928,
+   "total_h": 30.512314300526327
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|twice|optimistic": {
+   "phase1_h": 1.144317121250097,
+   "phase2_h": 14.528506695679734,
+   "total_h": 15.672823816929832
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|twice|optimistic": {
+   "phase1_h": 0.7804918939583818,
+   "phase2_h": 7.4725866811732,
+   "total_h": 8.253078575131582
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 3.9446266739199336,
+   "total_h": 4.591123757253267
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|ceiling|pessimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|ceiling|pessimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|ceiling|pessimistic": {
+   "phase1_h": 17.12625963445851,
+   "phase2_h": 302.2620959554521,
+   "total_h": 319.3883555899106
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|ceiling|pessimistic": {
+   "phase1_h": 8.771463150562589,
+   "phase2_h": 151.33938131105938,
+   "total_h": 160.11084446162195
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|ceiling|pessimistic": {
+   "phase1_h": 4.5940649086146275,
+   "phase2_h": 75.87802398886302,
+   "total_h": 80.47208889747765
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|ceiling|pessimistic": {
+   "phase1_h": 2.505365787640647,
+   "phase2_h": 38.147345327764846,
+   "total_h": 40.65271111540549
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|ceiling|pessimistic": {
+   "phase1_h": 1.4610162271536569,
+   "phase2_h": 19.282005997215755,
+   "total_h": 20.743022224369412
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|ceiling|central": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|ceiling|central": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|ceiling|central": {
+   "phase1_h": 8.277889522925467,
+   "phase2_h": 142.4233685866969,
+   "total_h": 150.7012581096224
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|ceiling|central": {
+   "phase1_h": 4.347278094796066,
+   "phase2_h": 71.42001762668178,
+   "total_h": 75.76729572147786
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|ceiling|central": {
+   "phase1_h": 2.3819723807313666,
+   "phase2_h": 35.91834214667423,
+   "total_h": 38.3003145274056
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|ceiling|central": {
+   "phase1_h": 1.3993195236990166,
+   "phase2_h": 18.167504406670446,
+   "total_h": 19.566823930369466
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|ceiling|central": {
+   "phase1_h": 0.9079930951828417,
+   "phase2_h": 9.292085536668557,
+   "total_h": 10.2000786318514
+  },
+  "llama-3.3-70b|A100 SXM 80GB|1|ceiling|optimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|2|ceiling|optimistic": null,
+  "llama-3.3-70b|A100 SXM 80GB|4|ceiling|optimistic": {
+   "phase1_h": 6.133919653036703,
+   "phase2_h": 103.69426806305229,
+   "total_h": 109.828187716089
+  },
+  "llama-3.3-70b|A100 SXM 80GB|8|ceiling|optimistic": {
+   "phase1_h": 3.275293159851685,
+   "phase2_h": 52.05546736485948,
+   "total_h": 55.33076052471117
+  },
+  "llama-3.3-70b|A100 SXM 80GB|16|ceiling|optimistic": {
+   "phase1_h": 1.8459799132591757,
+   "phase2_h": 26.236067015763073,
+   "total_h": 28.08204692902225
+  },
+  "llama-3.3-70b|A100 SXM 80GB|32|ceiling|optimistic": {
+   "phase1_h": 1.131323289962921,
+   "phase2_h": 13.32636684121487,
+   "total_h": 14.457690131177792
+  },
+  "llama-3.3-70b|A100 SXM 80GB|64|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 6.871516753940768,
+   "total_h": 7.725683420607435
+  },
+  "llama-3.3-70b|L40S 48GB|1|expected|pessimistic": null,
+  "llama-3.3-70b|L40S 48GB|2|expected|pessimistic": null,
+  "llama-3.3-70b|L40S 48GB|4|expected|pessimistic": {
+   "phase1_h": 7.205045120001862,
+   "phase2_h": 82.09197722620475,
+   "total_h": 89.2970223462066
+  },
+  "llama-3.3-70b|L40S 48GB|8|expected|pessimistic": {
+   "phase1_h": 3.810855893334264,
+   "phase2_h": 41.25432194643571,
+   "total_h": 45.065177839769966
+  },
+  "llama-3.3-70b|L40S 48GB|16|expected|pessimistic": {
+   "phase1_h": 2.1137612800004653,
+   "phase2_h": 20.835494306551187,
+   "total_h": 22.94925558655165
+  },
+  "llama-3.3-70b|L40S 48GB|32|expected|pessimistic": {
+   "phase1_h": 1.265213973333566,
+   "phase2_h": 10.626080486608927,
+   "total_h": 11.891294459942493
+  },
+  "llama-3.3-70b|L40S 48GB|64|expected|pessimistic": {
+   "phase1_h": 0.8409403200001164,
+   "phase2_h": 5.521373576637797,
+   "total_h": 6.362313896637914
+  },
+  "llama-3.3-70b|L40S 48GB|1|expected|central": null,
+  "llama-3.3-70b|L40S 48GB|2|expected|central": null,
+  "llama-3.3-70b|L40S 48GB|4|expected|central": {
+   "phase1_h": 2.971881223416666,
+   "phase2_h": 31.153513222039535,
+   "total_h": 34.1253944454562
+  },
+  "llama-3.3-70b|L40S 48GB|8|expected|central": {
+   "phase1_h": 1.6942739450416662,
+   "phase2_h": 15.7850899443531,
+   "total_h": 17.479363889394765
+  },
+  "llama-3.3-70b|L40S 48GB|16|expected|central": {
+   "phase1_h": 1.0554703058541663,
+   "phase2_h": 8.100878305509884,
+   "total_h": 9.15634861136405
+  },
+  "llama-3.3-70b|L40S 48GB|32|expected|central": {
+   "phase1_h": 0.7360684862604165,
+   "phase2_h": 4.258772486088275,
+   "total_h": 4.994840972348692
+  },
+  "llama-3.3-70b|L40S 48GB|64|expected|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.337719576377471,
+   "total_h": 2.9842166597108046
+  },
+  "llama-3.3-70b|L40S 48GB|1|expected|optimistic": null,
+  "llama-3.3-70b|L40S 48GB|2|expected|optimistic": null,
+  "llama-3.3-70b|L40S 48GB|4|expected|optimistic": {
+   "phase1_h": 2.120143037833333,
+   "phase2_h": 20.907897703581916,
+   "total_h": 23.028040741415246
+  },
+  "llama-3.3-70b|L40S 48GB|8|expected|optimistic": {
+   "phase1_h": 1.2684048522499995,
+   "phase2_h": 10.66228218512429,
+   "total_h": 11.930687037374291
+  },
+  "llama-3.3-70b|L40S 48GB|16|expected|optimistic": {
+   "phase1_h": 0.8425357594583331,
+   "phase2_h": 5.539474425895479,
+   "total_h": 6.382010185353812
+  },
+  "llama-3.3-70b|L40S 48GB|32|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.9780705462810726,
+   "total_h": 3.624567629614406
+  },
+  "llama-3.3-70b|L40S 48GB|64|expected|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 1.6973686064738698,
+   "total_h": 2.343865689807203
+  },
+  "llama-3.3-70b|L40S 48GB|1|twice|pessimistic": null,
+  "llama-3.3-70b|L40S 48GB|2|twice|pessimistic": null,
+  "llama-3.3-70b|L40S 48GB|4|twice|pessimistic": {
+   "phase1_h": 7.205045120001862,
+   "phase2_h": 132.06292650098598,
+   "total_h": 139.26797162098785
+  },
+  "llama-3.3-70b|L40S 48GB|8|twice|pessimistic": {
+   "phase1_h": 3.810855893334264,
+   "phase2_h": 66.23979658382633,
+   "total_h": 70.05065247716058
+  },
+  "llama-3.3-70b|L40S 48GB|16|twice|pessimistic": {
+   "phase1_h": 2.1137612800004653,
+   "phase2_h": 33.328231625246495,
+   "total_h": 35.44199290524696
+  },
+  "llama-3.3-70b|L40S 48GB|32|twice|pessimistic": {
+   "phase1_h": 1.265213973333566,
+   "phase2_h": 16.872449145956583,
+   "total_h": 18.137663119290146
+  },
+  "llama-3.3-70b|L40S 48GB|64|twice|pessimistic": {
+   "phase1_h": 0.8409403200001164,
+   "phase2_h": 8.644557906311624,
+   "total_h": 9.48549822631174
+  },
+  "llama-3.3-70b|L40S 48GB|1|twice|central": null,
+  "llama-3.3-70b|L40S 48GB|2|twice|central": null,
+  "llama-3.3-70b|L40S 48GB|4|twice|central": {
+   "phase1_h": 2.971881223416666,
+   "phase2_h": 49.97175020647517,
+   "total_h": 52.94363142989184
+  },
+  "llama-3.3-70b|L40S 48GB|8|twice|central": {
+   "phase1_h": 1.6942739450416662,
+   "phase2_h": 25.19420843657092,
+   "total_h": 26.888482381612587
+  },
+  "llama-3.3-70b|L40S 48GB|16|twice|central": {
+   "phase1_h": 1.0554703058541663,
+   "phase2_h": 12.805437551618793,
+   "total_h": 13.86090785747296
+  },
+  "llama-3.3-70b|L40S 48GB|32|twice|central": {
+   "phase1_h": 0.7360684862604165,
+   "phase2_h": 6.61105210914273,
+   "total_h": 7.347120595403147
+  },
+  "llama-3.3-70b|L40S 48GB|64|twice|central": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 3.513859387904698,
+   "total_h": 4.160356471238032
+  },
+  "llama-3.3-70b|L40S 48GB|1|twice|optimistic": null,
+  "llama-3.3-70b|L40S 48GB|2|twice|optimistic": null,
+  "llama-3.3-70b|L40S 48GB|4|twice|optimistic": {
+   "phase1_h": 2.120143037833333,
+   "phase2_h": 33.453389026539014,
+   "total_h": 35.573532064372344
+  },
+  "llama-3.3-70b|L40S 48GB|8|twice|optimistic": {
+   "phase1_h": 1.2684048522499995,
+   "phase2_h": 16.93502784660284,
+   "total_h": 18.20343269885284
+  },
+  "llama-3.3-70b|L40S 48GB|16|twice|optimistic": {
+   "phase1_h": 0.8425357594583331,
+   "phase2_h": 8.675847256634754,
+   "total_h": 9.518383016093086
+  },
+  "llama-3.3-70b|L40S 48GB|32|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 4.54625696165071,
+   "total_h": 5.192754044984043
+  },
+  "llama-3.3-70b|L40S 48GB|64|twice|optimistic": {
+   "phase1_h": 0.6464970833333334,
+   "phase2_h": 2.4814618141586884,
+   "total_h": 3.127958897492022
+  },
+  "llama-3.3-70b|L40S 48GB|1|ceiling|pessimistic": null,
+  "llama-3.3-70b|L40S 48GB|2|ceiling|pessimistic": null,
+  "llama-3.3-70b|L40S 48GB|4|ceiling|pessimistic": {
+   "phase1_h": 13.752426402216775,
+   "phase2_h": 241.31649768159093,
+   "total_h": 255.06892408380773
+  },
+  "llama-3.3-70b|L40S 48GB|8|ceiling|pessimistic": {
+   "phase1_h": 7.0845465344417216,
+   "phase2_h": 120.86658217412881,
+   "total_h": 127.95112870857054
+  },
+  "llama-3.3-70b|L40S 48GB|16|ceiling|pessimistic": {
+   "phase1_h": 3.750606600554194,
+   "phase2_h": 60.64162442039773,
+   "total_h": 64.39223102095194
+  },
+  "llama-3.3-70b|L40S 48GB|32|ceiling|pessimistic": {
+   "phase1_h": 2.08363663361043,
+   "phase2_h": 30.529145543532202,
+   "total_h": 32.612782177142634
+  },
+  "llama-3.3-70b|L40S 48GB|64|ceiling|pessimistic": {
+   "phase1_h": 1.2501516501385483,
+   "phase2_h": 15.472906105099433,
+   "total_h": 16.72305775523798
+  },
+  "llama-3.3-70b|L40S 48GB|1|ceiling|central": null,
+  "llama-3.3-70b|L40S 48GB|2|ceiling|central": null,
+  "llama-3.3-70b|L40S 48GB|4|ceiling|central": {
+   "phase1_h": 5.435837603541316,
+   "phase2_h": 91.08397430455773,
+   "total_h": 96.51981190809904
+  },
+  "llama-3.3-70b|L40S 48GB|8|ceiling|central": {
+   "phase1_h": 2.9262521351039914,
+   "phase2_h": 45.7503204856122,
+   "total_h": 48.676572620716186
+  },
+  "llama-3.3-70b|L40S 48GB|16|ceiling|central": {
+   "phase1_h": 1.671459400885329,
+   "phase2_h": 23.083493576139432,
+   "total_h": 24.75495297702476
+  },
+  "llama-3.3-70b|L40S 48GB|32|ceiling|central": {
+   "phase1_h": 1.0440630337759977,
+   "phase2_h": 11.75008012140305,
+   "total_h": 12.794143155179047
+  },
+  "llama-3.3-70b|L40S 48GB|64|ceiling|central": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 6.083373394034858,
+   "total_h": 6.937540060701525
+  },
+  "llama-3.3-70b|L40S 48GB|1|ceiling|optimistic": null,
+  "llama-3.3-70b|L40S 48GB|2|ceiling|optimistic": null,
+  "llama-3.3-70b|L40S 48GB|4|ceiling|optimistic": {
+   "phase1_h": 3.7627806245831,
+   "phase2_h": 60.86153842526072,
+   "total_h": 64.62431904984382
+  },
+  "llama-3.3-70b|L40S 48GB|8|ceiling|optimistic": {
+   "phase1_h": 2.0897236456248836,
+   "phase2_h": 30.63910254596369,
+   "total_h": 32.728826191588574
+  },
+  "llama-3.3-70b|L40S 48GB|16|ceiling|optimistic": {
+   "phase1_h": 1.2531951561457748,
+   "phase2_h": 15.52788460631518,
+   "total_h": 16.781079762460955
+  },
+  "llama-3.3-70b|L40S 48GB|32|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 7.972275636490923,
+   "total_h": 8.82644230315759
+  },
+  "llama-3.3-70b|L40S 48GB|64|ceiling|optimistic": {
+   "phase1_h": 0.8541666666666666,
+   "phase2_h": 4.194471151578795,
+   "total_h": 5.048637818245461
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|expected|pessimistic": {
+   "phase1_h": 3.2588900323784378,
+   "phase2_h": 36.451874943090004,
+   "total_h": 39.71076497546844
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|expected|pessimistic": {
+   "phase1_h": 1.7544450161892189,
+   "phase2_h": 18.350937471545002,
+   "total_h": 20.10538248773422
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|expected|pessimistic": {
+   "phase1_h": 1.0022225080946094,
+   "phase2_h": 9.300468735772501,
+   "total_h": 10.30269124386711
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|expected|pessimistic": {
+   "phase1_h": 0.6261112540473047,
+   "phase2_h": 4.7752343678862506,
+   "total_h": 5.401345621933555
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|expected|pessimistic": {
+   "phase1_h": 0.43805562702365236,
+   "phase2_h": 2.5126171839431253,
+   "total_h": 2.9506728109667777
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|expected|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.3813085919715626,
+   "total_h": 1.7692068419715627
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|expected|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.8156542959857813,
+   "total_h": 1.2035525459857814
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|expected|central": {
+   "phase1_h": 1.3825767505811342,
+   "phase2_h": 13.873841372864055,
+   "total_h": 15.256418123445188
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|expected|central": {
+   "phase1_h": 0.8162883752905671,
+   "phase2_h": 7.061920686432027,
+   "total_h": 7.878209061722594
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|expected|central": {
+   "phase1_h": 0.5331441876452835,
+   "phase2_h": 3.6559603432160137,
+   "total_h": 4.1891045308612975
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|expected|central": {
+   "phase1_h": 0.39157209382264174,
+   "phase2_h": 1.9529801716080069,
+   "total_h": 2.3445522654306488
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.1014900858040033,
+   "total_h": 1.4893883358040034
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.6757450429020017,
+   "total_h": 1.0636432929020017
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.46287252145100083,
+   "total_h": 0.8507707714510009
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|expected|optimistic": {
+   "phase1_h": 1.0050511670540894,
+   "phase2_h": 9.332560915242704,
+   "total_h": 10.337612082296795
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|expected|optimistic": {
+   "phase1_h": 0.6275255835270447,
+   "phase2_h": 4.791280457621352,
+   "total_h": 5.418806041148398
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|expected|optimistic": {
+   "phase1_h": 0.43876279176352234,
+   "phase2_h": 2.520640228810676,
+   "total_h": 2.959403020574199
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.385320114405338,
+   "total_h": 1.7732183644053379
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.817660057202669,
+   "total_h": 1.205558307202669
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.5338300286013345,
+   "total_h": 0.9217282786013345
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.3919150143006673,
+   "total_h": 0.7798132643006672
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|twice|pessimistic": {
+   "phase1_h": 3.2588900323784378,
+   "phase2_h": 58.60106597817526,
+   "total_h": 61.85995601055369
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|twice|pessimistic": {
+   "phase1_h": 1.7544450161892189,
+   "phase2_h": 29.42553298908763,
+   "total_h": 31.179978005276844
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|twice|pessimistic": {
+   "phase1_h": 1.0022225080946094,
+   "phase2_h": 14.837766494543814,
+   "total_h": 15.839989002638422
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|twice|pessimistic": {
+   "phase1_h": 0.6261112540473047,
+   "phase2_h": 7.543883247271907,
+   "total_h": 8.169994501319211
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|twice|pessimistic": {
+   "phase1_h": 0.43805562702365236,
+   "phase2_h": 3.8969416236359535,
+   "total_h": 4.3349972506596055
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|twice|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 2.0734708118179768,
+   "total_h": 2.4613690618179764
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|twice|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.1617354059089884,
+   "total_h": 1.5496336559089883
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|twice|central": {
+   "phase1_h": 1.3825767505811342,
+   "phase2_h": 22.21486214514948,
+   "total_h": 23.597438895730612
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|twice|central": {
+   "phase1_h": 0.8162883752905671,
+   "phase2_h": 11.23243107257474,
+   "total_h": 12.048719447865306
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|twice|central": {
+   "phase1_h": 0.5331441876452835,
+   "phase2_h": 5.74121553628737,
+   "total_h": 6.274359723932653
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|twice|central": {
+   "phase1_h": 0.39157209382264174,
+   "phase2_h": 2.995607768143685,
+   "total_h": 3.3871798619663265
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.6228038840718424,
+   "total_h": 2.0107021340718423
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.9364019420359212,
+   "total_h": 1.3243001920359212
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.5932009710179607,
+   "total_h": 0.9810992210179607
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|twice|optimistic": {
+   "phase1_h": 1.0050511670540894,
+   "phase2_h": 14.893241430099653,
+   "total_h": 15.898292597153743
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|twice|optimistic": {
+   "phase1_h": 0.6275255835270447,
+   "phase2_h": 7.571620715049827,
+   "total_h": 8.19914629857687
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|twice|optimistic": {
+   "phase1_h": 0.43876279176352234,
+   "phase2_h": 3.9108103575249133,
+   "total_h": 4.349573149288435
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 2.0804051787624567,
+   "total_h": 2.4683034287624563
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.1652025893812283,
+   "total_h": 1.5531008393812282
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.7076012946906142,
+   "total_h": 1.0954995446906142
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.4788006473453071,
+   "total_h": 0.866698897345307
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|ceiling|pessimistic": {
+   "phase1_h": 6.160960153197737,
+   "phase2_h": 107.02676639939457,
+   "total_h": 113.18772655259231
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|ceiling|pessimistic": {
+   "phase1_h": 3.2054800765988687,
+   "phase2_h": 53.63838319969729,
+   "total_h": 56.843863276296155
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|ceiling|pessimistic": {
+   "phase1_h": 1.7277400382994343,
+   "phase2_h": 26.944191599848644,
+   "total_h": 28.671931638148077
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|ceiling|pessimistic": {
+   "phase1_h": 0.9888700191497172,
+   "phase2_h": 13.597095799924322,
+   "total_h": 14.585965819074039
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|ceiling|pessimistic": {
+   "phase1_h": 0.6194350095748586,
+   "phase2_h": 6.923547899962161,
+   "total_h": 7.54298290953702
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|ceiling|pessimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 3.5867739499810805,
+   "total_h": 4.099273949981081
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|ceiling|pessimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.9183869749905402,
+   "total_h": 2.4308869749905404
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|ceiling|central": {
+   "phase1_h": 2.474704103723895,
+   "phase2_h": 40.43749987048919,
+   "total_h": 42.912203974213085
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|ceiling|central": {
+   "phase1_h": 1.3623520518619474,
+   "phase2_h": 20.343749935244595,
+   "total_h": 21.706101987106543
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|ceiling|central": {
+   "phase1_h": 0.8061760259309737,
+   "phase2_h": 10.296874967622298,
+   "total_h": 11.103050993553271
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|ceiling|central": {
+   "phase1_h": 0.5280880129654868,
+   "phase2_h": 5.273437483811149,
+   "total_h": 5.801525496776636
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 2.7617187419055744,
+   "total_h": 3.2742187419055746
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.5058593709527872,
+   "total_h": 2.0183593709527874
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.8779296854763936,
+   "total_h": 1.3904296854763936
+  },
+  "gemma-3-27b|H100 SXM 80GB|1|ceiling|optimistic": {
+   "phase1_h": 1.7331360691492634,
+   "phase2_h": 27.041666580326126,
+   "total_h": 28.77480264947539
+  },
+  "gemma-3-27b|H100 SXM 80GB|2|ceiling|optimistic": {
+   "phase1_h": 0.9915680345746317,
+   "phase2_h": 13.645833290163063,
+   "total_h": 14.637401324737695
+  },
+  "gemma-3-27b|H100 SXM 80GB|4|ceiling|optimistic": {
+   "phase1_h": 0.6207840172873158,
+   "phase2_h": 6.9479166450815315,
+   "total_h": 7.5687006623688475
+  },
+  "gemma-3-27b|H100 SXM 80GB|8|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 3.5989583225407658,
+   "total_h": 4.111458322540766
+  },
+  "gemma-3-27b|H100 SXM 80GB|16|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.9244791612703829,
+   "total_h": 2.436979161270383
+  },
+  "gemma-3-27b|H100 SXM 80GB|32|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.0872395806351915,
+   "total_h": 1.5997395806351915
+  },
+  "gemma-3-27b|H100 SXM 80GB|64|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.6686197903175958,
+   "total_h": 1.1811197903175958
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|expected|pessimistic": {
+   "phase1_h": 3.2588900323784378,
+   "phase2_h": 36.451874943090004,
+   "total_h": 39.71076497546844
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|expected|pessimistic": {
+   "phase1_h": 1.7544450161892189,
+   "phase2_h": 18.350937471545002,
+   "total_h": 20.10538248773422
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|expected|pessimistic": {
+   "phase1_h": 1.0022225080946094,
+   "phase2_h": 9.300468735772501,
+   "total_h": 10.30269124386711
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|expected|pessimistic": {
+   "phase1_h": 0.6261112540473047,
+   "phase2_h": 4.7752343678862506,
+   "total_h": 5.401345621933555
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|expected|pessimistic": {
+   "phase1_h": 0.43805562702365236,
+   "phase2_h": 2.5126171839431253,
+   "total_h": 2.9506728109667777
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|expected|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.3813085919715626,
+   "total_h": 1.7692068419715627
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|expected|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.8156542959857813,
+   "total_h": 1.2035525459857814
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|expected|central": {
+   "phase1_h": 1.3825767505811342,
+   "phase2_h": 13.873841372864055,
+   "total_h": 15.256418123445188
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|expected|central": {
+   "phase1_h": 0.8162883752905671,
+   "phase2_h": 7.061920686432027,
+   "total_h": 7.878209061722594
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|expected|central": {
+   "phase1_h": 0.5331441876452835,
+   "phase2_h": 3.6559603432160137,
+   "total_h": 4.1891045308612975
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|expected|central": {
+   "phase1_h": 0.39157209382264174,
+   "phase2_h": 1.9529801716080069,
+   "total_h": 2.3445522654306488
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.1014900858040033,
+   "total_h": 1.4893883358040034
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.6757450429020017,
+   "total_h": 1.0636432929020017
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.46287252145100083,
+   "total_h": 0.8507707714510009
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|expected|optimistic": {
+   "phase1_h": 1.0050511670540894,
+   "phase2_h": 9.332560915242704,
+   "total_h": 10.337612082296795
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|expected|optimistic": {
+   "phase1_h": 0.6275255835270447,
+   "phase2_h": 4.791280457621352,
+   "total_h": 5.418806041148398
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|expected|optimistic": {
+   "phase1_h": 0.43876279176352234,
+   "phase2_h": 2.520640228810676,
+   "total_h": 2.959403020574199
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.385320114405338,
+   "total_h": 1.7732183644053379
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.817660057202669,
+   "total_h": 1.205558307202669
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.5338300286013345,
+   "total_h": 0.9217282786013345
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.3919150143006673,
+   "total_h": 0.7798132643006672
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|twice|pessimistic": {
+   "phase1_h": 3.2588900323784378,
+   "phase2_h": 58.60106597817526,
+   "total_h": 61.85995601055369
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|twice|pessimistic": {
+   "phase1_h": 1.7544450161892189,
+   "phase2_h": 29.42553298908763,
+   "total_h": 31.179978005276844
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|twice|pessimistic": {
+   "phase1_h": 1.0022225080946094,
+   "phase2_h": 14.837766494543814,
+   "total_h": 15.839989002638422
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|twice|pessimistic": {
+   "phase1_h": 0.6261112540473047,
+   "phase2_h": 7.543883247271907,
+   "total_h": 8.169994501319211
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|twice|pessimistic": {
+   "phase1_h": 0.43805562702365236,
+   "phase2_h": 3.8969416236359535,
+   "total_h": 4.3349972506596055
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|twice|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 2.0734708118179768,
+   "total_h": 2.4613690618179764
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|twice|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.1617354059089884,
+   "total_h": 1.5496336559089883
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|twice|central": {
+   "phase1_h": 1.3825767505811342,
+   "phase2_h": 22.21486214514948,
+   "total_h": 23.597438895730612
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|twice|central": {
+   "phase1_h": 0.8162883752905671,
+   "phase2_h": 11.23243107257474,
+   "total_h": 12.048719447865306
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|twice|central": {
+   "phase1_h": 0.5331441876452835,
+   "phase2_h": 5.74121553628737,
+   "total_h": 6.274359723932653
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|twice|central": {
+   "phase1_h": 0.39157209382264174,
+   "phase2_h": 2.995607768143685,
+   "total_h": 3.3871798619663265
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.6228038840718424,
+   "total_h": 2.0107021340718423
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.9364019420359212,
+   "total_h": 1.3243001920359212
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.5932009710179607,
+   "total_h": 0.9810992210179607
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|twice|optimistic": {
+   "phase1_h": 1.0050511670540894,
+   "phase2_h": 14.893241430099653,
+   "total_h": 15.898292597153743
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|twice|optimistic": {
+   "phase1_h": 0.6275255835270447,
+   "phase2_h": 7.571620715049827,
+   "total_h": 8.19914629857687
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|twice|optimistic": {
+   "phase1_h": 0.43876279176352234,
+   "phase2_h": 3.9108103575249133,
+   "total_h": 4.349573149288435
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 2.0804051787624567,
+   "total_h": 2.4683034287624563
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.1652025893812283,
+   "total_h": 1.5531008393812282
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.7076012946906142,
+   "total_h": 1.0954995446906142
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.4788006473453071,
+   "total_h": 0.866698897345307
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|ceiling|pessimistic": {
+   "phase1_h": 6.160960153197737,
+   "phase2_h": 107.02676639939457,
+   "total_h": 113.18772655259231
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|ceiling|pessimistic": {
+   "phase1_h": 3.2054800765988687,
+   "phase2_h": 53.63838319969729,
+   "total_h": 56.843863276296155
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|ceiling|pessimistic": {
+   "phase1_h": 1.7277400382994343,
+   "phase2_h": 26.944191599848644,
+   "total_h": 28.671931638148077
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|ceiling|pessimistic": {
+   "phase1_h": 0.9888700191497172,
+   "phase2_h": 13.597095799924322,
+   "total_h": 14.585965819074039
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|ceiling|pessimistic": {
+   "phase1_h": 0.6194350095748586,
+   "phase2_h": 6.923547899962161,
+   "total_h": 7.54298290953702
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|ceiling|pessimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 3.5867739499810805,
+   "total_h": 4.099273949981081
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|ceiling|pessimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.9183869749905402,
+   "total_h": 2.4308869749905404
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|ceiling|central": {
+   "phase1_h": 2.474704103723895,
+   "phase2_h": 40.43749987048919,
+   "total_h": 42.912203974213085
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|ceiling|central": {
+   "phase1_h": 1.3623520518619474,
+   "phase2_h": 20.343749935244595,
+   "total_h": 21.706101987106543
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|ceiling|central": {
+   "phase1_h": 0.8061760259309737,
+   "phase2_h": 10.296874967622298,
+   "total_h": 11.103050993553271
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|ceiling|central": {
+   "phase1_h": 0.5280880129654868,
+   "phase2_h": 5.273437483811149,
+   "total_h": 5.801525496776636
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 2.7617187419055744,
+   "total_h": 3.2742187419055746
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.5058593709527872,
+   "total_h": 2.0183593709527874
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.8779296854763936,
+   "total_h": 1.3904296854763936
+  },
+  "gemma-3-27b|H200 SXM 141GB|1|ceiling|optimistic": {
+   "phase1_h": 1.7331360691492634,
+   "phase2_h": 27.041666580326126,
+   "total_h": 28.77480264947539
+  },
+  "gemma-3-27b|H200 SXM 141GB|2|ceiling|optimistic": {
+   "phase1_h": 0.9915680345746317,
+   "phase2_h": 13.645833290163063,
+   "total_h": 14.637401324737695
+  },
+  "gemma-3-27b|H200 SXM 141GB|4|ceiling|optimistic": {
+   "phase1_h": 0.6207840172873158,
+   "phase2_h": 6.9479166450815315,
+   "total_h": 7.5687006623688475
+  },
+  "gemma-3-27b|H200 SXM 141GB|8|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 3.5989583225407658,
+   "total_h": 4.111458322540766
+  },
+  "gemma-3-27b|H200 SXM 141GB|16|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.9244791612703829,
+   "total_h": 2.436979161270383
+  },
+  "gemma-3-27b|H200 SXM 141GB|32|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.0872395806351915,
+   "total_h": 1.5997395806351915
+  },
+  "gemma-3-27b|H200 SXM 141GB|64|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.6686197903175958,
+   "total_h": 1.1811197903175958
+  },
+  "gemma-3-27b|B200 180GB|1|expected|pessimistic": {
+   "phase1_h": 1.5732429720170948,
+   "phase2_h": 16.170780113861138,
+   "total_h": 17.744023085878233
+  },
+  "gemma-3-27b|B200 180GB|2|expected|pessimistic": {
+   "phase1_h": 0.9116214860085474,
+   "phase2_h": 8.210390056930569,
+   "total_h": 9.122011542939116
+  },
+  "gemma-3-27b|B200 180GB|4|expected|pessimistic": {
+   "phase1_h": 0.5808107430042737,
+   "phase2_h": 4.2301950284652845,
+   "total_h": 4.811005771469558
+  },
+  "gemma-3-27b|B200 180GB|8|expected|pessimistic": {
+   "phase1_h": 0.41540537150213686,
+   "phase2_h": 2.2400975142326423,
+   "total_h": 2.655502885734779
+  },
+  "gemma-3-27b|B200 180GB|16|expected|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.2450487571163211,
+   "total_h": 1.6329470071163212
+  },
+  "gemma-3-27b|B200 180GB|32|expected|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.7475243785581606,
+   "total_h": 1.1354226285581606
+  },
+  "gemma-3-27b|B200 180GB|64|expected|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.4987621892790803,
+   "total_h": 0.8866604392790802
+  },
+  "gemma-3-27b|B200 180GB|1|expected|central": {
+   "phase1_h": 0.7480820865333476,
+   "phase2_h": 6.2414626837551035,
+   "total_h": 6.989544770288451
+  },
+  "gemma-3-27b|B200 180GB|2|expected|central": {
+   "phase1_h": 0.4990410432666738,
+   "phase2_h": 3.2457313418775517,
+   "total_h": 3.7447723851442256
+  },
+  "gemma-3-27b|B200 180GB|4|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.7478656709387759,
+   "total_h": 2.1357639209387758
+  },
+  "gemma-3-27b|B200 180GB|8|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.9989328354693879,
+   "total_h": 1.3868310854693882
+  },
+  "gemma-3-27b|B200 180GB|16|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.624466417734694,
+   "total_h": 1.012364667734694
+  },
+  "gemma-3-27b|B200 180GB|32|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.437233208867347,
+   "total_h": 0.825131458867347
+  },
+  "gemma-3-27b|B200 180GB|64|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.3859306355439209,
+   "total_h": 0.7738288855439209
+  },
+  "gemma-3-27b|B200 180GB|1|expected|optimistic": {
+   "phase1_h": 0.582054724355565,
+   "phase2_h": 4.244308455836736,
+   "total_h": 4.826363180192301
+  },
+  "gemma-3-27b|B200 180GB|2|expected|optimistic": {
+   "phase1_h": 0.4160273621777825,
+   "phase2_h": 2.247154227918368,
+   "total_h": 2.6631815900961504
+  },
+  "gemma-3-27b|B200 180GB|4|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.248577113959184,
+   "total_h": 1.636475363959184
+  },
+  "gemma-3-27b|B200 180GB|8|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.749288556979592,
+   "total_h": 1.1371868069795918
+  },
+  "gemma-3-27b|B200 180GB|16|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.499644278489796,
+   "total_h": 0.8875425284897961
+  },
+  "gemma-3-27b|B200 180GB|32|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.3859306355439209,
+   "total_h": 0.7738288855439209
+  },
+  "gemma-3-27b|B200 180GB|64|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.3859306355439209,
+   "total_h": 0.7738288855439209
+  },
+  "gemma-3-27b|B200 180GB|1|twice|pessimistic": {
+   "phase1_h": 1.5732429720170948,
+   "phase2_h": 25.911502126846408,
+   "total_h": 27.4847450988635
+  },
+  "gemma-3-27b|B200 180GB|2|twice|pessimistic": {
+   "phase1_h": 0.9116214860085474,
+   "phase2_h": 13.080751063423204,
+   "total_h": 13.99237254943175
+  },
+  "gemma-3-27b|B200 180GB|4|twice|pessimistic": {
+   "phase1_h": 0.5808107430042737,
+   "phase2_h": 6.665375531711602,
+   "total_h": 7.246186274715875
+  },
+  "gemma-3-27b|B200 180GB|8|twice|pessimistic": {
+   "phase1_h": 0.41540537150213686,
+   "phase2_h": 3.457687765855801,
+   "total_h": 3.8730931373579374
+  },
+  "gemma-3-27b|B200 180GB|16|twice|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.8538438829279005,
+   "total_h": 2.2417421329279
+  },
+  "gemma-3-27b|B200 180GB|32|twice|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.0519219414639502,
+   "total_h": 1.4398201914639503
+  },
+  "gemma-3-27b|B200 180GB|64|twice|pessimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.6509609707319751,
+   "total_h": 1.0388592207319751
+  },
+  "gemma-3-27b|B200 180GB|1|twice|central": {
+   "phase1_h": 0.7480820865333476,
+   "phase2_h": 9.90965826338907,
+   "total_h": 10.657740349922419
+  },
+  "gemma-3-27b|B200 180GB|2|twice|central": {
+   "phase1_h": 0.4990410432666738,
+   "phase2_h": 5.079829131694535,
+   "total_h": 5.578870174961209
+  },
+  "gemma-3-27b|B200 180GB|4|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 2.6649145658472677,
+   "total_h": 3.052812815847268
+  },
+  "gemma-3-27b|B200 180GB|8|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.4574572829236339,
+   "total_h": 1.845355532923634
+  },
+  "gemma-3-27b|B200 180GB|16|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.8537286414618169,
+   "total_h": 1.241626891461817
+  },
+  "gemma-3-27b|B200 180GB|32|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.5518643207309085,
+   "total_h": 0.9397625707309084
+  },
+  "gemma-3-27b|B200 180GB|64|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.40093216036545426,
+   "total_h": 0.7888304103654543
+  },
+  "gemma-3-27b|B200 180GB|1|twice|optimistic": {
+   "phase1_h": 0.582054724355565,
+   "phase2_h": 6.689772175592713,
+   "total_h": 7.2718268999482785
+  },
+  "gemma-3-27b|B200 180GB|2|twice|optimistic": {
+   "phase1_h": 0.4160273621777825,
+   "phase2_h": 3.4698860877963567,
+   "total_h": 3.8859134499741392
+  },
+  "gemma-3-27b|B200 180GB|4|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.8599430438981783,
+   "total_h": 2.2478412938981784
+  },
+  "gemma-3-27b|B200 180GB|8|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.0549715219490892,
+   "total_h": 1.442869771949089
+  },
+  "gemma-3-27b|B200 180GB|16|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.6524857609745446,
+   "total_h": 1.0403840109745446
+  },
+  "gemma-3-27b|B200 180GB|32|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.4512428804872723,
+   "total_h": 0.8391411304872723
+  },
+  "gemma-3-27b|B200 180GB|64|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.3998657299741602,
+   "total_h": 0.7877639799741603
+  },
+  "gemma-3-27b|B200 180GB|1|ceiling|pessimistic": {
+   "phase1_h": 2.8495089207062936,
+   "phase2_h": 47.208049045422634,
+   "total_h": 50.057557966128925
+  },
+  "gemma-3-27b|B200 180GB|2|ceiling|pessimistic": {
+   "phase1_h": 1.5497544603531468,
+   "phase2_h": 23.729024522711317,
+   "total_h": 25.278778983064463
+  },
+  "gemma-3-27b|B200 180GB|4|ceiling|pessimistic": {
+   "phase1_h": 0.8998772301765734,
+   "phase2_h": 11.989512261355658,
+   "total_h": 12.889389491532231
+  },
+  "gemma-3-27b|B200 180GB|8|ceiling|pessimistic": {
+   "phase1_h": 0.5749386150882867,
+   "phase2_h": 6.119756130677829,
+   "total_h": 6.694694745766116
+  },
+  "gemma-3-27b|B200 180GB|16|ceiling|pessimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 3.1848780653389146,
+   "total_h": 3.6973780653389148
+  },
+  "gemma-3-27b|B200 180GB|32|ceiling|pessimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.7174390326694573,
+   "total_h": 2.2299390326694573
+  },
+  "gemma-3-27b|B200 180GB|64|ceiling|pessimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.9837195163347286,
+   "total_h": 1.4962195163347287
+  },
+  "gemma-3-27b|B200 180GB|1|ceiling|central": {
+   "phase1_h": 1.2283754269487974,
+   "phase2_h": 17.923569387488467,
+   "total_h": 19.151944814437265
+  },
+  "gemma-3-27b|B200 180GB|2|ceiling|central": {
+   "phase1_h": 0.7391877134743987,
+   "phase2_h": 9.086784693744233,
+   "total_h": 9.825972407218632
+  },
+  "gemma-3-27b|B200 180GB|4|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 4.668392346872117,
+   "total_h": 5.180892346872117
+  },
+  "gemma-3-27b|B200 180GB|8|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 2.4591961734360583,
+   "total_h": 2.9716961734360585
+  },
+  "gemma-3-27b|B200 180GB|16|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.3545980867180292,
+   "total_h": 1.8670980867180293
+  },
+  "gemma-3-27b|B200 180GB|32|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.8022990433590146,
+   "total_h": 1.3147990433590147
+  },
+  "gemma-3-27b|B200 180GB|64|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.5261495216795073,
+   "total_h": 1.0386495216795073
+  },
+  "gemma-3-27b|B200 180GB|1|ceiling|optimistic": {
+   "phase1_h": 0.9022502846325315,
+   "phase2_h": 12.032379591658977,
+   "total_h": 12.934629876291508
+  },
+  "gemma-3-27b|B200 180GB|2|ceiling|optimistic": {
+   "phase1_h": 0.5761251423162657,
+   "phase2_h": 6.141189795829488,
+   "total_h": 6.717314938145754
+  },
+  "gemma-3-27b|B200 180GB|4|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 3.195594897914744,
+   "total_h": 3.7080948979147443
+  },
+  "gemma-3-27b|B200 180GB|8|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.722797448957372,
+   "total_h": 2.2352974489573723
+  },
+  "gemma-3-27b|B200 180GB|16|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.986398724478686,
+   "total_h": 1.498898724478686
+  },
+  "gemma-3-27b|B200 180GB|32|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.618199362239343,
+   "total_h": 1.130699362239343
+  },
+  "gemma-3-27b|B200 180GB|64|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 0.5125610465116278,
+   "total_h": 1.0250610465116279
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|expected|pessimistic": null,
+  "gemma-3-27b|A100 SXM 80GB|2|expected|pessimistic": {
+   "phase1_h": 6.611745057774495,
+   "phase2_h": 76.79221208587087,
+   "total_h": 83.40395714364537
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|expected|pessimistic": {
+   "phase1_h": 3.4308725288872477,
+   "phase2_h": 38.521106042935436,
+   "total_h": 41.951978571822686
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|expected|pessimistic": {
+   "phase1_h": 1.8404362644436238,
+   "phase2_h": 19.385553021467718,
+   "total_h": 21.225989285911343
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|expected|pessimistic": {
+   "phase1_h": 1.045218132221812,
+   "phase2_h": 9.817776510733859,
+   "total_h": 10.862994642955671
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|expected|pessimistic": {
+   "phase1_h": 0.6476090661109061,
+   "phase2_h": 5.0338882553669295,
+   "total_h": 5.681497321477836
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|expected|pessimistic": {
+   "phase1_h": 0.44880453305545304,
+   "phase2_h": 2.6419441276834648,
+   "total_h": 3.090748660738918
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|expected|central": null,
+  "gemma-3-27b|A100 SXM 80GB|2|expected|central": {
+   "phase1_h": 3.243281770032137,
+   "phase2_h": 36.25638632064365,
+   "total_h": 39.49966809067578
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|expected|central": {
+   "phase1_h": 1.7466408850160684,
+   "phase2_h": 18.253193160321825,
+   "total_h": 19.99983404533789
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|expected|central": {
+   "phase1_h": 0.9983204425080342,
+   "phase2_h": 9.251596580160912,
+   "total_h": 10.249917022668946
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|expected|central": {
+   "phase1_h": 0.624160221254017,
+   "phase2_h": 4.750798290080456,
+   "total_h": 5.374958511334473
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|expected|central": {
+   "phase1_h": 0.4370801106270085,
+   "phase2_h": 2.500399145040228,
+   "total_h": 2.9374792556672364
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.375199572520114,
+   "total_h": 1.763097822520114
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|expected|optimistic": null,
+  "gemma-3-27b|A100 SXM 80GB|2|expected|optimistic": {
+   "phase1_h": 2.426932196387009,
+   "phase2_h": 26.43646277864993,
+   "total_h": 28.863394975036936
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|expected|optimistic": {
+   "phase1_h": 1.3384660981935046,
+   "phase2_h": 13.343231389324965,
+   "total_h": 14.681697487518468
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|expected|optimistic": {
+   "phase1_h": 0.7942330490967523,
+   "phase2_h": 6.796615694662482,
+   "total_h": 7.590848743759234
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|expected|optimistic": {
+   "phase1_h": 0.5221165245483761,
+   "phase2_h": 3.523307847331241,
+   "total_h": 4.045424371879617
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.8866539236656206,
+   "total_h": 2.2745521736656205
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.0683269618328102,
+   "total_h": 1.4562252118328103
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|twice|pessimistic": null,
+  "gemma-3-27b|A100 SXM 80GB|2|twice|pessimistic": {
+   "phase1_h": 6.611745057774495,
+   "phase2_h": 123.62260637906927,
+   "total_h": 130.23435143684375
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|twice|pessimistic": {
+   "phase1_h": 3.4308725288872477,
+   "phase2_h": 61.936303189534634,
+   "total_h": 65.36717571842188
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|twice|pessimistic": {
+   "phase1_h": 1.8404362644436238,
+   "phase2_h": 31.093151594767317,
+   "total_h": 32.93358785921094
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|twice|pessimistic": {
+   "phase1_h": 1.045218132221812,
+   "phase2_h": 15.671575797383658,
+   "total_h": 16.71679392960547
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|twice|pessimistic": {
+   "phase1_h": 0.6476090661109061,
+   "phase2_h": 7.960787898691829,
+   "total_h": 8.608396964802735
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|twice|pessimistic": {
+   "phase1_h": 0.44880453305545304,
+   "phase2_h": 4.105393949345914,
+   "total_h": 4.554198482401367
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|twice|central": null,
+  "gemma-3-27b|A100 SXM 80GB|2|twice|central": {
+   "phase1_h": 3.243281770032137,
+   "phase2_h": 58.300830909790086,
+   "total_h": 61.54411267982222
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|twice|central": {
+   "phase1_h": 1.7466408850160684,
+   "phase2_h": 29.275415454895043,
+   "total_h": 31.02205633991111
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|twice|central": {
+   "phase1_h": 0.9983204425080342,
+   "phase2_h": 14.762707727447522,
+   "total_h": 15.761028169955555
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|twice|central": {
+   "phase1_h": 0.624160221254017,
+   "phase2_h": 7.506353863723761,
+   "total_h": 8.130514084977778
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|twice|central": {
+   "phase1_h": 0.4370801106270085,
+   "phase2_h": 3.8781769318618804,
+   "total_h": 4.315257042488889
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 2.06408846593094,
+   "total_h": 2.45198671593094
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|twice|optimistic": null,
+  "gemma-3-27b|A100 SXM 80GB|2|twice|optimistic": {
+   "phase1_h": 2.426932196387009,
+   "phase2_h": 42.46878611621098,
+   "total_h": 44.895718312597985
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|twice|optimistic": {
+   "phase1_h": 1.3384660981935046,
+   "phase2_h": 21.35939305810549,
+   "total_h": 22.697859156298993
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|twice|optimistic": {
+   "phase1_h": 0.7942330490967523,
+   "phase2_h": 10.804696529052745,
+   "total_h": 11.598929578149496
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|twice|optimistic": {
+   "phase1_h": 0.5221165245483761,
+   "phase2_h": 5.527348264526372,
+   "total_h": 6.049464789074748
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 2.888674132263186,
+   "total_h": 3.276572382263186
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.569337066131593,
+   "total_h": 1.957235316131593
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|ceiling|pessimistic": null,
+  "gemma-3-27b|A100 SXM 80GB|2|ceiling|pessimistic": {
+   "phase1_h": 12.747639041857182,
+   "phase2_h": 226.00985117991652,
+   "total_h": 238.75749022177368
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|ceiling|pessimistic": {
+   "phase1_h": 6.498819520928591,
+   "phase2_h": 113.12992558995826,
+   "total_h": 119.62874511088684
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|ceiling|pessimistic": {
+   "phase1_h": 3.3744097604642955,
+   "phase2_h": 56.68996279497913,
+   "total_h": 60.06437255544342
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|ceiling|pessimistic": {
+   "phase1_h": 1.8122048802321478,
+   "phase2_h": 28.469981397489565,
+   "total_h": 30.28218627772171
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|ceiling|pessimistic": {
+   "phase1_h": 1.031102440116074,
+   "phase2_h": 14.359990698744783,
+   "total_h": 15.391093138860855
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|ceiling|pessimistic": {
+   "phase1_h": 0.640551220058037,
+   "phase2_h": 7.304995349372391,
+   "total_h": 7.9455465694304275
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|ceiling|central": null,
+  "gemma-3-27b|A100 SXM 80GB|2|ceiling|central": {
+   "phase1_h": 6.129660017721138,
+   "phase2_h": 106.4613544921182,
+   "total_h": 112.59101450983933
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|ceiling|central": {
+   "phase1_h": 3.189830008860569,
+   "phase2_h": 53.3556772460591,
+   "total_h": 56.54550725491966
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|ceiling|central": {
+   "phase1_h": 1.7199150044302844,
+   "phase2_h": 26.80283862302955,
+   "total_h": 28.52275362745983
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|ceiling|central": {
+   "phase1_h": 0.9849575022151422,
+   "phase2_h": 13.526419311514776,
+   "total_h": 14.511376813729916
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|ceiling|central": {
+   "phase1_h": 0.6174787511075711,
+   "phase2_h": 6.888209655757388,
+   "total_h": 7.505688406864958
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 3.569104827878694,
+   "total_h": 4.081604827878694
+  },
+  "gemma-3-27b|A100 SXM 80GB|1|ceiling|optimistic": null,
+  "gemma-3-27b|A100 SXM 80GB|2|ceiling|optimistic": {
+   "phase1_h": 4.526116376524464,
+   "phase2_h": 77.49462144881323,
+   "total_h": 82.02073782533769
+  },
+  "gemma-3-27b|A100 SXM 80GB|4|ceiling|optimistic": {
+   "phase1_h": 2.388058188262232,
+   "phase2_h": 38.87231072440662,
+   "total_h": 41.260368912668845
+  },
+  "gemma-3-27b|A100 SXM 80GB|8|ceiling|optimistic": {
+   "phase1_h": 1.319029094131116,
+   "phase2_h": 19.56115536220331,
+   "total_h": 20.880184456334423
+  },
+  "gemma-3-27b|A100 SXM 80GB|16|ceiling|optimistic": {
+   "phase1_h": 0.784514547065558,
+   "phase2_h": 9.905577681101654,
+   "total_h": 10.690092228167211
+  },
+  "gemma-3-27b|A100 SXM 80GB|32|ceiling|optimistic": {
+   "phase1_h": 0.5172572735327791,
+   "phase2_h": 5.077788840550827,
+   "total_h": 5.595046114083606
+  },
+  "gemma-3-27b|A100 SXM 80GB|64|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 2.6638944202754136,
+   "total_h": 3.1763944202754137
+  },
+  "gemma-3-27b|L40S 48GB|1|expected|pessimistic": null,
+  "gemma-3-27b|L40S 48GB|2|expected|pessimistic": {
+   "phase1_h": 5.327245373530806,
+   "phase2_h": 61.33757717630894,
+   "total_h": 66.66482254983974
+  },
+  "gemma-3-27b|L40S 48GB|4|expected|pessimistic": {
+   "phase1_h": 2.788622686765403,
+   "phase2_h": 30.79378858815447,
+   "total_h": 33.58241127491987
+  },
+  "gemma-3-27b|L40S 48GB|8|expected|pessimistic": {
+   "phase1_h": 1.5193113433827015,
+   "phase2_h": 15.521894294077235,
+   "total_h": 17.041205637459935
+  },
+  "gemma-3-27b|L40S 48GB|16|expected|pessimistic": {
+   "phase1_h": 0.8846556716913507,
+   "phase2_h": 7.8859471470386175,
+   "total_h": 8.770602818729968
+  },
+  "gemma-3-27b|L40S 48GB|32|expected|pessimistic": {
+   "phase1_h": 0.5673278358456754,
+   "phase2_h": 4.067973573519309,
+   "total_h": 4.635301409364984
+  },
+  "gemma-3-27b|L40S 48GB|64|expected|pessimistic": {
+   "phase1_h": 0.4086639179228377,
+   "phase2_h": 2.1589867867596544,
+   "total_h": 2.567650704682492
+  },
+  "gemma-3-27b|L40S 48GB|1|expected|central": null,
+  "gemma-3-27b|L40S 48GB|2|expected|central": {
+   "phase1_h": 2.161126696282456,
+   "phase2_h": 23.239070665840696,
+   "total_h": 25.40019736212315
+  },
+  "gemma-3-27b|L40S 48GB|4|expected|central": {
+   "phase1_h": 1.205563348141228,
+   "phase2_h": 11.744535332920348,
+   "total_h": 12.950098681061576
+  },
+  "gemma-3-27b|L40S 48GB|8|expected|central": {
+   "phase1_h": 0.727781674070614,
+   "phase2_h": 5.997267666460174,
+   "total_h": 6.725049340530788
+  },
+  "gemma-3-27b|L40S 48GB|16|expected|central": {
+   "phase1_h": 0.488890837035307,
+   "phase2_h": 3.123633833230087,
+   "total_h": 3.612524670265394
+  },
+  "gemma-3-27b|L40S 48GB|32|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.6868169166150435,
+   "total_h": 2.0747151666150434
+  },
+  "gemma-3-27b|L40S 48GB|64|expected|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.9684084583075218,
+   "total_h": 1.3563067083075218
+  },
+  "gemma-3-27b|L40S 48GB|1|expected|optimistic": null,
+  "gemma-3-27b|L40S 48GB|2|expected|optimistic": {
+   "phase1_h": 1.5240844641883038,
+   "phase2_h": 15.576047110560461,
+   "total_h": 17.100131574748765
+  },
+  "gemma-3-27b|L40S 48GB|4|expected|optimistic": {
+   "phase1_h": 0.8870422320941519,
+   "phase2_h": 7.913023555280231,
+   "total_h": 8.800065787374383
+  },
+  "gemma-3-27b|L40S 48GB|8|expected|optimistic": {
+   "phase1_h": 0.568521116047076,
+   "phase2_h": 4.081511777640115,
+   "total_h": 4.65003289368719
+  },
+  "gemma-3-27b|L40S 48GB|16|expected|optimistic": {
+   "phase1_h": 0.40926055802353795,
+   "phase2_h": 2.1657558888200574,
+   "total_h": 2.575016446843595
+  },
+  "gemma-3-27b|L40S 48GB|32|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.2078779444100287,
+   "total_h": 1.5957761944100286
+  },
+  "gemma-3-27b|L40S 48GB|64|expected|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 0.7289389722050144,
+   "total_h": 1.1168372222050142
+  },
+  "gemma-3-27b|L40S 48GB|1|twice|pessimistic": null,
+  "gemma-3-27b|L40S 48GB|2|twice|pessimistic": {
+   "phase1_h": 5.327245373530806,
+   "phase2_h": 98.71244847442772,
+   "total_h": 104.03969384795852
+  },
+  "gemma-3-27b|L40S 48GB|4|twice|pessimistic": {
+   "phase1_h": 2.788622686765403,
+   "phase2_h": 49.48122423721386,
+   "total_h": 52.26984692397926
+  },
+  "gemma-3-27b|L40S 48GB|8|twice|pessimistic": {
+   "phase1_h": 1.5193113433827015,
+   "phase2_h": 24.86561211860693,
+   "total_h": 26.38492346198963
+  },
+  "gemma-3-27b|L40S 48GB|16|twice|pessimistic": {
+   "phase1_h": 0.8846556716913507,
+   "phase2_h": 12.557806059303465,
+   "total_h": 13.442461730994815
+  },
+  "gemma-3-27b|L40S 48GB|32|twice|pessimistic": {
+   "phase1_h": 0.5673278358456754,
+   "phase2_h": 6.403903029651732,
+   "total_h": 6.971230865497407
+  },
+  "gemma-3-27b|L40S 48GB|64|twice|pessimistic": {
+   "phase1_h": 0.4086639179228377,
+   "phase2_h": 3.326951514825866,
+   "total_h": 3.735615432748704
+  },
+  "gemma-3-27b|L40S 48GB|1|twice|central": null,
+  "gemma-3-27b|L40S 48GB|2|twice|central": {
+   "phase1_h": 2.161126696282456,
+   "phase2_h": 37.31383201334483,
+   "total_h": 39.47495870962729
+  },
+  "gemma-3-27b|L40S 48GB|4|twice|central": {
+   "phase1_h": 1.205563348141228,
+   "phase2_h": 18.781916006672414,
+   "total_h": 19.987479354813644
+  },
+  "gemma-3-27b|L40S 48GB|8|twice|central": {
+   "phase1_h": 0.727781674070614,
+   "phase2_h": 9.515958003336207,
+   "total_h": 10.243739677406822
+  },
+  "gemma-3-27b|L40S 48GB|16|twice|central": {
+   "phase1_h": 0.488890837035307,
+   "phase2_h": 4.882979001668104,
+   "total_h": 5.371869838703411
+  },
+  "gemma-3-27b|L40S 48GB|32|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 2.566489500834052,
+   "total_h": 2.954387750834052
+  },
+  "gemma-3-27b|L40S 48GB|64|twice|central": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.408244750417026,
+   "total_h": 1.7961430004170258
+  },
+  "gemma-3-27b|L40S 48GB|1|twice|optimistic": null,
+  "gemma-3-27b|L40S 48GB|2|twice|optimistic": {
+   "phase1_h": 1.5240844641883038,
+   "phase2_h": 24.95922134222989,
+   "total_h": 26.48330580641819
+  },
+  "gemma-3-27b|L40S 48GB|4|twice|optimistic": {
+   "phase1_h": 0.8870422320941519,
+   "phase2_h": 12.604610671114944,
+   "total_h": 13.491652903209095
+  },
+  "gemma-3-27b|L40S 48GB|8|twice|optimistic": {
+   "phase1_h": 0.568521116047076,
+   "phase2_h": 6.427305335557472,
+   "total_h": 6.995826451604548
+  },
+  "gemma-3-27b|L40S 48GB|16|twice|optimistic": {
+   "phase1_h": 0.40926055802353795,
+   "phase2_h": 3.338652667778736,
+   "total_h": 3.747913225802274
+  },
+  "gemma-3-27b|L40S 48GB|32|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.794326333889368,
+   "total_h": 2.182224583889368
+  },
+  "gemma-3-27b|L40S 48GB|64|twice|optimistic": {
+   "phase1_h": 0.38789825,
+   "phase2_h": 1.022163166944684,
+   "total_h": 1.410061416944684
+  },
+  "gemma-3-27b|L40S 48GB|1|ceiling|pessimistic": null,
+  "gemma-3-27b|L40S 48GB|2|ceiling|pessimistic": {
+   "phase1_h": 10.224241254415352,
+   "phase2_h": 180.4266888680098,
+   "total_h": 190.65093012242514
+  },
+  "gemma-3-27b|L40S 48GB|4|ceiling|pessimistic": {
+   "phase1_h": 5.237120627207676,
+   "phase2_h": 90.3383444340049,
+   "total_h": 95.57546506121257
+  },
+  "gemma-3-27b|L40S 48GB|8|ceiling|pessimistic": {
+   "phase1_h": 2.743560313603838,
+   "phase2_h": 45.29417221700245,
+   "total_h": 48.037732530606284
+  },
+  "gemma-3-27b|L40S 48GB|16|ceiling|pessimistic": {
+   "phase1_h": 1.496780156801919,
+   "phase2_h": 22.772086108501224,
+   "total_h": 24.268866265303142
+  },
+  "gemma-3-27b|L40S 48GB|32|ceiling|pessimistic": {
+   "phase1_h": 0.8733900784009595,
+   "phase2_h": 11.511043054250612,
+   "total_h": 12.384433132651571
+  },
+  "gemma-3-27b|L40S 48GB|64|ceiling|pessimistic": {
+   "phase1_h": 0.5616950392004797,
+   "phase2_h": 5.880521527125306,
+   "total_h": 6.4422165663257855
+  },
+  "gemma-3-27b|L40S 48GB|1|ceiling|central": null,
+  "gemma-3-27b|L40S 48GB|2|ceiling|central": {
+   "phase1_h": 4.0039984833471935,
+   "phase2_h": 68.06297940288039,
+   "total_h": 72.06697788622758
+  },
+  "gemma-3-27b|L40S 48GB|4|ceiling|central": {
+   "phase1_h": 2.1269992416735968,
+   "phase2_h": 34.156489701440194,
+   "total_h": 36.28348894311379
+  },
+  "gemma-3-27b|L40S 48GB|8|ceiling|central": {
+   "phase1_h": 1.1884996208367986,
+   "phase2_h": 17.203244850720097,
+   "total_h": 18.391744471556894
+  },
+  "gemma-3-27b|L40S 48GB|16|ceiling|central": {
+   "phase1_h": 0.7192498104183993,
+   "phase2_h": 8.726622425360048,
+   "total_h": 9.445872235778447
+  },
+  "gemma-3-27b|L40S 48GB|32|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 4.488311212680024,
+   "total_h": 5.0008112126800235
+  },
+  "gemma-3-27b|L40S 48GB|64|ceiling|central": {
+   "phase1_h": 0.5125,
+   "phase2_h": 2.369155606340012,
+   "total_h": 2.881655606340012
+  },
+  "gemma-3-27b|L40S 48GB|1|ceiling|optimistic": null,
+  "gemma-3-27b|L40S 48GB|2|ceiling|optimistic": {
+   "phase1_h": 2.7526656555647953,
+   "phase2_h": 45.45865293525359,
+   "total_h": 48.21131859081839
+  },
+  "gemma-3-27b|L40S 48GB|4|ceiling|optimistic": {
+   "phase1_h": 1.5013328277823976,
+   "phase2_h": 22.854326467626795,
+   "total_h": 24.355659295409193
+  },
+  "gemma-3-27b|L40S 48GB|8|ceiling|optimistic": {
+   "phase1_h": 0.8756664138911988,
+   "phase2_h": 11.552163233813397,
+   "total_h": 12.427829647704597
+  },
+  "gemma-3-27b|L40S 48GB|16|ceiling|optimistic": {
+   "phase1_h": 0.5628332069455995,
+   "phase2_h": 5.901081616906699,
+   "total_h": 6.463914823852298
+  },
+  "gemma-3-27b|L40S 48GB|32|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 3.0755408084533493,
+   "total_h": 3.5880408084533495
+  },
+  "gemma-3-27b|L40S 48GB|64|ceiling|optimistic": {
+   "phase1_h": 0.5125,
+   "phase2_h": 1.6627704042266747,
+   "total_h": 2.1752704042266746
+  }
+ },
+ "gpu_hours": {
+  "llama-3.3-70b|H100 SXM 80GB|expected|pessimistic": 116.50127951748672,
+  "llama-3.3-70b|H100 SXM 80GB|expected|central": 43.843612680138904,
+  "llama-3.3-70b|H100 SXM 80GB|expected|optimistic": 29.2290751200926,
+  "llama-3.3-70b|H100 SXM 80GB|twice|pessimistic": 182.30997000029333,
+  "llama-3.3-70b|H100 SXM 80GB|twice|central": 68.6260823172689,
+  "llama-3.3-70b|H100 SXM 80GB|twice|optimistic": 45.75072154484593,
+  "llama-3.3-70b|H100 SXM 80GB|ceiling|pessimistic": 334.8127570963522,
+  "llama-3.3-70b|H100 SXM 80GB|ceiling|central": 126.0132525658135,
+  "llama-3.3-70b|H100 SXM 80GB|ceiling|optimistic": 84.00883504387566,
+  "llama-3.3-70b|H200 SXM 141GB|expected|pessimistic": 104.85115156573805,
+  "llama-3.3-70b|H200 SXM 141GB|expected|central": 39.45925141212501,
+  "llama-3.3-70b|H200 SXM 141GB|expected|optimistic": 26.306167608083342,
+  "llama-3.3-70b|H200 SXM 141GB|twice|pessimistic": 164.07897300026403,
+  "llama-3.3-70b|H200 SXM 141GB|twice|central": 61.763474085542015,
+  "llama-3.3-70b|H200 SXM 141GB|twice|optimistic": 41.175649390361336,
+  "llama-3.3-70b|H200 SXM 141GB|ceiling|pessimistic": 301.3314813867169,
+  "llama-3.3-70b|H200 SXM 141GB|ceiling|central": 113.41192730923215,
+  "llama-3.3-70b|H200 SXM 141GB|ceiling|optimistic": 75.6079515394881,
+  "llama-3.3-70b|B200 180GB|expected|pessimistic": 46.11120643302125,
+  "llama-3.3-70b|B200 180GB|expected|central": 17.35330189879898,
+  "llama-3.3-70b|B200 180GB|expected|optimistic": 11.568867932532653,
+  "llama-3.3-70b|B200 180GB|twice|pessimistic": 72.15828612611611,
+  "llama-3.3-70b|B200 180GB|twice|central": 27.16220338117503,
+  "llama-3.3-70b|B200 180GB|twice|optimistic": 18.108135587450022,
+  "llama-3.3-70b|B200 180GB|ceiling|pessimistic": 132.51888925873618,
+  "llama-3.3-70b|B200 180GB|ceiling|central": 49.87604536554899,
+  "llama-3.3-70b|B200 180GB|ceiling|optimistic": 33.25069691036599,
+  "llama-3.3-70b|A100 SXM 80GB|expected|pessimistic": 443.37698493289656,
+  "llama-3.3-70b|A100 SXM 80GB|expected|central": 208.5733401297954,
+  "llama-3.3-70b|A100 SXM 80GB|expected|optimistic": 151.68970191257847,
+  "llama-3.3-70b|A100 SXM 80GB|twice|pessimistic": 693.8296742895778,
+  "llama-3.3-70b|A100 SXM 80GB|twice|central": 326.468790639123,
+  "llama-3.3-70b|A100 SXM 80GB|twice|optimistic": 237.43184773754396,
+  "llama-3.3-70b|A100 SXM 80GB|ceiling|pessimistic": 1274.2200890263093,
+  "llama-3.3-70b|A100 SXM 80GB|ceiling|central": 599.4716991051561,
+  "llama-3.3-70b|A100 SXM 80GB|ceiling|optimistic": 435.9794175310226,
+  "llama-3.3-70b|L40S 48GB|expected|pessimistic": 353.85475605149315,
+  "llama-3.3-70b|L40S 48GB|expected|central": 133.16824444849146,
+  "llama-3.3-70b|L40S 48GB|expected|optimistic": 88.77882963232766,
+  "llama-3.3-70b|L40S 48GB|twice|pessimistic": 553.7385531506181,
+  "llama-3.3-70b|L40S 48GB|twice|central": 208.441192386234,
+  "llama-3.3-70b|L40S 48GB|twice|optimistic": 138.96079492415603,
+  "llama-3.3-70b|L40S 48GB|ceiling|pessimistic": 1016.9423630018975,
+  "llama-3.3-70b|L40S 48GB|ceiling|central": 382.7459142990628,
+  "llama-3.3-70b|L40S 48GB|ceiling|optimistic": 255.1639428660419,
+  "gemma-3-27b|H100 SXM 80GB|expected|pessimistic": 39.21076497546844,
+  "gemma-3-27b|H100 SXM 80GB|expected|central": 14.756418123445188,
+  "gemma-3-27b|H100 SXM 80GB|expected|optimistic": 9.837612082296792,
+  "gemma-3-27b|H100 SXM 80GB|twice|pessimistic": 61.35995601055369,
+  "gemma-3-27b|H100 SXM 80GB|twice|central": 23.097438895730612,
+  "gemma-3-27b|H100 SXM 80GB|twice|optimistic": 15.398292597153743,
+  "gemma-3-27b|H100 SXM 80GB|ceiling|pessimistic": 112.68772655259232,
+  "gemma-3-27b|H100 SXM 80GB|ceiling|central": 42.412203974213085,
+  "gemma-3-27b|H100 SXM 80GB|ceiling|optimistic": 28.27480264947539,
+  "gemma-3-27b|H200 SXM 141GB|expected|pessimistic": 39.21076497546844,
+  "gemma-3-27b|H200 SXM 141GB|expected|central": 14.756418123445188,
+  "gemma-3-27b|H200 SXM 141GB|expected|optimistic": 9.837612082296792,
+  "gemma-3-27b|H200 SXM 141GB|twice|pessimistic": 61.35995601055369,
+  "gemma-3-27b|H200 SXM 141GB|twice|central": 23.097438895730612,
+  "gemma-3-27b|H200 SXM 141GB|twice|optimistic": 15.398292597153743,
+  "gemma-3-27b|H200 SXM 141GB|ceiling|pessimistic": 112.68772655259232,
+  "gemma-3-27b|H200 SXM 141GB|ceiling|central": 42.412203974213085,
+  "gemma-3-27b|H200 SXM 141GB|ceiling|optimistic": 28.27480264947539,
+  "gemma-3-27b|B200 180GB|expected|pessimistic": 17.244023085878233,
+  "gemma-3-27b|B200 180GB|expected|central": 6.48954477028845,
+  "gemma-3-27b|B200 180GB|expected|optimistic": 4.3263631801923,
+  "gemma-3-27b|B200 180GB|twice|pessimistic": 26.984745098863502,
+  "gemma-3-27b|B200 180GB|twice|central": 10.157740349922419,
+  "gemma-3-27b|B200 180GB|twice|optimistic": 6.771826899948278,
+  "gemma-3-27b|B200 180GB|ceiling|pessimistic": 49.55755796612893,
+  "gemma-3-27b|B200 180GB|ceiling|central": 18.651944814437265,
+  "gemma-3-27b|B200 180GB|ceiling|optimistic": 12.434629876291508,
+  "gemma-3-27b|A100 SXM 80GB|expected|pessimistic": 165.80791428729074,
+  "gemma-3-27b|A100 SXM 80GB|expected|central": 77.99933618135155,
+  "gemma-3-27b|A100 SXM 80GB|expected|optimistic": 56.72678995007387,
+  "gemma-3-27b|A100 SXM 80GB|twice|pessimistic": 259.4687028736875,
+  "gemma-3-27b|A100 SXM 80GB|twice|central": 122.08822535964444,
+  "gemma-3-27b|A100 SXM 80GB|twice|optimistic": 88.79143662519596,
+  "gemma-3-27b|A100 SXM 80GB|ceiling|pessimistic": 476.51498044354753,
+  "gemma-3-27b|A100 SXM 80GB|ceiling|central": 224.18202901967862,
+  "gemma-3-27b|A100 SXM 80GB|ceiling|optimistic": 163.04147565067538,
+  "gemma-3-27b|L40S 48GB|expected|pessimistic": 132.32964509967948,
+  "gemma-3-27b|L40S 48GB|expected|central": 49.800394724246296,
+  "gemma-3-27b|L40S 48GB|expected|optimistic": 33.20026314949752,
+  "gemma-3-27b|L40S 48GB|twice|pessimistic": 207.07938769591706,
+  "gemma-3-27b|L40S 48GB|twice|central": 77.94991741925458,
+  "gemma-3-27b|L40S 48GB|twice|optimistic": 51.966611612836374,
+  "gemma-3-27b|L40S 48GB|ceiling|pessimistic": 380.30186024485033,
+  "gemma-3-27b|L40S 48GB|ceiling|central": 143.13395577245515,
+  "gemma-3-27b|L40S 48GB|ceiling|optimistic": 95.42263718163676
+ },
+ "api": {
+  "gpt-4o-mini": {
+   "endpoint": "OpenAI",
+   "workers_measured": 4,
+   "calls_per_s": 3.4582222222222225,
+   "expected": {
+    "full_h": 81.72134044467292,
+    "after_pilot_h": 75.07542812620486
+   },
+   "twice": {
+    "full_h": 137.08745662511245,
+    "after_pilot_h": 130.44154430664437
+   },
+   "matched": {
+    "4": 83.64911322452126,
+    "10": 34.616308957717514,
+    "50": 8.465480015422182
+   }
+  },
+  "gemini-2.5-flash-lite": {
+   "endpoint": "Google AI Studio",
+   "workers_measured": 4,
+   "calls_per_s": 4.764694444444445,
+   "expected": {
+    "full_h": 59.313468859493135,
+    "after_pilot_h": 54.48985594272688
+   },
+   "twice": {
+    "full_h": 99.49827725923895,
+    "after_pilot_h": 94.6746643424727
+   },
+   "matched": {
+    "4": 60.71264917302612,
+    "10": 25.124567857330245,
+    "50": 6.144257822292438
+   }
+  },
+  "jev-1.13": {
+   "endpoint": "TypeSafe, decisions-only",
+   "workers_measured": 4,
+   "calls_per_s": 5.197,
+   "expected": {
+    "full_h": 38.49598058709084,
+    "after_pilot_h": 34.0736135163449
+   },
+   "twice": {
+    "full_h": 75.33801552177538,
+    "after_pilot_h": 70.91564845102944
+   },
+   "matched": {
+    "4": 39.778771941077125,
+    "10": 16.681183588822613,
+    "50": 4.362469800953541
+   }
+  },
+  "llama-3.3-70b": {
+   "endpoint": "AkashML fp8",
+   "workers_measured": 1,
+   "calls_per_s": 0.7125833333333333,
+   "expected": {
+    "full_h": 396.6000077963591,
+    "after_pilot_h": 364.3468795072701,
+    "full_h_at_setting": 198.30000389817954,
+    "after_pilot_h_at_setting": 182.17343975363505
+   },
+   "twice": {
+    "full_h": 665.2960667368338,
+    "after_pilot_h": 633.042938447745,
+    "full_h_at_setting": 332.6480333684169,
+    "after_pilot_h_at_setting": 316.5214692238725
+   },
+   "matched": {
+    "4": 101.48890967917983,
+    "10": 41.99890850972596,
+    "50": 10.27090788601723
+   }
+  },
+  "gemma-3-27b": {
+   "endpoint": "Parasail fp8",
+   "workers_measured": 1,
+   "calls_per_s": 0.47641666666666665,
+   "expected": {
+    "full_h": 593.2003964783395,
+    "after_pilot_h": 544.9589236779196,
+    "full_h_at_setting": 148.30009911958487,
+    "after_pilot_h_at_setting": 136.2397309194799
+   },
+   "twice": {
+    "full_h": 995.0929974928575,
+    "after_pilot_h": 946.8515246924378,
+    "full_h_at_setting": 248.77324937321438,
+    "after_pilot_h_at_setting": 236.71288117310945
+   },
+   "matched": {
+    "4": 151.79843740889746,
+    "10": 62.81837793714653,
+    "50": 15.362346218879367
+   }
+  }
+ },
+ "controls": {
+  "cells": 44,
+  "mean_run_s": 0.01372352820842273,
+  "max_run_s": 0.04709394158562645,
+  "block_runs": 44000,
+  "block_cpu_s": 603.8352411706,
+  "block_wall_s_workers": 100.63920686176668
+ },
+ "phases": {
+  "expected": {
+   "total_calls": 1017398,
+   "total_tokens": 607900000.0,
+   "p1": {
+    "calls": 82738.95,
+    "tokens": 46620000.0,
+    "runs": 50
+   },
+   "p2": {
+    "calls": 934659.05,
+    "tokens": 561280000.0,
+    "runs": 573
+   }
+  },
+  "twice": {
+   "total_calls": 1706684,
+   "total_tokens": 950600000.0,
+   "p1": {
+    "calls": 82738.95,
+    "tokens": 46620000.0,
+    "runs": 50
+   },
+   "p2": {
+    "calls": 1623945.05,
+    "tokens": 903980000.0,
+    "runs": 903
+   }
+  },
+  "ceiling": {
+   "total_calls": 3002611.5,
+   "total_tokens": 1746570000.0000002,
+   "p1": {
+    "calls": 157500.0,
+    "tokens": 91615173.99104081,
+    "runs": 50
+   },
+   "p2": {
+    "calls": 2845111.5,
+    "tokens": 1654954826.0089595,
+    "runs": 903
+   }
+  }
+ },
+ "repin_redo_usd": {
+  "gpt-4o-mini": 7.45556616,
+  "gemini-2.5-flash-lite": 4.97037744,
+  "jev-1.13": 3.95136,
+  "total": 16.3773036
+ },
+ "battery_zi": {
+  "llama-3.1-8b": 0.49407669417775546,
+  "qwen-2.5-7b": 0.5618250893642507,
+  "mistral-nemo": 0.6050568001048043
+ }
+}

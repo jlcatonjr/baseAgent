@@ -1,0 +1,48 @@
+{
+ "what": "see header",
+ "cells": {
+  "LS-B": {
+   "arm": "LLM-B",
+   "world": "symmetric",
+   "ms_per_decision": 0.023957676040715716,
+   "prompt_chars_mean": 2227.635112692764,
+   "prefix_reuse_same_trader": 0.9478199662802849,
+   "scripted_calls_per_run": 2810
+  },
+  "LT-B": {
+   "arm": "LLM-B",
+   "world": "steep",
+   "ms_per_decision": 0.02246231222795908,
+   "prompt_chars_mean": 2092.00640569395,
+   "prefix_reuse_same_trader": 0.9484107292075042,
+   "scripted_calls_per_run": 2810
+  },
+  "LL-B": {
+   "arm": "LLM-B",
+   "world": "lopsided",
+   "ms_per_decision": 0.026040831315612877,
+   "prompt_chars_mean": 2434.0134045077107,
+   "prefix_reuse_same_trader": 0.9476567707064175,
+   "scripted_calls_per_run": 2810
+  },
+  "LS-A": {
+   "arm": "LLM-A",
+   "world": "symmetric",
+   "ms_per_decision": 0.022534648041281746,
+   "prompt_chars_mean": 2011.720640569395,
+   "prefix_reuse_same_trader": 0.9893238434163701,
+   "scripted_calls_per_run": 2810
+  },
+  "LS-U": {
+   "arm": "LLM-B-U",
+   "world": "symmetric",
+   "ms_per_decision": 0.038781901090161344,
+   "prompt_chars_mean": 3538.1073170731706,
+   "prefix_reuse_same_trader": 0.4802553007949675,
+   "scripted_calls_per_run": 205
+  }
+ },
+ "write_fsync_ms": 0.033746728993719444,
+ "platform": "darwin",
+ "note": "macOS os.fsync does not force a flush to stable storage (F_FULLFSYNC); Linux cloud volumes cost more."
+}

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-10-12" />
+  <title>GPU compute estimates</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="data:text/css,%3Aroot%20%7B%0Acolor%2Dscheme%3A%20light%3B%0A%2D%2Dbg%3A%20%23fcfcfb%3B%0A%2D%2Dink%3A%20%230b0b0b%3B%0A%2D%2Dink%2D2%3A%20%2352514e%3B%0A%2D%2Drule%3A%20%23e4e3df%3B%0A%2D%2Dpanel%3A%20%23f3f2ef%3B%0A%2D%2Daccent%3A%20%232a78d6%3B%0A%2D%2Dlink%3A%20%231c5cab%3B%0A%7D%0A%40media%20%28prefers%2Dcolor%2Dscheme%3A%20dark%29%20%7B%0A%3Aroot%3Anot%28%5Bdata%2Dtheme%3D%22light%22%5D%29%20%7B%0Acolor%2Dscheme%3A%20dark%3B%0A%2D%2Dbg%3A%20%231a1a19%3B%0A%2D%2Dink%3A%20%23f4f4f2%3B%0A%2D%2Dink%2D2%3A%20%23c3c2b7%3B%0A%2D%2Drule%3A%20%23383835%3B%0A%2D%2Dpanel%3A%20%23242422%3B%0A%2D%2Daccent%3A%20%233987e5%3B%0A%2D%2Dlink%3A%20%2386b6ef%3B%0A%7D%0A%7D%0A%3Aroot%5Bdata%2Dtheme%3D%22dark%22%5D%20%7B%0Acolor%2Dscheme%3A%20dark%3B%0A%2D%2Dbg%3A%20%231a1a19%3B%0A%2D%2Dink%3A%20%23f4f4f2%3B%0A%2D%2Dink%2D2%3A%20%23c3c2b7%3B%0A%2D%2Drule%3A%20%23383835%3B%0A%2D%2Dpanel%3A%20%23242422%3B%0A%2D%2Daccent%3A%20%233987e5%3B%0A%2D%2Dlink%3A%20%2386b6ef%3B%0A%7D%0Ahtml%20%7B%20background%3A%20var%28%2D%2Dbg%29%3B%20%7D%0Abody%20%7B%0Abackground%3A%20var%28%2D%2Dbg%29%3B%0Acolor%3A%20var%28%2D%2Dink%29%3B%0Afont%3A%2016px%2F1%2E6%20system%2Dui%2C%20%2Dapple%2Dsystem%2C%20%22Segoe%20UI%22%2C%20Roboto%2C%20sans%2Dserif%3B%0Amax%2Dwidth%3A%2052rem%3B%0Amargin%3A%200%20auto%3B%0Apadding%3A%202rem%2016px%204rem%3B%0Aoverflow%2Dwrap%3A%20break%2Dword%3B%0A%7D%0Aheader%23title%2Dblock%2Dheader%20%7B%20border%2Dbottom%3A%201px%20solid%20var%28%2D%2Drule%29%3B%20margin%2Dbottom%3A%201%2E5rem%3B%20%7D%0Ah1%2Etitle%20%7B%20font%2Dsize%3A%201%2E75rem%3B%20line%2Dheight%3A%201%2E25%3B%20margin%3A%200%200%20%2E25rem%3B%20%7D%0Ap%2Edate%20%7B%20color%3A%20var%28%2D%2Dink%2D2%29%3B%20margin%3A%200%200%201rem%3B%20%7D%0Ah2%20%7B%20font%2Dsize%3A%201%2E3rem%3B%20margin%2Dtop%3A%202%2E5rem%3B%20border%2Dtop%3A%201px%20solid%20var%28%2D%2Drule%29%3B%20padding%2Dtop%3A%201%2E25rem%3B%20%7D%0Ah3%20%7B%20font%2Dsize%3A%201%2E05rem%3B%20margin%2Dtop%3A%202rem%3B%20%7D%0Aa%20%7B%20color%3A%20var%28%2D%2Dlink%29%3B%20%7D%0Acode%20%7B%20font%2Dsize%3A%20%2E9em%3B%20background%3A%20var%28%2D%2Dpanel%29%3B%20padding%3A%20%2E05em%20%2E3em%3B%20border%2Dradius%3A%204px%3B%20%7D%0Ablockquote%20%7B%20margin%3A%201rem%200%3B%20padding%3A%20%2E5rem%201rem%3B%20background%3A%20var%28%2D%2Dpanel%29%3B%20border%2Dleft%3A%203px%20solid%20var%28%2D%2Daccent%29%3B%20border%2Dradius%3A%204px%3B%20%7D%0A%2Etable%2Dwrap%20%7B%20overflow%2Dx%3A%20auto%3B%20margin%3A%201rem%200%3B%20%7D%0Atable%20%7B%20border%2Dcollapse%3A%20collapse%3B%20font%2Dsize%3A%20%2E9rem%3B%20font%2Dvariant%2Dnumeric%3A%20tabular%2Dnums%3B%20min%2Dwidth%3A%20100%25%3B%20%7D%0Ath%2C%20td%20%7B%20text%2Dalign%3A%20left%3B%20padding%3A%20%2E4rem%20%2E6rem%3B%20border%2Dbottom%3A%201px%20solid%20var%28%2D%2Drule%29%3B%20vertical%2Dalign%3A%20top%3B%20%7D%0Ath%20%7B%20color%3A%20var%28%2D%2Dink%2D2%29%3B%20font%2Dweight%3A%20600%3B%20%7D%0Afigure%20%7B%20margin%3A%202rem%200%3B%20%7D%0Afigure%20img%2C%20figure%20svg%20%7B%20width%3A%20100%25%3B%20height%3A%20auto%3B%20display%3A%20block%3B%20%7D%0Afigcaption%20%7B%20color%3A%20var%28%2D%2Dink%2D2%29%3B%20font%2Dsize%3A%20%2E9rem%3B%20margin%2Dtop%3A%20%2E5rem%3B%20%7D%0A%40media%20%28max%2Dwidth%3A%20600px%29%20%7B%0Abody%20%7B%20font%2Dsize%3A%2015px%3B%20padding%2Dtop%3A%201rem%3B%20%7D%0Ah1%2Etitle%20%7B%20font%2Dsize%3A%201%2E4rem%3B%20%7D%0A%7D%0A" />
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">GPU compute for Experiment 1’s ZI and LLM traders: what it would take, and how long</h1>
+<p class="date">12 October 2026</p>
+</header>
+<p><strong>For:</strong> Jim (harness), Kevin (simulation) and John (drafting). <strong>Written by:</strong> Claude, for Jim. <strong>Status:</strong> a planning estimate. It changes nothing in the spec, the configuration or the harness pin, and no study call was made to produce it.</p>
+<p><strong>The question.</strong> How many GPUs would our ZI simulations need, and how long would they take, given the GPUs available? “The ZI simulations” is read here as Experiment 1 (zero-intelligence traders against LLM traders): its control runs and its LLM runs. The other ZI workload, the LLM-workflow battery’s ZI seam, is covered briefly in §9.</p>
+<p><strong>Terms.</strong></p>
+<ul>
+<li><strong>Core campaign:</strong> one model’s whole run of the protocol: both screens, the planning pilot, the diagnostics, the temperature-zero cells and the confirmatory runs (Parts B to D, C1).</li>
+<li><strong>Sizes at ZI-C’s spread:</strong> the expected confirmatory sample sizes, computed in C1 from the spread of outcomes among the constrained random traders (ZI-C).</li>
+<li><strong>Twice that spread:</strong> a larger planning case.</li>
+<li><strong>Protocol ceiling:</strong> every run uses all 3,000 decision opportunities.</li>
+</ul>
+<h2 id="summary">Summary</h2>
+<ol type="1">
+<li><strong>The ZI traders themselves need no GPU.</strong> The control traders are pure Python and take about 14 ms per run on average. All 44,000 runs of the final comparator block take about 10 CPU-minutes, measured on this machine, and under 2 minutes on six cores (§2). This covers every non-LLM arm: ZI-C, ZI-U, ZIP, GD and the others.</li>
+<li><strong>GPUs matter only for the LLM traders, and only for two models.</strong> Of the five roster models, only gemma-3-27b and llama-3.3-70b publish their weights. gpt-4o-mini, gemini-2.5-flash-lite and jev-1.13 run only behind their providers’ APIs (§1).</li>
+<li><strong>The work is almost all prefill.</strong> Prefill is the model reading the prompt. A call reads about 460 to 770 tokens and writes at most 8, so the work is arithmetic: about 137 GFLOP per prompt token for llama-3.3-70b and 51 for gemma-3-27b (§3).</li>
+<li><strong>What it takes.</strong> Llama-3.3-70b needs 2 H100s per copy (fp8), or one H200 or B200. Gemma-3-27b fits on one H100 (Table 2). At the expected sizes, one model’s core campaign takes:
+<ul>
+<li>about <strong>23 hours on 2 H100s</strong> for llama, and about <strong>15 hours on 1 H100</strong> for gemma;</li>
+<li>on one 8-GPU H100 node, about <strong>6 hours</strong> for llama and <strong>2 hours</strong> for gemma, or about <strong>9 hours</strong> for both one after the other (Tables 3 to 5).</li>
+</ul>
+Beyond about 16 GPUs the returns fall off. Each phase must wait for its last run, a chain of up to 3,000 calls.</li>
+<li><strong>Runs in parallel, not GPUs, set the time.</strong> Jim’s setting is 4 runs in parallel per model, and 2 for llama (D1). After failures on 9 October, llama and gemma ran their pilots at one run in parallel. At that rate, llama’s core takes about 16 to 17 days and gemma’s about 25. At 4 runs in parallel, the API-only models take 1.6 to 3.4 days (Table 7). At 50 runs in parallel, the APIs would also finish one model in 4 to 15 hours, if each endpoint sustained it (Table 8). The two open-weights endpoints failed calls even at one run in parallel. GPUs give those two models capacity that we control.</li>
+<li><strong>Cost is about equal.</strong> H100s for both open models cost about $170 to $220 at the central estimate, against $178 through the APIs (C2). With setup, idle time, the redone pilots and a benchmark, self-hosting comes to roughly $250 to $400 in the central case, and up to about $750 in the pessimistic one (§6).</li>
+<li><strong>Self-hosting is a protocol change.</strong> A self-hosted model is a new service. It takes a harness backend, a new tag and a re-pin. At a re-pin, every roster model is screened again and every pilot already run is redone, the three API-only models’ pilots included (Part A, item 23). The new runs do not pool with API runs. That decision is Kevin’s and Jim’s (§7).</li>
+<li><strong>Two cheaper routes come first</strong> (§8). The first needs no re-pin: raise the API-only models’ runs in parallel within the protocol, which D1 allows once a pilot’s first cell shows under 2% infrastructure failures. The second is the probe of AkashML against Cloudflare for llama, already agreed. Either way, measure throughput on one rented GPU node before deciding; that costs about $23 to $30 (§10).</li>
+</ol>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img" aria-labelledby="t d" class="viz">
+<title id="t">
+Machine time for one model’s core campaign versus the number of H100 GPUs
+</title>
+<desc id="d">Log-log chart, sizes at ZI-C’s spread, central estimate. Self-hosted llama-3.3-70b falls from about 22.8 h on 2 H100s to 1.7 h on 64; gemma-3-27b from 15.3 h on one H100 to 51 min on 64. Dashed lines: the same work through the pinned API endpoints at Jim’s settings: llama-3.3-70b via AkashML, 2 runs* 8.3 days, gemma-3-27b via Parasail, 4 runs* 6.2 days, gpt-4o-mini via OpenAI, 4 runs 3.4 days (* if throughput scaled with runs in parallel).</desc>
+<style>.viz{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--grid:#e4e3df;--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--surface)}@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz{--surface:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--grid:#383835;--s1:#3987e5;--s2:#d95926;--s3:#199e70}}:root[data-theme="dark"] .viz{--surface:#1a1a19;--ink:#fff;--ink2:#c3c2b7;--grid:#383835;--s1:#3987e5;--s2:#d95926;--s3:#199e70}.viz text{fill:var(--ink2);font-size:12px}.viz .lbl{fill:var(--ink);font-size:12px}.viz .g{stroke:var(--grid);stroke-width:1}.viz .pt:hover{r:7}</style>
+<rect x="0" y="0" width="720" height="400" fill="var(--surface)"></rect><line class="g" x1="70" x2="550" y1="318.5" y2="318.5"></line><text x="62" y="322.5" text-anchor="end">1 h</text><line class="g" x1="70" x2="550" y1="220.3" y2="220.3"></line><text x="62" y="224.3" text-anchor="end">10 h</text><line class="g" x1="70" x2="550" y1="183.0" y2="183.0"></line><text x="62" y="187.0" text-anchor="end">1 day</text><line class="g" x1="70" x2="550" y1="100.0" y2="100.0"></line><text x="62" y="104.0" text-anchor="end">1 week</text><line class="g" x1="70" x2="550" y1="38.0" y2="38.0"></line><text x="62" y="42.0" text-anchor="end">30 days</text><text x="70.0" y="366" text-anchor="middle">1</text><text x="150.0" y="366" text-anchor="middle">2</text><text x="230.0" y="366" text-anchor="middle">4</text><text x="310.0" y="366" text-anchor="middle">8</text><text x="390.0" y="366" text-anchor="middle">16</text><text x="470.0" y="366" text-anchor="middle">32</text><text x="550.0" y="366" text-anchor="middle">64</text><text x="310" y="390" text-anchor="middle">H100 GPUs (log scale)</text><line x1="70" x2="550" y1="93.0" y2="93.0" stroke="var(--s1)" stroke-width="2" stroke-dasharray="6 5" opacity="0.8">
+<title>
+llama-3.3-70b via AkashML, 2 runs*: 8.3 days
+</title>
+</line><text class="lbl" x="558" y="97.0">llama-3.3-70b API</text><line x1="70" x2="550" y1="105.4" y2="105.4" stroke="var(--s2)" stroke-width="2" stroke-dasharray="6 5" opacity="0.8">
+<title>
+gemma-3-27b via Parasail, 4 runs*: 6.2 days
+</title>
+</line><text class="lbl" x="558" y="109.4">gemma-3-27b API</text><line x1="70" x2="550" y1="130.8" y2="130.8" stroke="var(--s3)" stroke-width="2" stroke-dasharray="6 5" opacity="0.8">
+<title>
+gpt-4o-mini via OpenAI, 4 runs: 3.4 days
+</title>
+</line><text class="lbl" x="558" y="134.8">gpt-4o-mini API</text><path d="M150.0,185.3 L230.0,213.3 L310.0,239.9 L390.0,263.9 L470.0,282.4 L550.0,295.9" fill="none" stroke="var(--s1)" stroke-width="2"></path><circle class="pt" cx="150.0" cy="185.3" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2">
+<title>
+llama-3.3-70b, H100 fp8, 2 GPUs: 22.8 h
+</title>
+</circle><circle class="pt" cx="230.0" cy="213.3" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2">
+<title>
+llama-3.3-70b, H100 fp8, 4 GPUs: 11.8 h
+</title>
+</circle><circle class="pt" cx="310.0" cy="239.9" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2">
+<title>
+llama-3.3-70b, H100 fp8, 8 GPUs: 6.3 h
+</title>
+</circle><circle class="pt" cx="390.0" cy="263.9" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2">
+<title>
+llama-3.3-70b, H100 fp8, 16 GPUs: 3.6 h
+</title>
+</circle><circle class="pt" cx="470.0" cy="282.4" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2">
+<title>
+llama-3.3-70b, H100 fp8, 32 GPUs: 2.3 h
+</title>
+</circle><circle class="pt" cx="550.0" cy="295.9" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2">
+<title>
+llama-3.3-70b, H100 fp8, 64 GPUs: 1.7 h
+</title>
+</circle><text class="lbl" x="558.0" y="299.9">llama-3.3-70b</text><path d="M70.0,202.3 L150.0,230.5 L230.0,257.4 L310.0,282.1 L390.0,301.5 L470.0,315.8 L550.0,325.3" fill="none" stroke="var(--s2)" stroke-width="2"></path><circle class="pt" cx="70.0" cy="202.3" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2">
+<title>
+gemma-3-27b, H100 fp8, 1 GPU: 15.3 h
+</title>
+</circle><circle class="pt" cx="150.0" cy="230.5" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2">
+<title>
+gemma-3-27b, H100 fp8, 2 GPUs: 7.9 h
+</title>
+</circle><circle class="pt" cx="230.0" cy="257.4" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2">
+<title>
+gemma-3-27b, H100 fp8, 4 GPUs: 4.2 h
+</title>
+</circle><circle class="pt" cx="310.0" cy="282.1" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2">
+<title>
+gemma-3-27b, H100 fp8, 8 GPUs: 2.3 h
+</title>
+</circle><circle class="pt" cx="390.0" cy="301.5" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2">
+<title>
+gemma-3-27b, H100 fp8, 16 GPUs: 1.5 h
+</title>
+</circle><circle class="pt" cx="470.0" cy="315.8" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2">
+<title>
+gemma-3-27b, H100 fp8, 32 GPUs: 1.1 h
+</title>
+</circle><circle class="pt" cx="550.0" cy="325.3" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2">
+<title>
+gemma-3-27b, H100 fp8, 64 GPUs: 51 min
+</title>
+</circle><text class="lbl" x="558.0" y="329.3">gemma-3-27b</text>
+</svg>
+<figcaption>
+Machine time for one model’s core campaign at the expected sizes (ZI-C’s spread), central estimate. Solid lines: self-hosted on H100s (fp8). Dashed lines: the same work through the pinned APIs at Jim’s setting for runs in parallel. For llama and gemma, those lines assume throughput scales with runs in parallel, which their pilots did not show. gpt-4o-mini cannot move to GPUs; it is shown because, after llama and gemma, it is the model the study waits on. In the HTML version, hover over a point to see its value. The numbers are in Tables 3, 4 and 7.
+</figcaption>
+</figure>
+<h2 id="what-runs-where">1. What runs where</h2>
+<p>Experiment 1 compares LLM traders with ZI control traders in Jim’s double-auction market (<code>models/zi_traders.py</code>), driven by the simulation in <code>experiment1/sim/</code>. It has two kinds of work:</p>
+<ul>
+<li><strong>Control runs</strong>, with no model call. There are seven control arms (ZI-C, ZI-U, TAKE, ZIP, ZIP-posted, ZIP-tuned, GD), each in three worlds, with and without the capacity cap, plus two finer-grid cells: 44 cells in all. Each cell has 1,000 runs in the final comparator block (Part B, B1 item 6). This is CPU work (§2).</li>
+<li><strong>LLM runs.</strong> A run makes one model call per decision opportunity, up to 3,000 (30 traders, 20 turns, 5 periods). Within a run the calls are sequential, because each decision changes the book that the next trader sees. Separate runs are independent (D1).</li>
+</ul>
+<p>The roster of 6 October has five models (C3). Only two of them publish their weights:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Slot</th>
+<th>Could it run on our GPUs?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>gemma-3-27b</td>
+<td>open weights (Parasail fp8 today)</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>llama-3.3-70b</td>
+<td>open weights (AkashML fp8 today)</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>gpt-4o-mini</td>
+<td>small closed (OpenAI)</td>
+<td>No: API only</td>
+</tr>
+<tr class="even">
+<td>gemini-2.5-flash-lite</td>
+<td>inexpensive frontier (Google AI Studio)</td>
+<td>No: API only</td>
+</tr>
+<tr class="odd">
+<td>jev-1.13</td>
+<td>decisions-only (TypeSafe)</td>
+<td>No: API only</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every GPU figure below is therefore for gemma-3-27b and llama-3.3-70b. How long the other three take depends on how many of their runs go in parallel against their APIs. That is Jim’s setting (D1, 7 October: 4 runs per model, and 2 for llama), not a question of hardware.</p>
+<h2 id="the-zi-control-runs-cpu-minutes">2. The ZI control runs: CPU, minutes</h2>
+<p>The control runs were timed with the experiment’s own code. A scratch copy of <code>experiment1/sim/</code> was run against a worktree of the pinned harness (<code>harness-a12-v5</code>, <code>281a8de</code>). It called <code>ac_sim.run_one</code> for five development seeds in each of the 44 cells, on one core of an Apple M3 Max (<code>scripts/time_controls.py</code>, output <code>data/control_run_timing_m3max.json</code>).</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean time per run, over the 44 cells</td>
+<td>13.7 ms</td>
+</tr>
+<tr class="even">
+<td>Slowest cell (GD, steep world, no cap)</td>
+<td>47 ms per run</td>
+</tr>
+<tr class="odd">
+<td>Final comparator block (44 cells × 1,000 runs), one core</td>
+<td>about 10 minutes (604 CPU-seconds)</td>
+</tr>
+<tr class="even">
+<td>The same at <code>run_controls.py</code>’s 6 worker processes</td>
+<td>under 2 minutes, before the event-stream replays</td>
+</tr>
+</tbody>
+</table></div>
+<p>Development mode adds ZIP tuning (61 candidates in stage 1, then up to 6 on 200 seeds), another few minutes. A GPU would not help. Each run is a short sequential loop of a few thousand small decisions, with nothing to vectorize, and a laptop finishes the block before a GPU instance would boot.</p>
+<p>The same code also gives the simulation’s own cost per LLM decision. The probe <code>scripts/llm_side_probes.py</code> drives the five core cells with a scripted model and no network calls; its output is <code>data/llm_side_probes.json</code>. Rendering the prompt, parsing the reply and the market’s bookkeeping take <strong>0.02 to 0.04 ms per decision</strong>.</p>
+<p>The production journal adds fsynced writes around each call (<code>journal.py</code>). One such write measured 0.03 ms here, but macOS <code>fsync</code> does not force data to stable storage, so a cloud volume will cost more: typically a fraction of a millisecond. At a GPU’s rate of tens to hundreds of calls per second, the harness is not the bottleneck.</p>
+<h2 id="the-llm-runs-how-much-work-and-how-it-is-estimated">3. The LLM runs: how much work, and how it is estimated</h2>
+<p><strong>How much work.</strong> The workload is the spec’s own (Parts B to D v0.14, C1). The spec computes it from the control runs and from prompts rendered on recorded market states. For one chat model’s core campaign, including a 5% allowance for retries:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Scenario (C1)</th>
+<th>Model calls</th>
+<th>Input tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sizes at ZI-C’s spread (expected)</td>
+<td>1,017,398</td>
+<td>607.9 million</td>
+</tr>
+<tr class="even">
+<td>Sizes at twice that spread</td>
+<td>1,706,684</td>
+<td>950.6 million</td>
+</tr>
+<tr class="odd">
+<td>Protocol ceiling</td>
+<td>3,002,612</td>
+<td>1,746.6 million</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tables 3 to 7 use all three rows. C1 counts four characters per token, and warns that input could be up to a third higher; the pessimistic case below adds that third. jev-1.13 runs no temperature-zero screen or cell, so its core is smaller: 720,229 calls at the expected sizes.</p>
+<p><strong>Why prefill.</strong> Each call sends a prompt of about 460 to 770 tokens, depending on the cell. C1 gives 463 tokens in Tier A, 517 in Tier B and 768 unconstrained, and 1,534 in the finer-grid diagnostic. The model answers with an index of at most 8 tokens (Part A, A5).</p>
+<p>Serving a model has two phases:</p>
+<ul>
+<li><strong>Prefill</strong> reads the whole prompt in one parallel pass, and is limited by the GPU’s arithmetic.</li>
+<li><strong>Decode</strong> writes the reply one token at a time, and is limited by memory bandwidth.</li>
+</ul>
+<p>With 8 output tokens against about 600 input tokens, prefill does about 99% of the arithmetic. So the estimate is</p>
+<blockquote>
+<p>GPU-seconds = tokens × 2 × (non-embedding parameters) ÷ (dense peak FLOP/s at the precision served × MFU),</p>
+</blockquote>
+<p>where MFU (model FLOPs utilization) is the share of the GPU’s peak that serving achieves. The parameter counts come from each model’s published configuration (Table 1).</p>
+<p><strong>MFU.</strong> For long-context prefill, Agrawal et al. (2024) report 50 to 60% MFU for Llama-3 70B on H100 GPUs. The paper does not state the precision behind that figure, and does not mention fp8, so it is read here as bf16. Our prompts are short, and each call also pays for 8 decode steps, so the cases here are lower:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Precision</th>
+<th>Pessimistic</th>
+<th>Central</th>
+<th>Optimistic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>bf16</td>
+<td>25%</td>
+<td>40%</td>
+<td>55%</td>
+</tr>
+<tr class="even">
+<td>fp8</td>
+<td>15%</td>
+<td>30%</td>
+<td>45%</td>
+</tr>
+</tbody>
+</table></div>
+<p>fp8 doubles the arithmetic peak, but real speed-ups over bf16 are smaller. The fp8 shares are chosen to give 1.2, 1.5 and 1.6 times the bf16 throughput. All six values are judgements, not measurements; §10 says how to replace them. The pessimistic case also adds C1’s extra third of tokens. Tables show the central value in bold and the range in brackets.</p>
+<p><strong>Phases and the limits on parallel speed-up.</strong> The campaign has two machine phases:</p>
+<ul>
+<li><strong>Phase 1</strong> is the planning pilot: 50 runs.</li>
+<li><strong>Phase 2</strong> is everything after the plan freeze: 573 runs that can be in flight together at the expected sizes (363 confirmatory, 180 temperature-zero, 30 finer-grid), or 903 at the larger sizes. Its calls also count the screens and the short diagnostics.</li>
+</ul>
+<p>Between the phases come human steps: validating the pilot, then freezing and approving the plan (B2). They are not machine time and are left out of every table.</p>
+<p>A GPU is fastest when it processes many prompts together. Each run’s calls are sequential, so prompts in flight at once must come from different runs. Two limits follow:</p>
+<ul>
+<li><strong>Runs available.</strong> Only as many calls can be in flight as there are runs. With 50 runs, the pilot cannot keep more than about 8 H100s busy for gemma, or about 15 for llama.</li>
+<li><strong>The tail.</strong> The last runs to start finish one run-length later, while most GPUs sit idle. Each phase is therefore charged its compute time plus one longest run: 3,000 calls at an assumed 0.5 s per call for llama (25 minutes) and 0.3 s for gemma (15 minutes), on dedicated GPUs under load. For comparison, at the shared API endpoints the median successful call took 0.87 s for llama and 1.09 s for gemma, network included. The mean time per call at one run in parallel, retries included, was about 1.4 s and 2.1 s.</li>
+</ul>
+<h2 id="what-the-gpus-must-hold">4. What the GPUs must hold</h2>
+<p>A copy of the model must fit its weights in GPU memory, with room left for the <strong>KV cache</strong>: the working memory that holds each prompt’s attention keys and values while it is processed.</p>
+<p>The sizing rule used here:</p>
+<ul>
+<li>At most 90% of memory is used, with at least 20 GB left for KV.</li>
+<li>A copy split across several GPUs (<strong>tensor parallelism</strong>) is charged a 10% loss on NVLink and 20% on PCIe.</li>
+<li>A100s have no fp8 arithmetic, so they serve in bf16.</li>
+</ul>
+<!-- table:1 -->
+<h3 id="table-1.-what-one-copy-of-each-model-needs">Table 1. What one copy of each model needs</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Parameters (text model)</th>
+<th>Compute per prompt token (2 × non-embedding parameters)</th>
+<th>Weights, fp8 / bf16</th>
+<th>KV cache per token (bf16)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>llama-3.3-70b</td>
+<td>70.6 B</td>
+<td>137 GFLOP</td>
+<td>73 GB / 141 GB</td>
+<td>0.33 MB</td>
+</tr>
+<tr class="even">
+<td>gemma-3-27b</td>
+<td>27.0 B</td>
+<td>51 GFLOP</td>
+<td>28 GB / 54 GB</td>
+<td>0.51 MB</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:1 -->
+<p>Table 1’s compute column counts the matrix work per prompt token. The embedding lookup is not arithmetic, and the output head runs only on the last token, so 137 GFLOP is a little less than twice 70.6 billion.</p>
+<!-- table:2 -->
+<h3 id="table-2.-smallest-serving-group-per-gpu-type-and-prompt-tokens-per-second-per-gpu-at-the-central-mfu">Table 2. Smallest serving group per GPU type, and prompt tokens per second per GPU at the central MFU</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>GPU</th>
+<th>llama-3.3-70b: GPUs per copy (precision)</th>
+<th>tokens/s per GPU</th>
+<th>gemma-3-27b: GPUs per copy (precision)</th>
+<th>tokens/s per GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H100 SXM 80GB</td>
+<td>2 (fp8)</td>
+<td>3,903</td>
+<td>1 (fp8)</td>
+<td>11,596</td>
+</tr>
+<tr class="even">
+<td>H200 SXM 141GB</td>
+<td>1 (fp8)</td>
+<td>4,337</td>
+<td>1 (fp8)</td>
+<td>11,596</td>
+</tr>
+<tr class="odd">
+<td>B200 180GB (secondary source)</td>
+<td>1 (fp8)</td>
+<td>9,861</td>
+<td>1 (fp8)</td>
+<td>26,369</td>
+</tr>
+<tr class="even">
+<td>A100 SXM 80GB</td>
+<td>4 (bf16)</td>
+<td>820</td>
+<td>2 (bf16)</td>
+<td>2,194</td>
+</tr>
+<tr class="odd">
+<td>L40S 48GB</td>
+<td>4 (fp8)</td>
+<td>1,285</td>
+<td>2 (fp8)</td>
+<td>3,436</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:2 -->
+<p>KV room is not a constraint at these sizes. A 600-token prompt for llama-3.3-70b needs about 0.2 GB of KV, so two H100s hold a few hundred prompts in flight, more than the runs available can ever supply.</p>
+<h2 id="how-long-it-takes-given-the-gpus">5. How long it takes, given the GPUs</h2>
+<p>Tables 3 and 4 give the time for <strong>one model’s core campaign</strong> on H100s: phase 1 and phase 2, with no human steps. The pilot is included because a self-hosted model is a new service and would need a pilot of its own (§7). The two models can run at the same time on separate GPUs, or one after the other on the same GPUs.</p>
+<!-- table:3 -->
+<h3 id="table-3.-llama-3.3-70b-on-h100-sxm-fp8-machine-time-for-one-models-whole-core-campaign">Table 3. llama-3.3-70b on H100 SXM (fp8): machine time for one model’s whole core campaign</h3>
+<p>Central estimate in bold; optimistic to pessimistic in brackets. Both phases (pilot, then everything after the plan freeze), excluding the human steps between them.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>H100s</th>
+<th>Sizes at ZI-C’s spread</th>
+<th>Sizes at twice that spread</th>
+<th>Protocol ceiling (every run uses all 3,000 opportunities)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>does not fit</td>
+<td>does not fit</td>
+<td>does not fit</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>22.8 h</strong> (15.4 h to 2.5 days)</td>
+<td><strong>35.1 h</strong> (23.7 h to 3.8 days)</td>
+<td><strong>2.7 days</strong> (42.8 h to 7.0 days)</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td><strong>11.8 h</strong> (8.1 h to 30.0 h)</td>
+<td><strong>18.0 h</strong> (12.3 h to 46.4 h)</td>
+<td><strong>32.3 h</strong> (21.8 h to 3.5 days)</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td><strong>6.3 h</strong> (4.5 h to 15.4 h)</td>
+<td><strong>9.4 h</strong> (6.6 h to 23.6 h)</td>
+<td><strong>16.6 h</strong> (11.3 h to 42.7 h)</td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td><strong>3.6 h</strong> (2.7 h to 8.1 h)</td>
+<td><strong>5.1 h</strong> (3.8 h to 12.2 h)</td>
+<td><strong>8.7 h</strong> (6.2 h to 21.8 h)</td>
+</tr>
+<tr class="even">
+<td>32</td>
+<td><strong>2.3 h</strong> (1.9 h to 4.5 h)</td>
+<td><strong>3.1 h</strong> (2.4 h to 6.5 h)</td>
+<td><strong>5.0 h</strong> (3.8 h to 11.3 h)</td>
+</tr>
+<tr class="odd">
+<td>64</td>
+<td><strong>1.7 h</strong> (1.5 h to 2.7 h)</td>
+<td><strong>2.1 h</strong> (1.7 h to 3.8 h)</td>
+<td><strong>3.1 h</strong> (2.5 h to 6.2 h)</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:3 -->
+<!-- table:4 -->
+<h3 id="table-4.-gemma-3-27b-on-h100-sxm-fp8-machine-time-for-one-models-whole-core-campaign">Table 4. gemma-3-27b on H100 SXM (fp8): machine time for one model’s whole core campaign</h3>
+<p>Central estimate in bold; optimistic to pessimistic in brackets. Both phases (pilot, then everything after the plan freeze), excluding the human steps between them.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>H100s</th>
+<th>Sizes at ZI-C’s spread</th>
+<th>Sizes at twice that spread</th>
+<th>Protocol ceiling (every run uses all 3,000 opportunities)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>15.3 h</strong> (10.3 h to 39.7 h)</td>
+<td><strong>23.6 h</strong> (15.9 h to 2.6 days)</td>
+<td><strong>42.9 h</strong> (28.8 h to 4.7 days)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>7.9 h</strong> (5.4 h to 20.1 h)</td>
+<td><strong>12.0 h</strong> (8.2 h to 31.2 h)</td>
+<td><strong>21.7 h</strong> (14.6 h to 2.4 days)</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td><strong>4.2 h</strong> (3.0 h to 10.3 h)</td>
+<td><strong>6.3 h</strong> (4.3 h to 15.8 h)</td>
+<td><strong>11.1 h</strong> (7.6 h to 28.7 h)</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td><strong>2.3 h</strong> (1.8 h to 5.4 h)</td>
+<td><strong>3.4 h</strong> (2.5 h to 8.2 h)</td>
+<td><strong>5.8 h</strong> (4.1 h to 14.6 h)</td>
+</tr>
+<tr class="odd">
+<td>16</td>
+<td><strong>1.5 h</strong> (1.2 h to 3.0 h)</td>
+<td><strong>2.0 h</strong> (1.6 h to 4.3 h)</td>
+<td><strong>3.3 h</strong> (2.4 h to 7.5 h)</td>
+</tr>
+<tr class="even">
+<td>32</td>
+<td><strong>1.1 h</strong> (55 min to 1.8 h)</td>
+<td><strong>1.3 h</strong> (1.1 h to 2.5 h)</td>
+<td><strong>2.0 h</strong> (1.6 h to 4.1 h)</td>
+</tr>
+<tr class="odd">
+<td>64</td>
+<td><strong>51 min</strong> (47 min to 1.2 h)</td>
+<td><strong>59 min</strong> (52 min to 1.5 h)</td>
+<td><strong>1.4 h</strong> (1.2 h to 2.4 h)</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:4 -->
+<p>How to read them:</p>
+<ul>
+<li><strong>Up to about 8 to 16 GPUs, doubling the GPUs nearly halves the time.</strong> In this range the arithmetic is the limit.</li>
+<li><strong>Beyond that, the tail dominates.</strong> Each phase still waits for its longest run, so 64 H100s give about 1.7 hours for llama and 51 minutes for gemma. Extra GPUs then mostly sit idle.</li>
+<li><strong>A sensible rental is one 8-GPU node.</strong> An 8 × H100 node runs both models one after the other in about 9 hours of machine time at the expected sizes. The elapsed time also includes however long the pilot validation and the plan freeze take.</li>
+</ul>
+<p>Other GPU types, at 8 GPUs and the expected sizes:</p>
+<!-- table:5 -->
+<h3 id="table-5.-every-gpu-type-at-8-gpus-sizes-at-zi-cs-spread-central-estimate">Table 5. Every GPU type at 8 GPUs, sizes at ZI-C’s spread (central estimate)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>GPU</th>
+<th>llama-3.3-70b</th>
+<th>gemma-3-27b</th>
+<th>Both, one after the other on the same 8 GPUs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H100 SXM 80GB</td>
+<td>6.3 h</td>
+<td>2.3 h</td>
+<td>8.7 h</td>
+</tr>
+<tr class="even">
+<td>H200 SXM 141GB</td>
+<td>5.8 h</td>
+<td>2.3 h</td>
+<td>8.1 h</td>
+</tr>
+<tr class="odd">
+<td>B200 180GB</td>
+<td>3.1 h</td>
+<td>1.4 h</td>
+<td>4.5 h</td>
+</tr>
+<tr class="even">
+<td>A100 SXM 80GB</td>
+<td>26.9 h</td>
+<td>10.2 h</td>
+<td>37.2 h</td>
+</tr>
+<tr class="odd">
+<td>L40S 48GB</td>
+<td>17.5 h</td>
+<td>6.7 h</td>
+<td>24.2 h</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:5 -->
+<p>An H200 has the same arithmetic as an H100. Its gain is memory: llama fits on one GPU, which avoids the loss from splitting a copy. The B200 has about twice the arithmetic; its figures come from spec aggregators, not NVIDIA’s own datasheet. A100s are four to five times slower than H100s here, since they lack fp8 and have a third of the bf16 peak. They are still far faster than the APIs at today’s settings.</p>
+<h2 id="what-it-costs">6. What it costs</h2>
+<!-- table:6 -->
+<h3 id="table-6.-busy-gpu-hours-and-rental-cost-both-open-weights-models-together">Table 6. Busy GPU-hours and rental cost, both open-weights models together</h3>
+<p>Compute-bound GPU-hours (central; pessimistic in brackets) times the listed hourly range. Idle time while runs drain, setup and model download are extra.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>GPU</th>
+<th>Sizes at ZI-C’s spread</th>
+<th>Sizes at twice that spread</th>
+<th>Protocol ceiling (every run uses all 3,000 opportunities)</th>
+<th>$ per GPU-hour</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H100 SXM 80GB</td>
+<td>59 GPU-h (156); $170 to $587</td>
+<td>92 GPU-h (244); $266 to $919</td>
+<td>168 GPU-h (448); $488 to $1,687</td>
+<td>2.90 to 3.77</td>
+</tr>
+<tr class="even">
+<td>H200 SXM 141GB</td>
+<td>54 GPU-h (144); $190 to $634</td>
+<td>85 GPU-h (225); $297 to $992</td>
+<td>156 GPU-h (414); $545 to $1,822</td>
+<td>3.50 to 4.40</td>
+</tr>
+<tr class="odd">
+<td>B200 180GB</td>
+<td>24 GPU-h (63); $179 to $515</td>
+<td>37 GPU-h (99); $280 to $806</td>
+<td>69 GPU-h (182); $514 to $1,480</td>
+<td>7.50 to 8.13</td>
+</tr>
+<tr class="even">
+<td>A100 SXM 80GB</td>
+<td>287 GPU-h (609); $301 to $908</td>
+<td>449 GPU-h (953); $471 to $1,420</td>
+<td>824 GPU-h (1,751); $865 to $2,609</td>
+<td>1.05 to 1.49</td>
+</tr>
+<tr class="odd">
+<td>L40S 48GB</td>
+<td>183 GPU-h (486); $177 to $530</td>
+<td>286 GPU-h (761); $278 to $829</td>
+<td>526 GPU-h (1,397); $510 to $1,523</td>
+<td>0.97 to 1.09</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:6 -->
+<p><strong>Against the APIs.</strong> The APIs cost $178 for the two open models at the expected sizes, and $279 at twice the spread (C2: llama $126 and $197, gemma $52 and $82). At the central estimate, H100 compute for both comes to about $170 to $220, about the same.</p>
+<p><strong>What Table 6 leaves out:</strong></p>
+<ul>
+<li><strong>Setup, model download and idle time</strong> while runs drain and around the plan freeze: allow 2 to 4 hours of an 8-GPU node, about $45 to $120.</li>
+<li><strong>The redone screens and pilots</strong> of the three API-only models after the re-pin (§7): about $16 for the three, from C1’s pilot workload at C2’s prices. This is an estimate from the spec, not the pilot’s ledger, which falls under the exposure rule.</li>
+<li><strong>The throughput benchmark</strong> that should come first (§10): about $23 to $30.</li>
+<li><strong>A host that passes the <code>@security</code> review</strong> (§7). The prices above are one index’s cheapest and median current offers on 12 October. A secure-cloud or hyperscaler host costs more.</li>
+</ul>
+<p>With these items, self-hosting comes to roughly $250 to $400 in the central case, and up to about $750 in the pessimistic one.</p>
+<p>Whether the Acton grant may pay for GPU rental, and how a GPU budget is held outside the harness’s spending control (C4), are questions for Kevin.</p>
+<h2 id="the-api-route-and-what-self-hosting-would-change">7. The API route, and what self-hosting would change</h2>
+<p><strong>The baseline.</strong> The baseline is the same work through today’s pinned endpoints. Its rates come from the planning pilot of 9 to 10 October, using only its call accounting (<code>failure-explorer-2026-10-11/data/pilot_summary.json</code>): calls settled per hour, and latency.</p>
+<p>Under the exposure rule, only rates are used here. Settled totals and durations are not copied: with the count of published runs they would give calls per run, which depends on trading. For the same reason, if these tables are later rescaled from the pilot’s measured use, the rescaled version should go to Kevin, not to Jim, before release.</p>
+<!-- table:7 -->
+<h3 id="table-7.-the-same-work-through-the-pinned-api-endpoints-at-the-pilots-measured-throughput">Table 7. The same work through the pinned API endpoints, at the pilot’s measured throughput</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model (endpoint)</th>
+<th>Measured</th>
+<th>Whole core, ZI-C’s spread</th>
+<th>After the pilot, ZI-C’s spread</th>
+<th>After the pilot, twice that</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>gpt-4o-mini (OpenAI)</td>
+<td>12,450 calls/h at 4 runs in parallel</td>
+<td>3.4 days</td>
+<td>3.1 days</td>
+<td>5.4 days</td>
+</tr>
+<tr class="even">
+<td>gemini-2.5-flash-lite (Google AI Studio)</td>
+<td>17,153 calls/h at 4 runs in parallel</td>
+<td>2.5 days</td>
+<td>2.3 days</td>
+<td>3.9 days</td>
+</tr>
+<tr class="odd">
+<td>jev-1.13 (TypeSafe, decisions-only)</td>
+<td>18,709 calls/h at 4 runs in parallel †</td>
+<td>38.5 h</td>
+<td>34.1 h</td>
+<td>3.0 days</td>
+</tr>
+<tr class="even">
+<td>llama-3.3-70b (AkashML fp8)</td>
+<td>2,565 calls/h at 1 run in parallel</td>
+<td>16.5 days at 1; 8.3 days at 2*</td>
+<td>15.2 days at 1; 7.6 days at 2*</td>
+<td>26.4 days at 1; 13.2 days at 2*</td>
+</tr>
+<tr class="odd">
+<td>gemma-3-27b (Parasail fp8)</td>
+<td>1,715 calls/h at 1 run in parallel (before its pilot was halted on 9 October)</td>
+<td>24.7 days at 1; 6.2 days at 4*</td>
+<td>22.7 days at 1; 5.7 days at 4*</td>
+<td>39.5 days at 1; 9.9 days at 4*</td>
+</tr>
+</tbody>
+</table></div>
+<p>* If throughput scaled linearly with runs in parallel, which the pilot did not test: both endpoints failed calls in bursts at more than one run in parallel on 9 October.</p>
+<p>† jev-1.13 runs no temperature-zero screen or cell (C1), so its core is smaller: 720,229 calls at ZI-C’s spread and 1,409,514 at twice that.</p>
+<!-- /table:7 -->
+<!-- table:8 -->
+<h3 id="table-8.-the-api-route-at-more-runs-in-parallel-if-each-endpoint-sustained-its-pilot-rate-per-run">Table 8. The API route at more runs in parallel, if each endpoint sustained its pilot rate per run</h3>
+<p>Whole core at ZI-C’s spread, with the same phases and tail as Tables 3 and 4. The pilot did not test these settings; rate limits and burst failures decide whether an endpoint sustains them.</p>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model (endpoint)</th>
+<th>Seconds per call, one run</th>
+<th>4 runs in parallel</th>
+<th>10 runs</th>
+<th>50 runs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>gpt-4o-mini (OpenAI)</td>
+<td>1.2</td>
+<td>3.5 days</td>
+<td>34.6 h</td>
+<td>8.5 h</td>
+</tr>
+<tr class="even">
+<td>gemini-2.5-flash-lite (Google AI Studio)</td>
+<td>0.8</td>
+<td>2.5 days</td>
+<td>25.1 h</td>
+<td>6.1 h</td>
+</tr>
+<tr class="odd">
+<td>jev-1.13 (TypeSafe, decisions-only)</td>
+<td>0.8</td>
+<td>39.8 h</td>
+<td>16.7 h</td>
+<td>4.4 h</td>
+</tr>
+<tr class="even">
+<td>llama-3.3-70b (AkashML fp8)</td>
+<td>1.4</td>
+<td>4.2 days</td>
+<td>42.0 h</td>
+<td>10.3 h</td>
+</tr>
+<tr class="odd">
+<td>gemma-3-27b (Parasail fp8)</td>
+<td>2.1</td>
+<td>6.3 days</td>
+<td>2.6 days</td>
+<td>15.4 h</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:8 -->
+<p>Read together, Tables 7 and 8 show two things:</p>
+<ul>
+<li><strong>At today’s settings the open-weights endpoints are the slow ones.</strong> They need two to four weeks, or about a week if Jim’s settings scaled cleanly. At 50 runs in parallel, every model would finish in 4 to 15 hours, about what GPUs give. The open question is whether an endpoint sustains that.</li>
+<li><strong>The evidence is uneven.</strong> On 9 October AkashML and Parasail failed calls in bursts at 2 and 4 runs in parallel, and they kept failing at one run in parallel, which points to limits upstream rather than to our load.
+<ul>
+<li>Llama’s pilot finished at one run in parallel, with 3.3% infrastructure failures: under the 5% trigger for the Cloudflare move.</li>
+<li>Gemma’s pilot was halted early. Its retry windows of 11 October passed: 6 failures in 1,000 scored attempts, as Kevin reported them. It resumes at one run in parallel (item 24, recorded in the reply of 12 October). Its rate in Table 7 is from 9 October and is the least certain there.</li>
+<li>OpenAI, Google AI Studio and TypeSafe ran at 4 runs in parallel with few or no infrastructure failures.</li>
+</ul></li>
+</ul>
+<p><strong>What self-hosting would change.</strong> None of the following is in the spec today, and each is a decision or a piece of work:</p>
+<ol type="1">
+<li><strong>A new service, and a re-pin for everyone.</strong> Part A pins each open-weights model to a named provider’s fp8 endpoint, and the service-identity rule (B3 item 2) checks it on every call. A self-hosted copy has its own quantization recipe, kernels and numerics, which are not Parasail’s or AkashML’s. It needs:
+<ul>
+<li>a harness backend;</li>
+<li>a frozen profile, with the equivalent of a snapshot;</li>
+<li>a new tag and a re-pin.</li>
+</ul>
+Part A item 23 sets the cost of a re-pin, for the Cloudflare move: “every roster model is screened again and any pilot already run is redone.” That includes the API-only models’ pilots. D1 plans about 5½ hours for a pilot at about one second per call and 4 runs in parallel, and §6 puts the three at about $16. The self-hosted runs form a new cohort and never pool with API runs.</li>
+<li><strong>The spending control.</strong> The coordinator prices each call from the endpoint’s frozen snapshot (C4). A self-hosted endpoint has no token price, so it needs a recipe of its own, such as zero per call, with a GPU budget held outside the harness.</li>
+<li><strong>Sampling settings and seeds.</strong> vLLM accepts the uniform parameters: temperature, <code>top_p</code>, the penalties, <code>top_k</code>, <code>min_p</code>, at most 8 tokens, no reasoning, and the per-call seed. Today the provider fixes them; self-hosted, we would have to show them. Whether a batching server gives the same reply to the same seeded request at different batch sizes has not been checked here. The replay checks recorded replies rather than regenerating them, so this is not a defect, but it should be tested on a fixed panel and written down.</li>
+<li><strong>Runs in parallel.</strong> The times in Tables 3 and 4 need tens to hundreds of runs in parallel, not 2 to 4. That is a recorded change of Jim’s setting (D1), keeping the interleaved start order (B2 item 4).</li>
+<li><strong>Confinement.</strong> A rented GPU host is a new place where prompts are processed. The <code>@security</code> review that covered the API backends would have to cover it too: egress, who controls the host, and the disposal of journals.</li>
+</ol>
+<h2 id="cheaper-routes-to-the-same-end">8. Cheaper routes to the same end</h2>
+<ul>
+<li><strong>Raise runs in parallel for the API-only models, within the protocol.</strong> D1 allows a model’s count to be raised once the first cell of its pilot shows under 2% infrastructure failures, with the change recorded. gpt-4o-mini, gemini-2.5-flash-lite and jev-1.13 met that bar in the pilot. Raising them takes no re-pin, and Table 8 shows the gain, subject to each provider’s rate limits.</li>
+<li><strong>The agreed probe and fallback for llama.</strong> Cloudflare’s fp8 endpoint (Part A, item 23) would also be a re-pin, but one already agreed and priced: $200 more in allocation. Llama’s pilot stayed under its 5% trigger. A short probe of AkashML against Cloudflare, at 1, 2 and 4 runs in parallel, is agreed under a rule recorded in item 24. That item is on the v3.6 branch and not yet merged. The probe will show whether either endpoint sustains more runs in parallel.</li>
+<li><strong>A dedicated deployment from a pinned provider.</strong> Parasail or AkashML might offer capacity reserved for us. That would probably still be a new endpoint and a re-pin. Its cost and identity have not been checked.</li>
+</ul>
+<h2 id="the-batterys-zi-seam">9. The battery’s ZI seam</h2>
+<p>The LLM-workflow battery (<code>Projects/LLMWorkflowReliabilityABM</code>) also runs ZI traders, and it is the larger ZI workload. Doc 11 prices the ZI seam’s full cross at about $18,750, at 8,000 calls per simulation. Its open-weights models are small (7 to 12 billion parameters), and their ZI prompts are short: 53 to 79 tokens on average in the lean-2026-10 wave (<code>battery_cells.jsonl</code>, an open dataset).</p>
+<!-- table:9 -->
+<h3 id="table-9.-the-batterys-zi-seam-approximate-prefill-compute-per-million-calls-on-h100s-fp8-central-mfu">Table 9. The battery’s ZI seam: approximate prefill compute per million calls on H100s (fp8, central MFU)</h3>
+<div class="table-wrap"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Prompt tokens per call (measured mean)</th>
+<th>Parameters (nominal, embeddings included)</th>
+<th>H100-hours per million calls, prefill only</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>llama-3.1-8b</td>
+<td>66</td>
+<td>8 B</td>
+<td>0.49</td>
+</tr>
+<tr class="even">
+<td>qwen-2.5-7b</td>
+<td>79</td>
+<td>7.6 B</td>
+<td>0.56</td>
+</tr>
+<tr class="odd">
+<td>mistral-nemo</td>
+<td>53</td>
+<td>12.2 B</td>
+<td>0.61</td>
+</tr>
+</tbody>
+</table></div>
+<!-- /table:9 -->
+<p>The prefill compute is therefore roughly half an H100-hour per million calls. One GPU of any recent kind holds these models. Table 9 is approximate in both directions:</p>
+<ul>
+<li>It counts all parameters, embeddings included, which overstates the work.</li>
+<li>It assumes the MFU of the roster’s longer prompts, which may overstate the speed on prompts this short.</li>
+<li>It leaves out decode. The battery’s output lengths were not measured here, and with prompts this short the decode steps may cost as much as the prefill. The battery is not bound by Experiment 1’s service-identity pin, so self-hosting it would be a smaller change. If it is wanted, it deserves its own estimate from its own call records.</li>
+</ul>
+<h2 id="limits-and-how-to-firm-this-up">10. Limits, and how to firm this up</h2>
+<ul>
+<li><strong>MFU and latency are assumed, not measured on our prompts.</strong> One hour on one 8 × H100 node would replace both with measurements, at about $23 to $30. The test is vLLM’s serving benchmark (<code>vllm bench serve</code>), run on prompts rendered by the simulation (<code>scripts/llm_side_probes.py</code> renders them) at the planned concurrency, for both models. Every table then rescales through <code>data/inputs.json</code>. This is worth doing before the numbers are used to decide anything: the central case could still be optimistic.</li>
+<li><strong>Prefix caching is not counted.</strong> In the Tier A and Tier B cells, 95 to 99% of each prompt’s characters repeat, from the start, the same trader’s previous prompt (the rules and the trader’s role come first; only the market state at the end changes). In the unconstrained cell the figure is 48% (<code>data/llm_side_probes.json</code>). Servers with prefix caching (vLLM’s automatic prefix caching, SGLang’s radix cache) can skip recomputing a shared start, which could cut prefill several-fold.
+<ul>
+<li>The cache has to hold 30 traders’ contexts per run, about 6 GB of KV per run for llama in bf16, so it competes with the runs in flight.</li>
+<li>The measurement used a scripted model, whose market paths differ from an LLM’s.</li>
+<li>Measure it with the benchmark, and check that cached and uncached serving give the same replies.</li>
+</ul></li>
+<li><strong>The workload totals are spec estimates.</strong> The pilot measures each model’s real calls per run and tokens per call, and those replace C1’s guesses at the plan freeze. Rescaling from them falls under the exposure note in §7.</li>
+<li><strong>GPU prices</strong> are one index’s snapshot of 12 October 2026, from the cheapest current offer to the median. They move weekly.</li>
+<li><strong>B200 figures are secondary.</strong> The aggregators disagree on its memory (180 or 192 GB). Llama fits on one GPU either way.</li>
+<li><strong>Not covered:</strong>
+<ul>
+<li>the optional extensions: about 80,700 calls and 45.5 million tokens per model (C1), roughly 8% more;</li>
+<li>a new roster model;</li>
+<li>the battery beyond §9.</li>
+</ul></li>
+<li><strong>This machine cannot do it.</strong> The Apple M3 Max here (64 GB) could hold a 4-bit llama, but its arithmetic is far below one H100’s, and a 4-bit build is not the pinned fp8 service. The RTX 4050 machine in the operator setup (<code>docs/partC-operator-decisions.md</code>, OP6) has 6 GB (<code>serve/deploy/HANDOFF-macM3.md</code>): too little for either roster model, though enough for the battery’s small models at 4-bit.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>From this folder:</p>
+<ol type="1">
+<li><code>python3 scripts/estimate.py</code> reads <code>data/inputs.json</code> and the measured timings. It writes <code>data/estimates.json</code>, <code>tables.md</code> and <code>figures/wallclock-vs-gpus.svg</code>.</li>
+<li><code>python3 scripts/build.py</code> copies the tables into this file and builds the self-contained <code>gpu-compute-estimates.html</code>.</li>
+<li><code>node tests/report_e2e.mjs</code> serves the HTML over HTTP and checks it with Playwright in light, dark and phone layouts: no failed or external request, no console error, no horizontal scroll. It writes <code>tests/e2e-report.json</code> with the page’s hash.</li>
+</ol>
+<p>The probes need <code>E1_SIM</code> set to a copy of <code>experiment1/sim</code> whose <code>../baseAgent</code> is a checkout at <code>harness-a12-v5</code>:</p>
+<ul>
+<li><code>scripts/time_controls.py 5</code> writes <code>data/control_run_timing_m3max.json</code>;</li>
+<li><code>scripts/llm_side_probes.py</code> writes <code>data/llm_side_probes.json</code>.</li>
+</ul>
+<p>Neither makes a network or model call.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Experiment 1 specification, Parts B to D, draft v0.14 (8 October 2026): B1, B2, B3, C1 (workload), C2 (API cost), C3, C4 and D1. <code>Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md</code>.</li>
+<li>Experiment 1 specification, Part A, draft v3.5: A5 and items 22 and 23. <code>Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md</code>.</li>
+<li>Planning pilot call accounting, as of 11 October 2026, 02:15 EDT (rates only, under the exposure rule). <code>Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/pilot_summary.json</code>.</li>
+<li>Battery records and cost study: <code>Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/battery_cells.jsonl</code>; <code>Projects/LLMWorkflowReliabilityABM/11-cost-update-50-per-setting.md</code> (21 September 2026).</li>
+<li>Operator setup: <code>docs/partC-operator-decisions.md</code>, OP6; <code>serve/deploy/HANDOFF-macM3.md</code> (the RTX 4050’s 6 GB).</li>
+<li>Gemma’s retry and the llama probe: <code>Projects/AgenticCapital/integration/reply-to-kevin-2026-10-12-three-points.md</code> (12 October 2026), §§1 and 3. Part A item 24 is on the v3.6 branch, not yet on <code>main</code>.</li>
+<li>Agrawal, Amey, Haoran Qiu, Junda Chen, Íñigo Goiri, Chaojie Zhang, Rayyan Shahid, Ramachandran Ramjee, Alexey Tumanov, and Esha Choukse. 2024. “No Request Left Behind: Tackling Heterogeneity in Long-Context LLM Inference with Medha.” arXiv:2409.17264 (v5). <a href="https://arxiv.org/abs/2409.17264" class="uri">https://arxiv.org/abs/2409.17264</a>. Prefill MFU of 50 to 60% for Llama-3 70B, on 16 DGX-H100 servers. The precision is not stated.</li>
+<li>NVIDIA. “H100 Tensor Core GPU,” “H200 Tensor Core GPU,” “L40S GPU,” and “A100 Tensor Core GPU” product pages. Accessed 12 October 2026. <a href="https://www.nvidia.com/en-us/data-center/h100/" class="uri">https://www.nvidia.com/en-us/data-center/h100/</a>, <a href="https://www.nvidia.com/en-us/data-center/h200/" class="uri">https://www.nvidia.com/en-us/data-center/h200/</a>, <a href="https://www.nvidia.com/en-us/data-center/l40s/" class="uri">https://www.nvidia.com/en-us/data-center/l40s/</a>, <a href="https://www.nvidia.com/en-us/data-center/a100/" class="uri">https://www.nvidia.com/en-us/data-center/a100/</a>. Their Tensor Core figures are with sparsity; dense is half.</li>
+<li>B200 (secondary sources). flopper.io, “NVIDIA HGX B200 8-GPU” spec sheet, <a href="https://flopper.io/system/nvidia-hgx-b200-8-gpu" class="uri">https://flopper.io/system/nvidia-hgx-b200-8-gpu</a>. Spheron, “NVIDIA B200 complete guide,” <a href="https://www.spheron.network/blog/nvidia-b200-complete-guide/" class="uri">https://www.spheron.network/blog/nvidia-b200-complete-guide/</a>.</li>
+<li>Model configurations: the <code>config.json</code> of Llama-3.3-70B-Instruct and of gemma-3-27b-it, read from the public mirrors <a href="https://huggingface.co/unsloth/Llama-3.3-70B-Instruct" class="uri">https://huggingface.co/unsloth/Llama-3.3-70B-Instruct</a> and <a href="https://huggingface.co/unsloth/gemma-3-27b-it" class="uri">https://huggingface.co/unsloth/gemma-3-27b-it</a>. The originals, <code>meta-llama/Llama-3.3-70B-Instruct</code> and <code>google/gemma-3-27b-it</code>, are gated. The battery models’ sizes are nominal, taken from their names.</li>
+<li>GPU prices. gpuperhour.com, “Cloud GPU Price Index,” snapshot of 12 October 2026, <a href="https://gpuperhour.com/gpu-price-index" class="uri">https://gpuperhour.com/gpu-price-index</a>. Cross-checked against Spheron, “GPU Cloud Pricing Comparison 2026,” rates live as of 17 September 2026, <a href="https://www.spheron.network/blog/gpu-cloud-pricing-comparison-2026/" class="uri">https://www.spheron.network/blog/gpu-cloud-pricing-comparison-2026/</a>.</li>
+<li>Serving software named in §7, §8 and §10 (vLLM, its serving benchmark and automatic prefix caching; SGLang’s radix cache): described from their public documentation. They were not run or benchmarked for this report.</li>
+</ul>
+</body>
+</html>

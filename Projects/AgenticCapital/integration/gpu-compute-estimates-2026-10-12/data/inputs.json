@@ -1,0 +1,230 @@
+{
+ "what": "Inputs to estimate.py. Every value carries its source. Workload figures are copied from Experiment 1 Parts B-D v0.14, C1 (computed there by spec/build_parts_bcd.py); throughput figures from the pilot's call accounting (no market outcome); hardware from vendor datasheets; model shapes from the models' config.json.",
+ "as_of": "2026-10-12",
+ "workload": {
+  "source": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PARTS_B_C_D.md, C1 (v0.14, 2026-10-08)",
+  "retry_allowance": 1.05,
+  "pilot": {
+   "calls": 78799,
+   "input_tokens_m": 44.4,
+   "runs": 50
+  },
+  "scenarios": {
+   "expected": {
+    "label": "Sizes at ZI-C's spread",
+    "core_calls_with_retries": 1017398,
+    "core_input_tokens_m_with_retries": 607.9,
+    "phase2_runs": 573
+   },
+   "twice": {
+    "label": "Sizes at twice that spread",
+    "core_calls_with_retries": 1706684,
+    "core_input_tokens_m_with_retries": 950.6,
+    "phase2_runs": 903
+   },
+   "ceiling": {
+    "label": "Protocol ceiling (every run uses all 3,000 opportunities)",
+    "core_calls_before_retries": 2859630,
+    "core_input_tokens_m_before_retries": 1663.4,
+    "phase2_runs": 903
+   }
+  },
+  "phase2_runs_note": "Runs that can be in flight together after the plan is frozen: confirmatory (363 at ZI-C's spread: 60+70+60+60+113; 693 at twice: 120+280+60+120+113) + temperature-zero cells (3 x 60) + finer-grid diagnostic (30). The ceiling uses the larger sizes.",
+  "max_calls_per_run": 3000,
+  "output_tokens_per_call": 8,
+  "token_estimate_caveat": "C1 counts four characters per token; number-heavy text can run denser, so input tokens could be up to a third higher.",
+  "decisions_only_core": {
+   "expected": 720229,
+   "twice": 1409514,
+   "source": "C1: the decisions-only model runs no temperature-zero screen or cell"
+  },
+  "screen": {
+   "calls": 240,
+   "input_tokens_m": 0.2,
+   "source": "C1: reliability screen, 240 prompts (run at both temperatures for chat models)"
+  },
+  "comparator_block": {
+   "runs_per_cell": 1000,
+   "workers": 6,
+   "source": "B1 item 6 (seeds 300001-301000); run_controls.py WORKERS = 6"
+  }
+ },
+ "api_throughput_measured": {
+  "source": "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/pilot_summary.json (as of 2026-10-11 02:15 EDT; call accounting only). Rates only: settled calls per hour of the whole pilot for gpt-4o-mini, gemini and jev (4 runs in parallel, Jim's setting, jims_runs_in_parallel), and the one-run-in-parallel segment's calls_per_hour for llama and gemma. Settled totals and durations are deliberately not copied: with the runs-published counts they would give calls per run, which depends on trading (exposure rule).",
+  "gpt-4o-mini": {
+   "endpoint": "OpenAI",
+   "calls_per_hour": 12449.6,
+   "runs_in_parallel": 4
+  },
+  "gemini-2.5-flash-lite": {
+   "endpoint": "Google AI Studio",
+   "calls_per_hour": 17152.9,
+   "runs_in_parallel": 4
+  },
+  "jev-1.13": {
+   "endpoint": "TypeSafe, decisions-only",
+   "calls_per_hour": 18709.2,
+   "runs_in_parallel": 4
+  },
+  "llama-3.3-70b": {
+   "endpoint": "AkashML fp8",
+   "calls_per_hour": 2565.3,
+   "runs_in_parallel": 1,
+   "jims_setting": 2,
+   "successful_call_latency_ms_median": 867,
+   "status": "pilot complete at 1 run in parallel; 3.3% infrastructure failures overall (pilot_summary infrastructure_failure_share), under the 5% trigger for the Cloudflare move"
+  },
+  "gemma-3-27b": {
+   "endpoint": "Parasail fp8",
+   "calls_per_hour": 1715.1,
+   "runs_in_parallel": 1,
+   "jims_setting": 4,
+   "successful_call_latency_ms_median": 1086,
+   "status": "rate from 9 October, before the halt; its retry windows of 11 October passed (6 failures in 1,000 scored attempts, as Kevin reported) and it resumes at 1 run in parallel under item 24 (reply-to-kevin-2026-10-12-three-points.md); low confidence"
+  }
+ },
+ "models": {
+  "llama-3.3-70b": {
+   "source": "config.json of Llama-3.3-70B-Instruct (mirror huggingface.co/unsloth/Llama-3.3-70B-Instruct): hidden 8192, 80 layers, 64 heads, 8 KV heads, head_dim 128, intermediate 28672, vocab 128256",
+   "hidden": 8192,
+   "layers": 80,
+   "heads": 64,
+   "kv_heads": 8,
+   "head_dim": 128,
+   "intermediate": 28672,
+   "vocab": 128256,
+   "tied_embeddings": false
+  },
+  "gemma-3-27b": {
+   "source": "config.json of gemma-3-27b-it, text_config (mirror huggingface.co/unsloth/gemma-3-27b-it): hidden 5376, 62 layers, 32 heads, 16 KV heads, head_dim 128, intermediate 21504, sliding_window 1024 (5 local : 1 global), vocab 262208",
+   "hidden": 5376,
+   "layers": 62,
+   "heads": 32,
+   "kv_heads": 16,
+   "head_dim": 128,
+   "intermediate": 21504,
+   "vocab": 262208,
+   "tied_embeddings": true
+  }
+ },
+ "gpus": {
+  "source_note": "Dense peaks are half the vendor's 'with sparsity' figures. H100/H200/L40S/A100: nvidia.com product pages (fetched 2026-10-12). B200: secondary spec aggregators only; NVIDIA's own figure not verified.",
+  "H100 SXM 80GB": {
+   "mem_gb": 80,
+   "fp8_tflops": 1979,
+   "bf16_tflops": 989.5,
+   "fp8": true,
+   "interconnect": "NVLink",
+   "price_hr": [
+    2.9,
+    3.77
+   ]
+  },
+  "H200 SXM 141GB": {
+   "mem_gb": 141,
+   "fp8_tflops": 1979,
+   "bf16_tflops": 989.5,
+   "fp8": true,
+   "interconnect": "NVLink",
+   "price_hr": [
+    3.5,
+    4.4
+   ]
+  },
+  "B200 180GB": {
+   "mem_gb": 180,
+   "fp8_tflops": 4500,
+   "bf16_tflops": 2250,
+   "fp8": true,
+   "interconnect": "NVLink",
+   "price_hr": [
+    7.5,
+    8.13
+   ],
+   "secondary_source": true
+  },
+  "A100 SXM 80GB": {
+   "mem_gb": 80,
+   "fp8_tflops": null,
+   "bf16_tflops": 312,
+   "fp8": false,
+   "interconnect": "NVLink",
+   "price_hr": [
+    1.05,
+    1.49
+   ]
+  },
+  "L40S 48GB": {
+   "mem_gb": 48,
+   "fp8_tflops": 733,
+   "bf16_tflops": 362,
+   "fp8": true,
+   "interconnect": "PCIe",
+   "price_hr": [
+    0.97,
+    1.09
+   ]
+  }
+ },
+ "price_source": "gpuperhour.com GPU Price Index, snapshot of 12 October 2026: secure on-demand $/GPU-hour, [cheapest current offer, median across offers]. Cross-check: Spheron's on-demand list of 17 September 2026 (H100 SXM5 $2.64, H200 $4.80, A100 80GB $1.43, L40S $0.96, B200 $9.39). Hyperscalers charge more. Prices move weekly: recheck before any purchase.",
+ "assumptions": {
+  "mfu": {
+   "bf16": {
+    "pessimistic": 0.25,
+    "central": 0.4,
+    "optimistic": 0.55
+   },
+   "fp8": {
+    "pessimistic": 0.15,
+    "central": 0.3,
+    "optimistic": 0.45
+   },
+   "basis": "Share of the GPU's dense peak at the precision served. Prefill is compute-bound; Agrawal et al. (Medha, arXiv 2409.17264) report 50-60% prefill MFU for Llama-3 70B on H100s at long context, precision not stated (no fp8 is mentioned; read here as bf16). Our prompts are short and each call adds 8 decode steps, so the bf16 cases are set lower. fp8 doubles the peak but realized speed-ups over bf16 are smaller, so fp8 is given a lower share: the cases imply 1.2x, 1.5x and 1.6x the bf16 throughput. All are judgements, not measurements."
+  },
+  "pessimistic_token_factor": 1.333,
+  "memory_usable_fraction": 0.9,
+  "min_kv_headroom_gb": 20,
+  "tp_efficiency": {
+   "NVLink": 0.9,
+   "PCIe": 0.8
+  },
+  "latency_s_under_load": {
+   "llama-3.3-70b": 0.5,
+   "gemma-3-27b": 0.3,
+   "basis": "Assumed per-call time on dedicated GPUs under batching (prefill of ~600 tokens plus 8 decode steps). For comparison, at the shared API endpoints the median successful call took 0.87 s (llama) and 1.09 s (gemma), and the mean time per call at one run in parallel, retries included, was about 1.4 s and 2.1 s."
+  },
+  "tail": "A phase's time is its compute-bound time plus one longest run (max_calls_per_run x latency): the last runs to start finish a run-length later, while the GPUs idle."
+ },
+ "battery_zi": {
+  "source": "Projects/AgenticCapital/integration/failure-explorer-2026-10-11/data/battery_cells.jsonl (Jim battery, open): ZI seam, wave lean-2026-10; prompt_tokens_mean by model; and Projects/LLMWorkflowReliabilityABM/11-cost-update-50-per-setting.md (8,000 calls per ZI simulation in the cost study; full cross ~$18,750 for the ZI seam)",
+  "prompt_tokens_mean": {
+   "llama-3.1-8b": 66,
+   "qwen-2.5-7b": 79,
+   "mistral-nemo": 53
+  },
+  "params_b": {
+   "llama-3.1-8b": 8.0,
+   "qwen-2.5-7b": 7.6,
+   "mistral-nemo": 12.2
+  },
+  "params_source": "nominal sizes from the model names (Llama 3.1 8B, Qwen2.5 7B, Mistral NeMo 12B); not checked against configs"
+ },
+ "repin_redo_prices": {
+  "source": "C2 (prices per million input / output tokens; jev-1.13 bills input only, priced at two copies of the prompt)",
+  "gpt-4o-mini": [
+   0.15,
+   0.6,
+   1
+  ],
+  "gemini-2.5-flash-lite": [
+   0.1,
+   0.4,
+   1
+  ],
+  "jev-1.13": [
+   0.042,
+   0.0,
+   2
+  ]
+ }
+}
