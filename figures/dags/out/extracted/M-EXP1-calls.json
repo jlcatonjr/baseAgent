@@ -1057,22 +1057,22 @@
   "Calls between methods of the same object are not drawn (63,871 calls; class pairs: ZIMarketModel\u2192Model, ZITrader\u2192Agent).",
   "12 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
   "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node.",
-  "Condensed: ac_sim:market_model \u2194 zi_traders:ZIMarketModel; manager:CapabilityManager \u2194 manager:ModelAccess; ac_sim:Run \u2194 ac_sim:Trader"
+  "Condensed: manager:CapabilityManager \u2194 manager:ModelAccess; ac_sim:market_model \u2194 zi_traders:ZIMarketModel; ac_sim:Run \u2194 ac_sim:Trader"
  ],
  "provenance": {
   "findings": [
    {
     "kind": "cycle",
     "members": [
-     "ac_sim:market_model",
-     "zi_traders:ZIMarketModel"
+     "manager:CapabilityManager",
+     "manager:ModelAccess"
     ]
    },
    {
     "kind": "cycle",
     "members": [
-     "manager:CapabilityManager",
-     "manager:ModelAccess"
+     "ac_sim:market_model",
+     "zi_traders:ZIMarketModel"
     ]
    },
    {

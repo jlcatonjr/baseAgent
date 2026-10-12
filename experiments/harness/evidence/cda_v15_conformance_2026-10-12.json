@@ -1,0 +1,35 @@
+{
+ "schema": "cda-v15-conformance-evidence/v1",
+ "date": "2026-10-12",
+ "items": "T2-1, T2-2, T2-3 (and the first T2-10 run)",
+ "command": "python3 experiments/harness/cda_v15_conformance.py --report <scratch>/report.json",
+ "python": "3.14.6",
+ "result": {
+  "candidate": "models.cda.v15 (CDAMarketModel, institution kevin_cda)",
+  "draw_level": {
+   "first_mismatches": [],
+   "mismatches": 0,
+   "runs": 44000
+  },
+  "record": "Projects/AgenticCapital/experiment1/results/controls_v15_runs.jsonl.gz",
+  "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+  "replay": {
+   "first_mismatches": [],
+   "mismatches": 0,
+   "streams": 132
+  },
+  "schema": "cda-v15-conformance/v1",
+  "spec": "docs/specs/cda-v15.spec.md (v15)",
+  "verdict": "PASS"
+ },
+ "mutation_check": {
+  "note": "Each a single change to models/cda, run with --per-cell 3 (132 runs); each must be caught.",
+  "cases": {
+   "GD tie margin (ev > best + 1e-12 -> ev >= best)": "draw 21/132, replay 21/132",
+   "quiet stop without the empty-book condition": "draw 75/132, replay 77/132",
+   "ZIP down(): cr and ca swapped": "draw 18/132, replay 18/132"
+  }
+ },
+ "finding": "models/cda's kevin_cda institution already implemented the v15 period rules and strategies exactly; T2-3 added the v15 event stream (an optional model-side recorder), and no rule or strategy needed a change.",
+ "note": "Re-run after the @code-hygiene fixes (public standing_qid accessor; one JSON parse per row); the result is unchanged."
+}

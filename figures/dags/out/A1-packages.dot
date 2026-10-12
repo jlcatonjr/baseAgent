@@ -12,7 +12,7 @@ digraph "A1-packages" {
   subgraph "cluster_harness" { label="Experiment runners and checks" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "experiments.battery" [label="experiments/battery (py)\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/battery/_keys.py:"];
     "experiments.dga" [label="experiments/dga_experiments\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/dga_experiments.py:"];
-    "experiments.harness" [label="experiments/harness\n(22 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/harness/__init__.py:"];
+    "experiments.harness" [label="experiments/harness\n(23 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/harness/__init__.py:"];
   }
   subgraph "cluster_serving" { label="Serving plane" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "serve" [label="serve\n(11 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="serve/__init__.py:"];
@@ -23,7 +23,7 @@ digraph "A1-packages" {
   subgraph "cluster_models" { label="Models" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "models.ask_entry" [label="models/ask_entry\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/ask_entry.py:"];
     "models.axtell_firms" [label="models/axtell_firms\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:"];
-    "models.cda" [label="models/cda\n(7 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/__init__.py:"];
+    "models.cda" [label="models/cda\n(8 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/__init__.py:"];
     "models.schelling" [label="models/schelling\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:"];
     "models.sugarscape" [label="models/sugarscape (4 files)\n(4 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:"];
     "models.zi_traders" [label="models/zi_traders\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:"];
@@ -80,7 +80,7 @@ digraph "A1-packages" {
   "experiments.harness" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="1"];
   "experiments.harness" -> "experiments.agenticcapital_production" [style=solid color="#52514e" arrowhead=normal label="5"];
   "experiments.harness" -> "models.axtell_firms" [style=dotted color="#8a8984" arrowhead=normal label="1"];
-  "experiments.harness" -> "models.cda" [style=solid color="#52514e" arrowhead=normal label="2"];
+  "experiments.harness" -> "models.cda" [style=solid color="#52514e" arrowhead=normal label="4"];
   "experiments.harness" -> "models.schelling" [style=dotted color="#8a8984" arrowhead=normal label="1"];
   "experiments.harness" -> "models.sugarscape" [style=dotted color="#8a8984" arrowhead=normal label="4"];
   "experiments.harness" -> "models.zi_traders" [style=dotted color="#8a8984" arrowhead=normal label="1"];

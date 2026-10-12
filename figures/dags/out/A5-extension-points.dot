@@ -20,8 +20,8 @@ digraph "A5-extension-points" {
     "models.cda.information:OwnValuationView" [label="OwnValuationView\nmodels.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:81"];
     "models.cda.information:ScheduleView" [label="ScheduleView\nmodels.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:175"];
     "models.cda.information:ShoutView" [label="ShoutView\nmodels.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:143"];
-    "models.cda.model:CDAMarketModel" [label="CDAMarketModel\nmodels.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:92"];
-    "models.cda.model:CDATrace" [label="CDATrace\nmodels.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:79"];
+    "models.cda.model:CDAMarketModel" [label="CDAMarketModel\nmodels.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:94"];
+    "models.cda.model:CDATrace" [label="CDATrace\nmodels.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:81"];
     "models.cda.strategies:CDATrader" [label="CDATrader\nmodels.cda.strategies" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/strategies.py:71"];
     "models.schelling:LLMSchellingAgent" [label="LLMSchellingAgent\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:190"];
     "models.schelling:NeighbourCensus" [label="NeighbourCensus\nmodels.schelling" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:69"];

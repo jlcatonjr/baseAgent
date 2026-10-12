@@ -45,10 +45,12 @@ strategy mix, Q, k, source attribution).
 """
 from __future__ import annotations
 
+import hashlib
 import pathlib
 import sys
 from collections import Counter
 from fractions import Fraction
+from typing import Callable
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
@@ -118,8 +120,15 @@ class CDAMarketModel(Model):
                  grid_low: int | None = None, grid_step: int = 5, turns: int = 20, quiescence: int = 8,
                  max_ticks: int = 200, Q: int | None = None, k=Fraction(1, 2), price_pair: str = "breakeven",
                  initial_wealth=0, llm_agents: object = False, backend: object = None, llm_budget=None,
-                 llm_agent_cls: object = None) -> None:
+                 llm_agent_cls: object = None, recorder: Callable[[str, dict], None] | None = None) -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
+        # The v15 event stream (docs/specs/cda-v15.spec.md §8; plan item T2-3): an optional callable
+        # recorder(kind, fields) that receives every event, in order. kevin_cda only. Model-side observation: the
+        # model, as the authority root, reads its own book and its traders' strategy state; no trader gains anything.
+        if recorder is not None and institution != "kevin_cda":
+            raise ValueError("the v15 event stream is defined for institution='kevin_cda' only")
+        self._recorder = recorder
+        self._oid = 0
         if institution in DEFERRED_INSTITUTIONS:
             raise NotImplementedError(f"institution {institution!r} is deferred (P4 plan §3)")
         if institution not in INSTITUTIONS:
@@ -224,9 +233,19 @@ class CDAMarketModel(Model):
             strategy.bind(trader)                                          # ZIP init draws; feed subscription
 
     # -- periods ---------------------------------------------------------------------------------
+    def _emit(self, kind: str, **fields) -> None:
+        if self._recorder is not None:
+            self._recorder(kind, fields)
+
+    def native_book(self) -> list:
+        """[bid price, bid owner aid, ask price, ask owner aid] (nulls when a side is empty) — the v15 `bk`."""
+        bb, ba = self.market.best_bid, self.market.best_ask
+        return [bb[0] if bb else None, bb[1].aid if bb else None, ba[0] if ba else None, ba[1].aid if ba else None]
+
     def run_period(self) -> list:
         """Run one period under the model's institution; return its transaction prices."""
         self.period += 1
+        self._emit("pstart", p=self.period)
         late0 = self.late_bookings
         if self.institution == "harness":
             prices, stop, ticks = self._period_harness()
@@ -247,6 +266,7 @@ class CDAMarketModel(Model):
     def run(self, periods: int) -> list[dict]:
         for _ in range(periods):
             self.run_period()
+        self._emit("end", wealth=[self.wealth[aid] for aid in sorted(self.wealth)])
         return self.period_records
 
     def _period_harness(self):
@@ -285,10 +305,14 @@ class CDAMarketModel(Model):
             before = len(mk.transactions)
             order = list(self.scheduler.order(self.agents, self.rng))
             self.turn_orders.append((self.period, t, [a.aid for a in order]))
+            self._emit("turn", p=self.period, t=t, order=[a.aid for a in order])
             mk.set_clock(self.period, t)
             hit_cap = False
-            for a in order:
-                a.step()
+            for slot, a in enumerate(order):
+                if self._recorder is None:
+                    a.step()
+                else:
+                    self._observed_step(a, t, slot)
                 if self.Q is not None and len(mk.transactions) >= self.Q:
                     hit_cap = True
                     break
@@ -306,13 +330,52 @@ class CDAMarketModel(Model):
             else:
                 stale = 0
         mk.set_clock(self.period, None)
-        mk.expire_standing(clear_book=True)
+        pre = self.native_book()
+        expired = mk.expire_standing(clear_book=True)
         for a in self.agents:                    # settlement rule: book every outstanding fill
             f = mk.fill_for(a)
             if f is not None and a.active:
                 settle(a, f)
                 self.late_bookings += 1
+                self._emit("book", p=self.period, t=None, s=None, a=a.aid, price=f, when="end")
+        self._emit("pend", p=self.period, stop=stop, ticks=ticks, bk=pre, expired=expired,
+                   trades=len(mk.transactions))
         return list(mk.transactions), stop, ticks
+
+    def _observed_step(self, a, t: int, slot: int) -> None:
+        """One trader's turn with its v15 events (spec §5): a fill booked at its turn, or a decision opportunity."""
+        mk = self.market
+        if not a.active:
+            a.step()
+            return
+        fill = mk.fill_for(a)
+        if fill is not None:
+            a.step()
+            self._emit("book", p=self.period, t=t, s=slot, a=a.aid, price=fill, when="turn")
+            return
+        self._oid += 1
+        ctx = dict(oid=self._oid, p=self.period, t=t, s=slot, a=a.aid, bk=self.native_book(), n=len(mk.transactions))
+        snap = _snapshot(getattr(a, "strategy", None))
+        if snap is not None:
+            ctx["st"] = snap
+        side = "bid" if a.role == "buyer" else "ask"
+        same_pre = mk.standing_qid(side)
+        q0 = len(mk.quotes)
+        a.step()
+        if len(mk.quotes) == q0:                 # no quote (a strategy may decline)
+            self._emit("opp", **ctx, d=None, who="rule", r=None, q=None, o=None)
+            return
+        q = mk.quotes[q0]
+        out = dict(d=q["price"], who="rule", r=None, q=q["qid"])
+        if q["status"] == "crossed":
+            tr = mk.trades[-1]
+            out.update(o="trade", tr=dict(tid=tr["tid"], sq=tr["standing_qid"], cl=same_pre, buyer=tr["buyer"],
+                                          seller=tr["seller"], price=tr["price"], booked_now=a.aid))
+        elif q["status"] == "standing":
+            out.update(o="stand", x=same_pre)
+        else:
+            out.update(o="ignore")
+        self._emit("opp", **ctx, **out)
 
     def _period_call(self):
         """One sealed quote per trader (population order), then one uniform-price clearing.
@@ -379,3 +442,16 @@ class CDAMarketModel(Model):
             for p in prices:
                 tr.event(t=r["period"], kind="trade", price=p)
         return tr
+
+
+def _snapshot(strategy):
+    """The learning state a trader decides from (v15 `st`): ZIP's margin and momentum; GD's window size and the
+    first 16 hex digits of the SHA-1 of its window (spec §6.3-6.4). None for the other strategies."""
+    name = getattr(strategy, "name", None)
+    if name == "ZIP":
+        return {"margin": strategy.margin, "prev": strategy.prev}
+    if name == "GD":
+        W = strategy.window()
+        fp = ",".join(f"{r['side'][0]}{r['price']}{r['status'][0]}{r['episode']}" for r in W)
+        return {"window": len(W), "fp": hashlib.sha1(fp.encode()).hexdigest()[:16]}
+    return None

@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "280",
+     "lines": "300",
      "path": "models/cda/model.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "331",
+     "lines": "394",
      "path": "models/cda/model.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "240",
+     "lines": "259",
      "path": "models/cda/model.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "286",
+     "lines": "306",
      "path": "models/cda/model.py"
     }
    ],
@@ -126,7 +126,7 @@
   {
    "evidence": [
     {
-     "lines": "333",
+     "lines": "396",
      "path": "models/cda/model.py"
     }
    ],
@@ -138,7 +138,7 @@
   {
    "evidence": [
     {
-     "lines": "311",
+     "lines": "336",
      "path": "models/cda/model.py"
     }
    ],
@@ -150,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "282",
+     "lines": "302",
      "path": "models/cda/model.py"
     }
    ],
@@ -266,7 +266,7 @@
    "evidence": [
     {
      "expect": "def _period_kevin",
-     "lines": "277-280",
+     "lines": "297-300",
      "path": "models/cda/model.py"
     }
    ],
@@ -355,7 +355,7 @@
  ],
  "notes": [
   "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
-  "Calls between methods of the same object are not drawn (1,393 calls; class pairs: CDATrader\u2192Agent, GD\u2192ZIC, ObservedMarket\u2192Market).",
+  "Calls between methods of the same object are not drawn (1,444 calls; class pairs: CDATrader\u2192Agent, GD\u2192ZIC, ObservedMarket\u2192Market).",
   "2 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
   "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node.",
   "Condensed: market:ObservedMarket \u2194 strategies:CDATrader \u2194 strategies:GD \u2194 zi_traders:MarketHandle"
@@ -395,7 +395,7 @@
    "models/cda/strategies.py",
    "models/zi_traders.py"
   ],
-  "inputs_sha256": "f795bd33f12f1cb7ecb26d160d26d477c4022f740e7f3ed3e62237f52474a489",
+  "inputs_sha256": "1b25b15b9c3105fe208430605f177eb8959667c178569c10855f9038a25a2653",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

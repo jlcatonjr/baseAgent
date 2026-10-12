@@ -231,7 +231,7 @@
   {
    "evidence": [
     {
-     "lines": "92",
+     "lines": "94",
      "path": "models/cda/model.py"
     }
    ],
@@ -242,7 +242,7 @@
   {
    "evidence": [
     {
-     "lines": "79",
+     "lines": "81",
      "path": "models/cda/model.py"
     }
    ],
@@ -757,7 +757,7 @@
    "evidence": [
     {
      "expect": "class CDAMarketModel",
-     "lines": "92",
+     "lines": "94",
      "path": "models/cda/model.py"
     }
    ],
@@ -770,7 +770,7 @@
    "evidence": [
     {
      "expect": "class CDATrace",
-     "lines": "79",
+     "lines": "81",
      "path": "models/cda/model.py"
     }
    ],
@@ -1087,6 +1087,7 @@
    "experiments/harness/a12_live_preflight.py",
    "experiments/harness/boundary.py",
    "experiments/harness/cda_parity_check.py",
+   "experiments/harness/cda_v15_conformance.py",
    "experiments/harness/check_snapshot_drift.py",
    "experiments/harness/k10_haiku_t0_check.py",
    "experiments/harness/k11_gemma_preflight.py",
@@ -1113,6 +1114,7 @@
    "models/cda/market.py",
    "models/cda/model.py",
    "models/cda/strategies.py",
+   "models/cda/v15.py",
    "models/schelling.py",
    "models/sugarscape.py",
    "models/sugarscape_agents.py",
@@ -1131,7 +1133,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "89f26318f0de952c80f9bc8bd3b60a2f70a9ca9edb9fed766774e5d8ab34c4f5",
+  "inputs_sha256": "0088cbc46188eeae16b4ce245dfa1068fdbc9120183b7edc7bfc1299b67c270a",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

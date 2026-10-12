@@ -4,7 +4,7 @@ digraph "M-CDA-information" {
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_model" { label="CDAMarketModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "mint" [label="information.mint(treatment)\n(nothing under 'none')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:267"];
-    "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:219-221"];
+    "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:230-232"];
     "handle" [label="market handle: best bid / ask, ceiling\n(public state, every treatment)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/information.py:362-363"];
   }
   subgraph "cluster_caps" { label="Information capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
