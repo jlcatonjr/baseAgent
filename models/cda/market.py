@@ -82,6 +82,10 @@ class ObservedMarket(Market):
         self.turn: int | None = None
         super().__init__(ceiling=ceiling)
 
+    def standing_qid(self, side: str) -> int | None:
+        """The quote id standing on `side` ("bid" or "ask"), or None. Model-side read (the quote mirror)."""
+        return self._book_qid[side]
+
     # -- clock + listeners (model-side) --------------------------------------------------------
     def set_clock(self, period: int | None, turn: int | None) -> None:
         self.period, self.turn = period, turn

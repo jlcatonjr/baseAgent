@@ -123,7 +123,7 @@
 <!-- endow -->
 <g id="node2" class="node">
 <title>endow</title>
-<g id="a_node2"><a xlink:title="models/cda/model.py:219&#45;221">
+<g id="a_node2"><a xlink:title="models/cda/model.py:230&#45;232">
 <path fill="#cde2fb" stroke="#3a3a37" d="M197.5,-197C197.5,-197 68.5,-197 68.5,-197 62.5,-197 56.5,-191 56.5,-185 56.5,-185 56.5,-173 56.5,-173 56.5,-167 62.5,-161 68.5,-161 68.5,-161 197.5,-161 197.5,-161 203.5,-161 209.5,-167 209.5,-173 209.5,-173 209.5,-185 209.5,-185 209.5,-191 203.5,-197 197.5,-197"/>
 <text text-anchor="middle" x="133" y="-182.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">trader&#39;s Endowment</text>
 <text text-anchor="middle" x="133" y="-170.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(augmented with the views)</text>

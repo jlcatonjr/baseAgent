@@ -305,7 +305,7 @@
     }
    ],
    "from": "experiments.harness",
-   "label": "2",
+   "label": "4",
    "rel": "imports",
    "to": "models.cda"
   },
@@ -675,7 +675,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(22 modules)"
+   "label": "experiments/harness\n(23 modules)"
   },
   {
    "cluster": "models",
@@ -708,7 +708,7 @@
    ],
    "id": "models.cda",
    "kind": "package",
-   "label": "models/cda\n(7 modules)"
+   "label": "models/cda\n(8 modules)"
   },
   {
    "cluster": "models",
@@ -843,6 +843,7 @@
    "experiments/harness/a12_live_preflight.py",
    "experiments/harness/boundary.py",
    "experiments/harness/cda_parity_check.py",
+   "experiments/harness/cda_v15_conformance.py",
    "experiments/harness/check_snapshot_drift.py",
    "experiments/harness/k10_haiku_t0_check.py",
    "experiments/harness/k11_gemma_preflight.py",
@@ -869,6 +870,7 @@
    "models/cda/market.py",
    "models/cda/model.py",
    "models/cda/strategies.py",
+   "models/cda/v15.py",
    "models/schelling.py",
    "models/sugarscape.py",
    "models/sugarscape_agents.py",
@@ -887,7 +889,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "70252278823f7c56f0635e594d1a8fcb7916737aba88c5303bd8930b80c1c8f5",
+  "inputs_sha256": "0973b323b103fe8d2da7bd56b151549f5757023bb31476b93ea3dd34f91d6ee6",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
