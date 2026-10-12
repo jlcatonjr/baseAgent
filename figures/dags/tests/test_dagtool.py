@@ -114,3 +114,23 @@ if __name__ == "__main__":
             except AssertionError as ex:
                 fails += 1; print("FAIL", name, ex)
     sys.exit(1 if fails else 0)
+
+
+def test_evidence_at_a_revision():
+    errs = []
+    D.check_evidence({"path": "baseagent/model.py", "rev": "v0.1.0", "lines": "49", "expect": "random.Random(seed)"},
+                     "n", errs)
+    assert errs == [], errs
+    D.check_evidence({"path": "baseagent/model.py", "rev": "v0.1.0", "lines": "49", "expect": "not on that line"},
+                     "n", errs)
+    assert errs and "does not contain" in errs[0]
+    errs = []
+    D.check_evidence({"path": "no/such/file.py", "rev": "v0.1.0"}, "n", errs)
+    assert errs and "at v0.1.0" in errs[0]
+
+
+def test_option_like_revisions_are_refused():
+    for rev in ("--output=x", "-p", "v0.1.0 --x", "..", ""):
+        errs = []
+        D.check_evidence({"path": "baseagent/model.py", "rev": rev, "lines": "1"}, "n", errs)
+        assert errs, rev

@@ -96,18 +96,31 @@ class SpecError(Exception):
 
 # ---------------------------------------------------------------------------------------------- evidence
 _file_cache: dict[str, list[str]] = {}
+_REV_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*")      # a tag, branch or commit; never a leading "-"
 
 
-def _lines_of(path: str) -> list[str] | None:
-    if path not in _file_cache:
-        p = REPO / path
-        if not p.is_file():
-            return None
-        try:
-            _file_cache[path] = p.read_text(errors="replace").splitlines()
-        except OSError:
-            return None
-    return _file_cache[path]
+def _lines_of(path: str, rev: str | None = None) -> list[str] | None:
+    """The lines of `path` in the working tree, or, with `rev`, as committed at that revision (`git show rev:path`).
+    A revision lets a graph of pinned code (e.g. Experiment 1 at v0.1.0) cite the code it traced after the working
+    tree has moved on."""
+    if rev is not None and not _REV_RE.fullmatch(rev):
+        return None                                   # never pass an option-like or odd revision to git
+    key = f"{rev}:{path}" if rev else path
+    if key not in _file_cache:
+        if rev:
+            r = subprocess.run(["git", "-C", str(REPO), "show", f"{rev}:{path}"], capture_output=True)
+            if r.returncode != 0:
+                return None
+            _file_cache[key] = r.stdout.decode(errors="replace").splitlines()
+        else:
+            p = REPO / path
+            if not p.is_file():
+                return None
+            try:
+                _file_cache[key] = p.read_text(errors="replace").splitlines()
+            except OSError:
+                return None
+    return _file_cache[key]
 
 
 def _ranges(spec: str, n: int) -> list[tuple[int, int]]:
@@ -129,7 +142,8 @@ def check_evidence(ev: dict, where: str, errors: list[str], strict: bool = False
     if not path:
         errors.append(f"{where}: evidence without path")
         return
-    if path.endswith("/") or (REPO / path).is_dir():
+    rev = ev.get("rev")
+    if not rev and (path.endswith("/") or (REPO / path).is_dir()):
         if not (REPO / path).is_dir():
             errors.append(f"{where}: directory {path} not found")
         elif strict:
@@ -140,9 +154,9 @@ def check_evidence(ev: dict, where: str, errors: list[str], strict: bool = False
             errors.append(f"{where}: curated evidence must give lines ({path})")
         if len(ev.get("expect") or "") < 6:
             errors.append(f"{where}: curated evidence needs an `expect` string of at least 6 characters ({path})")
-    lines = _lines_of(path)
+    lines = _lines_of(path, rev)
     if lines is None:
-        errors.append(f"{where}: file {path} not found")
+        errors.append(f"{where}: file {path} not found" + (f" at {rev}" if rev else ""))
         return
     span = lines
     if ev.get("lines"):

@@ -222,10 +222,16 @@ def main(only=None):
             shutil.rmtree(root, ignore_errors=True)
         spec, findings = to_spec("M-EXP1-calls", "Experiment 1 at the pinned harness", raws,
                                  "ZI-C and GD control runs, and a scripted-model run, at harness 281a8de")
-        spec["notes"].insert(0, "Traced against an offline export of the pinned harness 281a8de; citations use today's paths, "
-                                "which are byte-identical for the pinned files (git diff 281a8de..HEAD over them is empty).")
+        exp1 = "Projects/AgenticCapital/experiment1/"
+        for item in spec["nodes"] + spec["edges"]:        # baseAgent code is cited as traced: at the pin (v0.1.0)
+            for ev in item.get("evidence", []):
+                if not ev["path"].startswith(exp1):
+                    ev["rev"] = "v0.1.0"
+        spec["notes"].insert(0, "Traced against an offline export of the pinned harness 281a8de; baseAgent files are cited at "
+                                "v0.1.0 (that commit), Experiment 1's own files in the working tree.")
         spec["trace"] = {"python": platform.python_version(), "runs": EXP1_RUNS, "pin": C.PIN, "pinned_py_sha256": h.hexdigest()}
-        inputs = sorted({REPO / n["evidence"][0]["path"] for n in spec["nodes"]} | {pathlib.Path(__file__)})
+        inputs = sorted({REPO / n["evidence"][0]["path"] for n in spec["nodes"] if "rev" not in n["evidence"][0]}
+                        | {pathlib.Path(__file__)})
         write_spec(spec, "calltrace.py", inputs, findings)
         print("M-EXP1-calls", len(spec["nodes"]), "nodes", len(spec["edges"]), "edges")
 

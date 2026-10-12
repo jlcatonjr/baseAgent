@@ -137,10 +137,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "7c9b31e80926a57a5f8c8ca2c07e2a1f8214de022b637f4a14866aaf36be7497",
+    "inputs_sha256": "70252278823f7c56f0635e594d1a8fcb7916737aba88c5303bd8930b80c1c8f5",
     "kind": "extracted"
    },
-   "sha256": "a8f8887ae536e3bb1ede66665ea7364a2653d77a579c11c636e2af8c99d6712d",
+   "sha256": "f28e2d731f15e740b15236cb083603307ff65fc829d8a0ca52e84165a3ef6227",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
    "svg_sha256": "50da6f0b98b3e4b81a665fb76124a6d45802fca3f5af07c0dfe24ee0d9564c99",
@@ -198,10 +198,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "8c174212b6c4b90c0a7da03fd32c95f4d6ef7c16cb34a2d462ab0a103d080155",
+    "inputs_sha256": "ebf86067b2e453e29f86c7661fabba7ae4988de499cf764e41de68567529ed5a",
     "kind": "extracted"
    },
-   "sha256": "2deb1250685eba79b7508e98e4e8e030c6b9bd02b26a80b35c9b1b33ccef8224",
+   "sha256": "d6462ecbdf1ae7e084bb7b22727959eed39dfe532c1b90eeb8629276e518ecbe",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "44996a236d42db060c705d63d46e3e227eb309540d79c1d17718c160243e954b",
@@ -383,10 +383,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "544edd275a16f1ae2c39807c6fa42ba4d736676706e256006c546f4dc49de334",
+    "inputs_sha256": "16aecb09add1b1caaa3c9b8541c972b77856f77b964bbcd43d82deaad717dca1",
     "kind": "extracted"
    },
-   "sha256": "2c9e34e7ebe2a513e5c38d1168d178daa19c8310a1f44a14e0e8e6baeff6541b",
+   "sha256": "e0d890b93794af6b1724df43b9052a55652ec4a3101cced409e10c911923d092",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "241d438c37b5ea428d8de139feebdd3197ea32839ccac37498b66c5f1eff68d3",
@@ -486,10 +486,10 @@
      "figures/dags/extract/calltrace.py",
      "models/axtell_firms.py"
     ],
-    "inputs_sha256": "15356fafba4f8c1b9b643226e140c6678a451fc7c35ab808bf421f85aa8f26c4",
+    "inputs_sha256": "2076676071b57f591483fe3f274284ef15b0723c534b08dabd732c4a06b7bc87",
     "kind": "extracted"
    },
-   "sha256": "a12c9db8228304406aa24f168447b595e1eb100323d4c6155e1cacd3bfce6218",
+   "sha256": "433dccb3ba962272b063ca3afc50adb0106fe1ef7da95d9a2992473a4e44933e",
    "source": "figures/dags/out/extracted/M-AX-calls.json",
    "status": "ok",
    "svg_sha256": "999673aecb6a35f6c389a4158d9bad91dbdb3673686738b81d1cf4d3800c2f12",
@@ -558,10 +558,10 @@
      "models/cda/strategies.py",
      "models/zi_traders.py"
     ],
-    "inputs_sha256": "f795bd33f12f1cb7ecb26d160d26d477c4022f740e7f3ed3e62237f52474a489",
+    "inputs_sha256": "74b518d7152029d8945a88433b6d3936576e77fd1081c2ae06426a72a766d080",
     "kind": "extracted"
    },
-   "sha256": "297d64de83463ccb6e843a3cc1a9dd9a5f1e099db9dbb1f8c8dbd0872130f040",
+   "sha256": "1467c834fd8ac0d891a52c5597379adac9e7a51f202f7fd413b1dc53eebd55a0",
    "source": "figures/dags/out/extracted/M-CDA-calls.json",
    "status": "ok",
    "svg_sha256": "ee10431a8fd0019f0e6266d2726fa0b3c5ccdb3e96e7e548cbebf860bbfe2e93",
@@ -613,7 +613,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "206d9465fdc021fb61bbf4c60792ef10714f9e2d95a9d9fe8228d2028906ae51",
+   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -623,15 +623,15 @@
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
@@ -654,28 +654,17 @@
      "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
      "Projects/AgenticCapital/experiment1/sim/prompts.py",
      "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
-     "augment/caveat.py",
-     "augment/harness.py",
-     "augment/llm_choice.py",
-     "augment/manager.py",
-     "baseagent/agent.py",
-     "baseagent/capability.py",
-     "baseagent/model.py",
-     "baseagent/scheduler.py",
-     "experiments/agenticcapital_production/__init__.py",
-     "experiments/agenticcapital_production/decider.py",
      "figures/dags/extract/_common.py",
      "figures/dags/extract/calltrace.py",
-     "figures/dags/extract/calltrace.py",
-     "models/zi_traders.py"
+     "figures/dags/extract/calltrace.py"
     ],
-    "inputs_sha256": "4bcbf1d37dfb3cd0ca1e36e8a12975db83b18808a485e42efb729e244c49ae02",
+    "inputs_sha256": "9004e544dbb66094995311601b96fe52f9028d23fa93c5d9f3472c68ce974865",
     "kind": "extracted"
    },
-   "sha256": "4541142cf035765ccfd47b5d9c077d677bd86576daaca5427f1b432283913b01",
+   "sha256": "b973c72598b7ac812538ac1ec5d4a9c59c9c54117b232bb7e54a38c1822e1071",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
-   "svg_sha256": "6b034031d0effabc049495025364a4abe4eb407decd9c0371d8d7fe474ac6a5c",
+   "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
    "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
    "warnings": []
   },
@@ -774,10 +763,10 @@
      "figures/dags/extract/calltrace.py",
      "models/schelling.py"
     ],
-    "inputs_sha256": "60cb912e680c13a0d1181ae77df8117b313d1360e7cb4229470f514905a45b2d",
+    "inputs_sha256": "acde41c1bfd75dc5121bb2567aa9d2f1b3713c4213b6814e8338364641356591",
     "kind": "extracted"
    },
-   "sha256": "d68638ed3c79a34f8be474148b61dcd16b2c896045c4a4a2d38650dc91a71901",
+   "sha256": "2534d2e5ad6d47ba5e86ba68a09bb56b38afdd0202bb0c75abe5b6700940a62f",
    "source": "figures/dags/out/extracted/M-SCH-calls.json",
    "status": "ok",
    "svg_sha256": "09265e76c417a08e59a4e49c33c07c4c92f3559cfa766c9154685572a3a1da7c",
@@ -843,10 +832,10 @@
      "models/sugarscape_agents.py",
      "models/sugarscape_genetics.py"
     ],
-    "inputs_sha256": "16046b2602163d47a344597f488b20bd1dbcf8a3640635dc9a72cf5c3914b408",
+    "inputs_sha256": "a42afcef00f6a08fe0fc4c21bf12b6367c5416c85dcdd6ac7f1ce8fc8ff06800",
     "kind": "extracted"
    },
-   "sha256": "142b7f942a3f35d6be6573efd0a154c13bfcdd628e1dbfbf3c63b6830cdbccf3",
+   "sha256": "3a470d7cab36201d6756d70b3fc0e5e7bbb203b6130ea5372de6760ae30b4ca8",
    "source": "figures/dags/out/extracted/M-SUG-calls.json",
    "status": "ok",
    "svg_sha256": "2b9ab858f4961827364ea30ec08e358fbf51fbe422b0b4fa26634a18dab926bf",
@@ -901,10 +890,10 @@
      "figures/dags/extract/calltrace.py",
      "models/zi_traders.py"
     ],
-    "inputs_sha256": "fbbfe1705275ef9715d3a84b65491cff73f6e8112e4c8ef77ca02361133b3604",
+    "inputs_sha256": "df39a1f6b9a5f076ac79aaf4ea3ebcf3960a40a023ecbcf4bce313bb73e8c573",
     "kind": "extracted"
    },
-   "sha256": "d1766ae5353597b17ff892b4ef88accb6fd99421c170680c3293b856e5d52dd6",
+   "sha256": "17c8af9f4d66729e48ac0088b5743970245d9a7fca2a36d53a1057b14581303b",
    "source": "figures/dags/out/extracted/M-ZI-calls.json",
    "status": "ok",
    "svg_sha256": "8b33416c0cd1efd4d01105e592a88a84d4db1378646612b98cc8dc6c0dc993af",
