@@ -1,0 +1,184 @@
+{
+ "code": {
+  "commit": "e1dd31a (feat/t3-1-exp1-driver-02, from integration/0.2-base 80cce77); every check ran on COMMITTED content exported with git archive",
+  "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+  "python": "3.14.6"
+ },
+ "commands": {
+  "oracle": "python3 experiments/harness/t31_driver_acceptance.py oracle --all --workdir <scratch outside the repository>",
+  "oracle_inner": "python3 experiments/harness/exp1_replay_oracle.py --workdir <scratch> --replay --candidate <scratch>/candidate --all (acceptance logic unchanged; the candidate's sim/ac_sim.py is a shim importing run_one, replay_run and CODE_ID from the exported ac_sim02.py)",
+  "scripted": "python3 experiments/harness/t31_driver_acceptance.py scripted --workdir <scratch outside the repository>"
+ },
+ "date": "2026-10-12",
+ "graphs": "python3 figures/dags/build_all.py --check: all graphs fresh, valid and rendered",
+ "item": "T3-1 (Experiment 1's driver on models/cda; D14, D21)",
+ "mutation_checks": [
+  {
+   "change": "GD tie rule in the exported models/cda/strategies.py ('ev > best[1] + 1e-12' -> 'ev >= best[1] - 1e-12')",
+   "check": "oracle --per-cell 3 --replay",
+   "result": "MISMATCH: 21 of 132 draw-level runs, 21 of 132 streams"
+  },
+  {
+   "change": "Exp1Decision.descending() returns False (the descending menu ignored)",
+   "check": "scripted --uncommitted",
+   "result": "FAIL: LLM capped journals differ; 1533 vs 1756 prompt texts"
+  }
+ ],
+ "oracle": {
+  "draw_level": {
+   "first_mismatches": [],
+   "mismatches": 0,
+   "runs": 44000
+  },
+  "harness_commit": "281a8def88e91143d6722989c0718cadc51548ed",
+  "inputs": {
+   "results/controls_v15_runs.jsonl.gz": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577"
+  },
+  "record": "controls_v15",
+  "replay": {
+   "first_mismatches": [],
+   "mismatches": 0,
+   "streams": 132
+  },
+  "schema": "exp1-replay-oracle/v1",
+  "verdict": "PASS"
+ },
+ "schema": "t31-driver-acceptance-evidence/v1",
+ "scripted": {
+  "candidate": "ac_sim02.py at e1dd31a in endowment custody (endowment_custody, finite per-trader budget)",
+  "journals": [
+   {
+    "arm": "LLM-A",
+    "identical": true,
+    "records": 3426,
+    "records_v010": 3426,
+    "requests": 1126,
+    "scenario": "full"
+   },
+   {
+    "arm": "LLM-A",
+    "identical": true,
+    "records": 3424,
+    "records_v010": 3424,
+    "requests": 1125,
+    "scenario": "stop"
+   },
+   {
+    "arm": "LLM-A",
+    "identical": true,
+    "records": 195,
+    "records_v010": 195,
+    "requests": 64,
+    "scenario": "budget"
+   },
+   {
+    "arm": "LLM-A",
+    "identical": true,
+    "records": 3214,
+    "records_v010": 3214,
+    "requests": 1049,
+    "scenario": "capped"
+   },
+   {
+    "arm": "LLM-A",
+    "identical": true,
+    "records": 2413,
+    "records_v010": 2413,
+    "requests": 770,
+    "scenario": "trading"
+   },
+   {
+    "arm": "LLM-B",
+    "identical": true,
+    "records": 3652,
+    "records_v010": 3652,
+    "requests": 1202,
+    "scenario": "full"
+   },
+   {
+    "arm": "LLM-B",
+    "identical": true,
+    "records": 3650,
+    "records_v010": 3650,
+    "requests": 1201,
+    "scenario": "stop"
+   },
+   {
+    "arm": "LLM-B",
+    "identical": true,
+    "records": 200,
+    "records_v010": 200,
+    "requests": 66,
+    "scenario": "budget"
+   },
+   {
+    "arm": "LLM-B",
+    "identical": true,
+    "records": 3887,
+    "records_v010": 3887,
+    "requests": 1271,
+    "scenario": "capped"
+   },
+   {
+    "arm": "LLM-B",
+    "identical": true,
+    "records": 2455,
+    "records_v010": 2455,
+    "requests": 784,
+    "scenario": "trading"
+   },
+   {
+    "arm": "LLM-B-U",
+    "identical": true,
+    "records": 841,
+    "records_v010": 841,
+    "requests": 264,
+    "scenario": "full"
+   },
+   {
+    "arm": "LLM-B-U",
+    "identical": true,
+    "records": 839,
+    "records_v010": 839,
+    "requests": 263,
+    "scenario": "stop"
+   },
+   {
+    "arm": "LLM-B-U",
+    "identical": true,
+    "records": 176,
+    "records_v010": 176,
+    "requests": 56,
+    "scenario": "budget"
+   },
+   {
+    "arm": "LLM-B-U",
+    "identical": true,
+    "records": 381,
+    "records_v010": 381,
+    "requests": 117,
+    "scenario": "capped"
+   },
+   {
+    "arm": "LLM-B-U",
+    "identical": true,
+    "records": 1111,
+    "records_v010": 1111,
+    "requests": 334,
+    "scenario": "trading"
+   }
+  ],
+  "normalization": "each journal record without wall and latency_ms; the start event without code",
+  "prompts": {
+   "byte_identical": true,
+   "distinct_texts": 1756,
+   "distinct_texts_v010": 1756
+  },
+  "reference": "Kevin's ac_sim.py at v0.1.0 in client custody (MediatedClient)",
+  "requests_total": 9692,
+  "result_summaries_equal": true,
+  "verdict": "PASS"
+ },
+ "security": "offline; scripted backends only; no key, no .env, no network (oracle workers block sockets); inputs: results/controls_v15_runs.jsonl.gz and results/events_v15/* only (control arms; D9)",
+ "suite": "python -m pytest -q -p no:cacheprovider tests: 2699 passed, 47 skipped, 3 failed (the three scikit-learn Sugarscape exchange tests, unrelated); tests/test_ac_sim02.py 56 passed"
+}
