@@ -330,7 +330,7 @@
   {
    "evidence": [
     {
-     "lines": "51",
+     "lines": "45",
      "path": "models/sugarscape_genetics.py"
     }
    ],
@@ -342,7 +342,7 @@
   {
    "evidence": [
     {
-     "lines": "93",
+     "lines": "87",
      "path": "models/sugarscape_genetics.py"
     }
    ],
@@ -354,7 +354,7 @@
   {
    "evidence": [
     {
-     "lines": "32",
+     "lines": "35",
      "path": "models/sugarscape_genetics.py"
     }
    ],
@@ -554,7 +554,7 @@
    "evidence": [
     {
      "expect": "def draw_mut_rate",
-     "lines": "47-50",
+     "lines": "41-44",
      "path": "models/sugarscape_genetics.py"
     }
    ],
@@ -567,7 +567,7 @@
    "evidence": [
     {
      "expect": "def inherit_theta",
-     "lines": "89-92",
+     "lines": "83-86",
      "path": "models/sugarscape_genetics.py"
     }
    ],
@@ -580,7 +580,7 @@
    "evidence": [
     {
      "expect": "def mutate_continuous",
-     "lines": "25-28",
+     "lines": "28-31",
      "path": "models/sugarscape_genetics.py"
     }
    ],
@@ -625,7 +625,7 @@
    "models/sugarscape_agents.py",
    "models/sugarscape_genetics.py"
   ],
-  "inputs_sha256": "15a50670573c5f9960f81a7bdc6a910b382107fa045824b3e5d1b3541ab45974",
+  "inputs_sha256": "16046b2602163d47a344597f488b20bd1dbcf8a3640635dc9a72cf5c3914b408",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

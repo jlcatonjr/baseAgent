@@ -9,6 +9,7 @@ digraph "A2-core-modules" {
     "baseagent.capability" [label="baseagent.capability" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/capability.py:"];
     "baseagent.errors" [label="baseagent.errors" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/errors.py:"];
     "baseagent.model" [label="baseagent.model" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/model.py:"];
+    "baseagent.mutation" [label="baseagent.mutation" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/mutation.py:"];
     "baseagent.scheduler" [label="baseagent.scheduler" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/scheduler.py:"];
     "baseagent.space" [label="baseagent.space" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/space.py:"];
     "baseagent.trace" [label="baseagent.trace" shape=note style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/trace.py:"];
@@ -59,6 +60,7 @@ digraph "A2-core-modules" {
   "augment.example" -> "augment.manager" [style=solid color="#52514e" arrowhead=normal];
   "augment.example" -> "baseagent.agent" [style=solid color="#52514e" arrowhead=normal];
   "augment.example" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];
+  "augment.harness" -> "baseagent.mutation" [style=solid color="#52514e" arrowhead=normal];
   "augment.live_goose" -> "augment.backends.goose_adapter" [style=solid color="#52514e" arrowhead=normal];
   "augment.live_goose" -> "augment.backends.reference_adapter" [style=solid color="#52514e" arrowhead=normal];
   "augment.live_goose" -> "augment.caveat" [style=solid color="#52514e" arrowhead=normal];

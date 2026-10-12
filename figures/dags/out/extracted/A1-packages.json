@@ -65,21 +65,9 @@
     }
    ],
    "from": "augment",
-   "label": "5",
+   "label": "6",
    "rel": "imports",
    "to": "baseagent"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "102",
-     "path": "augment/harness.py"
-    }
-   ],
-   "from": "augment",
-   "label": "1",
-   "rel": "violates",
-   "to": "models.sugarscape"
   },
   {
    "evidence": [
@@ -521,7 +509,7 @@
     }
    ],
    "from": "models.sugarscape",
-   "label": "7",
+   "label": "8",
    "rel": "imports",
    "to": "baseagent"
   },
@@ -610,7 +598,7 @@
    ],
    "id": "baseagent",
    "kind": "package",
-   "label": "baseagent (core)\n(9 modules)"
+   "label": "baseagent (core)\n(10 modules)"
   },
   {
    "cluster": "checks",
@@ -768,28 +756,10 @@
   }
  ],
  "notes": [
-  "Edges are collapsed from module-level imports; imports inside a package are not drawn. Edge label = import sites.",
-  "Red dashed edge points up a layer (a layering violation, drawn but not used for the acyclic check): augment \u2192 models.sugarscape at augment/harness.py:102 (deferred)",
-  "Cycle on the full graph before any exclusion: augment \u2194 models.sugarscape"
+  "Edges are collapsed from module-level imports; imports inside a package are not drawn. Edge label = import sites."
  ],
  "provenance": {
-  "findings": [
-   {
-    "kind": "cycle-before-exclusions",
-    "members": [
-     "augment",
-     "models.sugarscape"
-    ]
-   },
-   {
-    "from": "augment",
-    "kind": "upward-dependency",
-    "sites": [
-     "augment/harness.py:102 (deferred)"
-    ],
-    "to": "models.sugarscape"
-   }
-  ],
+  "findings": [],
   "generator": "figures/dags/extract/imports.py",
   "inputs": [
    "Projects/AgenticCapital/experiment1/analysis/analysis.py",
@@ -841,6 +811,7 @@
    "baseagent/checks/trace.py",
    "baseagent/errors.py",
    "baseagent/model.py",
+   "baseagent/mutation.py",
    "baseagent/scheduler.py",
    "baseagent/space.py",
    "baseagent/trace.py",
@@ -916,7 +887,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "04e15e2636385b66e7281d729ce518b85d76d7db928a3b8d158403363ad4e49f",
+  "inputs_sha256": "7c9b31e80926a57a5f8c8ca2c07e2a1f8214de022b637f4a14866aaf36be7497",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

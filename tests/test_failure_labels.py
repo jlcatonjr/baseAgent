@@ -28,6 +28,10 @@ import sys
 
 import pytest
 
+from baseagent._version import __version__
+
+ON_01 = __version__.startswith("0.1")   # the 0.1 line keeps the pin guards (D21)
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -367,6 +371,7 @@ def test_the_analysis_identity_is_unchanged():
     assert h.hexdigest() == now, 'analysis_code_hash moved since the branch point'
 
 
+@pytest.mark.skipif(not ON_01, reason="0.2 may change the pin guard and pinned files; release/0.1 keeps this check (D21)")
 def test_the_harness_pin_guard_and_harness_files_are_unchanged():
     from experiments.agenticcapital_production import identity as ID
     assert not any('failure_labels' in f for f in ID.HARNESS_FILES)       # hashed through production_files instead

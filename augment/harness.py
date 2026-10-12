@@ -39,14 +39,16 @@ Contracts every model must honour
   Cobb-Douglas welfare rule, which needs fractional-exponent arithmetic. So the arithmetic lives in a
   tool; the model's job is selection, not calculation.
 
-This module is dependency-light: only `models.sugarscape_genetics.mutate_boolean` for the heritable-flag
-mutation (imported lazily so a plain model need not pull it). No harness *class* is defined — the minimal
+This module imports no model: the heritable-flag mutation, `mutate_boolean`, comes from
+`baseagent.mutation` (since 0.2; `models.sugarscape_genetics` re-exports it). No harness *class* is defined — the minimal
 harness is the single `minimal_decide` function; a parallel class hierarchy would duplicate the existing
 `LLMSugarAgent`/`request_choice` agency axis (sprawl).
 """
 from __future__ import annotations
 
 from typing import Callable, TypeVar
+
+from baseagent.mutation import mutate_boolean
 
 T = TypeVar("T")
 
@@ -99,7 +101,6 @@ def inherit_uses_harness(agentic_harness: bool, parent_uses: bool, rate: float, 
     and break the placebo (minimal-harness-on must equal off)."""
     if not agentic_harness:
         return False
-    from models.sugarscape_genetics import mutate_boolean  # lazy: plain model need not import
     return mutate_boolean(bool(parent_uses), rate, rng)
 
 
