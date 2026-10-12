@@ -4,7 +4,23 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
+## [0.2.0] - Unreleased
+
+Development of 0.2 happens on `main`; 0.1 is maintained on the `release/0.1` branch (framework documentation and
+security fixes only). The work is sequenced by the AgenticCapital integration plan
+(`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md`), which moves Experiment 1 to 0.2
+before its final runs.
+
+### Changed
+- `baseagent.__version__` is `0.2.0.dev0` (PEP 440).
+
 ## [0.1.0] - 2026-10-01
+
+**What 0.1.0 names.** The annotated tag `v0.1.0` is commit `281a8de`, the same commit as `harness-a12-v5`, the code
+behind Experiment 1's record (its pilot, screens and control runs). The version string alone does not name a code tree:
+`harness-a12-v1` (`06fdbc7`) predates `_version.py`, and `harness-a12-v2` to `harness-a12-v5` all report `0.1.0`
+though their code differs. Name a 0.1 tree by its commit, or by Experiment 1's code identity, never by the version string.
+
 
 ### Added
 - `pyproject.toml`: the `baseagent` distribution, packaging `baseagent` and `augment` (with `augment.backends`)
