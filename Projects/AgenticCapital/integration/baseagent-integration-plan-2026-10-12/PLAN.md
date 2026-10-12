@@ -112,7 +112,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 
 - *What:* A test that rebuilds I1 from the code and compares each component's depth with what the completed tiers promise (I2 is the target before the final runs).
 - *Why:* Makes 'what changed in the integration' a computed fact.
-- *Touches:* `figures/dags/tests/test_integration_regression.py (new)`
+- *Touches:* `figures/dags/tests/test_integration_regression.py (new)`, `Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/item-status.json (new)`
 - *Done when:* passes on main; fails when a depth regresses
 - *Answers:* DAG toolkit
 
@@ -157,7 +157,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 
 **T1-5 · Write the tutorial and glossary** `[0.2]` · effort M · risk low · owner Jim · after: T0-2
 
-- *What:* A tutorial for the pathway (replicate Experiment 1; build a new double-auction study on models/cda), a new docs/glossary.md (the six meanings of "harness"), the harness-a12 tags in the changelog, and a proposed fix to Experiment 1's README (Python 3.9 there; 3.11 needed). Updated at the 0.2.0 release.
+- *What:* A tutorial for the pathway (replicate Experiment 1; build a new double-auction study on models/cda), a new docs/glossary.md (the senses of "harness": the review counted six, the glossary finds seven), the harness-a12 tags in the changelog, and a proposed fix to Experiment 1's README (Python 3.9 there; 3.11 needed). Updated at the 0.2.0 release.
 - *Why:* Integration review G-08.
 - *Touches:* `docs/tutorials/zi-vs-llm-on-baseagent.md (new)`, `docs/glossary.md (new)`
 - *Done when:* a reader outside the project reproduces one control cell from the tutorial alone
@@ -176,7 +176,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 
 - *What:* Document CPython's generator exactly as Experiment 1 uses it: MT19937, seeding from a string (SHA-512 path), integer seeding (init_by_array over the 32-bit words of abs(seed)), which seeds Model.rng and so the scheduler's shuffle (baseagent/model.py:49), random(), getrandbits (including k > 32), randint (via _randbelow), choice and shuffle, and baseAgent's substream seed string as it stands at 281a8de (read from that commit, not from main); name the CPython version that generates the vectors, and publish vectors for every operation.
 - *Why:* D6: lets every port reproduce Experiment 1's control runs from their seeds.
-- *Touches:* `docs/specs/rng-cpython-mt19937.spec.md (new)`, `docs/specs/rng-vectors.json (new)`
+- *Touches:* `docs/specs/rng-cpython-mt19937.spec.md (new)`, `docs/specs/rng/ (reference, vector generator and vectors; new)`, `tests/test_rng_vectors.py (new)`
 - *Done when:* the vectors regenerate byte-identically from CPython
 - *Answers:* D6
 
@@ -184,7 +184,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 
 - *What:* @security compares where the shared LLM gateway should run (a 127.0.0.1 service around the production layer, inside serve/, or another option), with keys staying in the Python process, and returns a recommendation and conditions.
 - *Why:* D18.
-- *Touches:* `references/security-decisions.log.csv (verdict)`
+- *Touches:* `references/security-decisions.log.csv (verdict)`, `docs/reviews/llm-gateway-placement-2026-10-12.security-review.md (new)`
 - *Done when:* a logged verdict with conditions
 - *Answers:* D8; D18
 - **Approval:** Jim chooses the gateway placement from the review.

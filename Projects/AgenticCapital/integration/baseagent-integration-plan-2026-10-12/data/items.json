@@ -146,7 +146,8 @@
     "T0-4"
    ],
    "touches": [
-    "figures/dags/tests/test_integration_regression.py (new)"
+    "figures/dags/tests/test_integration_regression.py (new)",
+    "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/item-status.json (new)"
    ],
    "pinned": [],
    "version": "0.1",
@@ -272,7 +273,7 @@
    "id": "T1-5",
    "tier": 1,
    "title": "Write the tutorial and glossary",
-   "what": "A tutorial for the pathway (replicate Experiment 1; build a new double-auction study on models/cda), a new docs/glossary.md (the six meanings of \"harness\"), the harness-a12 tags in the changelog, and a proposed fix to Experiment 1's README (Python 3.9 there; 3.11 needed). Updated at the 0.2.0 release.",
+   "what": "A tutorial for the pathway (replicate Experiment 1; build a new double-auction study on models/cda), a new docs/glossary.md (the senses of \"harness\": the review counted six, the glossary finds seven), the harness-a12 tags in the changelog, and a proposed fix to Experiment 1's README (Python 3.9 there; 3.11 needed). Updated at the 0.2.0 release.",
    "why": "Integration review G-08.",
    "depends_on": [
     "T0-2"
@@ -333,7 +334,8 @@
    ],
    "touches": [
     "docs/specs/rng-cpython-mt19937.spec.md (new)",
-    "docs/specs/rng-vectors.json (new)"
+    "docs/specs/rng/ (reference, vector generator and vectors; new)",
+    "tests/test_rng_vectors.py (new)"
    ],
    "pinned": [],
    "version": "0.1",
@@ -356,7 +358,8 @@
    "why": "D18.",
    "depends_on": [],
    "touches": [
-    "references/security-decisions.log.csv (verdict)"
+    "references/security-decisions.log.csv (verdict)",
+    "docs/reviews/llm-gateway-placement-2026-10-12.security-review.md (new)"
    ],
    "pinned": [],
    "version": "0.1",

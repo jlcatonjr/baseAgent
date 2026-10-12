@@ -83,7 +83,7 @@ item("T0-4", 0, "Run the tests and the DAG checks in CI",
 item("T0-5", 0, "Make the integration graph a regression check",
      "A test that rebuilds I1 from the code and compares each component's depth with what the completed tiers promise "
      "(I2 is the target before the final runs).", "Makes 'what changed in the integration' a computed fact.",
-     ["T0-4"], ["figures/dags/tests/test_integration_regression.py (new)"], "0.1",
+     ["T0-4"], ["figures/dags/tests/test_integration_regression.py (new)", "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/item-status.json (new)"], "0.1",
      "passes on main; fails when a depth regresses", "S", "low", "Jim", refs=["DAG toolkit"])
 # ------------------------------------------------------------------------------------------------ Tier 1
 item("T1-1", 1, "Name baseAgent in the paper",
@@ -110,7 +110,7 @@ item("T1-4", 1, "Add baseAgent's check runners to the preflight",
      decision="John and Kevin review the runbook change in the pull request.")
 item("T1-5", 1, "Write the tutorial and glossary",
      "A tutorial for the pathway (replicate Experiment 1; build a new double-auction study on models/cda), a new "
-     "docs/glossary.md (the six meanings of \"harness\"), the harness-a12 tags in the changelog, and a proposed fix to "
+     "docs/glossary.md (the senses of \"harness\": the review counted six, the glossary finds seven), the harness-a12 tags in the changelog, and a proposed fix to "
      "Experiment 1's README (Python 3.9 there; 3.11 needed). Updated at the 0.2.0 release.",
      "Integration review G-08.", ["T0-2"], ["docs/tutorials/zi-vs-llm-on-baseagent.md (new)", "docs/glossary.md (new)"], "0.2",
      "a reader outside the project reproduces one control cell from the tutorial alone", "M", "low", "Jim", refs=["G-08"])
@@ -133,12 +133,12 @@ item("T1-7", 1, "Specify the shared generator, with test vectors",
      "shuffle, and baseAgent's substream seed string as it stands at 281a8de (read from that commit, not from main); name "
      "the CPython version that generates the vectors, and publish vectors for every operation.",
      "D6: lets every port reproduce Experiment 1's control runs from their seeds.", ["T0-1"],
-     ["docs/specs/rng-cpython-mt19937.spec.md (new)", "docs/specs/rng-vectors.json (new)"], "0.1",
+     ["docs/specs/rng-cpython-mt19937.spec.md (new)", "docs/specs/rng/ (reference, vector generator and vectors; new)", "tests/test_rng_vectors.py (new)"], "0.1",
      "the vectors regenerate byte-identically from CPython", "M", "low", "Jim", refs=["D6"])
 item("T1-8", 1, "Security review of the shared gateway",
      "@security compares where the shared LLM gateway should run (a 127.0.0.1 service around the production layer, inside "
      "serve/, or another option), with keys staying in the Python process, and returns a recommendation and conditions.",
-     "D18.", [], ["references/security-decisions.log.csv (verdict)"], "0.1", "a logged verdict with conditions", "S", "medium",
+     "D18.", [], ["references/security-decisions.log.csv (verdict)", "docs/reviews/llm-gateway-placement-2026-10-12.security-review.md (new)"], "0.1", "a logged verdict with conditions", "S", "medium",
      "@security, Jim", refs=["D8", "D18"], decision="Jim chooses the gateway placement from the review.")
 item("T1-9", 1, "Write the new API request",
      "A request, in the style of docs/specs/baseagent-api.request.md, to package and document the v15 market (models/cda), "
