@@ -41,7 +41,7 @@ Test: python3 tests/test_zi_traders.py
 """
 from __future__ import annotations
 
-
+import baseagent.markets  # noqa: F401  (the parent package, named so that a static import reader reaches it)
 
 from baseagent import Agent, Capability, Endowment, Model, RandomActivation
 

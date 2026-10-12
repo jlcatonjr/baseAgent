@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "b05ad4f6f043b6b37ce49a40f42140fd5c2dd9676caf1bef77a53eeb42566011",
+   "dot_sha256": "66f5f5188b9abde1d927470b38a5964e689af426285b60f70baf6b8f1f8afe8a",
    "edges": 42,
    "errors": [],
    "level": "architecture",
@@ -147,21 +147,21 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "34d88ad98760ae20c5ad22b80063c9464e968e8b25a6da8ef25e25d86020f25c",
+    "inputs_sha256": "0d06aab17e7e6f9dfdf8e96d40f2cbd5ea08fd27b77141121adf7d2aa3d18263",
     "kind": "extracted"
    },
-   "sha256": "918acc339bc1dd03a543e309cb9eaf20a9555f2a6088e87015473571986925d9",
+   "sha256": "7d83e9bcd2f037892bf1a5a4778505e52a6d5e712bca47d19d78aa0e2adf12fb",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "ad2b67560cbede1739a71cd5b1be95b29fff44fbd1f88c9b9527e795065bc9f6",
+   "svg_sha256": "8b04073fdf2b7aec3f66af035b61654a3b9392d4ef424f06a8512fcd4faa006d",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
   "A2-core-modules": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "d66b7b5552f77cfef1089b958b21e7df767920cc250c4aa795d328741f8b700e",
-   "edges": 57,
+   "dot_sha256": "64e150e0c0abca97063c260172b734255320963618924abdf9eaaeb6b962b699",
+   "edges": 58,
    "errors": [],
    "level": "architecture",
    "nodes": 39,
@@ -211,13 +211,13 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "6e7cbf60abd941464a3ef944a3e484a34d008b0d80eb03f4a29652b21b71b86c",
+    "inputs_sha256": "10177fd967ef01fc8abfcdbcfd3e43d9de409caf3e69e2a0ad26be2d53d933ee",
     "kind": "extracted"
    },
-   "sha256": "a8c203dbb8dd01d992cfcf964f470c27991dd0f83c8a474396231ef26eb32f58",
+   "sha256": "68e9b16e0a117c5dcdd3c2e3cd8f99acc6d62c360943d947b90346ac32ec6b4c",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
-   "svg_sha256": "066d65d7ce6476e15b04a5550edecdbb46ca0e46044de058238163ecf6bd3b8f",
+   "svg_sha256": "6f0b9c2b05e84f20f0866824339883d9a118cb9c31b41dd004e5ef7699821334",
    "title": "A2 \u00b7 Framework core: module dependencies (extracted from the code)",
    "warnings": []
   },
@@ -406,10 +406,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "634077dca69dfbd1851f2ba4a213ed4a82d7e12b14e1853573aa4fb3ed92d90d",
+    "inputs_sha256": "1fe174cff72e423229a8a9fdf7fae5f4b6f56211938cd60483f305e5e5146f27",
     "kind": "extracted"
    },
-   "sha256": "04b7fccb0a3f65dd2e5cebba133c19486ee99494a9565f3513bc159235515814",
+   "sha256": "618b126033664d3baac26bca646bfb0e6bf8f652ff0db76b560989a9993af752",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "91d6aedb93df8854ff68ee1c239b8a51034513a9569feed11242b210c952d781",
@@ -583,10 +583,10 @@
      "figures/dags/extract/calltrace.py",
      "figures/dags/extract/calltrace.py"
     ],
-    "inputs_sha256": "ed7ae4505606681775d267ee0c810d27cd21858836690401239442ff79a00c23",
+    "inputs_sha256": "0ad89cdf204f32efcd8b567c906d1d6a98dea75694affbf9028d479b6f82a092",
     "kind": "extracted"
    },
-   "sha256": "caed497be21f143faae48fdfed42f7d10f249f6fb8d4085e53a4b52b214a352a",
+   "sha256": "7ff3e69f13828015431c6baea4b7c0992f04303f122250103327ec7ebe64b2a0",
    "source": "figures/dags/out/extracted/M-CDA-calls.json",
    "status": "ok",
    "svg_sha256": "c32daf11751fa55d3c4504fb3632f28f1f8ebba1663e3e120ce545d94cec9978",
@@ -915,10 +915,10 @@
      "figures/dags/extract/calltrace.py",
      "figures/dags/extract/calltrace.py"
     ],
-    "inputs_sha256": "70b650f3f04b421adfbc52010e168a5686c1f240ce4aa962dabbf98cf70fa96e",
+    "inputs_sha256": "71bd965012ac3556200218c96a7408fc0cbdd68d4fe17df50bcf4a46fcc773e6",
     "kind": "extracted"
    },
-   "sha256": "6e1cc6840a3db22484a70723934be164a8c1c30c4ed8a53e5ca37d6ee928c3dd",
+   "sha256": "199a5ff2afb6fc1025db10962e51d35e530addcd7b349387474db27a8bce532d",
    "source": "figures/dags/out/extracted/M-ZI-calls.json",
    "status": "ok",
    "svg_sha256": "32106b1ec782844b1d58901adae848a3ae6e4cfe1223dfa18f3d4ff6884d71c0",

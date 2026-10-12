@@ -152,7 +152,10 @@ class GatewayClient:
                 s.settimeout(self._timeout)
                 s.connect(self._path)
                 s.sendall(line)
-                s.shutdown(socket.SHUT_WR)
+                try:
+                    s.shutdown(socket.SHUT_WR)       # optional half-close; the gateway may already have replied
+                except OSError:
+                    pass
                 reply = self._read_line(s)
             return decode_reply(reply)
         except (OSError, GatewayProtocolError) as exc:

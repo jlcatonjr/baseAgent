@@ -22,6 +22,9 @@ from .capability import Capability, CapabilityError, Endowment, NO_ENDOWMENT
 from .model import Model, RNGStream
 from .scheduler import RandomActivation, Scheduler, SimultaneousActivation
 from .space import Grid, LocaleView
+# The pre-0.2 import paths' alias mechanism (internal; plan item T2-8). Imported here so that a reader of import
+# statements (Experiment 1's 0.2 code identity, T3-1) counts it as framework code wherever an alias is used.
+from . import _alias  # noqa: F401
 
 __all__ = [
     "Agent",

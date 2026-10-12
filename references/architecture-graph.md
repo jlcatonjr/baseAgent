@@ -5,7 +5,7 @@
 
 - Modules mapped: **39**
 - Packages: **5**
-- Internal import edges: **63**
+- Internal import edges: **66**
 - Distinct external dependencies: **0**
 
 ---
@@ -42,8 +42,8 @@ Every module, coloured by package (full adjacency in the table below).
 
 | Module | Imports (internal) | Imported by |
 | --- | --- | --- |
-| `baseagent` | `baseagent._version`, `baseagent.agent`, `baseagent.capability`, `baseagent.model`, `baseagent.scheduler`, `baseagent.space` | `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.model`, `baseagent.markets.zi_traders` |
-| `baseagent._alias` | — | — |
+| `baseagent` | `baseagent._alias`, `baseagent._version`, `baseagent.agent`, `baseagent.capability`, `baseagent.model`, `baseagent.scheduler`, `baseagent.space` | `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.model`, `baseagent.markets.zi_traders` |
+| `baseagent._alias` | — | `baseagent` |
 | `baseagent._version` | — | `baseagent`, `baseagent.checks._report` |
 | `baseagent.agent` | `baseagent.capability` | `baseagent`, `baseagent.model`, `baseagent.scheduler` |
 | `baseagent.capability` | — | `baseagent`, `baseagent.agent`, `baseagent.model`, `baseagent.space` |
@@ -55,8 +55,8 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.checks.manifest` | `baseagent.checks._repo`, `baseagent.checks._report`, `baseagent.checks._schema`, `baseagent.errors` | — |
 | `baseagent.checks.trace` | `baseagent.checks._report`, `baseagent.checks._schema`, `baseagent.errors` | — |
 | `baseagent.errors` | — | `baseagent.checks._repo`, `baseagent.checks._schema`, `baseagent.checks.drift`, `baseagent.checks.manifest`, `baseagent.checks.trace` |
-| `baseagent.markets` | — | — |
-| `baseagent.markets.cda` | `baseagent.markets.cda.model` | — |
+| `baseagent.markets` | — | `baseagent.markets.cda`, `baseagent.markets.zi_traders` |
+| `baseagent.markets.cda` | `baseagent.markets`, `baseagent.markets.cda.model` | — |
 | `baseagent.markets.cda.capabilities` | `baseagent`, `baseagent.markets.cda.market` | `baseagent.markets.cda.information`, `baseagent.markets.cda.model` |
 | `baseagent.markets.cda.exp1_prompt` | — | — |
 | `baseagent.markets.cda.information` | `baseagent`, `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.market`, `baseagent.markets.zi_traders` | `baseagent.markets.cda.model` |
@@ -65,7 +65,7 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.markets.cda.model` | `baseagent`, `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.institutions`, `baseagent.markets.cda.market`, `baseagent.markets.cda.strategies`, `baseagent.markets.zi_traders`, `baseagent.trace` | `baseagent.markets.cda`, `baseagent.markets.cda.v15` |
 | `baseagent.markets.cda.strategies` | `baseagent.markets.zi_traders` | `baseagent.markets.cda.model`, `baseagent.markets.cda.v15` |
 | `baseagent.markets.cda.v15` | `baseagent.markets.cda.model`, `baseagent.markets.cda.strategies` | — |
-| `baseagent.markets.zi_traders` | `baseagent` | `baseagent.markets.cda.information`, `baseagent.markets.cda.market`, `baseagent.markets.cda.model`, `baseagent.markets.cda.strategies` |
+| `baseagent.markets.zi_traders` | `baseagent`, `baseagent.markets` | `baseagent.markets.cda.information`, `baseagent.markets.cda.market`, `baseagent.markets.cda.model`, `baseagent.markets.cda.strategies` |
 | `baseagent.model` | `baseagent.agent`, `baseagent.capability`, `baseagent.scheduler` | `baseagent` |
 | `baseagent.mutation` | — | — |
 | `baseagent.production` | `baseagent.production.calllog` | `baseagent.production.calllog`, `baseagent.production.decider`, `baseagent.production.journal`, `baseagent.production.llm_runner` |
@@ -159,6 +159,7 @@ digraph "baseagent architecture" {
       "path": "baseagent/__init__.py",
       "is_package": true,
       "imports_internal": [
+        "baseagent._alias",
         "baseagent._version",
         "baseagent.agent",
         "baseagent.capability",
@@ -305,6 +306,7 @@ digraph "baseagent architecture" {
       "path": "baseagent/markets/cda/__init__.py",
       "is_package": true,
       "imports_internal": [
+        "baseagent.markets",
         "baseagent.markets.cda.model"
       ],
       "external": [],
@@ -407,7 +409,8 @@ digraph "baseagent architecture" {
       "path": "baseagent/markets/zi_traders.py",
       "is_package": false,
       "imports_internal": [
-        "baseagent"
+        "baseagent",
+        "baseagent.markets"
       ],
       "external": [],
       "repo_local": [
@@ -610,6 +613,10 @@ digraph "baseagent architecture" {
   "module_edges": [
     {
       "source": "baseagent",
+      "target": "baseagent._alias"
+    },
+    {
+      "source": "baseagent",
       "target": "baseagent._version"
     },
     {
@@ -694,6 +701,10 @@ digraph "baseagent architecture" {
     },
     {
       "source": "baseagent.markets.cda",
+      "target": "baseagent.markets"
+    },
+    {
+      "source": "baseagent.markets.cda",
       "target": "baseagent.markets.cda.model"
     },
     {
@@ -771,6 +782,10 @@ digraph "baseagent architecture" {
     {
       "source": "baseagent.markets.zi_traders",
       "target": "baseagent"
+    },
+    {
+      "source": "baseagent.markets.zi_traders",
+      "target": "baseagent.markets"
     },
     {
       "source": "baseagent.model",

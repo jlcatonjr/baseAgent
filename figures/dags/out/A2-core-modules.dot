@@ -77,6 +77,7 @@ digraph "A2-core-modules" {
   "augment.sealed" -> "augment.backends.openrouter" [style=solid color="#52514e" arrowhead=normal];
   "augment.sealed" -> "augment.backends.reply" [style=solid color="#52514e" arrowhead=normal];
   "augment.sealed" -> "augment.backends.uniformity_manifest" [style=solid color="#52514e" arrowhead=normal];
+  "baseagent" -> "baseagent._alias" [style=solid color="#52514e" arrowhead=normal];
   "baseagent" -> "baseagent._version" [style=solid color="#52514e" arrowhead=normal];
   "baseagent" -> "baseagent.agent" [style=solid color="#52514e" arrowhead=normal];
   "baseagent" -> "baseagent.capability" [style=solid color="#52514e" arrowhead=normal];

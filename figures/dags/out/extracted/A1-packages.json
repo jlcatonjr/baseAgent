@@ -144,12 +144,12 @@
   {
    "evidence": [
     {
-     "lines": "68",
-     "path": "baseagent/markets/cda/information.py"
+     "lines": "8",
+     "path": "baseagent/markets/cda/__init__.py"
     }
    ],
    "from": "baseagent.markets.cda",
-   "label": "4",
+   "label": "5",
    "rel": "imports",
    "to": "baseagent.markets"
   },
@@ -897,7 +897,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "34d88ad98760ae20c5ad22b80063c9464e968e8b25a6da8ef25e25d86020f25c",
+  "inputs_sha256": "0d06aab17e7e6f9dfdf8e96d40f2cbd5ea08fd27b77141121adf7d2aa3d18263",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

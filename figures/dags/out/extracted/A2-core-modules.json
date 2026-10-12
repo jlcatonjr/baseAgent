@@ -337,6 +337,17 @@
   {
    "evidence": [
     {
+     "lines": "27",
+     "path": "baseagent/__init__.py"
+    }
+   ],
+   "from": "baseagent",
+   "rel": "imports",
+   "to": "baseagent._alias"
+  },
+  {
+   "evidence": [
+    {
      "lines": "19",
      "path": "baseagent/__init__.py"
     }
@@ -1141,7 +1152,7 @@
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "6e7cbf60abd941464a3ef944a3e484a34d008b0d80eb03f4a29652b21b71b86c",
+  "inputs_sha256": "10177fd967ef01fc8abfcdbcfd3e43d9de409caf3e69e2a0ad26be2d53d933ee",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",
