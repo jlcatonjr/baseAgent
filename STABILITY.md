@@ -5,7 +5,7 @@
 
 ## Version policy
 
-baseAgent is at **0.x** (currently `0.1.0`, single source `baseagent/_version.py`). Anything may change in a minor
+baseAgent is at **0.x** (currently `0.2.0.dev0` on `main`, single source `baseagent/_version.py`). Anything may change in a minor
 release, and every change to the public surface below gets a `CHANGELOG.md` entry. There is no further SemVer
 commitment.
 
