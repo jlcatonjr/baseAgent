@@ -183,7 +183,7 @@
     "G-01",
     "G-10"
    ],
-   "decision": "John and Kevin review the text in the pull request.",
+   "decision": "John and Kevin review the text in Jim's consolidated report (D26).",
    "exp1_effect": "none"
   },
   {
@@ -266,7 +266,7 @@
    "refs": [
     "framework inventory item 4"
    ],
-   "decision": "John and Kevin review the runbook change in the pull request.",
+   "decision": "John and Kevin review the runbook change in Jim's consolidated report (D26).",
    "exp1_effect": "none"
   },
   {
@@ -320,7 +320,7 @@
     "D4",
     "D13"
    ],
-   "decision": "Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).",
+   "decision": "Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.",
    "exp1_effect": "none"
   },
   {
@@ -370,9 +370,10 @@
    "components": {},
    "refs": [
     "D8",
-    "D18"
+    "D18",
+    "D25"
    ],
-   "decision": "Jim chooses the gateway placement from the review.",
+   "decision": "Done: @security recommended a Unix-domain socket gateway with 10 conditions, and Jim chose it (D25).",
    "exp1_effect": "none"
   },
   {
@@ -424,7 +425,7 @@
     "G-03",
     "G-07"
    ],
-   "decision": "Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).",
+   "decision": "Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.",
    "exp1_effect": "none"
   },
   {
@@ -451,7 +452,7 @@
     "D14",
     "G-07"
    ],
-   "decision": "Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).",
+   "decision": "Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.",
    "exp1_effect": "none"
   },
   {
@@ -673,7 +674,7 @@
     "D3",
     "D14"
    ],
-   "decision": "Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21) of the oracle report.",
+   "decision": "Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that of the oracle report.",
    "exp1_effect": "none"
   },
   {
@@ -716,7 +717,7 @@
     "G-04",
     "D21"
    ],
-   "decision": "The code identity changes: @security verdict logged before execution; Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).",
+   "decision": "The code identity changes: @security verdict logged before execution; Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.",
    "exp1_effect": "none"
   },
   {
@@ -745,7 +746,7 @@
     "C-12": "parallel (installed)"
    },
    "refs": [],
-   "decision": "Code identity is a provenance control: @security verdict logged before execution; Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).",
+   "decision": "Code identity is a provenance control: @security verdict logged before execution; Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.",
    "exp1_effect": "none"
   },
   {
@@ -1019,7 +1020,7 @@
    ],
    "pinned": [],
    "version": "0.2",
-   "verifier": "a scripted run through the gateway from every port gives identical journals (minus volatile fields); the gateway binds to loopback or a Unix socket only and each client needs a token; keys stay in the Python process and never reach a port; each client has a budget, a rate cap and a termination condition; journal-before-call is kept; CI never reaches the gateway; until John and Kevin release the results this covers control runs and scripted fixtures only (D9); LLM-arm replay in the ports is shown after release (T5-2)",
+   "verifier": "a scripted run through the gateway from every port gives identical journals (minus volatile fields); the T1-8 review's 10 conditions hold (D25); the gateway binds a Unix-domain socket only and each client needs a token; keys stay in the Python process and never reach a port; each client has a budget, a rate cap and a termination condition; journal-before-call is kept; CI never reaches the gateway; until John and Kevin release the results this covers control runs and scripted fixtures only (D9); LLM-arm replay in the ports is shown after release (T5-2)",
    "effort": "L",
    "risk": "high",
    "owner": "Jim",

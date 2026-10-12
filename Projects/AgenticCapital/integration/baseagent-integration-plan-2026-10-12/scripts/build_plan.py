@@ -185,7 +185,9 @@ add("")
 add("- **Port gate (D22):** kept, with a timebox; the date is set with Kevin and John.")
 add("- **LLM-arm replay (D23):** controls and scripted fixtures at T5-1 count as integrated; stated plainly in the paper.")
 add("- **Start (D24):** Tier 0 and the Tier 1 items that need no one else start now, one branch and pull request each.")
-add("- **Still open:** who tells John and Kevin that T5-1 is a recorded amendment to Parts A to D with a re-approved "
-    "analysis freeze; the timebox date; T1-1, T1-4 and T1-6 wait for their reviews.")
+add("- **Gateway (D25):** a Unix-domain socket process, as `@security` recommended (T1-8).")
+add("- **Review (D26):** work proceeds; Jim reports to Kevin and John once all changes are tested and validated, and "
+    "every approval assigned to them is collected there, before the final runs.")
+add("- **Still open:** the timebox date (D22); Jim's approval of the API request (T1-9, #86).")
 (HERE / "PLAN.md").write_text("\n".join(L) + "\n")
 print("PLAN.md:", len(L), "lines; critical path:", " → ".join(crit[1]), "weight", crit[0])

@@ -40,7 +40,8 @@ FIXT = ("until John and Kevin release the results this covers control runs and s
         "replay in the ports is shown after release (T5-2)")
 SEC = "@security verdict logged before execution"
 PR = "delivered as its own branch and pull request; Jim merges (D19)"
-KEVIN = "Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21)"
+KEVIN = ("Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); "
+         "the work proceeds before that")
 
 # ------------------------------------------------------------------------------------------------ Tier 0
 item("T0-1", 0, "Freeze the code behind Experiment 1's record as version 0.1",
@@ -91,7 +92,7 @@ item("T1-1", 1, "Name baseAgent in the paper",
      "sandboxed, and that the Lean results are mirrored by tested checks. Revise it at the 0.2.0 release.",
      "Integration review G-01, G-10.", [], ["Projects/AgenticCapital/paper/manuscript.Rmd"], "0.1",
      "the text matches the review's supported-claims list", "S", "low", "Paper authors", refs=["G-01", "G-10"],
-     decision="John and Kevin review the text in the pull request.")
+     decision="John and Kevin review the text in Jim's consolidated report (D26).")
 item("T1-2", 1, "Document the patterns Experiment 1 uses",
      "In augment/README.md (not pinned): client custody of model handles, and the decision protocol's no-substitution mode.",
      "Integration review G-05, G-09.", ["T0-1"], ["augment/README.md"], "0.1", "both patterns documented", "S", "low", "Jim",
@@ -107,7 +108,7 @@ item("T1-4", 1, "Add baseAgent's check runners to the preflight",
      "preflight; record the reports.", "Uses provenance tooling built since the pin.", ["T0-1"],
      ["operator runbook (Experiment 1 README, Parts B-D)"], "0.1", "both runners PASS on the roster", "S", "low", "Jim",
      components={"C-12": "parallel (+ baseAgent checks)"}, refs=["framework inventory item 4"],
-     decision="John and Kevin review the runbook change in the pull request.")
+     decision="John and Kevin review the runbook change in Jim's consolidated report (D26).")
 item("T1-5", 1, "Write the tutorial and glossary",
      "A tutorial for the pathway (replicate Experiment 1; build a new double-auction study on models/cda), a new "
      "docs/glossary.md (the senses of \"harness\": the review counted six, the glossary finds seven), the harness-a12 tags in the changelog, and a proposed fix to "
@@ -139,7 +140,7 @@ item("T1-8", 1, "Security review of the shared gateway",
      "@security compares where the shared LLM gateway should run (a 127.0.0.1 service around the production layer, inside "
      "serve/, or another option), with keys staying in the Python process, and returns a recommendation and conditions.",
      "D18.", [], ["references/security-decisions.log.csv (verdict)", "docs/reviews/llm-gateway-placement-2026-10-12.security-review.md (new)"], "0.1", "a logged verdict with conditions", "S", "medium",
-     "@security, Jim", refs=["D8", "D18"], decision="Jim chooses the gateway placement from the review.")
+     "@security, Jim", refs=["D8", "D18", "D25"], decision="Done: @security recommended a Unix-domain socket gateway with 10 conditions, and Jim chose it (D25).")
 item("T1-9", 1, "Write the new API request",
      "A request, in the style of docs/specs/baseagent-api.request.md, to package and document the v15 market (models/cda), "
      "the decision protocol, the sealed-backend recipe, the production layer and the gateway as versioned API.",
@@ -258,8 +259,8 @@ item("T4-9", 4, "The shared gateway and the ports' LLM clients",
      "Build the gateway where T1-8 places it; give every port a client; ports replay recorded LLM decisions (controls and "
      "fixtures only until release, D9) and can make new calls through the gateway.", "D8.", ["T1-8", "T2-5"],
      ["(gateway location per T1-8)", "ports/*/ (clients)"], "0.2",
-     "a scripted run through the gateway from every port gives identical journals (minus volatile fields); the gateway "
-     "binds to loopback or a Unix socket only and each client needs a token; keys stay in the Python process and never "
+     "a scripted run through the gateway from every port gives identical journals (minus volatile fields); the T1-8 "
+     "review's 10 conditions hold (D25); the gateway binds a Unix-domain socket only and each client needs a token; keys stay in the Python process and never "
      "reach a port; each client has a budget, a rate cap and a termination condition; journal-before-call is kept; CI "
      "never reaches the gateway; " + FIXT, "L", "high", "Jim",
      refs=["D8", "D18"], decision=f"Handles credentials and paid calls: {SEC}.")

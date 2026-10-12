@@ -123,6 +123,16 @@
    "id": "D24",
    "topic": "What starts now",
    "choice": "Tier 0 and the Tier 1 items that need no one else start now, one branch and pull request per item, stopping before merge; each gated item gets its own @security verdict first."
+  },
+  {
+   "id": "D25",
+   "topic": "Shared gateway placement",
+   "choice": "@security's recommendation (T1-8 review, docs/reviews/llm-gateway-placement-2026-10-12.security-review.md): one Python gateway process on a Unix-domain socket, outside every port's address space; its 10 conditions bind T4-9."
+  },
+  {
+   "id": "D26",
+   "topic": "Review by Kevin and John",
+   "choice": "Work proceeds without waiting for item-by-item reviews; Jim reports to Kevin and John once all changes have been tested and validated. Every approval the plan assigns to Kevin or John is collected into that consolidated report, and nothing they must approve reaches Experiment 1's final runs (T5-1) before they have."
   }
  ]
 }

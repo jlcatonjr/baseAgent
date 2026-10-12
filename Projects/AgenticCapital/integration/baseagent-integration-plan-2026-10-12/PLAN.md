@@ -36,6 +36,8 @@ Jim's answers in the interactive review, after the morning meeting with Kevin an
 | D22 | Port gate on the final runs | Keep the gate with a timebox: if a port or the Wasm component is not conformant by an agreed date, Jim, Kevin and John decide whether the final runs proceed without it. |
 | D23 | LLM-arm replay at the final runs | Acceptable: at T5-1 cross-port integration covers control runs and scripted fixtures only; this is stated plainly in the plan and the paper, and LLM-arm records join the checks after release (T5-2). |
 | D24 | What starts now | Tier 0 and the Tier 1 items that need no one else start now, one branch and pull request per item, stopping before merge; each gated item gets its own @security verdict first. |
+| D25 | Shared gateway placement | @security's recommendation (T1-8 review, docs/reviews/llm-gateway-placement-2026-10-12.security-review.md): one Python gateway process on a Unix-domain socket, outside every port's address space; its 10 conditions bind T4-9. |
+| D26 | Review by Kevin and John | Work proceeds without waiting for item-by-item reviews; Jim reports to Kevin and John once all changes have been tested and validated. Every approval the plan assigns to Kevin or John is collected into that consolidated report, and nothing they must approve reaches Experiment 1's final runs (T5-1) before they have. |
 
 ## 3. Versioning: 0.1 is kept; new work is 0.2
 
@@ -125,7 +127,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Touches:* `Projects/AgenticCapital/paper/manuscript.Rmd`
 - *Done when:* the text matches the review's supported-claims list
 - *Answers:* G-01; G-10
-- **Approval:** John and Kevin review the text in the pull request.
+- **Approval:** John and Kevin review the text in Jim's consolidated report (D26).
 
 **T1-2 · Document the patterns Experiment 1 uses** `[0.1]` · effort S · risk low · owner Jim · after: T0-1
 
@@ -153,7 +155,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Integration change:* C-12 parallel (+ baseAgent checks)
 - *Done when:* both runners PASS on the roster
 - *Answers:* framework inventory item 4
-- **Approval:** John and Kevin review the runbook change in the pull request.
+- **Approval:** John and Kevin review the runbook change in Jim's consolidated report (D26).
 
 **T1-5 · Write the tutorial and glossary** `[0.2]` · effort M · risk low · owner Jim · after: T0-2
 
@@ -170,7 +172,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Touches:* `docs/specs/cda-v15.spec.md (new)`, `docs/specs/cda-v15-vectors/ (new)`
 - *Done when:* every test vector reproduces at v0.1.0; Kevin approves
 - *Answers:* D4; D13
-- **Approval:** Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
+- **Approval:** Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
 
 **T1-7 · Specify the shared generator, with test vectors** `[0.1]` · effort M · risk low · owner Jim · after: T0-1
 
@@ -186,8 +188,8 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Why:* D18.
 - *Touches:* `references/security-decisions.log.csv (verdict)`, `docs/reviews/llm-gateway-placement-2026-10-12.security-review.md (new)`
 - *Done when:* a logged verdict with conditions
-- *Answers:* D8; D18
-- **Approval:** Jim chooses the gateway placement from the review.
+- *Answers:* D8; D18; D25
+- **Approval:** Done: @security recommended a Unix-domain socket gateway with 10 conditions, and Jim chose it (D25).
 
 **T1-9 · Write the new API request** `[0.1]` · effort S · risk low · owner Jim
 
@@ -206,7 +208,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Touches:* `models/cda/model.py`, `models/cda/market.py`
 - *Done when:* the specification's period-rule and per-strategy draw-sequence vectors pass (the full oracle runs at T2-10)
 - *Answers:* D14; G-03; G-07
-- **Approval:** Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
+- **Approval:** Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
 
 **T2-2 · models/cda: the v15 strategies** `[0.2]` · effort L · risk medium · owner Jim, with Kevin · after: T1-6, T0-2
 
@@ -215,7 +217,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Touches:* `models/cda/strategies.py`
 - *Done when:* the specification's period-rule and per-strategy draw-sequence vectors pass (the full oracle runs at T2-10)
 - *Answers:* D14; G-07
-- **Approval:** Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
+- **Approval:** Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
 
 **T2-3 · models/cda: the canonical event stream** `[0.2]` · effort M · risk low · owner Jim · after: T2-1
 
@@ -283,7 +285,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Touches:* `(oracle run; report)`
 - *Done when:* the replay oracle (T0-3) reports zero mismatches: every control seed in the v15 seed blocks re-runs to its normalized trace hash, and every saved event stream replays to the same trades
 - *Answers:* D3; D14
-- **Approval:** Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21) of the oracle report.
+- **Approval:** Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that of the oracle report.
 
 ### Tier 3 · Experiment 1 on 0.2 and the 0.2.0 release
 
@@ -295,7 +297,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Integration change:* C-16 -> native, C-03 -> native, C-04 -> native, C-06 -> native, C-19 -> native, C-20 -> native, C-08 -> native, C-09 -> native
 - *Done when:* the replay oracle (T0-3) reports zero mismatches: every control seed in the v15 seed blocks re-runs to its normalized trace hash, and every saved event stream replays to the same trades
 - *Answers:* G-03; G-04; D21
-- **Approval:** The code identity changes: @security verdict logged before execution; Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
+- **Approval:** The code identity changes: @security verdict logged before execution; Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
 
 **T3-2 · Install baseAgent instead of a nested clone** `[0.2]` · effort M · risk medium · owner Jim, with Kevin · after: T3-1, T2-8
 
@@ -304,7 +306,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *Touches:* `experiments/agenticcapital_production/identity.py`, `pyproject.toml` — **pinned:** `experiments/agenticcapital_production/identity.py`
 - *Integration change:* C-12 parallel (installed)
 - *Done when:* the identity of an installed 0.2 equals that of a checkout at the same SHA, and `require_verified_harness` passes on the installed package (commit from direct_url.json plus file hashes); installed with --require-hashes from a SHA, no editable installs, dependencies clear Rule S-10
-- **Approval:** Code identity is a provenance control: @security verdict logged before execution; Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
+- **Approval:** Code identity is a provenance control: @security verdict logged before execution; Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
 
 **T3-3 · Release 0.2.0** `[0.2]` · effort S · risk low · owner Jim · after: T2-7, T2-8, T2-9, T3-1, T3-2, T0-4, T1-1, T1-5
 
@@ -387,7 +389,7 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - *What:* Build the gateway where T1-8 places it; give every port a client; ports replay recorded LLM decisions (controls and fixtures only until release, D9) and can make new calls through the gateway.
 - *Why:* D8.
 - *Touches:* `(gateway location per T1-8)`, `ports/*/ (clients)`
-- *Done when:* a scripted run through the gateway from every port gives identical journals (minus volatile fields); the gateway binds to loopback or a Unix socket only and each client needs a token; keys stay in the Python process and never reach a port; each client has a budget, a rate cap and a termination condition; journal-before-call is kept; CI never reaches the gateway; until John and Kevin release the results this covers control runs and scripted fixtures only (D9); LLM-arm replay in the ports is shown after release (T5-2)
+- *Done when:* a scripted run through the gateway from every port gives identical journals (minus volatile fields); the T1-8 review's 10 conditions hold (D25); the gateway binds a Unix-domain socket only and each client needs a token; keys stay in the Python process and never reach a port; each client has a budget, a rate cap and a termination condition; journal-before-call is kept; CI never reaches the gateway; until John and Kevin release the results this covers control runs and scripted fixtures only (D9); LLM-arm replay in the ports is shown after release (T5-2)
 - *Answers:* D8; D18
 - **Approval:** Handles credentials and paid calls: @security verdict logged before execution.
 
@@ -438,19 +440,19 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 - **T0-1** (Jim): Pushing a tag and a branch: @security verdict logged before execution.
 - **T0-3** (Jim): Runs experiment code: @security verdict logged before execution.
 - **T0-4** (Jim): A new workflow: @security verdict logged before execution, as for lean-gates.yml.
-- **T1-1** (Paper authors): John and Kevin review the text in the pull request.
-- **T1-4** (Jim): John and Kevin review the runbook change in the pull request.
-- **T1-6** (Jim, with Kevin): Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
-- **T1-8** (@security, Jim): Jim chooses the gateway placement from the review.
-- **T2-1** (Jim, with Kevin): Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
-- **T2-2** (Jim, with Kevin): Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
+- **T1-1** (Paper authors): John and Kevin review the text in Jim's consolidated report (D26).
+- **T1-4** (Jim): John and Kevin review the runbook change in Jim's consolidated report (D26).
+- **T1-6** (Jim, with Kevin): Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
+- **T1-8** (@security, Jim): Done: @security recommended a Unix-domain socket gateway with 10 conditions, and Jim chose it (D25).
+- **T2-1** (Jim, with Kevin): Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
+- **T2-2** (Jim, with Kevin): Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
 - **T2-4** (Jim, with Kevin): Changes what agents can read: @security verdict logged before execution (POLA review).
 - **T2-5** (Jim, with Kevin): @security verdict logged before execution (confused-deputy review); Kevin's tests are the gate.
 - **T2-6** (Jim): Pinned augment/ file: @security verdict logged before execution (POLA); @code-hygiene audit before merge.
 - **T2-7** (Jim): Pinned augment/ file: @security verdict logged before execution; @code-hygiene audit before merge.
-- **T2-10** (Jim, with Kevin): Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21) of the oracle report.
-- **T3-1** (Jim, with Kevin): The code identity changes: @security verdict logged before execution; Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
-- **T3-2** (Jim, with Kevin): Code identity is a provenance control: @security verdict logged before execution; Kevin reviews and approves the pull request (agreed in principle on 2026-10-12, D21).
+- **T2-10** (Jim, with Kevin): Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that of the oracle report.
+- **T3-1** (Jim, with Kevin): The code identity changes: @security verdict logged before execution; Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
+- **T3-2** (Jim, with Kevin): Code identity is a provenance control: @security verdict logged before execution; Kevin approves it in Jim's consolidated report, made once all changes are tested and validated (D26); the work proceeds before that.
 - **T3-3** (Jim): Pushing a release tag: @security verdict logged before execution.
 - **T4-8** (Jim): A new workflow with port toolchains: @security verdict logged before execution.
 - **T4-9** (Jim): Handles credentials and paid calls: @security verdict logged before execution.
@@ -485,4 +487,6 @@ Every finding and how it was resolved is in `data/review.json`. Revision 1's fin
 - **Port gate (D22):** kept, with a timebox; the date is set with Kevin and John.
 - **LLM-arm replay (D23):** controls and scripted fixtures at T5-1 count as integrated; stated plainly in the paper.
 - **Start (D24):** Tier 0 and the Tier 1 items that need no one else start now, one branch and pull request each.
-- **Still open:** who tells John and Kevin that T5-1 is a recorded amendment to Parts A to D with a re-approved analysis freeze; the timebox date; T1-1, T1-4 and T1-6 wait for their reviews.
+- **Gateway (D25):** a Unix-domain socket process, as `@security` recommended (T1-8).
+- **Review (D26):** work proceeds; Jim reports to Kevin and John once all changes are tested and validated, and every approval assigned to them is collected there, before the final runs.
+- **Still open:** the timebox date (D22); Jim's approval of the API request (T1-9, #86).
