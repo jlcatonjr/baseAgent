@@ -34,6 +34,13 @@ golden and parity results are unchanged. LLM traders use `LLMTrader`'s own no-lo
 them (they have no sealed-quote method). The CDA period drivers tally `decided_by` each tick
 (`llm_decisions`, `fallback_decisions`, `assert_llm_ran()`), as `ZIMarketModel.run_period` does.
 
+Who grants the model handle (`llm_access`, plan item T3-1). `"model"` (the default, above): the model holds the
+`CapabilityManager` and grants each LLM trader its handle at construction. `"external"`: the model builds the LLM
+traders and grants them nothing; the authority root that built the model grants each one its `ModelAccess` in its
+endowment (Experiment 1's production layer, `endowment_custody`: T2-5), so it holds the manager and can revoke. No
+backend is passed (one is refused). A trader that is asked without a handle fails closed where it is asked (the
+production layer's custody check; `CapabilityError` for a trader that reads its own `model` capability).
+
 Numbers. Under the call market the uniform price is an exact `Fraction` (e.g. k = 1/2 gives half-integers), so
 `trader.surplus`, `model.wealth` and `model.last_call` hold exact `Fraction`s. At the output boundary —
 `run_period()`'s return value, `period_records` and `trace()` — every number is converted to a JSON-plain `int`
@@ -109,6 +116,8 @@ class CDAMarketModel(Model):
     k, price_pair: call-market price weight and marginal pair (see `clear_call`).
     initial_wealth: starting wealth per trader for the cumulative wealth ledger.
     llm_agents, backend, llm_budget, llm_agent_cls: the opt-in LLM tier (see the module docstring).
+    llm_access: "model" (the model grants the LLM traders' handles over `backend`) or "external" (the authority root
+        that built the model grants them; no backend). See the module docstring.
     """
 
     def __init__(self, schedule=None, *, institution: str = "harness", strategies="ZI-C",
@@ -117,7 +126,8 @@ class CDAMarketModel(Model):
                  grid_low: int | None = None, grid_step: int = 5, turns: int = 20, quiescence: int = 8,
                  max_ticks: int = 200, Q: int | None = None, k=Fraction(1, 2), price_pair: str = "breakeven",
                  initial_wealth=0, llm_agents: object = False, backend: object = None, llm_budget=None,
-                 llm_agent_cls: object = None, recorder: Callable[[str, dict], None] | None = None) -> None:
+                 llm_agent_cls: object = None, recorder: Callable[[str, dict], None] | None = None,
+                 llm_access: str = "model") -> None:
         super().__init__(seed=seed, scheduler=RandomActivation())
         # The v15 event stream (docs/specs/cda-v15.spec.md §8; plan item T2-3): an optional callable
         # recorder(kind, fields) that receives every event, in order. kevin_cda only. Model-side observation: the
@@ -158,7 +168,13 @@ class CDAMarketModel(Model):
 
         # LLM tier — OPT-IN, default OFF. Fail closed if set without an injected backend (as ZIMarketModel).
         self._llm_agents, self._llm_budget, self._llm_agent_cls = llm_agents, llm_budget, llm_agent_cls
-        if llm_agents and backend is None:
+        if llm_access not in ("model", "external"):
+            raise ValueError(f"llm_access must be 'model' or 'external', got {llm_access!r}")
+        self._llm_external = llm_access == "external"
+        if self._llm_external and (backend is not None or llm_budget is not None):
+            raise ValueError("llm_access='external': the authority root grants the model handles (and their budgets); "
+                             "the model takes no backend and no budget")
+        if llm_agents and backend is None and not self._llm_external:
             raise ValueError("llm_agents is set but no backend was injected — refusing to run plain while claiming "
                              "LLM (fail-closed). Pass a backend (e.g. a scripted test backend).")
         if llm_agents and institution == "call":
@@ -220,7 +236,8 @@ class CDAMarketModel(Model):
         if strategy is not None and strategy.needs_feed:
             caps["feed"] = ShoutFeed(self.market)
         if is_llm:
-            caps["model"] = self._manager.grant(aid, budget=self._llm_budget)   # the only added authority
+            if self._manager is not None:                                  # llm_access="external": granted later
+                caps["model"] = self._manager.grant(aid, budget=self._llm_budget)   # the only added authority
         trader.endowment = Endowment(**caps)
         extra = _information.mint(self, trader, self.information)         # the information hook (P3)
         if extra:
@@ -397,7 +414,7 @@ class CDAMarketModel(Model):
 
     # -- LLM tier telemetry (as ZIMarketModel) ----------------------------------------------------
     def _tally_llm(self) -> None:
-        if self._manager is not None:
+        if self._manager is not None or (self._llm_external and self._llm_agents):
             from augment.llm_choice import tally_decisions
             n_llm, n_fb = tally_decisions(self.agents)
             self.llm_decisions += n_llm
@@ -409,7 +426,7 @@ class CDAMarketModel(Model):
 
     def assert_llm_ran(self) -> None:
         """H4 detector: raise if the LLM tier is configured but produced zero llm-decided prices."""
-        if self._manager is not None and self.llm_decisions == 0:
+        if (self._manager is not None or (self._llm_external and self._llm_agents)) and self.llm_decisions == 0:
             raise AssertionError("no LLM decisions occurred though llm_agents is set — the LLM tier silently fell "
                                  "back to the ZI random price (check the injected backend)")
 

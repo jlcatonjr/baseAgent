@@ -5,14 +5,14 @@ digraph "M-CDA-information" {
   subgraph "cluster_model" { label="CDAMarketModel" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "mint" [label="information.mint(treatment)\n(nothing under 'none')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:365"];
     "mintx" [label="mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:391"];
-    "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:227-229"];
-    "handle" [label="market handle: best bid / ask, ceiling\n(public state, every treatment)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:496-497"];
+    "endow" [label="trader's Endowment\n(augmented with the views)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:244-246"];
+    "handle" [label="market handle: best bid / ask, ceiling\n(public state, every treatment)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:497-498"];
   }
   subgraph "cluster_caps" { label="Information capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "own" [label="OwnValuationView\n(private, complete; Exp. 1 tiers A and B)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:381"];
     "hist" [label="HistoryView\n(private and complete)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:382"];
-    "sched" [label="ScheduleView\n(complete only: aggregate or named)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:383-384"];
-    "shout" [label="ShoutView\n(+tierb only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:385-386"];
+    "sched" [label="ScheduleView\n(complete only: aggregate or named)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:384-385"];
+    "shout" [label="ShoutView\n(+tierb only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:386-387"];
     "quote" [label="OwnQuoteView\n(+tierb only)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:387"];
     "rules" [label="RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:417"];
     "book" [label="BookView\n(Exp. 1 tier B: standing prices)" shape=box style="rounded,filled,bold" fillcolor="#cde2fb" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:420"];

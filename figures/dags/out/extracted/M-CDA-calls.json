@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "297",
+     "lines": "314",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "391",
+     "lines": "408",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "256",
+     "lines": "273",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "303",
+     "lines": "320",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -126,7 +126,7 @@
   {
    "evidence": [
     {
-     "lines": "393",
+     "lines": "410",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -138,7 +138,7 @@
   {
    "evidence": [
     {
-     "lines": "333",
+     "lines": "350",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -150,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "299",
+     "lines": "316",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -266,7 +266,7 @@
    "evidence": [
     {
      "expect": "def _period_kevin",
-     "lines": "294-297",
+     "lines": "311-314",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -395,7 +395,7 @@
    "figures/dags/extract/calltrace.py",
    "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "0ad89cdf204f32efcd8b567c906d1d6a98dea75694affbf9028d479b6f82a092",
+  "inputs_sha256": "0386b9a14460d0e09fcd4cf58b9acd07f667cdaaaf78e2408560420b0e68357c",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

@@ -2,6 +2,9 @@ digraph "A5-extension-points" {
   graph [rankdir=RL labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.6 pad=0.3 label="A5 · What builds on baseAgent's extension points (extracted from the code)\nWhich classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass →\nbase." newrank=true compound=true];
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_exp1" { label="Experiment 1" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "experiment1.sim.ac_sim02:Exp1Decision" [label="Exp1Decision\nexperiment1.sim.ac_sim02" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim02.py:250"];
+  }
   subgraph "cluster_models" { label="Models" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "baseagent.markets.cda.capabilities:ShoutFeed" [label="ShoutFeed\nbaseagent.markets.cda.capabilities" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/capabilities.py:20"];
     "baseagent.markets.cda.information:BookView" [label="BookView\nbaseagent.markets.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:241"];
@@ -14,8 +17,8 @@ digraph "A5-extension-points" {
     "baseagent.markets.cda.information:ScheduleView" [label="ScheduleView\nbaseagent.markets.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:189"];
     "baseagent.markets.cda.information:ShoutView" [label="ShoutView\nbaseagent.markets.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:157"];
     "baseagent.markets.cda.information:TradeCountView" [label="TradeCountView\nbaseagent.markets.cda.information" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/information.py:279"];
-    "baseagent.markets.cda.model:CDAMarketModel" [label="CDAMarketModel\nbaseagent.markets.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:91"];
-    "baseagent.markets.cda.model:CDATrace" [label="CDATrace\nbaseagent.markets.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:78"];
+    "baseagent.markets.cda.model:CDAMarketModel" [label="CDAMarketModel\nbaseagent.markets.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:98"];
+    "baseagent.markets.cda.model:CDATrace" [label="CDATrace\nbaseagent.markets.cda.model" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:85"];
     "baseagent.markets.cda.strategies:CDATrader" [label="CDATrader\nbaseagent.markets.cda.strategies" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:68"];
     "baseagent.markets.zi_traders:LLMTrader" [label="LLMTrader\nbaseagent.markets.zi_traders" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:229"];
     "baseagent.markets.zi_traders:MarketHandle" [label="MarketHandle\nbaseagent.markets.zi_traders" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:123"];
@@ -79,6 +82,7 @@ digraph "A5-extension-points" {
   "baseagent.scheduler:RandomActivation" -> "baseagent.scheduler:Scheduler" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.scheduler:SimultaneousActivation" -> "baseagent.scheduler:Scheduler" [style=solid color="#4a3aa7" arrowhead=empty];
   "baseagent.space:LocaleView" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
+  "experiment1.sim.ac_sim02:Exp1Decision" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];
   "models.axtell_firms:AxtellAgent" -> "baseagent.agent:Agent" [style=solid color="#4a3aa7" arrowhead=empty];
   "models.axtell_firms:AxtellModel" -> "baseagent.model:Model" [style=solid color="#4a3aa7" arrowhead=empty];
   "models.axtell_firms:FirmView" -> "baseagent.capability:Capability" [style=solid color="#4a3aa7" arrowhead=empty];

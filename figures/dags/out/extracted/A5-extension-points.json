@@ -4,6 +4,11 @@
  ],
  "clusters": [
   {
+   "fill": "#f4f3f0",
+   "id": "exp1",
+   "label": "Experiment 1"
+  },
+  {
    "fill": "#fdf8ec",
    "id": "models",
    "label": "Models"
@@ -177,7 +182,7 @@
   {
    "evidence": [
     {
-     "lines": "91",
+     "lines": "98",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -188,7 +193,7 @@
   {
    "evidence": [
     {
-     "lines": "78",
+     "lines": "85",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -292,6 +297,17 @@
     }
    ],
    "from": "baseagent.space:LocaleView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "250",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "from": "experiment1.sim.ac_sim02:Exp1Decision",
    "rel": "subclasses",
    "to": "baseagent.capability:Capability"
   },
@@ -474,6 +490,7 @@
  ],
  "id": "A5-extension-points",
  "layer_order": [
+  "exp1",
   "models",
   "augment",
   "core"
@@ -698,7 +715,7 @@
    "evidence": [
     {
      "expect": "class CDAMarketModel",
-     "lines": "91",
+     "lines": "98",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -711,7 +728,7 @@
    "evidence": [
     {
      "expect": "class CDATrace",
-     "lines": "78",
+     "lines": "85",
      "path": "baseagent/markets/cda/model.py"
     }
    ],
@@ -874,6 +891,19 @@
    "id": "baseagent.trace:Trace",
    "kind": "class",
    "label": "Trace\nbaseagent.trace"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "class Exp1Decision",
+     "lines": "250",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "id": "experiment1.sim.ac_sim02:Exp1Decision",
+   "kind": "class",
+   "label": "Exp1Decision\nexperiment1.sim.ac_sim02"
   },
   {
    "cluster": "models",
@@ -1103,6 +1133,7 @@
    "Projects/AgenticCapital/experiment1/analysis/simengine.py",
    "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
    "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
    "Projects/AgenticCapital/experiment1/sim/make_golden.py",
    "Projects/AgenticCapital/experiment1/sim/prompts.py",
@@ -1202,6 +1233,7 @@
    "experiments/harness/runner.py",
    "experiments/harness/spec.py",
    "experiments/harness/t25_custody_equivalence.py",
+   "experiments/harness/t31_driver_acceptance.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
    "experiments/harness/wasm_cda_side_by_side.py",
@@ -1226,7 +1258,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "1fe174cff72e423229a8a9fdf7fae5f4b6f56211938cd60483f305e5e5146f27",
+  "inputs_sha256": "f7d029e958271ca247081ca5019c8cc323d19660ab6808999db27f921de0513a",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

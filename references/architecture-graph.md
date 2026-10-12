@@ -5,7 +5,7 @@
 
 - Modules mapped: **39**
 - Packages: **5**
-- Internal import edges: **66**
+- Internal import edges: **67**
 - Distinct external dependencies: **0**
 
 ---
@@ -70,10 +70,10 @@ Every module, coloured by package (full adjacency in the table below).
 | `baseagent.mutation` | — | — |
 | `baseagent.production` | `baseagent.production.calllog` | `baseagent.production.calllog`, `baseagent.production.decider`, `baseagent.production.journal`, `baseagent.production.llm_runner` |
 | `baseagent.production.calllog` | `baseagent.production`, `baseagent.production.decider`, `baseagent.production.journal` | `baseagent.production`, `baseagent.production.llm_runner` |
-| `baseagent.production.conformance` | — | `baseagent.production.decider`, `baseagent.production.llm_runner` |
+| `baseagent.production.conformance` | — | `baseagent.production.decider`, `baseagent.production.identity`, `baseagent.production.llm_runner` |
 | `baseagent.production.decider` | `baseagent.production`, `baseagent.production.conformance` | `baseagent.production.calllog`, `baseagent.production.journal`, `baseagent.production.llm_runner` |
 | `baseagent.production.failure_labels` | — | `baseagent.production.llm_runner` |
-| `baseagent.production.identity` | — | `baseagent.production.llm_runner` |
+| `baseagent.production.identity` | `baseagent.production.conformance` | `baseagent.production.llm_runner` |
 | `baseagent.production.journal` | `baseagent.production`, `baseagent.production.decider` | `baseagent.production.calllog`, `baseagent.production.llm_runner` |
 | `baseagent.production.llm_runner` | `baseagent.production`, `baseagent.production.calllog`, `baseagent.production.conformance`, `baseagent.production.decider`, `baseagent.production.failure_labels`, `baseagent.production.identity`, `baseagent.production.journal`, `baseagent.production.plans`, `baseagent.production.service` | — |
 | `baseagent.production.plans` | — | `baseagent.production.llm_runner` |
@@ -496,9 +496,13 @@ digraph "baseagent architecture" {
       "package": "baseagent.production",
       "path": "baseagent/production/identity.py",
       "is_package": false,
-      "imports_internal": [],
+      "imports_internal": [
+        "baseagent.production.conformance"
+      ],
       "external": [],
-      "repo_local": []
+      "repo_local": [
+        "augment"
+      ]
     },
     "baseagent.production.journal": {
       "package": "baseagent.production",
@@ -821,6 +825,10 @@ digraph "baseagent architecture" {
     },
     {
       "source": "baseagent.production.decider",
+      "target": "baseagent.production.conformance"
+    },
+    {
+      "source": "baseagent.production.identity",
       "target": "baseagent.production.conformance"
     },
     {
