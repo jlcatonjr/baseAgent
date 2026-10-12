@@ -1,0 +1,45 @@
+{
+ "file": "gpu-compute-estimates.html",
+ "sha256": "8410cd680320f8ba7aa2de791aa8632c7fffeda995b71f1524ced8b3a0cfcbaf",
+ "result": "PASS",
+ "failures": [],
+ "checks": [
+  [
+   "desktop-light",
+   {
+    "sw": 1280,
+    "cw": 1280,
+    "svg": 1,
+    "tables": 13,
+    "pts": 13,
+    "bg": "rgb(252, 252, 251)",
+    "h1": "GPU compute for Experiment 1’s ZI and LLM traders: what it would take, and how long"
+   }
+  ],
+  [
+   "desktop-dark",
+   {
+    "sw": 1280,
+    "cw": 1280,
+    "svg": 1,
+    "tables": 13,
+    "pts": 13,
+    "bg": "rgb(26, 26, 25)",
+    "h1": "GPU compute for Experiment 1’s ZI and LLM traders: what it would take, and how long"
+   }
+  ],
+  [
+   "phone-light",
+   {
+    "sw": 375,
+    "cw": 375,
+    "svg": 1,
+    "tables": 13,
+    "pts": 13,
+    "bg": "rgb(252, 252, 251)",
+    "h1": "GPU compute for Experiment 1’s ZI and LLM traders: what it would take, and how long"
+   }
+  ]
+ ],
+ "screenshots": "gpu-report-e2e-7eZD48"
+}
