@@ -78,7 +78,7 @@
   {
    "evidence": [
     {
-     "lines": "300",
+     "lines": "317",
      "path": "models/cda/model.py"
     }
    ],
@@ -90,7 +90,7 @@
   {
    "evidence": [
     {
-     "lines": "394",
+     "lines": "411",
      "path": "models/cda/model.py"
     }
    ],
@@ -102,7 +102,7 @@
   {
    "evidence": [
     {
-     "lines": "259",
+     "lines": "276",
      "path": "models/cda/model.py"
     }
    ],
@@ -114,7 +114,7 @@
   {
    "evidence": [
     {
-     "lines": "306",
+     "lines": "323",
      "path": "models/cda/model.py"
     }
    ],
@@ -126,7 +126,7 @@
   {
    "evidence": [
     {
-     "lines": "396",
+     "lines": "413",
      "path": "models/cda/model.py"
     }
    ],
@@ -138,7 +138,7 @@
   {
    "evidence": [
     {
-     "lines": "336",
+     "lines": "353",
      "path": "models/cda/model.py"
     }
    ],
@@ -150,7 +150,7 @@
   {
    "evidence": [
     {
-     "lines": "302",
+     "lines": "319",
      "path": "models/cda/model.py"
     }
    ],
@@ -266,7 +266,7 @@
    "evidence": [
     {
      "expect": "def _period_kevin",
-     "lines": "297-300",
+     "lines": "314-317",
      "path": "models/cda/model.py"
     }
    ],
@@ -395,7 +395,7 @@
    "models/cda/strategies.py",
    "models/zi_traders.py"
   ],
-  "inputs_sha256": "0461395144b4ab8be894b4ffa7e07b0c419d510c939b3fd3e9d9c1f1055ce0c2",
+  "inputs_sha256": "6793c84c2194bb5de0adbd903ab15c49b189f7ec8cc5bd64741410bf1f9af8bf",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

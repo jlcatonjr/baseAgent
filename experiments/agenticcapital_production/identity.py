@@ -132,6 +132,12 @@ def require_verified_harness():
     imported files unmodified. The identity records None when git is unavailable or fails (usable only for explicitly
     labelled fixture runs); here that is refused. Every part of the identity is recomputed now (round 6), not read
     from the import-time cache: the science files, this package, the harness files and the snapshots."""
+    if CODE_ID is None:
+        # T3-1 (@security condition 3): no 0.1 identity was composed in this process, as when the 0.2 driver
+        # (sim/ac_sim02.py) is the bound simulation. Refused explicitly, never by accident.
+        raise RuntimeError('paid runs on the 0.2 driver (ac_sim02) are refused until T5-1 wires '
+                           'identity.require_verified_v02 into the paid path and sets the driver\'s DECLARED_COMMIT; '
+                           'no 0.1 code identity is composed in this process')
     if not CODE_ID['harness_head']:
         raise RuntimeError('the harness checkout could not be verified as the declared commit '
                            f'{COMMIT}; paid runs and the final comparator block refuse to start')
@@ -142,3 +148,179 @@ def require_verified_harness():
     changed = sorted(k for k, v in now.items() if v != CODE_ID[k])
     if changed:
         raise RuntimeError(f'files of the execution identity changed since the simulation was loaded: {changed}')
+
+
+# ------------------------------------------------------------------------------------------------ 0.2 (plan item T3-1)
+# Experiment 1's 0.2 driver (sim/ac_sim02.py) runs on models/cda inside baseAgent 0.2. Its identity is computed from the
+# modules it imports, wherever they live in the repository: the static import closure of the driver (and of the
+# production entry points that drive its runs), followed through every import statement, function-level ones included,
+# and resolved with importlib. A move of a module (T2-8) moves its file in the identity; nothing here names a directory.
+# The closure is static, not "whatever this process has loaded", so the identity is the same in every process that
+# loads the same code (a journal written by one process is resumed and finalized by another); it is a superset of the
+# modules a run loads (tests/test_ac_sim02.py checks that). A framework module found outside the repository (for
+# example an installed copy in site-packages), or one already loaded from a different file than the one the closure
+# resolves, is refused: until T3-2 installs baseAgent as a pinned package, the identity is of this checkout only. The
+# 0.1 composition above is unchanged; the two never mix (the 0.2 identity carries `identity: V02_SCHEMA`).
+V02_SCHEMA = 'exp1-code-identity/0.2'
+V02_FRAMEWORK = ('baseagent', 'augment', 'models', 'experiments')   # top-level names that must resolve in the repository
+
+
+def _resolve(name):
+    """(spec origin path or None, is_package) of a dotted module name, or None when it is not a module."""
+    import importlib.util
+    try:
+        spec = importlib.util.find_spec(name)
+    except (ImportError, ValueError, AttributeError):
+        return None
+    if spec is None:
+        return None
+    origin = spec.origin if spec.has_location else None              # None: a namespace package or a builtin
+    return (os.path.realpath(origin) if origin else None), spec.submodule_search_locations is not None
+
+
+def _imports_of(path, modname, is_pkg):
+    """Every module name an import statement in `path` may name (`from a import b` gives a and a.b)."""
+    import ast
+    with open(path, 'rb') as f:
+        tree = ast.parse(f.read(), filename=path)
+    base = modname if is_pkg else modname.rpartition('.')[0]
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            out += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                parts = base.split('.') if base else []
+                parts = parts[:len(parts) - (node.level - 1)] if node.level > 1 else parts
+                mod = '.'.join(parts + ([node.module] if node.module else []))
+            else:
+                mod = node.module
+            if mod:
+                out.append(mod)
+                out += [f'{mod}.{a.name}' for a in node.names if a.name != '*']
+    return out
+
+
+def v02_closure(repo_root, start_files=(), roots=()):
+    """{key: absolute path} of every repository module in the static import closure of `start_files` (scripts, scanned
+    but not keyed) and `roots` (dotted names). Keys are paths relative to `repo_root`. Modules outside the repository
+    are not followed, and a V02_FRAMEWORK module outside it, or loaded from another file, raises RuntimeError."""
+    import sys
+    root = os.path.realpath(repo_root)
+    files, seen, todo, info = {}, set(), list(roots), {}
+
+    def resolve(name):
+        """A module's (path, is_package), or None; a name under a non-package is an attribute, never looked up (so
+        resolving never runs a module's code, only the __init__ of packages, which importing it runs anyway)."""
+        if name not in info:
+            parent = name.rpartition('.')[0]
+            p = resolve(parent) if parent else (None, True)
+            info[name] = _resolve(name) if p is not None and p[1] else None
+        return info[name]
+    for f in start_files:
+        todo += _imports_of(f, '', False)
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        parts = name.split('.')
+        todo += ['.'.join(parts[:i]) for i in range(1, len(parts))]   # parent packages run their __init__
+        got = resolve(name)
+        if got is None:
+            continue                                                  # an attribute, not a module
+        path, is_pkg = got
+        inside = path is not None and path.startswith(root + os.sep)
+        if parts[0] in V02_FRAMEWORK and path is not None and not inside:
+            raise RuntimeError(f'module {name} resolves to {path}, outside the repository {root}: the 0.2 identity '
+                               'covers this checkout only (an installed copy waits for T3-2)')
+        loaded = sys.modules.get(name)
+        lf = getattr(loaded, '__file__', None)
+        if inside and lf and os.path.realpath(lf) != path:
+            raise RuntimeError(f'module {name} is loaded from {lf}, not from {path}')
+        if not inside:
+            continue
+        if path.endswith('.py'):
+            files[os.path.relpath(path, root).replace(os.sep, '/')] = path
+            todo += _imports_of(path, name, is_pkg)
+    return dict(sorted(files.items()))
+
+
+def v02_data_files(repo_root):
+    """((key, path), ...) of the data files the production layer and the backends read: the uniformity manifest and its
+    policy pin (conformance.MANIFEST, conformance.POLICY_PIN) and every frozen endpoint snapshot
+    (augment.backends.openrouter.SNAPSHOT_DIR), keyed by their path relative to `repo_root`."""
+    from . import conformance as CF
+    from augment.backends.openrouter import SNAPSHOT_DIR
+    root = os.path.realpath(repo_root)
+    paths = [CF.MANIFEST, CF.POLICY_PIN] + sorted(str(p) for p in SNAPSHOT_DIR.iterdir() if p.is_file())
+    return tuple((os.path.relpath(os.path.realpath(p), root).replace(os.sep, '/'), p) for p in paths)
+
+
+def v02_head(paths, declared_commit=None):
+    """The git HEAD of the checkout holding `paths` when every one of them is tracked and unmodified, else None (not a
+    checkout, git missing or failing, a modified or untracked file, or files in more than one checkout). With a
+    declared commit (the 0.2.0 release SHA that T5-1 writes into the configuration), a different HEAD raises, as the
+    0.1 check does; before T5-1 there is none to compare with, and the HEAD is recorded only."""
+    roots = set()
+    for d in sorted({os.path.dirname(p) for p in paths}):
+        try:
+            r = subprocess.run(['git', '-C', d, 'rev-parse', '--show-toplevel'], capture_output=True,
+                               text=True, timeout=20)
+        except Exception:                               # noqa: BLE001  (git missing: unknown)
+            return None
+        if r.returncode != 0:
+            return None
+        roots.add(r.stdout.strip())
+        if len(roots) > 1:
+            return None
+    if not roots:
+        return None
+    top = roots.pop()
+    try:
+        h = subprocess.run(['git', '-C', top, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20)
+        d = subprocess.run(['git', '-C', top, 'status', '--porcelain', '--untracked-files=all', '--'] + list(paths),
+                           capture_output=True, text=True, timeout=60)
+        t = subprocess.run(['git', '-C', top, 'ls-files', '--error-unmatch', '--'] + list(paths), capture_output=True,
+                           text=True, timeout=60)
+    except Exception:                                   # noqa: BLE001
+        return None
+    if h.returncode != 0 or d.returncode != 0 or t.returncode != 0 or d.stdout.strip():
+        return None
+    head = h.stdout.strip() or None
+    if head and declared_commit and not head.startswith(declared_commit):
+        raise RuntimeError(f'the framework checkout {head[:12]} is not the declared commit {declared_commit}')
+    return head
+
+
+def compose_v02(science, repo_root, start_files=(), roots=(), data_files=(), science_files=(), declared_commit=None,
+                version=None):
+    """The 0.2 driver's code identity: its science part (`science`: the driver, the prompts, the configuration, each by
+    SHA-256), the framework version, every module of the import closure (v02_closure) plus `data_files` ((key, path)
+    pairs the code reads: the uniformity manifest, its policy pin, the endpoint snapshots) by SHA-256
+    (`framework_files`), and `harness_head`: v02_head over those files AND `science_files` (the driver, the prompts and
+    the configuration themselves), so a modified driver never yields a verified head. The key keeps the 0.1 name
+    because the decider records `harness_verified` from it. Computed afresh at each call."""
+    sci = dict(science)
+    if set(sci) & {'identity', 'framework_version', 'framework_files', 'harness_head'}:
+        raise RuntimeError(f'the science part uses a reserved key: {sorted(sci)}')
+    files = v02_closure(repo_root, start_files, roots)
+    for key, path in data_files:
+        files[key] = os.path.realpath(path)
+    files = dict(sorted(files.items()))
+    head_paths = list(files.values()) + [os.path.realpath(p) for p in science_files]
+    return dict(sci, identity=V02_SCHEMA, framework_version=version,
+                framework_files={k: _sha_file(p) for k, p in files.items()},
+                harness_head=v02_head(head_paths, declared_commit))
+
+
+def require_verified_v02(code_id, recompute):
+    """Paid 0.2 work: the identity must name a verified checkout (harness_head), and recomputing it now (`recompute()`,
+    the driver's composition) must give the same identity: the science files, the framework files and the HEAD."""
+    if not code_id.get('harness_head'):
+        raise RuntimeError('the framework checkout could not be verified (not a git checkout, or files of the 0.2 '
+                           'identity are modified or untracked); paid runs refuse to start')
+    now = recompute()
+    changed = sorted(k for k in set(now) | set(code_id) if now.get(k) != code_id.get(k))
+    if changed:
+        raise RuntimeError(f'files of the 0.2 execution identity changed since the driver was loaded: {changed}')
