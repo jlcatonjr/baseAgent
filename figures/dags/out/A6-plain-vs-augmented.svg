@@ -34,7 +34,7 @@
 <!-- model -->
 <g id="node1" class="node">
 <title>model</title>
-<g id="a_node1"><a xlink:title="models/zi_traders.py:381">
+<g id="a_node1"><a xlink:title="baseagent/markets/zi_traders.py:378">
 <polygon fill="#e3f3e3" stroke="#3a3a37" points="322.56,-711.86 322.56,-732.14 234.36,-746.48 109.64,-746.48 21.44,-732.14 21.44,-711.86 109.64,-697.52 234.36,-697.52 322.56,-711.86"/>
 <polygon fill="none" stroke="#3a3a37" points="326.55,-708.46 326.55,-735.54 234.69,-750.48 109.31,-750.48 17.45,-735.54 17.45,-708.46 109.31,-693.52 234.69,-693.52 326.55,-708.46"/>
 <text text-anchor="middle" x="172" y="-725.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ZIMarketModel</text>
@@ -45,7 +45,7 @@
 <!-- plain -->
 <g id="node2" class="node">
 <title>plain</title>
-<g id="a_node2"><a xlink:title="models/zi_traders.py:163">
+<g id="a_node2"><a xlink:title="baseagent/markets/zi_traders.py:160">
 <path fill="#e7eef8" stroke="#3a3a37" d="M284,-381C284,-381 216,-381 216,-381 210,-381 204,-375 204,-369 204,-369 204,-357 204,-357 204,-351 210,-345 216,-345 216,-345 284,-345 284,-345 290,-345 296,-351 296,-357 296,-357 296,-369 296,-369 296,-375 290,-381 284,-381"/>
 <text text-anchor="middle" x="250" y="-366.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">ZITrader</text>
 <text text-anchor="middle" x="250" y="-354.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(state + step())</text>
@@ -61,7 +61,7 @@
 <!-- caps -->
 <g id="node3" class="node">
 <title>caps</title>
-<g id="a_node3"><a xlink:title="models/zi_traders.py:390&#45;392">
+<g id="a_node3"><a xlink:title="baseagent/markets/zi_traders.py:387&#45;389">
 <path fill="#cde2fb" stroke="#3a3a37" d="M314.5,-508C314.5,-508 185.5,-508 185.5,-508 179.5,-508 173.5,-502 173.5,-496 173.5,-496 173.5,-484 173.5,-484 173.5,-478 179.5,-472 185.5,-472 185.5,-472 314.5,-472 314.5,-472 320.5,-472 326.5,-478 326.5,-484 326.5,-484 326.5,-496 326.5,-496 326.5,-502 320.5,-508 314.5,-508"/>
 <text text-anchor="middle" x="250" y="-493.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Endowment: market handle</text>
 <text text-anchor="middle" x="250" y="-481.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">+ private RNG stream</text>
@@ -77,7 +77,7 @@
 <!-- access -->
 <g id="node5" class="node">
 <title>access</title>
-<g id="a_node5"><a xlink:title="models/zi_traders.py:395">
+<g id="a_node5"><a xlink:title="baseagent/markets/zi_traders.py:392">
 <path fill="#cde2fb" stroke="#3a3a37" d="M522.5,-435C522.5,-435 363.5,-435 363.5,-435 357.5,-435 351.5,-429 351.5,-423 351.5,-423 351.5,-411 351.5,-411 351.5,-405 357.5,-399 363.5,-399 363.5,-399 522.5,-399 522.5,-399 528.5,-399 534.5,-405 534.5,-411 534.5,-411 534.5,-423 534.5,-423 534.5,-429 528.5,-435 522.5,-435"/>
 <text text-anchor="middle" x="443" y="-414.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">+ ModelAccess in the endowment</text>
 </a>
@@ -93,7 +93,7 @@
 <!-- llmt -->
 <g id="node4" class="node">
 <title>llmt</title>
-<g id="a_node4"><a xlink:title="models/zi_traders.py:232">
+<g id="a_node4"><a xlink:title="baseagent/markets/zi_traders.py:229">
 <path fill="#e7eef8" stroke="#3a3a37" d="M494,-299C494,-299 392,-299 392,-299 386,-299 380,-293 380,-287 380,-287 380,-275 380,-275 380,-269 386,-263 392,-263 392,-263 494,-263 494,-263 500,-263 506,-269 506,-275 506,-275 506,-287 506,-287 506,-293 500,-299 494,-299"/>
 <text text-anchor="middle" x="443" y="-284.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">LLMTrader</text>
 <text text-anchor="middle" x="443" y="-272.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(the same base class)</text>
@@ -116,7 +116,7 @@
 <!-- req -->
 <g id="node6" class="node">
 <title>req</title>
-<g id="a_node6"><a xlink:title="models/zi_traders.py:276">
+<g id="a_node6"><a xlink:title="baseagent/markets/zi_traders.py:273">
 <path fill="#ffffff" stroke="#3a3a37" d="M537,-226C537,-226 363,-226 363,-226 357,-226 351,-220 351,-214 351,-214 351,-202 351,-202 351,-196 357,-190 363,-190 363,-190 537,-190 537,-190 543,-190 549,-196 549,-202 549,-202 549,-214 549,-214 549,-220 543,-226 537,-226"/>
 <text text-anchor="middle" x="450" y="-211.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">request_value over the no&#45;loss range</text>
 <text text-anchor="middle" x="450" y="-199.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(fails closed to the ZI draw)</text>

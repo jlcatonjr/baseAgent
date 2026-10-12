@@ -309,7 +309,7 @@
    "figures/dags/extract/calltrace.py",
    "models/axtell_firms.py"
   ],
-  "inputs_sha256": "2076676071b57f591483fe3f274284ef15b0723c534b08dabd732c4a06b7bc87",
+  "inputs_sha256": "db72b18f3fee2c6f5c8dde1fa4f26819c46d94fd61d69bfe6fbf09f1316b58f4",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",

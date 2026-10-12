@@ -1,6 +1,6 @@
 """`ObservedMarket`: the harness CDA order book plus a quote lifecycle and public shout events.
 
-`ObservedMarket` subclasses `models.zi_traders.Market` (imported, not edited) and changes no matching rule:
+`ObservedMarket` subclasses `baseagent.markets.zi_traders.Market` (imported, not edited) and changes no matching rule:
 every submission goes through `Market.submit_bid` / `Market.submit_ask` unchanged, so draws, fills and
 transaction prices are exactly the harness's. On top of that it keeps two model-side records and one public one.
 
@@ -25,14 +25,11 @@ POLA: the market is the model's authority-bearing object; agents reach it only t
 """
 from __future__ import annotations
 
-import pathlib
-import sys
 from dataclasses import dataclass
 from typing import Callable
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
-from models.zi_traders import Market  # noqa: E402  (reused, unmodified)
+from ..zi_traders import Market  # noqa: E402  (reused, unmodified)
 
 #: Public outcomes (P4 plan §2).
 OUTCOMES = ("accepted", "standing", "displaced", "rejected")

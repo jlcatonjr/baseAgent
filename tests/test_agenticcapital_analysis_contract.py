@@ -27,7 +27,7 @@ from augment.manager import CapabilityManager                           # noqa: 
 from experiments.agenticcapital_production import decider as DC        # noqa: E402
 import test_openrouter_backend as OB                                    # noqa: E402  (its scripted Jev backend)
 
-RUNNER = ROOT / 'experiments' / 'agenticcapital_production' / 'llm_runner.py'
+RUNNER = ROOT / 'baseagent' / 'production' / 'llm_runner.py'
 
 
 def test_the_decider_writes_jevs_draw_and_distribution_into_the_journals_recv_record(monkeypatch):

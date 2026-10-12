@@ -1,11 +1,11 @@
 # Tutorial: a ZI-versus-LLM double-auction study on baseAgent
 
-Status: 2026-10-12, for baseAgent 0.1 (Route A) and the 0.2 work in progress (Route B). Integration plan item T1-5.
+Status: 2026-10-12, for baseAgent 0.1 (Route A) and 0.2.0.dev0 (Route B; names updated by plan item T2-8). Integration plan item T1-5.
 It follows the pathway in the integration review of 2026-10-12, and it will be revised at the 0.2.0 release.
 
 This tutorial has two routes:
 - **Route A** reproduces AgenticCapital's Experiment 1 at the code that made its record.
-- **Route B** starts a new double-auction study on baseAgent's reusable market, `models/cda`.
+- **Route B** starts a new double-auction study on baseAgent's reusable market, `baseagent.markets.cda`.
 
 Both need Python 3.11 or later, git, and access to this repository (it is private). Route A's pipeline tests and
 analysis also need scipy. No route below makes a model call, and none needs an API key.
@@ -84,15 +84,17 @@ python3 experiments/harness/exp1_replay_oracle.py --workdir /tmp/exp1-oracle --a
   (README, Parts B to D). Until John and Kevin release the results, LLM-arm records are not part of this tutorial.
 - Running Experiment 1 on baseAgent 0.2 is integration plan item T3-1. Its final runs move to 0.2.0 (T5-1).
 
-## Route B: a new double-auction study on `models/cda`
+## Route B: a new double-auction study on `baseagent.markets.cda`
 
-`models/cda` is baseAgent's reusable double auction. It provides a market, three institutions (`harness`,
+`baseagent.markets.cda` is baseAgent's reusable double auction (before 0.2 it was `models/cda`, a path
+that still works from a checkout as an alias). It provides a market, three institutions (`harness`,
 `kevin_cda` and `call`), the strategies ZI-C, ZI-U, TAKE, ZIP and GD, information treatments granted as
-capabilities, and an opt-in LLM tier. Run it from the repository root:
+capabilities, and an opt-in LLM tier. It uses only names `STABILITY.md` documents. Run it from the repository root
+(or anywhere, with baseAgent installed by `pip install -e .`):
 
 ```bash
 python3 - <<'PY'
-from models.cda.model import CDAMarketModel
+from baseagent.markets.cda import CDAMarketModel
 
 for strategy in ("ZI-C", "ZIP"):
     m = CDAMarketModel(institution="kevin_cda", strategies=strategy, seed=1)
@@ -102,17 +104,18 @@ PY
 ```
 
 `strategies` takes one name for every trader, or one name per trader in population order (buyers first). The
-constructor's docstring (`models/cda/model.py`) lists every parameter: the schedule, grid, turns, quiescence, the
+constructor's docstring (`baseagent/markets/cda/model.py`) lists every parameter: the schedule, grid, turns, quiescence, the
 capacity `Q`, the information treatment and the LLM tier.
 
-**Caveat: `models/cda` is not yet Experiment 1's market.** It was ported from Kevin Vallier's v8 code and checked
-against v8, while Experiment 1 runs v15. Integration plan items T2-1 to T2-3 bring it to the written v15
-specification (T1-6), and T2-10 checks it against Experiment 1's control record with the replay oracle. Until then, a
-study that needs Experiment 1's exact market should follow Route A.
+**Caveat: the market's v15 conformance.** Since plan items T2-1 to T2-3, `baseagent.markets.cda.v15.run` produces
+Experiment 1's v15 event stream (`docs/specs/cda-v15.spec.md`): the test suite reproduces all 132 saved control streams,
+and `experiments/harness/cda_v15_conformance.py` checks control runs at draw level. The full check against the record
+with the replay oracle is plan item T2-10; until it reports, a study that needs Experiment 1's exact record should
+follow Route A.
 
 **Adding LLM traders.** The LLM tier is off by default, and it fails closed: `llm_agents` without an injected backend
-is refused. For tests, inject a scripted backend; for real calls, use a sealed backend built from a frozen model
-profile. `augment/README.md` describes the decision protocol, including the choice between substituting a default
+is refused. For tests, inject `augment.sealed.ScriptedBackend`; for real calls, follow the sealed-backend recipe in
+`augment.sealed` (`freeze_profile`, `sealed_backend`, `check_manifest`, `assert_session`). `augment/README.md` describes the decision protocol, including the choice between substituting a default
 for an unusable reply and recording a no-quote, and the two places a model-access handle can be held.
 
 **Making it reproducible.**

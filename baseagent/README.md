@@ -36,6 +36,12 @@ whole world) and each reproducing its textbook emergent result:
 | **Sugarscape** (`sugarscape.py`, rules G+M) | population 400 → carrying capacity 235; wealth Gini 0.363 |
 | **Zero-intelligence traders** (`zi_traders.py`, Gode–Sunder ZI-C) | allocative efficiency 0.95; prices converge to CE = 105 |
 
+**Packaged in 0.2 (plan item T2-8).** The ZI-traders market and the reusable double auction are part of the package as
+`baseagent.markets.zi_traders` and `baseagent.markets.cda`, and Experiment 1's production layer as
+`baseagent.production`. Their old checkout paths (`models/zi_traders.py`, `models/cda/`,
+`experiments/agenticcapital_production/`) are aliases of the same modules (`baseagent/_alias.py`); `models/` keeps no
+`__init__.py` (PEP 420; `STABILITY.md`).
+
 ## Honest ceiling (doc 01 §2 / §8)
 
 In Python, plain-agent POLA is **discipline + trust, not a runtime boundary**: a hostile agent could

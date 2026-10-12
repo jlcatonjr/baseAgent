@@ -28,7 +28,11 @@ HARNESS_FILES = ('models/zi_traders.py', 'augment/llm_choice.py', 'augment/manag
                  'augment/backends/uniformity.py', 'augment/backends/uniformity_manifest.py',
                  'experiments/harness/llm_uniformity.json', 'experiments/harness/uniformity_policy_pin.py')
 HARNESS_DIRS = ('augment/backends/snapshots',)   # the frozen endpoint snapshots the backends check profiles against
-PRODUCTION_DIR = 'experiments/agenticcapital_production'   # this package, inside the pinned harness checkout
+PRODUCTION_DIR = 'baseagent/production'   # this package, inside the pinned harness checkout (T2-8: moved)
+# T2-8: the market and this package moved into the installed package; their pre-0.2 paths are alias shims
+# (baseagent/_alias.py). A driver that imports through a shim reads the shim, the alias mechanism and the moved market.
+HARNESS_FILES += ('baseagent/markets/zi_traders.py', 'baseagent/_alias.py',
+                  'experiments/agenticcapital_production/__init__.py')
 PARTS = {'science': ('ac_sim', 'prompts', 'config', 'sim_modules'),
          'production': ('production_files',),
          'harness': ('harness_commit', 'harness_head', 'harness_files')}

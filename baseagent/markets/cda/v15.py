@@ -1,4 +1,4 @@
-"""`models.cda.v15`: Experiment 1's v15 market on `CDAMarketModel` (plan items T2-1 to T2-3; decision D14).
+"""`baseagent.markets.cda.v15`: Experiment 1's v15 market on `CDAMarketModel` (plan items T2-1 to T2-3; decision D14).
 
 `run(world, arm, Q, seed, grid_step=5)` builds `CDAMarketModel(institution="kevin_cda")` with the v15 parameters
 (docs/specs/cda-v15.spec.md §2) and returns its event stream (§8). The stream's `start` event carries `code=None`; the
@@ -12,8 +12,8 @@ from __future__ import annotations
 import hashlib
 import json
 
-from models.cda.model import CDAMarketModel
-from models.cda.strategies import ZIP_PUBLISHED
+from .model import CDAMarketModel
+from .strategies import ZIP_PUBLISHED
 
 PERIODS, TURNS, QUIESCENCE, GRID_LOW, INITIAL_WEALTH = 5, 20, 8, 10, 100
 WORLDS = {

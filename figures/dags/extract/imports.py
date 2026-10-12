@@ -23,23 +23,28 @@ PACKAGES = [  # (package id, label, glob, module-name prefix)
     ("baseagent.checks", "baseagent.checks", "baseagent/checks/*.py", "baseagent.checks"),
     ("augment", "augment", "augment/*.py", "augment"),
     ("augment.backends", "augment.backends", "augment/backends/*.py", "augment.backends"),
-    ("models.zi_traders", "models/zi_traders", "models/zi_traders.py", "models"),
-    ("models.cda", "models/cda", "models/cda/*.py", "models.cda"),
+    ("baseagent.markets", "baseagent.markets\n(zi_traders)", "baseagent/markets/*.py", "baseagent.markets"),
+    ("baseagent.markets.cda", "baseagent.markets.cda", "baseagent/markets/cda/*.py", "baseagent.markets.cda"),
     ("models.schelling", "models/schelling", "models/schelling.py", "models"),
     ("models.sugarscape", "models/sugarscape (4 files)", "models/sugarscape*.py", "models"),
     ("models.axtell_firms", "models/axtell_firms", "models/axtell_firms.py", "models"),
     ("models.ask_entry", "models/ask_entry", "models/ask_entry.py", "models"),
     ("serve", "serve", "serve/*.py", "serve"),
     ("experiments.harness", "experiments/harness", "experiments/harness/*.py", "experiments.harness"),
-    ("experiments.agenticcapital_production", "production layer\n(experiments/agenticcapital_production)", "experiments/agenticcapital_production/*.py", "experiments.agenticcapital_production"),
+    ("baseagent.production", "production layer\n(baseagent.production)", "baseagent/production/*.py", "baseagent.production"),
     ("experiments.battery", "experiments/battery (py)", "experiments/battery/*.py", "experiments.battery"),
     ("experiments.dga", "experiments/dga_experiments", "experiments/dga_experiments.py", "experiments"),
     ("experiment1.sim", "Experiment 1 sim", "Projects/AgenticCapital/experiment1/sim/*.py", "experiment1.sim"),
     ("experiment1.analysis", "Experiment 1 analysis", "Projects/AgenticCapital/experiment1/analysis/*.py", "experiment1.analysis"),
 ]
 CLUSTER = {"baseagent": "core", "baseagent.checks": "checks", "augment": "augment", "augment.backends": "augment",
-           "serve": "serving", "experiments.harness": "harness", "experiments.agenticcapital_production": "hosted",
+           "serve": "serving", "experiments.harness": "harness", "baseagent.production": "hosted",
            "experiments.battery": "harness", "experiments.dga": "harness", "experiment1.sim": "exp1", "experiment1.analysis": "exp1"}
+
+
+# T2-8: pre-0.2 import paths that resolve (as aliases) to the packaged modules
+ALIASES = {"models.zi_traders": "baseagent.markets.zi_traders", "models.cda": "baseagent.markets.cda",
+           "experiments.agenticcapital_production": "baseagent.production"}
 
 
 # Declared layers, top to bottom. An import must point downward (importer above imported) or stay within a layer.
@@ -47,7 +52,7 @@ LAYER_ORDER = ["exp1", "harness", "serving", "hosted", "checks", "models", "augm
 
 
 def layer_of(pid):
-    return CLUSTER.get(pid, "models" if pid.startswith("models") else None)
+    return CLUSTER.get(pid, "models" if pid.startswith(("models", "baseagent.markets")) else None)
 
 
 def modname(path: pathlib.Path) -> str:
@@ -76,6 +81,9 @@ def resolve(target: str, importer: str, mods: dict, level: int) -> str | None:
         pkg = base[:-1] if not (REPO / "/".join(base) / "__init__.py").exists() else base
         pkg = pkg[: len(pkg) - (level - 1)]
         target = ".".join(pkg + ([target] if target else []))
+    for old, new in ALIASES.items():          # T2-8: the old checkout paths are aliases of the packaged modules
+        if target == old or target.startswith(old + "."):
+            target = new + target[len(old):]
     cands = [target]
     # Experiment 1's modules import their siblings by bare name (its own sys.path inserts)
     if importer.startswith("experiment1.") and "." not in target:

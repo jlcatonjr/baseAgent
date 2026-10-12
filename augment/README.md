@@ -111,13 +111,27 @@ describe. Both are supported patterns. The integration review of 2026-10-12 list
   as a **no-quote**, with one of three reasons: `empty`, `out_of_range` or `unparseable`.
 - **Why.** Substituting the ZI default would mix zero-intelligence behaviour into the LLM treatment and hide how often
   the model failed. The no-quote outcome and its reason both go into the run's event stream.
-- **Descriptive labels.** `experiments/agenticcapital_production/failure_labels.py` adds labels to the unusable replies.
+- **Descriptive labels.** `baseagent/production/failure_labels.py` (before 0.2: `experiments/agenticcapital_production/`) adds labels to the unusable replies.
   It never decides usability: the base reason is always `classify_reply`'s.
 - **Choosing a mode.** A new study that compares LLM agents with a baseline should decide the mode explicitly. Choose
   substitution when every opportunity must produce a legal action, and no-substitution when the failure rate is part of
   what is measured.
 - **In 0.2,** integration plan item T2-6 adds no-substitution to `llm_choice` as a named option.
   `augment/llm_choice.py` is in Experiment 1's pinned set, so its docstring changes only on 0.2.
+
+## The 0.2 public surface of this package (plan item T2-8)
+
+`STABILITY.md` lists the names; each module's docstring is its contract.
+
+- **The decision protocol** is in `augment.__all__`: `request_choice` (with `on_unusable=SUBSTITUTE`, the default, or
+  `NO_QUOTE`), `request_value`, `classify_reply`, the strict parsers and `Choice`.
+- **The sealed-backend recipe**, `augment.sealed`: freeze the profile (`freeze_profile`, `profile_sha256`), build the
+  sealed backend (`sealed_backend`), check the uniformity manifest once (`check_manifest`), assert each session
+  (`assert_session`), then hand the backend to one `CapabilityManager` and grant each LLM agent its `ModelAccess`.
+  `ScriptedBackend` is the test backend (no network, no key). The backends themselves stay not covered.
+- **The gateway client**, `augment.gateway_client`: the client side of the shared gateway's protocol v1
+  (`docs/specs/gateway-client-protocol.md`; a Unix-domain socket, decision D25). It holds a session handle only. The
+  gateway is plan item T4-9.
 
 ## Run
 

@@ -37,12 +37,9 @@ Declared deviations from the published strategies (inherited from Kevin's design
 from __future__ import annotations
 
 import math
-import pathlib
-import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
-from models.zi_traders import ZITrader  # noqa: E402  (reused, unmodified)
+from ..zi_traders import ZITrader  # noqa: E402  (reused, unmodified)
 
 STRATEGY_NAMES = ("ZI-C", "ZI-U", "TAKE", "ZIP", "GD")
 
@@ -63,7 +60,7 @@ def grid_menu(lo, hi, low: int, step: int) -> list[int]:
 # ---------------------------------------------------------------------------------------------
 def settle(trader, price) -> None:
     """Book one unit for any harness-derived trader (`CDATrader`, the harness `ZITrader`, `LLMTrader` or a subclass
-    such as P3's informed trader). The single place in `models/cda` that reaches `ZITrader._settle`; the model never
+    such as P3's informed trader). The single place in `baseagent.markets.cda` that reaches `ZITrader._settle`; the model never
     calls the private method itself."""
     trader._settle(price)
 

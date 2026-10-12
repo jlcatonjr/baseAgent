@@ -551,7 +551,7 @@ def test_offline_wheel_contents(tmp_path):
     for f in ("pyproject.toml", "README.md", "LICENSE", "NOTICE"):
         shutil.copy(REPO / f, src / f)
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
-    for d in ("baseagent", "augment", "models", "serve"):          # models/serve copied to prove they are excluded
+    for d in ("baseagent", "augment", "models", "serve", "experiments"):   # models/serve/experiments: proved excluded
         shutil.copytree(REPO / d, src / d, ignore=ignore)
     out = tmp_path / "wheel"
     r = subprocess.run([sys.executable, "-m", "pip", "wheel", str(src), "--no-deps", "--no-build-isolation",
@@ -565,6 +565,16 @@ def test_offline_wheel_contents(tmp_path):
     assert snaps and all(f"augment/backends/snapshots/{s}" in names for s in snaps)
     tops = {n.split("/")[0] for n in names if not n.split("/")[0].endswith(".dist-info")}
     assert tops == {"baseagent", "augment"}
+    # T2-8: the 0.2 surfaces are in the wheel; the old paths' alias shims and `serve` are not
+    for mod in ("baseagent/_alias.py", "baseagent/markets/__init__.py", "baseagent/markets/zi_traders.py",
+                "baseagent/production/__init__.py", "augment/sealed.py", "augment/gateway_client.py"):
+        assert mod in names, mod
+    for sub in ("capabilities", "exp1_prompt", "information", "institutions", "market", "model", "strategies", "v15"):
+        assert f"baseagent/markets/cda/{sub}.py" in names, sub
+    for sub in ("calllog", "conformance", "decider", "failure_labels", "identity", "journal", "llm_runner", "plans",
+                "service"):
+        assert f"baseagent/production/{sub}.py" in names, sub
+    assert not any(n.startswith(("serve/", "models/", "experiments/")) or "/serve/" in n for n in names)
     meta = zipfile.ZipFile(whl).read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
     assert "Classifier: Private :: Do Not Upload" in meta and "Version: 0.2.0.dev0" in meta
     requires = [ln for ln in meta.splitlines() if ln.startswith("Requires-Dist:")]

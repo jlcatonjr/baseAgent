@@ -2,19 +2,19 @@ digraph "M-ZI-period" {
   graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-ZI-period · One trading period of the ZI market, as baseAgent runs it (curated)\nWhat happens, in order, in ZIMarketModel.run_period? Arrow = then." newrank=true compound=true];
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
-  subgraph "cluster_model" { label="Model (models/zi_traders.py)" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "reset" [label="reset the book and every trader" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:424"];
-    "order" [label="each tick: RandomActivation steps\nevery trader in a fresh random order" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:430"];
-    "match" [label="crosses? Market executes at the standing\nprice and clears the book; else the order may stand" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:115"];
-    "stop" [label="after the tick: stop once 8+ ticks without a trade\nend with an empty book, or at max_ticks (200)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:439"];
+  subgraph "cluster_model" { label="Model (baseagent/markets/zi_traders.py)" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "reset" [label="reset the book and every trader" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:421"];
+    "order" [label="each tick: RandomActivation steps\nevery trader in a fresh random order" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:427"];
+    "match" [label="crosses? Market executes at the standing\nprice and clears the book; else the order may stand" shape=box3d style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:112"];
+    "stop" [label="after the tick: stop once 8+ ticks without a trade\nend with an empty book, or at max_ticks (200)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:436"];
   }
   subgraph "cluster_agent" { label="Each trader's step(), via its capabilities" style="rounded,filled" fillcolor="#e7eef8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "active" [label="active? (holds an untraded unit)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:191"];
-    "fill" [label="my_fill(): filled while standing?" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:197"];
-    "settle" [label="settle own surplus (passive side)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:199"];
-    "draw" [label="draw a price in the no-loss range\nfrom cap('rng')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:209"];
-    "post" [label="post_bid / post_ask via cap('market')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:210"];
-    "settle2" [label="settle own surplus (crossing side)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:217"];
+    "active" [label="active? (holds an untraded unit)" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:188"];
+    "fill" [label="my_fill(): filled while standing?" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:194"];
+    "settle" [label="settle own surplus (passive side)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:196"];
+    "draw" [label="draw a price in the no-loss range\nfrom cap('rng')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:206"];
+    "post" [label="post_bid / post_ask via cap('market')" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:207"];
+    "settle2" [label="settle own surplus (crossing side)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:214"];
   }
   "reset" -> "order" [style=solid color="#0b0b0b" arrowhead=normal];
   "order" -> "active" [style=solid color="#0b0b0b" arrowhead=normal];

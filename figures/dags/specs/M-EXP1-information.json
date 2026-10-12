@@ -31,8 +31,8 @@
    "kind": "data",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "181",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "178",
      "expect": "self.valuation = valuation"
     }
    ],

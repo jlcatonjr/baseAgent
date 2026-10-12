@@ -51,6 +51,17 @@
   {
    "evidence": [
     {
+     "lines": "25",
+     "path": "augment/__init__.py"
+    }
+   ],
+   "from": "augment",
+   "rel": "imports",
+   "to": "augment.llm_choice"
+  },
+  {
+   "evidence": [
+    {
      "lines": "9",
      "path": "augment/__init__.py"
     }
@@ -183,6 +194,17 @@
   {
    "evidence": [
     {
+     "lines": "36",
+     "path": "augment/gateway_client.py"
+    }
+   ],
+   "from": "augment.gateway_client",
+   "rel": "imports",
+   "to": "augment.manager"
+  },
+  {
+   "evidence": [
+    {
      "lines": "51",
      "path": "augment/harness.py"
     }
@@ -278,6 +300,39 @@
    "from": "augment.manager",
    "rel": "imports",
    "to": "baseagent.capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "41",
+     "path": "augment/sealed.py"
+    }
+   ],
+   "from": "augment.sealed",
+   "rel": "imports",
+   "to": "augment.backends.openrouter"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "43",
+     "path": "augment/sealed.py"
+    }
+   ],
+   "from": "augment.sealed",
+   "rel": "imports",
+   "to": "augment.backends.reply"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "42",
+     "path": "augment/sealed.py"
+    }
+   ],
+   "from": "augment.sealed",
+   "rel": "imports",
+   "to": "augment.backends.uniformity_manifest"
   },
   {
    "evidence": [
@@ -753,6 +808,17 @@
    "cluster": "augment",
    "evidence": [
     {
+     "path": "augment/gateway_client.py"
+    }
+   ],
+   "id": "augment.gateway_client",
+   "kind": "module",
+   "label": "augment.gateway_client"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
      "path": "augment/harness.py"
     }
    ],
@@ -808,6 +874,17 @@
    "cluster": "augment",
    "evidence": [
     {
+     "path": "augment/sealed.py"
+    }
+   ],
+   "id": "augment.sealed",
+   "kind": "module",
+   "label": "augment.sealed"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
      "path": "augment/validity.py"
     }
    ],
@@ -825,6 +902,17 @@
    "id": "baseagent",
    "kind": "module",
    "label": "baseagent"
+  },
+  {
+   "cluster": "baseagent",
+   "evidence": [
+    {
+     "path": "baseagent/_alias.py"
+    }
+   ],
+   "id": "baseagent._alias",
+   "kind": "module",
+   "label": "baseagent._alias"
   },
   {
    "cluster": "baseagent",
@@ -1024,13 +1112,16 @@
    "augment/backends/uniformity_manifest.py",
    "augment/caveat.py",
    "augment/example.py",
+   "augment/gateway_client.py",
    "augment/harness.py",
    "augment/live_goose.py",
    "augment/llm_choice.py",
    "augment/llm_params.py",
    "augment/manager.py",
+   "augment/sealed.py",
    "augment/validity.py",
    "baseagent/__init__.py",
+   "baseagent/_alias.py",
    "baseagent/_version.py",
    "baseagent/agent.py",
    "baseagent/capability.py",
@@ -1050,7 +1141,7 @@
    "figures/dags/extract/_common.py",
    "figures/dags/extract/imports.py"
   ],
-  "inputs_sha256": "625117f037f775947159849ef833c25a9b32d1b07e12cad98de5528f7029929b",
+  "inputs_sha256": "6e7cbf60abd941464a3ef944a3e484a34d008b0d80eb03f4a29652b21b71b86c",
   "kind": "extracted"
  },
  "question": "Inside the framework core, which modules import which? Arrow = importer \u2192 imported; dotted = only inside functions.",

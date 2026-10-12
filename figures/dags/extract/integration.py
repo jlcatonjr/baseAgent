@@ -12,7 +12,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from _common import REPO, write_spec  # noqa: E402
+from _common import REPO, relocate, write_spec  # noqa: E402
 
 MATRIX = REPO / "Projects/AgenticCapital/integration/baseagent-integration-review-2026-10-12/data/integration-matrix.json"
 AC = "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
@@ -31,6 +31,12 @@ LAYER = {"Core": "core", "Institution": "inst", "Augmentation": "augment", "Host
          "Validity": "augment", "Confinement": "else", "Sibling": "else", "Formal": "else"}
 
 
+def _moved(e):
+    """A matrix citation, relocated past plan item T2-8's move (the matrix is a dated record and keeps its paths)."""
+    path, lines = relocate(e["path"], e.get("lines"))
+    return dict(e, path=path, **({"lines": lines} if lines else {}))
+
+
 def main():
     rows = json.loads(MATRIX.read_text())["rows"]
     nodes = [{"id": k, "label": lab, "kind": "experiment", "cluster": "exp1", "evidence": [ev]} for k, (lab, ev) in PARTS.items()]
@@ -45,14 +51,14 @@ def main():
                 cur = (cur + " " + w) if cur else w
         lines_.append(cur)
         short = "\n".join(lines_)
-        e0 = r["evidence"][0]
+        e0 = _moved(r["evidence"][0])
         nodes.append({"id": r["id"], "label": f"{r['id']}\n{short}", "kind": "unused" if r["depth"] == 0 else "class",
                       "cluster": LAYER[r["layer"]], "status": STATUS[r["depth"]],
                       "evidence": [{"path": e0["path"], **({"lines": e0["lines"]} if e0.get("lines") else {})}]})
         if r["depth"] != 0 and r["id"] in PART:
             rel = "verifies" if r["id"] == "C-18" else REL[r["depth"]]
-            site = next((x for x in r["evidence"] if x["path"].startswith("Projects/AgenticCapital/experiment1") or
-                         x["path"].startswith("experiments/agenticcapital_production")), r["evidence"][0])
+            site = next((_moved(x) for x in r["evidence"] if x["path"].startswith("Projects/AgenticCapital/experiment1") or
+                         x["path"].startswith(("baseagent/production", "experiments/agenticcapital_production"))), e0)
             edges.append({"from": PART[r["id"]], "to": r["id"], "rel": rel,
                           "color": {3: "#256abf", 2: "#5598e7", -1: "#7a3e9d"}.get(r["depth"], "#b42323"),
                           "penwidth": {3: 2.2, 2: 1.4}.get(r["depth"], 1.2),

@@ -27,8 +27,12 @@ def main():
         imported = {}
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.module:
+                module = node.module
+                if node.level:                   # a relative import (the packaged market, T2-8): make it absolute
+                    pkg = m.split(".") if p.name == "__init__.py" else m.split(".")[:-1]
+                    module = ".".join(pkg[:len(pkg) - (node.level - 1)] + [node.module])
                 for a in node.names:
-                    imported[a.asname or a.name] = (node.module, a.name)
+                    imported[a.asname or a.name] = (module, a.name)
             elif isinstance(node, ast.Import):
                 for a in node.names:
                     imported[a.asname or a.name.split(".")[0]] = (a.name, None)

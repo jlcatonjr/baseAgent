@@ -53,7 +53,7 @@
     }
    ],
    "from": "augment",
-   "label": "3",
+   "label": "6",
    "rel": "imports",
    "to": "augment.backends"
   },
@@ -96,6 +96,90 @@
   {
    "evidence": [
     {
+     "lines": "267",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "from": "baseagent.markets",
+   "label": "6",
+   "rel": "imports_deferred",
+   "to": "augment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "46",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "from": "baseagent.markets",
+   "label": "4",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "493",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda",
+   "label": "3",
+   "rel": "imports_deferred",
+   "to": "augment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "15",
+     "path": "baseagent/markets/cda/capabilities.py"
+    }
+   ],
+   "from": "baseagent.markets.cda",
+   "label": "6",
+   "rel": "imports",
+   "to": "baseagent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "68",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda",
+   "label": "4",
+   "rel": "imports",
+   "to": "baseagent.markets"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "46",
+     "path": "baseagent/production/failure_labels.py"
+    }
+   ],
+   "from": "baseagent.production",
+   "label": "4",
+   "rel": "imports",
+   "to": "augment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "29",
+     "path": "baseagent/production/conformance.py"
+    }
+   ],
+   "from": "baseagent.production",
+   "label": "10",
+   "rel": "imports",
+   "to": "augment.backends"
+  },
+  {
+   "evidence": [
+    {
      "lines": "49",
      "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py"
     }
@@ -103,7 +187,7 @@
    "from": "experiment1.analysis",
    "label": "2",
    "rel": "imports",
-   "to": "experiments.agenticcapital_production"
+   "to": "baseagent.production"
   },
   {
    "evidence": [
@@ -120,18 +204,6 @@
   {
    "evidence": [
     {
-     "lines": "60",
-     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
-    }
-   ],
-   "from": "experiment1.sim",
-   "label": "5",
-   "rel": "imports",
-   "to": "experiments.agenticcapital_production"
-  },
-  {
-   "evidence": [
-    {
      "lines": "57",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
     }
@@ -139,31 +211,19 @@
    "from": "experiment1.sim",
    "label": "1",
    "rel": "imports",
-   "to": "models.zi_traders"
+   "to": "baseagent.markets"
   },
   {
    "evidence": [
     {
-     "lines": "46",
-     "path": "experiments/agenticcapital_production/failure_labels.py"
+     "lines": "60",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
     }
    ],
-   "from": "experiments.agenticcapital_production",
-   "label": "4",
+   "from": "experiment1.sim",
+   "label": "5",
    "rel": "imports",
-   "to": "augment"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "29",
-     "path": "experiments/agenticcapital_production/conformance.py"
-    }
-   ],
-   "from": "experiments.agenticcapital_production",
-   "label": "10",
-   "rel": "imports",
-   "to": "augment.backends"
+   "to": "baseagent.production"
   },
   {
    "evidence": [
@@ -176,6 +236,18 @@
    "label": "2",
    "rel": "imports",
    "to": "augment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "295",
+     "path": "experiments/battery/run_inloop.py"
+    }
+   ],
+   "from": "experiments.battery",
+   "label": "1",
+   "rel": "imports_deferred",
+   "to": "baseagent.markets"
   },
   {
    "evidence": [
@@ -212,18 +284,6 @@
    "label": "3",
    "rel": "imports_deferred",
    "to": "models.sugarscape"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "295",
-     "path": "experiments/battery/run_inloop.py"
-    }
-   ],
-   "from": "experiments.battery",
-   "label": "1",
-   "rel": "imports_deferred",
-   "to": "models.zi_traders"
   },
   {
    "evidence": [
@@ -276,6 +336,30 @@
   {
    "evidence": [
     {
+     "lines": "112",
+     "path": "experiments/harness/provenance.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "1",
+   "rel": "imports_deferred",
+   "to": "baseagent.markets"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "32",
+     "path": "experiments/harness/wasm_cda_draw_parity.py"
+    }
+   ],
+   "from": "experiments.harness",
+   "label": "4",
+   "rel": "imports",
+   "to": "baseagent.markets.cda"
+  },
+  {
+   "evidence": [
+    {
      "lines": "17",
      "path": "experiments/harness/a12_compat_driver.py"
     }
@@ -283,7 +367,7 @@
    "from": "experiments.harness",
    "label": "7",
    "rel": "imports",
-   "to": "experiments.agenticcapital_production"
+   "to": "baseagent.production"
   },
   {
    "evidence": [
@@ -296,18 +380,6 @@
    "label": "1",
    "rel": "imports_deferred",
    "to": "models.axtell_firms"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "32",
-     "path": "experiments/harness/wasm_cda_draw_parity.py"
-    }
-   ],
-   "from": "experiments.harness",
-   "label": "4",
-   "rel": "imports",
-   "to": "models.cda"
   },
   {
    "evidence": [
@@ -336,18 +408,6 @@
   {
    "evidence": [
     {
-     "lines": "112",
-     "path": "experiments/harness/provenance.py"
-    }
-   ],
-   "from": "experiments.harness",
-   "label": "1",
-   "rel": "imports_deferred",
-   "to": "models.zi_traders"
-  },
-  {
-   "evidence": [
-    {
      "lines": "59",
      "path": "models/ask_entry.py"
     }
@@ -356,6 +416,18 @@
    "label": "1",
    "rel": "imports",
    "to": "augment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "90",
+     "path": "models/ask_entry.py"
+    }
+   ],
+   "from": "models.ask_entry",
+   "label": "2",
+   "rel": "imports_deferred",
+   "to": "baseagent.markets"
   },
   {
    "evidence": [
@@ -384,18 +456,6 @@
   {
    "evidence": [
     {
-     "lines": "90",
-     "path": "models/ask_entry.py"
-    }
-   ],
-   "from": "models.ask_entry",
-   "label": "2",
-   "rel": "imports_deferred",
-   "to": "models.zi_traders"
-  },
-  {
-   "evidence": [
-    {
      "lines": "355",
      "path": "models/axtell_firms.py"
     }
@@ -416,42 +476,6 @@
    "label": "5",
    "rel": "imports",
    "to": "baseagent"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "496",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda",
-   "label": "3",
-   "rel": "imports_deferred",
-   "to": "augment"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "18",
-     "path": "models/cda/capabilities.py"
-    }
-   ],
-   "from": "models.cda",
-   "label": "6",
-   "rel": "imports",
-   "to": "baseagent"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "71",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda",
-   "label": "4",
-   "rel": "imports",
-   "to": "models.zi_traders"
   },
   {
    "evidence": [
@@ -516,30 +540,6 @@
   {
    "evidence": [
     {
-     "lines": "270",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "from": "models.zi_traders",
-   "label": "6",
-   "rel": "imports_deferred",
-   "to": "augment"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "49",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "from": "models.zi_traders",
-   "label": "4",
-   "rel": "imports",
-   "to": "baseagent"
-  },
-  {
-   "evidence": [
-    {
      "lines": "10",
      "path": "serve/__init__.py"
     }
@@ -576,7 +576,7 @@
    ],
    "id": "augment",
    "kind": "package",
-   "label": "augment\n(10 modules)"
+   "label": "augment\n(12 modules)"
   },
   {
    "cluster": "augment",
@@ -598,7 +598,7 @@
    ],
    "id": "baseagent",
    "kind": "package",
-   "label": "baseagent (core)\n(10 modules)"
+   "label": "baseagent (core)\n(11 modules)"
   },
   {
    "cluster": "checks",
@@ -610,6 +610,39 @@
    "id": "baseagent.checks",
    "kind": "package",
    "label": "baseagent.checks\n(7 modules)"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "path": "baseagent/markets/__init__.py"
+    }
+   ],
+   "id": "baseagent.markets",
+   "kind": "package",
+   "label": "baseagent.markets\n(zi_traders)\n(2 modules)"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "path": "baseagent/markets/cda/__init__.py"
+    }
+   ],
+   "id": "baseagent.markets.cda",
+   "kind": "package",
+   "label": "baseagent.markets.cda\n(9 modules)"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "path": "baseagent/production/__init__.py"
+    }
+   ],
+   "id": "baseagent.production",
+   "kind": "package",
+   "label": "production layer\n(baseagent.production)\n(10 modules)"
   },
   {
    "cluster": "exp1",
@@ -632,17 +665,6 @@
    "id": "experiment1.sim",
    "kind": "package",
    "label": "Experiment 1 sim\n(6 modules)"
-  },
-  {
-   "cluster": "hosted",
-   "evidence": [
-    {
-     "path": "experiments/agenticcapital_production/__init__.py"
-    }
-   ],
-   "id": "experiments.agenticcapital_production",
-   "kind": "package",
-   "label": "production layer\n(experiments/agenticcapital_production)\n(10 modules)"
   },
   {
    "cluster": "harness",
@@ -675,7 +697,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(24 modules)"
+   "label": "experiments/harness\n(26 modules)"
   },
   {
    "cluster": "models",
@@ -703,17 +725,6 @@
    "cluster": "models",
    "evidence": [
     {
-     "path": "models/cda/__init__.py"
-    }
-   ],
-   "id": "models.cda",
-   "kind": "package",
-   "label": "models/cda\n(9 modules)"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
      "path": "models/schelling.py"
     }
    ],
@@ -731,17 +742,6 @@
    "id": "models.sugarscape",
    "kind": "package",
    "label": "models/sugarscape (4 files)\n(4 modules)"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "id": "models.zi_traders",
-   "kind": "package",
-   "label": "models/zi_traders\n(1 modules)"
   },
   {
    "cluster": "serving",
@@ -792,13 +792,16 @@
    "augment/backends/uniformity_manifest.py",
    "augment/caveat.py",
    "augment/example.py",
+   "augment/gateway_client.py",
    "augment/harness.py",
    "augment/live_goose.py",
    "augment/llm_choice.py",
    "augment/llm_params.py",
    "augment/manager.py",
+   "augment/sealed.py",
    "augment/validity.py",
    "baseagent/__init__.py",
+   "baseagent/_alias.py",
    "baseagent/_version.py",
    "baseagent/agent.py",
    "baseagent/capability.py",
@@ -810,21 +813,32 @@
    "baseagent/checks/manifest.py",
    "baseagent/checks/trace.py",
    "baseagent/errors.py",
+   "baseagent/markets/__init__.py",
+   "baseagent/markets/cda/__init__.py",
+   "baseagent/markets/cda/capabilities.py",
+   "baseagent/markets/cda/exp1_prompt.py",
+   "baseagent/markets/cda/information.py",
+   "baseagent/markets/cda/institutions.py",
+   "baseagent/markets/cda/market.py",
+   "baseagent/markets/cda/model.py",
+   "baseagent/markets/cda/strategies.py",
+   "baseagent/markets/cda/v15.py",
+   "baseagent/markets/zi_traders.py",
    "baseagent/model.py",
    "baseagent/mutation.py",
+   "baseagent/production/__init__.py",
+   "baseagent/production/calllog.py",
+   "baseagent/production/conformance.py",
+   "baseagent/production/decider.py",
+   "baseagent/production/failure_labels.py",
+   "baseagent/production/identity.py",
+   "baseagent/production/journal.py",
+   "baseagent/production/llm_runner.py",
+   "baseagent/production/plans.py",
+   "baseagent/production/service.py",
    "baseagent/scheduler.py",
    "baseagent/space.py",
    "baseagent/trace.py",
-   "experiments/agenticcapital_production/__init__.py",
-   "experiments/agenticcapital_production/calllog.py",
-   "experiments/agenticcapital_production/conformance.py",
-   "experiments/agenticcapital_production/decider.py",
-   "experiments/agenticcapital_production/failure_labels.py",
-   "experiments/agenticcapital_production/identity.py",
-   "experiments/agenticcapital_production/journal.py",
-   "experiments/agenticcapital_production/llm_runner.py",
-   "experiments/agenticcapital_production/plans.py",
-   "experiments/agenticcapital_production/service.py",
    "experiments/battery/_keys.py",
    "experiments/battery/analyze.py",
    "experiments/battery/battery_significance.py",
@@ -845,6 +859,8 @@
    "experiments/harness/cda_parity_check.py",
    "experiments/harness/cda_v15_conformance.py",
    "experiments/harness/check_snapshot_drift.py",
+   "experiments/harness/exp1_replay_oracle.py",
+   "experiments/harness/exp1_trace_export.py",
    "experiments/harness/k10_haiku_t0_check.py",
    "experiments/harness/k11_gemma_preflight.py",
    "experiments/harness/k11_gemma_preflight_retry.py",
@@ -864,21 +880,11 @@
    "figures/dags/extract/imports.py",
    "models/ask_entry.py",
    "models/axtell_firms.py",
-   "models/cda/__init__.py",
-   "models/cda/capabilities.py",
-   "models/cda/exp1_prompt.py",
-   "models/cda/information.py",
-   "models/cda/institutions.py",
-   "models/cda/market.py",
-   "models/cda/model.py",
-   "models/cda/strategies.py",
-   "models/cda/v15.py",
    "models/schelling.py",
    "models/sugarscape.py",
    "models/sugarscape_agents.py",
    "models/sugarscape_control.py",
    "models/sugarscape_genetics.py",
-   "models/zi_traders.py",
    "serve/__init__.py",
    "serve/audit.py",
    "serve/egress.py",
@@ -891,7 +897,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "ee34fe102611cd35066e18f663645911e41b2a4d666363b2d473a1e180416fe1",
+  "inputs_sha256": "34d88ad98760ae20c5ad22b80063c9464e968e8b25a6da8ef25e25d86020f25c",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

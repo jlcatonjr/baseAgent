@@ -1,12 +1,12 @@
 <!-- AGENTTEAMS:BEGIN content v=1 -->
-# serve — Repository Architecture Map
+# baseagent — Repository Architecture Map
 
-> **Auto-generated.** Regenerated on every commit that touches the `serve` package. Do not edit manually — changes will be overwritten.
+> **Auto-generated.** Regenerated on every commit that touches the `baseagent` package. Do not edit manually — changes will be overwritten.
 
-- Modules mapped: **21**
-- Packages: **2**
-- Internal import edges: **31**
-- Distinct external dependencies: **1**
+- Modules mapped: **39**
+- Packages: **5**
+- Internal import edges: **63**
+- Distinct external dependencies: **0**
 
 ---
 
@@ -14,7 +14,7 @@
 
 Inter-package import dependencies (module-level detail in the tables below).
 
-![serve package dependency diagram](architecture-graph.svg)
+![baseagent package dependency diagram](architecture-graph.svg)
 
 ---
 
@@ -22,8 +22,11 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 | Package | Modules | Depends on |
 | --- | --- | --- |
-| `serve` | 11 | — |
-| `serve.deploy` | 10 | `serve` |
+| `baseagent` | 14 | `baseagent.checks`, `baseagent.production` |
+| `baseagent.checks` | 6 | `baseagent` |
+| `baseagent.markets` | 2 | `baseagent`, `baseagent.markets.cda` |
+| `baseagent.markets.cda` | 8 | `baseagent`, `baseagent.markets` |
+| `baseagent.production` | 9 | `baseagent` |
 
 ---
 
@@ -31,7 +34,7 @@ Inter-package import dependencies (module-level detail in the tables below).
 
 Every module, coloured by package (full adjacency in the table below).
 
-![serve module dependencies](architecture-modules.svg)
+![baseagent module dependencies](architecture-modules.svg)
 
 ---
 
@@ -39,27 +42,45 @@ Every module, coloured by package (full adjacency in the table below).
 
 | Module | Imports (internal) | Imported by |
 | --- | --- | --- |
-| `serve` | `serve.audit`, `serve.egress`, `serve.gateway`, `serve.host`, `serve.limits`, `serve.secrets`, `serve.secrets_providers`, `serve.store`, `serve.telemetry`, `serve.tenancy` | — |
-| `serve.audit` | `serve.store` | `serve`, `serve.host` |
-| `serve.deploy.acceptance_battery` | `serve.deploy.transcript_signing` | — |
-| `serve.deploy.alert_binding` | `serve.telemetry` | — |
-| `serve.deploy.egress_gate_runner` | `serve.deploy.egress_proxy`, `serve.egress` | — |
-| `serve.deploy.egress_proxy` | `serve.deploy.egress_reference`, `serve.egress` | `serve.deploy.egress_gate_runner` |
-| `serve.deploy.egress_reference` | `serve.egress` | `serve.deploy.egress_proxy` |
-| `serve.deploy.ledger_sink` | — | `serve.deploy.tel_capture` |
-| `serve.deploy.sign_transcript` | `serve.deploy.transcript_signing` | — |
-| `serve.deploy.supervisor` | `serve.tenancy` | — |
-| `serve.deploy.tel_capture` | `serve.deploy.ledger_sink`, `serve.store`, `serve.telemetry` | — |
-| `serve.deploy.transcript_signing` | — | `serve.deploy.acceptance_battery`, `serve.deploy.sign_transcript` |
-| `serve.egress` | — | `serve`, `serve.deploy.egress_gate_runner`, `serve.deploy.egress_proxy`, `serve.deploy.egress_reference`, `serve.gateway`, `serve.host` |
-| `serve.gateway` | `serve.egress`, `serve.tenancy` | `serve` |
-| `serve.host` | `serve.audit`, `serve.egress`, `serve.limits`, `serve.secrets`, `serve.store` | `serve` |
-| `serve.limits` | — | `serve`, `serve.host` |
-| `serve.secrets` | — | `serve`, `serve.host`, `serve.secrets_providers` |
-| `serve.secrets_providers` | `serve.secrets` | `serve` |
-| `serve.store` | — | `serve`, `serve.audit`, `serve.deploy.tel_capture`, `serve.host` |
-| `serve.telemetry` | — | `serve`, `serve.deploy.alert_binding`, `serve.deploy.tel_capture` |
-| `serve.tenancy` | — | `serve`, `serve.deploy.supervisor`, `serve.gateway` |
+| `baseagent` | `baseagent._version`, `baseagent.agent`, `baseagent.capability`, `baseagent.model`, `baseagent.scheduler`, `baseagent.space` | `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.model`, `baseagent.markets.zi_traders` |
+| `baseagent._alias` | — | — |
+| `baseagent._version` | — | `baseagent`, `baseagent.checks._report` |
+| `baseagent.agent` | `baseagent.capability` | `baseagent`, `baseagent.model`, `baseagent.scheduler` |
+| `baseagent.capability` | — | `baseagent`, `baseagent.agent`, `baseagent.model`, `baseagent.space` |
+| `baseagent.checks` | `baseagent.checks._report` | — |
+| `baseagent.checks._repo` | `baseagent.errors` | `baseagent.checks.drift`, `baseagent.checks.manifest` |
+| `baseagent.checks._report` | `baseagent._version` | `baseagent.checks`, `baseagent.checks.drift`, `baseagent.checks.manifest`, `baseagent.checks.trace` |
+| `baseagent.checks._schema` | `baseagent.errors` | `baseagent.checks.manifest`, `baseagent.checks.trace` |
+| `baseagent.checks.drift` | `baseagent.checks._repo`, `baseagent.checks._report`, `baseagent.errors` | — |
+| `baseagent.checks.manifest` | `baseagent.checks._repo`, `baseagent.checks._report`, `baseagent.checks._schema`, `baseagent.errors` | — |
+| `baseagent.checks.trace` | `baseagent.checks._report`, `baseagent.checks._schema`, `baseagent.errors` | — |
+| `baseagent.errors` | — | `baseagent.checks._repo`, `baseagent.checks._schema`, `baseagent.checks.drift`, `baseagent.checks.manifest`, `baseagent.checks.trace` |
+| `baseagent.markets` | — | — |
+| `baseagent.markets.cda` | `baseagent.markets.cda.model` | — |
+| `baseagent.markets.cda.capabilities` | `baseagent`, `baseagent.markets.cda.market` | `baseagent.markets.cda.information`, `baseagent.markets.cda.model` |
+| `baseagent.markets.cda.exp1_prompt` | — | — |
+| `baseagent.markets.cda.information` | `baseagent`, `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.market`, `baseagent.markets.zi_traders` | `baseagent.markets.cda.model` |
+| `baseagent.markets.cda.institutions` | — | `baseagent.markets.cda.model` |
+| `baseagent.markets.cda.market` | `baseagent.markets.zi_traders` | `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.model` |
+| `baseagent.markets.cda.model` | `baseagent`, `baseagent.markets.cda.capabilities`, `baseagent.markets.cda.information`, `baseagent.markets.cda.institutions`, `baseagent.markets.cda.market`, `baseagent.markets.cda.strategies`, `baseagent.markets.zi_traders`, `baseagent.trace` | `baseagent.markets.cda`, `baseagent.markets.cda.v15` |
+| `baseagent.markets.cda.strategies` | `baseagent.markets.zi_traders` | `baseagent.markets.cda.model`, `baseagent.markets.cda.v15` |
+| `baseagent.markets.cda.v15` | `baseagent.markets.cda.model`, `baseagent.markets.cda.strategies` | — |
+| `baseagent.markets.zi_traders` | `baseagent` | `baseagent.markets.cda.information`, `baseagent.markets.cda.market`, `baseagent.markets.cda.model`, `baseagent.markets.cda.strategies` |
+| `baseagent.model` | `baseagent.agent`, `baseagent.capability`, `baseagent.scheduler` | `baseagent` |
+| `baseagent.mutation` | — | — |
+| `baseagent.production` | `baseagent.production.calllog` | `baseagent.production.calllog`, `baseagent.production.decider`, `baseagent.production.journal`, `baseagent.production.llm_runner` |
+| `baseagent.production.calllog` | `baseagent.production`, `baseagent.production.decider`, `baseagent.production.journal` | `baseagent.production`, `baseagent.production.llm_runner` |
+| `baseagent.production.conformance` | — | `baseagent.production.decider`, `baseagent.production.llm_runner` |
+| `baseagent.production.decider` | `baseagent.production`, `baseagent.production.conformance` | `baseagent.production.calllog`, `baseagent.production.journal`, `baseagent.production.llm_runner` |
+| `baseagent.production.failure_labels` | — | `baseagent.production.llm_runner` |
+| `baseagent.production.identity` | — | `baseagent.production.llm_runner` |
+| `baseagent.production.journal` | `baseagent.production`, `baseagent.production.decider` | `baseagent.production.calllog`, `baseagent.production.llm_runner` |
+| `baseagent.production.llm_runner` | `baseagent.production`, `baseagent.production.calllog`, `baseagent.production.conformance`, `baseagent.production.decider`, `baseagent.production.failure_labels`, `baseagent.production.identity`, `baseagent.production.journal`, `baseagent.production.plans`, `baseagent.production.service` | — |
+| `baseagent.production.plans` | — | `baseagent.production.llm_runner` |
+| `baseagent.production.service` | — | `baseagent.production.llm_runner` |
+| `baseagent.scheduler` | `baseagent.agent` | `baseagent`, `baseagent.model` |
+| `baseagent.space` | `baseagent.capability` | `baseagent` |
+| `baseagent.trace` | — | `baseagent.markets.cda.model` |
 
 ---
 
@@ -67,7 +88,7 @@ Every module, coloured by package (full adjacency in the table below).
 
 Third-party (non-stdlib) top-level packages imported by the mapped package:
 
-`cryptography`
+_None detected (standard library only)._
 
 **Repo-local (outside the mapped package):** `augment`
 
@@ -82,21 +103,44 @@ Third-party (non-stdlib) top-level packages imported by the mapped package:
 flowchart LR
     classDef root fill:#e8eefb,stroke:#1b3fa0,color:#000
     classDef sub  fill:#eef6ee,stroke:#3f8f4f,color:#000
-    serve["serve"]
-    class serve root
-    serve_deploy["serve.deploy"]
-    class serve_deploy sub
-    serve_deploy --> serve
+    baseagent["baseagent"]
+    class baseagent root
+    baseagent_checks["baseagent.checks"]
+    class baseagent_checks sub
+    baseagent_markets["baseagent.markets"]
+    class baseagent_markets sub
+    baseagent_markets_cda["baseagent.markets.cda"]
+    class baseagent_markets_cda sub
+    baseagent_production["baseagent.production"]
+    class baseagent_production sub
+    baseagent --> baseagent_checks
+    baseagent --> baseagent_production
+    baseagent_checks --> baseagent
+    baseagent_markets --> baseagent
+    baseagent_markets --> baseagent_markets_cda
+    baseagent_markets_cda --> baseagent
+    baseagent_markets_cda --> baseagent_markets
+    baseagent_production --> baseagent
 ```
 
 ```dot
-digraph "serve architecture" {
+digraph "baseagent architecture" {
     rankdir=LR;
     node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef6ee"];
     edge [fontsize=9];
-    "serve" [fillcolor="#e8eefb"];
-    "serve.deploy" [fillcolor="#eef6ee"];
-    "serve.deploy" -> "serve";
+    "baseagent" [fillcolor="#e8eefb"];
+    "baseagent.checks" [fillcolor="#eef6ee"];
+    "baseagent.markets" [fillcolor="#eef6ee"];
+    "baseagent.markets.cda" [fillcolor="#eef6ee"];
+    "baseagent.production" [fillcolor="#eef6ee"];
+    "baseagent" -> "baseagent.checks";
+    "baseagent" -> "baseagent.production";
+    "baseagent.checks" -> "baseagent";
+    "baseagent.markets" -> "baseagent";
+    "baseagent.markets" -> "baseagent.markets.cda";
+    "baseagent.markets.cda" -> "baseagent";
+    "baseagent.markets.cda" -> "baseagent.markets";
+    "baseagent.production" -> "baseagent";
 }
 ```
 
@@ -108,146 +152,313 @@ digraph "serve architecture" {
 
 ```json
 {
-  "root_package": "serve",
+  "root_package": "baseagent",
   "modules": {
-    "serve": {
-      "package": "serve",
-      "path": "serve/__init__.py",
+    "baseagent": {
+      "package": "baseagent",
+      "path": "baseagent/__init__.py",
       "is_package": true,
       "imports_internal": [
-        "serve.audit",
-        "serve.egress",
-        "serve.gateway",
-        "serve.host",
-        "serve.limits",
-        "serve.secrets",
-        "serve.secrets_providers",
-        "serve.store",
-        "serve.telemetry",
-        "serve.tenancy"
+        "baseagent._version",
+        "baseagent.agent",
+        "baseagent.capability",
+        "baseagent.model",
+        "baseagent.scheduler",
+        "baseagent.space"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent._alias": {
+      "package": "baseagent",
+      "path": "baseagent/_alias.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent._version": {
+      "package": "baseagent",
+      "path": "baseagent/_version.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.agent": {
+      "package": "baseagent",
+      "path": "baseagent/agent.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.capability"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.capability": {
+      "package": "baseagent",
+      "path": "baseagent/capability.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.checks": {
+      "package": "baseagent",
+      "path": "baseagent/checks/__init__.py",
+      "is_package": true,
+      "imports_internal": [
+        "baseagent.checks._report"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.checks._repo": {
+      "package": "baseagent.checks",
+      "path": "baseagent/checks/_repo.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.errors"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.checks._report": {
+      "package": "baseagent.checks",
+      "path": "baseagent/checks/_report.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent._version"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.checks._schema": {
+      "package": "baseagent.checks",
+      "path": "baseagent/checks/_schema.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.errors"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.checks.drift": {
+      "package": "baseagent.checks",
+      "path": "baseagent/checks/drift.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.checks._repo",
+        "baseagent.checks._report",
+        "baseagent.errors"
       ],
       "external": [],
       "repo_local": [
         "augment"
       ]
     },
-    "serve.audit": {
-      "package": "serve",
-      "path": "serve/audit.py",
+    "baseagent.checks.manifest": {
+      "package": "baseagent.checks",
+      "path": "baseagent/checks/manifest.py",
       "is_package": false,
       "imports_internal": [
-        "serve.store"
+        "baseagent.checks._repo",
+        "baseagent.checks._report",
+        "baseagent.checks._schema",
+        "baseagent.errors"
+      ],
+      "external": [],
+      "repo_local": [
+        "augment"
+      ]
+    },
+    "baseagent.checks.trace": {
+      "package": "baseagent.checks",
+      "path": "baseagent/checks/trace.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.checks._report",
+        "baseagent.checks._schema",
+        "baseagent.errors"
       ],
       "external": [],
       "repo_local": []
     },
-    "serve.deploy.acceptance_battery": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/acceptance_battery.py",
-      "is_package": false,
-      "imports_internal": [
-        "serve.deploy.transcript_signing"
-      ],
-      "external": [],
-      "repo_local": []
-    },
-    "serve.deploy.alert_binding": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/alert_binding.py",
-      "is_package": false,
-      "imports_internal": [
-        "serve.telemetry"
-      ],
-      "external": [],
-      "repo_local": []
-    },
-    "serve.deploy.egress_gate_runner": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/egress_gate_runner.py",
-      "is_package": false,
-      "imports_internal": [
-        "serve.deploy.egress_proxy",
-        "serve.egress"
-      ],
-      "external": [],
-      "repo_local": []
-    },
-    "serve.deploy.egress_proxy": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/egress_proxy.py",
-      "is_package": false,
-      "imports_internal": [
-        "serve.deploy.egress_reference",
-        "serve.egress"
-      ],
-      "external": [],
-      "repo_local": []
-    },
-    "serve.deploy.egress_reference": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/egress_reference.py",
-      "is_package": false,
-      "imports_internal": [
-        "serve.egress"
-      ],
-      "external": [],
-      "repo_local": []
-    },
-    "serve.deploy.ledger_sink": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/ledger_sink.py",
+    "baseagent.errors": {
+      "package": "baseagent",
+      "path": "baseagent/errors.py",
       "is_package": false,
       "imports_internal": [],
       "external": [],
       "repo_local": []
     },
-    "serve.deploy.sign_transcript": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/sign_transcript.py",
-      "is_package": false,
-      "imports_internal": [
-        "serve.deploy.transcript_signing"
-      ],
-      "external": [
-        "cryptography"
-      ],
+    "baseagent.markets": {
+      "package": "baseagent",
+      "path": "baseagent/markets/__init__.py",
+      "is_package": true,
+      "imports_internal": [],
+      "external": [],
       "repo_local": []
     },
-    "serve.deploy.supervisor": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/supervisor.py",
-      "is_package": false,
+    "baseagent.markets.cda": {
+      "package": "baseagent.markets",
+      "path": "baseagent/markets/cda/__init__.py",
+      "is_package": true,
       "imports_internal": [
-        "serve.tenancy"
+        "baseagent.markets.cda.model"
       ],
       "external": [],
       "repo_local": []
     },
-    "serve.deploy.tel_capture": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/tel_capture.py",
+    "baseagent.markets.cda.capabilities": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/capabilities.py",
       "is_package": false,
       "imports_internal": [
-        "serve.deploy.ledger_sink",
-        "serve.store",
-        "serve.telemetry"
+        "baseagent",
+        "baseagent.markets.cda.market"
       ],
       "external": [],
       "repo_local": []
     },
-    "serve.deploy.transcript_signing": {
-      "package": "serve.deploy",
-      "path": "serve/deploy/transcript_signing.py",
+    "baseagent.markets.cda.exp1_prompt": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/exp1_prompt.py",
       "is_package": false,
       "imports_internal": [],
-      "external": [
-        "cryptography"
-      ],
+      "external": [],
       "repo_local": []
     },
-    "serve.egress": {
-      "package": "serve",
-      "path": "serve/egress.py",
+    "baseagent.markets.cda.information": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/information.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent",
+        "baseagent.markets.cda.capabilities",
+        "baseagent.markets.cda.market",
+        "baseagent.markets.zi_traders"
+      ],
+      "external": [],
+      "repo_local": [
+        "augment"
+      ]
+    },
+    "baseagent.markets.cda.institutions": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/institutions.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.markets.cda.market": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/market.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.markets.zi_traders"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.markets.cda.model": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/model.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent",
+        "baseagent.markets.cda.capabilities",
+        "baseagent.markets.cda.information",
+        "baseagent.markets.cda.institutions",
+        "baseagent.markets.cda.market",
+        "baseagent.markets.cda.strategies",
+        "baseagent.markets.zi_traders",
+        "baseagent.trace"
+      ],
+      "external": [],
+      "repo_local": [
+        "augment"
+      ]
+    },
+    "baseagent.markets.cda.strategies": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/strategies.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.markets.zi_traders"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.markets.cda.v15": {
+      "package": "baseagent.markets.cda",
+      "path": "baseagent/markets/cda/v15.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.markets.cda.model",
+        "baseagent.markets.cda.strategies"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.markets.zi_traders": {
+      "package": "baseagent.markets",
+      "path": "baseagent/markets/zi_traders.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent"
+      ],
+      "external": [],
+      "repo_local": [
+        "augment"
+      ]
+    },
+    "baseagent.model": {
+      "package": "baseagent",
+      "path": "baseagent/model.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.agent",
+        "baseagent.capability",
+        "baseagent.scheduler"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.mutation": {
+      "package": "baseagent",
+      "path": "baseagent/mutation.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.production": {
+      "package": "baseagent",
+      "path": "baseagent/production/__init__.py",
+      "is_package": true,
+      "imports_internal": [
+        "baseagent.production.calllog"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.production.calllog": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/calllog.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.production",
+        "baseagent.production.decider",
+        "baseagent.production.journal"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.production.conformance": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/conformance.py",
       "is_package": false,
       "imports_internal": [],
       "external": [],
@@ -255,84 +466,107 @@ digraph "serve architecture" {
         "augment"
       ]
     },
-    "serve.gateway": {
-      "package": "serve",
-      "path": "serve/gateway.py",
+    "baseagent.production.decider": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/decider.py",
       "is_package": false,
       "imports_internal": [
-        "serve.egress",
-        "serve.tenancy"
+        "baseagent.production",
+        "baseagent.production.conformance"
       ],
       "external": [],
       "repo_local": [
         "augment"
       ]
     },
-    "serve.host": {
-      "package": "serve",
-      "path": "serve/host.py",
+    "baseagent.production.failure_labels": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/failure_labels.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": [
+        "augment"
+      ]
+    },
+    "baseagent.production.identity": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/identity.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.production.journal": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/journal.py",
       "is_package": false,
       "imports_internal": [
-        "serve.audit",
-        "serve.egress",
-        "serve.limits",
-        "serve.secrets",
-        "serve.store"
+        "baseagent.production",
+        "baseagent.production.decider"
+      ],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.production.llm_runner": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/llm_runner.py",
+      "is_package": false,
+      "imports_internal": [
+        "baseagent.production",
+        "baseagent.production.calllog",
+        "baseagent.production.conformance",
+        "baseagent.production.decider",
+        "baseagent.production.failure_labels",
+        "baseagent.production.identity",
+        "baseagent.production.journal",
+        "baseagent.production.plans",
+        "baseagent.production.service"
       ],
       "external": [],
       "repo_local": [
         "augment"
       ]
     },
-    "serve.limits": {
-      "package": "serve",
-      "path": "serve/limits.py",
-      "is_package": false,
-      "imports_internal": [],
-      "external": [],
-      "repo_local": [
-        "augment"
-      ]
-    },
-    "serve.secrets": {
-      "package": "serve",
-      "path": "serve/secrets.py",
+    "baseagent.production.plans": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/plans.py",
       "is_package": false,
       "imports_internal": [],
       "external": [],
       "repo_local": []
     },
-    "serve.secrets_providers": {
-      "package": "serve",
-      "path": "serve/secrets_providers.py",
+    "baseagent.production.service": {
+      "package": "baseagent.production",
+      "path": "baseagent/production/service.py",
+      "is_package": false,
+      "imports_internal": [],
+      "external": [],
+      "repo_local": []
+    },
+    "baseagent.scheduler": {
+      "package": "baseagent",
+      "path": "baseagent/scheduler.py",
       "is_package": false,
       "imports_internal": [
-        "serve.secrets"
+        "baseagent.agent"
       ],
       "external": [],
       "repo_local": []
     },
-    "serve.store": {
-      "package": "serve",
-      "path": "serve/store.py",
+    "baseagent.space": {
+      "package": "baseagent",
+      "path": "baseagent/space.py",
       "is_package": false,
-      "imports_internal": [],
-      "external": [],
-      "repo_local": [
-        "augment"
-      ]
-    },
-    "serve.telemetry": {
-      "package": "serve",
-      "path": "serve/telemetry.py",
-      "is_package": false,
-      "imports_internal": [],
+      "imports_internal": [
+        "baseagent.capability"
+      ],
       "external": [],
       "repo_local": []
     },
-    "serve.tenancy": {
-      "package": "serve",
-      "path": "serve/tenancy.py",
+    "baseagent.trace": {
+      "package": "baseagent",
+      "path": "baseagent/trace.py",
       "is_package": false,
       "imports_internal": [],
       "external": [],
@@ -341,139 +575,293 @@ digraph "serve architecture" {
   },
   "package_edges": [
     {
-      "source": "serve.deploy",
-      "target": "serve"
+      "source": "baseagent",
+      "target": "baseagent.checks"
+    },
+    {
+      "source": "baseagent",
+      "target": "baseagent.production"
+    },
+    {
+      "source": "baseagent.checks",
+      "target": "baseagent"
+    },
+    {
+      "source": "baseagent.markets",
+      "target": "baseagent"
+    },
+    {
+      "source": "baseagent.markets",
+      "target": "baseagent.markets.cda"
+    },
+    {
+      "source": "baseagent.markets.cda",
+      "target": "baseagent"
+    },
+    {
+      "source": "baseagent.markets.cda",
+      "target": "baseagent.markets"
+    },
+    {
+      "source": "baseagent.production",
+      "target": "baseagent"
     }
   ],
   "module_edges": [
     {
-      "source": "serve",
-      "target": "serve.audit"
+      "source": "baseagent",
+      "target": "baseagent._version"
     },
     {
-      "source": "serve",
-      "target": "serve.egress"
+      "source": "baseagent",
+      "target": "baseagent.agent"
     },
     {
-      "source": "serve",
-      "target": "serve.gateway"
+      "source": "baseagent",
+      "target": "baseagent.capability"
     },
     {
-      "source": "serve",
-      "target": "serve.host"
+      "source": "baseagent",
+      "target": "baseagent.model"
     },
     {
-      "source": "serve",
-      "target": "serve.limits"
+      "source": "baseagent",
+      "target": "baseagent.scheduler"
     },
     {
-      "source": "serve",
-      "target": "serve.secrets"
+      "source": "baseagent",
+      "target": "baseagent.space"
     },
     {
-      "source": "serve",
-      "target": "serve.secrets_providers"
+      "source": "baseagent.agent",
+      "target": "baseagent.capability"
     },
     {
-      "source": "serve",
-      "target": "serve.store"
+      "source": "baseagent.checks",
+      "target": "baseagent.checks._report"
     },
     {
-      "source": "serve",
-      "target": "serve.telemetry"
+      "source": "baseagent.checks._repo",
+      "target": "baseagent.errors"
     },
     {
-      "source": "serve",
-      "target": "serve.tenancy"
+      "source": "baseagent.checks._report",
+      "target": "baseagent._version"
     },
     {
-      "source": "serve.audit",
-      "target": "serve.store"
+      "source": "baseagent.checks._schema",
+      "target": "baseagent.errors"
     },
     {
-      "source": "serve.deploy.acceptance_battery",
-      "target": "serve.deploy.transcript_signing"
+      "source": "baseagent.checks.drift",
+      "target": "baseagent.checks._repo"
     },
     {
-      "source": "serve.deploy.alert_binding",
-      "target": "serve.telemetry"
+      "source": "baseagent.checks.drift",
+      "target": "baseagent.checks._report"
     },
     {
-      "source": "serve.deploy.egress_gate_runner",
-      "target": "serve.deploy.egress_proxy"
+      "source": "baseagent.checks.drift",
+      "target": "baseagent.errors"
     },
     {
-      "source": "serve.deploy.egress_gate_runner",
-      "target": "serve.egress"
+      "source": "baseagent.checks.manifest",
+      "target": "baseagent.checks._repo"
     },
     {
-      "source": "serve.deploy.egress_proxy",
-      "target": "serve.deploy.egress_reference"
+      "source": "baseagent.checks.manifest",
+      "target": "baseagent.checks._report"
     },
     {
-      "source": "serve.deploy.egress_proxy",
-      "target": "serve.egress"
+      "source": "baseagent.checks.manifest",
+      "target": "baseagent.checks._schema"
     },
     {
-      "source": "serve.deploy.egress_reference",
-      "target": "serve.egress"
+      "source": "baseagent.checks.manifest",
+      "target": "baseagent.errors"
     },
     {
-      "source": "serve.deploy.sign_transcript",
-      "target": "serve.deploy.transcript_signing"
+      "source": "baseagent.checks.trace",
+      "target": "baseagent.checks._report"
     },
     {
-      "source": "serve.deploy.supervisor",
-      "target": "serve.tenancy"
+      "source": "baseagent.checks.trace",
+      "target": "baseagent.checks._schema"
     },
     {
-      "source": "serve.deploy.tel_capture",
-      "target": "serve.deploy.ledger_sink"
+      "source": "baseagent.checks.trace",
+      "target": "baseagent.errors"
     },
     {
-      "source": "serve.deploy.tel_capture",
-      "target": "serve.store"
+      "source": "baseagent.markets.cda",
+      "target": "baseagent.markets.cda.model"
     },
     {
-      "source": "serve.deploy.tel_capture",
-      "target": "serve.telemetry"
+      "source": "baseagent.markets.cda.capabilities",
+      "target": "baseagent"
     },
     {
-      "source": "serve.gateway",
-      "target": "serve.egress"
+      "source": "baseagent.markets.cda.capabilities",
+      "target": "baseagent.markets.cda.market"
     },
     {
-      "source": "serve.gateway",
-      "target": "serve.tenancy"
+      "source": "baseagent.markets.cda.information",
+      "target": "baseagent"
     },
     {
-      "source": "serve.host",
-      "target": "serve.audit"
+      "source": "baseagent.markets.cda.information",
+      "target": "baseagent.markets.cda.capabilities"
     },
     {
-      "source": "serve.host",
-      "target": "serve.egress"
+      "source": "baseagent.markets.cda.information",
+      "target": "baseagent.markets.cda.market"
     },
     {
-      "source": "serve.host",
-      "target": "serve.limits"
+      "source": "baseagent.markets.cda.information",
+      "target": "baseagent.markets.zi_traders"
     },
     {
-      "source": "serve.host",
-      "target": "serve.secrets"
+      "source": "baseagent.markets.cda.market",
+      "target": "baseagent.markets.zi_traders"
     },
     {
-      "source": "serve.host",
-      "target": "serve.store"
+      "source": "baseagent.markets.cda.model",
+      "target": "baseagent"
     },
     {
-      "source": "serve.secrets_providers",
-      "target": "serve.secrets"
+      "source": "baseagent.markets.cda.model",
+      "target": "baseagent.markets.cda.capabilities"
+    },
+    {
+      "source": "baseagent.markets.cda.model",
+      "target": "baseagent.markets.cda.information"
+    },
+    {
+      "source": "baseagent.markets.cda.model",
+      "target": "baseagent.markets.cda.institutions"
+    },
+    {
+      "source": "baseagent.markets.cda.model",
+      "target": "baseagent.markets.cda.market"
+    },
+    {
+      "source": "baseagent.markets.cda.model",
+      "target": "baseagent.markets.cda.strategies"
+    },
+    {
+      "source": "baseagent.markets.cda.model",
+      "target": "baseagent.markets.zi_traders"
+    },
+    {
+      "source": "baseagent.markets.cda.model",
+      "target": "baseagent.trace"
+    },
+    {
+      "source": "baseagent.markets.cda.strategies",
+      "target": "baseagent.markets.zi_traders"
+    },
+    {
+      "source": "baseagent.markets.cda.v15",
+      "target": "baseagent.markets.cda.model"
+    },
+    {
+      "source": "baseagent.markets.cda.v15",
+      "target": "baseagent.markets.cda.strategies"
+    },
+    {
+      "source": "baseagent.markets.zi_traders",
+      "target": "baseagent"
+    },
+    {
+      "source": "baseagent.model",
+      "target": "baseagent.agent"
+    },
+    {
+      "source": "baseagent.model",
+      "target": "baseagent.capability"
+    },
+    {
+      "source": "baseagent.model",
+      "target": "baseagent.scheduler"
+    },
+    {
+      "source": "baseagent.production",
+      "target": "baseagent.production.calllog"
+    },
+    {
+      "source": "baseagent.production.calllog",
+      "target": "baseagent.production"
+    },
+    {
+      "source": "baseagent.production.calllog",
+      "target": "baseagent.production.decider"
+    },
+    {
+      "source": "baseagent.production.calllog",
+      "target": "baseagent.production.journal"
+    },
+    {
+      "source": "baseagent.production.decider",
+      "target": "baseagent.production"
+    },
+    {
+      "source": "baseagent.production.decider",
+      "target": "baseagent.production.conformance"
+    },
+    {
+      "source": "baseagent.production.journal",
+      "target": "baseagent.production"
+    },
+    {
+      "source": "baseagent.production.journal",
+      "target": "baseagent.production.decider"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production.calllog"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production.conformance"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production.decider"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production.failure_labels"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production.identity"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production.journal"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production.plans"
+    },
+    {
+      "source": "baseagent.production.llm_runner",
+      "target": "baseagent.production.service"
+    },
+    {
+      "source": "baseagent.scheduler",
+      "target": "baseagent.agent"
+    },
+    {
+      "source": "baseagent.space",
+      "target": "baseagent.capability"
     }
   ],
-  "external_dependencies": [
-    "cryptography"
-  ],
+  "external_dependencies": [],
   "repo_local_dependencies": [
     "augment"
   ]

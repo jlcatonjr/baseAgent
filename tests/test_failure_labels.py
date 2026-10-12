@@ -42,7 +42,7 @@ from experiments.agenticcapital_production import failure_labels as FL      # no
 SHARED = ROOT / 'experiments' / 'harness' / 'fixtures' / 'failure_labels.json'
 EXPLORE = ROOT / 'tests' / 'fixtures' / 'exploratory_replies_20261002'
 AC_SIM = ROOT / 'Projects' / 'AgenticCapital' / 'experiment1' / 'sim' / 'ac_sim.py'
-RUNNER = ROOT / 'experiments' / 'agenticcapital_production' / 'llm_runner.py'
+RUNNER = ROOT / 'baseagent' / 'production' / 'llm_runner.py'
 GRID = {'low': 10, 'high': 110, 'step': 5}
 
 
@@ -357,15 +357,17 @@ def _analysis_identity():
 def test_the_analysis_identity_is_unchanged():
     now, files = _analysis_identity()
     rel = [os.path.relpath(f, ROOT) for f in files]
-    assert 'experiments/agenticcapital_production/service.py' in rel
+    assert 'baseagent/production/service.py' in rel        # T2-8 moved the production layer; its bytes are unchanged
     assert not any(r.endswith(('failure_labels.py', 'llm_runner.py')) for r in rel)
-    assert 'failure_labels' not in (ROOT / 'experiments' / 'agenticcapital_production' / 'service.py').read_text()
+    assert 'failure_labels' not in (ROOT / 'baseagent' / 'production' / 'service.py').read_text()
     base = _base()
     if base is None:
         pytest.skip('no git merge-base with main')
     h = hashlib.sha256()
     for r in rel:
         blob = _git('show', f'{base}:{r}')
+        if blob is None and r.startswith('baseagent/production/'):    # a branch point before T2-8's move
+            blob = _git('show', f"{base}:experiments/agenticcapital_production/{r[len('baseagent/production/'):]}")
         assert blob is not None, r
         h.update(hashlib.sha256(blob).digest())
     assert h.hexdigest() == now, 'analysis_code_hash moved since the branch point'

@@ -244,8 +244,8 @@
    "kind": "process",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "422",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "419",
      "expect": "def run_period"
     }
    ],

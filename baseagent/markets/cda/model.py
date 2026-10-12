@@ -2,7 +2,7 @@
 
 Institutions (P4 plan §3):
 
-* `"harness"` — the harness CDA exactly as `models.zi_traders.ZIMarketModel.run_period` runs it (ported here
+* `"harness"` — the harness CDA exactly as `baseagent.markets.zi_traders.ZIMarketModel.run_period` runs it (ported here
   step for step: random activation each tick, stop after `quiescence` trade-less ticks with an empty book, at most
   `max_ticks` ticks; no end-of-period booking). With the symmetric `make_schedule()`, all ZI-C and the same seed,
   transactions are byte-identical to `ZIMarketModel` (the golden test).
@@ -10,7 +10,7 @@ Institutions (P4 plan §3):
   grid menus (buyer `[c_min, value]`, seller `[cost, v_max]`), `turns` quote turns, the quiescence stop,
   first-come-first-served stop at capacity `Q`, and end-of-period expiry of standing quotes and booking of late
   fills.
-* `"call"` — a uniform-price call market (`models.cda.institutions.clear_call`): one sealed quote per trader per
+* `"call"` — a uniform-price call market (`baseagent.markets.cda.institutions.clear_call`): one sealed quote per trader per
   period, breakeven-prefix clearing, truncation at `Q`, `k`-price, owners paid.
 * Posted offer is deferred (P4 plan §3).
 
@@ -20,7 +20,7 @@ first (`0..nb-1`) then sellers, as in `ZIMarketModel`, so per-trader RNG substre
 runs.
 
 Information hook (composition sentence shared by the metaplan, P3 and P4): P4 step 1 ships
-`CDAMarketModel(information="none")` with a hook that calls `models.cda.information.mint(model, trader,
+`CDAMarketModel(information="none")` with a hook that calls `baseagent.markets.cda.information.mint(model, trader,
 treatment)`; P3 owns `information.py` only and never edits `model.py`. The treatment is recorded in the trace
 metadata.
 
@@ -46,24 +46,21 @@ strategy mix, Q, k, source attribution).
 from __future__ import annotations
 
 import hashlib
-import pathlib
-import sys
 from collections import Counter
 from fractions import Fraction
 from typing import Callable
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from baseagent import Endowment, Model, RandomActivation  # noqa: E402
 from baseagent.trace import Trace  # noqa: E402
-from models.zi_traders import (LLMTrader, MarketHandle, ZITrader, competitive_equilibrium,  # noqa: E402
+from ..zi_traders import (LLMTrader, MarketHandle, ZITrader, competitive_equilibrium,  # noqa: E402
                                make_schedule)
 
-from models.cda import information as _information  # noqa: E402  (P3 replaces the module; looked up at call)
-from models.cda.capabilities import ShoutFeed  # noqa: E402
-from models.cda.institutions import DEFERRED_INSTITUTIONS, INSTITUTIONS, clear_call  # noqa: E402
-from models.cda.market import ObservedMarket  # noqa: E402
-from models.cda.strategies import STRATEGY_NAMES, CDATrader, grid_menu, make_strategy, settle  # noqa: E402
+from . import information as _information  # noqa: E402  (P3 replaces the module; looked up at call)
+from .capabilities import ShoutFeed  # noqa: E402
+from .institutions import DEFERRED_INSTITUTIONS, INSTITUTIONS, clear_call  # noqa: E402
+from .market import ObservedMarket  # noqa: E402
+from .strategies import STRATEGY_NAMES, CDATrader, grid_menu, make_strategy, settle  # noqa: E402
 
 def plain_number(x):
     """JSON-plain form of a model number: `Fraction`/`int` -> `int` when integral, else `float`; None stays None."""
@@ -101,7 +98,7 @@ class CDAMarketModel(Model):
     strategies: one name for every trader, or a sequence with one name per trader in population order (buyers
         first). Names: ZI-C, ZI-U, TAKE, ZIP, GD.
     strategy_params: {name: params}, e.g. {"ZIP": {"params": {...eight keys...}, "learning": "posted"}}.
-    information: treatment passed to `models.cda.information.mint` ("none" by default).
+    information: treatment passed to `baseagent.markets.cda.information.mint` ("none" by default).
     seed: model seed (scheduler RNG and per-trader substreams).
     ceiling: harness ceiling (default 200, as `ZIMarketModel`); for kevin_cda/call it defaults to `v_max`.
     c_min, v_max: the price band for grid menus (defaults: min cost, max value).

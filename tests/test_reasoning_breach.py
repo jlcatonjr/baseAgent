@@ -163,7 +163,7 @@ def test_the_predicate_is_fail_closed(M):
 
 def test_the_contract_is_a_monotonic_integer_recorded_in_the_execution_identity(M):
     assert isinstance(M.DC.HARNESS_CONTRACT, int) and M.DC.HARNESS_CONTRACT >= M.DC.REASONING_CHECK_FROM == 3
-    tree = ast.parse((ROOT / 'experiments' / 'agenticcapital_production' / 'llm_runner.py').read_text())
+    tree = ast.parse((ROOT / 'baseagent' / 'production' / 'llm_runner.py').read_text())
     fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'execution_identity')
     ret = ast.unparse(fn.body[-1])
     assert 'harness_contract=DC.HARNESS_CONTRACT' in ret
@@ -478,7 +478,7 @@ def test_the_production_path_is_keyed_on_the_execution_identity_alone(M, tmp_pat
             assert co.state.get(key) is None
     with pytest.raises(M.R.IdentityConflict, match='production cohort'):                # nor through the constructor
         M.R.Coordinator(str(tmp_path / 'v3'), QWEN, fixture_contract=3)
-    src = (ROOT / 'experiments' / 'agenticcapital_production' / 'llm_runner.py').read_text()
+    src = (ROOT / 'baseagent' / 'production' / 'llm_runner.py').read_text()
     assert "if not fixture and coord.get('fixture_contract') is not None:" in src      # the production screen refuses it
 
 

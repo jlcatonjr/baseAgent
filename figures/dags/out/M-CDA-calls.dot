@@ -1,16 +1,16 @@
 digraph "M-CDA-calls" {
-  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-CDA-calls · CDA package (models/cda): runtime calls (extracted by profiling)\nWhich classes call which while the model runs? Arrow = caller → callee." newrank=true compound=true];
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-CDA-calls · CDA package (baseagent.markets.cda): runtime calls (extracted by profiling)\nWhich classes call which while the model runs? Arrow = caller → callee." newrank=true compound=true];
   node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_model" { label="Model code" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "cycle:market:ObservedMarket+strategies:CDATrader+strategies:GD+zi_traders:MarketHandle" [label="MUTUAL CALLS (condensed):\nmarket:ObservedMarket\nstrategies:CDATrader\nstrategies:GD\nzi_traders:MarketHandle" shape=box style="filled" fillcolor="#fff3c4" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" peripheries=2 tooltip="models/cda/market.py:"];
-    "institutions:(helpers)" [label="institutions\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/institutions.py:"];
-    "model:(helpers)" [label="model\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:"];
-    "model:CDAMarketModel" [label="model\nCDAMarketModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/model.py:297-300"];
-    "strategies:ZIC" [label="strategies\nZIC" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/strategies.py:140-143"];
-    "strategies:settle" [label="strategies\nsettle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/strategies.py:64-67"];
-    "zi_traders:Market" [label="zi_traders\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:89-92"];
-    "zi_traders:ZITrader" [label="zi_traders\nZITrader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:186-189"];
+    "cycle:market:ObservedMarket+strategies:CDATrader+strategies:GD+zi_traders:MarketHandle" [label="MUTUAL CALLS (condensed):\nmarket:ObservedMarket\nstrategies:CDATrader\nstrategies:GD\nzi_traders:MarketHandle" shape=box style="filled" fillcolor="#fff3c4" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" peripheries=2 tooltip="baseagent/markets/cda/market.py:"];
+    "institutions:(helpers)" [label="institutions\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/institutions.py:"];
+    "model:(helpers)" [label="model\n(helpers)" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:"];
+    "model:CDAMarketModel" [label="model\nCDAMarketModel" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/model.py:294-297"];
+    "strategies:ZIC" [label="strategies\nZIC" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:137-140"];
+    "strategies:settle" [label="strategies\nsettle" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/cda/strategies.py:61-64"];
+    "zi_traders:Market" [label="zi_traders\nMarket" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:86-89"];
+    "zi_traders:ZITrader" [label="zi_traders\nZITrader" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:183-186"];
   }
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "agent:Agent" [label="agent\nAgent" shape=box style="filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/agent.py:28-31"];

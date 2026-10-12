@@ -111,7 +111,7 @@
 <!-- market -->
 <g id="node11" class="node">
 <title>market</title>
-<g id="a_node11"><a xlink:title="models/zi_traders.py:55">
+<g id="a_node11"><a xlink:title="baseagent/markets/zi_traders.py:52">
 <polygon fill="#fdf0d2" stroke="#3a3a37" points="797,-323 721,-323 717,-319 717,-287 793,-287 797,-291 797,-323"/>
 <polyline fill="none" stroke="#3a3a37" points="793,-319 717,-319 "/>
 <polyline fill="none" stroke="#3a3a37" points="793,-319 793,-287 "/>
@@ -130,7 +130,7 @@
 <!-- handle -->
 <g id="node12" class="node">
 <title>handle</title>
-<g id="a_node12"><a xlink:title="models/zi_traders.py:126">
+<g id="a_node12"><a xlink:title="baseagent/markets/zi_traders.py:123">
 <path fill="#cde2fb" stroke="#3a3a37" d="M777.5,-211C777.5,-211 678.5,-211 678.5,-211 672.5,-211 666.5,-205 666.5,-199 666.5,-199 666.5,-187 666.5,-187 666.5,-181 672.5,-175 678.5,-175 678.5,-175 777.5,-175 777.5,-175 783.5,-175 789.5,-181 789.5,-187 789.5,-187 789.5,-199 789.5,-199 789.5,-205 783.5,-211 777.5,-211"/>
 <text text-anchor="middle" x="728" y="-196.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">MarketHandle</text>
 <text text-anchor="middle" x="728" y="-184.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(bound to one trader)</text>

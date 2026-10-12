@@ -3,7 +3,7 @@
  "id": "M-CDA-information",
  "title": "M-CDA-information · Information as capabilities in the CDA package (curated)",
  "level": "model",
- "question": "How does models/cda grant what a trader may see under each Hayek treatment and each Experiment 1 prompt tier? Every input reaches the decision through a capability.",
+ "question": "How does baseagent.markets.cda grant what a trader may see under each Hayek treatment and each Experiment 1 prompt tier? Every input reaches the decision through a capability.",
  "layout": {
   "rankdir": "TB"
  },
@@ -31,8 +31,8 @@
    "kind": "process",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "368",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "365",
      "expect": "def mint"
     }
    ],
@@ -44,8 +44,8 @@
    "kind": "process",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "394",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "391",
      "expect": "def mint_exp1"
     }
    ],
@@ -57,8 +57,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "384",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "381",
      "expect": "own_valuation=OwnValuationView"
     }
    ],
@@ -70,8 +70,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "385",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "382",
      "expect": "history=HistoryView"
     }
    ],
@@ -83,8 +83,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "386-387",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "383-384",
      "expect": "caps[\"schedule\"] = schedule_view"
     }
    ],
@@ -96,8 +96,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "388-389",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "385-386",
      "expect": "caps[\"shouts\"] = ShoutView"
     }
    ],
@@ -109,8 +109,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "390",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "387",
      "expect": "caps[\"own_quote\"] = OwnQuoteView"
     }
    ],
@@ -122,8 +122,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "420",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "417",
      "expect": "rules=RulesView"
     }
    ],
@@ -135,8 +135,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "423",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "420",
      "expect": "book=BookView"
     }
    ],
@@ -148,8 +148,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "423",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "420",
      "expect": "own_quote_flags=OwnQuoteFlagsView"
     }
    ],
@@ -161,8 +161,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "424",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "421",
      "expect": "trade_count=TradeCountView"
     }
    ],
@@ -174,8 +174,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ],
@@ -187,8 +187,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "499-500",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "496-497",
      "expect": "best bid={market.best_bid()}"
     }
    ],
@@ -200,8 +200,8 @@
    "kind": "process",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "441",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "438",
      "expect": "def render_information"
     }
    ],
@@ -213,8 +213,8 @@
    "kind": "decision",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "479",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "476",
      "expect": "class InformedLLMTrader"
     }
    ],
@@ -226,7 +226,7 @@
    "kind": "process",
    "evidence": [
     {
-     "path": "models/cda/exp1_prompt.py",
+     "path": "baseagent/markets/cda/exp1_prompt.py",
      "lines": "60",
      "expect": "def prompt_inputs"
     }
@@ -254,8 +254,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "384",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "381",
      "expect": "own_valuation=OwnValuationView"
     }
    ]
@@ -266,8 +266,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "385",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "382",
      "expect": "history=HistoryView"
     }
    ]
@@ -278,8 +278,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "386-387",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "383-384",
      "expect": "caps[\"schedule\"]"
     }
    ]
@@ -290,8 +290,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "388-389",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "385-386",
      "expect": "caps[\"shouts\"]"
     }
    ]
@@ -302,8 +302,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "390",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "387",
      "expect": "caps[\"own_quote\"]"
     }
    ]
@@ -314,8 +314,8 @@
    "rel": "calls",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "377-378",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "374-375",
      "expect": "return mint_exp1(model, trader, content)"
     }
    ]
@@ -326,8 +326,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "419",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "416",
      "expect": "own_valuation=OwnValuationView(trader)"
     }
    ]
@@ -338,8 +338,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "420",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "417",
      "expect": "rules=RulesView"
     }
    ]
@@ -350,8 +350,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "423",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "420",
      "expect": "book=BookView"
     }
    ]
@@ -362,8 +362,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "423",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "420",
      "expect": "own_quote_flags=OwnQuoteFlagsView"
     }
    ]
@@ -374,8 +374,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "424",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "421",
      "expect": "trade_count=TradeCountView"
     }
    ]
@@ -386,8 +386,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -398,8 +398,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -410,8 +410,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -422,8 +422,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -434,8 +434,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -446,8 +446,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -458,8 +458,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -470,8 +470,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -482,8 +482,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/model.py",
-     "lines": "230-232",
+     "path": "baseagent/markets/cda/model.py",
+     "lines": "227-229",
      "expect": "augmented"
     }
    ]
@@ -494,8 +494,8 @@
    "rel": "feeds",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "441",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "438",
      "expect": "def render_information"
     }
    ]
@@ -506,8 +506,8 @@
    "rel": "feeds",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "479",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "476",
      "expect": "class InformedLLMTrader"
     }
    ]
@@ -518,8 +518,8 @@
    "rel": "feeds",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "499-500",
+     "path": "baseagent/markets/cda/information.py",
+     "lines": "496-497",
      "expect": "best bid={market.best_bid()}"
     }
    ]
@@ -530,7 +530,7 @@
    "rel": "feeds",
    "evidence": [
     {
-     "path": "models/cda/exp1_prompt.py",
+     "path": "baseagent/markets/cda/exp1_prompt.py",
      "lines": "62",
      "expect": "trader.cap(\"own_valuation\")"
     }
@@ -542,7 +542,7 @@
    "rel": "feeds",
    "evidence": [
     {
-     "path": "models/cda/exp1_prompt.py",
+     "path": "baseagent/markets/cda/exp1_prompt.py",
      "lines": "80",
      "expect": "renderer().render"
     }

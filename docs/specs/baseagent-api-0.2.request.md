@@ -111,3 +111,14 @@ The CLI, `run_model` and the model registry stay deferred: none of the three con
 ## 9. Revision log
 
 - **v1 (2026-10-12):** drafted for plan item T1-9 after decisions D1 to D24. Awaiting Jim's approval.
+- **Implemented (2026-10-12, plan item T2-8; approval is the merge).** The proposals and their resolution:
+  - **Location (§3.2):** the market is `baseagent.markets` (`baseagent.markets.zi_traders`, `baseagent.markets.cda`) and
+    the production layer is `baseagent.production`, inside the `baseagent` distribution; no top-level `models` package
+    and no separate distribution. The pre-0.2 paths (`models.zi_traders`, `models.cda.*`,
+    `experiments.agenticcapital_production.*`) stay in the checkout as aliases that resolve to the same module objects
+    (`baseagent/_alias.py`); they are not in the wheel. `tests/test_api_02.py` checks that a 0.1 nested clone's
+    `models.zi_traders` still resolves to the clone, both beside the checkout and beside the installed package alone.
+  - **Identity:** `identity.PRODUCTION_DIR` follows the move (`baseagent/production`), and `HARNESS_FILES` also hashes
+    the moved market, the alias shims and the alias mechanism. The moved files stay inside the repository.
+  - **Gateway client (§2 row 5):** `docs/specs/gateway-client-protocol.md` and `augment.gateway_client`, tested against a
+    fake in-process server only.

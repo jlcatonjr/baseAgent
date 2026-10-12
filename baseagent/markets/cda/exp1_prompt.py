@@ -7,7 +7,7 @@ renderer fails closed instead of silently changing the prompts. `ac_sim.py` is n
 identity at import); `prompts.py` imports nothing.
 
 What a prompt is built from (docs/specs/cda-v15.spec.md §9; `ac_sim.Run.decide_llm`), and the view each input comes
-from (`models.cda.information`, treatments ``"exp1:A"`` and ``"exp1:B"``):
+from (`baseagent.markets.cda.information`, treatments ``"exp1:A"`` and ``"exp1:B"``):
 
 * role, value: ``own_valuation`` (role(), valuation()); tiers A and B.
 * menu, unconstrained, cap, turns, quiescence: ``rules`` (menu(), unconstrained(), capacity(), turns(),
@@ -31,7 +31,7 @@ import hashlib
 import pathlib
 import types
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]   # the repository checkout (baseagent/markets/cda -> root)
 PROMPTS_PATH = ROOT / "Projects" / "AgenticCapital" / "experiment1" / "sim" / "prompts.py"
 #: Experiment 1's recorded code identity, `prompts` (unchanged since v0.1.0).
 PROMPTS_SHA256 = "ead2fbb53a499a52f0ac191602ced90e5ebecddf972f698ad3432b1201c14dcf"

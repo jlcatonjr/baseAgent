@@ -21,10 +21,10 @@ from _common import REPO, write_spec  # noqa: E402
 from imports import condense  # noqa: E402
 
 RUNS = {  # id -> (title, [snippets]); each snippet is one observed run, run from the repository root
-    "M-ZI-calls": ("ZI traders (models/zi_traders.py)", [
+    "M-ZI-calls": ("ZI traders (baseagent/markets/zi_traders.py)", [
         "from models.zi_traders import ZIMarketModel\nm=ZIMarketModel(seed=1)\nTRACE_ON()\nm.run_period(max_ticks=40)\nTRACE_OFF()",
         "from models.zi_traders import ZIMarketModel\nm=ZIMarketModel(seed=2)\nTRACE_ON()\nm.run_period()\nm.run_period()\nTRACE_OFF()"]),
-    "M-CDA-calls": ("CDA package (models/cda)", [
+    "M-CDA-calls": ("CDA package (baseagent.markets.cda)", [
         "from models.cda.model import CDAMarketModel\nS=([110,103,96,89,82,75,68,61,54,47],[10,17,24,31,38,45,52,59,66,73])\n"
         "m=CDAMarketModel(S,institution='kevin_cda',strategies='GD',seed=3,c_min=10,v_max=110)\nTRACE_ON()\nm.run(2)\nTRACE_OFF()",
         "from models.cda.model import CDAMarketModel\nS=([110,103,96,89,82,75,68,61,54,47],[10,17,24,31,38,45,52,59,66,73])\n"
@@ -133,8 +133,9 @@ def to_spec(gid, title, raws, context):
         return f if not f.startswith("experiment1/") else "Projects/AgenticCapital/experiment1/" + f.split("/", 1)[1]
 
     def cluster_of(f):
-        return ("test" if "/test_" in f else "exp1" if f.startswith("experiment1/") else "core" if f.startswith("baseagent/") else
-                "augment" if f.startswith("augment/") else "hosted" if f.startswith("experiments/agenticcapital_production") else "model")
+        return ("test" if "/test_" in f else "exp1" if f.startswith("experiment1/") else "hosted" if f.startswith(("baseagent/production", "experiments/agenticcapital_production")) else
+                "model" if f.startswith(("baseagent/markets/", "models/")) else "core" if f.startswith("baseagent/") else
+                "augment" if f.startswith("augment/") else "model")
     nodes, edges = {}, {}
     for k, nid in ids.items():
         r = rep[nid]

@@ -20,6 +20,13 @@ from .validity import (
     assert_tier_ran, fallback_share, outcome_shift, exceeds_noise, two_control,
     mechanism_report, MechanismReport,
 )
+# The decision protocol (0.2, plan item T2-8): the strict parsers, both modes of `request_choice` (substitute a default,
+# or NO_QUOTE: substitute nothing), and `request_value`. Dependency-light: it imports nothing else from augment.
+from . import llm_choice
+from .llm_choice import (
+    Choice, request_choice, request_value, classify_reply, parse_index, parse_int_in_range, encode_choices,
+    tally_decisions, SUBSTITUTE, NO_QUOTE,
+)
 
 __all__ = [
     "Ask", "AskError", "CapabilityManager", "ModelAccess", "ModelBackend",
@@ -28,4 +35,6 @@ __all__ = [
     "Caveat", "CaveatSet", "Decision", "NO_CAVEATS", "PINNED_VOCABULARY",
     "max_prompt_len", "prompt_prefix", "deny_substring", "expires_after_tick", "max_calls",
     "augmented_goose_backend",
+    "llm_choice", "Choice", "request_choice", "request_value", "classify_reply", "parse_index",
+    "parse_int_in_range", "encode_choices", "tally_decisions", "SUBSTITUTE", "NO_QUOTE",
 ]

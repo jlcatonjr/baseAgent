@@ -57,7 +57,7 @@
    "evidence": [
     {
      "lines": "22-31",
-     "path": "experiments/agenticcapital_production/identity.py"
+     "path": "baseagent/production/identity.py"
     }
    ],
    "from": "driver",
@@ -187,7 +187,7 @@
    "evidence": [
     {
      "lines": "366-375",
-     "path": "experiments/agenticcapital_production/decider.py"
+     "path": "baseagent/production/decider.py"
     }
    ],
    "from": "llm",
@@ -213,7 +213,7 @@
    "evidence": [
     {
      "lines": "373-374",
-     "path": "experiments/agenticcapital_production/decider.py"
+     "path": "baseagent/production/decider.py"
     }
    ],
    "from": "llm",
@@ -226,7 +226,7 @@
    "evidence": [
     {
      "lines": "1-36",
-     "path": "experiments/agenticcapital_production/__init__.py"
+     "path": "baseagent/production/__init__.py"
     }
    ],
    "from": "llm",
@@ -238,8 +238,8 @@
    "color": "#b42323",
    "evidence": [
     {
-     "lines": "22-31,67-84,130-144",
-     "path": "experiments/agenticcapital_production/identity.py"
+     "lines": "22-31, 71-88, 134-148",
+     "path": "baseagent/production/identity.py"
     }
    ],
    "from": "record",
@@ -271,8 +271,8 @@
    "cluster": "core",
    "evidence": [
     {
-     "lines": "380-397",
-     "path": "models/zi_traders.py"
+     "lines": "377-394",
+     "path": "baseagent/markets/zi_traders.py"
     }
    ],
    "id": "C-01",
@@ -363,7 +363,7 @@
    "evidence": [
     {
      "lines": "366-375",
-     "path": "experiments/agenticcapital_production/decider.py"
+     "path": "baseagent/production/decider.py"
     }
    ],
    "id": "C-08",
@@ -402,7 +402,7 @@
    "evidence": [
     {
      "lines": "1-36",
-     "path": "experiments/agenticcapital_production/__init__.py"
+     "path": "baseagent/production/__init__.py"
     }
    ],
    "id": "C-11",
@@ -414,8 +414,8 @@
    "cluster": "prov",
    "evidence": [
     {
-     "lines": "22-31,67-84,130-144",
-     "path": "experiments/agenticcapital_production/identity.py"
+     "lines": "22-31, 71-88, 134-148",
+     "path": "baseagent/production/identity.py"
     }
    ],
    "id": "C-12",
@@ -465,8 +465,8 @@
    "cluster": "else",
    "evidence": [
     {
-     "lines": "92,122,213-221",
-     "path": "models/cda/model.py"
+     "lines": "89, 119, 210-218",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "id": "C-16",
@@ -590,7 +590,7 @@
    "figures/dags/extract/_common.py",
    "figures/dags/extract/integration.py"
   ],
-  "inputs_sha256": "62666bab584e3a37d07cd16edf56b85ef8a0757d1d3fb042ed5fac4c2ca5593e",
+  "inputs_sha256": "0b6cf513f25bf65d64323b54d45a0fbc3b396707e472159f2d87e0bccfbfff5d",
   "kind": "extracted"
  },
  "question": "Which baseAgent components does each part of Experiment 1 use, and how deeply? Arrow = uses (native / adapted / hosted) or stands in for (parallel).",

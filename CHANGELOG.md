@@ -11,8 +11,36 @@ security fixes only). The work is sequenced by the AgenticCapital integration pl
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md`), which moves Experiment 1 to 0.2
 before its final runs.
 
+### Added
+- **A documented API for the double-auction pathway** (plan item T2-8; `docs/specs/baseagent-api-0.2.request.md`).
+  Each surface below is public as `STABILITY.md` lists it:
+  - `baseagent.markets`: the market, packaged. `baseagent.markets.zi_traders` (was `models/zi_traders.py`) and
+    `baseagent.markets.cda` (was `models/cda/`): `CDAMarketModel`, the strategies, institutions, information views,
+    `exp1_prompt` and the v15 market `v15`. Behaviour is unchanged: the 132 saved v15 streams and the draw-level
+    conformance check reproduce.
+  - `baseagent.production`: Experiment 1's production layer, packaged (was `experiments/agenticcapital_production/`):
+    the decider, `MediatedClient` and endowment custody, journal-before-call, the code identity and the conformance
+    gate. `identity.PRODUCTION_DIR` is now `baseagent/production`, and `identity.HARNESS_FILES` also hashes the moved
+    market, the alias shims and `baseagent/_alias.py`.
+  - `augment.__all__` gains the decision protocol: `llm_choice`, `Choice`, `request_choice`, `request_value`,
+    `classify_reply`, `parse_index`, `parse_int_in_range`, `encode_choices`, `tally_decisions`, `SUBSTITUTE` and
+    `NO_QUOTE` (both modes documented).
+  - `augment.sealed`: the sealed-backend recipe (`freeze_profile`, `profile_sha256`, `sealed_backend`,
+    `check_manifest`, `assert_session`) and `ScriptedBackend` for tests. `sealed_backend` refuses a network backend in
+    a CI run. The backends' internals (`augment.backends.*`) stay not covered.
+  - `augment.gateway_client` and `docs/specs/gateway-client-protocol.md`: the shared gateway's client protocol v1
+    (Unix-domain socket, decision D25; a closed request shape of `session`, `aid`, `oid`, `ps`, `prompt`) and its
+    Python client. The gateway itself is plan item T4-9.
+- Tests: `tests/test_api_02.py` (each surface, the PEP 420 guard, the old paths as aliases, the tutorial's imports
+  against this file's names) and `tests/test_gateway_client.py` (against a fake in-process server).
+
 ### Changed
 - `baseagent.__version__` is `0.2.0.dev0` (PEP 440).
+- The old checkout paths `models.zi_traders`, `models.cda.*` and `experiments.agenticcapital_production.*` are now
+  aliases that resolve to the packaged modules themselves (the same objects, never a second copy;
+  `baseagent/_alias.py`). They are not in the wheel. `models/` still has no `__init__.py` (PEP 420): a 0.1 nested
+  clone's `models.zi_traders` still resolves to the clone. New code should import the packaged names.
+- The tutorial's Route B (`docs/tutorials/zi-vs-llm-on-baseagent.md`) imports `baseagent.markets.cda`.
 
 ## [0.1.0] - 2026-10-01
 

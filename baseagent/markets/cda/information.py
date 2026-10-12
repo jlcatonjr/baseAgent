@@ -1,7 +1,7 @@
 """Information treatments as capability grants (P3: the Hayek hypothesis, Smith 1982).
 
 Composition (same sentence in the metaplan, P3 and P4): P4 step 1 ships `CDAMarketModel(information="none")`
-with a hook that calls `models.cda.information.mint(model, trader, treatment)`; P3 owns `information.py` only and
+with a hook that calls `baseagent.markets.cda.information.mint(model, trader, treatment)`; P3 owns `information.py` only and
 never edits `model.py`. `mint` is called once per trader at construction, after the base endowment (market
 handle, RNG, optional ShoutFeed, and for LLM traders the mediated `model` handle) is granted, and returns the
 extra capabilities (name -> capability) the model adds with `Endowment.augmented`. It consumes **no random
@@ -35,7 +35,7 @@ source of the Smith-design values, `EXP1_TREATMENTS` of Experiment 1's; `ALL_TRE
   unconstrained, the capacity Q, the turns and quiescence settings). Tier B adds `book` (`BookView`: the standing bid
   and ask prices), `own_quote_flags` (`OwnQuoteFlagsView.is_mine(side)`: whether the standing quote on each side is
   the holder's) and `trade_count` (`TradeCountView`: trades so far this period). The v15 prompts take **no quote or
-  trade history**, so none is minted. `models.cda.exp1_prompt.render_prompt` assembles the prompt from these views only
+  trade history**, so none is minted. `baseagent.markets.cda.exp1_prompt.render_prompt` assembles the prompt from these views only
   and calls Kevin's renderer. Kevin's institution only (``institution="kevin_cda"``); a plain LLM trader is refused.
 
 `ScheduleView` content: ``"named"`` returns every trader's value or cost list tagged by trader id;
@@ -58,17 +58,14 @@ market and schedule remain reachable through private attributes. A real boundary
 """
 from __future__ import annotations
 
-import pathlib
-import sys
 from typing import Iterable, Mapping, Sequence
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from baseagent import Capability  # noqa: E402
 
-from models.cda.capabilities import ShoutFeed  # noqa: E402
-from models.cda.market import ShoutEvent  # noqa: E402
-from models.zi_traders import LLMTrader  # noqa: E402
+from .capabilities import ShoutFeed  # noqa: E402
+from .market import ShoutEvent  # noqa: E402
+from ..zi_traders import LLMTrader  # noqa: E402
 
 #: `ScheduleView` contents. No default (the complete-information content is unverified).
 CONTENTS = ("aggregate", "named")
@@ -380,7 +377,7 @@ def mint(model, trader, treatment: str) -> dict:
         raise TypeError(
             f"information treatment {treatment!r} would be minted for {type(trader).__name__} {trader.aid}, "
             "which never reads it (a silent null treatment); pass llm_agent_cls=InformedLLMTrader "
-            "(models.cda.information)")
+            "(baseagent.markets.cda.information)")
     caps = dict(own_valuation=OwnValuationView(trader, reveal_id=(content == "named")),
                 history=HistoryView(ShoutFeed(model.market), model.market))
     if base == "complete":
@@ -397,7 +394,7 @@ def mint_exp1(model, trader, tier: str) -> dict:
     Only under Kevin's institution (the prompts state its rules).
 
     ``READS_EXP1_VIEWS`` is the opt-in hook for LLM traders: an `LLMTrader` subclass sets the class attribute
-    ``READS_EXP1_VIEWS = True`` to declare that it renders its prompt with `models.cda.exp1_prompt.render_prompt`
+    ``READS_EXP1_VIEWS = True`` to declare that it renders its prompt with `baseagent.markets.cda.exp1_prompt.render_prompt`
     (Experiment 1's LLM trader class, plan item T3-1, will set it). Without it the grant would never reach a prompt
     (a silent null treatment) and TypeError is raised. Rule-based traders (`CDATrader`) need no opt-in.
     """
@@ -409,7 +406,7 @@ def mint_exp1(model, trader, tier: str) -> dict:
         raise TypeError(
             f"information treatment 'exp1:{tier}' would be minted for {type(trader).__name__} {trader.aid}, which "
             "never renders Experiment 1's prompt (a silent null treatment); its class must set READS_EXP1_VIEWS "
-            "and render with models.cda.exp1_prompt.render_prompt")
+            "and render with baseagent.markets.cda.exp1_prompt.render_prompt")
     strategy = getattr(trader, "strategy", None)
     if strategy is not None:                        # a CDATrader: its own, already granted menu
         unconstrained, menu = strategy.unconstrained, trader.menu
@@ -482,7 +479,7 @@ class InformedLLMTrader(LLMTrader):
     It reads only the views in its own endowment (names in `VIEW_NAMES`); with none, its prompt is
     byte-identical to `LLMTrader`'s. The price range, fail-closed default and `request_value` seam are unchanged.
 
-    `_choose_price` duplicates `LLMTrader._choose_price`'s context line (`models/zi_traders.py`, which P3 does not
+    `_choose_price` duplicates `LLMTrader._choose_price`'s context line (`baseagent/markets/zi_traders.py`, which P3 does not
     edit); the duplication is guarded by the byte-identity test in `tests/test_cda_information.py`. A public
     context hook on `LLMTrader` (so subclasses only append) is a follow-up.
     """

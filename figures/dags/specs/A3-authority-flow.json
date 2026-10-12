@@ -109,8 +109,8 @@
    "kind": "institution",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "55",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "52",
      "expect": "class Market"
     }
    ],
@@ -122,8 +122,8 @@
    "kind": "capability",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "126",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "123",
      "expect": "class MarketHandle(Capability)"
     }
    ],
@@ -225,8 +225,8 @@
    "rel": "owns",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "344",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "341",
      "expect": "self.market = Market(ceiling=ceiling)"
     }
    ]
@@ -237,8 +237,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "391",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "388",
      "expect": "market=MarketHandle(self.market, trader)"
     }
    ]
@@ -249,8 +249,8 @@
    "rel": "wraps",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "137-139",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "134-136",
      "expect": "self._market = market"
     }
    ]
@@ -261,8 +261,8 @@
    "rel": "mints",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "358",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "355",
      "expect": "self._manager = CapabilityManager(backend)"
     }
    ],
@@ -337,8 +337,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "392",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "389",
      "expect": "rng=self.rng_substream(aid)"
     }
    ]
@@ -349,8 +349,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "396",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "393",
      "expect": "trader.endowment = Endowment(**caps)"
     }
    ]
@@ -361,8 +361,8 @@
    "rel": "holds",
    "evidence": [
     {
-     "path": "models/zi_traders.py",
-     "lines": "395",
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "392",
      "expect": "caps[\"model\"] = self._manager.grant"
     }
    ],

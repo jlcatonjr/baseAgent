@@ -30,8 +30,8 @@
   {
    "evidence": [
     {
-     "lines": "311",
-     "path": "models/cda/strategies.py"
+     "lines": "308",
+     "path": "baseagent/markets/cda/strategies.py"
     }
    ],
    "from": "cycle:market:ObservedMarket+strategies:CDATrader+strategies:GD+zi_traders:MarketHandle",
@@ -42,8 +42,8 @@
   {
    "evidence": [
     {
-     "lines": "110",
-     "path": "models/cda/strategies.py"
+     "lines": "107",
+     "path": "baseagent/markets/cda/strategies.py"
     }
    ],
    "from": "cycle:market:ObservedMarket+strategies:CDATrader+strategies:GD+zi_traders:MarketHandle",
@@ -54,8 +54,8 @@
   {
    "evidence": [
     {
-     "lines": "106",
-     "path": "models/cda/strategies.py"
+     "lines": "103",
+     "path": "baseagent/markets/cda/strategies.py"
     }
    ],
    "from": "cycle:market:ObservedMarket+strategies:CDATrader+strategies:GD+zi_traders:MarketHandle",
@@ -66,8 +66,8 @@
   {
    "evidence": [
     {
-     "lines": "157",
-     "path": "models/zi_traders.py"
+     "lines": "154",
+     "path": "baseagent/markets/zi_traders.py"
     }
    ],
    "from": "cycle:market:ObservedMarket+strategies:CDATrader+strategies:GD+zi_traders:MarketHandle",
@@ -78,8 +78,8 @@
   {
    "evidence": [
     {
-     "lines": "300",
-     "path": "models/cda/model.py"
+     "lines": "297",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "from": "model:CDAMarketModel",
@@ -90,8 +90,8 @@
   {
    "evidence": [
     {
-     "lines": "394",
-     "path": "models/cda/model.py"
+     "lines": "391",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "from": "model:CDAMarketModel",
@@ -102,8 +102,8 @@
   {
    "evidence": [
     {
-     "lines": "259",
-     "path": "models/cda/model.py"
+     "lines": "256",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "from": "model:CDAMarketModel",
@@ -114,8 +114,8 @@
   {
    "evidence": [
     {
-     "lines": "306",
-     "path": "models/cda/model.py"
+     "lines": "303",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "from": "model:CDAMarketModel",
@@ -126,8 +126,8 @@
   {
    "evidence": [
     {
-     "lines": "396",
-     "path": "models/cda/model.py"
+     "lines": "393",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "from": "model:CDAMarketModel",
@@ -138,8 +138,8 @@
   {
    "evidence": [
     {
-     "lines": "336",
-     "path": "models/cda/model.py"
+     "lines": "333",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "from": "model:CDAMarketModel",
@@ -150,8 +150,8 @@
   {
    "evidence": [
     {
-     "lines": "302",
-     "path": "models/cda/model.py"
+     "lines": "299",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "from": "model:CDAMarketModel",
@@ -162,8 +162,8 @@
   {
    "evidence": [
     {
-     "lines": "142",
-     "path": "models/cda/strategies.py"
+     "lines": "139",
+     "path": "baseagent/markets/cda/strategies.py"
     }
    ],
    "from": "strategies:ZIC",
@@ -174,8 +174,8 @@
   {
    "evidence": [
     {
-     "lines": "142",
-     "path": "models/cda/strategies.py"
+     "lines": "139",
+     "path": "baseagent/markets/cda/strategies.py"
     }
    ],
    "from": "strategies:ZIC",
@@ -186,8 +186,8 @@
   {
    "evidence": [
     {
-     "lines": "68",
-     "path": "models/cda/strategies.py"
+     "lines": "65",
+     "path": "baseagent/markets/cda/strategies.py"
     }
    ],
    "from": "strategies:settle",
@@ -232,7 +232,7 @@
    "cluster": "model",
    "evidence": [
     {
-     "path": "models/cda/market.py"
+     "path": "baseagent/markets/cda/market.py"
     }
    ],
    "id": "cycle:market:ObservedMarket+strategies:CDATrader+strategies:GD+zi_traders:MarketHandle",
@@ -243,7 +243,7 @@
    "cluster": "model",
    "evidence": [
     {
-     "path": "models/cda/institutions.py"
+     "path": "baseagent/markets/cda/institutions.py"
     }
    ],
    "id": "institutions:(helpers)",
@@ -254,7 +254,7 @@
    "cluster": "model",
    "evidence": [
     {
-     "path": "models/cda/model.py"
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "id": "model:(helpers)",
@@ -266,8 +266,8 @@
    "evidence": [
     {
      "expect": "def _period_kevin",
-     "lines": "297-300",
-     "path": "models/cda/model.py"
+     "lines": "294-297",
+     "path": "baseagent/markets/cda/model.py"
     }
    ],
    "id": "model:CDAMarketModel",
@@ -305,8 +305,8 @@
    "evidence": [
     {
      "expect": "def quote",
-     "lines": "140-143",
-     "path": "models/cda/strategies.py"
+     "lines": "137-140",
+     "path": "baseagent/markets/cda/strategies.py"
     }
    ],
    "id": "strategies:ZIC",
@@ -318,8 +318,8 @@
    "evidence": [
     {
      "expect": "def settle",
-     "lines": "64-67",
-     "path": "models/cda/strategies.py"
+     "lines": "61-64",
+     "path": "baseagent/markets/cda/strategies.py"
     }
    ],
    "id": "strategies:settle",
@@ -331,8 +331,8 @@
    "evidence": [
     {
      "expect": "def fill_for",
-     "lines": "89-92",
-     "path": "models/zi_traders.py"
+     "lines": "86-89",
+     "path": "baseagent/markets/zi_traders.py"
     }
    ],
    "id": "zi_traders:Market",
@@ -344,8 +344,8 @@
    "evidence": [
     {
      "expect": "def reset_period",
-     "lines": "186-189",
-     "path": "models/zi_traders.py"
+     "lines": "183-186",
+     "path": "baseagent/markets/zi_traders.py"
     }
    ],
    "id": "zi_traders:ZITrader",
@@ -384,23 +384,23 @@
   "inputs": [
    "baseagent/agent.py",
    "baseagent/capability.py",
+   "baseagent/markets/cda/institutions.py",
+   "baseagent/markets/cda/market.py",
+   "baseagent/markets/cda/model.py",
+   "baseagent/markets/cda/strategies.py",
+   "baseagent/markets/zi_traders.py",
    "baseagent/model.py",
    "baseagent/scheduler.py",
    "figures/dags/extract/_common.py",
    "figures/dags/extract/calltrace.py",
-   "figures/dags/extract/calltrace.py",
-   "models/cda/institutions.py",
-   "models/cda/market.py",
-   "models/cda/model.py",
-   "models/cda/strategies.py",
-   "models/zi_traders.py"
+   "figures/dags/extract/calltrace.py"
   ],
-  "inputs_sha256": "0461395144b4ab8be894b4ffa7e07b0c419d510c939b3fd3e9d9c1f1055ce0c2",
+  "inputs_sha256": "ed7ae4505606681775d267ee0c810d27cd21858836690401239442ff79a00c23",
   "kind": "extracted"
  },
  "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
  "schema": "baseagent-dag/v1",
- "title": "M-CDA-calls \u00b7 CDA package (models/cda): runtime calls (extracted by profiling)",
+ "title": "M-CDA-calls \u00b7 CDA package (baseagent.markets.cda): runtime calls (extracted by profiling)",
  "trace": {
   "python": "3.14.6",
   "runs": [

@@ -9,7 +9,7 @@ import pathlib
 
 SPECS = pathlib.Path(__file__).resolve().parent / "specs"
 AC = "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
-ZI = "models/zi_traders.py"
+ZI = "baseagent/markets/zi_traders.py"
 MG = "augment/manager.py"
 E1 = "Projects/AgenticCapital/experiment1/"
 
@@ -64,7 +64,7 @@ class G:
 
 CORE, AUG, INST, EXP, HOST = "#e9f5e9", "#eef4fc", "#fdf8ec", "#f4f3f0", "#f4f3f0"
 
-CA, CM = "models/cda/model.py", "models/cda/information.py"
+CA, CM = "baseagent/markets/cda/model.py", "baseagent/markets/cda/information.py"
 SC, SG, AX = "models/schelling.py", "models/sugarscape.py", "models/axtell_firms.py"
 RC, AN = E1 + "sim/run_controls.py", E1 + "analysis/analyze.py"
 LOOP = "Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted in node labels, not as back edges."
@@ -80,8 +80,8 @@ g.n("locale", "LocaleView\n(neighbourhood + move;\nmodels wrap it, e.g. Schellin
 g.n("rng", "RNGStream\n(private random stream)", "capability", "core", ev("baseagent/model.py", "class RNGStream(Capability)", "18"))
 g.n("endow", "Endowment\n(the agent's whole authority)", "capability", "core", ev("baseagent/capability.py", "class Endowment", "34"))
 g.n("agent", "Agent\n(reaches the world only via cap(name))", "agent", "core", ev("baseagent/agent.py", "def cap", "28"))
-g.n("market", "Market\n(order book)", "institution", "inst", ev(ZI, "class Market", "55"))
-g.n("handle", "MarketHandle\n(bound to one trader)", "capability", "inst", ev(ZI, "class MarketHandle(Capability)", "126"))
+g.n("market", "Market\n(order book)", "institution", "inst", ev(ZI, "class Market", "52"))
+g.n("handle", "MarketHandle\n(bound to one trader)", "capability", "inst", ev(ZI, "class MarketHandle(Capability)", "123"))
 g.n("backend", "ModelBackend (the LLM)\nnever placed in an endowment", "external", "augment", ev(MG, "class ModelBackend(Protocol)", "90"))
 g.n("mgr", "CapabilityManager\n(revocation, budget, caveats, accounting)", "class", "augment", ev(MG, "class CapabilityManager", "167"))
 g.n("caveat", "CaveatSet\n(attenuation as data)", "class", "augment", ev("augment/caveat.py", "class CaveatSet", "135"))
@@ -89,18 +89,18 @@ g.n("access", "ModelAccess\n(one agent's handle; holds the manager,\nnot the bac
 g.e("model", "grid", "owns", ev("baseagent/space.py", "Owned by the model", "16"))
 g.e("grid", "locale", "mints", ev("baseagent/space.py", "def locale_for", "72"))
 g.e("model", "rng", "mints", ev("baseagent/model.py", "def rng_substream", "65"))
-g.e("model", "market", "owns", ev(ZI, "self.market = Market(ceiling=ceiling)", "344"))
-g.e("model", "handle", "mints", ev(ZI, "market=MarketHandle(self.market, trader)", "391"))
-g.e("market", "handle", "wraps", ev(ZI, "self._market = market", "137-139"))
-g.e("model", "mgr", "mints", ev(ZI, "self._manager = CapabilityManager(backend)", "358"), label="creates; injects the backend")
+g.e("model", "market", "owns", ev(ZI, "self.market = Market(ceiling=ceiling)", "341"))
+g.e("model", "handle", "mints", ev(ZI, "market=MarketHandle(self.market, trader)", "388"))
+g.e("market", "handle", "wraps", ev(ZI, "self._market = market", "134-136"))
+g.e("model", "mgr", "mints", ev(ZI, "self._manager = CapabilityManager(backend)", "355"), label="creates; injects the backend")
 g.e("backend", "mgr", "holds", ev(MG, '"_backend"', "174"), label="held by the manager")
 g.e("mgr", "access", "mints", ev(MG, "def grant", "196"))
 g.e("caveat", "access", "carries", ev(MG, "self._caveats = caveats", "118"))
 g.e("caveat", "mgr", "evaluates", ev(MG, "decision = caveats.evaluate(facts)", "282"), label="on every call")
 g.e("locale", "endow", "holds", ev(SC, "census=NeighbourCensus(locale", "333"), label="wrapped (Schelling)")
-g.e("rng", "endow", "holds", ev(ZI, "rng=self.rng_substream(aid)", "392"))
-g.e("handle", "endow", "holds", ev(ZI, "trader.endowment = Endowment(**caps)", "396"))
-g.e("access", "endow", "holds", ev(ZI, 'caps["model"] = self._manager.grant', "395"), label="LLM traders only")
+g.e("rng", "endow", "holds", ev(ZI, "rng=self.rng_substream(aid)", "389"))
+g.e("handle", "endow", "holds", ev(ZI, "trader.endowment = Endowment(**caps)", "393"))
+g.e("access", "endow", "holds", ev(ZI, 'caps["model"] = self._manager.grant', "392"), label="LLM traders only")
 g.e("model", "endow", "grants", ev("baseagent/model.py", "def endow", "60"))
 g.e("endow", "agent", "grants", ev("baseagent/agent.py", "self.endowment = endowment", "26"))
 g.note("Python enforces none of this at run time: it is the design's discipline (STABILITY.md), and code can hold extra "
@@ -141,22 +141,22 @@ g = G("A6-plain-vs-augmented", "A6 · Plain and LLM-augmented agents share one c
       "architecture", "What does an LLM-augmented trader add to a plain one, and where does the mediated boundary sit? Example: the ZI market.",
       clusters=[("plain", "Every trader (plain path: native, no LLM cost)", "#e7eef8"), ("aug", "Added only for an LLM-augmented trader", AUG),
                 ("boundary", "The mediated boundary", "#fff8e0")])
-g.n("model", "ZIMarketModel\nselects which traders are augmented", "root", "plain", ev(ZI, "is_llm = self._select_llm(self._llm_agents)", "381"))
-g.n("plain", "ZITrader\n(state + step())", "agent", "plain", ev(ZI, "class ZITrader(Agent)", "163"))
-g.n("caps", "Endowment: market handle\n+ private RNG stream", "capability", "plain", ev(ZI, "market=MarketHandle(self.market, trader)", "390-392"))
-g.n("llmt", "LLMTrader\n(the same base class)", "agent", "aug", ev(ZI, "class LLMTrader(ZITrader)", "232"))
-g.n("access", "+ ModelAccess in the endowment", "capability", "aug", ev(ZI, 'caps["model"] = self._manager.grant', "395"))
-g.n("req", "request_value over the no-loss range\n(fails closed to the ZI draw)", "process", "aug", ev(ZI, "choice = request_value(", "276"))
+g.n("model", "ZIMarketModel\nselects which traders are augmented", "root", "plain", ev(ZI, "is_llm = self._select_llm(self._llm_agents)", "378"))
+g.n("plain", "ZITrader\n(state + step())", "agent", "plain", ev(ZI, "class ZITrader(Agent)", "160"))
+g.n("caps", "Endowment: market handle\n+ private RNG stream", "capability", "plain", ev(ZI, "market=MarketHandle(self.market, trader)", "387-389"))
+g.n("llmt", "LLMTrader\n(the same base class)", "agent", "aug", ev(ZI, "class LLMTrader(ZITrader)", "229"))
+g.n("access", "+ ModelAccess in the endowment", "capability", "aug", ev(ZI, 'caps["model"] = self._manager.grant', "392"))
+g.n("req", "request_value over the no-loss range\n(fails closed to the ZI draw)", "process", "aug", ev(ZI, "choice = request_value(", "273"))
 g.n("mgr", "CapabilityManager._ask:\nrevocation → budget → caveats", "class", "boundary", ev(MG, "def _ask", "261"))
 g.n("backend", "ModelBackend.answer", "external", "boundary", ev(MG, "value = self._backend.answer(prompt)", "303"))
-g.e("model", "plain", "grants", ev(ZI, "cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader", "382"))
-g.e("model", "caps", "mints", ev(ZI, "caps = dict(", "390"))
-g.e("caps", "plain", "grants", ev(ZI, "trader.endowment = Endowment(**caps)", "396"))
-g.e("plain", "llmt", "subclasses", ev(ZI, "class LLMTrader(ZITrader)", "232"), label="specialised by")
-g.e("model", "access", "mints", ev(ZI, "if is_llm:", "394-395"), label="only if augmented")
-g.e("access", "llmt", "grants", ev(ZI, "trader.endowment = Endowment(**caps)", "396"))
-g.e("llmt", "req", "calls", ev(ZI, "def _choose_price", "269"))
-g.e("req", "mgr", "calls", ev(ZI, 'self.cap("model"), lo, hi', "277"))
+g.e("model", "plain", "grants", ev(ZI, "cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader", "379"))
+g.e("model", "caps", "mints", ev(ZI, "caps = dict(", "387"))
+g.e("caps", "plain", "grants", ev(ZI, "trader.endowment = Endowment(**caps)", "393"))
+g.e("plain", "llmt", "subclasses", ev(ZI, "class LLMTrader(ZITrader)", "229"), label="specialised by")
+g.e("model", "access", "mints", ev(ZI, "if is_llm:", "391-392"), label="only if augmented")
+g.e("access", "llmt", "grants", ev(ZI, "trader.endowment = Endowment(**caps)", "393"))
+g.e("llmt", "req", "calls", ev(ZI, "def _choose_price", "266"))
+g.e("req", "mgr", "calls", ev(ZI, 'self.cap("model"), lo, hi', "274"))
 g.e("mgr", "backend", "mediates", ev(MG, "value = self._backend.answer(prompt)", "303"), label="iff every check passes")
 g.note("A plain trader has no edge into the boundary: it pays no mediation cost. The same scheduler steps both kinds.",
        "This is the framework's opt-in LLM tier; Experiment 1 instead routes LLM decisions through its own driver and the "
@@ -166,29 +166,29 @@ g.write()
 # ============================================================================================ M-ZI-period
 g = G("M-ZI-period", "M-ZI-period · One trading period of the ZI market, as baseAgent runs it (curated)", "model",
       "What happens, in order, in ZIMarketModel.run_period? Arrow = then.",
-      clusters=[("model", "Model (models/zi_traders.py)", INST), ("agent", "Each trader's step(), via its capabilities", "#e7eef8")])
-g.n("reset", "reset the book and every trader", "process", "model", ev(ZI, "self.market.reset_period()", "424"))
-g.n("order", "each tick: RandomActivation steps\nevery trader in a fresh random order", "process", "model", ev(ZI, "self.scheduler.step(self.agents, self.rng)", "430"))
-g.n("active", "active? (holds an untraded unit)", "decision", "agent", ev(ZI, "if not self.active:", "191"))
-g.n("fill", "my_fill(): filled while standing?", "decision", "agent", ev(ZI, "fill = market.my_fill()", "197"))
-g.n("settle", "settle own surplus (passive side)", "process", "agent", ev(ZI, "self._settle(fill)", "199"))
-g.n("draw", "draw a price in the no-loss range\nfrom cap('rng')", "process", "agent", ev(ZI, "rng.randint(1, self.valuation)", "209"))
-g.n("post", "post_bid / post_ask via cap('market')", "process", "agent", ev(ZI, "result = market.post_bid", "210"))
-g.n("match", "crosses? Market executes at the standing\nprice and clears the book; else the order may stand", "institution", "model", ev(ZI, "def _execute", "115"))
-g.n("settle2", "settle own surplus (crossing side)", "process", "agent", ev(ZI, "self._settle(result)", "217"))
-g.n("stop", "after the tick: stop once 8+ ticks without a trade\nend with an empty book, or at max_ticks (200)", "decision", "model", ev(ZI, "stale >= quiescence", "439"))
-g.e("reset", "order", "precedes", ev(ZI, "self.scheduler.step", "430"))
+      clusters=[("model", "Model (baseagent/markets/zi_traders.py)", INST), ("agent", "Each trader's step(), via its capabilities", "#e7eef8")])
+g.n("reset", "reset the book and every trader", "process", "model", ev(ZI, "self.market.reset_period()", "421"))
+g.n("order", "each tick: RandomActivation steps\nevery trader in a fresh random order", "process", "model", ev(ZI, "self.scheduler.step(self.agents, self.rng)", "427"))
+g.n("active", "active? (holds an untraded unit)", "decision", "agent", ev(ZI, "if not self.active:", "188"))
+g.n("fill", "my_fill(): filled while standing?", "decision", "agent", ev(ZI, "fill = market.my_fill()", "194"))
+g.n("settle", "settle own surplus (passive side)", "process", "agent", ev(ZI, "self._settle(fill)", "196"))
+g.n("draw", "draw a price in the no-loss range\nfrom cap('rng')", "process", "agent", ev(ZI, "rng.randint(1, self.valuation)", "206"))
+g.n("post", "post_bid / post_ask via cap('market')", "process", "agent", ev(ZI, "result = market.post_bid", "207"))
+g.n("match", "crosses? Market executes at the standing\nprice and clears the book; else the order may stand", "institution", "model", ev(ZI, "def _execute", "112"))
+g.n("settle2", "settle own surplus (crossing side)", "process", "agent", ev(ZI, "self._settle(result)", "214"))
+g.n("stop", "after the tick: stop once 8+ ticks without a trade\nend with an empty book, or at max_ticks (200)", "decision", "model", ev(ZI, "stale >= quiescence", "436"))
+g.e("reset", "order", "precedes", ev(ZI, "self.scheduler.step", "427"))
 g.e("order", "active", "precedes", ev("baseagent/scheduler.py", "a.step()", "24"))
-g.e("active", "fill", "precedes", ev(ZI, "market = self.cap(\"market\")", "193"), label="yes")
-g.e("active", "stop", "precedes", ev(ZI, "if not self.active:", "191-192"), label="no: skip")
-g.e("fill", "settle", "precedes", ev(ZI, "if fill is not None:", "198"), label="yes")
-g.e("fill", "draw", "precedes", ev(ZI, "if self.role == \"buyer\":", "207"), label="no")
-g.e("draw", "post", "precedes", ev(ZI, "self._harness_price(rule)", "210"))
-g.e("post", "match", "precedes", ev(ZI, "self._execute(buyer=agent", "98"))
-g.e("match", "settle2", "precedes", ev(ZI, "if result is not None:", "216"), label="traded")
-g.e("match", "stop", "precedes", ev(ZI, "return None", "102"), label="did not cross")
-g.e("settle2", "stop", "precedes", ev(ZI, "stale = 0", "442"))
-g.e("settle", "stop", "precedes", ev(ZI, "return", "200"))
+g.e("active", "fill", "precedes", ev(ZI, "market = self.cap(\"market\")", "190"), label="yes")
+g.e("active", "stop", "precedes", ev(ZI, "if not self.active:", "188-189"), label="no: skip")
+g.e("fill", "settle", "precedes", ev(ZI, "if fill is not None:", "195"), label="yes")
+g.e("fill", "draw", "precedes", ev(ZI, "if self.role == \"buyer\":", "204"), label="no")
+g.e("draw", "post", "precedes", ev(ZI, "self._harness_price(rule)", "207"))
+g.e("post", "match", "precedes", ev(ZI, "self._execute(buyer=agent", "95"))
+g.e("match", "settle2", "precedes", ev(ZI, "if result is not None:", "213"), label="traded")
+g.e("match", "stop", "precedes", ev(ZI, "return None", "99"), label="did not cross")
+g.e("settle2", "stop", "precedes", ev(ZI, "stale = 0", "439"))
+g.e("settle", "stop", "precedes", ev(ZI, "return", "197"))
 g.note(LOOP, "A passive side is settled only on its own next activation; a fill in a period's last tick is lost "
        "(ABM best-practices audit, KF-06).")
 g.write()
@@ -213,7 +213,7 @@ g.n("cmp", "compare the harness's result with the\nexpected one; the crossing tr
 g.n("emit", "emit 'opp' (each opportunity is recorded;\n'turn' and 'book' events likewise)", "data", "exp", ev(AC, "self.emit('opp', **ev)", "567"), status="parallel")
 g.n("stops", "after each slot: capacity (Q trades, mid-turn);\nafter each turn: quiet (8) or the turn cap", "decision", "exp", ev(AC, "stop = 'capacity'", "696"))
 g.n("endp", "end of period: expire the book (direct write),\nsettle every open fill (private _settle)", "process", "exp", ev(AC, "mk.best_bid = None; mk.best_ask = None", "721"), status="adapted")
-g.n("run_period", "ZIMarketModel.run_period\n(not run)", "process", "ba", ev(ZI, "def run_period", "422"), status="unused")
+g.n("run_period", "ZIMarketModel.run_period\n(not run)", "process", "ba", ev(ZI, "def run_period", "419"), status="unused")
 g.n("driver", "Run.run_period\n(the experiment's period driver)", "process", "exp", ev(AC, "ZIMarketModel.run_period, step for step", "675"))
 g.e("driver", "reset", "precedes", ev(AC, "def run_period(self):", "674"))
 g.e("reset", "order", "precedes", ev(AC, "order = list(m.scheduler.order(m.agents, m.rng))", "684"))
@@ -243,7 +243,7 @@ g = G("M-EXP1-information", "M-EXP1-information · What a trader's decision read
       "Through which path does each input reach a decision? Solid = via the trader's own state or capabilities; red dashed = read directly by the driver.",
       rankdir="LR", clusters=[("caps", "Via the trader's state or capabilities", "#e7eef8"), ("direct", "Read from the model, or kept by the driver", "#fbe3e3"),
                               ("dec", "Decisions (computed by the driver)", EXP)])
-g.n("val", "own valuation\n(trader state)", "data", "caps", ev(ZI, "self.valuation = valuation", "181"))
+g.n("val", "own valuation\n(trader state)", "data", "caps", ev(ZI, "self.valuation = valuation", "178"))
 g.n("rngc", "own random stream\ncap('rng')", "capability", "caps", ev(AC, "def policy_zi", "352"))
 g.n("fillc", "own fill: cap('market').my_fill()\n(gates every policy)", "capability", "caps", ev(AC, "fill = a.cap('market').my_fill()", "542"))
 g.n("book", "best bid / ask and whether\nthe standing quote is one's own", "data", "direct", ev(AC, "bb[1].aid if bb else None", "336-339"))
@@ -318,38 +318,38 @@ g.write()
 
 # ============================================================================================ M-CDA-information
 g = G("M-CDA-information", "M-CDA-information · Information as capabilities in the CDA package (curated)", "model",
-      "How does models/cda grant what a trader may see under each Hayek treatment and each Experiment 1 prompt tier? Every input reaches the decision through a capability.",
+      "How does baseagent.markets.cda grant what a trader may see under each Hayek treatment and each Experiment 1 prompt tier? Every input reaches the decision through a capability.",
       clusters=[("model", "CDAMarketModel", INST), ("caps", "Information capabilities", "#e7eef8"), ("dec", "Decision", "#fafaf8")])
-XP = "models/cda/exp1_prompt.py"
-g.n("mint", "information.mint(treatment)\n(nothing under 'none')", "process", "model", ev(CM, "def mint", "368"))
-g.n("mintx", "mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)", "process", "model", ev(CM, "def mint_exp1", "394"))
-g.n("own", "OwnValuationView\n(private, complete; Exp. 1 tiers A and B)", "capability", "caps", ev(CM, "own_valuation=OwnValuationView", "384"))
-g.n("hist", "HistoryView\n(private and complete)", "capability", "caps", ev(CM, "history=HistoryView", "385"))
-g.n("sched", "ScheduleView\n(complete only: aggregate or named)", "capability", "caps", ev(CM, 'caps["schedule"] = schedule_view', "386-387"))
-g.n("shout", "ShoutView\n(+tierb only)", "capability", "caps", ev(CM, 'caps["shouts"] = ShoutView', "388-389"))
-g.n("quote", "OwnQuoteView\n(+tierb only)", "capability", "caps", ev(CM, 'caps["own_quote"] = OwnQuoteView', "390"))
-g.n("rules", "RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)", "capability", "caps", ev(CM, "rules=RulesView", "420"))
-g.n("book", "BookView\n(Exp. 1 tier B: standing prices)", "capability", "caps", ev(CM, "book=BookView", "423"))
-g.n("flags", "OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)", "capability", "caps", ev(CM, "own_quote_flags=OwnQuoteFlagsView", "423"))
-g.n("count", "TradeCountView\n(Exp. 1 tier B: trades this period)", "capability", "caps", ev(CM, "trade_count=TradeCountView", "424"))
-g.n("endow", "trader's Endowment\n(augmented with the views)", "capability", "model", ev(CA, "augmented", "230-232"))
-g.n("handle", "market handle: best bid / ask, ceiling\n(public state, every treatment)", "capability", "model", ev(CM, "best bid={market.best_bid()}", "499-500"))
-g.n("render", "render_information(views)", "process", "dec", ev(CM, "def render_information", "441"))
-g.n("llm", "InformedLLMTrader prompt", "decision", "dec", ev(CM, "class InformedLLMTrader", "479"))
+XP = "baseagent/markets/cda/exp1_prompt.py"
+g.n("mint", "information.mint(treatment)\n(nothing under 'none')", "process", "model", ev(CM, "def mint", "365"))
+g.n("mintx", "mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)", "process", "model", ev(CM, "def mint_exp1", "391"))
+g.n("own", "OwnValuationView\n(private, complete; Exp. 1 tiers A and B)", "capability", "caps", ev(CM, "own_valuation=OwnValuationView", "381"))
+g.n("hist", "HistoryView\n(private and complete)", "capability", "caps", ev(CM, "history=HistoryView", "382"))
+g.n("sched", "ScheduleView\n(complete only: aggregate or named)", "capability", "caps", ev(CM, 'caps["schedule"] = schedule_view', "383-384"))
+g.n("shout", "ShoutView\n(+tierb only)", "capability", "caps", ev(CM, 'caps["shouts"] = ShoutView', "385-386"))
+g.n("quote", "OwnQuoteView\n(+tierb only)", "capability", "caps", ev(CM, 'caps["own_quote"] = OwnQuoteView', "387"))
+g.n("rules", "RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)", "capability", "caps", ev(CM, "rules=RulesView", "417"))
+g.n("book", "BookView\n(Exp. 1 tier B: standing prices)", "capability", "caps", ev(CM, "book=BookView", "420"))
+g.n("flags", "OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)", "capability", "caps", ev(CM, "own_quote_flags=OwnQuoteFlagsView", "420"))
+g.n("count", "TradeCountView\n(Exp. 1 tier B: trades this period)", "capability", "caps", ev(CM, "trade_count=TradeCountView", "421"))
+g.n("endow", "trader's Endowment\n(augmented with the views)", "capability", "model", ev(CA, "augmented", "227-229"))
+g.n("handle", "market handle: best bid / ask, ceiling\n(public state, every treatment)", "capability", "model", ev(CM, "best bid={market.best_bid()}", "496-497"))
+g.n("render", "render_information(views)", "process", "dec", ev(CM, "def render_information", "438"))
+g.n("llm", "InformedLLMTrader prompt", "decision", "dec", ev(CM, "class InformedLLMTrader", "476"))
 g.n("xinputs", "exp1_prompt.prompt_inputs(trader)\n(views only; tier B iff the book is held)", "process", "dec", ev(XP, "def prompt_inputs", "60"))
 g.n("xrender", "Experiment 1's prompts.render\n(Kevin's; loaded by path, SHA-256 pinned)", "decision", "dec", ev(E1 + "sim/prompts.py", "def render", "36"))
-for c_, ln, ex in (("own", "384", "own_valuation=OwnValuationView"), ("hist", "385", "history=HistoryView"),
-                  ("sched", "386-387", 'caps["schedule"]'), ("shout", "388-389", 'caps["shouts"]'), ("quote", "390", 'caps["own_quote"]')):
+for c_, ln, ex in (("own", "381", "own_valuation=OwnValuationView"), ("hist", "382", "history=HistoryView"),
+                  ("sched", "383-384", 'caps["schedule"]'), ("shout", "385-386", 'caps["shouts"]'), ("quote", "387", 'caps["own_quote"]')):
     g.e("mint", c_, "mints", ev(CM, ex, ln))
-g.e("mint", "mintx", "calls", ev(CM, "return mint_exp1(model, trader, content)", "377-378"))
-for c_, ln, ex in (("own", "419", "own_valuation=OwnValuationView(trader)"), ("rules", "420", "rules=RulesView"),
-                  ("book", "423", "book=BookView"), ("flags", "423", "own_quote_flags=OwnQuoteFlagsView"), ("count", "424", "trade_count=TradeCountView")):
+g.e("mint", "mintx", "calls", ev(CM, "return mint_exp1(model, trader, content)", "374-375"))
+for c_, ln, ex in (("own", "416", "own_valuation=OwnValuationView(trader)"), ("rules", "417", "rules=RulesView"),
+                  ("book", "420", "book=BookView"), ("flags", "420", "own_quote_flags=OwnQuoteFlagsView"), ("count", "421", "trade_count=TradeCountView")):
     g.e("mintx", c_, "mints", ev(CM, ex, ln))
 for c_ in ("own", "hist", "sched", "shout", "quote", "rules", "book", "flags", "count"):
-    g.e(c_, "endow", "holds", ev(CA, "augmented", "230-232"))
-g.e("endow", "render", "feeds", ev(CM, "def render_information", "441"))
-g.e("render", "llm", "feeds", ev(CM, "class InformedLLMTrader", "479"))
-g.e("handle", "llm", "feeds", ev(CM, "best bid={market.best_bid()}", "499-500"))
+    g.e(c_, "endow", "holds", ev(CA, "augmented", "227-229"))
+g.e("endow", "render", "feeds", ev(CM, "def render_information", "438"))
+g.e("render", "llm", "feeds", ev(CM, "class InformedLLMTrader", "476"))
+g.e("handle", "llm", "feeds", ev(CM, "best bid={market.best_bid()}", "496-497"))
 g.e("endow", "xinputs", "feeds", ev(XP, 'trader.cap("own_valuation")', "62"))
 g.e("xinputs", "xrender", "feeds", ev(XP, "renderer().render", "80"))
 g.write()
@@ -357,21 +357,21 @@ g.write()
 # ============================================================================================ M-CDA-period
 g = G("M-CDA-period", "M-CDA-period · One period of the CDA package (curated)", "model",
       "How does CDAMarketModel.run_period dispatch on the institution, and what does it record? Arrow = then.",
-      clusters=[("model", "CDAMarketModel (models/cda/model.py)", INST)])
-g.n("start", "period += 1", "process", "model", ev(CA, "self.period += 1", "247"))
-g.n("inst", "which institution?", "decision", "model", ev(CA, 'if self.institution == "harness":', "250"))
-g.n("harness", "harness: ZIMarketModel.run_period,\nstep for step", "process", "model", ev(CA, "def _period_harness", "272"))
-g.n("kevin", "kevin_cda: Kevin's driver semantics (v8)", "process", "model", ev(CA, "prices, stop, ticks = self._period_kevin()", "253"))
-g.n("call", "call: a uniform-price call market", "process", "model", ev(CA, "prices, stop, ticks = self._period_call()", "255"))
-g.n("wealth", "add each trader's surplus to its wealth", "process", "model", ev(CA, "self.wealth[a.aid] += a.surplus", "258"))
-g.n("rec", "record: trades, gains, efficiency,\nstop cause, late bookings", "data", "model", ev(CA, "self.period_records.append(dict(", "260"))
-g.e("start", "inst", "precedes", ev(CA, 'if self.institution == "harness":', "250"))
-g.e("inst", "harness", "precedes", ev(CA, "prices, stop, ticks = self._period_harness()", "251"), label="harness")
-g.e("inst", "kevin", "precedes", ev(CA, 'elif self.institution == "kevin_cda":', "252"), label="kevin_cda")
-g.e("inst", "call", "precedes", ev(CA, "prices, stop, ticks = self._period_call()", "255-256"), label="call")
+      clusters=[("model", "CDAMarketModel (baseagent/markets/cda/model.py)", INST)])
+g.n("start", "period += 1", "process", "model", ev(CA, "self.period += 1", "244"))
+g.n("inst", "which institution?", "decision", "model", ev(CA, 'if self.institution == "harness":', "247"))
+g.n("harness", "harness: ZIMarketModel.run_period,\nstep for step", "process", "model", ev(CA, "def _period_harness", "269"))
+g.n("kevin", "kevin_cda: Kevin's driver semantics (v8)", "process", "model", ev(CA, "prices, stop, ticks = self._period_kevin()", "250"))
+g.n("call", "call: a uniform-price call market", "process", "model", ev(CA, "prices, stop, ticks = self._period_call()", "252"))
+g.n("wealth", "add each trader's surplus to its wealth", "process", "model", ev(CA, "self.wealth[a.aid] += a.surplus", "255"))
+g.n("rec", "record: trades, gains, efficiency,\nstop cause, late bookings", "data", "model", ev(CA, "self.period_records.append(dict(", "257"))
+g.e("start", "inst", "precedes", ev(CA, 'if self.institution == "harness":', "247"))
+g.e("inst", "harness", "precedes", ev(CA, "prices, stop, ticks = self._period_harness()", "248"), label="harness")
+g.e("inst", "kevin", "precedes", ev(CA, 'elif self.institution == "kevin_cda":', "249"), label="kevin_cda")
+g.e("inst", "call", "precedes", ev(CA, "prices, stop, ticks = self._period_call()", "252-253"), label="call")
 for x in ("harness", "kevin", "call"):
-    g.e(x, "wealth", "precedes", ev(CA, "gains = sum(a.surplus for a in self.agents)", "256"))
-g.e("wealth", "rec", "precedes", ev(CA, "self.period_records.append(dict(", "260"))
+    g.e(x, "wealth", "precedes", ev(CA, "gains = sum(a.surplus for a in self.agents)", "253"))
+g.e("wealth", "rec", "precedes", ev(CA, "self.period_records.append(dict(", "257"))
 g.write()
 
 # ============================================================================================ M-SCH-period

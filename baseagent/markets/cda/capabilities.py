@@ -9,15 +9,12 @@ underlying object is reachable through private attributes.
 """
 from __future__ import annotations
 
-import pathlib
-import sys
 from typing import Callable
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from baseagent import Capability  # noqa: E402
 
-from models.cda.market import ObservedMarket, ShoutEvent  # noqa: E402
+from .market import ObservedMarket, ShoutEvent  # noqa: E402
 
 
 class ShoutFeed(Capability):

@@ -4,16 +4,6 @@
  ],
  "clusters": [
   {
-   "fill": "#f4f3f0",
-   "id": "exp1",
-   "label": "Experiment 1"
-  },
-  {
-   "fill": "#f4f3f0",
-   "id": "harness",
-   "label": "Experiment runners and checks"
-  },
-  {
    "fill": "#fdf8ec",
    "id": "models",
    "label": "Models"
@@ -66,6 +56,215 @@
   {
    "evidence": [
     {
+     "lines": "20",
+     "path": "baseagent/markets/cda/capabilities.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.capabilities:ShoutFeed",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "241",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:BookView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "115",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:HistoryView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "476",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:InformedLLMTrader",
+   "rel": "subclasses",
+   "to": "baseagent.markets.zi_traders:LLMTrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "257",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:OwnQuoteFlagsView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "171",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:OwnQuoteView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "95",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:OwnValuationView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "292",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:RulesView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "189",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:ScheduleView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "157",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:ShoutView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "279",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.information:TradeCountView",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "91",
+     "path": "baseagent/markets/cda/model.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.model:CDAMarketModel",
+   "rel": "subclasses",
+   "to": "baseagent.model:Model"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "78",
+     "path": "baseagent/markets/cda/model.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.model:CDATrace",
+   "rel": "subclasses",
+   "to": "baseagent.trace:Trace"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "68",
+     "path": "baseagent/markets/cda/strategies.py"
+    }
+   ],
+   "from": "baseagent.markets.cda.strategies:CDATrader",
+   "rel": "subclasses",
+   "to": "baseagent.markets.zi_traders:ZITrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "229",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "from": "baseagent.markets.zi_traders:LLMTrader",
+   "rel": "subclasses",
+   "to": "baseagent.markets.zi_traders:ZITrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "123",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "from": "baseagent.markets.zi_traders:MarketHandle",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "323",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "from": "baseagent.markets.zi_traders:ZIMarketModel",
+   "rel": "subclasses",
+   "to": "baseagent.model:Model"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "160",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "from": "baseagent.markets.zi_traders:ZITrader",
+   "rel": "subclasses",
+   "to": "baseagent.agent:Agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "18",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "baseagent.model:RNGStream",
+   "rel": "subclasses",
+   "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
      "lines": "27",
      "path": "baseagent/scheduler.py"
     }
@@ -88,24 +287,13 @@
   {
    "evidence": [
     {
-     "lines": "213",
-     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+     "lines": "77",
+     "path": "baseagent/space.py"
     }
    ],
-   "from": "experiment1.sim.ac_sim:Trader",
+   "from": "baseagent.space:LocaleView",
    "rel": "subclasses",
-   "to": "models.zi_traders:ZITrader"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "68",
-     "path": "experiments/harness/wasm_cda_draw_parity.py"
-    }
-   ],
-   "from": "experiments.harness.wasm_cda_draw_parity:JSStreamsCDAModel",
-   "rel": "subclasses",
-   "to": "models.cda.model:CDAMarketModel"
+   "to": "baseagent.capability:Capability"
   },
   {
    "evidence": [
@@ -150,160 +338,6 @@
    "from": "models.axtell_firms:LLMFirmAgent",
    "rel": "subclasses",
    "to": "models.axtell_firms:AxtellAgent"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "23",
-     "path": "models/cda/capabilities.py"
-    }
-   ],
-   "from": "models.cda.capabilities:ShoutFeed",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "244",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:BookView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "118",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:HistoryView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "479",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:InformedLLMTrader",
-   "rel": "subclasses",
-   "to": "models.zi_traders:LLMTrader"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "260",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:OwnQuoteFlagsView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "174",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:OwnQuoteView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "98",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:OwnValuationView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "295",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:RulesView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "192",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:ScheduleView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "160",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:ShoutView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "282",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "from": "models.cda.information:TradeCountView",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "94",
-     "path": "models/cda/model.py"
-    }
-   ],
-   "from": "models.cda.model:CDAMarketModel",
-   "rel": "subclasses",
-   "to": "baseagent.model:Model"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "81",
-     "path": "models/cda/model.py"
-    }
-   ],
-   "from": "models.cda.model:CDATrace",
-   "rel": "subclasses",
-   "to": "baseagent.trace:Trace"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "71",
-     "path": "models/cda/strategies.py"
-    }
-   ],
-   "from": "models.cda.strategies:CDATrader",
-   "rel": "subclasses",
-   "to": "models.zi_traders:ZITrader"
   },
   {
    "evidence": [
@@ -436,56 +470,10 @@
    "from": "models.sugarscape_agents:TwoGoodSugarAgent",
    "rel": "subclasses",
    "to": "models.sugarscape_agents:SugarAgent"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "232",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "from": "models.zi_traders:LLMTrader",
-   "rel": "subclasses",
-   "to": "models.zi_traders:ZITrader"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "126",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "from": "models.zi_traders:MarketHandle",
-   "rel": "subclasses",
-   "to": "baseagent.capability:Capability"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "326",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "from": "models.zi_traders:ZIMarketModel",
-   "rel": "subclasses",
-   "to": "baseagent.model:Model"
-  },
-  {
-   "evidence": [
-    {
-     "lines": "163",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "from": "models.zi_traders:ZITrader",
-   "rel": "subclasses",
-   "to": "baseagent.agent:Agent"
   }
  ],
  "id": "A5-extension-points",
  "layer_order": [
-  "exp1",
-  "harness",
   "models",
   "augment",
   "core"
@@ -563,6 +551,240 @@
    "label": "Capability\nbaseagent.capability"
   },
   {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class ShoutFeed",
+     "lines": "20",
+     "path": "baseagent/markets/cda/capabilities.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.capabilities:ShoutFeed",
+   "kind": "class",
+   "label": "ShoutFeed\nbaseagent.markets.cda.capabilities"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class BookView",
+     "lines": "241",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:BookView",
+   "kind": "class",
+   "label": "BookView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class HistoryView",
+     "lines": "115",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:HistoryView",
+   "kind": "class",
+   "label": "HistoryView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class InformedLLMTrader",
+     "lines": "476",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:InformedLLMTrader",
+   "kind": "class",
+   "label": "InformedLLMTrader\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class OwnQuoteFlagsView",
+     "lines": "257",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:OwnQuoteFlagsView",
+   "kind": "class",
+   "label": "OwnQuoteFlagsView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class OwnQuoteView",
+     "lines": "171",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:OwnQuoteView",
+   "kind": "class",
+   "label": "OwnQuoteView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class OwnValuationView",
+     "lines": "95",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:OwnValuationView",
+   "kind": "class",
+   "label": "OwnValuationView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class RulesView",
+     "lines": "292",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:RulesView",
+   "kind": "class",
+   "label": "RulesView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class ScheduleView",
+     "lines": "189",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:ScheduleView",
+   "kind": "class",
+   "label": "ScheduleView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class ShoutView",
+     "lines": "157",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:ShoutView",
+   "kind": "class",
+   "label": "ShoutView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class TradeCountView",
+     "lines": "279",
+     "path": "baseagent/markets/cda/information.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.information:TradeCountView",
+   "kind": "class",
+   "label": "TradeCountView\nbaseagent.markets.cda.information"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class CDAMarketModel",
+     "lines": "91",
+     "path": "baseagent/markets/cda/model.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.model:CDAMarketModel",
+   "kind": "class",
+   "label": "CDAMarketModel\nbaseagent.markets.cda.model"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class CDATrace",
+     "lines": "78",
+     "path": "baseagent/markets/cda/model.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.model:CDATrace",
+   "kind": "class",
+   "label": "CDATrace\nbaseagent.markets.cda.model"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class CDATrader",
+     "lines": "68",
+     "path": "baseagent/markets/cda/strategies.py"
+    }
+   ],
+   "id": "baseagent.markets.cda.strategies:CDATrader",
+   "kind": "class",
+   "label": "CDATrader\nbaseagent.markets.cda.strategies"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class LLMTrader",
+     "lines": "229",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "id": "baseagent.markets.zi_traders:LLMTrader",
+   "kind": "class",
+   "label": "LLMTrader\nbaseagent.markets.zi_traders"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class MarketHandle",
+     "lines": "123",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "id": "baseagent.markets.zi_traders:MarketHandle",
+   "kind": "class",
+   "label": "MarketHandle\nbaseagent.markets.zi_traders"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class ZIMarketModel",
+     "lines": "323",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "id": "baseagent.markets.zi_traders:ZIMarketModel",
+   "kind": "class",
+   "label": "ZIMarketModel\nbaseagent.markets.zi_traders"
+  },
+  {
+   "cluster": "models",
+   "evidence": [
+    {
+     "expect": "class ZITrader",
+     "lines": "160",
+     "path": "baseagent/markets/zi_traders.py"
+    }
+   ],
+   "id": "baseagent.markets.zi_traders:ZITrader",
+   "kind": "class",
+   "label": "ZITrader\nbaseagent.markets.zi_traders"
+  },
+  {
    "cluster": "core",
    "evidence": [
     {
@@ -574,6 +796,19 @@
    "id": "baseagent.model:Model",
    "kind": "class",
    "label": "Model\nbaseagent.model"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "class RNGStream",
+     "lines": "18",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "id": "baseagent.model:RNGStream",
+   "kind": "class",
+   "label": "RNGStream\nbaseagent.model"
   },
   {
    "cluster": "core",
@@ -618,6 +853,19 @@
    "cluster": "core",
    "evidence": [
     {
+     "expect": "class LocaleView",
+     "lines": "77",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "id": "baseagent.space:LocaleView",
+   "kind": "class",
+   "label": "LocaleView\nbaseagent.space"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
      "expect": "class Trace",
      "lines": "19",
      "path": "baseagent/trace.py"
@@ -626,32 +874,6 @@
    "id": "baseagent.trace:Trace",
    "kind": "class",
    "label": "Trace\nbaseagent.trace"
-  },
-  {
-   "cluster": "exp1",
-   "evidence": [
-    {
-     "expect": "class Trader",
-     "lines": "213",
-     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
-    }
-   ],
-   "id": "experiment1.sim.ac_sim:Trader",
-   "kind": "class",
-   "label": "Trader\nexperiment1.sim.ac_sim"
-  },
-  {
-   "cluster": "harness",
-   "evidence": [
-    {
-     "expect": "class JSStreamsCDAModel",
-     "lines": "68",
-     "path": "experiments/harness/wasm_cda_draw_parity.py"
-    }
-   ],
-   "id": "experiments.harness.wasm_cda_draw_parity:JSStreamsCDAModel",
-   "kind": "class",
-   "label": "JSStreamsCDAModel\nexperiments.harness.wasm_cda_draw_parity"
   },
   {
    "cluster": "models",
@@ -704,188 +926,6 @@
    "id": "models.axtell_firms:LLMFirmAgent",
    "kind": "class",
    "label": "LLMFirmAgent\nmodels.axtell_firms"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class ShoutFeed",
-     "lines": "23",
-     "path": "models/cda/capabilities.py"
-    }
-   ],
-   "id": "models.cda.capabilities:ShoutFeed",
-   "kind": "class",
-   "label": "ShoutFeed\nmodels.cda.capabilities"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class BookView",
-     "lines": "244",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:BookView",
-   "kind": "class",
-   "label": "BookView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class HistoryView",
-     "lines": "118",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:HistoryView",
-   "kind": "class",
-   "label": "HistoryView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class InformedLLMTrader",
-     "lines": "479",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:InformedLLMTrader",
-   "kind": "class",
-   "label": "InformedLLMTrader\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class OwnQuoteFlagsView",
-     "lines": "260",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:OwnQuoteFlagsView",
-   "kind": "class",
-   "label": "OwnQuoteFlagsView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class OwnQuoteView",
-     "lines": "174",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:OwnQuoteView",
-   "kind": "class",
-   "label": "OwnQuoteView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class OwnValuationView",
-     "lines": "98",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:OwnValuationView",
-   "kind": "class",
-   "label": "OwnValuationView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class RulesView",
-     "lines": "295",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:RulesView",
-   "kind": "class",
-   "label": "RulesView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class ScheduleView",
-     "lines": "192",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:ScheduleView",
-   "kind": "class",
-   "label": "ScheduleView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class ShoutView",
-     "lines": "160",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:ShoutView",
-   "kind": "class",
-   "label": "ShoutView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class TradeCountView",
-     "lines": "282",
-     "path": "models/cda/information.py"
-    }
-   ],
-   "id": "models.cda.information:TradeCountView",
-   "kind": "class",
-   "label": "TradeCountView\nmodels.cda.information"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class CDAMarketModel",
-     "lines": "94",
-     "path": "models/cda/model.py"
-    }
-   ],
-   "id": "models.cda.model:CDAMarketModel",
-   "kind": "class",
-   "label": "CDAMarketModel\nmodels.cda.model"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class CDATrace",
-     "lines": "81",
-     "path": "models/cda/model.py"
-    }
-   ],
-   "id": "models.cda.model:CDATrace",
-   "kind": "class",
-   "label": "CDATrace\nmodels.cda.model"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class CDATrader",
-     "lines": "71",
-     "path": "models/cda/strategies.py"
-    }
-   ],
-   "id": "models.cda.strategies:CDATrader",
-   "kind": "class",
-   "label": "CDATrader\nmodels.cda.strategies"
   },
   {
    "cluster": "models",
@@ -1042,58 +1082,6 @@
    "id": "models.sugarscape_agents:TwoGoodSugarAgent",
    "kind": "class",
    "label": "TwoGoodSugarAgent\nmodels.sugarscape_agents"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class LLMTrader",
-     "lines": "232",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "id": "models.zi_traders:LLMTrader",
-   "kind": "class",
-   "label": "LLMTrader\nmodels.zi_traders"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class MarketHandle",
-     "lines": "126",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "id": "models.zi_traders:MarketHandle",
-   "kind": "class",
-   "label": "MarketHandle\nmodels.zi_traders"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class ZIMarketModel",
-     "lines": "326",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "id": "models.zi_traders:ZIMarketModel",
-   "kind": "class",
-   "label": "ZIMarketModel\nmodels.zi_traders"
-  },
-  {
-   "cluster": "models",
-   "evidence": [
-    {
-     "expect": "class ZITrader",
-     "lines": "163",
-     "path": "models/zi_traders.py"
-    }
-   ],
-   "id": "models.zi_traders:ZITrader",
-   "kind": "class",
-   "label": "ZITrader\nmodels.zi_traders"
   }
  ],
  "notes": [
@@ -1133,13 +1121,16 @@
    "augment/backends/uniformity_manifest.py",
    "augment/caveat.py",
    "augment/example.py",
+   "augment/gateway_client.py",
    "augment/harness.py",
    "augment/live_goose.py",
    "augment/llm_choice.py",
    "augment/llm_params.py",
    "augment/manager.py",
+   "augment/sealed.py",
    "augment/validity.py",
    "baseagent/__init__.py",
+   "baseagent/_alias.py",
    "baseagent/_version.py",
    "baseagent/agent.py",
    "baseagent/capability.py",
@@ -1151,21 +1142,32 @@
    "baseagent/checks/manifest.py",
    "baseagent/checks/trace.py",
    "baseagent/errors.py",
+   "baseagent/markets/__init__.py",
+   "baseagent/markets/cda/__init__.py",
+   "baseagent/markets/cda/capabilities.py",
+   "baseagent/markets/cda/exp1_prompt.py",
+   "baseagent/markets/cda/information.py",
+   "baseagent/markets/cda/institutions.py",
+   "baseagent/markets/cda/market.py",
+   "baseagent/markets/cda/model.py",
+   "baseagent/markets/cda/strategies.py",
+   "baseagent/markets/cda/v15.py",
+   "baseagent/markets/zi_traders.py",
    "baseagent/model.py",
    "baseagent/mutation.py",
+   "baseagent/production/__init__.py",
+   "baseagent/production/calllog.py",
+   "baseagent/production/conformance.py",
+   "baseagent/production/decider.py",
+   "baseagent/production/failure_labels.py",
+   "baseagent/production/identity.py",
+   "baseagent/production/journal.py",
+   "baseagent/production/llm_runner.py",
+   "baseagent/production/plans.py",
+   "baseagent/production/service.py",
    "baseagent/scheduler.py",
    "baseagent/space.py",
    "baseagent/trace.py",
-   "experiments/agenticcapital_production/__init__.py",
-   "experiments/agenticcapital_production/calllog.py",
-   "experiments/agenticcapital_production/conformance.py",
-   "experiments/agenticcapital_production/decider.py",
-   "experiments/agenticcapital_production/failure_labels.py",
-   "experiments/agenticcapital_production/identity.py",
-   "experiments/agenticcapital_production/journal.py",
-   "experiments/agenticcapital_production/llm_runner.py",
-   "experiments/agenticcapital_production/plans.py",
-   "experiments/agenticcapital_production/service.py",
    "experiments/battery/_keys.py",
    "experiments/battery/analyze.py",
    "experiments/battery/battery_significance.py",
@@ -1186,6 +1188,8 @@
    "experiments/harness/cda_parity_check.py",
    "experiments/harness/cda_v15_conformance.py",
    "experiments/harness/check_snapshot_drift.py",
+   "experiments/harness/exp1_replay_oracle.py",
+   "experiments/harness/exp1_trace_export.py",
    "experiments/harness/k10_haiku_t0_check.py",
    "experiments/harness/k11_gemma_preflight.py",
    "experiments/harness/k11_gemma_preflight_retry.py",
@@ -1205,21 +1209,11 @@
    "figures/dags/extract/classes.py",
    "models/ask_entry.py",
    "models/axtell_firms.py",
-   "models/cda/__init__.py",
-   "models/cda/capabilities.py",
-   "models/cda/exp1_prompt.py",
-   "models/cda/information.py",
-   "models/cda/institutions.py",
-   "models/cda/market.py",
-   "models/cda/model.py",
-   "models/cda/strategies.py",
-   "models/cda/v15.py",
    "models/schelling.py",
    "models/sugarscape.py",
    "models/sugarscape_agents.py",
    "models/sugarscape_control.py",
    "models/sugarscape_genetics.py",
-   "models/zi_traders.py",
    "serve/__init__.py",
    "serve/audit.py",
    "serve/egress.py",
@@ -1232,7 +1226,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "026f0069ad4e026790a6104190bfb6d3360244df23e65c9ccefa8f20b7c8827d",
+  "inputs_sha256": "634077dca69dfbd1851f2ba4a213ed4a82d7e12b14e1853573aa4fb3ed92d90d",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

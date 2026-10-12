@@ -9,14 +9,14 @@ digraph "I1-integration-now" {
     "record" [label="Experiment 1 event record\nand code identity" shape=box style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:313"];
   }
   subgraph "cluster_hosted" { label="Hosted production layer" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "C-11" [label="C-11\nKevin Vallier's\nproduction layer\n[hosted]" shape=box style="filled" fillcolor="#ece3f5" color="#7a3e9d" penwidth=2 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/__init__.py:1-36"];
+    "C-11" [label="C-11\nKevin Vallier's\nproduction layer\n[hosted]" shape=box style="filled" fillcolor="#ece3f5" color="#7a3e9d" penwidth=2 fontcolor="#0b0b0b" tooltip="baseagent/production/__init__.py:1-36"];
   }
   subgraph "cluster_prov" { label="baseAgent provenance" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "C-12" [label="C-12\nCode identity and pins\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/identity.py:22-31,67-84,130-144"];
+    "C-12" [label="C-12\nCode identity and pins\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="baseagent/production/identity.py:22-31, 71-88, 134-148"];
     "C-13" [label="C-13\nTrace format\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:143-145,313-328,835-852"];
   }
   subgraph "cluster_augment" { label="baseAgent augmentation" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "C-08" [label="C-08\nLLM capability\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="experiments/agenticcapital_production/decider.py:366-375"];
+    "C-08" [label="C-08\nLLM capability\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="baseagent/production/decider.py:366-375"];
     "C-09" [label="C-09\nLLM decision protocol\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:148-167"];
     "C-10" [label="C-10\nSealed backends and\nuniformity\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="augment/backends/openrouter.py:358-365,510-527,560-583"];
     "C-14" [label="C-14\nValidity gates\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analyze.py:"];
@@ -26,7 +26,7 @@ digraph "I1-integration-now" {
     "C-20" [label="C-20\nPeriod lifecycle and\nsettlement (fill map,\n_settle, book expiry)\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:595-600"];
   }
   subgraph "cluster_core" { label="baseAgent core" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "C-01" [label="C-01\nAgents, endowments and\nthe authority to act\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="models/zi_traders.py:380-397"];
+    "C-01" [label="C-01\nAgents, endowments and\nthe authority to act\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="baseagent/markets/zi_traders.py:377-394"];
     "C-02" [label="C-02\nPer-agent randomness\n[native]" shape=box style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="baseagent/model.py:65-72"];
     "C-03" [label="C-03\nModel construction\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:223-235"];
     "C-04" [label="C-04\nAgent behaviour\n[adapted]" shape=box style="filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:213-219"];
@@ -36,7 +36,7 @@ digraph "I1-integration-now" {
   }
   subgraph "cluster_else" { label="Elsewhere (not used, or formal)" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "C-15" [label="C-15\nRuntime confinement\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#6b6a66" tooltip="augment/backends/openrouter.py:286-311"];
-    "C-16" [label="C-16\nThe CDA package\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#6b6a66" tooltip="models/cda/model.py:92,122,213-221"];
+    "C-16" [label="C-16\nThe CDA package\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#6b6a66" tooltip="baseagent/markets/cda/model.py:89, 119, 210-218"];
     "C-17" [label="C-17\nWASM worlds and language\nports\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#6b6a66" tooltip="wasm/demo/model-hosts.mjs:505-805"];
     "C-18" [label="C-18\nLean alignment\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/HARNESS_ALIGNMENT.md:9-72"];
   }
