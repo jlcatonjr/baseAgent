@@ -149,7 +149,7 @@
     }
    ],
    "from": "experiments.agenticcapital_production",
-   "label": "2",
+   "label": "4",
    "rel": "imports",
    "to": "augment"
   },
@@ -161,7 +161,7 @@
     }
    ],
    "from": "experiments.agenticcapital_production",
-   "label": "9",
+   "label": "10",
    "rel": "imports",
    "to": "augment.backends"
   },
@@ -281,7 +281,7 @@
     }
    ],
    "from": "experiments.harness",
-   "label": "5",
+   "label": "7",
    "rel": "imports",
    "to": "experiments.agenticcapital_production"
   },
@@ -675,7 +675,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(23 modules)"
+   "label": "experiments/harness\n(24 modules)"
   },
   {
    "cluster": "models",
@@ -856,6 +856,7 @@
    "experiments/harness/reconcile_r28.py",
    "experiments/harness/runner.py",
    "experiments/harness/spec.py",
+   "experiments/harness/t25_custody_equivalence.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
    "experiments/harness/wasm_cda_side_by_side.py",
@@ -890,7 +891,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "843e8102326846623c5bb9729ab942e996120ac832b6571e5900ef460fd83384",
+  "inputs_sha256": "ee34fe102611cd35066e18f663645911e41b2a4d666363b2d473a1e180416fe1",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

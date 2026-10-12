@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "2d9a1437b771b69cd704dc8a4775f3ad14d4c43d243c9a61466cf40c5052e1c6",
+   "dot_sha256": "80825ba08188f899dad940496b6dd4480d1b54cca2ca514984064bc1e3b15756",
    "edges": 42,
    "errors": [],
    "level": "architecture",
@@ -106,6 +106,7 @@
      "experiments/harness/reconcile_r28.py",
      "experiments/harness/runner.py",
      "experiments/harness/spec.py",
+     "experiments/harness/t25_custody_equivalence.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -140,13 +141,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "843e8102326846623c5bb9729ab942e996120ac832b6571e5900ef460fd83384",
+    "inputs_sha256": "ee34fe102611cd35066e18f663645911e41b2a4d666363b2d473a1e180416fe1",
     "kind": "extracted"
    },
-   "sha256": "8e8b549471ae37f3751451c70ae132c3dfb4fc64264e0a96dff08b6addc18416",
+   "sha256": "7cfe1464fd6da1998422bbab833f2c4d2edc6a63778c95985080fca0bf1634ed",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "27108b9201a8217224b84e08242c69a13330c3071c48b19ce9a33463822b468c",
+   "svg_sha256": "ba25566ef8a50892b38217002cc53b46d8cc830070dd8862ef866b352a6f6e55",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -201,10 +202,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "ebf86067b2e453e29f86c7661fabba7ae4988de499cf764e41de68567529ed5a",
+    "inputs_sha256": "625117f037f775947159849ef833c25a9b32d1b07e12cad98de5528f7029929b",
     "kind": "extracted"
    },
-   "sha256": "d6462ecbdf1ae7e084bb7b22727959eed39dfe532c1b90eeb8629276e518ecbe",
+   "sha256": "9b8e9947688a7d6df8e03ab78e5bca6fcc5e08b80478e3f3e488e598964e49ba",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "44996a236d42db060c705d63d46e3e227eb309540d79c1d17718c160243e954b",
@@ -214,7 +215,7 @@
   "A3-authority-flow": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "045f5876a518cdce985f7cc115431e9e4d343fcf87989bb50e52c28ac58a7290",
+   "dot_sha256": "f9678d9ae051ca8e9c9549f1a7034a4d7c513d718d294f751db7ad23109371e1",
    "edges": 17,
    "errors": [],
    "level": "architecture",
@@ -223,10 +224,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "ce32ae5cf6aa7c47ed667e96af9ff2319eaedb372e32b672991276eeb42b0939",
+   "sha256": "a900d5735a99c2a97f624806c7a3f905dcaea267b16575e014630c7b0b953d77",
    "source": "figures/dags/specs/A3-authority-flow.json",
    "status": "ok",
-   "svg_sha256": "dde8d398379d4c118f9b8e9a21983a308531b9f8d0cee5919ac8e67cd5998898",
+   "svg_sha256": "e5970f221787a57d3e9c28113d775171cfa9e920b66833ce472df25e7ca0b470",
    "title": "A3 \u00b7 Where an agent's authority comes from (curated)",
    "warnings": []
   },
@@ -355,6 +356,7 @@
      "experiments/harness/reconcile_r28.py",
      "experiments/harness/runner.py",
      "experiments/harness/spec.py",
+     "experiments/harness/t25_custody_equivalence.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -389,10 +391,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "f4574897d73301edb9a4f569c6c22065f84540308219d0dbf4438102874af1c7",
+    "inputs_sha256": "026f0069ad4e026790a6104190bfb6d3360244df23e65c9ccefa8f20b7c8827d",
     "kind": "extracted"
    },
-   "sha256": "2c43418f009e800eb82589ca75a6171ca4e333c790ea40bd9edff0df61d94433",
+   "sha256": "a4a9e76b0f304e93bb8438e4874e257e7265fea4b2723e485fb1320d280b3168",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "875c978eaeacc9eb65832dd782bec71731a74d44d89f1efdd60a4aa1ba1a7cff",
@@ -404,7 +406,7 @@
   "A6-plain-vs-augmented": {
    "depth": 6,
    "disclosed_exceptions": 0,
-   "dot_sha256": "ea9e865307358546c189f25671fd1746e3747fd0b11262a87ae31cccce1f1f17",
+   "dot_sha256": "471e290df1db8cdb1a07b4b68f0059ea6ff6388c58687ea4f3924ac77880af38",
    "edges": 9,
    "errors": [],
    "level": "architecture",
@@ -413,10 +415,10 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "84f50ec804ae9dd05c928552cf6b78466f094b50b808d5acda0dc3d09d47c488",
+   "sha256": "7dc945f26b7236a813897375e24bbc0c383f440c608a83c523065c517c4142d1",
    "source": "figures/dags/specs/A6-plain-vs-augmented.json",
    "status": "ok",
-   "svg_sha256": "f0a07716c8ed1572ac5dba1f469e805ae5e44de24d637576aa2944e7d9e84d83",
+   "svg_sha256": "35f530ef4c3d66f898cd9756d483825a68604b2271c02fc8233f4fa25cac2b66",
    "title": "A6 \u00b7 Plain and LLM-augmented agents share one class; only the augmented one crosses the mediated boundary (curated)",
    "warnings": []
   },

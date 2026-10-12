@@ -110,7 +110,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "255",
+     "lines": "261",
      "expect": "def _ask"
     }
    ],
@@ -123,7 +123,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "297",
+     "lines": "303",
      "expect": "value = self._backend.answer(prompt)"
     }
    ],
@@ -236,7 +236,7 @@
    "evidence": [
     {
      "path": "augment/manager.py",
-     "lines": "297",
+     "lines": "303",
      "expect": "value = self._backend.answer(prompt)"
     }
    ],

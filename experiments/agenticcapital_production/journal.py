@@ -318,7 +318,8 @@ def resume_from_journal(path, live_client, max_calls=KEEP, amend_reason=None, ga
     """Resume an LLM run from its journal after a halt or a process stop; appends to the same journal. A torn final
     record is cut first (and kept aside). The call cap is the one recorded when the run started, or by its last
     amendment; a different cap needs a reason, recorded as an amendment before any call. The live client's
-    per-trader budget must be the recorded one. A session record (runtime) marks every resumption."""
+    per-trader budget must be the recorded one (and, in endowment custody, its recorded opt-out from it). A session
+    record (runtime) marks every resumption."""
     S = science()
     recs, fix = recover_journal(path)
     s = journal_state(recs, path)
@@ -332,6 +333,10 @@ def resume_from_journal(path, live_client, max_calls=KEEP, amend_reason=None, ga
     if tb != s['limits'].get('trader_budget'):
         raise S.ReplayMismatch(f"the live client's per-trader budget {tb} differs from the recorded "
                                f"{s['limits'].get('trader_budget')}")
+    oo = getattr(live_client, 'budget_opt_out', None)                  # T2-5: endowment custody's recorded opt-out
+    if oo != s['limits'].get('trader_budget_opt_out'):
+        raise S.ReplayMismatch(f"the live client's opt-out from the per-trader budget {oo!r} differs from the recorded "
+                               f"{s['limits'].get('trader_budget_opt_out')!r}")
     j = Journal(path, known_ps=s['known'], fresh=False)
     try:
         if new_cap != cap:

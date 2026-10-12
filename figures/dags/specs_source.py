@@ -83,7 +83,7 @@ g.n("agent", "Agent\n(reaches the world only via cap(name))", "agent", "core", e
 g.n("market", "Market\n(order book)", "institution", "inst", ev(ZI, "class Market", "55"))
 g.n("handle", "MarketHandle\n(bound to one trader)", "capability", "inst", ev(ZI, "class MarketHandle(Capability)", "126"))
 g.n("backend", "ModelBackend (the LLM)\nnever placed in an endowment", "external", "augment", ev(MG, "class ModelBackend(Protocol)", "90"))
-g.n("mgr", "CapabilityManager\n(revocation, budget, caveats, accounting)", "class", "augment", ev(MG, "class CapabilityManager", "161"))
+g.n("mgr", "CapabilityManager\n(revocation, budget, caveats, accounting)", "class", "augment", ev(MG, "class CapabilityManager", "167"))
 g.n("caveat", "CaveatSet\n(attenuation as data)", "class", "augment", ev("augment/caveat.py", "class CaveatSet", "135"))
 g.n("access", "ModelAccess\n(one agent's handle; holds the manager,\nnot the backend)", "capability", "augment", ev(MG, '"_manager", "_agent_id"', "111"))
 g.e("model", "grid", "owns", ev("baseagent/space.py", "Owned by the model", "16"))
@@ -93,10 +93,10 @@ g.e("model", "market", "owns", ev(ZI, "self.market = Market(ceiling=ceiling)", "
 g.e("model", "handle", "mints", ev(ZI, "market=MarketHandle(self.market, trader)", "391"))
 g.e("market", "handle", "wraps", ev(ZI, "self._market = market", "137-139"))
 g.e("model", "mgr", "mints", ev(ZI, "self._manager = CapabilityManager(backend)", "358"), label="creates; injects the backend")
-g.e("backend", "mgr", "holds", ev(MG, '"_backend"', "168"), label="held by the manager")
-g.e("mgr", "access", "mints", ev(MG, "def grant", "190"))
+g.e("backend", "mgr", "holds", ev(MG, '"_backend"', "174"), label="held by the manager")
+g.e("mgr", "access", "mints", ev(MG, "def grant", "196"))
 g.e("caveat", "access", "carries", ev(MG, "self._caveats = caveats", "118"))
-g.e("caveat", "mgr", "evaluates", ev(MG, "decision = caveats.evaluate(facts)", "276"), label="on every call")
+g.e("caveat", "mgr", "evaluates", ev(MG, "decision = caveats.evaluate(facts)", "282"), label="on every call")
 g.e("locale", "endow", "holds", ev(SC, "census=NeighbourCensus(locale", "333"), label="wrapped (Schelling)")
 g.e("rng", "endow", "holds", ev(ZI, "rng=self.rng_substream(aid)", "392"))
 g.e("handle", "endow", "holds", ev(ZI, "trader.endowment = Endowment(**caps)", "396"))
@@ -104,7 +104,7 @@ g.e("access", "endow", "holds", ev(ZI, 'caps["model"] = self._manager.grant', "3
 g.e("model", "endow", "grants", ev("baseagent/model.py", "def endow", "60"))
 g.e("endow", "agent", "grants", ev("baseagent/agent.py", "self.endowment = endowment", "26"))
 g.note("Python enforces none of this at run time: it is the design's discipline (STABILITY.md), and code can hold extra "
-       "references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:375).",
+       "references (Experiment 1's production client keeps one to the backend, 'never for a call', decider.py:458).",
        "A3 shows the framework's design. How Experiment 1 departs from it is in I1 and M-EXP1-period.")
 g.write()
 
@@ -147,8 +147,8 @@ g.n("caps", "Endowment: market handle\n+ private RNG stream", "capability", "pla
 g.n("llmt", "LLMTrader\n(the same base class)", "agent", "aug", ev(ZI, "class LLMTrader(ZITrader)", "232"))
 g.n("access", "+ ModelAccess in the endowment", "capability", "aug", ev(ZI, 'caps["model"] = self._manager.grant', "395"))
 g.n("req", "request_value over the no-loss range\n(fails closed to the ZI draw)", "process", "aug", ev(ZI, "choice = request_value(", "276"))
-g.n("mgr", "CapabilityManager._ask:\nrevocation → budget → caveats", "class", "boundary", ev(MG, "def _ask", "255"))
-g.n("backend", "ModelBackend.answer", "external", "boundary", ev(MG, "value = self._backend.answer(prompt)", "297"))
+g.n("mgr", "CapabilityManager._ask:\nrevocation → budget → caveats", "class", "boundary", ev(MG, "def _ask", "261"))
+g.n("backend", "ModelBackend.answer", "external", "boundary", ev(MG, "value = self._backend.answer(prompt)", "303"))
 g.e("model", "plain", "grants", ev(ZI, "cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader", "382"))
 g.e("model", "caps", "mints", ev(ZI, "caps = dict(", "390"))
 g.e("caps", "plain", "grants", ev(ZI, "trader.endowment = Endowment(**caps)", "396"))
@@ -157,7 +157,7 @@ g.e("model", "access", "mints", ev(ZI, "if is_llm:", "394-395"), label="only if 
 g.e("access", "llmt", "grants", ev(ZI, "trader.endowment = Endowment(**caps)", "396"))
 g.e("llmt", "req", "calls", ev(ZI, "def _choose_price", "269"))
 g.e("req", "mgr", "calls", ev(ZI, 'self.cap("model"), lo, hi', "277"))
-g.e("mgr", "backend", "mediates", ev(MG, "value = self._backend.answer(prompt)", "297"), label="iff every check passes")
+g.e("mgr", "backend", "mediates", ev(MG, "value = self._backend.answer(prompt)", "303"), label="iff every check passes")
 g.note("A plain trader has no edge into the boundary: it pays no mediation cost. The same scheduler steps both kinds.",
        "This is the framework's opt-in LLM tier; Experiment 1 instead routes LLM decisions through its own driver and the "
        "hosted production layer (M-EXP1-period, I1).")
