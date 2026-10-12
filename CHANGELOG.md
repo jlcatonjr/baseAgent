@@ -21,6 +21,16 @@ behind Experiment 1's record (its pilot, screens and control runs). The version 
 `harness-a12-v1` (`06fdbc7`) predates `_version.py`, and `harness-a12-v2` to `harness-a12-v5` all report `0.1.0`
 though their code differs. Name a 0.1 tree by its commit, or by Experiment 1's code identity, never by the version string.
 
+**The commits Experiment 1 pinned** (tags; Experiment 1's configuration version at each):
+
+| Tag | Commit | Date | Experiment 1 configuration |
+|---|---|---|---|
+| `harness-a12-v1` | `06fdbc7` | 2026-09-29 | v11 |
+| `harness-a12-v2` | `c748d41` | 2026-10-02 | v12 |
+| `harness-a12-v3` | `8778721` | 2026-10-05 | v13 |
+| `harness-a12-v4` | `f3e034f` | 2026-10-05 | v14 |
+| `harness-a12-v5` | `281a8de` | 2026-10-06 | v15 (= `v0.1.0`) |
+
 
 ### Added
 - `pyproject.toml`: the `baseagent` distribution, packaging `baseagent` and `augment` (with `augment.backends`)
