@@ -318,25 +318,40 @@ g.write()
 
 # ============================================================================================ M-CDA-information
 g = G("M-CDA-information", "M-CDA-information · Information as capabilities in the CDA package (curated)", "model",
-      "How does models/cda grant what a trader may see under each Hayek treatment? Every input reaches the decision through a capability.",
+      "How does models/cda grant what a trader may see under each Hayek treatment and each Experiment 1 prompt tier? Every input reaches the decision through a capability.",
       clusters=[("model", "CDAMarketModel", INST), ("caps", "Information capabilities", "#e7eef8"), ("dec", "Decision", "#fafaf8")])
-g.n("mint", "information.mint(treatment)\n(nothing under 'none')", "process", "model", ev(CM, "def mint", "267"))
-g.n("own", "OwnValuationView\n(private and complete)", "capability", "caps", ev(CM, "own_valuation=OwnValuationView", "281"))
-g.n("hist", "HistoryView\n(private and complete)", "capability", "caps", ev(CM, "history=HistoryView", "282"))
-g.n("sched", "ScheduleView\n(complete only: aggregate or named)", "capability", "caps", ev(CM, 'caps["schedule"] = schedule_view', "283-284"))
-g.n("shout", "ShoutView\n(tier B only)", "capability", "caps", ev(CM, 'caps["shouts"] = ShoutView', "285-286"))
-g.n("quote", "OwnQuoteView\n(tier B only)", "capability", "caps", ev(CM, 'caps["own_quote"] = OwnQuoteView', "286-287"))
+XP = "models/cda/exp1_prompt.py"
+g.n("mint", "information.mint(treatment)\n(nothing under 'none')", "process", "model", ev(CM, "def mint", "368"))
+g.n("mintx", "mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)", "process", "model", ev(CM, "def mint_exp1", "394"))
+g.n("own", "OwnValuationView\n(private, complete; Exp. 1 tiers A and B)", "capability", "caps", ev(CM, "own_valuation=OwnValuationView", "384"))
+g.n("hist", "HistoryView\n(private and complete)", "capability", "caps", ev(CM, "history=HistoryView", "385"))
+g.n("sched", "ScheduleView\n(complete only: aggregate or named)", "capability", "caps", ev(CM, 'caps["schedule"] = schedule_view', "386-387"))
+g.n("shout", "ShoutView\n(+tierb only)", "capability", "caps", ev(CM, 'caps["shouts"] = ShoutView', "388-389"))
+g.n("quote", "OwnQuoteView\n(+tierb only)", "capability", "caps", ev(CM, 'caps["own_quote"] = OwnQuoteView', "390"))
+g.n("rules", "RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)", "capability", "caps", ev(CM, "rules=RulesView", "417"))
+g.n("book", "BookView\n(Exp. 1 tier B: standing prices)", "capability", "caps", ev(CM, "book=BookView", "420"))
+g.n("flags", "OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)", "capability", "caps", ev(CM, "own_quote=OwnQuoteFlagsView", "420"))
+g.n("count", "TradeCountView\n(Exp. 1 tier B: trades this period)", "capability", "caps", ev(CM, "trade_count=TradeCountView", "421"))
 g.n("endow", "trader's Endowment\n(augmented with the views)", "capability", "model", ev(CA, "augmented", "230-232"))
-g.n("handle", "market handle: best bid / ask, ceiling\n(public state, every treatment)", "capability", "model", ev(CM, "best bid={market.best_bid()}", "362-363"))
-g.n("render", "render_information(views)", "process", "dec", ev(CM, "def render_information", "304"))
-g.n("llm", "InformedLLMTrader prompt", "decision", "dec", ev(CM, "class InformedLLMTrader", "342"))
-for c_, ln, ex in (("own", "281", "own_valuation=OwnValuationView"), ("hist", "282", "history=HistoryView"),
-                  ("sched", "283-284", 'caps["schedule"]'), ("shout", "285-286", 'caps["shouts"]'), ("quote", "286-287", 'caps["own_quote"]')):
+g.n("handle", "market handle: best bid / ask, ceiling\n(public state, every treatment)", "capability", "model", ev(CM, "best bid={market.best_bid()}", "496-497"))
+g.n("render", "render_information(views)", "process", "dec", ev(CM, "def render_information", "438"))
+g.n("llm", "InformedLLMTrader prompt", "decision", "dec", ev(CM, "class InformedLLMTrader", "476"))
+g.n("xinputs", "exp1_prompt.prompt_inputs(trader)\n(views only; tier B iff the book is held)", "process", "dec", ev(XP, "def prompt_inputs", "60"))
+g.n("xrender", "Experiment 1's prompts.render\n(Kevin's; loaded by path, SHA-256 pinned)", "decision", "dec", ev(E1 + "sim/prompts.py", "def render", "36"))
+for c_, ln, ex in (("own", "384", "own_valuation=OwnValuationView"), ("hist", "385", "history=HistoryView"),
+                  ("sched", "386-387", 'caps["schedule"]'), ("shout", "388-389", 'caps["shouts"]'), ("quote", "390", 'caps["own_quote"]')):
     g.e("mint", c_, "mints", ev(CM, ex, ln))
+g.e("mint", "mintx", "calls", ev(CM, "return mint_exp1(model, trader, content)", "377-378"))
+for c_, ln, ex in (("own", "416", "own_valuation=OwnValuationView(trader)"), ("rules", "417", "rules=RulesView"),
+                  ("book", "420", "book=BookView"), ("flags", "420", "own_quote=OwnQuoteFlagsView"), ("count", "421", "trade_count=TradeCountView")):
+    g.e("mintx", c_, "mints", ev(CM, ex, ln))
+for c_ in ("own", "hist", "sched", "shout", "quote", "rules", "book", "flags", "count"):
     g.e(c_, "endow", "holds", ev(CA, "augmented", "230-232"))
-g.e("endow", "render", "feeds", ev(CM, "def render_information", "304"))
-g.e("render", "llm", "feeds", ev(CM, "class InformedLLMTrader", "342"))
-g.e("handle", "llm", "feeds", ev(CM, "best bid={market.best_bid()}", "362-363"))
+g.e("endow", "render", "feeds", ev(CM, "def render_information", "438"))
+g.e("render", "llm", "feeds", ev(CM, "class InformedLLMTrader", "476"))
+g.e("handle", "llm", "feeds", ev(CM, "best bid={market.best_bid()}", "496-497"))
+g.e("endow", "xinputs", "feeds", ev(XP, 'trader.cap("own_valuation")', "62"))
+g.e("xinputs", "xrender", "feeds", ev(XP, "renderer().render", "80"))
 g.write()
 
 # ============================================================================================ M-CDA-period

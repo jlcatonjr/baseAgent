@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "d983c2f19e1101bb841686942925344d38ef48c1ff316cca1fcec4cc3218ba28",
+   "dot_sha256": "6ad0951db1a47220d4e3dad647156e6a446e81f6dd2b8fbe6a073f31be5eb3a5",
    "edges": 42,
    "errors": [],
    "level": "architecture",
@@ -115,6 +115,7 @@
      "models/axtell_firms.py",
      "models/cda/__init__.py",
      "models/cda/capabilities.py",
+     "models/cda/exp1_prompt.py",
      "models/cda/information.py",
      "models/cda/institutions.py",
      "models/cda/market.py",
@@ -139,13 +140,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "0973b323b103fe8d2da7bd56b151549f5757023bb31476b93ea3dd34f91d6ee6",
+    "inputs_sha256": "b5d4da558045443364cd829afa06d81ddc60daa054bace1f460a8061c2924f1d",
     "kind": "extracted"
    },
-   "sha256": "3bafdf021f03620293d4f0b6912a7db84b508bcdf15e92aca8c711e214109b5e",
+   "sha256": "813a209bd654db4f59de79d59698258c9983795081a4b5f2f5b54ad65db1c1c3",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "c648f7b5f39221b4f6edc56d5a4a9f962b5c6eb180dfd8d24b8687ef143157cf",
+   "svg_sha256": "8367335503a3017aa30a2072f2814041b93e8df1d35198fe4c827a836834fb7b",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -206,7 +207,7 @@
    "sha256": "d6462ecbdf1ae7e084bb7b22727959eed39dfe532c1b90eeb8629276e518ecbe",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
-   "svg_sha256": "44996a236d42db060c705d63d46e3e227eb309540d79c1d17718c160243e954b",
+   "svg_sha256": "9a3d52a8db32bb9c6a6d165b6e1145ec14b82a7b8c0eb9eaf5f1e027c1744d3e",
    "title": "A2 \u00b7 Framework core: module dependencies (extracted from the code)",
    "warnings": []
   },
@@ -251,11 +252,11 @@
   "A5-extension-points": {
    "depth": 3,
    "disclosed_exceptions": 0,
-   "dot_sha256": "650325fe077c774954a9098943578d572069faa1348ea86e7e4cd71cf5544a89",
-   "edges": 37,
+   "dot_sha256": "f157075a4ba9d6337549de12da35a1ec32d135a2af742ec764e3359247c5c11f",
+   "edges": 41,
    "errors": [],
    "level": "architecture",
-   "nodes": 42,
+   "nodes": 46,
    "provenance": {
     "findings": [],
     "generator": "figures/dags/extract/classes.py",
@@ -363,6 +364,7 @@
      "models/axtell_firms.py",
      "models/cda/__init__.py",
      "models/cda/capabilities.py",
+     "models/cda/exp1_prompt.py",
      "models/cda/information.py",
      "models/cda/institutions.py",
      "models/cda/market.py",
@@ -387,15 +389,17 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "bfa6ca569bd8f41782bb3d9eed74cbc0eabfc1faa2b7300ab32ce42316c5201b",
+    "inputs_sha256": "355e50d480e855da70100e4a9a7602f74f8dbb03e134d4f7d1df5025df5e6d3f",
     "kind": "extracted"
    },
-   "sha256": "7354459df3b3248197677100ec86414f2eed21a007f85a87a55bb3f88e1eabd2",
+   "sha256": "7d16bb4e8b9ee7e7e863f131109b354445c1375262ff51b758eace6bc43ee485",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
-   "svg_sha256": "ede5b57f875c21d9bfb34673f6cdb3fffae0e08f29925a1dae1f14cfbc49f3fd",
+   "svg_sha256": "c73c55b018f342577baed0c114fe6c6a6185de143ddd049f5cd3ea2dd8728018",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
-   "warnings": []
+   "warnings": [
+    "46 nodes exceeds the size budget of 45; consider splitting by level"
+   ]
   },
   "A6-plain-vs-augmented": {
    "depth": 6,
@@ -573,24 +577,24 @@
    "warnings": []
   },
   "M-CDA-information": {
-   "depth": 4,
+   "depth": 5,
    "disclosed_exceptions": 0,
-   "dot_sha256": "7d9f27694f556654d19ab621d2e52a1ab19981189aab01a820dcaf90d5170ecb",
-   "edges": 13,
+   "dot_sha256": "c32885ce92cdc797e1efa07960bee2585ab48e7a59ed38857bc9c8149d8d22c2",
+   "edges": 25,
    "errors": [],
    "level": "model",
-   "nodes": 10,
+   "nodes": 17,
    "provenance": {
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "c7819f5edeb8157a4afb7113e8d903c22f899e5de20f630fd9d868129353ef6c",
+   "sha256": "6cb346467b551798c72fdd1f49bc142a7b82e661da14a56d0c71ec283de44525",
    "source": "figures/dags/specs/M-CDA-information.json",
    "status": "ok",
-   "svg_sha256": "8f9cc1662ac5a66c9ca7a94d2135c9612ce8c769a79ce987d9c9bcc9b2be257f",
+   "svg_sha256": "cd25633c2d13a57500f4f6eb81d805f1ac0add8080e7ba6fcfd9f074c61c6bdf",
    "title": "M-CDA-information \u00b7 Information as capabilities in the CDA package (curated)",
    "warnings": [
-    "one citation supports several edges: {'models/cda/model.py:230-232': ['own->endow', 'hist->endow', 'sched->endow', 'shout->endow', 'quote->endow']}"
+    "one citation supports several edges: {'models/cda/model.py:230-232': ['own->endow', 'hist->endow', 'sched->endow', 'shout->endow', 'quote->endow', 'rules->endow', 'book->endow', 'flags->endow', 'count->endow']}"
    ]
   },
   "M-CDA-period": {

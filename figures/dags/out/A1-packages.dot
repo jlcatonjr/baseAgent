@@ -23,7 +23,7 @@ digraph "A1-packages" {
   subgraph "cluster_models" { label="Models" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "models.ask_entry" [label="models/ask_entry\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/ask_entry.py:"];
     "models.axtell_firms" [label="models/axtell_firms\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/axtell_firms.py:"];
-    "models.cda" [label="models/cda\n(8 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/__init__.py:"];
+    "models.cda" [label="models/cda\n(9 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/cda/__init__.py:"];
     "models.schelling" [label="models/schelling\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/schelling.py:"];
     "models.sugarscape" [label="models/sugarscape (4 files)\n(4 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/sugarscape.py:"];
     "models.zi_traders" [label="models/zi_traders\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="models/zi_traders.py:"];
@@ -90,7 +90,7 @@ digraph "A1-packages" {
   "models.axtell_firms" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="5"];
   "models.axtell_firms" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="5"];
   "models.cda" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="3"];
-  "models.cda" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="6"];
+  "models.cda" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="7"];
   "models.cda" -> "models.zi_traders" [style=solid color="#52514e" arrowhead=normal label="4"];
   "models.schelling" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="6"];
   "models.schelling" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="5"];

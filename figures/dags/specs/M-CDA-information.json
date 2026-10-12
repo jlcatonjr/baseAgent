@@ -3,7 +3,7 @@
  "id": "M-CDA-information",
  "title": "M-CDA-information · Information as capabilities in the CDA package (curated)",
  "level": "model",
- "question": "How does models/cda grant what a trader may see under each Hayek treatment? Every input reaches the decision through a capability.",
+ "question": "How does models/cda grant what a trader may see under each Hayek treatment and each Experiment 1 prompt tier? Every input reaches the decision through a capability.",
  "layout": {
   "rankdir": "TB"
  },
@@ -32,20 +32,33 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "267",
+     "lines": "368",
      "expect": "def mint"
     }
    ],
    "cluster": "model"
   },
   {
+   "id": "mintx",
+   "label": "mint_exp1(tier)\n('exp1:A' / 'exp1:B', kevin_cda only)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "394",
+     "expect": "def mint_exp1"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
    "id": "own",
-   "label": "OwnValuationView\n(private and complete)",
+   "label": "OwnValuationView\n(private, complete; Exp. 1 tiers A and B)",
    "kind": "capability",
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "281",
+     "lines": "384",
      "expect": "own_valuation=OwnValuationView"
     }
    ],
@@ -58,7 +71,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "282",
+     "lines": "385",
      "expect": "history=HistoryView"
     }
    ],
@@ -71,7 +84,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "283-284",
+     "lines": "386-387",
      "expect": "caps[\"schedule\"] = schedule_view"
     }
    ],
@@ -79,12 +92,12 @@
   },
   {
    "id": "shout",
-   "label": "ShoutView\n(tier B only)",
+   "label": "ShoutView\n(+tierb only)",
    "kind": "capability",
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "285-286",
+     "lines": "388-389",
      "expect": "caps[\"shouts\"] = ShoutView"
     }
    ],
@@ -92,13 +105,65 @@
   },
   {
    "id": "quote",
-   "label": "OwnQuoteView\n(tier B only)",
+   "label": "OwnQuoteView\n(+tierb only)",
    "kind": "capability",
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "286-287",
+     "lines": "390",
      "expect": "caps[\"own_quote\"] = OwnQuoteView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "rules",
+   "label": "RulesView\n(Exp. 1 tiers A and B: own menu, Q,\nturns, quiescence)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "417",
+     "expect": "rules=RulesView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "book",
+   "label": "BookView\n(Exp. 1 tier B: standing prices)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "420",
+     "expect": "book=BookView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "flags",
+   "label": "OwnQuoteFlagsView\n(Exp. 1 tier B: is each side's\nstanding quote mine?)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "420",
+     "expect": "own_quote=OwnQuoteFlagsView"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "count",
+   "label": "TradeCountView\n(Exp. 1 tier B: trades this period)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "421",
+     "expect": "trade_count=TradeCountView"
     }
    ],
    "cluster": "caps"
@@ -123,7 +188,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "362-363",
+     "lines": "496-497",
      "expect": "best bid={market.best_bid()}"
     }
    ],
@@ -136,7 +201,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "304",
+     "lines": "438",
      "expect": "def render_information"
     }
    ],
@@ -149,8 +214,34 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "342",
+     "lines": "476",
      "expect": "class InformedLLMTrader"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "xinputs",
+   "label": "exp1_prompt.prompt_inputs(trader)\n(views only; tier B iff the book is held)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/cda/exp1_prompt.py",
+     "lines": "60",
+     "expect": "def prompt_inputs"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "xrender",
+   "label": "Experiment 1's prompts.render\n(Kevin's; loaded by path, SHA-256 pinned)",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py",
+     "lines": "36",
+     "expect": "def render"
     }
    ],
    "cluster": "dec"
@@ -164,8 +255,128 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "281",
+     "lines": "384",
      "expect": "own_valuation=OwnValuationView"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "hist",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "385",
+     "expect": "history=HistoryView"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "sched",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "386-387",
+     "expect": "caps[\"schedule\"]"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "shout",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "388-389",
+     "expect": "caps[\"shouts\"]"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "quote",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "390",
+     "expect": "caps[\"own_quote\"]"
+    }
+   ]
+  },
+  {
+   "from": "mint",
+   "to": "mintx",
+   "rel": "calls",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "377-378",
+     "expect": "return mint_exp1(model, trader, content)"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "own",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "416",
+     "expect": "own_valuation=OwnValuationView(trader)"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "rules",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "417",
+     "expect": "rules=RulesView"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "book",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "420",
+     "expect": "book=BookView"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "flags",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "420",
+     "expect": "own_quote=OwnQuoteFlagsView"
+    }
+   ]
+  },
+  {
+   "from": "mintx",
+   "to": "count",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "models/cda/information.py",
+     "lines": "421",
+     "expect": "trade_count=TradeCountView"
     }
    ]
   },
@@ -182,18 +393,6 @@
    ]
   },
   {
-   "from": "mint",
-   "to": "hist",
-   "rel": "mints",
-   "evidence": [
-    {
-     "path": "models/cda/information.py",
-     "lines": "282",
-     "expect": "history=HistoryView"
-    }
-   ]
-  },
-  {
    "from": "hist",
    "to": "endow",
    "rel": "holds",
@@ -202,18 +401,6 @@
      "path": "models/cda/model.py",
      "lines": "230-232",
      "expect": "augmented"
-    }
-   ]
-  },
-  {
-   "from": "mint",
-   "to": "sched",
-   "rel": "mints",
-   "evidence": [
-    {
-     "path": "models/cda/information.py",
-     "lines": "283-284",
-     "expect": "caps[\"schedule\"]"
     }
    ]
   },
@@ -230,18 +417,6 @@
    ]
   },
   {
-   "from": "mint",
-   "to": "shout",
-   "rel": "mints",
-   "evidence": [
-    {
-     "path": "models/cda/information.py",
-     "lines": "285-286",
-     "expect": "caps[\"shouts\"]"
-    }
-   ]
-  },
-  {
    "from": "shout",
    "to": "endow",
    "rel": "holds",
@@ -254,19 +429,55 @@
    ]
   },
   {
-   "from": "mint",
-   "to": "quote",
-   "rel": "mints",
+   "from": "quote",
+   "to": "endow",
+   "rel": "holds",
    "evidence": [
     {
-     "path": "models/cda/information.py",
-     "lines": "286-287",
-     "expect": "caps[\"own_quote\"]"
+     "path": "models/cda/model.py",
+     "lines": "230-232",
+     "expect": "augmented"
     }
    ]
   },
   {
-   "from": "quote",
+   "from": "rules",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "230-232",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "book",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "230-232",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "flags",
+   "to": "endow",
+   "rel": "holds",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "230-232",
+     "expect": "augmented"
+    }
+   ]
+  },
+  {
+   "from": "count",
    "to": "endow",
    "rel": "holds",
    "evidence": [
@@ -284,7 +495,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "304",
+     "lines": "438",
      "expect": "def render_information"
     }
    ]
@@ -296,7 +507,7 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "342",
+     "lines": "476",
      "expect": "class InformedLLMTrader"
     }
    ]
@@ -308,8 +519,32 @@
    "evidence": [
     {
      "path": "models/cda/information.py",
-     "lines": "362-363",
+     "lines": "496-497",
      "expect": "best bid={market.best_bid()}"
+    }
+   ]
+  },
+  {
+   "from": "endow",
+   "to": "xinputs",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "models/cda/exp1_prompt.py",
+     "lines": "62",
+     "expect": "trader.cap(\"own_valuation\")"
+    }
+   ]
+  },
+  {
+   "from": "xinputs",
+   "to": "xrender",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "models/cda/exp1_prompt.py",
+     "lines": "80",
+     "expect": "renderer().render"
     }
    ]
   }
