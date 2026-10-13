@@ -68,6 +68,13 @@
     "--startup-file=no",
     "ports/julia/cda_v15/batch.jl"
    ]
+  },
+  "endojs": {
+   "build": null,
+   "run": [
+    "node",
+    "ports/endojs/cda_v15/batch.mjs"
+   ]
   }
  }
 }
