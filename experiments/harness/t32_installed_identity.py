@@ -28,8 +28,11 @@ Accepted when the two identities are equal (every key, harness_head included, wh
 five verification outcomes are as listed. `--evidence PATH` writes the result with relative paths only.
 
 Usage:
+  BASEAGENT_WHEEL_PYTHON=/path/to/python-with-setuptools \
   python experiments/harness/t32_installed_identity.py [--commit SHA] [--workdir DIR] [--keep] [--evidence PATH]
       [--builder PYTHON] [--runtime PYTHON]
+--workdir must not exist or be empty, and is never deleted; without it a mkdtemp directory is used and deleted at the
+end (unless --keep).
 """
 from __future__ import annotations
 
@@ -51,7 +54,9 @@ SPARSE = ("baseagent", "augment", "experiments/harness", f"{KEVIN}/sim", f"{KEVI
 BUILD_INPUTS = ("pyproject.toml", "setup.py", ".gitattributes", "README.md", "LICENSE", "NOTICE", "baseagent",
                 "augment",
                 "experiments/harness/llm_uniformity.json", "experiments/harness/uniformity_policy_pin.py")
-DEFAULT_BUILDER = "/opt/anaconda3/bin/python"   # any interpreter with setuptools>=64 (offline: no build isolation)
+# The builder: any interpreter with setuptools>=64 already installed (offline: no build isolation).
+# BASEAGENT_WHEEL_PYTHON names it; otherwise the interpreter running this script.
+DEFAULT_BUILDER = os.environ.get("BASEAGENT_WHEEL_PYTHON") or sys.executable
 
 CHILD = r"""
 import json, os, sys
@@ -111,11 +116,22 @@ def child(python, sim, action, commit, mode, cwd):
     return json.loads(out.strip().splitlines()[-1])
 
 
+def scratch_dir(workdir=None):
+    """(path, created): a new mkdtemp directory (created=True: the only kind this script ever deletes), or `workdir`,
+    which must not exist yet or be empty (it is never deleted)."""
+    if workdir is None:
+        return pathlib.Path(tempfile.mkdtemp(prefix="t32-")).resolve(), True
+    p = pathlib.Path(workdir).resolve()
+    if p.exists() and (not p.is_dir() or any(p.iterdir())):
+        raise SystemExit(f"--workdir {p} exists and is not an empty directory: refused")
+    p.mkdir(parents=True, exist_ok=True)
+    return p, False
+
+
 def round_trip(commit=None, workdir=None, builder=DEFAULT_BUILDER, runtime=sys.executable, editable=True):
-    """Run steps 1-6 and return the result (absolute scratch paths are not in it)."""
+    """Run steps 1-6 and return (result, scratch, created); absolute scratch paths are not in the result."""
     commit = sh(["git", "-C", REPO, "rev-parse", "--verify", f"{commit or 'HEAD'}^{{commit}}"]).strip()
-    scratch = pathlib.Path(workdir or tempfile.mkdtemp(prefix="t32-")).resolve()
-    scratch.mkdir(parents=True, exist_ok=True)
+    scratch, created = scratch_dir(workdir)
     # 1. the checkout at the commit
     clone = scratch / "checkout"
     sh(["git", "clone", "-q", "--shared", "--no-checkout", REPO, clone])
@@ -198,7 +214,7 @@ def round_trip(commit=None, workdir=None, builder=DEFAULT_BUILDER, runtime=sys.e
         "runtime": sh([runtime, "-c", "import sys; print(sys.version.split()[0])"], env=clean_env()).strip(),
     }
     result["accepted"] = accepted(result)
-    return result, scratch
+    return result, scratch, created
 
 
 def accepted(r):
@@ -218,10 +234,10 @@ def main(argv=None) -> int:
     ap.add_argument("--workdir", default=None)
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--evidence", default=None)
-    ap.add_argument("--builder", default=os.environ.get("BASEAGENT_WHEEL_PYTHON", DEFAULT_BUILDER))
+    ap.add_argument("--builder", default=DEFAULT_BUILDER)
     ap.add_argument("--runtime", default=sys.executable)
     a = ap.parse_args(argv)
-    result, scratch = round_trip(a.commit, a.workdir, a.builder, a.runtime)
+    result, scratch, created = round_trip(a.commit, a.workdir, a.builder, a.runtime)
     try:
         doc = {"schema": "baseagent-evidence/t32-installed-identity/v1", "item": "T3-2",
                "date": datetime.date.today().isoformat(),
@@ -233,7 +249,7 @@ def main(argv=None) -> int:
             pathlib.Path(a.evidence).write_text(text)
         print(text)
     finally:
-        if not a.keep:
+        if created and not a.keep:                          # only the mkdtemp directory this run created
             shutil.rmtree(scratch, ignore_errors=True)
     print("ACCEPTED" if result["accepted"] else "NOT ACCEPTED", file=sys.stderr)
     return 0 if result["accepted"] else 1

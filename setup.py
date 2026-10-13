@@ -6,6 +6,10 @@ byte-identical copies of exactly those two files in `baseagent/production/_harne
 inputs, and the same code identity, as a checkout at the same commit (`identity.v02_data_files` keys the copies by
 their repository paths). A missing source file fails the build. Editable builds copy nothing (the identity refuses
 editable installs).
+
+Build the wheel directly from the exported tree (`pip wheel --no-build-isolation`, docs/operator/install-0.2.md).
+`python -m build` (sdist first, then a wheel from the sdist) is not supported: the sdist does not carry
+`experiments/harness/`, so the wheel build from it fails here (closed), by design.
 """
 import os
 import shutil

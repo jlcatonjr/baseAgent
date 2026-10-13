@@ -18,6 +18,7 @@ git failure (not a checkout, git missing, a non-zero exit) is recorded as unknow
 import hashlib
 import os
 import subprocess
+from typing import NamedTuple, Optional
 
 HARNESS_FILES = ('models/zi_traders.py', 'augment/llm_choice.py', 'augment/manager.py', 'augment/caveat.py',
                  'augment/harness.py', 'baseagent/agent.py', 'baseagent/capability.py', 'baseagent/model.py',
@@ -172,6 +173,17 @@ V02_SCHEMA = 'exp1-code-identity/0.2'
 V02_FRAMEWORK = ('baseagent', 'augment', 'models', 'experiments')   # top-level names that must resolve in the repository
 
 
+def _rel(path, root):
+    """`path` relative to `root`, with forward slashes: the form of every 0.2 identity key and RECORD entry."""
+    return os.path.relpath(os.path.realpath(path), root).replace(os.sep, '/')
+
+
+def _check_declared(what, commit, declared_commit):
+    """Raise when a declared commit is given and `commit` (a checkout HEAD or an installed commit) is not it."""
+    if commit and declared_commit and not commit.startswith(declared_commit):
+        raise RuntimeError(f'the {what} {commit[:12]} is not the declared commit {declared_commit}')
+
+
 def _resolve(name):
     """(spec origin path or None, is_package) of a dotted module name, or None when it is not a module."""
     import importlib.util
@@ -244,7 +256,7 @@ def v02_closure(repo_root, start_files=(), roots=(), allowed=None):
         if parts[0] in V02_FRAMEWORK and path is not None and not inside:
             raise RuntimeError(f'module {name} resolves to {path}, outside the repository or installed framework '
                                f'{root}: the 0.2 identity covers that framework only')
-        if inside and allowed is not None and os.path.relpath(path, root).replace(os.sep, '/') not in allowed:
+        if inside and allowed is not None and _rel(path, root) not in allowed:
             if parts[0] in V02_FRAMEWORK:
                 raise RuntimeError(f'module {name} resolves to {path}, which is not a file of the installed baseagent '
                                    'distribution (its RECORD)')
@@ -256,7 +268,7 @@ def v02_closure(repo_root, start_files=(), roots=(), allowed=None):
         if not inside:
             continue
         if path.endswith('.py'):
-            files[os.path.relpath(path, root).replace(os.sep, '/')] = path
+            files[_rel(path, root)] = path
             todo += _imports_of(path, name, is_pkg)
     return dict(sorted(files.items()))
 
@@ -276,12 +288,12 @@ def v02_data_files(repo_root):
     root = os.path.realpath(repo_root)
     out = []
     for key, p in zip(V02_HARNESS_DATA, (CF.MANIFEST, CF.POLICY_PIN)):
-        rel = os.path.relpath(os.path.realpath(p), root).replace(os.sep, '/')
+        rel = _rel(p, root)
         if rel not in (key, f'{V02_PACKAGED_DATA}/{key.rpartition("/")[2]}'):
             raise RuntimeError(f'{p} is neither the checkout\'s {key} nor the installed copy of it under {root}')
         out.append((key, p))
     paths = sorted(str(p) for p in SNAPSHOT_DIR.iterdir() if p.is_file())
-    return tuple(out) + tuple((os.path.relpath(os.path.realpath(p), root).replace(os.sep, '/'), p) for p in paths)
+    return tuple(out) + tuple((_rel(p, root), p) for p in paths)
 
 
 def v02_head(paths, declared_commit=None):
@@ -315,8 +327,7 @@ def v02_head(paths, declared_commit=None):
     if h.returncode != 0 or d.returncode != 0 or t.returncode != 0 or d.stdout.strip():
         return None
     head = h.stdout.strip() or None
-    if head and declared_commit and not head.startswith(declared_commit):
-        raise RuntimeError(f'the framework checkout {head[:12]} is not the declared commit {declared_commit}')
+    _check_declared('framework checkout', head, declared_commit)
     return head
 
 
@@ -381,19 +392,14 @@ V02_STAMP = 'baseagent/_commit_stamp.txt'
 V02_INSTALLED_PACKAGES = ('baseagent', 'augment')
 
 
-class V02Installed(tuple):
-    """(root, record, direct_url, commit): the installed distribution's root (the directory holding `baseagent` and
-    `augment`), its RECORD as {relative path: urlsafe-base64 SHA-256 or None}, its direct_url.json (or None) and the
-    commit it was installed from (or None)."""
-    __slots__ = ()
-
-    def __new__(cls, root, record, direct_url, commit):
-        return tuple.__new__(cls, (root, record, direct_url, commit))
-
-    root = property(lambda self: self[0])
-    record = property(lambda self: self[1])
-    direct_url = property(lambda self: self[2])
-    commit = property(lambda self: self[3])
+class V02Installed(NamedTuple):
+    """An installed framework: the distribution's root (the directory holding `baseagent` and `augment`), its RECORD
+    as {relative path: urlsafe-base64 SHA-256 or None}, its direct_url.json (or None) and the commit it was installed
+    from (or None)."""
+    root: str
+    record: dict
+    direct_url: Optional[dict]
+    commit: Optional[str]
 
 
 def _is_sha(s):
@@ -453,18 +459,28 @@ def v02_installed(name='baseagent'):
                        + ', '.join(f'{t} from {getattr(m, "__file__", None)}' for t, m in mods.items()))
 
 
+def check_wheel_hash(direct_url, declared_wheel_sha256):
+    """T5-1 (@security condition 1 of T3-2): the wheel's SHA-256 that pip checked at install time, from direct_url.json
+    `archive_info.hashes.sha256` (PEP 610), must equal the declared one. Raises when it is absent (not a wheel install,
+    or a VCS or directory install) or differs.
+    TODO(T5-1): declare the wheel's SHA-256 beside DECLARED_COMMIT and call this from the paid path's verification
+    (require_verified_v02 with the installed framework). Until then paid runs on the 0.2 driver stay refused."""
+    got = (((direct_url or {}).get('archive_info') or {}).get('hashes') or {}).get('sha256')
+    if not got or not declared_wheel_sha256 or got != declared_wheel_sha256:
+        raise RuntimeError(f'the installed wheel\'s SHA-256 ({got}) is not the declared one ({declared_wheel_sha256})')
+    return got
+
+
 def v02_installed_head(installed, framework_paths, science_files=(), declared_commit=None):
     """The installed commit when every framework file (absolute paths under installed.root) matches its RECORD hash
     and the science files are tracked and unmodified in one git checkout; else None (no commit, a modified or unlisted
     file, science files outside a checkout or modified). A declared commit that differs raises, as v02_head does."""
     for p in framework_paths:
-        rel = os.path.relpath(os.path.realpath(p), installed.root).replace(os.sep, '/')
-        want = installed.record.get(rel)
+        want = installed.record.get(_rel(p, installed.root))
         if not want or _record_hash(p) != want:
             return None
     commit = installed.commit
-    if commit and declared_commit and not commit.startswith(declared_commit):
-        raise RuntimeError(f'the installed framework {commit[:12]} is not the declared commit {declared_commit}')
+    _check_declared('installed framework', commit, declared_commit)
     if not commit or (science_files and not v02_head([os.path.realpath(p) for p in science_files])):
         return None
     return commit

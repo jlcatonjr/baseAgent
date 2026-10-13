@@ -112,3 +112,6 @@ ports/rust/Cargo.lock
 
 # agentteams[research] retrieval cache (hash-named JSON; regenerable, machine-local).
 references/research-cache/
+
+# T3-2: the wheel build copies the harness data here (setup.py); never in a checkout
+baseagent/production/_harness/

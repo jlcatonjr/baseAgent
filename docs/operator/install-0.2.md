@@ -56,6 +56,9 @@ setuptools 64 or later installed. Building offline needs `--no-build-isolation`,
    shasum -a 256 build/wheels/baseagent-*.whl
    ```
 
+   Build the wheel directly from the exported tree, as here. `python -m build` (sdist, then a wheel from the sdist)
+   is not supported: the sdist does not carry `experiments/harness/`, so the build fails closed.
+
    With `SOURCE_DATE_EPOCH` set, the same setuptools gives the same wheel. Two rebuilds with setuptools 75.1.0 had
    the same SHA-256. Record the hash, the setuptools version and the SHA together.
 
@@ -129,5 +132,7 @@ procedure installs nothing new into the build environment. Record its version wi
   working tree and `.git` are equally writable (STABILITY.md, "Honest ceiling").
 - **Two independent checks.** Rebuild the wheel from the SHA and compare its SHA-256 with the recorded one. Or
   compare the installed identity with a checkout's at the SHA, as the T3-2 harness does.
-- **Open for T5-1.** T5-1 may declare the wheel's SHA-256 alongside the commit (`direct_url.json` `archive_info`
-  records it).
+- **Required at T5-1 (@security, T3-2 condition 1).** T5-1 declares the wheel's SHA-256 alongside the commit, and
+  the paid path's verification checks it against `direct_url.json` `archive_info.hashes.sha256`, the hash pip checked
+  at install time (`identity.check_wheel_hash`, already tested; not yet wired in). Until T5-1 does both, paid runs on
+  the 0.2 driver stay refused.
