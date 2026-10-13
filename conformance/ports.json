@@ -26,6 +26,36 @@
    "run": [
     "ports/cpp/cda_v15/build/cda_v15_batch"
    ]
+  },
+  "rust": {
+   "build": [
+    "cargo",
+    "build",
+    "--release",
+    "--offline",
+    "--manifest-path",
+    "ports/rust/cda_v15/Cargo.toml"
+   ],
+   "run": [
+    "ports/rust/cda_v15/target/release/cda_v15"
+   ]
+  },
+  "wasm": {
+   "build": [
+    "cargo",
+    "build",
+    "--release",
+    "--offline",
+    "--target",
+    "wasm32-wasip1",
+    "--manifest-path",
+    "ports/rust/cda_v15/Cargo.toml"
+   ],
+   "run": [
+    "wasmtime",
+    "run",
+    "ports/rust/cda_v15/target/wasm32-wasip1/release/cda_v15.wasm"
+   ]
   }
  }
 }
