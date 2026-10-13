@@ -1,0 +1,43 @@
+{
+ "draw_level": {
+  "first_mismatches": [],
+  "mismatches": 0,
+  "runs": 44000
+ },
+ "port": "endojs",
+ "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+ "replay": {
+  "first_mismatches": [],
+  "mismatches": 0,
+  "streams": 132
+ },
+ "run": [
+  "node",
+  "ports/endojs/cda_v15/batch.mjs"
+ ],
+ "schema": "cda-v15-port-conformance/v1",
+ "spec": "docs/specs/cda-v15.spec.md (v15)",
+ "supplement": {
+  "date": "2026-10-12 (evidence file dated for the 0.2.0 release, 2026-10-13)",
+  "float_repr_fuzz": "pyRepr matched CPython repr on 199,996 doubles (random bit patterns and scaled values) in a scratch test",
+  "harness_command": "python3 experiments/harness/cda_v15_port_conformance.py --port endojs",
+  "harness_mode": "plain node: the harness passes only PATH, HOME and LANG, and `ses` does not resolve from this worktree, so maybeHarden is the identity",
+  "harness_shards": 16,
+  "harness_wall_seconds": 84.4,
+  "node": "v23.7.0",
+  "rng_vectors": {
+   "command": "node ports/endojs/cda_v15/check_rng_vectors.mjs",
+   "result": "PASS: 724 checks, 14 cases, 3 Experiment 1 patterns"
+  },
+  "ses_run": {
+   "draw_mismatches": 0,
+   "harden_check": "marketHandle and rng stream objects frozen; assigning a method throws; Array.prototype frozen",
+   "mode": "SES 1.15.0 lockdown() via BASEAGENT_SES=<checkout>/node_modules/ses/index.js, batch.mjs --require-ses, 16 shards",
+   "replay_mismatches": 0,
+   "runs": 44000,
+   "streams": 132,
+   "wall_seconds": 71.9
+  }
+ },
+ "verdict": "PASS"
+}
