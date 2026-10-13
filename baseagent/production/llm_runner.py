@@ -1394,14 +1394,16 @@ def _state_checks(co, ident, key='execution'):
 def is_production(obj):
     """K12 review F1: whether a client factory or a client reaches the real provider: a factory marked production
     (client_for with the real transport and snapshot), a client marked so, or a client whose sealed backend uses the
-    default (real) transport."""
+    default (real) transport. T5-1 (@security): an object carrying a production factory's run builder (`for_run`) is
+    production, and an EndowedClient's sealed backend is looked up through its SealView."""
     if obj is None:
         return False
-    if getattr(obj, 'production', False):
+    if getattr(obj, 'production', False) or getattr(getattr(obj, 'for_run', None), 'production', False):
         return True
     from augment.backends import openrouter as OR
     for c in (obj, getattr(obj, 'live', None)):
         be = getattr(c, 'backend', None)
+        be = getattr(be, '_b', be) if isinstance(be, DC.SealView) else be
         if be is not None and getattr(be, '_transport', None) is OR.curl_transport:
             return True
     return False
@@ -2121,11 +2123,13 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     frozen = canonical(profile)
     production = transport is None and endpoint_snapshot is None
 
-    def factory():
+    def sealed():                                  # the gate, then the sealed backend: one place for both builders
         if production:
             require_verified()
-        return DC.MediatedClient(backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot),
-                                canonical(frozen))
+        return backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot)
+
+    def factory():
+        return DC.MediatedClient(sealed(), canonical(frozen))
 
     def for_run():
         # T5-1: the client one market run takes. A driver that declares endowment custody (CUSTODY = 'endowment', the
@@ -2134,13 +2138,11 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
         # Any other driver gets the factory's client. Screens and diagnostics ask without a market, so they call factory().
         if getattr(S, 'CUSTODY', 'client') != 'endowment':
             return factory()
-        if production:
-            require_verified()
-        client, _manager = DC.endowment_custody(
-            backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot), canonical(frozen),
-            budget=run_trader_budget())
+        budget = run_trader_budget()
+        client, _manager = DC.endowment_custody(sealed(), canonical(frozen), budget=budget)
+        client.production = production             # is_production sees it however the builder was reached
         return client
-    factory.production = production
+    factory.production = for_run.production = production
     factory.for_run = for_run
     factory.secrets = frozenset({key}) if key else frozenset()     # registered with the coordinator that uses it
     return factory

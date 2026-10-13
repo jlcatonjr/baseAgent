@@ -526,10 +526,11 @@ def test_a_run_of_the_02_driver_gets_endowment_custody_with_the_v16_budget(S, mo
     assert isinstance(fac(), DC.MediatedClient)
 
 
-def test_a_production_run_client_is_gated_too(S):
+def test_a_production_run_client_is_gated_too(S, monkeypatch):
     if (EXP / "plan/T5-1-APPROVED.json").exists():
         pytest.skip("an approval artifact exists in this checkout (created by the operator)")
     from baseagent.production import llm_runner as R
+    monkeypatch.setattr(R, "S", S)
     T = acceptance_harness()
     with pytest.raises(RuntimeError, match="no approval artifact"):
         R.client_for(T.PROFILE).for_run()
@@ -558,3 +559,26 @@ def test_run_task_runs_the_02_driver_in_endowment_custody(S, monkeypatch, tmp_pa
     (jp,) = list(tmp_path.glob("*.journal.jsonl"))
     limits = [r for r in map(json.loads, jp.read_text().splitlines()) if r.get("j") == "limits"]
     assert limits and limits[0]["trader_budget"] == 100 and "trader_budget_opt_out" not in limits[0]
+
+
+def test_a_borrowed_production_run_builder_cannot_run_as_a_fixture(S, monkeypatch, tmp_path):
+    """@security (T5-1 custody review): a wrapper with no `production` mark that carries a production factory's
+    `for_run` is refused as a fixture, and so is the EndowedClient it would build (its seal is seen through)."""
+    from baseagent.production import llm_runner as R, calllog as CL
+    from augment.backends import openrouter as OR
+    for mod, name, val in ((R, "S", S), (R, "CELLS", S.CFG["llm_cells"]), (CL, "S", S)):
+        monkeypatch.setattr(mod, name, val)
+    T = acceptance_harness()
+    real = R.client_for(T.PROFILE)
+    wrapper = types.SimpleNamespace(for_run=real.for_run)
+    assert R.is_production(wrapper)
+    with pytest.raises(R.NonConforming):
+        R.run_cell(T.PROFILE, "LS-B", "pilot", [1], wrapper, str(tmp_path), periods=1, fixture=True)
+    if not (EXP / "plan/T5-1-APPROVED.json").exists():         # unlabelled: the run builder's own gate refuses first
+        with pytest.raises((R.NonConforming, RuntimeError)):
+            R.run_cell(T.PROFILE, "LS-B", "pilot", [2], wrapper, str(tmp_path / "u"), periods=1)
+    assert not list(tmp_path.rglob("*.result.json"))
+    be = types.SimpleNamespace(_transport=OR.curl_transport)
+    from baseagent.production import decider as DC
+    c, _ = DC.endowment_custody(be, T.PROFILE, budget=1)
+    assert R.is_production(c)

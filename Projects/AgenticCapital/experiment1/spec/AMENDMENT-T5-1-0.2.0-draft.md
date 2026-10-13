@@ -246,6 +246,13 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 7. **The roster** (Section 1): Kevin sends it; it goes into v16 before the approval artifact (D36).
 8. **John's Bayesian plan** joins the re-freeze (Section 6, step 5) if it is ready in time; otherwise it is frozen
    later under its own amendment (D34).
+9. **Cost (Part C).** The call counts for the redone screens and pilots are in
+   `spec/AMENDMENT-T5-1-PART-C-ADDENDUM-draft.md` (D35). Kevin sets the dollar allocation. The addendum raises four
+   points for Kevin and John: the pilot has no per-run call cap unless the operator gives one; no per-model call
+   ceiling is set; whether the 0.2 cohorts open in the 0.1 model directories (whose ledgers would count the 0.1
+   spend) or in new ones; and the reservation per call, about four times Part C's estimate.
+10. **Part A's per-trader budget.** Part A says paid runs set no per-trader budget. T5-1-c replaces that for the runs
+    of the 0.2 driver: 100 per trader per run.
 
 ## 6. Approval and execution steps
 
