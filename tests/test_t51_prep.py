@@ -34,8 +34,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 EXP = ROOT / "Projects/AgenticCapital/experiment1"
 SIM = EXP / "sim"
 V15, V16 = EXP / "config/experiment1_v15.json", EXP / "config/experiment1_v16.json"
-COMMIT = "a7815c5e5cab65c294b1aa6df76590128f8f5266"
-WHEEL = "b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c"
+COMMIT = "c420114626a2a96b83f2cbfa86d0888399293243"
+WHEEL = "8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7"
 APPROVERS = ["Kevin Vallier", "John Schuler", "James Caton"]
 
 
@@ -193,8 +193,8 @@ def test_v16_differs_from_v15_only_in_the_framework_pin_interpreter_and_budget()
     assert sorted(k for k in la if la[k] != lb[k]) == ["trader_budget"] and list(la) == list(lb)
     h = b["harness"]
     assert h["python"] == "3.11.15"                                      # T5-1-a
-    assert (h["commit"], h["tag"], h["framework_version"]) == (COMMIT, "v0.2.0", "0.2.0")
-    assert h["wheel"]["sha256"] == WHEEL and h["wheel"]["file"] == "baseagent-0.2.0-py3-none-any.whl"
+    assert (h["commit"], h["tag"], h["framework_version"]) == (COMMIT, "v0.2.1", "0.2.1")
+    assert h["wheel"]["sha256"] == WHEEL and h["wheel"]["file"] == "baseagent-0.2.1-py3-none-any.whl"
     assert h["approval"]["path"] == "plan/T5-1-APPROVED.json" and h["approval"]["required_approvers"] == APPROVERS
     assert b["version"].startswith("v16 (DRAFT")
 
@@ -291,7 +291,7 @@ def staged(tmp_path, ID, monkeypatch, operator_key):
            "driver": "d" * 64, "framework_files": {"baseagent/x.py": "e" * 64}}
     sci = types.SimpleNamespace(CONFIG_PATH=str(cfg), CODE_ID=cid, compose_identity=lambda: dict(cid),
                                 FRAMEWORK_SOURCE="installed")
-    du = {"url": "file:///w/baseagent-0.2.0-py3-none-any.whl",
+    du = {"url": "file:///w/baseagent-0.2.1-py3-none-any.whl",
           "archive_info": {"hash": f"sha256={WHEEL}", "hashes": {"sha256": WHEEL}}}
     inst = ID.V02Installed(str(tmp_path / "site"), {}, du, COMMIT)
     monkeypatch.setattr(ID, "v02_installed", lambda name="baseagent": inst)

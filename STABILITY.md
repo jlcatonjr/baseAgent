@@ -61,7 +61,7 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   anywhere but the pinned checkout (`identity.compose`), so Experiment 1's 0.1 paid runs still need a checkout. The 0.2
   driver's identity (`identity.compose_v02`, not a public name) also accepts a non-editable installed distribution
   pinned to a commit, with the same keys and values as a checkout at that commit (T3-2). Paid runs on it stay refused
-  until T5-1 declares the 0.2.0 commit and the wheel's SHA-256, which is then checked against the installation's
+  until the T5-1 approval artifact binds the declared 0.2 release commit (v0.2.1) and the wheel's SHA-256, which is then checked against the installation's
   `direct_url.json` (`archive_info.hashes`).
 - The JSON Schemas shipped in `baseagent/schemas/` (Draft 2020-12): `trace.schema.json`
   (`baseagent-trace/v1`), `check-report.schema.json` (`baseagent-check-report/v1`) and
