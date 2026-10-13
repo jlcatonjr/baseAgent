@@ -1,0 +1,50 @@
+{
+  "schema": "baseagent-evidence/t32-installed-identity/v1",
+  "item": "T3-2",
+  "date": "2026-10-12",
+  "command": "python3 experiments/harness/t32_installed_identity.py --evidence experiments/harness/evidence/t32_installed_identity_2026-10-12.json",
+  "commit": "d0a973b04c64092c9c2dcfef26158a6b406bd64c",
+  "stamp_in_archive": "d0a973b04c64092c9c2dcfef26158a6b406bd64c",
+  "wheel": {
+    "name": "baseagent-0.2.0.dev0-py3-none-any.whl",
+    "sha256": "2a801b3b6b1d36b2e660b597718ee92b08965e1310ffa0ab93dc9c21802034fc",
+    "source_date_epoch": 1791852011
+  },
+  "direct_url": {
+    "archive_info": {
+      "hash": "sha256=2a801b3b6b1d36b2e660b597718ee92b08965e1310ffa0ab93dc9c21802034fc",
+      "hashes": {
+        "sha256": "2a801b3b6b1d36b2e660b597718ee92b08965e1310ffa0ab93dc9c21802034fc"
+      }
+    },
+    "url": "file://<scratch>/wheel/baseagent-0.2.0.dev0-py3-none-any.whl"
+  },
+  "pip_wrong_hash": "refused",
+  "pip_vcs_requirement_with_hashes": "refused",
+  "checkout": {
+    "source": "checkout",
+    "identity_sha256": "e30b8e8de7a70917d55e70a1c117c9aa01798fe623f07ad225bdfc60e6696ae8",
+    "harness_head": "d0a973b04c64092c9c2dcfef26158a6b406bd64c",
+    "framework_files": 61
+  },
+  "installed": {
+    "source": "installed",
+    "identity_sha256": "e30b8e8de7a70917d55e70a1c117c9aa01798fe623f07ad225bdfc60e6696ae8",
+    "harness_head": "d0a973b04c64092c9c2dcfef26158a6b406bd64c",
+    "framework_files": 61,
+    "baseagent_loaded_from_site_packages": true
+  },
+  "identities_equal": true,
+  "differing_keys": [],
+  "verification": {
+    "undeclared": "refused: paid runs on the 0.2 driver (ac_sim02) are refused until T5-1 wires identity.require_verified_v02 into the paid path and sets DECLARED_COMMIT",
+    "declared": "accepted",
+    "other_commit": "refused: the installed framework d0a973b04c64 is not the declared commit 0000000000000000000000000000000000000000",
+    "modified_file": "refused: files of the 0.2 execution identity changed since the driver was loaded: ['framework_files', 'harness_head']",
+    "modified_head": null
+  },
+  "editable": "refused: baseagent is an editable install (direct_url.json dir_info.editable): refused; install the hash-pinned wheel built from the commit (docs/operator/install-0.2.md)",
+  "builder": "3.12.7 75.1.0",
+  "runtime": "3.14.6",
+  "accepted": true
+}
