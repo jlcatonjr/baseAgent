@@ -2,6 +2,9 @@
 
 Every implementation of the v15 market (`docs/specs/cda-v15.spec.md`) — the five native ports and the Wasm component —
 provides one **batch program**, listed in `conformance/ports.json`, that speaks this protocol on stdin/stdout.
+(The Wasm build is a WASI command module, not a Component-Model component.) Each entry in `ports.json` also
+declares `rng_check`: a command that exits 0 when every case of `docs/specs/rng/rng-vectors.json` passes and prints
+`cases N/N, ops N/N, patterns N/N` as its last line; `--rng` runs it.
 
 ## Input
 - The first line is the recorded code identity: the canonical JSON text of `recorded_code_identity` from
@@ -33,4 +36,6 @@ available offline.
 
 ## Checking a port
 `python3 experiments/harness/cda_v15_port_conformance.py --port <name>`. It checks draw level over all 44,000 recorded
-control runs and canonical hashes for the 132 saved streams. Use `--per-cell N` for a fast subset.
+control runs and canonical hashes for the 132 saved streams. Use `--per-cell N` for a fast subset, `--rng` to run the
+generator vectors, and `--timeout S` to bound each port process. The verdict is PASS, MISMATCH or ERROR (a port that
+fails to run, times out or prints a malformed line).
