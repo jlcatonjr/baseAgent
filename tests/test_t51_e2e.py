@@ -24,11 +24,23 @@ The steps (one test each, in file order; a step whose precondition failed is ski
   11 the analysis (analyze_directory; then analyze_model on the same records).
 Where the pipeline refuses a fixture by design (the planner and the analysis accept only production runs), the test
 asserts that refusal and then continues on relabelled COPIES of the records (harness-only), so the later steps still run.
+  20-26 the same order through the production entry points, offline (see the section's comment), ending in
+        analyze_directory and a new cohort;
+  30-39 the operator script experiments/harness/t51_run_model.py, stage by stage, for llama-3.1-8b (the same offline
+        production route), from the screens to analyze_directory;
+  40-49 the same script for the decisions-only model (jev-1.13): one screen, pilot, plan, approve, confirmatory, the
+        diagnostics, the refused robustness cells, and the analysis with its argmax check.
+
+Modes. By default (CI) the FAST mode runs 00, 01 and the script passes (30-49), with the sizes reduced in memory: two
+pilot seeds per cell, one period per run, one run per side cell, a planner grid of 2 or 3 confirmatory runs per cell,
+fewer planner draws and resamples (the code identity, which hashes files, is unchanged). BASEAGENT_E2E_FULL=1 runs every
+step at the declared sizes (pilot 10 x 5 cells, five periods, 60 confirmatory runs per cell).
 """
 import copy
 import gzip
 import hashlib
 import importlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -48,11 +60,16 @@ EVENTS_V15 = RESULTS / "events_v15"                  # D9: allowed
 CONTROLS_V15_RUNS = RESULTS / "controls_v15_runs.jsonl.gz"   # D9: allowed
 MANIFEST = ROOT / "experiments/harness/llm_uniformity.json"
 MODEL = "llama-3.1-8b"
-SIDE_RUNS = 2                                         # robustness, extensions, finer grid: runs per cell (in memory)
-PLAN_DRAWS = 8                                        # planner replications (test_analysis.py uses 8 to 12)
+JEV = "jev-1.13"
+FULL = os.environ.get("BASEAGENT_E2E_FULL") == "1"
+SIDE_RUNS = 2 if FULL else 1                          # robustness, extensions, finer grid: runs per cell (in memory)
+PLAN_DRAWS = 8 if FULL else 4                         # planner replications (test_analysis.py uses 8 to 12)
+FAST = dict(pilot_runs=2, periods=1, grid=(2, 3), boot_b=199)   # the fast mode's sizes (in memory)
+N_CONF = 60 if FULL else FAST["grid"][0]              # confirmatory runs per cell the budget cap selects
 
 pytestmark = pytest.mark.skipif(not (CONTROLS_V15_RUNS.is_file() and EVENTS_V15.is_dir()),
                                 reason="the saved v15 control records are not in this checkout")
+full_only = pytest.mark.skipif(not FULL, reason="full rehearsal only (BASEAGENT_E2E_FULL=1)")
 
 
 def _seeded_transport(calls):
@@ -70,6 +87,29 @@ def _seeded_transport(calls):
                "openrouter_metadata": {"attempts": [{"provider": "DeepInfra", "status": 200}]}}
         return 200, json.dumps(out).encode()
     return tr
+
+
+def _jev_transport(calls):
+    """An offline decisions transport (test_pipeline's Jev transports): it returns, as its argmax, the option a hash of
+    the state picks, with the probabilities (the choice 0.5, the rest sharing 0.5), the served provider and the model
+    as the decisions API reports them, and an input-only cost."""
+    def tr(url, body, headers, key, timeout):
+        calls.append(1)
+        d = json.loads(body)
+        crit = d["questions"]["choice"]["criteria"]
+        keys = sorted(crit, key=int)
+        pick = keys[int(hashlib.sha256(d["state"].encode()).hexdigest(), 16) % len(keys)]
+        rest = (0.5 / (len(keys) - 1)) if len(keys) > 1 else 0.0
+        probs = {k: (0.5 if len(keys) > 1 else 1.0) if k == pick else rest for k in keys}
+        out = {"id": "dec", "model": "typesafe/jev-1.13-20260917", "provider": "TypeSafe",
+               "answers": {"choice": {"choice": pick, "probabilities": probs}},
+               "usage": {"input_tokens": len(body) // 4, "output_tokens": 0, "cost": len(body) * 1e-9}}
+        return 200, json.dumps(out).encode()
+    return tr
+
+
+def _offline_transport(profile, calls):
+    return _jev_transport(calls) if "jev_instruction" in profile else _seeded_transport(calls)
 
 
 # ------------------------------------------------------------------------------------------------ fixtures
@@ -133,11 +173,26 @@ def P(S, tmp_path_factory):
     mp.setitem(sb["finer_grid"], "runs", SIDE_RUNS)
     mp.setitem(sb["extensions"], "runs", SIDE_RUNS)
     mp.setitem(sb["temperature_zero"], "runs", SIDE_RUNS)
+    A = sys.modules["analysis"]
+    if not FULL:                                                       # the fast mode's sizes (in memory)
+        for cfg in (S.CFG, Z.CFG, PL.CFG):                             # three loads of the same v16 file
+            mp.setitem(cfg, "periods_per_run", FAST["periods"])
+        for cfg in (S.CFG, Z.CFG):                                     # the runner's and the analysis's pilot seeds
+            mp.setitem(cfg["seed_blocks"]["pilot"], "runs", FAST["pilot_runs"])
+        mp.setattr(PL, "GRID", FAST["grid"])
+        mp.setattr(PL, "FLOOR", FAST["grid"][0])
+        mp.setitem(A.AN, "min_confirmatory_runs_per_cell", FAST["grid"][0])
+        mp.setattr(Z, "GRID_MAX", FAST["grid"][-1])
+        mp.setattr(A, "BOOT_B", FAST["boot_b"])                        # the planner's recheck resamples
     man = json.loads(MANIFEST.read_text())
     prof = {(e["model"], e["condition"]): e["profile"] for e in man["models"]}
     core, t0 = prof[(MODEL, "core")], prof[(MODEL, "t0")]
     calls = []
-    st = dict(R=R, DC=DC, SC=SC, D=D, Z=Z, PL=PL, E=E, S=S, core=core, t0=t0, calls=calls,
+    spec = importlib.util.spec_from_file_location("t51_run_model_e2e", ROOT / "experiments/harness/t51_run_model.py")
+    T = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(T)
+    st = dict(R=R, DC=DC, SC=SC, D=D, Z=Z, PL=PL, E=E, S=S, A=A, T=T, core=core, t0=t0, calls=calls,
+              npilot=S.CFG["seed_blocks"]["pilot"]["runs"],
               out=str(work / "model"), mark=DC.HARNESS_CONTRACT, done={}, t_start=time.time(),
               fac=R.client_for(core, key="offline-e2e-key", transport=_seeded_transport(calls)),
               fac_t0=R.client_for(t0, key="offline-e2e-key", transport=_seeded_transport(calls)))
@@ -187,6 +242,27 @@ def test_00_production_gate_refuses_before_any_call(P, tmp_path):
     P["done"]["00"] = True
 
 
+def test_00b_operator_script_is_gated_and_dry_run_calls_nothing(P, tmp_path, capsys):
+    """E: the operator script runs the gate before anything is created or asked; --dry-run calls nothing and creates
+    nothing (the real gate is in force here: the offline route is not yet requested)."""
+    T, R = P["T"], P["R"]
+    d = tmp_path / "script"
+    T.main(["--model", MODEL, "--dir", str(d), "--dry-run", "screen", "--allocation-usd", "1"])
+    T.main(["--model", JEV, "--dir", str(d), "--dry-run", "pilot"])
+    out = capsys.readouterr().out
+    assert '"call": "llm_runner.run_screen_for_model"' in out and '"call": "llm_runner.run_pilot"' in out
+    assert not d.exists()
+    if (EXP / "plan/T5-1-APPROVED.json").exists():
+        pytest.skip("an approval artifact exists in this checkout (created by the operator)")
+    for stage in (["screen", "--allocation-usd", "1"], ["pilot"], ["new-cohort", "--reason", "x"],
+                  ["approve", "--reason", "x"], ["robustness"], ["reversed-menu"]):
+        with pytest.raises(RuntimeError, match="no approval artifact"):
+            T.main(["--model", MODEL, "--dir", str(d), *stage])
+        assert not d.exists()
+    assert not P["calls"]
+    P["done"]["00b"] = True
+
+
 def test_01_conformance_gate_and_session_admission(P, tmp_path):
     R = P["R"]
     for prof, cond in ((P["core"], "core"), (P["t0"], "t0")):
@@ -200,6 +276,7 @@ def test_01_conformance_gate_and_session_admission(P, tmp_path):
     P["done"]["01"] = True
 
 
+@full_only
 def test_02_reliability_screen_core(P):
     R = P["R"]
     res = R.run_screen_for_model(P["core"], P["out"], offline_client=P["fac"](), fixture_contract=P["mark"])
@@ -208,6 +285,7 @@ def test_02_reliability_screen_core(P):
     P["done"]["02"] = True
 
 
+@full_only
 def test_03_reliability_screen_t0(P):
     need(P, "02")
     R = P["R"]
@@ -219,6 +297,7 @@ def test_03_reliability_screen_t0(P):
     P["done"]["03"] = True
 
 
+@full_only
 def test_04_pilot(P):
     need(P, "02")
     R, S = P["R"], P["S"]
@@ -232,6 +311,7 @@ def test_04_pilot(P):
     P["done"]["04"] = True
 
 
+@full_only
 def test_05_planner(P):
     need(P, "03", "04")
     R, PL, Z = P["R"], P["PL"], P["Z"]
@@ -258,6 +338,7 @@ def test_05_planner(P):
     P["done"]["05"] = True
 
 
+@full_only
 def test_06_approve_plan(P):
     need(P, "05")
     R = P["R"]
@@ -269,6 +350,7 @@ def test_06_approve_plan(P):
     P["done"]["06"] = True
 
 
+@full_only
 def test_07_confirmatory(P):
     need(P, "06")
     R = P["R"]
@@ -279,6 +361,7 @@ def test_07_confirmatory(P):
     P["done"]["07"] = True
 
 
+@full_only
 def test_08_robustness(P):
     need(P, "03", "06")
     R = P["R"]
@@ -289,6 +372,7 @@ def test_08_robustness(P):
     P["done"]["08"] = True
 
 
+@full_only
 def test_09_extensions_and_finer_grid(P):
     need(P, "02")
     R = P["R"]
@@ -299,6 +383,7 @@ def test_09_extensions_and_finer_grid(P):
     P["done"]["09"] = True
 
 
+@full_only
 def test_10_reversed_menu_diagnostic(P):
     need(P, "04")
     R = P["R"]
@@ -323,6 +408,7 @@ def _comparator_block(plan_code):
     return out
 
 
+@full_only
 def test_11_analysis(P):
     need(P, "06", "07")
     R, Z = P["R"], P["Z"]
@@ -364,7 +450,9 @@ ALLOC_USD = 50.0
 
 
 @pytest.fixture(scope="module")
-def Q(P, tmp_path_factory):
+def offline(P):
+    """The offline production route (module-wide once requested): the gate stubbed, every client over an offline
+    transport, the real transport replaced by a failing stub. Returns the list the transports count their calls in."""
     from augment.backends import openrouter as OR
     R = P["R"]
     mp = pytest.MonkeyPatch()
@@ -375,21 +463,25 @@ def Q(P, tmp_path_factory):
         raise AssertionError("the real transport was reached")
 
     def offline_client_for(profile, key=None, transport=None, endpoint_snapshot=None):
-        fac = orig(profile, key="offline-e2e-key", transport=_seeded_transport(calls))
+        fac = orig(profile, key="offline-e2e-key", transport=_offline_transport(profile, calls))
         fac.production = fac.for_run.production = True
         return fac
     mp.setattr(OR, "curl_transport", no_network)
     mp.setattr(R, "require_verified", lambda: None)
     mp.setattr(R, "client_for", offline_client_for)
-    out = tmp_path_factory.mktemp("t51e2e_prod") / "model"
-    out.mkdir()
-    st = dict(out=str(out), calls=calls, done={}, t_start=time.time())
     try:
-        yield st
+        yield calls
     finally:
         mp.undo()
-        print(f"\nT5-1 e2e (production-shaped): steps {st['done']}; {len(calls)} offline transport calls; "
-              f"{time.time() - st['t_start']:.1f}s")
+
+
+@pytest.fixture(scope="module")
+def Q(P, offline, tmp_path_factory):
+    out = tmp_path_factory.mktemp("t51e2e_prod") / "model"
+    out.mkdir()
+    st = dict(out=str(out), calls=offline, done={}, t_start=time.time())
+    yield st
+    print(f"\nT5-1 e2e (production-shaped): steps {st['done']}; {time.time() - st['t_start']:.1f}s")
 
 
 def needq(Q, *steps):
@@ -398,6 +490,7 @@ def needq(Q, *steps):
         pytest.skip(f"blocked by an earlier step: {missing}")
 
 
+@full_only
 def test_20_prod_screens(P, Q):
     R = P["R"]
     res = R.run_screen_for_model(P["core"], Q["out"], allocation_usd=ALLOC_USD)
@@ -411,6 +504,7 @@ def test_20_prod_screens(P, Q):
     Q["done"]["20"] = True
 
 
+@full_only
 def test_21_prod_pilot(P, Q):
     needq(Q, "20")
     R = P["R"]
@@ -422,6 +516,7 @@ def test_21_prod_pilot(P, Q):
     Q["done"]["21"] = True
 
 
+@full_only
 def test_22_prod_plan_and_approval(P, Q):
     needq(Q, "21")
     R, PL, Z, S = P["R"], P["PL"], P["Z"], P["S"]
@@ -450,6 +545,7 @@ def test_22_prod_plan_and_approval(P, Q):
     Q["done"]["22"] = True
 
 
+@full_only
 def test_23_prod_confirmatory(P, Q):
     needq(Q, "22")
     R = P["R"]
@@ -458,6 +554,7 @@ def test_23_prod_confirmatory(P, Q):
     Q["done"]["23"] = True
 
 
+@full_only
 def test_24_prod_robustness_extensions_finer_grid_reversed_menu(P, Q):
     needq(Q, "22")
     R = P["R"]
@@ -472,6 +569,7 @@ def test_24_prod_robustness_extensions_finer_grid_reversed_menu(P, Q):
     Q["done"]["24"] = True
 
 
+@full_only
 def test_25_prod_analyze_directory(P, Q):
     needq(Q, "23", "24")
     Z = P["Z"]
@@ -483,6 +581,7 @@ def test_25_prod_analyze_directory(P, Q):
     Q["done"]["25"] = True
 
 
+@full_only
 def test_26_prod_new_cohort_then_screen_again(P, Q):
     """Checklist step 13.1 (T5-1-b): a new cohort withdraws the screen, the plan and the execution identity; the
     directory then screens again under the same identity, and nothing of the earlier cohort authorizes runs."""
@@ -498,3 +597,173 @@ def test_26_prod_new_cohort_then_screen_again(P, Q):
     st = R.load_state(Q["out"])
     assert st["cohort"] == 2 and st["execution"]["code_sha"] == R.code_sha()
     Q["done"]["26"] = True
+
+
+# ------------------------------------------------------------------------------------------------ the operator script
+# experiments/harness/t51_run_model.py, stage by stage, on the offline production route above (the gate stubbed only
+# here), for a chat model (llama-3.1-8b) and the decisions-only model (jev-1.13). Between the pilot and the plan the test
+# amends the directory's allocation (an operator action with a recorded reason) so that the budget cap selects N_CONF
+# confirmatory runs per cell; otherwise the planner's sizes (up to 400 per cell) would set the runtime.
+MODELS = (MODEL, JEV)
+SHARE = 0.05
+
+
+@pytest.fixture(scope="module")
+def M(P, offline, tmp_path_factory):
+    base = tmp_path_factory.mktemp("t51e2e_script")
+    st = {m: dict(dir=str(base / m.replace("/", "_")), done={}, t=time.time()) for m in MODELS}
+    st["calls"] = offline
+    st["base"] = base
+    yield st
+    for m in MODELS:
+        print(f"\nT5-1 e2e (operator script, {m}): steps {st[m]['done']}; {time.time() - st[m]['t']:.1f}s")
+    print(f"operator script passes: {len(offline)} offline transport calls")
+
+
+def run(P, M, model, *stage, dry=False):
+    return P["T"].main(["--model", model, "--dir", M[model]["dir"], *(["--dry-run"] if dry else []), *stage])
+
+
+def needm(M, model, *steps):
+    missing = [s for s in steps if not M[model]["done"].get(s)]
+    if missing:
+        pytest.skip(f"blocked by an earlier step: {missing}")
+
+
+def prof_of(P, model):
+    return P["T"].profile_of(model, P["S"], P["R"])
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_30_script_screens(P, M, model):
+    R = P["R"]
+    prof = prof_of(P, model)
+    spec = R.conformance_gate(prof, "core")
+    assert spec["source"] == ("declared outside the manifest" if model == JEV else "manifest")
+    assert run(P, M, model, "screen", "--allocation-usd", "50")["passed"]
+    if model == JEV:                                                     # E: one screen; no temperature-zero variant
+        with pytest.raises(R.NoTemperatureZeroVariant):
+            run(P, M, model, "screen", "--condition", "t0")
+        assert R.t0_screen_outcome(M[model]["dir"], prof)["outcome"] is None
+    else:
+        assert run(P, M, model, "screen", "--condition", "t0")["passed"]
+    st = R.load_state(M[model]["dir"])
+    assert st["execution"]["profile"] == prof and R.screen_passed(M[model]["dir"], prof)
+    M[model]["done"]["30"] = True
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_31_script_pilot(P, M, model):
+    needm(M, model, "30")
+    S = P["S"]
+    n = len(S.CFG["core_cells"]) * P["npilot"]
+    assert run(P, M, model, "pilot", "--workers", "2") == dict(status="complete", runs=n)
+    rows = [r for r in P["R"].collect_results(M[model]["dir"]) if r["phase"] == "pilot"]
+    assert len(rows) == n and not any(r["fixture"] for r in rows)
+    M[model]["done"]["31"] = True
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_32_script_plan(P, M, model, capsys):
+    needm(M, model, "31")
+    R, T, PL, S = P["R"], P["T"], P["PL"], P["S"]
+    d, prof = M[model]["dir"], prof_of(P, model)
+    kw = run(P, M, model, "plan", "--diagnostics-share-usd", str(SHARE), dry=True)        # computed, not called
+    assert '"call": "planner.plan_model"' in capsys.readouterr().out and not os.path.exists(kw["out_path"])
+    if model == JEV:
+        assert kw["diagnostics_usd"] == SHARE                            # no t0 screen: no temperature-zero reserve
+    else:
+        assert kw["diagnostics_usd"] > SHARE                             # the passed t0 screen's reserve is added
+    assert kw["spent_usd"] == R.recorded_usage(d)[1] and set(kw["cost_per_run"]) == set(S.CFG["core_cells"])
+    s = sum(kw["cost_per_run"].values())
+    g = PL.GRID
+    alloc = kw["spent_usd"] + kw["diagnostics_usd"] + (N_CONF + 0.5 * (g[g.index(N_CONF) + 1] - N_CONF)) * s
+    with R.Coordinator(d, prof, allocation_usd=alloc, amend_reason="e2e: the cap selects N_CONF runs per cell"):
+        pass
+    plan = run(P, M, model, "plan", "--diagnostics-share-usd", str(SHARE), "--draws", str(PLAN_DRAWS))
+    assert {c: v["n"] for c, v in plan["cells"].items()} == {c: N_CONF for c in S.CFG["core_cells"]}, plan["notes"]
+    assert plan["budget"]["cap"] in (None, N_CONF)                       # None: the sizes stopped there by themselves
+    assert plan["execution_sha"] and plan["screen_record_sha"]
+    side = json.load(open(os.path.join(d, "plan_c1.args.json")))
+    assert side["plan_sha"] == plan["plan_sha"] and side["diagnostics_share_usd"] == SHARE
+    with pytest.raises(T.StageError, match="never remade"):
+        run(P, M, model, "plan", "--diagnostics-share-usd", str(SHARE))
+    M[model]["done"]["32"] = True
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_33_script_approve(P, M, model):
+    needm(M, model, "32")
+    R, T = P["R"], P["T"]
+    with pytest.raises(T.StageError, match="diagnostics_share_usd"):
+        run(P, M, model, "approve", "--reason", "e2e", "--diagnostics-share-usd", "0.06")
+    assert run(P, M, model, "approve", "--reason", "e2e", dry=True) is None
+    assert not R.load_state(M[model]["dir"])["approved_plan"]
+    sha = run(P, M, model, "approve", "--reason", "T5-1 e2e rehearsal (operator script)")
+    ap = R.load_state(M[model]["dir"])["approved_plan"]
+    assert ap["sha"] == sha and ap["fixture"] is False and ap["diagnostics_share_usd"] == SHARE
+    assert ap["t0_screen_outcome"] == (None if model == JEV else "passed")
+    M[model]["done"]["33"] = True
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_34_script_confirmatory(P, M, model):
+    needm(M, model, "33")
+    n = len(P["S"].CFG["core_cells"]) * N_CONF
+    assert run(P, M, model, "confirmatory", "--workers", "4") == dict(status="complete", runs=n)
+    M[model]["done"]["34"] = True
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_35_script_side_stages(P, M, model):
+    needm(M, model, "33")
+    R = P["R"]
+    if model == JEV:                                                     # E: the decisions-only model runs no t0 cell
+        with pytest.raises(R.NoTemperatureZeroVariant):
+            run(P, M, model, "robustness")
+        assert R.robustness_complete(M[model]["dir"], prof_of(P, model))["status"] == "no T=0 variant"
+    else:
+        out = run(P, M, model, "robustness")
+        assert all(v["status"] == "complete" for v in out.values()), out
+    out = run(P, M, model, "extensions")
+    assert all(v["status"] == "complete" for v in out.values()), out
+    assert run(P, M, model, "finer-grid")["status"] == "complete"
+    out = run(P, M, model, "reversed-menu")
+    assert out["states"] > 0 and not out["fixture"]
+    M[model]["done"]["35"] = True
+
+
+@pytest.fixture(scope="module")
+def controls_file(P, M):
+    """The comparator stand-in (_comparator_block) as the JSON-lines file the `analyze` stage reads, in tmp."""
+    p = M["base"] / "controls_final_standin_runs.jsonl.gz"
+    with gzip.open(p, "wt") as f:
+        for r in _comparator_block(P["R"].code_sha()):
+            f.write(json.dumps(r) + "\n")
+    return str(p)
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_36_script_analyze(P, M, model, controls_file):
+    needm(M, model, "34", "35")
+    T = P["T"]
+    out_file = os.path.join(str(M["base"]), f"analysis_{model}.json")
+    out = run(P, M, model, "analyze", "--controls", controls_file, "--out", out_file)
+    assert set(out["contrasts"]) == {f"C{i}" for i in range(1, 9)} and not out["incomplete_cells"]
+    assert json.load(open(out_file))["plan_sha"] == out["plan_sha"]
+    if model == JEV:
+        am = out["decisions_only_argmax"]
+        assert am["replies_checked"] > 0 and am["unverifiable"] == 0
+        assert out["robustness"]
+    with pytest.raises(T.StageError, match="never overwritten"):
+        run(P, M, model, "analyze", "--controls", controls_file, "--out", out_file)
+    M[model]["done"]["36"] = True
+
+
+@pytest.mark.parametrize("model", MODELS)
+def test_37_script_status(P, M, model, capsys):
+    needm(M, model, "36")
+    st = run(P, M, model, "status")
+    assert st["approved_plan"] and st["core_screen_passed"] and st["cohort"] == 1
+    assert st["robustness"] == ("no T=0 variant" if model == JEV else "complete")
+    M[model]["done"]["37"] = True
