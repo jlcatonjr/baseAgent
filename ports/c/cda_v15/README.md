@@ -14,13 +14,13 @@ SHA-256, SHA-512 and Python's float `repr` are implemented here.
 | `market.c`, `market.h` | the market, the five strategies and the event stream (keys written in sorted order) |
 | `main.c` | the batch program and the check modes |
 | `check_rng_vectors.py` | the T4-1 checker: every case of `docs/specs/rng/rng-vectors.json`, plus a float-`repr` check |
-| `diff_stream.py` | debugging aid: the first event where the port's stream differs from `baseagent.markets.cda.v15.run` |
-| `build.sh` | the build (output in `build/`, gitignored) |
+| `diff_stream.py` | debugging aid, kept, not part of conformance: the first event where the port's stream differs from `baseagent.markets.cda.v15.run` |
+| `build.sh` | the build (output in `build/`, gitignored); the RNG-vector check gates it: the binary is installed only if every vector passes |
 
 ## Build and run (from the repository root, offline)
 
 ```bash
-bash ports/c/cda_v15/build.sh        # clang -std=c11 -O2 -ffp-contract=off -fno-fast-math
+bash ports/c/cda_v15/build.sh        # clang -std=c11 -O2 -ffp-contract=off -fno-fast-math, then the RNG-vector gate
 printf '%s\n%s\n' "$CODE_IDENTITY_JSON" "lopsided ZIP-posted 5 100001 5" | ports/c/cda_v15/build/cda_v15
 ports/c/cda_v15/build/cda_v15 stream lopsided GD none 100001 1     # one run's canonical stream (code = null)
 python3 ports/c/cda_v15/check_rng_vectors.py                       # T4-1 generator vectors
@@ -36,7 +36,7 @@ operands unspecified, so the two draws of ZIP's `up(q)` / `down(q)` (`r1`, then 
 
 | Check | Result |
 |---|---|
-| RNG vectors (`check_rng_vectors.py`) | 586 results (14 seed cases, 3 Experiment 1 patterns): 0 mismatches; float `repr` on 199,976 doubles: 0 mismatches |
+| RNG vectors (`check_rng_vectors.py`, the `rng_check` of `conformance/ports.json`) | cases 14/14, ops 586/586, patterns 3/3; float `repr` on 199,976 doubles: 0 mismatches |
 | `--per-cell 3` | draw level 132/132, replay 132/132: PASS |
 | Full run | draw level **44,000 / 44,000** recorded `trace_sha` matched, replay **132 / 132** canonical hashes matched: **PASS** (77 s wall, 16 shards) |
 
@@ -54,5 +54,9 @@ Evidence: `experiments/harness/evidence/cda_v15_port_c_2026-10-13.json`. The por
 - **Float repr.** Digits come from correctly rounded `%.*e` at increasing precision, stopping at the first that
   round-trips through `strtod`; this relies on the C library's correctly rounded conversions (true of macOS libc and
   glibc) and is checked against Python by `check_rng_vectors.py`.
+- **Bounds.** The vector checker's arbitrary-size integers are capped at 64 words (2048 bits); every operation that
+  could grow past that refuses with an `ERROR` line and exit 2 instead of writing out of bounds. Checked with
+  `-fsanitize=undefined,bounds` (vectors, overflow inputs, three full runs); AddressSanitizer itself did not start in
+  this session's environment (even for a hello-world), so no ASan result is claimed.
 - **Honest ceiling.** C memory safety and POLA are discipline here (as for the other C models in `ports/c/`); the
   confinement story belongs to the Wasm route, not this port.

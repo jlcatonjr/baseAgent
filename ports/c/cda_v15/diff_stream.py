@@ -1,5 +1,8 @@
 """diff_stream.py: compare the C port's full event stream for one run with the Python reference's (debugging aid).
 
+Lifecycle: a debugging aid, kept (for localizing a future mismatch to its first differing event); not part of
+conformance (the conformance check is experiments/harness/cda_v15_port_conformance.py plus check_rng_vectors.py).
+
     python3 ports/c/cda_v15/diff_stream.py WORLD ARM Q SEED GRID_STEP
 
 Runs `cda_v15 stream ...` and `baseagent.markets.cda.v15.run(...)`, encodes the reference canonically (sorted keys,

@@ -33,11 +33,14 @@ def main(argv=None):
         V = json.load(f)
     script, expect = [], []        # expect: (label, kind, expected)
 
+    group = [None]                 # the case or pattern each op belongs to
+
     def op(line, label, kind, exp):
         script.append(line)
-        expect.append((label, kind, exp))
+        expect.append((label, kind, exp, group[0]))
 
     for ci, case in enumerate(V["cases"]):
+        group[0] = ("case", ci)
         sd = case["seed"]
         if sd["type"] == "int":
             op(f"new 0 int {sd['value']}", f"case{ci} seed", "ok", None)
@@ -59,6 +62,7 @@ def main(argv=None):
             else:
                 raise SystemExit(f"unknown op {o['op']}")
     for pi, pat in enumerate(V["experiment1_pattern"]):
+        group[0] = ("pattern", pi)
         seed, nt = pat["model_seed"], int(pat["n_traders"])
         op(f"new 0 int {seed}", f"pattern{pi} model", "ok", None)
         for k in range(nt):
@@ -82,8 +86,8 @@ def main(argv=None):
     if p.returncode != 0 or len(out) != len(script):
         print(f"FAIL: exit {p.returncode}, {len(out)} lines for {len(script)} ops; {p.stderr[-300:]} {out[-1:]}")
         return 1
-    bad, checked = [], 0
-    for (lab, kind, exp), got in zip(expect, out):
+    bad, checked, failed_groups, ops_ok = [], 0, set(), 0
+    for (lab, kind, exp, grp), got in zip(expect, out):
         if kind == "ok":
             ok = got == "ok"
         elif kind == "int":
@@ -98,11 +102,15 @@ def main(argv=None):
             ok = got.split(" ") == exp
         if kind != "ok":
             checked += 1
+            ops_ok += ok
         if not ok:
+            failed_groups.add(grp)
             bad.append(f"{lab}: expected {exp!r}, got {got!r}")
     n_cases = len(V["cases"])
     n_pat = len(V["experiment1_pattern"])
-    print(f"rng vectors: {checked} results ({n_cases} cases, {n_pat} experiment1 patterns), {len(bad)} mismatches")
+    cases_ok = sum(1 for i in range(n_cases) if ("case", i) not in failed_groups)
+    pats_ok = sum(1 for i in range(n_pat) if ("pattern", i) not in failed_groups)
+    print(f"rng vectors: cases {cases_ok}/{n_cases}, ops {ops_ok}/{checked}, patterns {pats_ok}/{n_pat}")
     for b in bad[:20]:
         print("  MISMATCH", b)
 
