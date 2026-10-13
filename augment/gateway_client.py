@@ -17,6 +17,9 @@ Wire format (one request per connection):
     `{"ok": false, "error": {"kind": "rate-limited"|"refused"|"backend-unavailable", "reason": str}}`, mirroring the
     WIT `result<string, ask-error>`; nothing else.
 
+Before connecting, the client checks that the socket's directory is owned by the current user with mode 0700
+(`check_socket_directory`); otherwise nothing is sent and `ask` returns `Ask.err(backend-unavailable)`.
+
 `GatewayClient.ask(aid, oid, ps, text)` has the signature of the production layer's model clients
 (`baseagent.production.decider`) and returns an `augment.Ask`. A connection, timeout or malformed-reply failure is
 returned as `Ask.err(backend-unavailable)` (the call's outcome is unknown, so it is treated as possibly billed); a
@@ -29,8 +32,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import socket
+import stat
 from typing import Optional
 
 from .manager import Ask, AskError
@@ -44,11 +49,32 @@ MAX_ID_CHARS = 128
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 __all__ = ["PROTOCOL", "REQUEST_KEYS", "ERROR_KINDS", "MAX_REQUEST_BYTES", "MAX_REPLY_BYTES", "GatewayProtocolError",
-           "prompt_sha256", "validate_request", "encode_request", "encode_reply", "decode_reply", "GatewayClient"]
+           "UnsafeSocketDirectory", "check_socket_directory", "prompt_sha256", "validate_request", "encode_request", "encode_reply", "decode_reply", "GatewayClient"]
 
 
 class GatewayProtocolError(ValueError):
     """A request or reply that does not follow the v1 protocol."""
+
+
+class UnsafeSocketDirectory(OSError):
+    """The socket's directory is not owned by the current user with mode 0700 (the client refuses to connect)."""
+
+
+def check_socket_directory(path: str) -> None:
+    """Before connecting: the socket's directory must exist, be a real directory (not a symbolic link), be owned by
+    the current user and have mode 0700 (the gateway review's condition 1, checked from the client side; `@security`'s
+    T4-9 follow-up). Raises `UnsafeSocketDirectory` otherwise."""
+    d = os.path.dirname(os.path.abspath(path)) or "."
+    try:
+        st = os.lstat(d)
+    except OSError as exc:
+        raise UnsafeSocketDirectory(f"the socket directory cannot be checked ({type(exc).__name__})") from None
+    if not stat.S_ISDIR(st.st_mode):
+        raise UnsafeSocketDirectory("the socket directory is not a directory (or is a symbolic link)")
+    if st.st_uid != os.getuid():
+        raise UnsafeSocketDirectory("the socket directory is not owned by the current user")
+    if stat.S_IMODE(st.st_mode) != 0o700:
+        raise UnsafeSocketDirectory(f"the socket directory has mode {stat.S_IMODE(st.st_mode):o}, not 700")
 
 
 def prompt_sha256(prompt: str) -> str:
@@ -148,6 +174,7 @@ class GatewayClient:
         or reply failure returns `Ask.err(backend-unavailable)` with a reason naming the failure class only."""
         line = encode_request(self._session, aid, oid, ps, text)
         try:
+            check_socket_directory(self._path)       # before connecting; nothing is sent to an unsafe directory
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
                 s.settimeout(self._timeout)
                 s.connect(self._path)

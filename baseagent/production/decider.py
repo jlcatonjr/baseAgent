@@ -627,3 +627,7 @@ def endowment_custody(backend, profile, budget=None, budget_opt_out=None):
     def endow(agents):
         endow_traders(agents, manager, budget=budget, budget_opt_out=budget_opt_out)
     return EndowedClient(SealView(backend), profile, budget=budget, budget_opt_out=budget_opt_out, endow=endow), manager
+
+
+# The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
+__all__ = ['Decider', 'make', 'MediatedClient', 'EndowedClient', 'endowment_custody', 'RecordedClient', 'InfrastructureInterrupt', 'CustodyError', 'check_trader_budget']

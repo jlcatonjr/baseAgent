@@ -186,3 +186,34 @@ def test_the_session_handle_never_appears_in_repr():
         G.GatewayClient("/x", "")
     with pytest.raises(ValueError):
         G.GatewayClient("/x", "s", timeout=0)
+
+
+@pytest.mark.parametrize("mode", [0o755, 0o750, 0o701, 0o770])
+def test_an_unsafe_socket_directory_is_refused_before_connecting(mode):
+    g = FakeGateway()
+    try:
+        os.chmod(g.dir, mode)
+        r = _ask(G.GatewayClient(g.path, "s-good", timeout=5))
+        assert not r.is_ok and r.error.kind == "backend-unavailable" and r.error.reason == "gateway: UnsafeSocketDirectory"
+        assert g.seen == [] and g.backend.prompts == []          # nothing was sent
+        os.chmod(g.dir, 0o700)
+        assert _ask(G.GatewayClient(g.path, "s-good", timeout=5)).is_ok
+    finally:
+        os.chmod(g.dir, 0o700)
+        g.close()
+
+
+def test_check_socket_directory(tmp_path):
+    d = tmp_path / "gw"
+    d.mkdir(mode=0o700)
+    os.chmod(d, 0o700)
+    G.check_socket_directory(str(d / "g.sock"))                 # owned by us, 0700: accepted
+    with pytest.raises(G.UnsafeSocketDirectory):
+        G.check_socket_directory(str(tmp_path / "absent" / "g.sock"))
+    link = tmp_path / "link"
+    link.symlink_to(d)
+    with pytest.raises(G.UnsafeSocketDirectory, match="symbolic link"):
+        G.check_socket_directory(str(link / "g.sock"))
+    os.chmod(d, 0o711)
+    with pytest.raises(G.UnsafeSocketDirectory, match="mode 711"):
+        G.check_socket_directory(str(d / "g.sock"))

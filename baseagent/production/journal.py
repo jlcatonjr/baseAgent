@@ -367,3 +367,7 @@ def finalize_journal(path):
         raise S.ReplayMismatch(f"{path}: the events' call accounting {call_accounting(s['events'])} differs from the "
                                f"raw call records {s['raw_accounting']}")
     return res, s
+
+
+# The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
+__all__ = ['Journal', 'resume_from_journal', 'finalize_journal', 'scan_journal', 'read_journal']

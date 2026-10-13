@@ -50,7 +50,7 @@ def renderer(path: pathlib.Path | str = PROMPTS_PATH, sha256: str = PROMPTS_SHA2
         if sha != sha256:
             raise RuntimeError(f"{path} has SHA-256 {sha}, not the expected {sha256}; re-pin PROMPTS_SHA256 only "
                                "with a deliberate change to Experiment 1's prompts")
-        mod = types.ModuleType("models.cda._exp1_prompts")
+        mod = types.ModuleType("baseagent.markets.cda._exp1_prompts")
         mod.__file__ = str(path)
         exec(compile(src, str(path), "exec"), mod.__dict__)
         _RENDERERS[key] = mod

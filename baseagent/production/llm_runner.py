@@ -42,7 +42,7 @@ provider, any halt and every amendment or resolution with its reason) is written
 Process constraints (K12 step 3; D1: one process per model directory). The directory lock is a POSIX fcntl lock held
 per process: it excludes other processes, not threads, so all the threads of one model's work share one Coordinator
 (its RLock orders them), and two Coordinators of one directory in one process are not supported. The production layer
-is bound to one simulation module per process (`experiments.agenticcapital_production.bind`), and the code identity is
+is bound to one simulation module per process (`baseagent.production.bind`), and the code identity is
 composed once per process, so one process runs one simulation (one configuration), one model directory at a time. The
 worker threads share nothing else that is mutable and global: each run builds its market with its own schedule
 (ac_sim.market_model), each run has its own sealed backend bound to its run seed with a context-local call identity,

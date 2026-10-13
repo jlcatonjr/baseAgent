@@ -109,3 +109,7 @@ def session_manifest(spec):
 def assert_session(backend, spec, run_seed=None):
     """uniformity.assert_session for one sealed backend against the gate's session spec (raises UniformityError)."""
     return U.assert_session(backend, session_manifest(spec), spec['model'], spec['condition'], run_seed=run_seed)
+
+
+# The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
+__all__ = ['verdict', 'assert_session', 'GateError']

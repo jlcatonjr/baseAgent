@@ -156,6 +156,26 @@ def test_pep420_nested_clone_wins_over_the_checkout(tmp_path):
     assert r.returncode == 0 and r.stdout.strip() == "ok", r.stderr
 
 
+@pytest.mark.parametrize("pre", ["", "import baseagent", "import experiments.agenticcapital_production",
+                                 "import baseagent.markets.zi_traders, baseagent.production.identity"])
+def test_pep420_clone_first_on_the_path_wins_whatever_was_imported_before(tmp_path, pre):
+    """The clone comes FIRST on sys.path (as Experiment 1's 0.1 driver puts it), the 0.2 checkout after it, and the
+    packaged code or a 0.2 shim outside `models` was imported first: `models.zi_traders` is still the clone's.
+    (Imports through the `models.*` shims themselves must not share a process with a 0.1 run: STABILITY.md.)"""
+    clone = _clone(tmp_path)
+    code = textwrap.dedent(f"""
+        import sys
+        sys.path[:0] = [{str(clone)!r}, {str(ROOT)!r}]
+        {pre}
+        import models.zi_traders as Z
+        assert Z.MARK == 'the 0.1 clone' and Z.__file__.startswith({str(clone)!r}), Z.__file__
+        assert sys.modules['models'].__path__[0].startswith({str(clone)!r})
+        print('ok')
+    """)
+    r = subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0 and r.stdout.strip() == "ok", r.stderr
+
+
 def test_pep420_installed_package_alone_provides_no_models(tmp_path):
     """With only the packaged code importable (a stand-in for site-packages: copies of baseagent/ and augment/),
     `models` resolves to the clone alone, and importing the market and the production layer adds no `models`."""

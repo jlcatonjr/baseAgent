@@ -328,3 +328,7 @@ def require_verified_v02(code_id, recompute):
     changed = sorted(k for k in set(now) | set(code_id) if now.get(k) != code_id.get(k))
     if changed:
         raise RuntimeError(f'files of the 0.2 execution identity changed since the driver was loaded: {changed}')
+
+
+# The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
+__all__ = ['compose', 'require_verified_harness', 'HARNESS_FILES', 'HARNESS_DIRS', 'PRODUCTION_DIR']

@@ -7,6 +7,10 @@
   (`docs/reviews/llm-gateway-placement-2026-10-12.security-review.md`): one Python process on a Unix-domain socket.
 - **Python client:** `augment.gateway_client` (`GatewayClient`, and the pure encoders `encode_request`,
   `validate_request`, `encode_reply`, `decode_reply`, `prompt_sha256`).
+- **Not yet a security boundary.** The gateway's own conditions 1, 2, 4, 5, 6 and 8 from `@security`'s placement review
+  (no TCP listener and socket modes; peer credentials; one attenuated handle per session; journal before every call;
+  replay separate from live; configured limits) are **not met yet**: they are the gateway's, and the gateway is plan
+  item T4-9. This document and `augment.gateway_client` fix the wire format and the client side only.
 - **Clients:** the language ports and the Wasm component's host (decisions D5, D8, D10). A Wasm guest never speaks
   this protocol: it calls the `model-access` WIT import, and its host forwards the call (review, "Wasm guest").
 
@@ -63,6 +67,9 @@ Mirrors the WIT `result<string, ask-error>` (`wit/baseagent-abm.wit`) and `augme
 - `GatewayClient(path, session, timeout=120.0).ask(aid, oid, ps, text) -> Ask`: the signature of the production
   layer's model clients (`baseagent.production.decider`), so a run's decider can use the gateway in place of an
   in-process `MediatedClient`.
+- **Before connecting**, the client checks that the socket's directory exists, is a real directory (not a symbolic
+  link), is owned by the current user and has mode 0700 (`check_socket_directory`; `@security`'s T4-9 follow-up). If
+  not, nothing is sent and `ask` returns `Ask.err(backend-unavailable, "gateway: UnsafeSocketDirectory")`.
 - A request the client would send malformed (bad `ps`, bad id, extra key) raises `GatewayProtocolError` **before**
   anything is sent.
 - A connection failure, a timeout, a reply over the limit, an unterminated or malformed reply each return

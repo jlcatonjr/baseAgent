@@ -52,7 +52,7 @@ LABELS = ('reasoning_leak', 'empty_at_cap', 'empty_other', 'out_of_range_grid_pr
 BASES = ('empty', 'out_of_range', 'unparseable')
 MAX_INDEX = 20          # Experiment 1's menus have at most 21 options (0..20): a grid price <= 20 may be an index
 SCHEMA = 'screen failure labels v1'
-LABELLER = 'experiments/agenticcapital_production/failure_labels.py'
+LABELLER = 'experiments/agenticcapital_production/failure_labels.py'   # pre-T2-8 path: recorded in labels files; kept
 
 _THINK = re.compile(r'<think', re.I)
 _ECHO = re.compile(r'^-?\d+\s*:\s*\S')

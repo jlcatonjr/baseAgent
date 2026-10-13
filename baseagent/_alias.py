@@ -12,6 +12,10 @@ own `__name__`, `__spec__`, `__file__` and `__loader__`; only `sys.modules` gain
 
 `alias_module(old, new)` does the same for a single module file (`models/zi_traders.py`).
 
+Never in one process with a 0.1 run. Experiment 1's 0.1 driver imports `models.*` from its nested clone (first on
+`sys.path`); `models` is a single namespace package per process, so imports through these 0.2 shims in the same process
+could hand one side the other's module. Run 0.1 and 0.2 code in separate processes (STABILITY.md).
+
 Nothing here is packaged as a public name; the aliases themselves exist only in a checkout (the old directories are
 not in the wheel). `models/` keeps no `__init__.py`: it stays a PEP 420 namespace portion, so a 0.1 nested clone's
 `models.zi_traders` still resolves to the clone when the clone is first on `sys.path`.

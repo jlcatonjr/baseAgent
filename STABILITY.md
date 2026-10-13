@@ -65,15 +65,17 @@ What is documented here is public; anything undocumented, and every `_name`, is 
 
 These predate v0.1, live in their own (some pinned) modules, and are **not** re-parented under `BaseAgentError`:
 `baseagent.CapabilityError`; `augment.caveat.CaveatDenied` (internal; turned into an `AskError` value, never seen
-by an agent); in `augment.backends.*` (not covered, below): `ProfileMismatch`, `BackendError`, `UniformityError`,
-`GooseBackendError`, `NotConfigured`. `augment.AskError` is a value (the WIT `ask-error` variant), not an exception.
+by an agent); in `augment.backends.*` (not covered, below): `BackendError`, `GooseBackendError`, `NotConfigured`,
+and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public under their `augment.sealed` names
+(`augment.sealed.ProfileMismatch`, `augment.sealed.UniformityError`; the same classes). `augment.AskError` is a value (the WIT `ask-error` variant), not an exception.
 
 ## Not covered
 
 - The `python -m baseagent.checks.*` runners: outside SemVer, like agentteams' `python -m` runners. Their JSON
   output follows `check-report.schema.json`, but flags, finding codes and details may change in any release.
 - `augment.backends.*` (the backends, the uniformity checks, the snapshots' layout).
-- `augmented_goose_backend`.
+- `augmented_goose_backend`: exported in `augment.__all__` for convenience, but excluded from the public surface
+  above (the one exception named there).
 - `serve/`, `experiments/` and `models/`: not packaged; used from the checkout. `models/` deliberately has no
   `__init__.py` (a collaborator imports `models.zi_traders` from a nested harness clone as a PEP 420 namespace
   portion; a regular `models` package on `sys.path` would shadow it). For the same reason the market is packaged as
@@ -81,6 +83,12 @@ by an agent); in `augment.backends.*` (not covered, below): `ProfileMismatch`, `
 - The pre-0.2 checkout paths `models.zi_traders`, `models.cda.*` and `experiments.agenticcapital_production.*`: kept as
   aliases of the packaged modules (the same objects; `baseagent/_alias.py`) for existing code, not in the wheel, and
   may be removed in a later minor release. `baseagent._alias` is internal.
+- **Never mix 0.1 and 0.2 `models` in one process.** A 0.1 run (Experiment 1's 0.1 driver, which puts its nested
+  clone of `models.*` first on `sys.path`) must not share a process with imports through the 0.2 shims
+  (`models.cda`, `models.zi_traders` or `experiments.agenticcapital_production` from a 0.2 checkout). `models` is one
+  namespace package per process: whichever portion supplies a submodule first wins, so mixing could give the 0.1
+  driver a 0.2 module or the reverse. Run each in its own process (`tests/test_api_02.py` checks that the clone wins
+  when it is first on the path).
 - LLM-augmented paths (live model calls, Goose, the OpenRouter backends).
 
 ## Check runners: exit codes

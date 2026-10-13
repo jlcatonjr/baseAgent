@@ -170,3 +170,7 @@ class CallLog:
 
 def item_set_hash(items):
     return hashlib.sha256(S.canon(items).encode()).hexdigest()
+
+
+# The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
+__all__ = ['CallLog']
