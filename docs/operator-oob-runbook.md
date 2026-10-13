@@ -67,10 +67,11 @@ The plain-node logic is validated in-session; the SES `lockdown()` boundary is O
 blocked in-sandbox — `$HOME/.npm` write denied).
 
 ```bash
-cd ports/endojs
-npm install ses          # the step the sandbox blocks
-node harden.mjs          # runs the three models under lockdown()/harden()
+npm install --prefix /abs/path/to/vetted ses@<pinned-version>   # the step the sandbox blocks
+BASEAGENT_SES=/abs/path/to/vetted/node_modules/ses node ports/endojs/harden.mjs   # runs the three models under lockdown()/harden()
 ```
+`harden.mjs` loads SES only from the absolute `BASEAGENT_SES` path and refuses to run without it; it never does a bare
+`import 'ses'`.
 Expect: same emergent metrics as `node run.mjs`, now with frozen intrinsics + no ambient authority.
 Known-unverified (doc 05 §F3): SES-on-StarlingMonkey for the wasm-component packaging path.
 

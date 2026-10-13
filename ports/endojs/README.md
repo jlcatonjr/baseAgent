@@ -40,11 +40,14 @@ All 12 emergent-result assertions pass; all three traces parse and conform to `b
 ### (b) `harden.mjs` — SES-hardened entry  ⚠ OPERATOR-OOB (authored, not run in-session)
 
 ```bash
-npm install ses          # BLOCKED in the live sandbox ($HOME/.npm writes denied → EPERM)
-node ports/endojs/harden.mjs
+npm install --prefix /abs/path/to/vetted ses@<pinned-version>   # BLOCKED in the live sandbox (EPERM)
+BASEAGENT_SES=/abs/path/to/vetted/node_modules/ses node ports/endojs/harden.mjs
 ```
 
-`import 'ses'; lockdown(); harden(...)`. Freezes the realm's shared intrinsics (no prototype
+SES is loaded only from `BASEAGENT_SES`, which must be the absolute path to a pinned, vetted `ses` package directory;
+without it, or if the entry resolves outside that directory, `harden.mjs` refuses to run (exit 2). A bare
+`import 'ses'` is never used, because module resolution could pick up an unvetted copy (CWE-427). Then
+`lockdown(); harden(...)`. Freezes the realm's shared intrinsics (no prototype
 pollution) and transitively hardens every minted capability into a tamper-proof ocap handle — the
 **runtime boundary** the plain-node path lacks. **Not run in-session**: `npm install ses` fails with
 EPERM under the live sandbox, and **SES-on-StarlingMonkey is UNVERIFIED** (doc 05 §F3); the wasm
