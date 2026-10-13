@@ -4,7 +4,7 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
-## [0.2.0] - release candidate (dated when the annotated tag `v0.2.0` is cut; integration plan item T3-3)
+## [0.2.0] - 2026-10-13
 
 0.2 is the release AgenticCapital's Experiment 1 moves to before its final runs (decision D21). 0.1 (`v0.1.0` =
 `281a8de`, the code behind the experiment's existing record) is maintained on `release/0.1`. The work was sequenced by
