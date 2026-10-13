@@ -180,7 +180,7 @@ class PlanError(Exception):
 
 def simulation_code():
     sys.path.insert(0, os.path.join(ROOT, 'sim'))
-    import ac_sim as S
+    import ac_sim02 as S                          # T5-1: the 0.2 driver's identity (the 0.1 driver needs the nested checkout)
     return hashlib.sha256(S.canon(S.CODE_ID).encode()).hexdigest()
 
 
