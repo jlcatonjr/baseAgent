@@ -5,7 +5,7 @@
 > the Rust counterpart to the Endo.js report: when a Rust agent is compiled to a
 > WebAssembly component, how does that augment safety, and where does it stop?
 > The analysis is grounded in the `baseAgent` repository
-> (`/home/jamescaton/githubrepositories/baseAgent/`), which builds and researches
+> (this repository), which builds and researches
 > this stack alongside the Endo.js one. baseAgent's own docs are treated as
 > evidence to weigh, not as authority.
 
@@ -19,7 +19,7 @@ and borrow system makes "an agent acts only on what it was handed" a property th
 compiler checks, so no in-guest runtime confinement is needed. baseAgent calls
 Rust the **"dual-axis maximum": the one target where POLA fidelity and low-level
 performance coincide, because Rust's ownership model maps directly onto the WIT
-capability model** ([`ports/rust/README.md`](/home/jamescaton/githubrepositories/baseAgent/ports/rust/README.md), citing its doc 08 §4.1).
+capability model** ([`ports/rust/README.md`](../../ports/rust/README.md), citing its doc 08 §4.1).
 
 ## Recalling the gap this addresses
 
@@ -36,7 +36,7 @@ without native hardening. Two languages answer this very differently:
   is ever sandboxed.
 
 baseAgent's tier ladder places them accordingly
-([`part-iii-security-the-heart.md`](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md), §S6):
+([`part-iii-security-the-heart.md`](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md), §S6):
 
 | Tier | Boundary | Measured cost / agent-step |
 |---|---|---|
@@ -54,7 +54,7 @@ the WASM row. It never needs the ~176× stacked tier, because it has no untruste
 ### The Rust layer — compile-time object capabilities
 
 baseAgent maps the WIT capability vocabulary directly onto Rust's type system
-([`ports/rust/src/capability.rs`](/home/jamescaton/githubrepositories/baseAgent/ports/rust/src/capability.rs)):
+([`ports/rust/src/capability.rs`](../../ports/rust/src/capability.rs)):
 
 | WIT | Rust | POLA meaning |
 |---|---|---|
@@ -75,7 +75,7 @@ runtime boundary" — closed statically: in safe Rust "there is no
 ### The WASM layer — the same OS-grade boundary as any component
 
 The Route-W Rust guest binds `world augmented-agent` and compiles (operator-side)
-to a component ([`wasm/rust/src/lib.rs`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/src/lib.rs), [`wasm/rust/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/BUILD.md)). The guest
+to a component ([`wasm/rust/src/lib.rs`](../../wasm/rust/src/lib.rs), [`wasm/rust/BUILD.md`](../../wasm/rust/BUILD.md)). The guest
 `Component` struct **holds no fields at all** — "an augmented agent's endowment is
 the world's imports, not any captured state — the strongest possible statement of
 'authority = imports, nothing ambient'." `cargo component` generates a `bindings`
@@ -84,7 +84,7 @@ else, so the guest "cannot even *name*" the backend, the grid, or another
 trader's private value.
 
 baseAgent is emphatic that these are **two distinct guarantees that must not be
-conflated** ([`wasm/rust/lib.rs`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/src/lib.rs) header, [`wasm/rust/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/BUILD.md) §0):
+conflated** ([`wasm/rust/lib.rs`](../../wasm/rust/src/lib.rs) header, [`wasm/rust/BUILD.md`](../../wasm/rust/BUILD.md) §0):
 
 | Axis | Guarantee | Proven by |
 |---|---|---|
@@ -126,7 +126,7 @@ returns a handle whose `ask()` is mediated host-side; the backend is not nameabl
 in the world; the reply is treated as untrusted **data, not authority** (the
 constitutional "content is data" principle — a `"delete everything"` reply is a
 string with no delete capability behind it); and the actuator is fail-closed (a
-refused `ask` → the agent stays put) ([`wasm/rust/lib.rs`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/src/lib.rs)).
+refused `ask` → the agent stays put) ([`wasm/rust/lib.rs`](../../wasm/rust/src/lib.rs)).
 
 **B6 — No second runtime layer, so no ~176× tax and no "does the layer hold
 inside the engine?" question.** Unlike SES-in-wasm, Rust needs nothing running
@@ -173,7 +173,7 @@ invariant here. The fully-static form needs a pure component-model port with len
 **Bd4 — The import surface does not close egress for the Rust component.** Per
 `wasm-tools component wit` (not memory), the Rust component imports
 `wasi:filesystem/*`, `wasi:io`, `wasi:cli/*`, and `wasi:clocks`
-([`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md)). Its egress is closed in-session only
+([`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md)). Its egress is closed in-session only
 because the host wires inert/throwing WASI stubs; under a real runtime it is
 closed or open per the operator's WASI grant — a **Layer-C policy decision, not a
 property of the component.** (Rust's list has no network import, unlike Endo.js's
@@ -193,7 +193,7 @@ enforces isolation. `node` validates *behaviour*, never world-binding;
 **Bd6 — Authority is confined; resources are not, except under a real runtime.**
 Neither the compiler nor the node harness bounds CPU, wall-clock, or memory; a
 runaway or memory-bomb guest is stopped only by the runtime (baseAgent
-demonstrates `wasmtime` fuel + `StoreLimits`, [`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md)).
+demonstrates `wasmtime` fuel + `StoreLimits`, [`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md)).
 
 **Bd7 — Host-as-TCB and LLM-endpoint exfiltration (T6) are permanent.** Mediation
 makes the model capability unbypassable, but a *granted* capability can still be
@@ -204,7 +204,7 @@ baseAgent states "T6 and host-as-TCB are permanent."
 sessions `cargo`/`rustc`/`cargo-component`/`wasm-tools`/`jco` were all
 operator-OOB, so the Rust guest's "compiles / is confined" claims were
 established by static review against a mock — not by executing a real `.wasm`
-([`wasm/rust/README.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/README.md), [`wasm/rust/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/BUILD.md)). The build is also
+([`wasm/rust/README.md`](../../wasm/rust/README.md), [`wasm/rust/BUILD.md`](../../wasm/rust/BUILD.md)). The build is also
 version-fragile: cargo-component, wit-bindgen, wasm-tools, and jco co-evolve and
 **must be pinned as a set** — a mismatch is the usual cause of "accessor does not
 bind" or "validate rejects the component." Reproduce against the pinned versions
@@ -252,12 +252,12 @@ boundary proves — and it ends at the first `unsafe`.
 
 ### Primary (baseAgent — read this session; treated as evidence, not authority)
 
-- [`ports/rust/README.md`](/home/jamescaton/githubrepositories/baseAgent/ports/rust/README.md) — the dual-axis anchor, WIT↔Rust map, honest ceilings
-- [`ports/rust/src/capability.rs`](/home/jamescaton/githubrepositories/baseAgent/ports/rust/src/capability.rs) — endowment-as-ownership; Route-C and `RefCell` residuals
-- [`wasm/rust/README.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/README.md), [`wasm/rust/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/BUILD.md) — the Route-W component, two-axis proof model, pinned toolchain
-- [`wasm/rust/src/lib.rs`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/src/lib.rs) — the guest binding (endowment = imports; fail-closed; reply-as-data)
-- [`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md) — the import-surface egress table and the trusted-vs-tested distinction
-- [`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md) — the tier ladder and cost figures
+- [`ports/rust/README.md`](../../ports/rust/README.md) — the dual-axis anchor, WIT↔Rust map, honest ceilings
+- [`ports/rust/src/capability.rs`](../../ports/rust/src/capability.rs) — endowment-as-ownership; Route-C and `RefCell` residuals
+- [`wasm/rust/README.md`](../../wasm/rust/README.md), [`wasm/rust/BUILD.md`](../../wasm/rust/BUILD.md) — the Route-W component, two-axis proof model, pinned toolchain
+- [`wasm/rust/src/lib.rs`](../../wasm/rust/src/lib.rs) — the guest binding (endowment = imports; fail-closed; reply-as-data)
+- [`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md) — the import-surface egress table and the trusted-vs-tested distinction
+- [`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md) — the tier ladder and cost figures
 
 ### External (to verify against — not re-fetched this session)
 

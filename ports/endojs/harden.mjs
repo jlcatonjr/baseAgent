@@ -1,7 +1,7 @@
 // harden.mjs — the SES-HARDENED entry (Endo.js managed-ocap layer).  *** OPERATOR-OOB ***
 //
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-//  STATUS: AUTHORED, NOT RUN IN-SESSION.  Running this needs `npm install ses`, which is blocked in
+//  STATUS: AUTHORED, NOT RUN IN-SESSION.  Running this needs a pinned `ses` (BASEAGENT_SES), which is blocked in
 //  the live sandbox ($HOME/node_modules writes are denied). SES-on-StarlingMonkey is additionally
 //  UNVERIFIED per doc 05 §F3 (the componentize-js / wasm-component packaging route). This file is the
 //  DOCUMENTED SES layer; the validated path is ./run.mjs (plain node, no SES).
@@ -27,8 +27,23 @@
 // the SES no-eval path (`__syncModuleFunctor__`, precompiled modules) is the mandatory route if the
 // engine forbids runtime eval — a prototype target, not a blocker (doc 05 §F3, F4). UNVERIFIED here.
 
-// eslint-disable-next-line import/no-unresolved  -- 'ses' is an operator-OOB dependency (npm i ses)
-import "ses"; // installs globalThis.lockdown and globalThis.harden
+// SES is loaded ONLY from an explicit, operator-vetted location: BASEAGENT_SES must be the absolute path to a pinned
+// `ses` package directory (its package.json "main"/"exports" entry is imported). A bare `import "ses"` would resolve
+// through every parent node_modules directory and could load an unvetted copy (CWE-427), so it is not used.
+import { isAbsolute, join } from "node:path";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const SES_DIR = process.env.BASEAGENT_SES;
+if (!SES_DIR || !isAbsolute(SES_DIR)) {
+  console.error("[harden.mjs] refused: set BASEAGENT_SES to the absolute path of a pinned, vetted `ses` package.");
+  process.exit(2);
+}
+const sesPkg = JSON.parse(readFileSync(join(SES_DIR, "package.json"), "utf8"));
+const sesEntry = (sesPkg.exports && (sesPkg.exports["."]?.import || sesPkg.exports["."]?.default || sesPkg.exports["."]))
+  || sesPkg.module || sesPkg.main || "index.js";
+await import(pathToFileURL(join(SES_DIR, typeof sesEntry === "string" ? sesEntry : "index.js")).href);
+console.error(`[harden.mjs] SES ${sesPkg.version} from BASEAGENT_SES`);  // installs lockdown and harden
 
 // Freeze the realm. Options mirror Endo's recommended defaults for a deterministic, tamed realm.
 lockdown({

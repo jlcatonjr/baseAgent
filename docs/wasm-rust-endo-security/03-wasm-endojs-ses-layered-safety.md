@@ -5,7 +5,7 @@
 > hardened-JavaScript layer (Endo.js / SES) is compiled to a WebAssembly
 > component and run *inside* the WASM sandbox, how much more safety does that
 > buy, and where does it stop? The analysis is grounded in the `baseAgent`
-> repository (`/home/jamescaton/githubrepositories/baseAgent/`), which builds
+> repository (this repository), which builds
 > and researches exactly this stack. baseAgent's own docs are treated here as
 > evidence to weigh, not as authority — including where they disagree with each
 > other (see "A contradiction found in the source" below).
@@ -25,7 +25,7 @@ in one realm but does nothing for native code and provides no OS-grade
 containment.
 
 Stacking them is therefore complementary, not redundant. baseAgent frames this
-as a **tier ladder** ([`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md), §S6):
+as a **tier ladder** ([`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md), §S6):
 
 | Tier | Boundary | Contains | Measured cost / agent-step |
 |---|---|---|---|
@@ -44,7 +44,7 @@ costly choice for a specific threat.
 ### Endo.js / SES (the in-language layer)
 
 SES (Secure ECMAScript) is hardened JavaScript. Three primitives matter
-([`ports/endojs/harden.mjs`](/home/jamescaton/githubrepositories/baseAgent/ports/endojs/harden.mjs), [`ports/endojs/core/capability.mjs`](/home/jamescaton/githubrepositories/baseAgent/ports/endojs/core/capability.mjs)):
+([`ports/endojs/harden.mjs`](../../ports/endojs/harden.mjs), [`ports/endojs/core/capability.mjs`](../../ports/endojs/core/capability.mjs)):
 
 - **`lockdown()`** transitively freezes the realm's shared intrinsics and
   prototypes (`Object`, `Array`, `Function`, …), so guest code cannot monkey-
@@ -69,8 +69,8 @@ which `gc`/attribute access can still pierce.
 baseAgent compiles the Endo.js agent to a **WebAssembly Component** with
 `jco componentize` / `componentize-js`, which bundles `ses` and the JavaScript
 into a `.component.wasm` running on the **StarlingMonkey** JS engine
-([`wasm/endojs/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/BUILD.md)). Two mechanisms then apply
-([part-iii §S6.3](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md)):
+([`wasm/endojs/BUILD.md`](../../wasm/endojs/BUILD.md)). Two mechanisms then apply
+([part-iii §S6.3](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md)):
 
 - **The WASM VM** — deny-by-default: no syscalls, filesystem, network, or host
   memory unless imported; contains even memory-unsafe guests, with blast radius
@@ -91,7 +91,7 @@ unfreezing an intrinsic) *and* a WASM/runtime escape. Each layer is a backstop
 for the other's known ceiling.
 
 **B2 — Intra-guest safety that WASM alone does not provide.** This is the core
-win. baseAgent's `deny-probe` ([`wasm/endojs/deny-probe.mjs`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/deny-probe.mjs))
+win. baseAgent's `deny-probe` ([`wasm/endojs/deny-probe.mjs`](../../wasm/endojs/deny-probe.mjs))
 runs three escapes *from inside the guest*: (a) reach a host ambient
 (`process`/`fetch`), (b) pollute `Object.prototype`, (c) BFS the import surface
 to call the model backend directly. On the plain-Node baseline (a) and (b)
@@ -110,15 +110,15 @@ capability's private state but its *method table* stays mutable. `harden()` unde
 whoever holds it.
 
 **B5 — A mediated, non-authoritative LLM seam.** The one adversarial capability —
-`model-access` — is confined by construction ([part-iii §S6.6](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md)):
+`model-access` — is confined by construction ([part-iii §S6.6](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md)):
 the backend lives host-side and is unreachable from the guest's imports; every
 `ask()` is mediated (caveats, budget, revocation) by a single `CapabilityManager`
-([`augment/manager.py`](/home/jamescaton/githubrepositories/baseAgent/augment/manager.py), [`augment/caveat.py`](/home/jamescaton/githubrepositories/baseAgent/augment/caveat.py)); and — echoing the
+([`augment/manager.py`](../../augment/manager.py), [`augment/caveat.py`](../../augment/caveat.py)); and — echoing the
 constitutional "content is data" principle — the model's reply is treated as
 *data, not authority*: `"delete everything"` is just a string with no delete
 capability behind it. The harness demonstrates fail-closed mediation: revoke →
 refused, past budget → rate-limited, a hostile guest's direct backend calls = 0
-([`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md)).
+([`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md)).
 
 **B6 — Language-neutral, portable contract.** Every guest binds the same WIT
 world and emits the same trace schema, so one host, one conformance harness, and
@@ -146,7 +146,7 @@ call it still open. Until reconciled, treat in-wasm SES enforcement as
 component.** Per `wasm-tools component wit` (not memory), the Endo.js component
 imports `wasi:http/outgoing-handler` (network!), plus `wasi:filesystem`,
 `wasi:io`, `wasi:cli`, `wasi:random`, `wasi:clocks`
-([`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md)). Its egress is closed
+([`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md)). Its egress is closed
 in-session only because the host wires inert/throwing WASI stubs; under a real
 runtime it is open or closed per the operator's WASI grant — a **Layer-C policy
 decision, not a property of the component.** (By contrast the C component imports
@@ -166,7 +166,7 @@ wasmtime in production) is **trusted** by the harness; `node` validates
 The Node conformance path imposes no CPU, wall-clock, or memory bound; a runaway
 or memory-bomb guest is not stopped there. Resource confinement lives in the
 runtime — baseAgent demonstrates `wasmtime` fuel + `StoreLimits` killing a
-runaway guest ([`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md), `serve/deploy/`) — not in
+runaway guest ([`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md), `serve/deploy/`) — not in
 SES and not in the conformance harness.
 
 **Bd5 — Cost.** ~176× per agent-step for the stacked tier. This is not a general-
@@ -175,7 +175,7 @@ guest and untrusted code *inside* it.
 
 **Bd6 — The host is the TCB, and LLM-endpoint exfiltration (T6) is permanent.**
 baseAgent states plainly that "T6 and host-as-TCB are permanent"
-([`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md)). Mediation makes the model
+([`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md)). Mediation makes the model
 capability unbypassable, but a *granted* capability can still be misused within
 its grant — reply-as-data stops the reply from carrying authority, it does not
 stop a granted egress channel from being used to exfiltrate. And any bug in the
@@ -184,7 +184,7 @@ host or runtime defeats the whole stack.
 **Bd7 — Much of the build was operator-out-of-band; verify before trusting.** In
 several authoring sessions `npm`/`jco`/`componentize-js`/`wasm-tools` were absent,
 so claims were validated against Node + a mock guest, with the real `.wasm` build
-left to the operator ([`wasm/README.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/README.md) "Honest ceiling").
+left to the operator ([`wasm/README.md`](../../wasm/README.md) "Honest ceiling").
 A later session (2026-09-08) reports the Endo.js component built and passed the
 Level-2 harness with `jco 1.32.1` — but with the §F3 caveat in Bd1 still
 attached. Toolchain versions are pinned in `wasm/endojs/BUILD.md`; reproduce
@@ -206,14 +206,14 @@ intra-guest safety rests on the compiler (Rust) or discipline + OS backstop
 The central claim — does SES's `lockdown()`/`harden()` boundary hold *inside* the
 WASM component — is stated inconsistently across baseAgent:
 
-- **Asserts PASS:** [part-iii §S6.4](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md)
+- **Asserts PASS:** [part-iii §S6.4](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md)
   — "§F3 affirmed via operator runs … the in-wasm deny-probe is now shown
   in-component — PASS, 2026-08-30 (all three escapes DENIED from inside the
   component)."
-- **Says still open (later dated):** [`wasm/README.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/README.md) honest ceiling
+- **Says still open (later dated):** [`wasm/README.md`](../../wasm/README.md) honest ceiling
   (2026-09-08) — "the SES-in-wasm §F3 question … is **still open** … not that
   `lockdown()`/`harden()` hold their in-realm guarantees inside StarlingMonkey";
-  and [`wasm/endojs/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/BUILD.md) / [`wasm/endojs/deny-probe.mjs`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/deny-probe.mjs)
+  and [`wasm/endojs/BUILD.md`](../../wasm/endojs/BUILD.md) / [`wasm/endojs/deny-probe.mjs`](../../wasm/endojs/deny-probe.mjs)
   both frame the in-wasm probe as the operator's still-pending run, with
   "node-passing ≠ StarlingMonkey-passing."
 
@@ -239,11 +239,11 @@ number to quote.
 
 ### Primary (baseAgent — read this session; treated as evidence, not authority)
 
-- [`ports/README.md`](/home/jamescaton/githubrepositories/baseAgent/ports/README.md), [`ports/endojs/README.md`](/home/jamescaton/githubrepositories/baseAgent/ports/endojs/README.md) — the ocap/POLA tier map
-- [`ports/endojs/harden.mjs`](/home/jamescaton/githubrepositories/baseAgent/ports/endojs/harden.mjs), [`ports/endojs/core/capability.mjs`](/home/jamescaton/githubrepositories/baseAgent/ports/endojs/core/capability.mjs) — `lockdown`/`harden`/endowment
-- [`wasm/README.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/README.md), [`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md) — the WASM/Component boundary and its honest ceiling
-- [`wasm/endojs/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/BUILD.md), [`wasm/endojs/deny-probe.mjs`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/deny-probe.mjs) — the SES-in-wasm build and §F3 probe
-- [`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md) — the tier ladder and cost figures
+- [`ports/README.md`](../../ports/README.md), [`ports/endojs/README.md`](../../ports/endojs/README.md) — the ocap/POLA tier map
+- [`ports/endojs/harden.mjs`](../../ports/endojs/harden.mjs), [`ports/endojs/core/capability.mjs`](../../ports/endojs/core/capability.mjs) — `lockdown`/`harden`/endowment
+- [`wasm/README.md`](../../wasm/README.md), [`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md) — the WASM/Component boundary and its honest ceiling
+- [`wasm/endojs/BUILD.md`](../../wasm/endojs/BUILD.md), [`wasm/endojs/deny-probe.mjs`](../../wasm/endojs/deny-probe.mjs) — the SES-in-wasm build and §F3 probe
+- [`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md) — the tier ladder and cost figures
 
 ### External (to verify against — not re-fetched this session)
 
