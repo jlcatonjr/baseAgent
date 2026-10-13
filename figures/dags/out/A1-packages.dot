@@ -12,7 +12,7 @@ digraph "A1-packages" {
   subgraph "cluster_harness" { label="Experiment runners and checks" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "experiments.battery" [label="experiments/battery (py)\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/battery/_keys.py:"];
     "experiments.dga" [label="experiments/dga_experiments\n(1 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/dga_experiments.py:"];
-    "experiments.harness" [label="experiments/harness\n(31 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/harness/__init__.py:"];
+    "experiments.harness" [label="experiments/harness\n(32 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/harness/__init__.py:"];
   }
   subgraph "cluster_serving" { label="Serving plane" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "serve" [label="serve\n(13 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="serve/__init__.py:"];

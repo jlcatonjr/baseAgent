@@ -32,6 +32,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -83,6 +84,31 @@ def import_driver():
     return ac_sim02
 
 
+ANALYSIS_LOCK = os.path.join(EXP, 'requirements-exp1-analysis.txt')
+
+
+def locked_versions(path=ANALYSIS_LOCK):
+    """{name: version} from the hash-locked analysis requirements (amendment item 11)."""
+    out = {}
+    with open(path) as f:
+        for line in f:
+            m = re.match(r'^([A-Za-z0-9_.-]+)==([^\s\\]+)', line)
+            if m:
+                out[m.group(1).lower()] = m.group(2)
+    return out
+
+
+def installed_versions(names):
+    import importlib.metadata as md
+    out = {}
+    for n in names:
+        try:
+            out[n] = md.version(n)
+        except md.PackageNotFoundError:
+            out[n] = None
+    return out
+
+
 def gather(config_name):
     """The facts of this machine (no check is made here)."""
     cfg_path = os.path.join(EXP, 'config', config_name)
@@ -91,6 +117,8 @@ def gather(config_name):
     facts = dict(python=platform.python_version(), executable=shown(sys.executable), isolated=bool(sys.flags.isolated),
                  config_name=config_name, config_path=cfg_path, config_sha256=sha256_file(cfg_path),
                  direct_url=installed_direct_url(), driver_error=None)
+    facts['analysis_lock'] = locked_versions()
+    facts['analysis_deps'] = installed_versions(sorted(facts['analysis_lock']))
     try:
         S = import_driver()
         import baseagent
@@ -127,6 +155,9 @@ def checks(cfg, facts, expect_simulation_code=None, expect_config_sha256=None, r
           f"{facts['config_name']}: commit {commit}, wheel sha256 {wheel_sha}, python {want_py}")
     check('interpreter', bool(want_py) and facts['python'] == want_py,
           f"{facts['python']} ({facts['executable']}); declared harness.python {want_py}")
+    for name, want in sorted((facts.get('analysis_lock') or {}).items()):      # amendment item 11
+        got = (facts.get('analysis_deps') or {}).get(name)
+        check(f'{name} == the analysis lock', got == want, f'installed {got}; locked {want}')
     if not facts['isolated']:
         out.append(('WARN', 'isolated mode', 'not run with python -I: the current directory or a user site could '
                                              'supply a second baseagent'))
