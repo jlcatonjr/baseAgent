@@ -226,7 +226,10 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 
    In `analysis/planner.py`, `CFG` names `experiment1_v15.json`. Proposed edit, not applied:
    `CONFIG = ... 'experiment1_v16.json'`; `from baseagent.production import service as SV, plans as PLANS`;
-   `UNIFORMITY_MANIFEST = baseagent.production.conformance.MANIFEST`; and the planner's `CFG` from v16. This changes
+   `UNIFORMITY_MANIFEST = baseagent.production.conformance.MANIFEST`; the planner's `CFG` from v16; and
+   `planner.simulation_code()` importing `ac_sim02`, not `ac_sim` (found 2026-10-13: otherwise a 0.2 pilot is checked
+   against the 0.1 identity, and the 0.1 driver needs the nested checkout). The edit is drafted for Kevin on branch
+   `feat/t5-1-analysis-edit-draft`; `test_analysis.py` passes 33/33 with it. This changes
    `analysis_code`, which is re-frozen anyway (Section 6, step 5). The decision procedure (`analysis.py`,
    `analysis_v6.json`) is untouched.
 3. **Screens, pilots and plans do not carry over (Part C, cost; Part D, time).** As the production layer stands, a
@@ -258,6 +261,10 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    spend) or in new ones; and the reservation per call, about four times Part C's estimate.
 10. **Part A's per-trader budget.** Part A says paid runs set no per-trader budget. T5-1-c replaces that for the runs
     of the 0.2 driver: 100 per trader per run.
+11. **numpy and scipy in `.venv-exp1` (blocker for the re-freeze and the screens).** The wheel is installed with
+    `--no-deps`, but `analyze.py`, the planner, `screen02.py` and `diagnostics02.py` import numpy and scipy. Installing
+    them needs a dependency check under Rule S-10, hash-pinned wheels and a `@security` verdict. The control block
+    (`run_controls02.py`) needs neither. Operator steps: `docs/operator/t5-1-final-runs-checklist.md`.
 
 ## 6. Approval and execution steps
 
@@ -288,7 +295,8 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
    Run the replay oracle on the release commit (it exports the committed tree; PLAN T5-1 "done when"):
    `python3 experiments/harness/t31_driver_acceptance.py oracle --all`. Then run the development control block into
    `results/`:
-   `EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I Projects/AgenticCapital/experiment1/sim/run_controls02.py`.
+   `EXP1_FRAMEWORK=installed EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I Projects/AgenticCapital/experiment1/sim/run_controls02.py`.
+   Without `EXP1_FRAMEWORK=installed` the driver, run from a checkout, uses the checkout's framework.
    Its regression step compares every cell mean with `controls_v15.json`. The largest difference is expected to be 0
    under the 0.1 interpreter, and at most last-bit under 3.12 or later.
 5. **Re-freeze the analysis.** First, Kevin, John and Jim approve Parts A to D with this amendment. The freeze marker
@@ -325,7 +333,8 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
    Then log `@security`'s verdict for execution.
 7. **Execution (paid), in the order of Part B.** Per model: a new cohort, screens, pilot, plan and `approve_plan`
    (under decision T5-1-b). Then the confirmatory runs, and the final comparator block:
-   `EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I sim/run_controls02.py --final`, which writes to
+   `EXP1_FRAMEWORK=installed EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I sim/run_controls02.py --final`
+   (the gate refuses a checkout framework), which writes to
    `results/final/` and never overwrites.
 
 ## 7. Deferred after T5-1
