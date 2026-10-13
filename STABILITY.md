@@ -7,7 +7,7 @@ Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built f
 
 ## Version policy
 
-baseAgent is at **0.x** (currently `0.2.0.dev0` on `main`, single source `baseagent/_version.py`). Anything may change in a minor
+baseAgent is at **0.x** (currently `0.2.0`, single source `baseagent/_version.py`; `0.1` is maintained on `release/0.1`). Anything may change in a minor
 release, and every change to the public surface below gets a `CHANGELOG.md` entry. There is no further SemVer
 commitment.
 
@@ -130,6 +130,6 @@ no runner opens a network connection or starts a subprocess; `drift --live` make
 In Python, POLA here is **discipline plus trust, not a runtime boundary** (`augment/README.md`, "Honest
 ceiling"): an agent reaches only its endowment by construction of the object graph, but Python cannot stop code
 that chooses to reach around it. The runtime boundary for the augmented tier is the operator's OS/WASM confinement
-layer. Nothing in 0.1, or so far in 0.2.0.dev0, hands a backend to an agent or widens a grant. The one 0.2 constructor of a
+layer. Nothing in 0.1 or 0.2.0 hands a backend to an agent or widens a grant. The one 0.2 constructor of a
 backend, `augment.sealed.sealed_backend`, builds it for its caller (the authority root), who gives it to one
 `CapabilityManager`; the gateway client holds only a session handle.

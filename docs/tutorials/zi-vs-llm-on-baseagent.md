@@ -1,6 +1,6 @@
 # Tutorial: a ZI-versus-LLM double-auction study on baseAgent
 
-Status: 2026-10-12, for baseAgent 0.1 (Route A) and 0.2.0.dev0 (Route B; names updated by plan item T2-8). Integration plan item T1-5.
+Status: 2026-10-12, for baseAgent 0.1 (Route A) and 0.2.0 (Route B; names updated by plan item T2-8). Integration plan item T1-5.
 It follows the pathway in the integration review of 2026-10-12, and it will be revised at the 0.2.0 release.
 
 This tutorial has two routes:

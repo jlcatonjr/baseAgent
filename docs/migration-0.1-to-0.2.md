@@ -1,6 +1,6 @@
 # Migrating a model or experiment from baseAgent 0.1 to 0.2
 
-Status: 2026-10-12, for `0.2.0.dev0` (the 0.2 integration base). Integration plan item T2-9
+Status: 2026-10-12, for `0.2.0`. Integration plan item T2-9
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md`). This guide will be revised at
 the 0.2.0 release (T3-3) and whenever T2-8 changes an import path.
 
@@ -20,7 +20,7 @@ That test also checks that every `file:line` this guide cites exists.
   `harness-a12-v2` to `harness-a12-v5` all report `0.1.0` though their code differs. Name a 0.1 tree by its commit,
   or by Experiment 1's code identity (the hashes of the files in `HARNESS_FILES`,
   `baseagent/production/identity.py:22-29`), never by `__version__`. The same holds for 0.2: `main`
-  reports `0.2.0.dev0` (`baseagent/_version.py:5`) at every commit until 0.2.0 is released.
+  reported `0.2.0.dev0` at every development commit before the 0.2.0 release; name a tree by its commit, not its version string.
 - **`release/0.1` is frozen except for documentation and security fixes.** Nothing on it changes a pinned file, so
   the code identity of a 0.1 study stays reproducible. Run 0.1 studies, and reproduce 0.1 records, from `v0.1.0`
   (`docs/tutorials/zi-vs-llm-on-baseagent.md`, Route A).
@@ -130,7 +130,7 @@ m = CDAMarketModel((values, costs), institution="kevin_cda", seed=4, grid_low=10
                    llm_agent_cls=Exp1LLMTrader, llm_budget=50)
 ```
 
-- **Not yet covered.** 0.2.0.dev0 has no public hook for a sixth, new rule-based strategy: `make_strategy` knows
+- **Not yet covered.** 0.2.0 has no public hook for a sixth, new rule-based strategy: `make_strategy` knows
   the five names only. Until T2-8 settles the API, propose a new strategy for `models/cda/strategies.py` rather
   than swapping classes.
 

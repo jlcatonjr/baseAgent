@@ -319,7 +319,7 @@ def test_classify_reply_is_the_strict_parser(S):
 def test_the_identity_names_the_driver_the_prompts_and_models_cda(S):
     from models.cda import exp1_prompt
     cid = S.CODE_ID
-    assert cid["identity"] == "exp1-code-identity/0.2" and cid["framework_version"] == "0.2.0.dev0"
+    assert cid["identity"] == "exp1-code-identity/0.2" and cid["framework_version"] == __import__("baseagent").__version__
     assert cid["prompts"] == exp1_prompt.PROMPTS_SHA256
     assert cid["driver"] == hashlib.sha256((SIM / "ac_sim02.py").read_bytes()).hexdigest()
     files = cid["framework_files"]

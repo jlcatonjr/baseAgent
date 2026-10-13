@@ -104,7 +104,7 @@ def test_errors_hierarchy():
 
 # ------------------------------------------------------------------------------------------ version
 def test_version_single_source():
-    assert _version.__version__ == "0.2.0.dev0"
+    assert _version.__version__ == "0.2.0"
     assert baseagent.__version__ is _version.__version__
     text = (REPO / "pyproject.toml").read_text()
     assert re.search(r'^dynamic\s*=\s*\["version"\]', text, re.M)
@@ -557,7 +557,7 @@ def test_offline_wheel_contents(tmp_path):
     r = subprocess.run([sys.executable, "-m", "pip", "wheel", str(src), "--no-deps", "--no-build-isolation",
                         "--no-index", "-w", str(out), "-q"], capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr
-    (whl,) = out.glob("baseagent-0.2.0.dev0-*.whl")
+    (whl,) = out.glob("baseagent-0.2.0-*.whl")
     names = zipfile.ZipFile(whl).namelist()
     for name in _schema.SCHEMAS:
         assert f"baseagent/schemas/{name}.schema.json" in names
@@ -582,6 +582,6 @@ def test_offline_wheel_contents(tmp_path):
         assert zipfile.ZipFile(whl).read(packaged) == (REPO / rel).read_bytes(), packaged
     assert zipfile.ZipFile(whl).read("baseagent/_commit_stamp.txt") == b"$Format:%H$\n"
     meta = zipfile.ZipFile(whl).read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
-    assert "Classifier: Private :: Do Not Upload" in meta and "Version: 0.2.0.dev0" in meta
+    assert "Classifier: Private :: Do Not Upload" in meta and "Version: 0.2.0" in meta
     requires = [ln for ln in meta.splitlines() if ln.startswith("Requires-Dist:")]
     assert requires and all("extra ==" in ln for ln in requires)   # no base dependency; dev extra only
