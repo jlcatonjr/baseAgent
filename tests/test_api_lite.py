@@ -104,7 +104,7 @@ def test_errors_hierarchy():
 
 # ------------------------------------------------------------------------------------------ version
 def test_version_single_source():
-    assert _version.__version__ == "0.1.0"
+    assert _version.__version__ == "0.2.0"
     assert baseagent.__version__ is _version.__version__
     text = (REPO / "pyproject.toml").read_text()
     assert re.search(r'^dynamic\s*=\s*\["version"\]', text, re.M)
@@ -548,16 +548,16 @@ def test_offline_wheel_contents(tmp_path):
     pytest.importorskip("setuptools")
     src = tmp_path / "src"
     src.mkdir()
-    for f in ("pyproject.toml", "README.md", "LICENSE", "NOTICE"):
+    for f in ("pyproject.toml", "setup.py", "README.md", "LICENSE", "NOTICE"):   # setup.py: T3-2's build hook
         shutil.copy(REPO / f, src / f)
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
-    for d in ("baseagent", "augment", "models", "serve"):          # models/serve copied to prove they are excluded
+    for d in ("baseagent", "augment", "models", "serve", "experiments"):   # models/serve/experiments: proved excluded
         shutil.copytree(REPO / d, src / d, ignore=ignore)
     out = tmp_path / "wheel"
     r = subprocess.run([sys.executable, "-m", "pip", "wheel", str(src), "--no-deps", "--no-build-isolation",
                         "--no-index", "-w", str(out), "-q"], capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stderr
-    (whl,) = out.glob("baseagent-0.1.0-*.whl")
+    (whl,) = out.glob("baseagent-0.2.0-*.whl")
     names = zipfile.ZipFile(whl).namelist()
     for name in _schema.SCHEMAS:
         assert f"baseagent/schemas/{name}.schema.json" in names
@@ -565,7 +565,23 @@ def test_offline_wheel_contents(tmp_path):
     assert snaps and all(f"augment/backends/snapshots/{s}" in names for s in snaps)
     tops = {n.split("/")[0] for n in names if not n.split("/")[0].endswith(".dist-info")}
     assert tops == {"baseagent", "augment"}
+    # T2-8: the 0.2 surfaces are in the wheel; the old paths' alias shims and `serve` are not
+    for mod in ("baseagent/_alias.py", "baseagent/markets/__init__.py", "baseagent/markets/zi_traders.py",
+                "baseagent/production/__init__.py", "augment/sealed.py", "augment/gateway_client.py"):
+        assert mod in names, mod
+    for sub in ("capabilities", "exp1_prompt", "information", "institutions", "market", "model", "strategies", "v15"):
+        assert f"baseagent/markets/cda/{sub}.py" in names, sub
+    for sub in ("calllog", "conformance", "decider", "failure_labels", "identity", "journal", "llm_runner", "plans",
+                "service"):
+        assert f"baseagent/production/{sub}.py" in names, sub
+    assert not any(n.startswith(("serve/", "models/", "experiments/")) or "/serve/" in n for n in names)
+    # T3-2: byte-identical copies of the uniformity manifest and its policy pin, and the commit stamp (a placeholder here:
+    # this wheel is built from a copy of the working tree, not from `git archive`)
+    for rel in ("experiments/harness/llm_uniformity.json", "experiments/harness/uniformity_policy_pin.py"):
+        packaged = "baseagent/production/_harness/" + rel.rpartition("/")[2]
+        assert zipfile.ZipFile(whl).read(packaged) == (REPO / rel).read_bytes(), packaged
+    assert zipfile.ZipFile(whl).read("baseagent/_commit_stamp.txt") == b"$Format:%H$\n"
     meta = zipfile.ZipFile(whl).read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
-    assert "Classifier: Private :: Do Not Upload" in meta and "Version: 0.1.0" in meta
+    assert "Classifier: Private :: Do Not Upload" in meta and "Version: 0.2.0" in meta
     requires = [ln for ln in meta.splitlines() if ln.startswith("Requires-Dist:")]
     assert requires and all("extra ==" in ln for ln in requires)   # no base dependency; dev extra only

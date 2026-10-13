@@ -1,0 +1,531 @@
+{
+ "schema": "integration-matrix/v1",
+ "date": "2026-10-12",
+ "rows": [
+  {
+   "id": "C-01",
+   "layer": "Core",
+   "component": "Agents, endowments and the authority to act (`Agent`, `Endowment`, `Agent.cap`)",
+   "provides": "Each agent is an object that can act only through the capabilities it was granted.",
+   "use": "Every trader is a baseAgent `Agent`, built by the harness with an endowment of exactly two capabilities: a `MarketHandle` bound to that trader and a private random stream. Every order a trader places goes through its own `cap('market')`. (What a decision may read is a separate question: see C-19.)",
+   "depth": 3,
+   "verified": "pinned: `baseagent/agent.py` and `capability.py` are among the 41 hashed harness files",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "380-397",
+     "note": "_make_trader: Endowment(market=MarketHandle(...), rng=rng_substream(aid))"
+    },
+    {
+     "path": "experiments/agenticcapital_production/identity.py",
+     "lines": "22-31",
+     "note": "HARNESS_FILES"
+    }
+   ],
+   "runtime": "control runs: `Agent.cap` and `Endowment.get` 7,714 calls each; scripted-model run: 5,625",
+   "scholar_note": "Use as is. This is the part of baseAgent a new experiment inherits with no adaptation.",
+   "deliberate": null
+  },
+  {
+   "id": "C-02",
+   "layer": "Core",
+   "component": "Per-agent randomness (`Model.rng_substream`, `RNGStream`)",
+   "provides": "A private, reproducible random stream per agent, derived from the model seed and the agent's id.",
+   "use": "Every random draw a strategy makes comes from the trader's own substream (`a.cap('rng')`), so draws are independent of activation order and of other traders.",
+   "depth": 3,
+   "verified": "pinned; the experiment's tests check its scheduler draws equal the harness's",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "352-354",
+     "note": "policy_zi draws from the trader's rng capability"
+    }
+   ],
+   "runtime": "control runs: 60 substreams, 1,554 `RNGStream.randint` draws (1,551 ZI-C quotes and 3 GD cold-start fallbacks to the ZI rule)",
+   "scholar_note": "Use as is; it gives common random numbers across arms for free when membership and order draws are kept off it.",
+   "deliberate": null
+  },
+  {
+   "id": "C-03",
+   "layer": "Core",
+   "component": "Model construction (`ZIMarketModel.__init__`, `Model.add`)",
+   "provides": "The model builds the world, the population and each agent's endowment.",
+   "use": "The experiment needs its own supply and demand schedules, which `ZIMarketModel` reads from a module-level `make_schedule()`. Instead of patching that global, it re-runs the constructor's own code with one global replaced. Everything the constructor does is the harness's, but the entry point is a workaround.",
+   "depth": 2,
+   "verified": "pinned; documented in the code as Kevin's change K12 step 3, which removes risk 5 of the production-science seam map (K9)",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "223-235",
+     "note": "market_model(): FunctionType(init.__code__, globals with make_schedule replaced)"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/kevin-2026-09-30/K9-production-science-seam.md",
+     "lines": "165-166"
+    }
+   ],
+   "runtime": "`market_model` 2 calls (control), `ZIMarketModel.__init__` and `_make_trader` run as the harness wrote them",
+   "scholar_note": "A `schedule=` parameter on the model (as `models/cda`'s `CDAMarketModel` has) would remove the workaround.",
+   "deliberate": "Chosen over patching the module global, which any concurrent construction would see."
+  },
+  {
+   "id": "C-04",
+   "layer": "Core",
+   "component": "Agent behaviour (`ZITrader.step`, `LLMTrader`)",
+   "provides": "A trader's decision rule lives in its `step()`; the opt-in `LLMTrader` asks a model for its price.",
+   "use": "After construction each trader's class is swapped for a run-bound subclass whose `step()` calls the experiment's driver. All five strategies (ZI-C, ZI-U, TAKE, ZIP, GD) and the LLM decision are the experiment's own code. `ZITrader.step` and `LLMTrader` never run; the run asserts that the harness LLM tier is off.",
+   "depth": 2,
+   "verified": "the strategies are the experiment's; they are not in the pinned harness",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "213-219",
+     "note": "class Trader(Z.ZITrader): step() -> self._run.agent_step(self)"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "250-252",
+     "note": "a.__class__ = cls for every agent"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "352-514",
+     "note": "the strategies and dispatch"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "793",
+     "note": "assert m._manager is None"
+    }
+   ],
+   "runtime": "`ZITrader.step` 0 calls; `Run.agent_step` 6,000 (control), 3,000 (scripted-model run)",
+   "scholar_note": "A strategy-injection hook (as `models/cda` has with `make_strategy`) would let a scholar add strategies without swapping classes.",
+   "deliberate": "The strategies follow Kevin's specification and are checked against it; the harness has no strategy hook to use."
+  },
+  {
+   "id": "C-05",
+   "layer": "Core",
+   "component": "Activation (`RandomActivation`)",
+   "provides": "A fresh random activation order every tick, from the model's stream.",
+   "use": "The driver asks the harness scheduler for each turn's order and then steps the agents itself, so the draws are the harness's (a test checks this) while the loop is the experiment's.",
+   "depth": 3,
+   "verified": "a test asserts the driver draws the same scheduler order as the harness",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "684-690"
+    },
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "27-33"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "118-141",
+     "note": "test_driver_draws_the_same_scheduler_order_as_the_harness"
+    }
+   ],
+   "runtime": "`RandomActivation.order` 200 calls (control), 100 (scripted-model run); `Scheduler.step` 0",
+   "scholar_note": "Use `order()` when the driver needs to act between activations; use `step()` otherwise.",
+   "deliberate": null
+  },
+  {
+   "id": "C-06",
+   "layer": "Core",
+   "component": "Run loop (`Model.step`/`run`, `ZIMarketModel.run_period`)",
+   "provides": "The model advances time, steps the population and records metrics.",
+   "use": "Replaced by the experiment's period driver, which departs from `run_period` in seven ways: (1) a 20-turn cap instead of 200 ticks; (2) a capacity stop in mid-turn; (3) settlement of every open fill at period end; (4) expiry of standing orders at period end; (5) a recorded stop cause; (6) a check of every submission against the declared institution; (7) no LLM tally. Adopting (2), (3) and (6) into baseAgent as an opt-in driver (\"item 7\" of the harness work list: end-of-period settlement, the capacity stop and the transition check) was deferred on 30 September: Experiment 1 does not need it, it would have added a parity burden to a release meant to unblock Kevin's screens, and it fits the later entry and exit work. The driver's hash is recorded as the reference for that adoption.",
+   "depth": 1,
+   "verified": "the driver's own tests; a recorded reference hash for item 7",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "674-789",
+     "note": "Run.run_period / end_period"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "422-443",
+     "note": "the harness run_period"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/spec/EXPERIMENT_1_SPEC_PART_A_CONTENT.md",
+     "lines": "1448-1450",
+     "note": "item 7 deferred"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/kevin-2026-09-30/K4-run-period-item7.plan.md",
+     "lines": "4,14-23"
+    }
+   ],
+   "runtime": "`Model.step`, `Model.run`, `run_period` 0 calls; `Run.run_period` 10 (control: 2 runs × 5 periods)",
+   "scholar_note": "This is the largest piece a scholar would otherwise have to write. Adopting item 7 as an opt-in harness driver would make it reusable.",
+   "deliberate": "Deferred on 30 September, proposed by Jim and approved by Kevin, with Kevin's driver as the named reference."
+  },
+  {
+   "id": "C-07",
+   "layer": "Institution",
+   "component": "Order book and matching (`Market`, `MarketHandle`)",
+   "provides": "The continuous double auction's order book, owned by the model; each trader reaches it only through a handle bound to itself.",
+   "use": "Every quote goes through the trader's own handle (`post_bid`, `post_ask`, `my_fill`), so the matching rule is baseAgent's, unmodified and pinned, and every submission is also checked against an independent statement of the institution. (The period's lifecycle around the book is C-20.)",
+   "depth": 3,
+   "verified": "pinned (`models/zi_traders.py` hash); every submission checked against the declared institution",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "613",
+     "note": "submissions through the handle"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "542",
+     "note": "my_fill"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "572-586",
+     "note": "expected_transition"
+    }
+   ],
+   "runtime": "control: `Market.submit_bid` 1,519, `submit_ask` 1,518, `_execute` 86; scripted-model run: 1,405 each, 5 trades",
+   "scholar_note": "Use the handle as is.",
+   "deliberate": null
+  },
+  {
+   "id": "C-08",
+   "layer": "Augmentation",
+   "component": "LLM capability (`CapabilityManager`, `ModelAccess`)",
+   "provides": "The LLM is a capability granted per agent: one mediated handle, with optional budget, caveats and revocation.",
+   "use": "Every model call goes through `CapabilityManager._ask` via a `ModelAccess` handle granted per trader, so mediation is baseAgent's. But the handles are held by the run's client in the production layer, keyed by trader id, not placed in the traders' endowments; the per-trader budget, caveats and revocation are not used (cost is governed by the run's call cap and the production layer's ceilings).",
+   "depth": 2,
+   "verified": "pinned (`augment/manager.py`, `caveat.py` hashed)",
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/decider.py",
+     "lines": "366-375",
+     "note": "MediatedClient: CapabilityManager(backend); paid runs set no per-trader budget"
+    },
+    {
+     "path": "experiments/agenticcapital_production/decider.py",
+     "lines": "422-427",
+     "note": "grant(aid, budget=b) held in self.caps"
+    },
+    {
+     "path": "augment/manager.py",
+     "lines": "255-312",
+     "note": "_ask"
+    },
+    {
+     "path": "models/zi_traders.py",
+     "lines": "388-396",
+     "note": "the design's place: caps['model'] = manager.grant(...) in the endowment"
+    }
+   ],
+   "runtime": "scripted-model run: `CapabilityManager.grant` 30 (once per trader), `ModelAccess.ask` and `_ask` 2,810 each",
+   "scholar_note": "For a new experiment, put the handle in the endowment (`Endowment.augmented(model=...)`) as `LLMTrader` does; keep the production layer for journaling and cost.",
+   "deliberate": "Custody follows the production layer's design: every call is journalled before it is sent, so the client, not the trader, makes it."
+  },
+  {
+   "id": "C-09",
+   "layer": "Augmentation",
+   "component": "LLM decision protocol (`augment.llm_choice`)",
+   "provides": "Ask a model to pick an option or a bounded value; a reply that cannot be used fails closed to a default.",
+   "use": "Only the strict parsers (`parse_index`, `_strict_int`) are used, wrapped so no reply can raise. An unusable reply becomes a recorded no-quote rather than the default the protocol substitutes.",
+   "depth": 2,
+   "verified": "pinned (`augment/llm_choice.py` hashed)",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "148-167",
+     "note": "classify_reply wraps the parsers"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "470-471",
+     "note": "unusable -> price None"
+    },
+    {
+     "path": "augment/llm_choice.py",
+     "lines": "13-16",
+     "note": "the fail-closed contract"
+    }
+   ],
+   "runtime": "scripted-model run: `parse_index` and `_strict_int` 2,810 each; `request_value` 0",
+   "scholar_note": "Document \"no substitution\" as a supported mode of the protocol, with its labels.",
+   "deliberate": "A scientific choice: substituting the ZI default would mix ZI behaviour into the LLM treatment."
+  },
+  {
+   "id": "C-10",
+   "layer": "Augmentation",
+   "component": "Sealed backends and uniformity (`augment.backends`)",
+   "provides": "Frozen per-model request profiles, pinned providers, per-call seeds, and a manifest that every model must match.",
+   "use": "Used as designed through the production layer: sealed `ChatBackend`/`JevBackend`, the uniformity manifest and policy pin, per-worker session checks, and per-call provenance (served provider, model, fingerprint, tokens, cost, digests, seed).",
+   "depth": 3,
+   "verified": "pinned (backends, uniformity files and endpoint snapshots hashed); offline preflights",
+   "evidence": [
+    {
+     "path": "augment/backends/openrouter.py",
+     "lines": "358-365,510-527,560-583"
+    },
+    {
+     "path": "experiments/agenticcapital_production/decider.py",
+     "lines": "373-374"
+    },
+    {
+     "path": "experiments/agenticcapital_production/llm_runner.py",
+     "lines": "518-528,2064-2101"
+    }
+   ],
+   "runtime": "not exercised by the trace (scripted backend; no network); described from the code",
+   "scholar_note": "Outside the stable API today (`STABILITY.md`); the recipe exists only in docstrings and plan files.",
+   "deliberate": null
+  },
+  {
+   "id": "C-11",
+   "layer": "Hosted",
+   "component": "Kevin Vallier's production layer (`experiments/agenticcapital_production`)",
+   "provides": "The paid-run machinery: one decision interface, an append-only journal written before and after each call, call caps, the coordinator gate, failure labels and resume.",
+   "use": "Experiment code, not framework: Kevin's production code moved into baseAgent's repository unchanged in behaviour (his migration plan K9, step 3), then pointed at baseAgent's own sealed backends and gates (step 4). The simulation calls `Decider.decide` for every LLM decision.",
+   "depth": -1,
+   "verified": "pinned as a directory; Kevin's 136 tests were the acceptance gate",
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/__init__.py",
+     "lines": "1-36"
+    },
+    {
+     "path": "experiments/agenticcapital_production/decider.py",
+     "lines": "92-160"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "60-61,487"
+    }
+   ],
+   "runtime": "scripted-model run: `Decider.decide` 2,810, `MediatedClient.ask` 2,810",
+   "scholar_note": "Reusable by other experiments in principle, but not packaged or documented as API; credit it as Kevin's.",
+   "deliberate": null
+  },
+  {
+   "id": "C-12",
+   "layer": "Provenance",
+   "component": "Code identity and pins (`identity.py`; `baseagent/checks`)",
+   "provides": "baseAgent ships manifest and drift checks; the production layer composes a code identity from hashed files.",
+   "use": "The experiment uses the production layer's identity: 41 hashed files, a refusal to run paid work on an unverified or dirty harness, and the identity in every run's first event. `baseagent/checks` (manifest, drift, trace checks) is not used.",
+   "depth": 1,
+   "verified": "the identity is re-verified at every re-pin (v1-v5)",
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/identity.py",
+     "lines": "22-31,67-84,130-144"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "80,307-308"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/harness-a12-v5-repin.md",
+     "lines": "4"
+    }
+   ],
+   "runtime": "`identity.compose` runs when the simulation module loads (code-read; it is outside the traced calls); `baseagent.checks` 0 calls",
+   "scholar_note": "Two provenance systems exist; document which a new study should use.",
+   "deliberate": "Built for paid runs: it refuses to start on an unverified or modified harness, which `baseagent/checks` does not do."
+  },
+  {
+   "id": "C-13",
+   "layer": "Provenance",
+   "component": "Trace format (`baseagent/trace.py`, `baseagent-trace/v1`)",
+   "provides": "One language-neutral trace that every port emits and the D3 viewer reads.",
+   "use": "The experiment writes its own append-only event stream, hashes it (`stream_sha`) and replays it; it does not emit `baseagent-trace/v1`.",
+   "depth": 1,
+   "verified": "replay of recorded runs; trace hashes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "143-145,313-328,835-852"
+    },
+    {
+     "path": "baseagent/trace.py",
+     "lines": "1-12"
+    }
+   ],
+   "runtime": "`Trace` 0 calls",
+   "scholar_note": "An exporter from the event stream to `baseagent-trace/v1` would let the shared viewer show Experiment 1 runs.",
+   "deliberate": "The event stream supports exact replay of every recorded decision, which the viewer format was not designed for."
+  },
+  {
+   "id": "C-14",
+   "layer": "Validity",
+   "component": "Validity gates (`augment/validity.py`: RAN, MOVED, WHY)",
+   "provides": "Gates for whether an LLM tier ran, moved results beyond seed noise, and beat random and informed controls.",
+   "use": "Replaced by the experiment's own, stronger preregistered analysis (power-planned runs, a frozen analysis, bootstrap intervals, comparator controls).",
+   "depth": 1,
+   "verified": "-",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "note": "the registered decision procedure"
+    }
+   ],
+   "runtime": "0 calls",
+   "scholar_note": "The experiment shows what a full analysis looks like; the gates are a lighter alternative for exploratory work.",
+   "deliberate": "A preregistered confirmatory analysis is the right tool for a paid study."
+  },
+  {
+   "id": "C-15",
+   "layer": "Confinement",
+   "component": "Runtime confinement (`sandbox/`, Goose harness, WASM guests)",
+   "provides": "OS sandboxing, the Goose agentic harness and WASM confinement for adversarial, tool-using LLM agents.",
+   "use": "Not used, and not needed by this design: the LLM chooses from a computed menu, holds no tools, and every call is a sealed request through a direct transport. The paper must not claim confinement.",
+   "depth": 0,
+   "verified": "-",
+   "evidence": [
+    {
+     "path": "augment/backends/openrouter.py",
+     "lines": "286-311",
+     "note": "curl transport, no confine-run wrapper"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/P5-wasm-compatibility.plan.md",
+     "lines": "16-21,67-69"
+    }
+   ],
+   "runtime": "0 calls",
+   "scholar_note": "Needed only when LLM agents get tools or code execution.",
+   "deliberate": null
+  },
+  {
+   "id": "C-16",
+   "layer": "Sibling",
+   "component": "The CDA package (`models/cda`)",
+   "provides": "A baseAgent-native CDA: `CDAMarketModel(Model)` with harness, Kevin and call-market institutions, five strategies, Hayek information treatments as capabilities, and `baseagent-trace/v1` output.",
+   "use": "Not used by Experiment 1. It is a port of Kevin's v8 code (commit 84042e9), parity-checked against it (1,200 of 1,200 runs identical per arm), not against v15. It is the most idiomatic baseAgent integration of the CDA.",
+   "depth": 0,
+   "verified": "draw-level parity with Kevin's v8 code; golden test against `ZIMarketModel`",
+   "evidence": [
+    {
+     "path": "models/cda/model.py",
+     "lines": "92,122,213-221"
+    },
+    {
+     "path": "experiments/harness/cda_parity_check.py",
+     "lines": "1-30,56-59"
+    }
+   ],
+   "runtime": "0 calls",
+   "scholar_note": "The natural starting point for a scholar's CDA experiment, once re-synced with v15.",
+   "deliberate": null
+  },
+  {
+   "id": "C-17",
+   "layer": "Sibling",
+   "component": "WASM worlds and language ports",
+   "provides": "JS host worlds for the CDA and call market; native ZI-C ports in C, C++, Rust, Julia and Endo.js.",
+   "use": "Not used by Experiment 1; they mirror `models/cda`'s harness institution and the plain ZI model.",
+   "depth": 0,
+   "verified": "WASM draw-level parity with `models/cda` (20 of 20 seeds per strategy)",
+   "evidence": [
+    {
+     "path": "wasm/demo/model-hosts.mjs",
+     "lines": "505-805"
+    },
+    {
+     "path": "experiments/harness/wasm_cda_draw_parity.py",
+     "lines": "1-16"
+    }
+   ],
+   "runtime": "0 calls",
+   "scholar_note": "They show portability; they are not part of the experiment's evidence.",
+   "deliberate": null
+  },
+  {
+   "id": "C-18",
+   "layer": "Formal",
+   "component": "Lean alignment (`HARNESS_ALIGNMENT.md`)",
+   "provides": "Kevin's machine-checked ZIT theorems, tied to the harness by named citations.",
+   "use": "Citation-level: the experiment's own capacity, round-cap and conservation checks mirror formal results, and `clear_call` and its tests cite Lean names; no automated check links a Lean term to a Python function.",
+   "depth": 1,
+   "verified": "kernel-checked proofs; Python mirrors tested",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/HARNESS_ALIGNMENT.md",
+     "lines": "9-72"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "734-749"
+    },
+    {
+     "path": "models/cda/institutions.py",
+     "lines": "7-29"
+    }
+   ],
+   "runtime": "the experiment's formal checks run per period",
+   "scholar_note": "A distinctive strength to describe, at its actual (citation) level.",
+   "deliberate": null
+  },
+  {
+   "id": "C-19",
+   "layer": "Core",
+   "component": "What a decision may read (the information set)",
+   "provides": "In baseAgent's design, what an agent may observe is also a granted capability: `models/cda` grants information as views (`OwnValuationView`, `HistoryView`, `ShoutView`, `OwnQuoteView`).",
+   "use": "Decisions are computed by the experiment's driver, which holds the whole model: it reads the best bid and ask and whether the standing quote is the trader's own, the transaction history (GD, ZIP) and the fill map, directly from the market object, and renders the LLM's prompt from them. What each strategy may see is specified and tested in the experiment, not enforced by capabilities.",
+   "depth": 1,
+   "verified": "the experiment's golden prompt files and tests fix what each prompt shows",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "334-345",
+     "note": "native_book / book_prices read the market object"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "374-377",
+     "note": "zip_available reads _fills"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "475-484",
+     "note": "the prompt is rendered from the driver's view"
+    },
+    {
+     "path": "models/cda/information.py",
+     "lines": "81-175",
+     "note": "information as capabilities"
+    }
+   ],
+   "runtime": "`Market.best_bid_price` and `best_ask_price` 1,486 calls each (control), from the driver",
+   "scholar_note": "For a study whose claims turn on what agents know, grant information as views, as `models/cda` does.",
+   "deliberate": "The information each arm sees is a declared treatment, fixed in the specification and golden files."
+  },
+  {
+   "id": "C-20",
+   "layer": "Institution",
+   "component": "Period lifecycle and settlement (fill map, `_settle`, book expiry)",
+   "provides": "The model settles fills and resets the book between periods (`ZIMarketModel.run_period`, `reset_period`).",
+   "use": "At each submission the driver snapshots the private fill map; at period end it clears the book by writing `best_bid` and `best_ask` directly and books every open fill by calling the agents' private `_settle`.",
+   "depth": 2,
+   "verified": "the experiment's conservation and ledger checks run every period",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "595-600",
+     "note": "pre_fills = dict(mk._fills) on every submission"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "719-726",
+     "note": "book expiry and settlement"
+    }
+   ],
+   "runtime": "`Run.end_period` 10 (control); `Market.reset_period` 12",
+   "scholar_note": "Public `settle_open_fills()` and `expire_book()` methods on the market would remove the private access.",
+   "deliberate": "End-of-period settlement is the rule that keeps the experiment free of the harness's lost-surplus defect."
+  }
+ ]
+}

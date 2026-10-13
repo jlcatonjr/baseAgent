@@ -1,0 +1,291 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-SUG-period",
+ "title": "M-SUG-period · One Sugarscape tick (curated)",
+ "level": "model",
+ "question": "What happens, in order, in SugarscapeModel.step? Arrow = then; labels give the switch a step needs.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "model",
+   "label": "SugarscapeModel",
+   "fill": "#fdf8ec"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "grow",
+   "label": "Rule G: grow sugar",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "792",
+     "expect": "self.field.grow()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "move",
+   "label": "Rule M: each agent moves + harvests\n(RandomActivation)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "793",
+     "expect": "self.scheduler.step(self.agents, self.rng)"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "markup",
+   "label": "LLM trade tier: each agent decides a markup\n(only with exchange + trade manager)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "811",
+     "expect": "a.decide_markup(public_price)"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "trade",
+   "label": "Rule T: bilateral trade (model-owned Market)\n(only with exchange)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "812",
+     "expect": "self._market.run("
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "herd",
+   "label": "herding\n(only with exchange + herding)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "823",
+     "expect": "self._herd()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "resv",
+   "label": "Basic breed: end-of-period reservation check\n(only with exchange + Basic breed)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "827",
+     "expect": "a.reservation_check()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "meta",
+   "label": "pay metabolism; die if a good depletes\n(only with exchange)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "830",
+     "expect": "a.pay_metabolism()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "ctrl",
+   "label": "operator meta-controller (every k ticks)\n(only with controller)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "848",
+     "expect": "self._control_operators()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "reap",
+   "label": "reap the dead",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "849",
+     "expect": "self._reap()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "repro",
+   "label": "reproduce\n(only with reproduction)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "851",
+     "expect": "self._reproduce()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "rec",
+   "label": "record",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "853",
+     "expect": "self._record()"
+    }
+   ],
+   "cluster": "model"
+  }
+ ],
+ "edges": [
+  {
+   "from": "grow",
+   "to": "move",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "793",
+     "expect": "self.scheduler.step(self.agents, self.rng)"
+    }
+   ]
+  },
+  {
+   "from": "move",
+   "to": "markup",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "811",
+     "expect": "a.decide_markup(public_price)"
+    }
+   ]
+  },
+  {
+   "from": "markup",
+   "to": "trade",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "812",
+     "expect": "self._market.run("
+    }
+   ]
+  },
+  {
+   "from": "trade",
+   "to": "herd",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "823",
+     "expect": "self._herd()"
+    }
+   ]
+  },
+  {
+   "from": "herd",
+   "to": "resv",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "827",
+     "expect": "a.reservation_check()"
+    }
+   ]
+  },
+  {
+   "from": "resv",
+   "to": "meta",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "830",
+     "expect": "a.pay_metabolism()"
+    }
+   ]
+  },
+  {
+   "from": "meta",
+   "to": "ctrl",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "848",
+     "expect": "self._control_operators()"
+    }
+   ]
+  },
+  {
+   "from": "ctrl",
+   "to": "reap",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "849",
+     "expect": "self._reap()"
+    }
+   ]
+  },
+  {
+   "from": "reap",
+   "to": "repro",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "851",
+     "expect": "self._reproduce()"
+    }
+   ]
+  },
+  {
+   "from": "repro",
+   "to": "rec",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "models/sugarscape.py",
+     "lines": "853",
+     "expect": "self._record()"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ },
+ "notes": [
+  "Steps marked 'only with …' are skipped when that switch is off; the order is otherwise fixed."
+ ]
+}

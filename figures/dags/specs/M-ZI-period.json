@@ -1,0 +1,314 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-ZI-period",
+ "title": "M-ZI-period · One trading period of the ZI market, as baseAgent runs it (curated)",
+ "level": "model",
+ "question": "What happens, in order, in ZIMarketModel.run_period? Arrow = then.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "model",
+   "label": "Model (baseagent/markets/zi_traders.py)",
+   "fill": "#fdf8ec"
+  },
+  {
+   "id": "agent",
+   "label": "Each trader's step(), via its capabilities",
+   "fill": "#e7eef8"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "reset",
+   "label": "reset the book and every trader",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "421",
+     "expect": "self.market.reset_period()"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "order",
+   "label": "each tick: RandomActivation steps\nevery trader in a fresh random order",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "427",
+     "expect": "self.scheduler.step(self.agents, self.rng)"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "active",
+   "label": "active? (holds an untraded unit)",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "188",
+     "expect": "if not self.active:"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "fill",
+   "label": "my_fill(): filled while standing?",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "194",
+     "expect": "fill = market.my_fill()"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "settle",
+   "label": "settle own surplus (passive side)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "196",
+     "expect": "self._settle(fill)"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "draw",
+   "label": "draw a price in the no-loss range\nfrom cap('rng')",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "206",
+     "expect": "rng.randint(1, self.valuation)"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "post",
+   "label": "post_bid / post_ask via cap('market')",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "207",
+     "expect": "result = market.post_bid"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "match",
+   "label": "crosses? Market executes at the standing\nprice and clears the book; else the order may stand",
+   "kind": "institution",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "112",
+     "expect": "def _execute"
+    }
+   ],
+   "cluster": "model"
+  },
+  {
+   "id": "settle2",
+   "label": "settle own surplus (crossing side)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "214",
+     "expect": "self._settle(result)"
+    }
+   ],
+   "cluster": "agent"
+  },
+  {
+   "id": "stop",
+   "label": "after the tick: stop once 8+ ticks without a trade\nend with an empty book, or at max_ticks (200)",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "436",
+     "expect": "stale >= quiescence"
+    }
+   ],
+   "cluster": "model"
+  }
+ ],
+ "edges": [
+  {
+   "from": "reset",
+   "to": "order",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "427",
+     "expect": "self.scheduler.step"
+    }
+   ]
+  },
+  {
+   "from": "order",
+   "to": "active",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/scheduler.py",
+     "lines": "24",
+     "expect": "a.step()"
+    }
+   ]
+  },
+  {
+   "from": "active",
+   "to": "fill",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "190",
+     "expect": "market = self.cap(\"market\")"
+    }
+   ],
+   "label": "yes"
+  },
+  {
+   "from": "active",
+   "to": "stop",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "188-189",
+     "expect": "if not self.active:"
+    }
+   ],
+   "label": "no: skip"
+  },
+  {
+   "from": "fill",
+   "to": "settle",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "195",
+     "expect": "if fill is not None:"
+    }
+   ],
+   "label": "yes"
+  },
+  {
+   "from": "fill",
+   "to": "draw",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "204",
+     "expect": "if self.role == \"buyer\":"
+    }
+   ],
+   "label": "no"
+  },
+  {
+   "from": "draw",
+   "to": "post",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "207",
+     "expect": "self._harness_price(rule)"
+    }
+   ]
+  },
+  {
+   "from": "post",
+   "to": "match",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "95",
+     "expect": "self._execute(buyer=agent"
+    }
+   ]
+  },
+  {
+   "from": "match",
+   "to": "settle2",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "213",
+     "expect": "if result is not None:"
+    }
+   ],
+   "label": "traded"
+  },
+  {
+   "from": "match",
+   "to": "stop",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "99",
+     "expect": "return None"
+    }
+   ],
+   "label": "did not cross"
+  },
+  {
+   "from": "settle2",
+   "to": "stop",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "439",
+     "expect": "stale = 0"
+    }
+   ]
+  },
+  {
+   "from": "settle",
+   "to": "stop",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "197",
+     "expect": "return"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ },
+ "notes": [
+  "Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted in node labels, not as back edges.",
+  "A passive side is settled only on its own next activation; a fill in a period's last tick is lost (ABM best-practices audit, KF-06)."
+ ]
+}

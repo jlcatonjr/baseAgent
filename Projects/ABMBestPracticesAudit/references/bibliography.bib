@@ -1,0 +1,508 @@
+% ABMBestPracticesAudit bibliography (2026-10-12).
+% Part 1 is re-used, already-verified entries copied verbatim from sibling project bibliographies (source noted by
+% each entry's own note where it has one). Part 2 is new entries, each verified on 2026-10-12 against Crossref
+% (works with a DOI) or the publisher's article page at jasss.org (JASSS articles before 2015 have no DOI).
+
+% ---------------------------------------------------------------- Part 1: re-used verified entries
+@article{Axtell1996Docking,
+  author  = {Axtell, Robert and Axelrod, Robert and Epstein, Joshua M. and Cohen, Michael D.},
+  title   = {Aligning Simulation Models: A Case Study and Results},
+  journal = {Computational and Mathematical Organization Theory},
+  volume  = {1},
+  number  = {2},
+  pages   = {123--141},
+  year    = {1996},
+  doi     = {10.1007/BF01299065},
+  url     = {https://doi.org/10.1007/BF01299065},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The "docking" study: re-implementing one
+               model on another platform to test whether results ALIGN. The origin of the
+               replication/alignment methodology and the honest recognition that agent-based results
+               can be platform- and implementation-dependent. Central to the replication debate.}
+}
+
+@article{Datseris2022AgentsJL,
+  author  = {Datseris, George and Vahdati, Ali R. and DuBois, Timothy C.},
+  title   = {{Agents.jl}: A Performant and Feature-Full Agent-Based Modeling Software of Minimal Code Complexity},
+  journal = {SIMULATION},
+  volume  = {100},
+  number  = {10},
+  pages   = {1019--1031},
+  year    = {2022},
+  doi     = {10.1177/00375497211068820},
+  url     = {https://doi.org/10.1177/00375497211068820},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef). CITED AS 2022 = date of online-first
+             publication (2022-01-05); the PRINT issue is SIMULATION 100(10):1019-1031 (Oct 2024) —
+             both stamps recorded to avoid a year-mismatch flag. Preprint: arXiv:2101.10072. Julia
+             ABM framework; benchmarks itself as the most performant with least code among NetLogo/
+             MASON/Mesa peers; discrete/continuous/GraphSpace + standard scheduler set (by id, by
+             property, random). Agents are Julia structs stepped by the model; no isolation boundary.}
+}
+
+@article{EdmondsHales2003,
+  author  = {Edmonds, Bruce and Hales, David},
+  title   = {Replication, Replication and Replication: Some Hard Lessons from Model Alignment},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  volume  = {6},
+  number  = {4},
+  pages   = {11},
+  year    = {2003},
+  url     = {https://www.jasss.org/6/4/11.html},
+  note    = {PRIMARY, VERIFIED (2026-08-27, JASSS 6(4):11 article page). Independently re-implements
+               a published ABM and finds the original's conclusions did not fully survive — the
+               sharpest statement that publication of ABM results without independent replication is
+               unsafe. Load-bearing for the review's verification/replication theme and its argument
+               that ABM's reliability rests on process discipline, not on any per-agent guarantee.}
+}
+
+@book{EpsteinAxtell1996,
+  author    = {Epstein, Joshua M. and Axtell, Robert L.},
+  title     = {Growing Artificial Societies: Social Science from the Bottom Up},
+  publisher = {Brookings Institution Press / The MIT Press},
+  address   = {Washington, DC / Cambridge, MA},
+  series    = {Complex Adaptive Systems},
+  year      = {1996},
+  isbn      = {9780262550253},
+  url       = {https://direct.mit.edu/books/monograph/2503/Growing-Artificial-SocietiesSocial-Science-from},
+  note      = {PRIMARY, VERIFIED (2026-08-27, MIT Press catalog + ISBN). The Sugarscape program:
+               a single artificial society from which trade, wealth distributions, migration,
+               combat, disease and cultural transmission are GROWN bottom-up. The paradigm statement
+               of "generative" social science and the archetypal multi-agent framework of simple,
+               trusted, homogeneous-rule agents on a spatial grid — exactly the trust model
+               baseAgent identifies as the foundational blind spot.}
+}
+
+@article{GodeSunder1993,
+  author       = {Gode, Dhananjay K. and Sunder, Shyam},
+  title        = {Allocative Efficiency of Markets with Zero-Intelligence Traders: Market as a Partial Substitute for Individual Rationality},
+  journal      = {Journal of Political Economy},
+  year         = {1993},
+  month        = feb,
+  volume       = {101},
+  number       = {1},
+  pages        = {119--137},
+  doi          = {10.1086/261868},
+  note         = {VERIFIED (CrossRef API, 2026-09-29). Re-used from the AgenticCapital
+                  bibliography (Projects/AgenticCapital/references/bibliography.bib). Cited here
+                  because baseAgent's ZI-traders continuous double auction (models/zi_traders.py,
+                  models/cda) is the in-repo analogue of a z-Tree contracts-table double auction.}
+}
+
+@article{Grimm2005POM,
+  author  = {Grimm, Volker and Revilla, Eloy and Berger, Uta and Jeltsch, Florian and Mooij, Wolf M. and Railsback, Steven F. and Thulke, Hans-Hermann and Weiner, Jacob and Wiegand, Thorsten and DeAngelis, Donald L.},
+  title   = {Pattern-Oriented Modeling of Agent-Based Complex Systems: Lessons from Ecology},
+  journal = {Science},
+  volume  = {310},
+  number  = {5750},
+  pages   = {987--991},
+  year    = {2005},
+  doi     = {10.1126/science.1116681},
+  url     = {https://doi.org/10.1126/science.1116681},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). Pattern-oriented modeling (POM): use multiple
+               observed patterns at several scales to constrain agent rules and reduce the
+               "too-many-free-parameters" degeneracy. The methodological answer to ABM's
+               under-determination critique; anchors the verification/validation debate.}
+}
+
+@article{Grimm2006ODD,
+  author  = {Grimm, Volker and Berger, Uta and Bastiansen, Finn and Eliassen, Sigrunn and Ginot, Vincent and Giske, Jarl and Goss-Custard, John and Grand, Tamara and Heinz, Simone K. and Huse, Geir and Huth, Andreas and Jepsen, Jane U. and J{\o}rgensen, Christian and Mooij, Wolf M. and M{\"u}ller, Birgit and Pe'er, Guy and Piou, Cyril and Railsback, Steven F. and Robbins, Andrew M. and Robbins, Martha M. and Rossmanith, Eva and R{\"u}ger, Nadja and Strand, Espen and Souissi, Sami and Stillman, Richard A. and Vab{\o}, Rune and Visser, Ute and DeAngelis, Donald L.},
+  title   = {A Standard Protocol for Describing Individual-Based and Agent-Based Models},
+  journal = {Ecological Modelling},
+  volume  = {198},
+  number  = {1--2},
+  pages   = {115--126},
+  year    = {2006},
+  doi     = {10.1016/j.ecolmodel.2006.04.023},
+  url     = {https://doi.org/10.1016/j.ecolmodel.2006.04.023},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; 28 authors confirmed). The original ODD
+               (Overview, Design concepts, Details) protocol — the community's answer to the
+               communication and replication crisis in agent/individual-based modeling. Central to
+               the review's verification/replication theme and the standardization debate.}
+}
+
+@article{Grimm2010ODD,
+  author  = {Grimm, Volker and Berger, Uta and DeAngelis, Donald L. and Polhill, J. Gary and Giske, Jarl and Railsback, Steven F.},
+  title   = {The ODD Protocol: A Review and First Update},
+  journal = {Ecological Modelling},
+  volume  = {221},
+  number  = {23},
+  pages   = {2760--2768},
+  year    = {2010},
+  doi     = {10.1016/j.ecolmodel.2010.08.019},
+  url     = {https://doi.org/10.1016/j.ecolmodel.2010.08.019},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; first three authors confirmed, et al.). First
+               revision of ODD after four years of use; documents adoption and remaining ambiguities.
+               Evidence that model documentation standardization is an active, contested engineering
+               problem, not a solved one.}
+}
+
+@article{Grimm2020ODD,
+  author  = {Grimm, Volker and Railsback, Steven F. and Vincenot, Christian E. and Berger, Uta and Gallagher, Cara and DeAngelis, Donald L. and Edmonds, Bruce and Ge, Jiaqi and Giske, Jarl and Groeneveld, J{\"u}rgen and Johnston, Alice S. A. and Milles, Alexander and Nabe-Nielsen, Jacob and Polhill, J. Gary and Radchuk, Viktoriia and Rohw{\"a}der, Marie-Sophie and Stillman, Richard A. and Th{\'e}le, Jan C. and Ayll{\'o}n, Daniel},
+  title   = {The ODD Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  volume  = {23},
+  number  = {2},
+  pages   = {7},
+  year    = {2020},
+  doi     = {10.18564/jasss.4259},
+  url     = {https://doi.org/10.18564/jasss.4259},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef; JASSS 23(2):7). The current ODD (second
+               update), explicitly framing itself around CLARITY and REPLICATION. The most recent
+               community standard for making an agent-based model describable and reproducible;
+               load-bearing for the verification/replication theme and the review's claim that ODD
+               addresses model-DESCRIPTION, not agent-PRIVILEGE.}
+}
+
+@misc{Kazil2020Mesa,
+  author    = {Kazil, Jackie and Masad, David and Crooks, Andrew},
+  title     = {Utilizing {Python} for Agent-Based Modeling: The {Mesa} Framework},
+  booktitle = {Social, Cultural, and Behavioral Modeling (SBP-BRiMS 2020)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12268},
+  pages     = {308--317},
+  publisher = {Springer},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-61255-9_30},
+  url       = {https://doi.org/10.1007/978-3-030-61255-9_30},
+  note      = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: LNCS Social/Cultural/Behavioral
+               Modeling, pp.308-317, Springer 2020; SBP-BRiMS 2020 = LNCS 12268). Mesa: the
+               modular Python ABM framework (Model + Agent + a schedule/AgentSet activation regime +
+               space + a browser-based visualization/DataCollector). The reference for the
+               Python/desktop line. Agents are Python objects the scheduler activates; arbitrary
+               model/agent Python runs with full process authority — no sandbox. (@misc used because
+               this is a book-chapter in an LNCS proceedings; the DOI is the authority.)}
+}
+
+@article{Luke2005MASON,
+  author  = {Luke, Sean and Cioffi-Revilla, Claudio and Panait, Liviu and Sullivan, Keith and Balan, Gabriel},
+  title   = {{MASON}: A Multiagent Simulation Environment},
+  journal = {SIMULATION},
+  volume  = {81},
+  number  = {7},
+  pages   = {517--527},
+  year    = {2005},
+  doi     = {10.1177/0037549705058073},
+  url     = {https://doi.org/10.1177/0037549705058073},
+  note    = {PRIMARY, XREF-VERIFIED (2026-08-27, CrossRef: SIMULATION 81(7):517-527) + RESOLVER-302
+             (doi.org -> journals.sagepub.com; landing 403s the fetcher). Fast Java discrete-event
+             ABM core with a strict MODEL/VISUALIZATION separation (models detach/attach to
+             visualizers, change platforms mid-run) and, per the paper's abstract, guaranteed
+             duplicable/replicable results across platforms — the load-bearing reproducibility claim.
+             Schedules Steppable objects at real-valued times. Agents are Java objects sharing model
+             state; no capability or isolation boundary between agents.}
+}
+
+@article{MacalNorth2010,
+  author  = {Macal, Charles M. and North, Michael J.},
+  title   = {Tutorial on Agent-Based Modelling and Simulation},
+  journal = {Journal of Simulation},
+  volume  = {4},
+  number  = {3},
+  pages   = {151--162},
+  year    = {2010},
+  doi     = {10.1057/jos.2010.3},
+  url     = {https://doi.org/10.1057/jos.2010.3},
+  note    = {SECONDARY (peer-reviewed tutorial), VERIFIED (2026-08-27, CrossRef). The standard
+               "what is an agent / how do you build an ABM" reference: autonomy, heterogeneity,
+               local rules, an environment, a topology. Cited for definitional scaffolding and for
+               the practitioner consensus on ABM's constituent parts.}
+}
+
+@article{North2013RepastSimphony,
+  author  = {North, Michael J. and Collier, Nicholson T. and Ozik, Jonathan and Tatara, Eric R.
+             and Macal, Charles M. and Bragen, Mark and Sydelko, Pam},
+  title   = {Complex Adaptive Systems Modeling with {Repast Simphony}},
+  journal = {Complex Adaptive Systems Modeling},
+  volume  = {1},
+  number  = {3},
+  year    = {2013},
+  doi     = {10.1186/2194-3206-1-3},
+  url     = {https://doi.org/10.1186/2194-3206-1-3},
+  note    = {PRIMARY (open access), XREF-VERIFIED (2026-08-27, CrossRef: CASM vol 1, article 3;
+             online 2013-03-13). Repast Simphony: JVM ABM environment (Java + ReLogo + point-and-
+             click flowcharts), rich spatial/network topology (continuous, grid, GIS, network
+             projections via the JUNG-derived layer), integrated data logging and batch runs for
+             replication. The reference Repast paper for the desktop/JVM line. Agents are JVM objects
+             on a shared context; no per-agent authority model.}
+}
+
+@book{RailsbackGrimm2019,
+  author    = {Railsback, Steven F. and Grimm, Volker},
+  title     = {Agent-Based and Individual-Based Modeling: A Practical Introduction},
+  edition   = {2nd},
+  publisher = {Princeton University Press},
+  address   = {Princeton, NJ},
+  year      = {2019},
+  isbn      = {9780691190839},
+  url       = {https://press.princeton.edu/books/hardcover/9780691190822/agent-based-and-individual-based-modeling},
+  note      = {TEXTBOOK, VERIFIED (2026-08-27, Princeton University Press catalog + ISBN). The
+               standard practical textbook (NetLogo-based), source for the discipline's own account
+               of model design, analysis, and the ODD documentation standard. Cited as the
+               canonical pedagogy; the "individual-based" lineage (ecology) is noted alongside the
+               social-science "agent-based" lineage.}
+}
+
+@article{Schelling1971,
+  author  = {Schelling, Thomas C.},
+  title   = {Dynamic Models of Segregation},
+  journal = {The Journal of Mathematical Sociology},
+  volume  = {1},
+  number  = {2},
+  pages   = {143--186},
+  year    = {1971},
+  doi     = {10.1080/0022250X.1971.9989794},
+  url     = {https://doi.org/10.1080/0022250X.1971.9989794},
+  note    = {PRIMARY, VERIFIED (2026-08-27, CrossRef). The founding demonstration that
+             macro-level segregation EMERGES from micro-level agents with only mild same-neighbor
+             preferences — the canonical proof that aggregate pattern need not mirror individual
+             intent. Grounds baseAgent's emergence / bottom-up theme and the whole premise that a
+             modeled agent is a locally-acting, boundedly-informed unit, not a global optimizer.}
+}
+
+@article{Smith1982Hayek,
+  author       = {Smith, Vernon L.},
+  title        = {Markets as Economizers of Information: Experimental Examination of the ``{Hayek} Hypothesis''},
+  journal      = {Economic Inquiry},
+  year         = {1982},
+  month        = apr,
+  volume       = {20},
+  number       = {2},
+  pages        = {165--179},
+  doi          = {10.1111/j.1465-7295.1982.tb01149.x},
+  note         = {VERIFIED (CrossRef API, 2026-09-29; metadata only). The paper is closed-access.
+                  The content of its complete-information treatment is UNVERIFIED; see
+                  Projects/AgenticCapital/integration/P3-smith1982-verification.md.}
+}
+
+@incollection{Tesfatsion2006,
+  author    = {Tesfatsion, Leigh},
+  title     = {Agent-Based Computational Economics: A Constructive Approach to Economic Theory},
+  booktitle = {Handbook of Computational Economics, Volume 2: Agent-Based Computational Economics},
+  editor    = {Tesfatsion, Leigh and Judd, Kenneth L.},
+  publisher = {North-Holland / Elsevier},
+  chapter   = {16},
+  pages     = {831--880},
+  year      = {2006},
+  doi       = {10.1016/S1574-0021(05)02016-2},
+  url       = {https://doi.org/10.1016/S1574-0021(05)02016-2},
+  note      = {PRIMARY (handbook chapter, refereed series), VERIFIED (2026-08-27, CrossRef). The
+               definitional statement of Agent-based Computational Economics (ACE): economies grown
+               from the bottom up as populations of interacting, boundedly-rational agents, studied
+               as evolving cultures. The economics-discipline anchor for agent-based computation and
+               a primary example domain for baseAgent's motivating LLM-agent economies.}
+}
+
+@misc{Wilensky1999NetLogo,
+  author       = {Wilensky, Uri},
+  title        = {{NetLogo}},
+  howpublished = {Center for Connected Learning and Computer-Based Modeling, Northwestern University, Evanston, IL},
+  year         = {1999},
+  url          = {http://ccl.northwestern.edu/netlogo/},
+  note         = {SOFTWARE (canonical software citation), VERIFIED (2026-08-27; CCL Northwestern +
+                 corroborated). The most widely used ABM environment; Logo-derived language, turtles/
+                 patches/links topology, BehaviorSpace for parameter sweeps. Cited as software (no
+                 DOI). Design paper: Tisue and Wilensky 2004 (below).}
+}
+
+@book{WilenskyRand2015,
+  author    = {Wilensky, Uri and Rand, William},
+  title     = {An Introduction to Agent-Based Modeling: Modeling Natural, Social, and Engineered Complex Systems with NetLogo},
+  publisher = {The MIT Press},
+  address   = {Cambridge, MA},
+  year      = {2015},
+  isbn      = {9780262731898},
+  url       = {https://mitpress.mit.edu/9780262731898/an-introduction-to-agent-based-modeling/},
+  note      = {TEXTBOOK, VERIFIED (2026-08-27, MIT Press catalog + ISBN; author Wilensky is the
+               NetLogo language author). Hands-on introduction anchoring ABM pedagogy to a concrete
+               platform; cited for the constituent-parts account (agents, patches/environment,
+               observer, topology) and for situating NetLogo as the de facto teaching framework.}
+}
+
+% ---------------------------------------------------------------- Part 2: new entries, verified 2026-10-12
+@article{Galan2009Errors,
+  author  = {Gal{\'a}n, Jos{\'e} Manuel and Izquierdo, Luis R. and Izquierdo, Segismundo S. and Santos, Jos{\'e} Ignacio and del Olmo, Ricardo and L{\'o}pez-Paredes, Adolfo and Edmonds, Bruce},
+  title   = {Errors and Artefacts in Agent-Based Modelling},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2009},
+  volume  = {12},
+  number  = {1},
+  pages   = {1},
+  url     = {https://www.jasss.org/12/1/1.html},
+  note    = {VERIFIED 2026-10-12 against the article page at jasss.org (title and authors). No DOI.}
+}
+
+@article{Polhill2005Ghost,
+  author  = {Polhill, J. Gary and Izquierdo, Luis R. and Gotts, Nicholas M.},
+  title   = {The Ghost in the Model (and Other Effects of Floating Point Arithmetic)},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2005},
+  volume  = {8},
+  number  = {1},
+  pages   = {5},
+  url     = {https://www.jasss.org/8/1/5.html},
+  note    = {VERIFIED 2026-10-12 against the article page at jasss.org. No DOI.}
+}
+
+@article{HubermanGlance1993,
+  author  = {Huberman, Bernardo A. and Glance, Natalie S.},
+  title   = {Evolutionary Games and Computer Simulations},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {1993},
+  volume  = {90},
+  number  = {16},
+  pages   = {7716--7718},
+  doi     = {10.1073/pnas.90.16.7716},
+  note    = {VERIFIED (Crossref API, 2026-10-12).}
+}
+
+@article{CaronLormier2008Updating,
+  author  = {Caron-Lormier, Geoffrey and Humphry, Roger W. and Bohan, David A. and Hawes, Cathy and Thorbek, Pernille},
+  title   = {Asynchronous and Synchronous Updating in Individual-Based Models},
+  journal = {Ecological Modelling},
+  year    = {2008},
+  volume  = {212},
+  number  = {3--4},
+  pages   = {522--527},
+  doi     = {10.1016/j.ecolmodel.2007.10.049},
+  note    = {VERIFIED (Crossref API, 2026-10-12).}
+}
+
+@article{LEcuyer2017Parallel,
+  author  = {L'Ecuyer, Pierre and Munger, David and Oreshkin, Boris and Simard, Richard},
+  title   = {Random Numbers for Parallel Computers: Requirements and Methods, with Emphasis on {GPUs}},
+  journal = {Mathematics and Computers in Simulation},
+  year    = {2017},
+  volume  = {135},
+  pages   = {3--17},
+  doi     = {10.1016/j.matcom.2016.05.005},
+  note    = {VERIFIED (Crossref API, 2026-10-12).}
+}
+
+@article{MatsumotoNishimura1998,
+  author  = {Matsumoto, Makoto and Nishimura, Takuji},
+  title   = {Mersenne Twister: A 623-Dimensionally Equidistributed Uniform Pseudo-Random Number Generator},
+  journal = {ACM Transactions on Modeling and Computer Simulation},
+  year    = {1998},
+  volume  = {8},
+  number  = {1},
+  pages   = {3--30},
+  doi     = {10.1145/272991.272995},
+  note    = {VERIFIED (Crossref API, 2026-10-12; Crossref lists the short title "Mersenne twister").}
+}
+
+@article{Sargent2013VV,
+  author  = {Sargent, Robert G.},
+  title   = {Verification and Validation of Simulation Models},
+  journal = {Journal of Simulation},
+  year    = {2013},
+  volume  = {7},
+  number  = {1},
+  pages   = {12--24},
+  doi     = {10.1057/jos.2012.20},
+  note    = {VERIFIED (Crossref API, 2026-10-12).}
+}
+
+@article{Windrum2007Validation,
+  author  = {Windrum, Paul and Fagiolo, Giorgio and Moneta, Alessio},
+  title   = {Empirical Validation of Agent-Based Models: Alternatives and Prospects},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2007},
+  volume  = {10},
+  number  = {2},
+  pages   = {8},
+  url     = {https://www.jasss.org/10/2/8.html},
+  note    = {VERIFIED 2026-10-12 against the article page at jasss.org. No DOI.}
+}
+
+@article{WilenskyRand2007Match,
+  author  = {Wilensky, Uri and Rand, William},
+  title   = {Making Models Match: Replicating an Agent-Based Model},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2007},
+  volume  = {10},
+  number  = {4},
+  pages   = {2},
+  url     = {https://www.jasss.org/10/4/2.html},
+  note    = {VERIFIED 2026-10-12 against the article page at jasss.org. No DOI.}
+}
+
+@article{Lee2015Output,
+  author  = {Lee, Ju-Sung and Filatova, Tatiana and Ligmann-Zielinska, Arika and Hassani-Mahmooei, Behrooz and Stonedahl, Forrest and Lorscheid, Iris and Voinov, Alexey and Polhill, J. Gary and Sun, Zhanli and Parker, Dawn C.},
+  title   = {The Complexities of Agent-Based Modeling Output Analysis},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2015},
+  volume  = {18},
+  number  = {4},
+  pages   = {4},
+  doi     = {10.18564/jasss.2897},
+  note    = {VERIFIED (Crossref API, 2026-10-12; Crossref returned the first six authors, the remaining four are from the article page).}
+}
+
+@article{tenBroeke2016SA,
+  author  = {ten Broeke, Guus and van Voorn, George and Ligtenberg, Arend},
+  title   = {Which Sensitivity Analysis Method Should {I} Use for My Agent-Based Model?},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2016},
+  volume  = {19},
+  number  = {1},
+  pages   = {5},
+  doi     = {10.18564/jasss.2857},
+  note    = {VERIFIED (Crossref API, 2026-10-12).}
+}
+
+@article{Thiele2014Cookbook,
+  author  = {Thiele, Jan C. and Kurth, Winfried and Grimm, Volker},
+  title   = {Facilitating Parameter Estimation and Sensitivity Analysis of Agent-Based Models: A Cookbook Using {NetLogo} and {R}},
+  journal = {Journal of Artificial Societies and Social Simulation},
+  year    = {2014},
+  volume  = {17},
+  number  = {3},
+  pages   = {11},
+  url     = {https://www.jasss.org/17/3/11.html},
+  note    = {VERIFIED 2026-10-12 against the article page at jasss.org. No DOI.}
+}
+
+@article{Grimm2014TRACE,
+  author  = {Grimm, Volker and Augusiak, Jacqueline and Focks, Andreas and Frank, B{\'e}atrice M. and Gabsi, Faten and Johnston, Alice S. A. and others},
+  title   = {Towards Better Modelling and Decision Support: Documenting Model Development, Testing, and Analysis Using {TRACE}},
+  journal = {Ecological Modelling},
+  year    = {2014},
+  volume  = {280},
+  pages   = {129--139},
+  doi     = {10.1016/j.ecolmodel.2014.01.018},
+  note    = {VERIFIED (Crossref API, 2026-10-12; author list truncated with "others").}
+}
+
+@article{Muller2013ODDD,
+  author  = {M{\"u}ller, Birgit and Bohn, Friedrich and Dre{\ss}ler, Gunnar and Groeneveld, J{\"u}rgen and Klassert, Christian and Martin, Romina and Schl{\"u}ter, Maja and Schulze, Jule and Weise, Hanna and Schwarz, Nina},
+  title   = {Describing Human Decisions in Agent-Based Models -- {ODD+D}, an Extension of the {ODD} Protocol},
+  journal = {Environmental Modelling \& Software},
+  year    = {2013},
+  volume  = {48},
+  pages   = {37--48},
+  doi     = {10.1016/j.envsoft.2013.06.003},
+  note    = {VERIFIED (Crossref API, 2026-10-12).}
+}
+
+@article{Clauset2009PowerLaw,
+  author  = {Clauset, Aaron and Shalizi, Cosma Rohilla and Newman, M. E. J.},
+  title   = {Power-Law Distributions in Empirical Data},
+  journal = {SIAM Review},
+  year    = {2009},
+  volume  = {51},
+  number  = {4},
+  pages   = {661--703},
+  doi     = {10.1137/070710111},
+  note    = {VERIFIED (Crossref API, 2026-10-12). Added after the adversarial review of the audit report.}
+}
+
+@article{Hurlbert1984Pseudo,
+  author  = {Hurlbert, Stuart H.},
+  title   = {Pseudoreplication and the Design of Ecological Field Experiments},
+  journal = {Ecological Monographs},
+  year    = {1984},
+  volume  = {54},
+  number  = {2},
+  pages   = {187--211},
+  doi     = {10.2307/1942661},
+  note    = {VERIFIED (Crossref API, 2026-10-12). Added after the adversarial review of the audit report.}
+}

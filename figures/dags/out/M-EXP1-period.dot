@@ -1,0 +1,51 @@
+digraph "M-EXP1-period" {
+  graph [rankdir=TB labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.5 pad=0.3 label="M-EXP1-period · One period of Experiment 1's own driver, and where it uses baseAgent (curated)\nWhat does Experiment 1's period driver do, in order, and which steps run baseAgent code? Arrow = then; red\ndotted = stands in for." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_exp" { label="Experiment 1 driver (sim/ac_sim.py)" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "reset" [label="reset the harness book and traders" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:677-679"];
+    "step" [label="each trader: swapped step()\n→ Run.agent_step\n[adapted]" shape=box style="rounded,filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:539"];
+    "book1" [label="settle the passive fill (private _settle),\nemit 'book'\n[adapted]" shape=box style="rounded,filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:544-545"];
+    "read" [label="read the market object directly\n(book, own quote; trade count)\n[parallel]" shape=box style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:551-553"];
+    "decide" [label="decide: ZI-C / ZI-U / TAKE / ZIP / GD,\nor render a prompt for the LLM" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:557"];
+    "noq" [label="unusable reply: recorded no-quote" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:563"];
+    "expect" [label="compute the declared institution's\nexpected transition" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:608"];
+    "cmp" [label="compare the harness's result with the\nexpected one; the crossing trader settles" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:641"];
+    "emit" [label="emit 'opp' (each opportunity is recorded;\n'turn' and 'book' events likewise)\n[parallel]" shape=cylinder style="rounded,filled,dashed" fillcolor="#ffffff" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:567"];
+    "stops" [label="after each slot: capacity (Q trades, mid-turn);\nafter each turn: quiet (8) or the turn cap" shape=diamond style="filled" fillcolor="#fdf0d2" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:696"];
+    "endp" [label="end of period: expire the book (direct write),\nsettle every open fill (private _settle)\n[adapted]" shape=box style="rounded,filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:721"];
+    "driver" [label="Run.run_period\n(the experiment's period driver)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:675"];
+  }
+  subgraph "cluster_ba" { label="baseAgent, pinned (harness-a12-v5)" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "order" [label="each turn (up to 20): scheduler.order()\n[native]" shape=box style="rounded,filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:684"];
+    "fill" [label="my_fill() via the trader's handle\n[native]" shape=diamond style="filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:542"];
+    "rng" [label="rule arms: any random draw comes from\nthe trader's RNGStream\n[native]" shape=box style="rounded,filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:352"];
+    "llm" [label="LLM arms: production layer →\nCapabilityManager → sealed backend\n[adapted]" shape=box style="rounded,filled" fillcolor="#86b6ef" color="#256abf" penwidth=2 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:487"];
+    "post" [label="post through the trader's MarketHandle\n[native]" shape=box style="rounded,filled" fillcolor="#256abf" color="#256abf" penwidth=1 fontcolor="#ffffff" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:613"];
+    "run_period" [label="ZIMarketModel.run_period\n(not run)\n[unused]" shape=box style="dashed" fillcolor="#ffffff" color="#8a8984" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/markets/zi_traders.py:419"];
+  }
+  "driver" -> "reset" [style=solid color="#0b0b0b" arrowhead=normal];
+  "reset" -> "order" [style=solid color="#0b0b0b" arrowhead=normal];
+  "order" -> "step" [style=solid color="#0b0b0b" arrowhead=normal];
+  "step" -> "fill" [style=solid color="#0b0b0b" arrowhead=normal];
+  "fill" -> "book1" [style=solid color="#0b0b0b" arrowhead=normal label="filled"];
+  "fill" -> "read" [style=solid color="#0b0b0b" arrowhead=normal label="not filled"];
+  "read" -> "decide" [style=solid color="#0b0b0b" arrowhead=normal];
+  "decide" -> "rng" [style=solid color="#0b0b0b" arrowhead=normal label="rule arms"];
+  "decide" -> "llm" [style=solid color="#0b0b0b" arrowhead=normal label="LLM arms"];
+  "llm" -> "noq" [style=solid color="#0b0b0b" arrowhead=normal label="unusable"];
+  "llm" -> "expect" [style=solid color="#0b0b0b" arrowhead=normal label="usable"];
+  "rng" -> "expect" [style=solid color="#0b0b0b" arrowhead=normal];
+  "expect" -> "post" [style=solid color="#0b0b0b" arrowhead=normal];
+  "post" -> "cmp" [style=solid color="#0b0b0b" arrowhead=normal];
+  "cmp" -> "emit" [style=solid color="#0b0b0b" arrowhead=normal];
+  "noq" -> "emit" [style=solid color="#0b0b0b" arrowhead=normal];
+  "book1" -> "stops" [style=solid color="#0b0b0b" arrowhead=normal];
+  "emit" -> "stops" [style=solid color="#0b0b0b" arrowhead=normal];
+  "stops" -> "endp" [style=solid color="#0b0b0b" arrowhead=normal];
+  "driver" -> "run_period" [style=dotted color="#b42323" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b0b0b'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>then</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#b42323'>· · ·&#9654;</FONT></TD><TD ALIGN='LEFT'>stands in for</TD></TR><TR><TD BGCOLOR='#86b6ef' BORDER='2' COLOR='#256abf'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[adapted] uses baseAgent through a workaround</TD></TR><TR><TD BGCOLOR='#256abf' BORDER='1' COLOR='#256abf'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[native] uses baseAgent natively</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='2' COLOR='#256abf'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[parallel] own code instead of baseAgent's</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1' COLOR='#8a8984'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>[unused] not used</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>data (cylinder)</TD></TR><TR><TD BGCOLOR='#fdf0d2' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>decision (diamond)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>process (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted<BR ALIGN='LEFT'/>in node labels, not as back edges.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: M-EXP1-period.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

@@ -1,0 +1,1447 @@
+{
+ "schema": "abm-audit-findings/v1",
+ "target": {
+  "id": "model-axtell-firms",
+  "name": "Axtell endogenous firms (Schuler continuous-effort baseline port)",
+  "kind": "model",
+  "paths": [
+   "models/axtell_firms.py",
+   "tests/test_axtell_firms.py",
+   "tests/test_axtell_llm.py",
+   "Projects/ReproductionIntegration/11-plan-axtell-firms.md",
+   "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+   "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/STATUS.md",
+   "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/"
+  ]
+ },
+ "auditor": "general-purpose subagent (Claude), 2026-10-12",
+ "catalogue_version": "1.1",
+ "summary": "The model is deterministic per seed across processes, keeps its firm-membership invariants under about 2,000 firm deaths mid-tick, and matches its source's asynchronous random activation; its parity-off claims hold. The main problems are in the research claims built on it: two scaling claims rest on estimators unsuited to them (the vendored validation's 'consistently decreases' and the Zipf wording; E-OUT-09), while the project's own negative growth-scaling result is broadly supported by bias-robust fits (slope shallow, sign estimator-dependent) but is stated without its estimator. Also: means reported without spread, no sensitivity analysis, a fractional LLM share that perturbs the activation stream, and doc-code drift. [Revised 2026-10-12 after the adversarial review.]",
+ "results": [
+  {
+   "error_id": "E-DOC-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "44-66",
+     "note": "mechanism, entities, init, activation in prose"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/SPEC_ADDENDUM_AXTELL.md",
+     "lines": "225-376",
+     "note": "vendored upstream spec: information set, choice rule, activation"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/design-schuler-to-baseagent.md",
+     "lines": "1-68",
+     "note": "design mapping note"
+    }
+   ],
+   "observation": "No ODD/ODD+D document for the baseAgent model. ODD elements exist but are scattered: purpose and mechanism in the lit review §2.2, scheduling/information/choice in Schuler's vendored SPEC addendum, and the code mapping in the design note. A re-implementer must combine three documents and the code.",
+   "recommendation": "Add a single ODD (or ODD+D) for models/axtell_firms.py that links the SPEC addendum sections and states the Python-specific choices (RNG streams, tie-break source, period = n_max activations with replacement)."
+  },
+  {
+   "error_id": "E-DOC-02",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/STATUS.md",
+     "lines": "42-45",
+     "note": "'bare baseline does not reproduce the Stanley size–variance growth scaling'"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "48-64",
+     "note": "sd(log-growth) by begin size 1..10; claims no decline"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "132-145,274-277",
+     "note": "negative result repeated, unqualified in §6"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/02-article-outline.md",
+     "lines": "22-23",
+     "note": "article thesis carries the negative result"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/BASELINE_VALIDATION.md",
+     "lines": "127-135",
+     "note": "upstream: negative size-dispersion slope 20/20 seeds, median -0.18"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "24",
+     "note": "docstring: 'ties ... broken by tie_break mod n (BestResponse.jl)'"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "322",
+     "note": "code: per-agent substream rng.randint(0, len(tied)-1)"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/lean-port-semantic-contract-map.md",
+     "lines": "24",
+     "note": "claims test_agent_has_only_endowed_capabilities covers the Valid invariant"
+    },
+    {
+     "path": "tests/test_axtell_firms.py",
+     "lines": "113-122",
+     "note": "that test checks only cap names"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/design-schuler-to-baseagent.md",
+     "lines": "22",
+     "note": "names FirmView.conditions_at; code method is conditions (axtell_firms.py:261)"
+    }
+   ],
+   "observation": "Several docs disagree with the code: the docstring's tie-break rule ('tie_break mod n') against a per-agent substream draw (axtell_firms.py:24 vs :322); a semantic-contract map that says a test covers the Valid invariant when it checks only capability names; and a method name that no longer exists. On growth-rate scaling, probe axtell_stopping reproduces the emergent-findings table exactly (sizes 1-10), so that doc describes the code's output, but neither it nor STATUS states the estimator or the size range behind the negative result. The first audit draft read an unweighted log-log OLS over groups with n >= 3 (8/8 seeds negative, median -0.20) as evidence against the docs; the robust refit (axtell_scaling_robust) shows that slope comes from sparse large-size groups, where log(sample sd) is biased low: per-seed medians are +0.03 weighted by n, +0.007 over groups with n >= 30 and -0.04 over log2 size bins; pooled across seeds the same fits give +0.035, -0.10 and -0.05. All are shallower than the -0.15 to -0.2 the docs cite, so the docs' negative result is broadly supported, though the slope's sign is not established. The vendored schuler-source BASELINE_VALIDATION.md (20/20 seeds negative, median -0.18) uses the small-group estimator and is the claim that needs revisiting. [Revised 2026-10-12 after the adversarial review of the report.]",
+   "recommendation": "State the estimator, size range, burn-in and seed spread wherever the growth-scaling result is quoted; adopt a bias-robust estimator (weighted by n, or log-binned groups with n >= 30); ask the model's authors to reconcile BASELINE_VALIDATION.md's negative slopes with the robust fits; fix the tie-break docstring, the contract map and the method name.",
+   "probe": "probes/axtell_stopping.py, probes/axtell_scaling_robust.py"
+  },
+  {
+   "error_id": "E-DOC-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/design-schuler-to-baseagent.md",
+     "lines": "20,23",
+     "note": "row 20 records private-rng tie-break; row 23 says 'tie mod n' 1:1"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/julia/Draws.jl",
+     "lines": "13-18",
+     "note": "upstream: one shared Xoshiro stream draws agent + tie_break"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "322,456,509",
+     "note": "Python: activation on model MT stream, tie-break on per-agent substream"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/cross-port-equivalence.md",
+     "lines": "25-28",
+     "note": "generator differences recorded"
+    }
+   ],
+   "observation": "Departures from Schuler are mostly recorded (generator per language, tie-break moved to a private stream, the LLM firm-choice tier and minimal harness as opt-in additions). The record contradicts itself on the tie-break (design rows 20 vs 23; docstring line 24). The extra Model.step()/RandomActivation path (see E-SCH-06) is not recorded as a non-source regime.",
+   "recommendation": "Make one departures table for the Python port: tie-break stream, generator, activation via run_period only, LLM/harness tiers, and mark row 23 as 'same rule, different random source'."
+  },
+  {
+   "error_id": "E-DOC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "66-82,121-145",
+     "note": "purpose and named target patterns: size distribution, free-riding, growth-rate scaling"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "13-64",
+     "note": "targets reported"
+    }
+   ],
+   "observation": "Purpose (endogenous firm formation with local increasing returns) and target patterns (right-skewed size distribution, free-riding/effort collapse, Stanley size-variance scaling) are stated.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-DOC-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/IMPLEMENTATION_CHOICES.md",
+     "lines": "1-30",
+     "note": "completion rules labelled 'not attributed to Axtell'"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "92-93",
+     "note": "tolerances are named parameters"
+    }
+   ],
+   "observation": "Accessory choices (golden-section search, utility_tolerance ties, candidate order, initial effort 0.5, directed neighbours, never-reused firm ids) are labelled as repository completion rules upstream and ported as named parameters. Probe axtell_numeric shows the tolerances do not change outcomes (identical membership at utility_tolerance 0/1e-12/1e-9 and optimization_tolerance 1e-10/1e-8/1e-6).",
+   "recommendation": "",
+   "probe": "probes/axtell_numeric.py"
+  },
+  {
+   "error_id": "E-DOC-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/STATUS.md",
+     "lines": "28-38,60-74",
+     "note": "test counts and audit gates recorded"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "75-80",
+     "note": "Reproduce lists only the headline run and pytest"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "4-5",
+     "note": "8 seeds x 50 periods sweep"
+    }
+   ],
+   "observation": "STATUS records tests and audit gates, but the 8-seed x 50-period sweep and the growth-dispersion table that carry the article's results have no runner in the repository (no script computes log-growth outside the vendored Julia). The 'Reproduce' section cannot reproduce §2 or §4. The audit probe had to rebuild the measurement to check it.",
+   "recommendation": "Commit the sweep/analysis script that produced axtell-emergent-findings.md (seeds, periods, burn-in, growth definition) and reference it in the Reproduce section.",
+   "probe": "probes/axtell_stopping.py"
+  },
+  {
+   "error_id": "E-SCH-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "505-511",
+     "note": "each event activates rng.randint(1, n_max): uniform with replacement"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "63-64",
+     "note": "source: asynchronous and random, 1,000 activations/period"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/SPEC_ADDENDUM_AXTELL.md",
+     "lines": "340-360",
+     "note": "Poisson-clock idea; random selection; must not be synchronous"
+    }
+   ],
+   "observation": "Probe axtell_activation (n=1000, 10 periods): 1000 activations per period, mean 63.3% of agents activated at least once (theory with replacement 63.2%), max 5-7 activations for one agent, sequence not a permutation. No fixed order. The regime matters: under a fixed 1..n order or a shuffled permutation the same seeds end with ~150 firms vs ~187 with replacement (n=500, 30 periods, 4 seeds), so matching the source's regime is load-bearing, and the code does match it.",
+   "recommendation": "",
+   "probe": "probes/axtell_activation.py"
+  },
+  {
+   "error_id": "E-SCH-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "305-329",
+     "note": "all candidates evaluated on the pre-event state, then one atomic commit"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "244-248",
+     "note": "Lean instability is explicitly for a synchronous map, not the ABM"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/lean-port-semantic-contract-map.md",
+     "lines": "21,34-36",
+     "note": "synchronous != asynchronous caveat"
+    }
+   ],
+   "observation": "The model is sequential and says so; nothing is presented as simultaneous. Each activation reads the pre-event state and commits (effort, firm) atomically, matching IMPLEMENTATION_CHOICES. The Lean synchronous-instability result is caveated as not about the sequential dynamics.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SCH-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "212-214",
+     "note": "active firms = ids agents hold; empty firms vanish"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "462,509-510",
+     "note": "_by_id built once; activation bound hard-coded to n_max"
+    },
+    {
+     "path": "Projects/ReproductionIntegration/11-plan-axtell-firms.md",
+     "lines": "47-66",
+     "note": "AX-NMAX: reproduction must change the randint(1,n_max) bound on the shared stream"
+    }
+   ],
+   "observation": "Probe axtell_activation instrumented 10,000 activations: 6,438 moves, 1,390 startups, 1,993 firm deaths mid-tick, zero invariant violations (no activation of an unknown id, no reused firm id). Agents never die, so no zombie agents. Latent: the activation bound n_max and the _by_id map are fixed at construction, so an agent added by Model.add (the planned reproduction) would never be activated, and changing the bound shifts the shared stream; this is recorded as AX-NMAX in the plan but no guard exists in code.",
+   "recommendation": "Draw the activated agent from the live population (e.g. index into a list of live ids) behind the reproduction flag, and add the planned test_axtell_activation_bound_off_unchanged before any birth code lands.",
+   "probe": "probes/axtell_activation.py"
+  },
+  {
+   "error_id": "E-SCH-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "317-328",
+     "note": "ties within utility_tolerance broken by an explicit private draw"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/IMPLEMENTATION_CHOICES.md",
+     "lines": "8-13",
+     "note": "tie rule stated as completion rule"
+    }
+   ],
+   "observation": "No capacity-constrained resource (firms are unbounded). The only order-dependent choice is the welfare tie, which has an explicit, documented rule. Probe axtell_numeric: 824/10,000 activations had exact ties, all resolved by the rule.",
+   "recommendation": "",
+   "probe": "probes/axtell_numeric.py"
+  },
+  {
+   "error_id": "E-SCH-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "567",
+     "note": "periods is a parameter (default 40)"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "4-5",
+     "note": "50 periods stated"
+    }
+   ],
+   "observation": "Probe axtell_stopping (5 seeds, n=1000): mean n_firms 394, 385, 382, 375, 383, 380, 378, 379 at periods 10..80; mean effort 0.304-0.311; free-rider share 0.499-0.520. The aggregates are insensitive to the 40/50-period cap. Largest firm (28.6-38.2) is noisy and is reported with '~'.",
+   "recommendation": "",
+   "probe": "probes/axtell_stopping.py"
+  },
+  {
+   "error_id": "E-SCH-06",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "397",
+     "note": "constructs Model with RandomActivation scheduler"
+    },
+    {
+     "path": "baseagent/model.py",
+     "lines": "85-93",
+     "note": "inherited step()/run() call the scheduler"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "505-507",
+     "note": "run_period: one period = activations events with replacement"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "63-64",
+     "note": "source time base"
+    }
+   ],
+   "observation": "run_period matches the source time base (period = n_max single-agent events with replacement, aggregated). But AxtellModel also inherits Model.step()/run(), which run the RandomActivation scheduler passed at line 397: every agent exactly once in a shuffled order, without the extension operators. Probe: model.step() runs without error and activates 200/200 distinct agents. That regime gives ~20% fewer firms than the source regime (148.5 vs 187 firms, n=500, 30 periods, 4 seeds). Nothing documents that step()/run() must not be used.",
+   "recommendation": "Override AxtellModel.step() to call run_period() (or raise), and pass no scheduler, so the only reachable time base is the source's.",
+   "probe": "probes/axtell_activation.py"
+  },
+  {
+   "error_id": "E-SCH-07",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "217-222,277-278",
+     "note": "commit writes immediately"
+    }
+   ],
+   "observation": "No deferred effects: every choice is committed in the activation that makes it; nothing is applied lazily on a later activation.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "397,456",
+     "note": "seeded model rng + seeded per-agent substreams"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "590,557",
+     "note": "seed in run result and trace"
+    }
+   ],
+   "observation": "Probe axtell_determinism: same seed gives identical SHA-256 of full end state + snapshots across three fresh processes; different seeds differ. The seed is in run_simulation's result and in the trace.",
+   "recommendation": "",
+   "probe": "probes/axtell_determinism.py"
+  },
+  {
+   "error_id": "E-RNG-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "baseagent/model.py",
+     "lines": "65-72",
+     "note": "substreams seeded from a string, not hash()"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "206-214",
+     "note": "dict-insertion-ordered scans; sorted set for firm ids"
+    }
+   ],
+   "observation": "Probe axtell_determinism: hashes identical under PYTHONHASHSEED=0, 12345 and unset, for seeds 0 and 7. The one set iteration (active_firm_ids) is sorted before use.",
+   "recommendation": "",
+   "probe": "probes/axtell_determinism.py"
+  },
+  {
+   "error_id": "E-RNG-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "431-443",
+     "note": "neighbour and theta draws on self.rng"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "478",
+     "note": "fractional LLM membership draws on self.rng"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "509",
+     "note": "activation draws on self.rng"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "453,456",
+     "note": "harness membership and tie-breaks on keyed substreams"
+    }
+   ],
+   "observation": "Per-agent tie-breaks and harness membership use keyed substreams, but one model stream serves initialization (network, theta), the Bernoulli LLM-membership draw and every activation draw. Adding any draw to construction shifts the entire activation sequence (shown in E-RNG-04). Inherent coupling of n with the init stream is expected; coupling treatment assignment to the activation stream is not.",
+   "recommendation": "Give initialization, treatment assignment and activation separate keyed substreams (e.g. rng_substream('init'), ('llm-membership', aid), 'activation').",
+   "probe": "probes/axtell_parity.py"
+  },
+  {
+   "error_id": "E-RNG-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "471-478",
+     "note": "_select_llm: fraction -> self.rng.random() per agent"
+    },
+    {
+     "path": "tests/test_axtell_llm.py",
+     "lines": "46-58",
+     "note": "parity tests cover only False and True"
+    }
+   ],
+   "observation": "Probe axtell_parity (n=200, seed 11, 6 periods, full per-agent state hash): byte-identical to plain for all nine flags on, llm_agents False/0, harness on (prob 1.0), and an all-refusing LLM tier with llm_agents=True. But llm_agents=0.0001 with a refusing stub (zero LLM agents created, zero LLM decisions) is NOT identical to plain, and the first 10 activation draws differ: the Bernoulli draw consumes the shared stream. Any mixed-population (fractional) comparison against the plain baseline at the same seed confounds the treatment with a different activation path.",
+   "recommendation": "Draw LLM membership from rng_substream(('llm', aid)) as the harness does, and add a test that llm_agents=epsilon with a refusing stub equals the plain run.",
+   "probe": "probes/axtell_parity.py"
+  },
+  {
+   "error_id": "E-RNG-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/cross-port-equivalence.md",
+     "lines": "25-28",
+     "note": "generators named per port"
+    }
+   ],
+   "observation": "Architecture-scope error (generator quality, substream derivation); the model only consumes baseagent's MT19937 RNGStream. Assessed in the architecture audit.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-RNG-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/cross-port-equivalence.md",
+     "lines": "25-34",
+     "note": "equivalence explicitly NOT bit-identical; generators differ per language"
+    }
+   ],
+   "observation": "The Axtell cross-port report does not claim identity: it states the generators differ and claims only signature-level agreement. (Whether that signature claim is adequately tested is under E-VAL-04/E-VER-03.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "161,171,317-318",
+     "note": "golden-section comparisons; argmax; tie test max-w <= utility_tolerance"
+    }
+   ],
+   "observation": "Utility comparisons use an explicit tolerance for ties. Probe axtell_numeric (n=500, 20 periods): 8.2% of activations have exact ties (resolved by the rule), zero near-ties in (1e-12, 1e-9]; end membership is identical for utility_tolerance 0/1e-12/1e-9 and optimization_tolerance 1e-10/1e-8/1e-6. No outcome flips on rounding noise at the default parameters.",
+   "recommendation": "",
+   "probe": "probes/axtell_numeric.py"
+  },
+  {
+   "error_id": "E-NUM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "206-210,271-273",
+     "note": "sums in dict-insertion (aid) order, independent of activation order"
+    }
+   ],
+   "observation": "Effort sums iterate members in fixed aid order, not activation order. Probe axtell_numeric: max |sum - fsum| over every candidate's others_effort = 0.0.",
+   "recommendation": "",
+   "probe": "probes/axtell_numeric.py"
+  },
+  {
+   "error_id": "E-NUM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "140,274",
+     "note": "float income; integer size only as a count"
+    }
+   ],
+   "observation": "No integer division or truncation in rules; firm size is an integer count and income is float.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-NUM-04",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "baseagent/trace.py",
+     "lines": "128-133",
+     "note": "trace floats rounded to 6 dp"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "554-564",
+     "note": "Axtell trace series"
+    }
+   ],
+   "observation": "Architecture-level writer rounds trace series to 6 decimals. The Axtell analyses checked here are computed in memory, so no reported number depends on the rounding, but the trace is the only persisted Axtell output.",
+   "recommendation": "Note in the trace schema that values are rounded and that analyses must use in-memory or unrounded output."
+  },
+  {
+   "error_id": "E-NUM-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "576",
+     "note": "n_max/len(sizes); sizes never empty"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "539,544",
+     "note": "divide by population n>0"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "480-482",
+     "note": "fallback_rate guards zero total"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "138-142",
+     "note": "utility guards firm_size<=0 and negative income"
+    }
+   ],
+   "observation": "Every ratio has a non-zero denominator by construction or an explicit guard.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "554-556",
+     "note": "non-spatial network model"
+    }
+   ],
+   "observation": "No space: agents sit on a fixed directed friendship network; there are no edges or boundaries.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "434-439",
+     "note": "nu=2 distinct neighbours without replacement, self excluded"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/julia/Initialization.jl",
+     "lines": "1-15",
+     "note": "same sampling upstream"
+    }
+   ],
+   "observation": "Network neighbourhood (nu=2 fixed, directed, sampled without replacement, excluding self) matches Schuler's Initialization.jl and SPEC addendum §6.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SPC-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "217-222",
+     "note": "registry.commit writes any firm_id/effort"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "277-278",
+     "note": "FirmView.commit passes through unchecked"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/design-schuler-to-baseagent.md",
+     "lines": "36-40",
+     "note": "'commit can only move the owner'"
+    }
+   ],
+   "observation": "Analogue for the firm-move API. Probe axtell_commit_validation: FirmView.commit accepted a firm outside the agent's candidate set, an effort of 2.0, and a forged startup reusing existing firm id 5 (silently merging into firm 5 while advancing the id counter). The view binds the owner but does not validate the target or effort. Plain agents are trusted (documented ceiling, axtell_firms.py:42-44) and LLMFirmAgent only commits host-enumerated alternatives, so the default paths avoid it.",
+   "recommendation": "Make FirmView.commit check that the candidate is in the current candidate_firms() set (startup only with the minted id) and that 0 <= effort <= 1; raise otherwise.",
+   "probe": "probes/axtell_commit_validation.py"
+  },
+  {
+   "error_id": "E-SPC-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "199,206-214",
+     "note": "membership canonical in records; firm members and active firms derived on demand"
+    }
+   ],
+   "observation": "Analogue: there is one membership store (AgentRecord.firm_id); firm membership and the active-firm set are recomputed from it, so no index can go stale. Probe axtell_activation checked after every one of 10,000 activations: population partitioned exactly into firms, no empty firm in the active set, no firm id reused after death (1,993 deaths).",
+   "recommendation": "",
+   "probe": "probes/axtell_activation.py"
+  },
+  {
+   "error_id": "E-AGT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "248-275",
+     "note": "view returns own + neighbours' firm ids, others' effort sum and size"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/SPEC_ADDENDUM_AXTELL.md",
+     "lines": "227-251",
+     "note": "local, myopic information set"
+    }
+   ],
+   "observation": "Through its declared API an agent sees only its current firm, its neighbours' firms and a startup, with aggregate conditions; no global search, no neighbour theta. This matches the source information set. (Attribute-level reachability is E-AGT-02.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "242-246",
+     "note": "FirmView holds _registry"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "203-204",
+     "note": "registry.record returns the mutable AgentRecord"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "42-44",
+     "note": "Python ceiling documented"
+    }
+   ],
+   "observation": "Probe axtell_commit_validation: view._registry is reachable from a plain agent, and registry.record(aid) returns any agent's mutable record (theta included). This is the documented Python honest ceiling (discipline, not a runtime boundary); LLM agents never hold the view.",
+   "recommendation": "Keep the ceiling note, and return copies/aggregates from FirmRegistry.record so even trusted code cannot mutate another agent's record through it.",
+   "probe": "probes/axtell_commit_validation.py"
+  },
+  {
+   "error_id": "E-AGT-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "533-535",
+     "note": "output = production(firm effort)"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "140",
+     "note": "income = output / size, equal sharing"
+    }
+   ],
+   "observation": "Conservation analogues hold: every agent is in exactly one firm, the population is constant, and firm output is recomputed from member effort, so shares sum to output by construction. Probe axtell_activation: zero violations over 10,000 activations (partition, empty firms, effort in [0,1]). Effort is not a conserved quantity in the model, so no transfer book exists to reconcile.",
+   "recommendation": "",
+   "probe": "probes/axtell_activation.py"
+  },
+  {
+   "error_id": "E-AGT-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "217-225",
+     "note": "monotone next_firm_id; startup ids never reused"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "432",
+     "note": "stable integer aids"
+    }
+   ],
+   "observation": "Agent ids are stable integers; firm ids come from a monotone counter. Probe axtell_activation: zero reused firm ids after 1,390 startups and 1,993 deaths.",
+   "recommendation": "",
+   "probe": "probes/axtell_activation.py"
+  },
+  {
+   "error_id": "E-AGT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "81-96",
+     "note": "frozen ModelParams shared"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "436-442",
+     "note": "fresh neighbour list per record"
+    }
+   ],
+   "observation": "Shared params are a frozen dataclass; each record gets its own neighbour list; no mutable defaults.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-AGT-06",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "441",
+     "note": "theta ~ U[0,1]; effort 0.5"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "48-50",
+     "note": "theta i.i.d. uniform in source"
+    }
+   ],
+   "observation": "Heterogeneity (theta ~ U[0,1], common initial effort 0.5 as an upstream completion rule) matches the source description.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "583-586",
+     "note": "snapshot before run and after each completed period"
+    }
+   ],
+   "observation": "Collectors run between periods, never mid-period.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-02",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "4-5,15-20",
+     "note": "no burn-in stated"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/BASELINE_VALIDATION.md",
+     "lines": "121-123",
+     "note": "upstream uses 10-period burn-in"
+    }
+   ],
+   "observation": "The findings doc states no warm-up rule. Probe axtell_stopping: aggregate means are stationary from period 10, and the growth slope stays negative across burn-in 0/10/20 (8/8 seeds each), so the omission does not drive the headline numbers; but the growth claim's reliance on all periods from the singleton start is undocumented.",
+   "recommendation": "State the burn-in (Schuler uses 10) and sample only post-burn-in periods for distributional and growth statistics.",
+   "probe": "probes/axtell_stopping.py"
+  },
+  {
+   "error_id": "E-OUT-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "4",
+     "note": "8 seeds"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/cross-port-equivalence.md",
+     "lines": "5,18-23",
+     "note": "single seed per port"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/STATUS.md",
+     "lines": "40-45",
+     "note": "seed 0 single run headline"
+    }
+   ],
+   "observation": "The distributional result uses 8 seeds with no stated rule for the number; cross-port claims and the STATUS headline rest on one seed.",
+   "recommendation": "State a replication rule (e.g. enough seeds for a target CI half-width on the size-dispersion slope) and report port comparisons over multiple seeds."
+  },
+  {
+   "error_id": "E-OUT-04",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "15-20,40-41,54-56",
+     "note": "means only"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "72-80",
+     "note": "means only"
+    }
+   ],
+   "observation": "Means are reported with no dispersion or intervals across seeds (n firms, largest firm, effort, free-rider share, growth sd). The probes show why it matters: per-seed slopes range widely, and their sign depends on the estimator (robust fits: 2 to 8 of 8 seeds negative depending on method).",
+   "recommendation": "Report per-seed SD or seed-clustered CIs for every statistic, and for the size-dispersion slope as Schuler's validation does.",
+   "probe": "probes/axtell_stopping.py, probes/axtell_scaling_robust.py"
+  },
+  {
+   "error_id": "E-OUT-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "tests/test_axtell_firms.py",
+     "lines": "125-136",
+     "note": "series length == periods + 1 asserted"
+    }
+   ],
+   "observation": "Series length is asserted to equal periods + 1.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-06",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "51-52",
+     "note": "growth for same-identity firms"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/julia/Diagnostics.jl",
+     "lines": "30-37",
+     "note": "zero-output firms dropped"
+    }
+   ],
+   "observation": "Growth dispersion drops firms with zero output (e.g. zero-effort singletons) and all entry/exit, so the size-1 denominator is the subset of singletons with positive output; this lowers the size-1 sd that anchors the 'rises then flattens' reading. The findings doc does not state the exclusion. Other ratios (free-rider share over all agents, mean size = n/n_firms) have fixed denominators.",
+   "recommendation": "State the exclusions with counts per size class, and exclude size 1 from the scaling fit as upstream does.",
+   "probe": "probes/axtell_stopping.py"
+  },
+  {
+   "error_id": "E-OUT-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Experiment-scope error; this model target reports no significance tests.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-08",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Experiment-scope error; no campaign of runs with planned vs completed counts is in this target.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-PAR-01",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "1-81",
+     "note": "results at base case only"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "567-569",
+     "note": "run_simulation exposes only n_max"
+    }
+   ],
+   "observation": "No sensitivity analysis of a, b, beta, nu, n or activations_per_period is reported for the Python oracle, although the lit review names larger populations or other rules as open questions. run_simulation cannot even pass non-default a/b/beta. Probe axtell_activation shows the activation regime alone moves the firm count by ~20%.",
+   "recommendation": "Run at least an OAT sweep over beta, nu and n (preferably a global design) and expose the full ModelParams through run_simulation.",
+   "probe": "probes/axtell_activation.py"
+  },
+  {
+   "error_id": "E-PAR-02",
+   "verdict": "fail",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "1-81",
+     "note": "no SA design"
+    }
+   ],
+   "observation": "No SA design at all, so interactions are unexamined (subsumed by E-PAR-01).",
+   "recommendation": "Use a global (e.g. Sobol or LHS) design when SA is added."
+  },
+  {
+   "error_id": "E-PAR-03",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "541",
+     "note": "free_rider_share threshold 0.05 literal default"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "569",
+     "note": "run_simulation fixes all params but n_max"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "620",
+     "note": "trace path literal"
+    }
+   ],
+   "observation": "Rule constants are named parameters (ModelParams). The reported 'free-rider share' uses a 0.05 literal threshold; probe axtell_numeric: share 0.462 / 0.464 / 0.478 / 0.498 at thresholds 0 / 0.01 / 0.05 / 0.1, so the headline moves by ~0.02-0.04 with the choice. run_simulation hard-codes the rest of ModelParams.",
+   "recommendation": "Make the free-rider threshold a reported, named setting and pass a ModelParams into run_simulation.",
+   "probe": "probes/axtell_numeric.py"
+  },
+  {
+   "error_id": "E-PAR-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "557",
+     "note": "Trace carries model + seed only"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "589-592",
+     "note": "result carries seed, n_max, periods"
+    }
+   ],
+   "observation": "The persisted trace records model and seed but not a, b, beta, nu, tolerances, activations_per_period, config flags or code commit; the in-memory result records only seed, n_max, periods.",
+   "recommendation": "Write the full ModelParams, ModelConfig and git commit into the trace/result metadata."
+  },
+  {
+   "error_id": "E-PAR-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "48-52",
+     "note": "base case a=b=1, beta=2, n=1000, nu=2 from source"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/julia/Params.jl",
+     "lines": "1-14",
+     "note": "upstream defaults"
+    }
+   ],
+   "observation": "Parameter values are the source's computational base case; initial effort 0.5 is an upstream labelled completion rule.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VER-01",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "tests/test_axtell_firms.py",
+     "lines": "26-63",
+     "note": "hand-computed production/utility/BR tests"
+    }
+   ],
+   "observation": "Production, utility and optimal effort are tested against hand-computed values. The candidate-set construction and the choice rule (argmax, tie, startup handling) have no hand-computed test.",
+   "recommendation": "Add a small hand-built state test for candidate_firms/conditions and AxtellAgent.step's choice."
+  },
+  {
+   "error_id": "E-VER-02",
+   "verdict": "fail",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "tests/test_axtell_firms.py",
+     "lines": "1-136",
+     "note": "no membership/effort invariant asserted"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/lean-port-semantic-contract-map.md",
+     "lines": "24",
+     "note": "claims the Valid invariant is tested"
+    }
+   ],
+   "observation": "No test or runtime assertion checks that each agent is in exactly one firm, that no empty firm is active, or that effort stays in [0,1]; the contract map nonetheless cites a test for the validity invariant. Probe axtell_activation finds the invariants hold at default settings, and probe axtell_commit_validation shows the write path would accept an effort of 2.0, so a regression would go unnoticed.",
+   "recommendation": "Add a per-activation invariant check (behind a debug flag) and a test that runs it, and correct the contract-map oracle cell.",
+   "probe": "probes/axtell_activation.py"
+  },
+  {
+   "error_id": "E-VER-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/cross-port-equivalence.md",
+     "lines": "9-34",
+     "note": "cross-port single-seed comparison with wide ranges"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/BASELINE_VALIDATION.md",
+     "lines": "117-135",
+     "note": "upstream 20-seed statistics never compared"
+    }
+   ],
+   "observation": "There are several independent implementations (Schuler's Julia and five ports), but docking is one seed per port with ranges (339-429 firms, largest 19-57) and no statistical criterion. The Python oracle was never docked against Schuler's own 20-seed validation statistics; doing so (probe axtell_stopping) shows agreement on the size-dispersion slope, which contradicts the project's negative claim.",
+   "recommendation": "Dock the Python oracle against Schuler's validation metrics (rank-size slope, Laplace scale, kurtosis, size-dispersion slope) on the same seeds/burn-in with a stated equivalence test.",
+   "probe": "probes/axtell_stopping.py"
+  },
+  {
+   "error_id": "E-VER-04",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "tests/test_axtell_firms.py",
+     "lines": "88-109",
+     "note": "emergent tests use loose thresholds"
+    },
+    {
+     "path": "tests/test_axtell_firms.py",
+     "lines": "26-63",
+     "note": "primitive tests exact"
+    }
+   ],
+   "observation": "Primitive tests check known values; the emergent tests use loose thresholds (largest >= 3x mean, mean effort < 0.6, firm count < 400) that many wrong models would pass.",
+   "recommendation": "Tighten emergent tests to calibrated ranges from a multi-seed reference (e.g. firm count and slope within seed-based bands)."
+  },
+  {
+   "error_id": "E-VER-05",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "416-420",
+     "note": "llm_agents without backend raises"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "512-522",
+     "note": "per-activation llm/default tally"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "484-490",
+     "note": "assert_llm_ran"
+    },
+    {
+     "path": "tests/test_axtell_llm.py",
+     "lines": "53-61",
+     "note": "refusing stub counted as fallback"
+    }
+   ],
+   "observation": "The only fallback (LLM failure -> mechanical choice) is counted per activation and detectable; a configured tier with zero LLM decisions raises in assert_llm_ran. Probe axtell_parity: refusing stub -> 0 LLM, 1200 fallback decisions.",
+   "recommendation": "",
+   "probe": "probes/axtell_parity.py"
+  },
+  {
+   "error_id": "E-VAL-01",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "22-36",
+     "note": "size distribution judged by ratio of counts"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "78-81",
+     "note": "'consistent with Zipfian / power-law'"
+    }
+   ],
+   "observation": "Results are confronted with named stylized facts, but only qualitatively: no rank-size or tail-exponent estimate is reported for the Python oracle, and the stated fingerprint ('constant ratio per size step') describes a geometric/exponential tail, not a Zipf power law.",
+   "recommendation": "Estimate the rank-size slope / tail exponent with a stated method (as upstream Validation.jl does) and compare with Axtell (2001)."
+  },
+  {
+   "error_id": "E-VAL-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Experiment-scope error; no calibration to data is done for this model.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-VAL-03",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "274-277",
+     "note": "§6: scaling 'is not' reproduced in the bare baseline, unqualified"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/02-article-outline.md",
+     "lines": "22-23",
+     "note": "thesis"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "54-64",
+     "note": "evidence covers sizes 1-10 only"
+    }
+   ],
+   "observation": "The negative growth-scaling claim is stated in the literature review (section 6), STATUS and the article outline as a property of the bare baseline without its estimator or size range; the robust refit supports it (a shallow slope of estimator-dependent sign, per-seed median +0.007 over groups with n >= 30), so the gap is scoping, not substance. The review also calls the size distribution Zipfian or power-law, while the doc's own evidence (counts falling by a constant ratio per size step) describes a geometric tail, and no exponent is estimated. [Revised 2026-10-12 after the adversarial review: the first draft called the claim over-generalized on the strength of a biased estimator. Stanley et al.'s band is quoted second-hand from axtell-emergent-findings.md:51.]",
+   "recommendation": "Scope the claim to its estimator and range, report the robust slope with its seed spread, and drop the power-law wording until an exponent is estimated with a method suited to it (Clauset et al. 2009).",
+   "probe": "probes/axtell_stopping.py, probes/axtell_scaling_robust.py"
+  },
+  {
+   "error_id": "E-VAL-04",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "72-73",
+     "note": "'reproduces Axtell's core qualitative results'"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/cross-port-equivalence.md",
+     "lines": "25-34",
+     "note": "'statistical-signature level' named but untested"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/BASELINE_VALIDATION.md",
+     "lines": "137-140",
+     "note": "upstream states its standard"
+    }
+   ],
+   "observation": "Cross-port equivalence names a standard (statistical signature, not bit identity) but tests it with one seed per port and no criterion. The claim that the Python oracle reproduces Axtell names no standard (relational alignment is implied but not stated), and the Python-vs-Schuler relation is called 'faithful port ... line-for-line' without saying whether identity or distributional equivalence is meant.",
+   "recommendation": "State for each replication claim: identity (primitives), distributional equivalence (port vs port, Python vs Julia, with a test), or relational alignment (vs Axtell 1999)."
+  },
+  {
+   "error_id": "E-SWE-01",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "567-598",
+     "note": "run_simulation headless"
+    },
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "601-622",
+     "note": "I/O only in main"
+    }
+   ],
+   "observation": "Model logic is separate from printing and trace writing; tests and probes run headless.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-02",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Architecture-scope error; the language ports are outside this target's paths.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-03",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Architecture/experiment-scope error; environment pinning is assessed at architecture level. (No interpreter version is recorded with the Axtell results.)",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-SWE-04",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "391-462",
+     "note": "all state on instances"
+    }
+   ],
+   "observation": "Probe axtell_determinism: two models interleaved in one process give the same end state as a model run alone.",
+   "recommendation": "",
+   "probe": "probes/axtell_determinism.py"
+  },
+  {
+   "error_id": "E-SWE-05",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "72",
+     "note": "sys.path.insert(0, repo root) at import"
+    },
+    {
+     "path": "tests/test_axtell_firms.py",
+     "lines": "11",
+     "note": "same in tests"
+    },
+    {
+     "path": "tests/test_axtell_llm.py",
+     "lines": "7",
+     "note": "same"
+    }
+   ],
+   "observation": "The model module inserts the repository root at sys.path[0] on import, so the repo's baseagent always shadows any installed copy; this makes the run match the reviewed tree, but a library module mutating sys.path is a hygiene risk for importers.",
+   "recommendation": "Remove the sys.path insert from models/axtell_firms.py and rely on running from the repo root or an installed package."
+  },
+  {
+   "error_id": "E-LLM-01",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Architecture/experiment-scope; per-call records live in augment/ and experiment harnesses, not this model.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-02",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "374-380",
+     "note": "describe: others_effort, size, own projected welfare, startup"
+    }
+   ],
+   "observation": "Probe axtell_parity rendered 30 prompts with a capturing stub: each lists only the host-enumerated candidates with aggregate others' effort, size, the agent's own projected welfare and a startup flag; no agent's theta appears.",
+   "recommendation": "",
+   "probe": "probes/axtell_parity.py"
+  },
+  {
+   "error_id": "E-LLM-03",
+   "verdict": "pass",
+   "severity": "none",
+   "evidence": [
+    {
+     "path": "models/axtell_firms.py",
+     "lines": "381-382,512-522",
+     "note": "decided_by per activation"
+    },
+    {
+     "path": "tests/test_axtell_llm.py",
+     "lines": "53-71",
+     "note": "tests"
+    }
+   ],
+   "observation": "Decisions are labelled llm/default per activation and tallied; fallback_rate is exposed; assert_llm_ran guards an all-fallback run.",
+   "recommendation": "",
+   "probe": "probes/axtell_parity.py"
+  },
+  {
+   "error_id": "E-LLM-04",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Experiment/architecture-scope error; this target runs only zero-spend stubs and has no run campaign.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-05",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Experiment/architecture-scope error; this target runs only zero-spend stubs and has no run campaign.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-06",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Experiment/architecture-scope error; this target runs only zero-spend stubs and has no run campaign.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-LLM-07",
+   "verdict": "n/a",
+   "severity": "none",
+   "evidence": [],
+   "observation": "Experiment/architecture-scope error; this target runs only zero-spend stubs and has no run campaign.",
+   "recommendation": ""
+  },
+  {
+   "error_id": "E-OUT-09",
+   "verdict": "fail",
+   "severity": "high",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/BASELINE_VALIDATION.md",
+     "lines": "53,56,87-96",
+     "note": "rank-size and size-dispersion slopes by OLS on log-log data, with OLS SE"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/BASELINE_VALIDATION.md",
+     "lines": "133-135,145-146",
+     "note": "'20/20 negative': dispersion 'consistently decreases'"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "30-36",
+     "note": "'consistent with power-law / Zipfian' from count ratios, no estimator"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/01-literature-review.md",
+     "lines": "75-82",
+     "note": "repeats it"
+    }
+   ],
+   "probe": "probes/axtell_scaling_robust.py",
+   "observation": "Two scaling claims rest on estimators unsuited to them. (1) The vendored validation's 'consistently decreases' comes from OLS of log sample-sd on log size over groups as small as 3, which is biased low where groups are sparse; weighted or log-binned fits give 7/20 or 12/20 seeds negative with medians between -0.009 and +0.017, so its sign is not established. (2) The rank-size exponent is an OLS fit to log rank on log size with an SE that treats points as independent, the method Clauset et al. warn against; and baseAgent's docs call the sizes Zipfian from a 'constant ratio' whose cited values (0.38, 0.47, 0.63, 0.68) are not constant, while a constant ratio would indicate a geometric tail. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": "Fit the size tail by maximum likelihood with x_min chosen by KS distance, test goodness of fit by bootstrap, and compare with lognormal and exponential (Clauset et al. 2009). For growth dispersion use weighted or binned fits with seed-level intervals. Remove the 'constant ratio' wording. Whether the article may say 'power law' is the authors' call."
+  },
+  {
+   "error_id": "E-OUT-10",
+   "verdict": "partial",
+   "severity": "medium",
+   "evidence": [
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/BASELINE_VALIDATION.md",
+     "lines": "84-96",
+     "note": "OLS SEs on 67,844 pooled firm-size and 31,559 pooled growth observations"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/schuler-source/docs/BASELINE_VALIDATION.md",
+     "lines": "107-111,118-122",
+     "note": "upstream labels those SEs non-inferential, then uses per-seed metrics"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "48-64",
+     "note": "negative result from one table pooled over firm-periods and 8 seeds"
+    }
+   ],
+   "probe": "probes/axtell_stopping.py",
+   "observation": "Upstream prints OLS standard errors that treat serially dependent firm-period observations as independent, though it labels them descriptive and then uses the seed as the unit. baseAgent's own section 4 draws its conclusion from one table pooled across firm-periods and 8 seeds, with no seed-level interval; pooled counts in the tens of thousands suggest a precision 8 seeds do not have. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": "Drop the pooled OLS SEs from anything carried into the article, or use seed-clustered or block-bootstrap intervals; restate section 4 with per-seed statistics."
+  },
+  {
+   "error_id": "E-OUT-11",
+   "verdict": "partial",
+   "severity": "low",
+   "evidence": [
+    {
+     "path": "Projects/ABMBestPracticesAudit/data/probes/axtell_multimodality.json",
+     "note": "20 seeds x 50 periods: largest firm 21..46 for 18 seeds, then 69 and 72"
+    },
+    {
+     "path": "Projects/SpecificABMModelResearchProjects/AxtellFirmModel/agent-docs/results/axtell-emergent-findings.md",
+     "lines": "15-20",
+     "note": "8-seed means, no per-seed values"
+    }
+   ],
+   "probe": "probes/axtell_multimodality.py",
+   "observation": "Over 20 seeds, n firms, mean effort, free-rider share and singleton share are unimodal and tight (sd 15.9 firms; 0.008; 0.015; 0.02). The largest firm is right-skewed: 18 seeds between 21 and 46, two at 69 and 72, so its mean (36.0) sits above the median (33.5) and an 8-seed mean of it is unstable. A heavy tail in a maximum statistic, not two states. [Assessed by @abm-methodology-expert, catalogue v1.1, 2026-10-12.]",
+   "recommendation": "Report the largest firm's median and range beside or instead of its mean, and per-seed values for every outcome."
+  }
+ ],
+ "probes": [
+  {
+   "id": "axtell_activation",
+   "script": "probes/axtell_activation.py",
+   "output": "data/probes/axtell_activation.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/axtell_activation.py",
+   "summary": "Activation is uniform with replacement (63.3% distinct/period vs 63.2% theory); 10,000 activations with 6,438 moves and 1,993 firm deaths, zero membership/id/effort violations; inherited Model.step() runs a permutation regime that yields ~20% fewer firms."
+  },
+  {
+   "id": "axtell_determinism",
+   "script": "probes/axtell_determinism.py",
+   "output": "data/probes/axtell_determinism.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/axtell_determinism.py",
+   "summary": "Identical full-state hashes across PYTHONHASHSEED 0/12345/unset for two seeds; seeds differ; interleaved in-process runs equal solo runs."
+  },
+  {
+   "id": "axtell_parity",
+   "script": "probes/axtell_parity.py",
+   "output": "data/probes/axtell_parity.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/axtell_parity.py",
+   "summary": "Flags-on, llm False/0, harness on and all-refusing LLM tier are byte-identical to plain; fractional llm_agents (even 0.0001 with zero LLM agents) changes the activation stream and the end state. Prompts carry no theta."
+  },
+  {
+   "id": "axtell_numeric",
+   "script": "probes/axtell_numeric.py",
+   "output": "data/probes/axtell_numeric.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/axtell_numeric.py",
+   "summary": "8.2% exact ties, no near-ties; membership invariant to utility/optimization tolerances; sum==fsum; free-rider share 0.462-0.498 across thresholds 0-0.1."
+  },
+  {
+   "id": "axtell_stopping",
+   "script": "probes/axtell_stopping.py",
+   "output": "data/probes/axtell_stopping.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/axtell_stopping.py",
+   "summary": "Horizon and burn-in sensitivity, and the growth-dispersion slope by the docs' table (sizes 1-10, reproduced exactly) and by an unweighted log-log OLS over groups with n >= 3 (8/8 seeds negative, median -0.20). That OLS is biased low in sparse large-size groups; see axtell_scaling_robust for the robust fits, which give a shallow slope of estimator-dependent sign."
+  },
+  {
+   "id": "axtell_commit_validation",
+   "script": "probes/axtell_commit_validation.py",
+   "output": "data/probes/axtell_commit_validation.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/axtell_commit_validation.py",
+   "summary": "FirmView.commit accepts a non-candidate firm, effort 2.0 and a forged startup reusing an existing id; view._registry is reachable."
+  },
+  {
+   "id": "axtell_scaling_robust",
+   "script": "probes/axtell_scaling_robust.py",
+   "output": "data/probes/axtell_scaling_robust.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/axtell_scaling_robust.py",
+   "summary": "Bias-robust refits of the growth-dispersion slope (weighted, n>=30, log-binned)."
+  },
+  {
+   "id": "axtell_multimodality",
+   "script": "probes/axtell_multimodality.py",
+   "output": "data/probes/axtell_multimodality.json",
+   "command": "python3 Projects/ABMBestPracticesAudit/probes/axtell_multimodality.py",
+   "summary": "Across-seed shape of the reported outcomes, 20 seeds (E-OUT-11)."
+  }
+ ]
+}

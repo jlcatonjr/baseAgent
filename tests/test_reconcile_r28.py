@@ -9,7 +9,7 @@ import pytest
 
 from experiments.harness import reconcile_r28 as R
 
-PROD = pathlib.Path(__file__).resolve().parents[1] / "experiments" / "agenticcapital_production"
+PROD = pathlib.Path(__file__).resolve().parents[1] / "baseagent" / "production"
 
 
 @pytest.fixture

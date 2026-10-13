@@ -1,0 +1,126 @@
+{
+ "schema": "integration-claims/v1",
+ "supportable": [
+  {
+   "claim": "The market is baseAgent's continuous double auction, used unmodified and pinned by hash: tag harness-a12-v5, commit 281a8de, with 41 pinned files from the baseAgent repository (14 framework modules, the uniformity manifest and its policy pin, 15 frozen endpoint snapshots, and the study's 10-file production layer).",
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/identity.py",
+     "lines": "22-31"
+    },
+    {
+     "path": "Projects/AgenticCapital/integration/harness-a12-v5-repin.md",
+     "lines": "4"
+    }
+   ],
+   "components": [
+    "C-07",
+    "C-12"
+   ]
+  },
+  {
+   "claim": "Every trader is a baseAgent agent whose authority to act is a handle on the order book bound to itself and a private random stream; its decisions are computed by the study's driver from its valuation and declared market information.",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "lines": "380-397"
+    }
+   ],
+   "components": [
+    "C-01",
+    "C-02"
+   ]
+  },
+  {
+   "claim": "Every model call is mediated by baseAgent's capability manager through a handle granted for one trader and held by the run's client, and is sent as a sealed request whose settings are frozen per model and checked against a manifest (the check is described from the code; the trace used a scripted model).",
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/decider.py",
+     "lines": "422-427"
+    },
+    {
+     "path": "augment/manager.py",
+     "lines": "255-312"
+    },
+    {
+     "path": "augment/backends/openrouter.py",
+     "lines": "358-365,510-527"
+    }
+   ],
+   "components": [
+    "C-08",
+    "C-10"
+   ]
+  },
+  {
+   "claim": "The trading strategies, the period rules and the event record are the study's own code, built on baseAgent's agents and market; activation order and every random draw come from baseAgent.",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "352-514,674-789"
+    },
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+     "lines": "118-141"
+    }
+   ],
+   "components": [
+    "C-04",
+    "C-05",
+    "C-06"
+   ]
+  }
+ ],
+ "avoid": [
+  {
+   "claim": "\"LLM traders are confined\" or \"sandboxed\".",
+   "why": "No OS, WASM or Goose confinement is used; calls are mediated and sealed, not confined.",
+   "components": [
+    "C-15"
+   ]
+  },
+  {
+   "claim": "\"The LLM is part of each trader's endowment\".",
+   "why": "The handles are granted per trader but held by the run's client in the production layer.",
+   "components": [
+    "C-08"
+   ]
+  },
+  {
+   "claim": "\"Traders can see only what their capabilities grant\".",
+   "why": "What each arm sees is fixed by the specification and tests, but decisions are computed by a driver that reads the market directly.",
+   "components": [
+    "C-19"
+   ]
+  },
+  {
+   "claim": "\"41 framework files are pinned\".",
+   "why": "The 41 include endpoint snapshots, the manifest and the production layer; 14 are framework modules.",
+   "components": [
+    "C-12"
+   ]
+  },
+  {
+   "claim": "\"The experiment runs baseAgent's scheduler and run loop\".",
+   "why": "It uses the scheduler's order; the loop is its own driver.",
+   "components": [
+    "C-05",
+    "C-06"
+   ]
+  },
+  {
+   "claim": "\"The CDA package (`models/cda`) is the experiment's market\".",
+   "why": "The experiment uses `models/zi_traders.py`; `models/cda` is a parallel port of v8.",
+   "components": [
+    "C-16"
+   ]
+  },
+  {
+   "claim": "\"The proofs verify the simulation code\".",
+   "why": "The ties are named citations mirrored by tested checks; nothing links Lean terms to Python mechanically.",
+   "components": [
+    "C-18"
+   ]
+  }
+ ]
+}

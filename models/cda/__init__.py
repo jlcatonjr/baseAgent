@@ -1,9 +1,11 @@
-"""`models.cda` — Kevin Vallier's CDA variant, strategies and a call market as reusable baseAgent models (P4).
+"""Compatibility alias (baseAgent 0.2, plan item T2-8): `models.cda` is `baseagent.markets.cda`.
 
-Modules: `market` (ObservedMarket, ShoutEvent), `capabilities` (ShoutFeed), `strategies` (CDATrader; ZI-C, ZI-U,
-TAKE, ZIP, GD), `institutions` (clear_call), `model` (CDAMarketModel), `information` (the P3
-information hook; a stub until P3 lands). `models/zi_traders.py` is reused by import and never edited.
+The market moved into the package as `baseagent.markets.cda`; import it from there. From a repository checkout,
+`models.cda` and every `models.cda.<module>` still resolve to the packaged modules themselves (the same objects, never a
+second copy; `baseagent/_alias.py`). This alias is not in the wheel. `models/` stays a PEP 420 namespace portion (no
+`models/__init__.py`), so a 0.1 nested clone's `models.zi_traders` still resolves to the clone.
 """
-from models.cda.model import CDAMarketModel  # noqa: F401
+import baseagent.markets.cda  # noqa: F401  (a static import of the packaged module, for import-closure readers)
+from baseagent._alias import alias_package
 
-__all__ = ["CDAMarketModel"]
+alias_package(__name__, "baseagent.markets.cda")

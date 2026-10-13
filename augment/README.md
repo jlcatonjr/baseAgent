@@ -75,6 +75,68 @@ Those layers are gated on **Track G** empirical evidence (running the confinemen
 the live sandbox blocks. This module is the piece that *did not* need them to be real — and the
 honest map of the piece that still does.
 
+## Two patterns AgenticCapital's Experiment 1 uses
+
+Experiment 1 (`Projects/AgenticCapital/experiment1/`) uses this tier in two ways that the sections above do not
+describe. Both are supported patterns. The integration review of 2026-10-12 lists them as gaps G-05 and G-09.
+
+### Model access held by the run's client, not by the trader
+
+- **The framework's default is endowment custody.** `ZIMarketModel._make_trader` grants each LLM trader a
+  `ModelAccess` from the model's `CapabilityManager` and puts it in the trader's `Endowment`, beside its market handle
+  and its random stream (`baseagent/markets/zi_traders.py:385-393`). The trader calls the model itself.
+- **Experiment 1 uses client custody.** Its production layer's `MediatedClient` holds the handles, one `ModelAccess`
+  per trader. It grants each one from the same `CapabilityManager`, on that trader's first decision
+  (`baseagent/production/decider.py:443-455, 466-470` on 0.2; `361-375, 422-427` at v0.1.0). The traders hold no model handle; the decider
+  asks on their behalf.
+- **What stays the same.** Every call still goes through a per-trader `ModelAccess` and the sealed backend, so the
+  attribution of each call to one trader is unchanged.
+- **What changes:**
+  - The run, not the trader, owns the call. That is what the production layer needs: it journals every call before
+    sending it, and on a restart it charges each trader's past calls back to its handle (`restore_usage`).
+  - The per-trader budget is optional, and paid runs set none: the run's call cap, which counts every attempt, is the
+    cost control.
+  - Per-trader caveats and revocation are available on the handles but unused.
+- **When to use which.** Use endowment custody when an agent's own code decides when to ask. Use client custody when
+  the run must account for every call, as a pre-registered experiment with paid calls does.
+- **In the paper,** describe this as "mediated and sealed", with handles held by the run's client.
+- **In 0.2,** endowment custody is available beside client custody (plan item T2-5): `endowment_custody(...)` and
+  `EndowedClient` (`baseagent/production/decider.py:542, 619`) put each trader's handle in its
+  endowment, with journal-before-call kept and a finite per-trader budget required. Experiment 1's 0.2 driver uses it
+  (T3-1).
+
+### The decision protocol's no-substitution mode
+
+- **The default mode substitutes.** `llm_choice`'s contract replaces a failed or unusable answer with a caller-supplied
+  deterministic default (`augment/llm_choice.py:13-16`). In the ZI traders, that default is the ZI-C random price.
+- **Experiment 1 does not substitute.** It uses the protocol's strict parsers (`parse_index`, `_strict_int`) through its
+  own `classify_reply` (`Projects/AgenticCapital/experiment1/sim/ac_sim.py:148-167`). An unusable reply is recorded
+  as a **no-quote**, with one of three reasons: `empty`, `out_of_range` or `unparseable`.
+- **Why.** Substituting the ZI default would mix zero-intelligence behaviour into the LLM treatment and hide how often
+  the model failed. The no-quote outcome and its reason both go into the run's event stream.
+- **Descriptive labels.** `baseagent/production/failure_labels.py` (before 0.2: `experiments/agenticcapital_production/`) adds labels to the unusable replies.
+  It never decides usability: the base reason is always `classify_reply`'s.
+- **Choosing a mode.** A new study that compares LLM agents with a baseline should decide the mode explicitly. Choose
+  substitution when every opportunity must produce a legal action, and no-substitution when the failure rate is part of
+  what is measured.
+- **In 0.2,** the mode is part of `llm_choice` (plan item T2-6): `request_choice(..., on_unusable=NO_QUOTE)` and the
+  public `classify_reply`.
+  `augment/llm_choice.py` is in Experiment 1's pinned set, so its docstring changes only on 0.2.
+
+## The 0.2 public surface of this package (plan item T2-8)
+
+`STABILITY.md` lists the names; each module's docstring is its contract.
+
+- **The decision protocol** is in `augment.__all__`: `request_choice` (with `on_unusable=SUBSTITUTE`, the default, or
+  `NO_QUOTE`), `request_value`, `classify_reply`, the strict parsers and `Choice`.
+- **The sealed-backend recipe**, `augment.sealed`: freeze the profile (`freeze_profile`, `profile_sha256`), build the
+  sealed backend (`sealed_backend`), check the uniformity manifest once (`check_manifest`), assert each session
+  (`assert_session`), then hand the backend to one `CapabilityManager` and grant each LLM agent its `ModelAccess`.
+  `ScriptedBackend` is the test backend (no network, no key). The backends themselves stay not covered.
+- **The gateway client**, `augment.gateway_client`: the client side of the shared gateway's protocol v1
+  (`docs/specs/gateway-client-protocol.md`; a Unix-domain socket, decision D25). It holds a session handle only. The
+  gateway is plan item T4-9.
+
 ## Run
 
 ```bash

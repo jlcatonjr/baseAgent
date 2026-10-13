@@ -1,0 +1,39 @@
+{
+ "PYTHONHASHSEED": null,
+ "blocked_rate_by_quartile": [
+  0.029003783102143757,
+  0.10611620795107034,
+  0.2038404726735598,
+  0.2848353239232718
+ ],
+ "by_list_position_quartile": {
+  "blocked_by_earlier_birth": [
+   46,
+   347,
+   966,
+   1574
+  ],
+  "eligible_with_room": [
+   1586,
+   3270,
+   4739,
+   5526
+  ]
+ },
+ "config": {
+  "kwargs": "n=300, exchange, reproduction, breeds=basic",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "ticks": 60
+ },
+ "errors": [
+  "E-SCH-01",
+  "E-SCH-04"
+ ],
+ "probe": "sugarscape_birth_order",
+ "python": "3.14.6",
+ "target": "model-sugarscape"
+}

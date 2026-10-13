@@ -1,0 +1,318 @@
+{
+ "allow_warnings": [
+  "transitive"
+ ],
+ "clusters": [
+  {
+   "fill": "#fdf8ec",
+   "id": "model",
+   "label": "Model code"
+  },
+  {
+   "fill": "#e9f5e9",
+   "id": "core",
+   "label": "baseAgent core"
+  }
+ ],
+ "edges": [
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "baseagent/agent.py"
+    }
+   ],
+   "from": "agent:Agent",
+   "label": "26,790",
+   "rel": "calls",
+   "to": "capability:Endowment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "86",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "model:Model",
+   "label": "15",
+   "rel": "calls",
+   "to": "scheduler:Scheduler"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "80",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "from": "model:Model",
+   "label": "34",
+   "rel": "calls",
+   "to": "schelling:SchellingModel"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "24",
+     "path": "baseagent/scheduler.py"
+    }
+   ],
+   "from": "scheduler:Scheduler",
+   "label": "10,800",
+   "rel": "calls",
+   "to": "schelling:SchellingAgent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "123",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "schelling:NeighbourCensus",
+   "label": "26,790",
+   "rel": "calls",
+   "to": "space:LocaleView"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "182",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "schelling:SchellingAgent",
+   "label": "1,875",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "163",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "schelling:SchellingAgent",
+   "label": "26,790",
+   "rel": "calls",
+   "to": "schelling:NeighbourCensus"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "374",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "schelling:SchellingModel",
+   "label": "12,240",
+   "rel": "calls",
+   "to": "schelling:SchellingAgent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "361",
+     "path": "models/schelling.py"
+    }
+   ],
+   "from": "schelling:SchellingModel",
+   "label": "220,320",
+   "rel": "calls",
+   "to": "space:Grid"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "93",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "from": "space:LocaleView",
+   "label": "1,050,345",
+   "rel": "calls",
+   "to": "space:Grid"
+  }
+ ],
+ "id": "M-SCH-calls",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "level": "model",
+ "nodes": [
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def cap",
+     "lines": "28-31",
+     "path": "baseagent/agent.py"
+    }
+   ],
+   "id": "agent:Agent",
+   "kind": "class",
+   "label": "agent\nAgent"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def get",
+     "lines": "49-52",
+     "path": "baseagent/capability.py"
+    }
+   ],
+   "id": "capability:Endowment",
+   "kind": "class",
+   "label": "capability\nEndowment"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def _record",
+     "lines": "78-81",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "id": "model:Model",
+   "kind": "class",
+   "label": "model\nModel"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def choice",
+     "lines": "33-36",
+     "path": "baseagent/model.py"
+    }
+   ],
+   "id": "model:RNGStream",
+   "kind": "class",
+   "label": "model\nRNGStream"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def step",
+     "lines": "22-25",
+     "path": "baseagent/scheduler.py"
+    }
+   ],
+   "id": "scheduler:Scheduler",
+   "kind": "class",
+   "label": "scheduler\nScheduler"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def same_other_counts",
+     "lines": "117-120",
+     "path": "models/schelling.py"
+    }
+   ],
+   "id": "schelling:NeighbourCensus",
+   "kind": "class",
+   "label": "schelling\nNeighbourCensus"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def happy",
+     "lines": "158-161",
+     "path": "models/schelling.py"
+    }
+   ],
+   "id": "schelling:SchellingAgent",
+   "kind": "class",
+   "label": "schelling\nSchellingAgent"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "lines": "344",
+     "path": "models/schelling.py"
+    }
+   ],
+   "id": "schelling:SchellingModel",
+   "kind": "class",
+   "label": "schelling\nSchellingModel"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def position_of",
+     "lines": "54-57",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "id": "space:Grid",
+   "kind": "class",
+   "label": "space\nGrid"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def neighbours",
+     "lines": "99-102",
+     "path": "baseagent/space.py"
+    }
+   ],
+   "id": "space:LocaleView",
+   "kind": "class",
+   "label": "space\nLocaleView"
+  }
+ ],
+ "notes": [
+  "Observed in 2 short runs (seeds and horizons in extract/calltrace.py RUNS); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
+  "Calls between methods of the same object are not drawn (684,722 calls; class pairs: Model\u2192SchellingModel, Scheduler\u2192RandomActivation, SchellingAgent\u2192Agent, SchellingModel\u2192Model).",
+  "0 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
+  "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node."
+ ],
+ "provenance": {
+  "findings": [
+   {
+    "kind": "same-object-calls-not-drawn",
+    "pairs": [
+     "Model\u2192SchellingModel",
+     "Scheduler\u2192RandomActivation",
+     "SchellingAgent\u2192Agent",
+     "SchellingModel\u2192Model"
+    ]
+   }
+  ],
+  "generator": "figures/dags/extract/calltrace.py",
+  "inputs": [
+   "baseagent/agent.py",
+   "baseagent/capability.py",
+   "baseagent/model.py",
+   "baseagent/scheduler.py",
+   "baseagent/space.py",
+   "figures/dags/extract/_common.py",
+   "figures/dags/extract/calltrace.py",
+   "figures/dags/extract/calltrace.py",
+   "models/schelling.py"
+  ],
+  "inputs_sha256": "758bec857981cee2194f39c19864c6f7fc373404d804e03572a3d2c24ce921af",
+  "kind": "extracted"
+ },
+ "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
+ "schema": "baseagent-dag/v1",
+ "title": "M-SCH-calls \u00b7 Schelling (models/schelling.py): runtime calls (extracted by profiling)",
+ "trace": {
+  "python": "3.14.6",
+  "runs": [
+   "from models.schelling import SchellingModel\nm=SchellingModel(seed=1)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()",
+   "from models.schelling import SchellingModel\nm=SchellingModel(seed=2)\nTRACE_ON()\nm.run(12)\nTRACE_OFF()"
+  ]
+ }
+}

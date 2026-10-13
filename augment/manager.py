@@ -156,6 +156,12 @@ class ModelAccess(Capability):
         return self._manager.delegate(self._agent_id, child_id, budget=budget,
                                       caveats=caveats, token_id=token_id, sampling=self._sampling)
 
+    def charge(self, calls: int) -> None:
+        """Debit `calls` successful calls already made under this agent's grant, in the manager's own unit (a resumed
+        run's committed calls, restored from its journal: integration plan T2-5). Monotonic, like `attenuate`: it can
+        only shrink this agent's remaining budget (floored at 0), never grow it; an unbudgeted grant is unchanged."""
+        self._manager._charge(self._agent_id, calls)
+
 
 # -- the enforcement site ---------------------------------------------------------------------------
 class CapabilityManager:
@@ -334,3 +340,10 @@ class CapabilityManager:
 
     def remaining_budget(self, agent_id: object) -> int | None:
         return self._budget.get(agent_id)
+
+    def _charge(self, agent_id: object, calls: int) -> None:
+        """The debit behind `ModelAccess.charge`: a non-negative whole number of calls off a budgeted grant."""
+        if not isinstance(calls, int) or isinstance(calls, bool) or calls < 0:
+            raise ValueError(f"a charge is a non-negative whole number of calls (got {calls!r}).")
+        if agent_id in self._budget:
+            self._budget[agent_id] = max(0, self._budget[agent_id] - calls)

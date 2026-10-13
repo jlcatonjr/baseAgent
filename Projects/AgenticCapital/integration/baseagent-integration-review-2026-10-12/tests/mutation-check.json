@@ -1,0 +1,11 @@
+{
+ "date": "2026-10-12",
+ "harness": "tests/report_e2e.mjs",
+ "method": "REPORT_FILE pointed at a deliberately broken copy of the built page; the harness must fail. Copies deleted after the run.",
+ "mutations": [
+  {"id": "droprow", "change": "table row C-20 removed", "caught_by": "one table row per component (19 vs 20); every map box links to an existing row", "caught": true},
+  {"id": "danglinglink", "change": "map link C-07 pointed at #C-99", "caught_by": "every map box links to an existing row; every in-page link resolves", "caught": true},
+  {"id": "lowcontrast", "change": "secondary text lightened to #d8d7d2", "caught_by": "axe-core color-contrast (serious)", "caught": true},
+  {"id": "wide", "change": "a 900px element inserted in <main>", "caught_by": "no horizontal page scroll at 320/375/400px", "caught": true}
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "schema": "integration-depth/v1",
+ "rule": "Each row is rated by the least-native path that runs within its scope; where one component has a native path and an adapted one, it is split into two rows (C-07 and C-20; C-01 and C-19). Code written for the experiment but hosted in baseAgent's repository is shown separately, not counted as baseAgent.",
+ "levels": [
+  {
+   "level": 3,
+   "id": "native",
+   "label": "Native",
+   "meaning": "baseAgent code runs, reached through its own API in the place the design intends."
+  },
+  {
+   "level": 2,
+   "id": "adapted",
+   "label": "Adapted",
+   "meaning": "baseAgent code runs, but is reached by a workaround (a rebuilt constructor, a swapped class, private state, a direct write) or held somewhere other than where the design puts it."
+  },
+  {
+   "level": 1,
+   "id": "parallel",
+   "label": "Parallel",
+   "meaning": "baseAgent offers this, but the experiment does it with its own code."
+  },
+  {
+   "level": 0,
+   "id": "unused",
+   "label": "Not used",
+   "meaning": "baseAgent offers this; the experiment neither uses it nor needs an equivalent."
+  },
+  {
+   "level": -1,
+   "id": "hosted",
+   "label": "Hosted",
+   "meaning": "Experiment code that lives in baseAgent's repository (Kevin Vallier's production layer); not counted as baseAgent."
+  }
+ ]
+}

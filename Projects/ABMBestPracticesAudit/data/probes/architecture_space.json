@@ -1,0 +1,130 @@
+{
+ "teleport_far_in_grid": {
+  "refused": false,
+  "pos_after": [
+   7,
+   7
+  ]
+ },
+ "off_grid_torus": {
+  "refused": false,
+  "pos_after": [
+   99,
+   -5
+  ],
+  "here": [
+   99,
+   -5
+  ],
+  "neighbour_cells_from_offgrid": [
+   [
+    8,
+    4
+   ],
+   [
+    8,
+    5
+   ],
+   [
+    8,
+    6
+   ]
+  ]
+ },
+ "off_grid_bounded": {
+  "refused": false,
+  "pos_after": [
+   -3,
+   50
+  ],
+  "neighbour_cells_from_offgrid": []
+ },
+ "garbage_cell": {
+  "refused": false,
+  "pos_after": "nowhere"
+ },
+ "occupant_far": {
+  "refused": true,
+  "error": "ValueError(\"cell outside this locale's reach\")"
+ },
+ "reference_leakage": {
+  "neighbour_is_agent_object": true,
+  "neighbour_aid": "b",
+  "reached_other_secret": "B-only-cap",
+  "moved_other_agent_to": [
+   5,
+   5
+  ],
+  "overwrote_other_endowment": true,
+  "locale_exposes_grid_via__grid": "Grid"
+ },
+ "stale_after_model_removal": {
+  "grid_still_holds_occupant": true,
+  "pos_entries": 1
+ },
+ "id_reuse_stale_position": {
+  "trials": 200,
+  "id_reused": 0,
+  "stale_position_served": 0
+ },
+ "grid_remove_clean": {
+  "occupant_cleared": true,
+  "pos_cleared": true
+ },
+ "torus_alias_double_occupancy": {
+  "p_at": [
+   0,
+   0
+  ],
+  "q_at": [
+   10,
+   0
+  ],
+  "occupied_keys": [
+   "(0, 0)",
+   "(10, 0)"
+  ],
+  "both_in_logical_cell_0_0": true
+ },
+ "place_off_grid_refused": false,
+ "small_torus_neighbourhood": {
+  "r1_cells": [
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    1,
+    1
+   ]
+  ],
+  "r1_duplicates": 5,
+  "r2_contains_self": true,
+  "r2_len": 24,
+  "r2_unique": 4
+ }
+}

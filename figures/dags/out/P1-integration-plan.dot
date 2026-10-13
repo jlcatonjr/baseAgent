@@ -1,0 +1,156 @@
+digraph "P1-integration-plan" {
+  graph [rankdir=LR labelloc=t labeljust=l fontname=Helvetica fontsize=16 nodesep=0.35 ranksep=0.9 pad=0.3 label="P1 · The integration plan as a dependency graph (from items.json)\nIn what order can the work be done? Arrow = must be done first. Tiers run left to right; dashed boxes are 0.2\nwork, solid boxes [0.1] work." newrank=true compound=true];
+  node [fontname=Helvetica fontsize=11 margin="0.14,0.06"];
+  edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
+  subgraph "cluster_t0" { label="Tier 0 · Versioning and safety net" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "T0-1" [label="T0-1 · Freeze the code behind Experiment 1's record as version 0.1\n[0.1] effort S, risk low\n(needs a decision)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T0-2" [label="T0-2 · Open version 0.2 for development\n[0.2] effort S, risk low" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T0-3" [label="T0-3 · Build the replay oracle\n[0.1] effort L, risk medium\n(needs a decision)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T0-4" [label="T0-4 · Run the tests and the DAG checks in CI\n[0.1] effort S, risk low\n(needs a decision)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T0-5" [label="T0-5 · Make the integration graph a regression check\n[0.1] effort S, risk low" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+  }
+  subgraph "cluster_t1" { label="Tier 1 · Specifications, reviews and additions that touch no pinned file" style="rounded,filled" fillcolor="#eef4fc" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "T1-1" [label="T1-1 · Name baseAgent in the paper\n[0.1] effort S, risk low\n(needs a decision)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T1-2" [label="T1-2 · Document the patterns Experiment 1 uses\n[0.1] effort S, risk low" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T1-3" [label="T1-3 · Export saved event streams to baseagent-trace/v1\n[0.1] effort M, risk low" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T1-4" [label="T1-4 · Add baseAgent's check runners to the preflight\n[0.1] effort S, risk low\n(needs a decision)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T1-5" [label="T1-5 · Write the tutorial and glossary\n[0.2] effort M, risk low" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T1-6" [label="T1-6 · Write the v15 specification\n[0.1] effort L, risk medium\n(needs a decision)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T1-7" [label="T1-7 · Specify the shared generator, with test vectors\n[0.1] effort M, risk low" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T1-8" [label="T1-8 · Security review of the shared gateway\n[0.1] effort S, risk medium\n(needs a decision)" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T1-9" [label="T1-9 · Write the new API request\n[0.1] effort S, risk low" shape=box style="rounded,filled" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+  }
+  subgraph "cluster_t2" { label="Tier 2 · baseAgent 0.2: one v15 market" style="rounded,filled" fillcolor="#fdf8ec" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "T2-1" [label="T2-1 · models/cda: the v15 period rules\n[0.2] effort M, risk medium\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-2" [label="T2-2 · models/cda: the v15 strategies\n[0.2] effort L, risk medium\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-3" [label="T2-3 · models/cda: the canonical event stream\n[0.2] effort M, risk low" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-4" [label="T2-4 · Information views for Experiment 1's tiers\n[0.2] effort M, risk medium\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-5" [label="T2-5 · Model access through the endowment\n[0.2] effort M, risk medium\n(touches pinned files; needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-6" [label="T2-6 · The no-substitution mode in the decision protocol\n[0.2] effort S, risk low\n(touches pinned files; needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-7" [label="T2-7 · Remove the framework's dependency on a model\n[0.2] effort S, risk low\n(touches pinned files; needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-8" [label="T2-8 · Promote the API\n[0.2] effort M, risk medium" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-9" [label="T2-9 · Migration guide and deprecations\n[0.2] effort S, risk low" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T2-10" [label="T2-10 · models/cda reproduces Experiment 1's control record\n[0.2] effort M, risk high\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+  }
+  subgraph "cluster_t3" { label="Tier 3 · Experiment 1 on 0.2 and the 0.2.0 release" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "T3-1" [label="T3-1 · Experiment 1's driver on models/cda\n[0.2] effort L, risk high\n(touches pinned files; needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T3-2" [label="T3-2 · Install baseAgent instead of a nested clone\n[0.2] effort M, risk medium\n(touches pinned files; needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T3-3" [label="T3-3 · Release 0.2.0\n[0.2] effort S, risk low\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+  }
+  subgraph "cluster_t4" { label="Tier 4 · Cross-port conformance" style="rounded,filled" fillcolor="#efeafa" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "T4-1" [label="T4-1 · The shared generator in every port and the Wasm component\n[0.2] effort M, risk medium" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T4-2" [label="T4-2 · The v15 market as one Wasm component\n[0.2] effort L, risk medium" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T4-3" [label="T4-3 · The v15 market natively in C\n[0.2] effort L, risk medium" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T4-4" [label="T4-4 · The v15 market natively in C++\n[0.2] effort L, risk medium" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T4-5" [label="T4-5 · The v15 market natively in Rust\n[0.2] effort L, risk medium" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T4-6" [label="T4-6 · The v15 market natively in Julia\n[0.2] effort L, risk medium" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T4-7" [label="T4-7 · The v15 market natively in Endo.js / SES\n[0.2] effort L, risk medium" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T4-8" [label="T4-8 · Cross-port conformance in CI\n[0.2] effort M, risk medium\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T4-9" [label="T4-9 · The shared gateway and the ports' LLM clients\n[0.2] effort L, risk high\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+  }
+  subgraph "cluster_t5" { label="Tier 5 · The final runs, and after" style="rounded,filled" fillcolor="#fbe3e3" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
+    "T5-1" [label="T5-1 · Re-pin Experiment 1 on 0.2.0 and run the final experiments\n[0.2] effort S, risk high\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T5-2" [label="T5-2 · Add the LLM-arm records to conformance after release\n[0.2] effort M, risk low\n(needs a decision)" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T5-3" [label="T5-3 · The companion report on cross-port reproduction\n[0.2] effort M, risk low" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T5-4" [label="T5-4 · Future studies pin 0.2\n[0.2] effort S, risk low" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+    "T5-5" [label="T5-5 · Confinement where agents gain tools\n[0.2] effort L, risk high" shape=box style="rounded,dashed" fillcolor="#ffffff" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json:"];
+  }
+  "__L0" [shape=point style=invis width=0];
+  { rank=same; "__L0"; "T0-1"; "T0-2"; "T0-3"; "T0-4"; "T0-5"; }
+  "__L1" [shape=point style=invis width=0];
+  { rank=same; "__L1"; "T1-1"; "T1-2"; "T1-3"; "T1-4"; "T1-5"; "T1-6"; "T1-7"; "T1-8"; "T1-9"; }
+  "__L2" [shape=point style=invis width=0];
+  { rank=same; "__L2"; "T2-1"; "T2-2"; "T2-3"; "T2-4"; "T2-5"; "T2-6"; "T2-7"; "T2-8"; "T2-9"; "T2-10"; }
+  "__L3" [shape=point style=invis width=0];
+  { rank=same; "__L3"; "T3-1"; "T3-2"; "T3-3"; }
+  "__L4" [shape=point style=invis width=0];
+  { rank=same; "__L4"; "T4-1"; "T4-2"; "T4-3"; "T4-4"; "T4-5"; "T4-6"; "T4-7"; "T4-8"; "T4-9"; }
+  "__L5" [shape=point style=invis width=0];
+  { rank=same; "__L5"; "T5-1"; "T5-2"; "T5-3"; "T5-4"; "T5-5"; }
+  "__L0" -> "__L1" [style=invis weight=50];
+  "__L1" -> "__L2" [style=invis weight=50];
+  "__L2" -> "__L3" [style=invis weight=50];
+  "__L3" -> "__L4" [style=invis weight=50];
+  "__L4" -> "__L5" [style=invis weight=50];
+  "T0-1" -> "T0-2" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-1" -> "T0-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-1" -> "T0-4" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-4" -> "T0-5" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-1" -> "T1-2" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-1" -> "T1-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-1" -> "T1-4" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-2" -> "T1-5" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-1" -> "T1-6" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-7" -> "T1-6" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-1" -> "T1-7" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-6" -> "T2-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-2" -> "T2-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-6" -> "T2-2" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-2" -> "T2-2" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-1" -> "T2-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-1" -> "T2-4" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-2" -> "T2-5" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-1" -> "T2-5" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-2" -> "T2-6" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-2" -> "T2-6" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-2" -> "T2-7" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-9" -> "T2-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-6" -> "T2-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-8" -> "T2-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-1" -> "T2-9" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-4" -> "T2-9" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-5" -> "T2-9" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-1" -> "T2-10" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-2" -> "T2-10" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-3" -> "T2-10" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-3" -> "T2-10" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-10" -> "T3-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-4" -> "T3-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-5" -> "T3-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-6" -> "T3-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-5" -> "T3-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T3-1" -> "T3-2" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-8" -> "T3-2" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-7" -> "T3-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-8" -> "T3-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-9" -> "T3-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T3-1" -> "T3-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T3-2" -> "T3-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-4" -> "T3-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-1" -> "T3-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-5" -> "T3-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-7" -> "T4-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-10" -> "T4-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-4" -> "T4-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T3-1" -> "T4-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-1" -> "T4-2" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-1" -> "T4-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-1" -> "T4-4" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-1" -> "T4-5" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-1" -> "T4-6" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-1" -> "T4-7" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-2" -> "T4-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-3" -> "T4-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-4" -> "T4-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-5" -> "T4-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-6" -> "T4-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-7" -> "T4-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T0-4" -> "T4-8" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T1-8" -> "T4-9" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T2-5" -> "T4-9" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T3-1" -> "T5-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T3-2" -> "T5-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T3-3" -> "T5-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-8" -> "T5-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-9" -> "T5-1" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T5-1" -> "T5-2" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-8" -> "T5-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T5-2" -> "T5-3" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T3-3" -> "T5-4" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T5-4" -> "T5-5" [style=solid color="#0b0b0b" arrowhead=normal];
+  "T4-2" -> "T5-5" [style=solid color="#0b0b0b" arrowhead=normal];
+  subgraph cluster_legend { label="" style=invis;
+    legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#0b0b0b'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>then</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>planned (box)</TD></TR><TR><TD BGCOLOR='#ffffff' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>work (box)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Items marked [0.1] touch no pinned file and may land on the frozen 0.1 line; [0.2] items<BR ALIGN='LEFT'/>change baseAgent 0.2 only.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Experiment 1's 0.1 record (pilot, screens, controls) stays on v0.1.0; its final runs move<BR ALIGN='LEFT'/>to 0.2.0 (T5-1) once Tiers 0 to 4 are done (D21).</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: P1-integration-plan.json</FONT></TD></TR></TABLE>>];
+  }
+  { rank=sink; legend; }
+}

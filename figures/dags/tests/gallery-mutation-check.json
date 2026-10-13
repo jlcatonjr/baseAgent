@@ -1,0 +1,2 @@
+{"date": "2026-10-12", "harness": "tests/gallery_e2e.mjs", "method": "GALLERY_FILE pointed at a broken copy of out/index.html; copies deleted after the run",
+ "mutations": ["dropsubtab: one graph tab removed", "brokenimg: one graph's SVG path broken", "nokeys: the End key handler removed", "lowcontrast: secondary text lightened"]}

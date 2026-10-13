@@ -2,10 +2,12 @@
 
 **The repository is private; this package is never published.** `pyproject.toml` carries the trove classifier
 `Private :: Do Not Upload`, which makes PyPI reject an upload. Install it from a checkout (`pip install -e .`).
+Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built from a commit and pinned by its SHA-256
+(`docs/operator/install-0.2.md`, plan item T3-2).
 
 ## Version policy
 
-baseAgent is at **0.x** (currently `0.1.0`, single source `baseagent/_version.py`). Anything may change in a minor
+baseAgent is at **0.x** (currently `0.2.0`, single source `baseagent/_version.py`; `0.1` is maintained on `release/0.1`). Anything may change in a minor
 release, and every change to the public surface below gets a `CHANGELOG.md` entry. There is no further SemVer
 commitment.
 
@@ -20,28 +22,81 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   `ModelBackend`, `assert_tier_ran`, `fallback_share`, `outcome_shift`, `exceeds_noise`, `two_control`,
   `mechanism_report`, `MechanismReport`, `Caveat`, `CaveatSet`, `Decision`, `NO_CAVEATS`, `PINNED_VOCABULARY`,
   `max_prompt_len`, `prompt_prefix`, `deny_substring`, `expires_after_tick`, `max_calls`.
+- **The decision protocol** (0.2), in `augment.__all__` and in `augment.llm_choice`: `llm_choice`, `Choice`,
+  `request_choice`, `request_value`, `classify_reply`, `parse_index`, `parse_int_in_range`, `encode_choices`,
+  `tally_decisions`, `SUBSTITUTE`, `NO_QUOTE`. Two modes of `request_choice`: `on_unusable=SUBSTITUTE` (the default)
+  substitutes the caller's `default()` for an unusable reply (`decided_by` "default"); `on_unusable=NO_QUOTE`
+  substitutes nothing (`value` None, `decided_by` "none", `reason` from `classify_reply`: "empty", "out_of_range" or
+  "unparseable", or the mediated error kind, or "exception"). `augment/llm_choice.py`'s docstring is the contract.
+- **The sealed-backend recipe** (0.2), `augment.sealed.__all__`: `freeze_profile`, `profile_sha256`,
+  `sealed_backend`, `check_manifest`, `assert_session`, `ScriptedBackend` (the test backend: no network, no key),
+  `SealedBackendRefused`, `ProfileMismatch`, `UniformityError`, `KINDS`. Only these entry points are public; what the
+  backends they return do inside (`augment.backends.*`) stays not covered.
+- **The gateway client protocol v1** (0.2): `docs/specs/gateway-client-protocol.md`, and `augment.gateway_client.__all__`:
+  `GatewayClient`, `GatewayProtocolError`, `validate_request`, `encode_request`, `encode_reply`, `decode_reply`,
+  `prompt_sha256`, `PROTOCOL`, `REQUEST_KEYS`, `ERROR_KINDS`, `MAX_REQUEST_BYTES`, `MAX_REPLY_BYTES`. The gateway
+  itself (plan item T4-9) does not exist yet.
+- **The double-auction market** (0.2), `baseagent.markets`:
+  - `baseagent.markets.zi_traders`: `Market`, `MarketHandle`, `ZITrader`, `LLMTrader`, `ZIMarketModel`,
+    `competitive_equilibrium`.
+  - `baseagent.markets.cda`: `CDAMarketModel` (also `baseagent.markets.cda.model.CDAMarketModel`; its docstring lists
+    every parameter); `baseagent.markets.cda.strategies`: `STRATEGY_NAMES` (ZI-C, ZI-U, TAKE, ZIP, GD), `CDATrader`,
+    `make_strategy`, `ZIP_PUBLISHED`; `baseagent.markets.cda.institutions`: `INSTITUTIONS`, `clear_call`,
+    `CallResult`; `baseagent.markets.cda.market`: `ObservedMarket`, `ShoutEvent`; `baseagent.markets.cda.capabilities`:
+    `ShoutFeed`; `baseagent.markets.cda.information`: `mint`, `mint_exp1`, `render_information`,
+    `TREATMENT_STRINGS`, `EXP1_TREATMENTS`, `ALL_TREATMENTS`, `InformedLLMTrader`;
+    `baseagent.markets.cda.exp1_prompt`: `render_prompt`, `prompt_inputs`, `renderer`, `PROMPTS_SHA256` (its default
+    renderer path is Experiment 1's `prompts.py` in a repository checkout; installed, pass `path` to `renderer` or
+    `render_prompt`);
+    `baseagent.markets.cda.v15`: `run`, `canonical_sha`, `recorded_sha`, `resolve_arm`, `WORLDS`, `ARMS`, documented
+    against `docs/specs/cda-v15.spec.md`. What the v15 specification leaves open is not promised here.
+- **Experiment 1's production layer** (0.2), `baseagent.production`: `bind`, `science`, `call_record`,
+  `item_set_hash`, `science_module`; `baseagent.production.decider`: `Decider`, `make`, `MediatedClient`,
+  `EndowedClient`, `endowment_custody`, `RecordedClient`, `InfrastructureInterrupt`, `CustodyError`,
+  `check_trader_budget`; `baseagent.production.journal`: `Journal`, `resume_from_journal`, `finalize_journal`,
+  `scan_journal`, `read_journal`; `baseagent.production.identity`: `compose`, `require_verified_harness`,
+  `HARNESS_FILES`, `HARNESS_DIRS`, `PRODUCTION_DIR`; `baseagent.production.conformance`: `verdict`, `assert_session`,
+  `GateError`; `baseagent.production.calllog`: `CallLog`. The identity check refuses a production layer loaded from
+  anywhere but the pinned checkout (`identity.compose`), so Experiment 1's 0.1 paid runs still need a checkout. The 0.2
+  driver's identity (`identity.compose_v02`, not a public name) also accepts a non-editable installed distribution
+  pinned to a commit, with the same keys and values as a checkout at that commit (T3-2). Paid runs on it stay refused
+  until T5-1 declares the 0.2.0 commit and the wheel's SHA-256, which is then checked against the installation's
+  `direct_url.json` (`archive_info.hashes`).
 - The JSON Schemas shipped in `baseagent/schemas/` (Draft 2020-12): `trace.schema.json`
   (`baseagent-trace/v1`), `check-report.schema.json` (`baseagent-check-report/v1`) and
   `llm-uniformity-manifest.schema.json` (`baseagent.llm-uniformity/v1`).
 - The trace format `baseagent-trace/v1` (`viz/trace-schema.md`; the Python emitter `baseagent/trace.py`).
 - `baseagent.errors`: `BaseAgentError`, `SchemaError`, `CheckInputError` (each docstring says whether it is fatal).
+- `baseagent.mutation.mutate_boolean` (since 0.2; re-exported by `models.sugarscape_genetics`).
 
 ### Exceptions that stay where they are
 
 These predate v0.1, live in their own (some pinned) modules, and are **not** re-parented under `BaseAgentError`:
 `baseagent.CapabilityError`; `augment.caveat.CaveatDenied` (internal; turned into an `AskError` value, never seen
-by an agent); in `augment.backends.*` (not covered, below): `ProfileMismatch`, `BackendError`, `UniformityError`,
-`GooseBackendError`, `NotConfigured`. `augment.AskError` is a value (the WIT `ask-error` variant), not an exception.
+by an agent); in `augment.backends.*` (not covered, below): `BackendError`, `GooseBackendError`, `NotConfigured`,
+and `ProfileMismatch` and `UniformityError`, which since 0.2 are also public under their `augment.sealed` names
+(`augment.sealed.ProfileMismatch`, `augment.sealed.UniformityError`; the same classes). `augment.AskError` is a value (the WIT `ask-error` variant), not an exception.
 
 ## Not covered
 
 - The `python -m baseagent.checks.*` runners: outside SemVer, like agentteams' `python -m` runners. Their JSON
   output follows `check-report.schema.json`, but flags, finding codes and details may change in any release.
 - `augment.backends.*` (the backends, the uniformity checks, the snapshots' layout).
-- `augmented_goose_backend`.
+- `augmented_goose_backend`: exported in `augment.__all__` for convenience, but excluded from the public surface
+  above (the one exception named there).
 - `serve/`, `experiments/` and `models/`: not packaged; used from the checkout. `models/` deliberately has no
   `__init__.py` (a collaborator imports `models.zi_traders` from a nested harness clone as a PEP 420 namespace
-  portion; a regular `models` package on `sys.path` would shadow it).
+  portion; a regular `models` package on `sys.path` would shadow it). For the same reason the market is packaged as
+  `baseagent.markets`, never as a top-level `models` package (`tests/test_api_02.py` guards both).
+- The pre-0.2 checkout paths `models.zi_traders`, `models.cda.*` and `experiments.agenticcapital_production.*`: kept as
+  aliases of the packaged modules (the same objects; `baseagent/_alias.py`) for existing code, not in the wheel, and
+  may be removed in a later minor release. `baseagent._alias` is internal.
+- **Never mix 0.1 and 0.2 `models` in one process.** A 0.1 run (Experiment 1's 0.1 driver, which puts its nested
+  clone of `models.*` first on `sys.path`) must not share a process with imports through the 0.2 shims
+  (`models.cda`, `models.zi_traders` or `experiments.agenticcapital_production` from a 0.2 checkout). `models` is one
+  namespace package per process: whichever portion supplies a submodule first wins, so mixing could give the 0.1
+  driver a 0.2 module or the reverse. Run each in its own process (`tests/test_api_02.py` checks that the clone wins
+  when it is first on the path).
 - LLM-augmented paths (live model calls, Goose, the OpenRouter backends).
 
 ## Check runners: exit codes
@@ -76,4 +131,6 @@ no runner opens a network connection or starts a subprocess; `drift --live` make
 In Python, POLA here is **discipline plus trust, not a runtime boundary** (`augment/README.md`, "Honest
 ceiling"): an agent reaches only its endowment by construction of the object graph, but Python cannot stop code
 that chooses to reach around it. The runtime boundary for the augmented tier is the operator's OS/WASM confinement
-layer. Nothing in v0.1 returns a backend or widens a grant.
+layer. Nothing in 0.1 or 0.2.0 hands a backend to an agent or widens a grant. The one 0.2 constructor of a
+backend, `augment.sealed.sealed_backend`, builds it for its caller (the authority root), who gives it to one
+`CapabilityManager`; the gateway client holds only a session handle.

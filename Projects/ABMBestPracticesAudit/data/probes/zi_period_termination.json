@@ -1,0 +1,80 @@
+{
+ "probe": "zi_period_termination",
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "periods": 25,
+ "quiescence": 8,
+ "default_cap_200": {
+  "periods": 500,
+  "periods_hitting_cap": 500,
+  "periods_quiescence_break": 0,
+  "periods_book_nonempty_at_end": 500,
+  "last_trade_tick_mean": 29.502,
+  "last_trade_tick_max": 195,
+  "trades_per_period_mean": 11.13
+ },
+ "efficiency_by_max_ticks": {
+  "5": {
+   "efficiency_mean": 0.8561,
+   "efficiency_sd": 0.0144,
+   "efficiency_min": 0.834,
+   "efficiency_max": 0.8792
+  },
+  "10": {
+   "efficiency_mean": 0.9398,
+   "efficiency_sd": 0.0052,
+   "efficiency_min": 0.9291,
+   "efficiency_max": 0.9485
+  },
+  "20": {
+   "efficiency_mean": 0.9599,
+   "efficiency_sd": 0.0062,
+   "efficiency_min": 0.9448,
+   "efficiency_max": 0.9696
+  },
+  "50": {
+   "efficiency_mean": 0.9614,
+   "efficiency_sd": 0.0071,
+   "efficiency_min": 0.9468,
+   "efficiency_max": 0.9732
+  },
+  "100": {
+   "efficiency_mean": 0.9616,
+   "efficiency_sd": 0.0074,
+   "efficiency_min": 0.9484,
+   "efficiency_max": 0.9744
+  },
+  "200": {
+   "efficiency_mean": 0.9613,
+   "efficiency_sd": 0.0069,
+   "efficiency_min": 0.9424,
+   "efficiency_max": 0.9684
+  },
+  "400": {
+   "efficiency_mean": 0.9605,
+   "efficiency_sd": 0.0065,
+   "efficiency_min": 0.9488,
+   "efficiency_max": 0.9712
+  }
+ }
+}

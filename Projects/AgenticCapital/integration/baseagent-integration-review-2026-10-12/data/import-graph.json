@@ -1,0 +1,3360 @@
+{
+ "schema": "integration-import-graph/v1",
+ "date": "2026-10-12",
+ "root_commit_note": "working tree at main 8dabd90",
+ "scope": {
+  "experiment1/sim": [
+   "Projects/AgenticCapital/experiment1/sim/*.py"
+  ],
+  "experiment1/analysis": [
+   "Projects/AgenticCapital/experiment1/analysis/*.py"
+  ],
+  "experiment1/spec": [
+   "Projects/AgenticCapital/experiment1/spec/*.py"
+  ],
+  "production layer": [
+   "experiments/agenticcapital_production/*.py"
+  ],
+  "harness": [
+   "experiments/harness/*.py"
+  ],
+  "models/cda": [
+   "models/cda/*.py"
+  ],
+  "models/zi_traders": [
+   "models/zi_traders.py"
+  ]
+ },
+ "files": [
+  {
+   "file": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "component": "experiment1/sim",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "models.zi_traders",
+     "names": [],
+     "line": 57,
+     "toplevel": true,
+     "layer": "models: ZI market"
+    },
+    {
+     "module": "augment.llm_choice",
+     "names": [],
+     "line": 58,
+     "toplevel": true,
+     "layer": "augment: LLM decision protocol"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [],
+     "line": 60,
+     "toplevel": true,
+     "layer": "production layer"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "identity",
+      "decider"
+     ],
+     "line": 61,
+     "toplevel": true,
+     "layer": "production layer"
+    }
+   ]
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+   "component": "experiment1/sim",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [],
+     "line": 34,
+     "toplevel": true,
+     "layer": "production layer"
+    }
+   ]
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/sim/make_golden.py",
+   "component": "experiment1/sim",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/sim/prompts.py",
+   "component": "experiment1/sim",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+   "component": "experiment1/sim",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/sim/screen.py",
+   "component": "experiment1/sim",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [],
+     "line": 23,
+     "toplevel": true,
+     "layer": "production layer"
+    }
+   ]
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+   "component": "experiment1/sim",
+   "kind": "test",
+   "baseagent_imports": [
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "journal",
+      "decider",
+      "identity"
+     ],
+     "line": 18,
+     "toplevel": true,
+     "layer": "production layer"
+    },
+    {
+     "module": "models.zi_traders",
+     "names": [],
+     "line": 121,
+     "toplevel": false,
+     "layer": "models: ZI market"
+    },
+    {
+     "module": "augment.llm_choice",
+     "names": [],
+     "line": 362,
+     "toplevel": false,
+     "layer": "augment: LLM decision protocol"
+    },
+    {
+     "module": "augment.manager",
+     "names": [],
+     "line": 475,
+     "toplevel": false,
+     "layer": "augment: capability manager"
+    }
+   ]
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "component": "experiment1/sim",
+   "kind": "test",
+   "baseagent_imports": [
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "journal",
+      "decider",
+      "identity"
+     ],
+     "line": 13,
+     "toplevel": true,
+     "layer": "production layer"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "calllog",
+      "llm_runner"
+     ],
+     "line": 16,
+     "toplevel": true,
+     "layer": "production layer"
+    },
+    {
+     "module": "augment.backends.reply",
+     "names": [
+      "Reply"
+     ],
+     "line": 18,
+     "toplevel": true,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 1075,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 1146,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "service"
+     ],
+     "line": 1189,
+     "toplevel": false,
+     "layer": "production layer"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 1344,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 1488,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "service"
+     ],
+     "line": 1513,
+     "toplevel": false,
+     "layer": "production layer"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "conformance"
+     ],
+     "line": 1560,
+     "toplevel": false,
+     "layer": "production layer"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "uniformity"
+     ],
+     "line": 1623,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "conformance"
+     ],
+     "line": 1624,
+     "toplevel": false,
+     "layer": "production layer"
+    },
+    {
+     "module": "models.zi_traders",
+     "names": [],
+     "line": 1883,
+     "toplevel": false,
+     "layer": "models: ZI market"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 1951,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 2003,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 2114,
+     "toplevel": false,
+     "layer": "augment: backends"
+    }
+   ]
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/analysis.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "service"
+     ],
+     "line": 49,
+     "toplevel": true,
+     "layer": "production layer"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "plans"
+     ],
+     "line": 51,
+     "toplevel": true,
+     "layer": "production layer"
+    }
+   ]
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/bootstrap_calibration.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/calibration.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/collapse_illustration.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/dryrun.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/planner.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/production_check.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/simengine.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
+   "component": "experiment1/analysis",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/analysis/test_analysis.py",
+   "component": "experiment1/analysis",
+   "kind": "test",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_parts_bcd.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v2_4.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v2_7.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v2_8.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v2_9.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v3_0.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v3_1.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v3_2.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v3_3.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v3_4.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "Projects/AgenticCapital/experiment1/spec/build_v3_5.py",
+   "component": "experiment1/spec",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/agenticcapital_production/__init__.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/agenticcapital_production/calllog.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/agenticcapital_production/conformance.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment.backends",
+     "names": [
+      "uniformity"
+     ],
+     "line": 29,
+     "toplevel": true,
+     "layer": "augment: backends"
+    }
+   ]
+  },
+  {
+   "file": "experiments/agenticcapital_production/decider.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment.manager",
+     "names": [
+      "CapabilityManager"
+     ],
+     "line": 373,
+     "toplevel": false,
+     "layer": "augment: capability manager"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "uniformity_manifest"
+     ],
+     "line": 261,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 388,
+     "toplevel": false,
+     "layer": "augment: backends"
+    }
+   ]
+  },
+  {
+   "file": "experiments/agenticcapital_production/failure_labels.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment",
+     "names": [
+      "llm_choice"
+     ],
+     "line": 46,
+     "toplevel": true,
+     "layer": "augment: other"
+    }
+   ]
+  },
+  {
+   "file": "experiments/agenticcapital_production/identity.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/agenticcapital_production/journal.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/agenticcapital_production/llm_runner.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment.backends",
+     "names": [
+      "uniformity"
+     ],
+     "line": 68,
+     "toplevel": true,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 1377,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 2080,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 2212,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 2263,
+     "toplevel": false,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 489,
+     "toplevel": false,
+     "layer": "augment: backends"
+    }
+   ]
+  },
+  {
+   "file": "experiments/agenticcapital_production/plans.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/agenticcapital_production/service.py",
+   "component": "production layer",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/__init__.py",
+   "component": "harness",
+   "kind": "init",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/_live_spend.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/a12_compat_check.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/a12_compat_driver.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "journal",
+      "decider",
+      "llm_runner"
+     ],
+     "line": 17,
+     "toplevel": true,
+     "layer": "production layer"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 18,
+     "toplevel": true,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment",
+     "names": [
+      "manager"
+     ],
+     "line": 19,
+     "toplevel": true,
+     "layer": "augment: other"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/a12_live_preflight.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 56,
+     "toplevel": true,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.manager",
+     "names": [
+      "CapabilityManager"
+     ],
+     "line": 57,
+     "toplevel": true,
+     "layer": "augment: capability manager"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/boundary.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/cda_parity_check.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/check_snapshot_drift.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment.backends.openrouter",
+     "names": [
+      "SNAPSHOT_DIR",
+      "ProfileMismatch",
+      "load_snapshot",
+      "snapshot_data"
+     ],
+     "line": 45,
+     "toplevel": true,
+     "layer": "augment: backends"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/k10_haiku_t0_check.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/k11_gemma_preflight.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/k11_gemma_preflight_retry.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/k2_preflight.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 61,
+     "toplevel": true,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "uniformity"
+     ],
+     "line": 62,
+     "toplevel": true,
+     "layer": "augment: backends"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/manifest_preflight.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment.backends",
+     "names": [
+      "openrouter"
+     ],
+     "line": 147,
+     "toplevel": true,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends",
+     "names": [
+      "uniformity"
+     ],
+     "line": 148,
+     "toplevel": true,
+     "layer": "augment: backends"
+    },
+    {
+     "module": "augment.backends.uniformity_manifest",
+     "names": [
+      "_ENTRY_KEYS",
+      "_SNAPSHOT_KEYS"
+     ],
+     "line": 149,
+     "toplevel": true,
+     "layer": "augment: backends"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/metrics.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "models.sugarscape",
+     "names": [
+      "gini"
+     ],
+     "line": 33,
+     "toplevel": false,
+     "layer": "models: other"
+    },
+    {
+     "module": "models.sugarscape_genetics",
+     "names": [
+      "distribution_distance"
+     ],
+     "line": 71,
+     "toplevel": false,
+     "layer": "models: other"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/production_pricing_check.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [],
+     "line": 62,
+     "toplevel": false,
+     "layer": "production layer"
+    },
+    {
+     "module": "experiments.agenticcapital_production",
+     "names": [
+      "llm_runner"
+     ],
+     "line": 76,
+     "toplevel": false,
+     "layer": "production layer"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/provenance.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "models.schelling",
+     "names": [
+      "SchellingModel"
+     ],
+     "line": 84,
+     "toplevel": false,
+     "layer": "models: other"
+    },
+    {
+     "module": "models.sugarscape",
+     "names": [
+      "SugarscapeModel"
+     ],
+     "line": 97,
+     "toplevel": false,
+     "layer": "models: other"
+    },
+    {
+     "module": "models.zi_traders",
+     "names": [
+      "ZIMarketModel"
+     ],
+     "line": 112,
+     "toplevel": false,
+     "layer": "models: ZI market"
+    },
+    {
+     "module": "models.axtell_firms",
+     "names": [
+      "AxtellModel",
+      "ModelParams"
+     ],
+     "line": 125,
+     "toplevel": false,
+     "layer": "models: other"
+    },
+    {
+     "module": "models.sugarscape",
+     "names": [
+      "SugarscapeModel"
+     ],
+     "line": 145,
+     "toplevel": false,
+     "layer": "models: other"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/reconcile_r28.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/runner.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "augment.validity",
+     "names": [
+      "mechanism_report"
+     ],
+     "line": 21,
+     "toplevel": true,
+     "layer": "augment: validity gates"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/spec.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/uniformity_policy_pin.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "experiments/harness/wasm_cda_draw_parity.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "baseagent.model",
+     "names": [
+      "RNGStream"
+     ],
+     "line": 31,
+     "toplevel": true,
+     "layer": "core: agent, capability, model, scheduler"
+    },
+    {
+     "module": "models.cda.model",
+     "names": [
+      "CDAMarketModel"
+     ],
+     "line": 32,
+     "toplevel": true,
+     "layer": "models: CDA package"
+    }
+   ]
+  },
+  {
+   "file": "experiments/harness/wasm_cda_side_by_side.py",
+   "component": "harness",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "models.cda.model",
+     "names": [
+      "CDAMarketModel"
+     ],
+     "line": 27,
+     "toplevel": true,
+     "layer": "models: CDA package"
+    }
+   ]
+  },
+  {
+   "file": "models/cda/__init__.py",
+   "component": "models/cda",
+   "kind": "init",
+   "baseagent_imports": []
+  },
+  {
+   "file": "models/cda/capabilities.py",
+   "component": "models/cda",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "baseagent",
+     "names": [
+      "Capability"
+     ],
+     "line": 18,
+     "toplevel": true,
+     "layer": "core: agent, capability, model, scheduler"
+    }
+   ]
+  },
+  {
+   "file": "models/cda/information.py",
+   "component": "models/cda",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "baseagent",
+     "names": [
+      "Capability"
+     ],
+     "line": 57,
+     "toplevel": true,
+     "layer": "core: agent, capability, model, scheduler"
+    },
+    {
+     "module": "models.zi_traders",
+     "names": [
+      "LLMTrader"
+     ],
+     "line": 61,
+     "toplevel": true,
+     "layer": "models: ZI market"
+    },
+    {
+     "module": "augment.llm_choice",
+     "names": [
+      "request_value"
+     ],
+     "line": 359,
+     "toplevel": false,
+     "layer": "augment: LLM decision protocol"
+    }
+   ]
+  },
+  {
+   "file": "models/cda/institutions.py",
+   "component": "models/cda",
+   "kind": "source",
+   "baseagent_imports": []
+  },
+  {
+   "file": "models/cda/market.py",
+   "component": "models/cda",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "models.zi_traders",
+     "names": [
+      "Market"
+     ],
+     "line": 35,
+     "toplevel": true,
+     "layer": "models: ZI market"
+    }
+   ]
+  },
+  {
+   "file": "models/cda/model.py",
+   "component": "models/cda",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "baseagent",
+     "names": [
+      "Endowment",
+      "Model",
+      "RandomActivation"
+     ],
+     "line": 55,
+     "toplevel": true,
+     "layer": "core: agent, capability, model, scheduler"
+    },
+    {
+     "module": "baseagent.trace",
+     "names": [
+      "Trace"
+     ],
+     "line": 56,
+     "toplevel": true,
+     "layer": "core: trace"
+    },
+    {
+     "module": "models.zi_traders",
+     "names": [
+      "LLMTrader",
+      "MarketHandle",
+      "ZITrader",
+      "competitive_equilibrium",
+      "make_schedule"
+     ],
+     "line": 57,
+     "toplevel": true,
+     "layer": "models: ZI market"
+    },
+    {
+     "module": "augment.manager",
+     "names": [
+      "CapabilityManager"
+     ],
+     "line": 161,
+     "toplevel": false,
+     "layer": "augment: capability manager"
+    },
+    {
+     "module": "augment.llm_choice",
+     "names": [
+      "tally_decisions"
+     ],
+     "line": 341,
+     "toplevel": false,
+     "layer": "augment: LLM decision protocol"
+    }
+   ]
+  },
+  {
+   "file": "models/cda/strategies.py",
+   "component": "models/cda",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "models.zi_traders",
+     "names": [
+      "ZITrader"
+     ],
+     "line": 45,
+     "toplevel": true,
+     "layer": "models: ZI market"
+    }
+   ]
+  },
+  {
+   "file": "models/zi_traders.py",
+   "component": "models/zi_traders",
+   "kind": "source",
+   "baseagent_imports": [
+    {
+     "module": "baseagent",
+     "names": [
+      "Agent",
+      "Capability",
+      "Endowment",
+      "Model",
+      "RandomActivation"
+     ],
+     "line": 49,
+     "toplevel": true,
+     "layer": "core: agent, capability, model, scheduler"
+    },
+    {
+     "module": "augment.llm_choice",
+     "names": [
+      "request_value"
+     ],
+     "line": 270,
+     "toplevel": false,
+     "layer": "augment: LLM decision protocol"
+    },
+    {
+     "module": "augment.harness",
+     "names": [
+      "validate_harness"
+     ],
+     "line": 340,
+     "toplevel": false,
+     "layer": "augment: minimal harness"
+    },
+    {
+     "module": "augment.harness",
+     "names": [
+      "minimal_decide"
+     ],
+     "line": 223,
+     "toplevel": false,
+     "layer": "augment: minimal harness"
+    },
+    {
+     "module": "augment.manager",
+     "names": [
+      "CapabilityManager"
+     ],
+     "line": 357,
+     "toplevel": false,
+     "layer": "augment: capability manager"
+    },
+    {
+     "module": "augment.harness",
+     "names": [
+      "assign_uses_harness"
+     ],
+     "line": 385,
+     "toplevel": false,
+     "layer": "augment: minimal harness"
+    },
+    {
+     "module": "augment.llm_choice",
+     "names": [
+      "tally_decisions"
+     ],
+     "line": 432,
+     "toplevel": false,
+     "layer": "augment: LLM decision protocol"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "kind": "source",
+   "module": "models.zi_traders",
+   "layer": "models: ZI market",
+   "names": [],
+   "line": 57,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "kind": "source",
+   "module": "augment.llm_choice",
+   "layer": "augment: LLM decision protocol",
+   "names": [],
+   "line": 58,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [],
+   "line": 60,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "identity",
+    "decider"
+   ],
+   "line": 61,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [],
+   "line": 34,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/screen.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [],
+   "line": 23,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+   "kind": "test",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "journal",
+    "decider",
+    "identity"
+   ],
+   "line": 18,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+   "kind": "test",
+   "module": "models.zi_traders",
+   "layer": "models: ZI market",
+   "names": [],
+   "line": 121,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+   "kind": "test",
+   "module": "augment.llm_choice",
+   "layer": "augment: LLM decision protocol",
+   "names": [],
+   "line": 362,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+   "kind": "test",
+   "module": "augment.manager",
+   "layer": "augment: capability manager",
+   "names": [],
+   "line": 475,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "journal",
+    "decider",
+    "identity"
+   ],
+   "line": 13,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "calllog",
+    "llm_runner"
+   ],
+   "line": 16,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends.reply",
+   "layer": "augment: backends",
+   "names": [
+    "Reply"
+   ],
+   "line": 18,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 1075,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 1146,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "service"
+   ],
+   "line": 1189,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 1344,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 1488,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "service"
+   ],
+   "line": 1513,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "conformance"
+   ],
+   "line": 1560,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "uniformity"
+   ],
+   "line": 1623,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "conformance"
+   ],
+   "line": 1624,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "models.zi_traders",
+   "layer": "models: ZI market",
+   "names": [],
+   "line": 1883,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 1951,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 2003,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/sim",
+   "file": "Projects/AgenticCapital/experiment1/sim/test_pipeline.py",
+   "kind": "test",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 2114,
+   "deferred_import": true
+  },
+  {
+   "from_component": "experiment1/analysis",
+   "file": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "service"
+   ],
+   "line": 49,
+   "deferred_import": false
+  },
+  {
+   "from_component": "experiment1/analysis",
+   "file": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "plans"
+   ],
+   "line": 51,
+   "deferred_import": false
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/conformance.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "uniformity"
+   ],
+   "line": 29,
+   "deferred_import": false
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/decider.py",
+   "kind": "source",
+   "module": "augment.manager",
+   "layer": "augment: capability manager",
+   "names": [
+    "CapabilityManager"
+   ],
+   "line": 373,
+   "deferred_import": true
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/decider.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "uniformity_manifest"
+   ],
+   "line": 261,
+   "deferred_import": true
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/decider.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 388,
+   "deferred_import": true
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/failure_labels.py",
+   "kind": "source",
+   "module": "augment",
+   "layer": "augment: other",
+   "names": [
+    "llm_choice"
+   ],
+   "line": 46,
+   "deferred_import": false
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/llm_runner.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "uniformity"
+   ],
+   "line": 68,
+   "deferred_import": false
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/llm_runner.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 1377,
+   "deferred_import": true
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/llm_runner.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 2080,
+   "deferred_import": true
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/llm_runner.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 2212,
+   "deferred_import": true
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/llm_runner.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 2263,
+   "deferred_import": true
+  },
+  {
+   "from_component": "production layer",
+   "file": "experiments/agenticcapital_production/llm_runner.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 489,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/a12_compat_driver.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "journal",
+    "decider",
+    "llm_runner"
+   ],
+   "line": 17,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/a12_compat_driver.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 18,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/a12_compat_driver.py",
+   "kind": "source",
+   "module": "augment",
+   "layer": "augment: other",
+   "names": [
+    "manager"
+   ],
+   "line": 19,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/a12_live_preflight.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 56,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/a12_live_preflight.py",
+   "kind": "source",
+   "module": "augment.manager",
+   "layer": "augment: capability manager",
+   "names": [
+    "CapabilityManager"
+   ],
+   "line": 57,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/check_snapshot_drift.py",
+   "kind": "source",
+   "module": "augment.backends.openrouter",
+   "layer": "augment: backends",
+   "names": [
+    "SNAPSHOT_DIR",
+    "ProfileMismatch",
+    "load_snapshot",
+    "snapshot_data"
+   ],
+   "line": 45,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/k2_preflight.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 61,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/k2_preflight.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "uniformity"
+   ],
+   "line": 62,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/manifest_preflight.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "openrouter"
+   ],
+   "line": 147,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/manifest_preflight.py",
+   "kind": "source",
+   "module": "augment.backends",
+   "layer": "augment: backends",
+   "names": [
+    "uniformity"
+   ],
+   "line": 148,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/manifest_preflight.py",
+   "kind": "source",
+   "module": "augment.backends.uniformity_manifest",
+   "layer": "augment: backends",
+   "names": [
+    "_ENTRY_KEYS",
+    "_SNAPSHOT_KEYS"
+   ],
+   "line": 149,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/metrics.py",
+   "kind": "source",
+   "module": "models.sugarscape",
+   "layer": "models: other",
+   "names": [
+    "gini"
+   ],
+   "line": 33,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/metrics.py",
+   "kind": "source",
+   "module": "models.sugarscape_genetics",
+   "layer": "models: other",
+   "names": [
+    "distribution_distance"
+   ],
+   "line": 71,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/production_pricing_check.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [],
+   "line": 62,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/production_pricing_check.py",
+   "kind": "source",
+   "module": "experiments.agenticcapital_production",
+   "layer": "production layer",
+   "names": [
+    "llm_runner"
+   ],
+   "line": 76,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/provenance.py",
+   "kind": "source",
+   "module": "models.schelling",
+   "layer": "models: other",
+   "names": [
+    "SchellingModel"
+   ],
+   "line": 84,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/provenance.py",
+   "kind": "source",
+   "module": "models.sugarscape",
+   "layer": "models: other",
+   "names": [
+    "SugarscapeModel"
+   ],
+   "line": 97,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/provenance.py",
+   "kind": "source",
+   "module": "models.zi_traders",
+   "layer": "models: ZI market",
+   "names": [
+    "ZIMarketModel"
+   ],
+   "line": 112,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/provenance.py",
+   "kind": "source",
+   "module": "models.axtell_firms",
+   "layer": "models: other",
+   "names": [
+    "AxtellModel",
+    "ModelParams"
+   ],
+   "line": 125,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/provenance.py",
+   "kind": "source",
+   "module": "models.sugarscape",
+   "layer": "models: other",
+   "names": [
+    "SugarscapeModel"
+   ],
+   "line": 145,
+   "deferred_import": true
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/runner.py",
+   "kind": "source",
+   "module": "augment.validity",
+   "layer": "augment: validity gates",
+   "names": [
+    "mechanism_report"
+   ],
+   "line": 21,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/wasm_cda_draw_parity.py",
+   "kind": "source",
+   "module": "baseagent.model",
+   "layer": "core: agent, capability, model, scheduler",
+   "names": [
+    "RNGStream"
+   ],
+   "line": 31,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/wasm_cda_draw_parity.py",
+   "kind": "source",
+   "module": "models.cda.model",
+   "layer": "models: CDA package",
+   "names": [
+    "CDAMarketModel"
+   ],
+   "line": 32,
+   "deferred_import": false
+  },
+  {
+   "from_component": "harness",
+   "file": "experiments/harness/wasm_cda_side_by_side.py",
+   "kind": "source",
+   "module": "models.cda.model",
+   "layer": "models: CDA package",
+   "names": [
+    "CDAMarketModel"
+   ],
+   "line": 27,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/capabilities.py",
+   "kind": "source",
+   "module": "baseagent",
+   "layer": "core: agent, capability, model, scheduler",
+   "names": [
+    "Capability"
+   ],
+   "line": 18,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/information.py",
+   "kind": "source",
+   "module": "baseagent",
+   "layer": "core: agent, capability, model, scheduler",
+   "names": [
+    "Capability"
+   ],
+   "line": 57,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/information.py",
+   "kind": "source",
+   "module": "models.zi_traders",
+   "layer": "models: ZI market",
+   "names": [
+    "LLMTrader"
+   ],
+   "line": 61,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/information.py",
+   "kind": "source",
+   "module": "augment.llm_choice",
+   "layer": "augment: LLM decision protocol",
+   "names": [
+    "request_value"
+   ],
+   "line": 359,
+   "deferred_import": true
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/market.py",
+   "kind": "source",
+   "module": "models.zi_traders",
+   "layer": "models: ZI market",
+   "names": [
+    "Market"
+   ],
+   "line": 35,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/model.py",
+   "kind": "source",
+   "module": "baseagent",
+   "layer": "core: agent, capability, model, scheduler",
+   "names": [
+    "Endowment",
+    "Model",
+    "RandomActivation"
+   ],
+   "line": 55,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/model.py",
+   "kind": "source",
+   "module": "baseagent.trace",
+   "layer": "core: trace",
+   "names": [
+    "Trace"
+   ],
+   "line": 56,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/model.py",
+   "kind": "source",
+   "module": "models.zi_traders",
+   "layer": "models: ZI market",
+   "names": [
+    "LLMTrader",
+    "MarketHandle",
+    "ZITrader",
+    "competitive_equilibrium",
+    "make_schedule"
+   ],
+   "line": 57,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/model.py",
+   "kind": "source",
+   "module": "augment.manager",
+   "layer": "augment: capability manager",
+   "names": [
+    "CapabilityManager"
+   ],
+   "line": 161,
+   "deferred_import": true
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/model.py",
+   "kind": "source",
+   "module": "augment.llm_choice",
+   "layer": "augment: LLM decision protocol",
+   "names": [
+    "tally_decisions"
+   ],
+   "line": 341,
+   "deferred_import": true
+  },
+  {
+   "from_component": "models/cda",
+   "file": "models/cda/strategies.py",
+   "kind": "source",
+   "module": "models.zi_traders",
+   "layer": "models: ZI market",
+   "names": [
+    "ZITrader"
+   ],
+   "line": 45,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/zi_traders",
+   "file": "models/zi_traders.py",
+   "kind": "source",
+   "module": "baseagent",
+   "layer": "core: agent, capability, model, scheduler",
+   "names": [
+    "Agent",
+    "Capability",
+    "Endowment",
+    "Model",
+    "RandomActivation"
+   ],
+   "line": 49,
+   "deferred_import": false
+  },
+  {
+   "from_component": "models/zi_traders",
+   "file": "models/zi_traders.py",
+   "kind": "source",
+   "module": "augment.llm_choice",
+   "layer": "augment: LLM decision protocol",
+   "names": [
+    "request_value"
+   ],
+   "line": 270,
+   "deferred_import": true
+  },
+  {
+   "from_component": "models/zi_traders",
+   "file": "models/zi_traders.py",
+   "kind": "source",
+   "module": "augment.harness",
+   "layer": "augment: minimal harness",
+   "names": [
+    "validate_harness"
+   ],
+   "line": 340,
+   "deferred_import": true
+  },
+  {
+   "from_component": "models/zi_traders",
+   "file": "models/zi_traders.py",
+   "kind": "source",
+   "module": "augment.harness",
+   "layer": "augment: minimal harness",
+   "names": [
+    "minimal_decide"
+   ],
+   "line": 223,
+   "deferred_import": true
+  },
+  {
+   "from_component": "models/zi_traders",
+   "file": "models/zi_traders.py",
+   "kind": "source",
+   "module": "augment.manager",
+   "layer": "augment: capability manager",
+   "names": [
+    "CapabilityManager"
+   ],
+   "line": 357,
+   "deferred_import": true
+  },
+  {
+   "from_component": "models/zi_traders",
+   "file": "models/zi_traders.py",
+   "kind": "source",
+   "module": "augment.harness",
+   "layer": "augment: minimal harness",
+   "names": [
+    "assign_uses_harness"
+   ],
+   "line": 385,
+   "deferred_import": true
+  },
+  {
+   "from_component": "models/zi_traders",
+   "file": "models/zi_traders.py",
+   "kind": "source",
+   "module": "augment.llm_choice",
+   "layer": "augment: LLM decision protocol",
+   "names": [
+    "tally_decisions"
+   ],
+   "line": 432,
+   "deferred_import": true
+  }
+ ],
+ "matrix_source_files": {
+  "experiment1/sim": {
+   "models: ZI market": 1,
+   "augment: LLM decision protocol": 1,
+   "production layer": 4
+  },
+  "experiment1/analysis": {
+   "production layer": 2
+  },
+  "production layer": {
+   "augment: backends": 9,
+   "augment: capability manager": 1,
+   "augment: other": 1
+  },
+  "harness": {
+   "production layer": 3,
+   "augment: backends": 8,
+   "augment: other": 1,
+   "augment: capability manager": 1,
+   "models: other": 6,
+   "models: ZI market": 1,
+   "augment: validity gates": 1,
+   "core: agent, capability, model, scheduler": 1,
+   "models: CDA package": 2
+  },
+  "models/cda": {
+   "core: agent, capability, model, scheduler": 3,
+   "models: ZI market": 4,
+   "augment: LLM decision protocol": 2,
+   "core: trace": 1,
+   "augment: capability manager": 1
+  },
+  "models/zi_traders": {
+   "core: agent, capability, model, scheduler": 1,
+   "augment: LLM decision protocol": 2,
+   "augment: minimal harness": 3,
+   "augment: capability manager": 1
+  }
+ },
+ "symbols_used": {
+  "augment": {
+   "llm_choice": [
+    "experiments/agenticcapital_production/failure_labels.py"
+   ],
+   "manager": [
+    "experiments/harness/a12_compat_driver.py"
+   ]
+  },
+  "augment.backends": {
+   "openrouter": [
+    "experiments/agenticcapital_production/decider.py",
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_compat_driver.py",
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "uniformity": [
+    "experiments/agenticcapital_production/conformance.py",
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "uniformity_manifest": [
+    "experiments/agenticcapital_production/decider.py"
+   ]
+  },
+  "augment.backends.openrouter": {
+   "BackendError": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "CHAT_URL": [
+    "experiments/harness/a12_compat_driver.py",
+    "experiments/harness/a12_live_preflight.py"
+   ],
+   "ChatBackend": [
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_compat_driver.py",
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "DECISIONS_URL": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "JevBackend": [
+    "experiments/agenticcapital_production/decider.py",
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_compat_driver.py",
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py"
+   ],
+   "METADATA_HEADER": [
+    "experiments/harness/a12_live_preflight.py"
+   ],
+   "ProfileMismatch": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/check_snapshot_drift.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "SNAPSHOT_DIR": [
+    "experiments/harness/check_snapshot_drift.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "__file__": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "canonical_json": [
+    "experiments/harness/k2_preflight.py"
+   ],
+   "curl_transport": [
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "endpoint_prices": [
+    "experiments/harness/a12_live_preflight.py"
+   ],
+   "endpoint_tariff": [
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/k2_preflight.py"
+   ],
+   "load_snapshot": [
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/check_snapshot_drift.py"
+   ],
+   "pinned_endpoint": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "scrub": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "served_provider": [
+    "experiments/harness/a12_live_preflight.py"
+   ],
+   "snapshot_data": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/check_snapshot_drift.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ]
+  },
+  "augment.backends.uniformity": {
+   "UniformityError": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "assert_session": [
+    "experiments/agenticcapital_production/conformance.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "check_manifest": [
+    "experiments/agenticcapital_production/conformance.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "check_receipt": [
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "expected_service": [
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "load_manifest": [
+    "experiments/agenticcapital_production/conformance.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "model_matches": [
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ]
+  },
+  "augment.backends.uniformity_manifest": {
+   "_ENTRY_KEYS": [
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "_SNAPSHOT_KEYS": [
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "reports_reasoning_tokens": [
+    "experiments/agenticcapital_production/decider.py"
+   ]
+  },
+  "augment.harness": {
+   "assign_uses_harness": [
+    "models/zi_traders.py"
+   ],
+   "minimal_decide": [
+    "models/zi_traders.py"
+   ],
+   "validate_harness": [
+    "models/zi_traders.py"
+   ]
+  },
+  "augment.llm_choice": {
+   "_strict_int": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/agenticcapital_production/failure_labels.py"
+   ],
+   "parse_index": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/agenticcapital_production/failure_labels.py"
+   ],
+   "request_value": [
+    "models/cda/information.py",
+    "models/zi_traders.py"
+   ],
+   "tally_decisions": [
+    "models/cda/model.py",
+    "models/zi_traders.py"
+   ]
+  },
+  "augment.manager": {
+   "CapabilityManager": [
+    "experiments/agenticcapital_production/decider.py",
+    "experiments/harness/a12_live_preflight.py",
+    "models/cda/model.py",
+    "models/zi_traders.py"
+   ],
+   "__file__": [
+    "experiments/harness/a12_compat_driver.py"
+   ]
+  },
+  "augment.validity": {
+   "mechanism_report": [
+    "experiments/harness/runner.py"
+   ]
+  },
+  "baseagent": {
+   "Agent": [
+    "models/zi_traders.py"
+   ],
+   "Capability": [
+    "models/cda/capabilities.py",
+    "models/cda/information.py",
+    "models/zi_traders.py"
+   ],
+   "Endowment": [
+    "models/cda/model.py",
+    "models/zi_traders.py"
+   ],
+   "Model": [
+    "models/cda/model.py",
+    "models/zi_traders.py"
+   ],
+   "RandomActivation": [
+    "models/cda/model.py",
+    "models/zi_traders.py"
+   ]
+  },
+  "baseagent.model": {
+   "RNGStream": [
+    "experiments/harness/wasm_cda_draw_parity.py"
+   ]
+  },
+  "baseagent.trace": {
+   "Trace": [
+    "models/cda/model.py"
+   ]
+  },
+  "experiments.agenticcapital_production": {
+   "bind": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/harness/production_pricing_check.py"
+   ],
+   "call_record": [
+    "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+    "Projects/AgenticCapital/experiment1/sim/screen.py"
+   ],
+   "calllog": [
+    "experiments/agenticcapital_production/__init__.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "conformance": [
+    "experiments/agenticcapital_production/decider.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "decider": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/agenticcapital_production/calllog.py",
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "failure_labels": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "identity": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "item_set_hash": [
+    "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+    "Projects/AgenticCapital/experiment1/sim/screen.py"
+   ],
+   "journal": [
+    "experiments/agenticcapital_production/calllog.py",
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "llm_runner": [
+    "experiments/harness/a12_compat_driver.py",
+    "experiments/harness/production_pricing_check.py"
+   ],
+   "plans": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "science": [
+    "experiments/agenticcapital_production/calllog.py",
+    "experiments/agenticcapital_production/decider.py",
+    "experiments/agenticcapital_production/journal.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "science_module": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "service": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ]
+  },
+  "experiments.agenticcapital_production.calllog": {
+   "CallLog": [
+    "experiments/agenticcapital_production/__init__.py"
+   ],
+   "_code_identity": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "item_set_hash": [
+    "experiments/agenticcapital_production/__init__.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ]
+  },
+  "experiments.agenticcapital_production.conformance": {
+   "CONDITIONS": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "GateError": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "assert_session": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "condition_profile": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "declared_outside": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "entry": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "load": [
+    "experiments/agenticcapital_production/decider.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "verdict": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ]
+  },
+  "experiments.agenticcapital_production.decider": {
+   "HARNESS_CONTRACT": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "InfrastructureInterrupt": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "MediatedClient": [
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "PENDING_KEYS": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/agenticcapital_production/journal.py"
+   ],
+   "REASONING_BREACH": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "REASONING_CHECK_FROM": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "RecordedClient": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/agenticcapital_production/journal.py"
+   ],
+   "_live": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "bind_run": [
+    "experiments/agenticcapital_production/calllog.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "call_identity": [
+    "experiments/agenticcapital_production/calllog.py"
+   ],
+   "keep_error_meta": [
+    "experiments/agenticcapital_production/calllog.py"
+   ],
+   "make": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/agenticcapital_production/journal.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "provider_reports_tokens": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "reasoning_breach": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "reasoning_scope": [
+    "experiments/agenticcapital_production/calllog.py"
+   ]
+  },
+  "experiments.agenticcapital_production.failure_labels": {
+   "recompute": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "screen_labels": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ]
+  },
+  "experiments.agenticcapital_production.identity": {
+   "compose": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+   ],
+   "require_verified_harness": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ]
+  },
+  "experiments.agenticcapital_production.journal": {
+   "Journal": [
+    "experiments/agenticcapital_production/calllog.py",
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "JournalCorrupt": [
+    "experiments/agenticcapital_production/calllog.py"
+   ],
+   "KEEP": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "MEDIATION_DENIALS": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "finalize_journal": [
+    "experiments/agenticcapital_production/llm_runner.py",
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "journal_header": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "read_journal": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "recover_journal": [
+    "experiments/agenticcapital_production/calllog.py"
+   ],
+   "resume_from_journal": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "scan_journal": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ]
+  },
+  "experiments.agenticcapital_production.llm_runner": {
+   "Coordinator": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "PlanPathError": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "ProviderDrift": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "UnknownHandleKind": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "__file__": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "canonical": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "plan_ref": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "pricing_for": [
+    "experiments/harness/production_pricing_check.py"
+   ],
+   "recorded_usage": [
+    "experiments/harness/a12_compat_driver.py"
+   ],
+   "run_cell": [
+    "experiments/harness/a12_compat_driver.py"
+   ]
+  },
+  "experiments.agenticcapital_production.plans": {
+   "PlanPathError": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "plan_ref": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "resolve_plan_path": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ]
+  },
+  "experiments.agenticcapital_production.service": {
+   "FIELDS": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "__file__": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py"
+   ],
+   "model_matches": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "reported": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "service_conflicts": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "unexpected_service": [
+    "Projects/AgenticCapital/experiment1/analysis/analyze.py"
+   ],
+   "unreported_identity": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ],
+   "valid": [
+    "experiments/agenticcapital_production/llm_runner.py"
+   ]
+  },
+  "experiments.harness": {
+   "GEN_BACKOFF_S": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "GEN_URL": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "RESIDUAL_BANNER": [
+    "experiments/harness/runner.py"
+   ],
+   "_GEN_ID": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "_check_env_file": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "_deep_scrub": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "_live_spend": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "_scrub": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "boundary": [
+    "experiments/harness/runner.py"
+   ],
+   "build": [
+    "experiments/harness/boundary.py",
+    "experiments/harness/runner.py"
+   ],
+   "committed": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "curl_get": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "manifest_preflight": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "over_cap": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "provenance": [
+    "experiments/harness/boundary.py",
+    "experiments/harness/runner.py"
+   ],
+   "read_env_key": [
+    "experiments/harness/reconcile_r28.py"
+   ],
+   "run_probe": [
+    "experiments/harness/runner.py"
+   ],
+   "settled_cost": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ]
+  },
+  "experiments.harness._live_spend": {
+   "read_env_key": [
+    "experiments/harness/a12_live_preflight.py",
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ]
+  },
+  "experiments.harness.k2_preflight": {
+   "META_FIELDS": [
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "_cell": [
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "_status_of": [
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "canonical": [
+    "experiments/harness/manifest_preflight.py"
+   ],
+   "worst_case": [
+    "experiments/harness/manifest_preflight.py"
+   ]
+  },
+  "experiments.harness.metrics": {
+   "METRICS": [
+    "experiments/harness/runner.py"
+   ],
+   "distribution_distance": [
+    "experiments/harness/runner.py"
+   ],
+   "get": [
+    "experiments/harness/runner.py"
+   ]
+  },
+  "experiments.harness.spec": {
+   "ExperimentSpec": [
+    "experiments/harness/runner.py"
+   ],
+   "get_spec": [
+    "experiments/harness/runner.py"
+   ],
+   "load_registry": [
+    "experiments/harness/runner.py"
+   ]
+  },
+  "experiments.harness.uniformity_policy_pin": {
+   "APPROVED_POLICY_SHA256": [
+    "experiments/harness/k2_preflight.py",
+    "experiments/harness/manifest_preflight.py"
+   ]
+  },
+  "models.axtell_firms": {
+   "AxtellModel": [
+    "experiments/harness/provenance.py"
+   ],
+   "ModelParams": [
+    "experiments/harness/provenance.py"
+   ]
+  },
+  "models.cda": {
+   "information": [
+    "models/cda/model.py"
+   ]
+  },
+  "models.cda.capabilities": {
+   "ShoutFeed": [
+    "models/cda/information.py",
+    "models/cda/model.py"
+   ]
+  },
+  "models.cda.information": {
+   "mint": [
+    "models/cda/model.py"
+   ]
+  },
+  "models.cda.institutions": {
+   "DEFERRED_INSTITUTIONS": [
+    "models/cda/model.py"
+   ],
+   "INSTITUTIONS": [
+    "models/cda/model.py"
+   ],
+   "clear_call": [
+    "models/cda/model.py"
+   ]
+  },
+  "models.cda.market": {
+   "ObservedMarket": [
+    "models/cda/capabilities.py",
+    "models/cda/model.py"
+   ],
+   "ShoutEvent": [
+    "models/cda/capabilities.py",
+    "models/cda/information.py"
+   ]
+  },
+  "models.cda.model": {
+   "CDAMarketModel": [
+    "experiments/harness/wasm_cda_draw_parity.py",
+    "experiments/harness/wasm_cda_side_by_side.py",
+    "models/cda/__init__.py"
+   ]
+  },
+  "models.cda.strategies": {
+   "CDATrader": [
+    "models/cda/model.py"
+   ],
+   "STRATEGY_NAMES": [
+    "models/cda/model.py"
+   ],
+   "grid_menu": [
+    "models/cda/model.py"
+   ],
+   "make_strategy": [
+    "models/cda/model.py"
+   ],
+   "settle": [
+    "models/cda/model.py"
+   ]
+  },
+  "models.schelling": {
+   "SchellingModel": [
+    "experiments/harness/provenance.py"
+   ]
+  },
+  "models.sugarscape": {
+   "SugarscapeModel": [
+    "experiments/harness/provenance.py"
+   ],
+   "gini": [
+    "experiments/harness/metrics.py"
+   ]
+  },
+  "models.sugarscape_genetics": {
+   "distribution_distance": [
+    "experiments/harness/metrics.py"
+   ]
+  },
+  "models.zi_traders": {
+   "LLMTrader": [
+    "models/cda/information.py",
+    "models/cda/model.py"
+   ],
+   "Market": [
+    "models/cda/market.py"
+   ],
+   "MarketHandle": [
+    "models/cda/model.py"
+   ],
+   "ZIMarketModel": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "experiments/harness/provenance.py"
+   ],
+   "ZITrader": [
+    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+    "models/cda/model.py",
+    "models/cda/strategies.py"
+   ],
+   "competitive_equilibrium": [
+    "models/cda/model.py"
+   ],
+   "make_schedule": [
+    "models/cda/model.py"
+   ]
+  }
+ },
+ "symbols_used_by_tests": {
+  "augment.backends": {
+   "openrouter": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "uniformity": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "augment.backends.openrouter": {
+   "endpoint_tariff": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "load_snapshot": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "pinned_endpoint": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "snapshot_data": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "augment.backends.reply": {
+   "Reply": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "augment.backends.uniformity": {
+   "UniformityError": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "augment.llm_choice": {
+   "_strict_int": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "parse_index": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ]
+  },
+  "augment.manager": {
+   "Ask": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ]
+  },
+  "experiments.agenticcapital_production": {
+   "calllog": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "conformance": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "decider": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "identity": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "journal": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "llm_runner": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "service": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "experiments.agenticcapital_production.calllog": {
+   "CallLog": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "CallLogMismatch": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "StaleHandle": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "experiments.agenticcapital_production.conformance": {
+   "MANIFEST": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "assert_session": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "experiments.agenticcapital_production.decider": {
+   "HARNESS_CONTRACT": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "InfrastructureInterrupt": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "MediatedClient": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "_Ok": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "experiments.agenticcapital_production.identity": {
+   "HARNESS_DIRS": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "HARNESS_FILES": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ]
+  },
+  "experiments.agenticcapital_production.journal": {
+   "Journal": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "JournalCorrupt": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "call_accounting": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "finalize_journal": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "journal_header": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "journal_state": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "read_journal": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "recover_journal": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "resume_from_journal": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "resume_run": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "scan_journal": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "experiments.agenticcapital_production.llm_runner": {
+   "AccountingHalt": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "Coordinator": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "DirectoryBusy": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "EXTENSION_CELLS": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "Halted": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "IdentityConflict": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "LedgerMismatch": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "NoTemperatureZeroVariant": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "NonConforming": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "PreconditionMissing": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "ProviderDrift": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "ReasoningBreach": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "SecretInReply": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "T0_CELLS": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "T0_COST_MARGIN": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "_key": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "_receipt_digests": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "_redact_meta": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "_secrets": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "_settle_receipt": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "_state_checks": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "_write_atomic": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "approve_plan": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "backend_for": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "canonical": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "check_approved_digest": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "client_for": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "close_t0_screen": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "code_sha": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "collect_results": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "condition_of_cell": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "conformance_gate": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "execution_identity": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "is_production": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "load_state": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "manifest": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "pilot_seeds": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "plan_reserve_usd": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "pricing_for": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "profile_for_condition": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "recipe_from_tariff": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "recorded_attempts": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "recorded_usage": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "recorded_usage_by_source": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "request_features": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "robustness_cells": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "robustness_complete": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "robustness_reserve_usd": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "robustness_runs": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "robustness_seeds": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "robustness_spec": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_cell": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_confirmatory": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_extensions": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_finer_grid": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_interleaved": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_pilot": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_reversed_menu_for_model": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_robustness": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "run_screen_for_model": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "screen_passed": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "screen_path": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "screen_result_path": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "service_verdict": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "t0_screen_outcome": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "unreachable_usage": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "verify_screen": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "experiments.agenticcapital_production.service": {
+   "reported": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "service_conflicts": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "unexpected_service": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ],
+   "unreported_identity": [
+    "Projects/AgenticCapital/experiment1/sim/test_pipeline.py"
+   ]
+  },
+  "models.zi_traders": {
+   "ZIMarketModel": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "ZITrader": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ],
+   "make_schedule": [
+    "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+   ]
+  }
+ }
+}

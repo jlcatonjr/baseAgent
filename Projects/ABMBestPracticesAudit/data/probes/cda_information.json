@@ -1,0 +1,117 @@
+{
+ "probe": "cda_information",
+ "results": {
+  "harness|none": {
+   "prompts": 598,
+   "prompts_with_nonpublic_other_valuation": 0,
+   "prompts_containing_v_max": 3,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 200,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=60, best ask=72, ceiling=200.\nReply with ONLY a single integer between 17 and 200 (inclusive)."
+  },
+  "harness|private": {
+   "prompts": 598,
+   "prompts_with_nonpublic_other_valuation": 0,
+   "prompts_containing_v_max": 3,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 200,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=60, best ask=72, ceiling=200.\nYour cost is 17.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60.\nReply with ONLY a single integer between 17 and 200 (inclusive)."
+  },
+  "harness|complete:aggregate": {
+   "prompts": 598,
+   "prompts_with_nonpublic_other_valuation": 598,
+   "prompts_containing_v_max": 598,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 200,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=60, best ask=72, ceiling=200.\nYour cost is 17.\nComplete information, market demand steps (values, highest first): 110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12; supply steps (costs, lowest first): 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60.\nReply with ONLY a single integer between 17 and 200 (inclusive)."
+  },
+  "harness|complete:named": {
+   "prompts": 598,
+   "prompts_with_nonpublic_other_valuation": 598,
+   "prompts_containing_v_max": 598,
+   "prompts_with_trader_ids": 598,
+   "ceiling": 200,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=60, best ask=72, ceiling=200.\nYou are seller 16 in the schedule below.\nYour cost is 17.\nComplete information, all values and costs by trader: buyer 0: 110; buyer 1: 103; buyer 2: 96; buyer 3: 89; buyer 4: 82; buyer 5: 75; buyer 6: 68; buyer 7: 61; buyer 8: 54; buyer 9: 47; buyer 10: 40; buyer 11: 33; buyer 12: 26; buyer 13: 19; buyer 14: 12; seller 15: 10; seller 16: 17; seller 17: 24; seller 18: 31; seller 19: 38; seller 20: 45; seller 21: 52; seller 22: 59; seller 23: 66; seller 24: 73; seller 25: 80; seller 26: 87; seller 27: 94; seller 28: 101; seller 29: 108.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60.\nReply with ONLY a single integer between 17 and 200 (inclusive)."
+  },
+  "harness|private+tierb": {
+   "prompts": 598,
+   "prompts_with_nonpublic_other_valuation": 0,
+   "prompts_containing_v_max": 23,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 200,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=60, best ask=72, ceiling=200.\nYour cost is 17.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60.\nRecent public shouts (up to the last 10, oldest first): shout bid 10 rejected; shout ask 166 rejected; shout ask 125 rejected; earlier bid 12 displaced; shout bid 60 standing; shout ask 199 rejected; shout bid 24 rejected; shout bid 54 rejected; shout ask 159 rejected; shout ask 159 rejected.\nThe standing quote on your side is not yours (or there is none).\nReply with ONLY a single integer between 17 and 200 (inclusive)."
+  },
+  "harness|complete:aggregate+tierb": {
+   "prompts": 598,
+   "prompts_with_nonpublic_other_valuation": 598,
+   "prompts_containing_v_max": 598,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 200,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=60, best ask=72, ceiling=200.\nYour cost is 17.\nComplete information, market demand steps (values, highest first): 110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12; supply steps (costs, lowest first): 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60.\nRecent public shouts (up to the last 10, oldest first): shout bid 10 rejected; shout ask 166 rejected; shout ask 125 rejected; earlier bid 12 displaced; shout bid 60 standing; shout ask 199 rejected; shout bid 24 rejected; shout bid 54 rejected; shout ask 159 rejected; shout ask 159 rejected.\nThe standing quote on your side is not yours (or there is none).\nReply with ONLY a single integer between 17 and 200 (inclusive)."
+  },
+  "harness|complete:named+tierb": {
+   "prompts": 598,
+   "prompts_with_nonpublic_other_valuation": 598,
+   "prompts_containing_v_max": 598,
+   "prompts_with_trader_ids": 598,
+   "ceiling": 200,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=60, best ask=72, ceiling=200.\nYou are seller 16 in the schedule below.\nYour cost is 17.\nComplete information, all values and costs by trader: buyer 0: 110; buyer 1: 103; buyer 2: 96; buyer 3: 89; buyer 4: 82; buyer 5: 75; buyer 6: 68; buyer 7: 61; buyer 8: 54; buyer 9: 47; buyer 10: 40; buyer 11: 33; buyer 12: 26; buyer 13: 19; buyer 14: 12; seller 15: 10; seller 16: 17; seller 17: 24; seller 18: 31; seller 19: 38; seller 20: 45; seller 21: 52; seller 22: 59; seller 23: 66; seller 24: 73; seller 25: 80; seller 26: 87; seller 27: 94; seller 28: 101; seller 29: 108.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60.\nRecent public shouts (up to the last 10, oldest first): shout bid 10 rejected; shout ask 166 rejected; shout ask 125 rejected; earlier bid 12 displaced; shout bid 60 standing; shout ask 199 rejected; shout bid 24 rejected; shout bid 54 rejected; shout ask 159 rejected; shout ask 159 rejected.\nThe standing quote on your side is not yours (or there is none).\nReply with ONLY a single integer between 17 and 200 (inclusive)."
+  },
+  "kevin_cda|none": {
+   "prompts": 603,
+   "prompts_with_nonpublic_other_valuation": 0,
+   "prompts_containing_v_max": 603,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 110,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=53, best ask=67, ceiling=110.\nReply with ONLY a single integer between 73 and 110 (inclusive)."
+  },
+  "kevin_cda|private": {
+   "prompts": 603,
+   "prompts_with_nonpublic_other_valuation": 0,
+   "prompts_containing_v_max": 603,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 110,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=53, best ask=67, ceiling=110.\nYour cost is 73.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60, 60.\nReply with ONLY a single integer between 73 and 110 (inclusive)."
+  },
+  "kevin_cda|complete:aggregate": {
+   "prompts": 603,
+   "prompts_with_nonpublic_other_valuation": 603,
+   "prompts_containing_v_max": 603,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 110,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=53, best ask=67, ceiling=110.\nYour cost is 73.\nComplete information, market demand steps (values, highest first): 110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12; supply steps (costs, lowest first): 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60, 60.\nReply with ONLY a single integer between 73 and 110 (inclusive)."
+  },
+  "kevin_cda|complete:named": {
+   "prompts": 603,
+   "prompts_with_nonpublic_other_valuation": 603,
+   "prompts_containing_v_max": 603,
+   "prompts_with_trader_ids": 603,
+   "ceiling": 110,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=53, best ask=67, ceiling=110.\nYou are seller 24 in the schedule below.\nYour cost is 73.\nComplete information, all values and costs by trader: buyer 0: 110; buyer 1: 103; buyer 2: 96; buyer 3: 89; buyer 4: 82; buyer 5: 75; buyer 6: 68; buyer 7: 61; buyer 8: 54; buyer 9: 47; buyer 10: 40; buyer 11: 33; buyer 12: 26; buyer 13: 19; buyer 14: 12; seller 15: 10; seller 16: 17; seller 17: 24; seller 18: 31; seller 19: 38; seller 20: 45; seller 21: 52; seller 22: 59; seller 23: 66; seller 24: 73; seller 25: 80; seller 26: 87; seller 27: 94; seller 28: 101; seller 29: 108.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60, 60.\nReply with ONLY a single integer between 73 and 110 (inclusive)."
+  },
+  "kevin_cda|private+tierb": {
+   "prompts": 603,
+   "prompts_with_nonpublic_other_valuation": 0,
+   "prompts_containing_v_max": 603,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 110,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=53, best ask=67, ceiling=110.\nYour cost is 73.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60, 60.\nRecent public shouts (up to the last 10, oldest first): shout bid 29 rejected; shout bid 30 rejected; shout ask 89 rejected; shout bid 48 rejected; shout ask 103 rejected; shout ask 110 rejected; shout ask 103 rejected; shout ask 91 rejected; shout bid 19 rejected; shout bid 1 rejected.\nThe standing quote on your side is not yours (or there is none).\nReply with ONLY a single integer between 73 and 110 (inclusive)."
+  },
+  "kevin_cda|complete:aggregate+tierb": {
+   "prompts": 603,
+   "prompts_with_nonpublic_other_valuation": 603,
+   "prompts_containing_v_max": 603,
+   "prompts_with_trader_ids": 0,
+   "ceiling": 110,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=53, best ask=67, ceiling=110.\nYour cost is 73.\nComplete information, market demand steps (values, highest first): 110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12; supply steps (costs, lowest first): 10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60, 60.\nRecent public shouts (up to the last 10, oldest first): shout bid 29 rejected; shout bid 30 rejected; shout ask 89 rejected; shout bid 48 rejected; shout ask 103 rejected; shout ask 110 rejected; shout ask 103 rejected; shout ask 91 rejected; shout bid 19 rejected; shout bid 1 rejected.\nThe standing quote on your side is not yours (or there is none).\nReply with ONLY a single integer between 73 and 110 (inclusive)."
+  },
+  "kevin_cda|complete:named+tierb": {
+   "prompts": 603,
+   "prompts_with_nonpublic_other_valuation": 603,
+   "prompts_containing_v_max": 603,
+   "prompts_with_trader_ids": 603,
+   "ceiling": 110,
+   "sample": "You are a seller in a continuous double auction. Public state: best bid=53, best ask=67, ceiling=110.\nYou are seller 24 in the schedule below.\nYour cost is 73.\nComplete information, all values and costs by trader: buyer 0: 110; buyer 1: 103; buyer 2: 96; buyer 3: 89; buyer 4: 82; buyer 5: 75; buyer 6: 68; buyer 7: 61; buyer 8: 54; buyer 9: 47; buyer 10: 40; buyer 11: 33; buyer 12: 26; buyer 13: 19; buyer 14: 12; seller 15: 10; seller 16: 17; seller 17: 24; seller 18: 31; seller 19: 38; seller 20: 45; seller 21: 52; seller 22: 59; seller 23: 66; seller 24: 73; seller 25: 80; seller 26: 87; seller 27: 94; seller 28: 101; seller 29: 108.\nPublic trade history (up to the last 20 trades, prices by period): period 0: 60, 60, 60, 60, 60, 60, 60, 60; period 1: 60, 60, 60, 60, 60, 60, 60, 60.\nRecent public shouts (up to the last 10, oldest first): shout bid 29 rejected; shout bid 30 rejected; shout ask 89 rejected; shout bid 48 rejected; shout ask 103 rejected; shout ask 110 rejected; shout ask 103 rejected; shout ask 91 rejected; shout bid 19 rejected; shout bid 1 rejected.\nThe standing quote on your side is not yours (or there is none).\nReply with ONLY a single integer between 73 and 110 (inclusive)."
+  }
+ }
+}

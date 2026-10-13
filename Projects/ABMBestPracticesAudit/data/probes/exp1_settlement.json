@@ -1,0 +1,699 @@
+{
+ "probe": "exp1_settlement",
+ "harness_commit": "281a8def88e91143d6722989c0718cadc51548ed",
+ "harness_head_recorded": null,
+ "runs": 420,
+ "seeds": "100001-100010",
+ "totals": {
+  "trades": 14262,
+  "unsettled": 0,
+  "passive_turn": 10535,
+  "passive_end": 3727,
+  "end_surplus": 57565,
+  "final_tick_trades": 3387,
+  "final_tick_passive_end": 3374,
+  "wealth_mismatch": 0,
+  "violations": 0,
+  "stop_turn_limit": 1107,
+  "stop_capacity": 843,
+  "stop_quiet": 150
+ },
+ "by_cell": {
+  "symmetric|ZI-C|QNone": {
+   "trades": 414,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "symmetric|ZI-C|Q5": {
+   "trades": 250,
+   "passive_end": 140,
+   "end_surplus": 2706,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "symmetric|ZI-U|QNone": {
+   "trades": 750,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "quiet": 50
+   }
+  },
+  "symmetric|ZI-U|Q5": {
+   "trades": 250,
+   "passive_end": 249,
+   "end_surplus": -4255,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "symmetric|TAKE|QNone": {
+   "trades": 446,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "symmetric|TAKE|Q5": {
+   "trades": 250,
+   "passive_end": 245,
+   "end_surplus": 5197,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "symmetric|ZIP|QNone": {
+   "trades": 343,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "symmetric|ZIP|Q5": {
+   "trades": 250,
+   "passive_end": 235,
+   "end_surplus": 6446,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "symmetric|ZIP-posted|QNone": {
+   "trades": 335,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "symmetric|ZIP-posted|Q5": {
+   "trades": 250,
+   "passive_end": 234,
+   "end_surplus": 6123,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "symmetric|ZIP-tuned|QNone": {
+   "trades": 386,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "symmetric|ZIP-tuned|Q5": {
+   "trades": 250,
+   "passive_end": 239,
+   "end_surplus": 5355,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "symmetric|GD|QNone": {
+   "trades": 405,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "symmetric|GD|Q5": {
+   "trades": 250,
+   "passive_end": 242,
+   "end_surplus": 5701,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "steep|ZI-C|QNone": {
+   "trades": 229,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "steep|ZI-C|Q5": {
+   "trades": 225,
+   "passive_end": 26,
+   "end_surplus": 151,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 25,
+    "turn_limit": 25
+   }
+  },
+  "steep|ZI-U|QNone": {
+   "trades": 750,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "quiet": 50
+   }
+  },
+  "steep|ZI-U|Q5": {
+   "trades": 250,
+   "passive_end": 249,
+   "end_surplus": -7115,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "steep|TAKE|QNone": {
+   "trades": 252,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "steep|TAKE|Q5": {
+   "trades": 241,
+   "passive_end": 81,
+   "end_surplus": 760,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 41,
+    "turn_limit": 9
+   }
+  },
+  "steep|ZIP|QNone": {
+   "trades": 179,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "steep|ZIP|Q5": {
+   "trades": 179,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "steep|ZIP-posted|QNone": {
+   "trades": 167,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "steep|ZIP-posted|Q5": {
+   "trades": 168,
+   "passive_end": 3,
+   "end_surplus": 40,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 2,
+    "turn_limit": 48
+   }
+  },
+  "steep|ZIP-tuned|QNone": {
+   "trades": 207,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "steep|ZIP-tuned|Q5": {
+   "trades": 210,
+   "passive_end": 45,
+   "end_surplus": 551,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 13,
+    "turn_limit": 37
+   }
+  },
+  "steep|GD|QNone": {
+   "trades": 211,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "steep|GD|Q5": {
+   "trades": 212,
+   "passive_end": 17,
+   "end_surplus": 205,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 12,
+    "turn_limit": 38
+   }
+  },
+  "lopsided|ZI-C|QNone": {
+   "trades": 624,
+   "passive_end": 1,
+   "end_surplus": 5,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "lopsided|ZI-C|Q5": {
+   "trades": 250,
+   "passive_end": 222,
+   "end_surplus": 5024,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "lopsided|ZI-U|QNone": {
+   "trades": 750,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "quiet": 50
+   }
+  },
+  "lopsided|ZI-U|Q5": {
+   "trades": 250,
+   "passive_end": 249,
+   "end_surplus": 400,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "lopsided|TAKE|QNone": {
+   "trades": 646,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "lopsided|TAKE|Q5": {
+   "trades": 250,
+   "passive_end": 250,
+   "end_surplus": 6459,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "lopsided|ZIP|QNone": {
+   "trades": 519,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "lopsided|ZIP|Q5": {
+   "trades": 250,
+   "passive_end": 250,
+   "end_surplus": 6262,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "lopsided|ZIP-posted|QNone": {
+   "trades": 532,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "lopsided|ZIP-posted|Q5": {
+   "trades": 250,
+   "passive_end": 250,
+   "end_surplus": 6001,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "lopsided|ZIP-tuned|QNone": {
+   "trades": 509,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "lopsided|ZIP-tuned|Q5": {
+   "trades": 250,
+   "passive_end": 250,
+   "end_surplus": 5531,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  },
+  "lopsided|GD|QNone": {
+   "trades": 623,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "unsettled": 0,
+   "stops": {
+    "turn_limit": 50
+   }
+  },
+  "lopsided|GD|Q5": {
+   "trades": 250,
+   "passive_end": 250,
+   "end_surplus": 6018,
+   "unsettled": 0,
+   "stops": {
+    "capacity": 50
+   }
+  }
+ },
+ "recorded_controls_v15_matched": 420,
+ "recorded_mismatches": [],
+ "n_recorded_mismatches": 0,
+ "turn_cap_sweep": [
+  {
+   "turns": 1,
+   "arm": "ZI-C",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 144,
+   "unsettled": 0,
+   "passive_end": 144,
+   "end_surplus": 2968,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.3812745098039216
+  },
+  {
+   "turns": 1,
+   "arm": "ZIP",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 251,
+   "unsettled": 0,
+   "passive_end": 251,
+   "end_surplus": 6885,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.6624999999999999
+  },
+  {
+   "turns": 1,
+   "arm": "GD",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 256,
+   "unsettled": 0,
+   "passive_end": 256,
+   "end_surplus": 6115,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.6722549019607843
+  },
+  {
+   "turns": 2,
+   "arm": "ZI-C",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 234,
+   "unsettled": 0,
+   "passive_end": 81,
+   "end_surplus": 1769,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.6059313725490196
+  },
+  {
+   "turns": 2,
+   "arm": "ZIP",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 325,
+   "unsettled": 0,
+   "passive_end": 60,
+   "end_surplus": 1686,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.8450980392156863
+  },
+  {
+   "turns": 2,
+   "arm": "GD",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 370,
+   "unsettled": 0,
+   "passive_end": 93,
+   "end_surplus": 2013,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9006372549019608
+  },
+  {
+   "turns": 5,
+   "arm": "ZI-C",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 351,
+   "unsettled": 0,
+   "passive_end": 16,
+   "end_surplus": 248,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.8706372549019609
+  },
+  {
+   "turns": 5,
+   "arm": "ZIP",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 345,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.8944117647058822
+  },
+  {
+   "turns": 5,
+   "arm": "GD",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 413,
+   "unsettled": 0,
+   "passive_end": 2,
+   "end_surplus": 8,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9820588235294118
+  },
+  {
+   "turns": 10,
+   "arm": "ZI-C",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 404,
+   "unsettled": 0,
+   "passive_end": 1,
+   "end_surplus": 8,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9180392156862747
+  },
+  {
+   "turns": 10,
+   "arm": "ZIP",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 340,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.8709313725490195
+  },
+  {
+   "turns": 10,
+   "arm": "GD",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 412,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9812745098039215
+  },
+  {
+   "turns": 20,
+   "arm": "ZI-C",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 414,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9564215686274509
+  },
+  {
+   "turns": 20,
+   "arm": "ZIP",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 343,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9031372549019607
+  },
+  {
+   "turns": 20,
+   "arm": "GD",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 405,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9884803921568628
+  },
+  {
+   "turns": 40,
+   "arm": "ZI-C",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 418,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9636764705882352
+  },
+  {
+   "turns": 40,
+   "arm": "ZIP",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 342,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.8797058823529411
+  },
+  {
+   "turns": 40,
+   "arm": "GD",
+   "world": "symmetric",
+   "Q": null,
+   "runs": 10,
+   "trades": 405,
+   "unsettled": 0,
+   "passive_end": 0,
+   "end_surplus": 0,
+   "wealth_mismatch": 0,
+   "violations": 0,
+   "stop_quiet": 0,
+   "periods": 50,
+   "eff_mean": 0.9891666666666667
+  }
+ ]
+}

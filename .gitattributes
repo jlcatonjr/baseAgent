@@ -1,0 +1,2 @@
+# T3-2: `git archive <sha>` writes the commit SHA into the stamp (baseagent/production/identity.py, V02_STAMP)
+baseagent/_commit_stamp.txt export-subst

@@ -1,0 +1,475 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-EXP1-information",
+ "title": "M-EXP1-information · What a trader's decision reads in Experiment 1 (curated)",
+ "level": "model",
+ "question": "Through which path does each input reach a decision? Solid = via the trader's own state or capabilities; red dashed = read directly by the driver.",
+ "layout": {
+  "rankdir": "LR"
+ },
+ "clusters": [
+  {
+   "id": "caps",
+   "label": "Via the trader's state or capabilities",
+   "fill": "#e7eef8"
+  },
+  {
+   "id": "direct",
+   "label": "Read from the model, or kept by the driver",
+   "fill": "#fbe3e3"
+  },
+  {
+   "id": "dec",
+   "label": "Decisions (computed by the driver)",
+   "fill": "#f4f3f0"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "val",
+   "label": "own valuation\n(trader state)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "178",
+     "expect": "self.valuation = valuation"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "rngc",
+   "label": "own random stream\ncap('rng')",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "352",
+     "expect": "def policy_zi"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "fillc",
+   "label": "own fill: cap('market').my_fill()\n(gates every policy)",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "542",
+     "expect": "fill = a.cap('market').my_fill()"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "book",
+   "label": "best bid / ask and whether\nthe standing quote is one's own",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "336-339",
+     "expect": "bb[1].aid if bb else None"
+    }
+   ],
+   "cluster": "direct"
+  },
+  {
+   "id": "hist",
+   "label": "public quote history kept by\nthe driver (GD's window)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "411-413",
+     "expect": "self.gd_msgs"
+    }
+   ],
+   "cluster": "direct"
+  },
+  {
+   "id": "zev",
+   "label": "submission outcomes fed to ZIP\n(zip_event)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "391",
+     "expect": "def zip_event"
+    }
+   ],
+   "cluster": "direct"
+  },
+  {
+   "id": "ntr",
+   "label": "trades so far this period\n(market.transactions)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "553",
+     "expect": "'n': self.period_trades()"
+    }
+   ],
+   "cluster": "direct"
+  },
+  {
+   "id": "fmap",
+   "label": "the fill map\n(market._fills)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "377",
+     "expect": "self.model.market._fills"
+    }
+   ],
+   "cluster": "direct"
+  },
+  {
+   "id": "menu",
+   "label": "legal price menu, precomputed\nfrom own valuation (no-loss range)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "265",
+     "expect": "lo, hi = legal_range(a, w, self.unconstrained)"
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "zst",
+   "label": "ZIP's private state\n(margins drawn at start)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "301",
+     "expect": "self.zs[a.aid] = dict("
+    }
+   ],
+   "cluster": "caps"
+  },
+  {
+   "id": "policy",
+   "label": "every policy",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "557",
+     "expect": "dec = self.decide(a, ctx)"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "zi",
+   "label": "ZI-C / ZI-U price",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "352",
+     "expect": "def policy_zi"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "take",
+   "label": "TAKE price",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "356",
+     "expect": "def policy_take"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "zip",
+   "label": "ZIP price",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "373",
+     "expect": "def policy_zip"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "gd",
+   "label": "GD price",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "427",
+     "expect": "def policy_gd"
+    }
+   ],
+   "cluster": "dec"
+  },
+  {
+   "id": "llmp",
+   "label": "LLM prompt (tier A / B)",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "480",
+     "expect": "PR.render(tier, a.role, a.valuation"
+    }
+   ],
+   "cluster": "dec"
+  }
+ ],
+ "edges": [
+  {
+   "from": "fillc",
+   "to": "policy",
+   "rel": "gates",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "543",
+     "expect": "if fill is not None:"
+    }
+   ]
+  },
+  {
+   "from": "val",
+   "to": "menu",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "101",
+     "expect": "return (w['c_min'], a.valuation) if a.role == 'buyer'"
+    }
+   ]
+  },
+  {
+   "from": "val",
+   "to": "zst",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "301",
+     "expect": "self.zs[a.aid] = dict("
+    }
+   ]
+  },
+  {
+   "from": "val",
+   "to": "take",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "358",
+     "expect": "ba < a.valuation"
+    }
+   ]
+  },
+  {
+   "from": "menu",
+   "to": "take",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "362",
+     "expect": "return self.policy_zi(a)"
+    }
+   ],
+   "label": "fallback"
+  },
+  {
+   "from": "menu",
+   "to": "zi",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "353",
+     "expect": "opts = self.menu(a)"
+    }
+   ]
+  },
+  {
+   "from": "menu",
+   "to": "gd",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "428",
+     "expect": "opts = self.menu(a)"
+    }
+   ]
+  },
+  {
+   "from": "menu",
+   "to": "llmp",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "476-480",
+     "expect": "mn = self.menu(a)"
+    }
+   ]
+  },
+  {
+   "from": "zst",
+   "to": "zip",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "374",
+     "expect": "return self.zip_posted(a)"
+    }
+   ]
+  },
+  {
+   "from": "rngc",
+   "to": "zi",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "352-354",
+     "expect": "def policy_zi"
+    }
+   ]
+  },
+  {
+   "from": "rngc",
+   "to": "take",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "362",
+     "expect": "return self.policy_zi(a)"
+    }
+   ],
+   "label": "fallback"
+  },
+  {
+   "from": "rngc",
+   "to": "gd",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "439-442",
+     "expect": "return self.policy_zi(a)"
+    }
+   ],
+   "label": "cold start only"
+  },
+  {
+   "from": "book",
+   "to": "take",
+   "rel": "reads",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "356-362",
+     "expect": "def policy_take"
+    }
+   ]
+  },
+  {
+   "from": "book",
+   "to": "gd",
+   "rel": "reads",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "428",
+     "expect": "bb, ba = self.book_prices()"
+    }
+   ]
+  },
+  {
+   "from": "book",
+   "to": "llmp",
+   "rel": "reads",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "480",
+     "expect": "book if tier == 'B' else None"
+    }
+   ],
+   "label": "tier B"
+  },
+  {
+   "from": "hist",
+   "to": "gd",
+   "rel": "reads",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "428",
+     "expect": "W = self.gd_window()"
+    }
+   ]
+  },
+  {
+   "from": "zev",
+   "to": "zip",
+   "rel": "reads",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "643",
+     "expect": "self.zip_event(True, other, float(res))"
+    }
+   ]
+  },
+  {
+   "from": "ntr",
+   "to": "llmp",
+   "rel": "reads",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "480-482",
+     "expect": "trades_so_far=ctx['n']"
+    }
+   ]
+  },
+  {
+   "from": "fmap",
+   "to": "zip",
+   "rel": "reads",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "376-377",
+     "expect": "def zip_available"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ }
+}

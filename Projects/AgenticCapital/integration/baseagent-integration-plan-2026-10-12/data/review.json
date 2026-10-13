@@ -1,0 +1,147 @@
+{
+ "schema": "integration-plan-review/v1",
+ "date": "2026-10-12",
+ "reviews": [
+  {
+   "by": "@adversarial",
+   "verdict": "CONDITIONAL",
+   "findings": 11,
+   "key": [
+    "v0.1.0 must tag 281a8de: the identity check refuses other heads",
+    "oracle: saved streams exist for 3 seeds per cell; two checks (replay, re-run) and a decision on loading a 0.2 checkout",
+    "Tier 2 acceptance passed trivially: per-hook equivalence tests added",
+    "T2-5 acceptance on request bytes; C-19 moves to T3-1",
+    "journals compared after removing wall, latency_ms, code identity",
+    "exposure allowlist for the oracle and exporter",
+    "T3-3 needs T2-9 (packaging models/ reopens the API deferral)",
+    "dependency edges added (T0-3 for T2-5..T2-7; T2-9 for T3-3) and removed (T1-1→T1-5, T2-1/T2-4→T3-2, T3-1→T4-1)",
+    "Kevin approves T2-4's spec and T3-1; John and Kevin agree T1-1",
+    "added migration guide/deprecations (T2-10) and the 0.2.0 release (T3-4)",
+    "ratings: T0-3 medium/L, T2-3 high, T3-1 high"
+   ],
+   "status": "applied",
+   "revision": 1
+  },
+  {
+   "by": "@security",
+   "verdict": "PASS (no HALT)",
+   "key": [
+    "T0-1 annotated tag on a named SHA, never moved or forced",
+    "T0-3 offline, no keys, scratch outside the repository",
+    "T0-4 read-only permissions, no secrets, pull_request only, SHA-pinned actions, no paid calls, never MATHAGENTS_ENABLED, @security review",
+    "T2-3/T2-5/T2-6 POLA and confused-deputy review; @code-hygiene before merge",
+    "release/0.1 guard: pinned files unchanged",
+    "T3-3 identity change needs @security and Kevin; pin SHAs not tags",
+    "T4-1 decision logged"
+   ],
+   "status": "applied",
+   "revision": 1
+  },
+  {
+   "by": "@conflict-auditor",
+   "verdict": "10 conflicts",
+   "key": [
+    "Route A tag vs T0-1",
+    "harness-a12-v1..v5 are not all 0.1.0",
+    "C-12 and C-13 stay parallel",
+    "C-06 covers all seven departures or says which do not apply",
+    "timing statement vs the review's 'after the study'",
+    "G-10 and the Python-version fix folded into T1-1 and T1-5",
+    "missing dependency edges",
+    "T0-5 wording, docs/glossary.md (new), decision owners",
+    "steps CSV status"
+   ],
+   "status": "applied",
+   "revision": 1
+  },
+  {
+   "by": "@adversarial",
+   "revision": 2,
+   "verdict": "FAIL (fixable without reopening a decision)",
+   "findings": 11,
+   "key": [
+    "trace hash includes start.code (ac_sim.py:307-308): normalized trace hash defined in T0-3 and used by every oracle check",
+    "T1-7: integer seeding of Model.rng (init_by_array), getrandbits k>32, CPython version, substream format read at 281a8de",
+    "T1-6: canonical stream = ac_sim v15 event schema minus start.code, floats as Python repr; ports need IEEE-identical arithmetic and float text",
+    "T2-1/T2-2 done-when changed to spec vectors; full oracle at T2-10",
+    "T3-1 adds models/cda to HARNESS_FILES (identity.py) so the final runs' market is inside the code identity",
+    "T3-2 done-when: require_verified_harness passes on the installed package",
+    "T5-1 re-freezes the analysis plan (analyze.py hashes the configuration; code_sha must equal the plan's); §8 reworded",
+    "edges added: T3-1<-T2-6; T4-1<-T2-4,T3-1; T1-6<-T1-7; T2-3,T2-5<-T2-1 (shared model.py)",
+    "five-port gate: effort comparison and options put to Jim (§10 q1)",
+    "D9 with D3: T5-1 covers controls and fixtures only; stated in T4-9, T5-1 and §10 q2",
+    "minor: ports on T4-1's generator; T0-1 verifier no longer trivial; ports report the configuration version"
+   ],
+   "status": "applied (claims checked against ac_sim.py, analyze.py, model.py, identity.py)"
+  },
+  {
+   "by": "@security",
+   "revision": 2,
+   "verdict": "PASS with conditions (no HALT; clears no execution)",
+   "findings": 14,
+   "key": [
+    "1 T2-6/T2-7: @security (POLA) and @code-hygiene approvals restored",
+    "2 T2-4: read-only, default-deny views with a negative test",
+    "3 T2-5: finite budget required, no credential in the handle, revocable, plain agents get none, scripted backend in tests",
+    "4 T3-3: tag terms as T0-1",
+    "5 T0-4: no live or paid calls",
+    "6 T4-8: supply-chain pinning, S-10, triggers, cache, corpus guard",
+    "7 T1-6: vectors from controls and fixtures only",
+    "8 T1-3: path scan, no publication before release",
+    "9 T4-9: loopback/socket, tokens, keys in Python, budgets and caps, CI never reaches it, fixtures until release",
+    "10 T2-8 depends on T1-8",
+    "11 T3-2: --require-hashes, no editable installs, S-10",
+    "12 T5-1: spend cap, termination, keys stay with operator",
+    "13 T5-2: @security verdict before committing records",
+    "14 declined: Experiment 1's code is tracked in this repository (git ls-files Projects/AgenticCapital/experiment1/sim), so T3-1/T5-1 are not cross-repository writes"
+   ],
+   "status": "1-13 applied; 14 not applicable; verdict to be logged with conditions_verified=pending"
+  },
+  {
+   "by": "@conflict-auditor",
+   "revision": 2,
+   "verdict": "8 conflicts",
+   "findings": 8,
+   "key": [
+    "C-17 stays unused by Experiment 1 (ports conformant), not native",
+    "C-16 -> native moved from T2-10 to T3-1",
+    "components field redefined: depth or annotation",
+    "tier docstring updated to six tiers",
+    "integration review timing ('after Experiment 1 closes') marked superseded by D21 in its data and rebuilt",
+    "daily summary: revision-2 entry marks revision 1 superseded",
+    "full revision-1 to revision-2 id map added",
+    "P1 legend: dashed = 0.2 items, keyed on version"
+   ],
+   "status": "applied"
+  }
+ ],
+ "note": "Revision 1 reviews cite revision 1's item ids; id_map gives each revision-1 item's revision-2 successor (titles recovered from the session transcript).",
+ "id_map_rev1_to_rev2": {
+  "T0-1": "T0-1",
+  "T0-2": "T0-2",
+  "T0-3": "T0-3",
+  "T0-4": "T0-4",
+  "T0-5": "T0-5",
+  "T1-1": "T1-1",
+  "T1-2": "T1-2",
+  "T1-3": "T1-3",
+  "T1-4": "T1-4",
+  "T1-5": "T1-5",
+  "T2-1 (ZIMarketModel schedule parameter)": "dropped: superseded by T3-1 (driver on models/cda, which takes schedules as arguments)",
+  "T2-2 (public market lifecycle methods)": "T2-1 (v15 period rules in models/cda)",
+  "T2-3 (strategy hook for traders)": "dropped: superseded by T2-2 (v15 strategies in models/cda) and T3-1",
+  "T2-4 (opt-in period driver, item 7)": "T2-1 and T3-1 (models/cda's period driver); the API request is T1-9",
+  "T2-5 (information views for the ZI market)": "T2-4",
+  "T2-6 (model access through the endowment)": "T2-5",
+  "T2-7 (no-substitution mode)": "T2-6",
+  "T2-8 (remove dependency on a model)": "T2-7",
+  "T2-9 (promote the API surface)": "T1-9 (request) and T2-8 (promotion)",
+  "T2-10 (migration guide)": "T2-9",
+  "T3-1 (driver on 0.2 hooks)": "T3-1 (driver on models/cda)",
+  "T3-2 (re-sync CDA package)": "T2-1, T2-2, T2-3 and T2-10",
+  "T3-3 (install instead of nested clone)": "T3-2",
+  "T3-4 (release 0.2.0)": "T3-3",
+  "T4-1 (future studies on 0.2)": "T5-4",
+  "T4-2 (confinement where agents gain tools)": "T5-5"
+ }
+}

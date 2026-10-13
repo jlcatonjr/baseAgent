@@ -4,7 +4,116 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
+## [0.2.0] - 2026-10-13
+
+0.2 is the release AgenticCapital's Experiment 1 moves to before its final runs (decision D21). 0.1 (`v0.1.0` =
+`281a8de`, the code behind the experiment's existing record) is maintained on `release/0.1`. The work was sequenced by
+the integration plan (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md`); every item
+below has its own pull request with its reviews and evidence.
+
+### Highlights
+- **One v15 market, specified and reproduced.** `docs/specs/cda-v15.spec.md` specifies Experiment 1's market. Test
+  vectors are pinned in `docs/specs/cda-v15-vectors/`, and the random-number generator is specified in
+  `docs/specs/rng-cpython-mt19937.spec.md` (T1-6, T1-7).
+- **`baseagent.markets.cda` reproduces Experiment 1's control record** exactly: all 44,000 control runs at draw level
+  and all 132 saved streams by replay (`experiments/harness/cda_v15_conformance.py`; T2-1 to T2-3, T2-10).
+- **Experiment 1's 0.2 driver** (`Projects/AgenticCapital/experiment1/sim/ac_sim02.py`; T3-1) runs on that market,
+  without the four 0.1 workarounds. It passes the replay oracle (44,000 runs, 132 streams), and its scripted LLM runs
+  match v0.1.0's (15 journals and 1,756 prompts identical). It runs from a checkout or from a hash-pinned installed
+  wheel (T3-2). Paid runs on it stay refused until the final runs are re-pinned (T5-1).
+
+### Added
+- **The v15 event stream:** `CDAMarketModel(..., recorder=...)` (kevin_cda), `baseagent.markets.cda.v15` (T2-3).
+- **Experiment 1's prompt inputs as granted, read-only views:** treatments `exp1:A` and `exp1:B` in
+  `baseagent.markets.cda.information`; `exp1_prompt` renders from the views only (T2-4).
+- **Endowment custody of model handles:** `baseagent.production.decider.endowment_custody` and `EndowedClient`. A finite
+  per-trader budget is required (or an opt-out is recorded), the handles are revocable, and journal-before-call is kept.
+  `ModelAccess.charge` can only lower a budget (T2-5).
+- **The decision protocol's no-substitution mode:** `request_choice(..., on_unusable=NO_QUOTE)` and the public, total
+  `classify_reply` (T2-6).
+- `baseagent.mutation.mutate_boolean`: the framework imports no model (T2-7).
+- **A documented API for the double-auction pathway** (plan item T2-8; `docs/specs/baseagent-api-0.2.request.md`).
+  Each surface below is public as `STABILITY.md` lists it:
+  - `baseagent.markets`: the market, packaged. `baseagent.markets.zi_traders` (was `models/zi_traders.py`) and
+    `baseagent.markets.cda` (was `models/cda/`): `CDAMarketModel`, the strategies, institutions, information views,
+    `exp1_prompt` and the v15 market `v15`. Behaviour is unchanged: the 132 saved v15 streams and the draw-level
+    conformance check reproduce.
+  - `baseagent.production`: Experiment 1's production layer, packaged (was `experiments/agenticcapital_production/`):
+    the decider, `MediatedClient` and endowment custody, journal-before-call, the code identity and the conformance
+    gate. `identity.PRODUCTION_DIR` is now `baseagent/production`, and `identity.HARNESS_FILES` also hashes the moved
+    market, the alias shims and `baseagent/_alias.py`.
+  - `augment.__all__` gains the decision protocol: `llm_choice`, `Choice`, `request_choice`, `request_value`,
+    `classify_reply`, `parse_index`, `parse_int_in_range`, `encode_choices`, `tally_decisions`, `SUBSTITUTE` and
+    `NO_QUOTE` (both modes documented).
+  - `augment.sealed`: the sealed-backend recipe (`freeze_profile`, `profile_sha256`, `sealed_backend`,
+    `check_manifest`, `assert_session`) and `ScriptedBackend` for tests. `sealed_backend` refuses a network backend in
+    a CI run. The backends' internals (`augment.backends.*`) stay not covered.
+  - `augment.gateway_client` and `docs/specs/gateway-client-protocol.md`: the shared gateway's client protocol v1
+    (Unix-domain socket, decision D25; a closed request shape of `session`, `aid`, `oid`, `ps`, `prompt`) and its
+    Python client. The gateway itself is plan item T4-9.
+- **Experiment 1's 0.2 driver on an installed baseAgent** (plan item T3-2; `docs/operator/install-0.2.md`). The driver
+  imports packaged names only and chooses its framework with `EXP1_FRAMEWORK` (`checkout` or `installed`). Its code
+  identity, computed from the installed files, equals a checkout's at the same commit. The commit comes from
+  `direct_url.json` (`vcs_info.commit_id`) or from `baseagent/_commit_stamp.txt`, which `git archive` fills in
+  (`.gitattributes` export-subst). Every framework file must match RECORD. Editable installs are refused. `setup.py`
+  ships byte-identical copies of the uniformity manifest and its policy pin as `baseagent/production/_harness/`, and
+  `exp1_prompt.render_prompt` takes `path`. Checked end to end by `experiments/harness/t32_installed_identity.py` and
+  `tests/test_installed_02.py`. Paid runs on the 0.2 driver stay refused until T5-1.
+- Tests: `tests/test_api_02.py` (each surface, the PEP 420 guard, the old paths as aliases, the tutorial's imports
+  against this file's names) and `tests/test_gateway_client.py` (against a fake in-process server).
+
+- **Tools and evidence:**
+  - the replay oracle `experiments/harness/exp1_replay_oracle.py` (T0-3);
+  - the trace exporter `exp1_trace_export.py` (T1-3);
+  - `cda_v15_conformance.py`, `t25_custody_equivalence.py`, `t31_driver_acceptance.py` and
+    `t32_installed_identity.py`, with evidence in `experiments/harness/evidence/`.
+- **CI:** `.github/workflows/tests.yml`. It runs pytest on Python 3.11 and 3.12 and the DAG checks, and guards that
+  release/0.1's pinned files are unchanged from v0.1.0. Dependencies install from a hash-locked
+  `.github/ci-requirements.txt` (T0-4).
+- **Graphs:** `figures/dags/`, a fail-closed toolkit of auditable architecture and model graphs, with a gallery. The
+  integration graph is a regression check (T0-5).
+- **Documentation:**
+  - `docs/tutorials/zi-vs-llm-on-baseagent.md` and `docs/glossary.md` (T1-5);
+  - `docs/migration-0.1-to-0.2.md`, with deprecations (T2-9);
+  - `docs/operator/install-0.2.md` (T3-2);
+  - `augment/README.md` on custody and the no-substitution mode (T1-2);
+  - the API request `docs/specs/baseagent-api-0.2.request.md` (T1-9);
+  - the gateway security review `docs/reviews/llm-gateway-placement-2026-10-12.security-review.md` (T1-8; D25: a
+    Unix-domain socket).
+
+### Changed
+- `baseagent.__version__` is `0.2.0` (`0.2.0.dev0` during development).
+- The old checkout paths `models.zi_traders`, `models.cda.*` and `experiments.agenticcapital_production.*` are now
+  aliases that resolve to the packaged modules themselves (the same objects, never a second copy;
+  `baseagent/_alias.py`). They are not in the wheel. `models/` still has no `__init__.py` (PEP 420): a 0.1 nested
+  clone's `models.zi_traders` still resolves to the clone. New code should import the packaged names.
+- The tutorial's Route B (`docs/tutorials/zi-vs-llm-on-baseagent.md`) imports `baseagent.markets.cda`.
+
+- The two 0.1 pin guards (`tests/test_harness_pin_guard.py`, `tests/test_failure_labels.py`) apply on the 0.1 line
+  only. On 0.2, pinned files may change (D21), and release/0.1 keeps the guards in CI.
+
+### Deprecated
+- The 0.1 workarounds are deprecated in 0.2, still work, and are removed no earlier than 0.3: the constructor rebuild,
+  the class swap, private fill and settle reads, and direct book writes (`docs/migration-0.1-to-0.2.md`). The old
+  checkout import paths are deprecated aliases on the same schedule.
+
 ## [0.1.0] - 2026-10-01
+
+**What 0.1.0 names.** The annotated tag `v0.1.0` is commit `281a8de`, the same commit as `harness-a12-v5`, the code
+behind Experiment 1's record (its pilot, screens and control runs). The version string alone does not name a code tree:
+`harness-a12-v1` (`06fdbc7`) predates `_version.py`, and `harness-a12-v2` to `harness-a12-v5` all report `0.1.0`
+though their code differs. Name a 0.1 tree by its commit, or by Experiment 1's code identity, never by the version string.
+
+**The commits Experiment 1 pinned** (tags; Experiment 1's configuration version at each):
+
+| Tag | Commit | Date | Experiment 1 configuration |
+|---|---|---|---|
+| `harness-a12-v1` | `06fdbc7` | 2026-09-29 | v11 |
+| `harness-a12-v2` | `c748d41` | 2026-10-02 | v12 |
+| `harness-a12-v3` | `8778721` | 2026-10-05 | v13 |
+| `harness-a12-v4` | `f3e034f` | 2026-10-05 | v14 |
+| `harness-a12-v5` | `281a8de` | 2026-10-06 | v15 (= `v0.1.0`) |
+
 
 ### Added
 - `pyproject.toml`: the `baseagent` distribution, packaging `baseagent` and `augment` (with `augment.backends`)

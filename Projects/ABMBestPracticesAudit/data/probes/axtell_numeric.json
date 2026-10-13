@@ -1,0 +1,72 @@
+{
+  "probe": "axtell_numeric",
+  "n_max": 500,
+  "periods": 20,
+  "seed": 0,
+  "default_tolerances": {
+    "utility_tolerance": 1e-12,
+    "optimization_tolerance": 1e-10
+  },
+  "tie_stats_default": {
+    "activations": 10000,
+    "tied_gt1": 824,
+    "near_tie_1e12_1e9": 0,
+    "max_sum_vs_fsum": 0.0,
+    "startup_vs_current_singleton_exact_tie": 0
+  },
+  "default_summary": {
+    "n_firms": 178,
+    "largest": 20,
+    "mean_effort": 0.321444,
+    "free_rider_share": 0.478
+  },
+  "variants": {
+    "utility_tolerance_0": {
+      "summary": {
+        "n_firms": 178,
+        "largest": 20,
+        "mean_effort": 0.321444,
+        "free_rider_share": 0.478
+      },
+      "membership_identical_to_default": true,
+      "agents_in_different_firm_id": 0
+    },
+    "utility_tolerance_1e-9": {
+      "summary": {
+        "n_firms": 178,
+        "largest": 20,
+        "mean_effort": 0.321444,
+        "free_rider_share": 0.478
+      },
+      "membership_identical_to_default": true,
+      "agents_in_different_firm_id": 0
+    },
+    "optimization_tolerance_1e-8": {
+      "summary": {
+        "n_firms": 178,
+        "largest": 20,
+        "mean_effort": 0.321444,
+        "free_rider_share": 0.478
+      },
+      "membership_identical_to_default": true,
+      "agents_in_different_firm_id": 0
+    },
+    "optimization_tolerance_1e-6": {
+      "summary": {
+        "n_firms": 178,
+        "largest": 20,
+        "mean_effort": 0.321444,
+        "free_rider_share": 0.478
+      },
+      "membership_identical_to_default": true,
+      "agents_in_different_firm_id": 0
+    }
+  },
+  "free_rider_share_by_threshold": {
+    "0.0": 0.462,
+    "1e-06": 0.462,
+    "0.01": 0.464,
+    "0.05": 0.478,
+    "0.1": 0.498
+  }
+}

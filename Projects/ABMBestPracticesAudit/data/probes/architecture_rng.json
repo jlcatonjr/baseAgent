@@ -1,0 +1,57 @@
+{
+ "pythonhashseeds": [
+  "0",
+  "1",
+  "12345"
+ ],
+ "per_key_stable_across_processes": {
+  "int_key": true,
+  "str_key": true,
+  "tuple_key": true,
+  "frozenset_key": false,
+  "object_default_repr_key": false,
+  "object_custom_repr_key": true,
+  "float_key": true,
+  "wander_traj_sha256": true
+ },
+ "values": {
+  "0": {
+   "int_key": 0.0015127116610725855,
+   "str_key": 0.538361807683085,
+   "tuple_key": 0.7285664960069467,
+   "frozenset_key": 0.4912229318547009,
+   "object_default_repr_key": 0.2289827538746515,
+   "object_custom_repr_key": 0.784232706570728,
+   "float_key": 0.1644083328666337,
+   "wander_traj_sha256": "77e8fe40b8ef5a251b0adceb9bec62e393b8f4d09a57f69a822a57334f73f8a3"
+  },
+  "1": {
+   "int_key": 0.0015127116610725855,
+   "str_key": 0.538361807683085,
+   "tuple_key": 0.7285664960069467,
+   "frozenset_key": 0.6482440326966761,
+   "object_default_repr_key": 0.020652833401558768,
+   "object_custom_repr_key": 0.784232706570728,
+   "float_key": 0.1644083328666337,
+   "wander_traj_sha256": "77e8fe40b8ef5a251b0adceb9bec62e393b8f4d09a57f69a822a57334f73f8a3"
+  },
+  "12345": {
+   "int_key": 0.0015127116610725855,
+   "str_key": 0.538361807683085,
+   "tuple_key": 0.7285664960069467,
+   "frozenset_key": 0.7384256573531066,
+   "object_default_repr_key": 0.7748889995798985,
+   "object_custom_repr_key": 0.784232706570728,
+   "float_key": 0.1644083328666337,
+   "wander_traj_sha256": "77e8fe40b8ef5a251b0adceb9bec62e393b8f4d09a57f69a822a57334f73f8a3"
+  }
+ },
+ "shared_stream_coupling": {
+  "activation_orders_identical": false,
+  "ticks_with_different_order": 5
+ },
+ "generator": {
+  "model_rng": "random.Random (MT19937)",
+  "substream_seed_derivation": "random.Random(f'{seed}\\x00{key!r}') -> str seed hashed with SHA-512 by CPython"
+ }
+}

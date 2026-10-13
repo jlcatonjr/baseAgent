@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{SUBTITLE}}">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fcfcfb; --surface: #ffffff; --surface-2: #f4f3f0; --border: #dddcd7;
+  --text: #0b0b0b; --text-2: #52514e; --muted: #6b6a66; --link: #1c5cab;
+  --pass: #0b7a0b; --pass-bg: #e3f3e3;
+  --partial: #8a5a00; --partial-bg: #fdf0d2;
+  --fail: #b42323; --fail-bg: #fbe3e3;
+  --na: #6b6a66; --na-bg: #f0efec;
+  --nt: #4a3aa7; --nt-bg: #ecebf8;
+  --hi: #b42323; --med: #8a5a00; --lo: #52514e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141413; --surface: #1a1a19; --surface-2: #242422; --border: #3a3a37;
+    --text: #ffffff; --text-2: #c3c2b7; --muted: #a3a29a; --link: #86b6ef;
+    --pass: #5fd35f; --pass-bg: #17321a;
+    --partial: #f5c04a; --partial-bg: #3a2e10;
+    --fail: #ff8a8a; --fail-bg: #3d1a1a;
+    --na: #a3a29a; --na-bg: #2a2a28;
+    --nt: #b3abf2; --nt-bg: #27233f;
+    --hi: #ff8a8a; --med: #f5c04a; --lo: #c3c2b7;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141413; --surface: #1a1a19; --surface-2: #242422; --border: #3a3a37;
+  --text: #ffffff; --text-2: #c3c2b7; --muted: #a3a29a; --link: #86b6ef;
+  --pass: #5fd35f; --pass-bg: #17321a;
+  --partial: #f5c04a; --partial-bg: #3a2e10;
+  --fail: #ff8a8a; --fail-bg: #3d1a1a;
+  --na: #a3a29a; --na-bg: #2a2a28;
+  --nt: #b3abf2; --nt-bg: #27233f;
+  --hi: #ff8a8a; --med: #f5c04a; --lo: #c3c2b7;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--link); }
+main p, main li, main dd { overflow-wrap: anywhere; }
+code { font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2);
+  padding: 0 .25em; border-radius: 4px; overflow-wrap: anywhere; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 64px; }
+header.top { padding: 32px 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+#summary h2 { border-top: none; margin-top: 24px; padding-top: 0; }
+h3 { font-size: 1.1rem; margin: 20px 0 8px; }
+.kf header h3, details.target > summary h3 { display: inline; margin: 0; }
+h4 { margin: 16px 0 6px; }
+.sub { color: var(--text-2); margin: 0 0 8px; }
+.status { font-size: .92rem; color: var(--text-2); background: var(--surface-2); border-left: 4px solid var(--border);
+  padding: 8px 12px; border-radius: 4px; }
+nav.toc { font-size: .92rem; margin: 16px 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+.tile .n { font-size: 1.8rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.tile .l { color: var(--text-2); font-size: .88rem; }
+.kf { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--border);
+  border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
+.kf.sev-high { border-left-color: var(--hi); } .kf.sev-medium { border-left-color: var(--med); }
+.kf.sev-low { border-left-color: var(--lo); }
+.kf p { margin: 8px 0; }
+.kid { font: 600 .85rem ui-monospace, Menlo, monospace; color: var(--text-2); }
+.meta, .small { color: var(--text-2); font-size: .88rem; }
+.sev { font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .03em; }
+.s-high { color: var(--hi); } .s-medium { color: var(--med); } .s-low { color: var(--lo); } .s-none { color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: .82rem;
+  font-weight: 600; white-space: nowrap; border: 1px solid currentColor; }
+.v-pass { --c: var(--pass); --cb: var(--pass-bg); } .v-partial { --c: var(--partial); --cb: var(--partial-bg); }
+.v-fail { --c: var(--fail); --cb: var(--fail-bg); } .v-na { --c: var(--na); --cb: var(--na-bg); }
+.v-not-tested { --c: var(--nt); --cb: var(--nt-bg); }
+.chip { color: var(--c); background: var(--cb); }
+.tw { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; background: var(--surface); font-size: .9rem; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
+thead th { background: var(--surface-2); position: sticky; top: 0; z-index: 1; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.counts .barcell { min-width: 160px; width: 30%; }
+.bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; background: var(--surface); }
+.seg { background: var(--c); display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 12px 0; padding: 10px 12px;
+  background: var(--surface-2); border-radius: 8px; font-size: .92rem; }
+.filters label { max-width: 100%; display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.filters select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.filters select, .filters button { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); }
+.matrix-wrap { position: relative; max-height: 78vh; max-height: 78svh; scroll-padding: 2.6rem 0 0 232px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.matrix { font-size: .84rem; }
+.matrix th.ename { position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 230px; max-width: 320px;
+  font-weight: 400; }
+.matrix thead th:first-child { left: 0; z-index: 3; }
+.matrix th.tcol { text-align: center; min-width: 74px; font-size: .78rem; }
+.matrix tr.catrow th { background: var(--surface-2); font-weight: 650; position: sticky; left: 0; }
+.matrix td.mc { position: relative; text-align: center; padding: 0; background: var(--cb); border-left: 2px solid var(--surface); }
+.matrix td.mc a { display: block; padding: 6px 0; color: var(--c); text-decoration: none; font-weight: 700; font-size: 1rem; }
+.matrix td.mc a:focus-visible, a:focus-visible, summary:focus-visible, button:focus-visible, select:focus-visible {
+  outline: 3px solid var(--link); outline-offset: 2px; }
+.hs { font-size: .7rem; vertical-align: super; margin-left: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dim { opacity: .18; }
+tr.hide { display: none; }
+details.target { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; padding: 0 14px; }
+details.target > summary { cursor: pointer; padding: 12px 0; list-style-position: outside; }
+details.target[open] { padding-bottom: 14px; }
+.detail td:first-child { min-width: 170px; } .detail td:nth-child(4) { min-width: 320px; }
+.detail tr.v-fail td:first-child { box-shadow: inset 4px 0 0 var(--fail); }
+.detail tr.v-partial td:first-child { box-shadow: inset 4px 0 0 var(--partial); }
+ul.ev { margin: 6px 0 0; padding-left: 18px; font-size: .85rem; color: var(--text-2); }
+.rec { margin: 6px 0 0; }
+.cat td:first-child { white-space: nowrap; }
+ol.bib { font-size: .9rem; padding-left: 20px; overflow-wrap: anywhere; } .bk { font-family: ui-monospace, Menlo, monospace; color: var(--text-2); }
+.themebtn { float: right; font: inherit; font-size: .85rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer; }
+footer { margin-top: 48px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 640px) { h1 { font-size: 1.5rem; } .tile .n { font-size: 1.5rem; }
+  .matrix th.ename { min-width: 7.5rem; max-width: 9rem; } .matrix th.ename .et { display: block; font-size: .78rem; color: var(--text-2); }
+  .matrix-wrap { max-height: 70svh; scroll-padding: 2.6rem 0 0 124px; } }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 10; background: var(--surface); color: var(--link); padding: 6px 10px;
+  border: 2px solid var(--link); border-radius: 6px; }
+.skip:focus { left: 16px; }
+#method h3 { display: block; margin: 24px 0 8px; }
+dl.scale { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 12px 0; }
+dl.scale dt { margin: 0; } dl.scale dd { margin: 0; }
+@media (max-width: 640px) { dl.scale { grid-template-columns: 1fr; } dl.scale dd { margin-bottom: 8px; } }
+.note { background: var(--surface-2); border-radius: 6px; padding: 8px 12px; font-size: .92rem; color: var(--text-2); }
+.empty { display: none; padding: 12px; } .empty.on { display: block; }
+.filters button:disabled { opacity: .5; cursor: default; }
+@media print {
+  .filters, .themebtn, nav.toc { display: none; }
+  details.target { break-inside: auto; } details.target > :not(summary) { display: block; }
+  .matrix-wrap, .tw { max-height: none; overflow: visible; }
+  thead th { position: static; }
+  body { background: #fff; color: #000; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top">
+  <button class="themebtn" id="themebtn" type="button">Switch theme</button>
+  <h1>{{TITLE}}</h1>
+  <p class="sub">{{SUBTITLE}}</p>
+  <p class="sub">{{DATE}}</p>
+  <p class="status">{{STATUS}} <a href="#limits">Read the limits.</a></p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#summary">Summary</a><a href="#scale">Reading the verdicts</a><a href="#key">Key findings</a><a href="#zi">The ZI experiment</a>
+    <a href="#arch">Architecture</a><a href="#overview">Verdicts by target</a><a href="#matrix-sec">Matrix</a>
+    <a href="#targets">Findings by target</a><a href="#method">Method and limits</a><a href="#catalogue">Error catalogue</a>
+    <a href="#audit">Audit of this report</a><a href="#data">Data files</a><a href="#refs">References</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+<section id="summary" aria-labelledby="h-summary">
+  <h2 id="h-summary">Summary</h2>
+  {{EXEC}}
+  <div class="tiles">{{TILES}}</div>
+  <p class="note" role="note">Counts are not a score. Errors differ in weight, and a target with many “not applicable” rows is not
+  thereby better. Read the key findings for what matters.</p>
+</section>
+
+<section id="scale" aria-labelledby="h-scale">
+  <h2 id="h-scale">How to read the verdicts</h2>
+  {{SCALE}}
+</section>
+
+<section id="key" aria-labelledby="h-key">
+  <h2 id="h-key">Key findings</h2>
+  <p class="small">Ordered by severity. Each names its catalogue errors and the evidence behind it; "confirmed by probe"
+  means a probe in <code>probes/</code> reproduced it and its JSON output is in <code>data/probes/</code>.</p>
+  {{KEYFINDINGS}}
+</section>
+
+<section id="zi" aria-labelledby="h-zi">
+  <h2 id="h-zi">The ZI experiment and baseAgent</h2>
+  {{ZI}}
+</section>
+
+<section id="arch" aria-labelledby="h-arch">
+  <h2 id="h-arch">The architecture</h2>
+  {{ARCH}}
+</section>
+
+<section id="overview" aria-labelledby="h-overview">
+  <h2 id="h-overview">Verdicts by target</h2>
+  <p class="small">Definitions: <a href="#scale">How to read the verdicts</a>.</p>
+  <div class="legend" aria-label="Verdict legend">
+    <span class="chip v-fail"><span aria-hidden="true">✕</span> Fail</span>
+    <span class="chip v-partial"><span aria-hidden="true">◐</span> Partial</span>
+    <span class="chip v-pass"><span aria-hidden="true">✓</span> Pass</span>
+    <span class="chip v-not-tested"><span aria-hidden="true">?</span> Not tested</span>
+    <span class="chip v-na"><span aria-hidden="true">–</span> Not applicable</span>
+  </div>
+  <div class="tw">{{COUNTS}}</div>
+</section>
+
+<section id="matrix-sec" aria-labelledby="h-matrix">
+  <h2 id="h-matrix">The matrix: {{NERR}} errors by {{NTGT}} targets</h2>
+  <p class="small">Select a cell to open its finding under “Findings by target”. A raised <strong>!</strong> marks a
+  high-severity fail or partial. <a href="#targets">Skip past the matrix</a>.</p>
+  <div class="filters" role="group" aria-label="Filter the matrix and the findings tables">
+    <label>Category <select id="f-cat"><option value="">All</option>{{CATOPTS}}</select></label>
+    <label>Verdict <select id="f-v"><option value="">All</option><option value="fail">Fail</option><option value="partial">Partial</option>
+      <option value="pass">Pass</option><option value="not-tested">Not tested</option><option value="n/a">Not applicable</option></select></label>
+    <label><input type="checkbox" id="f-hi"> High severity only</label>
+    <button type="button" id="f-reset">Reset</button>
+    <span id="f-count" class="small" role="status"></span>
+  </div>
+  <div class="matrix-wrap">{{MATRIX}}</div>
+  <p class="empty note" id="f-empty">No errors match these filters. <button type="button" id="f-reset2">Reset filters</button></p>
+  <p class="small">The filters change the matrix and the findings tables; the counts table and the tiles do not change.</p>
+</section>
+
+<section id="targets" aria-labelledby="h-targets">
+  <h2 id="h-targets">Findings by target</h2>
+  <p class="small">Each target lists all {{NERR}} errors, fails first. The filters above apply here too.</p>
+  {{TARGETS}}
+</section>
+
+<section id="method" aria-labelledby="h-method">
+  <h2 id="h-method">Method and limits</h2>
+  {{METHOD}}
+  <h3 id="limits">Limits</h3>
+  <ul>{{LIMITS}}</ul>
+</section>
+
+<section id="catalogue" aria-labelledby="h-catalogue">
+  <h2 id="h-catalogue">The error catalogue</h2>
+  <p class="small">From <code>data/error-catalogue.json</code> (generated by <code>scripts/catalogue_source.py</code>).
+  Entries in the LLM category are derived from this project's own experiments; the rest cite the literature.</p>
+  {{CATALOGUE}}
+</section>
+
+<section id="audit" aria-labelledby="h-audit">
+  <h2 id="h-audit">Audit of this report</h2>
+  <p class="small">From <code>data/report-audit.json</code>: what the reviewers found in the draft, and what changed.</p>
+  <div class="tw"><table><thead><tr><th scope="col">Id</th><th scope="col">Reviewer</th><th scope="col">Finding</th><th scope="col">Revision</th></tr></thead>
+  <tbody>{{REPORTAUDIT}}</tbody></table></div>
+</section>
+
+<section id="data" aria-labelledby="h-data">
+  <h2 id="h-data">Data files</h2>
+  <p class="small">Paths are relative to <code>Projects/ABMBestPracticesAudit/</code>. Rebuild this page with
+  <code>python3 scripts/build_report.py</code>; it refuses to build if any target lacks a verdict for any error.</p>
+  <ul>{{FILES}}</ul>
+</section>
+
+<section id="refs" aria-labelledby="h-refs">
+  <h2 id="h-refs">References</h2>
+  <p class="small">From <code>references/bibliography.bib</code>; each entry was verified against Crossref or the publisher's page.</p>
+  <ol class="bib">{{BIB}}</ol>
+</section>
+</main>
+<footer>Generated from JSON by <code>scripts/build_report.py</code>. {{DATE}}.</footer>
+</div>
+
+<script type="application/json" id="audit-data">{{DATA}}</script>
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement, btn = document.getElementById("themebtn");
+  function current() {
+    var t = root.getAttribute("data-theme");
+    if (t) return t;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function label() { btn.textContent = current() === "dark" ? "Switch to light theme" : "Switch to dark theme"; }
+  try { var saved = localStorage.getItem("abm-audit-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  label();
+  btn.addEventListener("click", function () {
+    var next = current() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("abm-audit-theme", next); } catch (e) {}
+    label();
+  });
+
+  var fc = document.getElementById("f-cat"), fv = document.getElementById("f-v"), fh = document.getElementById("f-hi");
+  var out = document.getElementById("f-count");
+  function apply() {
+    var c = fc.value, v = fv.value, hi = fh.checked, shown = 0, total = 0;
+    document.querySelectorAll("#matrix tbody tr").forEach(function (tr) {
+      var cat = tr.getAttribute("data-cat");
+      var catOk = !c || cat === c;
+      if (tr.classList.contains("catrow")) { tr.classList.toggle("hide", !catOk); return; }
+      var any = false;
+      tr.querySelectorAll("td.mc").forEach(function (td) {
+        var ok = (!v || td.dataset.v === v) && (!hi || (td.dataset.s === "high" && (td.dataset.v === "fail" || td.dataset.v === "partial")));
+        td.classList.toggle("dim", !ok); if (ok) any = true;
+        var a = td.querySelector("a"), sr = td.querySelector(".sr");
+        if (ok) { a.removeAttribute("tabindex"); sr.textContent = sr.dataset.base; }
+        else { a.setAttribute("tabindex", "-1"); sr.textContent = sr.dataset.base + ", filtered out"; }
+      });
+      var show = catOk && (any || (!v && !hi));
+      tr.classList.toggle("hide", !show);
+      total++; if (show) shown++;
+    });
+    var rows = 0;
+    document.querySelectorAll("table.detail tbody tr").forEach(function (tr) {
+      var ok = (!c || tr.dataset.cat === c) && (!v || tr.dataset.v === v) &&
+               (!hi || (tr.dataset.s === "high" && (tr.dataset.v === "fail" || tr.dataset.v === "partial")));
+      tr.classList.toggle("hide", !ok); if (ok) rows++;
+    });
+    var filtered = !!(c || v || hi);
+    out.textContent = "Showing " + shown + " of " + total + " errors in the matrix and " + rows + " findings rows.";
+    document.getElementById("f-empty").classList.toggle("on", shown === 0);
+    document.getElementById("f-reset").disabled = !filtered;
+  }
+  document.querySelectorAll("#matrix td.mc .sr").forEach(function (s) { s.dataset.base = s.textContent; });
+  [fc, fv, fh].forEach(function (el) { el.addEventListener("change", apply); });
+  function reset() { fc.value = ""; fv.value = ""; fh.checked = false; apply(); }
+  document.getElementById("f-reset").addEventListener("click", reset);
+  document.getElementById("f-reset2").addEventListener("click", function () { reset(); fc.focus(); });
+  apply();
+  // Opening a target when a matrix cell or key-finding link points into it.
+  function openFor(hash) {
+    if (!hash) return;
+    var el = document.getElementById(hash.slice(1));
+    if (!el) return;
+    var d = el.closest("details"); if (d) d.open = true;
+    el.scrollIntoView();
+  }
+  window.addEventListener("hashchange", function () { openFor(location.hash); });
+  openFor(location.hash);
+})();
+</script>
+</body>
+</html>

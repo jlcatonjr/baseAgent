@@ -1,0 +1,414 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-EXP1-provenance",
+ "title": "M-EXP1-provenance · From pinned code and configuration to the frozen results (curated)",
+ "level": "model",
+ "question": "What does each recorded result depend on, and what gates it? Arrow = feeds / produces / gates.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "in",
+   "label": "Inputs",
+   "fill": "#fafaf8"
+  },
+  {
+   "id": "run",
+   "label": "Runs",
+   "fill": "#f4f3f0"
+  },
+  {
+   "id": "out",
+   "label": "Records and analysis",
+   "fill": "#fafaf8"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "pin",
+   "label": "harness pin 281a8de\n(hashed harness files)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/config/experiment1_v15.json",
+     "lines": "334-340",
+     "expect": "281a8de"
+    }
+   ],
+   "cluster": "in"
+  },
+  {
+   "id": "cfg",
+   "label": "configuration v15\n(arms, worlds, seed blocks)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "62",
+     "expect": "S.CFG['control_arms']"
+    }
+   ],
+   "cluster": "in"
+  },
+  {
+   "id": "seeds",
+   "label": "seed blocks",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "64-65",
+     "expect": "S.CFG['seed_blocks']['comparator_final']"
+    }
+   ],
+   "cluster": "in"
+  },
+  {
+   "id": "code",
+   "label": "code identity (CODE_SHA)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "68",
+     "expect": "CODE_SHA = "
+    }
+   ],
+   "cluster": "in"
+  },
+  {
+   "id": "runs",
+   "label": "development control runs\n(run_controls.py)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "100-102",
+     "expect": "measures=S.run_measures(res)"
+    }
+   ],
+   "cluster": "run"
+  },
+  {
+   "id": "fruns",
+   "label": "final comparator runs\n(run_controls.py --final)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "125-126",
+     "expect": "def final_preconditions"
+    }
+   ],
+   "cluster": "run"
+  },
+  {
+   "id": "stream",
+   "label": "event stream per run + trace_sha",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "820",
+     "expect": "trace_sha=stream_sha(self.events)"
+    }
+   ],
+   "cluster": "run"
+  },
+  {
+   "id": "replay",
+   "label": "replay and fresh-process rerun\n(first 3 seeds per cell)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "218-222",
+     "expect": "sys.exit(4)"
+    }
+   ],
+   "cluster": "run"
+  },
+  {
+   "id": "summ",
+   "label": "controls_v15.json + runs.jsonl.gz",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "102",
+     "expect": "measures=S.run_measures(res)"
+    }
+   ],
+   "cluster": "out"
+  },
+  {
+   "id": "acode",
+   "label": "registered analysis code\n(analyze.py)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "55",
+     "expect": "FREEZE_MARKER = "
+    }
+   ],
+   "cluster": "out"
+  },
+  {
+   "id": "analysis",
+   "label": "confirmatory analysis\nof the final block",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "9",
+     "expect": "final comparator block"
+    }
+   ],
+   "cluster": "out"
+  },
+  {
+   "id": "freeze",
+   "label": "analysis freeze\nplan/ANALYSIS_FROZEN.json",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py",
+     "lines": "14",
+     "expect": "ANALYSIS_FROZEN.json"
+    }
+   ],
+   "cluster": "out"
+  },
+  {
+   "id": "final",
+   "label": "final comparator block\n(results/final/)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "9",
+     "expect": "final comparator block"
+    }
+   ],
+   "cluster": "out"
+  }
+ ],
+ "edges": [
+  {
+   "from": "cfg",
+   "to": "seeds",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "64",
+     "expect": "S.CFG['seed_blocks']"
+    }
+   ]
+  },
+  {
+   "from": "seeds",
+   "to": "runs",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "64-65",
+     "expect": "if FINAL else S.CFG['evaluation_seeds']"
+    }
+   ],
+   "label": "evaluation seeds"
+  },
+  {
+   "from": "seeds",
+   "to": "fruns",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "64",
+     "expect": "S.CFG['seed_blocks']['comparator_final']"
+    }
+   ],
+   "label": "final block"
+  },
+  {
+   "from": "cfg",
+   "to": "runs",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "62",
+     "expect": "ARMS = S.CFG['control_arms']"
+    }
+   ]
+  },
+  {
+   "from": "pin",
+   "to": "fruns",
+   "rel": "gates",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "127",
+     "expect": "S.require_verified_harness()"
+    }
+   ]
+  },
+  {
+   "from": "code",
+   "to": "fruns",
+   "rel": "recorded_in",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "100",
+     "expect": "code_sha=CODE_SHA"
+    }
+   ]
+  },
+  {
+   "from": "code",
+   "to": "runs",
+   "rel": "recorded_in",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "100",
+     "expect": "code_sha=CODE_SHA"
+    }
+   ]
+  },
+  {
+   "from": "runs",
+   "to": "stream",
+   "rel": "produces",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "100",
+     "expect": "trace_sha=res['trace_sha']"
+    }
+   ]
+  },
+  {
+   "from": "stream",
+   "to": "replay",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "218",
+     "expect": "replay mismatches"
+    }
+   ]
+  },
+  {
+   "from": "replay",
+   "to": "summ",
+   "rel": "gates",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "222",
+     "expect": "sys.exit(4)"
+    }
+   ],
+   "label": "any mismatch stops the write"
+  },
+  {
+   "from": "runs",
+   "to": "summ",
+   "rel": "produces",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "102",
+     "expect": "measures=S.run_measures(res)"
+    }
+   ]
+  },
+  {
+   "from": "acode",
+   "to": "freeze",
+   "rel": "produces",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py",
+     "lines": "18",
+     "expect": "sha256"
+    }
+   ],
+   "label": "hashed into"
+  },
+  {
+   "from": "acode",
+   "to": "analysis",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "55",
+     "expect": "FREEZE_MARKER = "
+    }
+   ],
+   "label": "frozen code runs"
+  },
+  {
+   "from": "freeze",
+   "to": "fruns",
+   "rel": "gates",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "128-130",
+     "expect": "no analysis freeze marker"
+    }
+   ]
+  },
+  {
+   "from": "summ",
+   "to": "acode",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "18",
+     "expect": "controls_v15.json"
+    }
+   ],
+   "label": "development data informs, before the freeze"
+  },
+  {
+   "from": "fruns",
+   "to": "final",
+   "rel": "produces",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "lines": "125-126",
+     "expect": "def final_preconditions"
+    }
+   ]
+  },
+  {
+   "from": "final",
+   "to": "analysis",
+   "rel": "feeds",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py",
+     "lines": "9",
+     "expect": "final comparator block"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ }
+}

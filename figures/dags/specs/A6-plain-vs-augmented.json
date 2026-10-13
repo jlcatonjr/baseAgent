@@ -1,0 +1,254 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "A6-plain-vs-augmented",
+ "title": "A6 · Plain and LLM-augmented agents share one class; only the augmented one crosses the mediated boundary (curated)",
+ "level": "architecture",
+ "question": "What does an LLM-augmented trader add to a plain one, and where does the mediated boundary sit? Example: the ZI market.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "plain",
+   "label": "Every trader (plain path: native, no LLM cost)",
+   "fill": "#e7eef8"
+  },
+  {
+   "id": "aug",
+   "label": "Added only for an LLM-augmented trader",
+   "fill": "#eef4fc"
+  },
+  {
+   "id": "boundary",
+   "label": "The mediated boundary",
+   "fill": "#fff8e0"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "model",
+   "label": "ZIMarketModel\nselects which traders are augmented",
+   "kind": "root",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "378",
+     "expect": "is_llm = self._select_llm(self._llm_agents)"
+    }
+   ],
+   "cluster": "plain"
+  },
+  {
+   "id": "plain",
+   "label": "ZITrader\n(state + step())",
+   "kind": "agent",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "160",
+     "expect": "class ZITrader(Agent)"
+    }
+   ],
+   "cluster": "plain"
+  },
+  {
+   "id": "caps",
+   "label": "Endowment: market handle\n+ private RNG stream",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "387-389",
+     "expect": "market=MarketHandle(self.market, trader)"
+    }
+   ],
+   "cluster": "plain"
+  },
+  {
+   "id": "llmt",
+   "label": "LLMTrader\n(the same base class)",
+   "kind": "agent",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "229",
+     "expect": "class LLMTrader(ZITrader)"
+    }
+   ],
+   "cluster": "aug"
+  },
+  {
+   "id": "access",
+   "label": "+ ModelAccess in the endowment",
+   "kind": "capability",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "392",
+     "expect": "caps[\"model\"] = self._manager.grant"
+    }
+   ],
+   "cluster": "aug"
+  },
+  {
+   "id": "req",
+   "label": "request_value over the no-loss range\n(fails closed to the ZI draw)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "273",
+     "expect": "choice = request_value("
+    }
+   ],
+   "cluster": "aug"
+  },
+  {
+   "id": "mgr",
+   "label": "CapabilityManager._ask:\nrevocation → budget → caveats",
+   "kind": "class",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "261",
+     "expect": "def _ask"
+    }
+   ],
+   "cluster": "boundary"
+  },
+  {
+   "id": "backend",
+   "label": "ModelBackend.answer",
+   "kind": "external",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "303",
+     "expect": "value = self._backend.answer(prompt)"
+    }
+   ],
+   "cluster": "boundary"
+  }
+ ],
+ "edges": [
+  {
+   "from": "model",
+   "to": "plain",
+   "rel": "grants",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "379",
+     "expect": "cls = (self._llm_agent_cls or LLMTrader) if is_llm else ZITrader"
+    }
+   ]
+  },
+  {
+   "from": "model",
+   "to": "caps",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "387",
+     "expect": "caps = dict("
+    }
+   ]
+  },
+  {
+   "from": "caps",
+   "to": "plain",
+   "rel": "grants",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "393",
+     "expect": "trader.endowment = Endowment(**caps)"
+    }
+   ]
+  },
+  {
+   "from": "plain",
+   "to": "llmt",
+   "rel": "subclasses",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "229",
+     "expect": "class LLMTrader(ZITrader)"
+    }
+   ],
+   "label": "specialised by"
+  },
+  {
+   "from": "model",
+   "to": "access",
+   "rel": "mints",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "391-392",
+     "expect": "if is_llm:"
+    }
+   ],
+   "label": "only if augmented"
+  },
+  {
+   "from": "access",
+   "to": "llmt",
+   "rel": "grants",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "393",
+     "expect": "trader.endowment = Endowment(**caps)"
+    }
+   ]
+  },
+  {
+   "from": "llmt",
+   "to": "req",
+   "rel": "calls",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "266",
+     "expect": "def _choose_price"
+    }
+   ]
+  },
+  {
+   "from": "req",
+   "to": "mgr",
+   "rel": "calls",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "274",
+     "expect": "self.cap(\"model\"), lo, hi"
+    }
+   ]
+  },
+  {
+   "from": "mgr",
+   "to": "backend",
+   "rel": "mediates",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "lines": "303",
+     "expect": "value = self._backend.answer(prompt)"
+    }
+   ],
+   "label": "iff every check passes"
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ },
+ "notes": [
+  "A plain trader has no edge into the boundary: it pays no mediation cost. The same scheduler steps both kinds.",
+  "This is the framework's opt-in LLM tier; Experiment 1 instead routes LLM decisions through its own driver and the hosted production layer (M-EXP1-period, I1)."
+ ]
+}

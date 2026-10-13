@@ -1,0 +1,108 @@
+{
+ "base": "http://127.0.0.1:53762/report/baseagent-integration-review.html",
+ "date": "2026-10-12T18:18:21.654Z",
+ "passed": 20,
+ "failed": 0,
+ "results": [
+  {
+   "name": "[light] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[light] no failed requests",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[light] one table row per component",
+   "ok": true,
+   "detail": "20 vs 20"
+  },
+  {
+   "name": "[light] every map box links to an existing row",
+   "ok": true,
+   "detail": "20 links; dangling "
+  },
+  {
+   "name": "[light] embedded data parses and matches",
+   "ok": true,
+   "detail": "20"
+  },
+  {
+   "name": "[light] axe-core WCAG 2.2 AA: no violations",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "icon link present",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "name": "first Tab focuses the skip link",
+   "ok": true,
+   "detail": "skip"
+  },
+  {
+   "name": "keyboard reaches the map's links",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "theme toggle switches to dark",
+   "ok": true,
+   "detail": "dark"
+  },
+  {
+   "name": "every in-page link resolves",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[dark] no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[dark] no failed requests",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "[dark] one table row per component",
+   "ok": true,
+   "detail": "20 vs 20"
+  },
+  {
+   "name": "[dark] every map box links to an existing row",
+   "ok": true,
+   "detail": "20 links; dangling "
+  },
+  {
+   "name": "[dark] embedded data parses and matches",
+   "ok": true,
+   "detail": "20"
+  },
+  {
+   "name": "[dark] axe-core WCAG 2.2 AA: no violations",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no horizontal page scroll at 320px",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "no horizontal page scroll at 375px",
+   "ok": true,
+   "detail": "0"
+  },
+  {
+   "name": "no horizontal page scroll at 400px",
+   "ok": true,
+   "detail": "0"
+  }
+ ]
+}

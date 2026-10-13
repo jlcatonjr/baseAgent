@@ -1,0 +1,798 @@
+{
+ "schema": "integration-runtime-trace/v1",
+ "date": "2026-10-12",
+ "pin": "281a8def88e91143d6722989c0718cadc51548ed",
+ "method": "sys.setprofile over Experiment 1's own driver in an offline scratch copy; scripted backend for the LLM arm",
+ "runs": {
+  "control": {
+   "by_layer": {
+    "augment": {
+     "functions": 2,
+     "calls": 3
+    },
+    "baseagent core": {
+     "functions": 10,
+     "calls": 17484
+    },
+    "experiment1/sim": {
+     "functions": 40,
+     "calls": 119975
+    },
+    "models/zi_traders": {
+     "functions": 20,
+     "calls": 16126
+    }
+   },
+   "by_module": {
+    "augment/harness.py": [
+     {
+      "function": "<module>",
+      "calls": 1
+     },
+     {
+      "function": "validate_harness",
+      "calls": 2
+     }
+    ],
+    "baseagent/agent.py": [
+     {
+      "function": "Agent.__init__",
+      "calls": 60
+     },
+     {
+      "function": "Agent.cap",
+      "calls": 7714
+     }
+    ],
+    "baseagent/capability.py": [
+     {
+      "function": "Endowment.__init__",
+      "calls": 60
+     },
+     {
+      "function": "Endowment.get",
+      "calls": 7714
+     }
+    ],
+    "baseagent/model.py": [
+     {
+      "function": "Model.__init__",
+      "calls": 2
+     },
+     {
+      "function": "Model.add",
+      "calls": 60
+     },
+     {
+      "function": "Model.rng_substream",
+      "calls": 60
+     },
+     {
+      "function": "RNGStream.__init__",
+      "calls": 60
+     },
+     {
+      "function": "RNGStream.randint",
+      "calls": 1554
+     }
+    ],
+    "baseagent/scheduler.py": [
+     {
+      "function": "RandomActivation.order",
+      "calls": 200
+     }
+    ],
+    "experiment1/sim/ac_sim.py": [
+     {
+      "function": "Run.__init__",
+      "calls": 2
+     },
+     {
+      "function": "Run.agent_step",
+      "calls": 6000
+     },
+     {
+      "function": "Run.book_prices",
+      "calls": 1486
+     },
+     {
+      "function": "Run.check_mirror",
+      "calls": 3057
+     },
+     {
+      "function": "Run.decide",
+      "calls": 3037
+     },
+     {
+      "function": "Run.decision_stats",
+      "calls": 3037
+     },
+     {
+      "function": "Run.decision_stats.<locals>.<genexpr>",
+      "calls": 1378
+     },
+     {
+      "function": "Run.emit",
+      "calls": 3347
+     },
+     {
+      "function": "Run.end_period",
+      "calls": 10
+     },
+     {
+      "function": "Run.end_period.<locals>.<genexpr>",
+      "calls": 3024
+     },
+     {
+      "function": "Run.end_period.<locals>.<lambda>",
+      "calls": 12148
+     },
+     {
+      "function": "Run.expected_transition",
+      "calls": 3037
+     },
+     {
+      "function": "Run.gd_belief",
+      "calls": 1161
+     },
+     {
+      "function": "Run.gd_belief.<locals>.<genexpr>",
+      "calls": 9491
+     },
+     {
+      "function": "Run.gd_window",
+      "calls": 2972
+     },
+     {
+      "function": "Run.menu",
+      "calls": 3040
+     },
+     {
+      "function": "Run.native_book",
+      "calls": 9131
+     },
+     {
+      "function": "Run.period_trades",
+      "calls": 3037
+     },
+     {
+      "function": "Run.policy_gd",
+      "calls": 1486
+     },
+     {
+      "function": "Run.policy_zi",
+      "calls": 1554
+     },
+     {
+      "function": "Run.run",
+      "calls": 2
+     },
+     {
+      "function": "Run.run.<locals>.<genexpr>",
+      "calls": 88
+     },
+     {
+      "function": "Run.run_period",
+      "calls": 10
+     },
+     {
+      "function": "Run.state_snapshot",
+      "calls": 3037
+     },
+     {
+      "function": "Run.state_snapshot.<locals>.<genexpr>",
+      "calls": 35910
+     },
+     {
+      "function": "Run.submit",
+      "calls": 3037
+     },
+     {
+      "function": "Trader.step",
+      "calls": 6000
+     },
+     {
+      "function": "canon",
+      "calls": 2
+     },
+     {
+      "function": "competitive_interval",
+      "calls": 2
+     },
+     {
+      "function": "feasible_residual_gains",
+      "calls": 10
+     },
+     {
+      "function": "feasible_residual_gains.<locals>.<genexpr>",
+      "calls": 128
+     },
+     {
+      "function": "grid_menu",
+      "calls": 126
+     },
+     {
+      "function": "legal_range",
+      "calls": 60
+     },
+     {
+      "function": "market_model",
+      "calls": 2
+     },
+     {
+      "function": "market_model.<locals>.<lambda>",
+      "calls": 2
+     },
+     {
+      "function": "max_gains",
+      "calls": 12
+     },
+     {
+      "function": "max_gains.<locals>.<genexpr>",
+      "calls": 106
+     },
+     {
+      "function": "resolve_arm",
+      "calls": 2
+     },
+     {
+      "function": "run_one",
+      "calls": 2
+     },
+     {
+      "function": "stream_sha",
+      "calls": 2
+     }
+    ],
+    "models/zi_traders.py": [
+     {
+      "function": "Market.__init__",
+      "calls": 2
+     },
+     {
+      "function": "Market._execute",
+      "calls": 86
+     },
+     {
+      "function": "Market.best_ask_price",
+      "calls": 1486
+     },
+     {
+      "function": "Market.best_bid_price",
+      "calls": 1486
+     },
+     {
+      "function": "Market.fill_for",
+      "calls": 3123
+     },
+     {
+      "function": "Market.reset_period",
+      "calls": 12
+     },
+     {
+      "function": "Market.submit_ask",
+      "calls": 1518
+     },
+     {
+      "function": "Market.submit_bid",
+      "calls": 1519
+     },
+     {
+      "function": "MarketHandle.__init__",
+      "calls": 60
+     },
+     {
+      "function": "MarketHandle.my_fill",
+      "calls": 3123
+     },
+     {
+      "function": "MarketHandle.post_ask",
+      "calls": 1518
+     },
+     {
+      "function": "MarketHandle.post_bid",
+      "calls": 1519
+     },
+     {
+      "function": "ZIMarketModel.__init__",
+      "calls": 2
+     },
+     {
+      "function": "ZIMarketModel._make_trader",
+      "calls": 60
+     },
+     {
+      "function": "ZIMarketModel._select_llm",
+      "calls": 60
+     },
+     {
+      "function": "ZITrader.__init__",
+      "calls": 60
+     },
+     {
+      "function": "ZITrader._settle",
+      "calls": 172
+     },
+     {
+      "function": "ZITrader.reset_period",
+      "calls": 300
+     },
+     {
+      "function": "competitive_equilibrium",
+      "calls": 2
+     },
+     {
+      "function": "competitive_equilibrium.<locals>.<genexpr>",
+      "calls": 18
+     }
+    ]
+   }
+  },
+  "llm_stub": {
+   "by_layer": {
+    "augment": {
+     "functions": 11,
+     "calls": 19732
+    },
+    "baseagent core": {
+     "functions": 9,
+     "calls": 11501
+    },
+    "experiment1/sim": {
+     "functions": 48,
+     "calls": 133084
+    },
+    "production layer": {
+     "functions": 17,
+     "calls": 33844
+    },
+    "models/zi_traders": {
+     "functions": 18,
+     "calls": 11553
+    }
+   },
+   "by_module": {
+    "augment/caveat.py": [
+     {
+      "function": "CaveatSet.__len__",
+      "calls": 2810
+     }
+    ],
+    "augment/harness.py": [
+     {
+      "function": "validate_harness",
+      "calls": 1
+     }
+    ],
+    "augment/llm_choice.py": [
+     {
+      "function": "_strict_int",
+      "calls": 2810
+     },
+     {
+      "function": "parse_index",
+      "calls": 2810
+     }
+    ],
+    "augment/manager.py": [
+     {
+      "function": "Ask.__init__",
+      "calls": 2810
+     },
+     {
+      "function": "Ask.ok",
+      "calls": 2810
+     },
+     {
+      "function": "CapabilityManager.__init__",
+      "calls": 1
+     },
+     {
+      "function": "CapabilityManager._ask",
+      "calls": 2810
+     },
+     {
+      "function": "CapabilityManager.grant",
+      "calls": 30
+     },
+     {
+      "function": "ModelAccess.__init__",
+      "calls": 30
+     },
+     {
+      "function": "ModelAccess.ask",
+      "calls": 2810
+     }
+    ],
+    "baseagent/agent.py": [
+     {
+      "function": "Agent.__init__",
+      "calls": 30
+     },
+     {
+      "function": "Agent.cap",
+      "calls": 5625
+     }
+    ],
+    "baseagent/capability.py": [
+     {
+      "function": "Endowment.__init__",
+      "calls": 30
+     },
+     {
+      "function": "Endowment.get",
+      "calls": 5625
+     }
+    ],
+    "baseagent/model.py": [
+     {
+      "function": "Model.__init__",
+      "calls": 1
+     },
+     {
+      "function": "Model.add",
+      "calls": 30
+     },
+     {
+      "function": "Model.rng_substream",
+      "calls": 30
+     },
+     {
+      "function": "RNGStream.__init__",
+      "calls": 30
+     }
+    ],
+    "baseagent/scheduler.py": [
+     {
+      "function": "RandomActivation.order",
+      "calls": 100
+     }
+    ],
+    "experiment1/sim/ac_sim.py": [
+     {
+      "function": "Run.__init__",
+      "calls": 1
+     },
+     {
+      "function": "Run._finish_llm",
+      "calls": 2810
+     },
+     {
+      "function": "Run.agent_step",
+      "calls": 3000
+     },
+     {
+      "function": "Run.check_mirror",
+      "calls": 2820
+     },
+     {
+      "function": "Run.decide",
+      "calls": 2810
+     },
+     {
+      "function": "Run.decide_llm",
+      "calls": 2810
+     },
+     {
+      "function": "Run.decision_stats",
+      "calls": 2810
+     },
+     {
+      "function": "Run.decision_stats.<locals>.<genexpr>",
+      "calls": 6772
+     },
+     {
+      "function": "Run.emit",
+      "calls": 2927
+     },
+     {
+      "function": "Run.end_period",
+      "calls": 5
+     },
+     {
+      "function": "Run.end_period.<locals>.<genexpr>",
+      "calls": 2817
+     },
+     {
+      "function": "Run.end_period.<locals>.<lambda>",
+      "calls": 11240
+     },
+     {
+      "function": "Run.expected_transition",
+      "calls": 2810
+     },
+     {
+      "function": "Run.menu",
+      "calls": 2810
+     },
+     {
+      "function": "Run.native_book",
+      "calls": 8440
+     },
+     {
+      "function": "Run.period_trades",
+      "calls": 2810
+     },
+     {
+      "function": "Run.run",
+      "calls": 1
+     },
+     {
+      "function": "Run.run.<locals>.<genexpr>",
+      "calls": 6
+     },
+     {
+      "function": "Run.run_period",
+      "calls": 5
+     },
+     {
+      "function": "Run.state_snapshot",
+      "calls": 2810
+     },
+     {
+      "function": "Run.submit",
+      "calls": 2810
+     },
+     {
+      "function": "Trader.step",
+      "calls": 3000
+     },
+     {
+      "function": "canon",
+      "calls": 1
+     },
+     {
+      "function": "classify_reply",
+      "calls": 2810
+     },
+     {
+      "function": "competitive_interval",
+      "calls": 1
+     },
+     {
+      "function": "feasible_residual_gains",
+      "calls": 5
+     },
+     {
+      "function": "feasible_residual_gains.<locals>.<genexpr>",
+      "calls": 470
+     },
+     {
+      "function": "grid_menu",
+      "calls": 431
+     },
+     {
+      "function": "legal_range",
+      "calls": 30
+     },
+     {
+      "function": "llm_arm",
+      "calls": 1
+     },
+     {
+      "function": "market_model",
+      "calls": 1
+     },
+     {
+      "function": "market_model.<locals>.<lambda>",
+      "calls": 1
+     },
+     {
+      "function": "max_gains",
+      "calls": 6
+     },
+     {
+      "function": "max_gains.<locals>.<genexpr>",
+      "calls": 91
+     },
+     {
+      "function": "resolve_arm",
+      "calls": 1
+     },
+     {
+      "function": "resolve_arm.<locals>.<genexpr>",
+      "calls": 5
+     },
+     {
+      "function": "stream_sha",
+      "calls": 1
+     }
+    ],
+    "experiment1/sim/prompts.py": [
+     {
+      "function": "_amt",
+      "calls": 7411
+     },
+     {
+      "function": "_earn",
+      "calls": 7411
+     },
+     {
+      "function": "_words",
+      "calls": 2810
+     },
+     {
+      "function": "render",
+      "calls": 2810
+     },
+     {
+      "function": "render.<locals>.side_text",
+      "calls": 5620
+     }
+    ],
+    "experiment1/sim/test_ac_sim.py": [
+     {
+      "function": "MiddleBackend.__init__",
+      "calls": 1
+     },
+     {
+      "function": "MiddleBackend.answer",
+      "calls": 2810
+     },
+     {
+      "function": "arm",
+      "calls": 1
+     },
+     {
+      "function": "client",
+      "calls": 1
+     },
+     {
+      "function": "n_options",
+      "calls": 2810
+     },
+     {
+      "function": "n_options.<locals>.<genexpr>",
+      "calls": 31220
+     }
+    ],
+    "experiments/agenticcapital_production/__init__.py": [
+     {
+      "function": "science",
+      "calls": 2810
+     }
+    ],
+    "experiments/agenticcapital_production/decider.py": [
+     {
+      "function": "Decider.__init__",
+      "calls": 1
+     },
+     {
+      "function": "Decider._j",
+      "calls": 5620
+     },
+     {
+      "function": "Decider.attach",
+      "calls": 1
+     },
+     {
+      "function": "Decider.check_complete",
+      "calls": 1
+     },
+     {
+      "function": "Decider.decide",
+      "calls": 2810
+     },
+     {
+      "function": "Decider.live",
+      "calls": 1
+     },
+     {
+      "function": "Decider.sink",
+      "calls": 2927
+     },
+     {
+      "function": "Decider.started",
+      "calls": 1
+     },
+     {
+      "function": "MediatedClient.__init__",
+      "calls": 1
+     },
+     {
+      "function": "MediatedClient.ask",
+      "calls": 2810
+     },
+     {
+      "function": "MediatedClient.call_identity",
+      "calls": 2810
+     },
+     {
+      "function": "_live",
+      "calls": 2810
+     },
+     {
+      "function": "call_identity",
+      "calls": 2810
+     },
+     {
+      "function": "invalid_response",
+      "calls": 2810
+     },
+     {
+      "function": "make",
+      "calls": 1
+     },
+     {
+      "function": "reasoning_scope",
+      "calls": 5620
+     }
+    ],
+    "models/zi_traders.py": [
+     {
+      "function": "Market.__init__",
+      "calls": 1
+     },
+     {
+      "function": "Market._execute",
+      "calls": 5
+     },
+     {
+      "function": "Market.fill_for",
+      "calls": 2815
+     },
+     {
+      "function": "Market.reset_period",
+      "calls": 6
+     },
+     {
+      "function": "Market.submit_ask",
+      "calls": 1405
+     },
+     {
+      "function": "Market.submit_bid",
+      "calls": 1405
+     },
+     {
+      "function": "MarketHandle.__init__",
+      "calls": 30
+     },
+     {
+      "function": "MarketHandle.my_fill",
+      "calls": 2815
+     },
+     {
+      "function": "MarketHandle.post_ask",
+      "calls": 1405
+     },
+     {
+      "function": "MarketHandle.post_bid",
+      "calls": 1405
+     },
+     {
+      "function": "ZIMarketModel.__init__",
+      "calls": 1
+     },
+     {
+      "function": "ZIMarketModel._make_trader",
+      "calls": 30
+     },
+     {
+      "function": "ZIMarketModel._select_llm",
+      "calls": 30
+     },
+     {
+      "function": "ZITrader.__init__",
+      "calls": 30
+     },
+     {
+      "function": "ZITrader._settle",
+      "calls": 10
+     },
+     {
+      "function": "ZITrader.reset_period",
+      "calls": 150
+     },
+     {
+      "function": "competitive_equilibrium",
+      "calls": 1
+     },
+     {
+      "function": "competitive_equilibrium.<locals>.<genexpr>",
+      "calls": 9
+     }
+    ]
+   }
+  }
+ }
+}

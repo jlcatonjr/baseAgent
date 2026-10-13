@@ -107,7 +107,7 @@ def test_the_production_part_hashes_every_package_file(tmp_path):
     files = ID.production_identity(str(ROOT))['production_files']
     on_disk = sorted(str(p.relative_to(ROOT)) for p in (ROOT / ID.PRODUCTION_DIR).rglob('*')
                      if p.is_file() and '__pycache__' not in p.parts)
-    assert sorted(files) == on_disk and 'experiments/agenticcapital_production/plans.py' in files
+    assert sorted(files) == on_disk and 'baseagent/production/plans.py' in files
 
 
 # ------------------------------------------------------------------------------------------------ N3

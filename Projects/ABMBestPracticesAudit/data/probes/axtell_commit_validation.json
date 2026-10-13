@@ -1,0 +1,13 @@
+{
+  "probe": "axtell_commit_validation",
+  "results": {
+    "commit_non_candidate_firm": "accepted",
+    "after_non_candidate_firm_id": true,
+    "commit_effort_2.0": "accepted",
+    "after_effort": 2.0,
+    "commit_forged_startup_reusing_id_5": "accepted",
+    "next_firm_id_after_forged_startup": 22,
+    "registry_reachable_via_view__registry": true
+  },
+  "note": "Plain agents are trusted modeler code (documented Python ceiling, axtell_firms.py:42-44). LLMFirmAgent only commits a host-enumerated alternative (request_choice returns a member)."
+}

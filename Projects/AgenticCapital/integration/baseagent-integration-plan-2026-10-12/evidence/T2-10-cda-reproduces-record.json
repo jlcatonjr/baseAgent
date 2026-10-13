@@ -1,0 +1,29 @@
+{
+ "schema": "integration-item-evidence/v1",
+ "item": "T2-10",
+ "title": "models/cda reproduces Experiment 1's control record",
+ "date": "2026-10-12",
+ "commit": "da59d8f (integration/0.2-base: 0.2.0.dev0 with T2-1..T2-3, T2-6, T2-7)",
+ "tool": "experiments/harness/cda_v15_conformance.py (docs/specs/cda-v15.spec.md \u00a710, both levels)",
+ "why_this_tool": "The replay oracle (experiments/harness/exp1_replay_oracle.py, T0-3) judges trees laid out like Experiment 1's driver (sim/ac_sim.py); models/cda is judged against the same record, pinned by docs/specs/cda-v15-vectors/vectors.json, by this tool.",
+ "result": {
+  "candidate": "models.cda.v15 (CDAMarketModel, institution kevin_cda)",
+  "draw_level": {
+   "first_mismatches": [],
+   "mismatches": 0,
+   "runs": 44000
+  },
+  "record": "Projects/AgenticCapital/experiment1/results/controls_v15_runs.jsonl.gz",
+  "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+  "replay": {
+   "first_mismatches": [],
+   "mismatches": 0,
+   "streams": 132
+  },
+  "schema": "cda-v15-conformance/v1",
+  "spec": "docs/specs/cda-v15.spec.md (v15)",
+  "verdict": "PASS"
+ },
+ "earlier_runs": "experiments/harness/evidence/cda_v15_conformance_2026-10-12.json (the T2-3 branch, before and after the review fixes; both PASS)",
+ "approval": "Kevin approves the result in Jim's consolidated report (D26)."
+}

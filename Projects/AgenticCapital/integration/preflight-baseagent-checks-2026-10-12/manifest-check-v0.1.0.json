@@ -1,0 +1,18 @@
+{
+ "details": {
+  "check_manifest_ok": true,
+  "checkout": "<v0.1.0 tree>",
+  "entries": 20,
+  "manifest": "<v0.1.0 tree>/experiments/harness/llm_uniformity.json",
+  "manifest_sha256": "94f755beec17bec40a4f8a7757d525abe21cb93a53a8d498fff9daefa0c34da1",
+  "pin": "ae8c507059feffd38839655f4b03366b6fe0493676de26f204c2aa784f76f5bc",
+  "pin_source": "<v0.1.0 tree>/experiments/harness/uniformity_policy_pin.py",
+  "schema_errors": 0,
+  "snapshots_dir": "<v0.1.0 tree>/augment/backends/snapshots"
+ },
+ "findings": [],
+ "kind": "manifest",
+ "schema": "baseagent-check-report/v1",
+ "verdict": "PASS",
+ "version": "0.1.0"
+}

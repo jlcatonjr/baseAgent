@@ -1,0 +1,524 @@
+{
+ "schema": "baseagent-dag/v1",
+ "id": "M-EXP1-period",
+ "title": "M-EXP1-period · One period of Experiment 1's own driver, and where it uses baseAgent (curated)",
+ "level": "model",
+ "question": "What does Experiment 1's period driver do, in order, and which steps run baseAgent code? Arrow = then; red dotted = stands in for.",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "clusters": [
+  {
+   "id": "exp",
+   "label": "Experiment 1 driver (sim/ac_sim.py)",
+   "fill": "#f4f3f0"
+  },
+  {
+   "id": "ba",
+   "label": "baseAgent, pinned (harness-a12-v5)",
+   "fill": "#e9f5e9"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "reset",
+   "label": "reset the harness book and traders",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "677-679",
+     "expect": "mk.reset_period()"
+    }
+   ],
+   "cluster": "exp"
+  },
+  {
+   "id": "order",
+   "label": "each turn (up to 20): scheduler.order()",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "684",
+     "expect": "m.scheduler.order(m.agents, m.rng)"
+    }
+   ],
+   "cluster": "ba",
+   "status": "native"
+  },
+  {
+   "id": "step",
+   "label": "each trader: swapped step()\n→ Run.agent_step",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "539",
+     "expect": "def agent_step"
+    }
+   ],
+   "cluster": "exp",
+   "status": "adapted"
+  },
+  {
+   "id": "fill",
+   "label": "my_fill() via the trader's handle",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "542",
+     "expect": "fill = a.cap('market').my_fill()"
+    }
+   ],
+   "cluster": "ba",
+   "status": "native"
+  },
+  {
+   "id": "book1",
+   "label": "settle the passive fill (private _settle),\nemit 'book'",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "544-545",
+     "expect": "a._settle(fill)"
+    }
+   ],
+   "cluster": "exp",
+   "status": "adapted"
+  },
+  {
+   "id": "read",
+   "label": "read the market object directly\n(book, own quote; trade count)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "551-553",
+     "expect": "bk = self.native_book()"
+    }
+   ],
+   "cluster": "exp",
+   "status": "parallel"
+  },
+  {
+   "id": "decide",
+   "label": "decide: ZI-C / ZI-U / TAKE / ZIP / GD,\nor render a prompt for the LLM",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "557",
+     "expect": "dec = self.decide(a, ctx)"
+    }
+   ],
+   "cluster": "exp"
+  },
+  {
+   "id": "rng",
+   "label": "rule arms: any random draw comes from\nthe trader's RNGStream",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "352",
+     "expect": "def policy_zi"
+    }
+   ],
+   "cluster": "ba",
+   "status": "native"
+  },
+  {
+   "id": "llm",
+   "label": "LLM arms: production layer →\nCapabilityManager → sealed backend",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "487",
+     "expect": "self.decider.decide(ctx, text, ps)"
+    }
+   ],
+   "cluster": "ba",
+   "status": "adapted"
+  },
+  {
+   "id": "noq",
+   "label": "unusable reply: recorded no-quote",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "563",
+     "expect": "self.no_quote += 1"
+    }
+   ],
+   "cluster": "exp"
+  },
+  {
+   "id": "expect",
+   "label": "compute the declared institution's\nexpected transition",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "608",
+     "expect": "kind, xp, cp, post_exp = self.expected_transition"
+    }
+   ],
+   "cluster": "exp"
+  },
+  {
+   "id": "post",
+   "label": "post through the trader's MarketHandle",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "613",
+     "expect": "handle.post_bid(price)"
+    }
+   ],
+   "cluster": "ba",
+   "status": "native"
+  },
+  {
+   "id": "cmp",
+   "label": "compare the harness's result with the\nexpected one; the crossing trader settles",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "641",
+     "expect": "a._settle(res)"
+    }
+   ],
+   "cluster": "exp"
+  },
+  {
+   "id": "emit",
+   "label": "emit 'opp' (each opportunity is recorded;\n'turn' and 'book' events likewise)",
+   "kind": "data",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "567",
+     "expect": "self.emit('opp', **ev)"
+    }
+   ],
+   "cluster": "exp",
+   "status": "parallel"
+  },
+  {
+   "id": "stops",
+   "label": "after each slot: capacity (Q trades, mid-turn);\nafter each turn: quiet (8) or the turn cap",
+   "kind": "decision",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "696",
+     "expect": "stop = 'capacity'"
+    }
+   ],
+   "cluster": "exp"
+  },
+  {
+   "id": "endp",
+   "label": "end of period: expire the book (direct write),\nsettle every open fill (private _settle)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "721",
+     "expect": "mk.best_bid = None; mk.best_ask = None"
+    }
+   ],
+   "cluster": "exp",
+   "status": "adapted"
+  },
+  {
+   "id": "run_period",
+   "label": "ZIMarketModel.run_period\n(not run)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "baseagent/markets/zi_traders.py",
+     "lines": "419",
+     "expect": "def run_period"
+    }
+   ],
+   "cluster": "ba",
+   "status": "unused"
+  },
+  {
+   "id": "driver",
+   "label": "Run.run_period\n(the experiment's period driver)",
+   "kind": "process",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "675",
+     "expect": "ZIMarketModel.run_period, step for step"
+    }
+   ],
+   "cluster": "exp"
+  }
+ ],
+ "edges": [
+  {
+   "from": "driver",
+   "to": "reset",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "674",
+     "expect": "def run_period(self):"
+    }
+   ]
+  },
+  {
+   "from": "reset",
+   "to": "order",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "684",
+     "expect": "order = list(m.scheduler.order(m.agents, m.rng))"
+    }
+   ]
+  },
+  {
+   "from": "order",
+   "to": "step",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "690",
+     "expect": "a.step()"
+    }
+   ]
+  },
+  {
+   "from": "step",
+   "to": "fill",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "542",
+     "expect": "fill = a.cap('market').my_fill()"
+    }
+   ]
+  },
+  {
+   "from": "fill",
+   "to": "book1",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "543",
+     "expect": "if fill is not None:"
+    }
+   ],
+   "label": "filled"
+  },
+  {
+   "from": "fill",
+   "to": "read",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "550",
+     "expect": "self.opportunities += 1"
+    }
+   ],
+   "label": "not filled"
+  },
+  {
+   "from": "read",
+   "to": "decide",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "557",
+     "expect": "dec = self.decide(a, ctx)"
+    }
+   ]
+  },
+  {
+   "from": "decide",
+   "to": "rng",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "352",
+     "expect": "def policy_zi"
+    }
+   ],
+   "label": "rule arms"
+  },
+  {
+   "from": "decide",
+   "to": "llm",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "475",
+     "expect": "def decide_llm"
+    }
+   ],
+   "label": "LLM arms"
+  },
+  {
+   "from": "llm",
+   "to": "noq",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "562",
+     "expect": "if dec['price'] is None:"
+    }
+   ],
+   "label": "unusable"
+  },
+  {
+   "from": "llm",
+   "to": "expect",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "466",
+     "expect": "classify_reply(reply, len(options))"
+    }
+   ],
+   "label": "usable"
+  },
+  {
+   "from": "rng",
+   "to": "expect",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "595",
+     "expect": "def submit"
+    }
+   ]
+  },
+  {
+   "from": "expect",
+   "to": "post",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "613",
+     "expect": "handle.post_bid(price)"
+    }
+   ]
+  },
+  {
+   "from": "post",
+   "to": "cmp",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "617",
+     "expect": "ok = (res == xp and post == post_exp"
+    }
+   ]
+  },
+  {
+   "from": "cmp",
+   "to": "emit",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "567",
+     "expect": "self.emit('opp', **ev)"
+    }
+   ]
+  },
+  {
+   "from": "noq",
+   "to": "emit",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "564",
+     "expect": "ev.update(q=None, o=None)"
+    }
+   ]
+  },
+  {
+   "from": "book1",
+   "to": "stops",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "546",
+     "expect": "return"
+    }
+   ]
+  },
+  {
+   "from": "emit",
+   "to": "stops",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "691",
+     "expect": "if self.Q is not None and len(mk.transactions) >= self.Q:"
+    }
+   ]
+  },
+  {
+   "from": "stops",
+   "to": "endp",
+   "rel": "precedes",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "708",
+     "expect": "def end_period"
+    }
+   ]
+  },
+  {
+   "from": "driver",
+   "to": "run_period",
+   "rel": "replaces",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+     "lines": "675",
+     "expect": "ZIMarketModel.run_period, step for step"
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "kind": "curated",
+  "source": "figures/dags/specs_source.py"
+ },
+ "notes": [
+  "Loops are drawn once: the per-agent step and the per-tick or per-turn repetition are noted in node labels, not as back edges."
+ ]
+}

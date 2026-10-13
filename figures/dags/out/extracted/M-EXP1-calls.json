@@ -1,0 +1,1160 @@
+{
+ "allow_warnings": [
+  "transitive"
+ ],
+ "clusters": [
+  {
+   "fill": "#fbe3e3",
+   "id": "test",
+   "label": "Test stand-ins (a scripted model in place of an LLM)"
+  },
+  {
+   "fill": "#f4f3f0",
+   "id": "exp1",
+   "label": "Experiment 1 (its own code)"
+  },
+  {
+   "fill": "#ece3f5",
+   "id": "hosted",
+   "label": "Hosted production layer"
+  },
+  {
+   "fill": "#fff8e0",
+   "id": "mixed",
+   "label": "Condensed across layers"
+  },
+  {
+   "fill": "#fdf8ec",
+   "id": "model",
+   "label": "Model code"
+  },
+  {
+   "fill": "#eef4fc",
+   "id": "augment",
+   "label": "baseAgent augmentation"
+  },
+  {
+   "fill": "#e9f5e9",
+   "id": "core",
+   "label": "baseAgent core"
+  }
+ ],
+ "edges": [
+  {
+   "evidence": [
+    {
+     "lines": "152",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "ac_sim:classify_reply",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "llm_choice:parse_index"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "120",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "ac_sim:feasible_residual_gains",
+   "label": "430",
+   "rel": "calls",
+   "to": "ac_sim:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "826",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "ac_sim:run_one",
+   "label": "4 (1/2 runs)",
+   "rel": "calls",
+   "to": "cycle:ac_sim:Run+ac_sim:Trader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "145",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "ac_sim:stream_sha",
+   "label": "3",
+   "rel": "calls",
+   "to": "ac_sim:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "30",
+     "path": "baseagent/agent.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "agent:Agent",
+   "label": "10,582",
+   "rel": "calls",
+   "to": "capability:Endowment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "243",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "207",
+   "rel": "calls",
+   "to": "ac_sim:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "466",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "ac_sim:classify_reply"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "782",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "15",
+   "rel": "calls",
+   "to": "ac_sim:feasible_residual_gains"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "820",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "3",
+   "rel": "calls",
+   "to": "ac_sim:stream_sha"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "542",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "10,582",
+   "rel": "calls",
+   "to": "agent:Agent"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "249",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "3",
+   "rel": "calls",
+   "to": "cycle:ac_sim:market_model+zi_traders:ZIMarketModel"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "278",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "5,741 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:Decider"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "275",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "1 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:make"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "354",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "1,554 (1/2 runs)",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "480",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "prompts:render"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "684",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "205",
+   "rel": "calls",
+   "to": "scheduler:RandomActivation"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "677",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "271",
+   "rel": "calls",
+   "to": "zi_traders:Market"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "542",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "9,028",
+   "rel": "calls",
+   "to": "zi_traders:MarketHandle"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "679",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "from": "cycle:ac_sim:Run+ac_sim:Trader",
+   "label": "600",
+   "rel": "calls",
+   "to": "zi_traders:ZITrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "396",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:ac_sim:market_model+zi_traders:ZIMarketModel",
+   "label": "90",
+   "rel": "calls",
+   "to": "capability:Endowment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "341",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:ac_sim:market_model+zi_traders:ZIMarketModel",
+   "label": "3",
+   "rel": "calls",
+   "to": "harness:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "345",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:ac_sim:market_model+zi_traders:ZIMarketModel",
+   "label": "3",
+   "rel": "calls",
+   "to": "zi_traders:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "344",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:ac_sim:market_model+zi_traders:ZIMarketModel",
+   "label": "3",
+   "rel": "calls",
+   "to": "zi_traders:Market"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "391",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:ac_sim:market_model+zi_traders:ZIMarketModel",
+   "label": "90",
+   "rel": "calls",
+   "to": "zi_traders:MarketHandle"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "383",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:ac_sim:market_model+zi_traders:ZIMarketModel",
+   "label": "90",
+   "rel": "calls",
+   "to": "zi_traders:ZITrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "273",
+     "path": "augment/manager.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:manager:CapabilityManager+manager:ModelAccess",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "caveat:CaveatSet"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "312",
+     "path": "augment/manager.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:manager:CapabilityManager+manager:ModelAccess",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "manager:Ask"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "297",
+     "path": "augment/manager.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "cycle:manager:CapabilityManager+manager:ModelAccess",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "test_ac_sim:MiddleBackend"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "93",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "decider:Decider",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "__init__:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "128",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "decider:Decider",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:MediatedClient"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "127",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "decider:Decider",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:call_identity"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "374",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "decider:MediatedClient",
+   "label": "2,841 (1/2 runs)",
+   "rel": "calls",
+   "to": "cycle:manager:CapabilityManager+manager:ModelAccess"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "431",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "decider:MediatedClient",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "198",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "decider:call_identity",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:MediatedClient"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "197",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "decider:call_identity",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:_live"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "176",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "decider:make",
+   "label": "1 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:Decider"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "99",
+     "path": "augment/llm_choice.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "llm_choice:parse_index",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "llm_choice:_strict_int"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "72",
+     "path": "baseagent/model.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "model:Model",
+   "label": "90",
+   "rel": "calls",
+   "to": "model:RNGStream"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "110",
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py"
+    }
+   ],
+   "from": "prompts:render",
+   "label": "7,411 (1/2 runs)",
+   "rel": "calls",
+   "to": "prompts:_amt"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "110",
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py"
+    }
+   ],
+   "from": "prompts:render",
+   "label": "7,411 (1/2 runs)",
+   "rel": "calls",
+   "to": "prompts:_earn"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "45",
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py"
+    }
+   ],
+   "from": "prompts:render",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "prompts:_words"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "311",
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+    }
+   ],
+   "from": "test_ac_sim:MiddleBackend",
+   "label": "2,810 (1/2 runs)",
+   "rel": "calls",
+   "to": "test_ac_sim:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "33",
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+    }
+   ],
+   "from": "test_ac_sim:arm",
+   "label": "1 (1/2 runs)",
+   "rel": "calls",
+   "to": "ac_sim:(helpers)"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "37",
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+    }
+   ],
+   "from": "test_ac_sim:client",
+   "label": "1 (1/2 runs)",
+   "rel": "calls",
+   "to": "decider:MediatedClient"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "157",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "from": "zi_traders:MarketHandle",
+   "label": "9,028",
+   "rel": "calls",
+   "to": "zi_traders:Market"
+  }
+ ],
+ "id": "M-EXP1-calls",
+ "layout": {
+  "rankdir": "TB"
+ },
+ "level": "model",
+ "nodes": [
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/__init__.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "__init__:(helpers)",
+   "kind": "class",
+   "label": "__init__\n(helpers)"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "ac_sim:(helpers)",
+   "kind": "experiment",
+   "label": "ac_sim\n(helpers)"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def classify_reply",
+     "lines": "148-151",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "ac_sim:classify_reply",
+   "kind": "experiment",
+   "label": "ac_sim\nclassify_reply"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def feasible_residual_gains",
+     "lines": "109-112",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "ac_sim:feasible_residual_gains",
+   "kind": "experiment",
+   "label": "ac_sim\nfeasible_residual_gains"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def run_one",
+     "lines": "825-828",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "ac_sim:run_one",
+   "kind": "experiment",
+   "label": "ac_sim\nrun_one"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def stream_sha",
+     "lines": "143-146",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "ac_sim:stream_sha",
+   "kind": "experiment",
+   "label": "ac_sim\nstream_sha"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def cap",
+     "lines": "28-31",
+     "path": "baseagent/agent.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "agent:Agent",
+   "kind": "class",
+   "label": "agent\nAgent"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def __init__",
+     "lines": "45-48",
+     "path": "baseagent/capability.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "capability:Endowment",
+   "kind": "class",
+   "label": "capability\nEndowment"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "expect": "def __len__",
+     "lines": "164-167",
+     "path": "augment/caveat.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "caveat:CaveatSet",
+   "kind": "class",
+   "label": "caveat\nCaveatSet"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "cycle:ac_sim:Run+ac_sim:Trader",
+   "kind": "cycle",
+   "label": "MUTUAL CALLS (condensed):\nac_sim:Run\nac_sim:Trader"
+  },
+  {
+   "cluster": "mixed",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim.py"
+    }
+   ],
+   "id": "cycle:ac_sim:market_model+zi_traders:ZIMarketModel",
+   "kind": "cycle",
+   "label": "MUTUAL CALLS (condensed):\nac_sim:market_model\nzi_traders:ZIMarketModel"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/manager.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "cycle:manager:CapabilityManager+manager:ModelAccess",
+   "kind": "cycle",
+   "label": "MUTUAL CALLS (condensed):\nmanager:CapabilityManager\nmanager:ModelAccess"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "decider:(helpers)",
+   "kind": "class",
+   "label": "decider\n(helpers)"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "expect": "def __init__",
+     "lines": "60-63",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "decider:Decider",
+   "kind": "class",
+   "label": "decider\nDecider"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "expect": "def __init__",
+     "lines": "372-375",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "decider:MediatedClient",
+   "kind": "class",
+   "label": "decider\nMediatedClient"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "expect": "def _live",
+     "lines": "180-183",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "decider:_live",
+   "kind": "class",
+   "label": "decider\n_live"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "expect": "def call_identity",
+     "lines": "192-195",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "decider:call_identity",
+   "kind": "class",
+   "label": "decider\ncall_identity"
+  },
+  {
+   "cluster": "hosted",
+   "evidence": [
+    {
+     "expect": "def make",
+     "lines": "169-172",
+     "path": "experiments/agenticcapital_production/decider.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "decider:make",
+   "kind": "class",
+   "label": "decider\nmake"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "path": "augment/harness.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "harness:(helpers)",
+   "kind": "class",
+   "label": "harness\n(helpers)"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "expect": "def _strict_int",
+     "lines": "47-50",
+     "path": "augment/llm_choice.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "llm_choice:_strict_int",
+   "kind": "class",
+   "label": "llm_choice\n_strict_int"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "expect": "def parse_index",
+     "lines": "90-93",
+     "path": "augment/llm_choice.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "llm_choice:parse_index",
+   "kind": "class",
+   "label": "llm_choice\nparse_index"
+  },
+  {
+   "cluster": "augment",
+   "evidence": [
+    {
+     "expect": "def ok",
+     "lines": "76-79",
+     "path": "augment/manager.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "manager:Ask",
+   "kind": "class",
+   "label": "manager\nAsk"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def rng_substream",
+     "lines": "65-68",
+     "path": "baseagent/model.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "model:Model",
+   "kind": "class",
+   "label": "model\nModel"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def __init__",
+     "lines": "24-27",
+     "path": "baseagent/model.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "model:RNGStream",
+   "kind": "class",
+   "label": "model\nRNGStream"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def _amt",
+     "lines": "15-18",
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py"
+    }
+   ],
+   "id": "prompts:_amt",
+   "kind": "experiment",
+   "label": "prompts\n_amt"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def _earn",
+     "lines": "32-35",
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py"
+    }
+   ],
+   "id": "prompts:_earn",
+   "kind": "experiment",
+   "label": "prompts\n_earn"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def _words",
+     "lines": "20-23",
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py"
+    }
+   ],
+   "id": "prompts:_words",
+   "kind": "experiment",
+   "label": "prompts\n_words"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "def render",
+     "lines": "36-39",
+     "path": "Projects/AgenticCapital/experiment1/sim/prompts.py"
+    }
+   ],
+   "id": "prompts:render",
+   "kind": "experiment",
+   "label": "prompts\nrender"
+  },
+  {
+   "cluster": "core",
+   "evidence": [
+    {
+     "expect": "def order",
+     "lines": "30-33",
+     "path": "baseagent/scheduler.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "scheduler:RandomActivation",
+   "kind": "class",
+   "label": "scheduler\nRandomActivation"
+  },
+  {
+   "cluster": "test",
+   "evidence": [
+    {
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+    }
+   ],
+   "id": "test_ac_sim:(helpers)",
+   "kind": "stub",
+   "label": "test_ac_sim\n(helpers)"
+  },
+  {
+   "cluster": "test",
+   "evidence": [
+    {
+     "expect": "def answer",
+     "lines": "309-312",
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+    }
+   ],
+   "id": "test_ac_sim:MiddleBackend",
+   "kind": "stub",
+   "label": "test_ac_sim\nMiddleBackend"
+  },
+  {
+   "cluster": "test",
+   "evidence": [
+    {
+     "expect": "def arm",
+     "lines": "32-35",
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+    }
+   ],
+   "id": "test_ac_sim:arm",
+   "kind": "stub",
+   "label": "test_ac_sim\narm"
+  },
+  {
+   "cluster": "test",
+   "evidence": [
+    {
+     "expect": "def client",
+     "lines": "36-39",
+     "path": "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py"
+    }
+   ],
+   "id": "test_ac_sim:client",
+   "kind": "stub",
+   "label": "test_ac_sim\nclient"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "zi_traders:(helpers)",
+   "kind": "class",
+   "label": "zi_traders\n(helpers)"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def __init__",
+     "lines": "69-72",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "zi_traders:Market",
+   "kind": "class",
+   "label": "zi_traders\nMarket"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def __init__",
+     "lines": "137-140",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "zi_traders:MarketHandle",
+   "kind": "class",
+   "label": "zi_traders\nMarketHandle"
+  },
+  {
+   "cluster": "model",
+   "evidence": [
+    {
+     "expect": "def __init__",
+     "lines": "178-181",
+     "path": "models/zi_traders.py",
+     "rev": "v0.1.0"
+    }
+   ],
+   "id": "zi_traders:ZITrader",
+   "kind": "class",
+   "label": "zi_traders\nZITrader"
+  }
+ ],
+ "notes": [
+  "Traced against an offline export of the pinned harness 281a8de; baseAgent files are cited at v0.1.0 (that commit), Experiment 1's own files in the working tree.",
+  "Observed in 2 short runs (ZI-C and GD control runs, and a scripted-model run, at harness 281a8de); a branch these runs did not take is absent. Edge label = calls; '(k/2 runs)' = seen in only k runs.",
+  "Calls between methods of the same object are not drawn (63,871 calls; class pairs: ZIMarketModel\u2192Model, ZITrader\u2192Agent).",
+  "12 leaf helper functions (calling no other repository code) are folded into one '(helpers)' node per module.",
+  "Return values are not edges (they would form cycles); recursion and callbacks between classes are condensed into one double-outlined node.",
+  "Condensed: manager:CapabilityManager \u2194 manager:ModelAccess; ac_sim:market_model \u2194 zi_traders:ZIMarketModel; ac_sim:Run \u2194 ac_sim:Trader"
+ ],
+ "provenance": {
+  "findings": [
+   {
+    "kind": "cycle",
+    "members": [
+     "manager:CapabilityManager",
+     "manager:ModelAccess"
+    ]
+   },
+   {
+    "kind": "cycle",
+    "members": [
+     "ac_sim:market_model",
+     "zi_traders:ZIMarketModel"
+    ]
+   },
+   {
+    "kind": "cycle",
+    "members": [
+     "ac_sim:Run",
+     "ac_sim:Trader"
+    ]
+   },
+   {
+    "kind": "same-object-calls-not-drawn",
+    "pairs": [
+     "ZIMarketModel\u2192Model",
+     "ZITrader\u2192Agent"
+    ]
+   }
+  ],
+  "generator": "figures/dags/extract/calltrace.py",
+  "inputs": [
+   "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
+   "Projects/AgenticCapital/experiment1/sim/prompts.py",
+   "Projects/AgenticCapital/experiment1/sim/test_ac_sim.py",
+   "figures/dags/extract/_common.py",
+   "figures/dags/extract/calltrace.py",
+   "figures/dags/extract/calltrace.py"
+  ],
+  "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
+  "kind": "extracted"
+ },
+ "question": "Which classes call which while the model runs? Arrow = caller \u2192 callee.",
+ "schema": "baseagent-dag/v1",
+ "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
+ "trace": {
+  "pin": "281a8def88e91143d6722989c0718cadc51548ed",
+  "pinned_py_sha256": "04f14e698825277c53a3fd9c5bc86387645e78c7d7f3ca86eeabc347db5d0443",
+  "python": "3.14.6",
+  "runs": [
+   "import ac_sim as S\nTRACE_ON()\nS.run_one('symmetric','ZI-C',None,4242)\nS.run_one('symmetric','GD',5,4243)\nTRACE_OFF()",
+   "import ac_sim as S, test_ac_sim as T\nTRACE_ON()\nS.Run('symmetric',T.arm('LLM-B'),None,4244,record=True,client=T.client(T.MiddleBackend())).run()\nTRACE_OFF()"
+  ]
+ }
+}

@@ -1,0 +1,138 @@
+{
+ "schema": "integration-decisions/v1",
+ "date": "2026-10-12",
+ "by": "Jim (operator), through the interactive interface, after a meeting the same morning with Kevin and John",
+ "context": "Jim reports that he, Kevin and John agreed on 2026-10-12 that all changes are integrated before the final set of experiments. Specific artifacts that need Kevin's or John's approval (the v15 specification, the port of Kevin's driver, the oracle mode, the paper and runbook texts, the companion report) are reviewed by them in their pull requests.",
+ "decisions": [
+  {
+   "id": "D1",
+   "topic": "Goal",
+   "choice": "Maximal integration of baseAgent, the language ports and Experiment 1."
+  },
+  {
+   "id": "D2",
+   "topic": "Purpose of cross-port work",
+   "choice": "All four: independent verification (docking), portability for scholars, performance, and future confinement."
+  },
+  {
+   "id": "D3",
+   "topic": "Equivalence standard",
+   "choice": "Replay identity and draw-level identity: recorded decisions give identical trades in every port, and the same seed gives the same run in every port."
+  },
+  {
+   "id": "D4",
+   "topic": "Source of truth",
+   "choice": "A written v15 specification, with test vectors, that Python and every port conform to; Kevin approves it."
+  },
+  {
+   "id": "D5",
+   "topic": "Vehicle",
+   "choice": "Both: one Wasm component built once and hosted everywhere, and native implementations in each port."
+  },
+  {
+   "id": "D6",
+   "topic": "Random-number generator",
+   "choice": "CPython's exact generator (MT19937 with CPython's string seeding, randint, random, choice and shuffle) reimplemented in every port and the Wasm component, so ports can reproduce Experiment 1's control runs from their seeds."
+  },
+  {
+   "id": "D7",
+   "topic": "Records",
+   "choice": "Full event streams for all future runs; existing runs keep their three sampled streams per cell (existing control runs are still checked from their seeds by trace hash)."
+  },
+  {
+   "id": "D8",
+   "topic": "LLM arms in the ports",
+   "choice": "Replay of recorded decisions in every port, and new runs from every port through one shared gateway around the production layer."
+  },
+  {
+   "id": "D9",
+   "topic": "Exposure",
+   "choice": "Until John and Kevin release the results, conformance uses only control runs and scripted fixture LLM runs; LLM-arm records join after release; Jim stays unexposed."
+  },
+  {
+   "id": "D10",
+   "topic": "Ports",
+   "choice": "All five native ports (C, C++, Rust, Julia, Endo.js) plus the Wasm component."
+  },
+  {
+   "id": "D11",
+   "topic": "CI",
+   "choice": "Every pull request runs a fast conformance subset in every port; a nightly job runs the full seed blocks and the replay corpus."
+  },
+  {
+   "id": "D12",
+   "topic": "Reporting",
+   "choice": "A companion technical report on cross-port reproduction, which the paper cites."
+  },
+  {
+   "id": "D13",
+   "topic": "Timing of the cross-port track",
+   "choice": "Write the specification and generator test vectors now; start the ports once Tier 2 has fixed the market's final shape."
+  },
+  {
+   "id": "D14",
+   "topic": "One Python market",
+   "choice": "Converge on models/cda: brought to v15, it becomes the single Python implementation of the specification; Experiment 1's 0.2 driver runs on it; the Wasm component and the ports mirror it."
+  },
+  {
+   "id": "D15",
+   "topic": "API promotion",
+   "choice": "Reopen the deferral with a new request: package and document the v15 market (models/cda), the decision protocol, the sealed-backend recipe, the production layer and the gateway."
+  },
+  {
+   "id": "D16",
+   "topic": "Versioning",
+   "choice": "Tag 281a8de (harness-a12-v5) as v0.1.0, branch release/0.1 from it, move main to 0.2.0.dev0; each port reports the framework version and the specification version and conformance level it meets."
+  },
+  {
+   "id": "D17",
+   "topic": "What starts",
+   "choice": "Tiers 0 and 1 and the specification, then Tier 2 on 0.2 — after the plan is revised and reviewed (D20)."
+  },
+  {
+   "id": "D18",
+   "topic": "Shared gateway placement",
+   "choice": "Decide after a @security review of the options (loopback service, inside serve/, or other)."
+  },
+  {
+   "id": "D19",
+   "topic": "Delivery",
+   "choice": "One branch and pull request per item; stop before merge; Jim merges."
+  },
+  {
+   "id": "D20",
+   "topic": "Order",
+   "choice": "Revise the plan with these decisions, run its reviews, show Jim, then start Tier 0."
+  },
+  {
+   "id": "D21",
+   "topic": "Final experiments",
+   "choice": "All changes are integrated before the final set of experiments (meeting of 2026-10-12): Experiment 1 moves to 0.2 before its final runs; its 0.1 record (pilot, screens, controls) stays frozen at v0.1.0."
+  },
+  {
+   "id": "D22",
+   "topic": "Port gate on the final runs",
+   "choice": "Keep the gate with a timebox: if a port or the Wasm component is not conformant by an agreed date, Jim, Kevin and John decide whether the final runs proceed without it."
+  },
+  {
+   "id": "D23",
+   "topic": "LLM-arm replay at the final runs",
+   "choice": "Acceptable: at T5-1 cross-port integration covers control runs and scripted fixtures only; this is stated plainly in the plan and the paper, and LLM-arm records join the checks after release (T5-2)."
+  },
+  {
+   "id": "D24",
+   "topic": "What starts now",
+   "choice": "Tier 0 and the Tier 1 items that need no one else start now, one branch and pull request per item, stopping before merge; each gated item gets its own @security verdict first."
+  },
+  {
+   "id": "D25",
+   "topic": "Shared gateway placement",
+   "choice": "@security's recommendation (T1-8 review, docs/reviews/llm-gateway-placement-2026-10-12.security-review.md): one Python gateway process on a Unix-domain socket, outside every port's address space; its 10 conditions bind T4-9."
+  },
+  {
+   "id": "D26",
+   "topic": "Review by Kevin and John",
+   "choice": "Work proceeds without waiting for item-by-item reviews; Jim reports to Kevin and John once all changes have been tested and validated. Every approval the plan assigns to Kevin or John is collected into that consolidated report, and nothing they must approve reaches Experiment 1's final runs (T5-1) before they have."
+  }
+ ]
+}
