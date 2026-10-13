@@ -7,7 +7,7 @@ source is named where the number appears. The section on the LLM arms (Section 8
 ## Abstract
 
 Experiment 1 of the AgenticCapital study runs a continuous double auction, configuration v15, on the baseAgent
-framework (Caton 2026). Its control record holds 44,000 runs: 44 parameterizations of 1,000 seeds each, using
+framework (Caton 2026a). Its control record holds 44,000 runs: 44 parameterizations of 1,000 seeds each, using
 rule-based trader arms only. This report describes a written specification of that market and of its random-number
 generator, and a batch protocol through which any implementation can be checked against the record. It then reports
 the results for seven implementations: a Python reference and native ports in C, C++, Rust, Julia and JavaScript
@@ -70,8 +70,9 @@ normative source is Experiment 1's v15 driver `Projects/AgenticCapital/experimen
 - **Worlds and arms** (spec §2):
   - three worlds (symmetric, steep, lopsided), each with 15 buyer values and 15 seller costs;
   - seven rule-based arms, ZI-C, ZI-U, TAKE, ZIP, ZIP-posted, ZIP-tuned and GD (the ZI arms follow Gode and Sunder
-    1993, GD follows Gjerstad and Dickhaut 1998, ZIP is [CITATION NEEDED: the ZIP strategy's primary source; see
-    Section 7]);
+    1993, GD follows Gjerstad and Dickhaut 1998, and ZIP follows Cliff and Bruten 1997, the HP Labs
+    technical report that introduces ZIP traders; whether Experiment 1's ZIP parameters match it is open, see
+    Section 7);
   - three LLM arms, LLM-A, LLM-B and LLM-B-U, which are outside this report.
 - **Order book** (spec §4): at most one standing bid and one standing ask. A crossing quote trades at the standing
   quote's price.
@@ -84,8 +85,8 @@ normative source is Experiment 1's v15 driver `Projects/AgenticCapital/experimen
 
 Every random draw follows `docs/specs/rng-cpython-mt19937.spec.md` (plan item T1-7, decision D6). The generator is
 MT19937 (Matsumoto and Nishimura 1998) with CPython's seeding and operations. The spec names CPython's
-`Modules/_randommodule.c` and `Lib/random.py` as the normative source for those
-([CITATION NEEDED: a pinned CPython source version]).
+`Modules/_randommodule.c` and `Lib/random.py` as the normative source for those. This report cites them at the
+CPython tag `v3.11.15` (Python Software Foundation 2026), the interpreter that decision D33 pins for the final runs.
 
 - **Two kinds of stream** (spec §2):
   - the model stream `Random(seed)`, used only for the activation order;
@@ -131,8 +132,9 @@ ZIP's updates are binary64 floating-point computations. Draw-level identity ther
 - IEEE-754 binary64 arithmetic, in the order the reference writes it;
 - no fused multiply-add and no fast-math;
 - ZIP's two draws `r₁` and `r₂` taken as two separate statements, `r₁` first. This is normative in spec §6.3,
-  because C and C++ do not fix the order in which operands within an expression are evaluated [CITATION NEEDED: the
-  ISO C and C++ standards' rules on unsequenced evaluation].
+  because C and C++ do not fix the order in which operands within an expression are evaluated. The public working
+  drafts state this rule: C working draft N3220, §6.5.1 ¶3, and C++ working draft N4950, [intro.execution] ¶10
+  (WG14 2024; WG21 2023). These are committee drafts, not the published ISO standards.
 
 ## 3. Conformance levels and the batch protocol
 
@@ -332,7 +334,9 @@ seeds 100001 to 100010:
 - The 0.1 record's measures are reproduced bit for bit by 3.9.6 and 3.11.15, and not by 3.12.7, 3.13.12 or 3.14.6.
 
 The amendment attributes the difference to built-in `sum()` over floats becoming compensated (Neumaier) summation in
-Python 3.12 ([CITATION NEEDED: the CPython 3.12 change record for `sum()` of floats]). Decision D33 pins the final
+Python 3.12. The 3.12 release notes record that change: "`sum()` now uses Neumaier summation to improve
+accuracy and commutativity when summing floats or mixed ints and floats" (Python Software Foundation 2023,
+gh-100425). Decision D33 pins the final
 runs to "exactly Python 3.11.15", checked by the paid gate.
 
 This difference does not touch the port results in Section 5. Those results compare event streams, which are
@@ -369,8 +373,10 @@ evidence file, and CI runs `--no-ses` only.
   open points (spec §12: GD ties, settlement, parameter provenance) is pending (D26).
 - **Agreement with the record is not agreement with the literature.** Several points are unsettled:
   - The configuration marks ZIP's published parameters and GD's source "[verify]" (spec §12, item 3).
-  - `Projects/AgenticCapital/references/bibliography.bib` holds the ZIP technical report as unverified and asks that
-    it not be cited until confirmed. Hence the [CITATION NEEDED] in Section 2.1.
+  - `Projects/AgenticCapital/references/bibliography.bib` holds the ZIP technical report as unverified. For this
+    report its number, title, authors and date were checked against HP Labs' own report page (archived), which
+    also says the report introduces ZIP traders (`references.bib` in this folder). The report's body was not
+    read, so ZIP's published parameters are still unchecked against it.
   - That bibliography's GD entry declares a deviation from the source: beliefs are evaluated on grid points, not on a
     cubic spline.
 
@@ -446,7 +452,7 @@ Toolchains:
 - **Run-level measures:** to reproduce the record's measures bit for bit, rather than its streams, use Python 3.11.15
   (D33).
 
-The tag for the released framework is `v0.2.1` (commit `c420114`, decision D32).
+The tag for the released framework is `v0.2.1` (commit `c420114`, decision D32; Caton 2026b).
 
 ## Repository sources
 
@@ -472,7 +478,11 @@ The citation keys and their bibliographies are given in brackets.
 
 Agoric/endojs. n.d. "SES Guide: lockdown, harden, Compartment (Hardened JavaScript)." endojs/endo. https://github.com/endojs/endo/blob/master/packages/ses/docs/guide.md. [`EndoSESGuide`, `Projects/CapabilityArchitecture/references/bibliography.bib`]
 
-Caton, James. 2026. *baseAgent*. Software, private repository. https://github.com/jlcatonjr/baseAgent. Version 0.2.1, tag `v0.2.1`, commit `c420114`; the bibliography entry records version 0.1.0, commit `281a8de`. [`Caton2026baseAgent`, `Projects/AgenticCapital/references/bibliography.bib`]
+Caton, James. 2026a. *baseAgent*. Software, private repository. https://github.com/jlcatonjr/baseAgent. Version 0.1.0, commit `281a8de`. [`Caton2026baseAgent`, `Projects/AgenticCapital/references/bibliography.bib`]
+
+Caton, James. 2026b. *baseAgent*. Version 0.2.1. Software, private repository (no public URL). Tag `v0.2.1`, commit `c420114626a2a96b83f2cbfa86d0888399293243`. [`Caton2026baseAgentV021`, `references.bib` in this folder]
+
+Cliff, Dave, and Janet Bruten. 1997. "Minimal-Intelligence Agents for Bargaining Behaviors in Market-Based Environments." Technical Report HPL-97-91. Hewlett-Packard Laboratories, 11 August 1997. https://www.hpl.hp.com/techreports/97/HPL-97-91.html (read from the Internet Archive's captures; accessed 2026-10-13). [`CliffBruten1997HPL9791`, `references.bib` in this folder]
 
 Edmonds, Bruce, and David Hales. 2003. "Replication, Replication and Replication: Some Hard Lessons from Model Alignment." *Journal of Artificial Societies and Social Simulation* 6 (4): 11. https://www.jasss.org/6/4/11.html. [`EdmondsHales2003`, `Projects/ABMBestPracticesAudit/references/bibliography.bib`]
 
@@ -482,6 +492,14 @@ Gode, Dhananjay K., and Shyam Sunder. 1993. "Allocative Efficiency of Markets wi
 
 Matsumoto, Makoto, and Takuji Nishimura. 1998. "Mersenne Twister: A 623-Dimensionally Equidistributed Uniform Pseudo-Random Number Generator." *ACM Transactions on Modeling and Computer Simulation* 8 (1): 3–30. https://doi.org/10.1145/272991.272995. [`MatsumotoNishimura1998`, `Projects/ABMBestPracticesAudit/references/bibliography.bib`]
 
+Python Software Foundation. 2023. "What's New In Python 3.12: Other Language Changes." Python 3 documentation. https://docs.python.org/3/whatsnew/3.12.html (accessed 2026-10-13). See also CPython issue gh-100425, https://github.com/python/cpython/issues/100425. [`Python312WhatsNewSum`, `references.bib` in this folder]
+
+Python Software Foundation. 2026. *CPython* 3.11.15: `Modules/_randommodule.c` and `Lib/random.py`. Tag `v3.11.15`, commit `2340a037f7450e70fccfe411e6531afb4d57a312`. https://github.com/python/cpython/tree/v3.11.15 (accessed 2026-10-13). [`CPython311Random`, `references.bib` in this folder]
+
 WebAssembly WASI. n.d. "WASI Design Principles and Capabilities." GitHub. https://github.com/WebAssembly/WASI/blob/main/docs/DesignPrinciples.md. [`WASIDesignPrinciples`, `Projects/CapabilityArchitecture/references/bibliography.bib`]
+
+WG14 (ISO/IEC JTC1/SC22/WG14). 2024. *N3220: Working Draft, ISO/IEC 9899 (C2y)*. Edited by JeanHeyd Meneide and Freek Wiedijk. Working draft, not the published standard. https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf (accessed 2026-10-13). [`WG14N3220`, `references.bib` in this folder]
+
+WG21 (ISO/IEC JTC1/SC22/WG21). 2023. *N4950: Working Draft, Standard for Programming Language C++*. Edited by Thomas Köppe. Working draft, not the published standard. https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf (accessed 2026-10-13). [`WG21N4950`, `references.bib` in this folder]
 
 Wilensky, Uri, and William Rand. 2007. "Making Models Match: Replicating an Agent-Based Model." *Journal of Artificial Societies and Social Simulation* 10 (4): 2. https://www.jasss.org/10/4/2.html. [`WilenskyRand2007Match`, `Projects/ABMBestPracticesAudit/references/bibliography.bib`]
