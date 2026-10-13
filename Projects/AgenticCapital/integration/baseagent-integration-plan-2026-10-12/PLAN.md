@@ -56,9 +56,9 @@ Jim's answers in the interactive review, after the morning meeting with Kevin an
 - **0.1 is the code Experiment 1's existing record came from.** T0-1 tags commit `281a8de` (the same commit as `harness-a12-v5`) as an annotated `v0.1.0` and branches `release/0.1` from it. The tag goes on that commit, not on today's main, because Experiment 1's identity check refuses any other head.
 - **The version string is not the identity.** `harness-a12-v1` predates `_version.py`, and the five harness tags differ; the commit and Experiment 1's code identity name a code tree. CHANGELOG.md will say so.
 - **0.2 is where every change lands.** After the tag is on origin, main reports `0.2.0.dev0`. Items marked `[0.1]` touch no pinned file; `release/0.1` takes framework documentation and security fixes only, so nothing there changes the code identity.
-- **Experiment 1 moves to 0.2 before its final runs (D21).** Its pilot, screens and control runs stay attached to `v0.1.0` and are never re-labelled. T3-1 moves its driver onto models/cda, accepted on the replay oracle; T3-3 releases 0.2.0; T5-1 re-pins Experiment 1 to the 0.2.0 SHA as a new configuration version and a recorded amendment, and only then do the final runs start. The final runs therefore wait for Tiers 0 to 4.
+- **Experiment 1 moves to 0.2 before its final runs (D21).** Its pilot, screens and control runs stay attached to `v0.1.0` and are never re-labelled. T3-1 moves its driver onto models/cda, accepted on the replay oracle; T3-3 releases 0.2.0; T5-1 re-pins Experiment 1 to a 0.2 release SHA (v0.2.1, D32) as a new configuration version and a recorded amendment, and only then do the final runs start. The final runs therefore wait for Tiers 0 to 4.
 - **Ports report four things:** the framework version, the specification version (v15), the Experiment 1 configuration version they were checked against, and the conformance level they meet (replay, draw-level, statistical).
-- **The analysis identity is re-frozen, not the procedure.** `analyze.py` hashes the experiment configuration into the analysis identity and refuses runs whose `code_sha` differs from the plan's, so T5-1 re-freezes the analysis plan with the 0.2.0 identity and has it re-approved before any final run. The decision procedure does not change.
+- **The analysis identity is re-frozen, not the procedure.** `analyze.py` hashes the experiment configuration into the analysis identity and refuses runs whose `code_sha` differs from the plan's, so T5-1 re-freezes the analysis plan with the 0.2 identity and has it re-approved before any final run. The decision procedure does not change.
 
 ## 4. What the graphs showed, and which item answers it
 
@@ -68,7 +68,7 @@ Jim's answers in the interactive review, after the morning meeting with Kevin an
 - **One layering violation.** [A1-packages](../../../../figures/dags/out/A1-packages.svg): `augment/harness.py:102` imports from `models/sugarscape_genetics` (T2-7).
 - **Authority.** [A3-authority-flow](../../../../figures/dags/out/A3-authority-flow.svg) and [A6-plain-vs-augmented](../../../../figures/dags/out/A6-plain-vs-augmented.svg) put the model-access handle in the endowment; the experiment holds it in its client (T2-5).
 - **Today and the target.** [I1-integration-now](../../../../figures/dags/out/I1-integration-now.svg) and [I2-integration-target](../../../../figures/dags/out/I2-integration-target.svg) are the same graph now and before the final runs; [P1-integration-plan](../../../../figures/dags/out/P1-integration-plan.svg) is this plan's dependency graph.
-- **Provenance needed two splits to become acyclic.** [M-EXP1-provenance](../../../../figures/dags/out/M-EXP1-provenance.svg): development runs versus final runs, and analysis code (hashed into the freeze) versus the confirmatory analysis run. With D21 a third line appears: the final runs carry the 0.2.0 code identity, the earlier runs the 0.1 one; the paper's methods section should say so.
+- **Provenance needed two splits to become acyclic.** [M-EXP1-provenance](../../../../figures/dags/out/M-EXP1-provenance.svg): development runs versus final runs, and analysis code (hashed into the freeze) versus the confirmatory analysis run. With D21 a third line appears: the final runs carry the 0.2 code identity, the earlier runs the 0.1 one; the paper's methods section should say so.
 
 ## 5. The tiers
 
@@ -407,12 +407,12 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 
 ### Tier 5 · The final runs, and after
 
-**T5-1 · Re-pin Experiment 1 on 0.2.0 and run the final experiments** `[0.2]` · effort S · risk high · owner Jim, John and Kevin · after: T3-1, T3-2, T3-3, T4-8, T4-9
+**T5-1 · Re-pin Experiment 1 on 0.2 (v0.2.1) and run the final experiments** `[0.2]` · effort S · risk high · owner Jim, John and Kevin · after: T3-1, T3-2, T3-3, T4-8, T4-9
 
-- *What:* Move Experiment 1's configuration to the 0.2.0 SHA (a new configuration version and code identity); re-freeze the analysis plan (a new simulation_code and analysis hash, because analyze.py hashes the configuration and requires every run's code_sha to equal the plan's; the procedure is unchanged) and have it re-approved; record the change as an amendment in the specification Parts A to D; then start the final runs. Every final-block run, the comparator controls included, runs at 0.2.0. A run-level spend cap and termination condition apply; keys stay in the operator's process; no agent reads .env.
+- *What:* Move Experiment 1's configuration to the 0.2 release SHA (v0.2.1, D32) (a new configuration version and code identity); re-freeze the analysis plan (a new simulation_code and analysis hash, because analyze.py hashes the configuration and requires every run's code_sha to equal the plan's; the procedure is unchanged) and have it re-approved; record the change as an amendment in the specification Parts A to D; then start the final runs. Every final-block run, the comparator controls included, runs at 0.2.1. A run-level spend cap and termination condition apply; keys stay in the operator's process; no agent reads .env.
 - *Why:* D21: all changes are integrated before the final set of experiments.
 - *Touches:* `Projects/AgenticCapital/experiment1/config/ (new version)`, `spec amendment`
-- *Done when:* the oracle passes on the pinned 0.2.0; preflights pass
+- *Done when:* the oracle passes on the pinned 0.2.1; preflights pass
 - **Approval:** The re-pin, the re-frozen analysis plan and the amendment: John and Kevin agree; @security verdict logged before execution; logged in references/security-decisions.log.csv. Cross-port integration at this point covers controls and scripted fixtures only (D9, D23). The port gate has a timebox: a port not conformant by the agreed date goes to Jim, Kevin and John to decide (D22).
 
 **T5-2 · Add the LLM-arm records to conformance after release** `[0.2]` · effort M · risk low · owner Jim · after: T5-1
@@ -433,10 +433,10 @@ Easiest and safest first. Within a tier, items whose dependencies are met can pr
 
 **T5-4 · Future studies pin 0.2** `[0.2]` · effort S · risk low · owner Jim · after: T3-3
 
-- *What:* New studies pin the 0.2.0 SHA and follow the tutorial.
+- *What:* New studies pin the latest 0.2 release SHA (v0.2.1 as of D32) and follow the tutorial.
 - *Why:* Completes the pathway.
 - *Touches:* `new studies`
-- *Done when:* a new study's identity names the 0.2.0 SHA
+- *Done when:* a new study's identity names a 0.2 release SHA
 
 **T5-5 · Confinement where agents gain tools** `[0.2]` · effort L · risk high · owner Jim · after: T5-4, T4-2
 

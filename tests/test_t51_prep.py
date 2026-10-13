@@ -1,11 +1,12 @@
-"""T5-1 preparation (draft for Kevin's and John's approval, D26): Experiment 1 re-pinned to baseAgent 0.2.0.
+"""T5-1 preparation (draft for Kevin's and John's approval, D26): Experiment 1 re-pinned to baseAgent 0.2 (v0.2.1).
 
 Offline; no key, no network, no model call (scripted backends only). Exposure rule (D9): only the saved control streams
 (results/events_v15/*) are read.
   * the 0.2 science scripts (sim/screen02.py, sim/diagnostics02.py, sim/run_controls02.py) are the 0.1 scripts' code,
     function by function, apart from the declared naming and provenance changes; ac_sim02.state_prompt and legal_range
     are ac_sim.py's; state_prompt reproduces the prompts the 0.2 driver's own LLM traders render;
-  * the draft configuration v16 differs from v15 only in its version line and its framework pin (`harness`);
+  * the draft configuration v16 differs from v15 only in its version line, its framework pin (`harness`, with the
+    interpreter) and the per-trader budget (`llm.trader_budget_paid`);
   * the identity wiring: the declared commit and wheel hash are read from the configuration; the science modules are in
     the identity; the production layer loads the 0.2 editions by their 0.1 names;
   * the gate: the paid path (llm_runner.require_verified -> identity.require_paid_v02) refuses on v15, refuses on v16

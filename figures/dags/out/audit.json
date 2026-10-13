@@ -971,7 +971,7 @@
   "P1-integration-plan": {
    "depth": 12,
    "disclosed_exceptions": 0,
-   "dot_sha256": "a87af58b3bbbdc7d6540dccfaa68c33812b88a1e39ea017c6a2bd9fb0d36a9e1",
+   "dot_sha256": "3872cad24b3cf95c862b175d72a2320872c84c0fea5a6e62b41d57b71857ded6",
    "edges": 77,
    "errors": [],
    "level": "plan",
@@ -980,10 +980,10 @@
     "kind": "derived",
     "source": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/items.json"
    },
-   "sha256": "82b1b4c42d80c6962f4787d5d2bf26fe298b478dbfeaa5787b79648bf5f1c2ea",
+   "sha256": "01f161716e2166eb9aa8c9ddc54a851787b27b83cf6bc3bdfc9c0aef3f9c121e",
    "source": "figures/dags/plan/P1-integration-plan.json",
    "status": "ok",
-   "svg_sha256": "00c5d74bc35eb2a30894600a7e62d724b08e97afa733b898f842d0d75b4765b7",
+   "svg_sha256": "58b37fd5802b732f54628c03d6b0516866fdcd166faf7c08e200fa2adc09cf89",
    "title": "P1 \u00b7 The integration plan as a dependency graph (from items.json)",
    "warnings": []
   }
