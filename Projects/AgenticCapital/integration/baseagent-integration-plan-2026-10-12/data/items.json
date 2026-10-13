@@ -1,7 +1,7 @@
 {
  "schema": "integration-plan/v1",
  "date": "2026-10-12",
- "status": "revision 2 (maximal integration, decisions D1 to D41)",
+ "status": "revision 2 (maximal integration, decisions D1 to D42)",
  "tiers": {
   "0": "Versioning and safety net",
   "1": "Specifications, reviews and additions that touch no pinned file",

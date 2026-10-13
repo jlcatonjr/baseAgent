@@ -19,7 +19,7 @@ What I need, in one list. Numbers refer to Section 2.
 |---|---|---|---|
 | 1 | Kevin | The roster: llama's replacement and gemma's place (D36) | the final configuration and the approval file |
 | 2 | Kevin | Part C: the dollar allocation and four spending points (D35) | paid runs |
-| 3 | Kevin | Sign-off on PR #123, the analysis edit | the re-freeze |
+| 3 | Kevin | Sign-off on PR #123: the analysis edit, the v16 default, the end-to-end rehearsal, the operator script, one Jev profile | the re-freeze |
 | 4 | Kevin | Approval of the 0.2 code identity (T3-1, T3-2) | the approval file |
 | 5 | Kevin | Approval of the v15 specification and the market that reproduces your record (T1-6, T2-1, T2-2, T2-10) | the approval file |
 | 6 | Kevin | numpy and scipy for the analysis: no objection to the locked versions, and whether they enter the analysis identity | the re-freeze |
@@ -116,20 +116,32 @@ recommendation. (The addendum, as drafted, recommends a 3,600 cap and a ceiling;
 
   Reply: `2e: A | B | C <basis>`
 
-### 3. Kevin: sign-off on PR #123, the analysis edit (amendment Section 5, item 2)
+### 3. Kevin: sign-off on PR #123, the hand-back package (amendment Section 5, item 2, and step 3)
 
-- **What.** Your analysis files still bind 0.1 in three places in `analysis/analyze.py` and one in
-  `analysis/planner.py`. PR #123 (draft, not merged) points them at v16 and the installed 0.2 framework, and makes
-  `planner.simulation_code()` import `ac_sim02` instead of `ac_sim`.
-- **Why it matters.** Without the `ac_sim02` change, a 0.2 pilot would be checked against the 0.1 identity, and the
-  0.1 driver needs the nested 0.1 checkout that 0.2 no longer has. The edit moves `analysis_code` on purpose; it is
-  re-frozen anyway. The decision procedure (`analysis.py`, `config/analysis_v6.json`) is untouched, and
-  `freeze_analysis.py` was not run.
-- **Tests.** `test_analysis.py` passes 33 of 33 with the edit. One test,
-  `test_the_analysis_identity_is_unchanged` (in `tests/test_reasoning_breach.py` and `tests/test_failure_labels.py`),
-  fails until the re-freeze updates its expected value; that is expected.
-- **Also yours (amendment step 3):** switching the driver's default configuration,
-  `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'`.
+- **What.** One draft PR with everything that touches your files or your procedure:
+  - **the analysis edit:** `analyze.py` and `planner.py` on v16 and the installed 0.2 framework;
+    `planner.simulation_code()` imports `ac_sim02` and refuses if the driver's configuration is not the planner's;
+  - **the default configuration switch** (step 3): the driver defaults to v16;
+  - **an offline end-to-end rehearsal** (`tests/test_t51_e2e.py`) of the whole paid pipeline on 0.2, for a chat model
+    and for Jev: screens, conformance gate, pilot, plan, `approve_plan`, confirmatory, robustness, extensions, finer
+    grid, reversed menu, then `analyze_directory`; scripted backends only, no paid or network call. It found no bug
+    in the framework, the driver or your analysis files; the only refusals are the designed ones (the gate without
+    the approval file; no temperature-zero variant for Jev);
+  - **an operator script** (`experiments/harness/t51_run_model.py`) that runs the per-model sequence one stage at a
+    time and computes the planner's arguments from the records; every paid stage runs the gate first, and it has
+    no offline route;
+  - **one Jev profile** (`ac_sim02.jev_profile()`): the decisions-only model's profile was spelled out in several
+    places, two 0.1-era scripts with an older instruction that the production layer would refuse; 0.2 now has one
+    definition, from v16's instruction.
+- **Why it matters.** Without the `ac_sim02` change a 0.2 pilot would be checked against the 0.1 identity. The edit
+  moves `analysis_code` on purpose; it is re-frozen anyway. The decision procedure (`analysis.py`,
+  `config/analysis_v6.json`) is untouched, and `freeze_analysis.py` was not run.
+- **Tests.** `test_analysis.py` passes 33 of 33; the 0.2 suites pass. `test_the_analysis_identity_is_unchanged`
+  (in `tests/test_reasoning_breach.py` and `tests/test_failure_labels.py`) fails until the re-freeze updates its
+  expected value; that is expected.
+- **One disclosure.** While standardizing Jev, a broad repository search printed four lines from
+  `results/final/controls_final_v1x.json`; each held only the hash of the Jev endpoint snapshot file, no outcome.
+  It is recorded in the security log, and searches now exclude `results/`.
 - **Options.** (A) merge as drafted; (B) merge with changes you name; (C) do not merge.
   My recommendation: A.
 - **Reply:** `3: A | B <changes> | C`
