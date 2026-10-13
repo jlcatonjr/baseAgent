@@ -1,5 +1,5 @@
 """Control-only check of Experiment 1's decision procedure across numpy/scipy versions (I1). Reads only
-results/controls_v15_runs.jsonl.gz (D9 allowlist); writes only to the path given. For every control cell, the
+results/controls_v15_runs.jsonl.gz (D9 allowlist); writes only to the path given. For each (arm, world, Q) group of the control record, the
 first 60 even-seed runs stand in for an LLM cell and the odd-seed runs are the comparator; the analysis's own
 three_way (efficiency) and price_discovery are applied with its defaults (B = 9,999, seed 20261001)."""
 import sys, os, json, gzip, platform

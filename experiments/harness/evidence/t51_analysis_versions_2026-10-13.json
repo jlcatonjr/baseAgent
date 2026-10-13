@@ -7,7 +7,7 @@
  "version_check": {
   "script": "experiments/harness/t51_analysis_versions_check.py",
   "input": "results/controls_v15_runs.jsonl.gz only (D9 allowlist)",
-  "design": "every control cell: the first 60 even-seed runs stand in for an LLM cell, the odd-seed runs are the comparator; analysis.three_way on efficiency (delta_efficiency) and on abs_err (delta_price_equivalence), and analysis.price_discovery, at the analysis defaults (B = 9,999, seed 20261001)",
+  "design": "each of the 42 (arm, world, cap) groups of the control record: the first 60 even-seed runs stand in for an LLM cell, the odd-seed runs are the comparator; analysis.three_way on efficiency (delta_efficiency) and on abs_err (delta_price_equivalence), and analysis.price_discovery, at the analysis defaults (B = 9,999, seed 20261001)",
   "runtimes": {
    "locked": {
     "python": "3.11.15",
