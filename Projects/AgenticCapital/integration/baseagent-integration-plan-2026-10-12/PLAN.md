@@ -508,7 +508,7 @@ Every finding and how it was resolved is in `data/review.json`. Revision 1's fin
 - **Budget (D28):** Kevin sets the per-trader budget for paid runs.
 - **Aliases (D29):** the 0.1 import aliases are removed no earlier than 0.3.
 - **Release (D30):** v0.2.0 is tagged on a7815c5.
-- **Order of completion:** T3-3 and T4-1 were completed before T3-1, which stays open until the integration matrix rows it promises are re-reviewed for the 0.2 driver; their other prerequisites were met, and the conformance runs (T4-8) cover what T3-1 would have added. Status per item is in `data/item-status.json`.
+- **Order of completion:** T3-3 and T4-1 were completed before T3-1, whose integration-matrix rows were re-reviewed for the 0.2 driver afterwards; T3-1 closed on 2026-10-13 (`evidence/T3-1-closure-2026-10-13.json`). Their other prerequisites were met. Status per item is in `data/item-status.json`.
 
 ## 12. Kevin's answers and Jim's decisions (2026-10-13)
 

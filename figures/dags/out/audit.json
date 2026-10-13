@@ -476,10 +476,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/integration.py"
     ],
-    "inputs_sha256": "0b6cf513f25bf65d64323b54d45a0fbc3b396707e472159f2d87e0bccfbfff5d",
+    "inputs_sha256": "46b56bf5062f6628fb07ae3002215bc8f5cfe48539272e493ee5662bbe2d3338",
     "kind": "extracted"
    },
-   "sha256": "b17ee33e1012010b690e9dfd44d092761340f2cd830b4a68b8097ca5f04e7c55",
+   "sha256": "2443f49ad98cc122cb9eda0bf04b719509da762cea664c3256a41c7c0a321780",
    "source": "figures/dags/out/extracted/I1-integration-now.json",
    "status": "ok",
    "svg_sha256": "4699d6bcc94f0f4a92a305d4f91593661dc9338237e242c0b16214eec0d70746",

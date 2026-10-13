@@ -506,6 +506,25 @@ CLAIMS = {
     ],
 }
 
+# Re-ratings after the review (dated; the review's own `depth` is left as found). Integration plan T3-1 moved Experiment
+# 1 onto its 0.2 driver (Projects/AgenticCapital/experiment1/sim/ac_sim02.py); on 2026-10-13 these rows were re-reviewed against it and are native there.
+# `depth_now` is the current rating (the plan's regression test reads it); the report shows the review's `depth`.
+T31 = "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+RERATED = {
+    "C-03": "the model is `CDAMarketModel(schedule, ...)`, no constructor rebuild (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:4,15)",
+    "C-04": "strategies chosen by name; the model builds the LLM traders, no class swap (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:17)",
+    "C-06": "the driver calls `self.model.run(self.periods)` (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:735)",
+    "C-08": "endowment custody: each LLM trader holds its own `ModelAccess`; client custody is refused (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:33,399-400)",
+    "C-09": "`augment.llm_choice.classify_reply`, the strict parser (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:101,220,495)",
+    "C-16": "`baseagent.markets.cda` is the market (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:4,102,104)",
+    "C-19": "tier A/B information views granted to the LLM traders, prompts rendered from them only (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:5,28-29,309)",
+    "C-20": "fills via `Market.fill_for`, the book via `CDAMarketModel.native_book`, booking via `strategies.settle` (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:20-21,104,324)",
+}
+for r in M:
+    if r["id"] in RERATED:
+        r["depth_now"] = 3
+        r["rerated"] = {"date": "2026-10-13", "item": "T3-1", "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py", "use": RERATED[r["id"]], "evidence": T31}
+
 for name, obj in (("depth-scale.json", {"schema": "integration-depth/v1", "rule": DEPTH_RULE, "levels": DEPTH}),
                   ("integration-matrix.json", {"schema": "integration-matrix/v1", "date": "2026-10-12", "rows": M}),
                   ("decision-paths.json", {"schema": "integration-paths/v1", "source": "data/runtime-trace.json", "paths": PATHS}),
