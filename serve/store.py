@@ -30,6 +30,11 @@ class PersistentPolicyStore:
     a reasonable constraint for a served deployment. Tables:
       revoked_agents(tenant, agent_id)      revoked_tokens(tenant, token_id)
       budgets(tenant, agent_id, remaining)  audit(ts, tenant, agent_id, event, detail)
+
+    The shared LLM gateway (`serve/llm_gateway.py`) also keeps its durable counters in `budgets`, under the tenant
+    `__gateway__` (a name no session may take): `session:<name>` is a session's remaining calls, `run_calls` the
+    calls made across all sessions (against the run call cap) and `spend_microusd` the spend so far (against the
+    global ceiling). Its per-session managers use the session's name as their tenant.
     """
 
     def __init__(self, path: str = ":memory:", *, check_same_thread: bool = True) -> None:

@@ -15,7 +15,7 @@ digraph "A1-packages" {
     "experiments.harness" [label="experiments/harness\n(30 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="experiments/harness/__init__.py:"];
   }
   subgraph "cluster_serving" { label="Serving plane" style="rounded,filled" fillcolor="#fafaf8" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
-    "serve" [label="serve\n(12 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="serve/__init__.py:"];
+    "serve" [label="serve\n(13 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="serve/__init__.py:"];
   }
   subgraph "cluster_checks" { label="Check runners (baseagent.checks)" style="rounded,filled" fillcolor="#e9f5e9" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "baseagent.checks" [label="baseagent.checks\n(7 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/checks/__init__.py:"];
@@ -101,8 +101,8 @@ digraph "A1-packages" {
   "models.sugarscape" -> "augment" [style=dotted color="#8a8984" arrowhead=normal label="21"];
   "models.sugarscape" -> "augment.backends" [style=dotted color="#8a8984" arrowhead=normal label="2"];
   "models.sugarscape" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="8"];
-  "serve" -> "augment" [style=solid color="#52514e" arrowhead=normal label="12"];
-  "serve" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="2"];
+  "serve" -> "augment" [style=solid color="#52514e" arrowhead=normal label="13"];
+  "serve" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="1"];
   subgraph cluster_legend { label="" style=invis;
     legend [shape=plaintext label=<<TABLE BORDER='1' COLOR='#c9c8c2' CELLBORDER='0' CELLSPACING='2' CELLPADDING='2'><TR><TD ALIGN='LEFT' COLSPAN='2'><B>Legend</B></TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#52514e'>───&#9654;</FONT></TD><TD ALIGN='LEFT'>imports</TD></TR><TR><TD ALIGN='LEFT'><FONT COLOR='#8a8984'>· · ·&#9654;</FONT></TD><TD ALIGN='LEFT'>imports inside a function</TD></TR><TR><TD BGCOLOR='#f4f3f0' BORDER='1'> &#160;&#160;&#160;&#160; </TD><TD ALIGN='LEFT'>package (folder)</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><B>What this graph leaves out or transforms</B></TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'>• Edges are collapsed from module-level imports; imports inside a package are not drawn.<BR ALIGN='LEFT'/>Edge label = import sites.</TD></TR><TR><TD ALIGN='LEFT' COLSPAN='2'><FONT COLOR='#52514e'>source: A1-packages.json</FONT></TD></TR></TABLE>>];
   }

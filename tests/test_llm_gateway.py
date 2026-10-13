@@ -163,17 +163,25 @@ def test_c2_a_non_matching_uid_is_refused_and_audited(tmp, started):
 
 
 # ------------------------------------------------------------------------------------------------ condition 3
-def test_c3_a_closed_request_shape(tmp, started):
+_P = "prompt"
+_GOOD = {"session": HANDLE_A, "aid": 1, "oid": 1, "ps": G.prompt_sha256(_P), "prompt": _P}
+
+
+def test_c3_the_closed_shape_is_served(tmp, started):
     gw = started(_cfg(tmp, [_live("run-a", HANDLE_A)]))
-    p = "prompt"
-    good = {"session": HANDLE_A, "aid": 1, "oid": 1, "ps": G.prompt_sha256(p), "prompt": p}
-    assert _raw(gw, json.dumps(good).encode() + b"\n")["ok"] is True
-    for bad in (dict(good, model="gpt-x"), dict(good, temperature=0.9), dict(good, key="k"),
-                {k: v for k, v in good.items() if k != "oid"}, dict(good, ps="0" * 64)):
-        r = _raw(gw, json.dumps(bad).encode() + b"\n")
-        assert r == {"ok": False, "error": {"kind": "refused", "reason": "malformed request"}}
-    assert _raw(gw, b"not json\n")["error"]["kind"] == "refused"
-    assert len(_backend(gw, "run-a").prompts) == 1
+    assert _raw(gw, json.dumps(_GOOD).encode() + b"\n")["ok"] is True
+
+
+@pytest.mark.parametrize("payload", [
+    json.dumps(dict(_GOOD, model="gpt-x")).encode(), json.dumps(dict(_GOOD, temperature=0.9)).encode(),
+    json.dumps(dict(_GOOD, key="k")).encode(), json.dumps({k: v for k, v in _GOOD.items() if k != "oid"}).encode(),
+    json.dumps(dict(_GOOD, ps="0" * 64)).encode(), b"not json"],
+    ids=["model", "sampling", "key", "missing-oid", "bad-ps", "not-json"])
+def test_c3_anything_else_is_refused(tmp, started, payload):
+    gw = started(_cfg(tmp, [_live("run-a", HANDLE_A)]))
+    r = _raw(gw, payload + b"\n")
+    assert r == {"ok": False, "error": {"kind": "refused", "reason": "malformed request"}}
+    assert _backend(gw, "run-a").prompts == []
 
 
 # ------------------------------------------------------------------------------------------------ condition 4
@@ -189,12 +197,15 @@ def test_c4_one_attenuated_handle_per_agent_with_finite_budget_and_caveats(tmp, 
     assert set(s.access) == {"i:1", "i:2"} and len(s.manager._budget) == 2
 
 
-def test_c4_budgets_and_caveats_are_required(tmp):
-    for drop in ("agent_budget", "budget", "caveats"):
-        s = _live("run-a", HANDLE_A)
-        del s[drop]
-        with pytest.raises(LG.GatewayConfigError, match="missing"):
-            LG.validate_config(_cfg(tmp, [s]))
+@pytest.mark.parametrize("drop", ["agent_budget", "budget", "caveats"])
+def test_c4_budgets_and_caveats_are_required(tmp, drop):
+    s = _live("run-a", HANDLE_A)
+    del s[drop]
+    with pytest.raises(LG.GatewayConfigError, match="missing"):
+        LG.validate_config(_cfg(tmp, [s]))
+
+
+def test_c4_budgets_are_finite_and_a_length_caveat_is_required(tmp):
     with pytest.raises(LG.GatewayConfigError):
         LG.validate_config(_cfg(tmp, [_live("run-a", HANDLE_A, agent_budget=0)]))
     with pytest.raises(LG.GatewayConfigError, match="missing"):
@@ -311,12 +322,12 @@ def test_c7_a_ci_run_refuses_the_sealed_backend_before_any_key(tmp, monkeypatch)
 
 
 # ------------------------------------------------------------------------------------------------ condition 8
-def test_c8_every_limit_must_be_set(tmp):
-    for k in LIMITS:
-        cfg = _cfg(tmp, [_live("run-a", HANDLE_A)])
-        del cfg["limits"][k]
-        with pytest.raises(LG.GatewayConfigError, match="missing"):
-            LG.validate_config(cfg)
+@pytest.mark.parametrize("k", sorted(LIMITS))
+def test_c8_every_limit_must_be_set(tmp, k):
+    cfg = _cfg(tmp, [_live("run-a", HANDLE_A)])
+    del cfg["limits"][k]
+    with pytest.raises(LG.GatewayConfigError, match="missing"):
+        LG.validate_config(cfg)
 
 
 def test_c8_per_session_budget(tmp, started):
@@ -391,6 +402,44 @@ def test_c8_backend_timeout(tmp, started):
     assert gw._run_calls == 1                                            # possibly billed: stays charged
 
 
+def test_c8_one_total_read_deadline_frees_a_trickling_clients_slot(tmp, started):
+    gw = started(_cfg(tmp, [_live("run-a", HANDLE_A)], concurrency=1, timeout_s=0.5))
+    t0 = time.monotonic()
+    closed_at = None
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.connect(gw.socket_path)
+        s.settimeout(0.1)
+        while time.monotonic() - t0 < 5:                                 # one byte every 0.1 s, never a newline
+            try:
+                s.sendall(b" ")
+                if s.recv(1) == b"":
+                    closed_at = time.monotonic() - t0
+                    break
+            except socket.timeout:
+                continue
+            except OSError:
+                closed_at = time.monotonic() - t0
+                break
+    assert closed_at is not None and closed_at < 2.0                     # the per-recv timeout alone never fires
+    assert _ask(gw, HANDLE_A, 1, 1, "p").is_ok                           # the slot is free again
+    assert any(e["event"] == "refused" and e["detail"]["reason"].startswith("read failed")
+               for e in gw.audit.events())
+
+
+def test_c8_a_reply_without_a_cost_is_logged_as_an_undercount(tmp, started, caplog):
+    caplog.set_level("WARNING", logger="serve.llm_gateway")
+    gw = started(_cfg(tmp, [_live("run-a", HANDLE_A)]))                 # scripted: no cost in the reply's meta
+    assert _ask(gw, HANDLE_A, 1, 1, "p").is_ok
+    assert "spend undercount: reply reported no cost (session=run-a rid=1)" in caplog.text
+    assert [e["detail"] for e in gw.audit.events() if e["event"] == "spend-undercount"] == \
+        [{"session": "run-a", "rid": 1, "counted": 1000}]
+    caplog.clear()
+    other = os.path.join(tmp, "b")
+    os.mkdir(other)
+    gw2 = started(_cfg(other, [_live("run-b", HANDLE_B, meta={"cost": 0.001})]))
+    assert _ask(gw2, HANDLE_B, 1, 1, "p").is_ok and "undercount" not in caplog.text
+
+
 # ------------------------------------------------------------------------------------------------ condition 9
 def test_c9_keys_load_only_through_the_provider_and_never_leave(tmp, started, caplog):
     fake_key = "sk-fake-" + "q" * 24                                     # built at runtime; not a real key
@@ -416,21 +465,60 @@ def test_c9_keys_load_only_through_the_provider_and_never_leave(tmp, started, ca
         assert fake_key not in out and HANDLE_A not in out
 
 
-def test_c9_the_config_cannot_carry_a_key(tmp):
+def _key_in_backend(tmp):
     s = _sealed_session()
     s["backend"]["api_key"] = "x"
     cfg = _cfg(tmp, [s])
     cfg["secrets"] = {"provider": "systemd-creds"}
-    with pytest.raises(LG.GatewayConfigError, match="unknown keys"):
-        LG.validate_config(cfg)
+    return cfg
+
+
+def _key_at_top(tmp):
     cfg = _cfg(tmp, [_live("run-a", HANDLE_A)])
     cfg["openrouter_api_key"] = "x"
-    with pytest.raises(LG.GatewayConfigError, match="unknown keys"):
-        LG.validate_config(cfg)
+    return cfg
+
+
+def _handle_not_digest(tmp):
     s = _live("run-a", HANDLE_A)
     s["handle_sha256"] = HANDLE_A                                        # the handle itself, not its digest
-    with pytest.raises(LG.GatewayConfigError, match="handle_sha256"):
-        LG.validate_config(_cfg(tmp, [s]))
+    return _cfg(tmp, [s])
+
+
+@pytest.mark.parametrize("make,match", [(_key_in_backend, "unknown keys"), (_key_at_top, "unknown keys"),
+                                        (_handle_not_digest, "handle_sha256")],
+                         ids=["key-in-backend", "key-at-top", "handle-not-digest"])
+def test_c9_the_config_cannot_carry_a_key(tmp, make, match):
+    with pytest.raises(LG.GatewayConfigError, match=match):
+        LG.validate_config(make(tmp))
+
+
+# ------------------------------------------------------------------------------------------------ the config file
+def _write_cfg(tmp, mode):
+    path = os.path.join(tmp, "gateway.json")
+    with open(path, "w") as f:
+        json.dump(_cfg(tmp, [_live("run-a", HANDLE_A)]), f)
+    os.chmod(path, mode)
+    return path
+
+
+@pytest.mark.parametrize("mode", [0o664, 0o646, 0o666, 0o620])
+def test_a_config_writable_by_group_or_others_is_refused(tmp, mode):
+    with pytest.raises(LG.GatewayConfigError, match="writable by group or others"):
+        LG.load_config(_write_cfg(tmp, mode))
+
+
+@pytest.mark.parametrize("mode", [0o600, 0o644, 0o400])
+def test_a_private_config_is_accepted(tmp, mode):
+    assert LG.load_config(_write_cfg(tmp, mode))["allowed_uid"] == os.getuid()
+
+
+def test_a_config_owned_by_another_uid_is_refused(tmp, monkeypatch):
+    path = _write_cfg(tmp, 0o600)
+    from serve import gateway_config
+    monkeypatch.setattr(gateway_config.os, "getuid", lambda: os.stat(path).st_uid + 1)
+    with pytest.raises(LG.GatewayConfigError, match="not owned"):
+        gateway_config.load_config(path)
 
 
 # ------------------------------------------------------------------------------------------------ condition 10
@@ -443,6 +531,8 @@ def test_c10_a_client_holds_only_a_session_handle():
 # ------------------------------------------------------------------------------------------------ the entry point
 def test_entry_point_serves_revokes_offline_and_restarts_without_tcp(tmp):
     cfg = _cfg(tmp, [_live("run-a", HANDLE_A)])
+    state = os.path.join(tmp, "state")                                   # created by the gateway
+    cfg["state_db"], cfg["journal"] = os.path.join(state, "gateway.sqlite"), os.path.join(state, "journal.jsonl")
     cfg_path = os.path.join(tmp, "gateway.json")
     with open(cfg_path, "w") as f:
         json.dump(cfg, f)
@@ -472,6 +562,11 @@ def test_entry_point_serves_revokes_offline_and_restarts_without_tcp(tmp):
         if lsof:
             out = subprocess.run([lsof, "-a", "-p", str(p.pid), "-iTCP", "-iUDP"], capture_output=True, text=True)
             assert out.stdout.strip() == ""                              # condition 1: no TCP (or UDP) socket
+        files = sorted(os.listdir(state))
+        assert "gateway.sqlite-wal" in files and "journal.jsonl" in files      # WAL is live while the gateway runs
+        assert stat.S_IMODE(os.stat(state).st_mode) == 0o700
+        for name in files:                                               # umask 077: nothing for group or others
+            assert stat.S_IMODE(os.stat(os.path.join(state, name)).st_mode) & 0o077 == 0, name
         r = subprocess.run([sys.executable, "-m", "serve.llm_gateway", "revoke", "--config", cfg_path,
                             "--session", "run-a"], cwd=REPO, env=env, capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
@@ -479,6 +574,8 @@ def test_entry_point_serves_revokes_offline_and_restarts_without_tcp(tmp):
     finally:
         p.terminate()
         p.wait(10)
+    first_stderr = p.stderr.read().decode()
+    assert "gateway listening" in first_stderr and HANDLE_A not in first_stderr
     assert not os.path.exists(sock)
     p = launch()
     try:

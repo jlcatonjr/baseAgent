@@ -27,13 +27,17 @@ Decision D25 places the gateway here after `@security`'s placement review
      loads a key, and `augment.sealed.sealed_backend` refuses on its own as well.
   8. **Configured limits (OWASP LLM10).** Every limit is required in the configuration (none defaults) and each refuses
      once exhausted: the per-session call budget, the per-agent budget, the run's call cap (all sessions of this
-     gateway), the global spend ceiling, the concurrency cap, the request size limit and the backend timeout
-     (`serve/limits.py`'s `TimeoutBackend`). Budgets, the call count and the spend survive a restart.
+     gateway), the global spend ceiling, the concurrency cap, the request size limit (read within one total
+     deadline) and the backend timeout (`serve/limits.py`'s `TimeoutBackend`). Budgets, the call count and the spend
+     survive a restart; a reply that reports no cost is logged as a spend undercount.
   9. **Key custody.** Keys are loaded only here, through `serve/secrets_providers.py` (`SystemdCredsProvider`), by
      secret id; the configuration names a secret id, never a value, and the command line takes no key. A reply, a
      journal record or an audit record that would carry a loaded key is withheld. Logs name the session's label, never
      its handle or a key.
  10. **The Wasm host** is a client like any other: it holds a session handle, and the protocol carries no key.
+
+The configuration (`serve/gateway_config.py`) must be owned by the gateway's uid and not group- or other-writable;
+`serve` and `revoke` run under umask 077, so the state database, its WAL files and the journal are private.
 
 Session handles are bearer credentials. The configuration stores only their SHA-256 (`handle_sha256`); the gateway
 compares digests in constant time and labels every record with the session's `name`, never its handle.
@@ -50,12 +54,10 @@ Entry point (the configuration file is the only input; there is no key argument)
 from __future__ import annotations
 
 import argparse
-import hashlib
 import hmac
 import json
 import logging
 import os
-import re
 import secrets as _secrets
 import signal
 import socket
@@ -69,11 +71,11 @@ from typing import Callable, Optional
 
 from augment import sealed as _sealed
 from augment.caveat import CaveatSet, deny_substring, max_prompt_len, prompt_prefix
-from augment.gateway_client import (MAX_REQUEST_BYTES, PROTOCOL, GatewayProtocolError, encode_reply,
-                                    validate_request)
+from augment.gateway_client import PROTOCOL, GatewayProtocolError, encode_reply, validate_request
 from augment.manager import Ask, AskError
-from baseagent.production.journal import recover_journal
+from baseagent.production.journal import recover_journal, scan_journal
 from serve.audit import AuditSink
+from serve.gateway_config import GATEWAY_TENANT, GatewayConfigError, handle_sha256, load_config, validate_config
 from serve.limits import TimeoutBackend
 from serve.secrets_providers import SystemdCredsProvider
 from serve.store import PersistentCapabilityManager, PersistentPolicyStore
@@ -83,146 +85,25 @@ __all__ = ["Gateway", "GatewayConfigError", "GatewayJournal", "JournalWriteFaile
 
 LOG = logging.getLogger("serve.llm_gateway")
 
-GATEWAY_TENANT = "__gateway__"             # the store tenant of the gateway-wide counters and the audit ledger
 SESSION_TOKEN = "session"                  # every grant of a session carries this token id: revoking it revokes all
-_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _SUN_PATH_MAX = 100                        # macOS sun_path is 104 bytes; Linux 108
-
-TOP_KEYS = {"socket_dir", "socket_name", "state_db", "journal", "allowed_uid", "limits", "secrets", "sessions"}
-TOP_REQUIRED = TOP_KEYS - {"secrets", "socket_name"}
-LIMIT_KEYS = {"run_call_cap", "spend_ceiling_microusd", "call_cost_microusd", "concurrency", "max_request_bytes",
-              "timeout_s"}
-SESSION_KEYS_LIVE = {"name", "handle_sha256", "mode", "budget", "agent_budget", "caveats", "backend"}
-SESSION_KEYS_REPLAY = {"name", "handle_sha256", "mode", "recording"}
-CAVEAT_KEYS = {"max_prompt_len", "deny_substring", "prompt_prefix"}
-BACKEND_KINDS = {"sealed": {"kind", "profile", "backend_kind", "secret_id"},
-                 "scripted": {"kind", "replies", "meta"}}
-SECRETS_KEYS = {"provider", "directory"}
-
-
-class GatewayConfigError(ValueError):
-    """The configuration is malformed, incomplete or unsafe; the gateway does not start."""
+# macOS <sys/un.h>: the socket-option level of AF_UNIX and its peer-credential options; `struct xucred` (u_int version,
+# uid_t uid, short ngroups, gid_t groups[16]) is 76 bytes with its padding, and XUCRED_VERSION is 0.
+DARWIN_SOL_LOCAL = 0
+DARWIN_LOCAL_PEERCRED = getattr(socket, "LOCAL_PEERCRED", 1)
+DARWIN_LOCAL_PEERPID = 2
+DARWIN_XUCRED_SIZE = 76
+DARWIN_XUCRED_VERSION = 0
 
 
 class JournalWriteFailed(OSError):
     """A journal record could not be written and synced."""
 
 
-def handle_sha256(handle: str) -> str:
-    """The digest the configuration stores for a session handle (lowercase hex SHA-256 of its UTF-8 bytes)."""
-    return hashlib.sha256(handle.encode("utf-8")).hexdigest()
-
-
 def _id_key(v) -> str:
     """A typed key for an `aid` or `oid`: the int 3 and the string "3" are different ids."""
     return f"i:{v}" if isinstance(v, int) else f"s:{v}"
 
-
-# ------------------------------------------------------------------------------------------------ configuration
-def _pos_int(v, what):
-    if isinstance(v, bool) or not isinstance(v, int) or v <= 0:
-        raise GatewayConfigError(f"{what} must be a positive integer (got {v!r})")
-    return v
-
-
-def _closed(obj, allowed, required, what):
-    if not isinstance(obj, dict):
-        raise GatewayConfigError(f"{what} must be an object")
-    extra, missing = sorted(set(obj) - allowed), sorted(required - set(obj))
-    if extra:
-        raise GatewayConfigError(f"{what}: unknown keys {extra} (the configuration is a closed shape)")
-    if missing:
-        raise GatewayConfigError(f"{what}: missing keys {missing} (every limit is set explicitly, none defaults)")
-
-
-def validate_config(cfg: dict) -> dict:
-    """Check the configuration's closed shape and values; return it. Raises `GatewayConfigError`."""
-    _closed(cfg, TOP_KEYS, TOP_REQUIRED, "the configuration")
-    for k in ("socket_dir", "state_db", "journal"):
-        if not isinstance(cfg[k], str) or not cfg[k]:
-            raise GatewayConfigError(f"{k} must be a non-empty path")
-    name = cfg.get("socket_name", "gateway.sock")
-    if not isinstance(name, str) or not _NAME.match(name):
-        raise GatewayConfigError("socket_name must be a plain file name")
-    if isinstance(cfg["allowed_uid"], bool) or not isinstance(cfg["allowed_uid"], int) or cfg["allowed_uid"] < 0:
-        raise GatewayConfigError("allowed_uid must be a non-negative integer")
-    lim = cfg["limits"]
-    _closed(lim, LIMIT_KEYS, LIMIT_KEYS, "limits")
-    for k in LIMIT_KEYS - {"timeout_s"}:
-        _pos_int(lim[k], f"limits.{k}")
-    if isinstance(lim["timeout_s"], bool) or not isinstance(lim["timeout_s"], (int, float)) or not lim["timeout_s"] > 0:
-        raise GatewayConfigError("limits.timeout_s must be a positive number of seconds")
-    if lim["max_request_bytes"] > MAX_REQUEST_BYTES:
-        raise GatewayConfigError(f"limits.max_request_bytes exceeds the protocol's {MAX_REQUEST_BYTES}")
-    if "secrets" in cfg:
-        _closed(cfg["secrets"], SECRETS_KEYS, {"provider"}, "secrets")
-        if cfg["secrets"]["provider"] != "systemd-creds":
-            raise GatewayConfigError("secrets.provider must be 'systemd-creds' (serve/secrets_providers.py)")
-    sessions = cfg["sessions"]
-    if not isinstance(sessions, list) or not sessions:
-        raise GatewayConfigError("sessions must be a non-empty list")
-    names, digests = set(), set()
-    for i, s in enumerate(sessions):
-        what = f"sessions[{i}]"
-        mode = s.get("mode") if isinstance(s, dict) else None
-        if mode == "live":
-            _closed(s, SESSION_KEYS_LIVE, SESSION_KEYS_LIVE, what)
-            _pos_int(s["budget"], f"{what}.budget")
-            _pos_int(s["agent_budget"], f"{what}.agent_budget")
-            cav = s["caveats"]
-            _closed(cav, CAVEAT_KEYS, {"max_prompt_len"}, f"{what}.caveats")
-            _pos_int(cav["max_prompt_len"], f"{what}.caveats.max_prompt_len")
-            if "deny_substring" in cav and (not isinstance(cav["deny_substring"], list)
-                                            or not all(isinstance(x, str) and x for x in cav["deny_substring"])):
-                raise GatewayConfigError(f"{what}.caveats.deny_substring must be a list of non-empty strings")
-            if "prompt_prefix" in cav and not isinstance(cav["prompt_prefix"], str):
-                raise GatewayConfigError(f"{what}.caveats.prompt_prefix must be a string")
-            b = s["backend"]
-            kind = b.get("kind") if isinstance(b, dict) else None
-            if kind not in BACKEND_KINDS:
-                raise GatewayConfigError(f"{what}.backend.kind must be one of {sorted(BACKEND_KINDS)}")
-            if kind == "sealed":
-                _closed(b, BACKEND_KINDS[kind], {"kind", "profile", "secret_id"}, f"{what}.backend")
-                if "secrets" not in cfg:
-                    raise GatewayConfigError("a sealed backend needs the 'secrets' provider configured")
-                if not isinstance(b["secret_id"], str) or not _NAME.match(b["secret_id"]):
-                    raise GatewayConfigError(f"{what}.backend.secret_id must be a plain secret id (never a value)")
-            else:
-                _closed(b, BACKEND_KINDS[kind], {"kind", "replies"}, f"{what}.backend")
-                if not isinstance(b["replies"], list) or not all(isinstance(x, str) for x in b["replies"]):
-                    raise GatewayConfigError(f"{what}.backend.replies must be a list of strings")
-        elif mode == "replay":
-            _closed(s, SESSION_KEYS_REPLAY, SESSION_KEYS_REPLAY, what)
-            _closed(s["recording"], {"journal", "session"}, {"journal", "session"}, f"{what}.recording")
-        else:
-            raise GatewayConfigError(f"{what}.mode must be 'live' or 'replay'")
-        if not isinstance(s["name"], str) or not _NAME.match(s["name"]) or s["name"] == GATEWAY_TENANT:
-            raise GatewayConfigError(f"{what}.name must be a plain label")
-        if not isinstance(s["handle_sha256"], str) or not _HEX64.match(s["handle_sha256"]):
-            raise GatewayConfigError(f"{what}.handle_sha256 must be a lowercase hex SHA-256 (never the handle)")
-        if s["name"] in names or s["handle_sha256"] in digests:
-            raise GatewayConfigError(f"{what}: a session name or handle digest repeats")
-        names.add(s["name"]); digests.add(s["handle_sha256"])
-    return cfg
-
-
-def load_config(path: str) -> dict:
-    with open(path, "r", encoding="utf-8") as f:
-        try:
-            cfg = json.load(f)
-        except ValueError:
-            raise GatewayConfigError(f"{path}: not JSON") from None
-    base = os.path.dirname(os.path.abspath(path))
-    cfg = validate_config(cfg)
-    for k in ("socket_dir", "state_db", "journal"):            # relative paths are relative to the config file
-        cfg[k] = os.path.join(base, cfg[k])
-    for s in cfg["sessions"]:
-        if s["mode"] == "replay":
-            s["recording"]["journal"] = os.path.join(base, s["recording"]["journal"])
-        elif s["backend"]["kind"] == "sealed" and isinstance(s["backend"]["profile"], str):
-            s["backend"]["profile"] = os.path.join(base, s["backend"]["profile"])
-    return cfg
 
 
 # ------------------------------------------------------------------------------------------------ peer credentials
@@ -233,14 +114,13 @@ def peer_credentials(conn: socket.socket):
         raw = conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
         pid, uid, _gid = struct.unpack("3i", raw)
         return uid, pid
-    if sys.platform == "darwin":                                            # SOL_LOCAL = 0
-        local_peercred = getattr(socket, "LOCAL_PEERCRED", 1)
-        raw = conn.getsockopt(0, local_peercred, 76)                         # struct xucred
+    if sys.platform == "darwin":
+        raw = conn.getsockopt(DARWIN_SOL_LOCAL, DARWIN_LOCAL_PEERCRED, DARWIN_XUCRED_SIZE)
         version, uid = struct.unpack_from("=II", raw)
-        if version != 0:                                                    # XUCRED_VERSION
+        if version != DARWIN_XUCRED_VERSION:
             raise OSError("unexpected xucred version")
         try:
-            pid = struct.unpack("=I", conn.getsockopt(0, 2, 4))[0]          # LOCAL_PEERPID
+            pid = struct.unpack("=I", conn.getsockopt(DARWIN_SOL_LOCAL, DARWIN_LOCAL_PEERPID, 4))[0]
         except OSError:
             pid = None
         return uid, pid
@@ -251,7 +131,12 @@ def peer_credentials(conn: socket.socket):
 class GatewayJournal:
     """The gateway's append-only call journal: compact JSON lines (sorted keys), each flushed and synced to disk before
     the caller goes on (the discipline of `baseagent.production.journal.Journal`). A torn final record left by a crash
-    is cut aside at start (`recover_journal`), and request ids continue after the largest recorded one."""
+    is cut aside at start (`recover_journal`), and request ids continue after the largest recorded one.
+
+    Why not `Journal` itself: `Journal` serializes with the bound simulation's canonical form (`science().canon`) and
+    refuses to reopen a non-empty file unless resuming one run, while the gateway has no simulation bound, serves many
+    sessions, and appends across restarts. Its records also differ (a session label, no simulation events). The
+    reading and recovery side (`scan_journal`, `recover_journal`) is pure and is reused unchanged."""
 
     def __init__(self, path: str) -> None:
         self.path = path
@@ -282,7 +167,6 @@ class GatewayJournal:
 def load_recording(path: str, session_name: str) -> dict:
     """The replies a live session recorded in a gateway journal: {(aid key, oid key, ps): (value, meta)}. Only requests
     with a successful receipt are recordings; a torn final record is ignored (read-only)."""
-    from baseagent.production.journal import scan_journal
     recs, _end, _tail = scan_journal(path)
     reqs = {r["rid"]: r for r in recs if r.get("j") == "req" and r.get("session") == session_name}
     out = {}
@@ -311,7 +195,16 @@ class _LockedStore:
         return call
 
 
+def _private_parent(path: str) -> None:
+    """Create the parent directory of a state file with mode 0700 if it is missing."""
+    d = os.path.dirname(os.path.abspath(path))
+    if not os.path.isdir(d):
+        os.makedirs(d, mode=0o700)
+        os.chmod(d, 0o700)
+
+
 def _open_store(path: str):
+    _private_parent(path)
     new = not os.path.exists(path)
     store = PersistentPolicyStore(path, check_same_thread=False)
     if new:
@@ -352,7 +245,7 @@ def default_backend_factory(spec: dict, load_key: Callable[[str], str]):
     OpenRouter backend, `augment.sealed`): refused in a CI run before the key is loaded."""
     if spec["kind"] == "scripted":
         return _sealed.ScriptedBackend(spec["replies"], meta=spec.get("meta"))
-    if _sealed._ci():
+    if _sealed.is_ci_run():
         raise _sealed.SealedBackendRefused("a CI run never builds a network backend (gateway review, condition 7)")
     profile = spec["profile"]
     if isinstance(profile, str):
@@ -404,6 +297,7 @@ class Gateway:
         counters = self.store.budgets(GATEWAY_TENANT)
         self._run_calls = counters.get("run_calls", 0)
         self._spend = counters.get("spend_microusd", 0)
+        _private_parent(cfg["journal"])
         self.journal = GatewayJournal(cfg["journal"])
         self.socket_path = os.path.join(cfg["socket_dir"], cfg.get("socket_name", "gateway.sock"))
         self._server = None
@@ -506,10 +400,15 @@ class Gateway:
                 self._run_calls -= 1; self._spend -= cost                   # denied before the provider: not billed
                 left = self.store.budgets(GATEWAY_TENANT).get(f"session:{s.name}", 0) + 1
                 self._persist_counters(s, left)
-            elif res.is_ok and isinstance(res.meta, dict) and isinstance(res.meta.get("cost"), (int, float)) \
-                    and not isinstance(res.meta.get("cost"), bool) and res.meta["cost"] >= 0:
-                self._spend += int(round(res.meta["cost"] * 1_000_000)) - cost   # the provider's reported cost
-                self._persist_counters()
+            elif res.is_ok:
+                c = res.meta.get("cost") if isinstance(res.meta, dict) else None
+                if isinstance(c, (int, float)) and not isinstance(c, bool) and c >= 0:
+                    self._spend += int(round(c * 1_000_000)) - cost         # the provider's reported cost
+                    self._persist_counters()
+                else:                                                       # counted at the reservation only
+                    LOG.warning("spend undercount: reply reported no cost (session=%s rid=%s); counted at "
+                                "call_cost_microusd=%d", s.name, rid, cost)
+                    self.audit.record(_id_key(aid), "spend-undercount", session=s.name, rid=rid, counted=cost)
         if res.is_ok and self._carries_secret(res.value, json.dumps(res.meta)):  # condition 9
             res = Ask.err(AskError(AskError.BACKEND_UNAVAILABLE, "reply withheld"))
         rec = ({"j": "recv", "rid": rid, "reply": res.value, "meta": res.meta} if res.is_ok else
@@ -529,9 +428,16 @@ class Gateway:
 
     # -- one connection ---------------------------------------------------------------------------------------------
     def _read_line(self, conn) -> bytes:
+        """One request line, within the size limit and ONE total deadline for the whole read (`timeout_s`): a per-recv
+        timeout alone would let a client that trickles a byte at a time hold a concurrency slot indefinitely."""
         limit = self.limits["max_request_bytes"]
+        deadline = time.monotonic() + float(self.limits["timeout_s"])
         buf = bytearray()
         while b"\n" not in buf:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise socket.timeout("the request was not received within the read deadline")
+            conn.settimeout(left)
             chunk = conn.recv(65536)
             if not chunk:
                 break
@@ -560,7 +466,6 @@ class Gateway:
             self._send(conn, Ask.err(AskError(AskError.RATE_LIMITED, "concurrency cap")))
             return
         try:
-            conn.settimeout(float(self.limits["timeout_s"]))
             try:
                 line = self._read_line(conn)
                 try:
@@ -573,8 +478,10 @@ class Gateway:
                 self.audit.record("-", "refused", reason=reason, uid=uid, pid=pid)
                 self._send(conn, Ask.err(AskError(AskError.REFUSED, reason)))
                 return
-            except OSError:
+            except OSError as exc:                                          # includes the read deadline
+                self.audit.record("-", "refused", reason=f"read failed ({type(exc).__name__})", uid=uid, pid=pid)
                 return
+            conn.settimeout(float(self.limits["timeout_s"]))
             try:
                 res = self.dispatch(req, uid, pid)
             except Exception as exc:                                        # noqa: BLE001  fail closed, never silent
@@ -660,6 +567,11 @@ class Gateway:
 
 
 # ------------------------------------------------------------------------------------------------ entry point
+def _on_sigterm(signum, frame):
+    """SIGTERM stops `serve_forever` the way Ctrl-C does, so the socket is removed and the journal closed."""
+    raise KeyboardInterrupt
+
+
 def _parse_aid(v: str):
     return int(v) if v.isdigit() else v
 
@@ -681,6 +593,7 @@ def main(argv=None) -> int:
         h = _secrets.token_urlsafe(32)
         print(json.dumps({"handle": h, "handle_sha256": handle_sha256(h)}))
         return 0
+    os.umask(0o077)       # private by default: the state database (and its -wal/-journal files), the journal, new dirs
     cfg = load_config(a.config)
     if a.cmd == "revoke":
         names = {s["name"] for s in cfg["sessions"]}
@@ -698,7 +611,7 @@ def main(argv=None) -> int:
         return 0
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     gw = Gateway(cfg)
-    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
+    signal.signal(signal.SIGTERM, _on_sigterm)
     try:
         gw.serve_forever()
     except KeyboardInterrupt:

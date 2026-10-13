@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "05e30da1b6b992bb432074cd4cb2e9a576191de37bb4c016cfa7390334f32485",
+   "dot_sha256": "d030f938e3d40576133baeb7f221cea5e61c237fcfb99ed71e4a6605a4644128",
    "edges": 45,
    "errors": [],
    "level": "architecture",
@@ -144,6 +144,7 @@
      "serve/audit.py",
      "serve/egress.py",
      "serve/gateway.py",
+     "serve/gateway_config.py",
      "serve/host.py",
      "serve/limits.py",
      "serve/llm_gateway.py",
@@ -153,13 +154,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "9a58113f454378acc18c9580b5799f8eb4d7105cade64e592aca702d838a972d",
+    "inputs_sha256": "c6c5d3f832be17172777f6a6bf01cbba101e893f3562f37368584bfbd55aa938",
     "kind": "extracted"
    },
-   "sha256": "09898beb2e2eb81e4d11df7117763ef7d8488a1dd056ebe2bd9cd9455b844d51",
+   "sha256": "2d2ddf6a9de33163b06367907af4a03bdb116a70e82f6cb91f86cf5924ef92bd",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "355348753e6ceec956444b9b2a49e1a1d23af4b4f018e8899cdc5207cc529cf8",
+   "svg_sha256": "6137fef5e4b4d31b0bdc132688e79a29e2d2eaab647587bdcd5c7b4d0a5d88d9",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -217,10 +218,10 @@
      "figures/dags/extract/_common.py",
      "figures/dags/extract/imports.py"
     ],
-    "inputs_sha256": "32d5e40d175a9a1d0976e4de6d4278db0521ebaa37d895379ad6bd31864224f3",
+    "inputs_sha256": "39e55809a2fa8dd3bebb6c8da19dcfc3542a5ae870386a39cd9cb896ee755afc",
     "kind": "extracted"
    },
-   "sha256": "d6c351c16fff92814e46816646e1bee50bdd550726ce85e1f4f400ad19a2cbb3",
+   "sha256": "544148a24b53c274ddd81d86a334b8d8f5b92eefe8f95205fef1b7f2c0b1fa0a",
    "source": "figures/dags/out/extracted/A2-core-modules.json",
    "status": "ok",
    "svg_sha256": "6f0b9c2b05e84f20f0866824339883d9a118cb9c31b41dd004e5ef7699821334",
@@ -409,6 +410,7 @@
      "serve/audit.py",
      "serve/egress.py",
      "serve/gateway.py",
+     "serve/gateway_config.py",
      "serve/host.py",
      "serve/limits.py",
      "serve/llm_gateway.py",
@@ -418,10 +420,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "efd383a147434d1e3e037344d839b5a6ef16bfd0742876d207a3723e4ef4fe4c",
+    "inputs_sha256": "741e2ace085250f3c76d7b4bdd6616f3f8f038c7bd62339a69236f03285269b9",
     "kind": "extracted"
    },
-   "sha256": "31c18c0e673f3c6330bfb5407aff05ee6e864b133fc0f5b3485a0f5cac9dcb13",
+   "sha256": "b5d19a555770f0d58627594526ae07048665c1a1d7f836ac23838e8a8bf7ef3a",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "322db605b12105106b5c1fe38a13a755ef434b9f025e77b0e8b6bed4a1f488ad",

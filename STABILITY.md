@@ -30,8 +30,8 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   "unparseable", or the mediated error kind, or "exception"). `augment/llm_choice.py`'s docstring is the contract.
 - **The sealed-backend recipe** (0.2), `augment.sealed.__all__`: `freeze_profile`, `profile_sha256`,
   `sealed_backend`, `check_manifest`, `assert_session`, `ScriptedBackend` (the test backend: no network, no key),
-  `SealedBackendRefused`, `ProfileMismatch`, `UniformityError`, `KINDS`. Only these entry points are public; what the
-  backends they return do inside (`augment.backends.*`) stays not covered.
+  `SealedBackendRefused`, `ProfileMismatch`, `UniformityError`, `KINDS`, `is_ci_run` (since T4-9). Only these entry
+  points are public; what the backends they return do inside (`augment.backends.*`) stays not covered.
 - **The gateway client protocol v1** (0.2): `docs/specs/gateway-client-protocol.md`, and `augment.gateway_client.__all__`:
   `GatewayClient`, `GatewayProtocolError`, `validate_request`, `encode_request`, `encode_reply`, `decode_reply`,
   `prompt_sha256`, `PROTOCOL`, `REQUEST_KEYS`, `ERROR_KINDS`, `MAX_REQUEST_BYTES`, `MAX_REPLY_BYTES`. The gateway

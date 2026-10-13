@@ -16,7 +16,9 @@ private and is never published.
   replay sessions with no backend; no sealed backend in a CI run; every LLM10 limit set explicitly; keys loaded only
   through `serve/secrets_providers.py`. Entry point `python -m serve.llm_gateway serve --config <file>`. Operator
   guide: `docs/operator/gateway-0.2.md`. Tests: `tests/test_llm_gateway.py`. Not packaged (it runs from a checkout,
-  like the rest of `serve/`).
+  like the rest of `serve/`). Its configuration's closed shape and loader are `serve/gateway_config.py`; the
+  configuration file must be owned by the gateway's uid and not group- or other-writable.
+- `augment.sealed.is_ci_run()` (was the private `_ci`): whether the environment marks a CI run.
 - `serve.store.PersistentPolicyStore` takes `check_same_thread` (default unchanged), so the threaded gateway can share
   one connection behind its own lock.
 

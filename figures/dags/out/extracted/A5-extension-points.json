@@ -1301,6 +1301,7 @@
    "serve/audit.py",
    "serve/egress.py",
    "serve/gateway.py",
+   "serve/gateway_config.py",
    "serve/host.py",
    "serve/limits.py",
    "serve/llm_gateway.py",
@@ -1310,7 +1311,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "efd383a147434d1e3e037344d839b5a6ef16bfd0742876d207a3723e4ef4fe4c",
+  "inputs_sha256": "741e2ace085250f3c76d7b4bdd6616f3f8f038c7bd62339a69236f03285269b9",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
