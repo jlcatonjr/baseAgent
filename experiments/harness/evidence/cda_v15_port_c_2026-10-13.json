@@ -1,0 +1,20 @@
+{
+ "draw_level": {
+  "first_mismatches": [],
+  "mismatches": 0,
+  "runs": 44000
+ },
+ "port": "c",
+ "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+ "replay": {
+  "first_mismatches": [],
+  "mismatches": 0,
+  "streams": 132
+ },
+ "run": [
+  "ports/c/cda_v15/build/cda_v15"
+ ],
+ "schema": "cda-v15-port-conformance/v1",
+ "spec": "docs/specs/cda-v15.spec.md (v15)",
+ "verdict": "PASS"
+}
