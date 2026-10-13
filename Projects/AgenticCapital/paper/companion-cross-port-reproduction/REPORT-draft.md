@@ -209,7 +209,7 @@ A guard step fails the job if `conformance/` holds a pilot, LLM-arm or final-res
 
 **The Wasm build** is a core module, not a Component-Model component. Its only authority is stdin, stdout and
 stderr; it is given no filesystem for the protocol (`ports/rust/cda_v15/README.md`). WASI's design grants a module
-only what the host passes to it (WASI Design Principles, n.d.).
+only what the host passes to it (WebAssembly WASI, n.d.).
 
 **The Endo.js port** can run under SES `lockdown()` (Agoric/endojs, n.d.). That mode is loaded only from an explicit,
 absolute `BASEAGENT_SES` path, never by package search (`ports/endojs/cda_v15/README.md`).

@@ -239,7 +239,7 @@ recommendation. (The addendum, as drafted, recommends a 3,600 cap and a ceiling;
 | Item | State | Where to check |
 |---|---|---|
 | The integration plan | 37 of 41 items done; T5-1, T5-2, T5-3 and T5-5 open | `integration/baseagent-integration-plan-2026-10-12/data/item-status.json` |
-| v0.2.0 | annotated tag on `a7815c5`; the wheel rebuilt offline from `git archive` reproduces SHA-256 `b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c` | D30; `CHANGELOG.md` |
+| v0.2.0 | annotated tag on `a7815c5`; the wheel rebuilt offline from `git archive` reproduces SHA-256 `b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c` | D30 |
 | v0.2.1, the release the final runs pin | annotated tag on `c420114626a2a96b83f2cbfa86d0888399293243`, merged through #115 (merge `941ad7d`); wheel `baseagent-0.2.1-py3-none-any.whl`, built twice offline, both SHA-256 `8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7`; v16 pins it (#118) | D32; amendment Section 3.3; `config/experiment1_v16.json` |
 | The 0.2 driver against your control record | all 44,000 control runs and all 132 saved streams replayed through `ac_sim02`, 0 mismatches; re-run on the v0.2.1 tag, PASS | `experiments/harness/evidence/t31_driver_acceptance_2026-10-12.json`; `integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json` |
 | The market against your control record | all 44,000 runs, 0 mismatches | `experiments/harness/evidence/cda_v15_conformance_2026-10-12.json` |
@@ -253,13 +253,13 @@ recommendation. (The addendum, as drafted, recommends a 3,600 cap and a ceiling;
 
 **What you have already decided.** Kevin, 2026-10-13 (recorded as D31): new screens, a new pilot and a new plan
 for every model on 0.2 (T5-1-b), paid by Kevin and John; Python 3.11 (T5-1-a); a per-trader budget of 100 successful
-calls per run (T5-1-c; D28 left that choice to Kevin); the screens keep the 240 prompts from `events_v11` (item 6).
+calls per run (T5-1-c; D28 left that choice to Kevin); the screens keep the 240 prompts from `events_v11` (the amendment's item 6).
 
 **What I have decided** (`integration/baseagent-integration-plan-2026-10-12/data/decisions.json`; open to your
 objection): all changes are integrated before the final runs, and the 0.1 record stays frozen at v0.1.0 (D21);
 cross-port checks at T5-1 cover control runs and scripted fixtures only (D23); your approvals are collected here
 before T5-1 runs (D26); Python 3.11 is pinned to exactly 3.11.15 (D33); v0.2.1 is the release the final runs pin
-(D32); numpy and scipy are the newest releases past the cooldown (item 6).
+(D32); numpy and scipy are the newest releases past the cooldown (D39; item 6 above).
 
 ## 4. What happens after your replies
 

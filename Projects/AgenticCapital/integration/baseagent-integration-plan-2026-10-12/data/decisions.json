@@ -193,6 +193,21 @@
    "id": "D38",
    "topic": "Backup branch",
    "choice": "Keep backup/other-sessions-wip-2026-10-12 until the other sessions commit their work."
+  },
+  {
+   "id": "D39",
+   "topic": "numpy and scipy for the final runs' analysis",
+   "choice": "The newest releases past the Rule S-10 cooldown with CPython 3.11 macOS arm64 wheels, locked by hash: numpy 2.4.6 and scipy 1.17.1 (Jim, 2026-10-13; requirements-exp1-analysis.txt). Kevin may still object in the consolidated report."
+  },
+  {
+   "id": "D40",
+   "topic": "Security-log row 3",
+   "choice": "Redact the machine username in place (Jim, 2026-10-13); the row's signature no longer verifies and the redaction is recorded in the log; Jim may re-sign it."
+  },
+  {
+   "id": "D41",
+   "topic": "Stale pull requests #96 and #92",
+   "choice": "Close both with a comment naming the main merge that contains each head; branches kept (Jim, 2026-10-13)."
   }
  ]
 }
