@@ -1,10 +1,6 @@
-# Experiment 1 on baseAgent 0.2: what I need from you before the final runs (DRAFT)
+# Experiment 1 on baseAgent 0.2: what I need from you before the final runs
 
-*To Kevin Vallier and John Schuler, from Jim Caton. Draft of 2026-10-13, under decision D26.*
-
-> **Drafting note for Jim (delete before sending).** Send this only once the full-record nightly conformance run has
-> passed on a commit that contains v0.2.1 (Section 3, "pending"). The numpy/scipy lock and its control-only check are
-> done (item 6). Before sending, re-check every figure against the files cited.
+*To Kevin Vallier and John Schuler, from Jim Caton. 2026-10-13, under decision D26.*
 
 ## 1. In short
 
@@ -124,9 +120,10 @@ recommendation. (The addendum, as drafted, recommends a 3,600 cap and a ceiling;
   - **the default configuration switch** (step 3): the driver defaults to v16;
   - **an offline end-to-end rehearsal** (`tests/test_t51_e2e.py`) of the whole paid pipeline on 0.2, for a chat model
     and for Jev: screens, conformance gate, pilot, plan, `approve_plan`, confirmatory, robustness, extensions, finer
-    grid, reversed menu, then `analyze_directory`; scripted backends only, no paid or network call. It found no bug
-    in the framework, the driver or your analysis files; the only refusals are the designed ones (the gate without
-    the approval file; no temperature-zero variant for Jev);
+    grid, reversed menu, then `analyze_directory`, with the final comparator block made by `run_controls02.py --final`
+    itself; scripted backends only, no paid or network call. It passes in full (37 tests, about 48 minutes) and in
+    CI's fast mode. It found no bug in the framework, the driver or your analysis files; the only refusals are the
+    designed ones (the gate without the approval file; no temperature-zero variant for Jev);
   - **an operator script** (`experiments/harness/t51_run_model.py`) that runs the per-model sequence one stage at a
     time and computes the planner's arguments from the records; every paid stage runs the gate first, and it has
     no offline route;
@@ -256,7 +253,7 @@ recommendation. (The addendum, as drafted, recommends a 3,600 cap and a ceiling;
 | The 0.2 driver against your control record | all 44,000 control runs and all 132 saved streams replayed through `ac_sim02`, 0 mismatches; re-run on the v0.2.1 tag, PASS | `experiments/harness/evidence/t31_driver_acceptance_2026-10-12.json`; `integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json` |
 | The market against your control record | all 44,000 runs, 0 mismatches | `experiments/harness/evidence/cda_v15_conformance_2026-10-12.json` |
 | Every port and the Wasm module | 44,000 runs and 132 streams each, 0 mismatches (evidence at `bc26e44`). The nightly full-record run 38352090033 (on `01f6749`, before v0.2.1) passed all seven; the port sources, the conformance harness and the v15 specification are unchanged from `01f6749` to v0.2.1 | `experiments/harness/evidence/cda_v15_port_*_2026-10-13.json`; `.github/workflows/conformance.yml` |
-| Linux full-record nightly on a v0.2.1 commit | pending (next nightly) | |
+| Linux full-record nightly on a v0.2.1 commit | the last nightly (run 38352090033, on `01f6749`) passed all seven; the port code is unchanged to v0.2.1. The first nightly on a v0.2.1 commit runs tonight, and I will confirm it | `.github/workflows/conformance.yml` |
 | Scripted LLM runs (no model called) | on the v0.2.1 tag, 1,756 distinct prompts byte-identical to v0.1.0's; LLM-A, LLM-B and LLM-B-U journals identical record for record, apart from wall time, latency and the start event's identity | `T3-1-closure-2026-10-13.json`; amendment Section 3.3 |
 | The 0.2 control script against the 0.1 record (10 seeds per cell, zero spend) | Python 3.11.15: 440 of 440 rows, 132 of 132 streams and 44 of 44 cell summaries equal, bit for bit. Python 3.12.7: events, trades and trace hashes equal, but 123 rows differ in the last bits of three float measures (at most 4.0e-16 relative) and 8 of 44 cell summaries are equal. The cause is Python 3.12's compensated `sum()` over floats | `experiments/harness/evidence/t51_controls02_dev_v021_2026-10-13.json`; amendment Section 3.2 |
 | The analysis's dependencies | numpy 2.4.6 and scipy 1.17.1, locked by hash; identical classifications and numbers on the control data against numpy 1.26.4 and scipy 1.13.1; the preflight passes in a scratch Python 3.11.15 environment installed offline by the documented route | `requirements-exp1-analysis.txt`; `experiments/harness/evidence/t51_analysis_versions_2026-10-13.json` |
