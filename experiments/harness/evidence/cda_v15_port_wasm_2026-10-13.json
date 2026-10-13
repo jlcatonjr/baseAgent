@@ -1,0 +1,22 @@
+{
+ "draw_level": {
+  "first_mismatches": [],
+  "mismatches": 0,
+  "runs": 44000
+ },
+ "port": "wasm",
+ "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+ "replay": {
+  "first_mismatches": [],
+  "mismatches": 0,
+  "streams": 132
+ },
+ "run": [
+  "wasmtime",
+  "run",
+  "ports/rust/cda_v15/target/wasm32-wasip1/release/cda_v15.wasm"
+ ],
+ "schema": "cda-v15-port-conformance/v1",
+ "spec": "docs/specs/cda-v15.spec.md (v15)",
+ "verdict": "PASS"
+}

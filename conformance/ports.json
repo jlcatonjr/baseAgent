@@ -2,6 +2,8 @@
  "schema": "baseagent-port-conformance/v1",
  "note": "Each entry: the command (argv, relative to the repository root) of a batch program speaking conformance/PROTOCOL.md, and the build command that produces it (run from the repository root, offline).",
  "ports": {
-  "python-ref": {"build": null, "run": ["python3", "experiments/harness/cda_v15_batch_ref.py"]}
+  "python-ref": {"build": null, "run": ["python3", "experiments/harness/cda_v15_batch_ref.py"]},
+  "rust": {"build": ["cargo", "build", "--release", "--offline", "--manifest-path", "ports/rust/cda_v15/Cargo.toml"], "run": ["ports/rust/cda_v15/target/release/cda_v15"]},
+  "wasm": {"build": ["cargo", "build", "--release", "--offline", "--target", "wasm32-wasip1", "--manifest-path", "ports/rust/cda_v15/Cargo.toml"], "run": ["wasmtime", "run", "ports/rust/cda_v15/target/wasm32-wasip1/release/cda_v15.wasm"]}
  }
 }
