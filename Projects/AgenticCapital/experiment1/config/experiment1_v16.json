@@ -1,6 +1,6 @@
 {
  "experiment": "Experiment 1 (pre-replication): zero-intelligence traders versus LLM traders, fixed roster",
- "version": "v16 (DRAFT, 2026-10-12; not active: for Kevin's and John's approval under D26, integration plan T5-1): the re-pin of Experiment 1's final runs to baseAgent 0.2.0 (D21), installed as the hash-pinned wheel built from the release commit (docs/operator/install-0.2.md); the driver is sim/ac_sim02.py on baseagent.markets.cda (T3-1) with the 0.2 science scripts sim/run_controls02.py, sim/screen02.py and sim/diagnostics02.py; the framework pin ('harness', with the interpreter harness.python, T5-1-a), the per-trader budget of a run (llm.trader_budget_paid, T5-1-c) and this version line differ from v15; every world, arm, cell, seed block, screen and analysis setting is v15's; the roster is v15's until Kevin sends the new one (llama replaced, gemma's place open; D36), which is set here before the approval artifact is written (spec amendment draft spec/AMENDMENT-T5-1-0.2.0-draft.md); paid runs refuse until plan/T5-1-APPROVED.json binds this file's SHA-256 and the 0.2 code identity (harness.approval)",
+ "version": "v16 (DRAFT, 2026-10-12; not active: for Kevin's and John's approval under D26, integration plan T5-1): the re-pin of Experiment 1's final runs to baseAgent 0.2.1 (D21, D32), installed as the hash-pinned wheel built from the release commit (docs/operator/install-0.2.md); the driver is sim/ac_sim02.py on baseagent.markets.cda (T3-1) with the 0.2 science scripts sim/run_controls02.py, sim/screen02.py and sim/diagnostics02.py; the framework pin ('harness', with the interpreter harness.python, T5-1-a), the per-trader budget of a run (llm.trader_budget_paid, T5-1-c) and this version line differ from v15; every world, arm, cell, seed block, screen and analysis setting is v15's; the roster is v15's until Kevin sends the new one (llama replaced, gemma's place open; D36), which is set here before the approval artifact is written (spec amendment draft spec/AMENDMENT-T5-1-0.2.0-draft.md); paid runs refuse until plan/T5-1-APPROVED.json binds this file's SHA-256 and the 0.2 code identity (harness.approval)",
  "worlds": {
   "symmetric": {
    "values": [
@@ -334,13 +334,13 @@
  "events_sample_seeds_per_cell": 3,
  "harness": {
   "repo": "jlcatonjr/baseAgent",
-  "tag": "v0.2.0",
-  "commit": "a7815c5e5cab65c294b1aa6df76590128f8f5266",
-  "framework_version": "0.2.0",
+  "tag": "v0.2.1",
+  "commit": "c420114626a2a96b83f2cbfa86d0888399293243",
+  "framework_version": "0.2.1",
   "install": "installed",
   "wheel": {
-   "file": "baseagent-0.2.0-py3-none-any.whl",
-   "sha256": "b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c",
+   "file": "baseagent-0.2.1-py3-none-any.whl",
+   "sha256": "8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7",
    "build": "offline, from git archive of the commit, SOURCE_DATE_EPOCH = the commit time, setuptools 75.1.0, pip wheel --no-deps --no-build-isolation --no-index (docs/operator/install-0.2.md, steps 1 and 2)",
    "check": "identity.require_verified_v02: the installed commit (commit stamp or direct_url.json vcs_info) is this commit, every framework file of the identity matches RECORD, and direct_url.json archive_info.hashes.sha256 (the hash pip checked with --require-hashes) is this sha256"
   },

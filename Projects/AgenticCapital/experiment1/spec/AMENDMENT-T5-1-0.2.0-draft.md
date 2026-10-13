@@ -1,4 +1,4 @@
-# Experiment 1: amendment T5-1, the final runs on baseAgent 0.2.0 (DRAFT)
+# Experiment 1: amendment T5-1, the final runs on baseAgent 0.2 (v0.2.1) (DRAFT)
 
 *Draft, 2026-10-12; revised 2026-10-13 with Kevin's decisions (Section 5). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
 for James Caton (harness), under integration-plan item T5-1 and decisions D21 and D26. Nothing in it has been executed:
@@ -9,7 +9,7 @@ and time, draft v0.14). The procedure and the decision rules do not change; the 
 
 | | v0.1 (in force) | T5-1 (proposed) |
 |---|---|---|
-| Framework pin | `harness-a12-v5`, commit `281a8def88e91143d6722989c0718cadc51548ed`, a nested checkout (`experiment1/baseAgent`) | baseAgent `v0.2.0`, commit `a7815c5e5cab65c294b1aa6df76590128f8f5266`, installed as the hash-pinned wheel `baseagent-0.2.0-py3-none-any.whl`, SHA-256 `b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c` (offline build from `git archive`, `SOURCE_DATE_EPOCH`, setuptools 75.1.0; `docs/operator/install-0.2.md`) |
+| Framework pin | `harness-a12-v5`, commit `281a8def88e91143d6722989c0718cadc51548ed`, a nested checkout (`experiment1/baseAgent`) | baseAgent `v0.2.1`, commit `c420114626a2a96b83f2cbfa86d0888399293243`, installed as the hash-pinned wheel `baseagent-0.2.1-py3-none-any.whl`, SHA-256 `8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7` (offline build from `git archive`, `SOURCE_DATE_EPOCH`, setuptools 75.1.0; `docs/operator/install-0.2.md`) |
 | Driver | `sim/ac_sim.py` on `models/zi_traders.py`, with four workarounds | `sim/ac_sim02.py` on `baseagent.markets.cda` (T3-1), with none of them |
 | Science scripts | `sim/run_controls.py`, `sim/screen.py`, `sim/diagnostics.py` | `sim/run_controls02.py`, `sim/screen02.py`, `sim/diagnostics02.py`: the same functions, statement for statement (Section 3.1) |
 | Configuration | `config/experiment1_v15.json` | `config/experiment1_v16.json` (Section 2) |
@@ -39,7 +39,7 @@ Exactly three values differ (checked by
 * `version`: the v16 line, marked DRAFT.
 * `llm`: one key added, `trader_budget_paid` (100, T5-1-c), and the `trader_budget` description says runs of the 0.2
   driver use it.
-* `harness`: the framework pin. `repo`, `tag` (`v0.2.0`), `commit`, `framework_version` (`0.2.0`), `install`
+* `harness`: the framework pin. `repo`, `tag` (`v0.2.1`), `commit`, `framework_version` (`0.2.1`), `install`
   (`installed`), `wheel` (`file`, `sha256`, `build`, `check`), `model`, `model_access`, `python` (`3.11.15`,
   T5-1-a), and `approval`:
   * `path`: `plan/T5-1-APPROVED.json`;
@@ -116,6 +116,9 @@ it (`harness.python`), and the paid gate refuses any other interpreter (Section 
   checkout at the same commit. Editable installs, wrong wheel hashes and modified files are refused.
 * The 0.2.0 wheel, rebuilt from `a7815c5` offline by the documented procedure (setuptools 75.1.0, Python 3.12.7):
   SHA-256 `b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c`, equal to the declared hash.
+* The 0.2.1 wheel (the pinned release, D32), built twice from `c420114` offline by the same procedure (setuptools
+  75.1.0, Python 3.12.7): both builds SHA-256 `8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7`. The annotated tag `v0.2.1` is on that commit (CI green on
+  #115, which merged it into `main`).
 * The wheel check, end to end: the T3-2 round trip (`tests/test_installed_02.py::test_installed_round_trip` with
   `BASEAGENT_WHEEL_PYTHON`, on this branch's commit) builds a wheel, installs it with `--require-hashes`, and then:
   * `require_verified_v02` accepts the commit together with the installed `direct_url.json` wheel hash;
@@ -188,7 +191,9 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 
 ## 5. Open items the approvers must settle before execution
 
-1. **The pinned release must contain this wiring (blocker).** The T5-1 wiring is code inside the framework:
+1. **The pinned release must contain this wiring. Resolved (2026-10-13, D32):** v0.2.1, commit `c420114`, contains
+   it, and v16 now pins it. The account below is kept as the reason for the release. The T5-1 wiring is code inside
+   the framework:
    * `require_paid_v02` and the extended `require_verified_v02` in `identity.py`;
    * `llm_runner.require_verified`;
    * `science_module`'s mapping.
@@ -263,7 +268,8 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
 2. **Jim:** merge this branch after `@security`'s verdict, logged in `references/security-decisions.log.csv`. Cut the
    release that contains it (open item 1), following `docs/operator/release-0.2.0.md`: name the commit, CI green,
    build the wheel offline, record its SHA-256 and the setuptools version, tag, verify. Then put that commit and hash
-   in v16's `harness` block and drop "DRAFT" from its `version` line.
+   in v16's `harness` block. **Done (2026-10-13):** #115 merged, v0.2.1 tagged, v16 re-pinned. "DRAFT" stays in the
+   `version` line until Kevin's roster is in v16 and the approvers agree.
 3. **Kevin:** apply the analysis edit (open item 2) to `analysis/analyze.py` and `analysis/planner.py`. Switch the
    default configuration, so that `EXP1_CONFIG` is no longer needed, as at earlier re-pins:
    `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'`.
