@@ -44,7 +44,7 @@ What `plan` computes (the arguments the operator used to assemble by hand):
   * expected_service, execution_sha: MODEL_STATE.json's execution identity; screen_record_sha: SCREEN_RESULT.json's.
 
 --dry-run prints each call with its arguments (for `plan`, the computed ones) and calls nothing: no entry point, no gate,
-no write. Without --dry-run every stage except `status` and `analyze` first runs the paid path's gate
+no write (`plan` and `approve` still read the directory's records to compute and check their arguments). Without --dry-run every stage except `status` and `analyze` first runs the paid path's gate
 (llm_runner.require_verified -> identity.require_paid_v02), which refuses without the approval artifact; the stages use
 only the production entry points, which run the gate again and build their own clients from the frozen profile. There
 is no fixture, offline or ungated route here. This script reads no key: the entry points read OPENROUTER_API_KEY from
@@ -61,7 +61,6 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 EXP = os.path.join(REPO, 'Projects', 'AgenticCapital', 'experiment1')
 SIM = os.path.join(EXP, 'sim')
 CONFIG = 'experiment1_v16.json'
-MANIFEST = os.path.join(REPO, 'experiments', 'harness', 'llm_uniformity.json')
 PAID = ('screen', 'pilot', 'confirmatory', 'robustness', 'extensions', 'finer-grid', 'reversed-menu')
 UNGATED = ('status', 'analyze')
 
@@ -73,7 +72,7 @@ class StageError(RuntimeError):
 # ------------------------------------------------------------------------------------------------ loading
 def load():
     """The 0.2 driver on v16 (bound to the production layer), llm_runner, and the driver itself."""
-    os.environ.setdefault('EXP1_CONFIG', CONFIG)            # until the driver's default is v16 (checklist B3)
+    os.environ.setdefault('EXP1_CONFIG', CONFIG)            # explicit, though the driver's default is v16 (step 3)
     if SIM not in sys.path:
         sys.path.insert(0, SIM)
     import ac_sim02 as S                                     # noqa: E402  (binds the production layer)
