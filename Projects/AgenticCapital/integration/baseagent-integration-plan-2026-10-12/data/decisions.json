@@ -208,6 +208,11 @@
    "id": "D41",
    "topic": "Stale pull requests #96 and #92",
    "choice": "Close both with a comment naming the main merge that contains each head; branches kept (Jim, 2026-10-13)."
+  },
+  {
+   "id": "D42",
+   "topic": "One Jev profile",
+   "choice": "Standardize the decisions-only model's profile (Jim, 2026-10-13): for 0.2 it is defined once, ac_sim02.jev_profile(), from v16's llm.jev_instruction; the 0.2 tools use it and a test enforces it; the one-shot 0.1-era preflight scripts stay as run, beside their evidence (drafted in #123 for Kevin)."
   }
  ]
 }
