@@ -27,7 +27,8 @@ Section 3.8). Its Software section reports that rerunning the 44,000 control run
 implementation to seven. It does so under three decisions of the integration plan
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/decisions.json`):
 
-- **D5:** ports are built both as one Wasm module and as native implementations.
+- **D5:** ports are built both as one Wasm component and as native implementations. The build reported here departs
+  from D5: it is a core Wasm module, not a Component-Model component (Section 4).
 - **D10:** the native ports are C, C++, Rust, Julia and Endo.js.
 - **D12:** a companion technical report, which the paper cites, documents the work.
 
@@ -130,7 +131,8 @@ ZIP's updates are binary64 floating-point computations. Draw-level identity ther
 - IEEE-754 binary64 arithmetic, in the order the reference writes it;
 - no fused multiply-add and no fast-math;
 - ZIP's two draws `r₁` and `r₂` taken as two separate statements, `r₁` first. This is normative in spec §6.3,
-  because C and C++ do not fix the order in which operands within an expression are evaluated.
+  because C and C++ do not fix the order in which operands within an expression are evaluated [CITATION NEEDED: the
+  ISO C and C++ standards' rules on unsequenced evaluation].
 
 ## 3. Conformance levels and the batch protocol
 
@@ -211,8 +213,9 @@ only what the host passes to it (WASI Design Principles, n.d.).
 absolute `BASEAGENT_SES` path, never by package search (`ports/endojs/cda_v15/README.md`).
 
 **Departures from the reference.** All five native ports keep one shared GD message history where the Python
-reference keeps one identical copy per trader. Spec §6.4 permits this. The order of effects within a trade follows
-the reference; spec §5.1 records that both orders give identical draws.
+reference keeps one identical copy per trader. Spec §6.4 permits this. For the order of effects within a trade, the
+ports follow spec §5.1 (both fills recorded before the ZIP feed), which differs from the order in Experiment 1's
+driver; §5.1 records that the two orders give identical draws.
 
 ## 5. Results
 
@@ -255,8 +258,9 @@ that the LLM seam is not implemented.
 
 **Fast CI runs.** The `@security` log records that all seven ports passed "the full record and rng vectors on this
 branch and on ubuntu CI (run 38335400466 and the conformance run)" (`references/security-decisions.log.csv`, row
-dated `2026-10-13T02:15:29Z`). It also records that #113 was merged at head `9660c8c`, "where all 7 ports passed
-conformance on ubuntu" (row dated `2026-10-13T03:01:04Z`). The log does not say which workflow run 38335400466
+dated `2026-10-13T02:15:29Z`). It also records that #113 was merged at head `9660c8c`, a "log-only change since the head where
+all 7 ports passed conformance on ubuntu" (row dated `2026-10-13T03:01:04Z`): the ports passed on the preceding head,
+and `9660c8c` changed only the log. The log does not say which workflow run 38335400466
 belongs to. On a pull request, the workflow runs the fast subset (Section 3.3), so this report claims only the fast
 subset for the Linux runs. No nightly full-record run on Linux is cited here, because none is recorded in a committed
 evidence file.
