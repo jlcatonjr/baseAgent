@@ -23,12 +23,15 @@ fmt(v::Integer) = string(v)
 function main(path)
     V = jparse(read(path, String))
     nok, nbad = 0, 0
+    cur_ok = true
     check(label, got, want) = if got == want
         nok += 1
     else
-        nbad += 1; println("MISMATCH $label: got $got want $want")
+        nbad += 1; cur_ok = false; println("MISMATCH $label: got $got want $want")
     end
+    cases_ok, pats_ok = 0, 0
     for c in V["cases"]
+        cur_ok = true
         sd = c["seed"]
         r = sd["type"] == "int" ? PyRandom(parse(BigInt, sd["value"])) : PyRandom(sd["value"])
         for (n, op) in enumerate(c["ops"])
@@ -53,8 +56,10 @@ function main(path)
                 error("unknown op $o")
             end
         end
+        cur_ok && (cases_ok += 1)
     end
     for sc in V["experiment1_pattern"]
+        cur_ok = true
         ms = parse(Int, sc["model_seed"])
         m = PyRandom(ms)
         subs = Dict(aid => PyRandom(substream_seed(ms, aid)) for aid in 0:parse(Int, sc["n_traders"])-1)
@@ -75,9 +80,11 @@ function main(path)
                 error("unknown op $o")
             end
         end
+        cur_ok && (pats_ok += 1)
     end
-    println("rng-vectors: $nok matched, $nbad mismatched")
-    return nbad == 0 ? 0 : 1
+    nc, np = length(V["cases"]), length(V["experiment1_pattern"])
+    println("cases $cases_ok/$nc, ops $nok/$(nok + nbad), patterns $pats_ok/$np")
+    return (nbad == 0 && cases_ok == nc && pats_ok == np) ? 0 : 1
 end
 
 exit(main(length(ARGS) >= 1 ? ARGS[1] : joinpath(@__DIR__, "..", "..", "..", "docs", "specs", "rng", "rng-vectors.json")))
