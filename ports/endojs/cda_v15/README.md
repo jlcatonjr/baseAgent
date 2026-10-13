@@ -50,7 +50,7 @@ and could load an unpinned, unvetted package (CWE-427; `@security` review).
 The mode, and the ses version when used, are written to stderr. The outputs are byte-identical in both modes.
 
 - **Under SES (verified in-session).** `ses` 1.15.0 was already on disk; nothing was installed. The command was
-  `BASEAGENT_SES=/Users/jamescaton/githubrepositories/node_modules/ses node ports/endojs/cda_v15/batch.mjs --ses`.
+  `BASEAGENT_SES=/abs/path/to/node_modules/ses node ports/endojs/cda_v15/batch.mjs --ses`.
   - All 44,000 runs and 132 streams passed, with 0 mismatches, in 105 s on 16 shards.
   - The market handle and RNG objects are frozen, and assigning a method throws. `Array.prototype` is frozen.
 - **Under the harness.** The harness runs `--no-ses`, so plain Node.

@@ -188,6 +188,18 @@ add("- **Start (D24):** Tier 0 and the Tier 1 items that need no one else start 
 add("- **Gateway (D25):** a Unix-domain socket process, as `@security` recommended (T1-8).")
 add("- **Review (D26):** work proceeds; Jim reports to Kevin and John once all changes are tested and validated, and "
     "every approval assigned to them is collected there, before the final runs.")
-add("- **Still open:** the timebox date (D22); Jim's approval of the API request (T1-9, #86).")
+add("")
+add("## 11. Jim's decisions of 2026-10-13")
+add("")
+add("- **Merges (D27):** #108 into main and #93 into release/0.1; branch protection on release/0.1 returned 403 (GitHub Pro), "
+    "so the guard stays advisory until Jim decides.")
+add("- **Budget (D28):** Kevin sets the per-trader budget for paid runs.")
+add("- **Aliases (D29):** the 0.1 import aliases are removed no earlier than 0.3.")
+add("- **Release (D30):** v0.2.0 is tagged on a7815c5.")
+add("- **Order of completion:** T3-3 and T4-1 were completed before T3-1, which stays open until the integration matrix "
+    "rows it promises are re-reviewed for the 0.2 driver; their other prerequisites were met, and the conformance runs "
+    "(T4-8) cover what T3-1 would have added. Status per item is in `data/item-status.json`.")
+add("- **Still open:** the timebox date (D22); Kevin and John's approvals, collected in Jim's consolidated report (D26), "
+    "before T5-1.")
 (HERE / "PLAN.md").write_text("\n".join(L) + "\n")
 print("PLAN.md:", len(L), "lines; critical path:", " → ".join(crit[1]), "weight", crit[0])
