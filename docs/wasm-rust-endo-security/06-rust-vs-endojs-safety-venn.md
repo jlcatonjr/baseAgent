@@ -5,7 +5,7 @@
 > stack is safer, what Rust cannot protect against, and what Endo.js cannot
 > protect against — and draws the overlap and distinctions as Venn diagrams.
 > Grounded in the `baseAgent` repository
-> (`/home/jamescaton/githubrepositories/baseAgent/`); its docs are treated as
+> (this repository); its docs are treated as
 > evidence, not authority.
 
 ## The verdict: "safer" depends on what you are containing
@@ -42,7 +42,7 @@ blind spots that *neither* closes.
 2. **Anything reached through `unsafe` / FFI / raw pointers.** The moment a
    capability is a `*mut T` across an FFI boundary, handles become *forgeable* and
    the memory-corruption class returns — baseAgent's "Route-C" ceiling
-   ([`ports/rust/src/capability.rs`](/home/jamescaton/githubrepositories/baseAgent/ports/rust/src/capability.rs)). The guarantee is a property of
+   ([`ports/rust/src/capability.rs`](../../ports/rust/src/capability.rs)). The guarantee is a property of
    *staying in safe Rust* (the guest uses zero `unsafe`, verified), not of "being
    Rust."
 3. **Logic bugs and panics.** Safe Rust prevents memory corruption, not
@@ -83,7 +83,7 @@ These sit outside both circles. No language choice closes them; they need the
   an egress proxy, never eliminated.
 - **Resource exhaustion / DoS (R-resource).** Only the runtime bounds CPU and
   memory — baseAgent demonstrates `wasmtime` fuel + `StoreLimits`
-  ([`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md)).
+  ([`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md)).
 - **Host-as-TCB / runtime bugs.** Both stacks trust the host and the WASM runtime;
   a bug there defeats everything. baseAgent calls host-as-TCB permanent.
 - **Side channels.** Neither WASM nor SES inherently stops microarchitectural
@@ -130,10 +130,10 @@ DoS, host-as-TCB, side channels, logic bugs, and supply chain.
 ## Sources
 
 ### Primary (baseAgent — read across this series; evidence, not authority)
-- [`ports/rust/src/capability.rs`](/home/jamescaton/githubrepositories/baseAgent/ports/rust/src/capability.rs) — Route-C forgeability, `RefCell` residual
-- [`wasm/endojs/deny-probe.mjs`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/deny-probe.mjs), [`wasm/endojs/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/BUILD.md) — the SES escapes and §F3
-- [`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md) — egress table, resource limits, T6 / host-as-TCB permanence
-- [`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md) — the ~12× / ~176× costs
+- [`ports/rust/src/capability.rs`](../../ports/rust/src/capability.rs) — Route-C forgeability, `RefCell` residual
+- [`wasm/endojs/deny-probe.mjs`](../../wasm/endojs/deny-probe.mjs), [`wasm/endojs/BUILD.md`](../../wasm/endojs/BUILD.md) — the SES escapes and §F3
+- [`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md) — egress table, resource limits, T6 / host-as-TCB permanence
+- [`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md) — the ~12× / ~176× costs
 - Companion notes: `03-wasm-endojs-ses-layered-safety.md`, `04-wasm-rust-layered-safety.md`, `05-wasm-three-risks-framework.md`
 
 ### External (to verify against — not re-fetched this session)
