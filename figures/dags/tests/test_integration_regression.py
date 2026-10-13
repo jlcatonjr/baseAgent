@@ -22,7 +22,8 @@ BASELINE = {"C-01": 3, "C-02": 3, "C-03": 2, "C-04": 2, "C-05": 3, "C-06": 1, "C
 
 
 def _depths():
-    return {r["id"]: r["depth"] for r in json.loads(MATRIX.read_text())["rows"]}
+    """The current rating: a row re-rated after the review carries `depth_now` (its `depth` stays as reviewed)."""
+    return {r["id"]: r.get("depth_now", r["depth"]) for r in json.loads(MATRIX.read_text())["rows"]}
 
 
 def test_every_component_is_rated():
@@ -60,7 +61,9 @@ def test_done_items_meet_their_promised_depths():
 
 def test_the_promise_check_bites():
     """A done item whose promise the matrix does not meet is reported (guards the check itself)."""
-    items = [{"id": "X", "components": {"C-16": "-> native"}}]
-    assert promised(items, {"X": "done"}) == {"C-16": (3, "X")}
+    d = _depths()
+    c = sorted(k for k, v in d.items() if 0 <= v < 3)[0]       # any component still short of native
+    items = [{"id": "X", "components": {c: "-> native"}}]
+    assert promised(items, {"X": "done"}) == {c: (3, "X")}
     assert promised(items, {"X": "open"}) == {}
-    assert _depths()["C-16"] < 3
+    assert d[c] < 3

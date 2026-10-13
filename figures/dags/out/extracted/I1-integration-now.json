@@ -590,7 +590,7 @@
    "figures/dags/extract/_common.py",
    "figures/dags/extract/integration.py"
   ],
-  "inputs_sha256": "0b6cf513f25bf65d64323b54d45a0fbc3b396707e472159f2d87e0bccfbfff5d",
+  "inputs_sha256": "46b56bf5062f6628fb07ae3002215bc8f5cfe48539272e493ee5662bbe2d3338",
   "kind": "extracted"
  },
  "question": "Which baseAgent components does each part of Experiment 1 use, and how deeply? Arrow = uses (native / adapted / hosted) or stands in for (parallel).",

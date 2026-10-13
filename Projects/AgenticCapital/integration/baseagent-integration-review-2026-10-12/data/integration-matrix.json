@@ -70,7 +70,15 @@
    ],
    "runtime": "`market_model` 2 calls (control), `ZIMarketModel.__init__` and `_make_trader` run as the harness wrote them",
    "scholar_note": "A `schedule=` parameter on the model (as `models/cda`'s `CDAMarketModel` has) would remove the workaround.",
-   "deliberate": "Chosen over patching the module global, which any concurrent construction would see."
+   "deliberate": "Chosen over patching the module global, which any concurrent construction would see.",
+   "depth_now": 3,
+   "rerated": {
+    "date": "2026-10-13",
+    "item": "T3-1",
+    "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+    "use": "the model is `CDAMarketModel(schedule, ...)`, no constructor rebuild (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:4,15)",
+    "evidence": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+   }
   },
   {
    "id": "C-04",
@@ -104,7 +112,15 @@
    ],
    "runtime": "`ZITrader.step` 0 calls; `Run.agent_step` 6,000 (control), 3,000 (scripted-model run)",
    "scholar_note": "A strategy-injection hook (as `models/cda` has with `make_strategy`) would let a scholar add strategies without swapping classes.",
-   "deliberate": "The strategies follow Kevin's specification and are checked against it; the harness has no strategy hook to use."
+   "deliberate": "The strategies follow Kevin's specification and are checked against it; the harness has no strategy hook to use.",
+   "depth_now": 3,
+   "rerated": {
+    "date": "2026-10-13",
+    "item": "T3-1",
+    "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+    "use": "strategies chosen by name; the model builds the LLM traders, no class swap (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:17)",
+    "evidence": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+   }
   },
   {
    "id": "C-05",
@@ -164,7 +180,15 @@
    ],
    "runtime": "`Model.step`, `Model.run`, `run_period` 0 calls; `Run.run_period` 10 (control: 2 runs × 5 periods)",
    "scholar_note": "This is the largest piece a scholar would otherwise have to write. Adopting item 7 as an opt-in harness driver would make it reusable.",
-   "deliberate": "Deferred on 30 September, proposed by Jim and approved by Kevin, with Kevin's driver as the named reference."
+   "deliberate": "Deferred on 30 September, proposed by Jim and approved by Kevin, with Kevin's driver as the named reference.",
+   "depth_now": 3,
+   "rerated": {
+    "date": "2026-10-13",
+    "item": "T3-1",
+    "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+    "use": "the driver calls `self.model.run(self.periods)` (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:735)",
+    "evidence": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+   }
   },
   {
    "id": "C-07",
@@ -227,7 +251,15 @@
    ],
    "runtime": "scripted-model run: `CapabilityManager.grant` 30 (once per trader), `ModelAccess.ask` and `_ask` 2,810 each",
    "scholar_note": "For a new experiment, put the handle in the endowment (`Endowment.augmented(model=...)`) as `LLMTrader` does; keep the production layer for journaling and cost.",
-   "deliberate": "Custody follows the production layer's design: every call is journalled before it is sent, so the client, not the trader, makes it."
+   "deliberate": "Custody follows the production layer's design: every call is journalled before it is sent, so the client, not the trader, makes it.",
+   "depth_now": 3,
+   "rerated": {
+    "date": "2026-10-13",
+    "item": "T3-1",
+    "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+    "use": "endowment custody: each LLM trader holds its own `ModelAccess`; client custody is refused (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:33,399-400)",
+    "evidence": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+   }
   },
   {
    "id": "C-09",
@@ -256,7 +288,15 @@
    ],
    "runtime": "scripted-model run: `parse_index` and `_strict_int` 2,810 each; `request_value` 0",
    "scholar_note": "Document \"no substitution\" as a supported mode of the protocol, with its labels.",
-   "deliberate": "A scientific choice: substituting the ZI default would mix ZI behaviour into the LLM treatment."
+   "deliberate": "A scientific choice: substituting the ZI default would mix ZI behaviour into the LLM treatment.",
+   "depth_now": 3,
+   "rerated": {
+    "date": "2026-10-13",
+    "item": "T3-1",
+    "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+    "use": "`augment.llm_choice.classify_reply`, the strict parser (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:101,220,495)",
+    "evidence": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+   }
   },
   {
    "id": "C-10",
@@ -419,7 +459,15 @@
    ],
    "runtime": "0 calls",
    "scholar_note": "The natural starting point for a scholar's CDA experiment, once re-synced with v15.",
-   "deliberate": null
+   "deliberate": null,
+   "depth_now": 3,
+   "rerated": {
+    "date": "2026-10-13",
+    "item": "T3-1",
+    "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+    "use": "`baseagent.markets.cda` is the market (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:4,102,104)",
+    "evidence": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+   }
   },
   {
    "id": "C-17",
@@ -501,7 +549,15 @@
    ],
    "runtime": "`Market.best_bid_price` and `best_ask_price` 1,486 calls each (control), from the driver",
    "scholar_note": "For a study whose claims turn on what agents know, grant information as views, as `models/cda` does.",
-   "deliberate": "The information each arm sees is a declared treatment, fixed in the specification and golden files."
+   "deliberate": "The information each arm sees is a declared treatment, fixed in the specification and golden files.",
+   "depth_now": 3,
+   "rerated": {
+    "date": "2026-10-13",
+    "item": "T3-1",
+    "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+    "use": "tier A/B information views granted to the LLM traders, prompts rendered from them only (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:5,28-29,309)",
+    "evidence": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+   }
   },
   {
    "id": "C-20",
@@ -525,7 +581,15 @@
    ],
    "runtime": "`Run.end_period` 10 (control); `Market.reset_period` 12",
    "scholar_note": "Public `settle_open_fills()` and `expire_book()` methods on the market would remove the private access.",
-   "deliberate": "End-of-period settlement is the rule that keeps the experiment free of the harness's lost-surplus defect."
+   "deliberate": "End-of-period settlement is the rule that keeps the experiment free of the harness's lost-surplus defect.",
+   "depth_now": 3,
+   "rerated": {
+    "date": "2026-10-13",
+    "item": "T3-1",
+    "driver": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+    "use": "fills via `Market.fill_for`, the book via `CDAMarketModel.native_book`, booking via `strategies.settle` (Projects/AgenticCapital/experiment1/sim/ac_sim02.py:20-21,104,324)",
+    "evidence": "Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T3-1-closure-2026-10-13.json"
+   }
   }
  ]
 }
