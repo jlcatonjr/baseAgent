@@ -47,14 +47,16 @@ UniformityError = _UM.UniformityError
 KINDS = {"chat": _OR.ChatBackend, "jev": _OR.JevBackend}
 
 __all__ = ["freeze_profile", "profile_sha256", "sealed_backend", "check_manifest", "assert_session",
-           "ScriptedBackend", "SealedBackendRefused", "ProfileMismatch", "UniformityError", "KINDS"]
+           "ScriptedBackend", "SealedBackendRefused", "ProfileMismatch", "UniformityError", "KINDS", "is_ci_run"]
 
 
 class SealedBackendRefused(RuntimeError):
     """`sealed_backend` refused to build a network backend (a CI run, or an unknown kind)."""
 
 
-def _ci() -> bool:
+def is_ci_run() -> bool:
+    """Whether the environment marks a CI run: `CI` set to a non-empty value other than "0", "false" or "no". A CI run
+    never builds a network backend (`sealed_backend`, and the gateway in `serve/llm_gateway.py`)."""
     v = os.environ.get("CI", "")
     return bool(v) and v.strip().lower() not in ("0", "false", "no")
 
@@ -84,7 +86,7 @@ def sealed_backend(profile: dict, *, kind: str = "chat", key: Optional[str] = No
     cls = KINDS.get(kind)
     if cls is None:
         raise SealedBackendRefused(f"unknown backend kind {kind!r}; known: {sorted(KINDS)}")
-    if transport is None and _ci():
+    if transport is None and is_ci_run():
         raise SealedBackendRefused("a CI run never builds a network backend (gateway review, condition 7); "
                                    "inject a transport or use ScriptedBackend")
     return cls.from_profile(freeze_profile(profile), key=key, transport=transport,
