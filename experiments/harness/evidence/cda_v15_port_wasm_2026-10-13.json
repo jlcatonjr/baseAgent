@@ -1,0 +1,30 @@
+{
+ "commit": "bc26e44d8704e8ec7c5e2cb4c03fa0526b42e096",
+ "date": "2026-10-13T02:00:49Z",
+ "draw_level": {
+  "first_mismatches": [],
+  "mismatches": 0,
+  "runs": 44000
+ },
+ "errors": [],
+ "harness_python": "3.14.6",
+ "port": "wasm",
+ "record_sha256": "1d63283900b41a4c0bb472c32ad86f3c49513590ca13ad67e38a3d053cc91577",
+ "replay": {
+  "first_mismatches": [],
+  "mismatches": 0,
+  "streams": 132
+ },
+ "rng_check": {
+  "exit": 0,
+  "summary": "rng-vectors: cases 14/14, ops 448/448, patterns 3/3, steps 102/102: PASS"
+ },
+ "run": [
+  "wasmtime",
+  "run",
+  "ports/rust/cda_v15/target/wasm32-wasip1/release/cda_v15.wasm"
+ ],
+ "schema": "cda-v15-port-conformance/v1",
+ "spec": "docs/specs/cda-v15.spec.md (v15)",
+ "verdict": "PASS"
+}

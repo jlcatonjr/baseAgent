@@ -135,7 +135,7 @@ describe. Both are supported patterns. The integration review of 2026-10-12 list
   `ScriptedBackend` is the test backend (no network, no key). The backends themselves stay not covered.
 - **The gateway client**, `augment.gateway_client`: the client side of the shared gateway's protocol v1
   (`docs/specs/gateway-client-protocol.md`; a Unix-domain socket, decision D25). It holds a session handle only. The
-  gateway is plan item T4-9.
+  gateway itself (plan item T4-9) is `serve/llm_gateway.py`; operator guide `docs/operator/gateway-0.2.md`.
 
 ## Run
 

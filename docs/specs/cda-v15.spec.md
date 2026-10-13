@@ -116,9 +116,12 @@ none. Trades are numbered likewise (`tid`). The market ceiling is `v_max` (110);
 id stands on each side. A buyer submits a bid, a seller an ask, through its market handle; the outcome is one of:
 
 - **trade** — the crossing trader books its fill at once (it becomes inactive); the counterparty (the standing quote's
-  owner) books later (§5 step 2 or 4). **Order of effects:** the crossing trader is booked and the mirror emptied
-  first; then the ZIP feed runs (so both traders of the trade are unavailable); then GD updates its message statuses
-  and its trade count; the `opp` event is emitted last. Running the feed before booking changes which rules draw. The outcome records `tr = {tid, sq, cl, buyer, seller, price, booked_now}`:
+  owner) books later (§5 step 2 or 4). **Order of effects:** the trade records both fills first (each trader of
+  the trade now holds a fill), then GD updates its message statuses and its trade count, then the ZIP feed runs, then
+  the crossing trader books its fill, and the `opp` event is emitted last. Experiment 1's driver books the crossing
+  trader before the ZIP feed instead; the two orders give identical draws, because a trader holding an unbooked fill is
+  unavailable to the feed either way (and all five ports reproduce the record with either order). What a conforming
+  implementation must ensure is that both fills are recorded before the feed runs. The outcome records `tr = {tid, sq, cl, buyer, seller, price, booked_now}`:
   `sq` the standing quote it crossed, `cl` the same-side standing quote the trade cleared (or null), and `booked_now`
   the crossing trader. The mirror empties.
 - **stand** — the quote improves its side; `x` is the same-side quote it displaced (or null).
@@ -154,7 +157,10 @@ bid price; otherwise ZI. No draw is made when it takes.
   | buyer | `p ≥ q` → lower toward `down(q)`; else if side is ask, available and `p ≤ q` → raise toward `up(q)` | side is bid, available, `p ≤ q` → `up(q)` |
 
   where `up(q) = q·(1 + cr·r₁) + ca·r₂` and `down(q) = q·(1 − cr·r₁) − ca·r₂`, with `r₁` then `r₂` drawn from **that
-  trader's** substream only when the rule applies.
+  trader's** substream only when the rule applies. **Normative:** draw `r₁` and `r₂` as two separate statements, `r₁`
+  first; in languages that do not fix the order of evaluation within an expression (C, C++), never draw both inside one
+  expression. Evaluate the arithmetic in the order written, in IEEE-754 binary64, without fused multiply-add or
+  fast-math.
 - **Snapshot** `st = {margin, prev}` before the decision.
 
 ### 6.4 GD — `ac_sim.py:411-451, 642-665, 714-719`
@@ -162,7 +168,8 @@ bid price; otherwise ZI. No draw is made when it takes.
 - **Messages.** A quote that stands becomes a message `{side, price, status: pending, episode}`, where the episode is
   the number of trades so far in the run. When a trade crosses a standing quote that quote's message becomes
   `accepted`; a same-side standing quote cleared by the trade, a displaced quote and a quote that expires at period
-  end become `rejected`. Messages carry across periods.
+  end become `rejected`. Messages carry across periods. One shared message history for all GD traders is conformant: every GD
+  trader sees the same public events from the start of the run, so per-trader copies are always identical.
 - **Window**: messages with `episode ≥ trades so far − 5` and status not pending, in the order the messages were
   created (quote order). The trade count is run-wide (not reset at a period's start).
 - **Belief** of a seller at price `x`: `num` = asks accepted at ≥ `x` plus bids (accepted or rejected) at ≥ `x`; `den` = `num` + asks

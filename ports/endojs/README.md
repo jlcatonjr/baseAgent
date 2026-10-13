@@ -101,3 +101,17 @@ ports/endojs/
   harden.mjs         (b) SES-hardened entry                       ⚠ operator-OOB
   README.md
 ```
+
+## The v15 market (`cda_v15/`, plan items T4-1 and T4-7)
+
+`cda_v15/` holds two things. One is Experiment 1's v15 continuous double auction (`docs/specs/cda-v15.spec.md`),
+written natively in ES modules on this port's `core/harden.mjs` seam. The other is the CPython-semantics MT19937
+generator it runs on (`docs/specs/rng-cpython-mt19937.spec.md`).
+
+- It passes every RNG vector.
+- It passes the conformance harness, `--port endojs`: 44,000 of 44,000 control runs at draw level and 132 of 132 saved
+  streams.
+- It ran both on plain Node and under SES `lockdown()`.
+
+See `cda_v15/README.md`. The older `core/rng.mjs` (mulberry32) is unchanged; the three canonical models above still
+use it.

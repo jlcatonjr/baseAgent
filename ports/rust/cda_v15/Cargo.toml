@@ -1,0 +1,27 @@
+# The v15 continuous double auction (Experiment 1's market) in Rust: integration plan items T4-5 (native) and T4-2
+# (the same crate built as one WASI command module). std only, ZERO external crates, so it builds --offline.
+# Spec: docs/specs/cda-v15.spec.md; random numbers: docs/specs/rng-cpython-mt19937.spec.md;
+# batch protocol: conformance/PROTOCOL.md.
+
+[package]
+name = "cda_v15"
+version = "0.2.0"
+edition = "2021"
+description = "baseAgent's v15 CDA (Experiment 1's market), event for event with the Python reference, plus a CPython-semantics MT19937."
+license = "MIT OR Apache-2.0"
+
+# Its own workspace root: independent of ports/rust/Cargo.toml.
+[workspace]
+
+[dependencies]
+
+[lib]
+name = "cda_v15"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cda_v15"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3

@@ -4,6 +4,37 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
+## [Unreleased]
+
+### Added
+
+- **The v15 market in five more languages, and as a Wasm module** (plan items T4-1 to T4-7; decisions D5, D6, D10):
+  `ports/c/cda_v15`, `ports/cpp/cda_v15`, `ports/rust/cda_v15` (also built for `wasm32-wasip1` and run by wasmtime),
+  `ports/julia/cda_v15` and `ports/endojs/cda_v15` (plain Node, or SES `lockdown()` with an explicit `--ses`). Each
+  reimplements CPython's generator (`docs/specs/rng-cpython-mt19937.spec.md`) and the v15 market
+  (`docs/specs/cda-v15.spec.md`) with no third-party dependency. Each reproduces Experiment 1's control record: all
+  44,000 control runs at draw level, the 132 saved streams by replay, and every generator vector
+  (`experiments/harness/evidence/cda_v15_port_*_2026-10-13.json`).
+- **Cross-port conformance** (plan item T4-8; decision D11): the batch protocol `conformance/PROTOCOL.md`, the port
+  registry `conformance/ports.json`, the harness `experiments/harness/cda_v15_port_conformance.py` (with a Python
+  reference), and `.github/workflows/conformance.yml`, which checks every port on pull requests (a fast subset) and
+  nightly (the full record).
+- The v15 specification clarifies the order of effects in a trade (§5.1), makes the draw order and IEEE evaluation
+  normative for ZIP (§6.3), and allows one shared GD history (§6.4). All five ports raised these points.
+- **The shared LLM gateway** (plan item T4-9; decision D25): `serve/llm_gateway.py`, one Python process on a
+  Unix-domain socket that speaks the client protocol v1 (`docs/specs/gateway-client-protocol.md`). It meets the server
+  conditions of `@security`'s placement review: a 0700 directory and a 0600 socket with no TCP listener; peer
+  credentials checked and audited; the closed request shape; per-session `PersistentCapabilityManager`s with one
+  attenuated `ModelAccess` per agent and durable revocation; a request record synced to the journal before every call;
+  replay sessions with no backend; no sealed backend in a CI run; every LLM10 limit set explicitly; keys loaded only
+  through `serve/secrets_providers.py`. Entry point `python -m serve.llm_gateway serve --config <file>`. Operator
+  guide: `docs/operator/gateway-0.2.md`. Tests: `tests/test_llm_gateway.py`. Not packaged (it runs from a checkout,
+  like the rest of `serve/`). Its configuration's closed shape and loader are `serve/gateway_config.py`; the
+  configuration file must be owned by the gateway's uid and not group- or other-writable.
+- `augment.sealed.is_ci_run()` (was the private `_ci`): whether the environment marks a CI run.
+- `serve.store.PersistentPolicyStore` takes `check_same_thread` (default unchanged), so the threaded gateway can share
+  one connection behind its own lock.
+
 ## [0.2.0] - 2026-10-13
 
 0.2 is the release AgenticCapital's Experiment 1 moves to before its final runs (decision D21). 0.1 (`v0.1.0` =
