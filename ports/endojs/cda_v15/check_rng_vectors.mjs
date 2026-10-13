@@ -3,7 +3,7 @@
 //
 //   node ports/endojs/cda_v15/check_rng_vectors.mjs [path/to/rng-vectors.json]
 //
-// Exit 0 when every result matches; 1 otherwise. Reads the vectors path it is given (default: the repository's).
+// Prints `PASS|FAIL: cases N/N, ops N/N, patterns N/N`. Exit 0 when every result matches; 1 otherwise. Reads the vectors path it is given (default: the repository's).
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -31,6 +31,10 @@ function floatHex(x) {
 
 let checked = 0;
 const failures = [];
+let opsTotal = 0;
+let opsOk = 0;
+let casesOk = 0;
+let patternsOk = 0;
 function expect(where, got, want) {
   checked++;
   if (got !== want) failures.push(`${where}: got ${got}, want ${want}`);
@@ -46,7 +50,10 @@ function seedOf(s) {
 
 for (const [ci, c] of V.cases.entries()) {
   const r = makeRandom(seedOf(c.seed));
+  const caseFail0 = failures.length;
   for (const [oi, op] of c.ops.entries()) {
+    const opFail0 = failures.length;
+    opsTotal++;
     const where = `case ${ci} (${c.seed.type} ${JSON.stringify(c.seed.value)}) op ${oi} ${op.op}(${op.args})`;
     switch (op.op) {
       case "getrandbits":
@@ -69,13 +76,16 @@ for (const [ci, c] of V.cases.entries()) {
       default:
         failures.push(`${where}: unknown op`);
     }
+    if (failures.length === opFail0) opsOk++;
   }
+  if (failures.length === caseFail0) casesOk++;
 }
 
 for (const pat of V.experiment1_pattern) {
   const seed = pat.model_seed;
   const model = makeRandom(BigInt(seed));
   const n = Number(pat.n_traders);
+  const patFail0 = failures.length;
   const subs = Array.from({ length: n }, (_, aid) => makeRandom(substreamSeed(seed, aid)));
   let order = null;
   for (const [si, st] of pat.steps.entries()) {
@@ -93,12 +103,14 @@ for (const pat of V.experiment1_pattern) {
       failures.push(`${where}: unknown op`);
     }
   }
+  if (failures.length === patFail0) patternsOk++;
 }
 
+const summary = `cases ${casesOk}/${V.cases.length}, ops ${opsOk}/${opsTotal}, patterns ${patternsOk}/${V.experiment1_pattern.length}`;
 if (failures.length) {
-  console.log(`FAIL: ${failures.length} of ${checked} checks`);
+  console.log(`FAIL: ${summary} (${failures.length} of ${checked} checks failed)`);
   for (const f of failures.slice(0, 20)) console.log("  " + f);
   process.exitCode = 1;
 } else {
-  console.log(`PASS: ${checked} checks, ${V.cases.length} cases, ${V.experiment1_pattern.length} Experiment 1 patterns`);
+  console.log(`PASS: ${summary} (${checked} checks)`);
 }
