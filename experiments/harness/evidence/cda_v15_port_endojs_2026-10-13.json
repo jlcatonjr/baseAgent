@@ -13,7 +13,8 @@
  },
  "run": [
   "node",
-  "ports/endojs/cda_v15/batch.mjs"
+  "ports/endojs/cda_v15/batch.mjs",
+  "--no-ses"
  ],
  "schema": "cda-v15-port-conformance/v1",
  "spec": "docs/specs/cda-v15.spec.md (v15)",
@@ -21,22 +22,25 @@
   "date": "2026-10-12 (evidence file dated for the 0.2.0 release, 2026-10-13)",
   "float_repr_fuzz": "pyRepr matched CPython repr on 199,996 doubles (random bit patterns and scaled values) in a scratch test",
   "harness_command": "python3 experiments/harness/cda_v15_port_conformance.py --port endojs",
-  "harness_mode": "plain node: the harness passes only PATH, HOME and LANG, and `ses` does not resolve from this worktree, so maybeHarden is the identity",
+  "harness_mode": "plain node (--no-ses in the ports.json argv; maybeHarden is the identity). The full 44,000 + 132 PASS above was recorded before the review fix with the argv without --no-ses, when ses was not resolvable from the worktree, so it was also plain node; after the fix the --per-cell 3 subset (132 runs + 132 streams) re-ran PASS with --no-ses.",
   "harness_shards": 16,
   "harness_wall_seconds": 84.4,
   "node": "v23.7.0",
   "rng_vectors": {
-   "command": "node ports/endojs/cda_v15/check_rng_vectors.mjs",
-   "result": "PASS: 724 checks, 14 cases, 3 Experiment 1 patterns"
+   "command": "node ports/endojs/cda_v15/check_rng_vectors.mjs (ports.json rng_check)",
+   "result": "PASS: cases 14/14, ops 448/448, patterns 3/3 (724 checks)"
   },
+  "ses_policy": "SES is explicit: --ses with BASEAGENT_SES an absolute path to the ses package (name checked in its package.json); no bare import('ses') search (CWE-427, @security review). Missing, relative or non-ses paths are refused.",
   "ses_run": {
+   "command": "BASEAGENT_SES=/Users/jamescaton/githubrepositories/node_modules/ses node ports/endojs/cda_v15/batch.mjs --ses, 16 shards",
    "draw_mismatches": 0,
-   "harden_check": "marketHandle and rng stream objects frozen; assigning a method throws; Array.prototype frozen",
-   "mode": "SES 1.15.0 lockdown() via BASEAGENT_SES=<checkout>/node_modules/ses/index.js, batch.mjs --require-ses, 16 shards",
+   "harden_check": "marketHandle and rng stream objects frozen; assigning a method throws; Array.prototype frozen (checked before the review fix)",
+   "mode": "SES lockdown (ses 1.15.0 from /Users/jamescaton/githubrepositories/node_modules/ses/index.js)",
    "replay_mismatches": 0,
    "runs": 44000,
+   "ses_version": "1.15.0",
    "streams": 132,
-   "wall_seconds": 71.9
+   "wall_seconds": 105.1
   }
  },
  "verdict": "PASS"

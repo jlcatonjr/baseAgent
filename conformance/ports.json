@@ -100,7 +100,12 @@
    "build": null,
    "run": [
     "node",
-    "ports/endojs/cda_v15/batch.mjs"
+    "ports/endojs/cda_v15/batch.mjs",
+    "--no-ses"
+   ],
+   "rng_check": [
+    "node",
+    "ports/endojs/cda_v15/check_rng_vectors.mjs"
    ]
   }
  }
