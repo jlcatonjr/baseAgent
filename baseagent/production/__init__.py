@@ -85,9 +85,11 @@ def item_set_hash(items):
 
 def science_module(name):
     """A module of the experiment's own folders (sim/, analysis/), such as `screen`, `diagnostics`, `analyze` or
-    `planner`, loaded under its own name as the experiment's scripts load it. A module of that name already loaded
+    `planner`, loaded under its own name as the experiment's scripts load it (T5-1: a simulation that declares
+    SCIENCE_MODULES, the 0.2 driver, maps a name to its own edition, e.g. `screen` to `screen02`). A module of that name already loaded
     from anywhere else is refused (a shadowed module: seam-map risk 6), so there is never a second copy."""
     S = science()
+    name = (getattr(S, 'SCIENCE_MODULES', None) or {}).get(name, name)   # T5-1: the 0.2 driver's own editions
     dirs = (S.HERE, os.path.join(S.ROOT, 'analysis'))
     for d in dirs:
         path = os.path.join(d, name + '.py')

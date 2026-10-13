@@ -269,6 +269,21 @@ def service_verdict(meta, expected, pinned):
     return missing, unexpected
 
 
+def require_verified():
+    """The paid path's identity check (T5-1). The 0.2 driver (its CODE_ID carries identity.V02_SCHEMA):
+    identity.require_paid_v02, which reads the declared commit, wheel SHA-256 and approval from the configuration
+    file, checks the approval artifact and verifies the installed wheel and the recomputed identity; without a T5-1
+    configuration and approval it refuses. Otherwise the 0.1 check (identity.require_verified_harness), unchanged."""
+    try:
+        S = science()
+    except RuntimeError:
+        S = None
+    cid = getattr(S, 'CODE_ID', None)
+    if isinstance(cid, dict) and cid.get('identity') == ID.V02_SCHEMA:
+        return ID.require_paid_v02(S)
+    return ID.require_verified_harness()
+
+
 def canonical(profile):
     """A deep, JSON-plain, frozen copy of a model profile."""
     return json.loads(json.dumps(profile, sort_keys=True))
@@ -949,7 +964,7 @@ class Coordinator:
         fixture = fixture or not getattr(client_factory, 'production', False)
         spec = None
         if not fixture:
-            ID.require_verified_harness()
+            require_verified()
             # K12 merge review (blocking): production work runs only under a session the conformance gate admitted for
             # the cell's condition (the entry points admit it after the screen and the gate). A production client handed
             # to run_cell, run_interleaved or Coordinator.run without one is refused before anything is read, written or
@@ -1452,7 +1467,7 @@ def _authorize(co, frozen, fixture, cells):
                                       'identity')
     if fixture:
         return None
-    ID.require_verified_harness()
+    require_verified()
     ident = execution_identity(frozen)
     if co.state.get('execution') is None:
         raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
@@ -1517,7 +1532,7 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
     if fixture:
         client = offline_client
     else:
-        ID.require_verified_harness()
+        require_verified()
         ident = execution_identity(sprof)
         coord['pricing'] = coord.get('pricing') or ident['pricing']
         client = client_for(sprof)()

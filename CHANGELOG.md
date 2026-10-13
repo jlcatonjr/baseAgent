@@ -4,6 +4,20 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
+## [Unreleased]
+
+### Added (T5-1 preparation; a draft for Kevin's and John's approval, D26)
+- **The 0.2 paid-path gate:** `identity.require_paid_v02` reads the declared commit, wheel SHA-256 and approval from
+  Experiment 1's configuration; it refuses unless the committed approval artifact matches, and the installed wheel and
+  the recomputed identity verify. `require_verified_v02` takes `declared_commit`, `declared_wheel_sha256` and
+  `installed` (checking direct_url.json `archive_info.hashes.sha256` through `check_wheel_hash`). `llm_runner.require_verified`
+  routes the paid path to it when the 0.2 driver is bound; the 0.1 check is unchanged.
+- `production.science_module` maps a module name through the bound simulation's `SCIENCE_MODULES` (the 0.2 driver's
+  `screen02` and `diagnostics02`).
+- Experiment 1 (not part of the package): the draft configuration `experiment1_v16.json` and the 0.2 science scripts;
+  `spec/AMENDMENT-T5-1-0.2.0-draft.md`. Paid runs stay refused until the amendment is approved and its artifact
+  committed. The wheel `v0.2.0` predates this wiring, so the final runs need the release that contains it.
+
 ## [0.2.0] - 2026-10-13
 
 0.2 is the release AgenticCapital's Experiment 1 moves to before its final runs (decision D21). 0.1 (`v0.1.0` =

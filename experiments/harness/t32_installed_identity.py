@@ -18,9 +18,11 @@ From one COMMITTED commit (default HEAD), in a scratch directory (nothing is fet
      `python -I` (no current directory, no user site), so only the installed baseagent can be imported.
      pip itself refuses a wrong wheel hash, and refuses `baseagent @ git+…@<commit>` under --require-hashes (it cannot
      hash a VCS checkout): the reason the procedure installs a wheel.
-  5. verification on the installed package: refused while DECLARED_COMMIT is None (until T5-1); accepted with the
-     commit declared (set in the child process only); refused with another declared commit; refused after an installed
-     framework file is modified (RECORD mismatch).
+  5. verification on the installed package: the paid path's check (ac_sim02.require_verified_harness, i.e.
+     identity.require_paid_v02) refused on the v15 configuration, which declares no commit, wheel or approval (until
+     T5-1); identity.require_verified_v02 accepted with the commit declared, and with the commit and the installed
+     wheel's SHA-256 declared (T5-1, @security T3-2 condition 1: direct_url.json archive_info.hashes); refused with
+     another declared wheel hash or commit; refused after an installed framework file is modified (RECORD mismatch).
   6. editable: an editable install (`pip install -e`, offline, in a second venv of the builder interpreter, which has
      setuptools) is refused by the driver in installed mode.
 
@@ -70,23 +72,32 @@ except RuntimeError as e:
 out = {'source': S.FRAMEWORK_SOURCE, 'code_id': S.CODE_ID, 'baseagent': S.baseagent.__file__}
 
 
-def attempt(key):
+def attempt(key, check=None):
     try:
-        S.require_verified_harness()
+        (check or S.require_verified_harness)()
         out[key] = 'accepted'
     except RuntimeError as e:
         out[key] = 'refused: ' + str(e)
 
 
+def verify(declared_commit, declared_wheel=None):
+    # the verification layer with the declarations T5-1 reads from its configuration (here: this process only)
+    return lambda: S.ID.require_verified_v02(S.CODE_ID, S.compose_identity, declared_commit=declared_commit,
+                                             declared_wheel_sha256=declared_wheel, installed=S.ID.v02_installed())
+
+
 if action == 'verify':
-    attempt('undeclared')                                   # DECLARED_COMMIT is None until T5-1
-    S.DECLARED_COMMIT = commit; attempt('declared')         # this process only: the accept path
-    S.DECLARED_COMMIT = '0' * 40; attempt('other_commit')
-    S.DECLARED_COMMIT = commit
+    attempt('undeclared')                                   # the paid path: v15 declares no commit, wheel or approval
+    wheel = (((S.ID.v02_installed().direct_url or {}).get('archive_info') or {}).get('hashes') or {}).get('sha256')
+    out['direct_url_wheel_sha256'] = wheel
+    attempt('declared', verify(commit))
+    attempt('declared_wheel', verify(commit, wheel))        # T5-1: the commit and the wheel's SHA-256
+    attempt('other_wheel', verify(commit, '0' * 64))
+    attempt('other_commit', verify('0' * 40))
     target = os.path.join(S.ID.v02_installed().root, 'baseagent', 'markets', 'cda', 'strategies.py')
     with open(target, 'ab') as f:                           # an installed framework file modified after loading
         f.write(b'\n# modified after installation\n')
-    attempt('modified_file')
+    attempt('modified_file', verify(commit, wheel))
     out['modified_head'] = S.compose_identity()['harness_head']
 print(json.dumps(out))
 """
@@ -206,8 +217,10 @@ def round_trip(commit=None, workdir=None, builder=DEFAULT_BUILDER, runtime=sys.e
                       "baseagent_loaded_from_site_packages": installed["baseagent"].startswith(str(site) + os.sep)},
         "identities_equal": a == b,
         "differing_keys": sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)),
-        "verification": {k: installed[k] for k in ("undeclared", "declared", "other_commit", "modified_file")}
-                        | {"modified_head": installed["modified_head"]},
+        "verification": {k: installed[k] for k in ("undeclared", "declared", "declared_wheel", "other_wheel",
+                                                   "other_commit", "modified_file")}
+                        | {"modified_head": installed["modified_head"],
+                           "direct_url_wheel_sha256": installed["direct_url_wheel_sha256"]},
         "editable": None if editable_result is None else editable_result.get("import", "not refused"),
         "builder": sh([builder, "-c", "import sys, setuptools; print(sys.version.split()[0], setuptools.__version__)"],
                       env=clean_env()).strip(),
@@ -224,6 +237,8 @@ def accepted(r):
                 and r["pip_wrong_hash"] == "refused" and r["pip_vcs_requirement_with_hashes"] == "refused"
                 and v["undeclared"].startswith("refused: ") and "refused until T5-1" in v["undeclared"]
                 and v["declared"] == "accepted" and v["other_commit"].startswith("refused: ")
+                and v["declared_wheel"] == "accepted" and v["direct_url_wheel_sha256"] == r["wheel"]["sha256"]
+                and v["other_wheel"].startswith("refused: ")
                 and v["modified_file"].startswith("refused: ") and v["modified_head"] is None
                 and (r["editable"] is None or "editable install" in r["editable"]))
 

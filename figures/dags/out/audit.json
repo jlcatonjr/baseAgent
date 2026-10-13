@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "2ab126af38e823d1a94131f2bb4d3ef42eab3a66fb55d8f49495786f4e504d3b",
+   "dot_sha256": "f6dcc510a4849259c155acada824219689547def220987d8b69e42fe75e6471b",
    "edges": 44,
    "errors": [],
    "level": "architecture",
@@ -25,11 +25,15 @@
      "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
      "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
      "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+     "Projects/AgenticCapital/experiment1/sim/check_controls02_equivalence.py",
      "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+     "Projects/AgenticCapital/experiment1/sim/diagnostics02.py",
      "Projects/AgenticCapital/experiment1/sim/make_golden.py",
      "Projects/AgenticCapital/experiment1/sim/prompts.py",
      "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "Projects/AgenticCapital/experiment1/sim/run_controls02.py",
      "Projects/AgenticCapital/experiment1/sim/screen.py",
+     "Projects/AgenticCapital/experiment1/sim/screen02.py",
      "augment/__init__.py",
      "augment/ask_line.py",
      "augment/backends/__init__.py",
@@ -150,13 +154,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "96d2f27eee163a540e842d8b0b5e4c0b6e89682c21d0aa9f5ed4f95ce22752ad",
+    "inputs_sha256": "4699493dafa50449cffe9f16c6c9fd9d241b7801d645dcbf1a01c1c6929d7d80",
     "kind": "extracted"
    },
-   "sha256": "9a28d1c97f379b9f1294b0902e7cb7c875956c66ee091a87f8be412d24ec68b0",
+   "sha256": "64363f2f1fc38adb0d65c56f66cf6df72c18085f5159b5e03eaf045c4af8527d",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "78b0b481552ba7dd857858d5c4fd2db4fa1cd9a585b5fe9e256d33087f50bf59",
+   "svg_sha256": "e42ef16bb6a72517602bb1e589211229806e70469276210a6fc13f14aa4b753a",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -265,7 +269,7 @@
   "A5-extension-points": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "e5786b275a7b118f390145ce16773826b1e09b818291dcbe7a9c4e559eb77f75",
+   "dot_sha256": "9d0483eaa6ad48e843250002bb2c8f9cd67eead7c7184fee73f3507261bb78c3",
    "edges": 44,
    "errors": [],
    "level": "architecture",
@@ -287,11 +291,15 @@
      "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
      "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
      "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+     "Projects/AgenticCapital/experiment1/sim/check_controls02_equivalence.py",
      "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+     "Projects/AgenticCapital/experiment1/sim/diagnostics02.py",
      "Projects/AgenticCapital/experiment1/sim/make_golden.py",
      "Projects/AgenticCapital/experiment1/sim/prompts.py",
      "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+     "Projects/AgenticCapital/experiment1/sim/run_controls02.py",
      "Projects/AgenticCapital/experiment1/sim/screen.py",
+     "Projects/AgenticCapital/experiment1/sim/screen02.py",
      "augment/__init__.py",
      "augment/ask_line.py",
      "augment/backends/__init__.py",
@@ -412,13 +420,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "beeeb96c6ad1e63462862b6aa7d2791ae9d83db44507f7defc79e3d853f57a1e",
+    "inputs_sha256": "0b7fd3573c227707400182eae3ab9e1576c6990fd74e8d43377864bbb6bd0125",
     "kind": "extracted"
    },
-   "sha256": "0bcf505040542c703be3e3262e6d44e68d8b097ec01e9e299ad4b79d2ec64557",
+   "sha256": "61a4235a8f2dc1a5f321c4c0e6da8bde2d9521451f9d5dbe9fe354db633e0877",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
-   "svg_sha256": "322db605b12105106b5c1fe38a13a755ef434b9f025e77b0e8b6bed4a1f488ad",
+   "svg_sha256": "0d233f99ea1486dcc9f45cfbf59901f312bc23ac984a4811637f99129050ad05",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
    "warnings": [
     "49 nodes exceeds the size budget of 45; consider splitting by level"
@@ -520,7 +528,7 @@
     "inputs_sha256": "db72b18f3fee2c6f5c8dde1fa4f26819c46d94fd61d69bfe6fbf09f1316b58f4",
     "kind": "extracted"
    },
-   "sha256": "17d8d389299a461d730f894ca1f42b941441f6e661cd298b5ee6556fc5d5b8ac",
+   "sha256": "160e2b2fe81b1065fef34c59aa6d80f27587370c3859360264ef3dec87b04213",
    "source": "figures/dags/out/extracted/M-AX-calls.json",
    "status": "ok",
    "svg_sha256": "999673aecb6a35f6c389a4158d9bad91dbdb3673686738b81d1cf4d3800c2f12",
@@ -592,7 +600,7 @@
     "inputs_sha256": "0386b9a14460d0e09fcd4cf58b9acd07f667cdaaaf78e2408560420b0e68357c",
     "kind": "extracted"
    },
-   "sha256": "401c07fad02997629ecdf85a2409b4dc7b4ef97f06461818d22b3fbf763eb7a6",
+   "sha256": "d3b39f83b99da54e270d17aab409ffb82e55c27db4fa3aa58a46b68a9890f9c4",
    "source": "figures/dags/out/extracted/M-CDA-calls.json",
    "status": "ok",
    "svg_sha256": "9bf793a306f9cb669bc001a96bfefd08b5d23859d997c0634ff5850ec81960f9",
@@ -692,7 +700,7 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "deecfb2d8a78dc8e5e2fe0866b0ca9d4058e3b35a4fc6796f0c58dd7fc187d53",
+   "sha256": "c14d38bf14de3b27704989d71729dc07bf54534281f9894a03caa00941b03926",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
    "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
@@ -797,7 +805,7 @@
     "inputs_sha256": "758bec857981cee2194f39c19864c6f7fc373404d804e03572a3d2c24ce921af",
     "kind": "extracted"
    },
-   "sha256": "ee51b585e88936f110d98ad705bfc98b87242550c47deac3b82a82c28dea0a66",
+   "sha256": "72bf7314731b08e6cb24ecf1390e55d61ecd8b9b01ff3430d8ac303cf6ac8257",
    "source": "figures/dags/out/extracted/M-SCH-calls.json",
    "status": "ok",
    "svg_sha256": "09265e76c417a08e59a4e49c33c07c4c92f3559cfa766c9154685572a3a1da7c",
@@ -866,7 +874,7 @@
     "inputs_sha256": "eaa7568becd9002dc5defcacb30da773e7d97de74794e676dedfc31ba9e2bf46",
     "kind": "extracted"
    },
-   "sha256": "5f6a7dff1623991b0a47d6f7f24f03fcc6cea266f770a008a073abe3af1fcaf8",
+   "sha256": "d70c8b55d3c00f4569c10e88eb59a51f251fe7f5061b7906a511f28ad645d01f",
    "source": "figures/dags/out/extracted/M-SUG-calls.json",
    "status": "ok",
    "svg_sha256": "2b9ab858f4961827364ea30ec08e358fbf51fbe422b0b4fa26634a18dab926bf",
@@ -924,7 +932,7 @@
     "inputs_sha256": "71bd965012ac3556200218c96a7408fc0cbdd68d4fe17df50bcf4a46fcc773e6",
     "kind": "extracted"
    },
-   "sha256": "199a5ff2afb6fc1025db10962e51d35e530addcd7b349387474db27a8bce532d",
+   "sha256": "618b60ef06ddbaa824d78d086d11f0ce2818950951f4909dd47b696d948c41b8",
    "source": "figures/dags/out/extracted/M-ZI-calls.json",
    "status": "ok",
    "svg_sha256": "32106b1ec782844b1d58901adae848a3ae6e4cfe1223dfa18f3d4ff6884d71c0",

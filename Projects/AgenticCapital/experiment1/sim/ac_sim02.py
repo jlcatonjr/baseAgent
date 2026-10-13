@@ -50,7 +50,18 @@ when all of those files, this driver, the prompts and the configuration are unmo
 an installed, non-editable baseAgent 0.2 pinned to a commit (EXP1_FRAMEWORK, below; docs/operator/install-0.2.md):
 the identity then has the same keys and values, and its head is the installed commit when every framework file
 matches the distribution's RECORD. A framework module found outside the repository or the installed distribution is
-refused. Paid runs on this driver are refused until T5-1 (DECLARED_COMMIT).
+refused.
+
+T5-1 (draft for Kevin's and John's approval, D26). The configuration is `config/experiment1_v15.json` unless
+EXP1_CONFIG names another version in config/ (the draft `experiment1_v16.json` pins baseAgent 0.2.0). DECLARED_COMMIT
+and DECLARED_WHEEL_SHA256 are read from the configuration's `harness` block (v16: the 0.2.0 commit and its wheel's
+SHA-256); v15 declares neither, so paid runs on v15 stay refused. Paid work goes through
+`identity.require_paid_v02`: the installed wheel verified against both declarations (direct_url.json
+archive_info.hashes.sha256 included), the identity recomputed, and the approval artifact the configuration names
+(plan/T5-1-APPROVED.json: the approvers, the date, this configuration's SHA-256 and the identity's hash), which no
+agent creates. The science modules beside this driver (SIM_MODULES: run_controls02, screen02, diagnostics02) are in the
+identity's science part, as ac_sim.py's are in 0.1's; the production layer loads them by their 0.1 names
+(SCIENCE_MODULES).
 """
 import gzip
 import hashlib
@@ -63,7 +74,11 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                                        # experiment1/
-CONFIG_PATH = os.path.join(ROOT, 'config', 'experiment1_v15.json')
+CONFIG_NAME = os.environ.get('EXP1_CONFIG') or 'experiment1_v15.json'   # T5-1: experiment1_v16.json (the 0.2.0 pin)
+if os.path.basename(CONFIG_NAME) != CONFIG_NAME or not CONFIG_NAME.startswith('experiment1_v') \
+        or not CONFIG_NAME.endswith('.json'):
+    raise RuntimeError(f'EXP1_CONFIG must name a configuration file in config/ (experiment1_vNN.json), not {CONFIG_NAME!r}')
+CONFIG_PATH = os.path.join(ROOT, 'config', CONFIG_NAME)
 with open(CONFIG_PATH) as _f:
     CFG = json.load(_f)
 PROMPTS_PATH = os.path.realpath(os.path.join(HERE, 'prompts.py'))           # Kevin's renderer (loaded by hash)
@@ -91,7 +106,14 @@ import baseagent.production as PRODUCTION                                    # n
 from baseagent.production import identity as ID, decider as DC              # noqa: E402
 
 GRID = CFG['price_grid']
-DECLARED_COMMIT = None   # the 0.2.0 release SHA; T5-1 writes it into a new configuration version (until then: recorded)
+# T5-1: the framework pin, from the configuration (never written here). v15 has no wheel: nothing is declared, the HEAD
+# is recorded only, and paid runs are refused.
+_PIN = CFG['harness'] if isinstance(CFG['harness'].get('wheel'), dict) else {}
+DECLARED_COMMIT = _PIN.get('commit')                       # the 0.2.0 release SHA (v16)
+DECLARED_WHEEL_SHA256 = (_PIN.get('wheel') or {}).get('sha256')   # the hash-pinned wheel's SHA-256 (v16)
+SIM_MODULES = ('screen02.py', 'diagnostics02.py', 'run_controls02.py')   # the science modules beside this driver
+SCIENCE_MODULES = {'screen': 'screen02', 'diagnostics': 'diagnostics02'}  # production.science_module: 0.1 name -> 0.2
+PR = XP.renderer(PROMPTS_PATH)                             # Kevin's renderer, checked against its recorded hash
 
 
 def _sha_file(path):
@@ -100,9 +122,10 @@ def _sha_file(path):
 
 
 def science_identity():
-    """The science part of the 0.2 identity: this driver, the prompts the renderer loads, the configuration."""
+    """The science part of the 0.2 identity: this driver, the prompts the renderer loads, the configuration and (T5-1,
+    as ac_sim.py's sim_modules) the science modules beside this driver."""
     return {'driver': _sha_file(os.path.abspath(__file__)), 'prompts': _sha_file(XP.renderer(PROMPTS_PATH).__file__),
-            'config': _sha_file(CONFIG_PATH)}
+            'config': _sha_file(CONFIG_PATH), 'sim_modules': {m: _sha_file(os.path.join(HERE, m)) for m in SIM_MODULES}}
 
 
 # The production entry points that drive this driver's runs (resumption and finalization, the paid coordinator, the
@@ -115,8 +138,12 @@ def compose_identity():
     root = installed.root if installed else FRAMEWORK_CHECKOUT
     return ID.compose_v02(science_identity(), root, start_files=(os.path.abspath(__file__),),
                           roots=PRODUCTION_ENTRY_POINTS, data_files=ID.v02_data_files(root),
-                          science_files=(os.path.abspath(__file__), XP.renderer(PROMPTS_PATH).__file__, CONFIG_PATH),
-                          declared_commit=DECLARED_COMMIT, version=baseagent.__version__, installed=installed)
+                          science_files=(os.path.abspath(__file__), XP.renderer(PROMPTS_PATH).__file__, CONFIG_PATH)
+                          + tuple(os.path.join(HERE, m) for m in SIM_MODULES),
+                          # the declared commit is enforced at composition on an installed framework; a checkout's HEAD
+                          # is recorded and checked by require_paid_v02 (which refuses a checkout once a wheel is declared)
+                          declared_commit=DECLARED_COMMIT if installed is not None else None,
+                          version=baseagent.__version__, installed=installed)
 
 
 CODE_ID = compose_identity()
@@ -125,13 +152,10 @@ RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}
 
 
 def require_verified_harness():
-    """Paid 0.2 work. Refused until T5-1: the paid path (llm_runner) still calls the 0.1 check, and no 0.2.0 commit is
-    declared. After T5-1: the checkout (or the installed distribution, T3-2) verified as DECLARED_COMMIT and every file
-    of the identity unchanged."""
-    if DECLARED_COMMIT is None:
-        raise RuntimeError('paid runs on the 0.2 driver (ac_sim02) are refused until T5-1 wires '
-                           'identity.require_verified_v02 into the paid path and sets DECLARED_COMMIT')
-    ID.require_verified_v02(CODE_ID, compose_identity)
+    """Paid 0.2 work and the final comparator block (T5-1): `identity.require_paid_v02`, the same check the paid path
+    (llm_runner) makes for this driver: the configuration's declared commit and wheel, the installed wheel verified
+    against both, every file of the identity unchanged, and the approval artifact. Returns the approval record."""
+    return ID.require_paid_v02(sys.modules[__name__])
 
 
 class ReplayMismatch(Exception):
@@ -727,6 +751,38 @@ class Run:
 
 def run_one(world, arm, Q, seed, **kw):
     return Run(world, arm, Q, seed, **kw).run()
+
+
+# ------------------------------------------------------------------------------------------------ recorded prompts
+# Copied unchanged from ac_sim.py (T5-1: the reliability screen and the reversed-menu diagnostic render prompts for
+# recorded opportunities); PR is the same prompts.py, loaded by hash. tests/test_t51_prep.py checks they are its code.
+def legal_range(a, w, unconstrained):
+    if unconstrained:
+        return w['c_min'], w['v_max']
+    return (w['c_min'], a.valuation) if a.role == 'buyer' else (a.valuation, w['v_max'])
+
+
+def state_prompt(start, opp, descending=False, tier=None, unconstrained=None, cap='same'):
+    """Render the prompt a recorded opportunity would get: as recorded, or with the menu descending (the reversed
+    menu diagnostic), or under another tier, menu or cap (the reliability screen). Returns (text, options)."""
+    w = CFG['worlds'][start['world']]
+    arm = start['arm']
+    tier = tier or arm.get('tier') or 'B'
+    unc = arm['unconstrained'] if unconstrained is None else unconstrained
+    Q = start['Q'] if cap == 'same' else cap
+    nb = len(w['values']); aid = opp['a']
+    role, value = ('buyer', w['values'][aid]) if aid < nb else ('seller', w['costs'][aid - nb])
+
+    class _A:
+        pass
+    a = _A(); a.role = role; a.valuation = value
+    lo, hi = legal_range(a, w, unc)
+    mn = grid_menu(lo, hi, start['grid_step'])
+    bbp, bbo, bap, bao = opp['bk']
+    book = {'bid': None if bbp is None else (bbp, bbo == aid), 'ask': None if bap is None else (bap, bao == aid)}
+    return PR.render(tier, role, value, mn, book if tier == 'B' else None, unconstrained=unc, cap=Q,
+                     trades_so_far=opp['n'], turns=CFG['quote_turns_per_period'],
+                     quiescence=CFG['quiescence_ticks'], descending=descending)
 
 
 # ------------------------------------------------------------------------------------------------ replay, resume

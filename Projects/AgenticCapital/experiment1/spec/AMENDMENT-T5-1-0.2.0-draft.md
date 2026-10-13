@@ -1,0 +1,238 @@
+# Experiment 1: amendment T5-1, the final runs on baseAgent 0.2.0 (DRAFT)
+
+*Draft, 2026-10-12. Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
+for James Caton (harness), under integration-plan item T5-1 and decisions D21 and D26. Nothing in it has been executed:
+no paid call, no freeze, no approval artifact. It amends Part A (content, draft v3.5) and Parts B to D (procedure, cost
+and time, draft v0.14). The procedure and the decision rules do not change; the code that runs them does.*
+
+## 1. What changes
+
+| | v0.1 (in force) | T5-1 (proposed) |
+|---|---|---|
+| Framework pin | `harness-a12-v5`, commit `281a8def88e91143d6722989c0718cadc51548ed`, a nested checkout (`experiment1/baseAgent`) | baseAgent `v0.2.0`, commit `a7815c5e5cab65c294b1aa6df76590128f8f5266`, installed as the hash-pinned wheel `baseagent-0.2.0-py3-none-any.whl`, SHA-256 `b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c` (offline build from `git archive`, `SOURCE_DATE_EPOCH`, setuptools 75.1.0; `docs/operator/install-0.2.md`) |
+| Driver | `sim/ac_sim.py` on `models/zi_traders.py`, with four workarounds | `sim/ac_sim02.py` on `baseagent.markets.cda` (T3-1), with none of them |
+| Science scripts | `sim/run_controls.py`, `sim/screen.py`, `sim/diagnostics.py` | `sim/run_controls02.py`, `sim/screen02.py`, `sim/diagnostics02.py`: the same functions, statement for statement (Section 3.1) |
+| Configuration | `config/experiment1_v15.json` | `config/experiment1_v16.json` (Section 2) |
+| Code identity | `ac_sim.CODE_ID` (0.1 schema: science, production and harness parts) | `ac_sim02.CODE_ID`, schema `exp1-code-identity/0.2`: the driver, the prompts, the configuration and the three science scripts (`sim_modules`); the framework version; every framework module in the static import closure, plus the uniformity manifest, its policy pin and the endpoint snapshots, by SHA-256; `harness_head`, the installed commit |
+| Model access | client custody (`MediatedClient`) | endowment custody (T2-5): each LLM trader holds its own `ModelAccess` |
+| Paid-path check | `identity.require_verified_harness` | `identity.require_paid_v02` (Section 4), reached from `llm_runner.require_verified` |
+| Analysis identity | frozen (`plan/ANALYSIS_FROZEN.json`, 2026-10-06 UTC, `analysis_code` `cdb6d399...`) | re-frozen with the v16 configuration (Section 5); the procedure, `analysis.py` and `config/analysis_v6.json` are unchanged |
+
+What does not change: every world, arm, cell, seed block, model profile, the roster, the screen's design and pass rule,
+the prompts (`prompts.py`, SHA-256 `ead2fbb53a499a52f0ac191602ced90e5ebecddf972f698ad3432b1201c14dcf`, checked by the
+0.2 renderer), the decision rules (`config/analysis_v6.json`), the allocations and the call caps. The 0.1 record
+(pilot, screens, control runs) stays attached to v0.1.0 and is never relabelled (D21).
+
+## 2. The configuration: v15 to v16
+
+`config/experiment1_v16.json` (SHA-256 `153a649ade3f3caa727ba5278a05500598c2e60cc1178832c2c59ac696e0ed0b`; v15 is
+`28bc569ea3e8353d7a4480aad92668fa32c9a1ca29c9ebbea2299853b43d21f2`) has the same keys in the same order as v15.
+Exactly two values differ (checked by `tests/test_t51_prep.py::test_v16_differs_from_v15_only_in_the_framework_pin`):
+
+* `version`: the v16 line, marked DRAFT.
+* `harness`: the framework pin. `repo`, `tag` (`v0.2.0`), `commit`, `framework_version` (`0.2.0`), `install`
+  (`installed`), `wheel` (`file`, `sha256`, `build`, `check`), `model`, `model_access`, and `approval` (`path`
+  `plan/T5-1-APPROVED.json`, `item` `T5-1`, `required_approvers` Kevin Vallier, John Schuler, James Caton, `binds`).
+
+The driver reads the configuration named by `EXP1_CONFIG` (default `experiment1_v15.json`, so nothing moves until the
+switch). `DECLARED_COMMIT` and `DECLARED_WHEEL_SHA256` come from `harness.commit` and `harness.wheel.sha256`; neither is
+written in code. On v15 both are `None` and the paid path refuses.
+
+## 3. Evidence
+
+### 3.1 The 0.2 science scripts are the 0.1 code
+
+* `screen02.py` and `diagnostics02.py`: every top-level function and class, and every module-level assignment, is the
+  0.1 file's, compared as Python syntax trees. Only two imports differ: `ac_sim02` for `ac_sim`, and
+  `baseagent.production` for `experiments.agenticcapital_production`. The installed wheel carries no `experiments`
+  package.
+* `ac_sim02.state_prompt` and `legal_range`, which the screen and the diagnostic call, are `ac_sim.py`'s, syntax tree
+  for syntax tree. For every opportunity of scripted LLM-A, LLM-B and LLM-B-U runs, in both menu orders,
+  `state_prompt` gives the same prompt, by hash, as the 0.2 driver's own LLM trader rendered from its views.
+* `run_controls02.py`: every function of `run_controls.py` is unchanged. Four things differ, all naming and
+  provenance:
+  * outputs are named after the configuration's version (`controls_v16*`, `events_v16/`);
+  * no output is ever overwritten, in either mode, so a 0.2 run cannot replace `controls_v15*`;
+  * the log goes to the output directory;
+  * `--final` requires `require_paid_v02`.
+* The production layer loads the 0.2 editions by their 0.1 names. `science_module('screen')` gives `screen02` when
+  the 0.2 driver is bound, through `SCIENCE_MODULES`.
+
+### 3.2 run_controls02 against the 0.1 record (development mode, a seed subset)
+
+`EXP1_CONFIG=experiment1_v16.json python3 sim/check_controls02_equivalence.py --out <scratch> --seeds 10`. This runs
+`run_controls02.py` in a scratch directory, with nothing written under `results/`: the full ZIP tuning, then every
+control cell on evaluation seeds 100001 to 100010. It then compares the result with `results/controls_v15_runs.jsonl.gz`
+and `results/events_v15/`, the only inputs D9 allows here.
+
+| Check | Python 3.11.15 | Python 3.12.7 |
+|---|---|---|
+| Tuning winner equals the configured `zip_tuned` (candidate 44; stage 2: published 0.81791, winner 0.86092) | yes | yes |
+| Run rows (44 cells x 10 seeds) | 440 / 440 equal | 440 present; 123 differ in the last bits of a float measure |
+| Trace hashes, with the start event carrying the recorded 0.1 identity | 440 / 440 equal | 440 / 440 equal |
+| Saved streams (first 3 seeds per cell), event by event, `start.code` aside | 132 / 132 equal | 132 / 132 equal |
+| Replay, record-vs-evaluation, fresh-process rerun (run_controls02's own step 3) | 0 / 0 / 0 mismatches | 0 / 0 / 0 mismatches |
+| Cell summaries (`summarize_runs` over the 0.1 rows of the same seeds) | 44 / 44 equal | 8 / 44 equal |
+
+**Finding: the interpreter version.** The events, decisions, trades and trace hashes are the same under every
+interpreter tested. Three run-level float measures (`take_null`, `rms_err`, `rmsd_band`) differ under Python 3.12 or
+later in the last bits: at most 4.0e-16 relative.
+
+The cause is a change in Python 3.12: built-in `sum()` over floats became compensated (Neumaier) summation. The 0.1
+record's measures are reproduced bit for bit by 3.9.6 and 3.11.15, and not by 3.12.7, 3.13.12 or 3.14.6. The record's
+own interpreter is in `controls_v15.json`'s `runtime` field, which D9's allowlist kept out of this check.
+
+The difference is immaterial to every decision rule, but bitwise reproduction needs the same interpreter. **Decision
+for Kevin and John (T5-1-a):** pin the final runs' interpreter. The options are 3.11.x, to reproduce the 0.1 control
+measures bit for bit, or a later one, with this last-bit difference stated. The interpreter is recorded in every run
+(`RUNTIME`), but nothing pins it today.
+
+### 3.3 The driver and the framework (T3-1, T2, T3-2; recorded evidence in `experiments/harness/evidence/`)
+
+* Replay oracle, `t31_driver_acceptance_2026-10-12.json`: all 44,000 control runs and all 132 saved streams of v15,
+  replayed through `ac_sim02`, 0 mismatches. The trace hashes are taken under the recorded 0.1 identity.
+* Journal equivalence, the same file's `scripted` section. For LLM-A, LLM-B and LLM-B-U, scripted journals were made
+  by `ac_sim.py` at v0.1.0 in client custody and by `ac_sim02` in endowment custody. Five scenarios were run: a full
+  run, a stop and resume, an exhausted budget, a capped run with a descending menu, and trading. The journals are
+  equal record for record, apart from `wall`, `latency_ms` and the start event's identity. The prompts are
+  byte-identical.
+* The market against the record, `cda_v15_conformance_2026-10-12.json`: `baseagent.markets.cda` reproduces all 44,000
+  runs, 0 mismatches.
+* The installed identity, `t32_installed_identity_2026-10-12.json`: an installed wheel has the identity of a
+  checkout at the same commit. Editable installs, wrong wheel hashes and modified files are refused.
+* The 0.2.0 wheel, rebuilt from `a7815c5` offline by the documented procedure (setuptools 75.1.0, Python 3.12.7):
+  SHA-256 `b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c`, equal to the declared hash.
+
+Cross-port integration at this point covers control runs and scripted fixtures only. LLM-arm records join the checks
+after release (D9, D23).
+
+## 4. The gate: paid runs refuse until this amendment is approved
+
+Every paid entry point goes through `llm_runner.require_verified`: `run_task`, the collection entry points'
+`_authorize`, and the screens. So does `run_controls02.py --final`. With the 0.2 driver bound, every one of them
+reaches `identity.require_paid_v02`, which refuses unless all of the following hold:
+
+1. The configuration file still has the SHA-256 in the identity. It declares `harness.commit` (a full SHA),
+   `harness.wheel.sha256` and `harness.approval`. v15 declares none of them, so it is refused.
+2. **The approval artifact.** It is at `harness.approval.path` (`plan/T5-1-APPROVED.json`), inside the experiment's
+   folder, and is a JSON object with these fields:
+   * `item`: `"T5-1"`.
+   * `config_sha256`: the configuration's SHA-256.
+   * `framework_commit` and `wheel_sha256`: equal to the declarations.
+   * `simulation_code`: the SHA-256 of the canonical JSON of the 0.2 identity, the `code_sha` that runs and plans
+     carry.
+   * `approvers`: a list holding every `required_approvers` name, each with an ISO `date`.
+   * `date`: an ISO date.
+
+   The artifact must also be committed: tracked and unmodified in the experiment's checkout, with the configuration.
+   No agent creates it.
+3. **The framework.** It is the installed wheel, and a checkout is refused. Its commit, from the stamp or
+   `direct_url.json`, is the declared one. Its `direct_url.json` `archive_info.hashes.sha256` (the hash pip checked
+   under `--require-hashes`) is the declared wheel hash (`check_wheel_hash`, @security T3-2 condition 1). Every file of
+   the identity matches RECORD and is unchanged since load (`require_verified_v02`, recomputed).
+
+`tests/test_t51_prep.py` covers the gate:
+* refusal on v15;
+* refusal on v16 with no artifact, at `run_task` too;
+* acceptance with a matching, committed artifact in a temporary checkout, with a stand-in installed wheel;
+* refusal for each of eight mismatches;
+* refusal of an uncommitted or malformed artifact, a wrong wheel hash, another installed commit, a checkout, a changed
+  identity, a changed configuration, and an approval path outside the folder.
+
+A mutation check removed each of the four main checks in turn, and the tests caught each one.
+
+## 5. Open items the approvers must settle before execution
+
+1. **The pinned release must contain this wiring (blocker).** The T5-1 wiring is code inside the framework:
+   * `require_paid_v02` and the extended `require_verified_v02` in `identity.py`;
+   * `llm_runner.require_verified`;
+   * `science_module`'s mapping.
+
+   The v0.2.0 wheel (`a7815c5`) predates all of it. Its `llm_runner` still calls the 0.1 check, which refuses because
+   no 0.1 identity is composed. Its `science_module('screen')` would load `screen.py`, which imports the 0.1 driver
+   and fails.
+
+   So paid runs on the v0.2.0 wheel refuse. That is fail-closed, but it is not executable. Before approval, the
+   `harness` block of v16 must name a release that contains this branch (for example `v0.2.1`): its commit and its
+   wheel's SHA-256, built and recorded as in `docs/operator/release-0.2.0.md` step 4. Only those two fields change.
+2. **The analysis files are Kevin's, and three of their lines still bind 0.1.** In `analysis/analyze.py`:
+   * `CONFIG` names `experiment1_v15.json`;
+   * the service and plans modules are imported from the nested `experiment1/baseAgent` checkout through
+     `experiments.agenticcapital_production`, which the installed wheel does not carry;
+   * `UNIFORMITY_MANIFEST` points into that nested checkout.
+
+   In `analysis/planner.py`, `CFG` names `experiment1_v15.json`. Proposed edit, not applied:
+   `CONFIG = ... 'experiment1_v16.json'`; `from baseagent.production import service as SV, plans as PLANS`;
+   `UNIFORMITY_MANIFEST = baseagent.production.conformance.MANIFEST`; and the planner's `CFG` from v16. This changes
+   `analysis_code`, which is re-frozen anyway (Section 6, step 5). The decision procedure (`analysis.py`,
+   `analysis_v6.json`) is untouched.
+3. **Screens, pilots and plans do not carry over (Part C, cost; Part D, time).** As the production layer stands, a
+   passed screen counts only under the current `code_sha` (`screen_passed`). A plan is approved only if its
+   `simulation_code` is the current one, and its pilot validates against it (`approve_plan`,
+   `planner.validate_pilot`).
+
+   Under the 0.2 identity, every model therefore needs a new cohort, new screens at both temperatures, a new pilot,
+   and a newly approved plan before its confirmatory runs. That is paid work Part C has not costed. The alternative
+   is an explicit carry-over rule for the 0.1 screens and pilots, which would be a further amendment and a
+   production-layer change. Decision T5-1-b.
+4. **The interpreter version** (Section 3.2). Decision T5-1-a.
+5. **The run-level spend cap and termination condition (PLAN T5-1).** The coordinator's existing controls apply: the
+   call ceiling, the dollar allocation, `max_calls_per_run`, and the halts. Endowment custody adds a per-trader budget
+   (`decider.endowment_custody(budget=...)`, or an opt-out with a reason). Jim and Kevin choose which. Decision
+   T5-1-c.
+6. **`screen.states_from`** stays `results/events_v11` (unchanged from v15), so the screen panel is the same 240
+   prompts. Confirm.
+
+## 6. Approval and execution steps
+
+Nothing below has been run. Keys stay in the operator's process, and no agent reads `.env`.
+
+1. **Kevin and John:** review this amendment, the v16 diff (Section 2), the evidence (Section 3) and the gate
+   (Section 4). Decide T5-1-a, T5-1-b, T5-1-c and item 6.
+2. **Jim:** merge this branch after `@security`'s verdict, logged in `references/security-decisions.log.csv`. Cut the
+   release that contains it (open item 1), following `docs/operator/release-0.2.0.md`: name the commit, CI green,
+   build the wheel offline, record its SHA-256 and the setuptools version, tag, verify. Then put that commit and hash
+   in v16's `harness` block and drop "DRAFT" from its `version` line.
+3. **Kevin:** apply the analysis edit (open item 2) to `analysis/analyze.py` and `analysis/planner.py`. Switch the
+   default configuration, so that `EXP1_CONFIG` is no longer needed, as at earlier re-pins:
+   `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'`.
+4. **Jim, operator machine:** install the wheel (`docs/operator/install-0.2.md`, steps 3 and 4) into `.venv-exp1`
+   with the decided interpreter, then confirm the identity:
+
+   ```bash
+   EXP1_FRAMEWORK=installed EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I -c "
+   import sys, hashlib; sys.path.insert(0, 'Projects/AgenticCapital/experiment1/sim')
+   import ac_sim02 as S
+   print(S.FRAMEWORK_SOURCE, S.CODE_ID['harness_head'])                        # installed <the declared commit>
+   print('simulation_code', hashlib.sha256(S.canon(S.CODE_ID).encode()).hexdigest())
+   print('config_sha256', hashlib.sha256(open(S.CONFIG_PATH, 'rb').read()).hexdigest())"
+   ```
+
+   Run the replay oracle on the release commit (it exports the committed tree; PLAN T5-1 "done when"):
+   `python3 experiments/harness/t31_driver_acceptance.py oracle --all`. Then run the development control block into
+   `results/`:
+   `EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I Projects/AgenticCapital/experiment1/sim/run_controls02.py`.
+   Its regression step compares every cell mean with `controls_v15.json`. The largest difference is expected to be 0
+   under the 0.1 interpreter, and at most last-bit under 3.12 or later.
+5. **Re-freeze the analysis.** First, Kevin, John and Jim approve Parts A to D with this amendment. The freeze marker
+   is "never overwritten" (`os.link`), so the operator moves the 0.1 marker into the record first:
+   `git mv Projects/AgenticCapital/experiment1/plan/ANALYSIS_FROZEN.json Projects/AgenticCapital/experiment1/plan/archive/ANALYSIS_FROZEN_v15.json`.
+   Then:
+   `EXP1_FRAMEWORK=installed .venv-exp1/bin/python -I Projects/AgenticCapital/experiment1/analysis/freeze_analysis.py`.
+   Commit the new marker. The procedure is unchanged; only `analysis_code` changes, because the configuration and
+   the analysis imports changed.
+6. **The approval artifact.** Kevin, John and Jim each confirm the values printed in step 4. The operator then writes
+   and commits `Projects/AgenticCapital/experiment1/plan/T5-1-APPROVED.json`:
+
+   ```json
+   {"item": "T5-1", "config_sha256": "<step 4>", "framework_commit": "<harness.commit>",
+    "wheel_sha256": "<harness.wheel.sha256>", "simulation_code": "<step 4>", "date": "YYYY-MM-DD",
+    "approvers": [{"name": "Kevin Vallier", "date": "YYYY-MM-DD"}, {"name": "John Schuler", "date": "YYYY-MM-DD"},
+                  {"name": "James Caton", "date": "YYYY-MM-DD"}]}
+   ```
+
+   Then log `@security`'s verdict for execution.
+7. **Execution (paid), in the order of Part B.** Per model: a new cohort, screens, pilot, plan and `approve_plan`
+   (under decision T5-1-b). Then the confirmatory runs, and the final comparator block:
+   `EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I sim/run_controls02.py --final`, which writes to
+   `results/final/` and never overwrites.

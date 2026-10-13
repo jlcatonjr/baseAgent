@@ -139,10 +139,10 @@ def require_verified_harness():
     from the import-time cache: the science files, this package, the harness files and the snapshots."""
     if CODE_ID is None:
         # T3-1 (@security condition 3): no 0.1 identity was composed in this process, as when the 0.2 driver
-        # (sim/ac_sim02.py) is the bound simulation. Refused explicitly, never by accident.
-        raise RuntimeError('paid runs on the 0.2 driver (ac_sim02) are refused until T5-1 wires '
-                           'identity.require_verified_v02 into the paid path and sets the driver\'s DECLARED_COMMIT; '
-                           'no 0.1 code identity is composed in this process')
+        # (sim/ac_sim02.py) is the bound simulation. Refused explicitly, never by accident: since T5-1 the paid path
+        # reaches the 0.2 driver's check (require_paid_v02) through llm_runner.require_verified, never this one.
+        raise RuntimeError('no 0.1 code identity is composed in this process: the 0.1 check refuses; paid runs on the '
+                           '0.2 driver (ac_sim02) go through identity.require_paid_v02 (T5-1)')
     if not CODE_ID['harness_head']:
         raise RuntimeError('the harness checkout could not be verified as the declared commit '
                            f'{COMMIT}; paid runs and the final comparator block refuse to start')
@@ -360,16 +360,130 @@ def compose_v02(science, repo_root, start_files=(), roots=(), data_files=(), sci
                 framework_files={k: _sha_file(p) for k, p in files.items()}, harness_head=head)
 
 
-def require_verified_v02(code_id, recompute):
+def require_verified_v02(code_id, recompute, declared_commit=None, declared_wheel_sha256=None, installed=None):
     """Paid 0.2 work: the identity must name a verified checkout (harness_head), and recomputing it now (`recompute()`,
-    the driver's composition) must give the same identity: the science files, the framework files and the HEAD."""
+    the driver's composition) must give the same identity: the science files, the framework files and the HEAD.
+    T5-1 (@security, T3-2 condition 1): with `declared_commit` (a full SHA) the verified head must be that commit; with
+    `declared_wheel_sha256` the framework must be an installed distribution (`installed`, a V02Installed read now)
+    installed from that commit, whose direct_url.json archive_info.hashes.sha256 (the hash pip checked at install time)
+    is the declared one (check_wheel_hash); a checkout is then refused."""
     if not code_id.get('harness_head'):
         raise RuntimeError('the framework checkout could not be verified (not a git checkout, or files of the 0.2 '
                            'identity are modified or untracked); paid runs refuse to start')
+    if declared_wheel_sha256 is not None and declared_commit is None:
+        raise RuntimeError('a wheel SHA-256 is declared without its commit; paid runs refuse to start')
+    if declared_commit is not None:
+        if not _is_sha(declared_commit):
+            raise RuntimeError(f'the declared commit {declared_commit!r} is not a full 40-character SHA')
+        if code_id['harness_head'] != declared_commit:
+            raise RuntimeError(f'the verified framework {code_id["harness_head"][:12]} is not the declared commit '
+                               f'{declared_commit}; paid runs refuse to start')
+    if declared_wheel_sha256 is not None:
+        if installed is None:
+            raise RuntimeError('a wheel SHA-256 is declared: paid runs need the installed, hash-pinned wheel '
+                               '(EXP1_FRAMEWORK=installed, docs/operator/install-0.2.md); a checkout is refused')
+        check_wheel_hash(installed.direct_url, declared_wheel_sha256)
+        if installed.commit != declared_commit:
+            raise RuntimeError(f'the installed framework names commit {installed.commit}, not the declared '
+                               f'{declared_commit}')
     now = recompute()
     changed = sorted(k for k in set(now) | set(code_id) if now.get(k) != code_id.get(k))
     if changed:
         raise RuntimeError(f'files of the 0.2 execution identity changed since the driver was loaded: {changed}')
+
+
+# ------------------------------------------------------------------------------------------------ 0.2 paid gate (T5-1)
+# Paid work on the 0.2 driver needs, besides the verified identity, an approval artifact that Kevin, John and Jim sign
+# off (D26) and the operator commits: a JSON file at the path the configuration names (v16: plan/T5-1-APPROVED.json)
+# binding the configuration's SHA-256, the declared commit and wheel, and the hash of the 0.2 code identity
+# (`simulation_code`, sha256 of its canonical JSON: the value plans and runs carry as code_sha). No agent creates it.
+# Without it, or with any field that differs, paid runs refuse; the configuration's version alone never opens the path.
+APPROVAL_FIELDS = ('item', 'config_sha256', 'framework_commit', 'wheel_sha256', 'simulation_code')
+
+
+def _canon_sha(obj):
+    import json
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def _is_date(s):
+    import datetime
+    try:
+        return isinstance(s, str) and len(s) == 10 and datetime.date.fromisoformat(s) is not None
+    except ValueError:
+        return False
+
+
+def require_approval(path, *, item, config_path, required_approvers, declared_commit, declared_wheel_sha256,
+                     simulation_code):
+    """The approval artifact at `path`, checked: a JSON object whose APPROVAL_FIELDS equal the expected values (the
+    item, the SHA-256 of `config_path`, the declared commit and wheel SHA-256, `simulation_code`), whose `approvers`
+    list holds every name of `required_approvers` with an ISO date (YYYY-MM-DD) each, with its own ISO `date`, and
+    which is tracked and unmodified, with the configuration, in one git checkout (v02_head). Returns the record;
+    raises RuntimeError otherwise."""
+    import json
+    if not os.path.isfile(path):
+        raise RuntimeError(f'paid runs refuse: no approval artifact at {path} ({item}: Kevin\'s, John\'s and Jim\'s '
+                           'approval, committed by the operator; no agent creates it)')
+    try:
+        with open(path) as f:
+            rec = json.load(f)
+    except ValueError as e:
+        raise RuntimeError(f'paid runs refuse: the approval artifact {path} is not valid JSON ({e})') from None
+    if not isinstance(rec, dict):
+        raise RuntimeError(f'paid runs refuse: the approval artifact {path} is not a JSON object')
+    want = dict(item=item, config_sha256=_sha_file(config_path), framework_commit=declared_commit,
+                wheel_sha256=declared_wheel_sha256, simulation_code=simulation_code)
+    differ = [k for k in APPROVAL_FIELDS if rec.get(k) != want[k]]
+    if differ:
+        raise RuntimeError(f'paid runs refuse: the approval artifact {path} does not match ({", ".join(differ)})')
+    approvers = rec.get('approvers')
+    if not isinstance(approvers, list) or not all(isinstance(a, dict) and isinstance(a.get('name'), str)
+                                                  and _is_date(a.get('date')) for a in approvers):
+        raise RuntimeError(f'paid runs refuse: the approval artifact {path} needs approvers as a list of '
+                           '{"name", "date": "YYYY-MM-DD"}')
+    missing = sorted(set(required_approvers) - {a['name'] for a in approvers})
+    if not required_approvers or missing:
+        raise RuntimeError(f'paid runs refuse: the approval artifact {path} lacks {missing or "required approvers"}')
+    if not _is_date(rec.get('date')):
+        raise RuntimeError(f'paid runs refuse: the approval artifact {path} has no ISO date (YYYY-MM-DD)')
+    if not v02_head([os.path.realpath(path), os.path.realpath(config_path)]):
+        raise RuntimeError(f'paid runs refuse: the approval artifact {path} and the configuration must be tracked and '
+                           'unmodified in one git checkout (committed by the operator)')
+    return rec
+
+
+def require_paid_v02(science):
+    """T5-1: the paid path's check for the 0.2 driver (`science`, the bound module: CONFIG_PATH, CODE_ID,
+    compose_identity, FRAMEWORK_SOURCE). The declarations are read from the configuration file itself, whose SHA-256
+    must still be the identity's: `harness.commit`, `harness.wheel.sha256` and `harness.approval` (path relative to
+    the experiment's folder, item, required_approvers). A configuration without them (v15) is refused. Then the
+    approval artifact (require_approval) and the verified identity (require_verified_v02 with both declarations and the
+    installed distribution read now). Returns the approval record."""
+    import json
+    cfg_path, code_id = science.CONFIG_PATH, science.CODE_ID
+    if code_id.get('identity') != V02_SCHEMA:
+        raise RuntimeError('require_paid_v02 takes the 0.2 driver (its identity is not the 0.2 schema)')
+    if _sha_file(cfg_path) != code_id.get('config'):
+        raise RuntimeError('the configuration changed since the driver was loaded; paid runs refuse to start')
+    with open(cfg_path) as f:
+        h = json.load(f).get('harness') or {}
+    commit, wheel, ap = h.get('commit'), (h.get('wheel') or {}).get('sha256'), h.get('approval') or {}
+    if not (_is_sha(commit) and isinstance(wheel, str) and len(wheel) == 64 and isinstance(ap.get('path'), str)
+            and ap.get('required_approvers')):
+        raise RuntimeError('paid runs on the 0.2 driver (ac_sim02) are refused until T5-1: the configuration '
+                           f'({os.path.basename(cfg_path)}) declares no framework commit, wheel SHA-256 and approval')
+    root = os.path.dirname(os.path.dirname(os.path.realpath(cfg_path)))      # the experiment's folder (config/..)
+    path = os.path.realpath(os.path.join(root, ap['path']))
+    if not path.startswith(root + os.sep):
+        raise RuntimeError(f'the approval path {ap["path"]!r} is outside the experiment\'s folder')
+    rec = require_approval(path, item=ap.get('item', 'T5-1'), config_path=cfg_path,
+                           required_approvers=list(ap['required_approvers']), declared_commit=commit,
+                           declared_wheel_sha256=wheel, simulation_code=_canon_sha(code_id))
+    installed = v02_installed() if science.FRAMEWORK_SOURCE == 'installed' else None
+    require_verified_v02(code_id, science.compose_identity, declared_commit=commit, declared_wheel_sha256=wheel,
+                         installed=installed)
+    return rec
 
 
 # ------------------------------------------------------------------------------------------------ 0.2 installed (T3-2)
@@ -462,9 +576,8 @@ def v02_installed(name='baseagent'):
 def check_wheel_hash(direct_url, declared_wheel_sha256):
     """T5-1 (@security condition 1 of T3-2): the wheel's SHA-256 that pip checked at install time, from direct_url.json
     `archive_info.hashes.sha256` (PEP 610), must equal the declared one. Raises when it is absent (not a wheel install,
-    or a VCS or directory install) or differs.
-    TODO(T5-1): declare the wheel's SHA-256 beside DECLARED_COMMIT and call this from the paid path's verification
-    (require_verified_v02 with the installed framework). Until then paid runs on the 0.2 driver stay refused."""
+    or a VCS or directory install) or differs. Called by require_verified_v02 when a wheel SHA-256 is declared (T5-1:
+    the configuration's harness.wheel.sha256, read by require_paid_v02)."""
     got = (((direct_url or {}).get('archive_info') or {}).get('hashes') or {}).get('sha256')
     if not got or not declared_wheel_sha256 or got != declared_wheel_sha256:
         raise RuntimeError(f'the installed wheel\'s SHA-256 ({got}) is not the declared one ({declared_wheel_sha256})')

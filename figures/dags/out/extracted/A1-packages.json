@@ -204,7 +204,7 @@
   {
    "evidence": [
     {
-     "lines": "83",
+     "lines": "98",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -228,7 +228,7 @@
   {
    "evidence": [
     {
-     "lines": "86",
+     "lines": "101",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -245,7 +245,7 @@
     }
    ],
    "from": "experiment1.sim",
-   "label": "8",
+   "label": "10",
    "rel": "imports",
    "to": "baseagent.production"
   },
@@ -688,7 +688,7 @@
    ],
    "id": "experiment1.sim",
    "kind": "package",
-   "label": "Experiment 1 sim\n(7 modules)"
+   "label": "Experiment 1 sim\n(11 modules)"
   },
   {
    "cluster": "harness",
@@ -799,11 +799,15 @@
    "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
    "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+   "Projects/AgenticCapital/experiment1/sim/check_controls02_equivalence.py",
    "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+   "Projects/AgenticCapital/experiment1/sim/diagnostics02.py",
    "Projects/AgenticCapital/experiment1/sim/make_golden.py",
    "Projects/AgenticCapital/experiment1/sim/prompts.py",
    "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+   "Projects/AgenticCapital/experiment1/sim/run_controls02.py",
    "Projects/AgenticCapital/experiment1/sim/screen.py",
+   "Projects/AgenticCapital/experiment1/sim/screen02.py",
    "augment/__init__.py",
    "augment/ask_line.py",
    "augment/backends/__init__.py",
@@ -924,7 +928,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "96d2f27eee163a540e842d8b0b5e4c0b6e89682c21d0aa9f5ed4f95ce22752ad",
+  "inputs_sha256": "4699493dafa50449cffe9f16c6c9fd9d241b7801d645dcbf1a01c1c6929d7d80",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
