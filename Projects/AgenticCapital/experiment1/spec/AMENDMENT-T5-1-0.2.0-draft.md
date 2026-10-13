@@ -25,14 +25,19 @@ the prompts (`prompts.py`, SHA-256 `ead2fbb53a499a52f0ac191602ced90e5ebecddf972f
 
 ## 2. The configuration: v15 to v16
 
-`config/experiment1_v16.json` (SHA-256 `153a649ade3f3caa727ba5278a05500598c2e60cc1178832c2c59ac696e0ed0b`; v15 is
+`config/experiment1_v16.json` (SHA-256 `d9aab032379f7b631048dae5063b1a72ddc35f3bb8bb9f70fbfd754c37a6b48c`; v15 is
 `28bc569ea3e8353d7a4480aad92668fa32c9a1ca29c9ebbea2299853b43d21f2`) has the same keys in the same order as v15.
 Exactly two values differ (checked by `tests/test_t51_prep.py::test_v16_differs_from_v15_only_in_the_framework_pin`):
 
 * `version`: the v16 line, marked DRAFT.
 * `harness`: the framework pin. `repo`, `tag` (`v0.2.0`), `commit`, `framework_version` (`0.2.0`), `install`
-  (`installed`), `wheel` (`file`, `sha256`, `build`, `check`), `model`, `model_access`, and `approval` (`path`
-  `plan/T5-1-APPROVED.json`, `item` `T5-1`, `required_approvers` Kevin Vallier, John Schuler, James Caton, `binds`).
+  (`installed`), `wheel` (`file`, `sha256`, `build`, `check`), `model`, `model_access`, and `approval`:
+  * `path`: `plan/T5-1-APPROVED.json`;
+  * `item`: `T5-1`;
+  * `required_approvers`: Kevin Vallier, John Schuler, James Caton;
+  * `binds` and `provenance`;
+  * `signature_keys`: Jim's committed verify key `jim-operator-2026-10`
+    (`.github/agents/references/authorized-verify-keys/`), pinned by its SHA-256 `faed8158…`.
 
 The driver reads the configuration named by `EXP1_CONFIG` (default `experiment1_v15.json`, so nothing moves until the
 switch). `DECLARED_COMMIT` and `DECLARED_WHEEL_SHA256` come from `harness.commit` and `harness.wheel.sha256`; neither is
@@ -131,12 +136,33 @@ reaches `identity.require_paid_v02`, which refuses unless all of the following h
 
    The artifact must also be committed: tracked and unmodified in the experiment's checkout, with the configuration.
    No agent creates it.
-3. **The framework.** It is the installed wheel, and a checkout is refused. Its commit, from the stamp or
+
+   **Provenance (@security, T5-1 review).** Anyone can make a local commit, so a commit alone does not prove approval.
+   `identity.approval_provenance` therefore also requires one of two things:
+   * **origin/main.** The last commit that touched the artifact is an ancestor of `origin/main`
+     (`git merge-base --is-ancestor`), and the file is the same blob there.
+   * **Jim's signature.** The record carries an Ed25519 signature by Jim:
+     `signature` = `{"scheme": "ed25519", "key_id": "jim-operator-2026-10", "value": <base64>}`. It signs the canonical
+     JSON of the record without `signature` (`identity.approval_signed_bytes`: sorted keys, compact separators). It is
+     verified offline with `cryptography` against the committed verify key that v16 pins by SHA-256.
+
+   agentteams' own decision verifier is not importable in this environment, so the check uses the same key file
+   directly. Honest ceiling: `origin/main` is a local ref, refreshed by `git fetch`; anyone who can rewrite the local
+   repository can move it.
+3. **The client.** The production `client_for` factory runs the same check each time it builds a client, so a
+   production client handed straight to `screen02.run_screen` cannot skip the gate. Fixture factories, with a scripted
+   transport or snapshot, are not gated.
+4. **The framework.** It is the installed wheel, and a checkout is refused. Its commit, from the stamp or
    `direct_url.json`, is the declared one. Its `direct_url.json` `archive_info.hashes.sha256` (the hash pip checked
    under `--require-hashes`) is the declared wheel hash (`check_wheel_hash`, @security T3-2 condition 1). Every file of
    the identity matches RECORD and is unchanged since load (`require_verified_v02`, recomputed).
 
 `tests/test_t51_prep.py` covers the gate:
+* acceptance on origin/main, and acceptance with a local commit signed by the operator key;
+* refusal of a local-only commit, a foreign or post-signing-edited signature, an artifact changed after it reached
+  origin, and a last commit that is not on origin/main although the content is;
+* refusal when a production client is built without approval;
+* `run_controls02` refusing configuration v15;
 * refusal on v15;
 * refusal on v16 with no artifact, at `run_task` too;
 * acceptance with a matching, committed artifact in a temporary checkout, with a stand-in installed wheel;
@@ -160,7 +186,8 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    So paid runs on the v0.2.0 wheel refuse. That is fail-closed, but it is not executable. This was observed on
    2026-10-12, with the v0.2.0 wheel installed offline under `--require-hashes` and run with v16 and
    `EXP1_FRAMEWORK=installed`:
-   * the identity composes, with `harness_head` `a7815c5…` and `simulation_code` `d46efa63…`;
+   * the identity composes, with `harness_head` `a7815c5…` and `simulation_code` `d46efa63…` (v16 as of commit
+     a5d50d9; the value changes with every later v16 edit);
    * the driver's check fails, because the wheel's `identity` has no `require_paid_v02`;
    * the wheel's own paid path refuses (the 0.1 check: no 0.1 identity). Before approval, the
    `harness` block of v16 must name a release that contains this branch (for example `v0.2.1`): its commit and its
@@ -241,8 +268,28 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
                   {"name": "James Caton", "date": "YYYY-MM-DD"}]}
    ```
 
+   The artifact then needs its provenance. Either it reaches `origin/main` through the reviewed merge path, or Jim
+   signs it in his own shell, with his private key never in the repository or an agent's environment:
+
+   ```python
+   import base64, json, sys; sys.path.insert(0, '.')
+   from baseagent.production.identity import approval_signed_bytes
+   from cryptography.hazmat.primitives.serialization import load_pem_private_key
+   p = 'Projects/AgenticCapital/experiment1/plan/T5-1-APPROVED.json'; rec = json.load(open(p))
+   key = load_pem_private_key(open('<Jim private key>', 'rb').read(), password=None)
+   rec['signature'] = {'scheme': 'ed25519', 'key_id': 'jim-operator-2026-10',
+                       'value': base64.b64encode(key.sign(approval_signed_bytes(rec))).decode()}
+   json.dump(rec, open(p, 'w'))
+   ```
+
    Then log `@security`'s verdict for execution.
 7. **Execution (paid), in the order of Part B.** Per model: a new cohort, screens, pilot, plan and `approve_plan`
    (under decision T5-1-b). Then the confirmatory runs, and the final comparator block:
    `EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I sim/run_controls02.py --final`, which writes to
    `results/final/` and never overwrites.
+
+## 7. Deferred after T5-1
+
+* **Split `baseagent/production/identity.py`** (@code-hygiene). It now holds the 0.1 identity, the 0.2 identity, the
+  installed-distribution checks and the T5-1 gate. Splitting it would move code inside the identity's own import
+  closure, and so change `simulation_code`, so it is deferred until T5-1 has run. It then needs a release of its own.

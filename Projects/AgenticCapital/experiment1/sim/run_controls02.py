@@ -9,7 +9,9 @@ every function statement by statement). What differs, all of it naming and prove
   * the run log is written to the output directory in both modes (0.1 wrote it to the experiment's folder in
     development mode);
   * the final mode's precondition is ac_sim02.require_verified_harness (identity.require_paid_v02: the declared commit
-    and wheel, the approval artifact).
+    and wheel, the approval artifact);
+  * it refuses a configuration of version 15 or earlier (the 0.1 record's), and any output directory holding the 0.1
+    record's outputs under the names it would write (controls_v15*, events_v15/).
 The equivalence with the 0.1 record (results/controls_v15_runs.jsonl.gz and results/events_v15/) is checked by
 sim/check_controls02_equivalence.py.
 
@@ -23,13 +25,14 @@ Development mode (the default):
    source); otherwise nothing is evaluated.
 2. Evaluation of every declared control arm x 3 worlds x {no cap, cap 5} x the development seed block (1,000 runs per
    cell). Every run's record (run-level measures, per-period outcomes, trace hash, violations) is written to
-   results/controls_v15_runs.jsonl.gz. If any run violates an institution, ledger or formal check, the summaries are
-   NOT exported: the invalid runs are written to results/controls_v15_INVALID.json and the script stops. The finer-
+   results/controls_vNN_runs.jsonl.gz (NN: the configuration's version, 16 for the draft v16). If any run violates an
+   institution, ledger or formal check, the summaries are NOT exported: the invalid runs are written to
+   results/controls_vNN_INVALID.json and the script stops. The finer-
    grid cells (ZI-C and GD, lopsided, spacing 1) are evaluated the same way.
-3. For the first three seeds of every cell: the full event stream is saved (results/events_v15/), replayed from its
+3. For the first three seeds of every cell: the full event stream is saved (results/events_vNN/), replayed from its
    recorded decisions (every event compared), and rerun from its seed in fresh processes (hash compared). Any
    mismatch stops the script before any summary is written.
-4. Descriptive summaries per cell (results/controls_v15.json), the ZI-U discipline benchmarks from the same block,
+4. Descriptive summaries per cell (results/controls_vNN.json), the ZI-U discipline benchmarks from the same block,
    and a regression comparison with the previous version's summary (every cell mean must be unchanged), made only
    when that summary is present (it is not shipped with every copy of the code); otherwise the step says so.
 
@@ -153,8 +156,20 @@ def final_preconditions():
     return frozen
 
 
+RECORD_01 = ('controls_v15', 'controls_final_v15', 'events_v15', 'events_final_v15', 'zip_tuning_v15',
+             'zi_u_discipline_benchmarks_v15', 'regression_v14_v15')   # the 0.1 record's output names (never written)
+
+
 def never_overwrite():
-    """T5-1: no output of this version is ever overwritten, in either mode (a 0.2 run never replaces a record)."""
+    """T5-1: no output of this version is ever overwritten, in either mode (a 0.2 run never replaces a record); a
+    configuration of version 15 or earlier, whose names are the 0.1 record's, is refused outright."""
+    if _N <= 15:
+        raise SystemExit(f'STOP: {VER} is the 0.1 record\'s configuration version; run_controls02 runs v16 or later '
+                         '(EXP1_CONFIG=experiment1_v16.json)')
+    mine = (TAG, os.path.basename(EVDIR), f'zip_tuning_{VER}', f'zi_u_discipline_benchmarks_{VER}',
+            f'regression_{PREV}_{VER}')
+    if set(mine) & set(RECORD_01):
+        raise SystemExit(f'STOP: {OUT}: an output name of this run is the 0.1 record\'s; nothing is written')
     held = [p for p in (f'{TAG}.json', f'{TAG}_runs.jsonl.gz', f'{TAG}_INVALID.json', f'zip_tuning_{VER}.json',
                         f'zi_u_discipline_benchmarks_{VER}.json', f'regression_{PREV}_{VER}.json', f'results_run_{TAG}.log')
             if os.path.exists(os.path.join(OUT, p))]

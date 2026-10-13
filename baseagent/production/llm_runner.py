@@ -2105,13 +2105,18 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     usage field is named in `meta['usage_invalid']`), so no validating transport wraps it any more; the mediated
     client turns that verdict into an invalid-usage error receipt (round 7). One backend per run: the coordinator binds
     it to the run's seed. The factory is a production one only with the real transport and snapshot;
-    with a scripted transport or snapshot its runs are fixtures."""
+    with a scripted transport or snapshot its runs are fixtures. T5-1 (@security): a production factory runs the paid
+    path's check (require_verified) each time it builds a client, so a production client handed straight to a science
+    entry point (screen02.run_screen(client_for(p)(), ...)) cannot skip the gate."""
     frozen = canonical(profile)
+    production = transport is None and endpoint_snapshot is None
 
     def factory():
+        if production:
+            require_verified()
         return DC.MediatedClient(backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot),
                                 canonical(frozen))
-    factory.production = transport is None and endpoint_snapshot is None
+    factory.production = production
     factory.secrets = frozenset({key}) if key else frozenset()     # registered with the coordinator that uses it
     return factory
 

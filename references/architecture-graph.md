@@ -6,7 +6,7 @@
 - Modules mapped: **39**
 - Packages: **5**
 - Internal import edges: **67**
-- Distinct external dependencies: **0**
+- Distinct external dependencies: **1**
 
 ---
 
@@ -88,7 +88,7 @@ Every module, coloured by package (full adjacency in the table below).
 
 Third-party (non-stdlib) top-level packages imported by the mapped package:
 
-_None detected (standard library only)._
+`cryptography`
 
 **Repo-local (outside the mapped package):** `augment`
 
@@ -499,7 +499,9 @@ digraph "baseagent architecture" {
       "imports_internal": [
         "baseagent.production.conformance"
       ],
-      "external": [],
+      "external": [
+        "cryptography"
+      ],
       "repo_local": [
         "augment"
       ]
@@ -884,7 +886,9 @@ digraph "baseagent architecture" {
       "target": "baseagent.capability"
     }
   ],
-  "external_dependencies": [],
+  "external_dependencies": [
+    "cryptography"
+  ],
   "repo_local_dependencies": [
     "augment"
   ]

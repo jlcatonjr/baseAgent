@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Lifecycle: EVIDENCE (T5-1). Created: 2026-10-12. Retire with T5-1's execution, once its result is recorded in the
+# amendment (spec/AMENDMENT-T5-1-0.2.0-draft.md) and the full-scale regression of run_controls02 replaces it.
 """check_controls02_equivalence.py (T5-1 draft): run_controls02.py's development-mode outputs on a seed subset against
 the 0.1 record of run_controls.py v15. Offline; no model is called; nothing is written under results/.
 
@@ -132,7 +134,11 @@ def main():
     rep['determinism_02'] = summ['determinism']
     with open(os.path.join(rc_out, f'zip_tuning_{ver}.json')) as f:
         tun = json.load(f)
-    rep['tuning'] = dict(winner=tun['winner'], equals_configured_tuned_params=True,   # else run_controls02 exits 2
+    want = S.CFG['informed_controls']['zip_tuned']['params']
+    tuned_equal = set(want) == set(tun['tuned']) and all(abs(want[k] - tun['tuned'][k]) <= 1e-12 for k in want)
+    if not tuned_equal:
+        rep['mismatches'].append(dict(what='tuned parameters', tuned=tun['tuned'], configured=want))
+    rep['tuning'] = dict(winner=tun['winner'], tuned_equals_configured=tuned_equal,
                          published_stage2=tun['published_stage2'], winner_stage2=tun['stage2'][str(tun['winner'])])
     rep['recorded_code_identity_sha'] = hashlib.sha256(S.canon(recorded_code).encode()).hexdigest()
     rep['seconds'] = round(time.time() - t0, 1)

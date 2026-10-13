@@ -19,6 +19,7 @@ import ast
 import gzip
 import hashlib
 import importlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -64,6 +65,15 @@ def S():
                 delattr(PKG, short)
 
 
+def acceptance_harness():
+    """experiments/harness/t31_driver_acceptance.py (its scripted backend and PROFILE), loaded by path."""
+    spec = importlib.util.spec_from_file_location("t31_driver_acceptance_t51",
+                                                  ROOT / "experiments/harness/t31_driver_acceptance.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 @pytest.fixture(scope="module")
 def ID(S):
     from baseagent.production import identity
@@ -106,8 +116,10 @@ def test_run_controls02_is_the_01_code_but_for_naming_and_provenance():
     assert all(ta[k] == tb[k] for k in ta)                              # tuning, scoring, jobs, keys, final preconditions
     aa, ab = _assigns(a), _assigns(b)
     assert {k for k in aa if aa[k] != ab.get(k)} == {"VER", "PREV"}      # named after the configuration's version
-    assert set(ab) - set(aa) == {"_N"}
+    assert set(ab) - set(aa) == {"_N", "RECORD_01"}
     main = lambda src: next(n for n in ast.parse(src).body if isinstance(n, ast.If))   # noqa: E731
+    # the 0.1 main block with exactly the two declared edits applied (the never_overwrite call; the log in OUT) must be
+    # the 0.2 main block: any other difference fails
     src_a = ast.unparse(main(a)).replace(
         "frozen = final_preconditions() if FINAL else None\n",
         "frozen = final_preconditions() if FINAL else None\n    never_overwrite()\n").replace(
@@ -136,11 +148,7 @@ def test_state_prompt_reproduces_the_02_drivers_own_prompts(S):
     """The screen's and the diagnostic's renderer (ac_sim.py's state_prompt) gives, for every opportunity of a scripted
     LLM run, byte for byte the prompt the 0.2 driver's LLM trader rendered from its views (by hash), both orders."""
     from baseagent.production import decider as DC
-    sys.path.insert(0, str(ROOT / "experiments/harness"))
-    try:
-        import t31_driver_acceptance as T
-    finally:
-        sys.path.remove(str(ROOT / "experiments/harness"))
+    T = acceptance_harness()
     for label, world, Q, desc in (("LLM-B", "lopsided", 5, False), ("LLM-A", "symmetric", None, True),
                                   ("LLM-B-U", "steep", None, False)):
         client, _ = DC.endowment_custody(T.Script(trading=True), T.PROFILE, budget=10 ** 6)
@@ -194,7 +202,7 @@ def test_the_driver_reads_its_declarations_from_the_configuration(S):
     assert COMMIT not in src and WHEEL not in src                        # never hard-coded in the driver
 
 
-def test_exp1_config_must_name_a_file_in_config(tmp_path):
+def test_exp1_config_must_name_a_file_in_config():
     env = dict(os.environ, EXP1_CONFIG="../config/experiment1_v16.json")
     r = subprocess.run([sys.executable, "-c", "import ac_sim02"], cwd=str(SIM), env=env, capture_output=True, text=True)
     assert r.returncode != 0 and "EXP1_CONFIG must name" in r.stderr
@@ -209,11 +217,7 @@ def test_paid_path_refuses_on_v16_without_the_approval_artifact(S, ID, tmp_path)
     from baseagent.production import llm_runner as R
     with pytest.raises(RuntimeError, match="no approval artifact"):
         R.require_verified()                                             # the paid path reaches the 0.2 check
-    sys.path.insert(0, str(ROOT / "experiments/harness"))
-    try:
-        import t31_driver_acceptance as T
-    finally:
-        sys.path.remove(str(ROOT / "experiments/harness"))
+    T = acceptance_harness()
     co = R.Coordinator(str(tmp_path / "model"), T.PROFILE)
 
     class ProductionFactory:
@@ -225,7 +229,7 @@ def test_paid_path_refuses_on_v16_without_the_approval_artifact(S, ID, tmp_path)
         with pytest.raises(RuntimeError, match="no approval artifact"):
             co.run_task(T.PROFILE, "core", "pilot", 1, ProductionFactory())
     finally:
-        co.close() if hasattr(co, "close") else None
+        co.close()
 
 
 def test_paid_path_refuses_on_v15(ID):
@@ -241,18 +245,40 @@ def _git(repo, *args):
                    check=True, capture_output=True)
 
 
+@pytest.fixture(scope="module")
+def operator_key():
+    """A throwaway Ed25519 key pair for the signed route (Jim's real key never leaves his machine)."""
+    ed = pytest.importorskip("cryptography.hazmat.primitives.asymmetric.ed25519")
+    from cryptography.hazmat.primitives import serialization
+    priv = ed.Ed25519PrivateKey.generate()
+    pem = priv.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    return priv, pem
+
+
 @pytest.fixture()
-def staged(tmp_path, ID, monkeypatch):
-    """A temporary experiment checkout (config/experiment1_v16.json, committed) and a stand-in for the installed wheel:
-    returns (science, write_approval, installed)."""
-    exp = tmp_path / "exp"
-    (exp / "config").mkdir(parents=True)
-    (exp / "plan").mkdir()
+def staged(tmp_path, ID, monkeypatch, operator_key):
+    """A temporary experiment checkout with a bare `origin` (config/experiment1_v16.json naming a test verify key,
+    committed and pushed) and a stand-in for the installed wheel: returns (science, write_approval, installed).
+    write_approval(route=...) commits the artifact and then: 'origin' pushes it to origin/main; 'local' keeps the commit
+    local; 'signed' keeps it local and signs it with the test operator key; 'none' does not commit."""
+    import base64
+    priv, pem = operator_key
+    exp, origin = tmp_path / "exp", tmp_path / "origin.git"
+    for d in ("config", "plan", "keys"):
+        (exp / d).mkdir(parents=True)
+    (exp / "keys/op.pub.pem").write_bytes(pem)
+    c = json.loads(V16.read_text())
+    c["harness"]["approval"]["signature_keys"] = {"test-op": {"path": "keys/op.pub.pem",
+                                                              "sha256": hashlib.sha256(pem).hexdigest()}}
     cfg = exp / "config/experiment1_v16.json"
-    cfg.write_bytes(V16.read_bytes())
-    _git(exp, "init", "-q")
-    _git(exp, "add", "config/experiment1_v16.json")
+    cfg.write_text(json.dumps(c))
+    _git(tmp_path, "init", "-q", "--bare", str(origin))
+    _git(exp, "init", "-q", "-b", "main")
+    _git(exp, "remote", "add", "origin", str(origin))
+    _git(exp, "add", "config/experiment1_v16.json", "keys/op.pub.pem")
     _git(exp, "commit", "-q", "-m", "v16")
+    _git(exp, "push", "-q", "origin", "main")
+    _git(exp, "fetch", "-q", "origin")
     cid = {"identity": ID.V02_SCHEMA, "config": hashlib.sha256(cfg.read_bytes()).hexdigest(), "harness_head": COMMIT,
            "driver": "d" * 64, "framework_files": {"baseagent/x.py": "e" * 64}}
     sci = types.SimpleNamespace(CONFIG_PATH=str(cfg), CODE_ID=cid, compose_identity=lambda: dict(cid),
@@ -263,25 +289,124 @@ def staged(tmp_path, ID, monkeypatch):
     monkeypatch.setattr(ID, "v02_installed", lambda name="baseagent": inst)
     code = hashlib.sha256(json.dumps(cid, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
-    def write(commit=True, **over):
+    def write(route="origin", signer=None, **over):
         rec = dict(item="T5-1", config_sha256=cid["config"], framework_commit=COMMIT, wheel_sha256=WHEEL,
                    simulation_code=code, date="2026-10-20",
                    approvers=[{"name": n, "date": "2026-10-20"} for n in APPROVERS])
         rec.update(over)
+        if route == "signed":
+            sig = (signer or priv).sign(ID.approval_signed_bytes(rec))
+            rec["signature"] = {"scheme": "ed25519", "key_id": "test-op", "value": base64.b64encode(sig).decode()}
         p = exp / "plan/T5-1-APPROVED.json"
-        p.write_text(rec if isinstance(rec, str) else json.dumps(rec))
-        if commit:
+        p.write_text(json.dumps(rec))
+        if route != "none":
             _git(exp, "add", "plan/T5-1-APPROVED.json")
             _git(exp, "commit", "-q", "-m", "approval")
+        if route == "origin":
+            _git(exp, "push", "-q", "origin", "main")
+            _git(exp, "fetch", "-q", "origin")
         return p
     return sci, write, inst
 
 
-def test_the_gate_accepts_a_matching_committed_approval(ID, staged):
+def test_the_gate_accepts_a_matching_approval_on_origin_main(ID, staged):
     sci, write, _ = staged
     write()
     rec = ID.require_paid_v02(sci)
     assert rec["item"] == "T5-1" and {a["name"] for a in rec["approvers"]} == set(APPROVERS)
+    assert rec["provenance"] == "origin/main"
+
+
+def test_the_gate_accepts_a_local_commit_signed_by_the_operator_key(ID, staged):
+    sci, write, _ = staged
+    write(route="signed")
+    assert ID.require_paid_v02(sci)["provenance"] == "signature:test-op"
+
+
+def test_the_gate_refuses_a_local_only_commit(ID, staged):
+    """@security: a local commit is not proof of approval (any agent can commit locally)."""
+    sci, write, _ = staged
+    write(route="local")
+    with pytest.raises(RuntimeError, match="a local commit is not proof"):
+        ID.require_paid_v02(sci)
+
+
+def test_the_gate_refuses_a_bad_or_foreign_signature(ID, staged):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    sci, write, _ = staged
+    write(route="signed", signer=Ed25519PrivateKey.generate())       # signed by a key the configuration does not name
+    with pytest.raises(RuntimeError, match="a local commit is not proof"):
+        ID.require_paid_v02(sci)
+    p = write(route="signed")
+    rec = json.loads(p.read_text())
+    rec["date"] = "2026-10-21"                                       # changed after signing
+    p.write_text(json.dumps(rec))
+    _git(p.parents[1], "commit", "-q", "-am", "edit")
+    with pytest.raises(RuntimeError, match="a local commit is not proof"):
+        ID.require_paid_v02(sci)
+
+
+def test_the_gate_refuses_an_artifact_changed_after_it_reached_origin(ID, staged):
+    sci, write, _ = staged
+    write()                                                          # on origin/main
+    write(route="local", date="2026-10-22")                          # then changed by a local commit
+    with pytest.raises(RuntimeError, match="a local commit is not proof"):
+        ID.require_paid_v02(sci)
+
+
+def test_the_gate_refuses_a_last_commit_that_is_not_on_origin_main(ID, staged):
+    """The same file content as on origin/main, but its last commit is local (removed and re-added): refused."""
+    sci, write, _ = staged
+    p = write()
+    rel = "plan/T5-1-APPROVED.json"
+    body = p.read_bytes()
+    _git(p.parents[1], "rm", "-q", rel)
+    _git(p.parents[1], "commit", "-q", "-m", "remove")
+    p.parent.mkdir(exist_ok=True)                                    # git rm removed the emptied plan/
+    p.write_bytes(body)
+    _git(p.parents[1], "add", rel)
+    _git(p.parents[1], "commit", "-q", "-m", "re-add")
+    with pytest.raises(RuntimeError, match="a local commit is not proof"):
+        ID.require_paid_v02(sci)
+
+
+def test_v16_pins_the_committed_operator_verify_key():
+    spec = json.loads(V16.read_text())["harness"]["approval"]["signature_keys"]["jim-operator-2026-10"]
+    assert hashlib.sha256((ROOT / spec["path"]).read_bytes()).hexdigest() == spec["sha256"]
+
+
+def test_a_production_client_cannot_be_built_without_the_gate(S, tmp_path):
+    """@security: the production client factory runs the paid path's check, so a production client handed straight to
+    the screen (screen02.run_screen(client_for(p)(), ...)) cannot skip it; fixture factories are not gated."""
+    if (EXP / "plan/T5-1-APPROVED.json").exists():
+        pytest.skip("an approval artifact exists in this checkout (created by the operator)")
+    import baseagent.production as PRODUCTION
+    from baseagent.production import llm_runner as R
+    SC = PRODUCTION.science_module("screen")
+    T = acceptance_harness()
+    with pytest.raises(RuntimeError, match="no approval artifact"):
+        SC.run_screen(R.client_for(T.PROFILE)(), [], str(tmp_path / "screen.jsonl"))
+    assert not (tmp_path / "screen.jsonl").exists()
+    assert R.client_for(T.PROFILE, transport=object()).production is False
+
+
+def test_run_controls02_refuses_the_01_configuration(tmp_path):
+    out = tmp_path / "o"
+    env = dict(os.environ, EXP1_CONFIG="experiment1_v15.json")
+    r = subprocess.run([sys.executable, str(SIM / "run_controls02.py"), "--out", str(out), "--seeds", "1"],
+                       env=env, capture_output=True, text=True, timeout=300)
+    assert r.returncode != 0 and "0.1 record's configuration version" in r.stderr + r.stdout
+    assert not out.exists() or not any(out.iterdir())
+
+
+def test_the_identity_hash_is_the_same_everywhere(S, ID, monkeypatch):
+    """The approval's simulation_code (identity._canon_sha), the plans' and runs' code_sha (llm_runner.code_sha) and
+    the driver's canonical JSON agree."""
+    from baseagent.production import llm_runner as R
+    monkeypatch.setattr(R, "S", S)          # llm_runner binds its simulation at import; another test module may have
+                                            # imported it first with a stand-in bound
+    want = hashlib.sha256(S.canon(S.CODE_ID).encode()).hexdigest()
+    assert ID._canon_sha(S.CODE_ID) == want == R.code_sha()
 
 
 @pytest.mark.parametrize("over,match", [
@@ -303,7 +428,7 @@ def test_the_gate_refuses_each_mismatch(ID, staged, over, match):
 
 def test_the_gate_refuses_an_uncommitted_or_malformed_artifact(ID, staged):
     sci, write, _ = staged
-    write(commit=False)
+    write(route="none")
     with pytest.raises(RuntimeError, match="tracked and unmodified"):
         ID.require_paid_v02(sci)
     (pathlib.Path(sci.CONFIG_PATH).parents[1] / "plan/T5-1-APPROVED.json").write_text("{not json")
