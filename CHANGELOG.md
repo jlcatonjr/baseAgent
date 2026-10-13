@@ -4,6 +4,22 @@ All notable changes to baseAgent are documented here. The format follows
 Keep a Changelog (version 1.1.0); see `STABILITY.md` for what is public. The package is
 private and is never published.
 
+## [Unreleased]
+
+### Added
+
+- **The shared LLM gateway** (plan item T4-9; decision D25): `serve/llm_gateway.py`, one Python process on a
+  Unix-domain socket that speaks the client protocol v1 (`docs/specs/gateway-client-protocol.md`). It meets the server
+  conditions of `@security`'s placement review: a 0700 directory and a 0600 socket with no TCP listener; peer
+  credentials checked and audited; the closed request shape; per-session `PersistentCapabilityManager`s with one
+  attenuated `ModelAccess` per agent and durable revocation; a request record synced to the journal before every call;
+  replay sessions with no backend; no sealed backend in a CI run; every LLM10 limit set explicitly; keys loaded only
+  through `serve/secrets_providers.py`. Entry point `python -m serve.llm_gateway serve --config <file>`. Operator
+  guide: `docs/operator/gateway-0.2.md`. Tests: `tests/test_llm_gateway.py`. Not packaged (it runs from a checkout,
+  like the rest of `serve/`).
+- `serve.store.PersistentPolicyStore` takes `check_same_thread` (default unchanged), so the threaded gateway can share
+  one connection behind its own lock.
+
 ## [0.2.0] - 2026-10-13
 
 0.2 is the release AgenticCapital's Experiment 1 moves to before its final runs (decision D21). 0.1 (`v0.1.0` =

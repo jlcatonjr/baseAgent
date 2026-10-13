@@ -372,12 +372,12 @@
   {
    "evidence": [
     {
-     "lines": "32",
-     "path": "experiments/harness/wasm_cda_draw_parity.py"
+     "lines": "9",
+     "path": "experiments/harness/cda_v15_batch_ref.py"
     }
    ],
    "from": "experiments.harness",
-   "label": "4",
+   "label": "5",
    "rel": "imports",
    "to": "baseagent.markets.cda"
   },
@@ -569,9 +569,21 @@
     }
    ],
    "from": "serve",
-   "label": "8",
+   "label": "12",
    "rel": "imports",
    "to": "augment"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "75",
+     "path": "serve/llm_gateway.py"
+    }
+   ],
+   "from": "serve",
+   "label": "2",
+   "rel": "imports",
+   "to": "baseagent.production"
   }
  ],
  "id": "A1-packages",
@@ -721,7 +733,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(28 modules)"
+   "label": "experiments/harness\n(30 modules)"
   },
   {
    "cluster": "models",
@@ -776,7 +788,7 @@
    ],
    "id": "serve",
    "kind": "package",
-   "label": "serve\n(11 modules)"
+   "label": "serve\n(12 modules)"
   }
  ],
  "notes": [
@@ -882,7 +894,9 @@
    "experiments/harness/a12_live_preflight.py",
    "experiments/harness/boundary.py",
    "experiments/harness/cda_parity_check.py",
+   "experiments/harness/cda_v15_batch_ref.py",
    "experiments/harness/cda_v15_conformance.py",
+   "experiments/harness/cda_v15_port_conformance.py",
    "experiments/harness/check_snapshot_drift.py",
    "experiments/harness/exp1_replay_oracle.py",
    "experiments/harness/exp1_trace_export.py",
@@ -918,13 +932,14 @@
    "serve/gateway.py",
    "serve/host.py",
    "serve/limits.py",
+   "serve/llm_gateway.py",
    "serve/secrets.py",
    "serve/secrets_providers.py",
    "serve/store.py",
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "96d2f27eee163a540e842d8b0b5e4c0b6e89682c21d0aa9f5ed4f95ce22752ad",
+  "inputs_sha256": "9a58113f454378acc18c9580b5799f8eb4d7105cade64e592aca702d838a972d",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

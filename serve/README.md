@@ -33,6 +33,7 @@ in-session) confine the agent so it can reach the model **only** through this ho
 | `limits.py` | 2 | `TimeoutBackend` (bounds **backend** latency, not agent CPU) + `TokenBudget` (volume accounting). **Not** preemptive resource control — that needs wasmtime fuel/epoch (OOB). |
 | `tenancy.py` | 5 | `MultiTenantHost`: per-tenant managers/quotas. **Isolation-by-structure, not isolation** (cross-tenant reflection test). Real isolation = one instance per tenant (OOB). |
 | `audit.py` | 4 | Structured events → the durable ledger + JSON-lines export. Observes only what flows through the host. |
+| `llm_gateway.py` | T4-9 | **The shared LLM gateway** (decision D25): one process on a Unix-domain socket that serves the client protocol v1 to the ports and the Wasm host, built from `store.py`, `limits.py`, `audit.py` and `secrets_providers.py`. It meets the server conditions of the placement review (`docs/operator/gateway-0.2.md`). It separates users, not processes of one user: still not a boundary by itself. |
 | `host.py` | 1 (harness) | `AppTierHost` wires it together and carries `BOUNDARY_NOTE` — the marker for where the operator-OOB runtime boundary must begin. |
 
 ## Not provided here (operator-OOB build-out — do not assume these exist)

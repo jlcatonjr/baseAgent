@@ -1,16 +1,17 @@
 # The shared LLM gateway's client protocol, v1 (`baseagent-gateway/v1`)
 
 - **Status:** 0.2, documented API (plan item T2-8; API request `docs/specs/baseagent-api-0.2.request.md`, §2 row 5).
-  The gateway itself is plan item T4-9 and is **not built yet**; this document fixes only what a client sends and
-  receives.
+  The gateway itself is plan item T4-9: `serve/llm_gateway.py` (operator guide `docs/operator/gateway-0.2.md`). This
+  document fixes what a client sends and receives.
 - **Placement:** decision D25, after `@security`'s review
   (`docs/reviews/llm-gateway-placement-2026-10-12.security-review.md`): one Python process on a Unix-domain socket.
 - **Python client:** `augment.gateway_client` (`GatewayClient`, and the pure encoders `encode_request`,
   `validate_request`, `encode_reply`, `decode_reply`, `prompt_sha256`).
-- **Not yet a security boundary.** The gateway's own conditions 1, 2, 4, 5, 6 and 8 from `@security`'s placement review
-  (no TCP listener and socket modes; peer credentials; one attenuated handle per session; journal before every call;
-  replay separate from live; configured limits) are **not met yet**: they are the gateway's, and the gateway is plan
-  item T4-9. This document and `augment.gateway_client` fix the wire format and the client side only.
+- **The server conditions** 1–9 of `@security`'s placement review are met by `serve/llm_gateway.py` (T4-9) and tested
+  one by one in `tests/test_llm_gateway.py`; condition 10 (the Wasm host holds a session handle, never a key) follows
+  from this protocol and still needs the host's forwarding code. The gateway is not a boundary by itself: the review's
+  residual risks stand (`serve/README.md`). This document and `augment.gateway_client` fix the wire format and the
+  client side.
 - **Clients:** the language ports and the Wasm component's host (decisions D5, D8, D10). A Wasm guest never speaks
   this protocol: it calls the `model-access` WIT import, and its host forwards the call (review, "Wasm guest").
 
@@ -77,8 +78,9 @@ Mirrors the WIT `result<string, ask-error>` (`wit/baseagent-abm.wit`) and `augme
   possibly billed. The reason names the failure class only.
 - The client holds only the session handle, a bearer credential: it is never in `repr`. It holds no key and no backend.
 
-## 5. What this document does not settle (T4-9)
+## 5. What this document does not settle (the gateway's side, T4-9)
 
 The gateway's own behaviour beyond the wire format: issuing and revoking sessions (condition 4), journalling before
 every call (5), keeping replay separate from live (6), CI exposure (7), configured limits (8) and key custody (9). They
-are the review's conditions, and the gateway's acceptance tests will check them.
+are the review's conditions; `serve/llm_gateway.py` implements them and `tests/test_llm_gateway.py` checks them
+(`docs/operator/gateway-0.2.md` maps each condition to its test).

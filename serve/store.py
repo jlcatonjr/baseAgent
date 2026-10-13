@@ -32,8 +32,10 @@ class PersistentPolicyStore:
       budgets(tenant, agent_id, remaining)  audit(ts, tenant, agent_id, event, detail)
     """
 
-    def __init__(self, path: str = ":memory:") -> None:
-        self._db = sqlite3.connect(path)
+    def __init__(self, path: str = ":memory:", *, check_same_thread: bool = True) -> None:
+        # `check_same_thread=False` lets a threaded server (serve/llm_gateway.py) share one connection; the caller
+        # then serializes every call itself (the gateway wraps the store in a lock).
+        self._db = sqlite3.connect(path, check_same_thread=check_same_thread)
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.executescript(
             """

@@ -35,7 +35,8 @@ What is documented here is public; anything undocumented, and every `_name`, is 
 - **The gateway client protocol v1** (0.2): `docs/specs/gateway-client-protocol.md`, and `augment.gateway_client.__all__`:
   `GatewayClient`, `GatewayProtocolError`, `validate_request`, `encode_request`, `encode_reply`, `decode_reply`,
   `prompt_sha256`, `PROTOCOL`, `REQUEST_KEYS`, `ERROR_KINDS`, `MAX_REQUEST_BYTES`, `MAX_REPLY_BYTES`. The gateway
-  itself (plan item T4-9) does not exist yet.
+  itself (plan item T4-9) is `serve/llm_gateway.py`, run from a checkout (`docs/operator/gateway-0.2.md`); like the
+  rest of `serve/` it is not packaged and not covered.
 - **The double-auction market** (0.2), `baseagent.markets`:
   - `baseagent.markets.zi_traders`: `Market`, `MarketHandle`, `ZITrader`, `LLMTrader`, `ZIMarketModel`,
     `competitive_equilibrium`.
