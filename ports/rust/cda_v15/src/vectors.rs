@@ -14,15 +14,33 @@ pub struct Report {
 }
 
 impl Report {
+    /// `rng-vectors: cases N/N, ops N/N, patterns N/N, steps N/N: PASS` (the standard `rng_check` report line).
     pub fn summary(&self) -> String {
+        let f = &self.failures;
+        let bad = |prefix: &str| f.iter().filter(|x| x.starts_with(prefix)).count();
+        let bad_cases = {
+            let mut c: Vec<&str> =
+                f.iter().filter(|x| x.starts_with("case ")).map(|x| x.split(" op ").next().unwrap()).collect();
+            c.dedup();
+            c.len()
+        };
+        let bad_pats = {
+            let mut c: Vec<&str> =
+                f.iter().filter(|x| x.starts_with("pattern ")).map(|x| x.split(" step ").next().unwrap()).collect();
+            c.dedup();
+            c.len()
+        };
         format!(
-            "rng-vectors: {} cases / {} ops, {} experiment1 patterns / {} steps: {} failures{}",
+            "rng-vectors: cases {}/{}, ops {}/{}, patterns {}/{}, steps {}/{}: {}",
+            self.cases - bad_cases,
             self.cases,
+            self.ops - bad("case "),
             self.ops,
+            self.patterns - bad_pats,
             self.patterns,
+            self.steps - bad("pattern "),
             self.steps,
-            self.failures.len(),
-            if self.failures.is_empty() { " -- PASS".to_string() } else { format!(": {:?}", &self.failures[..self.failures.len().min(5)]) }
+            if f.is_empty() { "PASS".to_string() } else { format!("FAIL {:?}", &f[..f.len().min(5)]) }
         )
     }
 }

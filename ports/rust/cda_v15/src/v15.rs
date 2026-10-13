@@ -6,11 +6,18 @@
 //! decision reads only what the Python trader's capabilities expose: its own valuation, legal range, menu and
 //! substream; the best bid/ask *prices* (MarketHandle); its own fill; and, for ZIP and GD, the public shout feed
 //! (ShoutFeed: side, price, outcome, no identities). Rust enforces that by construction here: the decision
-//! functions take those values as arguments, never the `Run`.
+//! functions (`strategies.rs`, spec §6) take those values as arguments, never the `Run`.
+//!
+//! Spec anchors: §2 parameters and arms; §3 roster, streams, menus (`Run::new`); §4 the book and §5.1 submission
+//! (`Run::submit`); §5 one period (`Run::run_period`, `Run::observed_step`); §6 strategies (`strategies.rs`);
+//! §8 the stream and its hashes (`emit`, `encode`, `canonical_sha`, `recorded_sha`).
 
 use crate::json::J;
 use crate::mt::Mt;
 use crate::sha::{hex, sha1, sha256};
+use crate::strategies::{
+    gd_quote, take, zi, zip_posted, zip_react, Status, Trader, ZipParams, ZIP_PUBLISHED, ZIP_TUNED,
+};
 
 pub const PERIODS: i64 = 5;
 pub const TURNS: i64 = 20;
@@ -38,31 +45,6 @@ pub fn world(name: &str) -> Option<([i64; 15], [i64; 15])> {
         _ => None,
     }
 }
-
-#[derive(Clone, Copy, Debug)]
-pub struct ZipParams {
-    pub beta_lo: f64,
-    pub beta_hi: f64,
-    pub gamma_lo: f64,
-    pub gamma_hi: f64,
-    pub m_lo: f64,
-    pub m_hi: f64,
-    pub cr: f64,
-    pub ca: f64,
-}
-
-pub const ZIP_PUBLISHED: ZipParams =
-    ZipParams { beta_lo: 0.1, beta_hi: 0.5, gamma_lo: 0.0, gamma_hi: 0.1, m_lo: 0.05, m_hi: 0.35, cr: 0.05, ca: 0.05 };
-pub const ZIP_TUNED: ZipParams = ZipParams {
-    beta_lo: 0.09931934366455454,
-    beta_hi: 0.15430917194595967,
-    gamma_lo: 0.09410636327257658,
-    gamma_hi: 0.1420406940239633,
-    m_lo: 0.025620849224528078,
-    m_hi: 0.11793171767758118,
-    cr: 0.03461330719729248,
-    ca: 4.2764120994758725,
-};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Policy {
@@ -127,29 +109,6 @@ pub fn grid_menu(lo: i64, hi: i64, low: i64, step: i64) -> Vec<i64> {
     let k0 = (lo - low + step - 1).div_euclid(step);
     let k1 = (hi - low).div_euclid(step);
     (k0..=k1).map(|k| low + k * step).collect()
-}
-
-struct Trader {
-    buyer: bool,
-    val: i64,
-    active: bool,
-    surplus: i64,
-    lo: i64,
-    hi: i64,
-    menu: Vec<i64>,
-    rng: Mt,
-    // ZIP learning state (unused by the other policies)
-    margin: f64,
-    beta: f64,
-    gamma: f64,
-    prev: f64,
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum Status {
-    Pending,
-    Accepted,
-    Rejected,
 }
 
 /// One GD message (spec §6.4). Every GD trader keeps an identical copy built from the same public events, so the
@@ -278,6 +237,7 @@ impl Run {
         Ok(r)
     }
 
+    /// Append one event with its index `e` and kind `k` (spec §8).
     fn emit(&mut self, kind: &str, mut fields: Vec<(&str, J)>) {
         fields.push(("e", J::Int(self.events.len() as i64)));
         fields.push(("k", J::s(kind)));
@@ -307,6 +267,8 @@ impl Run {
         self.emit("end", vec![("wealth", J::Arr(w))]);
     }
 
+    /// One period (spec §5 steps 1-4): reset, up to 20 turns with the capacity and quiescence stops, expiry, the
+    /// settlement of outstanding fills, `pend`, wealth.
     fn run_period(&mut self) {
         self.period += 1;
         let p = self.period;
@@ -402,6 +364,8 @@ impl Run {
         }
     }
 
+    /// One trader's slot (spec §5 step 2): nothing if inactive, a `book` if it holds an unbooked fill, else a decision
+    /// opportunity (`opp`, with the §6.3/§6.4 snapshot `st` for ZIP and GD).
     fn observed_step(&mut self, a: usize, t: i64, slot: i64) {
         if !self.traders[a].active {
             return;
@@ -568,6 +532,7 @@ impl Run {
     }
 
     // ------------------------------------------------------------------------------------------- GD
+    /// GD message status change (spec §6.4): accepted when hit; rejected when cleared, displaced or expired.
     fn gd_resolve(&mut self, qid: i64, st: Status) {
         if self.arm.policy != Policy::Gd {
             return;
@@ -577,12 +542,14 @@ impl Run {
         }
     }
 
+    /// GD window (spec §6.4): resolved messages with episode >= trades so far - 5, in creation order.
     fn gd_window(&self) -> Vec<&Msg> {
         let lo_ep = self.gd_trades - GD_MEMORY;
         self.msgs.iter().filter(|m| m.episode >= lo_ep && m.status != Status::Pending).collect()
     }
 
     // ------------------------------------------------------------------------------------------- ZIP
+    /// ZIP feed (spec §6.3): every trader, in id order, after a trade or a quote that stands.
     fn zip_feed(&mut self, accepted: bool, side_bid: bool, q: f64) {
         let (zp, posted) = self.arm.zip.expect("ZIP arm");
         for i in 0..self.traders.len() {
@@ -592,26 +559,13 @@ impl Run {
     }
 
     // ------------------------------------------------------------------------------------------- decisions
+    /// The trader's price under the arm's strategy (spec §6.1-§6.4).
     fn decide(&mut self, a: usize) -> Option<i64> {
         let bb = self.best_bid.map(|b| b.0);
         let ba = self.best_ask.map(|b| b.0);
         match self.arm.policy {
             Policy::Zi => Some(zi(&mut self.traders[a])),
-            Policy::Take => {
-                let t = &mut self.traders[a];
-                if t.buyer {
-                    if let Some(ap) = ba {
-                        if ap < t.val {
-                            return Some(ap);
-                        }
-                    }
-                } else if let Some(bp) = bb {
-                    if bp > t.val {
-                        return Some(bp);
-                    }
-                }
-                Some(zi(t))
-            }
+            Policy::Take => Some(take(&mut self.traders[a], bb, ba)),
             Policy::Zip => Some(zip_posted(&self.traders[a])),
             Policy::Gd => {
                 let w: Vec<(bool, i64, Status)> =
@@ -620,163 +574,6 @@ impl Run {
             }
         }
     }
-}
-
-fn zi(t: &mut Trader) -> i64 {
-    let n = t.menu.len() as i128;
-    t.menu[t.rng.randint(0, n - 1) as usize]
-}
-
-fn zip_latent(t: &Trader) -> f64 {
-    (t.val as f64) * (1.0 + t.margin)
-}
-
-fn zip_posted(t: &Trader) -> i64 {
-    let p = zip_latent(t).max(t.lo as f64).min(t.hi as f64);
-    let mut best = t.menu[0];
-    let mut bd = ((best as f64) - p).abs();
-    for &x in &t.menu[1..] {
-        let d = ((x as f64) - p).abs();
-        if d < bd {
-            best = x;
-            bd = d;
-        }
-    }
-    best
-}
-
-fn zip_price(t: &Trader, posted: bool) -> f64 {
-    if posted {
-        zip_posted(t) as f64
-    } else {
-        zip_latent(t)
-    }
-}
-
-fn zip_alter(t: &mut Trader, posted: bool, target: f64) {
-    let p = zip_price(t, posted);
-    let change = (1.0 - t.gamma) * t.beta * (target - p) + t.gamma * t.prev;
-    t.prev = change;
-    let new = (p + change) / (t.val as f64) - 1.0;
-    if t.buyer {
-        if (-1.0..0.0).contains(&new) {
-            t.margin = new;
-        }
-    } else if new > 0.0 {
-        t.margin = new;
-    }
-}
-
-fn zip_react(t: &mut Trader, zp: &ZipParams, posted: bool, avail: bool, accepted: bool, side_bid: bool, q: f64) {
-    let (cr, ca) = (zp.cr, zp.ca);
-    let up = |t: &mut Trader| {
-        let r1 = t.rng.random();
-        let a = q * (1.0 + cr * r1);
-        let r2 = t.rng.random();
-        a + ca * r2
-    };
-    let down = |t: &mut Trader| {
-        let r1 = t.rng.random();
-        let a = q * (1.0 - cr * r1);
-        let r2 = t.rng.random();
-        a - ca * r2
-    };
-    let p = zip_price(t, posted);
-    if !t.buyer {
-        if accepted {
-            if p <= q {
-                let tg = up(t);
-                zip_alter(t, posted, tg);
-            } else if side_bid && avail && p >= q {
-                let tg = down(t);
-                zip_alter(t, posted, tg);
-            }
-        } else if !side_bid && avail && p >= q {
-            let tg = down(t);
-            zip_alter(t, posted, tg);
-        }
-    } else if accepted {
-        if p >= q {
-            let tg = down(t);
-            zip_alter(t, posted, tg);
-        } else if !side_bid && avail && p <= q {
-            let tg = up(t);
-            zip_alter(t, posted, tg);
-        }
-    } else if side_bid && avail && p <= q {
-        let tg = up(t);
-        zip_alter(t, posted, tg);
-    }
-}
-
-fn gd_belief(buyer: bool, x: i64, w: &[(bool, i64, Status)]) -> f64 {
-    let (mut num, mut rej) = (0i64, 0i64);
-    for &(bid, price, st) in w {
-        if !buyer {
-            if (!bid && st == Status::Accepted && price >= x) || (bid && price >= x) {
-                num += 1;
-            }
-            if !bid && st == Status::Rejected && price <= x {
-                rej += 1;
-            }
-        } else {
-            if (bid && st == Status::Accepted && price <= x) || (!bid && price <= x) {
-                num += 1;
-            }
-            if bid && st == Status::Rejected && price >= x {
-                rej += 1;
-            }
-        }
-    }
-    let den = num + rej;
-    if den != 0 {
-        num as f64 / den as f64
-    } else {
-        0.0
-    }
-}
-
-fn gd_quote(t: &mut Trader, bb: Option<i64>, ba: Option<i64>, w: &[(bool, i64, Status)]) -> i64 {
-    // (price, expected value or None, is a crossing)
-    let v = t.val;
-    let mut evs: Vec<(i64, Option<f64>, bool)> = Vec::with_capacity(t.menu.len());
-    for &x in &t.menu {
-        if t.buyer {
-            if let Some(a) = ba.filter(|&a| x >= a) {
-                evs.push((x, Some((v - a) as f64), true));
-            } else if bb.map_or(false, |b| x <= b) {
-                evs.push((x, Some(0.0), false));
-            } else {
-                let e = if w.is_empty() { None } else { Some(((v - x) as f64) * gd_belief(true, x, w)) };
-                evs.push((x, e, false));
-            }
-        } else if let Some(b) = bb.filter(|&b| x <= b) {
-            evs.push((x, Some((b - v) as f64), true));
-        } else if ba.map_or(false, |a| x >= a) {
-            evs.push((x, Some(0.0), false));
-        } else {
-            let e = if w.is_empty() { None } else { Some(((x - v) as f64) * gd_belief(false, x, w)) };
-            evs.push((x, e, false));
-        }
-    }
-    if w.is_empty() {
-        let crosses: Vec<_> = evs.iter().copied().filter(|e| e.2 && e.1.unwrap() > 0.0).collect();
-        if crosses.is_empty() {
-            return zi(t);
-        }
-        evs = crosses;
-    }
-    if t.buyer {
-        evs.reverse(); // ties to the price more likely to trade
-    }
-    let mut best: Option<(i64, f64)> = None;
-    for (x, ev, _) in evs {
-        let Some(ev) = ev else { continue };
-        if best.map_or(true, |(_, b)| ev > b + 1e-12) {
-            best = Some((x, ev));
-        }
-    }
-    best.expect("GD: a value exists").0
 }
 
 /// One v15 run: the event stream with `start.code` set to null (Python's `v15.run`).
