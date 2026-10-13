@@ -30,7 +30,7 @@
 // SES is loaded ONLY from an explicit, operator-vetted location: BASEAGENT_SES must be the absolute path to a pinned
 // `ses` package directory (its package.json "main"/"exports" entry is imported). A bare `import "ses"` would resolve
 // through every parent node_modules directory and could load an unvetted copy (CWE-427), so it is not used.
-import { isAbsolute, join } from "node:path";
+import { isAbsolute, join, resolve, sep } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -42,7 +42,12 @@ if (!SES_DIR || !isAbsolute(SES_DIR)) {
 const sesPkg = JSON.parse(readFileSync(join(SES_DIR, "package.json"), "utf8"));
 const sesEntry = (sesPkg.exports && (sesPkg.exports["."]?.import || sesPkg.exports["."]?.default || sesPkg.exports["."]))
   || sesPkg.module || sesPkg.main || "index.js";
-await import(pathToFileURL(join(SES_DIR, typeof sesEntry === "string" ? sesEntry : "index.js")).href);
+const sesFile = resolve(SES_DIR, typeof sesEntry === "string" ? sesEntry : "index.js");
+if (!sesFile.startsWith(resolve(SES_DIR) + sep)) {                 // the entry must stay inside BASEAGENT_SES (CWE-22)
+  console.error("[harden.mjs] refused: the ses package entry points outside BASEAGENT_SES.");
+  process.exit(2);
+}
+await import(pathToFileURL(sesFile).href);
 console.error(`[harden.mjs] SES ${sesPkg.version} from BASEAGENT_SES`);  // installs lockdown and harden
 
 // Freeze the realm. Options mirror Endo's recommended defaults for a deterministic, tamed realm.
