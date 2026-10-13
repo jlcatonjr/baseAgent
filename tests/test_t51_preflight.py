@@ -115,6 +115,9 @@ def test_non_isolated_mode_is_a_warning_only():
 
 
 def test_main_exit_status_and_report(monkeypatch, capsys):
+    for k in ("EXP1_CONFIG", "EXP1_FRAMEWORK"):         # main() sets their defaults: register them with monkeypatch
+        monkeypatch.setenv(k, "")                       # so teardown restores the prior state (absent included)
+        monkeypatch.delenv(k)
     monkeypatch.setattr(P, "gather", lambda name: (CFG16, _facts()))
     assert P.main([]) == 0
     assert "PREFLIGHT PASSED" in capsys.readouterr().out
