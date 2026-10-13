@@ -11,7 +11,7 @@ package and no registry access: the files are plain scripts loaded with `include
 | `pyjson.jl` | `pyrepr(::Float64)`: Python's `repr` (Julia's shortest round-trip digits, re-laid out in Python's notation), and a minimal JSON reader for the RNG vectors. |
 | `cda_v15.jl` | The market: 3 worlds, the 7 control arms (ZI-C, ZI-U, TAKE, ZIP, ZIP-posted, ZIP-tuned, GD), grid step 5 or 1, `Q` none or an integer; the event stream written directly as canonical JSON (sorted keys, no whitespace), and the canonical and recorded-identity hashes. |
 | `batch.jl` | The batch program (`conformance/PROTOCOL.md`): many runs per process. |
-| `rng_check.jl` | Checks every case of `docs/specs/rng/rng-vectors.json` (the `build` step in `conformance/ports.json`). |
+| `rng_check.jl` | Checks every case of `docs/specs/rng/rng-vectors.json` (the `build` and `rng_check` steps in `conformance/ports.json`). |
 | `dump.jl` | Debugging: prints one run's canonical stream, for a byte diff against `baseagent.markets.cda.v15.run`. |
 
 ## Run
@@ -19,7 +19,7 @@ package and no registry access: the files are plain scripts loaded with `include
 From the repository root (Julia 1.12 used; any 1.9+ with the `SHA` stdlib should do):
 
 ```bash
-julia --startup-file=no ports/julia/cda_v15/rng_check.jl            # 550 RNG results, 0 mismatches
+julia --startup-file=no ports/julia/cda_v15/rng_check.jl   # cases 14/14, ops 550/550, patterns 3/3
 python3 experiments/harness/cda_v15_port_conformance.py --port julia --build [--per-cell 3]
 julia --startup-file=no ports/julia/cda_v15/dump.jl lopsided GD 5 12 1 > /tmp/j.json   # one stream
 ```

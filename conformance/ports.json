@@ -76,6 +76,11 @@
     "julia",
     "--startup-file=no",
     "ports/julia/cda_v15/batch.jl"
+   ],
+   "rng_check": [
+    "julia",
+    "--startup-file=no",
+    "ports/julia/cda_v15/rng_check.jl"
    ]
   },
   "endojs": {

@@ -108,6 +108,7 @@ function grid_menu(lo::Int, hi::Int, low::Int, step::Int)
 end
 
 # ---------------------------------------------------------------- JSON emission (sorted keys, Python text)
+# Spec anchor: docs/specs/cda-v15.spec.md §8 (the event stream: fields per kind, canonical encoding, float repr).
 @inline jint(io, x::Int) = x == NONE ? print(io, "null") : print(io, x)
 function jbook(io, r::Run)
     print(io, '['); jint(io, r.bid_price); print(io, ','); jint(io, r.bid_price == NONE ? NONE : r.bid_owner)
@@ -138,6 +139,7 @@ function start_text(r::Run, world::String, seed::Integer, code::String)
 end
 
 # ---------------------------------------------------------------- construction
+# Spec anchor: docs/specs/cda-v15.spec.md §3 (roster, substreams, ZIP initial draws, menus).
 function Run(world::String, armlabel::String, Q::Int, seed::Integer, grid_step::Int)
     arm = ARMS[armlabel]
     values, costs = WORLDS[world]
@@ -165,6 +167,7 @@ function Run(world::String, armlabel::String, Q::Int, seed::Integer, grid_step::
 end
 
 # ---------------------------------------------------------------- ZIP
+# Spec anchor: docs/specs/cda-v15.spec.md §6.3 (ZIP: latent/posted price, update, feed table, snapshot).
 latent(t::Trader) = t.valuation * (1.0 + t.margin)
 function posted(t::Trader)::Int
     p = min(max(latent(t), Float64(t.lo)), Float64(t.hi))
@@ -238,6 +241,7 @@ function zip_feed!(r::Run, accepted::Bool, side_bid::Bool, q::Float64)
 end
 
 # ---------------------------------------------------------------- GD
+# Spec anchor: docs/specs/cda-v15.spec.md §6.4 (GD: messages, window, belief, choice, fingerprint).
 gd_window(r::Run) = (lo = r.trades_so_far - 5; [m for m in r.msgs if m.episode >= lo && m.status != 'p'])
 
 function gd_belief(buyer::Bool, x::Int, W::Vector{GDMsg})
@@ -274,6 +278,7 @@ function gd_fp(W::Vector{GDMsg})
     return bytes2hex(sha1(take!(io)))[1:16]
 end
 
+# Spec anchor: docs/specs/cda-v15.spec.md §6.1 (ZI-C, ZI-U: menu[randint(0, len(menu) - 1)]).
 zi_quote(t::Trader) = t.menu[randint(t.rng, 0, length(t.menu) - 1) + 1]
 
 function gd_quote(r::Run, t::Trader)::Int
@@ -331,6 +336,7 @@ end
 
 function strategy_quote(r::Run, t::Trader)::Int
     p = r.arm.policy
+    # Spec anchors: docs/specs/cda-v15.spec.md §6.1 (ZI), §6.2 (TAKE), §6.3 (ZIP), §6.4 (GD).
     if p == P_ZI
         return zi_quote(t)
     elseif p == P_TAKE
@@ -353,6 +359,7 @@ gd_resolve!(r::Run, qid::Int, accepted::Bool) =
 
 settle!(t::Trader, price::Int) = (t.surplus = t.buyer ? t.valuation - price : price - t.valuation; t.active = false)
 
+# Spec anchor: docs/specs/cda-v15.spec.md §5.1 (submitting a quote; order book §4; order of effects on a trade).
 """Submit trader t's quote at `price` (bid for a buyer, ask for a seller). Returns (outcome, qid, info...)."""
 function submit!(r::Run, t::Trader, price::Int)
     qid = r.nquotes; r.nquotes += 1
@@ -400,6 +407,7 @@ function submit!(r::Run, t::Trader, price::Int)
 end
 
 # ---------------------------------------------------------------- one trader's turn (_observed_step)
+# Spec anchor: docs/specs/cda-v15.spec.md §5 step 2 (inactive / book at turn / decision opportunity) and §8 (`book`, `opp`).
 function observed_step!(r::Run, t::Trader, p::Int, tt::Int, slot::Int)
     t.active || return
     io = r.out
@@ -450,6 +458,7 @@ function observed_step!(r::Run, t::Trader, p::Int, tt::Int, slot::Int)
 end
 
 # ---------------------------------------------------------------- periods
+# Spec anchor: docs/specs/cda-v15.spec.md §5 (one period: pstart, turns, capacity and quiet stops, expiry, end bookings, pend).
 function run_period!(r::Run, p::Int)
     io = r.out
     e = begin_event!(r); print(io, "{\"e\":", e, ",\"k\":\"pstart\",\"p\":", p, "}")
@@ -532,6 +541,7 @@ function run_v15(world::String, arm::String, Q::Int, seed::Integer, grid_step::I
     return r, String(take!(r.out)), r.nevents
 end
 
+# Spec anchor: docs/specs/cda-v15.spec.md §8 (trace hash: SHA-256 of the UTF-8 text; canonical vs recorded-identity hash).
 function stream_hash(start::String, body::Vector{UInt8})
     # Hash plain byte vectors: SHA.update! on a CodeUnits view is pathologically slow (per-block aliasing checks).
     ctx = SHA.SHA256_CTX()
