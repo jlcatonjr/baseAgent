@@ -264,7 +264,12 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 11. **numpy and scipy in `.venv-exp1` (blocker for the re-freeze and the screens).** The wheel is installed with
     `--no-deps`, but `analyze.py`, the planner, `screen02.py` and `diagnostics02.py` import numpy and scipy. Installing
     them needs a dependency check under Rule S-10, hash-pinned wheels and a `@security` verdict. The control block
-    (`run_controls02.py`) needs neither. Operator steps: `docs/operator/t5-1-final-runs-checklist.md`.
+    (`run_controls02.py`) needs neither. **Resolved (2026-10-13):** `requirements-exp1-analysis.txt` locks numpy 2.4.6
+    and scipy 1.17.1 by hash (S-10 cooldown and OSV check; Jim's decision: the newest set past the cooldown). On the
+    control data the analysis's classifications and numbers are identical with this set and with numpy 1.26.4 and
+    scipy 1.13.1 (`experiments/harness/evidence/t51_analysis_versions_2026-10-13.json`). The preflight checks the
+    installed versions. Kevin may still ask for other versions. Operator steps:
+    `docs/operator/t5-1-final-runs-checklist.md`.
 
 ## 6. Approval and execution steps
 

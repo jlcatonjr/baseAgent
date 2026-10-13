@@ -26,7 +26,7 @@ spend nothing and call no model. Paid steps start at step 13.
 | B2 | **The analysis edit** (open item 2, amendment step 3): the draft branch `feat/t5-1-analysis-edit-draft`, for Kevin to review. See the note below the table. | Kevin | **draft, not merged** |
 | B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3). Until it lands, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **open** |
 | B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **open** |
-| B5 | numpy and scipy in `.venv-exp1`. See the note below the table. | Jim, `@security` | **open** |
+| B5 | numpy and scipy in `.venv-exp1`. See the note below the table. | Jim, `@security` | **resolved 2026-10-13**: locked, cleared, checked |
 | B6 | John's Bayesian plan joins the re-freeze if it's ready in time (open item 8, D34); otherwise it is frozen later. | John | optional |
 
 **Note on B2.** On that branch, `planner.simulation_code()` still imports the 0.1 driver (`ac_sim`). Under v16 the
@@ -40,9 +40,13 @@ Several steps need more than that:
 - `analysis/analyze.py` (step 9) and the planner import numpy and scipy;
 - `sim/screen02.py` and `sim/diagnostics02.py` (step 13) import `scipy.stats`.
 
-Adding numpy and scipy is a new third-party install, so it needs its own Rule S-10 check (known vulnerabilities and the
-14-day cooldown). It also needs hash-pinned wheels (`--require-hashes`) and a `@security` verdict before it is
-installed. Record their versions with the wheel's, because `analysis_code` and the freeze may record the runtime.
+Resolved on 2026-10-13. `Projects/AgenticCapital/experiment1/requirements-exp1-analysis.txt` locks numpy 2.4.6 and
+scipy 1.17.1 by hash: under Rule S-10 these are the newest releases with CPython 3.11 macOS arm64 wheels uploaded at
+least 14 days earlier, and OSV lists no known vulnerability for either (`@security` cleared the download; Jim chose
+the newest set past the cooldown). On the control data, the analysis gives identical classifications and identical
+numbers with this set and with numpy 1.26.4 and scipy 1.13.1
+(`experiments/harness/evidence/t51_analysis_versions_2026-10-13.json`). The preflight checks the installed versions
+against the lock; `analyze.py` records them in its output's runtime.
 
 ## Steps
 
@@ -79,7 +83,14 @@ installed. Record their versions with the wheel's, because `analysis_code` and t
    .venv-exp1/bin/python -m pip install --no-index --no-deps --require-hashes -r requirements-baseagent.txt
    ```
 
-   Then install numpy and scipy, but only as cleared under B5.
+   Then numpy and scipy, by hash (B5). The download is the only network step; the install itself is offline:
+
+   ```bash
+   .venv-exp1/bin/python -m pip download --only-binary=:all: --no-deps --require-hashes \
+     -r Projects/AgenticCapital/experiment1/requirements-exp1-analysis.txt -d build/deps
+   .venv-exp1/bin/python -m pip install --no-index --find-links build/deps --no-deps --require-hashes \
+     -r Projects/AgenticCapital/experiment1/requirements-exp1-analysis.txt
+   ```
 
 5. **Jim: the preflight.** It is read-only: no network, no model, no key. It exits 1 on any mismatch.
 

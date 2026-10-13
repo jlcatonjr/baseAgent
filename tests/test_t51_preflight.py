@@ -35,7 +35,8 @@ def _facts(**kw):
                                           "hashes": {"sha256": H["wheel"]["sha256"]}}},
              driver_error=None, framework_source="installed", driver_config_path=str(V16), harness_head=H["commit"],
              framework_version=H["framework_version"], baseagent_file="/x/site-packages/baseagent/__init__.py",
-             simulation_code=SIM_CODE, approval_path=str(EXP / H["approval"]["path"]), approval=None)
+             simulation_code=SIM_CODE, approval_path=str(EXP / H["approval"]["path"]), approval=None,
+             analysis_lock=P.locked_versions(), analysis_deps=dict(P.locked_versions()))
     f.update(kw)
     return f
 
@@ -139,7 +140,7 @@ def test_the_script_imports_no_network_or_model_module_and_reads_no_key():
             mods |= {a.name.split(".")[0] for a in n.names}
         elif isinstance(n, ast.ImportFrom):
             mods.add((n.module or "").split(".")[0])
-    assert mods <= {"argparse", "hashlib", "json", "os", "platform", "sys", "importlib", "ac_sim02", "baseagent"}
+    assert mods <= {"argparse", "hashlib", "json", "os", "platform", "re", "sys", "importlib", "ac_sim02", "baseagent"}
     for word in ("socket", "urllib", "requests", "http", "llm_runner", "API_KEY", "'.env'", "dotenv", "results"):
         assert word not in src.replace("reads nothing under\nresults/", "").replace("results/.", ""), word
 
@@ -162,3 +163,17 @@ def test_every_reported_detail_hides_the_home_directory(monkeypatch):
                   _facts(approval_path="/home/someone/elsewhere/T5-1-APPROVED.json")):
         for _, _, detail in P.checks(CFG16, facts):
             assert "/home/someone" not in str(detail), detail
+
+
+def test_the_analysis_lock_pins_numpy_and_scipy():
+    """Amendment item 11: the hash-locked analysis requirements (Rule S-10, 2026-10-13)."""
+    lock = P.locked_versions()
+    assert lock == {"numpy": "2.4.6", "scipy": "1.17.1"}
+    text = (EXP / "requirements-exp1-analysis.txt").read_text()
+    assert text.count("--hash=sha256:") == 4
+
+
+def test_analysis_dependencies_must_equal_the_lock():
+    for deps in ({"numpy": "1.26.4", "scipy": "1.17.1"}, {"numpy": "2.4.6", "scipy": None}):
+        failed = _failed(P.checks(CFG16, _facts(analysis_deps=deps)))
+        assert failed and all(n.endswith("== the analysis lock") for n in failed), failed
