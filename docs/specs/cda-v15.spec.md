@@ -8,11 +8,11 @@ and the disagreement is a defect in this text. **Vectors:** `docs/specs/cda-v15-
 
 ## 1. Purpose and scope
 
-This document defines the market Experiment 1 runs, precisely enough that an independent implementation — models/cda
-on baseAgent 0.2 (plan item T2-1 to T2-3), the Wasm component (T4-2) and the five native ports (T4-3 to T4-7) — can
-reproduce Experiment 1's control runs event for event. It covers the parameters, the roster and its random streams,
-the order book, one period, the five non-LLM strategies, the event stream and its hash, the LLM decision seam, and the
-conformance levels. It does not cover the analysis (run measures and tests), the production layer (journal, call caps,
+This document defines the market Experiment 1 runs, precisely enough that an independent implementation —
+`baseagent.markets.cda` (the `models.cda` alias) on baseAgent 0.2 (plan item T2-1 to T2-3), the Wasm component (T4-2)
+and the five native ports (T4-3 to T4-7) — can reproduce Experiment 1's control runs event for event. It covers the
+parameters, the roster and its random streams, the order book, one period, the five non-LLM strategies, the event
+stream and its hash, the LLM decision seam, and the conformance levels. It does not cover the analysis (run measures and tests), the production layer (journal, call caps,
 receipts) or the prompt text, which is fixed by reference (§9).
 
 Line references are to `sim/ac_sim.py` on `main` (v15) and to baseAgent files at `v0.1.0`.

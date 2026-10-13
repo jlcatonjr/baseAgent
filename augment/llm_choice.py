@@ -23,8 +23,8 @@ The contract (POLA + fail-closed), identical across models:
   records such an opportunity as a no-quote); substituting a rule-based default would mix the rule's behaviour
   into the LLM treatment. The default mode is unchanged. The mode is offered on `request_choice` only.
   `tally_decisions` counts "llm" and "default" markers; a model using this mode counts its no-quotes itself.
-  Experiment 1 keeps its own copy of `classify_reply` in sim/ac_sim.py until its driver moves to 0.2 (plan item
-  T3-1), because its files are part of its recorded code identity.
+  Experiment 1's 0.1 driver (sim/ac_sim.py) keeps its own copy of `classify_reply`, because its files are its
+  recorded code identity; its 0.2 driver (sim/ac_sim02.py, plan item T3-1) uses this `classify_reply`.
 
 This module is intentionally dependency-light (only `re` + stdlib typing/dataclass) and imports nothing
 from the rest of `augment`, so a model can use it without pulling the backend/harness machinery. The

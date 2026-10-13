@@ -110,8 +110,13 @@ capacity `Q`, the information treatment and the LLM tier.
 **Caveat: the market's v15 conformance.** Since plan items T2-1 to T2-3, `baseagent.markets.cda.v15.run` produces
 Experiment 1's v15 event stream (`docs/specs/cda-v15.spec.md`): the test suite reproduces all 132 saved control streams,
 and `experiments/harness/cda_v15_conformance.py` checks control runs at draw level. The full check against the record
-with the replay oracle is plan item T2-10; until it reports, a study that needs Experiment 1's exact record should
-follow Route A.
+(plan item T2-10) reported 0 mismatches: all 44,000 control runs and all 132 saved streams reproduce on `models/cda`
+at commit `da59d8f`
+(`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/evidence/T2-10-cda-reproduces-record.json`).
+T2-8 then packaged that code as `baseagent.markets.cda` (`models.cda` is now its alias); the test suite's 132 saved
+streams re-check it on every run.
+A Route B study can therefore use the v15 market as Experiment 1's market. Experiment 1's own runs still follow Route A
+until its 0.2 driver is adopted (plan item T5-1).
 
 **Adding LLM traders.** The LLM tier is off by default, and it fails closed: `llm_agents` without an injected backend
 is refused. For tests, inject `augment.sealed.ScriptedBackend`; for real calls, follow the sealed-backend recipe in

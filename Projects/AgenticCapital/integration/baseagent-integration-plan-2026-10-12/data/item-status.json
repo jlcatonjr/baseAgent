@@ -1,6 +1,6 @@
 {
  "schema": "integration-plan-status/v1",
- "note": "Each plan item's state: open, or done once its pull request is merged. figures/dags/tests/test_integration_regression.py checks that every done item's promised depths ('-> depth' in items.json) are met in the integration matrix. Update an item to done in the same pull request that completes it, or right after its merge.",
+ "note": "Each plan item's state: open, or done. An item is marked done when its pull request reaches main (the integration line is PR #108). figures/dags/tests/test_integration_regression.py checks that every done item's promised depths ('-> depth' in items.json) are met in the integration matrix. Marking T3-1 done also requires re-reviewing the integration matrix rows it promises (C-03, C-04, C-06, C-08, C-09, C-16, C-19, C-20), which that regression test enforces.",
  "items": {
   "T0-1": "open",
   "T0-2": "open",

@@ -24,22 +24,26 @@ baseagent/scheduler.py` is empty). `sim/ac_sim.py` lines are Experiment 1's v15 
 `281a8de` the file is v14, which differs only in the configuration file name, so each draw site sits one line earlier
 there.
 
+`models/zi_traders.py:<n>` citations below are at `281a8de` (`v0.1.0`). On 0.2 that code lives in
+`baseagent/markets/zi_traders.py` (plan item T2-8), with its draws unchanged; `models/zi_traders.py` is an alias shim
+there, so its 0.1 line numbers do not apply to it.
+
 Experiment 1 draws from two kinds of stream:
 
 | Stream | Seeded with | Created at | Operations Experiment 1 uses |
 |---|---|---|---|
 | The model stream `Model.rng` | the integer seed | `baseagent/model.py:49`, `random.Random(seed)` | `shuffle`, through `RandomActivation.order` (`baseagent/scheduler.py:30-33`; `sim/ac_sim.py:684`) |
-| A trader's substream | the string `f"{seed}\x00{aid!r}"` | `baseagent/model.py:72`; keyed by the integer agent id at `models/zi_traders.py:392` | `random()` (ZIP's parameters and adjustments, `sim/ac_sim.py:300-302, 394-396`); `randint` (the menu choice of the ZI-style arms, `sim/ac_sim.py:354`) |
+| A trader's substream | the string `f"{seed}\x00{aid!r}"` | `baseagent/model.py:72`; keyed by the integer agent id at `models/zi_traders.py:392` (281a8de) | `random()` (ZIP's parameters and adjustments, `sim/ac_sim.py:300-302, 394-396`); `randint` (the menu choice of the ZI-style arms, `sim/ac_sim.py:354`) |
 
 Experiment 1's traders take their turn through the driver (`sim/ac_sim.py`, `Trader.step` calls the run's
 `agent_step`), so the ZI market's own pricing rules never run there. The following draws exist in baseAgent's ZI market
 but are not used by Experiment 1. The spec covers them because other models use them:
-- `randint` in ZI-C's and ZI-U's rules (`models/zi_traders.py:209, 213`) and their fail-closed default (`:278`);
-- a model-stream `random()` that picks LLM traders when `llm_agents` is a fraction (`:378`); Experiment 1 leaves it
+- `randint` in ZI-C's and ZI-U's rules (`models/zi_traders.py:209, 213`, 281a8de) and their fail-closed default (`:278`, 281a8de);
+- a model-stream `random()` that picks LLM traders when `llm_agents` is a fraction (`:378`, 281a8de); Experiment 1 leaves it
   `False`, which draws nothing;
-- a harness substream keyed `("harness", aid)` (`:387`), drawn only when the agentic-harness switch is on.
+- a harness substream keyed `("harness", aid)` (`:387`, 281a8de), drawn only when the agentic-harness switch is on.
 
-The replay oracle (plan item T0-3) confirms the split. Changing `models/zi_traders.py:209` leaves every Experiment 1
+The replay oracle (plan item T0-3) confirms the split. Changing `models/zi_traders.py:209` (281a8de) leaves every Experiment 1
 control run unchanged, while changing the menu draw at `sim/ac_sim.py:354`, the ZIP update or the activation order
 changes them.
 
@@ -48,7 +52,7 @@ gives `"42\x00('harness', 3)"`, and a string key `"trader-3"` gives `"42\x00'tra
 Ports must build these strings byte for byte, including Python's tuple and string `repr`, for the keys they use.
 
 The comment at `models/zi_traders.py:364` (281a8de) still describes an older `hash((seed, aid))` keying; the code at
-line 392 calls `rng_substream`, which uses the string above. The code is authoritative.
+line 392 (281a8de) calls `rng_substream`, which uses the string above. The code is authoritative.
 
 ## 3. The generator
 

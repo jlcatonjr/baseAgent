@@ -1,4 +1,4 @@
-# baseAgent v0.1-lite packaging. PRIVATE: this package is never published (see STABILITY.md). The trove classifier
+# baseAgent 0.2 packaging. PRIVATE: this package is never published (see STABILITY.md). The trove classifier
 # "Private :: Do Not Upload" makes PyPI reject any upload of it.
 #
 # Packaged: `baseagent` and `augment` (with `augment.backends`) only, plus their data files (the JSON Schemas and the

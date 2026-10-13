@@ -67,6 +67,7 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   `llm-uniformity-manifest.schema.json` (`baseagent.llm-uniformity/v1`).
 - The trace format `baseagent-trace/v1` (`viz/trace-schema.md`; the Python emitter `baseagent/trace.py`).
 - `baseagent.errors`: `BaseAgentError`, `SchemaError`, `CheckInputError` (each docstring says whether it is fatal).
+- `baseagent.mutation.mutate_boolean` (since 0.2; re-exported by `models.sugarscape_genetics`).
 
 ### Exceptions that stay where they are
 

@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 
 GUIDE = ROOT / "docs" / "migration-0.1-to-0.2.md"
 
-# The v15 symmetric world (docs/specs/cda-v15.spec.md §2; models/cda/v15.py WORLDS).
+# The v15 symmetric world (docs/specs/cda-v15.spec.md §2; baseagent/markets/cda/v15.py WORLDS).
 VALUES = [110, 103, 96, 89, 82, 75, 68, 61, 54, 47, 40, 33, 26, 19, 12]
 COSTS = [10, 17, 24, 31, 38, 45, 52, 59, 66, 73, 80, 87, 94, 101, 108]
 
@@ -41,7 +41,7 @@ class ScriptedBackend:
 def test_w1_schedule_is_a_constructor_argument():
     """0.1: ac_sim.market_model re-ran ZIMarketModel.__init__'s code with make_schedule swapped in its globals.
     0.2: CDAMarketModel takes the schedule (and every period rule) as arguments."""
-    from models.cda.model import CDAMarketModel
+    from baseagent.markets.cda.model import CDAMarketModel
 
     m = CDAMarketModel((VALUES, COSTS), institution="kevin_cda", seed=7, grid_low=10, grid_step=5, turns=20,
                        quiescence=8, initial_wealth=100)
@@ -51,7 +51,7 @@ def test_w1_schedule_is_a_constructor_argument():
 
 
 def test_w1_v15_run_builds_experiment_1s_market():
-    from models.cda import v15
+    from baseagent.markets.cda import v15
 
     events = v15.run("symmetric", "ZI-C", None, 1)
     assert events[0]["k"] == "start" and events[0]["code"] is None
@@ -62,7 +62,7 @@ def test_w1_v15_run_builds_experiment_1s_market():
 def test_w2_strategies_are_chosen_by_name():
     """0.1: every trader's __class__ was swapped for a run-bound RunTrader whose step() called the driver.
     0.2: the strategy is a constructor argument, one name for all or one per trader."""
-    from models.cda.model import CDAMarketModel
+    from baseagent.markets.cda.model import CDAMarketModel
 
     mix = ["ZIP"] * 15 + ["GD"] * 15                                    # buyers ZIP, sellers GD
     m = CDAMarketModel((VALUES, COSTS), institution="kevin_cda", strategies=mix, seed=3, grid_low=10,
@@ -77,9 +77,9 @@ def _exp1_trader_class():
     """The guide's example: an LLM trader that renders Experiment 1's prompt from its granted views and records an
     unusable reply as a no-quote. Passed to the model through llm_agent_cls (a constructor argument, not a swap)."""
     from augment.llm_choice import NO_QUOTE, request_choice
-    from models.cda.exp1_prompt import render_prompt
-    from models.cda.strategies import settle
-    from models.zi_traders import LLMTrader
+    from baseagent.markets.cda.exp1_prompt import render_prompt
+    from baseagent.markets.cda.strategies import settle
+    from baseagent.markets.zi_traders import LLMTrader
 
     class Exp1LLMTrader(LLMTrader):
         __slots__ = ()
@@ -107,7 +107,7 @@ def _exp1_trader_class():
 
 
 def test_w2_an_llm_trader_class_is_passed_not_swapped():
-    from models.cda.model import CDAMarketModel
+    from baseagent.markets.cda.model import CDAMarketModel
 
     cls = _exp1_trader_class()
     be = ScriptedBackend("3")
@@ -120,7 +120,7 @@ def test_w2_an_llm_trader_class_is_passed_not_swapped():
 
 
 def test_w2_unusable_replies_are_no_quotes():
-    from models.cda.model import CDAMarketModel
+    from baseagent.markets.cda.model import CDAMarketModel
 
     be = ScriptedBackend("I would rather not say")
     m = CDAMarketModel((VALUES, COSTS), institution="kevin_cda", seed=4, grid_low=10, information="exp1:A",
@@ -133,9 +133,9 @@ def test_w2_unusable_replies_are_no_quotes():
 # ------------------------------------------------------------------------------------------ W3: private fills, _settle
 def test_w3_fills_are_read_through_public_calls():
     """0.1: the driver read market._fills and called a._settle. 0.2: Market.fill_for (model side),
-    MarketHandle.my_fill (the trader's own), and models.cda.strategies.settle."""
-    from models.cda.model import CDAMarketModel
-    from models.cda.strategies import settle
+    MarketHandle.my_fill (the trader's own), and baseagent.markets.cda.strategies.settle."""
+    from baseagent.markets.cda.model import CDAMarketModel
+    from baseagent.markets.cda.strategies import settle
 
     m = CDAMarketModel((VALUES, COSTS), institution="kevin_cda", seed=2, grid_low=10)
     buyer, seller = m.agents[0], m.agents[15]
@@ -153,7 +153,7 @@ def test_w3_fills_are_read_through_public_calls():
 def test_w4_period_end_expiry_and_settlement_are_the_models():
     """0.1: end_period wrote mk.best_bid = None / mk.best_ask = None and settled open fills itself.
     0.2: institution="kevin_cda" expires the book and books every open fill at period end."""
-    from models.cda.model import CDAMarketModel
+    from baseagent.markets.cda.model import CDAMarketModel
 
     events = []
     m = CDAMarketModel((VALUES, COSTS), institution="kevin_cda", seed=5, grid_low=10,
@@ -167,8 +167,8 @@ def test_w4_period_end_expiry_and_settlement_are_the_models():
 
 
 def test_w4_driving_the_period_yourself_uses_public_market_calls():
-    from models.cda.model import CDAMarketModel
-    from models.cda.strategies import settle
+    from baseagent.markets.cda.model import CDAMarketModel
+    from baseagent.markets.cda.strategies import settle
 
     m = CDAMarketModel((VALUES, COSTS), institution="kevin_cda", seed=2, grid_low=10)
     mk = m.market
@@ -187,8 +187,8 @@ def test_w4_driving_the_period_yourself_uses_public_market_calls():
 # ------------------------------------------------------------------------------------------ the information set
 def test_information_views_default_deny():
     from baseagent import CapabilityError
-    from models.cda import exp1_prompt
-    from models.cda.model import CDAMarketModel
+    from baseagent.markets.cda import exp1_prompt
+    from baseagent.markets.cda.model import CDAMarketModel
 
     plain = CDAMarketModel((VALUES, COSTS), institution="kevin_cda", seed=1, grid_low=10)
     with pytest.raises(CapabilityError):
@@ -224,7 +224,7 @@ def test_request_choice_no_quote_mode():
 @pytest.fixture
 def production():
     """Bind a stand-in simulation for the production layer, as tests/test_endowment_custody.py does, and restore."""
-    import experiments.agenticcapital_production as PKG
+    import baseagent.production as PKG
 
     names = ("decider", "journal")
     saved = PKG._SCIENCE
@@ -281,7 +281,7 @@ def test_mutate_boolean_new_home_and_old_path():
 # ------------------------------------------------------------------------------------------ checking equivalence
 def test_one_v15_stream_matches_the_specification_vector():
     """The guide's spot check: one saved-stream vector from the specification (no results file is read)."""
-    from models.cda import v15
+    from baseagent.markets.cda import v15
 
     V = json.loads((ROOT / "docs/specs/cda-v15-vectors/vectors.json").read_text())
     s = V["saved_streams"][0]

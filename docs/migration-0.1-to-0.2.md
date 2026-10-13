@@ -2,7 +2,7 @@
 
 Status: 2026-10-12, for `0.2.0`. Integration plan item T2-9
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/PLAN.md`). This guide will be revised at
-the 0.2.0 release (T3-3) and whenever T2-8 changes an import path.
+the 0.2.0 release (T3-3).
 
 This guide is for a scholar who built a study on baseAgent 0.1 the way AgenticCapital's Experiment 1 did: a driver
 around `models/zi_traders.py`, with the market and the model-access layer imported from a pinned checkout. For each
@@ -19,8 +19,8 @@ That test also checks that every `file:line` this guide cites exists.
 - **The version string is not the identity.** `harness-a12-v1` (`06fdbc7`) predates `baseagent/_version.py`, and
   `harness-a12-v2` to `harness-a12-v5` all report `0.1.0` though their code differs. Name a 0.1 tree by its commit,
   or by Experiment 1's code identity (the hashes of the files in `HARNESS_FILES`,
-  `baseagent/production/identity.py:22-29`), never by `__version__`. The same holds for 0.2: `main`
-  reported `0.2.0.dev0` at every development commit before the 0.2.0 release; name a tree by its commit, not its version string.
+  `baseagent/production/identity.py:23-30`, `baseagent/production/identity.py:35-36`), never by `__version__`. The
+  same holds for 0.2: `main` reported `0.2.0.dev0` at every development commit before the 0.2.0 release; name a tree by its commit, not its version string.
 - **`release/0.1` is frozen except for documentation and security fixes.** Nothing on it changes a pinned file, so
   the code identity of a 0.1 study stays reproducible. Run 0.1 studies, and reproduce 0.1 records, from `v0.1.0`
   (`docs/tutorials/zi-vs-llm-on-baseagent.md`, Route A).
@@ -28,15 +28,18 @@ That test also checks that every `file:line` this guide cites exists.
   `__version__` does not start with `0.1` (`tests/test_harness_pin_guard.py:16`, `tests/test_harness_pin_guard.py:30`;
   `tests/test_failure_labels.py:374`). On `release/0.1`, CI checks every pinned path against `v0.1.0`
   (`.github/workflows/tests.yml:77-100`). So far 0.2 has changed `augment/llm_choice.py` (T2-6),
-  `augment/harness.py` (T2-7), and `augment/manager.py` and the production layer (T2-5); `models/zi_traders.py` is
-  unchanged.
+  `augment/harness.py` (T2-7), and `augment/manager.py` and the production layer (T2-5). The ZI-traders market moved
+  to `baseagent/markets/zi_traders.py` (T2-8) with its 0.1 behaviour unchanged; `models/zi_traders.py` is now an alias
+  shim.
 - **Moving changes your code identity.** A study that moves to 0.2 gets a new code identity and must record that as a
   new configuration version, as Experiment 1 will (plan items T3-1 and T5-1; decision D21). Its 0.1 runs stay
   attached to `v0.1.0` and are never relabelled.
-- **Import paths may change with T2-8.** The 0.2 replacements below live in `models/cda`,
-  `augment.llm_choice` and `experiments/agenticcapital_production`, which are not yet in `STABILITY.md`'s public
-  surface. Plan item T2-8 will package and document them (`docs/specs/baseagent-api-0.2.request.md`); the packaged
-  names are not decided. When T2-8 lands, the paths used here keep working as shims, and this guide will be updated.
+- **Packaged names (T2-8).** The 0.2 replacements below are packaged: the markets as `baseagent.markets.zi_traders`
+  and `baseagent.markets.cda.*` (`model`, `strategies`, `market`, `information`, `exp1_prompt`, `v15`), and the
+  production layer as `baseagent.production.*` (`decider`, `journal`, `identity`, ...); the decision protocol stays
+  `augment.llm_choice`. This guide uses the packaged names. The old checkout paths `models.zi_traders`, `models.cda.*`
+  and `experiments.agenticcapital_production.*` are deprecated aliases that resolve to the same module objects
+  (`baseagent/_alias.py`); they are not in the wheel.
 
 ## 2. The four 0.1 workarounds
 
@@ -46,9 +49,9 @@ the 0.2 base. Each reaches baseAgent through a door the design did not offer, be
 
 | | 0.1 workaround | Where (0.1 driver) | 0.2 replacement | Status |
 |---|---|---|---|---|
-| W1 | The constructor rebuild: `market_model` re-runs `ZIMarketModel.__init__` with `make_schedule` swapped in its globals | `Projects/AgenticCapital/experiment1/sim/ac_sim.py:223-235` | `CDAMarketModel((values, costs), ...)`; Experiment 1's market: `models.cda.v15.run` | deprecated in 0.2 |
+| W1 | The constructor rebuild: `market_model` re-runs `ZIMarketModel.__init__` with `make_schedule` swapped in its globals | `Projects/AgenticCapital/experiment1/sim/ac_sim.py:223-235` | `CDAMarketModel((values, costs), ...)`; Experiment 1's market: `baseagent.markets.cda.v15.run` | deprecated in 0.2 |
 | W2 | The class swap: each trader's `__class__` becomes a run-bound `RunTrader` whose `step()` calls the driver | `Projects/AgenticCapital/experiment1/sim/ac_sim.py:213-219`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:250-252` | `strategies=`, `strategy_params=`; LLM traders: `llm_agents=`, `backend=`, `llm_agent_cls=` | deprecated in 0.2 |
-| W3 | Private reads: `market._fills` and the agents' `_settle` | `Projects/AgenticCapital/experiment1/sim/ac_sim.py:376-377`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:595-620`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:641` | `Market.fill_for`, `MarketHandle.my_fill`, `models.cda.strategies.settle` | deprecated in 0.2 |
+| W3 | Private reads: `market._fills` and the agents' `_settle` | `Projects/AgenticCapital/experiment1/sim/ac_sim.py:376-377`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:595-620`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:641` | `Market.fill_for`, `MarketHandle.my_fill`, `baseagent.markets.cda.strategies.settle` | deprecated in 0.2 |
 | W4 | The direct book write at period end: `mk.best_bid = None; mk.best_ask = None`, then settling open fills | `Projects/AgenticCapital/experiment1/sim/ac_sim.py:719-726` | `institution="kevin_cda"` does both; driving it yourself: `ObservedMarket.expire_standing(clear_book=True)` | deprecated in 0.2 |
 
 ### W1. The constructor rebuild
@@ -60,17 +63,17 @@ the 0.2 base. Each reaches baseAgent through a door the design did not offer, be
 - **Why it was needed.** 0.1 had no `schedule=` parameter. Patching the module global would have been seen by any
   concurrent construction; rebuilding the function keeps the harness's constructor code and draws unchanged.
 - **0.2.** `CDAMarketModel` takes the schedule, and every v15 period rule, as arguments
-  (`baseagent/markets/cda/model.py:114`). For Experiment 1's exact market, `models.cda.v15.run(world, arm, Q, seed, grid_step)`
+  (`baseagent/markets/cda/model.py:114`). For Experiment 1's exact market, `baseagent.markets.cda.v15.run(world, arm, Q, seed, grid_step)`
   builds it with the v15 parameters and returns the v15 event stream (`baseagent/markets/cda/v15.py:51`).
 
 ```python
-from models.cda.model import CDAMarketModel
+from baseagent.markets.cda.model import CDAMarketModel
 
 m = CDAMarketModel((values, costs), institution="kevin_cda", seed=7,
                    grid_low=10, grid_step=5, turns=20, quiescence=8, initial_wealth=100)
 # traders are built buyers first, then sellers, as in 0.1, so per-trader random streams match
 
-from models.cda import v15
+from baseagent.markets.cda import v15
 events = v15.run("symmetric", "ZI-C", None, 1)   # Experiment 1's v15 market, one control run
 ```
 
@@ -99,9 +102,9 @@ m = CDAMarketModel((values, costs), institution="kevin_cda", strategies=mix, see
 
 ```python
 from augment.llm_choice import NO_QUOTE, request_choice
-from models.cda.exp1_prompt import render_prompt
-from models.cda.strategies import settle
-from models.zi_traders import LLMTrader
+from baseagent.markets.cda.exp1_prompt import render_prompt
+from baseagent.markets.cda.strategies import settle
+from baseagent.markets.zi_traders import LLMTrader
 
 class Exp1LLMTrader(LLMTrader):
     __slots__ = ()
@@ -131,8 +134,8 @@ m = CDAMarketModel((values, costs), institution="kevin_cda", seed=4, grid_low=10
 ```
 
 - **Not yet covered.** 0.2.0 has no public hook for a sixth, new rule-based strategy: `make_strategy` knows
-  the five names only. Until T2-8 settles the API, propose a new strategy for `models/cda/strategies.py` rather
-  than swapping classes.
+  the five names only. Propose a new strategy for `baseagent/markets/cda/strategies.py` rather than swapping
+  classes.
 
 ### W3. Private reads of the fill map and `_settle`
 
@@ -143,8 +146,8 @@ m = CDAMarketModel((values, costs), institution="kevin_cda", seed=4, grid_low=10
 - **Why it was needed.** The driver, not the trader, ran each turn (W2), so it needed the trader's and the market's
   private state.
 - **0.2.** The model side reads a fill through `Market.fill_for(agent)` (`baseagent/markets/zi_traders.py:86-87`); a trader reads
-  its own through its handle, `cap("market").my_fill()`. Booking goes through `models.cda.strategies.settle(trader,
-  price)` (`baseagent/markets/cda/strategies.py:61-65`), the one place in `models/cda` that reaches `_settle`. The quote and
+  its own through its handle, `cap("market").my_fill()`. Booking goes through `baseagent.markets.cda.strategies.settle(trader,
+  price)` (`baseagent/markets/cda/strategies.py:61-65`), the one place in `baseagent/markets/cda` that reaches `_settle`. The quote and
   trade mirror the driver kept itself is now the market's (`ObservedMarket.quotes`, `.trades`), and the transition
   of every submission is in the event stream (`opp` events, field `o`; spec §8).
 
@@ -190,7 +193,7 @@ code), but a study that moves to 0.2 should move them too.
 | 0.1 pattern (review row) | 0.2 replacement | Plan item |
 |---|---|---|
 | The driver's own period loop (C-06): `Run.run_period` / `end_period`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:674-726` | `CDAMarketModel.run(periods)` / `run_period()` under `kevin_cda`: turn cap, quiescence and capacity stops, settlement and expiry, the stop cause | T2-1 |
-| The driver reads the market for decisions and prompts (C-19): `native_book`, `book_prices`, `decide_llm`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:336-343`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:475-488` | Granted, read-only views: `information="exp1:A"` or `"exp1:B"` (`baseagent/markets/cda/information.py:391`), and `models.cda.exp1_prompt.render_prompt` (`baseagent/markets/cda/exp1_prompt.py:77`), which raises `CapabilityError` for an input the trader was not granted | T2-4 |
+| The driver reads the market for decisions and prompts (C-19): `native_book`, `book_prices`, `decide_llm`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:336-343`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:475-488` | Granted, read-only views: `information="exp1:A"` or `"exp1:B"` (`baseagent/markets/cda/information.py:391`), and `baseagent.markets.cda.exp1_prompt.render_prompt` (`baseagent/markets/cda/exp1_prompt.py:77`), which raises `CapabilityError` for an input the trader was not granted | T2-4 |
 | The study's own event stream and hash (C-13): `stream_sha`, `Projects/AgenticCapital/experiment1/sim/ac_sim.py:143-145` | `CDAMarketModel(recorder=...)` emits the v15 stream (spec §8; `kevin_cda` only); `v15.canonical_sha` and `v15.recorded_sha`; `trace()` gives a `baseagent-trace/v1` view; recorded 0.1 streams export with `experiments/harness/exp1_trace_export.py` | T2-3, T1-3 |
 | `classify_reply` written in the study (C-09): `Projects/AgenticCapital/experiment1/sim/ac_sim.py:148-167` | `augment.llm_choice.classify_reply` and `request_choice(..., on_unusable=NO_QUOTE)` (`augment/llm_choice.py:119-122`): same outcomes (`empty`, `out_of_range`, `unparseable`) | T2-6 |
 | Client custody of model handles (C-08): `MediatedClient` (`baseagent/production/decider.py:443`) | Endowment custody: `endowment_custody(backend, profile, budget=...)` (`baseagent/production/decider.py:619`); or, without the production layer, `CDAMarketModel(llm_agents=..., backend=..., llm_budget=...)` | T2-5 |
@@ -202,7 +205,7 @@ code), but a study that moves to 0.2 should move them too.
 `decide_llm`'s.
 
 ```python
-from models.cda import exp1_prompt
+from baseagent.markets.cda import exp1_prompt
 m = CDAMarketModel((values, costs), institution="kevin_cda", seed=1, grid_low=10, information="exp1:B")
 text, options = exp1_prompt.render_prompt(m.agents[0])
 ```
@@ -225,7 +228,7 @@ opt-out whose reason the journal records. The equivalence check is
 the code identity are removed.
 
 ```python
-from experiments.agenticcapital_production import decider as DC   # after the simulation is bound
+from baseagent.production import decider as DC   # after the simulation is bound
 client, manager = DC.endowment_custody(backend, profile, budget=5)  # the driver keeps the manager (revocation)
 client.attach_run(run)          # the one-shot grant into each endowment (the decider calls this when the run attaches)
 ```
@@ -234,7 +237,7 @@ client.attach_run(run)          # the one-shot grant into each endowment (the de
 
 A study that moves should show that its 0.2 runs are the 0.1 runs. For Experiment 1's market the checks exist:
 
-- **The conformance runner** `experiments/harness/cda_v15_conformance.py` checks `models/cda` at both conformance
+- **The conformance runner** `experiments/harness/cda_v15_conformance.py` checks `baseagent.markets.cda` at both conformance
   levels of the v15 specification (§10): replay (every saved stream gives the same canonical hash) and draw level
   (every control run hashes to its recorded `trace_sha` once `start.code` is the recorded identity). On the 0.2 base
   it reported zero mismatches over 44,000 control runs and 132 saved streams at commit `da59d8f` (T2-10 evidence,
@@ -247,7 +250,7 @@ A study that moves should show that its 0.2 runs are the 0.1 runs. For Experimen
 
 ```python
 import json
-from models.cda import v15
+from baseagent.markets.cda import v15
 V = json.load(open("docs/specs/cda-v15-vectors/vectors.json"))
 s = V["saved_streams"][0]
 ev = v15.run(s["world"], s["arm"], s["Q"], s["seed"], s["grid_step"])
@@ -263,16 +266,18 @@ seeds on 0.2, and compare the hashes with the code identity removed.
 **Proposed for Jim's decision; not yet adopted.**
 
 1. **Supported, deprecated in 0.2.** W1 to W4, the 0.1 driver's `classify_reply` wrapper and client custody
-   (`MediatedClient`) keep working in 0.2: `models/zi_traders.py` is unchanged from `v0.1.0`, so `ZIMarketModel`'s
-   constructor globals, `Market._fills`, `ZITrader._settle` and direct writes to `Market.best_bid` behave as in 0.1.
+   (`MediatedClient`) keep working in 0.2: the ZI-traders market moved to `baseagent/markets/zi_traders.py` (the
+   `models/zi_traders.py` alias shim reaches it) with its 0.1 behaviour unchanged, so `ZIMarketModel`'s constructor
+   globals, `Market._fills`, `ZITrader._settle` and direct writes to `Market.best_bid` behave as in 0.1.
    New code should not use them. 0.2 adds no runtime warning; this guide is the deprecation notice.
 2. **Removal no earlier than 0.3, decided by Jim.** None of them is removed in any 0.2 release. A removal is
    announced in `CHANGELOG.md` at least one minor release before it takes effect.
 3. **Formally internal already.** `_fills` and `_settle` are underscore names, and `models/` and `experiments/` are
    outside `STABILITY.md`'s public surface, so 0.x owes them no compatibility. The policy keeps them anyway because a
    published record depends on them.
-4. **Old import paths stay as shims.** `models.sugarscape_genetics.mutate_boolean` (T2-7) and, when T2-8 lands, the
-   paths it moves remain importable at least through 0.2; their removal follows rule 2.
+4. **Old import paths stay as shims.** `models.sugarscape_genetics.mutate_boolean` (T2-7) and the paths T2-8
+   moved (`models.zi_traders`, `models.cda.*`, `experiments.agenticcapital_production.*`) remain importable at least
+   through 0.2; their removal follows rule 2.
 5. **0.1 stays reproducible regardless.** `v0.1.0` and `release/0.1` never change behaviour, so a 0.1 record can always
    be reproduced there, whatever 0.3 removes.
 

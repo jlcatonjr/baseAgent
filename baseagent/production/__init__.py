@@ -104,3 +104,6 @@ def science_module(name):
     if not got or os.path.realpath(got) != os.path.realpath(path):
         raise ImportError(f'module {name!r} is loaded from {got}, not from the experiment ({path}): refused as shadowed')
     return mod
+
+
+__all__ = ["bind", "science", "call_record", "item_set_hash", "science_module"]
