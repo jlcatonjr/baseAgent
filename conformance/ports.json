@@ -7,6 +7,11 @@
    "run": [
     "python3",
     "experiments/harness/cda_v15_batch_ref.py"
+   ],
+   "rng_check": [
+    "python3",
+    "docs/specs/rng/make_rng_vectors.py",
+    "--check"
    ]
   },
   "c": {
