@@ -7,9 +7,10 @@ name: Conformance (v15 market in every port)
 #   nightly:       the full record (44,000 control runs + 132 saved streams) in every port.
 #
 # Security (@security conditions for T4-8): read-only token, no secrets, pull_request and schedule triggers only;
-# actions pinned to commit SHAs (each release at least 14 days old when pinned); toolchains at fixed versions (Rust
-# 1.98.0 via the runner's rustup, Julia 1.12.7, Node 23.7.0, wasmtime 36.0.16 from its GitHub release, checked against
-# its sha256); no `curl | sh`; no caches; ports build offline (no crates, no packages). Inputs are control arms only
+# actions pinned to commit SHAs (each release at least 14 days old when pinned); toolchains at fixed versions, each at
+# least 14 days old: Rust 1.98.0 via the runner's rustup (manifest-hash checked), Julia 1.12.7 (2026-08-15) and wasmtime
+# 36.0.16 (2026-09-24) from their releases with sha256 checks, Node 24.21.0 LTS (2026-09-07); no `curl | sh`; no caches;
+# ports build offline (no crates, no packages). Inputs are control arms only
 # (D9): a guard fails the run if conformance/ holds a pilot, LLM-arm or final-results path.
 
 on:
@@ -63,14 +64,18 @@ jobs:
           echo "6ae81885838a4ebb379b20e4a6b949e02f0a2f96e88c7f16ee93d3d22c8e5f04  $RUNNER_TEMP/$f" | sha256sum -c -
           tar -xJf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/wasmtime-v36.0.16-x86_64-linux" >> "$GITHUB_PATH"
-      - uses: julia-actions/setup-julia@fa02766e078afaaf09b14210362cee14137e6a32   # v3.0.2
+      - name: Julia 1.12.7 (release tarball, sha256 checked)
         if: matrix.port == 'julia'
-        with:
-          version: "1.12.7"
+        run: |
+          f=julia-1.12.7-linux-x86_64.tar.gz
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://julialang-s3.julialang.org/bin/linux/x64/1.12/$f"
+          echo "4e7e9e776634d24835250de67cde39b0d4af15bc432eb20697e6be6c28ea69e8  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/julia-1.12.7/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020   # v7.0.0
         if: matrix.port == 'endojs'
         with:
-          node-version: "23.7.0"
+          node-version: "24.21.0"   # LTS (Krypton), released 2026-09-07
       - name: Fast subset (pull requests)
         if: github.event_name == 'pull_request'
         run: python experiments/harness/cda_v15_port_conformance.py --port ${{ matrix.port }} --build --rng --per-cell 1 --shards 2
