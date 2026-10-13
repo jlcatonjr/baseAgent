@@ -40,11 +40,14 @@ All 12 emergent-result assertions pass; all three traces parse and conform to `b
 ### (b) `harden.mjs` — SES-hardened entry  ⚠ OPERATOR-OOB (authored, not run in-session)
 
 ```bash
-npm install ses          # BLOCKED in the live sandbox ($HOME/.npm writes denied → EPERM)
-node ports/endojs/harden.mjs
+npm install --prefix /abs/path/to/vetted ses@<pinned-version>   # BLOCKED in the live sandbox (EPERM)
+BASEAGENT_SES=/abs/path/to/vetted/node_modules/ses node ports/endojs/harden.mjs
 ```
 
-`import 'ses'; lockdown(); harden(...)`. Freezes the realm's shared intrinsics (no prototype
+SES is loaded only from `BASEAGENT_SES`, which must be the absolute path to a pinned, vetted `ses` package directory;
+without it, or if the entry resolves outside that directory, `harden.mjs` refuses to run (exit 2). A bare
+`import 'ses'` is never used, because module resolution could pick up an unvetted copy (CWE-427). Then
+`lockdown(); harden(...)`. Freezes the realm's shared intrinsics (no prototype
 pollution) and transitively hardens every minted capability into a tamper-proof ocap handle — the
 **runtime boundary** the plain-node path lacks. **Not run in-session**: `npm install ses` fails with
 EPERM under the live sandbox, and **SES-on-StarlingMonkey is UNVERIFIED** (doc 05 §F3); the wasm
@@ -101,3 +104,17 @@ ports/endojs/
   harden.mjs         (b) SES-hardened entry                       ⚠ operator-OOB
   README.md
 ```
+
+## The v15 market (`cda_v15/`, plan items T4-1 and T4-7)
+
+`cda_v15/` holds two things. One is Experiment 1's v15 continuous double auction (`docs/specs/cda-v15.spec.md`),
+written natively in ES modules on this port's `core/harden.mjs` seam. The other is the CPython-semantics MT19937
+generator it runs on (`docs/specs/rng-cpython-mt19937.spec.md`).
+
+- It passes every RNG vector.
+- It passes the conformance harness, `--port endojs`: 44,000 of 44,000 control runs at draw level and 132 of 132 saved
+  streams.
+- It ran both on plain Node and under SES `lockdown()`.
+
+See `cda_v15/README.md`. The older `core/rng.mjs` (mulberry32) is unchanged; the three canonical models above still
+use it.

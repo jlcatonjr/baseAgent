@@ -6,6 +6,35 @@ private and is never published.
 
 ## [Unreleased]
 
+### Added
+
+- **The v15 market in five more languages, and as a Wasm module** (plan items T4-1 to T4-7; decisions D5, D6, D10):
+  `ports/c/cda_v15`, `ports/cpp/cda_v15`, `ports/rust/cda_v15` (also built for `wasm32-wasip1` and run by wasmtime),
+  `ports/julia/cda_v15` and `ports/endojs/cda_v15` (plain Node, or SES `lockdown()` with an explicit `--ses`). Each
+  reimplements CPython's generator (`docs/specs/rng-cpython-mt19937.spec.md`) and the v15 market
+  (`docs/specs/cda-v15.spec.md`) with no third-party dependency. Each reproduces Experiment 1's control record: all
+  44,000 control runs at draw level, the 132 saved streams by replay, and every generator vector
+  (`experiments/harness/evidence/cda_v15_port_*_2026-10-13.json`).
+- **Cross-port conformance** (plan item T4-8; decision D11): the batch protocol `conformance/PROTOCOL.md`, the port
+  registry `conformance/ports.json`, the harness `experiments/harness/cda_v15_port_conformance.py` (with a Python
+  reference), and `.github/workflows/conformance.yml`, which checks every port on pull requests (a fast subset) and
+  nightly (the full record).
+- The v15 specification clarifies the order of effects in a trade (§5.1), makes the draw order and IEEE evaluation
+  normative for ZIP (§6.3), and allows one shared GD history (§6.4). All five ports raised these points.
+- **The shared LLM gateway** (plan item T4-9; decision D25): `serve/llm_gateway.py`, one Python process on a
+  Unix-domain socket that speaks the client protocol v1 (`docs/specs/gateway-client-protocol.md`). It meets the server
+  conditions of `@security`'s placement review: a 0700 directory and a 0600 socket with no TCP listener; peer
+  credentials checked and audited; the closed request shape; per-session `PersistentCapabilityManager`s with one
+  attenuated `ModelAccess` per agent and durable revocation; a request record synced to the journal before every call;
+  replay sessions with no backend; no sealed backend in a CI run; every LLM10 limit set explicitly; keys loaded only
+  through `serve/secrets_providers.py`. Entry point `python -m serve.llm_gateway serve --config <file>`. Operator
+  guide: `docs/operator/gateway-0.2.md`. Tests: `tests/test_llm_gateway.py`. Not packaged (it runs from a checkout,
+  like the rest of `serve/`). Its configuration's closed shape and loader are `serve/gateway_config.py`; the
+  configuration file must be owned by the gateway's uid and not group- or other-writable.
+- `augment.sealed.is_ci_run()` (was the private `_ci`): whether the environment marks a CI run.
+- `serve.store.PersistentPolicyStore` takes `check_same_thread` (default unchanged), so the threaded gateway can share
+  one connection behind its own lock.
+
 ### Added (T5-1 preparation; a draft for Kevin's and John's approval, D26)
 - **The 0.2 paid-path gate:** `identity.require_paid_v02` reads the declared commit, wheel SHA-256 and approval from
   Experiment 1's configuration; it refuses unless the committed approval artifact matches, and the installed wheel and
@@ -17,6 +46,11 @@ private and is never published.
 - Experiment 1 (not part of the package): the draft configuration `experiment1_v16.json` and the 0.2 science scripts;
   `spec/AMENDMENT-T5-1-0.2.0-draft.md`. Paid runs stay refused until the amendment is approved and its artifact
   committed. The wheel `v0.2.0` predates this wiring, so the final runs need the release that contains it.
+- **Paid market runs take endowment custody:** `client_for(...).for_run` builds an `EndowedClient` with the per-trader
+  budget the configuration declares (`llm.trader_budget_paid`, read by `llm_runner.run_trader_budget`) when the bound
+  driver declares `CUSTODY = 'endowment'`; `Coordinator.run_task` uses it. Before this, the production factory built a
+  client-custody `MediatedClient`, which the 0.2 driver refuses. Screens and diagnostics keep the factory's client.
+- `require_paid_v02` refuses an interpreter other than the configuration's `harness.python` (T5-1-a).
 
 ## [0.2.0] - 2026-10-13
 

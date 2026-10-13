@@ -1,0 +1,116 @@
+{
+ "schema": "baseagent-port-conformance/v1",
+ "note": "Each entry: the command (argv, relative to the repository root) of a batch program speaking conformance/PROTOCOL.md, and the build command that produces it (run from the repository root, offline).",
+ "ports": {
+  "python-ref": {
+   "build": null,
+   "run": [
+    "python3",
+    "experiments/harness/cda_v15_batch_ref.py"
+   ],
+   "rng_check": [
+    "python3",
+    "docs/specs/rng/make_rng_vectors.py",
+    "--check"
+   ]
+  },
+  "c": {
+   "build": [
+    "bash",
+    "ports/c/cda_v15/build.sh"
+   ],
+   "run": [
+    "ports/c/cda_v15/build/cda_v15"
+   ],
+   "rng_check": [
+    "python3",
+    "ports/c/cda_v15/check_rng_vectors.py"
+   ]
+  },
+  "cpp": {
+   "build": [
+    "bash",
+    "ports/cpp/cda_v15/build.sh"
+   ],
+   "run": [
+    "ports/cpp/cda_v15/build/cda_v15_batch"
+   ],
+   "rng_check": [
+    "ports/cpp/cda_v15/build/rng_vectors",
+    "docs/specs/rng/rng-vectors.json"
+   ]
+  },
+  "rust": {
+   "build": [
+    "cargo",
+    "build",
+    "--release",
+    "--offline",
+    "--manifest-path",
+    "ports/rust/cda_v15/Cargo.toml"
+   ],
+   "run": [
+    "ports/rust/cda_v15/target/release/cda_v15"
+   ],
+   "rng_check": [
+    "ports/rust/cda_v15/target/release/cda_v15",
+    "--rng-vectors",
+    "docs/specs/rng/rng-vectors.json"
+   ]
+  },
+  "wasm": {
+   "build": [
+    "cargo",
+    "build",
+    "--release",
+    "--offline",
+    "--target",
+    "wasm32-wasip1",
+    "--manifest-path",
+    "ports/rust/cda_v15/Cargo.toml"
+   ],
+   "run": [
+    "wasmtime",
+    "run",
+    "ports/rust/cda_v15/target/wasm32-wasip1/release/cda_v15.wasm"
+   ],
+   "rng_check": [
+    "wasmtime",
+    "run",
+    "--dir=docs/specs/rng",
+    "ports/rust/cda_v15/target/wasm32-wasip1/release/cda_v15.wasm",
+    "--rng-vectors",
+    "docs/specs/rng/rng-vectors.json"
+   ]
+  },
+  "julia": {
+   "build": [
+    "julia",
+    "--startup-file=no",
+    "ports/julia/cda_v15/rng_check.jl"
+   ],
+   "run": [
+    "julia",
+    "--startup-file=no",
+    "ports/julia/cda_v15/batch.jl"
+   ],
+   "rng_check": [
+    "julia",
+    "--startup-file=no",
+    "ports/julia/cda_v15/rng_check.jl"
+   ]
+  },
+  "endojs": {
+   "build": null,
+   "run": [
+    "node",
+    "ports/endojs/cda_v15/batch.mjs",
+    "--no-ses"
+   ],
+   "rng_check": [
+    "node",
+    "ports/endojs/cda_v15/check_rng_vectors.mjs"
+   ]
+  }
+ }
+}

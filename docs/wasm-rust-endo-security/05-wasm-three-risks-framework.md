@@ -5,7 +5,7 @@
 > `03-wasm-endojs-ses-layered-safety.md`, and `04-wasm-rust-layered-safety.md`). The
 > earlier notes compared the stacks pairwise; this one supplies the organizing
 > lens that makes the comparison decidable. It is grounded in the `baseAgent`
-> repository (`/home/jamescaton/githubrepositories/baseAgent/`), whose docs are
+> repository (this repository), whose docs are
 > treated as evidence to weigh, not as authority.
 
 ## The anchor: a corrected comparison
@@ -58,7 +58,7 @@ does not stop the compromise.
 prototype-pollution vectors do not exist in Rust at all. An agent parsing a
 malicious web response is therefore a *good* fit for Rust, not a poor one.
 baseAgent's guest is std-only, zero-dependency, zero `unsafe`
-([`wasm/rust/`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/), verified `grep -c unsafe` → 0), which is what
+([`wasm/rust/`](../../wasm/rust/), verified `grep -c unsafe` → 0), which is what
 keeps this guarantee intact. *Residuals:* a malformed input can still trigger a
 `panic!` (an availability/DoS event → R-resource, not a memory breach), or drive
 a wrong-but-valid decision (a logic bug); and a single `unsafe` block or
@@ -78,7 +78,7 @@ needs SES." Rust never had it.
 stacks, an LLM reply of `"delete everything"` is inert: a string with no delete
 capability behind it. baseAgent's guests actuate a model reply only through the
 *other* capabilities they already hold and parse it as untrusted data
-([`wasm/rust/src/lib.rs`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/src/lib.rs) does exactly this, fail-closed). This is
+([`wasm/rust/src/lib.rs`](../../wasm/rust/src/lib.rs) does exactly this, fail-closed). This is
 identical across Rust and Endo.js — it is *not* a discriminator.
 
 ### R-code — hostile code executing in your process
@@ -111,7 +111,7 @@ contradict each other on whether this is proven; report #3 flags it
 **Orthogonal to the language; a host capability decision.** In the Component
 Model a guest can call out only through imports the host grants, so egress is a
 Layer-C WASI-policy choice, not a property of Rust vs. Endo
-([`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md)).
+([`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md)).
 
 - **WASM alone: the clean win when nothing is imported.** baseAgent's C component
   imports *nothing* beyond `locale/market/model-access`, so its egress is
@@ -187,7 +187,7 @@ egress proxy, and budgets/revocation.
 
 - **R-resource (DoS):** neither the language nor SES bounds CPU/memory; only the
   *runtime* does — baseAgent demonstrates `wasmtime` fuel + `StoreLimits` killing
-  a runaway guest ([`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md)).
+  a runaway guest ([`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md)).
 - **Host-as-TCB:** every stack trusts the host and runtime; a bug there defeats
   all of it. baseAgent states host-as-TCB is permanent.
 - **T6 egress exfiltration:** contained by mediation, never eliminated, whenever
@@ -198,11 +198,11 @@ egress proxy, and budgets/revocation.
 ## Sources
 
 ### Primary (baseAgent — read across this series; evidence, not authority)
-- [`wasm/boundary-evidence.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/boundary-evidence.md) — import-surface egress table; trusted-vs-tested; wasmtime resource limits; T6/host-as-TCB permanence
-- [`wasm/rust/src/lib.rs`](/home/jamescaton/githubrepositories/baseAgent/wasm/rust/src/lib.rs) — reply-as-data, fail-closed actuation (R-data / C-4)
-- [`ports/rust/src/capability.rs`](/home/jamescaton/githubrepositories/baseAgent/ports/rust/src/capability.rs) — compile-time POLA and its residuals (`unsafe`/FFI, `RefCell`)
-- [`wasm/endojs/deny-probe.mjs`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/deny-probe.mjs), [`wasm/endojs/BUILD.md`](/home/jamescaton/githubrepositories/baseAgent/wasm/endojs/BUILD.md) — SES escapes (R-code) and the §F3 open question
-- [`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](/home/jamescaton/githubrepositories/baseAgent/docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md) — the tier ladder and ~12× / ~176× costs
+- [`wasm/boundary-evidence.md`](../../wasm/boundary-evidence.md) — import-surface egress table; trusted-vs-tested; wasmtime resource limits; T6/host-as-TCB permanence
+- [`wasm/rust/src/lib.rs`](../../wasm/rust/src/lib.rs) — reply-as-data, fail-closed actuation (R-data / C-4)
+- [`ports/rust/src/capability.rs`](../../ports/rust/src/capability.rs) — compile-time POLA and its residuals (`unsafe`/FFI, `RefCell`)
+- [`wasm/endojs/deny-probe.mjs`](../../wasm/endojs/deny-probe.mjs), [`wasm/endojs/BUILD.md`](../../wasm/endojs/BUILD.md) — SES escapes (R-code) and the §F3 open question
+- [`docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md`](../../docs/baseAgentForBeginners/for-developers/part-iii-security-the-heart.md) — the tier ladder and ~12× / ~176× costs
 - Companion notes in this folder: `03-wasm-endojs-ses-layered-safety.md`, `04-wasm-rust-layered-safety.md`
 
 ### External (to verify against — not re-fetched this session)

@@ -87,7 +87,7 @@
   {
    "id": "D17",
    "topic": "What starts",
-   "choice": "Tiers 0 and 1 and the specification, then Tier 2 on 0.2 — after the plan is revised and reviewed (D20)."
+   "choice": "Tiers 0 and 1 and the specification, then Tier 2 on 0.2 \u2014 after the plan is revised and reviewed (D20)."
   },
   {
    "id": "D18",
@@ -133,6 +133,26 @@
    "id": "D26",
    "topic": "Review by Kevin and John",
    "choice": "Work proceeds without waiting for item-by-item reviews; Jim reports to Kevin and John once all changes have been tested and validated. Every approval the plan assigns to Kevin or John is collected into that consolidated report, and nothing they must approve reaches Experiment 1's final runs (T5-1) before they have."
+  },
+  {
+   "id": "D27",
+   "topic": "Merges and release-branch protection",
+   "choice": "Merge #108 (the 0.2 integration line) into main and #93 into release/0.1, and protect release/0.1 with the tests check required (Jim, 2026-10-13: 'Proceed according to your recommendation'). The merges were done; protection returned 403 (it needs GitHub Pro on a private repository), so the release/0.1 guard stays advisory until Jim decides."
+  },
+  {
+   "id": "D28",
+   "topic": "Per-trader budget for paid runs",
+   "choice": "Kevin sets the per-trader budget for paid runs (Jim, 2026-10-13)."
+  },
+  {
+   "id": "D29",
+   "topic": "Removal of the 0.1 import aliases",
+   "choice": "The 0.1 import aliases (baseagent/_alias.py) are removed no earlier than 0.3."
+  },
+  {
+   "id": "D30",
+   "topic": "Release 0.2.0",
+   "choice": "Cut v0.2.0 per docs/operator/release-0.2.0.md. Done: annotated tag v0.2.0 on a7815c5; the wheel built from git archive reproduces with sha256 b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c."
   }
  ]
 }
