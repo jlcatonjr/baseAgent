@@ -164,6 +164,7 @@ def test_state_prompt_reproduces_the_02_drivers_own_prompts(S):
 def test_screen02_selects_and_renders_from_recorded_control_states(S, monkeypatch):
     """screen02.select_prompts on the saved v15 control streams (the only states this test may read): every prompt is
     state_prompt's rendering of its recorded state under the stratum's tier, menu and cap, and its hash is recorded."""
+    pytest.importorskip("scipy")                    # the screen's statistics; CI's locked requirements carry no scipy
     import baseagent.production as PRODUCTION
     SC = PRODUCTION.science_module("screen")
     assert SC.__name__ == "screen02" and os.path.realpath(SC.__file__) == str(SIM / "screen02.py")
@@ -175,6 +176,7 @@ def test_screen02_selects_and_renders_from_recorded_control_states(S, monkeypatc
 
 
 def test_diagnostics02_is_loaded_by_its_01_name(S):
+    pytest.importorskip("scipy")
     import baseagent.production as PRODUCTION
     D = PRODUCTION.science_module("diagnostics")
     assert D.__name__ == "diagnostics02" and D.S is S
@@ -388,12 +390,15 @@ def test_a_production_client_cannot_be_built_without_the_gate(S, tmp_path):
         pytest.skip("an approval artifact exists in this checkout (created by the operator)")
     import baseagent.production as PRODUCTION
     from baseagent.production import llm_runner as R
-    SC = PRODUCTION.science_module("screen")
     T = acceptance_harness()
+    with pytest.raises(RuntimeError, match="no approval artifact"):
+        R.client_for(T.PROFILE)()                  # the factory itself is gated, whatever entry point receives it
+    assert R.client_for(T.PROFILE, transport=object()).production is False
+    pytest.importorskip("scipy")
+    SC = PRODUCTION.science_module("screen")
     with pytest.raises(RuntimeError, match="no approval artifact"):
         SC.run_screen(R.client_for(T.PROFILE)(), [], str(tmp_path / "screen.jsonl"))
     assert not (tmp_path / "screen.jsonl").exists()
-    assert R.client_for(T.PROFILE, transport=object()).production is False
 
 
 def test_run_controls02_refuses_the_01_configuration(tmp_path):
