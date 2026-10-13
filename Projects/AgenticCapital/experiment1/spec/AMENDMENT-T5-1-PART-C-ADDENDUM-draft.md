@@ -27,7 +27,7 @@ Per model, this addendum costs this package (the "T5-1-b package"):
 | New cohort | `Coordinator.new_cohort` (Part B, B2 item 5) | none |
 | Screen, core (temperature 1) | `run_screen_for_model(..., condition='core')` (`llm_runner.py:1515`) | yes |
 | Screen, temperature 0 (chat models only) | `run_screen_for_model(..., condition='t0')` | yes |
-| Planning pilot | `run_pilot` (`llm_runner.py:1582`) | yes |
+| Planning pilot | `run_pilot` (`llm_runner.py:1584`) | yes |
 | Plan frozen and approved | `planner.plan_model`, `llm_runner.approve_plan` | none |
 
 The rest of a model's Part C campaign does not change in size. That is the reversed-menu and finer-grid diagnostics,
@@ -59,7 +59,7 @@ The approvers know which applies.
 | I8 | Expected pilot calls (successes) | 78,799 per model, from ZI-C's opportunities per run (1,583 symmetric, 2,221 steep, 908 lopsided) | Part C, C1 (lines 274, 287) |
 | I9 | Retry allowance | 5%: "a declared guess that the pilot's call accounting replaces" | Part C, C1 (lines 279 to 281); `spec/build_parts_bcd.py:34` (`RETRY = 0.05`) |
 | I10 | Per-run attempt cap used by the plan, diagnostics, robustness cells and extensions | 3,600 ("3,000 opportunities and a fifth more for retries") | `analysis/planner.py:237`; `llm_runner.py:1223` and its uses at lines 1753, 1883 and 1923 |
-| I11 | Pilot's default per-run cap | **none**: `run_pilot(..., max_calls_per_run=None)` passes no cap unless the operator gives one | `llm_runner.py:1582`, and `run_task` (lines 1031 to 1036) |
+| I11 | Pilot's default per-run cap | **none**: `run_pilot(..., max_calls_per_run=None)` passes no cap unless the operator gives one | `llm_runner.py:1584`, and `run_task` (lines 1031 to 1036) |
 | I12 | Call ceiling | optional per model directory. If it is set, every run must have a cap, and screen calls count against the ceiling one attempt at a time | `llm_runner.py:881-895` (`admit`), lines 760 to 762; Part A, line 589; Part C, C4 item 1 (lines 358 to 361) |
 | I13 | Input tokens | screen 0.2 million per 240 prompts; pilot 44.4 million per 78,799 calls; Tier B prompt 517 tokens, Tier A 463, unconstrained 768 (at 4 characters per token, and possibly up to a third higher) | Part C, C1 (lines 276 to 279, 286 to 287) |
 | I14 | Output tokens | at most 8 per chat call; none billed for the decisions-only model, which is priced at two copies of the prompt | Part C, C2 (lines 300 to 306); v16 `llm.sampling_standard` (`max_tokens 8`) |
