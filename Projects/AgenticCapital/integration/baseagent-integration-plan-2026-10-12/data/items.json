@@ -1035,8 +1035,8 @@
   {
    "id": "T5-1",
    "tier": 5,
-   "title": "Re-pin Experiment 1 on 0.2.0 and run the final experiments",
-   "what": "Move Experiment 1's configuration to the 0.2.0 SHA (a new configuration version and code identity); re-freeze the analysis plan (a new simulation_code and analysis hash, because analyze.py hashes the configuration and requires every run's code_sha to equal the plan's; the procedure is unchanged) and have it re-approved; record the change as an amendment in the specification Parts A to D; then start the final runs. Every final-block run, the comparator controls included, runs at 0.2.0. A run-level spend cap and termination condition apply; keys stay in the operator's process; no agent reads .env.",
+   "title": "Re-pin Experiment 1 on 0.2 (v0.2.1) and run the final experiments",
+   "what": "Move Experiment 1's configuration to the 0.2 release SHA (v0.2.1, D32) (a new configuration version and code identity); re-freeze the analysis plan (a new simulation_code and analysis hash, because analyze.py hashes the configuration and requires every run's code_sha to equal the plan's; the procedure is unchanged) and have it re-approved; record the change as an amendment in the specification Parts A to D; then start the final runs. Every final-block run, the comparator controls included, runs at 0.2.1. A run-level spend cap and termination condition apply; keys stay in the operator's process; no agent reads .env.",
    "why": "D21: all changes are integrated before the final set of experiments.",
    "depends_on": [
     "T3-1",
@@ -1051,14 +1051,14 @@
    ],
    "pinned": [],
    "version": "0.2",
-   "verifier": "the oracle passes on the pinned 0.2.0; preflights pass",
+   "verifier": "the oracle passes on the pinned 0.2.1; preflights pass",
    "effort": "S",
    "risk": "high",
    "owner": "Jim, John and Kevin",
    "components": {},
    "refs": [],
    "decision": "The re-pin, the re-frozen analysis plan and the amendment: John and Kevin agree; @security verdict logged before execution; logged in references/security-decisions.log.csv. Cross-port integration at this point covers controls and scripted fixtures only (D9, D23). The port gate has a timebox: a port not conformant by the agreed date goes to Jim, Kevin and John to decide (D22).",
-   "exp1_effect": "moves the final runs to 0.2.0; the 0.1 record stays on v0.1.0"
+   "exp1_effect": "moves the final runs to 0.2.1; the 0.1 record stays on v0.1.0"
   },
   {
    "id": "T5-2",
@@ -1113,7 +1113,7 @@
    "id": "T5-4",
    "tier": 5,
    "title": "Future studies pin 0.2",
-   "what": "New studies pin the 0.2.0 SHA and follow the tutorial.",
+   "what": "New studies pin the latest 0.2 release SHA (v0.2.1 as of D32) and follow the tutorial.",
    "why": "Completes the pathway.",
    "depends_on": [
     "T3-3"
@@ -1123,7 +1123,7 @@
    ],
    "pinned": [],
    "version": "0.2",
-   "verifier": "a new study's identity names the 0.2.0 SHA",
+   "verifier": "a new study's identity names a 0.2 release SHA",
    "effort": "S",
    "risk": "low",
    "owner": "Jim",

@@ -265,21 +265,21 @@ item("T4-9", 4, "The shared gateway and the ports' LLM clients",
      "never reaches the gateway; " + FIXT, "L", "high", "Jim",
      refs=["D8", "D18"], decision=f"Handles credentials and paid calls: {SEC}.")
 # ------------------------------------------------------------------------------------------------ Tier 5
-item("T5-1", 5, "Re-pin Experiment 1 on 0.2.0 and run the final experiments",
-     "Move Experiment 1's configuration to the 0.2.0 SHA (a new configuration version and code identity); re-freeze the "
+item("T5-1", 5, "Re-pin Experiment 1 on 0.2 (v0.2.1) and run the final experiments",
+     "Move Experiment 1's configuration to the 0.2 release SHA (v0.2.1, D32) (a new configuration version and code identity); re-freeze the "
      "analysis plan (a new simulation_code and analysis hash, because analyze.py hashes the configuration and requires every "
      "run's code_sha to equal the plan's; the procedure is unchanged) and have it re-approved; record the change as an "
      "amendment in the specification Parts A to D; then start the final runs. Every final-block run, the comparator "
-     "controls included, runs at 0.2.0. A run-level spend cap and termination condition apply; keys stay in the "
+     "controls included, runs at 0.2.1. A run-level spend cap and termination condition apply; keys stay in the "
      "operator's process; no agent reads .env.",
      "D21: all changes are integrated before the final set of experiments.", ["T3-1", "T3-2", "T3-3", "T4-8", "T4-9"],
      ["Projects/AgenticCapital/experiment1/config/ (new version)", "spec amendment"], "0.2",
-     "the oracle passes on the pinned 0.2.0; preflights pass", "S", "high", "Jim, John and Kevin",
+     "the oracle passes on the pinned 0.2.1; preflights pass", "S", "high", "Jim, John and Kevin",
      decision=f"The re-pin, the re-frozen analysis plan and the amendment: John and Kevin agree; {SEC}; logged in "
      "references/security-decisions.log.csv. Cross-port integration at this point covers controls and scripted fixtures "
      "only (D9, D23). The port gate has a timebox: a port not conformant by the agreed date goes to Jim, Kevin and John "
      "to decide (D22).",
-     exp1_effect="moves the final runs to 0.2.0; the 0.1 record stays on v0.1.0")
+     exp1_effect="moves the final runs to 0.2.1; the 0.1 record stays on v0.1.0")
 item("T5-2", 5, "Add the LLM-arm records to conformance after release",
      "Once John and Kevin release the results, add the LLM-arm records (pilot and final runs) to the replay corpus.",
      "D9.", ["T5-1"], ["conformance/ (corpus)"], "0.2", "every port replays every released LLM-arm run", "M", "low", "Jim",
@@ -290,8 +290,8 @@ item("T5-3", 5, "The companion report on cross-port reproduction",
      "D12.", ["T4-8", "T5-2"], ["Projects/AgenticCapital/paper/ (companion report, new)"], "0.2",
      "every claim cites a conformance run", "M", "low", "Jim, with John and Kevin", refs=["D12"])
 item("T5-4", 5, "Future studies pin 0.2",
-     "New studies pin the 0.2.0 SHA and follow the tutorial.", "Completes the pathway.", ["T3-3"], ["new studies"], "0.2",
-     "a new study's identity names the 0.2.0 SHA", "S", "low", "Jim")
+     "New studies pin the latest 0.2 release SHA (v0.2.1 as of D32) and follow the tutorial.", "Completes the pathway.", ["T3-3"], ["new studies"], "0.2",
+     "a new study's identity names a 0.2 release SHA", "S", "low", "Jim")
 item("T5-5", 5, "Confinement where agents gain tools",
      "If a study gives LLM agents tools or code, run them under the Wasm or OS confinement layer.",
      "D2 (future confinement); keeps the claim 'mediated, not sandboxed' honest until then.", ["T5-4", "T4-2"],

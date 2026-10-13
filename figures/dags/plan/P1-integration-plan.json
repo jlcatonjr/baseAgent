@@ -491,7 +491,7 @@
   },
   {
    "id": "T5-1",
-   "label": "T5-1 · Re-pin Experiment 1 on 0.2.0 and run the final experiments\n[0.2] effort S, risk high\n(needs a decision)",
+   "label": "T5-1 · Re-pin Experiment 1 on 0.2 (v0.2.1) and run the final experiments\n[0.2] effort S, risk high\n(needs a decision)",
    "kind": "planned",
    "cluster": "t5",
    "evidence": [

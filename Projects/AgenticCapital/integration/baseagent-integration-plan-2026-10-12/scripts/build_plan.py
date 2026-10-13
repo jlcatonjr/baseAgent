@@ -74,14 +74,14 @@ add("- **0.2 is where every change lands.** After the tag is on origin, main rep
     "the code identity.")
 add("- **Experiment 1 moves to 0.2 before its final runs (D21).** Its pilot, screens and control runs stay attached to "
     "`v0.1.0` and are never re-labelled. T3-1 moves its driver onto models/cda, accepted on the replay oracle; T3-3 "
-    "releases 0.2.0; T5-1 re-pins Experiment 1 to the 0.2.0 SHA as a new configuration version and a recorded amendment, "
+    "releases 0.2.0; T5-1 re-pins Experiment 1 to a 0.2 release SHA (v0.2.1, D32) as a new configuration version and a recorded amendment, "
     "and only then do the final runs start. The final runs therefore wait for Tiers 0 to 4.")
 add("- **Ports report four things:** the framework version, the specification version (v15), the Experiment 1 "
     "configuration version they were checked against, and the conformance level they meet (replay, draw-level, "
     "statistical).")
 add("- **The analysis identity is re-frozen, not the procedure.** `analyze.py` hashes the experiment configuration into "
     "the analysis identity and refuses runs whose `code_sha` differs from the plan's, so T5-1 re-freezes the analysis plan "
-    "with the 0.2.0 identity and has it re-approved before any final run. The decision procedure does not change.")
+    "with the 0.2 identity and has it re-approved before any final run. The decision procedure does not change.")
 add("")
 add("## 4. What the graphs showed, and which item answers it")
 add("")
@@ -102,7 +102,7 @@ add(f"- **Today and the target.** {g('I1-integration-now')} and {g('I2-integrati
     f"before the final runs; {g('P1-integration-plan')} is this plan's dependency graph.")
 add(f"- **Provenance needed two splits to become acyclic.** {g('M-EXP1-provenance')}: development runs versus final runs, "
     "and analysis code (hashed into the freeze) versus the confirmatory analysis run. With D21 a third line appears: the "
-    "final runs carry the 0.2.0 code identity, the earlier runs the 0.1 one; the paper's methods section should say so.")
+    "final runs carry the 0.2 code identity, the earlier runs the 0.1 one; the paper's methods section should say so.")
 add("")
 add("## 5. The tiers")
 add("")

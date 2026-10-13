@@ -31,7 +31,7 @@ SHA-256 (D36). Until then the roster in v16 is v15's, and the paid gate refuses 
 
 ## 2. The configuration: v15 to v16
 
-`config/experiment1_v16.json` (SHA-256 `d9aab032379f7b631048dae5063b1a72ddc35f3bb8bb9f70fbfd754c37a6b48c`; v15 is
+`config/experiment1_v16.json` (SHA-256 `2fa55210f47d4ef47d8cc4c287b2dcfdc2108d0a9c78db9562f9c33c575c4b00` as re-pinned to v0.2.1; it changes again when the roster is set, and the approval artifact binds the final value; v15 is
 `28bc569ea3e8353d7a4480aad92668fa32c9a1ca29c9ebbea2299853b43d21f2`) has the same keys in the same order as v15.
 Exactly three values differ (checked by
 `tests/test_t51_prep.py::test_v16_differs_from_v15_only_in_the_framework_pin_interpreter_and_budget`):
@@ -120,7 +120,7 @@ it (`harness.python`), and the paid gate refuses any other interpreter (Section 
   75.1.0, Python 3.12.7): both builds SHA-256 `8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7`. The annotated tag `v0.2.1` is on that commit (CI green on
   #115, which merged it into `main`).
 * The wheel check, end to end: the T3-2 round trip (`tests/test_installed_02.py::test_installed_round_trip` with
-  `BASEAGENT_WHEEL_PYTHON`, on this branch's commit) builds a wheel, installs it with `--require-hashes`, and then:
+  `BASEAGENT_WHEEL_PYTHON`, on the T5-1 commit) builds a wheel, installs it with `--require-hashes`, and then:
   * `require_verified_v02` accepts the commit together with the installed `direct_url.json` wheel hash;
   * it refuses another wheel hash, another commit, and a modified file;
   * the paid path's check refuses on v15.
@@ -236,7 +236,7 @@ A mutation check removed each of the four main checks in turn, and the tests cau
 
    Under the 0.2 identity, every model therefore needs a new cohort, new screens at both temperatures, a new pilot,
    and a newly approved plan before its confirmatory runs. That is paid work Part C has not costed. **Decided
-   (T5-1-b; Kevin, 2026-10-13; D31):** every model gets new screens, a new pilot and a new plan on 0.2.0; Kevin and
+   (T5-1-b; Kevin, 2026-10-13; D31):** every model gets new screens, a new pilot and a new plan on 0.2 (v0.2.1); Kevin and
    John will pay for the pilots. A Part C addendum with the call counts is drafted separately (D35), and Kevin sets
    the dollar allocation.
 4. **The interpreter version** (Section 3.2). **Decided (T5-1-a):** exactly Python 3.11.15.

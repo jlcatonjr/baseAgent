@@ -1,4 +1,4 @@
-# Experiment 1: amendment T5-1, Part C addendum: the cost of the redo on baseAgent 0.2.0 (DRAFT)
+# Experiment 1: amendment T5-1, Part C addendum: the cost of the redo on baseAgent 0.2 (v0.2.1) (DRAFT)
 
 *Draft, 2026-10-13. Not approved and not in force. Prepared for Kevin Vallier and John Schuler under decision D35, as
 a companion to `spec/AMENDMENT-T5-1-0.2.0-draft.md` (Section 5, item 3; decision T5-1-b, D31). It adds call counts
