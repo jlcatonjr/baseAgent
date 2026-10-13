@@ -102,6 +102,11 @@ measures bit for bit, or a later one, with this last-bit difference stated. The 
   checkout at the same commit. Editable installs, wrong wheel hashes and modified files are refused.
 * The 0.2.0 wheel, rebuilt from `a7815c5` offline by the documented procedure (setuptools 75.1.0, Python 3.12.7):
   SHA-256 `b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c`, equal to the declared hash.
+* The wheel check, end to end: the T3-2 round trip (`tests/test_installed_02.py::test_installed_round_trip` with
+  `BASEAGENT_WHEEL_PYTHON`, on this branch's commit) builds a wheel, installs it with `--require-hashes`, and then:
+  * `require_verified_v02` accepts the commit together with the installed `direct_url.json` wheel hash;
+  * it refuses another wheel hash, another commit, and a modified file;
+  * the paid path's check refuses on v15.
 
 Cross-port integration at this point covers control runs and scripted fixtures only. LLM-arm records join the checks
 after release (D9, D23).
@@ -152,7 +157,12 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    no 0.1 identity is composed. Its `science_module('screen')` would load `screen.py`, which imports the 0.1 driver
    and fails.
 
-   So paid runs on the v0.2.0 wheel refuse. That is fail-closed, but it is not executable. Before approval, the
+   So paid runs on the v0.2.0 wheel refuse. That is fail-closed, but it is not executable. This was observed on
+   2026-10-12, with the v0.2.0 wheel installed offline under `--require-hashes` and run with v16 and
+   `EXP1_FRAMEWORK=installed`:
+   * the identity composes, with `harness_head` `a7815c5…` and `simulation_code` `d46efa63…`;
+   * the driver's check fails, because the wheel's `identity` has no `require_paid_v02`;
+   * the wheel's own paid path refuses (the 0.1 check: no 0.1 identity). Before approval, the
    `harness` block of v16 must name a release that contains this branch (for example `v0.2.1`): its commit and its
    wheel's SHA-256, built and recorded as in `docs/operator/release-0.2.0.md` step 4. Only those two fields change.
 2. **The analysis files are Kevin's, and three of their lines still bind 0.1.** In `analysis/analyze.py`:
