@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "68a941ecc0b06cea4fc9677fc36766018ce469eed66b469b45d9d6cb2dbe3045",
+   "dot_sha256": "1d4c52c7fc46718a01a0ad4f6482e18daaf631df7d522ec3acd9cf8f7b417981",
    "edges": 45,
    "errors": [],
    "level": "architecture",
@@ -132,6 +132,7 @@
      "experiments/harness/t25_custody_equivalence.py",
      "experiments/harness/t31_driver_acceptance.py",
      "experiments/harness/t32_installed_identity.py",
+     "experiments/harness/t51_preflight.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -158,13 +159,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "ff8fe78f82b3c4006bfb75e293ac057702d00fcb0f59c121108af9932c248f9a",
+    "inputs_sha256": "4ede37095051d24fc5ab17d35f6f9456b0d0cd5cafbe7746c5e84d4618be39e5",
     "kind": "extracted"
    },
-   "sha256": "8991e907c88398f05d73fa82895fec269c211adf8c150044420330e8f650e376",
+   "sha256": "32e3b0a6bda02e4abd2ec0d167f0504461413bacef8bac90ce6dd8994d95f724",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "4b2ec102b7580cddae64c6a4773c1a2e38ff3883ef22927253efacf8f9703c1c",
+   "svg_sha256": "d3a71ec94b9d9bd7818b99966d13baa7a14d74e1c48a5cc1719a6c56aaf3fe0e",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -402,6 +403,7 @@
      "experiments/harness/t25_custody_equivalence.py",
      "experiments/harness/t31_driver_acceptance.py",
      "experiments/harness/t32_installed_identity.py",
+     "experiments/harness/t51_preflight.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -428,10 +430,10 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "c5eef8e4416dcb3b80dc55a229221af0f892a3322c150decc6a83b4fe7a806e2",
+    "inputs_sha256": "63ccf0d7e10842d72143f74c775671f094221efe7bcef047672d8bf6f37a5eaa",
     "kind": "extracted"
    },
-   "sha256": "ddb1621f3dd756228df1fc4b5ab33dfe2db32febd96314e5347b1cda80a8857e",
+   "sha256": "f0ee8a4d7d9b95c523d497e214797e561fc2c37df1541af1ec4a82c9aa849404",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
    "svg_sha256": "8ffff16c4ba2e15cdbab08b5f4387fc26c71c7508110a90635a04cc6f4106787",

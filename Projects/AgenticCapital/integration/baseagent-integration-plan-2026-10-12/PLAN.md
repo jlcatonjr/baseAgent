@@ -42,7 +42,7 @@ Jim's answers in the interactive review, after the morning meeting with Kevin an
 | D28 | Per-trader budget for paid runs | Kevin sets the per-trader budget for paid runs (Jim, 2026-10-13). |
 | D29 | Removal of the 0.1 import aliases | The 0.1 import aliases (baseagent/_alias.py) are removed no earlier than 0.3. |
 | D30 | Release 0.2.0 | Cut v0.2.0 per docs/operator/release-0.2.0.md. Done: annotated tag v0.2.0 on a7815c5; the wheel built from git archive reproduces with sha256 b83805d49b60b88fd384591b4f9538511c00f6743eb664ac1a8065f66ebea28c. |
-| D31 | Kevin's answers on T5-1 (2026-10-13) | Recorded as decided (Jim): T5-1-b, every model gets new screens, a new pilot and a new plan on 0.2.0, and Kevin and John pay for the pilots; T5-1-a, Python 3.11; T5-1-c, a per-trader budget of 100 successful calls per run, the most opportunities a trader can have (20 turns x 5 periods); item 6, the screens keep the 240 prompts from events_v11. |
+| D31 | Kevin's answers on T5-1 (2026-10-13) | Recorded as decided (Jim): T5-1-b, every model gets new screens, a new pilot and a new plan on 0.2 (released as v0.2.1, D32), and Kevin and John pay for the pilots; T5-1-a, Python 3.11; T5-1-c, a per-trader budget of 100 successful calls per run, the most opportunities a trader can have (20 turns x 5 periods); item 6, the screens keep the 240 prompts from events_v11. |
 | D32 | Release 0.2.1 | Cut v0.2.1 now, containing the T5-1 gate and the endowment-custody run client; the roster is configuration (v16), not framework, so the release does not wait for it. |
 | D33 | Interpreter pin | Exactly Python 3.11.15 (harness.python in v16), checked by the paid gate; it reproduces the 0.1 control measures bit for bit. |
 | D34 | John's Bayesian plan | Frozen in the same re-freeze as the 0.2 analysis if John sends it in time; otherwise frozen later under its own amendment. |
@@ -512,7 +512,7 @@ Every finding and how it was resolved is in `data/review.json`. Revision 1's fin
 
 ## 12. Kevin's answers and Jim's decisions (2026-10-13)
 
-- **T5-1 (D31):** Kevin's answers are recorded as decided: new screens, pilots and plans on 0.2.0; Python 3.11; a per-trader budget of 100; the screens keep the 240 prompts.
+- **T5-1 (D31):** Kevin's answers are recorded as decided: new screens, pilots and plans on 0.2 (v0.2.1); Python 3.11; a per-trader budget of 100; the screens keep the 240 prompts.
 - **Release (D32):** v0.2.1 is cut now, with the T5-1 gate and the endowment-custody run client.
 - **Interpreter (D33):** exactly Python 3.11.15, checked by the paid gate.
 - **Bayesian plan (D34):** joins the re-freeze if ready in time; otherwise its own amendment.

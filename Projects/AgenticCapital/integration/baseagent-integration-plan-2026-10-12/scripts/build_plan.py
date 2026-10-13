@@ -202,7 +202,7 @@ add("- **Order of completion:** T3-3 and T4-1 were completed before T3-1, whose 
 add("")
 add("## 12. Kevin's answers and Jim's decisions (2026-10-13)")
 add("")
-add("- **T5-1 (D31):** Kevin's answers are recorded as decided: new screens, pilots and plans on 0.2.0; Python 3.11; a "
+add("- **T5-1 (D31):** Kevin's answers are recorded as decided: new screens, pilots and plans on 0.2 (v0.2.1); Python 3.11; a "
     "per-trader budget of 100; the screens keep the 240 prompts.")
 add("- **Release (D32):** v0.2.1 is cut now, with the T5-1 gate and the endowment-custody run client.")
 add("- **Interpreter (D33):** exactly Python 3.11.15, checked by the paid gate.")
