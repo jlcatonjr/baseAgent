@@ -269,6 +269,31 @@ def service_verdict(meta, expected, pinned):
     return missing, unexpected
 
 
+def require_verified():
+    """The paid path's identity check (T5-1). The 0.2 driver (its CODE_ID carries identity.V02_SCHEMA):
+    identity.require_paid_v02, which reads the declared commit, wheel SHA-256 and approval from the configuration
+    file, checks the approval artifact and verifies the installed wheel and the recomputed identity; without a T5-1
+    configuration and approval it refuses. Otherwise the 0.1 check (identity.require_verified_harness), unchanged."""
+    try:
+        S = science()
+    except RuntimeError:
+        S = None
+    cid = getattr(S, 'CODE_ID', None)
+    if isinstance(cid, dict) and cid.get('identity') == ID.V02_SCHEMA:
+        return ID.require_paid_v02(S)
+    return ID.require_verified_harness()
+
+
+def run_trader_budget():
+    """T5-1-c: the per-trader budget of a market run in endowment custody, from the bound driver's configuration
+    (`llm.trader_budget_paid`, a whole number of successful calls). v16 declares 100, the most opportunities a trader
+    can have in a run (20 quote turns x 5 periods, one per turn), so it never stops a legitimate run. A configuration
+    without it is refused (decider.check_trader_budget)."""
+    b = (S.CFG.get('llm') or {}).get('trader_budget_paid')
+    DC.check_trader_budget(b, None)
+    return b
+
+
 def canonical(profile):
     """A deep, JSON-plain, frozen copy of a model profile."""
     return json.loads(json.dumps(profile, sort_keys=True))
@@ -949,7 +974,7 @@ class Coordinator:
         fixture = fixture or not getattr(client_factory, 'production', False)
         spec = None
         if not fixture:
-            ID.require_verified_harness()
+            require_verified()
             # K12 merge review (blocking): production work runs only under a session the conformance gate admitted for
             # the cell's condition (the entry points admit it after the screen and the gate). A production client handed
             # to run_cell, run_interleaved or Coordinator.run without one is refused before anything is read, written or
@@ -1015,7 +1040,7 @@ class Coordinator:
                         ceiling=self.state.get('call_ceiling'), run_cap=new_cap)
         try:
             self.register_secrets(client_factory)
-            client = client_factory()
+            client = getattr(client_factory, 'for_run', client_factory)()   # T5-1: a run's custody (client_for)
             if fixture:
                 refuse_production_fixture(client)                # F1: a fixture's client must not reach the provider
             DC.bind_run(client, seed)                  # K12 (a), R15: the sealed backend is bound to this run's seed
@@ -1369,14 +1394,16 @@ def _state_checks(co, ident, key='execution'):
 def is_production(obj):
     """K12 review F1: whether a client factory or a client reaches the real provider: a factory marked production
     (client_for with the real transport and snapshot), a client marked so, or a client whose sealed backend uses the
-    default (real) transport."""
+    default (real) transport. T5-1 (@security): an object carrying a production factory's run builder (`for_run`) is
+    production, and an EndowedClient's sealed backend is looked up through its SealView."""
     if obj is None:
         return False
-    if getattr(obj, 'production', False):
+    if getattr(obj, 'production', False) or getattr(getattr(obj, 'for_run', None), 'production', False):
         return True
     from augment.backends import openrouter as OR
     for c in (obj, getattr(obj, 'live', None)):
         be = getattr(c, 'backend', None)
+        be = getattr(be, '_b', be) if isinstance(be, DC.SealView) else be
         if be is not None and getattr(be, '_transport', None) is OR.curl_transport:
             return True
     return False
@@ -1452,7 +1479,7 @@ def _authorize(co, frozen, fixture, cells):
                                       'identity')
     if fixture:
         return None
-    ID.require_verified_harness()
+    require_verified()
     ident = execution_identity(frozen)
     if co.state.get('execution') is None:
         raise PreconditionMissing('no execution identity was recorded at this cohort\'s screen')
@@ -1517,7 +1544,7 @@ def run_screen_for_model(profile, out_dir, offline_client=None, condition='core'
     if fixture:
         client = offline_client
     else:
-        ID.require_verified_harness()
+        require_verified()
         ident = execution_identity(sprof)
         coord['pricing'] = coord.get('pricing') or ident['pricing']
         client = client_for(sprof)()
@@ -2090,13 +2117,33 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
     usage field is named in `meta['usage_invalid']`), so no validating transport wraps it any more; the mediated
     client turns that verdict into an invalid-usage error receipt (round 7). One backend per run: the coordinator binds
     it to the run's seed. The factory is a production one only with the real transport and snapshot;
-    with a scripted transport or snapshot its runs are fixtures."""
+    with a scripted transport or snapshot its runs are fixtures. T5-1 (@security): a production factory runs the paid
+    path's check (require_verified) each time it builds a client, so a production client handed straight to a science
+    entry point (screen02.run_screen(client_for(p)(), ...)) cannot skip the gate."""
     frozen = canonical(profile)
+    production = transport is None and endpoint_snapshot is None
+
+    def sealed():                                  # the gate, then the sealed backend: one place for both builders
+        if production:
+            require_verified()
+        return backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot)
 
     def factory():
-        return DC.MediatedClient(backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot),
-                                canonical(frozen))
-    factory.production = transport is None and endpoint_snapshot is None
+        return DC.MediatedClient(sealed(), canonical(frozen))
+
+    def for_run():
+        # T5-1: the client one market run takes. A driver that declares endowment custody (CUSTODY = 'endowment', the
+        # 0.2 driver) gets an EndowedClient: each LLM trader receives its own ModelAccess with the per-trader budget its
+        # configuration declares (run_trader_budget). The manager is not kept: nothing revokes mid-run on this path.
+        # Any other driver gets the factory's client. Screens and diagnostics ask without a market, so they call factory().
+        if getattr(S, 'CUSTODY', 'client') != 'endowment':
+            return factory()
+        budget = run_trader_budget()
+        client, _manager = DC.endowment_custody(sealed(), canonical(frozen), budget=budget)
+        client.production = production             # is_production sees it however the builder was reached
+        return client
+    factory.production = for_run.production = production
+    factory.for_run = for_run
     factory.secrets = frozenset({key}) if key else frozenset()     # registered with the coordinator that uses it
     return factory
 

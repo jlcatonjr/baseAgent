@@ -199,7 +199,18 @@ add("- **Release (D30):** v0.2.0 is tagged on a7815c5.")
 add("- **Order of completion:** T3-3 and T4-1 were completed before T3-1, which stays open until the integration matrix "
     "rows it promises are re-reviewed for the 0.2 driver; their other prerequisites were met, and the conformance runs "
     "(T4-8) cover what T3-1 would have added. Status per item is in `data/item-status.json`.")
-add("- **Still open:** the timebox date (D22); Kevin and John's approvals, collected in Jim's consolidated report (D26), "
-    "before T5-1.")
+add("")
+add("## 12. Kevin's answers and Jim's decisions (2026-10-13)")
+add("")
+add("- **T5-1 (D31):** Kevin's answers are recorded as decided: new screens, pilots and plans on 0.2.0; Python 3.11; a "
+    "per-trader budget of 100; the screens keep the 240 prompts.")
+add("- **Release (D32):** v0.2.1 is cut now, with the T5-1 gate and the endowment-custody run client.")
+add("- **Interpreter (D33):** exactly Python 3.11.15, checked by the paid gate.")
+add("- **Bayesian plan (D34):** joins the re-freeze if ready in time; otherwise its own amendment.")
+add("- **Cost (D35):** a Part C addendum with call counts; Kevin sets the dollars.")
+add("- **Roster (D36):** a placeholder in v16 until Kevin sends it, set before the approval artifact.")
+add("- **Housekeeping (D37, D38):** release/0.1 protection stays advisory; the backup branch is kept.")
+add("- **Still open:** the timebox date (D22); Kevin's roster; John's approval, collected in Jim's consolidated "
+    "report (D26), before T5-1 runs.")
 (HERE / "PLAN.md").write_text("\n".join(L) + "\n")
 print("PLAN.md:", len(L), "lines; critical path:", " → ".join(crit[1]), "weight", crit[0])

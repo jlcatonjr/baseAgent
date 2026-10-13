@@ -89,7 +89,7 @@
 <g id="a_node2"><a xlink:title="Projects/AgenticCapital/experiment1/sim/ac_sim.py:">
 <polygon fill="#f4f3f0" stroke="#3a3a37" points="357.98,-971 354.98,-975 333.98,-975 330.98,-971 253.98,-971 253.98,-935 357.98,-935 357.98,-971"/>
 <text text-anchor="middle" x="305.98" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Experiment 1 sim</text>
-<text text-anchor="middle" x="305.98" y="-944.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(7 modules)</text>
+<text text-anchor="middle" x="305.98" y="-944.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(11 modules)</text>
 </a>
 </g>
 </g>
@@ -98,7 +98,7 @@
 <title>experiment1.sim&#45;&gt;baseagent.production</title>
 <path fill="none" stroke="#52514e" d="M309.1,-934.88C320.74,-871 361.73,-646.11 376.56,-564.7"/>
 <polygon fill="#52514e" stroke="#52514e" points="379.4,-564.76 378.08,-556.39 373.89,-563.76 379.4,-564.76"/>
-<text text-anchor="middle" x="348.98" y="-738.8" font-family="Helvetica,sans-Serif" font-size="9.00">8</text>
+<text text-anchor="middle" x="351.48" y="-738.8" font-family="Helvetica,sans-Serif" font-size="9.00">10</text>
 </g>
 <!-- baseagent.markets -->
 <g id="node9" class="node">

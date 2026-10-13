@@ -303,7 +303,7 @@
   {
    "evidence": [
     {
-     "lines": "265",
+     "lines": "290",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -314,7 +314,7 @@
   {
    "evidence": [
     {
-     "lines": "283",
+     "lines": "308",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -325,7 +325,7 @@
   {
    "evidence": [
     {
-     "lines": "312",
+     "lines": "337",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -919,7 +919,7 @@
    "evidence": [
     {
      "expect": "class Exp1Decision",
-     "lines": "265",
+     "lines": "290",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -932,7 +932,7 @@
    "evidence": [
     {
      "expect": "class Exp1LLMTrader",
-     "lines": "283",
+     "lines": "308",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -945,7 +945,7 @@
    "evidence": [
     {
      "expect": "class Exp1LLMTraderU",
-     "lines": "312",
+     "lines": "337",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -1182,11 +1182,15 @@
    "Projects/AgenticCapital/experiment1/analysis/stats_checks.py",
    "Projects/AgenticCapital/experiment1/sim/ac_sim.py",
    "Projects/AgenticCapital/experiment1/sim/ac_sim02.py",
+   "Projects/AgenticCapital/experiment1/sim/check_controls02_equivalence.py",
    "Projects/AgenticCapital/experiment1/sim/diagnostics.py",
+   "Projects/AgenticCapital/experiment1/sim/diagnostics02.py",
    "Projects/AgenticCapital/experiment1/sim/make_golden.py",
    "Projects/AgenticCapital/experiment1/sim/prompts.py",
    "Projects/AgenticCapital/experiment1/sim/run_controls.py",
+   "Projects/AgenticCapital/experiment1/sim/run_controls02.py",
    "Projects/AgenticCapital/experiment1/sim/screen.py",
+   "Projects/AgenticCapital/experiment1/sim/screen02.py",
    "augment/__init__.py",
    "augment/ask_line.py",
    "augment/backends/__init__.py",
@@ -1311,7 +1315,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "4524a125b429aa3d020861d619696f6ddca1ff0ec68781f046dee6456ecf3cad",
+  "inputs_sha256": "c5eef8e4416dcb3b80dc55a229221af0f892a3322c150decc6a83b4fe7a806e2",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

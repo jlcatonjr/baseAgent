@@ -424,11 +424,12 @@ def test_a_modified_driver_never_yields_a_verified_head(tmp_path):
 
 
 def test_paid_runs_on_the_02_driver_are_refused(S, monkeypatch, tmp_path):
-    """@security condition 3: the paid path (llm_runner calls identity.require_verified_harness) refuses explicitly
-    with the 0.2 driver bound, and the driver's own check refuses until T5-1 sets DECLARED_COMMIT."""
+    """@security condition 3: with the 0.2 driver bound, the 0.1 check refuses explicitly, and the paid path
+    (llm_runner.require_verified -> identity.require_paid_v02, T5-1) refuses on the v15 configuration, which declares
+    no framework commit, wheel or approval; so does the driver's own check."""
     from experiments.agenticcapital_production import identity as ID
     monkeypatch.setattr(ID, "CODE_ID", None)                           # no 0.1 identity in a 0.2 process
-    with pytest.raises(RuntimeError, match="refused until T5-1"):
+    with pytest.raises(RuntimeError, match="no 0.1 code identity"):
         ID.require_verified_harness()
     with pytest.raises(RuntimeError, match="refused until T5-1"):
         S.require_verified_harness()

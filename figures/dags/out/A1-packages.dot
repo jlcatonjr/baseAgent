@@ -4,7 +4,7 @@ digraph "A1-packages" {
   edge [fontname=Helvetica fontsize=9 color="#52514e" arrowsize=0.8];
   subgraph "cluster_exp1" { label="Experiment 1 (Projects/AgenticCapital/experiment1)" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "experiment1.analysis" [label="Experiment 1 analysis\n(11 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/analysis/analysis.py:"];
-    "experiment1.sim" [label="Experiment 1 sim\n(7 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:"];
+    "experiment1.sim" [label="Experiment 1 sim\n(11 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="Projects/AgenticCapital/experiment1/sim/ac_sim.py:"];
   }
   subgraph "cluster_hosted" { label="Hosted experiment code" style="rounded,filled" fillcolor="#f4f3f0" color="#c9c8c2" fontname="Helvetica-Bold" fontsize=12;
     "baseagent.production" [label="production layer\n(baseagent.production)\n(10 modules)" shape=folder style="filled" fillcolor="#f4f3f0" color="#3a3a37" penwidth=1 fontcolor="#0b0b0b" tooltip="baseagent/production/__init__.py:"];
@@ -74,7 +74,7 @@ digraph "A1-packages" {
   "experiment1.sim" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiment1.sim" -> "baseagent.markets" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiment1.sim" -> "baseagent.markets.cda" [style=solid color="#52514e" arrowhead=normal label="3"];
-  "experiment1.sim" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="8"];
+  "experiment1.sim" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="10"];
   "experiments.battery" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiments.battery" -> "baseagent.markets" [style=dotted color="#8a8984" arrowhead=normal label="1"];
   "experiments.battery" -> "models.ask_entry" [style=solid color="#52514e" arrowhead=normal label="1"];

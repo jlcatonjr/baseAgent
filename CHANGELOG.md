@@ -6,6 +6,10 @@ private and is never published.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-10-13
+
+The release Experiment 1's final runs pin (T5-1, D32). Paid runs stay refused until the T5-1 approval artifact exists.
+
 ### Added
 
 - **The v15 market in five more languages, and as a Wasm module** (plan items T4-1 to T4-7; decisions D5, D6, D10):
@@ -34,6 +38,23 @@ private and is never published.
 - `augment.sealed.is_ci_run()` (was the private `_ci`): whether the environment marks a CI run.
 - `serve.store.PersistentPolicyStore` takes `check_same_thread` (default unchanged), so the threaded gateway can share
   one connection behind its own lock.
+
+### Added (T5-1: the paid-path gate and run custody; Experiment 1's amendment is a draft for Kevin's and John's approval, D26)
+- **The 0.2 paid-path gate:** `identity.require_paid_v02` reads the declared commit, wheel SHA-256 and approval from
+  Experiment 1's configuration; it refuses unless the committed approval artifact matches, and the installed wheel and
+  the recomputed identity verify. `require_verified_v02` takes `declared_commit`, `declared_wheel_sha256` and
+  `installed` (checking direct_url.json `archive_info.hashes.sha256` through `check_wheel_hash`). `llm_runner.require_verified`
+  routes the paid path to it when the 0.2 driver is bound; the 0.1 check is unchanged.
+- `production.science_module` maps a module name through the bound simulation's `SCIENCE_MODULES` (the 0.2 driver's
+  `screen02` and `diagnostics02`).
+- Experiment 1 (not part of the package): the draft configuration `experiment1_v16.json` and the 0.2 science scripts;
+  `spec/AMENDMENT-T5-1-0.2.0-draft.md`. Paid runs stay refused until the amendment is approved and its artifact
+  committed. The wheel `v0.2.0` predates this wiring, so the final runs need the release that contains it.
+- **Paid market runs take endowment custody:** `client_for(...).for_run` builds an `EndowedClient` with the per-trader
+  budget the configuration declares (`llm.trader_budget_paid`, read by `llm_runner.run_trader_budget`) when the bound
+  driver declares `CUSTODY = 'endowment'`; `Coordinator.run_task` uses it. Before this, the production factory built a
+  client-custody `MediatedClient`, which the 0.2 driver refuses. Screens and diagnostics keep the factory's client.
+- `require_paid_v02` refuses an interpreter other than the configuration's `harness.python` (T5-1-a).
 
 ## [0.2.0] - 2026-10-13
 
