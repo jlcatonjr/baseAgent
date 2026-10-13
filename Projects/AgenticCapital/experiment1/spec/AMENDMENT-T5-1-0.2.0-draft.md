@@ -333,7 +333,7 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
    Then log `@security`'s verdict for execution.
 7. **Execution (paid), in the order of Part B.** Per model: a new cohort, screens, pilot, plan and `approve_plan`
    (under decision T5-1-b). Then the confirmatory runs, and the final comparator block:
-   `EXP1_FRAMEWORK=installed EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I sim/run_controls02.py --final`
+   `EXP1_FRAMEWORK=installed EXP1_CONFIG=experiment1_v16.json .venv-exp1/bin/python -I Projects/AgenticCapital/experiment1/sim/run_controls02.py --final`
    (the gate refuses a checkout framework), which writes to
    `results/final/` and never overwrites.
 

@@ -157,7 +157,7 @@
   {
    "id": "D31",
    "topic": "Kevin's answers on T5-1 (2026-10-13)",
-   "choice": "Recorded as decided (Jim): T5-1-b, every model gets new screens, a new pilot and a new plan on 0.2.0, and Kevin and John pay for the pilots; T5-1-a, Python 3.11; T5-1-c, a per-trader budget of 100 successful calls per run, the most opportunities a trader can have (20 turns x 5 periods); item 6, the screens keep the 240 prompts from events_v11."
+   "choice": "Recorded as decided (Jim): T5-1-b, every model gets new screens, a new pilot and a new plan on 0.2 (released as v0.2.1, D32), and Kevin and John pay for the pilots; T5-1-a, Python 3.11; T5-1-c, a per-trader budget of 100 successful calls per run, the most opportunities a trader can have (20 turns x 5 periods); item 6, the screens keep the 240 prompts from events_v11."
   },
   {
    "id": "D32",

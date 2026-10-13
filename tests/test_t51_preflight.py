@@ -142,3 +142,23 @@ def test_the_script_imports_no_network_or_model_module_and_reads_no_key():
     assert mods <= {"argparse", "hashlib", "json", "os", "platform", "sys", "importlib", "ac_sim02", "baseagent"}
     for word in ("socket", "urllib", "requests", "http", "llm_runner", "API_KEY", "'.env'", "dotenv", "results"):
         assert word not in src.replace("reads nothing under\nresults/", "").replace("results/.", ""), word
+
+
+def test_printed_paths_hide_the_home_directory(monkeypatch):
+    """@security follow-up (Rule S-8): the report shows the home directory as `~`."""
+    import os
+    monkeypatch.setenv("HOME", "/home/someone")
+    assert P.shown("/home/someone/.venv-exp1/bin/python") == "~/.venv-exp1/bin/python"
+    assert P.shown("/home/someoneelse/x") == "/home/someoneelse/x"
+    assert P.shown("/opt/py/bin/python") == "/opt/py/bin/python"
+
+
+def test_every_reported_detail_hides_the_home_directory(monkeypatch):
+    """@security (close-out review): driver_config_path, driver_error and the approval path are redacted too."""
+    monkeypatch.setenv("HOME", "/home/someone")
+    leaky = "/home/someone/repo/Projects/AgenticCapital/experiment1/config/experiment1_v16.json"
+    for facts in (_facts(driver_config_path=leaky),
+                  _facts(driver_error="ImportError: no module at '/home/someone/site/baseagent'"),
+                  _facts(approval_path="/home/someone/elsewhere/T5-1-APPROVED.json")):
+        for _, _, detail in P.checks(CFG16, facts):
+            assert "/home/someone" not in str(detail), detail

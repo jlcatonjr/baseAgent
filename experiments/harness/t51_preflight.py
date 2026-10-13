@@ -41,6 +41,22 @@ DEFAULT_CONFIG = 'experiment1_v16.json'
 APPROVAL_KEYS = ('item', 'config_sha256', 'framework_commit', 'wheel_sha256', 'simulation_code')
 
 
+
+def redact(text):
+    """Every printed detail with the home directory shown as `~` (Rule S-8): paths, error messages, anything."""
+    home = os.path.expanduser('~').rstrip(os.sep)
+    t = str(text)
+    if not home or home == '/':
+        return t
+    return t.replace(home + os.sep, '~' + os.sep).replace(home + "'", "~'").replace(home + '"', '~"') if home in t else t
+
+
+def shown(path):
+    """A path as printed: the home directory as `~`, so a preflight report can be committed (Rule S-8)."""
+    home = os.path.expanduser('~')
+    p = str(path)
+    return '~' + p[len(home):] if home and home != '/' and (p == home or p.startswith(home + os.sep)) else p
+
 def sha256_file(path):
     with open(path, 'rb') as f:
         return hashlib.sha256(f.read()).hexdigest()
@@ -72,7 +88,7 @@ def gather(config_name):
     cfg_path = os.path.join(EXP, 'config', config_name)
     with open(cfg_path) as f:
         cfg = json.load(f)
-    facts = dict(python=platform.python_version(), executable=sys.executable, isolated=bool(sys.flags.isolated),
+    facts = dict(python=platform.python_version(), executable=shown(sys.executable), isolated=bool(sys.flags.isolated),
                  config_name=config_name, config_path=cfg_path, config_sha256=sha256_file(cfg_path),
                  direct_url=installed_direct_url(), driver_error=None)
     try:
@@ -80,7 +96,7 @@ def gather(config_name):
         import baseagent
         facts.update(framework_source=S.FRAMEWORK_SOURCE, driver_config_path=S.CONFIG_PATH,
                      harness_head=S.CODE_ID.get('harness_head'), framework_version=baseagent.__version__,
-                     baseagent_file=baseagent.__file__,
+                     baseagent_file=shown(baseagent.__file__),
                      simulation_code=hashlib.sha256(S.canon(S.CODE_ID).encode()).hexdigest())
     except Exception as e:                                   # noqa: BLE001  (reported as a failed check)
         facts['driver_error'] = f'{type(e).__name__}: {e}'
@@ -164,7 +180,7 @@ def checks(cfg, facts, expect_simulation_code=None, expect_config_sha256=None, r
         check('approval approvers', not missing and bool(appr.get('required_approvers')),
               'all required approvers named' if not missing else f'missing {missing}')
         out.append(('INFO', 'approval provenance', 'not checked here: identity.require_paid_v02 checks it'))
-    return out
+    return [(st, name, redact(detail)) for st, name, detail in out]
 
 
 def main(argv=None):
