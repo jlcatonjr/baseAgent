@@ -1,0 +1,7 @@
+{
+ "schema": "baseagent-port-conformance/v1",
+ "note": "Each entry: the command (argv, relative to the repository root) of a batch program speaking conformance/PROTOCOL.md, and the build command that produces it (run from the repository root, offline).",
+ "ports": {
+  "python-ref": {"build": null, "run": ["python3", "experiments/harness/cda_v15_batch_ref.py"]}
+ }
+}
