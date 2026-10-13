@@ -8,6 +8,19 @@ private and is never published.
 
 ### Added
 
+- **The v15 market in five more languages, and as a Wasm module** (plan items T4-1 to T4-7; decisions D5, D6, D10):
+  `ports/c/cda_v15`, `ports/cpp/cda_v15`, `ports/rust/cda_v15` (also built for `wasm32-wasip1` and run by wasmtime),
+  `ports/julia/cda_v15` and `ports/endojs/cda_v15` (plain Node, or SES `lockdown()` with an explicit `--ses`). Each
+  reimplements CPython's generator (`docs/specs/rng-cpython-mt19937.spec.md`) and the v15 market
+  (`docs/specs/cda-v15.spec.md`) with no third-party dependency. Each reproduces Experiment 1's control record: all
+  44,000 control runs at draw level, the 132 saved streams by replay, and every generator vector
+  (`experiments/harness/evidence/cda_v15_port_*_2026-10-13.json`).
+- **Cross-port conformance** (plan item T4-8; decision D11): the batch protocol `conformance/PROTOCOL.md`, the port
+  registry `conformance/ports.json`, the harness `experiments/harness/cda_v15_port_conformance.py` (with a Python
+  reference), and `.github/workflows/conformance.yml`, which checks every port on pull requests (a fast subset) and
+  nightly (the full record).
+- The v15 specification clarifies the order of effects in a trade (§5.1), makes the draw order and IEEE evaluation
+  normative for ZIP (§6.3), and allows one shared GD history (§6.4). All five ports raised these points.
 - **The shared LLM gateway** (plan item T4-9; decision D25): `serve/llm_gateway.py`, one Python process on a
   Unix-domain socket that speaks the client protocol v1 (`docs/specs/gateway-client-protocol.md`). It meets the server
   conditions of `@security`'s placement review: a 0700 directory and a 0600 socket with no TCP listener; peer

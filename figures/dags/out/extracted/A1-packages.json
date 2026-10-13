@@ -372,7 +372,7 @@
   {
    "evidence": [
     {
-     "lines": "9",
+     "lines": "8",
      "path": "experiments/harness/cda_v15_batch_ref.py"
     }
    ],
@@ -940,7 +940,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "c6c5d3f832be17172777f6a6bf01cbba101e893f3562f37368584bfbd55aa938",
+  "inputs_sha256": "e6e5949bbe87de374d10d8230f08f20218884f6381db35042a4a8d677bf2fa8b",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
