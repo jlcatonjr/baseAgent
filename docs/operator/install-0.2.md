@@ -65,7 +65,7 @@ setuptools 64 or later installed. Building offline needs `--no-build-isolation`,
 3. Write a one-line requirements file. Use an absolute `file://` URL:
 
    ```text
-   baseagent @ file:///ABSOLUTE/PATH/build/wheels/baseagent-0.2.0-py3-none-any.whl --hash=sha256:<the recorded hash>
+   baseagent @ file:///ABSOLUTE/PATH/build/wheels/baseagent-0.2.1-py3-none-any.whl --hash=sha256:<the recorded hash>
    ```
 
 4. Install it, never as an editable install:

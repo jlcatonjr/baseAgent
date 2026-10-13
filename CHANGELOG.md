@@ -6,6 +6,10 @@ private and is never published.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-10-13
+
+The release Experiment 1's final runs pin (T5-1, D32). Paid runs stay refused until the T5-1 approval artifact exists.
+
 ### Added
 
 - **The v15 market in five more languages, and as a Wasm module** (plan items T4-1 to T4-7; decisions D5, D6, D10):
@@ -35,7 +39,7 @@ private and is never published.
 - `serve.store.PersistentPolicyStore` takes `check_same_thread` (default unchanged), so the threaded gateway can share
   one connection behind its own lock.
 
-### Added (T5-1 preparation; a draft for Kevin's and John's approval, D26)
+### Added (T5-1: the paid-path gate and run custody; Experiment 1's amendment is a draft for Kevin's and John's approval, D26)
 - **The 0.2 paid-path gate:** `identity.require_paid_v02` reads the declared commit, wheel SHA-256 and approval from
   Experiment 1's configuration; it refuses unless the committed approval artifact matches, and the installed wheel and
   the recomputed identity verify. `require_verified_v02` takes `declared_commit`, `declared_wheel_sha256` and

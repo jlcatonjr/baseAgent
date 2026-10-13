@@ -1,5 +1,7 @@
 # Releasing baseAgent 0.2.0 (integration plan item T3-3)
 
+*Patch releases of 0.2 (0.2.1 onward) follow the same steps with their own version and tag in place of `0.2.0`.*
+
 The 0.2.0 release is cut only after Jim merges the 0.2 integration line into `main` (#108) and then this
 release-preparation pull request. Each push of a tag needs its own `@security` verdict, logged in
 `references/security-decisions.log.csv` before it runs (the terms are the same as for `v0.1.0`).
