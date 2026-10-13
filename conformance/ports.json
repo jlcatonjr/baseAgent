@@ -21,6 +21,10 @@
    ],
    "run": [
     "ports/c/cda_v15/build/cda_v15"
+   ],
+   "rng_check": [
+    "python3",
+    "ports/c/cda_v15/check_rng_vectors.py"
    ]
   },
   "cpp": {

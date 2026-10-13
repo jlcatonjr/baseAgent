@@ -32,7 +32,7 @@ int py_float_repr(double x, char *out) {
     if (e < -4 || e >= 16) {
         *o++ = digits[0];
         if (nd > 1) { *o++ = '.'; memcpy(o, digits + 1, (size_t)(nd - 1)); o += nd - 1; }
-        o += sprintf(o, "e%c%02d", e < 0 ? '-' : '+', e < 0 ? -e : e);
+        o += snprintf(o, 8, "e%c%02d", e < 0 ? '-' : '+', e < 0 ? -e : e);   /* |e| <= 324 */
     } else if (e >= 0) {
         for (int i = 0; i <= e; i++) *o++ = i < nd ? digits[i] : '0';
         *o++ = '.';

@@ -124,36 +124,45 @@ static int bi_cmp_mag(const bigint *a, const bigint *b) {
     for (int i = a->n - 1; i >= 0; i--) if (a->w[i] != b->w[i]) return a->w[i] < b->w[i] ? -1 : 1;
     return 0;
 }
-static void bi_add_mag(const bigint *a, const bigint *b, bigint *r) {
+/* Every bi_* operation that can grow a result returns 0 when it would exceed BI_MAX words (no write past w[]). */
+static int bi_add_mag(const bigint *a, const bigint *b, bigint *r) {
     int n = a->n > b->n ? a->n : b->n; uint64_t c = 0; bigint t; memset(&t, 0, sizeof t);
+    if (n > BI_MAX) return 0;
     for (int i = 0; i < n; i++) {
         uint64_t v = c + (i < a->n ? a->w[i] : 0) + (i < b->n ? b->w[i] : 0);
         t.w[i] = (uint32_t)v; c = v >> 32;
     }
-    t.n = n; if (c) t.w[t.n++] = (uint32_t)c;
+    t.n = n;
+    if (c) { if (t.n >= BI_MAX) return 0; t.w[t.n++] = (uint32_t)c; }
     *r = t;
+    return 1;
 }
-static void bi_sub_mag(const bigint *a, const bigint *b, bigint *r) {   /* |a| >= |b| */
+static int bi_sub_mag(const bigint *a, const bigint *b, bigint *r) {   /* |a| >= |b|: result fits in a->n words */
     int64_t br = 0; bigint t; memset(&t, 0, sizeof t);
+    if (a->n > BI_MAX || b->n > a->n) return 0;
     for (int i = 0; i < a->n; i++) {
         int64_t v = (int64_t)a->w[i] - (i < b->n ? b->w[i] : 0) - br;
         br = v < 0; if (v < 0) v += (int64_t)1 << 32;
         t.w[i] = (uint32_t)v;
     }
     t.n = a->n; *r = t; bi_norm(r);
+    return 1;
 }
-static void bi_add(const bigint *a, const bigint *b, bigint *r) {
-    if (a->neg == b->neg) { int s = a->neg; bi_add_mag(a, b, r); r->neg = s; bi_norm(r); return; }
-    if (bi_cmp_mag(a, b) >= 0) { int s = a->neg; bi_sub_mag(a, b, r); r->neg = s; }
-    else { int s = b->neg; bi_sub_mag(b, a, r); r->neg = s; }
-    bi_norm(r);
+static int bi_add(const bigint *a, const bigint *b, bigint *r) {
+    int s, ok;
+    if (a->neg == b->neg) { s = a->neg; ok = bi_add_mag(a, b, r); }
+    else if (bi_cmp_mag(a, b) >= 0) { s = a->neg; ok = bi_sub_mag(a, b, r); }
+    else { s = b->neg; ok = bi_sub_mag(b, a, r); }
+    if (!ok) return 0;
+    r->neg = s; bi_norm(r);
+    return 1;
 }
 static int bi_bitlen(const bigint *a) {
     if (!a->n) return 0;
     int k = 32 * (a->n - 1); for (uint32_t t = a->w[a->n - 1]; t; t >>= 1) k++;
     return k;
 }
-static void bi_print(const bigint *a) {
+static void bi_print(const bigint *a) {     /* buf: BI_MAX*32 bits < BI_MAX*10 decimal digits */
     bigint t = *a; char buf[BI_MAX * 10 + 4]; int n = 0;
     if (!t.n) { printf("0"); return; }
     while (t.n) {
@@ -165,13 +174,14 @@ static void bi_print(const bigint *a) {
     if (a->neg) putchar('-');
     while (n) putchar(buf[--n]);
 }
-static void bi_randbelow(mt_rng *r, const bigint *nn, bigint *out) {   /* nn >= 1 */
+static int bi_randbelow(mt_rng *r, const bigint *nn, bigint *out) {   /* nn >= 1, at most BI_MAX words */
     int k = bi_bitlen(nn);
+    if (nn->n < 1 || nn->n > BI_MAX) return 0;           /* getrandbits(k) then fills ceil(k/32) <= BI_MAX words */
     for (;;) {
         memset(out, 0, sizeof *out);
         out->n = (int)mt_bits_words(r, k, out->w);
         bi_norm(out);
-        if (bi_cmp_mag(out, nn) < 0) return;
+        if (bi_cmp_mag(out, nn) < 0) return 1;
     }
 }
 
@@ -199,7 +209,11 @@ static int rng_vectors(void) {
             printf("ok\n");
         } else if (!strcmp(tok[0], "new") && (n == 4 || n == 3) && !strcmp(tok[2], "str")) {
             const char *h = n == 4 ? tok[3] : ""; size_t L = strlen(h) / 2;
+            int okh = strlen(h) % 2 == 0;
+            for (const char *q = h; *q && okh; q++) okh = hexval(*q) >= 0;
+            if (!okh) { printf("ERROR bad hex seed\n"); return 2; }
             uint8_t *b = malloc(L + 1);
+            if (!b) { printf("ERROR out of memory\n"); return 3; }
             for (size_t i = 0; i < L; i++) b[i] = (uint8_t)(hexval(h[2 * i]) * 16 + hexval(h[2 * i + 1]));
             mt_seed_bytes(r, b, L); free(b);
             printf("ok\n");
@@ -221,10 +235,11 @@ static int rng_vectors(void) {
             if (!bi_parse(tok[2], &a) || !bi_parse(tok[3], &b)) { printf("ERROR\n"); return 2; }
             bi_parse("1", &one);
             bigint na = a; na.neg = !a.neg; bi_norm(&na);
-            bi_add(&b, &na, &span); bi_add(&span, &one, &span);       /* b - a + 1 */
+            if (!bi_add(&b, &na, &span) || !bi_add(&span, &one, &span)) {      /* b - a + 1 */
+                printf("ERROR integer too large\n"); return 2;
+            }
             if (span.neg || !span.n) { printf("ERROR empty range\n"); return 2; }
-            bi_randbelow(r, &span, &v);
-            bi_add(&a, &v, &res);
+            if (!bi_randbelow(r, &span, &v) || !bi_add(&a, &v, &res)) { printf("ERROR integer too large\n"); return 2; }
             bi_print(&res); putchar('\n');
         } else if (!strcmp(tok[0], "choice") && n == 3) {
             long long k; if (!parse_ll(tok[2], &k) || k < 1 || k > 0xFFFFFFFFLL) { printf("ERROR\n"); return 2; }
