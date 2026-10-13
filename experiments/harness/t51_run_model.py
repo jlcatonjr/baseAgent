@@ -30,8 +30,23 @@ Stages, in order (the paid ones spend; every other stage spends nothing):
   extensions [--workers N]                 the optional extensions (paid)
   finer-grid [--workers N]                 the finer-grid diagnostic (paid)
   reversed-menu                            the reversed-menu diagnostic (paid)
-  analyze --controls FILE --out FILE       analyze.analyze_directory on the directory with the final comparator rows
-                                           (a JSON-lines file, gzipped or not); writes its output (never overwritten)
+  analyze --controls DIR|FILE --out FILE   analyze.analyze_directory on the directory with the final comparator block,
+                                           exactly as run_controls02.py --final wrote it; writes its output (never
+                                           overwritten)
+
+The final comparator block reaches `analyze` from run_controls02.py's own output, nothing re-packed (checklist step 14):
+
+    EXP1_FRAMEWORK=installed .venv-exp1/bin/python -I Projects/AgenticCapital/experiment1/sim/run_controls02.py --final
+    EXP1_FRAMEWORK=installed .venv-exp1/bin/python -I experiments/harness/t51_run_model.py --model <model> \
+        --dir <model directory> analyze --controls Projects/AgenticCapital/experiment1/results/final \
+        --out <model directory>/ANALYSIS.json
+
+--controls is that output directory (results/final unless --out was given to run_controls02.py) or the runs file in it
+(controls_final_v16_runs.jsonl.gz). The rows are accepted only if the summary beside them (controls_final_v16.json,
+which run_controls02.py writes only after every violation, replay and rerun check passed) exists and records the final
+block mode, no violation and no determinism mismatch, the rows' seeds and runs per cell, and the code identity the rows
+carry, which must be the current simulation identity; analyze_directory then checks every comparator cell against the
+plan (the full block, each seed once, the plan's simulation identity, no violation).
 
 What `plan` computes (the arguments the operator used to assemble by hand):
   * cost_per_run: for each core cell, the mean over this cohort's pilot runs of the run's settled dollars (the sum of
@@ -252,6 +267,48 @@ def _read_rows(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
+def final_block_files(S, controls):
+    """The final comparator block as run_controls02.py --final writes it: `controls` is its output directory (--out;
+    results/final by default) or the runs file in it. Returns (runs file, summary file)."""
+    ver = 'v' + os.path.basename(S.CONFIG_PATH)[len('experiment1_v'):-len('.json')]
+    tag = f'controls_final_{ver}'
+    if os.path.isdir(controls):
+        runs = os.path.join(controls, f'{tag}_runs.jsonl.gz')
+    else:
+        runs = controls
+    if os.path.basename(runs) != f'{tag}_runs.jsonl.gz':
+        raise StageError(f'{runs} is not run_controls02.py --final\'s runs file ({tag}_runs.jsonl.gz)')
+    return runs, os.path.join(os.path.dirname(runs), f'{tag}.json')
+
+
+def load_final_block(S, R, controls):
+    """The final comparator rows, accepted only from a COMPLETED run_controls02.py --final: its runs file is written
+    while the runs are made, before the violation and determinism checks, so the summary beside it (written only
+    when every check passed) must exist and say so; its seeds, runs per cell and code identity must be the rows'."""
+    runs, summ = final_block_files(S, controls)
+    if not os.path.isfile(runs):
+        raise StageError(f'{runs} is missing')
+    if not os.path.isfile(summ):
+        raise StageError(f'{summ} is missing: run_controls02.py --final did not finish (a stopped run writes its runs '
+                         'file but no summary); the block is not usable')
+    s = json.load(open(summ))
+    det = s.get('determinism') or {}
+    if s.get('mode') != 'final comparator block' or s.get('violations_total') != 0 or \
+            any(det.get(k) != 0 for k in ('replay_mismatches', 'record_vs_evaluation_mismatches', 'rerun_mismatches')):
+        raise StageError(f'{summ} is not a completed, check-passing final comparator block')
+    rows = _read_rows(runs)
+    code = hashlib.sha256(S.canon(s.get('code')).encode()).hexdigest()
+    if {r.get('code_sha') for r in rows} != {code}:
+        raise StageError('the runs file was not made by the code identity its summary records')
+    if code != R.code_sha():
+        raise StageError(f'the final block was made under simulation identity {code[:12]}, not the current '
+                         f'{R.code_sha()[:12]}')
+    lo, hi = (int(x) for x in s['seeds'].split('-'))
+    if {r['seed'] for r in rows} != set(range(lo, hi + 1)) or s.get('runs_per_cell') != hi - lo + 1:
+        raise StageError('the runs file does not hold the seeds its summary records')
+    return rows, dict(runs=runs, summary=summ, seeds=s['seeds'], runs_per_cell=s['runs_per_cell'], code_sha=code)
+
+
 def analyze(S, R, d, args):
     if args.dry_run:
         _say(dict(dry_run=True, call='analyze.analyze_directory', out_dir=d, controls=args.controls, out=args.out))
@@ -260,7 +317,9 @@ def analyze(S, R, d, args):
         raise StageError(f'{args.out} exists: an analysis output is never overwritten')
     import baseagent.production as PRODUCTION
     Z = PRODUCTION.science_module('analyze')
-    out = Z.analyze_directory(d, _read_rows(args.controls))
+    rows, block = load_final_block(S, R, args.controls)
+    out = Z.analyze_directory(d, rows)
+    out['final_comparator_block'] = block
     with open(args.out, 'x') as f:
         json.dump(out, f, indent=1, sort_keys=True, default=str)
     _say(dict(stage='analyze', out=args.out, labels=out.get('labels')))
@@ -291,7 +350,8 @@ def parser():
     p.add_argument('--plan', default=None, help='default: plan_c<cohort>.json in the model directory')
     p.add_argument('--diagnostics-share-usd', type=float, default=None)
     p = sub.add_parser('analyze')
-    p.add_argument('--controls', required=True, help='the final comparator rows (results/final/..._runs.jsonl.gz)')
+    p.add_argument('--controls', required=True,
+                   help='run_controls02.py --final\'s output directory (results/final) or its runs file')
     p.add_argument('--out', required=True)
     return ap
 

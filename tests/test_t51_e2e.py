@@ -45,6 +45,8 @@ import json
 import os
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
 import time
 
@@ -66,6 +68,11 @@ SIDE_RUNS = 2 if FULL else 1                          # robustness, extensions, 
 PLAN_DRAWS = 8 if FULL else 4                         # planner replications (test_analysis.py uses 8 to 12)
 FAST = dict(pilot_runs=2, periods=1, grid=(2, 3), boot_b=199)   # the fast mode's sizes (in memory)
 N_CONF = 60 if FULL else FAST["grid"][0]              # confirmatory runs per cell the budget cap selects
+# The final comparator block (seed_blocks.comparator_final, 1,000 runs per cell) is made by run_controls02.py --final's
+# smoke option (--seeds K); the plan and the analysis are given the same K-run block in memory, so that the analysis's
+# full-block check (_comparators) holds for the block actually made. Both modes: 1,000 seeds take about ten minutes.
+FINAL_SEEDS = 20 if FULL else 5
+FINAL_BLOCK = [300001, 300000 + FINAL_SEEDS]
 
 pytestmark = pytest.mark.skipif(not (CONTROLS_V15_RUNS.is_file() and EVENTS_V15.is_dir()),
                                 reason="the saved v15 control records are not in this checkout")
@@ -169,6 +176,10 @@ def P(S, tmp_path_factory):
     marker = work / "ANALYSIS_FROZEN.json"                             # the re-freeze (checklist step 9), in tmp
     marker.write_text(json.dumps({"analysis_code": Z.analysis_code_hash()}))
     mp.setattr(Z, "FREEZE_MARKER", str(marker))
+    for cfg in (S.CFG, Z.CFG, PL.CFG):                                 # the K-seed final comparator block (above)
+        assert cfg["seed_blocks"]["comparator_final"][0] == FINAL_BLOCK[0]
+        mp.setitem(cfg["seed_blocks"], "comparator_final", list(FINAL_BLOCK))
+        mp.setitem(cfg, "comparator_runs_per_cell", FINAL_SEEDS)
     sb = S.CFG["seed_blocks"]                                          # fewer side runs (in memory; identity unchanged)
     mp.setitem(sb["finer_grid"], "runs", SIDE_RUNS)
     mp.setitem(sb["extensions"], "runs", SIDE_RUNS)
@@ -193,7 +204,7 @@ def P(S, tmp_path_factory):
     spec.loader.exec_module(T)
     st = dict(R=R, DC=DC, SC=SC, D=D, Z=Z, PL=PL, E=E, S=S, A=A, T=T, core=core, t0=t0, calls=calls,
               npilot=S.CFG["seed_blocks"]["pilot"]["runs"],
-              out=str(work / "model"), mark=DC.HARNESS_CONTRACT, done={}, t_start=time.time(),
+              out=str(work / "model"), marker=str(marker), mark=DC.HARNESS_CONTRACT, done={}, t_start=time.time(),
               fac=R.client_for(core, key="offline-e2e-key", transport=_seeded_transport(calls)),
               fac_t0=R.client_for(t0, key="offline-e2e-key", transport=_seeded_transport(calls)))
     os.makedirs(st["out"])
@@ -394,9 +405,10 @@ def test_10_reversed_menu_diagnostic(P):
 
 
 def _comparator_block(plan_code):
-    """Harness-only stand-in for the final comparator block (run_controls02 --final refuses without the approval):
-    the development block of controls_v15_runs.jsonl.gz moved onto the final block's seeds and labelled with the
-    plan's simulation identity."""
+    """Harness-only stand-in for the final comparator block, used by the fixture and direct production passes (the
+    script passes use run_controls02.py --final's own output, final_block below): the development block of
+    controls_v15_runs.jsonl.gz moved onto the final block's seeds (FINAL_BLOCK) and labelled with the plan's simulation
+    identity."""
     out = []
     with gzip.open(CONTROLS_V15_RUNS, "rt") as f:
         for line in f:
@@ -404,7 +416,8 @@ def _comparator_block(plan_code):
             if r["Q"] is None and r.get("grid_step", 5) == 5:
                 r["seed"] += 300001 - 100001
                 r["code_sha"] = plan_code
-                out.append(r)
+                if FINAL_BLOCK[0] <= r["seed"] <= FINAL_BLOCK[1]:
+                    out.append(r)
     return out
 
 
@@ -733,23 +746,79 @@ def test_35_script_side_stages(P, M, model):
     M[model]["done"]["35"] = True
 
 
+FINAL_WRAPPER = '''"""Test-only (tests/test_t51_e2e.py): runs sim/run_controls02.py as __main__, unchanged, with the driver's gate
+(ac_sim02.require_verified_harness -> identity.require_paid_v02) replaced by a stub, since no approval artifact exists."""
+import os, runpy, sys
+SIM = sys.argv[1]
+sys.path.insert(0, SIM)
+import ac_sim02
+ac_sim02.require_verified_harness = lambda: {"stub": "the approval gate is stubbed by tests/test_t51_e2e.py"}
+rc = os.path.join(SIM, "run_controls02.py")
+sys.argv = [rc] + sys.argv[2:]
+if __name__ == "__main__":
+    runpy.run_path(rc, run_name="__main__")
+'''
+
+
 @pytest.fixture(scope="module")
-def controls_file(P, M):
-    """The comparator stand-in (_comparator_block) as the JSON-lines file the `analyze` stage reads, in tmp."""
-    p = M["base"] / "controls_final_standin_runs.jsonl.gz"
-    with gzip.open(p, "wt") as f:
-        for r in _comparator_block(P["R"].code_sha()):
-            f.write(json.dumps(r) + "\n")
-    return str(p)
+def final_block(P, M):
+    """The final comparator block made by sim/run_controls02.py --final itself (its smoke option --seeds K, its own
+    --out in tmp and --marker the test's freeze marker), in a fresh process on the same checkout and configuration:
+    only its gate is stubbed (FINAL_WRAPPER). Returns its output directory."""
+    base = M["base"]
+    wrapper, out = base / "run_controls02_final_wrapper.py", base / "final"
+    wrapper.write_text(FINAL_WRAPPER)
+    env = {k: v for k, v in os.environ.items() if k != "OPENROUTER_API_KEY"}
+    env.update(EXP1_CONFIG="experiment1_v16.json", PYTHONPATH=str(ROOT))
+    env.pop("EXP1_FRAMEWORK", None)                                  # the same framework source as this process
+    t = time.time()
+    r = subprocess.run([sys.executable, str(wrapper), str(SIM), "--final", "--out", str(out),
+                        "--seeds", str(FINAL_SEEDS), "--marker", str(P["marker"])],
+                       cwd=str(base), env=env, capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    assert "all done" in r.stdout
+    print(f"\nrun_controls02.py --final --seeds {FINAL_SEEDS}: {time.time() - t:.1f}s")
+    return str(out)
+
+
+def test_35b_final_comparator_block_from_run_controls02(P, M, final_block):
+    """The block run_controls02.py --final wrote: the summary's mode, seeds and checks, every row under the current
+    simulation identity (a fresh process, the same files), and the analyze stage's loading refusals."""
+    T, S, R = P["T"], P["S"], P["R"]
+    summ = json.load(open(os.path.join(final_block, "controls_final_v16.json")))
+    assert summ["mode"] == "final comparator block" and summ["seeds"] == f"{FINAL_BLOCK[0]}-{FINAL_BLOCK[1]}"
+    assert summ["analysis_frozen"]["analysis_code"] == P["Z"].analysis_code_hash()
+    rows, block = T.load_final_block(S, R, final_block)
+    assert block["code_sha"] == R.code_sha() and {r["code_sha"] for r in rows} == {R.code_sha()}
+    assert T.load_final_block(S, R, os.path.join(final_block, "controls_final_v16_runs.jsonl.gz"))[1] == block
+    lone = M["base"] / "lone"                                        # a runs file without its summary: a stopped run
+    lone.mkdir()
+    shutil.copy(os.path.join(final_block, "controls_final_v16_runs.jsonl.gz"), lone)
+    with pytest.raises(T.StageError, match="did not finish"):
+        T.load_final_block(S, R, str(lone))
+    bad = M["base"] / "bad"                                          # a summary whose checks did not all pass
+    bad.mkdir()
+    shutil.copy(os.path.join(final_block, "controls_final_v16_runs.jsonl.gz"), bad)
+    (bad / "controls_final_v16.json").write_text(json.dumps(dict(summ, determinism=dict(
+        summ["determinism"], rerun_mismatches=1))))
+    with pytest.raises(T.StageError, match="check-passing"):
+        T.load_final_block(S, R, str(bad))
+    with pytest.raises(T.StageError, match="not run_controls02"):
+        T.load_final_block(S, R, str(CONTROLS_V15_RUNS))
+    M["final_ok"] = True
 
 
 @pytest.mark.parametrize("model", MODELS)
-def test_36_script_analyze(P, M, model, controls_file):
+def test_36_script_analyze(P, M, model, final_block):
     needm(M, model, "34", "35")
+    if not M.get("final_ok"):
+        pytest.skip("blocked by an earlier step: 35b")
     T = P["T"]
     out_file = os.path.join(str(M["base"]), f"analysis_{model}.json")
+    controls_file = final_block                                      # the operator's command: its --out directory
     out = run(P, M, model, "analyze", "--controls", controls_file, "--out", out_file)
     assert set(out["contrasts"]) == {f"C{i}" for i in range(1, 9)} and not out["incomplete_cells"]
+    assert out["final_comparator_block"]["code_sha"] == P["R"].code_sha()
     assert json.load(open(out_file))["plan_sha"] == out["plan_sha"]
     if model == JEV:
         am = out["decisions_only_argmax"]
