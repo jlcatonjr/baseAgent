@@ -56,6 +56,18 @@
     "run",
     "ports/rust/cda_v15/target/wasm32-wasip1/release/cda_v15.wasm"
    ]
+  },
+  "julia": {
+   "build": [
+    "julia",
+    "--startup-file=no",
+    "ports/julia/cda_v15/rng_check.jl"
+   ],
+   "run": [
+    "julia",
+    "--startup-file=no",
+    "ports/julia/cda_v15/batch.jl"
+   ]
   }
  }
 }
