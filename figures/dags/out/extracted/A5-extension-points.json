@@ -303,7 +303,7 @@
   {
    "evidence": [
     {
-     "lines": "290",
+     "lines": "300",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -314,7 +314,7 @@
   {
    "evidence": [
     {
-     "lines": "308",
+     "lines": "318",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -325,7 +325,7 @@
   {
    "evidence": [
     {
-     "lines": "337",
+     "lines": "347",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -919,7 +919,7 @@
    "evidence": [
     {
      "expect": "class Exp1Decision",
-     "lines": "290",
+     "lines": "300",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -932,7 +932,7 @@
    "evidence": [
     {
      "expect": "class Exp1LLMTrader",
-     "lines": "308",
+     "lines": "318",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -945,7 +945,7 @@
    "evidence": [
     {
      "expect": "class Exp1LLMTraderU",
-     "lines": "337",
+     "lines": "347",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -1291,6 +1291,7 @@
    "experiments/harness/t32_installed_identity.py",
    "experiments/harness/t51_analysis_versions_check.py",
    "experiments/harness/t51_preflight.py",
+   "experiments/harness/t51_run_model.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
    "experiments/harness/wasm_cda_side_by_side.py",
@@ -1317,7 +1318,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "4635255779cdcba33f6bfbfb6b7253dc4399442a28b62664b2fa383763d937c0",
+  "inputs_sha256": "77ef75086531c69c8b81e9b4204161f4d48483ee9d452b5cd99d7a16c27069a2",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",

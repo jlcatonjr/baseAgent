@@ -151,6 +151,16 @@ CODE_ID = compose_identity()
 PRODUCTION.bind(sys.modules[__name__])   # after the identity (N3): the production layer's only way to this driver
 RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}
 
+# The decisions-only model (TypeSafe Jev): its one profile, for every 0.2 tool and test. The slug is the one the
+# production layer admits outside the uniformity manifest (production.conformance.DECLARED_OUTSIDE); the instruction
+# is this configuration's, which llm_runner.client_for requires verbatim. It takes no sampling settings.
+JEV_MODEL, JEV_SLUG = 'jev-1.13', 'typesafe/jev-1.13'
+
+
+def jev_profile():
+    return {'provider': 'typesafe', 'slug': JEV_SLUG, 'temperature': None, 'max_tokens': None,
+            'jev_instruction': CFG['llm']['jev_instruction']}
+
 
 def require_verified_harness():
     """Paid 0.2 work and the final comparator block (T5-1): `identity.require_paid_v02`, the same check the paid path

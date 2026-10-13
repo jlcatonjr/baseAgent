@@ -62,8 +62,6 @@ EXP = os.path.join(REPO, 'Projects', 'AgenticCapital', 'experiment1')
 SIM = os.path.join(EXP, 'sim')
 CONFIG = 'experiment1_v16.json'
 MANIFEST = os.path.join(REPO, 'experiments', 'harness', 'llm_uniformity.json')
-JEV = 'jev-1.13'
-JEV_SLUG = 'typesafe/jev-1.13'
 PAID = ('screen', 'pilot', 'confirmatory', 'robustness', 'extensions', 'finer-grid', 'reversed-menu')
 UNGATED = ('status', 'analyze')
 
@@ -87,10 +85,8 @@ def load():
 
 def profile_of(model, S, R):
     """The model's core profile: the uniformity manifest's core entry, or the decisions-only model's declared profile."""
-    if model == JEV:
-        prof = {'provider': 'typesafe', 'slug': JEV_SLUG, 'temperature': None, 'max_tokens': None,
-                'jev_instruction': S.CFG['llm']['jev_instruction']}
-        return R.canonical(prof)
+    if model == S.JEV_MODEL:                                 # the driver's one Jev profile (ac_sim02.jev_profile)
+        return R.canonical(S.jev_profile())
     from baseagent.production import conformance as CF
     m = json.load(open(CF.MANIFEST))
     hits = [e['profile'] for e in m.get('models') or [] if e.get('model') == model and e.get('condition') == 'core']
@@ -275,7 +271,7 @@ def analyze(S, R, d, args):
 # ------------------------------------------------------------------------------------------------ the command line
 def parser():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0], formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--model', required=True, help=f'the uniformity manifest\'s model name, or {JEV}')
+    ap.add_argument('--model', required=True, help='the uniformity manifest\'s model name, or the decisions-only model (ac_sim02.JEV_MODEL, jev-1.13)')
     ap.add_argument('--dir', required=True, help='the model directory')
     ap.add_argument('--dry-run', action='store_true', help='print the calls and computed arguments; call nothing')
     sub = ap.add_subparsers(dest='stage', required=True)
