@@ -88,6 +88,7 @@ PROMPTS_PATH = os.path.realpath(os.path.join(HERE, 'prompts.py'))           # Ke
 # else 'installed'. Only packaged names are imported (no models.* or experiments.* alias), so both work; the identity
 # follows whatever was imported, and is the same for both at the same commit.
 FRAMEWORK_CHECKOUT = os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))
+CUSTODY = 'endowment'   # T5-1: the production layer's client_for gives a run endowment custody (llm_runner.for_run)
 FRAMEWORK_SOURCE = os.environ.get('EXP1_FRAMEWORK') or (
     'checkout' if os.path.isfile(os.path.join(FRAMEWORK_CHECKOUT, 'baseagent', '__init__.py')) else 'installed')
 if FRAMEWORK_SOURCE not in ('checkout', 'installed'):

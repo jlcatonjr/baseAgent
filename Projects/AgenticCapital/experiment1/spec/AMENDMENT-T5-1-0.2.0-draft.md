@@ -1,6 +1,6 @@
 # Experiment 1: amendment T5-1, the final runs on baseAgent 0.2.0 (DRAFT)
 
-*Draft, 2026-10-12. Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
+*Draft, 2026-10-12; revised 2026-10-13 with Kevin's decisions (Section 5). Not approved and not in force. Prepared for Kevin Vallier (simulation) and John Schuler (drafting),
 for James Caton (harness), under integration-plan item T5-1 and decisions D21 and D26. Nothing in it has been executed:
 no paid call, no freeze, no approval artifact. It amends Part A (content, draft v3.5) and Parts B to D (procedure, cost
 and time, draft v0.14). The procedure and the decision rules do not change; the code that runs them does.*
@@ -14,24 +14,34 @@ and time, draft v0.14). The procedure and the decision rules do not change; the 
 | Science scripts | `sim/run_controls.py`, `sim/screen.py`, `sim/diagnostics.py` | `sim/run_controls02.py`, `sim/screen02.py`, `sim/diagnostics02.py`: the same functions, statement for statement (Section 3.1) |
 | Configuration | `config/experiment1_v15.json` | `config/experiment1_v16.json` (Section 2) |
 | Code identity | `ac_sim.CODE_ID` (0.1 schema: science, production and harness parts) | `ac_sim02.CODE_ID`, schema `exp1-code-identity/0.2`: the driver, the prompts, the configuration and the three science scripts (`sim_modules`); the framework version; every framework module in the static import closure, plus the uniformity manifest, its policy pin and the endpoint snapshots, by SHA-256; `harness_head`, the installed commit |
-| Model access | client custody (`MediatedClient`) | endowment custody (T2-5): each LLM trader holds its own `ModelAccess` |
+| Model access | client custody (`MediatedClient`) | endowment custody (T2-5): each LLM trader holds its own `ModelAccess`; the production client factory gives every market run this custody (`client_for(...).for_run`) |
+| Per-trader budget | none in paid runs | 100 successful calls per trader per run (`llm.trader_budget_paid`, T5-1-c) |
+| Interpreter | recorded, not pinned | exactly Python 3.11.15 (`harness.python`, T5-1-a), checked by the paid gate |
 | Paid-path check | `identity.require_verified_harness` | `identity.require_paid_v02` (Section 4), reached from `llm_runner.require_verified` |
 | Analysis identity | frozen (`plan/ANALYSIS_FROZEN.json`, 2026-10-06 UTC, `analysis_code` `cdb6d399...`) | re-frozen with the v16 configuration (Section 5); the procedure, `analysis.py` and `config/analysis_v6.json` are unchanged |
 
-What does not change: every world, arm, cell, seed block, model profile, the roster, the screen's design and pass rule,
+What does not change: every world, arm, cell, seed block, the screen's design and pass rule,
 the prompts (`prompts.py`, SHA-256 `ead2fbb53a499a52f0ac191602ced90e5ebecddf972f698ad3432b1201c14dcf`, checked by the
 0.2 renderer), the decision rules (`config/analysis_v6.json`), the allocations and the call caps. The 0.1 record
 (pilot, screens, control runs) stays attached to v0.1.0 and is never relabelled (D21).
+
+**The roster changes (Kevin, 12 October).** llama is replaced, and gemma's place is still open. Kevin sends the
+roster once it is settled. It goes into v16 before the approval artifact is written, because the artifact binds v16's
+SHA-256 (D36). Until then the roster in v16 is v15's, and the paid gate refuses in any case.
 
 ## 2. The configuration: v15 to v16
 
 `config/experiment1_v16.json` (SHA-256 `d9aab032379f7b631048dae5063b1a72ddc35f3bb8bb9f70fbfd754c37a6b48c`; v15 is
 `28bc569ea3e8353d7a4480aad92668fa32c9a1ca29c9ebbea2299853b43d21f2`) has the same keys in the same order as v15.
-Exactly two values differ (checked by `tests/test_t51_prep.py::test_v16_differs_from_v15_only_in_the_framework_pin`):
+Exactly three values differ (checked by
+`tests/test_t51_prep.py::test_v16_differs_from_v15_only_in_the_framework_pin_interpreter_and_budget`):
 
 * `version`: the v16 line, marked DRAFT.
+* `llm`: one key added, `trader_budget_paid` (100, T5-1-c), and the `trader_budget` description says runs of the 0.2
+  driver use it.
 * `harness`: the framework pin. `repo`, `tag` (`v0.2.0`), `commit`, `framework_version` (`0.2.0`), `install`
-  (`installed`), `wheel` (`file`, `sha256`, `build`, `check`), `model`, `model_access`, and `approval`:
+  (`installed`), `wheel` (`file`, `sha256`, `build`, `check`), `model`, `model_access`, `python` (`3.11.15`,
+  T5-1-a), and `approval`:
   * `path`: `plan/T5-1-APPROVED.json`;
   * `item`: `T5-1`;
   * `required_approvers`: Kevin Vallier, John Schuler, James Caton;
@@ -87,10 +97,9 @@ The cause is a change in Python 3.12: built-in `sum()` over floats became compen
 record's measures are reproduced bit for bit by 3.9.6 and 3.11.15, and not by 3.12.7, 3.13.12 or 3.14.6. The record's
 own interpreter is in `controls_v15.json`'s `runtime` field, which D9's allowlist kept out of this check.
 
-The difference is immaterial to every decision rule, but bitwise reproduction needs the same interpreter. **Decision
-for Kevin and John (T5-1-a):** pin the final runs' interpreter. The options are 3.11.x, to reproduce the 0.1 control
-measures bit for bit, or a later one, with this last-bit difference stated. The interpreter is recorded in every run
-(`RUNTIME`), but nothing pins it today.
+The difference is immaterial to every decision rule, but bitwise reproduction needs the same interpreter. **Decided
+(T5-1-a; Kevin, 2026-10-13; D33):** the final runs use exactly Python 3.11.15, the version tested here. v16 declares
+it (`harness.python`), and the paid gate refuses any other interpreter (Section 4).
 
 ### 3.3 The driver and the framework (T3-1, T2, T3-2; recorded evidence in `experiments/harness/evidence/`)
 
@@ -152,7 +161,9 @@ reaches `identity.require_paid_v02`, which refuses unless all of the following h
 3. **The client.** The production `client_for` factory runs the same check each time it builds a client, so a
    production client handed straight to `screen02.run_screen` cannot skip the gate. Fixture factories, with a scripted
    transport or snapshot, are not gated.
-4. **The framework.** It is the installed wheel, and a checkout is refused. Its commit, from the stamp or
+4. **The interpreter.** `platform.python_version()` equals `harness.python` exactly (T5-1-a). A configuration that
+   declares none is refused.
+5. **The framework.** It is the installed wheel, and a checkout is refused. Its commit, from the stamp or
    `direct_url.json`, is the declared one. Its `direct_url.json` `archive_info.hashes.sha256` (the hash pip checked
    under `--require-hashes`) is the declared wheel hash (`check_wheel_hash`, @security T3-2 condition 1). Every file of
    the identity matches RECORD and is unchanged since load (`require_verified_v02`, recomputed).
@@ -167,6 +178,9 @@ reaches `identity.require_paid_v02`, which refuses unless all of the following h
 * refusal on v16 with no artifact, at `run_task` too;
 * acceptance with a matching, committed artifact in a temporary checkout, with a stand-in installed wheel;
 * refusal for each of eight mismatches;
+* refusal of another interpreter than `harness.python` (T5-1-a);
+* a market run through `run_task` takes endowment custody with v16's budget of 100, recorded in the journal's limits;
+  a production run client is gated like the factory's own; a configuration without the budget is refused;
 * refusal of an uncommitted or malformed artifact, a wrong wheel hash, another installed commit, a checkout, a changed
   identity, a changed configuration, and an approval path outside the folder.
 
@@ -183,6 +197,12 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    no 0.1 identity is composed. Its `science_module('screen')` would load `screen.py`, which imports the 0.1 driver
    and fails.
 
+   A second gap, found on 2026-10-13: the production client factory (`client_for`) still built a client-custody
+   `MediatedClient`, which the 0.2 driver refuses, so a paid pilot or confirmatory run could not have run on 0.2
+   either. The factory now has `for_run`, which `run_task` uses. For a driver that declares `CUSTODY = 'endowment'`,
+   it builds endowment custody with v16's per-trader budget. Screens and diagnostics ask without a market and keep
+   the factory's own client. Both fixes are framework code, so they ship in the same release.
+
    So paid runs on the v0.2.0 wheel refuse. That is fail-closed, but it is not executable. This was observed on
    2026-10-12, with the v0.2.0 wheel installed offline under `--require-hashes` and run with v16 and
    `EXP1_FRAMEWORK=installed`:
@@ -191,7 +211,8 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    * the driver's check fails, because the wheel's `identity` has no `require_paid_v02`;
    * the wheel's own paid path refuses (the 0.1 check: no 0.1 identity). Before approval, the
    `harness` block of v16 must name a release that contains this branch (for example `v0.2.1`): its commit and its
-   wheel's SHA-256, built and recorded as in `docs/operator/release-0.2.0.md` step 4. Only those two fields change.
+   wheel's SHA-256, built and recorded as in `docs/operator/release-0.2.0.md` step 4. Only those fields (and `tag`,
+   `framework_version` and the wheel's file name) change. **Decided (Jim, 2026-10-13; D32):** v0.2.1 is cut now.
 2. **The analysis files are Kevin's, and three of their lines still bind 0.1.** In `analysis/analyze.py`:
    * `CONFIG` names `experiment1_v15.json`;
    * the service and plans modules are imported from the nested `experiment1/baseAgent` checkout through
@@ -209,23 +230,29 @@ A mutation check removed each of the four main checks in turn, and the tests cau
    `planner.validate_pilot`).
 
    Under the 0.2 identity, every model therefore needs a new cohort, new screens at both temperatures, a new pilot,
-   and a newly approved plan before its confirmatory runs. That is paid work Part C has not costed. The alternative
-   is an explicit carry-over rule for the 0.1 screens and pilots, which would be a further amendment and a
-   production-layer change. Decision T5-1-b.
-4. **The interpreter version** (Section 3.2). Decision T5-1-a.
+   and a newly approved plan before its confirmatory runs. That is paid work Part C has not costed. **Decided
+   (T5-1-b; Kevin, 2026-10-13; D31):** every model gets new screens, a new pilot and a new plan on 0.2.0; Kevin and
+   John will pay for the pilots. A Part C addendum with the call counts is drafted separately (D35), and Kevin sets
+   the dollar allocation.
+4. **The interpreter version** (Section 3.2). **Decided (T5-1-a):** exactly Python 3.11.15.
 5. **The run-level spend cap and termination condition (PLAN T5-1).** The coordinator's existing controls apply: the
    call ceiling, the dollar allocation, `max_calls_per_run`, and the halts. Endowment custody adds a per-trader budget
-   (`decider.endowment_custody(budget=...)`, or an opt-out with a reason). Jim and Kevin choose which. Decision
-   T5-1-c.
+   (`decider.endowment_custody(budget=...)`, or an opt-out with a reason). **Decided (T5-1-c; Kevin, 2026-10-13;
+   D28, D31):** a budget of 100 successful calls per trader per run. That is the most opportunities a trader can have
+   (one per quote turn, 20 turns, 5 periods; `docs/specs/cda-v15.spec.md` §5), so it never stops a legitimate run;
+   the run's call cap and the dollar allocation still bind first.
 6. **`screen.states_from`** stays `results/events_v11` (unchanged from v15), so the screen panel is the same 240
-   prompts. Confirm.
+   prompts. **Confirmed (Kevin, 2026-10-13).**
+7. **The roster** (Section 1): Kevin sends it; it goes into v16 before the approval artifact (D36).
+8. **John's Bayesian plan** joins the re-freeze (Section 6, step 5) if it is ready in time; otherwise it is frozen
+   later under its own amendment (D34).
 
 ## 6. Approval and execution steps
 
 Nothing below has been run. Keys stay in the operator's process, and no agent reads `.env`.
 
 1. **Kevin and John:** review this amendment, the v16 diff (Section 2), the evidence (Section 3) and the gate
-   (Section 4). Decide T5-1-a, T5-1-b, T5-1-c and item 6.
+   (Section 4). T5-1-a, T5-1-b, T5-1-c and item 6 are decided (Kevin, 2026-10-13); Kevin sends the roster (item 7).
 2. **Jim:** merge this branch after `@security`'s verdict, logged in `references/security-decisions.log.csv`. Cut the
    release that contains it (open item 1), following `docs/operator/release-0.2.0.md`: name the commit, CI green,
    build the wheel offline, record its SHA-256 and the setuptools version, tag, verify. Then put that commit and hash

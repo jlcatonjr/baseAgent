@@ -17,6 +17,7 @@ git failure (not a checkout, git missing, a non-zero exit) is recorded as unknow
 """
 import hashlib
 import os
+import platform
 import subprocess
 from typing import NamedTuple, Optional
 
@@ -549,7 +550,8 @@ def require_paid_v02(science):
     must still be the identity's: `harness.commit`, `harness.wheel.sha256` and `harness.approval` (path relative to
     the experiment's folder, item, required_approvers). A configuration without them (v15) is refused. Then the
     approval artifact (require_approval) and the verified identity (require_verified_v02 with both declarations and the
-    installed distribution read now). Returns the approval record."""
+    installed distribution read now). T5-1-a: the interpreter must be exactly `harness.python`; a configuration
+    that declares none is refused. Returns the approval record."""
     import json
     cfg_path, code_id = science.CONFIG_PATH, science.CODE_ID
     if code_id.get('identity') != V02_SCHEMA:
@@ -571,6 +573,10 @@ def require_paid_v02(science):
                            required_approvers=list(ap['required_approvers']), declared_commit=commit,
                            declared_wheel_sha256=wheel, simulation_code=_canon_sha(code_id),
                            signature_keys=ap.get('signature_keys') or {})
+    py = h.get('python')                       # T5-1-a: the declared interpreter, exactly (the 0.1 measures' bits)
+    if not isinstance(py, str) or platform.python_version() != py:
+        raise RuntimeError(f'paid runs need the interpreter the configuration declares (harness.python {py!r}); '
+                           f'this is Python {platform.python_version()}')
     installed = v02_installed() if science.FRAMEWORK_SOURCE == 'installed' else None
     require_verified_v02(code_id, science.compose_identity, declared_commit=commit, declared_wheel_sha256=wheel,
                          installed=installed)

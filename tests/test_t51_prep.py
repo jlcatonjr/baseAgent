@@ -23,6 +23,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import platform
 import subprocess
 import sys
 import types
@@ -181,11 +182,15 @@ def test_diagnostics02_is_loaded_by_its_01_name(S):
 
 
 # ------------------------------------------------------------------------------------------------ configuration v16
-def test_v16_differs_from_v15_only_in_the_framework_pin():
+def test_v16_differs_from_v15_only_in_the_framework_pin_interpreter_and_budget():
     a, b = json.loads(V15.read_text()), json.loads(V16.read_text())
     assert list(a) == list(b)                                            # the same keys, in the same order
-    assert sorted(k for k in a if a[k] != b[k]) == ["harness", "version"]
+    assert sorted(k for k in a if a[k] != b[k]) == ["harness", "llm", "version"]
+    la, lb = dict(a["llm"]), dict(b["llm"])                              # T5-1-c: only the per-trader budget
+    assert lb.pop("trader_budget_paid") == 100 and "trader_budget_paid" not in la
+    assert sorted(k for k in la if la[k] != lb[k]) == ["trader_budget"] and list(la) == list(lb)
     h = b["harness"]
+    assert h["python"] == "3.11.15"                                      # T5-1-a
     assert (h["commit"], h["tag"], h["framework_version"]) == (COMMIT, "v0.2.0", "0.2.0")
     assert h["wheel"]["sha256"] == WHEEL and h["wheel"]["file"] == "baseagent-0.2.0-py3-none-any.whl"
     assert h["approval"]["path"] == "plan/T5-1-APPROVED.json" and h["approval"]["required_approvers"] == APPROVERS
@@ -270,6 +275,7 @@ def staged(tmp_path, ID, monkeypatch, operator_key):
     c = json.loads(V16.read_text())
     c["harness"]["approval"]["signature_keys"] = {"test-op": {"path": "keys/op.pub.pem",
                                                               "sha256": hashlib.sha256(pem).hexdigest()}}
+    c["harness"]["python"] = platform.python_version()            # T5-1-a: the gate checks it; tests run on any
     cfg = exp / "config/experiment1_v16.json"
     cfg.write_text(json.dumps(c))
     _git(tmp_path, "init", "-q", "--bare", str(origin))
@@ -493,3 +499,62 @@ def test_saved_v15_control_streams_carry_the_recorded_01_identity():
     with gzip.open(ROOT / s["file"], "rt") as f:
         start = json.loads(f.readline())
     assert start["code"] == V["recorded_code_identity"]
+
+
+# ------------------------------------------------------------------------------------------------ T5-1-a, T5-1-c
+def test_the_gate_refuses_another_interpreter(ID, staged, monkeypatch):
+    """T5-1-a (Kevin, 2026-10-13; D33): paid runs need exactly the interpreter v16 declares."""
+    sci, write, _ = staged
+    write("origin")
+    ID.require_paid_v02(sci)                                             # the declared one (the fixture's own)
+    monkeypatch.setattr(platform, "python_version", lambda: "3.99.0")
+    with pytest.raises(RuntimeError, match="harness.python"):
+        ID.require_paid_v02(sci)
+
+
+def test_a_run_of_the_02_driver_gets_endowment_custody_with_the_v16_budget(S, monkeypatch):
+    """T5-1-c (D31): the production factory's run client is an EndowedClient whose budget is v16's
+    llm.trader_budget_paid (100); screens and diagnostics, which ask without a market, keep factory()."""
+    from baseagent.production import llm_runner as R, decider as DC
+    monkeypatch.setattr(R, "S", S)                  # llm_runner binds its driver at import; an earlier test may own it
+    assert S.CUSTODY == "endowment" and R.run_trader_budget() == 100
+    T = acceptance_harness()
+    monkeypatch.setattr(R, "backend_for", lambda *a, **k: object())
+    fac = R.client_for(T.PROFILE, transport=object())                   # a fixture factory: not gated
+    c = fac.for_run()
+    assert isinstance(c, DC.EndowedClient) and c.budget == 100 and c.budget_opt_out is None
+    assert isinstance(fac(), DC.MediatedClient)
+
+
+def test_a_production_run_client_is_gated_too(S):
+    if (EXP / "plan/T5-1-APPROVED.json").exists():
+        pytest.skip("an approval artifact exists in this checkout (created by the operator)")
+    from baseagent.production import llm_runner as R
+    T = acceptance_harness()
+    with pytest.raises(RuntimeError, match="no approval artifact"):
+        R.client_for(T.PROFILE).for_run()
+
+
+def test_a_run_budget_must_be_declared(S, monkeypatch):
+    from baseagent.production import llm_runner as R, decider as DC
+    monkeypatch.setattr(R, "S", S)
+    llm = dict(S.CFG["llm"]); llm.pop("trader_budget_paid")
+    monkeypatch.setitem(S.CFG, "llm", llm)
+    with pytest.raises(DC.CustodyError):
+        R.run_trader_budget()
+
+
+def test_run_task_runs_the_02_driver_in_endowment_custody(S, monkeypatch, tmp_path):
+    """The run path itself (Coordinator.run_task, through run_cell) takes the factory's run client: the journal's
+    limits record the v16 per-trader budget, and the 0.2 driver (which refuses client custody) completes the run."""
+    from baseagent.production import llm_runner as R, calllog as CL
+    for mod, name, val in ((R, "S", S), (R, "CELLS", S.CFG["llm_cells"]), (CL, "S", S)):
+        monkeypatch.setattr(mod, name, val)         # bound at import; an earlier test may have bound another driver
+    T = acceptance_harness()
+    monkeypatch.setattr(R, "backend_for", lambda *a, **k: T.Script())
+    fac = R.client_for(T.PROFILE, transport=object())
+    st = R.run_cell(T.PROFILE, "LS-B", "pilot", [1], fac, str(tmp_path), periods=1)
+    assert st["status"] == "complete", st
+    (jp,) = list(tmp_path.glob("*.journal.jsonl"))
+    limits = [r for r in map(json.loads, jp.read_text().splitlines()) if r.get("j") == "limits"]
+    assert limits and limits[0]["trader_budget"] == 100 and "trader_budget_opt_out" not in limits[0]

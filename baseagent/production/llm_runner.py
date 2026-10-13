@@ -284,6 +284,16 @@ def require_verified():
     return ID.require_verified_harness()
 
 
+def run_trader_budget():
+    """T5-1-c: the per-trader budget of a market run in endowment custody, from the bound driver's configuration
+    (`llm.trader_budget_paid`, a whole number of successful calls). v16 declares 100, the most opportunities a trader
+    can have in a run (20 quote turns x 5 periods, one per turn), so it never stops a legitimate run. A configuration
+    without it is refused (decider.check_trader_budget)."""
+    b = (S.CFG.get('llm') or {}).get('trader_budget_paid')
+    DC.check_trader_budget(b, None)
+    return b
+
+
 def canonical(profile):
     """A deep, JSON-plain, frozen copy of a model profile."""
     return json.loads(json.dumps(profile, sort_keys=True))
@@ -1030,7 +1040,7 @@ class Coordinator:
                         ceiling=self.state.get('call_ceiling'), run_cap=new_cap)
         try:
             self.register_secrets(client_factory)
-            client = client_factory()
+            client = getattr(client_factory, 'for_run', client_factory)()   # T5-1: a run's custody (client_for)
             if fixture:
                 refuse_production_fixture(client)                # F1: a fixture's client must not reach the provider
             DC.bind_run(client, seed)                  # K12 (a), R15: the sealed backend is bound to this run's seed
@@ -2116,7 +2126,22 @@ def client_for(profile, key=None, transport=None, endpoint_snapshot=None):
             require_verified()
         return DC.MediatedClient(backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot),
                                 canonical(frozen))
+
+    def for_run():
+        # T5-1: the client one market run takes. A driver that declares endowment custody (CUSTODY = 'endowment', the
+        # 0.2 driver) gets an EndowedClient: each LLM trader receives its own ModelAccess with the per-trader budget its
+        # configuration declares (run_trader_budget). The manager is not kept: nothing revokes mid-run on this path.
+        # Any other driver gets the factory's client. Screens and diagnostics ask without a market, so they call factory().
+        if getattr(S, 'CUSTODY', 'client') != 'endowment':
+            return factory()
+        if production:
+            require_verified()
+        client, _manager = DC.endowment_custody(
+            backend_for(frozen, key=key, transport=transport, endpoint_snapshot=endpoint_snapshot), canonical(frozen),
+            budget=run_trader_budget())
+        return client
     factory.production = production
+    factory.for_run = for_run
     factory.secrets = frozenset({key}) if key else frozenset()     # registered with the coordinator that uses it
     return factory
 

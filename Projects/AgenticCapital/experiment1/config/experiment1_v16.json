@@ -1,6 +1,6 @@
 {
  "experiment": "Experiment 1 (pre-replication): zero-intelligence traders versus LLM traders, fixed roster",
- "version": "v16 (DRAFT, 2026-10-12; not active: for Kevin's and John's approval under D26, integration plan T5-1): the re-pin of Experiment 1's final runs to baseAgent 0.2.0 (D21), installed as the hash-pinned wheel built from the release commit (docs/operator/install-0.2.md); the driver is sim/ac_sim02.py on baseagent.markets.cda (T3-1) with the 0.2 science scripts sim/run_controls02.py, sim/screen02.py and sim/diagnostics02.py; only the framework pin ('harness') and this version line differ from v15; every world, arm, cell, seed block, model profile, screen and analysis setting is v15's, unchanged (spec amendment draft spec/AMENDMENT-T5-1-0.2.0-draft.md); paid runs refuse until plan/T5-1-APPROVED.json binds this file's SHA-256 and the 0.2 code identity (harness.approval)",
+ "version": "v16 (DRAFT, 2026-10-12; not active: for Kevin's and John's approval under D26, integration plan T5-1): the re-pin of Experiment 1's final runs to baseAgent 0.2.0 (D21), installed as the hash-pinned wheel built from the release commit (docs/operator/install-0.2.md); the driver is sim/ac_sim02.py on baseagent.markets.cda (T3-1) with the 0.2 science scripts sim/run_controls02.py, sim/screen02.py and sim/diagnostics02.py; the framework pin ('harness', with the interpreter harness.python, T5-1-a), the per-trader budget of a run (llm.trader_budget_paid, T5-1-c) and this version line differ from v15; every world, arm, cell, seed block, screen and analysis setting is v15's; the roster is v15's until Kevin sends the new one (llama replaced, gemma's place open; D36), which is set here before the approval artifact is written (spec amendment draft spec/AMENDMENT-T5-1-0.2.0-draft.md); paid runs refuse until plan/T5-1-APPROVED.json binds this file's SHA-256 and the 0.2 code identity (harness.approval)",
  "worlds": {
   "symmetric": {
    "values": [
@@ -287,7 +287,8 @@
   ],
   "journal": "append-only JSON lines per LLM run: every emitted event; a limits record and a session record (runtime) when the run starts, a session record at every resumption and an amend record for any authorized change of the call cap; for every model call a request record (with a run-unique request id) before it and a receipt naming that id after it, each flushed and synced to disk before the next step. A torn final record is cut at the last complete record before appending (the cut bytes are kept beside the journal); any other malformed record stops the run",
   "max_calls": "lifetime cap on model call attempts per run (successes, errors and attempts of unknown outcome), recorded in the journal when the run starts; a resumption keeps it unless an amendment with a reason is recorded",
-  "trader_budget": "optional per-trader budget of the harness mediation layer, in its own unit (successful mediated calls); a restored client is charged in the same unit; paid runs set none",
+  "trader_budget": "optional per-trader budget of the harness mediation layer, in its own unit (successful mediated calls); a restored client is charged in the same unit; runs of the 0.2 driver (endowment custody) set trader_budget_paid",
+  "trader_budget_paid": 100,
   "accounting": {
    "attempts": "every request record",
    "successes": "requests with a received reply",
@@ -345,6 +346,7 @@
   },
   "model": "baseagent/markets/cda (CDAMarketModel, institution kevin_cda, the v15 recorder; docs/specs/cda-v15.spec.md), driven by sim/ac_sim02.py (T3-1: no constructor rebuild, no class swap, no private reads, no direct book writes); accepted on the replay oracle against the v0.1.0 record",
   "model_access": "endowment custody (T2-5): each LLM trader holds its own ModelAccess, granted by decider.endowment_custody when the run attaches the decider; the sealed backends, snapshots, uniformity manifest and policy pin are v15's, read from the installed package",
+  "python": "3.11.15",
   "approval": {
    "path": "plan/T5-1-APPROVED.json",
    "item": "T5-1",
