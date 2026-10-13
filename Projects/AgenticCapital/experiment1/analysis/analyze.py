@@ -45,12 +45,12 @@ import numpy, scipy
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import analysis as A
-sys.path.insert(0, os.path.join(ROOT, 'baseAgent'))
-from experiments.agenticcapital_production import service as SV   # noqa: E402  (the one service-identity rule, shared
-                                                                  # with the coordinator; moved into the harness, K9)
-from experiments.agenticcapital_production import plans as PLANS  # noqa: E402  (where the approved plan lies, K-d/B2)
+import baseagent.production.conformance                          # noqa: E402  (T5-1: the installed 0.2 framework)
+from baseagent.production import service as SV, plans as PLANS    # noqa: E402  (the one service-identity rule, shared
+                                                                  # with the coordinator, K9; where the approved plan
+                                                                  # lies, K-d/B2)
 
-CONFIG = os.path.join(ROOT, 'config', 'experiment1_v15.json')
+CONFIG = os.path.join(ROOT, 'config', 'experiment1_v16.json')
 CFG = json.load(open(CONFIG))
 FREEZE_MARKER = os.path.join(ROOT, 'plan', 'ANALYSIS_FROZEN.json')          # tests point this elsewhere
 def analysis_files():
@@ -85,7 +85,7 @@ def _robustness_spec(cfg):
 
 ROBUSTNESS, ROBUSTNESS_RUNS = _robustness_spec(CFG)
 EXTENSIONS = tuple(k for k in SB['extensions'] if k != 'runs' and k not in ROBUSTNESS)
-UNIFORMITY_MANIFEST = os.path.join(ROOT, 'baseAgent', 'experiments', 'harness', 'llm_uniformity.json')   # K13 (pinned)
+UNIFORMITY_MANIFEST = baseagent.production.conformance.MANIFEST   # K13 (pinned; the installed wheel's copy, T5-1)
 SIDE_PHASE = dict({SB['finer_grid']['cell']: 'diagnostic'}, **{c: 'extension' for c in EXTENSIONS},
                   **{c: 'robustness' for c in ROBUSTNESS})
 QUALIFIER = ' [sensitive to the specified unseen-collapse scenario]'
