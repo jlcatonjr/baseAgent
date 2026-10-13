@@ -3,7 +3,7 @@
   "A1-packages": {
    "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "a4fbaaae991caf62bc7f300b4c19f7364f784d96791a4cbcddca89ad8acfca38",
+   "dot_sha256": "2ab126af38e823d1a94131f2bb4d3ef42eab3a66fb55d8f49495786f4e504d3b",
    "edges": 44,
    "errors": [],
    "level": "architecture",
@@ -125,6 +125,7 @@
      "experiments/harness/spec.py",
      "experiments/harness/t25_custody_equivalence.py",
      "experiments/harness/t31_driver_acceptance.py",
+     "experiments/harness/t32_installed_identity.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -149,13 +150,13 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "9f52742f63ee6ec870a6d91dbe481aefc33e40d8fe343df2934a3f9c48c2cbed",
+    "inputs_sha256": "035fcd2b0a722875b7529a25676d57aa884ce121fea443751d8832f22a0018c4",
     "kind": "extracted"
    },
-   "sha256": "07ff4b68a9c30b96df698f64acb95a347a626344d8484a89554a3faabcaf8659",
+   "sha256": "7fbcb427809214ff106aab2b9cbe1792f12ee0e2784695d370214350a2872bd1",
    "source": "figures/dags/out/extracted/A1-packages.json",
    "status": "ok",
-   "svg_sha256": "2fdb1528f172430940c00d8c5ef6ad46b275bc401ae7564240be3a4f946a4ca0",
+   "svg_sha256": "78b0b481552ba7dd857858d5c4fd2db4fa1cd9a585b5fe9e256d33087f50bf59",
    "title": "A1 \u00b7 baseAgent package dependencies (extracted from the code)",
    "warnings": []
   },
@@ -262,13 +263,13 @@
    "warnings": []
   },
   "A5-extension-points": {
-   "depth": 3,
+   "depth": 4,
    "disclosed_exceptions": 0,
-   "dot_sha256": "a40a9b95b3cfd2da5383a01d678ec59452c378a35e3c3afdf3554178922acdbf",
-   "edges": 42,
+   "dot_sha256": "e5786b275a7b118f390145ce16773826b1e09b818291dcbe7a9c4e559eb77f75",
+   "edges": 44,
    "errors": [],
    "level": "architecture",
-   "nodes": 47,
+   "nodes": 49,
    "provenance": {
     "findings": [],
     "generator": "figures/dags/extract/classes.py",
@@ -386,6 +387,7 @@
      "experiments/harness/spec.py",
      "experiments/harness/t25_custody_equivalence.py",
      "experiments/harness/t31_driver_acceptance.py",
+     "experiments/harness/t32_installed_identity.py",
      "experiments/harness/uniformity_policy_pin.py",
      "experiments/harness/wasm_cda_draw_parity.py",
      "experiments/harness/wasm_cda_side_by_side.py",
@@ -410,16 +412,16 @@
      "serve/telemetry.py",
      "serve/tenancy.py"
     ],
-    "inputs_sha256": "063e06765fd66fb9e92f39c85b6c83d511ea7e0f6d43c933ecf583564ee7fbb0",
+    "inputs_sha256": "20adea7511f88b1f1b97577f5e70fd965f2bcd0fd2be122ed9669c23fb98236f",
     "kind": "extracted"
    },
-   "sha256": "304eb3df8e0adfa1dd9bad9b6549cce28e89ec87411e7d6f28e3ea53f051a6fc",
+   "sha256": "aae0db5906cd83f462ec7f376b96e38f99b2bba14573df01caba786e767fe161",
    "source": "figures/dags/out/extracted/A5-extension-points.json",
    "status": "ok",
-   "svg_sha256": "56468f5912e6c72d6dc01b7736d8a5ae40a4c81a30c39649f280702cbebd12e1",
+   "svg_sha256": "322db605b12105106b5c1fe38a13a755ef434b9f025e77b0e8b6bed4a1f488ad",
    "title": "A5 \u00b7 What builds on baseAgent's extension points (extracted from the code)",
    "warnings": [
-    "47 nodes exceeds the size budget of 45; consider splitting by level"
+    "49 nodes exceeds the size budget of 45; consider splitting by level"
    ]
   },
   "A6-plain-vs-augmented": {
@@ -609,7 +611,7 @@
     "kind": "curated",
     "source": "figures/dags/specs_source.py"
    },
-   "sha256": "2374a96d9f29b796d57057e5347b106bd0a5103ce2abf200379d2c440520930e",
+   "sha256": "aee0873405594a7e65aa61dfd51942f9e18d398a5373c9249f3ab9a26da401c3",
    "source": "figures/dags/specs/M-CDA-information.json",
    "status": "ok",
    "svg_sha256": "5278d82c5212fce1af62db7707fcb6667577d19daf44b09ea7fc85eebfd2089b",

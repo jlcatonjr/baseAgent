@@ -3,9 +3,10 @@
 
 The market, the strategies, the period rules and the event stream are models/cda's: `CDAMarketModel` with Kevin
 Vallier's institution (`kevin_cda`), the v15 recorder (T2-3) and, for the LLM arms, the tier A or B information views
-(`exp1:A`, `exp1:B`; T2-4) read by an LLM trader class that renders its prompt with `models.cda.exp1_prompt` (Kevin's
-`prompts.py`, loaded by hash). What stays Kevin's: the configuration (`config/experiment1_v15.json`), the prompts, the
-production layer (`experiments/agenticcapital_production`: the decider, the journal, the coordinator), the reply
+(`exp1:A`, `exp1:B`; T2-4) read by an LLM trader class that renders its prompt with
+`baseagent.markets.cda.exp1_prompt` (Kevin's `prompts.py`, loaded by hash). What stays Kevin's: the configuration
+(`config/experiment1_v15.json`), the prompts, the production layer (`baseagent.production`, was
+`experiments/agenticcapital_production`: the decider, the journal, the coordinator), the reply
 classification (`classify_reply`, now `augment.llm_choice.classify_reply`, T2-6), the per-period checks and measures,
 and the records (the v15 event stream, docs/specs/cda-v15.spec.md §8; the result dictionary `run_measures` reads).
 `ac_sim.py` (0.1) is left as it is: its pilot, screens and control runs stay attached to v0.1.0 (D21).
@@ -17,7 +18,7 @@ What this driver does not do, against the four 0.1 workarounds the integration r
     `Exp1LLMTrader` (`llm_agent_cls`); no instance's `__class__` is reassigned (0.1 swapped every trader to a
     per-run subclass whose `step` called back into the driver);
   * no private reads: fills are read with `Market.fill_for`, the book with `CDAMarketModel.native_book`, and a trader
-    books through `models.cda.strategies.settle` (0.1 read `Market._fills` and called `ZITrader._settle`);
+    books through `baseagent.markets.cda.strategies.settle` (0.1 read `Market._fills` and called `ZITrader._settle`);
   * no direct book writes: the model expires the book at period end (`ObservedMarket.expire_standing`; 0.1 set
     `best_bid`/`best_ask` to None itself).
 The driver is the model's recorder: it receives every v15 event as the model emits it, checks it (the transition of
@@ -45,8 +46,11 @@ run_controls' format. The code identity (`CODE_ID`, in every start event) is `id
 prompts and the configuration; every repository module in the static import closure of this driver and of the
 production entry points (journal, llm_runner, calllog), wherever T2-8 puts them (models/cda included); the data files
 the production layer reads (the uniformity manifest, its policy pin, the endpoint snapshots); and the checkout's HEAD
-when all of those files, this driver, the prompts and the configuration are unmodified. A framework module found
-outside this repository is refused (until T3-2). Paid runs on this driver are refused until T5-1 (DECLARED_COMMIT).
+when all of those files, this driver, the prompts and the configuration are unmodified. Since T3-2 the framework may be
+an installed, non-editable baseAgent 0.2 pinned to a commit (EXP1_FRAMEWORK, below; docs/operator/install-0.2.md):
+the identity then has the same keys and values, and its head is the installed commit when every framework file
+matches the distribution's RECORD. A framework module found outside the repository or the installed distribution is
+refused. Paid runs on this driver are refused until T5-1 (DECLARED_COMMIT).
 """
 import gzip
 import hashlib
@@ -62,21 +66,29 @@ ROOT = os.path.dirname(HERE)                                        # experiment
 CONFIG_PATH = os.path.join(ROOT, 'config', 'experiment1_v15.json')
 with open(CONFIG_PATH) as _f:
     CFG = json.load(_f)
-# The framework: this repository's checkout (Projects/AgenticCapital/experiment1/sim -> the repository root) until T3-2
-# installs baseAgent as a package; the identity follows whatever was imported.
+PROMPTS_PATH = os.path.realpath(os.path.join(HERE, 'prompts.py'))           # Kevin's renderer (loaded by hash)
+# The framework (T3-2): this repository's checkout (Projects/AgenticCapital/experiment1/sim -> the repository root), or
+# baseAgent 0.2 installed as a non-editable package pinned to a commit (docs/operator/install-0.2.md). EXP1_FRAMEWORK
+# chooses ('checkout' or 'installed'); unset, it is 'checkout' when this driver sits in a checkout holding baseagent/,
+# else 'installed'. Only packaged names are imported (no models.* or experiments.* alias), so both work; the identity
+# follows whatever was imported, and is the same for both at the same commit.
 FRAMEWORK_CHECKOUT = os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))
-if FRAMEWORK_CHECKOUT not in sys.path:
+FRAMEWORK_SOURCE = os.environ.get('EXP1_FRAMEWORK') or (
+    'checkout' if os.path.isfile(os.path.join(FRAMEWORK_CHECKOUT, 'baseagent', '__init__.py')) else 'installed')
+if FRAMEWORK_SOURCE not in ('checkout', 'installed'):
+    raise RuntimeError(f"EXP1_FRAMEWORK must be 'checkout' or 'installed', not {FRAMEWORK_SOURCE!r}")
+if FRAMEWORK_SOURCE == 'checkout' and FRAMEWORK_CHECKOUT not in sys.path:
     sys.path.insert(0, FRAMEWORK_CHECKOUT)
 
 import baseagent                                                             # noqa: E402
 from baseagent import Capability                                             # noqa: E402
 import augment.llm_choice as LC                                              # noqa: E402  (the strict parser, T2-6)
-from models.cda import exp1_prompt as XP                                     # noqa: E402  (Kevin's renderer, by hash)
-from models.cda.model import CDAMarketModel                                  # noqa: E402
-from models.cda.strategies import settle                                     # noqa: E402
-from models.zi_traders import LLMTrader                                      # noqa: E402
-import experiments.agenticcapital_production as PRODUCTION                   # noqa: E402
-from experiments.agenticcapital_production import identity as ID, decider as DC   # noqa: E402
+from baseagent.markets.cda import exp1_prompt as XP                          # noqa: E402  (Kevin's renderer, by hash)
+from baseagent.markets.cda.model import CDAMarketModel                       # noqa: E402
+from baseagent.markets.cda.strategies import settle                          # noqa: E402
+from baseagent.markets.zi_traders import LLMTrader                           # noqa: E402
+import baseagent.production as PRODUCTION                                    # noqa: E402
+from baseagent.production import identity as ID, decider as DC              # noqa: E402
 
 GRID = CFG['price_grid']
 DECLARED_COMMIT = None   # the 0.2.0 release SHA; T5-1 writes it into a new configuration version (until then: recorded)
@@ -89,7 +101,7 @@ def _sha_file(path):
 
 def science_identity():
     """The science part of the 0.2 identity: this driver, the prompts the renderer loads, the configuration."""
-    return {'driver': _sha_file(os.path.abspath(__file__)), 'prompts': _sha_file(XP.renderer().__file__),
+    return {'driver': _sha_file(os.path.abspath(__file__)), 'prompts': _sha_file(XP.renderer(PROMPTS_PATH).__file__),
             'config': _sha_file(CONFIG_PATH)}
 
 
@@ -99,10 +111,12 @@ PRODUCTION_ENTRY_POINTS = tuple(f'{PRODUCTION.__name__}.{m}' for m in ('journal'
 
 
 def compose_identity():
-    return ID.compose_v02(science_identity(), FRAMEWORK_CHECKOUT, start_files=(os.path.abspath(__file__),),
-                          roots=PRODUCTION_ENTRY_POINTS, data_files=ID.v02_data_files(FRAMEWORK_CHECKOUT),
-                          science_files=(os.path.abspath(__file__), XP.renderer().__file__, CONFIG_PATH),
-                          declared_commit=DECLARED_COMMIT, version=baseagent.__version__)
+    installed = ID.v02_installed() if FRAMEWORK_SOURCE == 'installed' else None   # refuses editable / mixed loads
+    root = installed.root if installed else FRAMEWORK_CHECKOUT
+    return ID.compose_v02(science_identity(), root, start_files=(os.path.abspath(__file__),),
+                          roots=PRODUCTION_ENTRY_POINTS, data_files=ID.v02_data_files(root),
+                          science_files=(os.path.abspath(__file__), XP.renderer(PROMPTS_PATH).__file__, CONFIG_PATH),
+                          declared_commit=DECLARED_COMMIT, version=baseagent.__version__, installed=installed)
 
 
 CODE_ID = compose_identity()
@@ -112,7 +126,8 @@ RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}
 
 def require_verified_harness():
     """Paid 0.2 work. Refused until T5-1: the paid path (llm_runner) still calls the 0.1 check, and no 0.2.0 commit is
-    declared. After T5-1: the checkout verified as DECLARED_COMMIT and every file of the identity unchanged."""
+    declared. After T5-1: the checkout (or the installed distribution, T3-2) verified as DECLARED_COMMIT and every file
+    of the identity unchanged."""
     if DECLARED_COMMIT is None:
         raise RuntimeError('paid runs on the 0.2 driver (ac_sim02) are refused until T5-1 wires '
                            'identity.require_verified_v02 into the paid path and sets DECLARED_COMMIT')
@@ -267,11 +282,11 @@ class Exp1Decision(Capability):
 
 class Exp1LLMTrader(LLMTrader):
     """Experiment 1's LLM trader (a constrained menu): it renders its prompt from its granted views only
-    (`models.cda.exp1_prompt.render_prompt`, tier A or B by the views it holds), hands it to its decision seam, and
-    posts the chosen price; an unusable reply submits nothing (no substitution). Its turn otherwise follows the
-    harness trader's: inactive does nothing; a filled standing order books on its turn."""
+    (`baseagent.markets.cda.exp1_prompt.render_prompt`, tier A or B by the views it holds), hands it to its decision
+    seam, and posts the chosen price; an unusable reply submits nothing (no substitution). Its turn otherwise follows
+    the harness trader's: inactive does nothing; a filled standing order books on its turn."""
     __slots__ = ()
-    READS_EXP1_VIEWS = True        # models.cda.information.mint_exp1: this class renders the Experiment 1 prompt
+    READS_EXP1_VIEWS = True        # baseagent.markets.cda.information.mint_exp1: this class renders Exp. 1's prompt
     unconstrained = False          # read by mint_exp1 for the menu in its RulesView
 
     def step(self):
@@ -284,7 +299,7 @@ class Exp1LLMTrader(LLMTrader):
             settle(self, fill)
             return
         seam = self.cap('decide')
-        text, options = XP.render_prompt(self, descending=seam.descending())
+        text, options = XP.render_prompt(self, descending=seam.descending(), path=PROMPTS_PATH)
         price = seam.choose(text, options)
         if price is None:
             return

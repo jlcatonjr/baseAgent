@@ -74,8 +74,9 @@ def prompt_inputs(trader) -> dict:
     return inputs
 
 
-def render_prompt(trader, *, descending: bool = False) -> tuple[str, list]:
-    """(prompt text, options) for `trader`'s current decision, as Experiment 1's `decide_llm` renders it."""
+def render_prompt(trader, *, descending: bool = False, path: pathlib.Path | str = PROMPTS_PATH) -> tuple[str, list]:
+    """(prompt text, options) for `trader`'s current decision, as Experiment 1's `decide_llm` renders it; `path` is the
+    renderer's (installed, outside a repository checkout, pass Experiment 1's `prompts.py`; its hash is checked)."""
     i = prompt_inputs(trader)
-    return renderer().render(i.pop("tier"), i.pop("role"), i.pop("value"), i.pop("menu"), i.pop("book"),
+    return renderer(path).render(i.pop("tier"), i.pop("role"), i.pop("value"), i.pop("menu"), i.pop("book"),
                              descending=descending, **i)

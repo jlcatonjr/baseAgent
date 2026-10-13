@@ -543,8 +543,8 @@
    "evidence": [
     {
      "path": "baseagent/markets/cda/exp1_prompt.py",
-     "lines": "80",
-     "expect": "renderer().render"
+     "lines": "81",
+     "expect": "renderer(path).render"
     }
    ]
   }

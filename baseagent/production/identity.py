@@ -163,8 +163,11 @@ def require_verified_harness():
 # loads the same code (a journal written by one process is resumed and finalized by another); it is a superset of the
 # modules a run loads (tests/test_ac_sim02.py checks that). A framework module found outside the repository (for
 # example an installed copy in site-packages), or one already loaded from a different file than the one the closure
-# resolves, is refused: until T3-2 installs baseAgent as a pinned package, the identity is of this checkout only. The
-# 0.1 composition above is unchanged; the two never mix (the 0.2 identity carries `identity: V02_SCHEMA`).
+# resolves, is refused. The framework is either this checkout or (T3-2) a non-editable installed distribution pinned to a
+# commit (`v02_installed`); the identity's keys are the same paths in both (relative to the repository root, or to the
+# directory holding the installed `baseagent` and `augment`), so the identity of an installed 0.2 equals that of a
+# checkout at the same commit. The 0.1 composition above is unchanged; the two never mix (the 0.2 identity carries
+# `identity: V02_SCHEMA`).
 V02_SCHEMA = 'exp1-code-identity/0.2'
 V02_FRAMEWORK = ('baseagent', 'augment', 'models', 'experiments')   # top-level names that must resolve in the repository
 
@@ -205,10 +208,13 @@ def _imports_of(path, modname, is_pkg):
     return out
 
 
-def v02_closure(repo_root, start_files=(), roots=()):
+def v02_closure(repo_root, start_files=(), roots=(), allowed=None):
     """{key: absolute path} of every repository module in the static import closure of `start_files` (scripts, scanned
     but not keyed) and `roots` (dotted names). Keys are paths relative to `repo_root`. Modules outside the repository
-    are not followed, and a V02_FRAMEWORK module outside it, or loaded from another file, raises RuntimeError."""
+    are not followed, and a V02_FRAMEWORK module outside it, or loaded from another file, raises RuntimeError.
+    `allowed` (T3-2, an installed framework): the relative paths the distribution's RECORD lists; `repo_root` is then
+    the directory holding the installed packages, a module under it that is not in `allowed` belongs to another
+    distribution and is not followed, and a V02_FRAMEWORK module that is not in `allowed` raises RuntimeError."""
     import sys
     root = os.path.realpath(repo_root)
     files, seen, todo, info = {}, set(), list(roots), {}
@@ -236,8 +242,13 @@ def v02_closure(repo_root, start_files=(), roots=()):
         path, is_pkg = got
         inside = path is not None and path.startswith(root + os.sep)
         if parts[0] in V02_FRAMEWORK and path is not None and not inside:
-            raise RuntimeError(f'module {name} resolves to {path}, outside the repository {root}: the 0.2 identity '
-                               'covers this checkout only (an installed copy waits for T3-2)')
+            raise RuntimeError(f'module {name} resolves to {path}, outside the repository or installed framework '
+                               f'{root}: the 0.2 identity covers that framework only')
+        if inside and allowed is not None and os.path.relpath(path, root).replace(os.sep, '/') not in allowed:
+            if parts[0] in V02_FRAMEWORK:
+                raise RuntimeError(f'module {name} resolves to {path}, which is not a file of the installed baseagent '
+                                   'distribution (its RECORD)')
+            continue                                                  # another distribution: not followed
         loaded = sys.modules.get(name)
         lf = getattr(loaded, '__file__', None)
         if inside and lf and os.path.realpath(lf) != path:
@@ -250,15 +261,27 @@ def v02_closure(repo_root, start_files=(), roots=()):
     return dict(sorted(files.items()))
 
 
+V02_HARNESS_DATA = ('experiments/harness/llm_uniformity.json', 'experiments/harness/uniformity_policy_pin.py')
+V02_PACKAGED_DATA = 'baseagent/production/_harness'   # T3-2: the wheel's copies of V02_HARNESS_DATA (setup.py)
+
+
 def v02_data_files(repo_root):
     """((key, path), ...) of the data files the production layer and the backends read: the uniformity manifest and its
     policy pin (conformance.MANIFEST, conformance.POLICY_PIN) and every frozen endpoint snapshot
-    (augment.backends.openrouter.SNAPSHOT_DIR), keyed by their path relative to `repo_root`."""
+    (augment.backends.openrouter.SNAPSHOT_DIR), keyed by their path relative to `repo_root`. The manifest and the pin
+    keep their repository paths as keys (V02_HARNESS_DATA) when read from an installed wheel's copies
+    (V02_PACKAGED_DATA, T3-2), so an installed identity has the checkout's keys; any other location raises."""
     from . import conformance as CF
     from augment.backends.openrouter import SNAPSHOT_DIR
     root = os.path.realpath(repo_root)
-    paths = [CF.MANIFEST, CF.POLICY_PIN] + sorted(str(p) for p in SNAPSHOT_DIR.iterdir() if p.is_file())
-    return tuple((os.path.relpath(os.path.realpath(p), root).replace(os.sep, '/'), p) for p in paths)
+    out = []
+    for key, p in zip(V02_HARNESS_DATA, (CF.MANIFEST, CF.POLICY_PIN)):
+        rel = os.path.relpath(os.path.realpath(p), root).replace(os.sep, '/')
+        if rel not in (key, f'{V02_PACKAGED_DATA}/{key.rpartition("/")[2]}'):
+            raise RuntimeError(f'{p} is neither the checkout\'s {key} nor the installed copy of it under {root}')
+        out.append((key, p))
+    paths = sorted(str(p) for p in SNAPSHOT_DIR.iterdir() if p.is_file())
+    return tuple(out) + tuple((os.path.relpath(os.path.realpath(p), root).replace(os.sep, '/'), p) for p in paths)
 
 
 def v02_head(paths, declared_commit=None):
@@ -298,24 +321,32 @@ def v02_head(paths, declared_commit=None):
 
 
 def compose_v02(science, repo_root, start_files=(), roots=(), data_files=(), science_files=(), declared_commit=None,
-                version=None):
+                version=None, installed=None):
     """The 0.2 driver's code identity: its science part (`science`: the driver, the prompts, the configuration, each by
     SHA-256), the framework version, every module of the import closure (v02_closure) plus `data_files` ((key, path)
     pairs the code reads: the uniformity manifest, its policy pin, the endpoint snapshots) by SHA-256
     (`framework_files`), and `harness_head`: v02_head over those files AND `science_files` (the driver, the prompts and
     the configuration themselves), so a modified driver never yields a verified head. The key keeps the 0.1 name
-    because the decider records `harness_verified` from it. Computed afresh at each call."""
+    because the decider records `harness_verified` from it. Computed afresh at each call.
+    `installed` (T3-2): a V02Installed (`v02_installed()`) when the framework is an installed distribution; `repo_root`
+    must then be its root, the closure is limited to its RECORD, and `harness_head` is `v02_installed_head`: the
+    installed commit when every framework file matches RECORD and the science files are unmodified in their own
+    checkout. The keys and values are the same as a checkout's at that commit."""
     sci = dict(science)
     if set(sci) & {'identity', 'framework_version', 'framework_files', 'harness_head'}:
         raise RuntimeError(f'the science part uses a reserved key: {sorted(sci)}')
-    files = v02_closure(repo_root, start_files, roots)
+    if installed is not None and os.path.realpath(repo_root) != installed.root:
+        raise RuntimeError(f'the framework root {repo_root} is not the installed distribution\'s ({installed.root})')
+    files = v02_closure(repo_root, start_files, roots, allowed=None if installed is None else installed.record)
     for key, path in data_files:
         files[key] = os.path.realpath(path)
     files = dict(sorted(files.items()))
-    head_paths = list(files.values()) + [os.path.realpath(p) for p in science_files]
+    if installed is None:
+        head = v02_head(list(files.values()) + [os.path.realpath(p) for p in science_files], declared_commit)
+    else:
+        head = v02_installed_head(installed, list(files.values()), science_files, declared_commit)
     return dict(sci, identity=V02_SCHEMA, framework_version=version,
-                framework_files={k: _sha_file(p) for k, p in files.items()},
-                harness_head=v02_head(head_paths, declared_commit))
+                framework_files={k: _sha_file(p) for k, p in files.items()}, harness_head=head)
 
 
 def require_verified_v02(code_id, recompute):
@@ -329,6 +360,114 @@ def require_verified_v02(code_id, recompute):
     if changed:
         raise RuntimeError(f'files of the 0.2 execution identity changed since the driver was loaded: {changed}')
 
+
+# ------------------------------------------------------------------------------------------------ 0.2 installed (T3-2)
+# Experiment 1 may import baseAgent 0.2 from a non-editable installed distribution instead of a checkout
+# (docs/operator/install-0.2.md). The identity is then computed from the installed files, keyed exactly as in a
+# checkout, and its `harness_head` is the commit the installation came from, provided every framework file of the
+# identity still matches the distribution's RECORD (the hashes pip wrote at install time, from the hash-pinned wheel).
+#
+# Where the commit comes from (in this order; two sources that disagree raise):
+#   * direct_url.json `vcs_info.commit_id` (PEP 610), written by pip for `baseagent @ git+...@<sha>`; such an install
+#     cannot carry --require-hashes, so the operator procedure uses the next route;
+#   * the commit stamp `baseagent/_commit_stamp.txt`: in the repository it holds the placeholder `$Format:%H$`, and
+#     `git archive <sha>` replaces it with the full commit SHA (`.gitattributes`: export-subst), so a wheel built from
+#     `git archive <sha>` carries the commit git itself wrote, and the wheel's SHA-256 (pinned with --require-hashes)
+#     covers it; RECORD covers it after installation. A wheel built from a working tree keeps the placeholder: no
+#     commit, so no verified head.
+# Refused: an editable install (direct_url.json `dir_info.editable`), a `baseagent` or `augment` package loaded from
+# anywhere but the distribution's files, and a framework module that is not in its RECORD (v02_closure, `allowed`).
+V02_STAMP = 'baseagent/_commit_stamp.txt'
+V02_INSTALLED_PACKAGES = ('baseagent', 'augment')
+
+
+class V02Installed(tuple):
+    """(root, record, direct_url, commit): the installed distribution's root (the directory holding `baseagent` and
+    `augment`), its RECORD as {relative path: urlsafe-base64 SHA-256 or None}, its direct_url.json (or None) and the
+    commit it was installed from (or None)."""
+    __slots__ = ()
+
+    def __new__(cls, root, record, direct_url, commit):
+        return tuple.__new__(cls, (root, record, direct_url, commit))
+
+    root = property(lambda self: self[0])
+    record = property(lambda self: self[1])
+    direct_url = property(lambda self: self[2])
+    commit = property(lambda self: self[3])
+
+
+def _is_sha(s):
+    return isinstance(s, str) and len(s) == 40 and all(c in '0123456789abcdef' for c in s)
+
+
+def installed_commit(direct_url, stamp):
+    """The commit an installation came from: direct_url.json's `vcs_info.commit_id` (git) and the commit stamp's
+    content, which must agree when both name one; None when neither does. An editable install raises."""
+    du = direct_url or {}
+    if (du.get('dir_info') or {}).get('editable'):
+        raise RuntimeError('baseagent is an editable install (direct_url.json dir_info.editable): refused; install the '
+                           'hash-pinned wheel built from the commit (docs/operator/install-0.2.md)')
+    vcs = du.get('vcs_info') or {}
+    vcs_commit = vcs.get('commit_id') if vcs.get('vcs') == 'git' and _is_sha(vcs.get('commit_id')) else None
+    stamped = (stamp or '').strip()
+    stamped = stamped if _is_sha(stamped) else None
+    if vcs_commit and stamped and vcs_commit != stamped:
+        raise RuntimeError(f'direct_url.json names commit {vcs_commit} but the commit stamp names {stamped}')
+    return vcs_commit or stamped
+
+
+def _record_hash(path):
+    import base64
+    with open(path, 'rb') as f:
+        return base64.urlsafe_b64encode(hashlib.sha256(f.read()).digest()).rstrip(b'=').decode()
+
+
+def v02_installed(name='baseagent'):
+    """The installed distribution the loaded `baseagent` and `augment` packages come from, as a V02Installed. Raises
+    when they are not loaded from one distribution's files (a checkout, an editable install, a copy elsewhere)."""
+    import importlib
+    import importlib.metadata as md
+    import json
+    mods = {top: importlib.import_module(top) for top in V02_INSTALLED_PACKAGES}
+    found = list(md.distributions(name=name))
+    for dist in found:
+        du = dist.read_text('direct_url.json')
+        du = json.loads(du) if du else None
+        root = os.path.realpath(str(dist.locate_file('')))
+        record = {}
+        for f in dist.files or ():
+            rel = str(f).replace(os.sep, '/')
+            record[rel] = f.hash.value if f.hash is not None and f.hash.mode == 'sha256' else None
+        if all(os.path.realpath(getattr(m, '__file__', None) or '') == os.path.join(root, top, '__init__.py')
+               and record.get(f'{top}/__init__.py') for top, m in mods.items()):
+            stamp_path = os.path.join(root, V02_STAMP)
+            stamp = None
+            if record.get(V02_STAMP) and os.path.isfile(stamp_path) and _record_hash(stamp_path) == record[V02_STAMP]:
+                with open(stamp_path) as fh:
+                    stamp = fh.read()
+            return V02Installed(root, record, du, installed_commit(du, stamp))
+    for dist in found:                                  # the reason, when it is an editable install
+        du = dist.read_text('direct_url.json')
+        installed_commit(json.loads(du) if du else None, None)
+    raise RuntimeError('baseagent and augment are not loaded from an installed baseagent distribution: '
+                       + ', '.join(f'{t} from {getattr(m, "__file__", None)}' for t, m in mods.items()))
+
+
+def v02_installed_head(installed, framework_paths, science_files=(), declared_commit=None):
+    """The installed commit when every framework file (absolute paths under installed.root) matches its RECORD hash
+    and the science files are tracked and unmodified in one git checkout; else None (no commit, a modified or unlisted
+    file, science files outside a checkout or modified). A declared commit that differs raises, as v02_head does."""
+    for p in framework_paths:
+        rel = os.path.relpath(os.path.realpath(p), installed.root).replace(os.sep, '/')
+        want = installed.record.get(rel)
+        if not want or _record_hash(p) != want:
+            return None
+    commit = installed.commit
+    if commit and declared_commit and not commit.startswith(declared_commit):
+        raise RuntimeError(f'the installed framework {commit[:12]} is not the declared commit {declared_commit}')
+    if not commit or (science_files and not v02_head([os.path.realpath(p) for p in science_files])):
+        return None
+    return commit
 
 # The names STABILITY.md documents as public (T2-8); appended at the end so no cited line moves.
 __all__ = ['compose', 'require_verified_harness', 'HARNESS_FILES', 'HARNESS_DIRS', 'PRODUCTION_DIR']

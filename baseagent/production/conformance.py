@@ -32,6 +32,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS_ROOT = os.path.dirname(os.path.dirname(HERE))       # the pinned checkout (identity._check_location verifies)
 MANIFEST = os.path.join(HARNESS_ROOT, 'experiments', 'harness', 'llm_uniformity.json')
 POLICY_PIN = os.path.join(HARNESS_ROOT, 'experiments', 'harness', 'uniformity_policy_pin.py')
+# T3-2: an installed wheel carries byte-identical copies of both in `_harness/` beside this module (setup.py copies them
+# at build time; a checkout has no such directory). Installed, those copies are the gate's inputs, and RECORD and the
+# 0.2 identity (keyed by the repository paths above, identity.v02_data_files) cover them.
+if os.path.isdir(os.path.join(HERE, '_harness')):
+    MANIFEST = os.path.join(HERE, '_harness', 'llm_uniformity.json')
+    POLICY_PIN = os.path.join(HERE, '_harness', 'uniformity_policy_pin.py')
 CONDITIONS = ('core', 't0')
 # The models the manifest declares outside itself, by slug, with the conditions they may run under (core only: Jev has
 # no temperature-zero variant). Checked against the manifest's own declaration each time (`declared_outside`).

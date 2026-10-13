@@ -548,7 +548,7 @@ def test_offline_wheel_contents(tmp_path):
     pytest.importorskip("setuptools")
     src = tmp_path / "src"
     src.mkdir()
-    for f in ("pyproject.toml", "README.md", "LICENSE", "NOTICE"):
+    for f in ("pyproject.toml", "setup.py", "README.md", "LICENSE", "NOTICE"):   # setup.py: T3-2's build hook
         shutil.copy(REPO / f, src / f)
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
     for d in ("baseagent", "augment", "models", "serve", "experiments"):   # models/serve/experiments: proved excluded
@@ -575,6 +575,12 @@ def test_offline_wheel_contents(tmp_path):
                 "service"):
         assert f"baseagent/production/{sub}.py" in names, sub
     assert not any(n.startswith(("serve/", "models/", "experiments/")) or "/serve/" in n for n in names)
+    # T3-2: byte-identical copies of the uniformity manifest and its policy pin, and the commit stamp (a placeholder here:
+    # this wheel is built from a copy of the working tree, not from `git archive`)
+    for rel in ("experiments/harness/llm_uniformity.json", "experiments/harness/uniformity_policy_pin.py"):
+        packaged = "baseagent/production/_harness/" + rel.rpartition("/")[2]
+        assert zipfile.ZipFile(whl).read(packaged) == (REPO / rel).read_bytes(), packaged
+    assert zipfile.ZipFile(whl).read("baseagent/_commit_stamp.txt") == b"$Format:%H$\n"
     meta = zipfile.ZipFile(whl).read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
     assert "Classifier: Private :: Do Not Upload" in meta and "Version: 0.2.0.dev0" in meta
     requires = [ln for ln in meta.splitlines() if ln.startswith("Requires-Dist:")]

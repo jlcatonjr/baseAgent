@@ -351,7 +351,7 @@ g.e("endow", "render", "feeds", ev(CM, "def render_information", "438"))
 g.e("render", "llm", "feeds", ev(CM, "class InformedLLMTrader", "476"))
 g.e("handle", "llm", "feeds", ev(CM, "best bid={market.best_bid()}", "497-498"))
 g.e("endow", "xinputs", "feeds", ev(XP, 'trader.cap("own_valuation")', "62"))
-g.e("xinputs", "xrender", "feeds", ev(XP, "renderer().render", "80"))
+g.e("xinputs", "xrender", "feeds", ev(XP, "renderer(path).render", "81"))
 g.write()
 
 # ============================================================================================ M-CDA-period

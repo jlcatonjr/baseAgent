@@ -31,6 +31,14 @@ before its final runs.
   - `augment.gateway_client` and `docs/specs/gateway-client-protocol.md`: the shared gateway's client protocol v1
     (Unix-domain socket, decision D25; a closed request shape of `session`, `aid`, `oid`, `ps`, `prompt`) and its
     Python client. The gateway itself is plan item T4-9.
+- **Experiment 1's 0.2 driver on an installed baseAgent** (plan item T3-2; `docs/operator/install-0.2.md`). The driver
+  imports packaged names only and chooses its framework with `EXP1_FRAMEWORK` (`checkout` or `installed`). Its code
+  identity, computed from the installed files, equals a checkout's at the same commit. The commit comes from
+  `direct_url.json` (`vcs_info.commit_id`) or from `baseagent/_commit_stamp.txt`, which `git archive` fills in
+  (`.gitattributes` export-subst). Every framework file must match RECORD. Editable installs are refused. `setup.py`
+  ships byte-identical copies of the uniformity manifest and its policy pin as `baseagent/production/_harness/`, and
+  `exp1_prompt.render_prompt` takes `path`. Checked end to end by `experiments/harness/t32_installed_identity.py` and
+  `tests/test_installed_02.py`. Paid runs on the 0.2 driver stay refused until T5-1.
 - Tests: `tests/test_api_02.py` (each surface, the PEP 420 guard, the old paths as aliases, the tutorial's imports
   against this file's names) and `tests/test_gateway_client.py` (against a fake in-process server).
 

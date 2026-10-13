@@ -204,7 +204,7 @@
   {
    "evidence": [
     {
-     "lines": "71",
+     "lines": "83",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -228,7 +228,7 @@
   {
    "evidence": [
     {
-     "lines": "74",
+     "lines": "86",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -721,7 +721,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(27 modules)"
+   "label": "experiments/harness\n(28 modules)"
   },
   {
    "cluster": "models",
@@ -899,6 +899,7 @@
    "experiments/harness/spec.py",
    "experiments/harness/t25_custody_equivalence.py",
    "experiments/harness/t31_driver_acceptance.py",
+   "experiments/harness/t32_installed_identity.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
    "experiments/harness/wasm_cda_side_by_side.py",
@@ -923,7 +924,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "9f52742f63ee6ec870a6d91dbe481aefc33e40d8fe343df2934a3f9c48c2cbed",
+  "inputs_sha256": "035fcd2b0a722875b7529a25676d57aa884ce121fea443751d8832f22a0018c4",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

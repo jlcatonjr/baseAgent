@@ -2,6 +2,8 @@
 
 **The repository is private; this package is never published.** `pyproject.toml` carries the trove classifier
 `Private :: Do Not Upload`, which makes PyPI reject an upload. Install it from a checkout (`pip install -e .`).
+Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built from a commit and pinned by its SHA-256
+(`docs/operator/install-0.2.md`, plan item T3-2).
 
 ## Version policy
 
@@ -44,7 +46,8 @@ What is documented here is public; anything undocumented, and every `_name`, is 
     `ShoutFeed`; `baseagent.markets.cda.information`: `mint`, `mint_exp1`, `render_information`,
     `TREATMENT_STRINGS`, `EXP1_TREATMENTS`, `ALL_TREATMENTS`, `InformedLLMTrader`;
     `baseagent.markets.cda.exp1_prompt`: `render_prompt`, `prompt_inputs`, `renderer`, `PROMPTS_SHA256` (its default
-    renderer path is Experiment 1's `prompts.py` in a repository checkout; installed, pass `path`);
+    renderer path is Experiment 1's `prompts.py` in a repository checkout; installed, pass `path` to `renderer` or
+    `render_prompt`);
     `baseagent.markets.cda.v15`: `run`, `canonical_sha`, `recorded_sha`, `resolve_arm`, `WORLDS`, `ARMS`, documented
     against `docs/specs/cda-v15.spec.md`. What the v15 specification leaves open is not promised here.
 - **Experiment 1's production layer** (0.2), `baseagent.production`: `bind`, `science`, `call_record`,
@@ -54,7 +57,9 @@ What is documented here is public; anything undocumented, and every `_name`, is 
   `scan_journal`, `read_journal`; `baseagent.production.identity`: `compose`, `require_verified_harness`,
   `HARNESS_FILES`, `HARNESS_DIRS`, `PRODUCTION_DIR`; `baseagent.production.conformance`: `verdict`, `assert_session`,
   `GateError`; `baseagent.production.calllog`: `CallLog`. The identity check refuses a production layer loaded from
-  anywhere but the pinned checkout (`identity.compose`), so Experiment 1's paid runs still need a checkout.
+  anywhere but the pinned checkout (`identity.compose`), so Experiment 1's 0.1 paid runs still need a checkout. The 0.2
+  driver's identity (`identity.compose_v02`, not a public name) also accepts a non-editable installed distribution
+  pinned to a commit, with the same keys and values as a checkout at that commit (T3-2).
 - The JSON Schemas shipped in `baseagent/schemas/` (Draft 2020-12): `trace.schema.json`
   (`baseagent-trace/v1`), `check-report.schema.json` (`baseagent-check-report/v1`) and
   `llm-uniformity-manifest.schema.json` (`baseagent.llm-uniformity/v1`).

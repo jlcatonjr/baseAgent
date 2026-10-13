@@ -9,6 +9,10 @@
 # portion of the nested harness clone a collaborator imports `models.zi_traders` from; there is deliberately no
 # `models/__init__.py`, and the market is never packaged as a top-level `models`), the old paths' alias shims,
 # `serve/`, `experiments/`, `viz/`, `ports/`, `wasm/`.
+# T3-2 (installing Experiment 1's framework pinned to a commit, docs/operator/install-0.2.md): `setup.py` adds copies of
+# the uniformity manifest and its policy pin (`experiments/harness/llm_uniformity.json`, `uniformity_policy_pin.py`) as
+# `baseagent/production/_harness/`, and the commit stamp `baseagent/_commit_stamp.txt` (filled in by `git archive`,
+# `.gitattributes` export-subst) is package data.
 
 [build-system]
 requires = ["setuptools>=64"]
@@ -52,5 +56,5 @@ include = ["baseagent", "baseagent.*", "augment", "augment.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-baseagent = ["schemas/*.schema.json"]
+baseagent = ["schemas/*.schema.json", "_commit_stamp.txt"]
 "augment.backends" = ["snapshots/*.json"]

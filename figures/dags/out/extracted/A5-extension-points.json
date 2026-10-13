@@ -303,13 +303,35 @@
   {
    "evidence": [
     {
-     "lines": "250",
+     "lines": "265",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
    "from": "experiment1.sim.ac_sim02:Exp1Decision",
    "rel": "subclasses",
    "to": "baseagent.capability:Capability"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "283",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "from": "experiment1.sim.ac_sim02:Exp1LLMTrader",
+   "rel": "subclasses",
+   "to": "baseagent.markets.zi_traders:LLMTrader"
+  },
+  {
+   "evidence": [
+    {
+     "lines": "312",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "from": "experiment1.sim.ac_sim02:Exp1LLMTraderU",
+   "rel": "subclasses",
+   "to": "experiment1.sim.ac_sim02:Exp1LLMTrader"
   },
   {
    "evidence": [
@@ -897,13 +919,39 @@
    "evidence": [
     {
      "expect": "class Exp1Decision",
-     "lines": "250",
+     "lines": "265",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
    "id": "experiment1.sim.ac_sim02:Exp1Decision",
    "kind": "class",
    "label": "Exp1Decision\nexperiment1.sim.ac_sim02"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "class Exp1LLMTrader",
+     "lines": "283",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "id": "experiment1.sim.ac_sim02:Exp1LLMTrader",
+   "kind": "class",
+   "label": "Exp1LLMTrader\nexperiment1.sim.ac_sim02"
+  },
+  {
+   "cluster": "exp1",
+   "evidence": [
+    {
+     "expect": "class Exp1LLMTraderU",
+     "lines": "312",
+     "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
+    }
+   ],
+   "id": "experiment1.sim.ac_sim02:Exp1LLMTraderU",
+   "kind": "class",
+   "label": "Exp1LLMTraderU\nexperiment1.sim.ac_sim02"
   },
   {
    "cluster": "models",
@@ -1234,6 +1282,7 @@
    "experiments/harness/spec.py",
    "experiments/harness/t25_custody_equivalence.py",
    "experiments/harness/t31_driver_acceptance.py",
+   "experiments/harness/t32_installed_identity.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
    "experiments/harness/wasm_cda_side_by_side.py",
@@ -1258,7 +1307,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "063e06765fd66fb9e92f39c85b6c83d511ea7e0f6d43c933ecf583564ee7fbb0",
+  "inputs_sha256": "20adea7511f88b1f1b97577f5e70fd965f2bcd0fd2be122ed9669c23fb98236f",
   "kind": "extracted"
  },
  "question": "Which classes extend Agent, Capability, Model, Scheduler and Trace, and in which layer? Arrow = subclass \u2192 base.",
