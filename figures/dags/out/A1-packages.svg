@@ -81,7 +81,7 @@
 <title>experiment1.analysis&#45;&gt;baseagent.production</title>
 <path fill="none" stroke="#52514e" d="M97.59,-934.79C73.09,-918.65 39.73,-892.06 23.98,-859 0.43,-809.59 -11.44,-782.16 17.98,-736 91.5,-620.63 181.51,-679.36 296.98,-606 317.18,-593.17 337.83,-576.03 353.72,-561.8"/>
 <polygon fill="#52514e" stroke="#52514e" points="355.73,-563.76 359.78,-556.31 351.97,-559.61 355.73,-563.76"/>
-<text text-anchor="middle" x="20.98" y="-738.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<text text-anchor="middle" x="20.98" y="-738.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
 </g>
 <!-- experiment1.sim -->
 <g id="node2" class="node">

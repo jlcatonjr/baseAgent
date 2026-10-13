@@ -74,7 +74,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                                        # experiment1/
-CONFIG_NAME = os.environ.get('EXP1_CONFIG') or 'experiment1_v15.json'   # T5-1: experiment1_v16.json (the 0.2.0 pin)
+CONFIG_NAME = os.environ.get('EXP1_CONFIG') or 'experiment1_v16.json'   # T5-1: the 0.2 pin (v0.2.1); amendment step 3
 if os.path.basename(CONFIG_NAME) != CONFIG_NAME or not CONFIG_NAME.startswith('experiment1_v') \
         or not CONFIG_NAME.endswith('.json'):
     raise RuntimeError(f'EXP1_CONFIG must name a configuration file in config/ (experiment1_vNN.json), not {CONFIG_NAME!r}')

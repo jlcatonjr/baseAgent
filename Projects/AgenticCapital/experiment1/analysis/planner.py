@@ -51,7 +51,8 @@ TARGET = A.AN['power']
 FLOOR = A.AN['min_confirmatory_runs_per_cell']
 dE, dP, MAT = A.AN['delta_efficiency'], A.AN['delta_price_equivalence'], A.AN['price_materiality']
 R_EFF = tuple(A.AN['outcome_ranges']['efficiency']); R_ERR = tuple(A.AN['outcome_ranges']['abs_price_error'])
-CFG = json.load(open(os.path.join(ROOT, 'config', 'experiment1_v16.json')))
+CFG_PATH = os.path.join(ROOT, 'config', 'experiment1_v16.json')
+CFG = json.load(open(CFG_PATH))
 CORE = CFG['core_cells']
 WORLD = {c: CFG['llm_cells'][c]['world'] for c in CORE}
 
@@ -181,6 +182,8 @@ class PlanError(Exception):
 def simulation_code():
     sys.path.insert(0, os.path.join(ROOT, 'sim'))
     import ac_sim02 as S                          # T5-1: the 0.2 driver's identity (the 0.1 driver needs the nested checkout)
+    if os.path.realpath(S.CONFIG_PATH) != os.path.realpath(CFG_PATH):
+        raise PlanError(f'the driver runs {S.CONFIG_PATH}; the planner plans under {CFG_PATH}')
     return hashlib.sha256(S.canon(S.CODE_ID).encode()).hexdigest()
 
 

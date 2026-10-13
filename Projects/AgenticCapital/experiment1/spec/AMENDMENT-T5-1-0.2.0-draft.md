@@ -49,8 +49,8 @@ Exactly three values differ (checked by
   * `signature_keys`: Jim's committed verify key `jim-operator-2026-10`
     (`.github/agents/references/authorized-verify-keys/`), pinned by its SHA-256 `faed8158…`.
 
-The driver reads the configuration named by `EXP1_CONFIG` (default `experiment1_v15.json`, so nothing moves until the
-switch). `DECLARED_COMMIT` and `DECLARED_WHEEL_SHA256` come from `harness.commit` and `harness.wheel.sha256`; neither is
+The driver reads the configuration named by `EXP1_CONFIG` (default `experiment1_v16.json` once Kevin merges #123,
+which carries the switch of step 3; `experiment1_v15.json` before). `DECLARED_COMMIT` and `DECLARED_WHEEL_SHA256` come from `harness.commit` and `harness.wheel.sha256`; neither is
 written in code. On v15 both are `None` and the paid path refuses.
 
 ## 3. Evidence
@@ -284,7 +284,8 @@ Nothing below has been run. Keys stay in the operator's process, and no agent re
    `version` line until Kevin's roster is in v16 and the approvers agree.
 3. **Kevin:** apply the analysis edit (open item 2) to `analysis/analyze.py` and `analysis/planner.py`. Switch the
    default configuration, so that `EXP1_CONFIG` is no longer needed, as at earlier re-pins:
-   `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'`.
+   `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'`. Both are drafted for Kevin in PR #123, with a planner check that
+   the driver's configuration is the planner's.
 4. **Jim, operator machine:** install the wheel (`docs/operator/install-0.2.md`, steps 3 and 4) into `.venv-exp1`
    with the decided interpreter, then confirm the identity:
 

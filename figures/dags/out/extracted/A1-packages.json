@@ -180,12 +180,12 @@
   {
    "evidence": [
     {
-     "lines": "49",
+     "lines": "48",
      "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py"
     }
    ],
    "from": "experiment1.analysis",
-   "label": "2",
+   "label": "3",
    "rel": "imports",
    "to": "baseagent.production"
   },
@@ -946,7 +946,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "3423aece0fa4921d2e7937486ed4567439ef5f85970b3592256db4025dfc2ebf",
+  "inputs_sha256": "04770f818f6e87c2d9c89a4dc8ef2840a33281b87cb4f5420296cd39dbbf898d",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

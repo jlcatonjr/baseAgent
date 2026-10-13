@@ -24,7 +24,7 @@ spend nothing and call no model. Paid steps start at step 13.
 |---|---|---|---|
 | B1 | **The roster** (open item 7, D36): llama's replacement and gemma's place. It goes into v16 before step 10, so v16's SHA-256 changes once more. | Kevin | **open** |
 | B2 | **The analysis edit** (open item 2, amendment step 3): the draft branch `feat/t5-1-analysis-edit-draft`, for Kevin to review. See the note below the table. | Kevin | **draft, not merged** |
-| B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3). Until it lands, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **open** |
+| B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3), drafted in #123 with the analysis edit. Until it merges, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **drafted (#123)** |
 | B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **open** |
 | B5 | numpy and scipy in `.venv-exp1`. See the note below the table. | Jim, `@security` | **resolved 2026-10-13**: locked, cleared, checked |
 | B6 | John's Bayesian plan joins the re-freeze if it's ready in time (open item 8, D34); otherwise it is frozen later. | John | optional |

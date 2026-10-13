@@ -69,7 +69,7 @@ digraph "A1-packages" {
   "baseagent.markets.cda" -> "baseagent.markets" [style=solid color="#52514e" arrowhead=normal label="5"];
   "baseagent.production" -> "augment" [style=solid color="#52514e" arrowhead=normal label="4"];
   "baseagent.production" -> "augment.backends" [style=solid color="#52514e" arrowhead=normal label="11"];
-  "experiment1.analysis" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="2"];
+  "experiment1.analysis" -> "baseagent.production" [style=solid color="#52514e" arrowhead=normal label="3"];
   "experiment1.sim" -> "augment" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiment1.sim" -> "baseagent" [style=solid color="#52514e" arrowhead=normal label="2"];
   "experiment1.sim" -> "baseagent.markets" [style=solid color="#52514e" arrowhead=normal label="2"];
