@@ -30,6 +30,10 @@
    ],
    "run": [
     "ports/cpp/cda_v15/build/cda_v15_batch"
+   ],
+   "rng_check": [
+    "ports/cpp/cda_v15/build/rng_vectors",
+    "docs/specs/rng/rng-vectors.json"
    ]
   },
   "rust": {

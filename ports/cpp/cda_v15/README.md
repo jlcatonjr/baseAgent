@@ -11,7 +11,7 @@ It uses the standard library only: no third-party code and no network.
 | `hashes.hpp` | SHA-1 (GD's window fingerprint), SHA-256 (the stream hash) and SHA-512 (string seeding), written from FIPS 180-4 |
 | `mt19937.hpp` | CPython's `random.Random`: MT19937 with `init_by_array`, integer and version-2 string seeding, `getrandbits`, `random`, `_randbelow`, `randint`, `choice`, `shuffle` (`docs/specs/rng-cpython-mt19937.spec.md`) |
 | `pyrepr.hpp` | Python's `repr(float)` (from `std::to_chars` shortest round-trip digits) and `float.hex()` |
-| `rng_vectors.cpp` | T4-1: checks the generator and float text against every case of `docs/specs/rng/rng-vectors.json`. Wide integers, such as `getrandbits(100)` and `randint(1, 2**70)`, are compared without truncation. |
+| `rng_vectors.cpp` | T4-1 (`rng_check` in `conformance/ports.json`): checks the generator and float text against every case of `docs/specs/rng/rng-vectors.json`. Wide integers, such as `getrandbits(100)` and `randint(1, 2**70)`, are compared without truncation. |
 | `cda_v15.hpp` | T4-4: the market. It covers 3 worlds, the 7 control arms, ZIP parameters per spec §2, any grid step, and `Q` none or an integer. It also writes the §8 event stream with sorted keys. |
 | `cda_v15_batch.cpp` | The batch program of `conformance/PROTOCOL.md`; `--stream world arm Q seed grid_step` prints the canonical stream, one event per line, for diffing against the reference |
 | `build.sh` | Builds both programs into `build/` (gitignored) and fails unless the rng vectors pass |

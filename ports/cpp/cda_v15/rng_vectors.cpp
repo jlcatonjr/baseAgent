@@ -3,7 +3,7 @@
 //
 //   rng_vectors docs/specs/rng/rng-vectors.json
 //
-// Prints one summary line and exits 0 only when every result matches: integers as decimal strings (arbitrary
+// Prints one summary line ("cases N/N, ops N/N, patterns N/N ...") and exits 0 only when every result matches: integers as decimal strings (arbitrary
 // width: getrandbits(100) and randint(1, 2**70) are compared through a small word-vector integer, never truncated),
 // floats by float.hex and by repr.
 #include <algorithm>
@@ -249,13 +249,15 @@ int main(int argc, char** argv) {
         Parser p(text);
         J doc = p.val();
         if (doc["schema"].s != "baseagent-rng-vectors/v1") throw std::runtime_error("unexpected schema");
-        int ncases = 0, nops = 0;
+        int ncases = 0, nops = 0, cases_ok = 0, ops_ok = 0;
         for (const J& c : doc["cases"].a) {
             ++ncases;
+            int case_fail0 = failed;
             PyRandom g = seed_from(c["seed"]);
             std::string tag = "seed " + c["seed"]["value"].s;
             for (const J& op : c["ops"].a) {
                 ++nops;
+                int op_fail0 = failed;
                 const std::string& name = op["op"].s;
                 const J& args = op["args"];
                 const J& res = op["result"];
@@ -288,11 +290,14 @@ int main(int argc, char** argv) {
                 } else {
                     throw std::runtime_error("unknown op " + name);
                 }
+                if (failed == op_fail0) ++ops_ok;
             }
+            if (failed == case_fail0) ++cases_ok;
         }
-        int nscen = 0, nsteps = 0;
+        int nscen = 0, nsteps = 0, scen_ok = 0, steps_ok = 0;
         for (const J& sc : doc["experiment1_pattern"].a) {
             ++nscen;
+            int scen_fail0 = failed;
             int64_t ms = std::stoll(sc["model_seed"].s);
             int nt = std::stoi(sc["n_traders"].s);
             PyRandom m = PyRandom::from_int(ms);
@@ -306,6 +311,7 @@ int main(int argc, char** argv) {
             std::string tag = "pattern seed " + sc["model_seed"].s;
             for (const J& st : sc["steps"].a) {
                 ++nsteps;
+                int step_fail0 = failed;
                 const std::string& name = st["op"].s;
                 const J& args = st["args"];
                 const J& res = st["result"];
@@ -328,10 +334,13 @@ int main(int argc, char** argv) {
                 } else {
                     throw std::runtime_error("unknown pattern op " + name);
                 }
+                if (failed == step_fail0) ++steps_ok;
             }
+            if (failed == scen_fail0) ++scen_ok;
         }
-        std::printf("rng-vectors: %d cases (%d ops), %d experiment1 patterns (%d steps); %d checks, %d mismatches: %s\n",
-                    ncases, nops, nscen, nsteps, checked, failed, failed ? "FAIL" : "PASS");
+        std::printf("rng-vectors: cases %d/%d, ops %d/%d, patterns %d/%d (pattern steps %d/%d; %d checks, %d "
+                    "mismatches): %s\n", cases_ok, ncases, ops_ok, nops, scen_ok, nscen, steps_ok, nsteps, checked, failed,
+                    failed ? "FAIL" : "PASS");
         return failed ? 1 : 0;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "ERROR %s\n", e.what());
