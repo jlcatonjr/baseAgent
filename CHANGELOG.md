@@ -8,8 +8,9 @@ private and is never published.
 
 ## [1.0.0] - release candidate (dated when the annotated tag `v1.0.0` is cut)
 
-The 1.0 freeze (Jim, 2026-10-14): the 0.2.1 framework, unchanged in code, with a semantic-versioning promise for the
-public surface in `STABILITY.md`. Released after Kevin's sign-off on the Experiment 1 hand-back package (#123) and
+The 1.0 freeze (Jim, 2026-10-14): the package code (`baseagent/`, `augment/`, `serve/`) is v0.2.1's, unchanged apart
+from the version string, with a semantic-versioning promise for the public surface in `STABILITY.md`; the agent
+infrastructure is synced to agentteams 1.0 and the `proofs` extra is pinned to mathAgents v1.0.0 before the tag. Released after Kevin's sign-off on the Experiment 1 hand-back package (#123) and
 mathAgents' final release; Experiment 1's final runs stay pinned to v0.2.1. The confinement integrations from
 agentteams (current launcher, write policy and runner, readfs, Codex under the launcher) are planned for the next
 release, once agentteams completes its own upgrade wave.
@@ -17,6 +18,14 @@ release, once agentteams completes its own upgrade wave.
 ### Changed
 - `STABILITY.md`: the version policy is semantic versioning from 1.0.0; `release/1.0` takes fixes only.
 - `pyproject.toml`: Development Status 5 (Production/Stable).
+
+### Known issues
+- Goose-augmented runs with `confine="auto"` (`augment/backends/goose_adapter.py`) use `serve/deploy/confine-run.sh`,
+  agentteams' launcher of 2026-09-01 (75ec59be), which has not been re-run against the current escape tests and lacks
+  the later protections (default-deny guest environment, signing-key mask, control-plane protection). Do not rely on
+  it for adversarial confinement before 1.1.0, which replaces it.
+- Experiment 1's final runs stay pinned to v0.2.1: the T5-1 gate binds that wheel's SHA-256, so a 1.0.0 wheel is
+  refused for paid runs by design.
 
 ### Fixed (documentation)
 - `docs/residuals-register.md` R2: the macOS launcher's reference build passed the deny test on 2026-09-01
