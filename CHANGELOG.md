@@ -6,6 +6,24 @@ private and is never published.
 
 ## [Unreleased]
 
+## [1.0.0] - release candidate (dated when the annotated tag `v1.0.0` is cut)
+
+The 1.0 freeze (Jim, 2026-10-14): the 0.2.1 framework, unchanged in code, with a semantic-versioning promise for the
+public surface in `STABILITY.md`. Released after Kevin's sign-off on the Experiment 1 hand-back package (#123) and
+mathAgents' final release; Experiment 1's final runs stay pinned to v0.2.1. The confinement integrations from
+agentteams (current launcher, write policy and runner, readfs, Codex under the launcher) are planned for the next
+release, once agentteams completes its own upgrade wave.
+
+### Changed
+- `STABILITY.md`: the version policy is semantic versioning from 1.0.0; `release/1.0` takes fixes only.
+- `pyproject.toml`: Development Status 5 (Production/Stable).
+
+### Fixed (documentation)
+- `docs/residuals-register.md` R2: the macOS launcher's reference build passed the deny test on 2026-09-01
+  (`docs/runbooks/confine-run-macos.md`); the committed copy is older and is replaced in the next release.
+- `wasm/README.md` no longer lists the in-component SES deny-probe as open (PASS 2026-08-30,
+  `serve/deploy/denyprobe/README.md`).
+
 ## [0.2.1] - 2026-10-13
 
 The release Experiment 1's final runs pin (T5-1, D32). Paid runs stay refused until the T5-1 approval artifact exists.

@@ -98,8 +98,10 @@ instantiation (`03-architecture-spec.md` §6.4, §6.5).
   path (root + applied netns, operator-OOB); **seccomp-bpf + Landlock** syscall-filtering is a
   further hardening layer not yet added; and T6 exfil through the sanctioned endpoint remains R1.
   The provider-agnostic launcher `serve/deploy/confine-run.sh` OS-dispatches; on **macOS** it uses
-  `sandbox-exec` with a generated Seatbelt profile, **AUTHORED but enforcement- AND profile-syntax-
-  UNVERIFIED** off a macOS host (no `sandbox-exec` on Linux to even parse the profile). The `confine`
+  `sandbox-exec` with a generated Seatbelt profile. The macOS **reference build** of the launcher passed an unnested
+  deny test on 2026-09-01 (7 pass, 0 fail, 3 honest N/A; `docs/runbooks/confine-run-macos.md`); the committed
+  `serve/deploy/confine-run.sh` is an older agentteams emission than the current one and was not itself re-tested
+  (its replacement is planned for the release after 1.0, with the deny tests re-run on both OSes). The `confine`
   axis (independent of the Goose harness) never *claims* confinement the on-target deny test has not
   established for that OS + build.
 

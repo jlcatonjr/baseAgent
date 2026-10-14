@@ -71,9 +71,9 @@ driven through the demo host across all five models (schelling segregation → 0
 column; sugarscape / ZI / Axtell / DGA dynamics all correct) and wired into the viewer as the
 "Endo.js (JS-in-wasm component, live)" column. Two honesty bounds remain: (1) the **browser** render is
 still operator-run (no browser in the sandbox), exactly as for the C/C++/Rust/Julia columns — node is
-the in-session gate; (2) the **SES-in-wasm §F3** question (running the deny-probe *inside* the
-component) is **still open** — the build proves the component builds/runs/mediates/confines at the WIT
-boundary, not that `lockdown()`/`harden()` hold their in-realm guarantees inside StarlingMonkey.
+the in-session gate; (2) the **SES-in-wasm §F3** deny-probe *inside* the component **passed on 2026-08-30**
+(all three escapes denied in-component, macOS; `serve/deploy/denyprobe/README.md`) — WELL-FORMED evidence for the
+deny side, not a total-containment proof.
 
 **Python is the exception: it was built AND validated in a baseAgent-rooted session (2026-09-06)** —
 `wasm/scripts/build-python.sh` cleared G0 (componentize-py binds the frozen resource imports), G1
