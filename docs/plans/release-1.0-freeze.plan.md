@@ -31,7 +31,20 @@ C. mathAgents freeze (Jim, 2026-10-14): mathAgents also freezes, at v1.0.0, buil
 
 D. Order (revised 2026-10-14): agentteams completes its wave and tags 1.0 final -> mathAgents re-renders on it and
  tags v1.0.0 -> baseAgent syncs its agent infrastructure to agentteams 1.0 and moves its mathagents pin (PR, CI
- lean-gates green, @security) -> Kevin merges #123 -> baseAgent 1.0.0 (draft PR prepared) is tagged and release/1.0 cut.
+ lean-gates green, @security) -> (independently) Kevin merges #123 -> baseAgent 1.0.0 (draft PR prepared) is tagged and release/1.0 cut.
  Collaboration: handoffs in references/handoffs/to-mathagents/2026-10-14-freeze-v1.0.0.md and
  references/handoffs/to-agentteams/2026-10-14-freeze-and-next-release.md, and cross-session messages to the
  mathAgents, agentteams and researchteam sessions. Each acts under its own governance with Jim's go-ahead there.
+
+E. Revisions after @adversarial (2026-10-14):
+ - Scope wording: package code unchanged from v0.2.1 apart from the version string; agent infrastructure and the
+   proofs pin updated; a pre-tag diff check proves it. The next release is 1.1.0 (additive); the identity.py split and
+   lazy driver binding keep public names or wait for 2.0.
+ - Known issues in CHANGELOG [1.0.0]: the stale Goose launcher; Experiment 1 stays on v0.2.1 (a 1.0.0 wheel is refused
+   by the T5-1 gate by design).
+ - #123 and the mathAgents pin move are independent; both precede the tag.
+ - Open for Jim: a fallback date for the agentteams wait (then tag on the current pins, or keep waiting); whether to
+   pause baseAgent's agentteams autosync for the freeze (it causes the Codex drift); where Experiment 1 fixes land
+   (a release/0.2 branch from v0.2.1); the per-surface #210 choice and the #212 decision-log migration for baseAgent's
+   own sync (signed decisions); cutting agentteams 1.0; the Linux sealed-channel measurement (needs a Linux host).
+ - Handoff to researchteam added (it runs mathAgents' Codex refresh).

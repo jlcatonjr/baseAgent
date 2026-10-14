@@ -217,12 +217,12 @@
   {
    "id": "D43",
    "topic": "baseAgent 1.0.0",
-   "choice": "Freeze baseAgent as 1.0.0 (Jim, 2026-10-14): the 0.2.1 framework, unchanged in code, with a semantic-versioning promise for STABILITY.md's public surface; maintained on release/1.0 (fixes only)."
+   "choice": "Freeze baseAgent as 1.0.0 (Jim, 2026-10-14): the package code (baseagent/, augment/, serve/) is v0.2.1's apart from the version string, with a semantic-versioning promise for STABILITY.md's public surface; the agent infrastructure is synced to agentteams 1.0 and the proofs extra pinned to mathAgents v1.0.0 before the tag; maintained on release/1.0 (fixes only); the next release is 1.1.0."
   },
   {
    "id": "D44",
    "topic": "When 1.0.0 is cut",
-   "choice": "After Kevin's sign-off merges #123 and after baseAgent's pin moves to mathAgents v1.0.0 (Jim, 2026-10-14)."
+   "choice": "After Kevin's sign-off merges #123 and after baseAgent's pin moves to mathAgents v1.0.0 (Jim, 2026-10-14); the two are independent of each other. Before tagging, `git diff v0.2.1 -- baseagent augment serve` must show only the version string."
   },
   {
    "id": "D45",
