@@ -1,0 +1,37 @@
+# baseAgent 1.0.0 freeze, and the next release (2026-10-14)
+
+Jim's decisions (2026-10-14): freeze baseAgent as 1.0.0 (a major release: STABILITY.md's public names become a
+semver promise); release only after Kevin's sign-off merges #123; maintain on release/1.0 (fixes only); main becomes
+the next release's line, and the confinement integrations wait until agentteams completes its own upgrade wave.
+
+A. 1.0.0 (prepared now, released after #123):
+ 1. Release PR (draft): version 1.0.0; CHANGELOG [1.0.0]; STABILITY.md as a semver commitment (what 1.0 promises,
+    what stays private, the deprecation path for the 0.1 aliases D29); release procedure for 1.0 (from
+    release-0.2.0.md); doc-only fixes found in the confinement survey (R2 "macOS unverified", wasm/README deny-probe).
+    No framework refactors: identity.py split, lazy driver binding, the stale docstring stay for the next release.
+ 2. After #123 merges: rebase, full suite + conformance green, @security verdict, merge, build the wheel offline
+    twice (reproducible), tag v1.0.0 (its own @security verdict), cut release/1.0, verify (conformance, oracle,
+    scripted, installed identity).
+ 3. Experiment 1 stays pinned to v0.2.1; 1.0.0 changes nothing for T5-1.
+
+B. Next release (planned now, built after agentteams' wave): docs/plans/next-release-confinement.plan.md.
+ Gate: agentteams tags a release that completes its wave (write-policy P5 / per-agent grant interface; sealed channel
+ measured on Linux; decision-log D1/D2 remediation; interop no-widening; readfs), and baseAgent syncs to it.
+ Items: current launcher + escape tests and parity re-pin; surface decisions (Codex under the launcher with the role
+ gate; readfs for goose; AGENTS.md); write-policy + runner pilot on Claude (mathAgents first); gate hook (#211);
+ T5-5 basis (runner model, launcher for Goose-augmented agents, egress proxy on the deployed host); deferred
+ clean-ups (identity.py split, lazy driver binding, stale docstring); port gateway clients; Wasm host forwarding.
+
+C. mathAgents freeze (Jim, 2026-10-14): mathAgents also freezes, at v1.0.0, built on agentteams 1.0 final; D40
+ (G-FID delegation) is deferred past the freeze. Its pending work is completed and released as a final
+ version, which baseAgent 1.0 pins (today: v0.2.7, 05a7f37). baseAgent may not push to mathAgents (cross-repository
+ rule): the pending list goes to mathAgents' own session as a handoff; that session finishes, releases and tags; then
+ baseAgent moves its pin (under @security, CI lean-gates green) before tagging 1.0.0. Order: survey -> handoff ->
+ mathAgents release -> baseAgent pin move -> #123 -> 1.0.0.
+
+D. Order (revised 2026-10-14): agentteams completes its wave and tags 1.0 final -> mathAgents re-renders on it and
+ tags v1.0.0 -> baseAgent syncs its agent infrastructure to agentteams 1.0 and moves its mathagents pin (PR, CI
+ lean-gates green, @security) -> Kevin merges #123 -> baseAgent 1.0.0 (draft PR prepared) is tagged and release/1.0 cut.
+ Collaboration: handoffs in references/handoffs/to-mathagents/2026-10-14-freeze-v1.0.0.md and
+ references/handoffs/to-agentteams/2026-10-14-freeze-and-next-release.md, and cross-session messages to the
+ mathAgents, agentteams and researchteam sessions. Each acts under its own governance with Jim's go-ahead there.

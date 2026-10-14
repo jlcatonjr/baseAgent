@@ -213,6 +213,31 @@
    "id": "D42",
    "topic": "One Jev profile",
    "choice": "Standardize the decisions-only model's profile (Jim, 2026-10-13): for 0.2 it is defined once, ac_sim02.jev_profile(), from v16's llm.jev_instruction; the 0.2 tools use it and a test enforces it; the one-shot 0.1-era preflight scripts stay as run, beside their evidence (drafted in #123 for Kevin)."
+  },
+  {
+   "id": "D43",
+   "topic": "baseAgent 1.0.0",
+   "choice": "Freeze baseAgent as 1.0.0 (Jim, 2026-10-14): the 0.2.1 framework, unchanged in code, with a semantic-versioning promise for STABILITY.md's public surface; maintained on release/1.0 (fixes only)."
+  },
+  {
+   "id": "D44",
+   "topic": "When 1.0.0 is cut",
+   "choice": "After Kevin's sign-off merges #123 and after baseAgent's pin moves to mathAgents v1.0.0 (Jim, 2026-10-14)."
+  },
+  {
+   "id": "D45",
+   "topic": "mathAgents freeze",
+   "choice": "mathAgents freezes at v1.0.0, built on agentteams 1.0 final, and baseAgent 1.0 pins it; its pending work is completed first; D40 (G-FID standing delegation) is deferred past the freeze (Jim, 2026-10-14)."
+  },
+  {
+   "id": "D46",
+   "topic": "Confinement integrations",
+   "choice": "The agentteams confinement features (current launcher and escape tests, write policy with the runner and sealed status channel, readfs for goose, Codex under the launcher, gate-hook outbound gating) go into baseAgent's next release, after agentteams completes its upgrade wave (Jim, 2026-10-14). baseAgent still syncs its agent infrastructure to agentteams 1.0 final for the freeze."
+  },
+  {
+   "id": "D47",
+   "topic": "Collaboration",
+   "choice": "baseAgent collaborates with agentteams and mathAgents (and researchteam, which runs mathAgents' Codex refresh) through handoff files and cross-session messages; each repository's own session acts under its governance with Jim's go-ahead there (Jim, 2026-10-14)."
   }
  ]
 }
