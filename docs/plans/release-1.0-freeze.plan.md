@@ -48,3 +48,13 @@ E. Revisions after @adversarial (2026-10-14):
    (a release/0.2 branch from v0.2.1); the per-surface #210 choice and the #212 decision-log migration for baseAgent's
    own sync (signed decisions); cutting agentteams 1.0; the Linux sealed-channel measurement (needs a Linux host).
  - Handoff to researchteam added (it runs mathAgents' Codex refresh).
+
+F. Revision 2 (Jim, 2026-10-14, after agentteams confirmed its 1.0 gates have no date):
+ - baseAgent 1.0.0 is tagged on the CURRENT pins (agentteams b821b3d, mathAgents v0.2.7) as soon as Kevin's #123
+   merges (D48). Draft #133 holds it.
+ - The agentteams 1.0 sync and the mathAgents v1.0.0 pin move to 1.1.0, with the confinement integrations. mathAgents
+   still freezes at v1.0.0 on agentteams 1.0 (D45); agentteams 1.0 keeps both gates (M6 go; injection evaluation).
+ - baseAgent's agentteams autosync is paused until that 1.1.0 sync (D49); release/0.2 is cut from v0.2.1 for
+   Experiment 1 (D50).
+ - 1.1.0 order: M6 -> agentteams v1.0.0 on release/1.0 -> mathAgents v1.0.0 -> baseAgent sync + pin + confinement
+   integrations -> 1.1.0.

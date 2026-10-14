@@ -315,6 +315,6 @@ TIERS = {0: "Versioning and safety net", 1: "Specifications, reviews and additio
          2: "baseAgent 0.2: one v15 market", 3: "Experiment 1 on 0.2 and the 0.2.0 release",
          4: "Cross-port conformance", 5: "The final runs, and after"}
 (D).mkdir(parents=True, exist_ok=True)
-(D / "items.json").write_text(json.dumps({"schema": "integration-plan/v1", "date": "2026-10-12", "status": "revision 2 (maximal integration, decisions D1 to D47)",
+(D / "items.json").write_text(json.dumps({"schema": "integration-plan/v1", "date": "2026-10-12", "status": "revision 2 (maximal integration, decisions D1 to D50)",
                                           "tiers": TIERS, "pinned_set": PINNED, "items": I}, indent=1, ensure_ascii=False) + "\n")
 print(len(I), "items; tiers:", {t: sum(1 for x in I if x["tier"] == t) for t in TIERS})

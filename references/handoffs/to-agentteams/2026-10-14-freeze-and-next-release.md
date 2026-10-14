@@ -24,3 +24,10 @@ decides, and needs Jim's go-ahead there. baseAgent pushes nothing to agentteams.
    Linux today), and the egress netns wiring (`egress-netns-wiring.sh` is not in the repo).
 5. Stale guide text noticed: SB20 still names `confine-run.macos-ref.sh` (fixed in #87); part-viii:86 still lists
    goose as a write-policy framework (refused since #204).
+
+## Update, later on 2026-10-14 (Jim's decision D48)
+agentteams confirmed its 1.0 keeps both gates (M6 go; the injection evaluation run and reported), with no date yet.
+So baseAgent 1.0.0 is now cut on the **current pins** (agentteams `b821b3d`, mathAgents v0.2.7) as soon as Kevin's
+#123 merges. The agentteams 1.0 sync and the **mathAgents v1.0.0 pin move to baseAgent 1.1.0**, with the confinement
+integrations. mathAgents still freezes at v1.0.0 on agentteams 1.0 (D45). baseAgent pauses its agentteams autosync
+until that 1.1.0 sync (D49), which stops the Codex drift on the nine mathagents-rendered files in the meantime.
