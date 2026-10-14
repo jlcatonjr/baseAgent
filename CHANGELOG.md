@@ -9,11 +9,12 @@ private and is never published.
 ## [1.0.0] - release candidate (dated when the annotated tag `v1.0.0` is cut)
 
 The 1.0 freeze (Jim, 2026-10-14): the package code (`baseagent/`, `augment/`, `serve/`) is v0.2.1's, unchanged apart
-from the version string, with a semantic-versioning promise for the public surface in `STABILITY.md`; the agent
-infrastructure is synced to agentteams 1.0 and the `proofs` extra is pinned to mathAgents v1.0.0 before the tag. Released after Kevin's sign-off on the Experiment 1 hand-back package (#123) and
-mathAgents' final release; Experiment 1's final runs stay pinned to v0.2.1. The confinement integrations from
-agentteams (current launcher, write policy and runner, readfs, Codex under the launcher) are planned for the next
-release, once agentteams completes its own upgrade wave.
+from the version string, with a semantic-versioning promise for the public surface in `STABILITY.md`. It is cut on
+the current pins: the agent infrastructure as rendered by agentteams `b821b3d` (1.0.0rc9 plus 30 commits) and the
+`proofs` extra at mathAgents v0.2.7 (`05a7f37`). The agentteams 1.0 sync and mathAgents v1.0.0 arrive in 1.1.0.
+Released after Kevin's sign-off on the Experiment 1 hand-back package (#123); Experiment 1's final runs stay pinned to
+v0.2.1, maintained on `release/0.2`. The confinement integrations from agentteams (current launcher, write policy and
+runner, readfs, Codex under the launcher) are planned for 1.1.0, once agentteams completes its own upgrade wave.
 
 ### Changed
 - `STABILITY.md`: the version policy is semantic versioning from 1.0.0; `release/1.0` takes fixes only.
