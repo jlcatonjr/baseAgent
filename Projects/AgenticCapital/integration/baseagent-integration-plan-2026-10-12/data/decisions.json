@@ -302,7 +302,7 @@
   {
    "id": "D60",
    "topic": "Codex launcher flags",
-   "choice": "Codex may run with --dangerously-bypass-hook-trust and --sandbox danger-full-access only inside agentteams' confine-run launcher at a verified 1.x release tag, where the OS sandbox and role gate are the boundary; everywhere else the existing rule stands (Jim, 2026-10-16). Recorded in his signed row (references/decision-specs/2026-10-16/codex-launcher-flags.json; pending)."
+   "choice": "Codex may run with --dangerously-bypass-hook-trust and --sandbox danger-full-access only inside agentteams' confine-run launcher at a verified 1.x release tag, where the OS sandbox and role gate are the boundary; everywhere else the existing rule stands (Jim, 2026-10-16). Its signed row (references/decision-specs/deferred-1.0.x/codex-launcher-flags.json) is deferred to the 1.0.x Codex backport (D63)."
   },
   {
    "id": "D61",
