@@ -268,6 +268,36 @@
    "id": "D53",
    "topic": "Tag signing",
    "choice": "baseAgent's release tags from v1.0.0-rc.1 on are annotated and SSH-signed by Jim with the agentteams release key (Jim, 2026-10-16); pins are peeled SHAs of verified signed tags; earlier tags stay unsigned."
+  },
+  {
+   "id": "D54",
+   "topic": "S-10 cooldown for first-party signed tags",
+   "choice": "A first-party tag (agentteams, researchteam, mathAgents) signed with Jim's release key and verified against ~/.config/agentteams/allowed_signers is exempt from the 14-day release cooldown; the OSV/GHSA search and dependency vetting still apply; third-party packages keep the cooldown (Jim, 2026-10-16; shared policy draft 4 \u00a73). To be recorded once in Jim's signed row whose conditions_verified binds the sha256 of its conditions text (after rc.11)."
+  },
+  {
+   "id": "D55",
+   "topic": "brief.json write policy",
+   "choice": "brief.json carries write_policy orchestrator-only and write_policy_frameworks [codex] (Jim authorized the edit, 2026-10-16), so researchteam's sync renders Codex orchestrator-only (D52)."
+  },
+  {
+   "id": "D56",
+   "topic": "Bespoke agents on Codex",
+   "choice": "wasm-wat-expert and ztree-expert are narrowed to sandbox_mode read-only on Codex only (Jim, 2026-10-16): under orchestrator-only they return change-proposals; their Claude and Copilot grants are unchanged."
+  },
+  {
+   "id": "D57",
+   "topic": "HALT row 9",
+   "choice": "Retract the HALT on the Wasm toolchain install (security log row 9) (Jim, 2026-10-16), by Jim's Ed25519-signed HALT-RETRACTED row after rc.11 (pending). Row 96 (no cross-repository push) stays."
+  },
+  {
+   "id": "D58",
+   "topic": "Verify key on Codex",
+   "choice": "Jim's committed public verify key jim-operator-2026-10 (sha256 faed8158...) is copied byte for byte into .codex/agents/references/authorized-verify-keys/ (Jim authorized, 2026-10-16), so his signed #210, S-10 and HALT-retraction rows can be verified on the Codex surface. Public key only."
+  },
+  {
+   "id": "D59",
+   "topic": "baseAgent's Codex hook",
+   "choice": "Whether codex_confine_hook moves to CODEX_HOME/hooks.json or retires in favour of agentteams' gate and launcher is decided after the rc.11 dry run compares the two (Jim, 2026-10-16)."
   }
  ]
 }
