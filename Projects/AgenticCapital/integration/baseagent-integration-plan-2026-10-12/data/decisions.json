@@ -313,6 +313,11 @@
    "id": "D62",
    "topic": "Hand-narrowing on Codex",
    "choice": "conflict-resolution, repo-liaison, research-analyst, module-doc-author and style-guardian are narrowed by hand to sandbox_mode read-only on Codex (Jim, 2026-10-16), keeping their notes; revisited when agentteams fixes the overwrite's missing Project-Specific Notes region."
+  },
+  {
+   "id": "D63",
+   "topic": "Codex frozen for 1.0",
+   "choice": "baseAgent's roster includes adopted agents, which agentteams 1.0 cannot narrow on Codex, so baseAgent's Codex surface stays frozen for 1.0 (Jim, 2026-10-16; shared release policy draft 6 s5): the sync renders Copilot, Claude and Goose only; .codex/ stays as committed (codex_confine_hook stays in .codex/hooks.json; the read-only narrowings stay). brief.json keeps the write_policy fields as the 1.0.x target (D55). Deferred to the 1.0.x write_policy interop backport: the Codex render and overwrite, D59's hook swap, the launcher-flags row (D60) and Codex's switch-on (D61). The #210 row is a frozen record in the repository-root log, signed now."
   }
  ]
 }
