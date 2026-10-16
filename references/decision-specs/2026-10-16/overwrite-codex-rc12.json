@@ -4,7 +4,7 @@
  "verdict": "PASS",
  "scope": "overwrite",
  "author": "security",
- "conditions": "one --update --overwrite of .codex/agents at agentteams v1.0.0-rc.12 (peeled 69fe9447ae80bed6652586323d81672a1a8a8757); after the run the session verifies that the five hand-narrowed agents (D62) and wasm-wat-expert/ztree-expert (D56) are still read-only, the nine mathagents-rendered Codex files are byte-unchanged, and the Codex orchestrator's Project-Specific Notes (D39 duties) are intact; any failure is reverted",
+ "conditions": "one --update --overwrite of .codex/agents at agentteams v1.0.0-rc.12 (peeled 69fe9447ae80bed6652586323d81672a1a8a8757); after the run the session verifies that the five hand-narrowed agents (D62) and wasm-wat-expert/ztree-expert (D56) are still read-only, the nine mathagents-rendered Codex files are byte-unchanged, and the Codex orchestrator's Project-Specific Notes (D39 duties) are intact; the run also replaces the legacy tool-pandoc.toml with .agents/skills/tool-pandoc/SKILL.md (intended: Pandoc is now a skill; agentteams backs up and byte-verifies the removed file); any failure is reverted",
  "conditions_verified": "verified",
  "evidence": "rc.12 dry run",
  "effect_targets": ".codex/agents",

@@ -4,7 +4,7 @@
  "verdict": "PASS",
  "scope": "codex-launcher-flags-inside-confine-run",
  "author": "security",
- "conditions": "codex may run with --dangerously-bypass-hook-trust and --sandbox danger-full-access ONLY inside agentteams' confine-run launcher (.codex/confined-run.example.sh at the verified agentteams release tag v1.0.0-rc.12 (peeled 69fe9447ae80bed6652586323d81672a1a8a8757)), where the OS sandbox and the role gate are the boundary; everywhere else baseAgent's rule stands (workspace-write with on-request approvals, never full-access or bypass)",
+ "conditions": "codex may run with --dangerously-bypass-hook-trust and --sandbox danger-full-access ONLY inside agentteams' confine-run launcher (.codex/confined-run.example.sh at a verified, release-key-signed agentteams tag on release/1.0 from v1.0.0-rc.12 (peeled 69fe9447ae80bed6652586323d81672a1a8a8757) onward), where the OS sandbox and the role gate are the boundary; everywhere else baseAgent's rule stands (workspace-write with on-request approvals, never full-access or bypass)",
  "conditions_verified": "verified",
  "evidence": "D60 (Jim, 2026-10-16); rc.11 dry run and D59 comparison",
  "effect_relaxes": "Codex launch rule (no full-access, no hook-trust bypass) inside the launcher only",
