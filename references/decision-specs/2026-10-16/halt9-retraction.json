@@ -1,0 +1,12 @@
+{
+ "date": "2026-10-16",
+ "action_reviewed": "wasm/scripts/00-install-toolchain.sh toolchain install (rustup/cargo-component/wasm-tools/wit-bindgen/jco/componentize-js/adapter/wasi-sdk)",
+ "verdict": "HALT-RETRACTED",
+ "scope": "wasm/scripts/00-install-toolchain.sh toolchain install (rustup/cargo-component/wasm-tools/wit-bindgen/jco/componentize-js/adapter/wasi-sdk)",
+ "author": "security",
+ "conditions": "D57: the installer as re-reviewed in row 11 (commits 4176f2e..d13ae6b); S-10 vetting still applies to the toolchain releases it installs",
+ "conditions_verified": "verified",
+ "evidence": "security log row 11 (2026-09-29T16:29:40Z): @security re-review after the HALT found the prior HALT items resolved (no sudo, user paths only; no curl|sh; src guard; https + curl -f + sha256 + wasm-tools validate; exact npm --before + --ignore-scripts + audit; exact cargo --locked); row 12 verified condition C3; Jim's decision D57 (2026-10-16)",
+ "effect_relaxes": "HALT (row 9)",
+ "key_id": "jim-operator-2026-10"
+}

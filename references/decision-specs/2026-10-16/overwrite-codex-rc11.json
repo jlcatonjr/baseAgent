@@ -1,0 +1,13 @@
+{
+ "date": "2026-10-16",
+ "action_reviewed": "overwrite-codex-rc11",
+ "verdict": "PASS",
+ "scope": "overwrite",
+ "author": "security",
+ "conditions": "one --update --overwrite of .codex/agents at agentteams v1.0.0-rc.11 (peeled ee09a037)",
+ "conditions_verified": "verified",
+ "evidence": "rc.11 dry run",
+ "effect_targets": ".codex/agents",
+ "effect_destructive": "true",
+ "key_id": "jim-operator-2026-10"
+}

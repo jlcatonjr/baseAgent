@@ -1,0 +1,12 @@
+{
+ "date": "2026-10-16",
+ "action_reviewed": "s10-exemption-release-key-signed-tags",
+ "verdict": "PASS",
+ "scope": "s10-exemption-release-key-signed-tags",
+ "author": "security",
+ "conditions": "first-party tags signed with the release key SHA256:IPdnLwlF... only; verified with allowed_signers outside every write root",
+ "conditions_verified": "verified",
+ "evidence": "D54; shared policy draft 4 s3",
+ "effect_relaxes": "S-10 14-day cooldown",
+ "key_id": "jim-operator-2026-10"
+}
