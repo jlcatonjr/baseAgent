@@ -4,7 +4,7 @@
  "verdict": "PASS",
  "scope": "overwrite",
  "author": "security",
- "conditions": "one --update --overwrite of .codex/agents at agentteams v1.0.0-rc.11 (peeled ee09a037)",
+ "conditions": "one --update --overwrite of .codex/agents at agentteams v1.0.0-rc.11 (peeled ee09a0379a76bdc66a4d24f065cec7883ea53281); after the run the session verifies that the five hand-narrowed agents (D62) and wasm-wat-expert/ztree-expert (D56) are still read-only, the nine mathagents-rendered Codex files are byte-unchanged, and the Codex orchestrator's Project-Specific Notes (D39 duties) are intact; any failure is reverted",
  "conditions_verified": "verified",
  "evidence": "rc.11 dry run",
  "effect_targets": ".codex/agents",
