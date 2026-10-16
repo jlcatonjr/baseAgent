@@ -6,18 +6,21 @@ private and is never published.
 
 ## [Unreleased]
 
-## [1.0.0] - release candidate (dated when the annotated tag `v1.0.0` is cut)
+## [1.0.0] - release candidate (`1.0.0rc1`, tagged `v1.0.0-rc.1` on `release/1.0`; dated when `v1.0.0` is cut)
 
-The 1.0 freeze (Jim, 2026-10-14): the package code (`baseagent/`, `augment/`, `serve/`) is v0.2.1's, unchanged apart
-from the version string, with a semantic-versioning promise for the public surface in `STABILITY.md`. It is cut on
-the current pins: the agent infrastructure as rendered by agentteams `b821b3d` (1.0.0rc9 plus 30 commits) and the
-`proofs` extra at mathAgents v0.2.7 (`05a7f37`). The agentteams 1.0 sync and mathAgents v1.0.0 arrive in 1.1.0.
-Released after Kevin's sign-off on the Experiment 1 hand-back package (#123); Experiment 1's final runs stay pinned to
-v0.2.1, maintained on `release/0.2`. The confinement integrations from agentteams (current launcher, write policy and
-runner, readfs, Codex under the launcher) are planned for 1.1.0, once agentteams completes its own upgrade wave.
+The coordinated 1.0 (D51, Jim, 2026-10-16; `docs/release-policy.md`): baseAgent is released with agentteams,
+researchteam and mathAgents, last in the joint cut. The package code (`baseagent/`, `augment/`, `serve/`) is v0.2.1's,
+unchanged apart from the version string, with a semantic-versioning promise for the public surface in `STABILITY.md`.
+The agent infrastructure is synced to agentteams 1.0 (Codex and AGENTS.md orchestrator-only, D52) and the `proofs`
+extra is pinned to mathAgents 1.0: during the soak to their signed release candidates, at the cut to their signed
+`v1.0.0` tags, each as the peeled commit of a verified tag. Tags are SSH-signed by Jim (D53). Kevin's sign-off on the
+Experiment 1 hand-back package (#123) is a gate; Experiment 1's final runs stay pinned to v0.2.1 (`release/0.2`). The
+confinement integrations from agentteams (the current launcher for Goose-augmented agents, the runner, readfs for
+goose, Codex under the launcher) follow in 1.1.0.
 
 ### Changed
-- `STABILITY.md`: the version policy is semantic versioning from 1.0.0; `release/1.0` takes fixes only.
+- `STABILITY.md`: the version policy is semantic versioning from 1.0.0; `release/1.0` is cut at the first release
+  candidate and takes backports only (`docs/release-policy.md`).
 - `pyproject.toml`: Development Status 5 (Production/Stable).
 
 ### Known issues

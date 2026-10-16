@@ -7,11 +7,12 @@ Experiment 1's 0.2 driver instead uses a non-editable install of a wheel built f
 
 ## Version policy
 
-baseAgent is at **1.x** (currently `1.0.0`, single source `baseagent/_version.py`). From 1.0.0 it follows Semantic
+baseAgent is at **1.x** (currently `1.0.0rc1`, single source `baseagent/_version.py`). From 1.0.0 it follows Semantic
 Versioning for the public surface below: a patch release (1.0.x) only fixes defects; a minor release (1.x.0) only adds;
 a change that breaks a public name, signature, documented behaviour or file format waits for 2.0.0. Every change to
 the public surface gets a `CHANGELOG.md` entry. Anything not listed here, and every `_name`, may still change in any
-release. Maintenance: `release/1.0` takes fixes only; `main` is the next release's line. `0.1` stays maintained on
+release. Maintenance: `release/1.0` is cut at the first release candidate and takes backports only; `main` is the next
+release's line (`docs/release-policy.md`). `0.1` stays maintained on
 `release/0.1` for Experiment 1's 0.1 record; Experiment 1's final runs stay pinned to v0.2.1 (T5-1), with fixes on
 `release/0.2`. The 0.1
 import aliases (`baseagent/_alias.py`) are deprecated and kept through 1.x; they are removed no earlier than 2.0
