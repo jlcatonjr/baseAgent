@@ -262,7 +262,7 @@
   {
    "id": "D52",
    "topic": "#210 surfaces",
-   "choice": "Codex and Codex AGENTS.md are rendered orchestrator-only (Jim, 2026-10-16), matching every repository in the joint release; recorded in Jim's Ed25519-signed decision row in baseAgent's session (no agent signs). A cooperative opt-in needs a later signed decision."
+   "choice": "Codex and Codex AGENTS.md are rendered orchestrator-only (Jim, 2026-10-16), matching every repository in the joint release. The decision is to be recorded in Jim's Ed25519-signed decision row in baseAgent's session (PENDING: not yet signed; no agent signs). A cooperative opt-in needs a later signed decision."
   },
   {
    "id": "D53",

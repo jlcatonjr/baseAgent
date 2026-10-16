@@ -2,7 +2,8 @@
 
 baseAgent follows the shared release policy of agentteams, researchteam, mathAgents and baseAgent (agentteams
 `tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 3, 2026-10-15). This file restates it for baseAgent
-and adds baseAgent's own rules; an addition may tighten the shared policy, never weaken it. Decisions: D51-D53
+and adds baseAgent's own rules; an addition may tighten the shared policy, never weaken it. Wherever this file is
+silent, the shared policy governs. Decisions: D51-D53
 (`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/decisions.json`).
 
 ## Versions and branches
@@ -38,7 +39,8 @@ and adds baseAgent's own rules; an addition may tighten the shared policy, never
   release-locked lock.
 
 ## Codex and AGENTS.md (#210)
-- Rendered orchestrator-only, recorded in Jim's Ed25519-signed decision row (D52). A cooperative opt-in needs a later
+- Rendered orchestrator-only (D52). The decision is to be recorded in Jim's Ed25519-signed row in baseAgent's session
+  (pending; no agent signs). A cooperative opt-in needs a later
   signed operator decision and is not part of 1.0.
 
 ## Joint cut (baseAgent is last: agentteams -> researchteam -> mathAgents -> baseAgent)
@@ -52,6 +54,10 @@ and adds baseAgent's own rules; an addition may tighten the shared policy, never
   version `1.0.0`, Jim signs `v1.0.0`, `main` to `1.1.0.dev0`. If a step fails, baseAgent fixes forward; tags already
   pushed stay.
 
+- No soak sync is ever dispatched from `main`; any backport during the soak means a new signed RC and the soak runs
+  again. The go/no-go also requires no open issue labelled must-fix for 1.0 in any of the four repositories.
+
 ## Operator-only actions
 Signing tags; installing `allowed_signers`; the signed decision rows (HALT retractions, #210, the D48 supersession);
-merges that name the head SHA; the go/no-go.
+merges that name the head SHA; the go/no-go. HALT retractions and #210 rows relax constraints, so they need the
+operator's Ed25519 signature; an HMAC alone is not enough.
