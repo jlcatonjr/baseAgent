@@ -17,6 +17,8 @@
   "reference_key_convention": "AuthorYear",
   "team_id": "baseagent",
   "privilege_profile": "confined",
+  "write_policy": "orchestrator-only",
+  "write_policy_frameworks": ["codex"],
   "capabilities": [
     "research_verification"
   ],

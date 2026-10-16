@@ -7,6 +7,9 @@
 
 name = "wasm-wat-expert"
 description = "WebAssembly / WAT / WASI / Component-Model specialist for baseAgent's Route-W boundary — grounds every confinement and performance claim in an on-disk artifact or cited spec, names the enforcing layer, and never fabricates a build or benchmark result"
+# Narrowed on Codex only (Jim, 2026-10-16, D56): under write_policy orchestrator-only this agent returns
+# change-proposals and the orchestrator writes; its Claude and Copilot grants are unchanged.
+sandbox_mode = "read-only"
 developer_instructions = '''
 <!-- Bespoke custom agent (adopted orphan). Not generated from an archetype template; adopted into the
      team roster via `agentteams --adopt-orphans`, which preserves this file verbatim. The
