@@ -318,6 +318,11 @@
    "id": "D63",
    "topic": "Codex frozen for 1.0",
    "choice": "baseAgent's roster includes adopted agents, which agentteams 1.0 cannot narrow on Codex, so baseAgent's Codex surface stays frozen for 1.0 (Jim, 2026-10-16; shared release policy draft 6 s5): the sync renders Copilot, Claude and Goose only; .codex/ stays as committed (codex_confine_hook stays in .codex/hooks.json; the read-only narrowings stay). brief.json keeps the write_policy fields as the 1.0.x target (D55). Deferred to the 1.0.x write_policy interop backport: the Codex render and overwrite, D59's hook swap, the launcher-flags row (D60) and Codex's switch-on (D61). The #210 row is a frozen record in the repository-root log, signed now."
+  },
+  {
+   "id": "D64",
+   "topic": "S-10 breach in the signing install",
+   "choice": "Accept now (Jim, 2026-10-16): pycparser 3.11 and rpds-py 2026.9.1 were in the rc.12 signing install inside S-10's cooldown; neither loaded on the sign path. The key is not rotated. OSV and yank rechecks on 2026-10-18 and 2026-10-23 are tripwires (an advisory or a yank means rotation and re-signing), not merge preconditions. Recorded in his signed row (references/decision-specs/2026-10-16/s10-cooldown-accept.json). Future signing installs use hash-pinned, cooldown-clean dependencies."
   }
  ]
 }

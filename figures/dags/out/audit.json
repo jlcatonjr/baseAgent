@@ -664,7 +664,7 @@
   "M-EXP1-calls": {
    "depth": 8,
    "disclosed_exceptions": 0,
-   "dot_sha256": "989483bd76bc4ddf4ce861d8766634fa79f1b2d1d0047a70c50c5323d9b33376",
+   "dot_sha256": "502f8f4f5248fdd538f138da3b1b29c45913f77850a4b03a8fb091aad44bd273",
    "edges": 45,
    "errors": [],
    "level": "model",
@@ -674,15 +674,15 @@
      {
       "kind": "cycle",
       "members": [
-       "manager:CapabilityManager",
-       "manager:ModelAccess"
+       "ac_sim:market_model",
+       "zi_traders:ZIMarketModel"
       ]
      },
      {
       "kind": "cycle",
       "members": [
-       "ac_sim:market_model",
-       "zi_traders:ZIMarketModel"
+       "manager:CapabilityManager",
+       "manager:ModelAccess"
       ]
      },
      {
@@ -712,10 +712,10 @@
     "inputs_sha256": "487f71f51e79ff41151ae99b91424c0e9590cefb52c21c577b61cfd06e3d5766",
     "kind": "extracted"
    },
-   "sha256": "deecfb2d8a78dc8e5e2fe0866b0ca9d4058e3b35a4fc6796f0c58dd7fc187d53",
+   "sha256": "993d6ff61813268e37a2ac24b37ae4a428e686183991d0bb4cd74c9cb767fb94",
    "source": "figures/dags/out/extracted/M-EXP1-calls.json",
    "status": "ok",
-   "svg_sha256": "968b4f1c990bccf9500beb6f695ac38acda046e1a0136d1f272c102618c0abf1",
+   "svg_sha256": "f9eecaddb3aad827bb341874e0e34bcbdb7eaf572282d87679ed08cf7a8108da",
    "title": "M-EXP1-calls \u00b7 Experiment 1 at the pinned harness: runtime calls (extracted by profiling)",
    "warnings": []
   },
@@ -775,7 +775,7 @@
    "sha256": "578bcd6a171da240bdfa35673f42585c26dcdf6b0136647ab74f3d61c4393e8e",
    "source": "figures/dags/specs/M-EXP1-provenance.json",
    "status": "ok",
-   "svg_sha256": "3d1bf9ee00678050a6e6730c5391b7be595ed58b43ed28f3f0aed80648568fee",
+   "svg_sha256": "34754aa1edf950526973afb7af4906013016f5f818fd42610d6b7029cb4bb8c1",
    "title": "M-EXP1-provenance \u00b7 From pinned code and configuration to the frozen results (curated)",
    "warnings": [
     "edges implied by a longer path: ['cfg->runs']",
@@ -987,7 +987,7 @@
    "sha256": "01f161716e2166eb9aa8c9ddc54a851787b27b83cf6bc3bdfc9c0aef3f9c121e",
    "source": "figures/dags/plan/P1-integration-plan.json",
    "status": "ok",
-   "svg_sha256": "2e36457e2f83264e40fe78c79d72ce6f63aa854921ba1e18cd84a0e615aa9fbf",
+   "svg_sha256": "58b37fd5802b732f54628c03d6b0516866fdcd166faf7c08e200fa2adc09cf89",
    "title": "P1 \u00b7 The integration plan as a dependency graph (from items.json)",
    "warnings": []
   }
