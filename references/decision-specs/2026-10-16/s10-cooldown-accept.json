@@ -3,10 +3,12 @@
  "action_reviewed": "s10-cooldown-accept-signing-install-2026-10-16",
  "verdict": "PASS",
  "scope": "s10-cooldown-accept-signing-install-2026-10-16",
- "author": "security",
+ "author": "operator",
  "conditions": "D64 (Jim, 2026-10-16): accept that the agentteams v1.0.0-rc.12 signing install used for the rows of 2026-10-16 held two third-party releases inside S-10's 14-day cooldown, pycparser 3.11 (uploaded 2026-10-09) and rpds-py 2026.9.1 (uploaded 2026-10-04), with no OSV advisory for either; the key is not rotated. Tripwires: OSV and PyPI-yank rechecks on 2026-10-18 (rpds-py) and 2026-10-23 (pycparser); an advisory or a yank for either means key rotation and re-signing every jim-operator-2026-10 row. This covers only that install and those two releases: future signing installs use tmp/operator/signing-requirements.txt (hash-pinned, every release at least 14 days old) and fail on any other package.",
  "conditions_verified": "verified",
  "evidence": "@security CONDITIONAL PASS on chore/signed-rows d3583ed; import probe: neither release loaded on the --sign-decision path, only _cffi_backend (cffi 2.1.1, outside the cooldown); the only .pth is a path line to root-owned /opt; all three signatures verified against faed8158... twice, the second with cooldown-clean cryptography 50.0.0, cffi 2.1.1, pycparser 3.0",
  "effect_relaxes": "S-10 14-day cooldown: pycparser 3.11 and rpds-py 2026.9.1 in the 2026-10-16 signing install",
- "key_id": "jim-operator-2026-10"
+ "key_id": "jim-operator-2026-10",
+ "requesting_agent": "security",
+ "derives_from": "release-policy-1.0; s10-exemption-release-key-signed-tags"
 }
