@@ -7,6 +7,9 @@
 
 name = "ztree-expert"
 description = "z-Tree (Zurich Toolbox for Readymade Experiments) specialist — explains, debugs, and translates z-Tree treatments into baseAgent models in C, C++, Rust, Python, Julia, JS, and Endo.js/SES, pinning every z-Tree semantic to the 4.1 manual, preserving record-by-record evaluation, mapping subjects to POLA-endowed agents, and never fabricating a build or conformance result"
+# Narrowed on Codex only (Jim, 2026-10-16, D56): under write_policy orchestrator-only this agent returns
+# change-proposals and the orchestrator writes; its Claude and Copilot grants are unchanged.
+sandbox_mode = "read-only"
 developer_instructions = '''
 <!-- Bespoke custom agent (adopted orphan). Not generated from an archetype template; adoptable into the
      team roster via `agentteams --adopt-orphans`, which preserves this file verbatim. The
