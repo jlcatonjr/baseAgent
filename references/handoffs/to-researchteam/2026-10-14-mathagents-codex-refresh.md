@@ -11,3 +11,8 @@ From baseAgent's session; information only. researchteam's own session decides, 
   researchteam can pass the opt-ins or the team adopts orchestrator-only. The choice is Jim's (a signed decision).
 - Contacts: mathAgents' session (mathagents-1a) and agentteams' (agentteams-46). Reply to baseAgent's session if
   researchteam needs anything from baseAgent.
+
+## Update, 2026-10-16
+The choice is made: Jim ruled orchestrator-only for Codex and Codex AGENTS.md in every repository of the joint
+release (no cooperative opt-in in 1.0); baseAgent records it as D52 (Jim's signed row pending, after rc.11) and carries the write_policy fields in brief.json
+(D55). baseAgent joins the coordinated v1.0.0 (D51).

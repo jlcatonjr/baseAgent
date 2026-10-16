@@ -217,12 +217,12 @@
   {
    "id": "D43",
    "topic": "baseAgent 1.0.0",
-   "choice": "Freeze baseAgent as 1.0.0 (Jim, 2026-10-14): the package code (baseagent/, augment/, serve/) is v0.2.1's apart from the version string, with a semantic-versioning promise for STABILITY.md's public surface; cut on the current pins (agentteams b821b3d, mathAgents v0.2.7) per D48; maintained on release/1.0 (fixes only); the next release is 1.1.0."
+   "choice": "Freeze baseAgent as 1.0.0 (Jim, 2026-10-14): the package code (baseagent/, augment/, serve/) is v0.2.1's apart from the version string, with a semantic-versioning promise for STABILITY.md's public surface; maintained on release/1.0. The pins are set by D51 (coordinated release: agentteams and mathAgents 1.0; D48's current-pins cut is superseded); the next release is 1.1.0."
   },
   {
    "id": "D44",
    "topic": "When 1.0.0 is cut",
-   "choice": "Cut 1.0.0 after Kevin's sign-off merges #123 (Jim, 2026-10-14; the mathAgents pin condition is superseded by D48). Before tagging, `git diff v0.2.1 -- baseagent augment serve` must show only the version string."
+   "choice": "Cut 1.0.0 after Kevin's sign-off merges #123 (Jim, 2026-10-14) and, under D51, in the joint cut after mathAgents v1.0.0 (D48 had dropped that condition; D51 restores it). Before tagging, `git diff v0.2.1 -- baseagent augment serve` must show only the version string."
   },
   {
    "id": "D45",
@@ -247,7 +247,7 @@
   {
    "id": "D49",
    "topic": "Autosync during the freeze",
-   "choice": "Pause baseAgent's agentteams autosync workflow until the 1.1.0 sync to agentteams 1.0 (Jim, 2026-10-14): it rewrites the nine mathagents-rendered Codex files, breaking lean-gates and mathagents doctor. Paused with gh workflow disable (reversible; the workflow file is unchanged)."
+   "choice": "Pause baseAgent's agentteams autosync workflow until the 1.1.0 sync to agentteams 1.0 (Jim, 2026-10-14): it rewrites the nine mathagents-rendered Codex files, breaking lean-gates and mathagents doctor. Paused with gh workflow disable (reversible; the workflow file is unchanged). Under D51 the pause lasts until all four repositories' v1.0.0 tags exist (shared release policy \u00a74)."
   },
   {
    "id": "D50",
@@ -257,7 +257,7 @@
   {
    "id": "D51",
    "topic": "Coordinated v1.0.0",
-   "choice": "D48 is superseded (Jim, in baseAgent's session, 2026-10-16): baseAgent 1.0.0 is released with agentteams, researchteam and mathAgents under the shared release policy (docs/release-policy.md), pinning agentteams v1.0.0 and mathAgents v1.0.0 (soak: agentteams v1.0.0-rc.10 and mathAgents v1.0.0-rc.1). baseAgent is last in the cut order. Kevin's #123 stays a gate; D49 stays until all four v1.0.0 tags exist; Experiment 1 stays on v0.2.1."
+   "choice": "D48 is superseded (Jim, in baseAgent's session, 2026-10-16): baseAgent 1.0.0 is released with agentteams, researchteam and mathAgents under the shared release policy (docs/release-policy.md), pinning agentteams v1.0.0 and mathAgents v1.0.0 (soak: the then-current signed agentteams RC \u2014 rc.10 at the decision, rc.11 once announced, since rc.11 carries the Codex fixes and binds signed rows' conditions text \u2014 and mathAgents v1.0.0-rc.1). baseAgent is last in the cut order. Kevin's #123 stays a gate; D49 stays until all four v1.0.0 tags exist; Experiment 1 stays on v0.2.1."
   },
   {
    "id": "D52",
