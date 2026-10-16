@@ -1,0 +1,57 @@
+# Release policy (coordinated v1.0.0)
+
+baseAgent follows the shared release policy of agentteams, researchteam, mathAgents and baseAgent (agentteams
+`tmp/by-week/2026-W42/v1.0.0-shared-release-policy.md`, draft 3, 2026-10-15). This file restates it for baseAgent
+and adds baseAgent's own rules; an addition may tighten the shared policy, never weaken it. Decisions: D51-D53
+(`Projects/AgenticCapital/integration/baseagent-integration-plan-2026-10-12/data/decisions.json`).
+
+## Versions and branches
+- Semantic versioning; the 1.x line supports agentteams 1.x. The PEP 440 version in `baseagent/_version.py` maps to
+  the tag: `1.0.0rc1` is `v1.0.0-rc.1`, `1.0.0` is `v1.0.0`.
+- `main` is the trunk. `release/1.0` is cut at the first 1.0 RC and takes backports only (a cherry-pick PR of a fix
+  already merged to `main`). After `v1.0.0`, `main` moves to `1.1.0.dev0`. Patch releases `v1.0.N` are tagged on
+  `release/1.0`.
+- Older lines take fixes only on request: `release/0.1` (Experiment 1's 0.1 record) and `release/0.2` (Experiment 1's
+  final runs, pinned to v0.2.1; a fix there would be v0.2.2).
+
+## Tags
+- Annotated and SSH-signed by the operator (`git tag -s`, `gpg.format=ssh`) with the agentteams release key
+  (fingerprint in agentteams SECURITY.md, "Release signers", `SHA256:IPdnLwlF...`). Only the operator signs, from a
+  plain terminal; no agent signs a tag.
+- Tags are immutable: never moved or deleted; a defect is fixed forward (`v1.0.1`).
+- Earlier baseAgent tags (`v0.1.0`, `v0.2.0`, `v0.2.1`) are annotated and unsigned; they stay as they are.
+
+## Pins
+- Every cross-repository pin (`toolchain.lock`, `.github/agents/references/build-log.json`, the `proofs` extra) is the
+  peeled 40-hex commit of a verified signed tag, never a branch or an unverified tag. Each move gets an `@security`
+  row naming the tag and the peeled SHA.
+- Verification uses `~/.config/agentteams/allowed_signers` (outside every write root; changing it is operator-only)
+  with repository config neutralised:
+  `git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c gpg.ssh.allowedSignersFile=$HOME/.config/agentteams/allowed_signers verify-tag <tag>`,
+  and the key fingerprint is checked, not only "Good signature".
+- baseAgent addition: Experiment 1's own pins (the v0.2.1 wheel hash and commit in `config/experiment1_v16.json`) are
+  not moved by any release; they change only through the T5-1 amendment process.
+
+## Autosync
+- Paused (D49) until researchteam's blocker 1 lands and all four `v1.0.0` tags exist. Then the managed gate follows
+  verified `v1.0.*` tags on the release line, never moves a release pin to `main`, and refuses to rewrite a
+  release-locked lock.
+
+## Codex and AGENTS.md (#210)
+- Rendered orchestrator-only, recorded in Jim's Ed25519-signed decision row (D52). A cooperative opt-in needs a later
+  signed operator decision and is not part of 1.0.
+
+## Joint cut (baseAgent is last: agentteams -> researchteam -> mathAgents -> baseAgent)
+- Phase R: sync from a detached checkout at the signed agentteams RC; the pinned `goose-readfs-mcp.py`;
+  `--verify-integrity` and the pre-upgrade HALT report; `--migrate-decision-log`; Jim's signed rows; re-render; pin
+  mathAgents' signed `v1.0.0-rc.1`; full suite and conformance; cut `release/1.0` at `1.0.0rc1`; Jim signs
+  `v1.0.0-rc.1`. Soak: operator-dispatched, after researchteam blocker 1 is synced; backports only.
+- baseAgent's go/no-go conditions: Kevin's #123 merged; the full suite, conformance (all ports) and the pre-tag diff
+  (`git diff v0.2.1 -- baseagent augment serve` shows only the version string) pass at rc.1.
+- Phase T: pins to agentteams `v1.0.0` and mathAgents `v1.0.0` (each verified), suite, conformance, pre-tag diff,
+  version `1.0.0`, Jim signs `v1.0.0`, `main` to `1.1.0.dev0`. If a step fails, baseAgent fixes forward; tags already
+  pushed stay.
+
+## Operator-only actions
+Signing tags; installing `allowed_signers`; the signed decision rows (HALT retractions, #210, the D48 supersession);
+merges that name the head SHA; the go/no-go.

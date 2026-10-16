@@ -58,3 +58,8 @@ F. Revision 2 (Jim, 2026-10-14, after agentteams confirmed its 1.0 gates have no
    Experiment 1 (D50).
  - 1.1.0 order: M6 -> agentteams v1.0.0 on release/1.0 -> mathAgents v1.0.0 -> baseAgent sync + pin + confinement
    integrations -> 1.1.0.
+
+G. Revision 3 (Jim, 2026-10-16): D48 is superseded by D51. baseAgent joins the coordinated v1.0.0 under the shared
+ release policy (docs/release-policy.md): Phase R pins agentteams v1.0.0-rc.10 (verified; peeled f0dcdc85) and
+ mathAgents v1.0.0-rc.1; Phase T pins their v1.0.0. #210 orchestrator-only (D52); tags signed by Jim (D53). Draft #133
+ is revised for 1.0.0rc1 then 1.0.0. Steps: tmp/by-week/2026-W42/v1.0.0-coordinated-phase-r.plan.md.
