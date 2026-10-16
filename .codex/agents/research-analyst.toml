@@ -7,7 +7,8 @@
 
 name = "research-analyst"
 description = "Orchestrates the optional agentteams[research] runtime library in ResearchTeam — web search, reputable-source rating, and dual-lens claim verification"
-sandbox_mode = "workspace-write"
+# Narrowed by hand on Codex (Jim, 2026-10-16, D62); the overwrite cannot narrow this file.
+sandbox_mode = "read-only"
 developer_instructions = '''
 <!--
 SECTION MANIFEST — research-analyst.template.md

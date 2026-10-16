@@ -297,7 +297,22 @@
   {
    "id": "D59",
    "topic": "baseAgent's Codex hook",
-   "choice": "Whether codex_confine_hook moves to CODEX_HOME/hooks.json or retires in favour of agentteams' gate and launcher is decided after the rc.11 dry run compares the two (Jim, 2026-10-16)."
+   "choice": "Whether codex_confine_hook moves to CODEX_HOME/hooks.json or retires in favour of agentteams' gate and launcher is decided after the rc.11 dry run compares the two (Jim, 2026-10-16). RESOLVED (Jim, 2026-10-16, after the rc.11 comparison): agentteams' launcher and role gate are used on Codex; codex_confine_hook leaves .codex/hooks.json and stays only as a hardened codex-cli version tripwire in CODEX_HOME (-I -S, an absolute interpreter outside the project, no Lean scan) until agentteams adds a version pin; the four execute researchers return their checks as argv for the orchestrator (D39)."
+  },
+  {
+   "id": "D60",
+   "topic": "Codex launcher flags",
+   "choice": "Codex may run with --dangerously-bypass-hook-trust and --sandbox danger-full-access only inside agentteams' confine-run launcher at a verified 1.x release tag, where the OS sandbox and role gate are the boundary; everywhere else the existing rule stands (Jim, 2026-10-16). Recorded in his signed row (references/decision-specs/2026-10-16/codex-launcher-flags.json; pending)."
+  },
+  {
+   "id": "D61",
+   "topic": "Codex operational bar",
+   "choice": "Launcher (OS sandbox) plus role gate meets Jim's 'enforced, not instruction-only' bar (2026-10-16): Codex becomes operational for the mathAgents pipeline once a live dry run under the launcher shows a spawned pipeline agent's write and shell are refused and the orchestrator hands off, followed by Jim's signed switch-on."
+  },
+  {
+   "id": "D62",
+   "topic": "Hand-narrowing on Codex",
+   "choice": "conflict-resolution, repo-liaison, research-analyst, module-doc-author and style-guardian are narrowed by hand to sandbox_mode read-only on Codex (Jim, 2026-10-16), keeping their notes; revisited when agentteams fixes the overwrite's missing Project-Specific Notes region."
   }
  ]
 }
