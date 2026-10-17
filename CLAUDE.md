@@ -91,6 +91,9 @@ pip install "researchteam[update] @ git+https://github.com/jlcatonjr/researchtea
 
 # adds agentteams' research extra (web search, curated-source rating, claim verification)
 pip install "researchteam[research] @ git+https://github.com/jlcatonjr/researchteam.git"
+
+# a release instead of main: append the signed tag, e.g. ...researchteam.git@v1.0.0-rc.1
+# (pin the tag's peeled commit in toolchain.lock; see docs/release-policy.md)
 ```
 
 Agents must not assume the toolchain is present, and must not assume that an `agentteams` found on
@@ -114,11 +117,11 @@ green sync. To run exactly that pair:
 ```bash
 bash scripts/bootstrap_toolchain.sh          # .venv with the pinned commits (gitignored)
 bash scripts/bootstrap_toolchain.sh --local  # editable installs from your own checkouts
-python3 scripts/check_toolchain.py           # installed vs toolchain.lock vs upstream main
+python3 scripts/check_toolchain.py           # installed vs toolchain.lock vs upstream main (not for release-locked pins)
 ```
 
-The bootstrap installs researchteam *without* the `[update]` extra, because that extra pulls
-agentteams from unpinned `main`. researchteam runs the `agentteams` installed beside it, so
+The bootstrap installs researchteam *without* the `[update]` extra, because that extra pins the
+agentteams commit researchteam was released with, which can differ from this repo's lock. researchteam runs the `agentteams` installed beside it, so
 `.venv/bin/researchteam` works without activating the venv; it falls back to `PATH` only when none
 is installed beside it, and says so. To be warned at the start of each Claude session, merge
 `.claude/settings.toolchain.example.json` into `.claude/settings.json` (an operator step;

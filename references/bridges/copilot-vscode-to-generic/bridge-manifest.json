@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-10-10T22:12:13.112998+00:00",
+  "generated_at": "2026-10-17T23:42:38.561239+00:00",
   "source_framework": "copilot-vscode",
   "target_framework": "generic",
   "source_dir": ".github/agents",
@@ -15,7 +15,7 @@
     },
     {
       "path": "agents/agent-updater.agent.md",
-      "sha256": "352fdc73cdb07146b8067eba793b6cc04988b550adfb466d925696373d925c66"
+      "sha256": "309d2161e5d69e33a716f839eeaf64ebc2515c8a17215139ac90a3901dbb3da3"
     },
     {
       "path": "agents/architecture-specification-expert.agent.md",
@@ -39,7 +39,7 @@
     },
     {
       "path": "agents/conclusion-expert.agent.md",
-      "sha256": "6ef22988fc674a069a5095d647484477afba7e490aed39e037d1d6897725e5d7"
+      "sha256": "dcc12e07659f143c30946f99e422f458e59d2f5f9ddacd0039a0a0cd538e6f80"
     },
     {
       "path": "agents/conflict-auditor.agent.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "agents/conflict-resolution.agent.md",
-      "sha256": "0e777918b21a3ebc442a0f480f6e9dc0f32420568f4efd269dc6ea11c1cf811c"
+      "sha256": "e57a57e79bd87285809b07ced54fbe5a32eefd0907f019d362e3b6256da884aa"
     },
     {
       "path": "agents/content-enricher.agent.md",
@@ -87,7 +87,7 @@
     },
     {
       "path": "agents/literature-review-expert.agent.md",
-      "sha256": "8bfe4269a6cb4576c0a9c230d226260636a7d3e7710881fbe9bf2951d5efd42f"
+      "sha256": "82a6cf5bbaada78064974ac390e779a76f3cdf27809851cea76f9e3d12dbfb6b"
     },
     {
       "path": "agents/logic-articulator.agent.md",
@@ -95,7 +95,7 @@
     },
     {
       "path": "agents/main-analysis-expert.agent.md",
-      "sha256": "e7adf2d4b8b0ee25d02056da11fea708ca7be701d0e28bc0bc7348b9c1cc3599"
+      "sha256": "add5df8e830907d2b24de2cb755e55591afe38b18d01e33dcb4428d08349dce0"
     },
     {
       "path": "agents/module-doc-author.agent.md",
@@ -107,11 +107,11 @@
     },
     {
       "path": "agents/navigator.agent.md",
-      "sha256": "bf4639e8c17672a6f2d85d9a01eaf8e780c4c79966824a496d08198cd8ffaeb2"
+      "sha256": "ec41b004d2b282b9c00055406712f8d2e2167d1d62f6e804266171e8df75437a"
     },
     {
       "path": "agents/orchestrator.agent.md",
-      "sha256": "7c5f93d103f9f302c525ff938242b7682f63af8a696f1dcc32ca5ea8e28425c1"
+      "sha256": "96f30fdcd40ecbbe8cf00e1227a23ab51d15083c0ee7892dffdcc4f26b58d5a4"
     },
     {
       "path": "agents/output-compiler.agent.md",
@@ -131,7 +131,7 @@
     },
     {
       "path": "agents/quality-auditor.agent.md",
-      "sha256": "355fd88cdc3e92f4792a5716673a1a3462aa6d294e70f3bf297db02382ec2362"
+      "sha256": "4906a355749764c0005bab076baeb7c02eea09d1308c31b729392d9a98d94e25"
     },
     {
       "path": "agents/reference-manager.agent.md",
@@ -139,11 +139,11 @@
     },
     {
       "path": "agents/repo-liaison.agent.md",
-      "sha256": "be37fb2dcd9d15369d209e614622f7c3a1510093b40396dc1f5f4cc18cd04436"
+      "sha256": "0464f3999bcbf96ba1d9a9de058785506bb39eeeece9ce8638515bc445efe437"
     },
     {
       "path": "agents/research-analyst.agent.md",
-      "sha256": "3d5e834926e41d4c497b3b2d06e4beed7dcd25a7ae9fac51bc050377aa626e1d"
+      "sha256": "bcfe0889b33644ab899960de90f51c927cfb5419a365d77a316daeba6c30ea99"
     },
     {
       "path": "agents/retrieval-integrator.agent.md",
@@ -151,7 +151,7 @@
     },
     {
       "path": "agents/security.agent.md",
-      "sha256": "f97b1425bf3e3e5427664f8c48e726e85f3c0b78bf81a21b4d44b8660daf9502"
+      "sha256": "43ee9f9d3488ff365c42a42b152eb6b7a6cd93ef5ee882cca74490355fa38566"
     },
     {
       "path": "agents/statement-formalizer.agent.md",
@@ -171,11 +171,11 @@
     },
     {
       "path": "agents/technical-validator.agent.md",
-      "sha256": "d3ede24a8f96d68c173c05d8b279c68022edf50d21ecaa9dfaaade585aa1557e"
+      "sha256": "cd6940d511a120487c6ed64079bd0a1677aec4465095b43ac98380669086b9a1"
     },
     {
       "path": "agents/tool-doc-researcher.agent.md",
-      "sha256": "47137a4d5178e2a13e517ecd1be5c694c845fc0b3414ddd8d581b3c5e27397e4"
+      "sha256": "3839b9063e6ba09ccacf8c289048c90030fd5e18c0ac75bf1ef48406e4d2a621"
     },
     {
       "path": "agents/tool-pandoc.agent.md",
@@ -183,7 +183,7 @@
     },
     {
       "path": "agents/topic-scoping-expert.agent.md",
-      "sha256": "e332cc39e801ff0befac966d290d824c87c7925c357b723c4b7f9d62fc7957fb"
+      "sha256": "a89e82a6356844acf145846d99d2d77673dd7f13c76c86221873ca87b384e576"
     },
     {
       "path": "agents/visual-designer.agent.md",
@@ -203,7 +203,7 @@
     },
     {
       "path": "copilot-instructions.md",
-      "sha256": "a25c0a9d8e0cc27727131eef0e7d9eb6589aba470e76516690bf991a37cc6f22"
+      "sha256": "9c24644bcecaa6567b901f5fc2332d57d6f0b42fdd30a7e43ef64c2230a3e710"
     }
   ],
   "inventory_count": 49,
