@@ -4,9 +4,9 @@
  "verdict": "HALT-RETRACTED",
  "scope": "wasm/scripts/00-install-toolchain.sh toolchain install (rustup/cargo-component/wasm-tools/wit-bindgen/jco/componentize-js/adapter/wasi-sdk)",
  "author": "security",
- "conditions": "D57: the HALT of 2026-09-29 (row 9) was correct when issued and is superseded by @security's re-review (rows 11-12). This retraction covers wasm/scripts/00-install-toolchain.sh at sha256 3e2ebc9a27ff038e09c655d41120d8e71993d556d845cf1969ef10ed91d24c9f only (commits 4176f2e..d13ae6b); any later edit needs a new review. Row 11's conditions stand: NPM_AUDIT_ACCEPT narrowed to the 3 decompress advisories (C1); --aot is never passed (C2); the C4 path guard; S-10 vetting still applies to the toolchain releases it installs, and cargo OSV checks remain operator-run.",
+ "conditions": "D57: the HALT of 2026-09-29T15:59:51Z on this installer was correct when issued and is superseded by @security's re-review of 2026-09-29T16:29:40Z and the C3 verification of 2026-09-29T16:41:28Z. This retraction covers wasm/scripts/00-install-toolchain.sh at sha256 3e2ebc9a27ff038e09c655d41120d8e71993d556d845cf1969ef10ed91d24c9f only (commits 4176f2e..d13ae6b); any later edit needs a new review. The 16:29:40Z re-review's conditions stand: NPM_AUDIT_ACCEPT narrowed to the 3 decompress advisories (C1); --aot is never passed (C2); the C4 path guard; S-10 vetting still applies to the toolchain releases it installs, and cargo OSV checks remain operator-run.",
  "conditions_verified": "verified",
- "evidence": "security log row 11 (2026-09-29T16:29:40Z): @security re-review after the HALT found the prior HALT items resolved (no sudo, user paths only; no curl|sh; src guard; https + curl -f + sha256 + wasm-tools validate; exact npm --before + --ignore-scripts + audit; exact cargo --locked); row 12 verified condition C3; Jim's decision D57 (2026-10-16)",
- "effect_relaxes": "HALT (row 9)",
+ "evidence": "security log, row 2026-09-29T16:29:40Z: @security re-review after the HALT found the prior HALT items resolved (no sudo, user paths only; no curl|sh; src guard; https + curl -f + sha256 + wasm-tools validate; exact npm --before + --ignore-scripts + audit; exact cargo --locked); row 2026-09-29T16:41:28Z verified condition C3; Jim's decision D57 (2026-10-16)",
+ "effect_relaxes": "HALT of 2026-09-29T15:59:51Z",
  "key_id": "jim-operator-2026-10"
 }
