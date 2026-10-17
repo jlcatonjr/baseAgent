@@ -38,21 +38,6 @@
       "detail": "AGENTTEAMS"
     },
     {
-      "label": "script: check_citation_integrity",
-      "type": "shell",
-      "command": "bash scripts/check_citation_integrity.sh",
-      "group": {
-        "kind": "test",
-        "isDefault": true
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      },
-      "problemMatcher": [],
-      "detail": "AGENTTEAMS"
-    },
-    {
       "label": "script: check_historical_context",
       "type": "shell",
       "command": "bash scripts/check_historical_context.sh",
@@ -117,21 +102,6 @@
       "type": "shell",
       "command": "bash scripts/claude_researchteam_bridge.sh",
       "group": "none",
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      },
-      "problemMatcher": [],
-      "detail": "AGENTTEAMS"
-    },
-    {
-      "label": "script: codex_confine_selftest",
-      "type": "shell",
-      "command": "bash scripts/codex_confine_selftest.sh",
-      "group": {
-        "kind": "test",
-        "isDefault": false
-      },
       "presentation": {
         "reveal": "always",
         "panel": "shared"
@@ -205,6 +175,19 @@
       "label": "Goose: Agent Updater",
       "type": "shell",
       "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/agent-updater.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "Goose: Architecture And Object Capability Specification Expert",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/architecture-specification-expert.yaml'",
       "group": "none",
       "presentation": {
         "reveal": "always",
@@ -543,6 +526,19 @@
       "label": "Goose: Repo Liaison",
       "type": "shell",
       "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/repo-liaison.yaml'",
+      "group": "none",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": [],
+      "detail": "AGENTTEAMS"
+    },
+    {
+      "label": "Goose: Research Analyst",
+      "type": "shell",
+      "command": "zsh -c '. ~/.config/goose/goose-backend.sh && goose-or run --recipe .goose/recipes/research-analyst.yaml'",
       "group": "none",
       "presentation": {
         "reveal": "always",

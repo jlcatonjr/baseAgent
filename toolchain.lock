@@ -1,0 +1,5 @@
+# Pinned toolchain for baseAgent's coordinated v1.0.0 (shared release policy draft 6, s3): each pin is the peeled
+# commit of a release-key-signed tag, verified with repository config neutralised against allowed_signers.
+# researchteam v1.0.0-rc.1 (tag object db7b017c) pins agentteams v1.0.0-rc.12 itself.
+researchteam=jlcatonjr/researchteam@ed57c334a63f056fa6bff77661c2b6219a47bf03
+agentteams=jlcatonjr/agentteams@69fe9447ae80bed6652586323d81672a1a8a8757
