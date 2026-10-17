@@ -51,11 +51,10 @@ With that caveat, the order is as follows:
 
 1. **Your replies on record** (§1). The other steps cite them.
 2. **#123: your five changes, a rebase on `main`, and the merge.**
-   - **One rebase, after the agentteams sync lands.** Two of my PRs are open on `main`: #143, the agentteams
+   - **The agentteams sync has landed, so one rebase will do.** Tonight `main` took #143, the agentteams
      v1.0.0-rc.12 sync, and #142, my signed decision rows. Neither touches your files, the driver, the configuration
-     or the framework code.
-   - **The only overlap is five generated graph files** under `figures/dags/out/`, in #142. I'll merge both PRs
-     first, then rebase #123 and regenerate the graphs, rather than merge them by hand.
+     or the framework code, and a trial merge of #123 into the new `main` has no conflicts. I'll rebase #123 once,
+     after your five changes, and regenerate its generated graphs (`figures/dags/out/`) rather than merge them by hand.
    - **Then:** a full rehearsal on the new head (`BASEAGENT_E2E_FULL=1`) and a fresh `@security` verdict. The report's
      `@security` row said one would be needed before the merge.
    - **Before the merge,** I'll send you the head SHA so you can confirm the five changes are as you meant them.
@@ -141,15 +140,14 @@ Jim
   timed 1:48 PM. `90d4ddb` changed only the draft marker, the rehearsal result and the nightly line, not any option or
   reply format.
 - **#123.**
-  - Draft PR, base `main`, head `15625e9`; `main` is 36 commits ahead.
-  - Its files overlap #142's only in `figures/dags/out/`: `M-EXP1-calls.dot`, `M-EXP1-calls.svg`,
-    `extracted/M-EXP1-calls.json`, `audit.json` and `index.html`. They don't overlap #143's at all.
-  - Neither #142 nor #143 touches `baseagent/`, `augment/`, `serve/`, `experiments/` or
-    `Projects/AgenticCapital/experiment1/`.
+  - Draft PR, base `main`, head `15625e9`.
+  - Before they merged, its files overlapped #142's only in five generated graph files under `figures/dags/out/`,
+    and #143's not at all.
   - `git diff v0.2.1 origin/main -- baseagent augment serve` is empty.
   - The report's Section 3 table (`@security` row) says "a fresh review is needed before merge".
-- **#142 and #143.** Both are open, and #143's CI is green. Merging is operator-only, naming the head SHA (shared
-  policy, §7).
+- **#142 and #143.** Both merged on 16 October (`6e3a9f0`, `267ed0f`) while this reply was in review. After them,
+  `git merge-tree --write-tree 15625e9 origin/main` is clean, and `git diff --name-only af72f61 origin/main` touches
+  nothing under `baseagent/`, `augment/`, `serve/`, `experiments/` or `Projects/AgenticCapital/experiment1/`.
 - **Release rules** (`docs/release-policy.md`):
   - Experiment 1's pins "are not moved by any release; they change only through the T5-1 amendment process" (:33-34).
   - The autosync stays paused until researchteam's blocker 1 lands and all four v1.0.0 tags exist (:37).
