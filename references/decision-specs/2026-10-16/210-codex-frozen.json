@@ -1,0 +1,12 @@
+{
+ "date": "2026-10-16",
+ "action_reviewed": "write-policy-orchestrator-only-codex-210",
+ "verdict": "PASS",
+ "scope": "write-policy-orchestrator-only-codex-210",
+ "author": "security",
+ "conditions": "Codex surface frozen for agentteams 1.0: roster includes adopted agents and agentteams 1.0 has no Codex write_policy interop (shared policy §5, draft 6). Orchestrator-only applies at the agentteams 1.0.x Codex write_policy interop backport. No Codex render, projection or switch-on until then.",
+ "conditions_verified": "verified",
+ "evidence": "D63 (Jim, 2026-10-16); shared policy draft 6 s5; common wording across frozen repositories (agentteams, 2026-10-16); rc.11 and rc.12 dry runs",
+ "effect_targets": ".codex;AGENTS.md",
+ "key_id": "jim-operator-2026-10"
+}
