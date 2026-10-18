@@ -44,9 +44,10 @@ classifiers = [
 dev = ["pytest", "build", "jsonschema>=4.18"]
 # The mathAgents proof harness (Lean gates, dossier pipeline, pipeline agents) for the Projects/AgenticCapital
 # instance. Private package from a private repository: needs SSH access to github.com/jlcatonjr/mathAgents. Pinned to
-# commit 05a7f37, tagged v0.2.7 (a SHA, since a tag can be moved); move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
+# v1.0.0-rc.1: the tag's peeled commit e370a037 (tag object 40b3cf99, signed by the release key SHA256:IPdnLwlF…; evidence
+# references/pin-evidence/2026-10-18-mathagents-rc1.md), a SHA, since a tag can be moved; move the pin only in a reviewed upgrade PR (see docs/mathagents-integration-startup.md).
 # Switch it off on one machine with MATHAGENTS_ENABLED=0 in the gitignored .env.
-proofs = ["mathagents @ git+ssh://git@github.com/jlcatonjr/mathAgents.git@05a7f37d43bdd4d04c5a96f52d80310bc48bd26d"]
+proofs = ["mathagents @ git+ssh://git@github.com/jlcatonjr/mathAgents.git@e370a0372e589a48dd60945defb1698507ace9c9"]
 
 [tool.setuptools.dynamic]
 version = {attr = "baseagent._version.__version__"}
