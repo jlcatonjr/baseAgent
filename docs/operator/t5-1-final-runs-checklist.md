@@ -1,4 +1,4 @@
-# Experiment 1, T5-1: the operator checklist for the final runs on baseAgent v0.2.1
+# Experiment 1, T5-1: the operator checklist for the final runs on baseAgent v0.2.2 (v16 re-pinned 18 October; was v0.2.1)
 
 *Prepared 2026-10-13 for Jim's machine. It follows amendment T5-1, Section 6, steps 4 to 7
 (`Projects/AgenticCapital/experiment1/spec/AMENDMENT-T5-1-0.2.0-draft.md`) and `docs/operator/install-0.2.md`. Nothing
@@ -67,18 +67,18 @@ against the lock; `analyze.py` records them in its output's runtime.
    PY=$(command -v python3.11); "$PY" -c 'import platform; print(platform.python_version())'   # 3.11.15
    ```
 
-3. **Jim: build the v0.2.1 wheel, or reuse the recorded build** (`install-0.2.md`, steps 1 and 2, with
-   `SHA=c420114626a2a96b83f2cbfa86d0888399293243`). Then check its hash:
+3. **Jim: build the v0.2.2 wheel, or reuse the recorded build** (`install-0.2.md`, steps 1 and 2, with
+   `SHA=00375bbd1aed8088f06115c383cd4d68804a6653`). Then check its hash:
 
    ```bash
-   shasum -a 256 build/wheels/baseagent-0.2.1-py3-none-any.whl
-   # must be 8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7
+   shasum -a 256 build/wheels/baseagent-0.2.2-py3-none-any.whl
+   # must be e1260ab6394593066bf951266b42996a83977b9a955104976b4135a4ce78679c
    ```
 
 4. **Jim: install it into `.venv-exp1`, hash-checked** (`install-0.2.md`, steps 3 and 4). Use an absolute path:
 
    ```bash
-   printf 'baseagent @ file://%s/build/wheels/baseagent-0.2.1-py3-none-any.whl --hash=sha256:8748a5f46a3f0b5e65377bd64804e083f442e22460b673f841f632d3303fbfe7\n' "$PWD" > requirements-baseagent.txt
+   printf 'baseagent @ file://%s/build/wheels/baseagent-0.2.2-py3-none-any.whl --hash=sha256:e1260ab6394593066bf951266b42996a83977b9a955104976b4135a4ce78679c\n' "$PWD" > requirements-baseagent.txt
    "$PY" -m venv .venv-exp1
    .venv-exp1/bin/python -m pip install --no-index --no-deps --require-hashes -r requirements-baseagent.txt
    ```
@@ -102,9 +102,9 @@ against the lock; `analyze.py` records them in its output's runtime.
    Every line must be `PASS` or `INFO`:
    - the interpreter is 3.11.15;
    - the framework source is `installed`;
-   - `harness_head` is `c420114…`;
-   - the wheel hash from `direct_url.json` is `8748a5f4…`;
-   - the framework version is `0.2.1`.
+   - `harness_head` is `00375bbd…`;
+   - the wheel hash from `direct_url.json` is `e1260ab6…`;
+   - the framework version is `0.2.2`.
 
    The approval artifact is reported as absent; that is expected at this point. Record the printed `simulation_code`
    and `config_sha256`.
