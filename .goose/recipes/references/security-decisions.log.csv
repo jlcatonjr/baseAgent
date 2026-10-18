@@ -1,1 +1,1 @@
-timestamp,requesting_agent,action_reviewed,verdict,conditions,conditions_verified
+timestamp,requesting_agent,action_reviewed,verdict,conditions,conditions_verified,date,scope,evidence,author,derives_from,effect_class,effect_grants,effect_targets,effect_relaxes,effect_destructive,effect_cross_repo,effect_bulk,text_digest,sig_scheme,key_id,signature
