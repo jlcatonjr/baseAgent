@@ -42,6 +42,10 @@ def test_a_plain_start_runs_nothing_even_with_shadowed_builtins():
     assert "usage" not in r.stderr
 
 
+GH_PRESENT = any(os.access(p, os.X_OK) for p in ("/opt/homebrew/bin/gh", "/usr/local/bin/gh"))
+
+
+@pytest.mark.skipif(not GH_PRESENT, reason="the signer stops first (fail-closed) when gh is not at its fixed paths")
 @pytest.mark.parametrize("args, message", [
     (["abc", "/nonexistent"], "the commit must be 40 hex characters"),
     (["a" * 40, "/nonexistent", "extra"], "exactly two arguments"),
@@ -49,6 +53,13 @@ def test_a_plain_start_runs_nothing_even_with_shadowed_builtins():
 def test_privileged_start_refuses_malformed_input(args, message):
     r = _run(["-p", str(SIGNER), *args])
     assert r.returncode != 0 and message in r.stderr
+
+
+def test_without_gh_at_its_fixed_paths_the_signer_stops_before_anything_else():
+    if GH_PRESENT:
+        pytest.skip("gh is installed here")
+    r = _run(["-p", str(SIGNER), "a" * 40, "/nonexistent"])
+    assert r.returncode != 0 and "gh not found" in r.stderr
 
 
 def test_a_preset_marker_with_a_foreign_variable_is_refused():
