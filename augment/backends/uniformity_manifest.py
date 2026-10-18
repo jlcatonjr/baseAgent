@@ -72,7 +72,8 @@ _FIXED_KEYS = frozenset({"model", "endpoint", "parameter", "value", "source", "d
                          "approver", "conditions"})
 _EXC_KEYS = frozenset({"parameter", "provider_names", "reason", "approver", "date", "conditions", "value", "source"})
 _BLESS_KEYS = frozenset({"parameter", "value", "blessed_by", "date", "note"})
-_PRECISION_KEYS = frozenset({"open_weights", "note"})
+_PRECISION_KEYS = frozenset({"open_weights", "note", "exceptions"})
+_PRECISION_EXC_KEYS = frozenset({"slug", "endpoint", "quantization", "reason", "approver", "date"})
 _POLICY_KEYS = frozenset({"note", "approver", "date", "rules", "condition_scoped"})
 _RULE_KEYS = frozenset({"parameter", "provider_name", "slug_rule", "decision"})
 _REPORTING_KEYS = frozenset({"provider_name", "reports_reasoning_tokens", "evidence", "approver", "date", "note"})
@@ -456,6 +457,58 @@ def _check_precision(manifest: dict, fail):
     return want_q
 
 
+def _index_precision_exceptions(manifest: dict, want_q, fail) -> dict:
+    """{(slug, endpoint): (row index, quantization)} from the optional `precision.exceptions` list (R2's named
+    exceptions; baseAgent 0.2.2, Jim Caton, 18 Oct 2026).
+
+    R2 stays one required quantization for every open-weights entry. A row names ONE model at ONE pinned endpoint at
+    ONE quantization: {'slug' (an exact model slug, never a vendor prefix), 'endpoint' (the entry's pinned endpoint,
+    exactly), 'quantization' (that endpoint's snapshot quantization, not the required one), 'reason', 'approver'
+    (not "pending"), 'date' (ISO)}. It admits only an open-weights entry with that exact slug and endpoint whose
+    snapshot quantization equals the row's; anything else still fails R2 with the usual message. A malformed or
+    duplicate row is not honoured; a row that admits no entry fails (`check_manifest`). The block is outside the policy
+    pin, like `precision.open_weights` itself."""
+    prec = manifest.get("precision")
+    if not isinstance(prec, dict) or "exceptions" not in prec:
+        return {}
+    rows = prec["exceptions"]
+    if not isinstance(rows, list):
+        fail("precision.exceptions: must be a list")
+        return {}
+    out: dict = {}
+    for i, r in enumerate(rows):
+        where = f"precision.exceptions[{i}]"
+        if not _unknown_keys(r, _PRECISION_EXC_KEYS, where, fail) or set(r) - _PRECISION_EXC_KEYS:
+            continue
+        slug, endpoint, q = r.get("slug"), r.get("endpoint"), r.get("quantization")
+        bad = []
+        if not isinstance(slug, str) or not _SLUG_RULE.match(slug) or slug.endswith("/"):
+            bad.append("'slug' must be one exact model slug ('vendor/model')")
+        if not _nonempty(endpoint):
+            bad.append("'endpoint' must name the pinned endpoint")
+        if not _nonempty(q) or q == "unknown":
+            bad.append("'quantization' must name a quantization")
+        elif q == want_q:
+            bad.append(f"'quantization' {q!r} is the required one (no exception needed)")
+        if not _nonempty(r.get("reason")):
+            bad.append("'reason' is required")
+        if not _nonempty(r.get("approver")):
+            bad.append("'approver' is required")
+        if not _date_ok(r.get("date")):
+            bad.append("'date' must be an ISO date")
+        if bad:
+            fail(f"{where}: " + "; ".join(bad))
+            continue
+        if _pending(r.get("approver")):
+            fail(_not_yet_approved(where, "approver", r.get("approver")))
+            continue
+        if (slug, endpoint) in out:
+            fail(f"{where}: duplicate exception for {(slug, endpoint)}")
+            continue
+        out[(slug, endpoint)] = (i, q)
+    return out
+
+
 def _index_fixed(manifest: dict, conditions: dict, fail) -> dict:
     """{(model, endpoint, parameter): [(entry index, scope, entry)]} from `provider_fixed` (R1, R11)."""
     fixed = manifest.get("provider_fixed", [])
@@ -742,7 +795,11 @@ def _check_entry(i: int, m, ctx: dict, fail) -> None:
         return
     ctx["provider_names"].add(ep.get("provider_name"))
     want_q = ctx["want_q"]
-    if m.get("open_weights") is True and (want_q is None or ep.get("quantization") != want_q):
+    px = ctx["precision_exc"].get((slug, endpoint))
+    if m.get("open_weights") is True and want_q is not None and ep.get("quantization") != want_q \
+            and px is not None and ep.get("quantization") == px[1]:
+        ctx["used_precision"].add(px[0])            # R2's named exception for exactly this slug and endpoint
+    elif m.get("open_weights") is True and (want_q is None or ep.get("quantization") != want_q):
         fail(f"{where}: open-weights quantization {ep.get('quantization')!r} != required {want_q!r} (R2)")
     if cset is None:
         return
@@ -770,7 +827,9 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
         matches, a profile whose slug and provider equal the entry's `slug` and `endpoint`; its backend is REBUILT
         offline from that profile and snapshot and must reproduce `params_digest` and `context_digest`;
       * `open_weights` is stated; an open-weights entry's pinned endpoint quantization must equal
-        `precision.open_weights` (R2);
+        `precision.open_weights` (R2), unless a `precision.exceptions` row names exactly that entry's slug and pinned
+        endpoint and the snapshot quantization equals the row's (R2's named exceptions; a row needs a reason, a
+        non-"pending" approver and an ISO date, and a row that admits no entry fails);
       * every standard parameter is either SENT with exactly the standard value, or recorded in `provider_fixed`
         for (model, endpoint) with a value EQUAL to the standard's, a source and an ISO date (R1, R11), or covered
         by a policy exception that the manifest's operator-approved `allowed_exceptions` policy allows for the
@@ -814,7 +873,9 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
 
     conditions, ga_decided = _check_standard(manifest, fail)
     ctx = {"conditions": conditions, "ga_decided": ga_decided, "want_q": _check_precision(manifest, fail),
-           "snapshots_dir": pathlib.Path(snapshots_dir), "seen": set(), "used_fixed": set(), "provider_names": set()}
+           "snapshots_dir": pathlib.Path(snapshots_dir), "seen": set(), "used_fixed": set(), "provider_names": set(),
+           "used_precision": set()}
+    ctx["precision_exc"] = _index_precision_exceptions(manifest, ctx["want_q"], fail)
     ctx["fixed_idx"] = _index_fixed(manifest, conditions, fail)
     ctx["policy"] = _check_policy(manifest, fail)
     if not _policy_pinned(manifest, approved_policy_sha256, allow_unpinned_policy, fail):
@@ -832,6 +893,9 @@ def check_manifest(manifest, snapshots_dir=SNAPSHOT_DIR, *, approved_policy_sha2
         for j, _sc, _f in rows:
             if j not in ctx["used_fixed"]:
                 fail(f"provider_fixed {key} (provider_fixed[{j}]): matches no model entry in its conditions")
+    for (slug, endpoint), (j, _q) in sorted(ctx["precision_exc"].items(), key=lambda kv: kv[1][0]):
+        if j not in ctx["used_precision"]:
+            fail(f"precision.exceptions[{j}] ({slug} @ {endpoint}): admits no open-weights entry")
     _check_fixed_sources(manifest, ctx["snapshots_dir"], fail)
     _check_reasoning_reporting(manifest, ctx["provider_names"], fail, pathlib.Path(evidence_root))
     return {"ok": not failures, "failures": failures, "entries": len(models)}
