@@ -24,14 +24,22 @@ goose, Codex under the launcher) follow in 1.1.0.
   candidate and takes backports only (`docs/release-policy.md`).
 - `pyproject.toml`: Development Status 5 (Production/Stable).
 - `toolchain.lock` is release-locked (`.tag=` lines): at rc.1 it pins agentteams `v1.0.0-rc.14` (`c22aca0e`) and
-  researchteam `v1.0.0-rc.3` (`3358b6c2`) (#147); the `proofs` extra moves to mathAgents `v1.0.0-rc.1` in its own PR
-  before the cut. Each pin is the peeled commit of a tag verified against the release key.
+  researchteam `v1.0.0-rc.3` (`3358b6c2`) (#147), and the `proofs` extra pins mathAgents `v1.0.0-rc.1` (`e370a037`)
+  (#153). Each pin is the peeled commit of a tag verified against the release key.
 
 ### Known issues
 - Goose-augmented runs with `confine="auto"` (`augment/backends/goose_adapter.py`) use `serve/deploy/confine-run.sh`,
   agentteams' launcher of 2026-09-01 (75ec59be), which has not been re-run against the current escape tests and lacks
   the later protections (default-deny guest environment, signing-key mask, control-plane protection). Do not rely on
   it for adversarial confinement before 1.1.0, which replaces it.
+- Codex is frozen for 1.0 (D63, D67): `.codex/` and `AGENTS.md` stay as committed, and the mathAgents sync renders
+  Claude and Goose only. They become orchestrator-only with agentteams' 1.0.x Codex `write_policy` interop backport.
+- mathAgents `v1.0.0-rc.1`'s sync carries its own M6 pilot notes into @statement-formalizer, @proof-strategist and
+  @tactic-planner (write artifacts with `agentteams_runner` `write_file`; @statement-formalizer also `run_command`).
+  baseAgent grants none of those tools, so nothing writes and the orchestrator stays the only writer (D39, D68).
+  mathAgents rc.2 makes the notes conditional; baseAgent moves to it, or to 1.0.0, when it ships.
+- The Goose recipes name `scripts/goose-readfs-mcp.py`, but the pinned server is at `.agentteams/bin/goose-readfs-mcp.py`.
+  Goose stays switched off until the path is fixed and a deny test passes (@security).
 - Experiment 1's final runs stay pinned to v0.2.1: the T5-1 gate binds that wheel's SHA-256, so a 1.0.0 wheel is
   refused for paid runs by design.
 
