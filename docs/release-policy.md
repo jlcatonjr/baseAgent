@@ -51,8 +51,13 @@ silent, the shared policy governs. Decisions: D51-D53, D63
   mathAgents' signed `v1.0.0-rc.1`; full suite and conformance; cut `release/1.0` at `1.0.0rc1`; Jim signs
   `v1.0.0-rc.1`. Soak: operator-dispatched, after researchteam blocker 1 is synced; backports only.
 - baseAgent's go/no-go conditions (unchanged by draft 8, which drops Experiment 1 as a v1.0.0 gate; Experiment 1 runs
-  on its v0.2.1 pin under its approved test plan): Kevin's #123 merged; the full suite, conformance (all ports) and the pre-tag diff
-  (`git diff v0.2.1 -- baseagent augment serve` shows only the version string) pass at rc.1.
+  on its v0.2.x pin under its approved test plan): Kevin's #123 merged; the full suite, conformance (all ports) and the
+  pre-tag diff pass at rc.1.
+- The pre-tag diff (operator ruling, 2026-10-18): `git diff <latest v0.2.x tag> -- baseagent augment serve` shows only
+  the version string, measured against the newest `v0.2.x` tag (`v0.2.1` today; `v0.2.2` once the Gemma 4 patch is
+  tagged on `release/0.2`). That tag must be merged forward into `main` before the cut, so 1.0.0 ships exactly the code
+  the simulations run. The same diff gates `v1.0.0` at Phase T. A diff against `origin/main` is an extra check, not
+  the gate.
 - Consumers may start on the RCs (draft 8, operator ruling 2026-10-17): work that needs the 1.0 agent tooling before
   the cut pins the signed RCs (peeled SHAs, verified as above) and re-pins to `v1.0.0` at Phase T. baseAgent's
   simulations are not such work: their code identity is the pinned baseAgent v0.2.x wheel, and the agentteams and
