@@ -189,7 +189,8 @@ _RID = itertools.count()
 # and each name to the configuration's text.
 PRICING_CHECK = REPO / "experiments" / "harness" / "production_pricing_check.py"
 PRICING_ROSTER = ("gpt-4o-mini", "gemma-3-27b-it", "llama-3.3-70b-instruct", "gemini-2.5-flash-lite",
-                  "gpt-4.1-mini")   # harness-a12-v5: qwen3-30b-a3b-instruct-2507 left the roster (excluded, 6 Oct 2026)
+                  "gpt-4.1-mini",   # harness-a12-v5: qwen3-30b-a3b-instruct-2507 left the roster (excluded, 6 Oct 2026)
+                  "gemma-4-31b-it")  # baseAgent 0.2.2: Kevin's roster decision of 13 Oct 2026 (configuration v16, on main)
 PRICING_SCHEMA = "baseagent.manifest-preflight-pricing/v1"
 PRICING_TIMEOUT_S = 300
 

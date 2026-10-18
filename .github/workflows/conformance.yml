@@ -4,10 +4,12 @@ name: Conformance (v15 market in every port)
 # Python reference, the C, C++, Rust, Julia and Endo.js ports and the Rust build as a WASI module — is checked against
 # Experiment 1's control record by experiments/harness/cda_v15_port_conformance.py (conformance/PROTOCOL.md):
 #   pull requests: a fast subset (1 run per cell + the 132 saved streams + the generator vectors) in every port;
-#   nightly:       the full record (44,000 control runs + 132 saved streams) in every port.
+#   nightly:       the full record (44,000 control runs + 132 saved streams) in every port;
+#   release/1.0:   pull requests get the fast subset, and every push (each 1.0 release candidate's head) the full record
+#                  (shared release policy draft 8, s6: conformance must pass on release/1.0; the nightly runs on main only).
 #
-# Security (@security conditions for T4-8): read-only token, no secrets, pull_request and schedule triggers only;
-# actions pinned to commit SHAs (each release at least 14 days old when pinned); toolchains at fixed versions, each at
+# Security (@security conditions for T4-8): read-only token, no secrets, pull_request, schedule and push-to-release/1.0
+# triggers only; actions pinned to commit SHAs (each release at least 14 days old when pinned); toolchains at fixed versions, each at
 # least 14 days old: Rust 1.98.0 via the runner's rustup (manifest-hash checked), Julia 1.12.7 (2026-08-15) and wasmtime
 # 36.0.16 (2026-09-24) from their releases with sha256 checks, Node 24.21.0 LTS (2026-09-07); no `curl | sh`; no caches;
 # ports build offline (no crates, no packages). Inputs are control arms only
@@ -15,7 +17,7 @@ name: Conformance (v15 market in every port)
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "release/1.0"]
     paths:
       - "ports/**"
       - "conformance/**"
@@ -23,6 +25,8 @@ on:
       - "baseagent/markets/**"
       - "experiments/harness/cda_v15_*"
       - ".github/workflows/conformance.yml"
+  push:
+    branches: ["release/1.0"]   # full record on each release candidate's head
   schedule:
     - cron: "17 5 * * *"   # nightly, full record
 
@@ -79,6 +83,6 @@ jobs:
       - name: Fast subset (pull requests)
         if: github.event_name == 'pull_request'
         run: python experiments/harness/cda_v15_port_conformance.py --port ${{ matrix.port }} --build --rng --per-cell 1 --shards 2
-      - name: Full record (nightly)
-        if: github.event_name == 'schedule'
+      - name: Full record (nightly; pushes to release/1.0)
+        if: github.event_name == 'schedule' || github.event_name == 'push'
         run: python experiments/harness/cda_v15_port_conformance.py --port ${{ matrix.port }} --build --rng --shards 4

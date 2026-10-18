@@ -9,13 +9,15 @@ private and is never published.
 ## [1.0.0rc1] - first release candidate of 1.0.0 (tagged `v1.0.0-rc.1` on `release/1.0`; the section becomes `[1.0.0]`, dated, when `v1.0.0` is cut)
 
 The coordinated 1.0 (D51, Jim, 2026-10-16; `docs/release-policy.md`): baseAgent is released with agentteams,
-researchteam and mathAgents, last in the joint cut. The package code (`baseagent/`, `augment/`, `serve/`) is v0.2.1's,
-unchanged apart from the version string, with a semantic-versioning promise for the public surface in `STABILITY.md`.
+researchteam and mathAgents, last in the joint cut. The package code (`baseagent/`, `augment/`, `serve/`) is `v0.2.2`'s,
+unchanged apart from the version string (operator ruling 2026-10-18: the pre-tag diff is measured against the newest
+`v0.2.x` tag), with a semantic-versioning promise for the public surface in `STABILITY.md`.
 The agent infrastructure is synced to agentteams 1.0 for Copilot, Claude and Goose (Codex and AGENTS.md stay frozen
 for 1.0, D63, and become orchestrator-only, D52, with agentteams' 1.0.x Codex interop backport) and the `proofs`
 extra is pinned to mathAgents 1.0: during the soak to their signed release candidates, at the cut to their signed
 `v1.0.0` tags, each as the peeled commit of a verified tag. Tags are SSH-signed by Jim (D53). Kevin's sign-off on the
-Experiment 1 hand-back package (#123) is a gate; Experiment 1's final runs stay pinned to v0.2.1 (`release/0.2`). The
+Experiment 1 hand-back package (#123) is a gate; Experiment 1's final runs stay pinned to a v0.2.x wheel (`release/0.2`;
+v0.2.1, which amendment T5-1 moves to v0.2.2). The
 confinement integrations from agentteams (the current launcher for Goose-augmented agents, the runner, readfs for
 goose, Codex under the launcher) follow in 1.1.0.
 
@@ -40,14 +42,48 @@ goose, Codex under the launcher) follow in 1.1.0.
   mathAgents rc.2 makes the notes conditional; baseAgent moves to it, or to 1.0.0, when it ships.
 - The Goose recipes name `scripts/goose-readfs-mcp.py`, but the pinned server is at `.agentteams/bin/goose-readfs-mcp.py`.
   Goose stays switched off until the path is fixed and a deny test passes (@security).
-- Experiment 1's final runs stay pinned to v0.2.1: the T5-1 gate binds that wheel's SHA-256, so a 1.0.0 wheel is
-  refused for paid runs by design.
+- Experiment 1's final runs stay pinned to a v0.2.x wheel (v0.2.1; amendment T5-1 moves it to v0.2.2): the T5-1 gate
+  binds that wheel's SHA-256, so a 1.0.0 wheel is refused for paid runs by design.
 
 ### Fixed (documentation)
 - `docs/residuals-register.md` R2: the macOS launcher's reference build passed the deny test on 2026-09-01
   (`docs/runbooks/confine-run-macos.md`); the committed copy is older and is replaced in the next release.
 - `wasm/README.md` no longer lists the in-component SES deny-probe as open (PASS 2026-08-30,
   `serve/deploy/denyprobe/README.md`).
+
+## [0.2.2] - 2026-10-18
+
+Kevin's roster decision of 13 October 2026 for Experiment 1 (consolidated report, item 1): Gemma 4 31B at
+`crusoe/bf16` takes gemma's place, and llama's place is left empty. Experiment 1's pins move only through the T5-1
+amendment, never through a release, and paid runs stay refused until the T5-1 approval artifact exists.
+
+### Added
+
+- **`google/gemma-4-31b-it` pinned to OpenRouter's `crusoe/bf16` endpoint.** Its public endpoint listing is frozen as
+  `augment/backends/snapshots/google__gemma-4-31b-it.endpoints.json` (fetched 2026-10-18T03:16:44Z). The pinned
+  endpoint is bf16, status 0, at $0.14 / $0.40 per million input / output tokens, and it lists all eight standard
+  parameters. The uniformity manifest (`experiments/harness/llm_uniformity.json`) has core and t0 entries for it:
+  every standard parameter is sent, reasoning is sent off (`{"enabled": false}`, as for gemini-2.5-flash-lite), the
+  seed rule is `call-identity-v1-int31`, and the provider is pinned with fallbacks off. No `provider_fixed` row is
+  needed, so the policy pin is unchanged. The production recipe derives its price from the snapshot.
+- **R2's one named precision exception.** R2 stays as it was: open-weights models run at fp8. The checker now reads an
+  optional `precision.exceptions` list. A row names one model slug, one pinned endpoint and one quantization, with a
+  reason, an approver and a date. It admits only an open-weights entry with exactly that slug and endpoint whose
+  snapshot quantization is the row's. Any other entry fails R2 with the same message as before. A malformed,
+  duplicate, "pending" or unused row fails. The block sits beside R2 in `precision`, outside the policy pin. The
+  manifest has one row: `google/gemma-4-31b-it` at `crusoe/bf16`, bf16, "Kevin's roster decision of 13 Oct; sole
+  open-weights model". Its approver is Kevin Vallier (PI), who chose this option and asked to be recorded as the
+  approver (PR #150 comment of 18 October 2026; #123 comment 6245862523), with Jim Caton (operator, 18 October
+  2026). The manifest schema gains `precision.exceptions`.
+
+### Known risks
+
+- **Reasoning off is not yet verified at Crusoe.** Gemma 4 has a configurable thinking mode. No preflight has shown
+  that Crusoe honours `reasoning: {"enabled": false}` (0 reasoning tokens); DeepInfra did not honour it for
+  qwen3-14b. Crusoe has no `reasoning_reporting` row, so a missing reasoning-token count halts the run (fail-closed).
+  A capped preflight at core and t0 is needed before any paid run.
+- **Capacity.** Kevin's exploratory screen recorded 176 refused attempts at Crusoe over twelve hours at one call at a
+  time; the snapshot's one-day uptime was 97.6%.
 
 ## [0.2.1] - 2026-10-13
 
