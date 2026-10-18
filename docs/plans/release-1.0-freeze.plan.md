@@ -63,3 +63,9 @@ G. Revision 3 (Jim, 2026-10-16): D48 is superseded by D51. baseAgent joins the c
  release policy (docs/release-policy.md): Phase R pins agentteams v1.0.0-rc.10 (verified; peeled f0dcdc85) and
  mathAgents v1.0.0-rc.1; Phase T pins their v1.0.0. #210 orchestrator-only (D52); tags signed by Jim (D53). Draft #133
  is revised for 1.0.0rc1 then 1.0.0. Steps: tmp/by-week/2026-W42/v1.0.0-coordinated-phase-r.plan.md.
+
+H. Close-out notes (2026-10-16): Phase R pins the then-current signed agentteams RC; with the Codex fixes and
+ text-bound signed rows, that is rc.11 (rc.10 was the dry run). Jim's signed rows (#210, S-10 exemption D54, HALT row 9
+ retraction D57) are signed after rc.11, inside Phase R. Pre-rc.11 configuration merged in #136 (D55, D56, D58); the
+ Codex verify-key copy awaits Jim's own hash check (security log rows 296-299; revert #136 if it fails or is not done by
+ 2026-10-23). #133 is at 1.0.0rc1 (draft).

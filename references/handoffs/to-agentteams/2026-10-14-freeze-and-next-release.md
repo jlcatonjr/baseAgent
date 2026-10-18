@@ -31,3 +31,10 @@ So baseAgent 1.0.0 is now cut on the **current pins** (agentteams `b821b3d`, mat
 #123 merges. The agentteams 1.0 sync and the **mathAgents v1.0.0 pin move to baseAgent 1.1.0**, with the confinement
 integrations. mathAgents still freezes at v1.0.0 on agentteams 1.0 (D45). baseAgent pauses its agentteams autosync
 until that 1.1.0 sync (D49), which stops the Codex drift on the nine mathagents-rendered files in the meantime.
+
+## Update, 2026-10-16 (D51 supersedes D48)
+Jim confirmed in baseAgent's session that baseAgent joins the **coordinated v1.0.0** (shared release policy;
+baseAgent `docs/release-policy.md`): baseAgent 1.0.0 pins agentteams v1.0.0 and mathAgents v1.0.0 (soak: the current
+signed agentteams RC and mathAgents v1.0.0-rc.1) and is last in the joint cut. The previous update (D48, cut on the
+current pins) no longer applies. Codex and AGENTS.md are orchestrator-only (D52; Jim's Ed25519-signed row is pending, after rc.11; brief.json
+carries the write_policy fields, D55). Tags are signed by Jim (D53). Autosync stays paused until all four v1.0.0 tags exist.

@@ -7,7 +7,8 @@
 
 name = "conflict-resolution"
 description = "Makes ACCEPT/REJECT/REVISE decisions on conflicts flagged by the conflict auditor in ResearchTeam"
-sandbox_mode = "workspace-write"
+# Narrowed by hand on Codex (Jim, 2026-10-16, D62); the overwrite cannot narrow this file.
+sandbox_mode = "read-only"
 developer_instructions = '''
 <!-- AGENTTEAMS:BEGIN content v=1 -->
 

@@ -279,5 +279,9 @@
     "Use clear section headings appropriate to the deliverable (research reports: Introduction, Literature Review, Analysis, Conclusion, References; specifications: Capability Model, Privilege Schema, Confinement, Language-Port Mapping, Threat Model)"
   ],
   "conversion_pipeline": "pandoc --from markdown --to html -o output/{slug}.html",
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "write_policy": "orchestrator-only",
+  "write_policy_frameworks": [
+    "codex"
+  ]
 }

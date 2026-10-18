@@ -1,0 +1,12 @@
+{
+ "date": "2026-10-16",
+ "action_reviewed": "s10-exemption-release-key-signed-tags",
+ "verdict": "PASS",
+ "scope": "s10-exemption-release-key-signed-tags",
+ "author": "security",
+ "conditions": "first-party tags (agentteams, researchteam, mathAgents) annotated and SSH-signed with the agentteams release key SHA256:IPdnLwlFdHNhr7QGKVWU40BOKyYzv2u8qxP/qxnzTNM only, verified with git verify-tag against ~/.config/agentteams/allowed_signers, with repository config neutralised, by full fingerprint (not by a Good signature alone); allowed_signers is outside the repository but inside the home directory, so the fingerprint pin is the control; the OSV/GHSA search and dependency vetting still apply; third-party packages keep the 14-day cooldown",
+ "conditions_verified": "verified",
+ "evidence": "D54; shared policy draft 4 s3",
+ "effect_relaxes": "S-10 14-day cooldown",
+ "key_id": "jim-operator-2026-10"
+}

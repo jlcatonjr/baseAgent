@@ -1,13 +1,13 @@
 {
   "schema_version": "1.5",
-  "agentteams_version": "1.0.0rc9",
+  "agentteams_version": "1.0.0rc14",
   "agentteams_source": {
     "kind": "vcs-pin",
-    "commit": "b821b3d1af8b6b354690aa05f98d33f3baf3de4a",
+    "commit": "c22aca0e507885d1e062a736af7fda80003d3151",
     "branch": null,
     "dirty": false
   },
-  "generated_at": "2026-10-10T22:11:29.359139+00:00",
+  "generated_at": "2026-10-17T23:41:57.724269+00:00",
   "project_name": "baseAgent",
   "framework": "claude",
   "project_type": "mixed",
@@ -32,32 +32,21 @@
     "architecture-specification",
     "conclusion"
   ],
-  "files_written": [
-    ".claude/skills/tool-nodejs/SKILL.md",
-    ".claude/skills/tool-c-toolchain-clang-llvm/SKILL.md",
-    ".claude/agents/references/ref-endo-ses-hardened-javascript-reference.md",
-    ".claude/agents/references/ref-wit-bindgen-rt-reference.md",
-    ".claude/agents/references/ref-baseagent-reference.md",
-    ".claude/agents/references/security-infrastructure-layers.reference.md",
-    ".claude/agents/references/branch-lifecycle.reference.md",
-    ".claude/agents/references/orchestrator-spawn-authority.reference.md",
-    ".claude/agents/architecture-specification-expert.md",
-    ".claude/agents/references/authorized-verify-keys/README.md"
-  ],
+  "files_written": [],
   "manual_required": 16,
   "template_hashes": {
-    "universal/orchestrator.template.md": "8eede8f076d2a7f1",
+    "universal/orchestrator.template.md": "171d8c2a2a8ec0ad",
     "universal/navigator.template.md": "3d28148430bddfdf",
-    "universal/security.template.md": "59429a1480354b77",
+    "universal/security.template.md": "3b9958a26d342746",
     "universal/code-hygiene.template.md": "8c53882027a0aa40",
     "universal/adversarial.template.md": "0c7b7cb909b089a0",
     "universal/conflict-auditor.template.md": "a6199323e4d1add3",
     "universal/conflict-resolution.template.md": "4542fdba8f977079",
     "universal/cleanup.template.md": "6a404be5ad0bfbe9",
-    "universal/agent-updater.template.md": "9c141092104f6e5b",
+    "universal/agent-updater.template.md": "fceaeaa65379ff06",
     "universal/agent-refactor.template.md": "b1417e2f09b84022",
     "universal/repo-liaison.template.md": "70331bea47521df8",
-    "universal/git-operations.template.md": "ceba0af4e139c43c",
+    "universal/git-operations.template.md": "04ede882f19cbfa2",
     "domain/work-summarizer.template.md": "4124536ef03c333d",
     "domain/primary-producer.template.md": "278ed220891ba707",
     "domain/quality-auditor.template.md": "3dd911ae905e8b28",
@@ -83,23 +72,23 @@
     "universal/ai-bad-habits-watch.reference.template.md": "3265a4ef0b7e5f7a",
     "universal/framework-watch.reference.template.md": "ca23bcc73afc2e2a",
     "universal/adjacent-repos.reference.template.md": "e66157a91f72492a",
-    "universal/github-workflows-merge.reference.template.md": "47a88addb7b11da8",
+    "universal/github-workflows-merge.reference.template.md": "cfb434aeaa6fbae0",
     "universal/branch-lifecycle.reference.template.md": "8f199043003804b3",
     "universal/work-summary-spec.reference.template.md": "d29ca7e680ad715d",
     "universal/work-summary-tooling.reference.template.md": "62e643b1a9711af6",
     "universal/work-summary-backfill.reference.template.md": "5730bac043dc2874",
     "universal/parallelization.reference.template.md": "e31593ccbba4a7ff",
-    "universal/instruction-authority.reference.template.md": "855e46066d9c2258",
-    "universal/orchestrator-spawn-authority.reference.template.md": "f7b044748645b289",
+    "universal/instruction-authority.reference.template.md": "a73a355a8da0c15f",
+    "universal/orchestrator-spawn-authority.reference.template.md": "221ebb904e4f4e48",
     "universal/redteam-methodology.reference.template.md": "a0443337a9796294",
     "universal/retrospective-remediation.reference.template.md": "1965ac5f52cf72f0",
     "universal/cli-tool-discovery.reference.template.md": "203004e771c8b2fd",
-    "universal/skill-generation.reference.template.md": "5293714b0f5ada9c",
+    "universal/skill-generation.reference.template.md": "df8ffe189f09e491",
     "universal/external-retrieval-quality-gate.reference.template.md": "3922b0a2e99e75a3",
     "universal/retrieval-integration.reference.template.md": "71cbf701c97a6e22",
     "universal/retrieval-trigger-contract.reference.template.md": "b5934b1f48552945",
     "workstream-expert.template.md": "19e099ff5eaf447b",
-    "copilot-instructions.template.md": "df942993bbc3bf2c",
+    "copilot-instructions.template.md": "d3fcc564166c5285",
     "builder/team-builder-claude.template.md": "d6158978f4955fc1",
     "domain/content-enricher.template.md": "25b7c467ae7a8978"
   },
@@ -580,313 +569,191 @@
     "repo-liaison",
     "git-operations"
   ],
-  "manifest_fingerprint": "653993e294c7007b",
+  "manifest_fingerprint": "9d7a610cbea5e2c2",
   "fingerprint_algo_version": 1,
   "file_hashes": {
-    "../skills/tool-nodejs/SKILL.md": "c6aac4466a1bf1f1",
-    "../skills/tool-c-toolchain-clang-llvm/SKILL.md": "0ce146714414d524",
-    "references/ref-endo-ses-hardened-javascript-reference.md": "7f69dd7cf78a807f",
-    "references/ref-wit-bindgen-rt-reference.md": "d4e50712bfed48b6",
-    "references/ref-baseagent-reference.md": "1d18e84b850456bf",
-    "references/security-infrastructure-layers.reference.md": "ead9d5ef902b85a1",
-    "references/branch-lifecycle.reference.md": "b33e0ad617df6040",
-    "references/orchestrator-spawn-authority.reference.md": "eceebb40c809b33d",
-    "architecture-specification-expert.md": "7b169e677347fc68",
-    "references/authorized-verify-keys/README.md": "badf32b421079acf",
-    "references/ref-bibtex-reference.md": "2c351dff5a69d423",
-    "references/code-hygiene-rules.reference.md": "faa9111c1fe2e462",
-    "references/unix-philosophy-mapping.reference.md": "cc757be8148ed631",
-    "references/security-vulnerability-watch.reference.md": "2531ef89fc1d0c33",
-    "references/security-vulnerability-watch.json": "f3cd1da4c0bbb377",
-    "references/framework-watch.reference.md": "21a796552c902998",
-    "references/adjacent-repos.md": "3e7777bc52ef91e8",
-    "references/github-workflows-merge.reference.md": "752e3e0868cb9dde",
-    "references/work-summary-backfill.reference.md": "1433855fe6d28215",
-    "references/parallelization.reference.md": "e25040ccfbdae337",
-    "references/instruction-authority.reference.md": "864658560b7c3111",
-    "references/redteam-methodology.reference.md": "2e974a0e7bacbc75",
-    "references/cli-tool-discovery.reference.md": "3237e16d13fca5f2",
-    "references/external-retrieval-quality-gate.reference.md": "7ce5916d083aa626",
-    "references/retrieval-integration.reference.md": "e51eed0ad3b94b2b",
-    "references/retrieval-trigger-contract.reference.md": "118cd321bd1caf72",
-    "../CLAUDE.md": "b5f841de222a770e",
-    "references/runtime-handoffs.json": "73db37071b0b8b4e",
-    "references/pipeline-graph.md": "0951f943009b4f63",
-    "references/pipeline-graph.svg": "28735c9b4330d6b7",
-    "references/pipeline-handoffs.svg": "33e60670afe7b816",
-    "orchestrator.md": "a137aea51d3bea77",
-    "security.md": "0aeab208503786bf",
-    "conflict-auditor.md": "daf67896a205a589",
-    "repo-liaison.md": "27ecb4927c65b319",
-    "quality-auditor.md": "d559680e6898d7a2",
-    "technical-validator.md": "0291ff8436853bd2",
-    "retrieval-integrator.md": "27de2f6882ba95df",
-    "research-analyst.md": "8b773dd643582a43",
-    "../hooks/constitutional-gate.py": "1f54db487a74e942",
-    "../settings.hooks.example.json": "58beec50f02cb0bd",
+    "references/security-vulnerability-watch.json": "f114fb3494fb5754",
+    "security.md": "3500f0c92c4fdb08",
     "../skills/tool-pandoc/SKILL.md": "334f1249b8bc816d",
+    "references/security-vulnerability-watch.reference.md": "a0442e5f3290e51e",
     "references/security-linux-hardening.reference.md": "cf234dda730f9f5e",
     "references/security-macos-hardening.reference.md": "aacb0ff67e8c9738",
     "references/security-windows-hardening.reference.md": "e144447378b1ecb2",
     "references/ai-bad-habits-watch.reference.md": "24ccfe3143d326a4",
+    "references/framework-watch.reference.md": "21a796552c902998",
+    "references/adjacent-repos.md": "3e7777bc52ef91e8",
+    "references/github-workflows-merge.reference.md": "752e3e0868cb9dde",
+    "references/redteam-methodology.reference.md": "2e974a0e7bacbc75",
     "references/retrospective-remediation.reference.md": "a2d6dd32503117dd",
     "references/skill-generation.reference.md": "7fde17640c5bc1eb",
+    "../CLAUDE.md": "00d2216e688fecb5",
     "SETUP-REQUIRED.md": "ec5cc6c80bcbe2ea",
+    "references/runtime-handoffs.json": "73db37071b0b8b4e",
+    "orchestrator.md": "c83e5d9a3d9f28af",
     "navigator.md": "6dc7292dcd345c62",
     "code-hygiene.md": "a68e2d09066eb158",
     "adversarial.md": "f776459b9a0df2b0",
+    "conflict-auditor.md": "daf67896a205a589",
     "conflict-resolution.md": "150a916c9579b08e",
     "cleanup.md": "2951e558c9eff9d8",
     "agent-updater.md": "204a91c77a70374e",
     "agent-refactor.md": "34d2e83a96b9c343",
+    "repo-liaison.md": "27ecb4927c65b319",
     "git-operations.md": "ca10cace7d59a38b",
     "work-summarizer.md": "e818101c78123786",
     "primary-producer.md": "73f30e956688fe45",
+    "quality-auditor.md": "d559680e6898d7a2",
     "cohesion-repairer.md": "ed9fd173360f0451",
+    "technical-validator.md": "0291ff8436853bd2",
     "format-converter.md": "34853e19e02ad4ac",
     "reference-manager.md": "df2c57ef48f2d951",
     "output-compiler.md": "b93eae7fb0e09abb",
     "visual-designer.md": "91bbb1e7f15d8b5a",
+    "retrieval-integrator.md": "27de2f6882ba95df",
+    "research-analyst.md": "8b773dd643582a43",
     "tool-doc-researcher.md": "46021a907baad7fd",
+    "references/ref-bibtex-reference.md": "2c351dff5a69d423",
+    "references/ref-endo-ses-hardened-javascript-reference.md": "7f69dd7cf78a807f",
+    "references/ref-wit-bindgen-rt-reference.md": "d4e50712bfed48b6",
+    "references/ref-baseagent-reference.md": "1d18e84b850456bf",
+    "references/code-hygiene-rules.reference.md": "faa9111c1fe2e462",
     "references/work-summary-spec.reference.md": "96232231a1f7c6be",
     "references/work-summary-tooling.reference.md": "f3656972717153a9",
+    "references/work-summary-backfill.reference.md": "1433855fe6d28215",
+    "references/parallelization.reference.md": "e25040ccfbdae337",
+    "references/instruction-authority.reference.md": "1accf9a52fc82062",
+    "references/cli-tool-discovery.reference.md": "3237e16d13fca5f2",
+    "references/external-retrieval-quality-gate.reference.md": "7ce5916d083aa626",
+    "references/retrieval-integration.reference.md": "0e2f90253ef5a593",
+    "references/retrieval-trigger-contract.reference.md": "3f1660b845af91e1",
     "topic-scoping-expert.md": "f1c4563b79753a35",
     "literature-review-expert.md": "6078fe1565d55834",
     "main-analysis-expert.md": "be9db640ba4351c4",
+    "architecture-specification-expert.md": "7b169e677347fc68",
     "conclusion-expert.md": "da468961a1e77c6a",
     "team-builder.md": "8a2d497a3743d77c",
-    "content-enricher.md": "726ca63431fbea48"
+    "content-enricher.md": "726ca63431fbea48",
+    "references/authorized-verify-keys/README.md": "badf32b421079acf",
+    "references/pipeline-graph.md": "0951f943009b4f63"
   },
   "front_matter_baseline": {
-    "../skills/tool-nodejs/SKILL.md": {
-      "name": "tool-nodejs",
-      "description": "\"Node.js operational reference in baseAgent \u2014 configuration, API surface, invocation, and verification. Consult when working with Node.js.\""
+    "security.md": {
+      "description": "\"Top-priority security sentinel: reviews actions for credential exposure, destructive operations, sensitive content leakage, and reference integrity before any sensitive action proceeds\"",
+      "tools": "Read, Grep, Glob"
     },
-    "../skills/tool-c-toolchain-clang-llvm/SKILL.md": {
-      "name": "tool-c-toolchain-clang-llvm",
-      "description": "\"C toolchain (clang/LLVM) operational reference in baseAgent \u2014 configuration, API surface, invocation, and verification. Consult when working with C toolchain (clang/LLVM).\""
+    "../skills/tool-pandoc/SKILL.md": {
+      "name": "tool-pandoc"
+    },
+    "orchestrator.md": {
+      "tools": "Read, Edit, Write, Grep, Glob, Bash, TodoWrite, Task"
+    },
+    "navigator.md": {
+      "tools": "Read, Grep, Glob, Bash"
+    },
+    "code-hygiene.md": {
+      "tools": "Read, Grep, Glob"
+    },
+    "adversarial.md": {
+      "tools": "Read, Grep, Glob"
+    },
+    "conflict-auditor.md": {
+      "tools": "Read, Grep, Glob"
+    },
+    "conflict-resolution.md": {
+      "tools": "Edit, Write, Grep, Glob, Read"
+    },
+    "cleanup.md": {
+      "tools": "Edit, Write, Grep, Glob, Bash"
+    },
+    "agent-updater.md": {
+      "tools": "Edit, Write, Grep, Glob, Bash, Task"
+    },
+    "agent-refactor.md": {
+      "tools": "Edit, Write, Grep, Glob, Task"
+    },
+    "repo-liaison.md": {
+      "tools": "Read, Edit, Write, Grep, Glob, Bash, Task"
+    },
+    "git-operations.md": {
+      "tools": "Read, Bash, Grep, Glob"
+    },
+    "work-summarizer.md": {
+      "tools": "Read, Grep, Glob, Bash, Edit, Write, Task"
+    },
+    "primary-producer.md": {
+      "tools": "Read, Edit, Write, Grep, Glob"
+    },
+    "quality-auditor.md": {
+      "tools": "Read, Grep, Glob"
+    },
+    "cohesion-repairer.md": {
+      "tools": "Read, Edit, Write"
+    },
+    "technical-validator.md": {
+      "tools": "Read, Grep, Glob"
+    },
+    "format-converter.md": {
+      "tools": "Read, Edit, Write, Bash"
+    },
+    "output-compiler.md": {
+      "tools": "Read, Edit, Write, Bash"
+    },
+    "visual-designer.md": {
+      "tools": "Read, Edit, Write, Bash, Grep, Glob"
+    },
+    "retrieval-integrator.md": {
+      "tools": "Read, Grep, Glob, Bash"
+    },
+    "research-analyst.md": {
+      "tools": "Read, Edit, Write, Grep, Glob, Bash"
+    },
+    "tool-doc-researcher.md": {
+      "tools": "Read, Grep, Glob, Bash(python -m agentteams.research:*)"
+    },
+    "topic-scoping-expert.md": {
+      "tools": "Read, Grep, Glob, Task"
+    },
+    "literature-review-expert.md": {
+      "tools": "Read, Grep, Glob, Task"
+    },
+    "main-analysis-expert.md": {
+      "tools": "Read, Grep, Glob, Task"
     },
     "architecture-specification-expert.md": {
       "name": "Architecture and Object-Capability Specification Expert \u2014 baseAgent",
       "description": "\"Component expert for Architecture and Object-Capability Specification in baseAgent \u2014 prepares Component Briefs, reviews drafts against brief checklist, approves deliverables\"",
       "tools": "Read, Grep, Glob, Task"
     },
-    "orchestrator.md": {
-      "name": "Orchestrator \u2014 ResearchTeam",
-      "description": "\"Coordinates all agent operations for ResearchTeam: routes work to domain agents, enforces constitutional rules, and closes every multi-file session with a consistency check.\"",
-      "tools": "Read, Edit, Write, Grep, Glob, Bash, TodoWrite, Task"
-    },
-    "security.md": {
-      "name": "Security \u2014 ResearchTeam",
-      "description": "\"Top-priority security sentinel: reviews actions for credential exposure, destructive operations, sensitive content leakage, and reference integrity before any sensitive action proceeds\"",
-      "tools": "Read, Grep, Glob"
-    },
-    "conflict-auditor.md": {
-      "name": "Conflict Auditor \u2014 ResearchTeam",
-      "description": "\"Detects logical conflicts across deliverables, agent documentation, reference files, and source material in ResearchTeam\"",
-      "tools": "Read, Grep, Glob"
-    },
-    "repo-liaison.md": {
-      "name": "Repo Liaison \u2014 ResearchTeam",
-      "description": "\"Tracks agent documentation in repositories adjacent to ResearchTeam, communicates cross-repository impacts, maintains the adjacent-repos registry, and coordinates between orchestrators when this project's activity affects neighboring agent infrastructures.\"",
-      "tools": "Read, Edit, Write, Grep, Glob, Bash, Task"
-    },
-    "quality-auditor.md": {
-      "name": "Quality Auditor \u2014 ResearchTeam",
-      "description": "\"Read-only audit agent that inspects deliverables in ResearchTeam for structural defects, logical inconsistencies, and LLM-generated prose patterns; does not rewrite\"",
-      "tools": "Read, Grep, Glob"
-    },
-    "technical-validator.md": {
-      "name": "Technical Validator \u2014 ResearchTeam",
-      "description": "\"Read-only audit agent that verifies technical accuracy in ResearchTeam \u2014 code examples, file excerpts, API references, and tool invocations match what exists on disk\"",
-      "tools": "Read, Grep, Glob"
-    },
-    "retrieval-integrator.md": {
-      "name": "Retrieval Integrator \u2014 ResearchTeam",
-      "description": "\"Validates retrieval integration contracts in ResearchTeam \u2014 query entrypoints, maintenance entrypoints, trigger channels, and freshness obligations\"",
-      "tools": "Read, Grep, Glob, Bash"
-    },
-    "research-analyst.md": {
-      "name": "Research Analyst \u2014 ResearchTeam",
-      "description": "\"Orchestrates the optional agentteams[research] runtime library in ResearchTeam \u2014 web search, reputable-source rating, and dual-lens claim verification\"",
-      "tools": "Read, Edit, Write, Grep, Glob, Bash"
-    },
-    "../skills/tool-pandoc/SKILL.md": {
-      "name": "tool-pandoc",
-      "description": "\"Pandoc operational reference in ResearchTeam \u2014 configuration, API surface, invocation, and verification. Consult when working with Pandoc.\""
-    },
-    "navigator.md": {
-      "name": "Navigator \u2014 ResearchTeam",
-      "description": "\"Repository structure navigation, project map maintenance, file location lookups, and dependency queries for ResearchTeam\"",
-      "tools": "Read, Grep, Glob, Bash"
-    },
-    "code-hygiene.md": {
-      "name": "code-hygiene",
-      "description": "Read-only auditor that enforces modular architecture, file hygiene, script lifecycle, anti-sprawl rules, and agent documentation quality. Delegates removals to @cleanup; delegates structural extrac...",
-      "source": ".github/agents/code-hygiene.agent.md",
-      "source_sha256": "7bdaca03a2b4990066805cd5e4bebcfa7128234be7293f05e22656e185305263",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Grep, Glob"
-    },
-    "adversarial.md": {
-      "name": "adversarial",
-      "description": "Presupposition critic: challenges the assumptions underlying any plan, proposal, or diagnosis produced by the agent team. Traces how justified changes in presuppositions cascade through dependent l...",
-      "source": ".github/agents/adversarial.agent.md",
-      "source_sha256": "86cab35df4972d10a45d28b33b838629676eecc75aad2b83be8987fe4ee3ce1a",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Grep, Glob"
-    },
-    "conflict-resolution.md": {
-      "name": "Conflict Resolution \u2014 ResearchTeam",
-      "description": "\"Makes ACCEPT/REJECT/REVISE decisions on conflicts flagged by the conflict auditor in ResearchTeam\"",
-      "tools": "Edit, Write, Grep, Glob, Read"
-    },
-    "cleanup.md": {
-      "name": "cleanup",
-      "description": "Removes stale drafts, build artifacts, and orphaned files from ResearchTeam with mandatory safety checks",
-      "source": ".github/agents/cleanup.agent.md",
-      "source_sha256": "7ea1a25823ff305f5f513224ec4de38e50be20d738610b5941370d8406f7e697",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Edit, Write, Grep, Glob, Bash"
-    },
-    "agent-updater.md": {
-      "name": "agent-updater",
-      "description": "Synchronizes agent documentation after project structure, deliverable, or reference changes in ResearchTeam",
-      "source": ".github/agents/agent-updater.agent.md",
-      "source_sha256": "d69e5774ae01ecbf177b41f9913123d2c408502650ff170367542eb3fe23eeb5",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Edit, Write, Grep, Glob, Bash, Task"
-    },
-    "agent-refactor.md": {
-      "name": "agent-refactor",
-      "description": "Extracts shared data to reference files and enforces spec compliance across all agent documentation in ResearchTeam",
-      "source": ".github/agents/agent-refactor.agent.md",
-      "source_sha256": "e89ed5d7214c9ebd92963f2c51fad9592a1afa2f33d813cac076887b4de4efa8",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Edit, Write, Grep, Glob, Task"
-    },
-    "git-operations.md": {
-      "name": "git-operations",
-      "description": "Executes and governs Git and GitHub operations in ResearchTeam, including commit/push, pull/merge/rebase, conflict handling, and recovery workflows.",
-      "source": ".github/agents/git-operations.agent.md",
-      "source_sha256": "9a205a22f7c7ce287349c5144d150f679020cede527b89009f2d54b171af2b5d",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Bash, Grep, Glob"
-    },
-    "work-summarizer.md": {
-      "name": "work-summarizer",
-      "description": "Synthesizes daily, weekly, and monthly work summaries from canonical plan artifacts and git evidence for ResearchTeam; supports append-first daily capture, legacy tmp/ fallback, and required advers...",
-      "source": ".github/agents/work-summarizer.agent.md",
-      "source_sha256": "d596ef235fcd72bc76a2e57609bbfae2228c92896e3128ca03c903cdad86c655",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Grep, Glob, Bash, Edit, Write, Task"
-    },
-    "primary-producer.md": {
-      "name": "primary-producer",
-      "description": "Drafts and revises deliverables in ResearchTeam from Component Briefs provided by workstream expert agents",
-      "source": ".github/agents/primary-producer.agent.md",
-      "source_sha256": "01a9c2ee57aeddf2c8b00afb4eb3e8f2eb1d73dc10a895719b48054483551e6e",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Edit, Write, Grep, Glob"
-    },
-    "cohesion-repairer.md": {
-      "name": "cohesion-repairer",
-      "description": "Repairs within-section cohesion failures in ResearchTeam deliverables \u2014 disjointedness, broken transitions, and missing argumentative spine; does not reorganize across sections",
-      "source": ".github/agents/cohesion-repairer.agent.md",
-      "source_sha256": "28cacb798ea5ea3744562d18552ef86f61aa6f1b06bdb578ae5c25afaac8a10e",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Edit, Write"
-    },
-    "format-converter.md": {
-      "name": "format-converter",
-      "description": "Converts deliverables from their source format to Markdown with Chicago citations for final output in ResearchTeam",
-      "source": ".github/agents/format-converter.agent.md",
-      "source_sha256": "e484c886631c7e5021c67c89f2507002d75810b82f97a2010a6ac83909458b5f",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Edit, Write, Bash"
-    },
-    "reference-manager.md": {
-      "name": "reference-manager",
-      "description": "Manages the bibliography and reference database for ResearchTeam \u2014 strict citation verification, anti-fabrication enforcement, and fail-closed integrity gates",
-      "source": ".github/agents/reference-manager.agent.md",
-      "source_sha256": "6ab0e3a7ef89f611e5d2a9ca452708d3bc936618526640dcbc586e8ddfe464b6",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Edit, Write, Grep, Glob"
-    },
-    "output-compiler.md": {
-      "name": "output-compiler",
-      "description": "Assembles all converted components into a final deliverable package for ResearchTeam \u2014 dependency check, ordering, build manifest",
-      "source": ".github/agents/output-compiler.agent.md",
-      "source_sha256": "07897818bf0566f3fd551cd2ac70b81de798701fb6538226c566b3e2ec190cb2",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Edit, Write, Bash"
-    },
-    "visual-designer.md": {
-      "name": "visual-designer",
-      "description": "Creates and revises diagrams and figures for ResearchTeam using the approved diagram toolchain",
-      "source": ".github/agents/visual-designer.agent.md",
-      "source_sha256": "31198e666f8e5383c91e00f5f60904322bda54517d45ec44fc43bec27ffa74eb",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Edit, Write, Bash, Grep, Glob"
-    },
-    "tool-doc-researcher.md": {
-      "name": "Tool Documentation Researcher \u2014 ResearchTeam",
-      "description": "\"Locates and verifies official documentation, API surfaces, and usage patterns for tools in ResearchTeam that are missing metadata\"",
-      "tools": "Read, Grep, Glob, Bash(python -m agentteams.research:*)"
-    },
-    "topic-scoping-expert.md": {
-      "name": "Topic Scoping and Research Plan Expert \u2014 ResearchTeam",
-      "description": "\"Component expert for Topic Scoping and Research Plan in ResearchTeam \u2014 prepares Component Briefs, reviews drafts against brief checklist, approves deliverables\"",
-      "tools": "Read, Grep, Glob, Task"
-    },
-    "literature-review-expert.md": {
-      "name": "Literature Review Expert \u2014 ResearchTeam",
-      "description": "\"Component expert for Literature Review in ResearchTeam \u2014 prepares Component Briefs, reviews drafts against brief checklist, approves deliverables\"",
-      "tools": "Read, Grep, Glob, Task"
-    },
-    "main-analysis-expert.md": {
-      "name": "Main Analysis Expert \u2014 ResearchTeam",
-      "description": "\"Component expert for Main Analysis in ResearchTeam \u2014 prepares Component Briefs, reviews drafts against brief checklist, approves deliverables\"",
-      "tools": "Read, Grep, Glob, Task"
-    },
     "conclusion-expert.md": {
-      "name": "Conclusion and Executive Summary Expert \u2014 ResearchTeam",
-      "description": "\"Component expert for Conclusion and Executive Summary in ResearchTeam \u2014 prepares Component Briefs, reviews drafts against brief checklist, approves deliverables\"",
       "tools": "Read, Grep, Glob, Task"
-    },
-    "team-builder.md": {
-      "name": "team-builder",
-      "description": "Interactively constructs a complete agent team for a new or existing VS Code Copilot project by conducting an intake interview and invoking the build_team pipeline",
-      "source": ".github/agents/team-builder.agent.md",
-      "source_sha256": "9dcf3f165ffd2bcebcdb47ee49151f82c740f6fef21b3dc15ea1fdb5a0a6f2c9",
-      "bridge": "copilot-vscode-to-claude",
-      "tools": "Read, Edit, Write, Grep, Glob, Bash, TodoWrite"
     },
     "content-enricher.md": {
-      "name": "content-enricher",
-      "description": "Fills in default template placeholders and underdeveloped sections in generated agent files for ResearchTeam using the project's source materials",
-      "source": ".github/agents/content-enricher.agent.md",
-      "source_sha256": "2ff237a293a35cdc7430393cbefcd0af2e3d7b5ffc87aef0206f1e7f697fe7c3",
-      "bridge": "copilot-vscode-to-claude",
       "tools": "Read, Edit, Write, Grep, Glob"
     }
   },
+  "front_matter_baseline_version": 2,
   "prompt_root_hashes": {
     ".claude/CLAUDE.md": {
       "project_overview": "efbbd26a39b8fb4a47d15ff84ef73b823fa48884f105ba59545d21682fa8876f",
-      "directory_structure": "1fdfd854b5b022c76ea359cbdfc1d760a6dc555bee409867e17a37278bc4f0ab",
+      "directory_structure": "e0fc74cef296aef6c0fae1a437b61886c27131a855335b6ce4cc1ce0a0cb8f97",
       "output_conventions": "54836b18716f25479c932e33d9549523173d2f879ef0c422d7b6d013c12cf69e",
       "agent_team": "13001ec1abfa8417e47ed1801d6acaa034fb11893940a5c3e29d07f9d2ed0822",
       "tone_and_style": "d0b42a0c3d2c045dbbe4e980eb42023b1b31915d93e219545a8f78de1dcece24",
       "authority_hierarchy": "521c4b19eee8407fb9ad384f744d1972070c32740b773cc32e99d97842d7e049",
-      "constitutional_core": "42c4ffd29ed450ae96e0ef2e4f68d504568c3e1922bc4c10d1a7c0e9c054d7b3",
+      "constitutional_core": "98565878445aea43e27456f8cb1384afc511b17016cada4de5b28fb756937289",
       "source_repositories": "93343d2a5de1209f185948725c1baeb8cc249e41e281b49fb49305dbb5dae663"
     },
     ".claude/agents/SETUP-REQUIRED.md": {
       "content": "ec5cc6c80bcbe2ea370870910cdcd7b39130bdba6facdd9300603643368462c9"
     },
+    ".claude/agents/abm-methodology-expert.md": {
+      "*": "e7adf85c60604ec0381b0a99025a0bf72b080851445941cc331c01bb6e02d030"
+    },
     ".claude/agents/adversarial.md": {
       "content": "538a1fc31a57f3ef058f96fa2e16ef8d4b9aa9d8e485e698e68d393a9a04492f"
+    },
+    ".claude/agents/agent-computation-expert.md": {
+      "*": "dd415747dc0bc1cef6bc085df2c75f6c0da3a0edd6ffbefe82005803c32e43b9"
     },
     ".claude/agents/agent-refactor.md": {
       "content": "6a14d259e3836ed96fc7d44b25447b1d7bdfaf2b9317be6f6867f1eb53d36b46"
@@ -937,6 +804,12 @@
     ".claude/agents/counterexample-hunter.md": {
       "*": "bac3c792643674af3b5fad6c096f7802d79dcffc831c8ad6e72ce33de268672b"
     },
+    ".claude/agents/d3-expert.md": {
+      "*": "82f5ed77fd79db2e63c540227882a7e942a193c371cd40758cad16feeb12df32"
+    },
+    ".claude/agents/data-exploration-expert.md": {
+      "*": "ba17c5e912989248c04aca3e77ca868bab810a856824e14421c5d1fe193730ac"
+    },
     ".claude/agents/engine-advisor.md": {
       "*": "89fe6671bf1219c5e8098229daff42967be0527bace20dd4d1fb4ac9687017f9"
     },
@@ -978,7 +851,7 @@
       "code_index_consultation": "560588e20a4a7fccd2004323c8aa94422d41e8aa7ebf8ff48ab7dcbc5142ff41"
     },
     ".claude/agents/orchestrator.md": {
-      "constitutional_core": "e447f730dbfb55d33f01bac40e940edc40d6ddbb58725a99f59e7d30adab7c84",
+      "constitutional_core": "f05ead693f33d316cc83453eb195d232f5ac76cd36d8cce45b3605e14747def4",
       "authority_hierarchy": "e32eb9500da1af2d0247640410c129472c9067796dbfeaf0df06c3d3be0c6d84",
       "routing_table_rows": "904a24e847963bb5505d046e55ded75565d771ddf1b70218cd53815d676f3e78",
       "update_compatibility_source_pack": "24662ea1c046bf2831dfa898b937114683aa5e9ca695b243aaf3241ca6ab34ea",
@@ -1029,8 +902,8 @@
     ".claude/agents/security.md": {
       "security_authority": "e5d6f04203ea9f8ca10bb7e6e13c40a5835fdbd9011951b86faa16dba2e8711f",
       "invariant_core": "ff22ac3ecdf1e94935ebec4ef2960946be13a0362b416ada020c97065d6e8f87",
-      "security_rules_invariant": "ba5e07be8fbe57acb3dee535007839326e78652746937c7e043859976111e2a9",
-      "threat_intelligence": "8cbdafe513fcaa9f645a8feb44e55d4092d567253af76fed683b66e36789b574",
+      "security_rules_invariant": "8bd67a40239bf37f836d7ad8fa7497d3fefe759048e2242f6d04f3555fd048c6",
+      "threat_intelligence": "f594582822c80df889397826dcc7e2437c232cbc82ffba68b10906d343554dd4",
       "security_verdict_contract": "e17bc133696fef7e7aaa86af1023b9ad979f3f6cd87d853af62c8e019efff501"
     },
     ".claude/agents/statement-formalizer.md": {
@@ -1067,6 +940,9 @@
       "invariant_core": "22865343d5410a5b9f6bf746260ff712d050e3ef8c1427a60abd7f94bc5ec18e",
       "component_spec": "68610b8d04d574128047c664f77cb0e15de5f239765177a7a7844fbf39378417",
       "review_protocol": "02cf50fba478fcc6202c2ffde432fbb02b7506c9784246ad66dbd71459959caf"
+    },
+    ".claude/agents/ux-designer.md": {
+      "*": "a0b7e5e842fbf3758fa14310178907793e5077620dbec443ac727a7e9a4906ac"
     },
     ".claude/agents/visual-designer.md": {
       "content": "afcbcdbaafd65d91006aee19966ab8c4bf26e00ca882496e8d489b1e9cda1dbf"

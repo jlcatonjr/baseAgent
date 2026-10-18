@@ -36,11 +36,11 @@ green sync. To run exactly that pair:
 ```bash
 bash scripts/bootstrap_toolchain.sh          # .venv with the pinned commits (gitignored)
 bash scripts/bootstrap_toolchain.sh --local  # editable installs from your own checkouts
-python3 scripts/check_toolchain.py           # installed vs toolchain.lock vs upstream main
+python3 scripts/check_toolchain.py           # installed vs toolchain.lock vs upstream main (not for release-locked pins)
 ```
 
-The bootstrap installs researchteam *without* the `[update]` extra, because that extra pulls
-agentteams from unpinned `main`. researchteam runs the `agentteams` installed beside it, so
+The bootstrap installs researchteam *without* the `[update]` extra, because that extra pins the
+agentteams commit researchteam was released with, which can differ from this repo's lock. researchteam runs the `agentteams` installed beside it, so
 `.venv/bin/researchteam` works without activating the venv; it falls back to `PATH` only when none
 is installed beside it, and says so. To be warned at the start of each Claude session, merge
 `.claude/settings.toolchain.example.json` into `.claude/settings.json` (an operator step;
@@ -53,7 +53,7 @@ researchteam never edits `settings.json`). `researchteam doctor` reports both.
 | `researchteam init [name]` | Scaffold a new project: extract the template, seed a placeholder `brief.json`, and generate a project-specific `README.md` / `CLAUDE.md`. |
 | `researchteam personalize [--force]` | Regenerate `README.md` and `CLAUDE.md`'s project header from the current `brief.json`. |
 | `researchteam materialize [--yes] [--dry-run] [--copilot-only] [--adopt-orphans] [--discard-user-regions] [--no-codex]` | Re-render the agent team on every surface (copilot-vscode plus native claude/goose teams) from `brief.json` after a domain/identity change (cleared `--overwrite` pass per surface), then re-personalize the identity files. |
-| `researchteam update [--yes] [--dry-run] [--layer2-only] [--layer1-only] [--ref REF]` | Sync framework files from upstream, then merge agent infrastructure: copilot-vscode, then each native claude/goose surface the instance already carries (merge mode, never overwrite), then the Codex projection. |
+| `researchteam update [--yes] [--dry-run] [--layer2-only] [--layer1-only] [--ref REF] [--accept-upstream PATH] [--no-codex]` | Sync framework files from upstream, then merge agent infrastructure: copilot-vscode, then each native claude/goose surface the instance already carries (merge mode, never overwrite), then Codex (native, orchestrator-only; refused otherwise; `--no-codex` leaves Codex unchanged). |
 | `researchteam status` | Show marker info and CLI version. |
 | `researchteam doctor [--drift]` | Diagnose the researchteam ↔ agentteams toolchain, the toolchain pin and frozen fences; `--drift` also checks seeded files and bridges (see *Drift report*). |
 
@@ -92,6 +92,9 @@ Before, `init` copied them in once and nothing updated them after that.
   matter included, down to its `## Project-Specific Notes` heading. That heading and everything
   after it belong to the repo. When the upstream part changes, `update` saves the previous file
   under the gitignored `tmp/researchteam-backups/` and prints the diff, even in unattended runs.
+  It does so only while the local part still matches upstream's at the pinned researchteam
+  commit. A repo that customised it keeps its version, even under `--yes`, until it runs
+  `researchteam update --accept-upstream <path>`.
 
 Rules that researchteam itself writes into an agent's Notes now reach every derived repo. Until
 now they reached derived repos only when someone copied them by hand. These rules cover the
@@ -130,6 +133,27 @@ For example, a bridge-generated `.claude` advisor stub has none, so it is skippe
   outside the block changes.
 - **Editing the rules.** Edit the block upstream. A local edit inside the block is replaced at the
   next `update`, and the previous file is saved under `tmp/researchteam-backups/`.
+- **Agents that get no block.** The block is written for researchteam's own agent. In a repo that
+  retargeted the agent it would become live instructions that do not apply, so `update` skips the
+  agent on every surface and leaves its files byte-identical, with no duplicate folding and no
+  backup. It does this in two cases:
+  - *Customised.* The agent's `.github` file uses the `above-notes` strategy (today, the advisor),
+    and its part above Notes differs from upstream's at the pinned researchteam commit. This is
+    the same test that keeps a customised advisor. A file that cannot be checked (a failed fetch,
+    an unsafe pinned ref) is skipped too. `update` prints
+    `[notes] <agent>: customised locally (...); researchteam notes block not synced (left unchanged)`.
+    After `--accept-upstream <path>`, the file is upstream's again, so it gets the block.
+  - *Excluded.* `brief.json` lists the agent:
+
+    ```json
+    "researchteam_notes": {"exclude": ["interpretation-advisor"]}
+    ```
+
+    The list is read before anything is fetched. A slug that is not one of the agents above is
+    ignored with a note. If the key is not an object whose `exclude` is a list of strings, no
+    block is synced into any agent until it is fixed.
+
+  `--dry-run` prints the same lines and writes nothing.
 
 ## `brief.json` fields that shape the instance
 
@@ -160,6 +184,21 @@ For example, a bridge-generated `.claude` advisor stub has none, so it is skippe
     off, a clearance is trusted on its author name alone.
   - **Log schema.** agentteams treats signing as active whenever a decisions log has a `signature`
     column, whatever the flag says.
+
+### Rosters across surfaces (known 1.0 limitation)
+
+The native renders (claude, goose, codex) pass `--project .`, so agentteams scans the repo and fills in
+whatever `brief.json` leaves out. The copilot-vscode render uses the descriptor alone. A field the brief
+omits can therefore give the surfaces different agent rosters. The two that matter:
+
+- `retrieval_integration` decides whether `@retrieval-integrator` exists. Declare it, or set
+  `{"mode": "none"}`.
+- `tools`: without it, the scan adds tool agents from dependency manifests such as `pyproject.toml`
+  and `package.json`.
+
+`researchteam update` warns when either is missing and a native surface is present. Declare both in
+`brief.json` to get one roster everywhere. 1.0.1 applies one scan rule to every surface (masterTeacher
+ticket 4.4).
 
 ### Decision signing: the first `materialize`
 
@@ -197,9 +236,8 @@ All surfaces are rendered from the same reconciled descriptor, so they share one
 surface's gate reads that surface's own decisions log, so each needs its own clearance.
 `--copilot-only` restores the single-surface render. `--adopt-orphans` keeps bespoke agents (files with no agentteams template) in every
 surface's roster. agentteams does not persist adoption, so pass it on every render. When the
-instance has a Codex surface (`.codex/agents`), `materialize` then re-projects the Codex agents
-(from `.github/agents`) and the Codex skills (`.claude/skills` -> `.agents/skills`); `--no-codex`
-skips this. While `enforce_decision_signing` is `true`, each
+instance has a Codex surface (`.codex/agents`), `materialize` then refreshes Codex (see *Codex is
+orchestrator-only* below); `--no-codex` skips this. While `enforce_decision_signing` is `true`, each
 surface's overwrite pass needs a signed clearance (see *Decision signing* above).
 
 The overwrite carries every user-editable `## Project-Specific Notes` (agents) and
@@ -212,6 +250,38 @@ that shadows the installed copy is refused. A VCS install pinned to a merged com
 extra) always passes; a local-folder snapshot (no commit recorded) is refused unless
 `RESEARCHTEAM_ALLOW_AGENTTEAMS_SNAPSHOT=1` is set, which runs it with a warning. `researchteam doctor` does not
 run this check.
+
+### Codex is orchestrator-only
+
+Release policy section 5 makes Codex (and Codex `AGENTS.md`) orchestrator-only in every repository
+for 1.0. Since agentteams #210 (1.0.0rc10), agentteams refuses to project narrow-grant agents onto
+Codex outside its role gate, and the cooperative opt-in (`--interop-allow-cooperative`) is not part
+of 1.0. So when `.codex/agents` exists, `update` and `materialize` handle Codex as follows:
+
+- **Covered:** the brief turns the switch on for codex. Codex is rendered natively from the brief
+  (`--framework codex --materialize-native`), with read-only agents, proposals and the role gate.
+  The Claude skills are still projected into `.agents/skills` with `--interop-skills-only`, which
+  #210 does not check.
+- **Not covered:** nothing runs and the command exits non-zero, with nothing under `.codex`
+  changed. `--dry-run` prints the same message and continues.
+- **Frozen:** a repository whose roster includes adopted (bespoke) agents keeps its Codex surface
+  frozen for 1.0 (release policy section 5); agentteams 1.0 supports write_policy interop for claude
+  and goose only, and Codex interop comes as a 1.0.x backport. Pass `--no-codex` to `update` (or
+  `materialize`): the Codex step is skipped entirely (no native render, no skills projection, no
+  leftover warning) and `.codex` is left as it is, without setting it aside by hand.
+
+To cover codex, set these keys in `brief.json`:
+
+```json
+"write_policy": "orchestrator-only",
+"write_policy_frameworks": ["codex"],
+"privilege_profile": "confined"
+```
+
+agentteams requires the explicit `privilege_profile` (`confined` or `exclusive`). The switch holds
+only when Codex is launched through `.codex/confined-run.example.sh` (Linux or macOS). An explicit
+`privilege_profile` also flips Claude's constitutional-gate hook to fail-closed on the next Claude
+render.
 
 ## Drift report
 
@@ -246,7 +316,18 @@ it:
 - **Bridges are refreshed by `update`.** Layer 1 rewrites canonical agents on every run; for
   example, the live vulnerability-watch section of `security.agent.md` changes each time. So after
   layer 1, `update` runs the non-destructive `agentteams --bridge-merge` for each recorded bridge.
-  A failed merge is reported, and that bridge is left as it was.
+  A failed merge is reported, and that bridge is left as it was. Under `write_policy: orchestrator-only`
+  (the orchestrator-only-writes pilot), bridges are **not** refreshed into the frameworks the switch
+  covers: `write_policy_frameworks`, or claude, goose and codex when that field is unset. The
+  native surface is authoritative there, and a bridge would re-create agents that keep dispatch and
+  write tools. **Changes still propagate:** covered Claude and Goose teams are re-rendered natively from
+  the brief on every `update` (merge mode), and Codex is rendered natively (see *Codex is
+  orchestrator-only*). Claude skills are still projected into `.agents/skills`. If a covered framework has no native team yet, `update` warns that changes
+  no longer reach it; create one with `researchteam materialize`. The switch is read from `brief.json`, falling back to
+  `_build-description.json`. `update` lists the bridge agents still present in covered frameworks.
+  `doctor --drift` **fails** on them, because the pilot's guarantee doesn't hold until they are
+  gone. Neither command deletes them: review them, then remove them through `@cleanup` with a
+  recorded clearance.
 
 All drift findings are warnings. They never fail `doctor`.
 
