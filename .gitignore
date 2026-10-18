@@ -1,3 +1,7 @@
+# >>> researchteam:managed — do not edit inside this block; `researchteam update` replaces it
+# wholesale from upstream. Add derived-repo-only ignore patterns BELOW the closing marker, where
+# they are preserved across every sync. See docs/agentteams-update-policy.md.
+#
 # Ignore all files in tmp (plan artifacts, logs, and local scratch)
 tmp/
 
@@ -54,11 +58,10 @@ references/code-index/
 # quality-manifest.json) plus the dedup/triage report and the bibliography.
 #
 # These live UPSTREAM deliberately. .gitignore is a layer-2 MANAGED file: `researchteam update`
-# overwrites it wholesale from upstream with no merge, so a pattern that exists only in a derived
-# repo is silently deleted on the next sync. On 2026-08-07 that is exactly what happened in
-# SocialScienceHumanities — the sync dropped these lines and exposed 1041 corpus files (198 MB)
-# that had been correctly ignored moments before. A derived-only ignore pattern is not durable;
-# it has to be here.
+# overwrites this fenced block wholesale from upstream with no merge, so a pattern that exists only
+# in a derived repo must live BELOW the closing marker (or upstream, here) to be durable. On
+# 2026-08-07 a sync dropped derived-only lines and exposed 1041 corpus files (198 MB) that had been
+# correctly ignored moments before — the incident this fence exists to prevent.
 **/references/corpus/text/
 **/references/corpus/vectors/
 **/references/corpus/chunk-texts.jsonl
@@ -71,6 +74,11 @@ Projects/**/*.aux
 Projects/**/*.log
 Projects/**/*.toc
 Projects/**/*.synctex.gz
+# <<< researchteam:managed
+#
+# Anything BELOW this line is derived-repo-owned and preserved across `researchteam update`.
+# Add machine-local or project-specific ignore patterns here (e.g. a hidden local-only Project
+# directory, a local output dir). This region is never overwritten by an upstream sync.
 
 # Rust/Cargo build output (never track — derived artifacts, CLAUDE.md Rule 4)
 /serve/deploy/wt-limits/target/
