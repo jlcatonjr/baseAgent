@@ -1,6 +1,6 @@
 {
   "schema": "baseagent.llm-uniformity/v1",
-  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned. P3 harness-a12-v3 (2026-10-02, step 10): core and t0 entries for llama-3.3-70b-instruct @ deepinfra/turbo, qwen3-30b-a3b-instruct-2507 @ nebius/fp8, gemini-2.5-flash-lite @ google-ai-studio and gpt-4.1-mini @ openai (#19-R2's reserve), every new profile on the call-identity-v1-int31 seed rule; their provider_fixed rows, policy exceptions, allowed_exceptions rules and the reasoning_reporting table were staged pending AC-G1. Excluded models are annotated, not deleted. AC-G1 item 4 (Kevin, 3 Oct 2026): EVERY seeded chat entry (gpt-4o-mini and gemma-3-27b-it included, and the excluded llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b-instruct) is on call-identity-v1-int31; their params_digest values were re-pinned; standard.conditions keeps call-identity-v1 (the int31 rule compares equal to it: same identity hash, top bit cleared). claude-haiku-4.5 sends no seed (R12). P3 step 13b (2026-10-04): AC-G1 (Kevin Vallier, 3 Oct 2026, email via Jim Caton) and AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) applied: no 'pending' approver remains. The absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied) makes OpenAI top_k/min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p and Google min_p provider_fixed rows equal to the standard, and R18 is withdrawn; gpt-4.1-mini's penalties are provider_fixed at OpenAI's documented 0; gemini's top_k 64 (AC-G1 item 2(a)) and its undocumented penalties (AC-G1b) remain recorded deviations (policy exceptions with value and source). gemma-3-12b stays out (AC-G1 item 3). The policy pin (uniformity_policy_pin.py) was re-pinned after @security review (step 13d) and matches. harness-a12-v5 (6 Oct 2026; Kevin and Jim): gemma-3-27b-it moved to parasail/fp8 and llama-3.3-70b-instruct to akashml/fp8, with provider_fixed min_p rows (llama: absent-sampler rule; gemma: Parasail's documented vLLM default 0.0, not that rule) and their reasoning rows moved; the pin was re-set after @security review of all three policy blocks.",
+  "note": "K1 X4 strict uniformity manifest (K6 R1, R2, R11, R12, R14, R15, R17, R18). K2 step 4: the provisional roster from K2-conformance-table.md. Jev (typesafe/jev-1.13) is NOT listed: its declared condition (no sampling parameters; decisions API) cannot be expressed in this schema without an unsourced open_weights claim and provider_fixed rows that misstate R11, so it is left out (it is a declared condition outside the manifest: check_manifest and assert_session do not cover it; the K2 preflight records its digests). Outside Kevin's pinned set. context_digest binds augment/backends/openrouter.py's sha256: any change to that module requires re-pinning these digests (check_manifest reports the rebuilt values). Checked by augment.backends.uniformity.check_manifest. qwen3-14b was REMOVED on 2026-09-30: the K2 live preflight (experiments/harness/evidence/k2_preflight_2026-09-30.strings.md, item P2) showed DeepInfra does not honour reasoning {enabled: false} (8-9 reasoning tokens on every call), so reasoning != none and it fails R1 (R14 caveat). R20 (2026-09-30): claude-haiku-4.5 gains a t0 entry (temperature 0 sent, top_p omitted; Bedrock's documented top_p default 0.999 applies under a t0-scoped policy exception); its core temperature provider_fixed row is scoped to core. Post-merge @adversarial (2026-09-30): allowed_exceptions is honoured only when its sha256 equals the code-reviewed pin experiments/harness/uniformity_policy_pin.py (B2); not_sendable_reason rows carry an approver (N1); the seal now covers the message structure (N2), so every params_digest was re-pinned. P3 harness-a12-v3 (2026-10-02, step 10): core and t0 entries for llama-3.3-70b-instruct @ deepinfra/turbo, qwen3-30b-a3b-instruct-2507 @ nebius/fp8, gemini-2.5-flash-lite @ google-ai-studio and gpt-4.1-mini @ openai (#19-R2's reserve), every new profile on the call-identity-v1-int31 seed rule; their provider_fixed rows, policy exceptions, allowed_exceptions rules and the reasoning_reporting table were staged pending AC-G1. Excluded models are annotated, not deleted. AC-G1 item 4 (Kevin, 3 Oct 2026): EVERY seeded chat entry (gpt-4o-mini and gemma-3-27b-it included, and the excluded llama-3.1-8b, mistral-nemo and mistral-small-3.2-24b-instruct) is on call-identity-v1-int31; their params_digest values were re-pinned; standard.conditions keeps call-identity-v1 (the int31 rule compares equal to it: same identity hash, top bit cleared). claude-haiku-4.5 sends no seed (R12). P3 step 13b (2026-10-04): AC-G1 (Kevin Vallier, 3 Oct 2026, email via Jim Caton) and AC-G1b option (b) (Jim Caton, 4 Oct 2026; Kevin notified c1252ae, objection window to 6 Oct 2026) applied: no 'pending' approver remains. The absent-sampler rule (where a provider's documented API has no such setting, the sampler is taken as not applied) makes OpenAI top_k/min_p (gpt-4o-mini, gpt-4.1-mini), Nebius min_p and Google min_p provider_fixed rows equal to the standard, and R18 is withdrawn; gpt-4.1-mini's penalties are provider_fixed at OpenAI's documented 0; gemini's top_k 64 (AC-G1 item 2(a)) and its undocumented penalties (AC-G1b) remain recorded deviations (policy exceptions with value and source). gemma-3-12b stays out (AC-G1 item 3). The policy pin (uniformity_policy_pin.py) was re-pinned after @security review (step 13d) and matches. harness-a12-v5 (6 Oct 2026; Kevin and Jim): gemma-3-27b-it moved to parasail/fp8 and llama-3.3-70b-instruct to akashml/fp8, with provider_fixed min_p rows (llama: absent-sampler rule; gemma: Parasail's documented vLLM default 0.0, not that rule) and their reasoning rows moved; the pin was re-set after @security review of all three policy blocks. baseAgent 0.2.2 (18 Oct 2026): core and t0 entries for gemma-4-31b-it @ crusoe/bf16 (Kevin's roster decision of 13 Oct 2026), admitted at bf16 by R2's one named exception (precision.exceptions, outside the policy pin; Jim Caton, operator; Kevin's agreement requested); no policy block changed, so the pin is unchanged.",
   "standard": {
     "provisional": true,
     "decided_by": "Jim, 2026-09-30 (K6 R1, R15); provisional science choices pending Kevin's approval or edit (K8)",
@@ -36,7 +36,17 @@
   },
   "precision": {
     "open_weights": "fp8",
-    "note": "R2: open-weights models run at the same stated quantization."
+    "note": "R2: open-weights models run at the same stated quantization.",
+    "exceptions": [
+      {
+        "slug": "google/gemma-4-31b-it",
+        "endpoint": "crusoe/bf16",
+        "quantization": "bf16",
+        "reason": "Kevin's roster decision of 13 Oct; sole open-weights model",
+        "approver": "Jim Caton (operator), 18 Oct 2026; Kevin Vallier's agreement requested separately",
+        "date": "2026-10-18"
+      }
+    ]
   },
   "models": [
     {
@@ -583,6 +593,70 @@
       "params_digest": "9102dcb6bfd5e2b357d51f92385fcc2d77eb0d733ae5a8ee2b329000d0b1cb6b",
       "context_digest": "16e00cc5b5eba6f31f7f03a0b5777ecbe38bd435a028b279362e086ab7c6f54a",
       "note": "P3 harness-a12-v3: #19-R2's fallback reserve, pinned to openai (closed weights). The openai endpoint for this slug lists neither frequency_penalty, presence_penalty, top_k nor min_p (unlike gpt-4o-mini's, which lists the penalties): all four are provider_fixed rows equal to the standard: the penalties documented 0 in OpenAI's OpenAPI spec (AC-G1 item 1, Kevin Vallier, 3 Oct 2026), top_k and min_p under the absent-sampler rule (AC-G1b, Jim Caton, 4 Oct 2026). Seed rule call-identity-v1-int31 (uniform for the v3 chat profiles). Probe (experiments/harness/evidence/manifest_preflight_2026-10-02_core_probe.strings.md): provider OpenAI and model openai/gpt-4.1-mini reported, 0 reasoning tokens and reasoning_present false on 2 of 2 calls. Entry approved as the reserve: AC-G1 items 1 and 4 (Kevin Vallier, 3 Oct 2026)."
+    },
+    {
+      "model": "gemma-4-31b-it",
+      "condition": "core",
+      "backend": "chat",
+      "slug": "google/gemma-4-31b-it",
+      "endpoint": "crusoe/bf16",
+      "open_weights": true,
+      "snapshot": {
+        "file": "google__gemma-4-31b-it.endpoints.json",
+        "sha256": "c6fad655fc3dcb11a5aa1036025475300106461fe0a1cac271b7169be4f9cbf2"
+      },
+      "profile": {
+        "provider": "crusoe/bf16",
+        "slug": "google/gemma-4-31b-it",
+        "temperature": 1.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1-int31"
+        },
+        "max_tokens": 8,
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "params_digest": "c47b157c6d9e4c554207962b869853661dc019f55273aa70f7ed37697aca3580",
+      "context_digest": "1a198e3f04c65bc738f429e16407668c2ee1cd9a1b62c4693dc6fe22cff81f84",
+      "note": "baseAgent 0.2.2: Kevin's roster decision of 13 Oct 2026 (consolidated report, item 1): Gemma 4 31B at crusoe/bf16 in gemma's place, the roster's only open-weights model now that llama-3.3-70b-instruct is left out. Its bf16 is admitted by R2's one named exception (precision.exceptions; Jim Caton, operator, 18 Oct 2026; Kevin Vallier's agreement requested separately); R2 stays fp8 for every other open-weights model. The crusoe/bf16 endpoint lists all eight standard parameters, so every one is sent and no provider_fixed row is needed (the policy pin is unchanged); reasoning is sent off ({enabled: false}), as for gemini-2.5-flash-lite. Seed rule call-identity-v1-int31 as for every seeded chat entry. NOT YET PROBED: no preflight has shown that Crusoe honours reasoning off (0 reasoning tokens), and Crusoe has no reasoning_reporting row, so a missing reasoning-token count halts (fail-closed). Snapshot fetched 2026-10-18T03:16:44Z."
+    },
+    {
+      "model": "gemma-4-31b-it",
+      "condition": "t0",
+      "backend": "chat",
+      "slug": "google/gemma-4-31b-it",
+      "endpoint": "crusoe/bf16",
+      "open_weights": true,
+      "snapshot": {
+        "file": "google__gemma-4-31b-it.endpoints.json",
+        "sha256": "c6fad655fc3dcb11a5aa1036025475300106461fe0a1cac271b7169be4f9cbf2"
+      },
+      "profile": {
+        "provider": "crusoe/bf16",
+        "slug": "google/gemma-4-31b-it",
+        "temperature": 0.0,
+        "top_p": 1,
+        "frequency_penalty": 0,
+        "presence_penalty": 0,
+        "top_k": 0,
+        "min_p": 0,
+        "seed_policy": {
+          "rule": "call-identity-v1-int31"
+        },
+        "max_tokens": 8,
+        "reasoning": {
+          "enabled": false
+        }
+      },
+      "params_digest": "de1c5ce06b6c4cd014efdb13a032a35e4074989359007db12ba7e2ccea99d1b2",
+      "context_digest": "1a198e3f04c65bc738f429e16407668c2ee1cd9a1b62c4693dc6fe22cff81f84",
+      "note": "baseAgent 0.2.2: Kevin's roster decision of 13 Oct 2026 (consolidated report, item 1): Gemma 4 31B at crusoe/bf16 in gemma's place, the roster's only open-weights model now that llama-3.3-70b-instruct is left out. Its bf16 is admitted by R2's one named exception (precision.exceptions; Jim Caton, operator, 18 Oct 2026; Kevin Vallier's agreement requested separately); R2 stays fp8 for every other open-weights model. The crusoe/bf16 endpoint lists all eight standard parameters, so every one is sent and no provider_fixed row is needed (the policy pin is unchanged); reasoning is sent off ({enabled: false}), as for gemini-2.5-flash-lite. Seed rule call-identity-v1-int31 as for every seeded chat entry. NOT YET PROBED: no preflight has shown that Crusoe honours reasoning off (0 reasoning tokens), and Crusoe has no reasoning_reporting row, so a missing reasoning-token count halts (fail-closed). Snapshot fetched 2026-10-18T03:16:44Z."
     }
   ],
   "provider_fixed": [

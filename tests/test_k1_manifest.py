@@ -92,7 +92,9 @@ ROSTER = {("llama-3.1-8b", "deepinfra/fp8"), ("mistral-nemo", "deepinfra/fp8"),
           ("gpt-4o-mini", "openai"), ("claude-haiku-4.5", "amazon-bedrock/global"),
           # P3 harness-a12-v3 (step 10), approved: AC-G1 (Kevin, 3 Oct 2026) and AC-G1b (Jim, 4 Oct 2026)
           ("llama-3.3-70b-instruct", "akashml/fp8"), ("qwen3-30b-a3b-instruct-2507", "nebius/fp8"),
-          ("gemini-2.5-flash-lite", "google-ai-studio"), ("gpt-4.1-mini", "openai")}
+          ("gemini-2.5-flash-lite", "google-ai-studio"), ("gpt-4.1-mini", "openai"),
+          # baseAgent 0.2.2 (Kevin's roster decision of 13 Oct 2026; R2's named bf16 exception, Jim, 18 Oct 2026)
+          ("gemma-4-31b-it", "crusoe/bf16")}
 V3_MODELS = {"llama-3.3-70b-instruct", "qwen3-30b-a3b-instruct-2507", "gemini-2.5-flash-lite", "gpt-4.1-mini"}
 EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "claude-haiku-4.5"}
 
@@ -100,12 +102,12 @@ EXCLUDED = {"llama-3.1-8b", "mistral-nemo", "mistral-small-3.2-24b-instruct", "c
 def test_committed_manifest_passes():
     """The real gate: the committed manifest passes under the code-reviewed pin, with no failure at all."""
     v = U.check_manifest(MANIFEST_PATH, approved_policy_sha256=PIN)
-    assert v == {"ok": True, "failures": [], "entries": 20}
+    assert v == {"ok": True, "failures": [], "entries": 22}
 
 
 def test_the_fixture_passes_as_if_the_policy_were_approved():
     v = U.check_manifest(FIXTURE, approved_policy_sha256=FIXTURE_PIN)
-    assert v == {"ok": True, "failures": [], "entries": 20}
+    assert v == {"ok": True, "failures": [], "entries": 22}
 
 
 def test_no_honoured_row_reads_pending(committed):
@@ -427,6 +429,115 @@ def test_open_weights_precision_mismatch(manifest):
     assert has(failures(manifest), "quantization 'fp8' != required 'bf16'")
 
 
+# ------------------------------------------------------------------------------------------ R2's named exception (0.2.2)
+GEMMA4_FILE = "google__gemma-4-31b-it.endpoints.json"
+R2_MSG = "open-weights quantization {!r} != required 'fp8' (R2)"
+
+
+def _requantized(manifest, tmp_path, model, src_file, tag, quantization):
+    """A snapshot directory in which `src_file`'s endpoint `tag` reports `quantization`; `model`'s entries re-pinned
+    to the edited file's sha256."""
+    d = tmp_path / "snapshots"
+    shutil.copytree(OR.SNAPSHOT_DIR, d)
+    snap = json.loads((d / src_file).read_text())
+    for e in snap["response"]["data"]["endpoints"]:
+        if e["tag"] == tag:
+            e["quantization"] = quantization
+    raw = (json.dumps(snap, indent=1, sort_keys=True) + "\n").encode()
+    (d / src_file).write_bytes(raw)
+    for e in manifest["models"]:
+        if e["model"] == model:
+            e["snapshot"]["sha256"] = hashlib.sha256(raw).hexdigest()
+    return d
+
+
+def test_r2_exception_admits_exactly_gemma4_at_crusoe_bf16(manifest):
+    assert manifest["precision"]["open_weights"] == "fp8"           # R2 itself is unchanged
+    assert manifest["precision"]["exceptions"] == [{
+        "slug": "google/gemma-4-31b-it", "endpoint": "crusoe/bf16", "quantization": "bf16",
+        "reason": "Kevin's roster decision of 13 Oct; sole open-weights model",
+        "approver": "Jim Caton (operator), 18 Oct 2026; Kevin Vallier's agreement requested separately",
+        "date": "2026-10-18"}]
+    assert failures(manifest) == []
+    # without the exception, gemma-4's two entries fail R2 with the usual message, and nothing else does
+    del manifest["precision"]["exceptions"]
+    assert failures(manifest) == [
+        "models[20] (gemma-4-31b-it/core): " + R2_MSG.format("bf16"),
+        "models[21] (gemma-4-31b-it/t0): " + R2_MSG.format("bf16")]
+
+
+@pytest.mark.parametrize("field,value", [("endpoint", "parasail/fp8"), ("endpoint", "crusoe"),
+                                         ("quantization", "fp4"), ("slug", "google/gemma-4-26b-a4b-it")])
+def test_r2_exception_naming_anything_else_does_not_admit(manifest, field, value):
+    manifest["precision"]["exceptions"][0][field] = value
+    fs = failures(manifest)
+    assert has(fs, "gemma-4-31b-it/core", R2_MSG.format("bf16"))
+    assert has(fs, "gemma-4-31b-it/t0", R2_MSG.format("bf16"))
+    assert has(fs, "precision.exceptions[0]", "admits no open-weights entry")
+
+
+def test_r2_same_model_at_another_endpoint_fails(manifest):
+    """gemma-4 pinned to another endpoint (deepinfra/turbo, fp4) is not admitted by the crusoe/bf16 exception."""
+    for e in manifest["models"]:
+        if e["model"] == "gemma-4-31b-it":
+            e["endpoint"] = e["profile"]["provider"] = "deepinfra/turbo"
+    fs = failures(manifest)
+    assert has(fs, "gemma-4-31b-it/core", R2_MSG.format("fp4"))
+    assert has(fs, "precision.exceptions[0]", "admits no open-weights entry")
+
+
+def test_r2_same_model_and_endpoint_at_another_precision_fails(manifest, tmp_path):
+    """If crusoe/bf16's snapshot reported another quantization, the exception (bf16) no longer admits it."""
+    d = _requantized(manifest, tmp_path, "gemma-4-31b-it", GEMMA4_FILE, "crusoe/bf16", "fp16")
+    fs = failures(manifest, snapshots_dir=d)
+    assert has(fs, "gemma-4-31b-it/core", R2_MSG.format("fp16"))
+    assert has(fs, "precision.exceptions[0]", "admits no open-weights entry")
+
+
+def test_r2_another_open_weights_model_at_bf16_still_fails(manifest, tmp_path):
+    """The exception names one model: gemma-3-27b-it at bf16 still fails R2, exactly as before."""
+    d = _requantized(manifest, tmp_path, "gemma-3-27b-it", "google__gemma-3-27b-it.endpoints.json", "parasail/fp8",
+                     "bf16")
+    fs = failures(manifest, snapshots_dir=d)
+    assert has(fs, "gemma-3-27b-it/core", R2_MSG.format("bf16"))
+    assert has(fs, "gemma-3-27b-it/t0", R2_MSG.format("bf16"))
+    assert not has(fs, "gemma-4-31b-it") and not has(fs, "precision.exceptions")
+
+
+@pytest.mark.parametrize("mutate,needle", [
+    (lambda x: x.update(slug="google/"), "one exact model slug"),
+    (lambda x: x.update(quantization="fp8"), "is the required one"),
+    (lambda x: x.update(quantization="unknown"), "'quantization' must name"),
+    (lambda x: x.pop("reason"), "'reason' is required"),
+    (lambda x: x.update(approver=" "), "'approver' is required"),
+    (lambda x: x.update(approver="Kevin (pending)"), "not yet approved"),
+    (lambda x: x.update(date="18 Oct"), "ISO date"),
+    (lambda x: x.update(scope="google/"), "unknown key"),
+])
+def test_r2_malformed_exception_is_not_honoured(manifest, mutate, needle):
+    mutate(manifest["precision"]["exceptions"][0])
+    fs = failures(manifest)
+    assert has(fs, "precision.exceptions[0]", needle)
+    assert has(fs, "gemma-4-31b-it/core", "(R2)")                   # not honoured: R2 fails as usual
+
+
+def test_r2_duplicate_or_mistyped_exceptions(manifest):
+    m = copy.deepcopy(manifest)
+    m["precision"]["exceptions"].append(dict(m["precision"]["exceptions"][0]))
+    assert has(failures(m), "precision.exceptions[1]", "duplicate exception")
+    manifest["precision"]["exceptions"] = {"slug": "google/gemma-4-31b-it"}
+    fs = failures(manifest)
+    assert has(fs, "precision.exceptions: must be a list") and has(fs, "gemma-4-31b-it/core", "(R2)")
+
+
+def test_r2_exception_is_outside_the_policy_pin(manifest):
+    """The exception lives in `precision`, beside R2 itself, so adding it left the policy pin unchanged."""
+    assert "precision" not in UM.POLICY_BLOCKS
+    m = copy.deepcopy(manifest)
+    del m["precision"]["exceptions"]
+    assert UM.policy_sha256(m) == UM.policy_sha256(manifest) == FIXTURE_PIN
+
+
 def test_open_weights_must_be_stated(manifest):
     del _entry(manifest)["open_weights"]
     assert has(failures(manifest), "'open_weights' must be true or false")
@@ -490,6 +601,7 @@ def _haiku_manifest(manifest, tmp_path, exception=True):
     manifest["models"] = [e for e in manifest["models"] if e["condition"] == "core" and e["model"] in starter]
     manifest["provider_fixed"] = [f for f in manifest["provider_fixed"] if f["model"] in starter]
     manifest.pop("reasoning_reporting", None)          # its providers (Nebius, OpenAI, ...) are no longer pinned here
+    manifest["precision"].pop("exceptions", None)      # R2's named exception: gemma-4 is no longer an entry here
     manifest["models"].append({"model": "claude-haiku-4.5", "condition": "core", "backend": "chat", "slug": HAIKU,
                                "endpoint": "anthropic", "open_weights": False,
                                "snapshot": {"file": HAIKU_FILE, "sha256": hashlib.sha256(raw).hexdigest()},
