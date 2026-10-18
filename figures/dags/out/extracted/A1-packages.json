@@ -204,7 +204,7 @@
   {
    "evidence": [
     {
-     "lines": "99",
+     "lines": "98",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -228,7 +228,7 @@
   {
    "evidence": [
     {
-     "lines": "102",
+     "lines": "101",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -947,7 +947,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "820b63d9b2bac6347c852c24961066e40bd6291fb362a43796df7298598f052f",
+  "inputs_sha256": "285b50312c387d1f8592c3dfb0441b500453e55c66250044e4eec81ebe4549c7",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",

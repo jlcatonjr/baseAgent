@@ -29,10 +29,10 @@ spend nothing and call no model. Paid steps start at step 13.
 | B5 | numpy and scipy in `.venv-exp1`. See the note below the table. | Jim, `@security` | **resolved 2026-10-13**: locked, cleared, checked |
 | B6 | John's Bayesian plan joins the re-freeze if it's ready in time (open item 8, D34); otherwise it is frozen later. | John | optional |
 
-**Note on B2.** On that branch, `planner.simulation_code()` still imports the 0.1 driver (`ac_sim`). Under v16 the
-planner would therefore check a 0.2 pilot against the 0.1 identity. In a checkout without the nested 0.1 clone, three
-planner tests fail, as they do on `main`. With `import ac_sim02 as S` there, `test_analysis.py` passes 33 of 33. The
-change is Kevin's call.
+**Note on B2.** On that branch, `planner.simulation_code()` imports the 0.2 driver (`ac_sim02`) and refuses if the
+driver's configuration differs from the planner's, so a 0.2 pilot is checked against the 0.2 identity, and
+`test_analysis.py` passes 33 of 33 without the nested 0.1 clone. Kevin answered B on 13 October: merge with his five
+changes (`integration/consolidated-report-2026-10-13/replies/kevin-2026-10-13.md`, item 3).
 
 **Note on B5.** `install-0.2.md` installs the wheel with `--no-index --no-deps`, so `.venv-exp1` has only baseAgent.
 Several steps need more than that:

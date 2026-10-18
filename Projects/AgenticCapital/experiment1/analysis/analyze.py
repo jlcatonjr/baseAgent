@@ -3,16 +3,16 @@
 round-5 to round-7 repairs).
 
 Inputs:
-  * the model's published run results (llm_runner.py), one per run: the run's manifest (model profile, cell, phase,
+  * the model's published run results (baseagent.production.llm_runner, the installed 0.2 framework), one per run: the run's manifest (model profile, cell, phase,
     seed, world, arm, tier, menu, cap, grid spacing, periods), its execution status (violations, replay), whether it
-    is a fixture, its simulation identity (code_sha), and the run-level measures of ac_sim.run_measures;
+    is a fixture, its simulation identity (code_sha), and the run-level measures of ac_sim02.run_measures;
   * the comparator control runs of the final comparator block (arm, world, Q, grid_step, seed, violations, code_sha,
     measures);
   * the frozen plan (planner.plan_model) and, in production, the hash under which it was approved.
 Checks before any inference, each an error that stops the analysis:
   * the plan (verify_plan): its own hash; the approved hash when one is given; its analysis code equal to the
-    current code and to the analysis freeze marker (the identity covers analysis.py, analyze.py, analysis_v6.json, service.py
-    of the harness's production layer, K-e, and the experiment configuration the analysis reads); its constants equal to the frozen configuration: the
+    current code and to the analysis freeze marker (the identity covers analysis.py, analyze.py, analysis_v6.json, the installed
+    framework's baseagent/production/service.py, K-e, and the experiment configuration the analysis reads, v16); its constants equal to the frozen configuration: the
     final comparator block and its 1,000 runs, five periods, the development and tuning blocks, the pilot seeds, and
     each cell's confirmatory seeds (the first n of its block) with n between 60 and 400; the cohort whose pilot it
     was made from;

@@ -790,6 +790,8 @@ def test_35b_final_comparator_block_from_run_controls02(P, M, final_block):
     assert summ["analysis_frozen"]["analysis_code"] == P["Z"].analysis_code_hash()
     rows, block = T.load_final_block(S, R, final_block)
     assert block["code_sha"] == R.code_sha() and {r["code_sha"] for r in rows} == {R.code_sha()}
+    for k, name in (("runs_sha256", "controls_final_v16_runs.jsonl.gz"), ("summary_sha256", "controls_final_v16.json")):
+        assert block[k] == hashlib.sha256(open(os.path.join(final_block, name), "rb").read()).hexdigest()   # Kevin (1)
     assert T.load_final_block(S, R, os.path.join(final_block, "controls_final_v16_runs.jsonl.gz"))[1] == block
     lone = M["base"] / "lone"                                        # a runs file without its summary: a stopped run
     lone.mkdir()
@@ -809,14 +811,19 @@ def test_35b_final_comparator_block_from_run_controls02(P, M, final_block):
 
 
 @pytest.mark.parametrize("model", MODELS)
-def test_36_script_analyze(P, M, model, final_block):
+def test_36_script_analyze(P, M, model, final_block, capsys):
     needm(M, model, "34", "35")
     if not M.get("final_ok"):
         pytest.skip("blocked by an earlier step: 35b")
     T = P["T"]
     out_file = os.path.join(str(M["base"]), f"analysis_{model}.json")
     controls_file = final_block                                      # the operator's command: its --out directory
+    capsys.readouterr()
     out = run(P, M, model, "analyze", "--controls", controls_file, "--out", out_file)
+    printed = json.loads(capsys.readouterr().out)                    # Kevin (2): no outcome on the console
+    assert printed == {"stage": "analyze", "out": out_file}
+    saved = json.load(open(out_file))
+    assert saved["final_comparator_block"]["runs_sha256"] and saved["final_comparator_block"]["summary_sha256"]
     assert set(out["contrasts"]) == {f"C{i}" for i in range(1, 9)} and not out["incomplete_cells"]
     assert out["final_comparator_block"]["code_sha"] == P["R"].code_sha()
     assert json.load(open(out_file))["plan_sha"] == out["plan_sha"]

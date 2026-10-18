@@ -76,8 +76,6 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 EXP = os.path.join(REPO, 'Projects', 'AgenticCapital', 'experiment1')
 SIM = os.path.join(EXP, 'sim')
 CONFIG = 'experiment1_v16.json'
-PAID = ('screen', 'pilot', 'confirmatory', 'robustness', 'extensions', 'finer-grid', 'reversed-menu')
-UNGATED = ('status', 'analyze')
 
 
 class StageError(RuntimeError):
@@ -261,6 +259,14 @@ def approve(S, R, d, profile, args):
     return sha
 
 
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def _read_rows(path):
     op = gzip.open if path.endswith('.gz') else open
     with op(path, 'rt') as f:
@@ -306,7 +312,8 @@ def load_final_block(S, R, controls):
     lo, hi = (int(x) for x in s['seeds'].split('-'))
     if {r['seed'] for r in rows} != set(range(lo, hi + 1)) or s.get('runs_per_cell') != hi - lo + 1:
         raise StageError('the runs file does not hold the seeds its summary records')
-    return rows, dict(runs=runs, summary=summ, seeds=s['seeds'], runs_per_cell=s['runs_per_cell'], code_sha=code)
+    return rows, dict(runs=runs, summary=summ, runs_sha256=_sha256_file(runs), summary_sha256=_sha256_file(summ),
+                      seeds=s['seeds'], runs_per_cell=s['runs_per_cell'], code_sha=code)
 
 
 def analyze(S, R, d, args):
@@ -322,7 +329,8 @@ def analyze(S, R, d, args):
     out['final_comparator_block'] = block
     with open(args.out, 'x') as f:
         json.dump(out, f, indent=1, sort_keys=True, default=str)
-    _say(dict(stage='analyze', out=args.out, labels=out.get('labels')))
+    _say(dict(stage='analyze', out=args.out))          # no outcome on the console: the labels stay in the file (Jim
+                                                      # stays unexposed)
     return out
 
 
