@@ -6,7 +6,7 @@ private and is never published.
 
 ## [Unreleased]
 
-## [1.0.0] - release candidate (`1.0.0rc1`, tagged `v1.0.0-rc.1` on `release/1.0`; dated when `v1.0.0` is cut)
+## [1.0.0rc1] - first release candidate of 1.0.0 (tagged `v1.0.0-rc.1` on `release/1.0`; the section becomes `[1.0.0]`, dated, when `v1.0.0` is cut)
 
 The coordinated 1.0 (D51, Jim, 2026-10-16; `docs/release-policy.md`): baseAgent is released with agentteams,
 researchteam and mathAgents, last in the joint cut. The package code (`baseagent/`, `augment/`, `serve/`) is v0.2.1's,
