@@ -105,6 +105,17 @@ jobs:
         working-directory: Projects/AgenticCapital/lean
         run: lake exe cache get
 
+      - name: Install agentteams at the toolchain.lock commit (mathagents doctor needs it for [agents] surfaces)
+        # Same pattern as mathAgents' gates.yml: the release-locked commit from toolchain.lock, --no-deps (jsonschema
+        # already comes with mathagents), build tools pinned to the S-10-vetted versions.
+        run: |
+          sha="$(sed -n 's#^agentteams=jlcatonjr/agentteams@\([0-9a-f]\{40\}\)$#\1#p' toolchain.lock)"
+          test -n "$sha"
+          printf 'setuptools==84.0.0\nwheel==0.48.0\npackaging==26.3\n' > "$RUNNER_TEMP/build-constraints.txt"
+          PIP_CONSTRAINT="$RUNNER_TEMP/build-constraints.txt" python -m pip install --no-deps \
+            "agentteams @ git+https://github.com/jlcatonjr/agentteams.git@$sha"
+          agentteams --version
+
       - name: Health (version, harness, instance, lakefile rule, lock drift)
         run: mathagents doctor
 
