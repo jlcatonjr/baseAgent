@@ -5,7 +5,7 @@ The market, the strategies, the period rules and the event stream are models/cda
 Vallier's institution (`kevin_cda`), the v15 recorder (T2-3) and, for the LLM arms, the tier A or B information views
 (`exp1:A`, `exp1:B`; T2-4) read by an LLM trader class that renders its prompt with
 `baseagent.markets.cda.exp1_prompt` (Kevin's `prompts.py`, loaded by hash). What stays Kevin's: the configuration
-(`config/experiment1_v15.json`), the prompts, the production layer (`baseagent.production`, was
+(`config/experiment1_v16.json` by default; EXP1_CONFIG selects another), the prompts, the production layer (`baseagent.production`, was
 `experiments/agenticcapital_production`: the decider, the journal, the coordinator), the reply
 classification (`classify_reply`, now `augment.llm_choice.classify_reply`, T2-6), the per-period checks and measures,
 and the records (the v15 event stream, docs/specs/cda-v15.spec.md §8; the result dictionary `run_measures` reads).
@@ -52,10 +52,9 @@ the identity then has the same keys and values, and its head is the installed co
 matches the distribution's RECORD. A framework module found outside the repository or the installed distribution is
 refused.
 
-T5-1 (draft for Kevin's and John's approval, D26). The configuration is `config/experiment1_v15.json` unless
-EXP1_CONFIG names another version in config/ (the draft `experiment1_v16.json` pins baseAgent 0.2.0). DECLARED_COMMIT
-and DECLARED_WHEEL_SHA256 are read from the configuration's `harness` block (v16: the 0.2.0 commit and its wheel's
-SHA-256); v15 declares neither, so paid runs on v15 stay refused. Paid work goes through
+T5-1 (D26). The configuration is `config/experiment1_v16.json` unless EXP1_CONFIG names another version in config/
+(v16 pins baseAgent 0.2.1). DECLARED_COMMIT and DECLARED_WHEEL_SHA256 are read from the configuration's `harness`
+block (v16: the 0.2.1 commit and its wheel's SHA-256); v15 declares neither, so paid runs on v15 stay refused. Paid work goes through
 `identity.require_paid_v02`: the installed wheel verified against both declarations (direct_url.json
 archive_info.hashes.sha256 included), the identity recomputed, and the approval artifact the configuration names
 (plan/T5-1-APPROVED.json: the approvers, the date, this configuration's SHA-256 and the identity's hash), which no
@@ -74,7 +73,7 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)                                        # experiment1/
-CONFIG_NAME = os.environ.get('EXP1_CONFIG') or 'experiment1_v15.json'   # T5-1: experiment1_v16.json (the 0.2.0 pin)
+CONFIG_NAME = os.environ.get('EXP1_CONFIG') or 'experiment1_v16.json'   # T5-1: the 0.2 pin (v0.2.1); amendment step 3
 if os.path.basename(CONFIG_NAME) != CONFIG_NAME or not CONFIG_NAME.startswith('experiment1_v') \
         or not CONFIG_NAME.endswith('.json'):
     raise RuntimeError(f'EXP1_CONFIG must name a configuration file in config/ (experiment1_vNN.json), not {CONFIG_NAME!r}')
@@ -150,6 +149,16 @@ def compose_identity():
 CODE_ID = compose_identity()
 PRODUCTION.bind(sys.modules[__name__])   # after the identity (N3): the production layer's only way to this driver
 RUNTIME = {'python': sys.version.split()[0], 'platform': sys.platform}
+
+# The decisions-only model (TypeSafe Jev): its one profile, for every 0.2 tool and test. The slug is the one the
+# production layer admits outside the uniformity manifest (production.conformance.DECLARED_OUTSIDE); the instruction
+# is this configuration's, which llm_runner.client_for requires verbatim. It takes no sampling settings.
+JEV_MODEL, JEV_SLUG = 'jev-1.13', 'typesafe/jev-1.13'
+
+
+def jev_profile():
+    return {'provider': 'typesafe', 'slug': JEV_SLUG, 'temperature': None, 'max_tokens': None,
+            'jev_instruction': CFG['llm']['jev_instruction']}
 
 
 def require_verified_harness():

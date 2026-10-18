@@ -257,7 +257,7 @@
  "schema": "baseagent-dag/v1",
  "title": "M-ZI-calls \u00b7 ZI traders (baseagent/markets/zi_traders.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.14.6",
+  "python": "3.12.7",
   "runs": [
    "from models.zi_traders import ZIMarketModel\nm=ZIMarketModel(seed=1)\nTRACE_ON()\nm.run_period(max_ticks=40)\nTRACE_OFF()",
    "from models.zi_traders import ZIMarketModel\nm=ZIMarketModel(seed=2)\nTRACE_ON()\nm.run_period()\nm.run_period()\nTRACE_OFF()"

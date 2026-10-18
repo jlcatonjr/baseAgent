@@ -316,7 +316,7 @@
  "schema": "baseagent-dag/v1",
  "title": "M-AX-calls \u00b7 Axtell firms (models/axtell_firms.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.14.6",
+  "python": "3.12.7",
   "runs": [
    "from models.axtell_firms import AxtellModel, ModelParams\nm=AxtellModel(seed=1,params=ModelParams(n_max=200))\nTRACE_ON()\nm.run_period()\nTRACE_OFF()",
    "from models.axtell_firms import AxtellModel, ModelParams\nm=AxtellModel(seed=2,params=ModelParams(n_max=300))\nTRACE_ON()\nm.run_period()\nm.run_period()\nm.run_period()\nTRACE_OFF()"

@@ -632,7 +632,7 @@
  "schema": "baseagent-dag/v1",
  "title": "M-SUG-calls \u00b7 Sugarscape (models/sugarscape.py): runtime calls (extracted by profiling)",
  "trace": {
-  "python": "3.14.6",
+  "python": "3.12.7",
   "runs": [
    "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=120,seed=1,exchange=True)\nTRACE_ON()\nm.run(3)\nTRACE_OFF()",
    "from models.sugarscape import SugarscapeModel\nm=SugarscapeModel(n=150,seed=2,exchange=True,reproduction=True)\nTRACE_ON()\nm.run(12)\nTRACE_OFF()"

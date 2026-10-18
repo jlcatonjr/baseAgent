@@ -24,15 +24,15 @@ spend nothing and call no model. Paid steps start at step 13.
 |---|---|---|---|
 | B1 | **The roster** (open item 7, D36): llama's replacement and gemma's place. It goes into v16 before step 10, so v16's SHA-256 changes once more. | Kevin | **open** |
 | B2 | **The analysis edit** (open item 2, amendment step 3): the draft branch `feat/t5-1-analysis-edit-draft`, for Kevin to review. See the note below the table. | Kevin | **draft, not merged** |
-| B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3). Until it lands, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **open** |
+| B3 | The default configuration switch, `ac_sim02.CONFIG_NAME = 'experiment1_v16.json'` (amendment step 3), drafted in #123 with the analysis edit. Until it merges, every command below sets `EXP1_CONFIG=experiment1_v16.json`. | Kevin | **drafted (#123)** |
 | B4 | Approval of Parts A to D with this amendment (amendment step 5), and the Part C addendum's dollar allocation (open item 9). | Kevin, John, Jim | **open** |
 | B5 | numpy and scipy in `.venv-exp1`. See the note below the table. | Jim, `@security` | **resolved 2026-10-13**: locked, cleared, checked |
 | B6 | John's Bayesian plan joins the re-freeze if it's ready in time (open item 8, D34); otherwise it is frozen later. | John | optional |
 
-**Note on B2.** On that branch, `planner.simulation_code()` still imports the 0.1 driver (`ac_sim`). Under v16 the
-planner would therefore check a 0.2 pilot against the 0.1 identity. In a checkout without the nested 0.1 clone, three
-planner tests fail, as they do on `main`. With `import ac_sim02 as S` there, `test_analysis.py` passes 33 of 33. The
-change is Kevin's call.
+**Note on B2.** On that branch, `planner.simulation_code()` imports the 0.2 driver (`ac_sim02`) and refuses if the
+driver's configuration differs from the planner's, so a 0.2 pilot is checked against the 0.2 identity, and
+`test_analysis.py` passes 33 of 33 without the nested 0.1 clone. Kevin answered B on 13 October: merge with his five
+changes (`integration/consolidated-report-2026-10-13/replies/kevin-2026-10-13.md`, item 3).
 
 **Note on B5.** `install-0.2.md` installs the wheel with `--no-index --no-deps`, so `.venv-exp1` has only baseAgent.
 Several steps need more than that:

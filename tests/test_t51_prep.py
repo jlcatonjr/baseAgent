@@ -588,3 +588,19 @@ def test_a_borrowed_production_run_builder_cannot_run_as_a_fixture(S, monkeypatc
     from baseagent.production import decider as DC
     c, _ = DC.endowment_custody(be, T.PROFILE, budget=1)
     assert R.is_production(c)
+
+
+# ------------------------------------------------------------------------------------------------ the Jev standard
+def test_the_jev_profile_has_one_definition(S):
+    """The decisions-only model's profile is defined once, in the driver (ac_sim02.jev_profile): the slug the
+    production layer admits outside the manifest, no sampling settings, the configuration's instruction verbatim.
+    The 0.2 tools and tests take it from there; none spells the slug or the instruction itself."""
+    from baseagent.production import conformance as CF
+    p = S.jev_profile()
+    assert p == {"provider": "typesafe", "slug": S.JEV_SLUG, "temperature": None, "max_tokens": None,
+                 "jev_instruction": S.CFG["llm"]["jev_instruction"]}
+    assert S.JEV_SLUG in CF.DECLARED_OUTSIDE and CF.DECLARED_OUTSIDE[S.JEV_SLUG] == ("core",)
+    for rel in ("experiments/harness/t51_run_model.py", "tests/test_t51_e2e.py"):
+        text = (ROOT / rel).read_text()
+        assert "'typesafe/jev-1.13'" not in text and '"typesafe/jev-1.13"' not in text, rel
+        assert S.CFG["llm"]["jev_instruction"] not in text, rel

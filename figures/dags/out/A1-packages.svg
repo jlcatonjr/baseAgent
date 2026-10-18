@@ -5,52 +5,52 @@
  -->
 <!-- Title: A1&#45;packages Pages: 1 -->
 <svg width="2130pt" height="1150pt"
- viewBox="0.00 0.00 2130.18 1150.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ viewBox="0.00 0.00 2129.62 1150.20" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 1128.6)">
 <title>A1&#45;packages</title>
-<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-1128.6 2108.58,-1128.6 2108.58,21.6 -21.6,21.6"/>
+<polygon fill="white" stroke="transparent" points="-21.6,21.6 -21.6,-1128.6 2108.02,-1128.6 2108.02,21.6 -21.6,21.6"/>
 <text text-anchor="middle" x="402" y="-1090.2" font-family="Helvetica,sans-Serif" font-size="16.00">A1 · baseAgent package dependencies (extracted from the code)</text>
 <text text-anchor="middle" x="402" y="-1072.2" font-family="Helvetica,sans-Serif" font-size="16.00">Which packages depend on which? Arrow = importer → imported; dotted = only inside functions; red dashed =</text>
 <text text-anchor="middle" x="402" y="-1054.2" font-family="Helvetica,sans-Serif" font-size="16.00">points up a layer.</text>
 <g id="clust1" class="cluster">
 <title>cluster_exp1</title>
-<path fill="#f4f3f0" stroke="#c9c8c2" d="M67.98,-927C67.98,-927 353.98,-927 353.98,-927 359.98,-927 365.98,-933 365.98,-939 365.98,-939 365.98,-1009 365.98,-1009 365.98,-1015 359.98,-1021 353.98,-1021 353.98,-1021 67.98,-1021 67.98,-1021 61.98,-1021 55.98,-1015 55.98,-1009 55.98,-1009 55.98,-939 55.98,-939 55.98,-933 61.98,-927 67.98,-927"/>
-<text text-anchor="middle" x="210.98" y="-1007.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Experiment 1 (Projects/AgenticCapital/experiment1)</text>
+<path fill="#f4f3f0" stroke="#c9c8c2" d="M56.42,-927C56.42,-927 342.42,-927 342.42,-927 348.42,-927 354.42,-933 354.42,-939 354.42,-939 354.42,-1009 354.42,-1009 354.42,-1015 348.42,-1021 342.42,-1021 342.42,-1021 56.42,-1021 56.42,-1021 50.42,-1021 44.42,-1015 44.42,-1009 44.42,-1009 44.42,-939 44.42,-939 44.42,-933 50.42,-927 56.42,-927"/>
+<text text-anchor="middle" x="199.42" y="-1007.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Experiment 1 (Projects/AgenticCapital/experiment1)</text>
 </g>
 <g id="clust2" class="cluster">
 <title>cluster_hosted</title>
-<path fill="#f4f3f0" stroke="#c9c8c2" d="M315.98,-504C315.98,-504 447.98,-504 447.98,-504 453.98,-504 459.98,-510 459.98,-516 459.98,-516 459.98,-594 459.98,-594 459.98,-600 453.98,-606 447.98,-606 447.98,-606 315.98,-606 315.98,-606 309.98,-606 303.98,-600 303.98,-594 303.98,-594 303.98,-516 303.98,-516 303.98,-510 309.98,-504 315.98,-504"/>
-<text text-anchor="middle" x="381.98" y="-592.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Hosted experiment code</text>
+<path fill="#f4f3f0" stroke="#c9c8c2" d="M307.42,-504C307.42,-504 439.42,-504 439.42,-504 445.42,-504 451.42,-510 451.42,-516 451.42,-516 451.42,-594 451.42,-594 451.42,-600 445.42,-606 439.42,-606 439.42,-606 307.42,-606 307.42,-606 301.42,-606 295.42,-600 295.42,-594 295.42,-594 295.42,-516 295.42,-516 295.42,-510 301.42,-504 307.42,-504"/>
+<text text-anchor="middle" x="373.42" y="-592.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Hosted experiment code</text>
 </g>
 <g id="clust3" class="cluster">
 <title>cluster_harness</title>
-<path fill="#fafaf8" stroke="#c9c8c2" d="M740.98,-756C740.98,-756 1205.98,-756 1205.98,-756 1211.98,-756 1217.98,-762 1217.98,-768 1217.98,-768 1217.98,-838 1217.98,-838 1217.98,-844 1211.98,-850 1205.98,-850 1205.98,-850 740.98,-850 740.98,-850 734.98,-850 728.98,-844 728.98,-838 728.98,-838 728.98,-768 728.98,-768 728.98,-762 734.98,-756 740.98,-756"/>
-<text text-anchor="middle" x="828.48" y="-836.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Experiment runners and checks</text>
+<path fill="#fafaf8" stroke="#c9c8c2" d="M745.42,-756C745.42,-756 1210.42,-756 1210.42,-756 1216.42,-756 1222.42,-762 1222.42,-768 1222.42,-768 1222.42,-838 1222.42,-838 1222.42,-844 1216.42,-850 1210.42,-850 1210.42,-850 745.42,-850 745.42,-850 739.42,-850 733.42,-844 733.42,-838 733.42,-838 733.42,-768 733.42,-768 733.42,-762 739.42,-756 745.42,-756"/>
+<text text-anchor="middle" x="832.92" y="-836.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Experiment runners and checks</text>
 </g>
 <g id="clust4" class="cluster">
 <title>cluster_serving</title>
-<path fill="#fafaf8" stroke="#c9c8c2" d="M437.98,-634C437.98,-634 513.98,-634 513.98,-634 519.98,-634 525.98,-640 525.98,-646 525.98,-646 525.98,-716 525.98,-716 525.98,-722 519.98,-728 513.98,-728 513.98,-728 437.98,-728 437.98,-728 431.98,-728 425.98,-722 425.98,-716 425.98,-716 425.98,-646 425.98,-646 425.98,-640 431.98,-634 437.98,-634"/>
-<text text-anchor="middle" x="473.48" y="-714.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Serving plane</text>
+<path fill="#fafaf8" stroke="#c9c8c2" d="M437.42,-634C437.42,-634 513.42,-634 513.42,-634 519.42,-634 525.42,-640 525.42,-646 525.42,-646 525.42,-716 525.42,-716 525.42,-722 519.42,-728 513.42,-728 513.42,-728 437.42,-728 437.42,-728 431.42,-728 425.42,-722 425.42,-716 425.42,-716 425.42,-646 425.42,-646 425.42,-640 431.42,-634 437.42,-634"/>
+<text text-anchor="middle" x="472.92" y="-714.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Serving plane</text>
 </g>
 <g id="clust5" class="cluster">
 <title>cluster_checks</title>
-<path fill="#e9f5e9" stroke="#c9c8c2" d="M75.98,-382C75.98,-382 267.98,-382 267.98,-382 273.98,-382 279.98,-388 279.98,-394 279.98,-394 279.98,-464 279.98,-464 279.98,-470 273.98,-476 267.98,-476 267.98,-476 75.98,-476 75.98,-476 69.98,-476 63.98,-470 63.98,-464 63.98,-464 63.98,-394 63.98,-394 63.98,-388 69.98,-382 75.98,-382"/>
-<text text-anchor="middle" x="171.98" y="-462.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Check runners (baseagent.checks)</text>
+<path fill="#e9f5e9" stroke="#c9c8c2" d="M75.42,-382C75.42,-382 267.42,-382 267.42,-382 273.42,-382 279.42,-388 279.42,-394 279.42,-394 279.42,-464 279.42,-464 279.42,-470 273.42,-476 267.42,-476 267.42,-476 75.42,-476 75.42,-476 69.42,-476 63.42,-470 63.42,-464 63.42,-464 63.42,-394 63.42,-394 63.42,-388 69.42,-382 75.42,-382"/>
+<text text-anchor="middle" x="171.42" y="-462.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Check runners (baseagent.checks)</text>
 </g>
 <g id="clust6" class="cluster">
 <title>cluster_models</title>
-<path fill="#fdf8ec" stroke="#c9c8c2" d="M648.98,-252C648.98,-252 1503.98,-252 1503.98,-252 1509.98,-252 1515.98,-258 1515.98,-264 1515.98,-264 1515.98,-342 1515.98,-342 1515.98,-348 1509.98,-354 1503.98,-354 1503.98,-354 648.98,-354 648.98,-354 642.98,-354 636.98,-348 636.98,-342 636.98,-342 636.98,-264 636.98,-264 636.98,-258 642.98,-252 648.98,-252"/>
-<text text-anchor="middle" x="665.98" y="-340.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Models</text>
+<path fill="#fdf8ec" stroke="#c9c8c2" d="M648.42,-252C648.42,-252 1503.42,-252 1503.42,-252 1509.42,-252 1515.42,-258 1515.42,-264 1515.42,-264 1515.42,-342 1515.42,-342 1515.42,-348 1509.42,-354 1503.42,-354 1503.42,-354 648.42,-354 648.42,-354 642.42,-354 636.42,-348 636.42,-342 636.42,-342 636.42,-264 636.42,-264 636.42,-258 642.42,-252 648.42,-252"/>
+<text text-anchor="middle" x="665.42" y="-340.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Models</text>
 </g>
 <g id="clust7" class="cluster">
 <title>cluster_augment</title>
-<path fill="#eef4fc" stroke="#c9c8c2" d="M472.98,-130C472.98,-130 709.98,-130 709.98,-130 715.98,-130 721.98,-136 721.98,-142 721.98,-142 721.98,-212 721.98,-212 721.98,-218 715.98,-224 709.98,-224 709.98,-224 472.98,-224 472.98,-224 466.98,-224 460.98,-218 460.98,-212 460.98,-212 460.98,-142 460.98,-142 460.98,-136 466.98,-130 472.98,-130"/>
-<text text-anchor="middle" x="556.48" y="-210.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Augmentation (LLM capability)</text>
+<path fill="#eef4fc" stroke="#c9c8c2" d="M472.42,-130C472.42,-130 709.42,-130 709.42,-130 715.42,-130 721.42,-136 721.42,-142 721.42,-142 721.42,-212 721.42,-212 721.42,-218 715.42,-224 709.42,-224 709.42,-224 472.42,-224 472.42,-224 466.42,-224 460.42,-218 460.42,-212 460.42,-212 460.42,-142 460.42,-142 460.42,-136 466.42,-130 472.42,-130"/>
+<text text-anchor="middle" x="555.92" y="-210.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Augmentation (LLM capability)</text>
 </g>
 <g id="clust8" class="cluster">
 <title>cluster_core</title>
-<path fill="#e9f5e9" stroke="#c9c8c2" d="M1051.98,-8C1051.98,-8 1145.98,-8 1145.98,-8 1151.98,-8 1157.98,-14 1157.98,-20 1157.98,-20 1157.98,-90 1157.98,-90 1157.98,-96 1151.98,-102 1145.98,-102 1145.98,-102 1051.98,-102 1051.98,-102 1045.98,-102 1039.98,-96 1039.98,-90 1039.98,-90 1039.98,-20 1039.98,-20 1039.98,-14 1045.98,-8 1051.98,-8"/>
-<text text-anchor="middle" x="1061.98" y="-88.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Core</text>
+<path fill="#e9f5e9" stroke="#c9c8c2" d="M1051.42,-8C1051.42,-8 1145.42,-8 1145.42,-8 1151.42,-8 1157.42,-14 1157.42,-20 1157.42,-20 1157.42,-90 1157.42,-90 1157.42,-96 1151.42,-102 1145.42,-102 1145.42,-102 1051.42,-102 1051.42,-102 1045.42,-102 1039.42,-96 1039.42,-90 1039.42,-90 1039.42,-20 1039.42,-20 1039.42,-14 1045.42,-8 1051.42,-8"/>
+<text text-anchor="middle" x="1061.42" y="-88.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Core</text>
 </g>
 <g id="clust17" class="cluster">
 <title>cluster_legend</title>
@@ -59,9 +59,9 @@
 <g id="node1" class="node">
 <title>experiment1.analysis</title>
 <g id="a_node1"><a xlink:title="Projects/AgenticCapital/experiment1/analysis/analysis.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="189.98,-971 186.98,-975 165.98,-975 162.98,-971 63.98,-971 63.98,-935 189.98,-935 189.98,-971"/>
-<text text-anchor="middle" x="126.98" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Experiment 1 analysis</text>
-<text text-anchor="middle" x="126.98" y="-944.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(11 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="178.42,-971 175.42,-975 154.42,-975 151.42,-971 52.42,-971 52.42,-935 178.42,-935 178.42,-971"/>
+<text text-anchor="middle" x="115.42" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Experiment 1 analysis</text>
+<text text-anchor="middle" x="115.42" y="-944.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(11 modules)</text>
 </a>
 </g>
 </g>
@@ -69,478 +69,478 @@
 <g id="node3" class="node">
 <title>baseagent.production</title>
 <g id="a_node3"><a xlink:title="baseagent/production/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="447.98,-556 444.98,-560 423.98,-560 420.98,-556 315.98,-556 315.98,-512 447.98,-512 447.98,-556"/>
-<text text-anchor="middle" x="381.98" y="-543.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">production layer</text>
-<text text-anchor="middle" x="381.98" y="-531.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(baseagent.production)</text>
-<text text-anchor="middle" x="381.98" y="-519.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(10 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="439.42,-556 436.42,-560 415.42,-560 412.42,-556 307.42,-556 307.42,-512 439.42,-512 439.42,-556"/>
+<text text-anchor="middle" x="373.42" y="-543.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">production layer</text>
+<text text-anchor="middle" x="373.42" y="-531.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(baseagent.production)</text>
+<text text-anchor="middle" x="373.42" y="-519.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(10 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiment1.analysis&#45;&gt;baseagent.production -->
 <g id="edge19" class="edge">
 <title>experiment1.analysis&#45;&gt;baseagent.production</title>
-<path fill="none" stroke="#52514e" d="M97.59,-934.79C73.09,-918.65 39.73,-892.06 23.98,-859 0.43,-809.59 -11.44,-782.16 17.98,-736 91.5,-620.63 181.51,-679.36 296.98,-606 317.18,-593.17 337.83,-576.03 353.72,-561.8"/>
-<polygon fill="#52514e" stroke="#52514e" points="355.73,-563.76 359.78,-556.31 351.97,-559.61 355.73,-563.76"/>
-<text text-anchor="middle" x="20.98" y="-738.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#52514e" d="M89.99,-934.71C67.99,-918.14 37.58,-890.98 23.42,-859 1.28,-808.95 -11.73,-782.32 17.42,-736 88.58,-622.94 176.07,-678.27 288.42,-606 308.55,-593.05 329.2,-575.91 345.11,-561.71"/>
+<polygon fill="#52514e" stroke="#52514e" points="347.12,-563.67 351.18,-556.23 343.37,-559.51 347.12,-563.67"/>
+<text text-anchor="middle" x="20.42" y="-738.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
 </g>
 <!-- experiment1.sim -->
 <g id="node2" class="node">
 <title>experiment1.sim</title>
 <g id="a_node2"><a xlink:title="Projects/AgenticCapital/experiment1/sim/ac_sim.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="357.98,-971 354.98,-975 333.98,-975 330.98,-971 253.98,-971 253.98,-935 357.98,-935 357.98,-971"/>
-<text text-anchor="middle" x="305.98" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Experiment 1 sim</text>
-<text text-anchor="middle" x="305.98" y="-944.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(11 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="346.42,-971 343.42,-975 322.42,-975 319.42,-971 242.42,-971 242.42,-935 346.42,-935 346.42,-971"/>
+<text text-anchor="middle" x="294.42" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">Experiment 1 sim</text>
+<text text-anchor="middle" x="294.42" y="-944.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(11 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiment1.sim&#45;&gt;baseagent.production -->
 <g id="edge24" class="edge">
 <title>experiment1.sim&#45;&gt;baseagent.production</title>
-<path fill="none" stroke="#52514e" d="M309.1,-934.88C320.74,-871 361.73,-646.11 376.56,-564.7"/>
-<polygon fill="#52514e" stroke="#52514e" points="379.4,-564.76 378.08,-556.39 373.89,-563.76 379.4,-564.76"/>
-<text text-anchor="middle" x="351.48" y="-738.8" font-family="Helvetica,sans-Serif" font-size="9.00">10</text>
+<path fill="none" stroke="#52514e" d="M297.67,-934.88C309.77,-871 352.38,-646.11 367.8,-564.7"/>
+<polygon fill="#52514e" stroke="#52514e" points="370.63,-564.77 369.37,-556.39 365.13,-563.73 370.63,-564.77"/>
+<text text-anchor="middle" x="340.92" y="-738.8" font-family="Helvetica,sans-Serif" font-size="9.00">10</text>
 </g>
 <!-- baseagent.markets -->
 <g id="node9" class="node">
 <title>baseagent.markets</title>
 <g id="a_node9"><a xlink:title="baseagent/markets/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="1370.98,-304 1367.98,-308 1346.98,-308 1343.98,-304 1258.98,-304 1258.98,-260 1370.98,-260 1370.98,-304"/>
-<text text-anchor="middle" x="1314.98" y="-291.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets</text>
-<text text-anchor="middle" x="1314.98" y="-279.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(zi_traders)</text>
-<text text-anchor="middle" x="1314.98" y="-267.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(2 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="1370.42,-304 1367.42,-308 1346.42,-308 1343.42,-304 1258.42,-304 1258.42,-260 1370.42,-260 1370.42,-304"/>
+<text text-anchor="middle" x="1314.42" y="-291.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets</text>
+<text text-anchor="middle" x="1314.42" y="-279.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(zi_traders)</text>
+<text text-anchor="middle" x="1314.42" y="-267.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(2 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiment1.sim&#45;&gt;baseagent.markets -->
 <g id="edge22" class="edge">
 <title>experiment1.sim&#45;&gt;baseagent.markets</title>
-<path fill="none" stroke="#52514e" d="M358.31,-950.29C590.37,-942.02 1514.98,-901.62 1514.98,-783 1514.98,-783 1514.98,-783 1514.98,-407 1514.98,-387.88 1497.17,-390.35 1479.98,-382 1440,-362.59 1422.06,-376.92 1383.98,-354 1365.46,-342.86 1348.48,-325.53 1336.01,-310.78"/>
-<polygon fill="#52514e" stroke="#52514e" points="1337.85,-308.62 1330.6,-304.22 1333.53,-312.18 1337.85,-308.62"/>
-<text text-anchor="middle" x="1517.98" y="-616.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#52514e" d="M346.46,-950.36C579.32,-942.37 1514.42,-902.81 1514.42,-783 1514.42,-783 1514.42,-783 1514.42,-407 1514.42,-387.88 1496.62,-390.35 1479.42,-382 1439.44,-362.59 1421.51,-376.92 1383.42,-354 1364.91,-342.86 1347.93,-325.53 1335.45,-310.78"/>
+<polygon fill="#52514e" stroke="#52514e" points="1337.3,-308.62 1330.05,-304.22 1332.97,-312.18 1337.3,-308.62"/>
+<text text-anchor="middle" x="1517.42" y="-616.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
 </g>
 <!-- baseagent.markets.cda -->
 <g id="node10" class="node">
 <title>baseagent.markets.cda</title>
 <g id="a_node10"><a xlink:title="baseagent/markets/cda/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="1108.98,-300 1105.98,-304 1084.98,-304 1081.98,-300 976.98,-300 976.98,-264 1108.98,-264 1108.98,-300"/>
-<text text-anchor="middle" x="1042.98" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda</text>
-<text text-anchor="middle" x="1042.98" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(9 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="1108.42,-300 1105.42,-304 1084.42,-304 1081.42,-300 976.42,-300 976.42,-264 1108.42,-264 1108.42,-300"/>
+<text text-anchor="middle" x="1042.42" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.markets.cda</text>
+<text text-anchor="middle" x="1042.42" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(9 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiment1.sim&#45;&gt;baseagent.markets.cda -->
 <g id="edge23" class="edge">
 <title>experiment1.sim&#45;&gt;baseagent.markets.cda</title>
-<path fill="none" stroke="#52514e" d="M350.45,-934.87C477.51,-884.57 832.98,-733.68 832.98,-620 832.98,-620 832.98,-620 832.98,-407 832.98,-385.62 832.82,-374.76 849.98,-362 870.53,-346.71 941.42,-364.07 964.98,-354 988.91,-343.77 1010.31,-323.01 1024.61,-306.57"/>
-<polygon fill="#52514e" stroke="#52514e" points="1026.9,-308.21 1029.92,-300.29 1022.62,-304.59 1026.9,-308.21"/>
-<text text-anchor="middle" x="835.98" y="-616.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
+<path fill="none" stroke="#52514e" d="M340.29,-934.86C470.4,-884.82 832.42,-735.24 832.42,-620 832.42,-620 832.42,-620 832.42,-407 832.42,-385.62 832.27,-374.76 849.42,-362 869.98,-346.71 940.87,-364.07 964.42,-354 988.36,-343.77 1009.76,-323.01 1024.06,-306.57"/>
+<polygon fill="#52514e" stroke="#52514e" points="1026.35,-308.21 1029.37,-300.29 1022.07,-304.59 1026.35,-308.21"/>
+<text text-anchor="middle" x="835.42" y="-616.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
 </g>
 <!-- augment -->
 <g id="node15" class="node">
 <title>augment</title>
 <g id="a_node15"><a xlink:title="augment/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="713.98,-174 710.98,-178 689.98,-178 686.98,-174 629.98,-174 629.98,-138 713.98,-138 713.98,-174"/>
-<text text-anchor="middle" x="671.98" y="-159.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">augment</text>
-<text text-anchor="middle" x="671.98" y="-147.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(12 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="713.42,-174 710.42,-178 689.42,-178 686.42,-174 629.42,-174 629.42,-138 713.42,-138 713.42,-174"/>
+<text text-anchor="middle" x="671.42" y="-159.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">augment</text>
+<text text-anchor="middle" x="671.42" y="-147.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(12 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiment1.sim&#45;&gt;augment -->
 <g id="edge20" class="edge">
 <title>experiment1.sim&#45;&gt;augment</title>
-<path fill="none" stroke="#52514e" d="M302.41,-934.81C296.42,-904.36 284.98,-838.88 284.98,-783 284.98,-783 284.98,-783 284.98,-618 284.98,-447.63 291.39,-384.11 398.98,-252 407.96,-240.97 410.66,-237.03 423.98,-232 459.15,-218.72 558,-237.78 592.98,-224 616.46,-214.75 637.94,-195.5 652.56,-180"/>
-<polygon fill="#52514e" stroke="#52514e" points="654.66,-181.84 658,-174.05 650.53,-178.06 654.66,-181.84"/>
-<text text-anchor="middle" x="290.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#52514e" d="M291.37,-934.79C286.24,-904.31 276.42,-838.77 276.42,-783 276.42,-783 276.42,-783 276.42,-618 276.42,-445.96 293.7,-385.32 402.42,-252 410.99,-241.5 412.85,-237.05 425.42,-232 459.9,-218.16 557.86,-237.63 592.42,-224 615.91,-214.74 637.39,-195.49 652,-179.99"/>
+<polygon fill="#52514e" stroke="#52514e" points="654.11,-181.84 657.45,-174.05 649.98,-178.06 654.11,-181.84"/>
+<text text-anchor="middle" x="284.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
 </g>
 <!-- baseagent -->
 <g id="node17" class="node">
 <title>baseagent</title>
 <g id="a_node17"><a xlink:title="baseagent/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="1149.98,-52 1146.98,-56 1125.98,-56 1122.98,-52 1047.98,-52 1047.98,-16 1149.98,-16 1149.98,-52"/>
-<text text-anchor="middle" x="1098.98" y="-37.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent (core)</text>
-<text text-anchor="middle" x="1098.98" y="-25.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(11 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="1149.42,-52 1146.42,-56 1125.42,-56 1122.42,-52 1047.42,-52 1047.42,-16 1149.42,-16 1149.42,-52"/>
+<text text-anchor="middle" x="1098.42" y="-37.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent (core)</text>
+<text text-anchor="middle" x="1098.42" y="-25.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(11 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiment1.sim&#45;&gt;baseagent -->
 <g id="edge21" class="edge">
 <title>experiment1.sim&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M286.45,-934.67C266.13,-917.06 232.99,-889.53 201.98,-869 134.98,-824.66 42.98,-863.34 42.98,-783 42.98,-783 42.98,-783 42.98,-155 42.98,-53.9 816.96,-37.96 1039.68,-35.46"/>
-<polygon fill="#52514e" stroke="#52514e" points="1039.72,-38.26 1047.69,-35.37 1039.66,-32.66 1039.72,-38.26"/>
-<text text-anchor="middle" x="45.98" y="-486.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#52514e" d="M274.77,-934.87C254.34,-917.41 221.12,-890 190.42,-869 127.64,-826.05 42.42,-859.08 42.42,-783 42.42,-783 42.42,-783 42.42,-155 42.42,-53.9 816.41,-37.96 1039.13,-35.46"/>
+<polygon fill="#52514e" stroke="#52514e" points="1039.17,-38.26 1047.13,-35.37 1039.1,-32.66 1039.17,-38.26"/>
+<text text-anchor="middle" x="45.42" y="-486.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
 </g>
 <!-- baseagent.production&#45;&gt;augment -->
 <g id="edge17" class="edge">
 <title>baseagent.production&#45;&gt;augment</title>
-<path fill="none" stroke="#52514e" d="M384.17,-511.96C391.17,-446.66 413.8,-250.71 434.98,-232 448.15,-220.36 576.63,-230.47 592.98,-224 616.45,-214.71 637.93,-195.46 652.55,-179.97"/>
-<polygon fill="#52514e" stroke="#52514e" points="654.65,-181.82 658,-174.03 650.53,-178.04 654.65,-181.82"/>
-<text text-anchor="middle" x="405.98" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">4</text>
+<path fill="none" stroke="#52514e" d="M377.38,-511.73C390.03,-443.86 429.02,-236.65 434.42,-232 447.75,-220.53 576.08,-230.47 592.42,-224 615.9,-214.71 637.38,-195.46 652,-179.97"/>
+<polygon fill="#52514e" stroke="#52514e" points="654.1,-181.82 657.44,-174.03 649.97,-178.04 654.1,-181.82"/>
+<text text-anchor="middle" x="409.42" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">4</text>
 </g>
 <!-- augment.backends -->
 <g id="node16" class="node">
 <title>augment.backends</title>
 <g id="a_node16"><a xlink:title="augment/backends/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="580.48,-174 577.48,-178 556.48,-178 553.48,-174 469.48,-174 469.48,-138 580.48,-138 580.48,-174"/>
-<text text-anchor="middle" x="524.98" y="-159.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">augment.backends</text>
-<text text-anchor="middle" x="524.98" y="-147.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(9 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="579.92,-174 576.92,-178 555.92,-178 552.92,-174 468.92,-174 468.92,-138 579.92,-138 579.92,-174"/>
+<text text-anchor="middle" x="524.42" y="-159.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">augment.backends</text>
+<text text-anchor="middle" x="524.42" y="-147.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(9 modules)</text>
 </a>
 </g>
 </g>
 <!-- baseagent.production&#45;&gt;augment.backends -->
 <g id="edge18" class="edge">
 <title>baseagent.production&#45;&gt;augment.backends</title>
-<path fill="none" stroke="#52514e" d="M374.6,-511.88C357.55,-458.95 321.47,-318.68 383.98,-232 402.88,-205.78 433.81,-187.89 461.89,-176.18"/>
-<polygon fill="#52514e" stroke="#52514e" points="462.96,-178.76 469.34,-173.18 460.87,-173.57 462.96,-178.76"/>
-<text text-anchor="middle" x="353.98" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">11</text>
+<path fill="none" stroke="#52514e" d="M366.88,-511.89C351.88,-458.97 320.88,-318.72 383.42,-232 402.33,-205.78 433.26,-187.89 461.34,-176.18"/>
+<polygon fill="#52514e" stroke="#52514e" points="462.41,-178.76 468.79,-173.18 460.32,-173.57 462.41,-178.76"/>
+<text text-anchor="middle" x="351.42" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">11</text>
 </g>
 <!-- experiments.battery -->
 <g id="node4" class="node">
 <title>experiments.battery</title>
 <g id="a_node4"><a xlink:title="experiments/battery/_keys.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="874.48,-800 871.48,-804 850.48,-804 847.48,-800 737.48,-800 737.48,-764 874.48,-764 874.48,-800"/>
-<text text-anchor="middle" x="805.98" y="-785.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">experiments/battery (py)</text>
-<text text-anchor="middle" x="805.98" y="-773.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(10 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="878.92,-800 875.92,-804 854.92,-804 851.92,-800 741.92,-800 741.92,-764 878.92,-764 878.92,-800"/>
+<text text-anchor="middle" x="810.42" y="-785.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">experiments/battery (py)</text>
+<text text-anchor="middle" x="810.42" y="-773.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(10 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiments.battery&#45;&gt;baseagent.markets -->
 <g id="edge26" class="edge">
 <title>experiments.battery&#45;&gt;baseagent.markets</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M861.24,-763.99C882.43,-757.28 903.92,-750.18 913.98,-746 963.7,-725.32 1064.98,-666.89 1064.98,-661 1064.98,-661 1064.98,-661 1064.98,-407 1064.98,-367.75 1103.54,-373.8 1140.98,-362 1185.61,-347.93 1203.59,-373.84 1245.98,-354 1266.27,-344.5 1283.79,-326.26 1296.1,-310.65"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="1298.43,-312.21 1301.05,-304.15 1293.97,-308.82 1298.43,-312.21"/>
-<text text-anchor="middle" x="1067.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M865.69,-763.99C886.87,-757.28 908.37,-750.18 918.42,-746 968.15,-725.32 1069.42,-666.89 1069.42,-661 1069.42,-661 1069.42,-661 1069.42,-407 1069.42,-367.75 1108.01,-373.87 1145.42,-362 1187.92,-348.52 1205.08,-372.98 1245.42,-354 1265.7,-344.46 1283.22,-326.22 1295.53,-310.62"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="1297.86,-312.19 1300.48,-304.13 1293.41,-308.79 1297.86,-312.19"/>
+<text text-anchor="middle" x="1072.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
 </g>
 <!-- models.ask_entry -->
 <g id="node11" class="node">
 <title>models.ask_entry</title>
 <g id="a_node11"><a xlink:title="models/ask_entry.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="750.48,-300 747.48,-304 726.48,-304 723.48,-300 645.48,-300 645.48,-264 750.48,-264 750.48,-300"/>
-<text text-anchor="middle" x="697.98" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models/ask_entry</text>
-<text text-anchor="middle" x="697.98" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(1 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="749.92,-300 746.92,-304 725.92,-304 722.92,-300 644.92,-300 644.92,-264 749.92,-264 749.92,-300"/>
+<text text-anchor="middle" x="697.42" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models/ask_entry</text>
+<text text-anchor="middle" x="697.42" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(1 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiments.battery&#45;&gt;models.ask_entry -->
 <g id="edge27" class="edge">
 <title>experiments.battery&#45;&gt;models.ask_entry</title>
-<path fill="none" stroke="#52514e" d="M737.41,-766.39C684.04,-750.53 618.98,-719.25 618.98,-661 618.98,-661 618.98,-661 618.98,-407 618.98,-366.7 649.03,-328.94 672.06,-305.92"/>
-<polygon fill="#52514e" stroke="#52514e" points="674.25,-307.69 678.04,-300.11 670.35,-303.68 674.25,-307.69"/>
-<text text-anchor="middle" x="621.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
+<path fill="none" stroke="#52514e" d="M741.92,-767.49C686.78,-752.16 618.42,-721.04 618.42,-661 618.42,-661 618.42,-661 618.42,-407 618.42,-366.7 648.48,-328.94 671.51,-305.92"/>
+<polygon fill="#52514e" stroke="#52514e" points="673.7,-307.69 677.49,-300.11 669.8,-303.68 673.7,-307.69"/>
+<text text-anchor="middle" x="621.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
 </g>
 <!-- models.schelling -->
 <g id="node13" class="node">
 <title>models.schelling</title>
 <g id="a_node13"><a xlink:title="models/schelling.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="1233.48,-300 1230.48,-304 1209.48,-304 1206.48,-300 1134.48,-300 1134.48,-264 1233.48,-264 1233.48,-300"/>
-<text text-anchor="middle" x="1183.98" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models/schelling</text>
-<text text-anchor="middle" x="1183.98" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(1 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="1232.92,-300 1229.92,-304 1208.92,-304 1205.92,-300 1133.92,-300 1133.92,-264 1232.92,-264 1232.92,-300"/>
+<text text-anchor="middle" x="1183.42" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models/schelling</text>
+<text text-anchor="middle" x="1183.42" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(1 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiments.battery&#45;&gt;models.schelling -->
 <g id="edge28" class="edge">
 <title>experiments.battery&#45;&gt;models.schelling</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M852.87,-763.95C894.23,-745.54 947.98,-711.84 947.98,-661 947.98,-661 947.98,-661 947.98,-407 947.98,-384.93 950.68,-374.34 968.98,-362 997.21,-342.97 1091.36,-368.89 1121.98,-354 1142.52,-344.01 1159.1,-323.8 1169.93,-307.49"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="1172.56,-308.57 1174.49,-300.32 1167.83,-305.56 1172.56,-308.57"/>
-<text text-anchor="middle" x="950.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M857.31,-763.95C898.68,-745.54 952.42,-711.84 952.42,-661 952.42,-661 952.42,-661 952.42,-407 952.42,-384.93 955.14,-374.35 973.42,-362 1000.72,-343.56 1091.82,-368.43 1121.42,-354 1141.96,-343.99 1158.54,-323.78 1169.37,-307.47"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="1172,-308.56 1173.93,-300.31 1167.27,-305.55 1172,-308.56"/>
+<text text-anchor="middle" x="955.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
 </g>
 <!-- models.sugarscape -->
 <g id="node14" class="node">
 <title>models.sugarscape</title>
 <g id="a_node14"><a xlink:title="models/sugarscape.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="951.98,-300 948.98,-304 927.98,-304 924.98,-300 799.98,-300 799.98,-264 951.98,-264 951.98,-300"/>
-<text text-anchor="middle" x="875.98" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models/sugarscape (4 files)</text>
-<text text-anchor="middle" x="875.98" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(4 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="951.42,-300 948.42,-304 927.42,-304 924.42,-300 799.42,-300 799.42,-264 951.42,-264 951.42,-300"/>
+<text text-anchor="middle" x="875.42" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models/sugarscape (4 files)</text>
+<text text-anchor="middle" x="875.42" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(4 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiments.battery&#45;&gt;models.sugarscape -->
 <g id="edge29" class="edge">
 <title>experiments.battery&#45;&gt;models.sugarscape</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M739.35,-763.96C729.37,-759.31 719.81,-753.43 711.98,-746 682.06,-717.66 674.98,-702.2 674.98,-661 674.98,-661 674.98,-661 674.98,-407 674.98,-381.11 689.5,-374.85 711.98,-362 731.9,-350.62 741.49,-362.05 762.98,-354 794.24,-342.29 826.11,-321.27 848,-305.13"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="849.73,-307.33 854.46,-300.29 846.38,-302.84 849.73,-307.33"/>
-<text text-anchor="middle" x="677.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M741.81,-765.11C730.74,-760.31 720.09,-754.08 711.42,-746 681.28,-717.91 674.42,-702.2 674.42,-661 674.42,-661 674.42,-661 674.42,-407 674.42,-381.11 688.94,-374.85 711.42,-362 731.35,-350.62 740.94,-362.05 762.42,-354 793.69,-342.29 825.56,-321.27 847.45,-305.13"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="849.18,-307.33 853.91,-300.29 845.83,-302.84 849.18,-307.33"/>
+<text text-anchor="middle" x="677.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
 </g>
 <!-- experiments.battery&#45;&gt;augment -->
 <g id="edge25" class="edge">
 <title>experiments.battery&#45;&gt;augment</title>
-<path fill="none" stroke="#52514e" d="M737.33,-776.84C663.32,-768.21 555.98,-741.76 555.98,-661 555.98,-661 555.98,-661 555.98,-281 555.98,-255.44 609.22,-207.6 643.56,-179.4"/>
-<polygon fill="#52514e" stroke="#52514e" points="645.72,-181.25 650.16,-174.03 642.19,-176.91 645.72,-181.25"/>
-<text text-anchor="middle" x="558.98" y="-486.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#52514e" d="M741.75,-777.46C666.23,-769.42 555.42,-743.57 555.42,-661 555.42,-661 555.42,-661 555.42,-281 555.42,-255.44 608.67,-207.6 643.01,-179.4"/>
+<polygon fill="#52514e" stroke="#52514e" points="645.17,-181.25 649.61,-174.03 641.63,-176.91 645.17,-181.25"/>
+<text text-anchor="middle" x="558.42" y="-486.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
 </g>
 <!-- experiments.dga -->
 <g id="node5" class="node">
 <title>experiments.dga</title>
 <g id="a_node5"><a xlink:title="experiments/dga_experiments.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="1064.48,-800 1061.48,-804 1040.48,-804 1037.48,-800 899.48,-800 899.48,-764 1064.48,-764 1064.48,-800"/>
-<text text-anchor="middle" x="981.98" y="-785.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">experiments/dga_experiments</text>
-<text text-anchor="middle" x="981.98" y="-773.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(1 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="1068.92,-800 1065.92,-804 1044.92,-804 1041.92,-800 903.92,-800 903.92,-764 1068.92,-764 1068.92,-800"/>
+<text text-anchor="middle" x="986.42" y="-785.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">experiments/dga_experiments</text>
+<text text-anchor="middle" x="986.42" y="-773.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(1 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiments.dga&#45;&gt;models.sugarscape -->
 <g id="edge30" class="edge">
 <title>experiments.dga&#45;&gt;models.sugarscape</title>
-<path fill="none" stroke="#52514e" d="M923.8,-763.96C911.71,-760.9 899,-758.05 886.98,-756 859.72,-751.35 785.06,-762.63 762.98,-746 730.73,-721.71 730.98,-701.37 730.98,-661 730.98,-661 730.98,-661 730.98,-407 730.98,-378.29 797.46,-331.6 840.39,-304.45"/>
-<polygon fill="#52514e" stroke="#52514e" points="842.04,-306.73 847.33,-300.11 839.06,-301.98 842.04,-306.73"/>
-<text text-anchor="middle" x="733.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
+<path fill="none" stroke="#52514e" d="M928.51,-763.99C916.34,-760.92 903.53,-758.05 891.42,-756 863.07,-751.21 785.42,-763.26 762.42,-746 730.15,-721.76 730.42,-701.37 730.42,-661 730.42,-661 730.42,-661 730.42,-407 730.42,-378.29 796.91,-331.6 839.84,-304.45"/>
+<polygon fill="#52514e" stroke="#52514e" points="841.49,-306.73 846.78,-300.11 838.51,-301.98 841.49,-306.73"/>
+<text text-anchor="middle" x="733.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
 </g>
 <!-- experiments.harness -->
 <g id="node6" class="node">
 <title>experiments.harness</title>
 <g id="a_node6"><a xlink:title="experiments/harness/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="1209.98,-800 1206.98,-804 1185.98,-804 1182.98,-800 1089.98,-800 1089.98,-764 1209.98,-764 1209.98,-800"/>
-<text text-anchor="middle" x="1149.98" y="-785.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">experiments/harness</text>
-<text text-anchor="middle" x="1149.98" y="-773.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(32 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="1214.42,-800 1211.42,-804 1190.42,-804 1187.42,-800 1094.42,-800 1094.42,-764 1214.42,-764 1214.42,-800"/>
+<text text-anchor="middle" x="1154.42" y="-785.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">experiments/harness</text>
+<text text-anchor="middle" x="1154.42" y="-773.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(33 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiments.harness&#45;&gt;baseagent.production -->
 <g id="edge36" class="edge">
 <title>experiments.harness&#45;&gt;baseagent.production</title>
-<path fill="none" stroke="#52514e" d="M1106.92,-763.89C1097.22,-760.7 1086.86,-757.81 1076.98,-756 1004.45,-742.74 468.97,-777.12 413.98,-728 368.02,-686.96 371.13,-607.17 376.84,-564.16"/>
-<polygon fill="#52514e" stroke="#52514e" points="379.64,-564.38 378,-556.07 374.09,-563.59 379.64,-564.38"/>
-<text text-anchor="middle" x="416.98" y="-657.8" font-family="Helvetica,sans-Serif" font-size="9.00">9</text>
+<path fill="none" stroke="#52514e" d="M1111.37,-763.89C1101.67,-760.7 1091.31,-757.81 1081.42,-756 1007.8,-742.55 464.64,-777.41 408.42,-728 362.03,-687.22 363.81,-607.32 368.79,-564.22"/>
+<polygon fill="#52514e" stroke="#52514e" points="371.59,-564.4 369.81,-556.11 366.03,-563.7 371.59,-564.4"/>
+<text text-anchor="middle" x="413.92" y="-657.8" font-family="Helvetica,sans-Serif" font-size="9.00">13</text>
 </g>
 <!-- experiments.harness&#45;&gt;baseagent.markets -->
 <g id="edge34" class="edge">
 <title>experiments.harness&#45;&gt;baseagent.markets</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1188.5,-763.88C1225.23,-744.63 1274.98,-709.58 1274.98,-661 1274.98,-661 1274.98,-661 1274.98,-407 1274.98,-372.97 1288.79,-336.12 1300.18,-311.51"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="1302.71,-312.71 1303.62,-304.28 1297.65,-310.3 1302.71,-312.71"/>
-<text text-anchor="middle" x="1277.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1191.36,-763.99C1227.27,-744.62 1276.42,-709.28 1276.42,-661 1276.42,-661 1276.42,-661 1276.42,-407 1276.42,-373.27 1289.43,-336.56 1300.23,-311.91"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="1302.9,-312.79 1303.64,-304.34 1297.8,-310.49 1302.9,-312.79"/>
+<text text-anchor="middle" x="1279.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
 </g>
 <!-- experiments.harness&#45;&gt;baseagent.markets.cda -->
 <g id="edge35" class="edge">
 <title>experiments.harness&#45;&gt;baseagent.markets.cda</title>
-<path fill="none" stroke="#52514e" d="M1143.34,-763.81C1135.06,-740.77 1121.98,-698.44 1121.98,-661 1121.98,-661 1121.98,-661 1121.98,-407 1121.98,-366.7 1091.93,-328.94 1068.89,-305.92"/>
-<polygon fill="#52514e" stroke="#52514e" points="1070.6,-303.68 1062.91,-300.11 1066.7,-307.69 1070.6,-303.68"/>
-<text text-anchor="middle" x="1124.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
+<path fill="none" stroke="#52514e" d="M1147.55,-763.83C1138.98,-740.81 1125.42,-698.51 1125.42,-661 1125.42,-661 1125.42,-661 1125.42,-407 1125.42,-366.16 1093.95,-328.6 1069.77,-305.76"/>
+<polygon fill="#52514e" stroke="#52514e" points="1071.59,-303.63 1063.8,-300.28 1067.8,-307.76 1071.59,-303.63"/>
+<text text-anchor="middle" x="1128.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
 </g>
 <!-- models.axtell_firms -->
 <g id="node12" class="node">
 <title>models.axtell_firms</title>
 <g id="a_node12"><a xlink:title="models/axtell_firms.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="1507.98,-300 1504.98,-304 1483.98,-304 1480.98,-300 1395.98,-300 1395.98,-264 1507.98,-264 1507.98,-300"/>
-<text text-anchor="middle" x="1451.98" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models/axtell_firms</text>
-<text text-anchor="middle" x="1451.98" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(1 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="1507.42,-300 1504.42,-304 1483.42,-304 1480.42,-300 1395.42,-300 1395.42,-264 1507.42,-264 1507.42,-300"/>
+<text text-anchor="middle" x="1451.42" y="-285.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">models/axtell_firms</text>
+<text text-anchor="middle" x="1451.42" y="-273.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(1 modules)</text>
 </a>
 </g>
 </g>
 <!-- experiments.harness&#45;&gt;models.axtell_firms -->
 <g id="edge37" class="edge">
 <title>experiments.harness&#45;&gt;models.axtell_firms</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1210.14,-773.69C1274.36,-762.14 1366.98,-733 1366.98,-661 1366.98,-661 1366.98,-661 1366.98,-407 1366.98,-384.43 1405.76,-335.78 1430.93,-306.57"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="1433.25,-308.17 1436.39,-300.3 1429.02,-304.5 1433.25,-308.17"/>
-<text text-anchor="middle" x="1369.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1214.61,-773.11C1277.59,-761.09 1367.42,-731.56 1367.42,-661 1367.42,-661 1367.42,-661 1367.42,-407 1367.42,-366.01 1399.28,-328.48 1423.75,-305.7"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="1425.74,-307.67 1429.79,-300.23 1421.98,-303.52 1425.74,-307.67"/>
+<text text-anchor="middle" x="1370.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
 </g>
 <!-- experiments.harness&#45;&gt;models.schelling -->
 <g id="edge38" class="edge">
 <title>experiments.harness&#45;&gt;models.schelling</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1156.61,-763.81C1164.89,-740.77 1177.98,-698.44 1177.98,-661 1177.98,-661 1177.98,-661 1177.98,-407 1177.98,-372.87 1180.27,-333.53 1182.02,-308.47"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="1184.83,-308.42 1182.62,-300.24 1179.25,-308.02 1184.83,-308.42"/>
-<text text-anchor="middle" x="1180.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1161.06,-763.81C1169.34,-740.77 1182.42,-698.44 1182.42,-661 1182.42,-661 1182.42,-661 1182.42,-407 1182.42,-372.91 1182.81,-333.56 1183.1,-308.49"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="1185.9,-308.28 1183.2,-300.25 1180.3,-308.22 1185.9,-308.28"/>
+<text text-anchor="middle" x="1185.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
 </g>
 <!-- experiments.harness&#45;&gt;models.sugarscape -->
 <g id="edge39" class="edge">
 <title>experiments.harness&#45;&gt;models.sugarscape</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1102.36,-763.87C1060.76,-745.49 1006.98,-711.88 1006.98,-661 1006.98,-661 1006.98,-661 1006.98,-407 1006.98,-385.11 1002.98,-376.93 986.98,-362 979.37,-354.9 974.05,-359.09 964.98,-354 941.02,-340.57 916.86,-320.8 899.76,-305.53"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="901.61,-303.43 893.8,-300.13 897.85,-307.58 901.61,-303.43"/>
-<text text-anchor="middle" x="1009.98" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">4</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1106.81,-763.87C1065.21,-745.49 1011.42,-711.88 1011.42,-661 1011.42,-661 1011.42,-661 1011.42,-407 1011.42,-385.11 1007.87,-376.44 991.42,-362 982.02,-353.74 975.52,-359.79 964.42,-354 939.92,-341.22 915.63,-321.22 898.63,-305.7"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="900.48,-303.59 892.72,-300.2 896.67,-307.7 900.48,-303.59"/>
+<text text-anchor="middle" x="1014.42" y="-531.8" font-family="Helvetica,sans-Serif" font-size="9.00">4</text>
 </g>
 <!-- experiments.harness&#45;&gt;augment -->
 <g id="edge31" class="edge">
 <title>experiments.harness&#45;&gt;augment</title>
-<path fill="none" stroke="#52514e" d="M1100.12,-763.87C1092.38,-761.22 1084.46,-758.53 1076.98,-756 986.4,-725.4 883.98,-756.61 883.98,-661 883.98,-661 883.98,-661 883.98,-488 883.98,-431.37 907.27,-399.67 864.98,-362 845.55,-344.7 649.06,-372.71 630.98,-354 585.29,-306.72 628.93,-222.49 655.26,-181.19"/>
-<polygon fill="#52514e" stroke="#52514e" points="657.77,-182.46 659.79,-174.23 653.08,-179.4 657.77,-182.46"/>
-<text text-anchor="middle" x="886.98" y="-486.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
+<path fill="none" stroke="#52514e" d="M1104.57,-763.87C1096.83,-761.22 1088.91,-758.53 1081.42,-756 988.96,-724.76 883.42,-758.6 883.42,-661 883.42,-661 883.42,-661 883.42,-488 883.42,-431.37 906.71,-399.67 864.42,-362 845,-344.7 648.5,-372.71 630.42,-354 584.74,-306.72 628.38,-222.49 654.71,-181.19"/>
+<polygon fill="#52514e" stroke="#52514e" points="657.22,-182.46 659.24,-174.23 652.53,-179.4 657.22,-182.46"/>
+<text text-anchor="middle" x="886.42" y="-486.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
 </g>
 <!-- experiments.harness&#45;&gt;augment.backends -->
 <g id="edge32" class="edge">
 <title>experiments.harness&#45;&gt;augment.backends</title>
-<path fill="none" stroke="#52514e" d="M1105.68,-763.9C1096.32,-760.83 1086.42,-757.98 1076.98,-756 942.18,-727.66 781.98,-798.74 781.98,-661 781.98,-661 781.98,-661 781.98,-488 781.98,-389.69 665.87,-431.96 605.98,-354 564.44,-299.93 540.72,-221.55 530.69,-181.93"/>
-<polygon fill="#52514e" stroke="#52514e" points="533.39,-181.19 528.76,-174.09 527.96,-182.52 533.39,-181.19"/>
-<text text-anchor="middle" x="784.98" y="-486.8" font-family="Helvetica,sans-Serif" font-size="9.00">8</text>
+<path fill="none" stroke="#52514e" d="M1110.13,-763.88C1100.77,-760.82 1090.87,-757.97 1081.42,-756 944.53,-727.36 781.42,-800.86 781.42,-661 781.42,-661 781.42,-661 781.42,-488 781.42,-389.69 665.32,-431.96 605.42,-354 563.89,-299.93 540.16,-221.55 530.14,-181.93"/>
+<polygon fill="#52514e" stroke="#52514e" points="532.84,-181.19 528.21,-174.09 527.41,-182.52 532.84,-181.19"/>
+<text text-anchor="middle" x="784.42" y="-486.8" font-family="Helvetica,sans-Serif" font-size="9.00">8</text>
 </g>
 <!-- experiments.harness&#45;&gt;baseagent -->
 <g id="edge33" class="edge">
 <title>experiments.harness&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M1209.99,-773.69C1267.21,-765.51 1347.83,-750.37 1369.98,-728 1448.08,-649.08 1562.5,-355.38 1521.98,-252 1464.94,-106.48 1260.82,-57.51 1158.43,-41.87"/>
-<polygon fill="#52514e" stroke="#52514e" points="1158.67,-39.08 1150.34,-40.68 1157.84,-44.62 1158.67,-39.08"/>
-<text text-anchor="middle" x="1524.98" y="-405.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#52514e" d="M1214.47,-773.33C1270.09,-764.98 1347.32,-749.85 1368.42,-728 1445.62,-648.09 1561.28,-355.71 1521.42,-252 1465.29,-105.91 1260.25,-57.18 1157.68,-41.74"/>
+<polygon fill="#52514e" stroke="#52514e" points="1157.9,-38.94 1149.58,-40.55 1157.09,-44.48 1157.9,-38.94"/>
+<text text-anchor="middle" x="1523.42" y="-405.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
 </g>
 <!-- serve -->
 <g id="node7" class="node">
 <title>serve</title>
 <g id="a_node7"><a xlink:title="serve/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="517.98,-678 514.98,-682 493.98,-682 490.98,-678 433.98,-678 433.98,-642 517.98,-642 517.98,-678"/>
-<text text-anchor="middle" x="475.98" y="-663.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">serve</text>
-<text text-anchor="middle" x="475.98" y="-651.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(13 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="517.42,-678 514.42,-682 493.42,-682 490.42,-678 433.42,-678 433.42,-642 517.42,-642 517.42,-678"/>
+<text text-anchor="middle" x="475.42" y="-663.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">serve</text>
+<text text-anchor="middle" x="475.42" y="-651.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(13 modules)</text>
 </a>
 </g>
 </g>
 <!-- serve&#45;&gt;baseagent.production -->
 <g id="edge52" class="edge">
 <title>serve&#45;&gt;baseagent.production</title>
-<path fill="none" stroke="#52514e" d="M462.91,-641.76C447.41,-621.32 421.39,-586.99 403.04,-562.78"/>
-<polygon fill="#52514e" stroke="#52514e" points="405.15,-560.93 398.08,-556.25 400.68,-564.31 405.15,-560.93"/>
-<text text-anchor="middle" x="451.98" y="-616.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
+<path fill="none" stroke="#52514e" d="M461.24,-641.76C444.36,-621.23 415.95,-586.69 396.02,-562.47"/>
+<polygon fill="#52514e" stroke="#52514e" points="398.15,-560.65 390.9,-556.25 393.82,-564.2 398.15,-560.65"/>
+<text text-anchor="middle" x="448.42" y="-616.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
 </g>
 <!-- serve&#45;&gt;augment -->
 <g id="edge51" class="edge">
 <title>serve&#45;&gt;augment</title>
-<path fill="none" stroke="#52514e" d="M475.81,-641.52C475.49,-568.72 478.2,-290.78 536.98,-232 554.75,-214.22 570.05,-234.31 592.98,-224 615.51,-213.87 636.61,-195.32 651.32,-180.3"/>
-<polygon fill="#52514e" stroke="#52514e" points="653.73,-181.83 657.22,-174.11 649.67,-177.97 653.73,-181.83"/>
-<text text-anchor="middle" x="495.48" y="-405.8" font-family="Helvetica,sans-Serif" font-size="9.00">13</text>
+<path fill="none" stroke="#52514e" d="M475.26,-641.52C474.94,-568.72 477.65,-290.78 536.42,-232 554.2,-214.22 569.5,-234.31 592.42,-224 614.96,-213.87 636.05,-195.32 650.77,-180.3"/>
+<polygon fill="#52514e" stroke="#52514e" points="653.17,-181.83 656.67,-174.11 649.12,-177.97 653.17,-181.83"/>
+<text text-anchor="middle" x="494.92" y="-405.8" font-family="Helvetica,sans-Serif" font-size="9.00">13</text>
 </g>
 <!-- baseagent.checks -->
 <g id="node8" class="node">
 <title>baseagent.checks</title>
 <g id="a_node8"><a xlink:title="baseagent/checks/__init__.py:">
-<polygon fill="#f4f3f0" stroke="#3a3a37" points="255.48,-426 252.48,-430 231.48,-430 228.48,-426 148.48,-426 148.48,-390 255.48,-390 255.48,-426"/>
-<text text-anchor="middle" x="201.98" y="-411.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.checks</text>
-<text text-anchor="middle" x="201.98" y="-399.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(7 modules)</text>
+<polygon fill="#f4f3f0" stroke="#3a3a37" points="254.92,-426 251.92,-430 230.92,-430 227.92,-426 147.92,-426 147.92,-390 254.92,-390 254.92,-426"/>
+<text text-anchor="middle" x="201.42" y="-411.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">baseagent.checks</text>
+<text text-anchor="middle" x="201.42" y="-399.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#0b0b0b">(7 modules)</text>
 </a>
 </g>
 </g>
 <!-- baseagent.checks&#45;&gt;augment.backends -->
 <g id="edge10" class="edge">
 <title>baseagent.checks&#45;&gt;augment.backends</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M208.38,-389.89C222.09,-354.01 254.74,-272.5 275.98,-252 326.98,-202.77 406.12,-178.44 461.46,-166.84"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="462.16,-169.55 469.44,-165.21 461.04,-164.06 462.16,-169.55"/>
-<text text-anchor="middle" x="278.98" y="-279.8" font-family="Helvetica,sans-Serif" font-size="9.00">4</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M207.83,-389.89C221.53,-354.01 254.19,-272.5 275.42,-252 326.43,-202.77 405.57,-178.44 460.9,-166.84"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="461.6,-169.55 468.89,-165.21 460.49,-164.06 461.6,-169.55"/>
+<text text-anchor="middle" x="278.42" y="-279.8" font-family="Helvetica,sans-Serif" font-size="9.00">4</text>
 </g>
 <!-- baseagent.checks&#45;&gt;baseagent -->
 <g id="edge11" class="edge">
 <title>baseagent.checks&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M198.7,-389.88C193.83,-359.29 188.11,-294.49 216.98,-252 283.78,-153.68 341.78,-166.27 454.98,-130 663.08,-63.32 924.22,-43.17 1039.55,-37.3"/>
-<polygon fill="#52514e" stroke="#52514e" points="1039.75,-40.1 1047.6,-36.91 1039.47,-34.5 1039.75,-40.1"/>
-<text text-anchor="middle" x="233.98" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
+<path fill="none" stroke="#52514e" d="M198.15,-389.88C193.28,-359.29 187.56,-294.49 216.42,-252 283.23,-153.68 341.23,-166.27 454.42,-130 662.53,-63.32 923.66,-43.17 1039,-37.3"/>
+<polygon fill="#52514e" stroke="#52514e" points="1039.2,-40.1 1047.05,-36.91 1038.92,-34.5 1039.2,-40.1"/>
+<text text-anchor="middle" x="233.42" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
 </g>
 <!-- baseagent.markets&#45;&gt;augment -->
 <g id="edge12" class="edge">
 <title>baseagent.markets&#45;&gt;augment</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1269.56,-259.91C1261.81,-256.89 1253.75,-254.1 1245.98,-252 1180.21,-234.2 1161.67,-239.75 1093.98,-232 1057.6,-227.83 1048.2,-229.32 1011.98,-224 908.37,-208.77 788.48,-183.28 722.34,-168.52"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="722.57,-165.7 714.15,-166.69 721.35,-171.17 722.57,-165.7"/>
-<text text-anchor="middle" x="1201.98" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1269,-259.91C1261.26,-256.89 1253.2,-254.1 1245.42,-252 1179.65,-234.2 1161.12,-239.75 1093.42,-232 1057.05,-227.83 1047.65,-229.32 1011.42,-224 907.82,-208.77 787.93,-183.28 721.79,-168.52"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="722.02,-165.7 713.6,-166.69 720.8,-171.17 722.02,-165.7"/>
+<text text-anchor="middle" x="1201.42" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
 </g>
 <!-- baseagent.markets&#45;&gt;baseagent -->
 <g id="edge13" class="edge">
 <title>baseagent.markets&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M1304.33,-259.8C1299.49,-250.9 1293.42,-240.64 1286.98,-232 1235.69,-163.21 1162.63,-92.94 1124.45,-57.86"/>
-<polygon fill="#52514e" stroke="#52514e" points="1125.97,-55.47 1118.18,-52.14 1122.2,-59.6 1125.97,-55.47"/>
-<text text-anchor="middle" x="1281.98" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">4</text>
+<path fill="none" stroke="#52514e" d="M1306.77,-259.63C1303.09,-250.7 1298.22,-240.47 1292.42,-232 1243.3,-160.17 1166.45,-91.27 1125.79,-57.18"/>
+<polygon fill="#52514e" stroke="#52514e" points="1127.52,-54.98 1119.58,-52.02 1123.94,-59.29 1127.52,-54.98"/>
+<text text-anchor="middle" x="1287.42" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">4</text>
 </g>
 <!-- baseagent.markets.cda&#45;&gt;baseagent.markets -->
 <g id="edge16" class="edge">
 <title>baseagent.markets.cda&#45;&gt;baseagent.markets</title>
-<path fill="none" stroke="#52514e" d="M1057,-300.15C1071.26,-316.98 1095.04,-340.89 1121.98,-351 1173.57,-370.36 1195.06,-372.09 1245.98,-351 1265.97,-342.72 1283.19,-325.52 1295.43,-310.37"/>
-<polygon fill="#52514e" stroke="#52514e" points="1297.66,-312.06 1300.36,-304.03 1293.24,-308.62 1297.66,-312.06"/>
-<text text-anchor="middle" x="1149.98" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
+<path fill="none" stroke="#52514e" d="M1056.45,-300.15C1070.71,-316.98 1094.49,-340.89 1121.42,-351 1173.02,-370.36 1194.51,-372.09 1245.42,-351 1265.42,-342.72 1282.64,-325.52 1294.88,-310.37"/>
+<polygon fill="#52514e" stroke="#52514e" points="1297.11,-312.06 1299.81,-304.03 1292.69,-308.62 1297.11,-312.06"/>
+<text text-anchor="middle" x="1154.42" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
 </g>
 <!-- baseagent.markets.cda&#45;&gt;augment -->
 <g id="edge14" class="edge">
 <title>baseagent.markets.cda&#45;&gt;augment</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M998.14,-263.96C987.31,-259.95 975.76,-255.75 964.98,-252 880.32,-222.55 780.91,-190.94 722.36,-172.62"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="722.85,-169.84 714.38,-170.13 721.18,-175.19 722.85,-169.84"/>
-<text text-anchor="middle" x="935.98" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M997.58,-263.96C986.76,-259.95 975.2,-255.75 964.42,-252 879.77,-222.55 780.36,-190.94 721.81,-172.62"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="722.3,-169.84 713.83,-170.13 720.63,-175.19 722.3,-169.84"/>
+<text text-anchor="middle" x="935.42" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
 </g>
 <!-- baseagent.markets.cda&#45;&gt;baseagent -->
 <g id="edge15" class="edge">
 <title>baseagent.markets.cda&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M1043.75,-263.99C1045.34,-235.76 1049.9,-177.64 1061.98,-130 1068.22,-105.38 1079.09,-78.51 1087.44,-59.65"/>
-<polygon fill="#52514e" stroke="#52514e" points="1090.11,-60.53 1090.84,-52.09 1085,-58.23 1090.11,-60.53"/>
-<text text-anchor="middle" x="1064.98" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
+<path fill="none" stroke="#52514e" d="M1043.2,-263.99C1044.79,-235.76 1049.35,-177.64 1061.42,-130 1067.67,-105.38 1078.54,-78.51 1086.88,-59.65"/>
+<polygon fill="#52514e" stroke="#52514e" points="1089.56,-60.53 1090.29,-52.09 1084.45,-58.23 1089.56,-60.53"/>
+<text text-anchor="middle" x="1064.42" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
 </g>
 <!-- models.ask_entry&#45;&gt;baseagent.markets -->
 <g id="edge41" class="edge">
 <title>models.ask_entry&#45;&gt;baseagent.markets</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M714.49,-300.2C731.14,-317.07 758.52,-341.01 787.98,-351 836.17,-367.35 1198.96,-370.47 1245.98,-351 1265.97,-342.72 1283.19,-325.52 1295.43,-310.37"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="1297.66,-312.06 1300.36,-304.03 1293.24,-308.62 1297.66,-312.06"/>
-<text text-anchor="middle" x="977.98" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M713.94,-300.2C730.59,-317.07 757.97,-341.01 787.42,-351 835.62,-367.35 1198.41,-370.47 1245.42,-351 1265.42,-342.72 1282.64,-325.52 1294.88,-310.37"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="1297.11,-312.06 1299.81,-304.03 1292.69,-308.62 1297.11,-312.06"/>
+<text text-anchor="middle" x="982.42" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
 </g>
 <!-- models.ask_entry&#45;&gt;models.schelling -->
 <g id="edge42" class="edge">
 <title>models.ask_entry&#45;&gt;models.schelling</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M714.49,-300.2C731.14,-317.07 758.52,-341.01 787.98,-351 858.26,-374.84 1054.19,-381.22 1121.98,-351 1142.13,-342.01 1158.47,-322.88 1169.31,-307.04"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="1171.85,-308.26 1173.89,-300.04 1167.17,-305.2 1171.85,-308.26"/>
-<text text-anchor="middle" x="856.98" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M713.94,-300.2C730.59,-317.07 757.97,-341.01 787.42,-351 857.71,-374.84 1053.63,-381.22 1121.42,-351 1141.58,-342.01 1157.92,-322.88 1168.76,-307.04"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="1171.3,-308.26 1173.34,-300.04 1166.61,-305.2 1171.3,-308.26"/>
+<text text-anchor="middle" x="856.42" y="-364.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
 </g>
 <!-- models.ask_entry&#45;&gt;models.sugarscape -->
 <g id="edge43" class="edge">
 <title>models.ask_entry&#45;&gt;models.sugarscape</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M750.9,-282C763.75,-282 777.81,-282 791.71,-282"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="791.87,-284.8 799.87,-282 791.87,-279.2 791.87,-284.8"/>
-<text text-anchor="middle" x="775.23" y="-287.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M750.35,-282C763.2,-282 777.26,-282 791.16,-282"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="791.32,-284.8 799.32,-282 791.32,-279.2 791.32,-284.8"/>
+<text text-anchor="middle" x="774.67" y="-287.8" font-family="Helvetica,sans-Serif" font-size="9.00">3</text>
 </g>
 <!-- models.ask_entry&#45;&gt;augment -->
 <g id="edge40" class="edge">
 <title>models.ask_entry&#45;&gt;augment</title>
-<path fill="none" stroke="#52514e" d="M694.36,-263.76C689.92,-242.57 682.34,-206.44 677.25,-182.15"/>
-<polygon fill="#52514e" stroke="#52514e" points="679.94,-181.35 675.56,-174.1 674.46,-182.5 679.94,-181.35"/>
-<text text-anchor="middle" x="692.98" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
+<path fill="none" stroke="#52514e" d="M693.81,-263.76C689.37,-242.57 681.79,-206.44 676.7,-182.15"/>
+<polygon fill="#52514e" stroke="#52514e" points="679.39,-181.35 675.01,-174.1 673.91,-182.5 679.39,-181.35"/>
+<text text-anchor="middle" x="692.42" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">1</text>
 </g>
 <!-- models.axtell_firms&#45;&gt;augment -->
 <g id="edge44" class="edge">
 <title>models.axtell_firms&#45;&gt;augment</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1417.36,-263.97C1406.86,-259.42 1395.14,-254.96 1383.98,-252 1309.16,-232.17 1288.14,-238 1210.98,-232 1122.73,-225.13 1099.88,-234.37 1011.98,-224 907.98,-211.74 788.23,-185.18 722.22,-169.43"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="722.48,-166.61 714.05,-167.47 721.18,-172.06 722.48,-166.61"/>
-<text text-anchor="middle" x="1339.98" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1416.81,-263.97C1406.31,-259.42 1394.59,-254.96 1383.42,-252 1308.61,-232.17 1287.59,-238 1210.42,-232 1122.18,-225.13 1099.33,-234.37 1011.42,-224 907.43,-211.74 787.68,-185.18 721.67,-169.43"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="721.93,-166.61 713.5,-167.47 720.62,-172.06 721.93,-166.61"/>
+<text text-anchor="middle" x="1339.42" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
 </g>
 <!-- models.axtell_firms&#45;&gt;baseagent -->
 <g id="edge45" class="edge">
 <title>models.axtell_firms&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M1436.89,-263.87C1409.88,-233.91 1350.49,-171.28 1290.98,-130 1246.28,-99 1189.99,-72.42 1149.94,-55.32"/>
-<polygon fill="#52514e" stroke="#52514e" points="1150.62,-52.56 1142.16,-52.03 1148.43,-57.72 1150.62,-52.56"/>
-<text text-anchor="middle" x="1399.98" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
+<path fill="none" stroke="#52514e" d="M1437.09,-263.74C1411.38,-233.59 1354.63,-170.67 1296.42,-130 1250.97,-98.24 1193.25,-71.9 1151.88,-55.08"/>
+<polygon fill="#52514e" stroke="#52514e" points="1152.81,-52.44 1144.35,-52.05 1150.72,-57.63 1152.81,-52.44"/>
+<text text-anchor="middle" x="1402.42" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
 </g>
 <!-- models.schelling&#45;&gt;augment -->
 <g id="edge46" class="edge">
 <title>models.schelling&#45;&gt;augment</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1151.09,-263.91C1141.85,-259.58 1131.67,-255.24 1121.98,-252 1084.16,-239.35 831.38,-188.6 722.13,-166.91"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="722.59,-164.15 714.2,-165.34 721.5,-169.64 722.59,-164.15"/>
-<text text-anchor="middle" x="1084.98" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M1150.54,-263.91C1141.29,-259.58 1131.12,-255.24 1121.42,-252 1083.61,-239.35 830.83,-188.6 721.58,-166.91"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="722.04,-164.15 713.65,-165.34 720.95,-169.64 722.04,-164.15"/>
+<text text-anchor="middle" x="1084.42" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
 </g>
 <!-- models.schelling&#45;&gt;baseagent -->
 <g id="edge47" class="edge">
 <title>models.schelling&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M1178,-263.7C1163.22,-220.92 1124.89,-109.99 1107.63,-60.03"/>
-<polygon fill="#52514e" stroke="#52514e" points="1110.21,-58.93 1104.95,-52.28 1104.91,-60.75 1110.21,-58.93"/>
-<text text-anchor="middle" x="1165.98" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
+<path fill="none" stroke="#52514e" d="M1177.45,-263.7C1162.66,-220.92 1124.34,-109.99 1107.07,-60.03"/>
+<polygon fill="#52514e" stroke="#52514e" points="1109.65,-58.93 1104.4,-52.28 1104.36,-60.75 1109.65,-58.93"/>
+<text text-anchor="middle" x="1165.42" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">5</text>
 </g>
 <!-- models.sugarscape&#45;&gt;augment -->
 <g id="edge48" class="edge">
 <title>models.sugarscape&#45;&gt;augment</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M847.61,-263.76C810.92,-241.46 747.01,-202.61 707.23,-178.43"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="708.39,-175.86 700.1,-174.1 705.48,-180.64 708.39,-175.86"/>
-<text text-anchor="middle" x="815.48" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">21</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M847.06,-263.76C810.37,-241.46 746.46,-202.61 706.68,-178.43"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="707.84,-175.86 699.55,-174.1 704.93,-180.64 707.84,-175.86"/>
+<text text-anchor="middle" x="814.92" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">21</text>
 </g>
 <!-- models.sugarscape&#45;&gt;augment.backends -->
 <g id="edge49" class="edge">
 <title>models.sugarscape&#45;&gt;augment.backends</title>
-<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M815.91,-263.97C798.9,-259.59 780.3,-255.22 762.98,-252 698.01,-239.94 676.17,-253.36 616.98,-224 592.86,-212.04 568.35,-193.83 550.7,-179.41"/>
-<polygon fill="#8a8984" stroke="#8a8984" points="552.47,-177.24 544.52,-174.29 548.89,-181.55 552.47,-177.24"/>
-<text text-anchor="middle" x="670.98" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
+<path fill="none" stroke="#8a8984" stroke-dasharray="1,5" d="M815.36,-263.97C798.35,-259.59 779.75,-255.22 762.42,-252 697.46,-239.94 675.62,-253.36 616.42,-224 592.3,-212.04 567.8,-193.83 550.15,-179.41"/>
+<polygon fill="#8a8984" stroke="#8a8984" points="551.91,-177.24 543.97,-174.29 548.34,-181.55 551.91,-177.24"/>
+<text text-anchor="middle" x="670.42" y="-234.8" font-family="Helvetica,sans-Serif" font-size="9.00">2</text>
 </g>
 <!-- models.sugarscape&#45;&gt;baseagent -->
 <g id="edge50" class="edge">
 <title>models.sugarscape&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M921.63,-263.9C935.39,-259.36 950.64,-254.91 964.98,-252 977.76,-249.41 1072.77,-251.24 1081.98,-242 1130.16,-193.65 1116.38,-103.62 1105.93,-59.99"/>
-<polygon fill="#52514e" stroke="#52514e" points="1108.63,-59.23 1103.97,-52.15 1103.19,-60.59 1108.63,-59.23"/>
-<text text-anchor="middle" x="1118.98" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">8</text>
+<path fill="none" stroke="#52514e" d="M921.08,-263.9C934.84,-259.36 950.09,-254.91 964.42,-252 977.21,-249.41 1072.21,-251.24 1081.42,-242 1129.61,-193.65 1115.83,-103.62 1105.38,-59.99"/>
+<polygon fill="#52514e" stroke="#52514e" points="1108.07,-59.23 1103.42,-52.15 1102.64,-60.59 1108.07,-59.23"/>
+<text text-anchor="middle" x="1118.42" y="-153.8" font-family="Helvetica,sans-Serif" font-size="9.00">8</text>
 </g>
 <!-- augment&#45;&gt;augment.backends -->
 <g id="edge8" class="edge">
 <title>augment&#45;&gt;augment.backends</title>
-<path fill="none" stroke="#52514e" d="M629.62,-156C616.83,-156 602.5,-156 588.64,-156"/>
-<polygon fill="#52514e" stroke="#52514e" points="588.55,-153.2 580.55,-156 588.55,-158.8 588.55,-153.2"/>
-<text text-anchor="middle" x="605.23" y="-161.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
+<path fill="none" stroke="#52514e" d="M629.07,-156C616.28,-156 601.95,-156 588.09,-156"/>
+<polygon fill="#52514e" stroke="#52514e" points="588,-153.2 580,-156 588,-158.8 588,-153.2"/>
+<text text-anchor="middle" x="604.67" y="-161.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
 </g>
 <!-- augment&#45;&gt;baseagent -->
 <g id="edge9" class="edge">
 <title>augment&#45;&gt;baseagent</title>
-<path fill="none" stroke="#52514e" d="M714.09,-143.17C790.57,-121.67 952.48,-76.17 1039.95,-51.59"/>
-<polygon fill="#52514e" stroke="#52514e" points="1040.71,-54.28 1047.66,-49.42 1039.2,-48.89 1040.71,-54.28"/>
-<text text-anchor="middle" x="824.98" y="-112.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
+<path fill="none" stroke="#52514e" d="M713.54,-143.17C790.02,-121.67 951.93,-76.17 1039.39,-51.59"/>
+<polygon fill="#52514e" stroke="#52514e" points="1040.16,-54.28 1047.11,-49.42 1038.65,-48.89 1040.16,-54.28"/>
+<text text-anchor="middle" x="824.42" y="-112.8" font-family="Helvetica,sans-Serif" font-size="9.00">6</text>
 </g>
 <!-- __L0 -->
 <!-- __L1 -->
@@ -560,20 +560,20 @@
 <!-- legend -->
 <g id="node26" class="node">
 <title>legend</title>
-<text text-anchor="start" x="1624.98" y="-1012.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Legend</text>
-<text text-anchor="start" x="1624.98" y="-993.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#52514e">───▶</text>
-<text text-anchor="start" x="1806.98" y="-993.2" font-family="Helvetica,sans-Serif" font-size="11.00">imports</text>
-<text text-anchor="start" x="1624.98" y="-975.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#8a8984">· · ·▶</text>
-<text text-anchor="start" x="1806.98" y="-975.2" font-family="Helvetica,sans-Serif" font-size="11.00">imports inside a function</text>
-<polygon fill="#f4f3f0" stroke="transparent" points="1622.98,-950 1622.98,-968 1802.98,-968 1802.98,-950 1622.98,-950"/>
-<polygon fill="none" stroke="#c9c8c2" points="1622.98,-950 1622.98,-968 1802.98,-968 1802.98,-950 1622.98,-950"/>
-<text text-anchor="start" x="1703.48" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
-<text text-anchor="start" x="1806.98" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00">package (folder)</text>
-<text text-anchor="start" x="1624.98" y="-938.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">What this graph leaves out or transforms</text>
-<text text-anchor="start" x="1624.98" y="-919.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Edges are collapsed from module&#45;level imports; imports inside a package are not drawn.</text>
-<text text-anchor="start" x="1778.48" y="-907.2" font-family="Helvetica,sans-Serif" font-size="11.00">Edge label = import sites.</text>
-<text text-anchor="start" x="1624.98" y="-889.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#52514e">source: A1&#45;packages.json</text>
-<polygon fill="none" stroke="#c9c8c2" points="1619.48,-881 1619.48,-1025 2060.48,-1025 2060.48,-881 1619.48,-881"/>
+<text text-anchor="start" x="1624.42" y="-1012.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Legend</text>
+<text text-anchor="start" x="1624.42" y="-993.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#52514e">───▶</text>
+<text text-anchor="start" x="1806.42" y="-993.2" font-family="Helvetica,sans-Serif" font-size="11.00">imports</text>
+<text text-anchor="start" x="1624.42" y="-975.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#8a8984">· · ·▶</text>
+<text text-anchor="start" x="1806.42" y="-975.2" font-family="Helvetica,sans-Serif" font-size="11.00">imports inside a function</text>
+<polygon fill="#f4f3f0" stroke="transparent" points="1622.42,-950 1622.42,-968 1802.42,-968 1802.42,-950 1622.42,-950"/>
+<polygon fill="none" stroke="#c9c8c2" points="1622.42,-950 1622.42,-968 1802.42,-968 1802.42,-950 1622.42,-950"/>
+<text text-anchor="start" x="1702.92" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00">      </text>
+<text text-anchor="start" x="1806.42" y="-956.2" font-family="Helvetica,sans-Serif" font-size="11.00">package (folder)</text>
+<text text-anchor="start" x="1624.42" y="-938.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">What this graph leaves out or transforms</text>
+<text text-anchor="start" x="1624.42" y="-919.2" font-family="Helvetica,sans-Serif" font-size="11.00">• Edges are collapsed from module&#45;level imports; imports inside a package are not drawn.</text>
+<text text-anchor="start" x="1777.92" y="-907.2" font-family="Helvetica,sans-Serif" font-size="11.00">Edge label = import sites.</text>
+<text text-anchor="start" x="1624.42" y="-889.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#52514e">source: A1&#45;packages.json</text>
+<polygon fill="none" stroke="#c9c8c2" points="1618.92,-881 1618.92,-1025 2059.92,-1025 2059.92,-881 1618.92,-881"/>
 </g>
 </g>
 </svg>

@@ -42,11 +42,13 @@ SAMPLE = V["saved_streams"][::4]                       # 33 of the 132 (every ar
 
 @pytest.fixture(scope="module")
 def S():
-    """The driver, bound to the production layer for this module only (the binding is restored afterwards)."""
+    """The driver on the v15 configuration (this module checks it against the 0.1 record; the driver's default is v16
+    since T5-1 step 3), bound to the production layer for this module only (the binding is restored afterwards)."""
     import experiments.agenticcapital_production as PKG
-    saved = PKG._SCIENCE
+    saved, env = PKG._SCIENCE, os.environ.get("EXP1_CONFIG")
     before = set(sys.modules)
     PKG._SCIENCE = None
+    os.environ["EXP1_CONFIG"] = "experiment1_v15.json"
     sys.path.insert(0, str(SIM))
     try:
         mod = importlib.import_module("ac_sim02")
@@ -54,6 +56,10 @@ def S():
     finally:
         sys.modules.pop("ac_sim02", None)
         sys.path.remove(str(SIM))
+        if env is None:
+            os.environ.pop("EXP1_CONFIG", None)
+        else:
+            os.environ["EXP1_CONFIG"] = env
         PKG._SCIENCE = saved
         # production modules first imported here are dropped again, from sys.modules and as package attributes, so
         # that other test modules that re-import them fresh (with a stand-in simulation bound) never meet these copies

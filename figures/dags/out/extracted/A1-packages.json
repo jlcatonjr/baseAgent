@@ -180,12 +180,12 @@
   {
    "evidence": [
     {
-     "lines": "49",
+     "lines": "48",
      "path": "Projects/AgenticCapital/experiment1/analysis/analyze.py"
     }
    ],
    "from": "experiment1.analysis",
-   "label": "2",
+   "label": "3",
    "rel": "imports",
    "to": "baseagent.production"
   },
@@ -204,7 +204,7 @@
   {
    "evidence": [
     {
-     "lines": "99",
+     "lines": "98",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -228,7 +228,7 @@
   {
    "evidence": [
     {
-     "lines": "102",
+     "lines": "101",
      "path": "Projects/AgenticCapital/experiment1/sim/ac_sim02.py"
     }
    ],
@@ -389,7 +389,7 @@
     }
    ],
    "from": "experiments.harness",
-   "label": "9",
+   "label": "13",
    "rel": "imports",
    "to": "baseagent.production"
   },
@@ -733,7 +733,7 @@
    ],
    "id": "experiments.harness",
    "kind": "package",
-   "label": "experiments/harness\n(32 modules)"
+   "label": "experiments/harness\n(33 modules)"
   },
   {
    "cluster": "models",
@@ -920,6 +920,7 @@
    "experiments/harness/t32_installed_identity.py",
    "experiments/harness/t51_analysis_versions_check.py",
    "experiments/harness/t51_preflight.py",
+   "experiments/harness/t51_run_model.py",
    "experiments/harness/uniformity_policy_pin.py",
    "experiments/harness/wasm_cda_draw_parity.py",
    "experiments/harness/wasm_cda_side_by_side.py",
@@ -946,7 +947,7 @@
    "serve/telemetry.py",
    "serve/tenancy.py"
   ],
-  "inputs_sha256": "b07a6a77ac7f836903333abfa47059f3a51fbe66f10bd08f882fd3958bc20e5a",
+  "inputs_sha256": "29852714ef1270d84fe2cae52d15a4bb6dbeb6d65e44ecd09f2454e1e710426f",
   "kind": "extracted"
  },
  "question": "Which packages depend on which? Arrow = importer \u2192 imported; dotted = only inside functions; red dashed = points up a layer.",
