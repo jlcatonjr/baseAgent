@@ -18,7 +18,9 @@ checked against the re-pin manifest); every roster model screened again; the ope
 infrastructure-failure rule. v0.14: the screens at harness-a12-v5 (all five models passed; AkashML reported under
 the 5% rule); the decisions of 7 and 8 October: llama-3.3-70b stays at AkashML, with Cloudflare fp8 its pre-agreed
 fallback (priced from the same snapshot and allocated by C4's rule), Jim's setting for runs in parallel (D1), and
-the pilot going ahead alongside John's review. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
+the pilot going ahead alongside John's review. v0.15: C2's price basis corrected to the snapshots at harness-a12-v5 (the
+ones SNAPDIR reads; Part C addendum, Section 6, item 9, accepted by Kevin on 13 October), and the companion Part A
+draft v3.7. Writes EXPERIMENT_1_SPEC_PARTS_B_C_D.md
 and results/parts_bcd_numbers.json."""
 import os, re, sys, json, gzip, math, statistics as st
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)

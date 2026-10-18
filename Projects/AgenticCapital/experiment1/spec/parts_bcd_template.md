@@ -2,7 +2,7 @@
 
 **Zero-intelligence traders versus LLM traders, before replication**
 
-*Draft v0.14, {{DATE}}. Companion to Part A (content), draft v3.5. Written by Claude with Kevin Vallier (simulation),
+*Draft v0.15, {{DATE}}. Companion to Part A (content), draft v3.7. Written by Claude with Kevin Vallier (simulation),
 for James Caton (harness) and John Schuler (drafting). Every figure below is computed by `spec/build_parts_bcd.py`
 from the control runs, the planning results, prompts rendered on recorded market states, and the prices of each
 model's pinned endpoint in the harness's frozen snapshots at `harness-a12-v5` (copied to
@@ -285,7 +285,7 @@ before any confirmatory run.
 
 ## C2. What that costs
 
-Prices per million tokens are those of each model's pinned endpoint in the frozen snapshots at `harness-a12-v3`, the
+Prices per million tokens are those of each model's pinned endpoint in the frozen snapshots at `harness-a12-v5`, the
 prices the spending control's pricing recipe reads (Part A, A5). Every chat model answers with an index, with
 reasoning off and at most 8 output tokens (Part A, A5), so its output is priced at 8 tokens per call, an upper bound.
 A chat model's core includes its screen at both temperatures and the temperature-zero robustness cells (B2). The
